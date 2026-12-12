@@ -719,6 +719,7 @@ export * from "./works";
 export * from "./workspace-actions";
 export * from "./workspace-approvals";
 export * from "./workspace-deletion";
+export * from "./workspace-folders";
 export * from "./workspace-mode";
 export * from "./workspace-reset";
 export * from "./workspace-tools";

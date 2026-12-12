@@ -119,6 +119,7 @@ import { waitingRoutes } from "./routes/app/waiting";
 import { walletRoutes } from "./routes/app/wallet";
 import { whatsappRoutes } from "./routes/app/whatsapp";
 import { wikiRoutes } from "./routes/app/wiki";
+import { workspaceFolderRoutes } from "./routes/app/workspace-folders";
 import { xRepliesRoutes } from "./routes/app/x-replies";
 import { composioRelayRoutes } from "./routes/composio-relay";
 import {
@@ -355,6 +356,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", sectorCardRoutes(deps));
     api.route("/app", blockPipelineRoutes(deps));
     api.route("/app", kanbanRoutes(deps));
+    api.route("/app", workspaceFolderRoutes(deps));
     api.route("/app", crmRoutes(deps));
     api.route("/app", marketplaceRoutes(deps));
     api.route("/app", localAppRoutes(deps));

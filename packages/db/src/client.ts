@@ -1266,6 +1266,30 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "connection_requests_run_id_index" ON "connection_requests" ("run_id")`,
   // When an agent said "Aprendi a fazer isso" about a skill (ADR 0120, addendum 2026-11-20): once per skill.
   `ALTER TABLE "skills" ADD COLUMN IF NOT EXISTS "learned_said_at" timestamp with time zone`,
+  // The workspace's folders (QGs) in the conversations sidebar (docs/adr/doug-0172-workspace-folders.md,
+  // `schema/workspace-folders.ts`).
+  `CREATE TABLE IF NOT EXISTS "workspace_folders" (
+    "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "parent_id" uuid,
+    "name" text NOT NULL,
+    "color" text,
+    "position" integer NOT NULL DEFAULT 0,
+    "created_by_user_id" text REFERENCES "users"("id") ON DELETE SET NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "archived_at" timestamp with time zone
+  )`,
+  `CREATE INDEX IF NOT EXISTS "workspace_folders_org" ON "workspace_folders" ("org_id", "parent_id", "position")`,
+  `CREATE TABLE IF NOT EXISTS "workspace_folder_items" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "folder_id" uuid NOT NULL REFERENCES "workspace_folders"("id") ON DELETE CASCADE,
+    "kind" text NOT NULL CHECK ("kind" IN ('agent', 'channel')),
+    "item_id" uuid NOT NULL,
+    "position" integer NOT NULL DEFAULT 0,
+    PRIMARY KEY ("org_id", "kind", "item_id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "workspace_folder_items_folder" ON "workspace_folder_items" ("folder_id", "position")`,
   // Boards (Quadros, docs/adr/doug-0050-boards.md): a workspace's lists of cards (`schema/kanban.ts`).
   `CREATE TABLE IF NOT EXISTS "kanban_boards" (
     "id" uuid PRIMARY KEY,

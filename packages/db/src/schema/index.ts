@@ -64,3 +64,4 @@ export * from "./wallet-alerts";
 export * from "./whatsapp";
 export * from "./wiki";
 export * from "./work";
+export * from "./workspace-folders";
