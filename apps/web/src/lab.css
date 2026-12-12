@@ -491,7 +491,7 @@ html[data-shape="lab"] :is(.lab-side__item, .lab-home__list > li) {
 @media (min-width: 761px) {
   html[data-shape="lab"] .shell {
     gap: 12px;
-    padding: 12px 0 12px 12px;
+    padding: 12px 12px 12px 0;
     box-sizing: border-box;
   }
   html[data-shape="lab"] .shell .sidebar.lab-side {
@@ -1558,7 +1558,7 @@ body.lab-side-dragging :is(.lab-side__row, .lab-side__pin):active {
   font-size: 12px;
 }
 
-/* The rail of pages, right of the page: its icons straight on the window's ground, no pill around them (the owner,
+/* The rail of pages, on the window's left edge (ContBot, design/contbot.pen), before the conversations: its icons straight on the window's ground, no pill around them (the owner,
    8 December 2026: smaller and cleaner). One column of 32 buttons 4 apart with the same room on its four sides (12):
    from the page, from the window's edge, and inside the page's top and bottom lines, where its first and last buttons
    stand (the owner, the same day: against those lines the pages sat too high and the foot too low). Only the page it
@@ -1577,7 +1577,7 @@ body.lab-side-dragging :is(.lab-side__row, .lab-side__pin):active {
   --rail-split: var(--space-4);
   flex: 0 0 calc(var(--rail-btn) + 2 * var(--rail-air));
   width: calc(var(--rail-btn) + 2 * var(--rail-air));
-  margin: 0 0 0 calc(-1 * var(--rail-air));
+  margin: 0 calc(-1 * var(--rail-air)) 0 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

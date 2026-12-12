@@ -236,7 +236,7 @@ export function AccountMenu({
   return (
     <>
       <Menu
-        side={face ? "left" : onTop ? "bottom" : "top"}
+        side={face ? "right" : onTop ? "bottom" : "top"}
         align={face ? "end" : undefined}
         className="profile-menu"
         onClosed={() => {

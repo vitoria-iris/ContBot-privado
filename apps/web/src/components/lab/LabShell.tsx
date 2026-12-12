@@ -1821,7 +1821,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
 
   return (
     <nav ref={railRef} className={cx("lab-rail", inline && "lab-rail--inline")} aria-label={t("lab.pages")}>
-      {!inline && <RailLabel rail={railRef} />}
+      {!inline && <RailLabel rail={railRef} side="right" />}
       <div ref={mainGroupRef} className="lab-rail__group" data-has-lens={(!inline && mainLens.active) || undefined}>
         {!inline && <RailLens lens={mainLens} />}
         {pages.map((p) => (
@@ -1839,7 +1839,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           </Link>
         ))}
         <Menu
-          side={inline ? "top" : "left"}
+          side={inline ? "top" : "right"}
           align={inline ? "end" : "start"}
           label={t("shell.more")}
           className="profile-menu"
