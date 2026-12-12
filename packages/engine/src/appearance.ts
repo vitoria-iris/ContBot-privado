@@ -9,6 +9,7 @@ import {
   isLiveVoice,
   LIVE_VOICES,
 } from "@dougbot/providers/live-voice";
+import { defaultMascotShape, MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape } from "@dougbot/tokens/look";
 import { ACESSORIOS_DO_PICKER, type AgenteParaBot, lookDoBot } from "@dougbot/ui/brand/dougbot-time";
 import { type Agent, getAgent } from "./agents";
 import { ownsOrManagesAgent } from "./audience";
@@ -78,6 +79,9 @@ export const AGENT_LOOK = {
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export interface AgentAppearance {
+  /** ContBot's felt mascot (`MASCOT_SHAPES`) and its color, "#rrggbb". */
+  mascot?: MascotShape;
+  mascotColor?: `#${string}`;
   color: (typeof AGENT_LOOK.colors)[number] | `#${string}`;
   eyes: (typeof AGENT_LOOK.eyes)[number];
   accessory: (typeof AGENT_LOOK.accessories)[number];
@@ -88,12 +92,20 @@ export interface AgentAppearance {
 
 /** A look as it is sent, checked by `validateAppearance`. */
 export interface AppearanceInput {
+  mascot?: unknown;
+  mascotColor?: unknown;
   color?: unknown;
   eyes?: unknown;
   accessory?: unknown;
   shape?: unknown;
   figure?: unknown;
   material?: unknown;
+}
+
+/** A new agent's felt mascot (ContBot, design/mascotes): a form picked from `seed`, in that form's default color. */
+export function mascotFor(seed: string): { mascot: MascotShape; mascotColor: `#${string}` } {
+  const mascot = defaultMascotShape(seed);
+  return { mascot, mascotColor: MASCOT_DEFAULT_COLORS[mascot] };
 }
 
 export function validateAppearance(input: AppearanceInput): AgentAppearance {
@@ -113,6 +125,17 @@ export function validateAppearance(input: AppearanceInput): AgentAppearance {
     ...(input.shape == null ? {} : { shape: pick(input.shape, AGENT_LOOK.shapes, "shape") }),
     ...(input.figure == null ? {} : { figure: pick(input.figure, AGENT_LOOK.figures, "figure") }),
     ...(input.material == null ? {} : { material: pick(input.material, AGENT_LOOK.materials, "material") }),
+    ...(input.mascot == null ? {} : { mascot: pick(input.mascot, MASCOT_SHAPES, "mascot") }),
+    ...(input.mascotColor == null
+      ? {}
+      : {
+          mascotColor:
+            typeof input.mascotColor === "string" && HEX_COLOR.test(input.mascotColor)
+              ? (input.mascotColor.toLowerCase() as `#${string}`)
+              : (() => {
+                  throw new ValidationError("appearance.mascotColor must be #rrggbb");
+                })(),
+        }),
   };
 }
 
@@ -146,13 +169,21 @@ export function withItsForm(
   look: AppearanceInput,
   agent: Pick<AgenteParaBot, "name" | "handle" | "role" | "builtin"> & { appearance?: unknown },
 ): AppearanceInput {
-  if (look.shape != null || look.figure != null) return look;
+  const saved = (agent.appearance ?? null) as Partial<AgentAppearance> | null;
+  if (look.shape != null || look.figure != null) {
+    return saved?.mascot && look.mascot == null
+      ? { ...look, mascot: saved.mascot, ...(saved.mascotColor ? { mascotColor: saved.mascotColor } : {}) }
+      : look;
+  }
   const now = (agent.appearance ?? null) as Partial<AgentAppearance> | null;
   const form = now?.shape || now?.figure ? now : lookDoBot({ ...agent, look: null });
   const kept: AppearanceInput = {};
   if (form.shape) kept.shape = form.shape;
   if (form.figure) kept.figure = form.figure;
   if (now?.material) kept.material = now.material;
+  // ContBot's mascot stays as saved: a card that changes the bot's look leaves the felt form and color alone.
+  if (now?.mascot) kept.mascot = now.mascot;
+  if (now?.mascotColor) kept.mascotColor = now.mascotColor;
   for (const [k, v] of Object.entries(look)) if (v != null) (kept as Record<string, unknown>)[k] = v;
   return kept;
 }
@@ -191,7 +222,13 @@ export async function setAgentAppearance(
   if (!options.checked && !ownsOrManagesAgent(agent, actorId, membership)) {
     throw new ForbiddenError("Only the agent's owner or an admin can change its look");
   }
-  const look = appearance === null ? null : validateAppearance(appearance);
+  // ContBot: a look sent without the felt mascot (an older editor, the phone, an agent's card) keeps the one saved.
+  const saved = (agent.appearance ?? null) as Partial<AgentAppearance> | null;
+  const sent =
+    appearance && appearance.mascot == null && saved?.mascot
+      ? { ...appearance, mascot: saved.mascot, ...(saved.mascotColor ? { mascotColor: saved.mascotColor } : {}) }
+      : appearance;
+  const look = sent === null ? null : validateAppearance(sent);
   if (sameAppearance(agent.appearance, look)) {
     options.onResult?.({ changed: false });
     return agent;

@@ -50,7 +50,7 @@ const escapeHtml = (s: string) =>
  * The app's signature (`Logo` in packages/ui): the Doug close up, as the identity's code draws him, then the name.
  * Drawn in the page itself: nothing loads.
  */
-const LOGO = `<span class="logo" role="img" aria-label="DougBot">${dougMark("dbe")}<span aria-hidden="true"><b>Doug</b>Bot</span></span>`;
+const LOGO = `<span class="logo" role="img" aria-label="ContBot">${dougMark()}<span aria-hidden="true"><b>ContBot</b></span></span>`;
 
 /** DougBot's colors (packages/ui/src/styles/dougbot-tokens.css): dark is the identity's own, light from the system. */
 const DARK =
@@ -62,9 +62,9 @@ const CSS = `:root{color-scheme:dark;${DARK};--db-verde:#9cfa05;--db-verde-tinta
 @media (prefers-color-scheme:light){:root{color-scheme:light;${LIGHT}}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:96px 16px 34vh;background:radial-gradient(60% 45% at 50% 42%,color-mix(in srgb,var(--db-verde-acento) 8%,transparent),transparent 70%),var(--db-palco);color:var(--db-texto);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
-.logo{position:absolute;top:24px;left:28px;display:inline-flex;align-items:center;gap:.36em;font:500 22px/1 Manrope,var(--font-sans);letter-spacing:-.035em}
-.logo svg{width:1.42em;height:1.42em;flex:none}
-.logo b{font-weight:800}
+.logo{position:absolute;top:24px;left:28px;display:inline-flex;align-items:center;gap:.25em;font:800 22px/1 "Plus Jakarta Sans",var(--font-sans);letter-spacing:-.035em}
+.logo svg{width:1.389em;height:1.167em;flex:none}
+@media (prefers-color-scheme:light){.logo{color:#0b3b3c}}
 main{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:min(100%,460px);margin:auto 0}
 h1{margin:0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 p{margin:0;color:var(--db-texto-2)}

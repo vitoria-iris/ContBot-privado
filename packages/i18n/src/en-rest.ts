@@ -25643,6 +25643,17 @@ export const enRest = {
     },
   },
   look: {
+    mascot: {
+      title: "Mascot",
+      hint: "Its felt mascot, wherever it shows: the sidebar, the chat, approvals.",
+      form: "Form",
+      color: "Color",
+      custom: "Custom color",
+      customHint: "A color in hex, like #7b49d6.",
+      default: "Form's color",
+      preview: "Preview",
+      bodyHint: "On the rainbow, the color is its body's.",
+    },
     previous: "Previous",
     next: "Next",
     onHead: "On the head",

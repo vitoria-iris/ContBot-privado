@@ -12,6 +12,7 @@
     "./styles.css": "./src/styles/index.css",
     "./doug.css": "./src/styles/doug.css",
     "./vidro.css": "./src/styles/vidro.css",
+    "./contbot.css": "./src/styles/contbot.css",
     "./testing": "./testing/index.ts",
     "./testing/dom": "./testing/dom.ts",
     "./testing/property": "./testing/property.ts",

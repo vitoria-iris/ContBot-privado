@@ -76,7 +76,64 @@ export type AgentFigure = (typeof AGENT_FIGURES)[number];
 export const AGENT_MATERIALS = ["vidro", "pelucia", "chapado"] as const;
 export type AgentMaterial = (typeof AGENT_MATERIALS)[number];
 
+/**
+ * ContBot's felt mascots (design/mascotes): each agent is one of seven forms, in a color of its own. The forms' default
+ * felt is the design's (`cb-m-*`); the rainbow's default is its body's, its three arcs keep their colors.
+ */
+export const MASCOT_SHAPES = ["arco-iris", "nuvem", "gota", "triangulo", "hexagono", "quadrado", "pentagono"] as const;
+export type MascotShape = (typeof MASCOT_SHAPES)[number];
+export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
+  "arco-iris": "#8c8dee",
+  nuvem: "#7b49d6",
+  gota: "#f33b7c",
+  triangulo: "#fab21d",
+  hexagono: "#0ca49c",
+  quadrado: "#2d7ae6",
+  pentagono: "#3d4c5c",
+};
+/** The rainbow's arcs, outside in (`arco-iris-textura-1..3`); its body (`-textura-4`) is the agent's color. */
+export const RAINBOW_ARCS = ["#fc6e58", "#fec335", "#47ccb0"] as const;
+/** The color picker's nine dots: the design system's mascot palette (`cb-m-*` and the rainbow's). */
+export const MASCOT_PALETTE = [
+  "#7b49d6",
+  "#f33b7c",
+  "#fab21d",
+  "#0ca49c",
+  "#2d7ae6",
+  "#3d4c5c",
+  "#f2836b",
+  "#23875a",
+  "#8c8dee",
+] as const;
+
+export const isMascotShape = (v: unknown): v is MascotShape =>
+  typeof v === "string" && (MASCOT_SHAPES as readonly string[]).includes(v);
+
+/** The form an agent gets before one is saved: the rainbow for the right hand, else one picked from its id or name. */
+export function defaultMascotShape(seed: string, rightHand = false): MascotShape {
+  if (rightHand) return "arco-iris";
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  const others = MASCOT_SHAPES.slice(1);
+  return others[Math.abs(h) % others.length] as MascotShape;
+}
+
+/** An agent's mascot: its saved form and color, or the defaults (`seed`: its id, else its name). */
+export function mascotOf(
+  a: AgentAppearance | null | undefined,
+  seed: string,
+  rightHand = false,
+): { shape: MascotShape; color: `#${string}` } {
+  const shape = a?.mascot ?? defaultMascotShape(seed, rightHand);
+  const color = a?.mascotColor ?? MASCOT_DEFAULT_COLORS[shape];
+  return { shape, color };
+}
+
 export interface AgentAppearance {
+  /** ContBot's felt mascot: its form (design/mascotes). */
+  mascot?: MascotShape;
+  /** The mascot's felt color, "#rrggbb" (for the rainbow, its body's). */
+  mascotColor?: `#${string}`;
   color?: AgentColor;
   eyes?: AgentEyes;
   accessory?: AgentAccessory;
@@ -88,7 +145,11 @@ export interface AgentAppearance {
 }
 
 /** A look as the editors hold it: color, eyes and accessory always there, the form, figure and material once picked. */
-export type AgentFullLook = Required<Omit<AgentAppearance, "shape" | "figure" | "material">> & {
+export type AgentFullLook = Required<
+  Omit<AgentAppearance, "shape" | "figure" | "material" | "mascot" | "mascotColor">
+> & {
+  mascot?: MascotShape;
+  mascotColor?: `#${string}`;
   shape?: AgentShape;
   figure?: AgentFigure;
   material?: AgentMaterial;
@@ -109,6 +170,10 @@ export function normalizeAppearance(raw: unknown): AgentAppearance {
     ...(pick(AGENT_SHAPES, o.shape) ? { shape: pick(AGENT_SHAPES, o.shape) } : {}),
     ...(pick(AGENT_FIGURES, o.figure) ? { figure: pick(AGENT_FIGURES, o.figure) } : {}),
     ...(pick(AGENT_MATERIALS, o.material) ? { material: pick(AGENT_MATERIALS, o.material) } : {}),
+    ...(isMascotShape(o.mascot) ? { mascot: o.mascot } : {}),
+    ...(typeof o.mascotColor === "string" && HEX_COLOR.test(o.mascotColor)
+      ? { mascotColor: o.mascotColor.toLowerCase() as `#${string}` }
+      : {}),
   };
 }
 

@@ -7,7 +7,13 @@
  * `/Applications/agentes.chat.app`), and the legal attribution (NOTICE, TRADEMARKS, the terms), which must keep
  * naming the project and its company. Those never go through `brandText`, or go through and stay as written.
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "ContBot";
+
+/**
+ * The name this build had before ContBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`
+ * as a word, like the upstream name; addresses (`dougbot.app`) and the legal files stay as written.
+ */
+export const PREVIOUS_NAME = "DougBot";
 
 /** The name of the project this instance is based on, as its own text writes it. */
 export const UPSTREAM_NAME = "agentes.chat";
@@ -74,7 +80,7 @@ const UPSTREAM_HYPHEN = /(^|[^\w@./:-])agentes-chat(?![\w/-]|\.\w)/g;
  * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`dougbot.app`)
  * never matches.
  */
-const BRAND_WORD = /(^|[^\w@./:-])DougBot(?![\w/-]|\.\w)/g;
+const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot|ContBot)(?![\w/-]|\.\w)/g;
 
 /**
  * `pattern`'s matches replaced by `name`, the captured character before kept. A function, never a `$`-template: a
@@ -144,7 +150,7 @@ export function brandText(text: string): string {
     if (out.includes(UPSTREAM_HYPHEN_NAME)) out = renamed(out, UPSTREAM_HYPHEN, name);
     return out;
   };
-  if (name === BRAND_NAME) return upstream(text);
+  if (name === BRAND_NAME) return upstream(text.includes(PREVIOUS_NAME) ? renamed(text, BRAND_WORD, name) : text);
   // The vendor's own phrases are held out first, whatever else the name does: the plan it sells and the cloud it runs
   // keep their name whichever client reads them (ADR doug-0032 §3). A name of free text may carry a marker itself;
   // then the text takes the plain passes, exact once, and no phrase survives as a placeholder either.

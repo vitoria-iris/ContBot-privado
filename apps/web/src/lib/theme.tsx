@@ -15,10 +15,10 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const media = () =>
   typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-/** Doug opens dark: the system's theme only when the person picked it ("system" is saved too). */
+/** ContBot opens light (the design's first theme, design/contbot.pen): dark or the system's only when the person picked it. */
 function readPreference(): ThemePreference {
   const saved = storage.get(STORAGE_KEYS.theme);
-  return saved === "light" || saved === "system" ? saved : "dark";
+  return saved === "dark" || saved === "system" ? saved : "light";
 }
 
 /** Light/dark via `data-theme` on <html> (tokens.css), following the system unless the person picks one. */
@@ -45,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const next = value === "system" ? (systemDark ? "dark" : "light") : value;
       if (next !== resolved) showThemeTurn(next === "dark");
       setPreferenceState(value);
-      if (value === "dark") storage.remove(STORAGE_KEYS.theme);
+      if (value === "light") storage.remove(STORAGE_KEYS.theme);
       else storage.set(STORAGE_KEYS.theme, value);
     },
     [resolved, systemDark],
@@ -65,5 +65,5 @@ export function useTheme() {
 export function useIsDarkTheme(): boolean {
   const value = useContext(ThemeContext);
   if (value) return value.resolved === "dark";
-  return typeof document !== "undefined" ? document.documentElement.dataset.theme !== "light" : true;
+  return typeof document !== "undefined" ? document.documentElement.dataset.theme === "dark" : false;
 }

@@ -13,19 +13,11 @@ import { AudienceChoice } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentComputerPanel } from "@/components/AgentComputer";
 import { AgentEditorsDialog } from "@/components/AgentEditors";
-import {
-  BudgetField,
-  InPlaceText,
-  LookRows,
-  NO_OWNER,
-  OwnerSelect,
-  OwnerValue,
-  RoleTag,
-  usd,
-} from "@/components/AgentFields";
+import { BudgetField, InPlaceText, NO_OWNER, OwnerSelect, OwnerValue, RoleTag, usd } from "@/components/AgentFields";
 import { AgentPhotoBlock } from "@/components/AgentPhoto";
 import { AgentSecretsList } from "@/components/AgentSecrets";
 import { LoadingLine } from "@/components/Loading";
+import { MascotPicker } from "@/components/MascotPicker";
 import { useOrg } from "@/components/org-context";
 import { ReportsList, ReportsToField } from "@/components/team/ReportsTo";
 import { useComputerEdition } from "@/components/WorkspaceComputer";
@@ -325,10 +317,12 @@ export function SettingsTab({
               </div>
               {/* DougBot: the bot comes from the agent's trade (IDENTIDADE.md §6) until a person picks its form, color,
                 eyes and accessory here, or a photo in its place. */}
+              {/* ContBot: the agent is its felt mascot; its form and color are picked here (design/contbot.pen). */}
               {can("look") && (
-                <LookRows
+                <MascotPicker
                   look={draft.look}
-                  who={{ name: draft.name || agent.name, handle: draft.handle, role: draft.role }}
+                  seed={agent.handle || agent.name}
+                  rightHand={agent.builtin === "right_hand"}
                   onChange={(look) => set("look", look)}
                 />
               )}

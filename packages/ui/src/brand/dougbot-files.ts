@@ -1,41 +1,32 @@
-import DougBot from "./dougbot-avatar.js";
+/** Paths and eyes exported from the two reusable ContBot symbols in design/contbot.pen. */
+const symbol = `
+  <path fill="#f4806e" d="M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"/>
+  <path fill="#f5c047" d="M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"/>
+  <path fill="#4fbfa8" d="M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z"/>
+  <path fill="#8e8fe0" d="M35 80l0-22a15 15 0 0 1 30 0l0 22z"/>
+  <ellipse fill="#0b2426" cx="44.8" cy="63" rx="2.8" ry="3.5"/>
+  <ellipse fill="#0b2426" cx="55.2" cy="63" rx="2.8" ry="3.5"/>`;
+const small = `
+  <path fill="#f4806e" d="M2 80l0-22a48 48 0 0 1 96 0l0 22-12 0 0-22a36 36 0 0 0-72 0l0 22z"/>
+  <path fill="#4fbfa8" d="M18 80l0-22a32 32 0 0 1 64 0l0 22-9 0 0-22a23 23 0 0 0-46 0l0 22z"/>
+  <path fill="#8e8fe0" d="M31 80l0-22a19 19 0 0 1 38 0l0 22z"/>
+  <ellipse fill="#0b2426" cx="41.5" cy="62" rx="3.5" ry="6"/>
+  <ellipse fill="#0b2426" cx="58.5" cy="62" rx="3.5" ry="6"/>`;
 
-/** The browser tab's icon: the Doug close up, no light on the floor (IDENTIDADE.md §3), fixed ids. */
-export const dougFavicon = () =>
-  `${DougBot.avatar({ bot: "doug", perto: true, brilho: false, id: "dbf", tamanho: 64, titulo: "DougBot" })}\n`;
+export const contbotSymbol =
+  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContBot"><title>ContBot</title>${symbol}
+</svg>\n`;
 
-/**
- * The boot screen's mark, written into index.html: the official logo (the green piece with the Doug peeking from its
- * corner, docs/adr/doug-0055-redesign-vidro.md) with the product's name under it, as the app's opening shows them.
- */
-export const dougBoot = () => {
-  // The Doug alone, his loose head in green glass (no tile), so the boot screen can animate him by himself (the owner,
-  // 24 November 2026: "só o bonequinho, não o quadrado"). Its eyes are the two ink rects the page blinks.
-  const head = DougBot.avatar({ bot: "doug", peca: false, id: "bt" })
-    .replace(/^<svg /, '<svg class="boot__logo" ')
-    .replace(/ role="img" aria-label="[^"]*"><title>[^<]*<\/title>/, ' role="img" aria-label="DougBot">');
-  return `${head}<b class="boot__name">DougBot</b>`;
-};
+export const dougFavicon =
+  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100" role="img" aria-label="ContBot"><title>ContBot</title>${small}
+</svg>\n`;
 
-/**
- * A drawing beside words that already name the product: sized by its page, said by nothing (the cut `BotFace`
- * makes). `classe` is the page's own class for it.
- */
-const quiet = (svg: string, classe?: string) =>
-  svg
-    .replace(/ role="img" aria-label="[^"]*"><title>[^<]*<\/title>/, ' aria-hidden="true" focusable="false">')
-    .replace(/^<svg /, classe ? `<svg class="${classe}" ` : "<svg ");
+export const dougBoot = () =>
+  '<img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContBot</b>';
 
-/** The Doug close up for a page the server writes by itself (a link that didn't open): `id` prefixes its inner ids. */
-export const dougMark = (id: string) => quiet(DougBot.avatar({ bot: "doug", perto: true, brilho: false, id }));
+/** Self-contained pages cannot rely on external assets. */
+export const dougMark = () => contbotSymbol().trim().replace("<svg ", '<svg aria-hidden="true" ');
 
-/**
- * The page a proxy serves while the server is away (apps/web/public/unavailable.html) loads nothing and travels
- * whole inside docker-compose.yml, under 16 KB: its tab's icon is the Doug's flat drawing (the same shapes without
- * the glass's light), and in its middle the Doug in glass, asleep while the server is.
- */
-const FLAT = { bot: "doug", perto: true, material: "chapado", brilho: false } as const;
 export const dougOutageIcon = () =>
-  `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(DougBot.avatar({ ...FLAT, id: "dbo", titulo: "DougBot" }))}">`;
-export const dougOutageMark = () =>
-  quiet(DougBot.avatar({ bot: "doug", estado: "dormindo", brilho: true, id: "dbu" }), "doug");
+  `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(dougFavicon().trim())}">`;
+export const dougOutageMark = () => dougMark().replace("<svg ", '<svg class="doug" ');

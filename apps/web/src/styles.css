@@ -10,6 +10,8 @@
 /* Doug: Inter for the app's words, Manrope for titles (the portal's pair), from local packages, no CDN. */
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/manrope/index.css";
+/* ContBot: Plus Jakarta Sans for titles (design/contbot.pen, `cb-fonte-titulo`). */
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 @import "./fonts.css";
 @import "@dougbot/ui/styles.css" layer(base);
 @import "./layout.css" layer(base);
@@ -26,6 +28,8 @@
 /* The lab's shape and light layer, last (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): only under
    `html[data-shape="lab"]`. */
 @import "./lab.css";
+/* ContBot's design system (design/contbot.pen), over everything above. */
+@import "../../../packages/ui/src/styles/contbot.css";
 
 :root {
   /* Inter for the app and UI, JetBrains Mono for code. */

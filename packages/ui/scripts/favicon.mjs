@@ -1,19 +1,13 @@
-// The agent's mark as an SVG, from the agent engine: `node packages/ui/scripts/favicon.mjs`. It is the boot screen's
-// picture and the app's logo for connectors; the tab's icon is the Doug (favicon.svg; favicon.ico
-// from apps/mobile/scripts/app-icons.ts, ADR 0179).
-import { writeFileSync } from "node:fs";
-import { bodyPath, bodySvg, eyeShapes } from "../src/agent/engine.js";
+// Render the exported web symbols with the same PNG and ICO encoder as the other app icons.
+import { readFileSync, writeFileSync } from "node:fs";
+import { ico, opaquePng, png } from "../../../apps/mobile/scripts/icon-png.mjs";
 
-const n = 10;
-const inner = bodySvg("sky", n)
-  .replace(/^<svg[^>]*>/, "")
-  .replace(/<\/svg>$/, "");
-const eyes = eyeShapes("round")
-  .map(
-    (e) =>
-      `<rect x="${(2 + e.x * 28).toFixed(2)}" y="${(2 + e.y * 28).toFixed(2)}" width="${(e.w * 28).toFixed(2)}" height="${(e.h * 28).toFixed(2)}" rx="${((e.w * 28) / 2).toFixed(2)}"/>`,
-  )
-  .join("");
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><title>agentes</title><defs><clipPath id="b"><path d="${bodyPath(2, 2, 28)}"/></clipPath></defs><g clip-path="url(#b)" shape-rendering="crispEdges"><g transform="translate(2 2) scale(${28 / n})">${inner}</g></g><g fill="#ffffff">${eyes}</g></svg>\n`;
-writeFileSync(new URL("../../../apps/web/public/favicon.svg", import.meta.url), svg);
-console.log(svg.length);
+const file = (name) => new URL(`../../../apps/web/public/${name}`, import.meta.url);
+const small = readFileSync(file("favicon.svg"), "utf8");
+const regular = readFileSync(file("contbot.svg"), "utf8").replace("0 0 100 84", "0 -8 100 100");
+const icons = [16, 32].map((size) => ({ size, png: png(small, size) }));
+for (const icon of icons) writeFileSync(file(`favicon-${icon.size}x${icon.size}.png`), icon.png);
+writeFileSync(file("favicon.ico"), ico(icons));
+const apple = regular.replace(">", '><rect y="-8" width="100" height="100" fill="#e6f4f1"/>');
+writeFileSync(file("apple-touch-icon.png"), opaquePng(apple, 180));
+writeFileSync(file("icon-512.png"), png(regular, 512));

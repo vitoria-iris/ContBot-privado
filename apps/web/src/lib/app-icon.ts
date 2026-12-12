@@ -53,10 +53,9 @@ export const pickedAgent = (pick: AppIconPick) => (typeof pick === "string" ? nu
 
 let current: AppIconPick = inDesktopApp() ? DEFAULT_APP_ICON : parsePick(storage.get(STORAGE_KEYS.appIcon));
 
-/** The icon's picture in the picker (apps/mobile/scripts/app-icons.ts writes them, from the Doug). */
-export const appIconPicture = (id: AppIconId) => `/app-icons/${id}.png`;
-/** The tab's icon: the shipped one is the Doug (DougBot's mark, the same as index.html's), the others their own. */
-export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? "/favicon.svg" : `/app-icons/${id}.ico`);
+export const CONTBOT_FAVICON = "/favicon.svg";
+export const appIconPicture = (id: AppIconId) => (id === DEFAULT_APP_ICON ? "/icon-512.png" : `/app-icons/${id}.png`);
+export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? CONTBOT_FAVICON : `/app-icons/${id}.ico`);
 
 /** Whether this device can change its icon here (a browser, or a desktop app that keeps one). */
 export const picksAppIcon = () => !inDesktopApp() || desktopPicksAppIcon();

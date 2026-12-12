@@ -25421,6 +25421,17 @@ export const ptBRRest = {
     },
   },
   look: {
+    mascot: {
+      title: "Mascote",
+      hint: "O mascote de feltro dele, em todo lugar onde aparece: a barra lateral, o chat, as aprovações.",
+      form: "Forma",
+      color: "Cor",
+      custom: "Cor personalizada",
+      customHint: "Uma cor em hexadecimal, como #7b49d6.",
+      default: "Cor da forma",
+      preview: "Prévia",
+      bodyHint: "No arco-íris, a cor é a do corpo.",
+    },
     previous: "Anteriores",
     next: "Próximos",
     onHead: "Na cabeça",
