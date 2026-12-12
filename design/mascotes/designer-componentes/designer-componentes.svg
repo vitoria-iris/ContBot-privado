@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="clip-body-designer-componentes">
+      <path d="M 312 102 L 712 102 C 842 102 922 182 922 312 L 922 712 C 922 842 842 922 712 922 L 312 922 C 182 922 102 842 102 712 L 102 312 C 102 182 182 102 312 102 Z"/>
+    </clipPath>
+    <radialGradient id="top-hi-designer-componentes" cx="34%" cy="22%" r="64%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bot-shade-designer-componentes" x1="50%" y1="45%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#0B2426" stop-opacity="0"/>
+      <stop offset="68%" stop-color="#0B2426" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0B2426" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <path id="corpo" d="M 312 102 L 712 102 C 842 102 922 182 922 312 L 922 712 C 922 842 842 922 712 922 L 312 922 C 182 922 102 842 102 712 L 102 312 C 102 182 182 102 312 102 Z" fill="#4F8FF0"/>
+  <g id="detalhes">
+    <g clip-path="url(#clip-body-designer-componentes)">
+      <rect x="0" y="0" width="1024" height="1024" fill="url(#top-hi-designer-componentes)"/>
+      <rect x="0" y="0" width="1024" height="1024" fill="url(#bot-shade-designer-componentes)"/>
+      <path d="M 312 102 L 712 102 C 842 102 922 182 922 312 L 922 712 C 922 842 842 922 712 922 L 312 922 C 182 922 102 842 102 712 L 102 312 C 102 182 182 102 312 102 Z" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="16"/>
+      <path d="M 312 102 L 712 102 C 842 102 922 182 922 312 L 922 712 C 922 842 842 922 712 922 L 312 922 C 182 922 102 842 102 712 L 102 312 C 102 182 182 102 312 102 Z" fill="none" stroke="rgba(11,59,60,0.08)" stroke-width="6"/>
+    </g>
+    <ellipse cx="396.0" cy="519.0" rx="65.0" ry="89.0" fill="rgba(11,59,60,0.14)"/>
+    <ellipse cx="396.0" cy="512.0" rx="60.0" ry="84.0" fill="#FFFFFF" stroke="rgba(11,59,60,0.18)" stroke-width="6"/>
+    <ellipse cx="396.0" cy="515.4" rx="36.0" ry="53.8" fill="#0B2426"/>
+    <ellipse cx="383.8" cy="495.9" rx="10.8" ry="13.4" transform="rotate(-18 383.8 495.9)" fill="#FFFFFF"/>
+    <circle cx="406.1" cy="530.3" r="4.3" fill="rgba(255,255,255,0.45)"/>
+    <ellipse cx="628.0" cy="519.0" rx="65.0" ry="89.0" fill="rgba(11,59,60,0.14)"/>
+    <ellipse cx="628.0" cy="512.0" rx="60.0" ry="84.0" fill="#FFFFFF" stroke="rgba(11,59,60,0.18)" stroke-width="6"/>
+    <ellipse cx="628.0" cy="515.4" rx="36.0" ry="53.8" fill="#0B2426"/>
+    <ellipse cx="615.8" cy="495.9" rx="10.8" ry="13.4" transform="rotate(-18 615.8 495.9)" fill="#FFFFFF"/>
+    <circle cx="638.1" cy="530.3" r="4.3" fill="rgba(255,255,255,0.45)"/>
+  </g>
+</svg>
