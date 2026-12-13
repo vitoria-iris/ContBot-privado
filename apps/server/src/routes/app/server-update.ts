@@ -59,7 +59,6 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     image: config.UPDATE_IMAGE,
     pinnedImage: config.DOUGBOT_IMAGE,
     sourceUrl: config.SOURCE_URL,
-    source: config.UPDATE_SOURCE,
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
 

@@ -11,10 +11,7 @@ import { appDocsUrl } from "@dougbot/i18n/docs";
  *
  * - `agent`: the updater's heartbeat, `{ at }`, rewritten every minute while it runs;
  * - `request`: written here when the owner asks, `{ at, to }`, removed by the updater when it starts;
- * - `status`: written by the updater, `{ state: "updating" | "done" | "failed", at, from?, to? }`;
- * - `latest`: only with `UPDATE_SOURCE=host` (docs/adr/doug-0173-contbot-update-from-main.md), written by the machine's
- *   updater (`deploy/contbot/contbot-update.sh`) after it reads the source repository's main:
- *   `{ at, commit, behind?, changes? }`, `commit` null when main has nothing this server can take.
+ * - `status`: written by the updater, `{ state: "updating" | "done" | "failed", at, from?, to? }`.
  */
 
 export const UPDATE_FOLDER = ".doug-update";
@@ -27,9 +24,6 @@ export const CHANGES_SHOWN = 12;
 
 /** The one command that updates a docker-compose install, run in its folder (SELF_HOSTING.md, "Updating"). */
 export const UPDATE_COMMAND = "docker compose pull && docker compose up -d";
-
-/** The same where the machine builds the server from main (`UPDATE_SOURCE=host`), run in the install's folder. */
-export const HOST_UPDATE_COMMAND = "sh contbot-update.sh now";
 
 /** On a server held on a version, the same after taking its pin out of .env (`-i.bak` works on Linux and a Mac). */
 export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`;
@@ -101,11 +95,6 @@ export type ServerUpdateDeps = {
   pinnedImage?: string | undefined;
   /** `SOURCE_URL`: a GitHub repository lists the changes. */
   sourceUrl: string;
-  /**
-   * `UPDATE_SOURCE`: `image` reads the newest published image; `host` reads the newest commit the machine's updater
-   * found on the source repository's main (the `latest` file), for a server built on its own machine.
-   */
-  source?: "image" | "host";
   fetch?: typeof fetch;
   now?: () => Date;
 };
@@ -232,44 +221,20 @@ async function readJson(path: string): Promise<Record<string, unknown> | null> {
 
 const timeOf = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? Date.parse(v) : null);
 
-const COMMIT = /^[0-9a-f]{7,40}$/;
-
-/** The newest commit the machine's updater found on main (`latest`), with what it brings; nothing when unread. */
-export async function hostLatest(
-  filesDir: string | undefined,
-): Promise<{ commit: string | null; behind: number | null; changes: string[] }> {
-  const file = filesDir ? await readJson(join(filesDir, UPDATE_FOLDER, "latest")) : null;
-  const commit = typeof file?.commit === "string" && COMMIT.test(file.commit) ? file.commit : null;
-  const behind = typeof file?.behind === "number" && Number.isInteger(file.behind) ? file.behind : null;
-  const changes = Array.isArray(file?.changes)
-    ? file.changes.filter((c): c is string => typeof c === "string" && c.trim() !== "").slice(0, CHANGES_SHOWN)
-    : [];
-  return { commit, behind: commit ? behind : null, changes: commit ? changes : [] };
-}
-
 /** What the owner's card shows. */
 export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUpdateView> {
   const now = (deps.now?.() ?? new Date()).getTime();
   const fetcher = deps.fetch ?? fetch;
-  const current = deps.commit ?? null;
-  let latest: string | null;
-  let behind: number | null = null;
-  let changes: string[] = [];
-  let available: boolean;
-  if (deps.source === "host") {
-    const found = await hostLatest(deps.filesDir);
-    latest = found.commit;
-    available = latest !== null && (current === null || !sameCommit(current, latest));
-    if (available) ({ behind, changes } = found);
-  } else {
-    if (!latestCache || latestCache.image !== deps.image || now - latestCache.value.at > LATEST_TTL_MS) {
-      latestCache = { image: deps.image, value: { commit: await publishedCommit(deps.image, fetcher), at: now } };
-    }
-    latest = latestCache.value.commit;
-    available = latest !== null && (current === null || !sameCommit(current, latest));
-    if (available && current && latest)
-      ({ behind, changes } = await changesBetween(deps.sourceUrl, current, latest, fetcher));
+  if (!latestCache || latestCache.image !== deps.image || now - latestCache.value.at > LATEST_TTL_MS) {
+    latestCache = { image: deps.image, value: { commit: await publishedCommit(deps.image, fetcher), at: now } };
   }
+  const latest = latestCache.value.commit;
+  const current = deps.commit ?? null;
+  const available = latest !== null && (current === null || !sameCommit(current, latest));
+  const { behind, changes } =
+    available && current
+      ? await changesBetween(deps.sourceUrl, current, latest, fetcher)
+      : { behind: null, changes: [] };
 
   let updater = false;
   let state: UpdateState = "idle";
@@ -293,10 +258,7 @@ export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUp
       if (state !== "updating" && now - statusAt > 24 * 60 * 60_000) state = "idle";
     }
   }
-  const howTo =
-    deps.source === "host"
-      ? { guideUrl: updateGuideUrl(), command: HOST_UPDATE_COMMAND }
-      : updateHowTo({ image: deps.pinnedImage });
+  const howTo = updateHowTo({ image: deps.pinnedImage });
   return { current, latest, available, behind, changes, updater, state, since, howTo };
 }
 

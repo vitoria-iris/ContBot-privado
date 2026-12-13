@@ -227,12 +227,6 @@ export const envVars = {
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },
-  UPDATE_SOURCE: {
-    schema: z.enum(["image", "host"]).default("image"),
-    description:
-      "Where `UPDATES` looks for a newer version. `image` (default): the newest published image (`UPDATE_IMAGE`). `host`: the newest commit of the source repository's main that the machine's updater (`deploy/contbot/contbot-update.sh`) found and can build on this machine, for a server built from source rather than pulled (docs/adr/doug-0173-contbot-update-from-main.md). Either way nothing is installed until the owner presses the button.",
-    section: "Server",
-  },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
     schema: z.url().default("https://github.com/DougBotAPP/dougbot"),
