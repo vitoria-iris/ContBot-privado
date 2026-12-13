@@ -12,6 +12,7 @@ import {
   refreshAiAccounts,
   removeMachineAccount,
   renameMachineAccount,
+  sendAccountLoginCallback,
   sendAccountLoginCode,
   setAccountPolicy,
   setAccountServes,
@@ -57,6 +58,7 @@ const AccountLogin = z
       description: "The provider's page: Claude's sign-in, Codex's device page, or where a coding plan's key is made.",
     }),
     provider: z.string().optional().openapi({ description: "A coding plan's key account: the plan." }),
+    loopbackUrl: z.string().optional(),
     publicKey: z.string().optional().openapi({
       description:
         "Claude Code: the computer's key for this sign-in (raw P-256, base64). The browser seals the pasted code to it (AAD `loginId|orgId|account`).",
@@ -247,6 +249,25 @@ export function machineAccountRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, machineId, loginId } = c.req.valid("param");
       await sendAccountLoginCode(withHub(), c.get("user").id, orgId, machineId, loginId, c.req.valid("json").box);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/machines/{machineId}/account-logins/{loginId}/callback",
+      tags,
+      security,
+      summary: "Relay the sealed Claude browser callback to the waiting computer",
+      description:
+        "Only the person who started the sign-in. We relay it to the computer in memory and keep nothing of it.",
+      request: { params: LoginParams, body: body(z.object({ box: SecretBox })) },
+      responses: { 204: noContent[204], ...errors, ...offline },
+    }),
+    async (c) => {
+      const { orgId, machineId, loginId } = c.req.valid("param");
+      await sendAccountLoginCallback(withHub(), c.get("user").id, orgId, machineId, loginId, c.req.valid("json").box);
       return c.body(null, 204);
     },
   );
