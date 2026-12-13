@@ -31,7 +31,11 @@ export async function githubUpdate(): Promise<boolean> {
   busy = true;
   const { app, dialog } = api();
   const inform = (message: string, detail?: string) => dialog.showMessageBox({ message, detail, buttons: ["OK"] });
-  const cwd = join(homedir(), "orca", "ContBot");
+  // The local clone the update fetches into and builds from: the first of these that is a git checkout.
+  const cwd =
+    [join(homedir(), "orca", "ContBot"), join(homedir(), "t3code", "ContBot")].find((dir) =>
+      existsSync(join(dir, ".git")),
+    ) ?? join(homedir(), "orca", "ContBot");
   let scratch: string | undefined;
   let stage: string | undefined;
   let failure = "Confira a conexão e o acesso ao GitHub privado.";
