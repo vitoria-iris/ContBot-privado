@@ -31,44 +31,25 @@ telas da primeira execução ("Monte sua equipe de IA", "Sua empresa", "Conecte 
   mascote (antes, o verde do Doug).
 - `packages/ui/test/media.test.tsx`: o teste da figurinha agora espera o mascote de feltro.
 
-## O que falta, em ordem
+## Validação da web e do desktop
 
-1. Rodar o typecheck do `apps/web` (não terminou no Mac por falta de memória) e corrigir o que aparecer.
-2. Rodar os testes afetados (lista abaixo) e conferir que só sobram as falhas que já existiam antes.
-3. Olhar as telas no navegador, em claro e escuro, a 1280 e 390 px (`.claude/skills/ui-polish`): primeira execução,
-   figurinhas do chat, paleta de comandos (Cmd+K), aprovação pendente, busca sem resultado, tela de "sem
-   notificações", ícone do app por agente.
-4. App do celular (`apps/mobile`): ainda desenha o Doug e o Time Doug em tudo (`src/agent/AgentAvatar.tsx` com
+- O typecheck passou em `apps/web`, `packages/ui` e `apps/desktop`, inclusive em `OpenOnPhone.tsx` e
+  `DeviceNotice.tsx`. Biome, limites entre pacotes e os testes de geometria passaram.
+- No Chromium, em claro e escuro a 1280, 390 e 320 px, foram conferidas as três telas iniciais com dados dos testes
+  e os componentes de figurinha, paleta, aprovação pendente, busca vazia, notificações vazias e ícones de agentes.
+  A grade de ícones agora ajusta o número de colunas para dar espaço aos nomes longos.
+- Passaram os 13 testes de `onboarding.test.tsx`, incluindo a ordem dos mascotes e os dois cartões, e os de
+  `desktop-strip-clearance`, `titlebar-strip-clicks`, `phase5-deep-perf`, `app-icon` e `open-on-phone`.
+  Em `media`, 17 passaram e o teste do modo pixel art ficou desativado. As quatro falhas vistas no Mac não se
+  repetiram no Linux.
+- As mesmas falhas ocorreram na branch e na `main` (5d3a29b542), com cada arquivo executado separadamente.
+  Foram dois casos de `doug-approve-clock`, um de `routine-edit` e um de `mac-desktop-perf`. No teste extra
+  `devices`, um caso espera o esquema antigo `dougbot://` e recebe `contbot://` nas duas versões.
+- A suíte completa e `ci:local` não foram executados. O app nativo do celular ficou fora desta etapa.
+
+## O que falta
+
+App do celular (`apps/mobile`): ainda desenha o Doug e o Time Doug em tudo (`src/agent/AgentAvatar.tsx` com
    `BotVivoMobile`, figurinhas, onboarding `features/onboarding`, `features/right-hand/Intro.tsx`). Precisa de um
    `Mascote` nativo: copiar `apps/web/public/mascotes` (~12 MB) para os assets do app e tingir com Skia (máscara pela
    textura + `multiply`), como o `Mascote` da web.
-5. Abrir o PR para `main` em `vitoria-iris/ContBot-privado` quando a usuária pedir (squash merge).
-
-## Testes
-
-Passaram (rodados no Mac com esta mudança):
-- `apps/web/test/onboarding.test.tsx`, `desktop-strip-clearance.test.ts`, `titlebar-strip-clicks.test.tsx`,
-  `phase5-deep-perf.test.tsx` (onboarding: 24 de 24).
-- `packages/ui/test/media.test.tsx` › "AgentSticker in ContBot: the agent's felt mascot…".
-- `packages/ui` e `apps/desktop`: typecheck sem erros.
-- `bun run check:boundaries` ok; Biome sem problemas nos arquivos alterados.
-
-Falharam, mas já falhavam antes desta mudança (conferido com `git stash` no mesmo código):
-- `packages/ui/test/doug-approve-clock.test.tsx`: 2 testes.
-- `packages/ui/test/media.test.tsx`: 4 testes (abas do seletor, aba de GIFs, aba de figurinhas).
-- `apps/web/test/routine-edit.test.tsx` › "the card's agent is the living symbol with its look".
-- `apps/web/test/mac-desktop-perf.test.ts` › "idle agents on macOS desktop render static BotFace…".
-  (As duas últimas vêm do `Avatar` de agente já ser o mascote antes desta branch.)
-
-Não rodados:
-- Typecheck completo do `apps/web` com a versão final (interrompido; antes das mudanças grandes, só a mudança do
-  onboarding dava os mesmos 2 erros antigos em `OpenOnPhone.tsx` e `DeviceNotice.tsx`).
-- Suíte completa (`bun test`), `bun run ci:local`.
-- Nada do `apps/mobile`.
-
-## Decisões que dependem de você
-
-- Fazer agora o app do celular (passo 4), que aumenta o app em ~12 MB de imagens, ou deixar para outro PR.
-- Fundo dos ícones do app por agente e do ladrilho das cenas: escolhi papel claro com lavanda; outra cor da marca?
-- Os testes que já falhavam antes (`media`, `doug-approve-clock`, `routine-edit`, `mac-desktop-perf`): atualizar para
-  a identidade do ContBot neste PR ou em outro.
