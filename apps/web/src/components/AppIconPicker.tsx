@@ -19,7 +19,7 @@ export { useFollowPickedAgent };
 /** An agent drawn as the app icon (lib/agent-app-icon.ts), the size of the others; blank while it is drawn. */
 function AgentIconPicture({ look, name, className }: { look: AgentAppearance; name?: string; className?: string }) {
   const [src, setSrc] = useState<string | null>(null);
-  const key = `${name ?? ""}|${look.shape ?? ""}|${look.color ?? ""}|${look.eyes ?? ""}|${look.accessory ?? ""}`;
+  const key = `${name ?? ""}|${look.mascot ?? ""}|${look.mascotColor ?? ""}`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: redrawn when the look's parts change (`key`)
   useEffect(() => {
     let live = true;
