@@ -72,6 +72,8 @@ export async function bootLate(): Promise<void> {
     }
   }, 1_500);
   linkTimer.unref();
+  // After an update from GitHub's main: says it was updated, once (github-update-notice.ts).
+  void import("./github-update-notice").then((m) => m.announceGithubUpdate()).catch(() => {});
   await login;
 }
 

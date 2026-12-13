@@ -63,3 +63,32 @@
 :lang(zh-Hans) {
   --font-size-adjust: none;
 }
+
+/* The glass theme normally fits only icons beside the account. Keep Uso and the update together below it. */
+@media (min-width: 761px) {
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__foot:has(.sidebar__footbar-update--words) {
+    flex-wrap: wrap;
+  }
+  [data-theme]
+    .sidebar:not([data-rail="true"])
+    .sidebar__foot
+    > .sidebar__footbar:has(.sidebar__footbar-update--words) {
+    display: flex;
+    flex-basis: 100%;
+    order: 5;
+  }
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  .sidebar__foot
+  .sidebar__footbar-btn.sidebar__footbar-update--words.ac-btn {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+.sidebar__footbar-update--words .ac-btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

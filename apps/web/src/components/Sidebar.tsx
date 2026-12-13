@@ -158,6 +158,7 @@ import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
 import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { MoveChannelDialog, NewCategoryDialog, RenameCategoryDialog } from "./ChannelCategoryDialogs";
+import { SidebarUpdateButton } from "./ContbotUpdate";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
 import { GroupsNameDialog } from "./GroupsNameDialog";
@@ -169,7 +170,6 @@ import { useNewAgent } from "./new-agent/NewAgentDialog";
 import { useOrg } from "./org-context";
 import { PlacesNav } from "./Places";
 import { ChannelPhoto, MyFace, OrgMark } from "./ProfilePhoto";
-import { ServerUpdateButton } from "./ServerUpdate";
 import { sectionName, useSectionOrder } from "./SidebarOrder";
 import {
   SIDEBAR_TOOLS,
@@ -1252,7 +1252,7 @@ export function Sidebar() {
           {!rail && (
             <div className="sidebar__footbar">
               {usageButton}
-              <ServerUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
+              <SidebarUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
             </div>
           )}
           {/* The full sidebar creates from the Agentes header's + (always shown on touch screens); the rail has no
@@ -1262,7 +1262,7 @@ export function Sidebar() {
               workspace's full-screen one: the rail has no workspace mark on top), the bell, Go to… and the toggle. */}
           {rail && (
             <div className="sidebar__me sidebar__me--rail" ref={headRef}>
-              <ServerUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
+              <SidebarUpdateButton iconOnly className="sidebar__footbar-btn sidebar__footbar-update" />
               <AgoraButton below={compact} className="sidebar__agora" />
               {bell}
               {/* The face holds the rest (the owner, 24 November 2026): Go to…, Uso and the settings are in its menu. */}

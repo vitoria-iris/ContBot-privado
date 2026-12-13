@@ -9011,6 +9011,10 @@
       "undoSettings": "Cofnięcie przywraca ustawienia. Możliwe do {{until}}."
     }
   },
+  "contbotUpdate": {
+    "building": "Aktualizowanie…",
+    "title": "Nowa wersja DougBota: {{version}}"
+  },
   "serverUpdate": {
     "label": "Aktualizuj",
     "title": "Aktualizuj DougBota",
