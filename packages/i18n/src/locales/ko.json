@@ -7979,6 +7979,11 @@
       "undoSettings": "되돌리면 설정이 원래대로 돌아가요. {{until}}까지 가능해요."
     }
   },
+  "contbotUpdate": {
+    "label": "앱 업데이트",
+    "building": "업데이트 중…",
+    "title": "새 DougBot 버전: {{version}}"
+  },
   "serverUpdate": {
     "label": "업데이트",
     "title": "DougBot 업데이트",

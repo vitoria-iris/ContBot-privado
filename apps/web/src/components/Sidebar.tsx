@@ -158,6 +158,7 @@ import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
 import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { MoveChannelDialog, NewCategoryDialog, RenameCategoryDialog } from "./ChannelCategoryDialogs";
+import { ContbotUpdateButton } from "./ContbotUpdate";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
 import { GroupsNameDialog } from "./GroupsNameDialog";
@@ -1253,6 +1254,7 @@ export function Sidebar() {
             <div className="sidebar__footbar">
               {usageButton}
               <ServerUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
+              <ContbotUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
             </div>
           )}
           {/* The full sidebar creates from the Agentes header's + (always shown on touch screens); the rail has no
@@ -1263,6 +1265,7 @@ export function Sidebar() {
           {rail && (
             <div className="sidebar__me sidebar__me--rail" ref={headRef}>
               <ServerUpdateButton className="sidebar__footbar-btn sidebar__footbar-update" />
+              <ContbotUpdateButton iconOnly className="sidebar__footbar-btn sidebar__footbar-update" />
               <AgoraButton below={compact} className="sidebar__agora" />
               {bell}
               {/* The face holds the rest (the owner, 24 November 2026): Go to…, Uso and the settings are in its menu. */}

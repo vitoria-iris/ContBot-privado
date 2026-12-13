@@ -8055,6 +8055,11 @@
       "undoSettings": "Membatalkan akan mengembalikan pengaturan. Berlaku hingga {{until}}."
     }
   },
+  "contbotUpdate": {
+    "label": "Perbarui aplikasi",
+    "building": "Memperbarui…",
+    "title": "Versi DougBot baru: {{version}}"
+  },
   "serverUpdate": {
     "label": "Perbarui",
     "title": "Perbarui DougBot",

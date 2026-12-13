@@ -338,6 +338,13 @@ export const thisMac = {
   revealFiles: () => invoke<unknown>({ kind: "files" }),
   /** A file the app downloaded, selected in its folder: `id` is the token the app gave the page for it (`downloadToasts`). */
   revealDownload: (id: string) => invoke<unknown>({ kind: "revealDownload", id }),
+  /**
+   * ContBot's newer version on GitHub's main, if there is one this app can update to (apps/desktop
+   * `github-update.ts`), and whether an update is under way; an older app refuses it.
+   */
+  contbotUpdate: () => invoke<{ update: { version: string } | null; busy: boolean }>({ kind: "contbotUpdate" }),
+  /** Starts ContBot's update from GitHub's main: the app's own dialog asks first. */
+  installContbotUpdate: () => invoke<unknown>({ kind: "contbotUpdate", install: true }),
   /** The app's own newer version, if its check found one (apps/desktop `app-update.ts`). */
   appUpdate: () => invoke<{ update: { version: string; notes: string } | null }>({ kind: "appUpdate" }),
   /** Downloads the app's newer version and reopens on it; `installing` false when there was nothing newer. */

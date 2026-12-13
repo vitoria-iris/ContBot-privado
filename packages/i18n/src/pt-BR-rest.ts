@@ -4015,6 +4015,12 @@ export const ptBRRest = {
       undoSettings: "Desfazer volta as configurações. Vale até {{until}}.",
     },
   },
+  /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
+  contbotUpdate: {
+    label: "Atualizar app",
+    building: "Atualizando…",
+    title: "Nova versão do DougBot: {{version}}",
+  },
   serverUpdate: {
     label: "Atualizar",
     title: "Atualizar o DougBot",

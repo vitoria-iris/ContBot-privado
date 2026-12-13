@@ -4080,6 +4080,12 @@ export const enRest = {
       undoSettings: "Undo puts the settings back. It lasts until {{until}}.",
     },
   },
+  /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
+  contbotUpdate: {
+    label: "Update app",
+    building: "Updating…",
+    title: "New DougBot version: {{version}}",
+  },
   serverUpdate: {
     label: "Update",
     title: "Update DougBot",

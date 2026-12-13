@@ -8343,6 +8343,11 @@
       "undoSettings": "Rückgängig stellt die Einstellungen wieder her. Möglich bis {{until}}."
     }
   },
+  "contbotUpdate": {
+    "label": "App aktualisieren",
+    "building": "Wird aktualisiert…",
+    "title": "Neue DougBot-Version: {{version}}"
+  },
   "serverUpdate": {
     "label": "Aktualisieren",
     "title": "DougBot aktualisieren",

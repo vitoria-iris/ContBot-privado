@@ -8316,6 +8316,11 @@
       "undoSettings": "Geri almak ayarları eski haline getirir. {{until}} saatine kadar geçerli."
     }
   },
+  "contbotUpdate": {
+    "label": "Uygulamayı güncelle",
+    "building": "Güncelleniyor…",
+    "title": "Yeni DougBot sürümü: {{version}}"
+  },
   "serverUpdate": {
     "label": "Güncelle",
     "title": "DougBot'u güncelle",

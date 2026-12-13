@@ -7984,6 +7984,11 @@
       "undoSettings": "取り消すと設定が元に戻ります。{{until}}まで有効です。"
     }
   },
+  "contbotUpdate": {
+    "label": "アプリを更新",
+    "building": "更新中…",
+    "title": "DougBot の新しいバージョン: {{version}}"
+  },
   "serverUpdate": {
     "label": "アップデート",
     "title": "DougBot をアップデート",

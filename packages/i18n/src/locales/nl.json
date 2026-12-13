@@ -8400,6 +8400,11 @@
       "undoSettings": "Ongedaan maken zet de instellingen terug. Kan tot {{until}}."
     }
   },
+  "contbotUpdate": {
+    "label": "App bijwerken",
+    "building": "Bijwerken…",
+    "title": "Nieuwe DougBot-versie: {{version}}"
+  },
   "serverUpdate": {
     "label": "Bijwerken",
     "title": "DougBot bijwerken",

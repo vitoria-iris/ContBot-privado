@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { buildNumber, CLONE_FOLDERS, versionLabel } from "../shared/contbot-version";
 import { api } from "./api";
+import { leaveUpdateNote, setGithubUpdateBuilding } from "./github-update-notice";
 import { backupFromWindow, folder } from "./local-server";
+import { systemNotify } from "./notify";
 import { stopChildrenBeforeUpdate } from "./updater";
 
 const run = promisify(execFile);
@@ -26,15 +28,71 @@ export function compatibleMain(config: string, paths: string): boolean {
   );
 }
 
+/** The local clone the update fetches into and builds from: the first of these that is a git checkout. */
+function cloneFolder(): string {
+  const clones = CLONE_FOLDERS.map((parts) => join(homedir(), ...parts));
+  return clones.find((dir) => existsSync(join(dir, ".git"))) ?? (clones[0] as string);
+}
+
+/** A newer version on GitHub's main that this app could update to, as people read it: "0.8.26 (13570)". */
+export interface MainUpdate {
+  version: string;
+}
+
+/** How long one look at GitHub's main is believed: the sidebar asks often, GitHub is asked at most this often. */
+const LOOK_EVERY_MS = 30 * 60_000;
+let looked: { at: number; update: MainUpdate | null } | null = null;
+let looking: Promise<MainUpdate | null> | null = null;
+
+/**
+ * Whether GitHub's main has a version this app could update to (the sidebar's notice): newer than the one running,
+ * after it on main and a ContBot build, the same checks the update makes before asking. Null when there is none, and
+ * when GitHub, the clone or a development run can't tell: the notice only shows what is sure.
+ */
+export async function availableMainUpdate(now: number = Date.now()): Promise<MainUpdate | null> {
+  if (looked && now - looked.at < LOOK_EVERY_MS) return looked.update;
+  looking ??= (async () => {
+    let update: MainUpdate | null = null;
+    try {
+      const cwd = cloneFolder();
+      const git = async (...args: string[]) =>
+        (await run("/usr/bin/git", args, { cwd, env, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
+      const info = join(process.resourcesPath, "..", "Info.plist");
+      const current = (
+        await run("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info], { env })
+      ).stdout.trim();
+      const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
+      if (/^[a-f0-9]{40}$/.test(sha) && /^[a-f0-9]{40}$/.test(current) && sha !== current) {
+        await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
+        const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
+        if (compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) {
+          await git("merge-base", "--is-ancestor", current, sha);
+          const pkg = JSON.parse(await read("package.json")) as { version?: unknown };
+          const build = buildNumber(await git("rev-list", "--count", sha));
+          if (typeof pkg.version === "string" && build !== null) update = { version: versionLabel(pkg.version, build) };
+        }
+      }
+    } catch {
+      // No answer is no notice.
+    }
+    looked = { at: now, update };
+    return update;
+  })().finally(() => {
+    looking = null;
+  });
+  return looking;
+}
+
 let busy = false;
+/** Whether an update is being checked or built now. */
+export const githubUpdateBusy = (): boolean => busy;
+
 export async function githubUpdate(): Promise<boolean> {
   if (busy) return false;
   busy = true;
   const { app, dialog } = api();
   const inform = (message: string, detail?: string) => dialog.showMessageBox({ message, detail, buttons: ["OK"] });
-  // The local clone the update fetches into and builds from: the first of these that is a git checkout.
-  const clones = CLONE_FOLDERS.map((parts) => join(homedir(), ...parts));
-  const cwd = clones.find((dir) => existsSync(join(dir, ".git"))) ?? (clones[0] as string);
+  const cwd = cloneFolder();
   let scratch: string | undefined;
   let stage: string | undefined;
   let failure = "Confira a conexão e o acesso ao GitHub privado.";
@@ -61,6 +119,7 @@ export async function githubUpdate(): Promise<boolean> {
       return versionLabel(pkg.version, await buildOf(rev));
     };
     if (current === sha) {
+      looked = { at: Date.now(), update: null };
       await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
       return true;
     }
@@ -84,6 +143,12 @@ export async function githubUpdate(): Promise<boolean> {
       defaultId: 0,
     });
     if (answer.response !== 1) return false;
+    // Minutes with no window of its own: the menu item and a notification say it is under way.
+    setGithubUpdateBuilding(true);
+    void systemNotify(
+      "Montando a atualização do ContBot",
+      `Versão ${to}. Leva alguns minutos: deixe o ContBot aberto, ele fecha e reabre sozinho quando terminar.`,
+    );
     failure = "Não foi possível montar a atualização. Verifique o Bun, o Node e o espaço livre no Mac.";
     // A disposable snapshot under the ignored build output. Never switch or pull the user's branch.
     mkdirSync(join(cwd, "apps/desktop/release"), { recursive: true });
@@ -133,6 +198,8 @@ export async function githubUpdate(): Promise<boolean> {
     });
     helper.unref();
     stage = undefined;
+    // Read by the next start (github-update-notice.ts): "ContBot atualizado para a versão …".
+    leaveUpdateNote({ from: current, to: sha, fromLabel: from, toLabel: to, changes });
     await stopChildrenBeforeUpdate();
     app.exit(0);
     return true;
@@ -141,6 +208,7 @@ export async function githubUpdate(): Promise<boolean> {
     return false;
   } finally {
     busy = false;
+    setGithubUpdateBuilding(false);
     for (const dir of [scratch, stage]) if (dir) rmSync(dir, { recursive: true, force: true });
   }
 }
