@@ -56,7 +56,7 @@ describe("the download page on Linux: the AppImage for a distribution that takes
       expect(el.textContent).not.toContain("agentes.chat");
       expect(el.textContent).not.toContain("agentes_");
     }
-    expect(steps("mac", release()).textContent).toContain("DougBot");
+    expect(steps("mac", release()).textContent).toContain("ContBot");
   });
 
   test("with no release, the line matches whichever version was downloaded, never a placeholder", () => {

@@ -25,7 +25,7 @@ const cards: PublicMarketplaceCard[] = [
     summary: "Acha as dores que se repetem nos comentários.",
     category: "marketing",
     tags: [],
-    authorName: "DougBot",
+    authorName: "ContBot",
     installCount: 4,
     bot: { handle: "garimpo", role: "Pesquisa", appearance: null },
   },
@@ -36,7 +36,7 @@ const cards: PublicMarketplaceCard[] = [
     summary: "Aponta as cláusulas que pedem atenção.",
     category: "legal",
     tags: [],
-    authorName: "DougBot",
+    authorName: "ContBot",
     installCount: 0,
     bot: null,
   },
@@ -50,7 +50,7 @@ const garimpo: PublicMarketplaceItem = {
   description: "",
   category: "marketing",
   tags: [],
-  authorName: "DougBot",
+  authorName: "ContBot",
   version: 1,
   installCount: 4,
   updatedAt: "2026-12-10T12:00:00.000Z",
@@ -67,7 +67,7 @@ test("signed out, the grid sends the person to sign in first", async () => {
   const { router } = await renderApp("/marketplace", { api });
   await settle(8);
   expect(router.state.location.pathname).toBe("/login");
-  expect(screen().queryByRole("heading", { level: 1, name: "Bots e skills para o seu DougBot" })).toBeNull();
+  expect(screen().queryByRole("heading", { level: 1, name: "Bots e skills para o seu ContBot" })).toBeNull();
 });
 
 test("signed out, an item's page shows only the start and a way to read it all", async () => {
@@ -104,7 +104,7 @@ test("the grid lists every item, filters by kind and search, and each card opens
   await renderApp("/marketplace", { api });
   await settle(8);
 
-  expect(screen().getByRole("heading", { level: 1, name: "Bots e skills para o seu DougBot" })).toBeTruthy();
+  expect(screen().getByRole("heading", { level: 1, name: "Bots e skills para o seu ContBot" })).toBeTruthy();
   expect(screen().getByRole("link", { name: "Garimpo" })).toBeTruthy();
   expect(screen().getByRole("link", { name: "Ler contrato" })).toBeTruthy();
 

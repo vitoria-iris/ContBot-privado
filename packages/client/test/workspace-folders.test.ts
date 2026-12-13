@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   folderDepth,
+  folderOfItem,
   holdsSubfolder,
   itemsOf,
   movesUnder,
@@ -47,8 +48,10 @@ describe("the QG tree's rules", () => {
     const first = withItemPlaced(tree, { kind: "agent", itemId: "caio", folderId: "design", position: 0 });
     expect(itemsOf(first, "design").map((i) => i.itemId)).toEqual(["caio", "theo"]);
     const moved = withItemPlaced(tree, { kind: "channel", itemId: "geral", folderId: "codigo" });
+    expect(folderOfItem(moved, "channel", "geral")?.id).toBe("codigo");
     expect(itemsOf(moved, "codigo").map((i) => i.itemId)).toEqual(["geral"]);
     const out = withItemPlaced(tree, { kind: "agent", itemId: "theo", folderId: null });
+    expect(folderOfItem(out, "agent", "theo")).toBeNull();
     expect(itemsOf(out, "design").map((i) => i.itemId)).toEqual(["caio"]);
   });
 

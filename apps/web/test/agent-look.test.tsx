@@ -3,7 +3,7 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 
 setupDom();
 
-import { ACCESSORIES, AGENT_ACCESSORIES, Avatar, normalizeAppearance, PIXEL_ART, randomAppearance } from "@dougbot/ui";
+import { ACCESSORIES, AGENT_ACCESSORIES, Avatar, normalizeAppearance, randomAppearance } from "@dougbot/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -35,47 +35,37 @@ describe("the agent's look", () => {
     expect(r).not.toEqual({ color: "sky", eyes: "round", accessory: "none" });
   });
 
-  test("the avatar draws color, eyes and the accessory, and keeps its live state", () => {
+  test("the avatar draws the saved mascot and keeps its live state", () => {
     const { container } = render(
       <Avatar
         kind="agent"
         name="Theo"
         size="sm"
         state="thinking"
-        appearance={{ color: "rose", eyes: "happy", accessory: "crown" }}
+        appearance={{ mascot: "nuvem", mascotColor: "#123456", eyes: "happy", accessory: "crown" }}
       />,
     );
     const a = container.querySelector(".ac-avatar") as HTMLElement;
     expect(a.className).toContain("ac-avatar--thinking");
-    if (!PIXEL_ART) {
-      // DougBot (IDENTIDADE.md §7): the agent is its bot, drawn by code; with no shape picked it comes from its trade.
-      expect(a.querySelector(".ac-bot")).not.toBeNull();
-      return;
-    }
     expect(a.getAttribute("data-eyes")).toBe("happy");
-    // Each agent now draws as its own bot face, in its color (`--bot-cor`), not on the old canvas.
-    expect(a.style.getPropertyValue("--bot-cor")).toBeTruthy();
     expect(a.getAttribute("data-accessory")).toBe("crown");
-    // The engine draws the agent on its canvas.
-    expect(a.querySelector("canvas.ac-avatar__canvas")).not.toBeNull();
+    expect(a.querySelector(".cb-mascote--tingido")?.getAttribute("data-forma")).toBe("nuvem");
   });
 
-  test("Configurações: the bot's picker (shape, color, eyes, accessory) and a photo (Enviar foto, Usar avatar do DougBot)", async () => {
+  test("Configurações: the mascot picker and photo controls", async () => {
     const state = seedState();
     seedDm(state, { type: "agent", id: ADA_ID });
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api: createFakeApi(state) });
     await settle(8);
-    // The bot draws what is picked (shape, color, eyes, accessory), and a photo can stand in for it.
-    for (const group of ["Formato", "Cor", "Olhos", "Acessório"])
-      expect(screen().getByRole("group", { name: group })).toBeTruthy();
+    for (const group of ["Forma", "Cor"]) expect(screen().getByRole("group", { name: group })).toBeTruthy();
     const block = document.querySelector(".agent-photo") as HTMLElement;
     expect(block).not.toBeNull();
     expect(within(block).getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
     // No photo yet: going back to the bot has nothing to undo.
-    expect((within(block).getByRole("button", { name: /Usar avatar do DougBot/ }) as HTMLButtonElement).disabled).toBe(
+    expect((within(block).getByRole("button", { name: /Usar avatar do ContBot/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(block.querySelector(".ac-avatar--bot .ac-bot > svg")).not.toBeNull();
+    expect(block.querySelector(".ac-avatar--mascote .cb-mascote")).not.toBeNull();
   });
 });
 

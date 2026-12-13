@@ -99,9 +99,9 @@ describe("Equipe opens on Seu time agora", () => {
 describe("Painel de IA", () => {
   test("who uses what, and the accounts", async () => {
     await go("ai");
-    expect(screen().getByRole("heading", { level: 1, name: "Painel de IA" })).toBeTruthy();
-    expect(screen().getByRole("heading", { name: /Quem usa o quê/ })).toBeTruthy();
-    expect(screen().getByRole("heading", { name: "Suas IAs" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Controle de planos e IAs" })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: "Matriz por agente e contexto" })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: "Suas contas e fila de reserva" })).toBeTruthy();
     for (const id of [ADA_ID, ATLAS_ID])
       expect(document.querySelector(`.aip-who[href="/org/${ORG_ID}/agents/${id}"]`)).not.toBeNull();
   });
@@ -153,6 +153,6 @@ describe("an agent in Claude or Gemini (docs/adr/doug-0158-external-ai-mcp-workf
     await click(within(dialog).getByRole("button", { name: /^Gemini/ }));
     const steps = screen().getByRole("dialog");
     expect(within(steps).getByRole("heading", { name: "Gemini" })).toBeTruthy();
-    expect(steps.textContent).toContain("Use o DougBot para pedir a @ada");
+    expect(steps.textContent).toContain("Use o ContBot para pedir a @ada");
   });
 });

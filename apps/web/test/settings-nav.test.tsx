@@ -145,11 +145,11 @@ describe("finding the settings", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     state.instance = { version: "2026.11.06.1", sourceUrl: "https://git.example.com/fork" };
     await go("settings/about", state);
-    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o DougBot" }).length).toBeGreaterThan(0);
+    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o ContBot" }).length).toBeGreaterThan(0);
     const site = screen().getByRole("link", { name: "agentes.chat" });
     // A quiet footnote (no card, no heading of its own): the attribution's words whole on its first line.
     const foot = site.closest(".about-foot");
-    expect(foot?.getAttribute("aria-label")).toBe("Sobre o DougBot");
+    expect(foot?.getAttribute("aria-label")).toBe("Sobre o ContBot");
     expect(site.closest("p")?.textContent).toContain("Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0");
     expect(site.getAttribute("href")).toBe("https://agentes.chat");
     expect(foot?.textContent).toContain("Versão 2026.11.06.1");
@@ -170,13 +170,13 @@ describe("finding the settings", () => {
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");
-      return screen().queryByRole("option", { name: /Sobre o DougBot/ }) !== null;
+      return screen().queryByRole("option", { name: /Sobre o ContBot/ }) !== null;
     };
     // Sobre is a part of Sua conta in the redesign's five entries (docs/adr/doug-0055-redesign-vidro.md): the nav marks
     // Sua conta, and Sobre o DougBot is its open part.
     const aboutPart = () =>
       [...screen().queryAllByRole("tab"), ...screen().queryAllByRole("link")].find(
-        (e) => e.textContent?.trim() === "Sobre o DougBot",
+        (e) => e.textContent?.trim() === "Sobre o ContBot",
       );
     const current = () =>
       nav()

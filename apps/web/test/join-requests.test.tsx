@@ -127,6 +127,7 @@ describe("an invitation link asks to join", () => {
     expect(org?.querySelectorAll(".invite__faces .ac-avatar")).toHaveLength(2);
     // The host is the workspace's first agent, as it looks there.
     expect(document.querySelector(".auth__ask .ac-avatar")?.getAttribute("data-accessory")).toBe("beanie");
+    expect(document.querySelector(".auth__ask .ac-avatar .cb-mascote")).toBeTruthy();
     expect(heading()).toBe("Oi. Este é o convite da Acme.");
     expect(lead()).toBe("Qual é o seu e-mail? Um admin aprova cada pessoa nova.");
     expect(steps()).toBe("Passo 1 de 5");

@@ -107,7 +107,7 @@ const PILOT: MarketplaceOperationView = {
   description: "Planeja, publica, mede e cuida do caixa.",
   category: "operations",
   tags: ["operação"],
-  authorName: "DougBot",
+  authorName: "ContBot",
   connectors: ["instagram"],
   members: [
     {
@@ -766,7 +766,7 @@ describe("provenance and safe 3-way updates", () => {
       listingId: null,
       source: "builtin",
       sourceName: "Ops Mentor",
-      authorName: "DougBot",
+      authorName: "ContBot",
       visibility: "curated",
       installedVersion: 1,
       latestVersion: 2,
@@ -981,7 +981,7 @@ describe("the Doug team's highlight (docs/adr/doug-0051-team-by-business.md, add
     const state = seedState();
     state.dougTemplate = doug(["doug", "rosa"]);
     await open({ state });
-    expect(screen().getByRole("heading", { name: /Time Doug/ })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: /Time ContBot/ })).toBeTruthy();
     card("SONY");
     noCard("ROSA");
     noCard("DOUG");
@@ -995,7 +995,7 @@ describe("the Doug team's highlight (docs/adr/doug-0051-team-by-business.md, add
     const state = seedState();
     state.dougTemplate = doug(["doug", "rosa", "sony"]);
     await open({ state });
-    expect(screen().queryByRole("heading", { name: /Time Doug/ })).toBeNull();
+    expect(screen().queryByRole("heading", { name: /Time ContBot/ })).toBeNull();
   });
 });
 
@@ -1048,7 +1048,7 @@ describe("the Doug team's highlight", () => {
     state.dougUnavailable = { cause: "relay_unreachable", retrying: false };
     await open({ state });
     noCard("MARK");
-    const region = within(screen().getByRole("region", { name: /Time Doug|Doug team/ }));
+    const region = within(screen().getByRole("region", { name: /Time ContBot|ContBot team/ }));
     expect(region.getByRole("status")).toBeTruthy();
     const before = calls(state, "agents.dougTemplate").length;
     await press(region, /Tentar de novo|Try again/);

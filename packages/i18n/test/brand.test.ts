@@ -36,6 +36,7 @@ describe("this instance's name (ContBot)", () => {
   test("an address stays as written: it has to keep working", () => {
     for (const address of [
       "https://agentes.chat/install",
+      "`DougBot erased 2026-12-01`",
       "https://agentes.chat",
       "curl -fsSL https://agentes.chat/install | sh",
       "ping@agentes.chat",

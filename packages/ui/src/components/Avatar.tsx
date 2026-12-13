@@ -366,6 +366,7 @@ function MascotAvatar({
         "ac-avatar",
         "ac-avatar--agent",
         "ac-avatar--mascote",
+        mood !== "idle" && `ac-avatar--${mood}`,
         size !== "md" && `ac-avatar--${size}`,
         mood !== "idle" && mood !== "waiting" && mood !== "sleeping" && "ac-avatar--running",
         className,
@@ -374,6 +375,8 @@ function MascotAvatar({
       ref={ref}
       data-kind="agent"
       data-state={mood}
+      data-accessory={appearance?.accessory && appearance.accessory !== "none" ? appearance.accessory : undefined}
+      data-eyes={appearance?.eyes && appearance.eyes !== "round" ? appearance.eyes : undefined}
       style={style}
       {...rest}
     >

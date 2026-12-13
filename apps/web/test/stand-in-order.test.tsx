@@ -5,8 +5,9 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { StandInOrderCard } from "../src/components/ai/StandInOrder";
 import { createFakeApi, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
-import { renderApp, screen, settle } from "./render";
+import { renderApp, renderPage, screen, settle } from "./render";
 
 /* Contas reserva: each account's level of effort while it stands in (ADR doug-0003, addendum 2026-12-03). */
 
@@ -86,4 +87,18 @@ test("an older server: the order as it was, with no level", async () => {
   ]);
   expect(screen().getByRole("button", { name: "Subir Conta b" })).toBeTruthy();
   expect(screen().queryAllByRole("combobox", { name: /^Esforço de/ })).toHaveLength(0);
+});
+
+test("the backup card orders the viewer's accounts and leaves out other owners", async () => {
+  const api = createFakeApi(seedState());
+  fakeMachinesOf.get(api)?.setAiAccounts({
+    accounts: [account("b", "codex", 2), account("c", "cursor", 3, { mine: false }), account("a", "claude_code", 1)],
+    computers: [],
+  });
+  await renderPage(<StandInOrderCard />, { api, org: true });
+  await settle(8);
+  expect([...document.querySelectorAll(".stand-in__name")].map((node) => node.textContent)).toEqual([
+    "Conta a",
+    "Conta b",
+  ]);
 });
