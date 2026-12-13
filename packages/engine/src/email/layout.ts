@@ -142,7 +142,7 @@ const FONTS = [
   ["Manrope", "manrope-latin.woff2", "200 800"],
 ] as const;
 /** The signature as shown, in px: `name` is the name's size, which the Doug and the space between follow. */
-export const LOGO = { width: 144, height: 36, name: 24, alt: "DougBot" } as const;
+export const LOGO = { width: 144, height: 36, name: 24, alt: "ContBot" } as const;
 
 /**
  * The identity's colours (`packages/ui/src/styles/dougbot-tokens.css`), as the app's kit reads them

@@ -44,7 +44,7 @@
     },
     "apps/extension": {
       "name": "@dougbot/extension",
-      "version": "0.3.9",
+      "version": "0.3.10",
     },
     "apps/mobile": {
       "name": "@dougbot/mobile",
@@ -178,6 +178,7 @@
         "@fontsource-variable/manrope": "^5.3.0",
         "@fontsource-variable/martian-mono": "^5.3.0",
         "@fontsource-variable/onest": "^5.3.1",
+        "@fontsource-variable/plus-jakarta-sans": "^5",
         "@fontsource-variable/source-sans-3": "^5.3.1",
         "@novnc/novnc": "1.7.0",
         "@sentry/browser": "10.76.2",
@@ -829,6 +830,8 @@
     "@fontsource-variable/martian-mono": ["@fontsource-variable/martian-mono@5.3.0", "", {}, "sha512-0wVODx9ILwNnaYC4XCuSaFRYtj1Prd89MRVaSuv2ng6zLiQkS4SepaWEPefs7vqCZS8sbEOA8jb/4F5KNMnGdg=="],
 
     "@fontsource-variable/onest": ["@fontsource-variable/onest@5.3.1", "", {}, "sha512-xaaw6G4HDB2/RczsWLD/2bnib4ykmQlTlBUN3GOEOiyErilZukQWVJG95h9zwAy0i8KY+QzDa+COPfqhI72Acw=="],
+
+    "@fontsource-variable/plus-jakarta-sans": ["@fontsource-variable/plus-jakarta-sans@5.3.1", "", {}, "sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg=="],
 
     "@fontsource-variable/source-sans-3": ["@fontsource-variable/source-sans-3@5.3.1", "", {}, "sha512-u0p5Z/PM2e1uxYOMiodLM6NVzxHwULcB6Oi7QSr2WU/sdoLBFP/BeOZ3YYHeJ6rHsjPZA1nZweZVaV7sf2MAyQ=="],
 

@@ -1,3 +1,4 @@
+import { brandWords } from "@dougbot/i18n/brand";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -766,8 +767,11 @@ export type WhatsAppWords = typeof en;
 /** The screens' words in the person's language: Portuguese for `pt-*`, English for every other. */
 export function useWords(): WhatsAppWords {
   const { i18n } = useTranslation();
-  return i18n.language?.toLowerCase().startsWith("pt") ? ptBR : en;
+  return i18n.language?.toLowerCase().startsWith("pt") ? BRANDED.pt : BRANDED.en;
 }
+
+/** The words with the product's name as this instance's (`brandWords`), made once. */
+const BRANDED = { en: brandWords(en), pt: brandWords(ptBR) };
 
 /** A phone's digits as people read them: Brazil's shape for `55…`, a plain `+` for the rest. */
 export function showPhone(digits: string | null): string {

@@ -293,6 +293,7 @@ describe("the workspace's line", () => {
       "Novo grupo",
       "Criar agente",
       "Nova categoria",
+      "Nova pasta do workspace",
     ]);
   });
 });

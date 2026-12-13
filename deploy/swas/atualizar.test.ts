@@ -65,7 +65,11 @@ if [[ $1 == compose && $2 == -p ]]; then
   set -- compose "\${@:10}"
 fi
 printf '%s\\n' "docker[$here] $*" >>"$state/calls"
-if [[ $here != - ]]; then printf '%s\\n' "$* stdin=$(readlink /proc/$$/fd/0)" >>"$state/stdin-calls"; fi
+if [[ $here != - ]]; then
+  stdin=other
+  if [[ /dev/fd/0 -ef /dev/null ]]; then stdin=/dev/null; fi
+  printf '%s\\n' "$* stdin=$stdin" >>"$state/stdin-calls"
+fi
 now=$(( $(date +%s%N) / 1000000 ))
 case "$*" in
 "image inspect "*) grep -qx "$3" "$state/images" ;;
@@ -168,7 +172,7 @@ if [[ -s $STUB_STATE/df-livre-kb ]]; then
   printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\nstub 100000000 1 %s 1%% /\n' "$(cat "$STUB_STATE/df-livre-kb")"
   exit 0
 fi
-exec /usr/bin/df "$@"
+exec "${Bun.which("df")}" "$@"
 `;
 const awk = `#!/usr/bin/env bash
 if [[ -e $STUB_STATE/awk-falha && " $* " == *" -v i="* ]]; then echo "linha pela metade"; exit 1; fi
@@ -1484,10 +1488,13 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
   describe("DOUG_QUOTA_ESTRITA", () => {
     test("sem ela, passar da cota é só um aviso; com =1, o cliente não é atualizado nem tocado", () => {
       const a = ambiente([c1]);
+      // An empty directory may occupy zero blocks on APFS. Give each client real usage above the zero quota.
+      writeFileSync(join(a.pasta(c1), "dados", "uso"), "dados");
       const solta = a.rodar([NEW], { DOUG_CLIENT_QUOTA_GB: "0" });
       expect(solta.code).toBe(0);
       expect(solta.out).toContain("COTA: ");
       const b = ambiente([c1]);
+      writeFileSync(join(b.pasta(c1), "dados", "uso"), "dados");
       const estrita = b.rodar([NEW], { DOUG_CLIENT_QUOTA_GB: "0", DOUG_QUOTA_ESTRITA: "1" });
       expect(estrita.code).toBe(1);
       expect(estrita.out).toContain("cota excedida");

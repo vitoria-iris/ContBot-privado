@@ -1,124 +1,159 @@
 /*
- * DougBot: the identity's tokens (identidade/dougbot-identidade/tokens.css, approved 12 November 2026), the same names
- * and values, in two themes. Dark is the identity's own; light is the same system on a light stage (the identity
- * defines only the signature on light, §10): its grays from the signature's light ground #F4F6F2, the green
- * #9CFA05 still only on the Doug and the main action, and a darker green #3F6600 for the green's words and edges, where
- * the light green on white falls under AA.
+ * ContBot: the design system's tokens (design/contbot.pen, variables `cb-*`, themes `mode: light | dark`), the same
+ * names and values, then the older `--db-*` names every sheet of the kit reads, pointed at them. One palette: a deep
+ * teal for the main action and what is chosen, cool grays for the stage, the mascots' felt colors for the agents.
  *
- * Added beside the identity's names (both themes): --db-texto-leve (the quiet text, 4.5:1 on every surface; the
- * identity's #6B6B6B stays for marks), --db-verde-acento (the green on words and edges), --db-chapa(-leve) (a hover's
- * plate), --db-sombra(-grande) and --db-veu (what lies under a floating piece and a dialog).
+ * Light is the design's first theme; dark is the same system on a dark stage. The app keeps its own switch
+ * (`data-theme` on <html>), so both live under the same selectors the kit always used.
  */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* palco e linhas */
-  --db-palco: #0a0a0a;
-  --db-palco-2: #121212;
-  --db-palco-3: #1a1a1a;
-  --db-palco-4: #212121;
-  --db-linha: #262626;
-  --db-linha-2: #303030;
-  --db-linha-3: #424242;
-
-  /* texto */
-  --db-texto: #ededed;
-  --db-texto-2: #999999;
-  --db-texto-3: #6b6b6b;
-  --db-texto-leve: #8a8a8a;
-
-  /* verde do Doug: só ele e a ação principal */
-  --db-verde: #9cfa05;
-  --db-verde-claro: #c5ff52;
-  --db-verde-fundo: #84e407;
-  --db-verde-tinta: #0a0a0a;
-  --db-verde-suave: rgba(156, 250, 5, 0.12);
-  --db-verde-luz: rgba(156, 250, 5, 0.35);
-  --db-verde-botao: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);
-  --db-verde-acento: #9cfa05;
-
-  /* cores dos bots */
-  --db-rosa: #ec4899;
-  --db-ciano: #22d3ee;
-  --db-laranja: #fb923c;
-  --db-violeta: #a78bfa;
-  --db-amarelo: #facc15;
-  --db-azul: #60a5fa;
-  --db-turquesa: #2dd4bf;
-  --db-fucsia: #e879f9;
-
-  /* avisos */
-  --db-atencao: #f5b544;
-  --db-erro: #f2555a;
-
-  /* vidro */
-  --db-vidro: rgba(18, 18, 18, 0.78);
-  --db-vidro-leve: rgba(18, 18, 18, 0.58);
-  --db-vidro-cartao: linear-gradient(180deg, rgba(255, 255, 255, 0.043), rgba(255, 255, 255, 0.016));
-  --db-vidro-borda: rgba(255, 255, 255, 0.086);
-  --db-vidro-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --db-desfoque: blur(20px) saturate(140%);
-  --db-chapa: rgba(255, 255, 255, 0.07);
-  --db-chapa-leve: rgba(255, 255, 255, 0.04);
-  --db-sombra: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
-  --db-sombra-grande: 0 24px 56px -16px rgba(0, 0, 0, 0.75);
-  --db-veu: rgba(0, 0, 0, 0.55);
-  /* The light that rims glass (round 3.1's white rims and top highlights): white on the dark stage. */
-  --dg-luz: #ffffff;
-
-  /* raio */
-  --db-r-1: 8px;
-  --db-r-2: 12px;
-  --db-r-3: 16px;
-  --db-r-4: 22px;
-  --db-r-5: 34px;
-
-  /* fontes (self-hosted @fontsource-variable: their family names first) */
-  --db-f-titulo:
-    "Manrope Variable", "Manrope", "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
-  --db-f-texto: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --db-f-codigo: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* movimento */
-  --db-mola: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --db-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ── ContBot (cb-*), dark ── */
+  --cb-fundo: #1a1f24;
+  --cb-superficie: #14181c;
+  --cb-trilho: #0e1114;
+  --cb-elevado: #20262d;
+  --cb-linha: #2e3640;
+  --cb-linha-forte: #3a434d;
+  --cb-tinta: #e6eaee;
+  --cb-texto: #c9d0d6;
+  --cb-texto-suave: #9ba6b0;
+  --cb-icone: #606972;
+  --cb-primaria: #33aca2;
+  --cb-primaria-forte: #7adbd1;
+  --cb-primaria-tinta: #0e1114;
+  --cb-primaria-suave: #143634;
+  --cb-sucesso: #3fbf7f;
+  --cb-alerta: #f0b44c;
+  --cb-erro: #f0625a;
+  /* A plate one step over the raised one (hover on a raised field), and the strongest line. */
+  --cb-elevado-2: #262d35;
+  --cb-linha-3: #4a545f;
+  --cb-sombra: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  --cb-sombra-grande: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --db-palco: #f4f6f2;
-  --db-palco-2: #ffffff;
-  --db-palco-3: #eef0eb;
-  --db-palco-4: #e5e8e1;
-  --db-linha: #dde0d8;
-  --db-linha-2: #cfd3ca;
-  --db-linha-3: #b5bab0;
+  /* ── ContBot (cb-*), light ── */
+  --cb-fundo: #ffffff;
+  --cb-superficie: #f6f7f8;
+  --cb-trilho: #eef0f2;
+  --cb-elevado: #ffffff;
+  --cb-linha: #e6eaeb;
+  --cb-linha-forte: #cdd3d6;
+  --cb-tinta: #0b3b3c;
+  --cb-texto: #1f2b2d;
+  --cb-texto-suave: #596466;
+  --cb-icone: #a3aaac;
+  --cb-primaria: #0e7c7b;
+  --cb-primaria-forte: #0b6e6d;
+  --cb-primaria-tinta: #ffffff;
+  --cb-primaria-suave: #e6f4f1;
+  --cb-sucesso: #23875a;
+  --cb-alerta: #b7791f;
+  --cb-erro: #e8483e;
+  --cb-elevado-2: #eef0f2;
+  --cb-linha-3: #b4bcc0;
+  --cb-sombra: 0 8px 24px -12px rgba(11, 59, 60, 0.16);
+  --cb-sombra-grande: 0 24px 56px -20px rgba(11, 59, 60, 0.22);
+}
 
-  --db-texto: #0a0a0a;
-  --db-texto-2: #565a52;
-  --db-texto-3: #8a8e85;
-  --db-texto-leve: #62665e;
+/* Both themes: what doesn't change with the stage. */
+:root,
+[data-theme] {
+  /* The mascots' felt (the design's `cb-m-*`): the default color of each form, and the palette of the color picker. */
+  --cb-m-roxo: #7b49d6;
+  --cb-m-agua: #0ca49c;
+  --cb-m-rosa: #f33b7c;
+  --cb-m-amarelo: #fab21d;
+  --cb-m-azul: #2d7ae6;
+  --cb-m-grafite: #3d4c5c;
+  --cb-m-coral: #f2836b;
+  --cb-m-verde: #23875a;
+  --cb-m-nuvem: #f4f6f7;
+  --cb-m-arco-1: #fc6e58;
+  --cb-m-arco-2: #fec335;
+  --cb-m-arco-3: #47ccb0;
+  --cb-m-arco-4: #8c8dee;
 
-  /* The green fills stay the identity's; its words and edges go darker to read AA on white. */
-  --db-verde-suave: rgba(124, 200, 0, 0.16);
-  --db-verde-luz: rgba(63, 102, 0, 0.45);
-  --db-verde-acento: #3f6600;
+  /* Radii and fonts (`cb-r-*`, `cb-fonte-*`). */
+  --cb-r-p: 6px;
+  --cb-r-m: 10px;
+  --cb-r-g: 14px;
+  --cb-r-pilula: 999px;
+  --cb-fonte-titulo:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", "Inter", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --cb-fonte-texto: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cb-fonte-codigo:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --db-atencao: #8a5a00;
-  --db-erro: #c4282e;
+  /* ── The kit's older names (`--db-*`), read by every sheet: now the ContBot palette ── */
+  --db-palco: var(--cb-trilho);
+  --db-palco-2: var(--cb-fundo);
+  --db-palco-3: var(--cb-elevado);
+  --db-palco-4: var(--cb-elevado-2);
+  --db-linha: var(--cb-linha);
+  --db-linha-2: var(--cb-linha-forte);
+  --db-linha-3: var(--cb-linha-3);
 
-  --db-vidro: rgba(255, 255, 255, 0.82);
-  --db-vidro-leve: rgba(255, 255, 255, 0.62);
-  --db-vidro-cartao: linear-gradient(180deg, #ffffff, #fafbf8);
-  --db-vidro-borda: rgba(10, 10, 10, 0.09);
-  --db-vidro-brilho: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --db-chapa: rgba(10, 10, 10, 0.06);
-  --db-chapa-leve: rgba(10, 10, 10, 0.035);
-  --db-sombra: 0 8px 24px -10px rgba(10, 10, 10, 0.18);
-  --db-sombra-grande: 0 24px 56px -18px rgba(10, 10, 10, 0.22);
-  --db-veu: rgba(10, 10, 10, 0.28);
-  --dg-luz: #0a0a0a;
+  --db-texto: var(--cb-texto);
+  --db-texto-2: var(--cb-texto-suave);
+  --db-texto-3: var(--cb-icone);
+  --db-texto-leve: var(--cb-texto-suave);
+
+  /* The main action and what is chosen: the teal (it was the Doug's green). */
+  --db-verde: var(--cb-primaria);
+  --db-verde-claro: var(--cb-primaria-forte);
+  --db-verde-fundo: var(--cb-primaria-forte);
+  --db-verde-tinta: var(--cb-primaria-tinta);
+  --db-verde-suave: var(--cb-primaria-suave);
+  --db-verde-luz: color-mix(in srgb, var(--cb-primaria) 35%, transparent);
+  --db-verde-botao: var(--cb-primaria);
+  --db-verde-acento: var(--cb-primaria);
+
+  /* The agents' colors: the mascots' felt. */
+  --db-rosa: var(--cb-m-rosa);
+  --db-ciano: var(--cb-m-agua);
+  --db-laranja: var(--cb-m-coral);
+  --db-violeta: var(--cb-m-roxo);
+  --db-amarelo: var(--cb-m-amarelo);
+  --db-azul: var(--cb-m-azul);
+  --db-turquesa: var(--cb-m-agua);
+  --db-fucsia: var(--cb-m-rosa);
+
+  --db-atencao: var(--cb-alerta);
+  --db-erro: var(--cb-erro);
+
+  /* No glass: every surface is solid (the design is flat), its edge one line. */
+  --db-vidro: var(--cb-fundo);
+  --db-vidro-leve: var(--cb-superficie);
+  --db-vidro-cartao: var(--cb-elevado);
+  --db-vidro-borda: var(--cb-linha);
+  --db-vidro-brilho: 0 0 0 0 transparent;
+  --db-desfoque: none;
+  --db-chapa: color-mix(in srgb, var(--cb-tinta) 7%, transparent);
+  --db-chapa-leve: color-mix(in srgb, var(--cb-tinta) 4%, transparent);
+  --db-sombra: var(--cb-sombra);
+  --db-sombra-grande: var(--cb-sombra-grande);
+  --db-veu: rgba(14, 17, 20, 0.45);
+  /* The light that rimmed glass: the ink, faint. */
+  --dg-luz: var(--cb-tinta);
+
+  --db-r-1: 8px;
+  --db-r-2: var(--cb-r-m);
+  --db-r-3: var(--cb-r-g);
+  --db-r-4: 18px;
+  --db-r-5: 24px;
+
+  --db-f-titulo: var(--cb-fonte-titulo);
+  --db-f-texto: var(--cb-fonte-texto);
+  --db-f-codigo: var(--cb-fonte-codigo);
+
+  --db-mola: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --db-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

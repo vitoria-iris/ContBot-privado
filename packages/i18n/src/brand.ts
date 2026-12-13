@@ -7,7 +7,13 @@
  * `/Applications/agentes.chat.app`), and the legal attribution (NOTICE, TRADEMARKS, the terms), which must keep
  * naming the project and its company. Those never go through `brandText`, or go through and stay as written.
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "ContBot";
+
+/**
+ * The name this build had before ContBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`
+ * as a word, like the upstream name; addresses (`dougbot.app`) and the legal files stay as written.
+ */
+export const PREVIOUS_NAME = "DougBot";
 
 /** The name of the project this instance is based on, as its own text writes it. */
 export const UPSTREAM_NAME = "agentes.chat";
@@ -72,9 +78,16 @@ const UPSTREAM_HYPHEN = /(^|[^\w@./:-])agentes-chat(?![\w/-]|\.\w)/g;
 
 /**
  * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`dougbot.app`)
- * never matches.
+ * never matches. The desktop recovery folder keeps its real name, `DougBot erased YYYY-MM-DD`.
  */
-const BRAND_WORD = /(^|[^\w@./:-])DougBot(?![\w/-]|\.\w)/g;
+const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot(?! erased\b)|ContBot)(?![\w/-]|\.\w)/g;
+
+/**
+ * The upstream's chief agent and mascot by its own name ("o Doug", "Time Doug", "Doug Wallet", "@Doug" in an example
+ * chat), which this instance shows as its product's name: the name alone, never inside a longer word or an address
+ * (`doug.md`, `dougbot.app`, a handle in lowercase), and never a client's name (only on this build's own name).
+ */
+const MASCOT_WORD = /(^|[^\w./:-])(?:Doug|DOUG)(?![\w/-]|\.\w)/g;
 
 /**
  * `pattern`'s matches replaced by `name`, the captured character before kept. A function, never a `$`-template: a
@@ -144,7 +157,11 @@ export function brandText(text: string): string {
     if (out.includes(UPSTREAM_HYPHEN_NAME)) out = renamed(out, UPSTREAM_HYPHEN, name);
     return out;
   };
-  if (name === BRAND_NAME) return upstream(text);
+  if (name === BRAND_NAME) {
+    const branded = text.includes(PREVIOUS_NAME) ? renamed(text, BRAND_WORD, name) : text;
+    const mascot = /Doug|DOUG/.test(branded) ? renamed(branded, MASCOT_WORD, name) : branded;
+    return upstream(mascot);
+  }
   // The vendor's own phrases are held out first, whatever else the name does: the plan it sells and the cloud it runs
   // keep their name whichever client reads them (ADR doug-0032 §3). A name of free text may carry a marker itself;
   // then the text takes the plain passes, exact once, and no phrase survives as a placeholder either.
@@ -226,6 +243,30 @@ export function brandTree<T>(tree: T, path: readonly string[] = []): T {
       return out ?? node;
     }
     return node;
+  };
+  return walk(tree) as T;
+}
+
+/**
+ * `brandTree` for a screen's own words that keep functions (`failed: (name) => …`): every string through `brandText`,
+ * and every function's string result too, so a sentence built from parts names the product like the rest.
+ */
+export function brandWords<T>(tree: T): T {
+  const walk = (node: unknown): unknown => {
+    if (typeof node === "function") {
+      const fn = node as (...args: unknown[]) => unknown;
+      return (...args: unknown[]) => {
+        const out = fn(...args);
+        return typeof out === "string" ? brandText(out) : out;
+      };
+    }
+    if (Array.isArray(node)) return node.map(walk);
+    if (node && typeof node === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(node)) out[key] = walk(value);
+      return out;
+    }
+    return typeof node === "string" ? brandText(node) : node;
   };
   return walk(tree) as T;
 }

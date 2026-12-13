@@ -124,10 +124,12 @@ import type {
   TeamTemplate,
   UnreadTask,
   UsageQueue,
+  WorkspaceFolder,
+  WorkspaceFolderItem,
   WorkspaceGuardrailsConfig,
   WorkspaceLimits,
 } from "@dougbot/client";
-import { ApiError, type MachineMcpsView, withToggle } from "@dougbot/client";
+import { ApiError, type MachineMcpsView, withFolderChanged, withItemPlaced, withToggle } from "@dougbot/client";
 import { moveInGroups } from "@dougbot/client/lib/agent-groups";
 import { answersOthers, audienceOf, listsAllAgents } from "@dougbot/client/lib/audience";
 import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
@@ -1679,7 +1681,37 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
     const budget = state.agents.reduce((n, a) => n + budgetOf(a), 0);
     return budget > 0 ? Math.round((spent / budget) * 1000) / 10 : 0;
   };
+  // The QG tree (docs/adr/doug-0172-workspace-folders.md): empty until a test makes folders, kept in memory.
+  const qgTree: { folders: WorkspaceFolder[]; items: WorkspaceFolderItem[] } = { folders: [], items: [] };
   return {
+    workspaceFolders: {
+      tree: async () => structuredClone(qgTree),
+      create: async (_orgId, input) => {
+        const folder: WorkspaceFolder = {
+          id: `qg-${qgTree.folders.length + 1}`,
+          parentId: input.parentId ?? null,
+          name: input.name,
+          color: input.color ?? null,
+          position: qgTree.folders.filter((f) => f.parentId === (input.parentId ?? null)).length,
+        };
+        qgTree.folders.push(folder);
+        return folder;
+      },
+      update: async (_orgId, folderId, change) => {
+        const next = withFolderChanged(qgTree, folderId, change);
+        qgTree.folders = next.folders;
+        const folder = qgTree.folders.find((f) => f.id === folderId);
+        if (!folder) throw new Error("folder not found");
+        return folder;
+      },
+      archive: async (_orgId, folderId) => {
+        qgTree.folders = qgTree.folders.filter((f) => f.id !== folderId);
+        qgTree.items = qgTree.items.filter((i) => i.folderId !== folderId);
+      },
+      place: async (_orgId, input) => {
+        qgTree.items = withItemPlaced(qgTree, input).items;
+      },
+    },
     // A computer's measurement (docs/adr/doug-0076-computer-calibration.md): never measured, until a test says so.
     cliMcps: {
       get: async (_orgId, machineId) => mcpsOf(machineId),

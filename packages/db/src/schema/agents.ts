@@ -277,6 +277,9 @@ export const agents = pgTable(
       shape?: string;
       figure?: string;
       material?: string;
+      /** ContBot's felt mascot (design/mascotes) and its color, "#rrggbb"; set for every agent (`EXTRA_COLUMNS`). */
+      mascot?: string;
+      mascotColor?: string;
     }>(),
     /**
      * Its real photo (`/api/app/organizations/{orgId}/agents/{agentId}/photo/{hash}.{ext}`), like a person's; null: the drawn

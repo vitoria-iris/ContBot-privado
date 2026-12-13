@@ -181,7 +181,7 @@ test("Sign in by address: what it finds on the Tailscale network by Tailscale's 
       row.querySelector(".dk-logo--lg svg")?.getAttribute("class"),
     ]);
     expect(rows).toEqual([
-      ["DougBot is running here", "ac-icon"],
+      ["ContBot is running here", "ac-icon"],
       ["On your team's network", "dk-tailscale"],
     ]);
   } finally {

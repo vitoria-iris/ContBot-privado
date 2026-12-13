@@ -1,5 +1,6 @@
 import type { DeviceAccount } from "@dougbot/client";
 import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 
 /**
  * The workspace menu's "Your workspaces" by server and by account. In the desktop app (ADR 0154): this server's
@@ -52,7 +53,7 @@ export interface WorkspaceRow {
 export interface WorkspaceGroup {
   /** The server's origin. */
   server: string;
-  /** "DougBot" for the Cloud, its host otherwise (the app's own server is named by what it is instead). */
+  /** The product name for the Cloud, its host otherwise (the app's own server is named by what it is instead). */
   name: string;
   cloud: boolean;
   /** The server this page is on, as the account the browser is on: its workspaces open in place. */
@@ -79,9 +80,8 @@ export interface WorkspaceGroup {
   rows: WorkspaceRow[];
 }
 
-/** How a server reads in the menu: agentes.chat for the Cloud, its host otherwise. */
-// DougBot: the cloud server is named after the product.
-export const serverLabel = (server: string) => (server === CLOUD_SERVER ? "DougBot" : serverHost(server));
+/** The menu shows the product name for the Cloud and the hostname for other servers. */
+export const serverLabel = (server: string) => (server === CLOUD_SERVER ? BRAND_NAME : serverHost(server));
 
 /**
  * Whether the workspace menus offer New workspace, made on the server open now: when the person may make one there (on

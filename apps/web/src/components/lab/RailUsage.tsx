@@ -157,7 +157,7 @@ function RailCardButton({
   return (
     <Popover
       hover={hover}
-      side="left"
+      side="right"
       align="end"
       sideOffset={12}
       label={t("lab.aiUsage")}

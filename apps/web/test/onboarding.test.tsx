@@ -256,7 +256,7 @@ describe("Pessoal or Profissional", () => {
     expect(heading()).toBe(TEMPLATES);
     const away = document.querySelector(".frun__grid > .doug-away");
     expect(away).toBe(document.querySelector(".frun__grid")?.firstElementChild ?? null);
-    expect(away?.textContent).toContain("O Time Doug ainda não chegou");
+    expect(away?.textContent).toContain("O Time ContBot ainda não chegou");
     expect(away?.textContent).toContain("Este servidor não alcançou o dougbot.app. Ele continua tentando.");
     expect(button("Pular")).toBeTruthy();
     snapshot();
@@ -279,7 +279,7 @@ describe("Pessoal or Profissional", () => {
     const cards = [...document.querySelectorAll(".frun__tpl")];
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) {
-      expect(card.textContent).toContain("Versão básica, sem o Time Doug");
+      expect(card.textContent).toContain("Versão básica, sem o Time ContBot");
       expect(card.textContent).not.toContain("Recomendado");
     }
     await click(cards[0] as Element, 30);
@@ -303,7 +303,7 @@ describe("Pessoal or Profissional", () => {
     await settle(30);
     expect(heading()).toBe(PICK);
     expect(document.querySelectorAll(".frun__pick")).toHaveLength(3);
-    expect(document.body.textContent).not.toContain("Versão básica, sem o Time Doug");
+    expect(document.body.textContent).not.toContain("Versão básica, sem o Time ContBot");
     expect(calls(state, "agents.teamTemplates")).toHaveLength(2);
   });
 

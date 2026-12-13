@@ -155,7 +155,9 @@ export const sameLook = (a: Look, b: Look) =>
   a.accessory === b.accessory &&
   (a.shape ?? null) === (b.shape ?? null) &&
   (a.figure ?? null) === (b.figure ?? null) &&
-  (a.material ?? null) === (b.material ?? null);
+  (a.material ?? null) === (b.material ?? null) &&
+  (a.mascot ?? null) === (b.mascot ?? null) &&
+  (a.mascotColor ?? "").toLowerCase() === (b.mascotColor ?? "").toLowerCase();
 
 /** One changed thing: a field, or one resource's level (`levels:{resourceId}`). */
 export interface ChangeKey {

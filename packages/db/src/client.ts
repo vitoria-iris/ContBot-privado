@@ -1266,6 +1266,30 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "connection_requests_run_id_index" ON "connection_requests" ("run_id")`,
   // When an agent said "Aprendi a fazer isso" about a skill (ADR 0120, addendum 2026-11-20): once per skill.
   `ALTER TABLE "skills" ADD COLUMN IF NOT EXISTS "learned_said_at" timestamp with time zone`,
+  // The workspace's folders (QGs) in the conversations sidebar (docs/adr/doug-0172-workspace-folders.md,
+  // `schema/workspace-folders.ts`).
+  `CREATE TABLE IF NOT EXISTS "workspace_folders" (
+    "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "parent_id" uuid,
+    "name" text NOT NULL,
+    "color" text,
+    "position" integer NOT NULL DEFAULT 0,
+    "created_by_user_id" text REFERENCES "users"("id") ON DELETE SET NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "archived_at" timestamp with time zone
+  )`,
+  `CREATE INDEX IF NOT EXISTS "workspace_folders_org" ON "workspace_folders" ("org_id", "parent_id", "position")`,
+  `CREATE TABLE IF NOT EXISTS "workspace_folder_items" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "folder_id" uuid NOT NULL REFERENCES "workspace_folders"("id") ON DELETE CASCADE,
+    "kind" text NOT NULL CHECK ("kind" IN ('agent', 'channel')),
+    "item_id" uuid NOT NULL,
+    "position" integer NOT NULL DEFAULT 0,
+    PRIMARY KEY ("org_id", "kind", "item_id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "workspace_folder_items_folder" ON "workspace_folder_items" ("folder_id", "position")`,
   // Boards (Quadros, docs/adr/doug-0050-boards.md): a workspace's lists of cards (`schema/kanban.ts`).
   `CREATE TABLE IF NOT EXISTS "kanban_boards" (
     "id" uuid PRIMARY KEY,
@@ -2718,6 +2742,48 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "phone_calls" ADD COLUMN IF NOT EXISTS "relay_event_seq" integer`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_id" uuid`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_org" uuid`,
+  // ContBot's felt mascots (design/mascotes): every agent without one gets a form and that form's default color, kept
+  // in its look (`agents.appearance`: `mascot`, `mascotColor`). The right hand is the rainbow (its body's color); the
+  // others one of the six other forms, picked from the agent's id. Runs at every boot and touches only agents without
+  // a mascot, so one made since the last boot gets its own then (the apps draw the same default until it does).
+  `WITH picked AS (
+    SELECT "id",
+      CASE WHEN "builtin" = 'right_hand' THEN 'arco-iris'
+        ELSE (ARRAY['nuvem','gota','triangulo','hexagono','quadrado','pentagono'])[1 + abs(hashtext("id"::text) % 6)]
+      END AS "shape"
+    FROM "agents"
+    WHERE "appearance" IS NULL OR NOT ("appearance" ? 'mascot')
+  )
+  UPDATE "agents" AS a
+  SET "appearance" = COALESCE(a."appearance", '{"color":"sky","eyes":"round","accessory":"none"}'::jsonb)
+    || jsonb_build_object(
+      'mascot', p."shape",
+      'mascotColor', CASE p."shape"
+        WHEN 'arco-iris' THEN '#8c8dee'
+        WHEN 'nuvem' THEN '#7b49d6'
+        WHEN 'gota' THEN '#f33b7c'
+        WHEN 'triangulo' THEN '#fab21d'
+        WHEN 'hexagono' THEN '#0ca49c'
+        WHEN 'quadrado' THEN '#2d7ae6'
+        ELSE '#3d4c5c'
+      END
+    )
+  FROM picked AS p
+  WHERE a."id" = p."id"`,
+  // The mascots' refined renders (design/mascotes) brought brighter default colors: an agent still on its form's old
+  // default moves to the new one; a color someone picked stays. Runs at every boot and matches nothing once moved.
+  `UPDATE "agents" AS a
+  SET "appearance" = a."appearance" || jsonb_build_object('mascotColor', d."new")
+  FROM (VALUES
+    ('arco-iris', '#8e8fe0', '#8c8dee'),
+    ('nuvem', '#7c52c9', '#7b49d6'),
+    ('gota', '#e64980', '#f33b7c'),
+    ('triangulo', '#f2b830', '#fab21d'),
+    ('hexagono', '#159a93', '#0ca49c'),
+    ('quadrado', '#3b7dd8', '#2d7ae6'),
+    ('pentagono', '#24303c', '#3d4c5c')
+  ) AS d("shape", "old", "new")
+  WHERE a."appearance" ->> 'mascot' = d."shape" AND lower(a."appearance" ->> 'mascotColor') = d."old"`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

@@ -162,7 +162,7 @@ describe("route guards", () => {
     expect(light.checked).toBe(false);
     await act(async () => fireEvent.click(screen().getByText("Acender a luz")));
     expect(light.checked).toBe(true);
-    expect(document.querySelector(".nf__word")?.textContent).toBe("DougBot");
+    expect(document.querySelector(".nf__word")?.textContent).toBe("ContBot");
     expect(screen().getByRole("link", { name: "Voltar ao início" }).getAttribute("href")).toBe("/");
   });
 

@@ -86,7 +86,7 @@ export function announceSwitch(name: string, orgId: string | null, t: TFunction,
 
 /**
  * The brand's Doug (docs/adr/doug-0060-animations.md, addendum 2026-11-30): renders the still logo during boot, then
- * defers mounting `SidebarMarkPresence` (`usePresence` / `DougNap`) until the first screen is up (`useAfterBoot`).
+ * defers mounting `SidebarMarkPresence` (`usePresence`) until the first screen is up (`useAfterBoot`).
  */
 export function SidebarMark({ size, className }: { size?: number; className?: string }) {
   const presenceReady = useAfterBoot();

@@ -294,9 +294,7 @@ export function rebrandLoaded(instance: I18n) {
 }
 
 /**
- * The tab's default title in the app's language (index.html's is English). A page with its own title puts back the
- * one it found when it goes, which may be an earlier language's default: that one is swapped for today's wherever it
- * shows, so a page's own title stays, and so does the unread count in front of the default.
+ * Use the product name in every language. Keep unread counts and page-specific titles when a client name arrives.
  *
  * `title: false` leaves the tab's own title alone: a boot that hasn't learnt whether this server has a client (its
  * `GET /api/instance` in time, ADR doug-0032) writes nothing rather than the build's name over a page's, which a
@@ -304,7 +302,7 @@ export function rebrandLoaded(instance: I18n) {
  */
 export function translateTabTitle(instance: I18n, { title = true }: { title?: boolean } = {}) {
   const earlier = new Set<string>();
-  let shown = instance.t("app.tabTitle");
+  let shown = brandName();
   // A boot that wrote no title starts writing one from its first language change: the reader has the app's own by then.
   let writing = title;
   if (title) document.title = shown;
@@ -313,7 +311,7 @@ export function translateTabTitle(instance: I18n, { title = true }: { title?: bo
   };
   instance.on("languageChanged", () => {
     earlier.add(shown);
-    shown = instance.t("app.tabTitle");
+    shown = brandName();
     earlier.delete(shown);
     writing = true;
     swap();

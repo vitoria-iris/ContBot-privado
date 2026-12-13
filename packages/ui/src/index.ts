@@ -287,6 +287,17 @@ export { HintLine, type HintLineProps, InfoHint, type InfoHintProps } from "./co
 export { isApple, Kbd, modKey, shortcut } from "./components/Kbd";
 export { DOUG_LOGO_URL, DougLogoImage, DougMark, Logo, LogoMark, type LogoProps, LogoWord } from "./components/Logo";
 export {
+  MASCOT_BASE,
+  MASCOT_DEFAULT_COLORS,
+  MASCOT_NAMES,
+  MASCOT_PALETTE,
+  MASCOT_SHAPES,
+  Mascote,
+  type MascoteProps,
+  type MascotShape,
+  mascotOf,
+} from "./components/Mascote";
+export {
   GifPicker,
   type GifPickerLabels,
   masonryColumns,

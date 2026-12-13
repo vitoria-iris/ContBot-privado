@@ -3,7 +3,7 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 
 setupDom();
 
-import { act, cleanup, fireEvent } from "@testing-library/react";
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } from "./fake-api";
 import { click, press, typeIn } from "./new-agent-flow";
 import { renderApp, screen, settle } from "./render";
@@ -38,7 +38,11 @@ test("Editar: a 40-character role saves whole", async () => {
   await typeIn(role, LONG_ROLE);
   await press(role, "Enter");
   expect(screen().getByRole("button", { name: /^Editar função/ }).textContent).toBe(LONG_ROLE);
-  await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Salvar/ })));
+  await act(async () =>
+    fireEvent.click(
+      within(screen().getByRole("region", { name: "Alterações não salvas" })).getByRole("button", { name: /^Salvar/ }),
+    ),
+  );
   await settle(6);
   const saved = state.calls.find((c) => c.method === "agents.update")?.args[2] as Record<string, unknown> | undefined;
   expect(saved?.role).toBe(LONG_ROLE);

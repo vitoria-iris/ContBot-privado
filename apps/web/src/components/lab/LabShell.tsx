@@ -25,6 +25,7 @@ import {
   useSidebarView,
   useVideoReviews,
   useWhatsApp,
+  useWorkspaceFolders,
 } from "@dougbot/client";
 import { canTalk, hiddenAgentIds } from "@dougbot/client/lib/audience";
 import { channelTitle } from "@dougbot/client/lib/channel-name";
@@ -133,6 +134,7 @@ import { useReviewWords } from "../video-review/words";
 import { WhatsAppMark } from "../whatsapp/WhatsAppMark";
 import { ConversationsGhost, ConversationsLoading, GHOST_NAMES } from "./ConversationsGhost";
 import { useSlidingIndicator, useSpecularPointer } from "./lab-motion";
+import { QgNewFolder, QgTree } from "./QgTree";
 import { RailSetupDialog } from "./RailSetup";
 import { RailUsage } from "./RailUsage";
 import { RailWallet } from "./RailWallet";
@@ -232,6 +234,7 @@ export function LabSidebar() {
   const [tab, setTab] = useState<string>("all");
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null);
+  const [qgNew, setQgNew] = useState(false);
   const newAgent = useNewAgent();
   const { view, setView, toggle, order, move, pinAt, unpin, hasRoom } = useSidebarPins();
   const folders = view.folders ?? [];
@@ -427,7 +430,11 @@ export function LabSidebar() {
   // Todas at rest in the team's sectors, each a part that closes, then every other conversation in one more (issue
   // #486). A long team's sectors start closed, as the full sidebar's did; closed, a part still says who works and how
   // much is unread in it. With no sector (or all of them pinned) the list stays one list.
-  const grouped = stripOn ? bySector(inList, sectors) : null;
+  // Once the workspace has folders, Todas at rest is their tree (docs/adr/doug-0172-workspace-folders.md) in place of
+  // the sectors and the list.
+  const qgFolders = useWorkspaceFolders(orgId).data?.folders.length ?? 0;
+  const treeOn = stripOn && qgFolders > 0;
+  const grouped = stripOn && !treeOn ? bySector(inList, sectors) : null;
   const inParts = grouped !== null && grouped.sectors.length > 0;
   const partsOpen = agentRows.length <= 12;
   const partIds: SectionId[] = [...sectors.map((g) => `group:${g.id}` as const), "lab:rest"];
@@ -735,6 +742,12 @@ export function LabSidebar() {
           <MenuItem icon="folderPlus" onSelect={() => setFolderDialog({ mode: "new" })}>
             {t("lab.folders.new")}
           </MenuItem>
+          {/* The workspace's own folders, for everyone (docs/adr/doug-0172-workspace-folders.md): who arranges them. */}
+          {can(org, "administrator") && (
+            <MenuItem icon="folder" onSelect={() => setQgNew(true)}>
+              {t("lab.qg.newWorkspaceFolder")}
+            </MenuItem>
+          )}
         </Menu>
         <Button
           variant="ghost"
@@ -888,7 +901,16 @@ export function LabSidebar() {
             separator to a screen reader and the sidebar's one separator is the edge that resizes it (ui-polish rule
             77). */}
         {stripOn && <PinnedStrip rows={strip} onPrefetch={prefetch} entries={renderEntries} />}
-        {stripOn && inList.length > 0 && <div className="lab-side__sep" />}
+        {stripOn && (treeOn ? strip.length > 0 : inList.length > 0) && <div className="lab-side__sep" />}
+        {treeOn && !listLoading && (
+          <QgTree
+            rows={rows.filter((r) => !r.doug)}
+            isOpen={parts.isOpen}
+            toggle={parts.toggle}
+            entries={renderEntries}
+            onPrefetch={prefetch}
+          />
+        )}
         {inParts &&
           grouped.sectors.map(({ sector: g, rows: inSector }) => (
             <ListPart
@@ -918,7 +940,7 @@ export function LabSidebar() {
             {grouped.rest.map(rowOf)}
           </ListPart>
         )}
-        {!inParts && inList.length > 0 && (
+        {!inParts && !treeOn && inList.length > 0 && (
           <ul className="lab-side__list lab-side__list--all">
             {inList.flatMap((r, i) =>
               i === pinnedOnTop && i > 0
@@ -947,6 +969,7 @@ export function LabSidebar() {
           <LazyNewChannelDialog open onOpenChange={setCreatingChannel} category={null} />
         </Suspense>
       )}
+      {qgNew && <QgNewFolder onClose={() => setQgNew(false)} />}
       {folderDialog && (
         <FolderDialog
           purpose={folderDialog}
@@ -1821,7 +1844,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
 
   return (
     <nav ref={railRef} className={cx("lab-rail", inline && "lab-rail--inline")} aria-label={t("lab.pages")}>
-      {!inline && <RailLabel rail={railRef} />}
+      {!inline && <RailLabel rail={railRef} side="right" />}
       <div ref={mainGroupRef} className="lab-rail__group" data-has-lens={(!inline && mainLens.active) || undefined}>
         {!inline && <RailLens lens={mainLens} />}
         {pages.map((p) => (
@@ -1839,7 +1862,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           </Link>
         ))}
         <Menu
-          side={inline ? "top" : "left"}
+          side={inline ? "top" : "right"}
           align={inline ? "end" : "start"}
           label={t("shell.more")}
           className="profile-menu"

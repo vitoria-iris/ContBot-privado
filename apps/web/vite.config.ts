@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import babel from "@rolldown/plugin-babel";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { bootStyles } from "./vite-boot-styles";
 import { headOrder } from "./vite-head-order";
 import { htmlIntegrity } from "./vite-html-integrity";
@@ -19,6 +19,11 @@ import { splitCss } from "./vite-split-css";
 // process serves the API, the WebSocket and the app.
 // React Compiler: components and hooks are memoized at build time (what doesn't follow the rules of
 // React is left as written; `"use no memo"` opts a file out).
+// A second checkout can run beside the first: DEV_WEB_PORT and DEV_API_PORT in the repository's .env (or the
+// shell) move Vite and the server it proxies to; left out, 5173 and 3000.
+const devEnv = { ...loadEnv("development", fileURLToPath(new URL("../..", import.meta.url)), "DEV_"), ...process.env };
+const webPort = Number(devEnv.DEV_WEB_PORT ?? 5173);
+const api = `http://localhost:${Number(devEnv.DEV_API_PORT ?? 3000)}`;
 export default defineConfig({
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
@@ -45,10 +50,11 @@ export default defineConfig({
     dedupe: ["yjs", "lib0", "y-protocols", "prosemirror-model", "prosemirror-state", "prosemirror-view"],
   },
   server: {
-    port: 5173,
+    port: webPort,
+    strictPort: true,
     proxy: {
-      "/api": { target: "http://localhost:3000", ws: true },
-      "/p/api": { target: "http://localhost:3000" },
+      "/api": { target: api, ws: true },
+      "/p/api": { target: api },
     },
   },
   // `screen.html`: the agent's screen for the phone app (ADR 0098), a small page of its own, not the web app.

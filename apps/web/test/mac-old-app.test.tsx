@@ -59,13 +59,13 @@ const go = async (release: DesktopRelease | null) => {
   await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(8);
 };
-const banner = () => document.querySelector('section[aria-label="Novo app do DougBot"]');
+const banner = () => document.querySelector('section[aria-label="Novo app do ContBot"]');
 
 test("in the older Mac app: a line names the new version and links to the download page; hiding keeps it hidden", async () => {
   setApp({ version: "0.8.19", platform: "mac" });
   await go(NEW);
   const line = banner() as HTMLElement;
-  expect(line.textContent).toContain("Tem um app novo do DougBot para o seu Mac: 0.8.20.");
+  expect(line.textContent).toContain("Tem um app novo do ContBot para o seu Mac: 0.8.20.");
   expect(line.textContent).toContain("macOS 13");
   const link = line.querySelector("a") as HTMLAnchorElement;
   expect(new URL(link.href).pathname).toBe("/download");

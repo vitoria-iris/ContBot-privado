@@ -149,12 +149,12 @@ describe("IA e uso: budget only where the workspace uses the API", () => {
     expect(body).not.toMatch(/orçamento|US\$/i);
     // A workspace that already holds a key keeps its keys in sight.
     expect(screen().getByRole("region", { name: "Chaves de provedor" })).toBeTruthy();
-    // The tabs stay: Resumo, then Pessoas.
+    // The tabs stay: Resumo, Pessoas and Por execução.
     expect(
       within(screen().getByRole("tablist", { name: "IA e uso" }))
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["Resumo", "Pessoas"]);
+    ).toEqual(["Resumo", "Pessoas", "Por execução"]);
   });
 
   test("on plans alone with no key: only the accounts, and the first key is added from Conectar uma IA", async () => {

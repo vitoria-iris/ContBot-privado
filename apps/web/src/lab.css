@@ -491,7 +491,7 @@ html[data-shape="lab"] :is(.lab-side__item, .lab-home__list > li) {
 @media (min-width: 761px) {
   html[data-shape="lab"] .shell {
     gap: 12px;
-    padding: 12px 0 12px 12px;
+    padding: 12px 12px 12px 0;
     box-sizing: border-box;
   }
   html[data-shape="lab"] .shell .sidebar.lab-side {
@@ -1558,7 +1558,7 @@ body.lab-side-dragging :is(.lab-side__row, .lab-side__pin):active {
   font-size: 12px;
 }
 
-/* The rail of pages, right of the page: its icons straight on the window's ground, no pill around them (the owner,
+/* The rail of pages, on the window's left edge (ContBot, design/contbot.pen), before the conversations: its icons straight on the window's ground, no pill around them (the owner,
    8 December 2026: smaller and cleaner). One column of 32 buttons 4 apart with the same room on its four sides (12):
    from the page, from the window's edge, and inside the page's top and bottom lines, where its first and last buttons
    stand (the owner, the same day: against those lines the pages sat too high and the foot too low). Only the page it
@@ -1577,7 +1577,7 @@ body.lab-side-dragging :is(.lab-side__row, .lab-side__pin):active {
   --rail-split: var(--space-4);
   flex: 0 0 calc(var(--rail-btn) + 2 * var(--rail-air));
   width: calc(var(--rail-btn) + 2 * var(--rail-air));
-  margin: 0 0 0 calc(-1 * var(--rail-air));
+  margin: 0 calc(-1 * var(--rail-air)) 0 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2911,4 +2911,251 @@ html[data-shape="lab"] .ac-dialog.table-viewer {
 }
 .lab-sessions__tab[data-active] .lab-sessions__rename {
   font-weight: 600;
+}
+
+/* The workspace's tree of QGs on Todas at rest (docs/adr/doug-0172-workspace-folders.md, design/contbot.pen screens
+   1, 4 and 5): rows of 32, each level 16 further in, the workspace's own head on the sidebar's edge. */
+.qg {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+}
+.qg__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qg__head--root + .qg__list {
+  margin-top: 2px;
+}
+.qg__folder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.qg__head,
+.qg__item,
+.qg__empty {
+  --qg-in: calc(var(--side-in) + var(--qg-depth, 0) * 16px);
+  position: relative;
+}
+.qg__head {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 8px;
+}
+.qg__toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0;
+  padding: 0 var(--side-in) 0 var(--qg-in);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+html:not([data-pointer]) .qg__toggle:focus-visible,
+html:not([data-pointer]) .qg__more:focus-visible,
+html:not([data-pointer]) .qg__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.qg__chevron {
+  flex: none;
+  color: var(--faint);
+  transition: transform 160ms ease;
+}
+.qg__head--root:not(:has(+ .qg__list)) .qg__chevron,
+.qg__folder:not([data-open]) > .qg__head .qg__chevron {
+  transform: rotate(-90deg);
+}
+.qg__color {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.qg__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.qg__count {
+  flex: none;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.qg__more {
+  /* Over the count, which steps aside while the pointer or the keys are on the head: the counts keep the sidebar's
+     right edge (ui-polish rule 71). */
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  opacity: 0;
+}
+.qg__head:is(:hover, :focus-within) > .qg__more,
+.qg__more[aria-expanded="true"] {
+  opacity: 1;
+}
+.qg__more:hover {
+  color: var(--ink);
+}
+.qg__head:has(> .qg__more):is(:hover, :focus-within) .qg__count {
+  visibility: hidden;
+}
+@media (hover: none) {
+  .qg__more {
+    opacity: 1;
+  }
+  .qg__head:has(> .qg__more) .qg__count {
+    visibility: hidden;
+  }
+}
+.qg__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 var(--side-in) 0 var(--qg-in);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.qg__row:hover,
+.qg__toggle:hover {
+  background: var(--lab-lens-hover-bg);
+}
+.qg__row[data-status="active"] {
+  background: var(--cb-primaria-suave, var(--lab-lens-bg));
+  color: var(--cb-primaria-forte, var(--ink));
+  font-weight: 600;
+}
+.qg__row[data-unread] .qg__row-name {
+  font-weight: 650;
+}
+.qg__face {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+.qg__hash {
+  color: var(--faint);
+}
+.qg__row:not([data-status="active"]):has(.qg__hash) {
+  color: var(--muted);
+}
+.qg__row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 16px;
+}
+.qg__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.qg__dot--calls {
+  background: var(--cb-erro, var(--danger));
+}
+.qg__empty {
+  padding: 6px 8px 6px calc(var(--qg-in) + 22px);
+  color: var(--faint);
+  font-size: 12px;
+}
+/* Moved by hand: what is held fades in place, a line shows where it lands between two, a plate when it goes into a
+   folder. */
+.qg [data-dragging] {
+  opacity: 0.4;
+}
+.qg__item[data-drop]::before,
+.qg__head[data-drop="before"]::before,
+.qg__head[data-drop="after"]::before {
+  content: "";
+  position: absolute;
+  left: var(--qg-in);
+  right: var(--side-in);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cb-primaria, var(--accent));
+  pointer-events: none;
+}
+.qg__item[data-drop="before"]::before,
+.qg__head[data-drop="before"]::before {
+  top: -2px;
+}
+.qg__item[data-drop="after"]::before,
+.qg__head[data-drop="after"]::before {
+  bottom: -2px;
+}
+.qg__head[data-drop="into"] {
+  background: var(--cb-primaria-suave, var(--lab-lens-bg));
+  box-shadow: inset 0 0 0 1px var(--cb-primaria, var(--accent));
+}
+.qg-dialog__colors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qg-dialog__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qg-dialog__swatch {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--cb-linha, var(--line));
+  border-radius: 50%;
+  cursor: pointer;
+}
+.qg-dialog__swatch--none {
+  background: linear-gradient(135deg, transparent 46%, var(--faint) 46%, var(--faint) 54%, transparent 54%);
+}
+.qg-dialog__swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ink);
 }

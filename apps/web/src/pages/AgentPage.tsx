@@ -48,6 +48,8 @@ import {
   EmptyState,
   Icon,
   type IconName,
+  MASCOT_NAMES,
+  type MascotShape,
   Menu,
   MenuItem,
   normalizeAppearance,
@@ -398,14 +400,17 @@ function AgentProfile({
 
   const g = agentGrammar(agent.name);
   const ownerFirst = agent.ownerUserId ? (dir.memberById.get(agent.ownerUserId)?.name.split(/\s+/)[0] ?? null) : null;
+  // ContBot: an agent shows as its mascot, so its form and color are what changed.
   const lookText = (l: Look) =>
-    [
-      ...(l.figure ? [t(`look.figures.${l.figure}`)] : l.shape ? [t(`look.shapes.${l.shape}`)] : []),
-      ...(l.material ? [t(`look.materials.${l.material}`)] : []),
-      t(`look.colors.${colorKey(l.color)}`),
-      t(`look.eyesNames.${l.eyes}`),
-      ...(l.accessory !== "none" ? [t(`look.accessories.${l.accessory}`)] : []),
-    ].join(" · ");
+    l.mascot
+      ? `${MASCOT_NAMES[l.mascot as MascotShape] ?? l.mascot} · ${l.mascotColor ?? ""}`
+      : [
+          ...(l.figure ? [t(`look.figures.${l.figure}`)] : l.shape ? [t(`look.shapes.${l.shape}`)] : []),
+          ...(l.material ? [t(`look.materials.${l.material}`)] : []),
+          t(`look.colors.${colorKey(l.color)}`),
+          t(`look.eyesNames.${l.eyes}`),
+          ...(l.accessory !== "none" ? [t(`look.accessories.${l.accessory}`)] : []),
+        ].join(" · ");
   const memberName = (id: string) =>
     id === NO_OWNER ? t("newAgent.noOwnerOption") : (dir.memberById.get(id)?.name ?? t("channel.unknownPerson"));
   const audienceText = (a: AgentAudience, owner: string) => {

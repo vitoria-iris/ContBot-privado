@@ -8,7 +8,7 @@
  *   (1024 for the shipped icon, 432, Android's largest, for the others, which the app-icons plugin copies as they are)
  *   and, for the others, the 192 icon of Android before 8; the picker's previews.
  * - Desktop: nothing here. Its build draws its own from the same drawing (apps/desktop/scripts/icons.ts).
- * - Web (apps/web/public/): favicon.ico, apple-touch-icon.png and icon-512.png, app-icons/<id>.ico/.png for the pick
+ * - Web (apps/web/public/): app-icons/<id>.ico/.png for the pick
  *   (the tab's icon and the picker's preview).
  * The icons a person makes are drawn when the app is built (scripts/made-icons.mjs), and the shipped icon's own files
  * (assets/images/icon*.png) by scripts/brand-assets.ts, from the same drawing.
@@ -47,9 +47,4 @@ for (const id of ids) {
   const favicon = ico([16, 32, 48].map((size) => ({ size, png: png(tab, size) })));
   write(`apps/web/public/app-icons/${id}.ico`, favicon);
   write(`apps/web/public/app-icons/${id}.png`, opaquePng(iconSvg(light), 160));
-  if (shipped) {
-    write("apps/web/public/favicon.ico", favicon);
-    write("apps/web/public/apple-touch-icon.png", opaquePng(iconSvg(light), 180));
-    write("apps/web/public/icon-512.png", opaquePng(iconSvg(light), 512));
-  }
 }

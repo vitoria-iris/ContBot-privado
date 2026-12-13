@@ -110,8 +110,8 @@ describe("the picture on an agent's card", () => {
     await go(seedState());
     const c = await openCard();
     // DougBot's bots wear the status dot too (online, busy, away, offline at a glance), on the face's corner.
-    expect(c.querySelector(".ac-avatar--bot > .ac-avatar__badge .ac-presence")).toBeTruthy();
-    expect(c.querySelector(".ac-avatar--bot[data-estado]")).toBeTruthy();
+    expect(c.querySelector(".ac-avatar--mascote > .ac-avatar__badge .ac-presence")).toBeTruthy();
+    expect(c.querySelector(".ac-avatar--mascote[data-state]")).toBeTruthy();
   });
 
   test("plain for who sees only its public card", async () => {

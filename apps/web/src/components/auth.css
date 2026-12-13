@@ -372,10 +372,10 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
     font-size: 19px;
   }
 }
-/* Narrower phones fit the language picker beside the logo's mark alone, as onboarding's top bar does. */
+/* Keep the full signature beside the language picker on narrow phones. */
 @media (max-width: 384px) {
-  .auth__logo .ac-logo > :not(.ac-logo__mark) {
-    display: none;
+  .auth__logo .ac-logo.db-assina {
+    font-size: 18px;
   }
 }
 

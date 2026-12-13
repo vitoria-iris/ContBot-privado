@@ -492,6 +492,15 @@ export const PhotoMoods = z
 
 export const AgentAppearance = z
   .object({
+    mascot: z
+      .enum(["arco-iris", "nuvem", "gota", "triangulo", "hexagono", "quadrado", "pentagono"])
+      .optional()
+      .openapi({ description: "ContBot's felt mascot: its form (design/mascotes)." }),
+    mascotColor: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .optional()
+      .openapi({ description: "The mascot's felt color, #rrggbb (the rainbow's body)." }),
     color: z.union([
       z.enum(["sky", "indigo", "violet", "rose", "amber", "green", "teal", "graphite"]),
       z

@@ -914,7 +914,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     await choose("ChatGPT");
     expect(dialog.textContent).toContain("O Codex ainda não está no MacBook.");
     await choose("Kimi Code");
-    expect(dialog.textContent).toContain("Atualize o DougBot no computador para usar a chave de um plano");
+    expect(dialog.textContent).toContain("Atualize o ContBot no computador para usar a chave de um plano");
     await click(within(dialog).getByRole("button", { name: "Usar uma chave de API agora" }));
     expect(payWith(dialog, "Com chave de API").getAttribute("aria-checked")).toBe("true");
   });
@@ -1040,7 +1040,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(calls(p.state, "machines.askTool")).toHaveLength(1);
     // An app too old to switch from afar: update it there. On a server, the command too, behind "Prefiro no Terminal".
     p = await panel({ os: "linux", mode: "system" }, "Servidor");
-    expect(p.dialog.textContent).toContain("Atualize o app do DougBot no Servidor para ligar daqui.");
+    expect(p.dialog.textContent).toContain("Atualize o app do ContBot no Servidor para ligar daqui.");
     expect(p.dialog.textContent).toContain("Prefiro no Terminal");
     expect(p.dialog.textContent).toContain("sudo dougbot-runner tools enable codex");
     expect(p.button("Ligar o Codex")).toBeNull();

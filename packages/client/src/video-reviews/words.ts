@@ -1,3 +1,5 @@
+import { brandWords } from "@dougbot/i18n/brand";
+
 /**
  * The video review screens' words (docs/adr/doug-0007-video-review.md), for the web and the phone alike. This feature
  * is this instance's own, so its words live beside it, in Portuguese and English: any other language reads English.
@@ -949,7 +951,10 @@ const ptBR: ReviewWords = {
 
 /** The words for a language tag (`pt-BR`, `en`…): Portuguese for any `pt`, English otherwise. */
 export const reviewWords = (language: string | undefined): ReviewWords =>
-  language?.toLowerCase().startsWith("pt") ? ptBR : en;
+  language?.toLowerCase().startsWith("pt") ? BRANDED.pt : BRANDED.en;
+
+/** The words with the product's name as this instance's (`brandWords`), made once. */
+const BRANDED = { en: brandWords(en), pt: brandWords(ptBR) };
 
 const VOICE_FAILURES = {
   "video_review.no_words": "voiceNoWords",

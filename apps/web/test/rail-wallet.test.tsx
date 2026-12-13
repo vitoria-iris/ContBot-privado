@@ -31,8 +31,8 @@ describe("the balance on the rail", () => {
     expect(link).toBeTruthy();
     expect(link?.querySelector(".lab-rail-wallet__coin")).toBeTruthy();
     expect(plain(link?.querySelector(".lab-rail-wallet__count")?.textContent)).toBe("1,2 mi");
-    expect(link?.getAttribute("aria-label")).toBe("Doug Wallet · 1.234.567 créditos");
-    expect(link?.dataset.railLabel).toBe("Doug Wallet · 1.234.567 créditos");
+    expect(link?.getAttribute("aria-label")).toBe("ContBot Wallet · 1.234.567 créditos");
+    expect(link?.dataset.railLabel).toBe("ContBot Wallet · 1.234.567 créditos");
     // Outside the pill, right before it.
     expect(link?.closest(".lab-rail__end")).toBeNull();
     expect(link?.nextElementSibling?.classList.contains("lab-rail__end")).toBe(true);
@@ -58,7 +58,7 @@ describe("the balance on the rail", () => {
     await settle(8);
     expect(balance()?.dataset.alert).toBe("low");
     expect(balance()?.getAttribute("aria-label")).toBe(
-      "Doug Wallet · 32 créditos · Os créditos estão acabando · Recarregar",
+      "ContBot Wallet · 32 créditos · Os créditos estão acabando · Recarregar",
     );
     expect(balance()?.getAttribute("href")).toBe(`/org/${ORG_ID}/wallet?add=1`);
     cleanup();
@@ -67,7 +67,7 @@ describe("the balance on the rail", () => {
     await renderApp(`/org/${ORG_ID}/home`, { api: reader });
     await settle(8);
     expect(balance()?.dataset.alert).toBe("empty");
-    expect(balance()?.getAttribute("aria-label")).toBe("Doug Wallet · 0 créditos · Os créditos acabaram");
+    expect(balance()?.getAttribute("aria-label")).toBe("ContBot Wallet · 0 créditos · Os créditos acabaram");
     expect(balance()?.getAttribute("href")).toBe(`/org/${ORG_ID}/wallet`);
     cleanup();
     const plenty = createFakeApi(lab());
@@ -104,8 +104,8 @@ describe("the balance on the rail", () => {
     await settle(4);
     const card = screen().getByRole("dialog", { name: "Uso das IAs" });
     const credits = card.querySelector(".lab-usage__credits");
-    expect(credits?.getAttribute("aria-label")).toBe("Doug Wallet");
-    expect(credits?.querySelector(".lab-usage__name")?.textContent).toBe("Doug Wallet");
+    expect(credits?.getAttribute("aria-label")).toBe("ContBot Wallet");
+    expect(credits?.querySelector(".lab-usage__name")?.textContent).toBe("ContBot Wallet");
     expect(credits?.querySelector(".lab-usage__value")?.textContent).toBe("24.380");
   });
 });

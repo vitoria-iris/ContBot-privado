@@ -24,7 +24,7 @@ import {
 import { geminiVoiceFor, houseVoiceFor, isLiveVoice, LIVE_VOICES, liveVoiceFor } from "@dougbot/providers/live-voice";
 import { isIdHandle } from "@dougbot/ui/names";
 import { cleanNeverAskReason, requireNeverAskReason } from "./ai-governance/never-ask";
-import { type AgentAppearance, type AppearanceInput, setAgentAppearance } from "./appearance";
+import { type AgentAppearance, type AppearanceInput, mascotFor, setAgentAppearance } from "./appearance";
 import { dropAgentRules } from "./approval-rules";
 import {
   ACCESS_COLUMNS,
@@ -412,6 +412,8 @@ export async function createAgent(
         .insert(agents)
         .values({
           ...values,
+          // ContBot's felt mascot from the first moment: a form picked from its handle, in that form's default color.
+          appearance: { color: "sky", eyes: "round", accessory: "none", ...mascotFor(values.handle) },
           ...brainAuto,
           ...(await approvalsLevelFields(tx, orgId, approvalsLevel)),
           // A CLI session from the start, where the server and the workspace say so (docs/adr/doug-0068 addendum).
@@ -448,7 +450,15 @@ export async function createAgent(
       let made = row;
       if (audience) made = await setAgentAudience(tx, actorId, orgId, made.id, audience, undefined, { checked: true });
       if (editors) made = await setAgentEditors(tx, actorId, orgId, made.id, editors, { checked: true });
-      if (appearance) made = await setAgentAppearance(tx, actorId, orgId, made.id, appearance, { checked: true });
+      if (appearance)
+        made = await setAgentAppearance(
+          tx,
+          actorId,
+          orgId,
+          made.id,
+          { ...mascotFor(values.handle), ...appearance },
+          { checked: true },
+        );
       // Every agent may read context, keep its own notes and use its computer; everything else is granted explicitly.
       await grantScopes(
         tx,

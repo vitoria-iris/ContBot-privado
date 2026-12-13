@@ -110,7 +110,7 @@ describe("the client facts: one command, link or file per app, with this server'
       mcpServers: { doug: { command: "npx", args: ["-y", "mcp-remote", url] } },
     });
     expect(starterPrompt(t, "@dev")).toBe(
-      "Use o DougBot para pedir a @dev um resumo do que está em andamento e espere a resposta.",
+      "Use o ContBot para pedir a @dev um resumo do que está em andamento e espere a resposta.",
     );
     expect(starterPrompt(t, null)).toContain("listar meus agentes");
   });
@@ -397,7 +397,7 @@ describe("Configurações › Apps de IA (ADR 0119)", () => {
   test("every guide has this workspace's address to copy and its way to sign in", async () => {
     await go();
     await click(section().getAllByRole("button", { name: "Conectar um app" })[0] as HTMLElement);
-    const SIGN_IN = "Entre com sua conta do DougBot na página que abrir.";
+    const SIGN_IN = "Entre com sua conta do ContBot na página que abrir.";
     const FIRST = "O app pede para você entrar na primeira vez que usar.";
     const TOKEN = "Crie um token pessoal e coloque no lugar de <token>.";
     // How each app signs in: OAuth through this server's page, or a personal token where the app documents no OAuth.

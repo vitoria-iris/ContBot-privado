@@ -1,0 +1,444 @@
+/*
+ * ContBot's look, over every sheet before it (apps/web/src/styles.css imports it last): the design system of
+ * design/contbot.pen. The palette lives in dougbot-tokens.css (`--cb-*`, and the kit's `--db-*` pointed at them); this
+ * sheet turns the glass layer (vidro.css, `--vd-*`) into the design's flat surfaces, draws the buttons as the design's
+ * "CB Botão" and sets the titles in Plus Jakarta Sans. `html[data-theme]` outranks the `[data-theme]` the older sheets
+ * use, so a value here wins without `!important`.
+ */
+
+/* ── The glass layer's tokens, flat: solid stages, one line for an edge, no sheen, no grain ── */
+html[data-theme] {
+  --vd-ground: var(--cb-trilho);
+  --vd-base: var(--cb-fundo);
+  --vd-ink: var(--cb-texto);
+  --vd-ink-2: var(--cb-texto-suave);
+  --vd-ink-3: var(--cb-texto-suave);
+  --vd-hair: var(--cb-linha);
+  --vd-accent: var(--cb-primaria);
+  --vd-glass: linear-gradient(var(--cb-fundo), var(--cb-fundo));
+  --vd-rim: linear-gradient(var(--cb-linha), var(--cb-linha));
+  --vd-shadow: none;
+  --vd-pill: var(--cb-elevado);
+  --vd-pill-shadow: inset 0 0 0 1px var(--cb-linha-forte);
+  --vd-chosen: var(--cb-primaria-suave);
+  --vd-green: var(--cb-primaria);
+  --vd-on-green: var(--cb-primaria-tinta);
+  --vd-green-shadow: none;
+  --vd-relief-out: 0 0 0 0 transparent;
+  --vd-relief-press: inset 0 0 0 0 transparent;
+  --vd-mine: var(--cb-primaria-suave);
+  --vd-on-mine: var(--cb-tinta);
+  --vd-card: var(--cb-elevado);
+  --vd-ground-art: linear-gradient(transparent, transparent);
+  --vd-grain: linear-gradient(transparent, transparent);
+  --vd-pane: var(--cb-fundo);
+  --vd-pane-sheen: linear-gradient(transparent, transparent);
+  --vd-edge: var(--cb-linha);
+  --vd-pane-shadow: none;
+  --vd-chip: var(--cb-elevado);
+  --vd-chip-shadow: inset 0 0 0 1px var(--cb-linha);
+  --vd-float-fill: var(--cb-elevado);
+  --vd-stage-todo: var(--cb-icone);
+  --vd-stage-doing: var(--cb-m-azul);
+  --vd-stage-approval: var(--cb-alerta);
+  --vd-stage-adjusting: var(--cb-m-roxo);
+  --vd-stage-approved: var(--cb-primaria);
+  --vd-stage-scheduled: var(--cb-m-agua);
+  --vd-stage-posted: var(--cb-sucesso);
+
+  /* The kit's names the design gives a place: the sidebar on the soft surface, the chosen row in the teal's tint. */
+  --side: var(--cb-superficie);
+  --side-hover: color-mix(in srgb, var(--cb-tinta) 5%, transparent);
+  --side-chosen: var(--cb-primaria-suave);
+  --side-active: var(--cb-primaria-suave);
+  --dg-glow: transparent;
+  --dg-edge: inset 0 0 0 1px var(--cb-linha);
+  --dg-glass-bg: var(--cb-fundo);
+  --dg-glass-card: var(--cb-elevado);
+  --dg-pill: var(--cb-elevado);
+  --dg-pill-hover: var(--cb-elevado-2);
+  --dg-lime-chosen: var(--cb-primaria-suave);
+  --focus-color: var(--cb-primaria);
+}
+/* Panes that carried their own glass. */
+html[data-theme] :is(.ac-composer, .sidebar, .shell__main, .vd-card) {
+  --vd-pane: var(--cb-fundo);
+  --vd-edge: var(--cb-linha);
+  --vd-composer-shadow: none;
+}
+html[data-theme] .sidebar {
+  --vd-pane: var(--cb-superficie);
+}
+html[data-theme] body {
+  background: var(--cb-trilho);
+}
+
+/* ── Type: Plus Jakarta Sans for titles and names, Inter for words (design: `cb-fonte-titulo`, `cb-fonte-texto`) ── */
+html:root[data-theme] {
+  --font-sans: var(--cb-fonte-texto);
+  --font-display: var(--cb-fonte-titulo);
+  --font-display-weight: 700;
+}
+html[data-theme] :is(.ac-pagehead__title, .ac-dialog__title, .channel__title, .sidebar__org-name, .auth h1, .auth h2) {
+  font-family: var(--cb-fonte-titulo);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cb-tinta);
+}
+
+/* ── Buttons: the design's "CB Botão" (primário, secundário, contorno, fantasma, perigo; md 36 and sm 30) ── */
+html[data-theme] .ac-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--cb-r-m);
+  font-family: var(--cb-fonte-texto);
+  font-size: 14px;
+  font-weight: 600;
+  filter: none;
+}
+html[data-theme] .ac-btn.ac-btn--sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+html[data-theme] .ac-btn.ac-btn--icon {
+  width: 36px;
+  padding: 0;
+}
+html[data-theme] .ac-btn.ac-btn--sm.ac-btn--icon {
+  width: 30px;
+}
+/* Contorno: the plain button (no variant), and `outline`. */
+html[data-theme]
+.ac-btn:not(
+  .ac-btn--primary,
+  .ac-btn--secondary,
+  .ac-btn--danger,
+  .ac-btn--ghost,
+  .ac-btn--link,
+  .ac-btn--icon,
+  .ac-btn--glyph
+) {
+  background: var(--cb-fundo);
+  border: 1px solid var(--cb-linha-forte);
+  color: var(--cb-tinta);
+  box-shadow: none;
+}
+html[data-theme]
+  .ac-btn:not(
+    .ac-btn--primary,
+    .ac-btn--secondary,
+    .ac-btn--danger,
+    .ac-btn--ghost,
+    .ac-btn--link,
+    .ac-btn--icon,
+    .ac-btn--glyph
+  ):hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--cb-superficie);
+}
+/* Primário. */
+html[data-theme] .ac-btn.ac-btn--primary {
+  background: var(--cb-primaria);
+  border: 1px solid transparent;
+  color: var(--cb-primaria-tinta);
+  box-shadow: none;
+  font-weight: 600;
+}
+html[data-theme] .ac-btn.ac-btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--cb-primaria-forte);
+  filter: none;
+}
+html[data-theme="dark"] .ac-btn.ac-btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--cb-primaria) 82%, white);
+}
+/* Secundário. */
+html[data-theme] .ac-btn.ac-btn--secondary {
+  background: var(--cb-primaria-suave);
+  border: 1px solid transparent;
+  color: var(--cb-primaria);
+  box-shadow: none;
+}
+html[data-theme] .ac-btn.ac-btn--secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--cb-primaria) 18%, var(--cb-primaria-suave));
+}
+/* Fantasma. */
+html[data-theme] .ac-btn.ac-btn--ghost:not(.ac-btn--icon, .ac-btn--glyph) {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--cb-primaria);
+  box-shadow: none;
+}
+html[data-theme] .ac-btn.ac-btn--ghost:not(.ac-btn--icon, .ac-btn--glyph):hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--cb-primaria-suave);
+}
+/* Perigo. */
+html[data-theme] .ac-btn.ac-btn--danger:not(.ac-btn--ghost) {
+  background: var(--cb-erro);
+  border: 1px solid transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+html[data-theme] .ac-btn.ac-btn--danger:not(.ac-btn--ghost):hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--cb-erro) 88%, black);
+}
+html[data-theme] .ac-btn.ac-btn--ghost.ac-btn--danger {
+  color: var(--cb-erro);
+}
+/* The agent's button: contorno, with the teal on its mark. */
+html[data-theme] .ac-btn.ac-btn--agent .ac-icon {
+  color: var(--cb-primaria);
+}
+/* Off: the same button, faded; never a lit teal that reads as ready. */
+html[data-theme] .ac-btn:is(:disabled, [aria-disabled="true"]):not(.ac-btn--loading) {
+  opacity: 0.5;
+  box-shadow: none;
+}
+html[data-theme] .ac-btn:focus-visible {
+  outline: 2px solid var(--cb-primaria);
+  outline-offset: 2px;
+}
+
+/* ── Links and chosen things in the teal ── */
+html[data-theme] :is(.ac-link--action, .ac-tab[data-state="active"], .ac-tab[aria-selected="true"]) {
+  color: var(--cb-primaria);
+}
+
+/* ── The felt mascot (`Mascote`): color cut by the texture, the texture multiplied over it, the details on top ── */
+.cb-mascote {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  isolation: isolate;
+  vertical-align: middle;
+  line-height: 0;
+}
+.cb-mascote__peca {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.cb-mascote__cor,
+.cb-mascote__camada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cb-mascote__cor {
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-mode: alpha;
+}
+.cb-mascote__camada {
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.cb-mascote__textura {
+  mix-blend-mode: multiply;
+}
+/* A chosen color: the texture's light gray felt (about #dedede) darkens it by multiply; 1.15 brings it back. Only the
+   tinted pieces, never the eyes on top. */
+.cb-mascote--tingido > .cb-mascote__peca {
+  filter: brightness(1.15);
+}
+
+/* An agent's avatar is its mascot: no tile, no plate, no ring; the felt fills the avatar's box. */
+html[data-theme] .ac-avatar.ac-avatar--mascote {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  outline: 0;
+}
+html[data-theme] .ac-avatar.ac-avatar--mascote::before,
+html[data-theme] .ac-avatar.ac-avatar--mascote::after {
+  content: none;
+}
+html[data-theme] .ac-avatar.ac-avatar--mascote > .cb-mascote {
+  position: absolute;
+  inset: 0;
+}
+
+/* ContBot: the mascot picker on an agent's settings (design/contbot.pen). */
+.cb-mpick {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid var(--cb-linha);
+  border-radius: var(--cb-r-g, 14px);
+  background: var(--cb-superficie);
+}
+.cb-mpick__preview {
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 136px;
+  border-radius: var(--cb-r-g, 14px);
+  background: var(--cb-fundo);
+  border: 1px solid var(--cb-linha);
+}
+.cb-mpick__controls {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.cb-mpick__head {
+  display: grid;
+  gap: 2px;
+}
+.cb-mpick__hint {
+  font-size: 12px;
+  color: var(--cb-texto-suave);
+}
+.cb-mpick__group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.cb-mpick__legend {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cb-texto);
+  padding: 0;
+  margin-bottom: 6px;
+}
+.cb-mpick__forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cb-mpick__form {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 68px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--cb-linha);
+  border-radius: var(--cb-r-m, 10px);
+  background: var(--cb-fundo);
+  color: var(--cb-texto-suave);
+  cursor: pointer;
+}
+.cb-mpick__form:hover {
+  border-color: var(--cb-linha-forte);
+}
+.cb-mpick__form[aria-pressed="true"] {
+  border-color: var(--cb-primaria);
+  background: var(--cb-primaria-suave);
+  color: var(--cb-tinta);
+  box-shadow: 0 0 0 1px var(--cb-primaria);
+}
+.cb-mpick__form-name {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.cb-mpick__dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cb-mpick__dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--cb-fundo);
+  box-shadow: 0 0 0 1px var(--cb-linha-forte);
+  cursor: pointer;
+  padding: 0;
+}
+.cb-mpick__dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--cb-primaria);
+}
+.cb-mpick__reset {
+  margin-left: 4px;
+}
+.cb-mpick__custom {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.cb-mpick__custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cb-mpick__swatch {
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--cb-linha-forte);
+  border-radius: var(--cb-r-m, 10px);
+  background: var(--cb-fundo);
+  cursor: pointer;
+}
+.cb-mpick__hex {
+  width: 120px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: lowercase;
+}
+@media (max-width: 560px) {
+  .cb-mpick {
+    grid-template-columns: 1fr;
+  }
+  .cb-mpick__preview {
+    justify-self: center;
+  }
+}
+
+/* The lab shell's own tokens (apps/web/src/lab.css): the lime key and the lime bubble become the design's teal, the
+   ground loses its lime glow. Same selector shape as lab.css with one more element, so these win. */
+html[data-shape="lab"] body [data-theme],
+html[data-shape="lab"][data-theme] body {
+  --lab-lime-bg: linear-gradient(var(--cb-primaria), var(--cb-primaria));
+  --lab-lime-ink: var(--cb-primaria-tinta);
+  --lab-lime-shadow: none;
+  --lab-mine: var(--cb-primaria-suave);
+  --lab-mine-glass: linear-gradient(var(--cb-primaria-suave), var(--cb-primaria-suave));
+  --lab-mine-rim: transparent;
+  --lab-mine-spec: transparent;
+  --lab-mine-border-top: transparent;
+  --lab-mine-border-left: transparent;
+  --lab-mine-border-right: transparent;
+  --lab-mine-border-bottom: transparent;
+  --lab-ground-art: linear-gradient(transparent, transparent);
+  --lab-ground: var(--cb-trilho);
+}
+html[data-theme] .vd-voice,
+html[data-theme] .ac-btn.ac-btn--primary {
+  background: var(--cb-primaria);
+  color: var(--cb-primaria-tinta);
+  box-shadow: none;
+}
+html[data-theme] .vd-voice:hover,
+html[data-theme] .ac-btn.ac-btn--primary:hover:not(:disabled) {
+  background: var(--cb-primaria-forte);
+}
+
+/* Horizontal signature in design/contbot.pen, relative to its 72-unit wordmark. */
+.ac-logo.db-assina {
+  gap: 0.25em;
+  font: 800 var(--t, 22px) / 1 var(--cb-fonte-titulo);
+  letter-spacing: -0.035em;
+}
+html[data-theme="light"] .ac-logo.db-assina {
+  color: #0b3b3c;
+}
+.ac-logo.db-assina > .ac-logo__mark {
+  width: calc(100em / 72);
+  height: calc(84em / 72);
+}
+.ac-logo__mark > .db-logo {
+  border-radius: 0;
+}

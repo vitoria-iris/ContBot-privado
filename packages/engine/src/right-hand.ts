@@ -3,6 +3,7 @@ import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schem
 import { serverText } from "@dougbot/i18n";
 import { appLocale } from "@dougbot/i18n/locale";
 import { AUTO_MODEL } from "@dougbot/providers";
+import { MASCOT_DEFAULT_COLORS } from "@dougbot/tokens/look";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
@@ -42,8 +43,8 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
-  // DougBot: the right hand is the Doug, the team's chief (drawn by code as the Doug, apps/web's DougBot identity).
-  name: "Doug",
+  // ContBot: the right hand carries the product's name (its handle stays `doug`, an identifier other code reads).
+  name: "ContBot",
   handle: "doug",
   model: AUTO_MODEL,
   appearance: { color: "teal", eyes: "happy", accessory: "headset" },
@@ -147,7 +148,12 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
       model: RIGHT_HAND_DEFAULTS.model,
       brainModel: AUTO_MODEL,
       brainEffort: AUTO_MODEL,
-      appearance: { ...RIGHT_HAND_DEFAULTS.appearance },
+      // ContBot: the right hand is the rainbow mascot, in its body's default color (design/mascotes).
+      appearance: {
+        ...RIGHT_HAND_DEFAULTS.appearance,
+        mascot: "arco-iris",
+        mascotColor: MASCOT_DEFAULT_COLORS["arco-iris"],
+      },
       approvalsLevel,
       // A workspace with no agent yet opens on its first-run checklist (ADR 0155 §6).
       ...(other ? {} : { setup: FIRST_RUN_SETUP }),

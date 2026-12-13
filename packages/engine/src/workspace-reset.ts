@@ -340,6 +340,9 @@ export const RESET_ERASES = [
   // The workspace's boards, Quadros (docs/adr/doug-0050-boards.md) and internal CRM (docs/adr/doug-0088-flexible-crm-boards.md):
   // children first, then boards, then contacts and companies.
   "kanban_card_activity",
+  // The workspace's folders, QGs (docs/adr/doug-0172-workspace-folders.md): what they hold, then the folders.
+  "workspace_folder_items",
+  "workspace_folders",
   "kanban_cards",
   "kanban_lists",
   "kanban_boards",

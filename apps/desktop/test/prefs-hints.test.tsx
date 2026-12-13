@@ -156,23 +156,23 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
       },
     ));
 
-  test("Servers: what the usage switch sends and that changing it restarts DougBot sit behind its ⓘ", () =>
+  test("Servers: what the usage switch sends and that changing it restarts ContBot sit behind its ⓘ", () =>
     pane(
       "here",
       <Servers />,
       (el) =>
-        row(el, "Send anonymous usage statistics to DougBot") &&
+        row(el, "Send anonymous usage statistics to ContBot") &&
         row(el, "Reach it from your phone and teammates")?.line === null,
       (el) => {
-        expect(row(el, "Send anonymous usage statistics to DougBot")).toEqual({
-          title: "Send anonymous usage statistics to DougBot",
-          hint: "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. Changing it restarts DougBot for a moment.",
+        expect(row(el, "Send anonymous usage statistics to ContBot")).toEqual({
+          title: "Send anonymous usage statistics to ContBot",
+          hint: "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. Changing it restarts ContBot for a moment.",
           switch:
-            "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. Changing it restarts DougBot for a moment.",
+            "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. Changing it restarts ContBot for a moment.",
           line: null,
         });
         expect(el.textContent).not.toContain("nothing is sent");
-        expect(el.querySelector(".dk-phead .dk-lead")?.textContent).toBe("Where this app opens DougBot.");
+        expect(el.querySelector(".dk-phead .dk-lead")?.textContent).toBe("Where this app opens ContBot.");
       },
     ));
 
@@ -259,7 +259,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         await act(async () => eraseButton(el)?.click());
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-        expect(dialog.textContent).toContain("Erase DougBot on this Mac?");
+        expect(dialog.textContent).toContain("Erase ContBot on this Mac?");
         // Its date never breaks at a hyphen (U+2011).
         expect(dialog.textContent).toContain("~/DougBot erased 2026\u201111\u201114");
         expect([...dialog.querySelectorAll("button")].map((b) => b.textContent).filter(Boolean)).toEqual([
@@ -273,7 +273,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
         expect(document.querySelector('[role="dialog"]')).toBe(dialog);
         await until(() => !eraseButton(el) && !document.querySelector('[role="dialog"]'));
-        expect(el.textContent).not.toContain("DougBot on this Mac");
+        expect(el.textContent).not.toContain("ContBot on this Mac");
         expect(document.querySelector(".dk-toast")?.textContent).toContain(
           "Erased. Its old data is in ~/DougBot erased 2026-11-14.",
         );
@@ -333,7 +333,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         await until(() => dialog.querySelector('[role="alert"]'));
         expectFailureInDialog(
           dialog,
-          "Another DougBot server is using its folder, so nothing was erased. Stop that server, then try again.",
+          "Another ContBot server is using its folder, so nothing was erased. Stop that server, then try again.",
         );
         await act(async () => buttonIn(dialog, "Erase it")?.click());
         await until(() => !document.querySelector('[role="dialog"]'));
@@ -416,7 +416,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
           },
           {
             title: "Commands",
-            hint: "Tests, builds and other Terminal commands. Each one shows in Activity. Commands run as you. They can read anything you can on this Mac, DougBot's database and keys included. Turn them on only for workspaces you trust with all of it.",
+            hint: "Tests, builds and other Terminal commands. Each one shows in Activity. Commands run as you. They can read anything you can on this Mac, ContBot's database and keys included. Turn them on only for workspaces you trust with all of it.",
           },
           {
             title: "Browser",
@@ -512,7 +512,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
         expect(dialog.textContent).toContain("Turn on Commands for Horizonte?");
-        expect(dialog.textContent).toContain("DougBot's database and keys included");
+        expect(dialog.textContent).toContain("ContBot's database and keys included");
         const turnOn = [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Turn on");
         await act(async () => turnOn?.click());
         await until(() => switchOf("Horizonte").getAttribute("aria-checked") === "true");
@@ -886,8 +886,8 @@ describe("Preferences › General: Compatibility mode (Linux)", () => {
         await act(async () => buttonIn(toast() as HTMLElement, "Try the graphics card again")?.click());
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]')?.textContent;
-        expect(dialog).toContain("Reopen DougBot?");
-        expect(dialog).toContain("DougBot stops on this computer: nobody can use it");
+        expect(dialog).toContain("Reopen ContBot?");
+        expect(dialog).toContain("ContBot stops on this computer: nobody can use it");
         expect(reopened).toBe(0);
       },
       {
@@ -919,7 +919,7 @@ describe("Preferences › General: Compatibility mode (Linux)", () => {
         await act(async () => buttonIn(toast() as HTMLElement, "Reopen now")?.click());
         await until(() => document.querySelector('[role="dialog"]'));
         const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-        expect(dialog.textContent).toContain("Reopen DougBot?");
+        expect(dialog.textContent).toContain("Reopen ContBot?");
         expect(dialog.textContent).toContain("Agents can't use this computer until the app opens again.");
         expect(reopened).toBe(0);
         await act(async () => buttonIn(dialog, "Reopen now")?.click());

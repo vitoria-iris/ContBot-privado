@@ -1,3 +1,4 @@
+import { mascotOf } from "@dougbot/tokens/look";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -29,6 +30,7 @@ import { BotFace } from "./BotFace";
 import { BotPortrait } from "./BotPortrait";
 import { reduced } from "./canvas-kit";
 import { DougLogoImage } from "./Logo";
+import { Mascote } from "./Mascote";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
 
 /*
@@ -319,7 +321,76 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
  * photo shows it cut to its bot's shape. With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
  * agent engine instead.
  */
-export function Avatar({
+export function Avatar(props: AvatarProps & { ref?: Ref<HTMLSpanElement> }) {
+  // ContBot: every agent is its felt mascot (design/mascotes), in the form and color saved in its look.
+  return props.kind === "agent" ? <MascotAvatar {...props} /> : <DrawnAvatar {...props} />;
+}
+
+/**
+ * An agent as ContBot's felt mascot: its form and color from its look (`appearance.mascot`, `mascotColor`), the
+ * defaults where it has none yet (the rainbow for the right hand). The avatar's box, sizes and presence badge stay the
+ * kit's; the mascot fills the box.
+ */
+function MascotAvatar({
+  name,
+  size = "md",
+  appearance,
+  presence,
+  presenceLabel,
+  labelled,
+  who,
+  state,
+  running,
+  className,
+  style,
+  ref,
+  kind: _kind,
+  initials: _initials,
+  imageUrl: _imageUrl,
+  imageMoods: _imageMoods,
+  expression: _expression,
+  reactionKey: _reactionKey,
+  framed: _framed,
+  estado: _estado,
+  parado: _parado,
+  logo: _logo,
+  ...rest
+}: AvatarProps & { ref?: Ref<HTMLSpanElement> }) {
+  const a11y = labelled ? ({ role: "img", "aria-label": name } as const) : ({ "aria-hidden": true } as const);
+  const mood: AgentState = state ?? (running ? "thinking" : "idle");
+  const seed = who?.handle || who?.name || name;
+  const { shape, color } = mascotOf(appearance, seed, who?.builtin === "right_hand");
+  return (
+    <span
+      className={cx(
+        "ac-avatar",
+        "ac-avatar--agent",
+        "ac-avatar--mascote",
+        mood !== "idle" && `ac-avatar--${mood}`,
+        size !== "md" && `ac-avatar--${size}`,
+        mood !== "idle" && mood !== "waiting" && mood !== "sleeping" && "ac-avatar--running",
+        className,
+      )}
+      {...a11y}
+      ref={ref}
+      data-kind="agent"
+      data-state={mood}
+      data-accessory={appearance?.accessory && appearance.accessory !== "none" ? appearance.accessory : undefined}
+      data-eyes={appearance?.eyes && appearance.eyes !== "round" ? appearance.eyes : undefined}
+      style={style}
+      {...rest}
+    >
+      <Mascote forma={shape} cor={color} tamanho="fill" medida={GUESS[size]} />
+      {presence && (
+        <span className="ac-avatar__badge" title={presenceLabel}>
+          <PresenceBadge presence={presence} size={size === "lg" || size === "xl" ? "lg" : "sm"} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+function DrawnAvatar({
   kind = "person",
   name,
   initials,

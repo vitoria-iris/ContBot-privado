@@ -117,7 +117,7 @@ describe("the landing and its waiting list", () => {
       expect(screen().getByRole("link", { name: "Implementar na minha empresa" }).getAttribute("href")).toBe("#lista");
       expect(screen().queryByRole("link", { name: /Instalar grátis/ })).toBeNull();
       expect(screen().getByRole("link", { name: "Instalar" }).getAttribute("href")).toBe("#instalar");
-      for (const link of screen().getAllByRole("link", { name: "DougBot no GitHub (abre em outra aba)" })) {
+      for (const link of screen().getAllByRole("link", { name: "ContBot no GitHub (abre em outra aba)" })) {
         expect(link.getAttribute("href")).toBe("https://github.com/DougBotAPP/DougBot");
         expect(link.getAttribute("target")).toBe("_blank");
       }

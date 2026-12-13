@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="clip-body-gestor-codigo">
+      <path d="M 512 102 A 410 410 0 1 1 511.9 102 Z"/>
+    </clipPath>
+    <radialGradient id="top-hi-gestor-codigo" cx="34%" cy="22%" r="64%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bot-shade-gestor-codigo" x1="50%" y1="45%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#0B2426" stop-opacity="0"/>
+      <stop offset="68%" stop-color="#0B2426" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0B2426" stop-opacity="0.28"/>
+    </linearGradient>
+  </defs>
+  <path id="corpo" d="M 512 102 A 410 410 0 1 1 511.9 102 Z" fill="#2B3238"/>
+  <g id="detalhes">
+    <g clip-path="url(#clip-body-gestor-codigo)">
+      <rect x="0" y="0" width="1024" height="1024" fill="url(#top-hi-gestor-codigo)"/>
+      <rect x="0" y="0" width="1024" height="1024" fill="url(#bot-shade-gestor-codigo)"/>
+      <path d="M 512 102 A 410 410 0 1 1 511.9 102 Z" fill="none" stroke="rgba(182,232,235,0.48)" stroke-width="22"/>
+      <path d="M 512 102 A 410 410 0 1 1 511.9 102 Z" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="8"/>
+    </g>
+    <ellipse cx="396.0" cy="519.0" rx="65.0" ry="89.0" fill="rgba(11,59,60,0.14)"/>
+    <ellipse cx="396.0" cy="512.0" rx="60.0" ry="84.0" fill="#FFFFFF" stroke="rgba(11,59,60,0.18)" stroke-width="6"/>
+    <ellipse cx="396.0" cy="515.4" rx="36.0" ry="53.8" fill="#0B2426"/>
+    <ellipse cx="383.8" cy="495.9" rx="10.8" ry="13.4" transform="rotate(-18 383.8 495.9)" fill="#FFFFFF"/>
+    <circle cx="406.1" cy="530.3" r="4.3" fill="rgba(255,255,255,0.45)"/>
+    <ellipse cx="628.0" cy="519.0" rx="65.0" ry="89.0" fill="rgba(11,59,60,0.14)"/>
+    <ellipse cx="628.0" cy="512.0" rx="60.0" ry="84.0" fill="#FFFFFF" stroke="rgba(11,59,60,0.18)" stroke-width="6"/>
+    <ellipse cx="628.0" cy="515.4" rx="36.0" ry="53.8" fill="#0B2426"/>
+    <ellipse cx="615.8" cy="495.9" rx="10.8" ry="13.4" transform="rotate(-18 615.8 495.9)" fill="#FFFFFF"/>
+    <circle cx="638.1" cy="530.3" r="4.3" fill="rgba(255,255,255,0.45)"/>
+  </g>
+</svg>

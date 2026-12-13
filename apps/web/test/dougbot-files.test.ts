@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dougBoot, dougFavicon, dougOutageIcon, dougOutageMark } from "../../../packages/ui/src/brand/dougbot-files";
+import {
+  contbotSymbol,
+  dougBoot,
+  dougFavicon,
+  dougOutageIcon,
+  dougOutageMark,
+} from "../../../packages/ui/src/brand/dougbot-files";
 
 // The places that can't run the identity's code are written from it (packages/ui/scripts/dougbot-files.ts):
 // a new dougbot-avatar.js shows up here until they are written again. No image files: the mark is SVG from code.
@@ -9,16 +15,19 @@ const web = join(import.meta.dir, "..");
 const read = (p: string) => readFileSync(join(web, p), "utf8").replace(/\r\n/g, "\n");
 
 describe("DougBot's files", () => {
-  test("the tab's icon is the Doug close up, as the code draws it", () => {
+  test("the small symbol has two arcs and the full one has three", () => {
     expect(read("public/favicon.svg")).toBe(dougFavicon());
+    expect(read("public/contbot.svg")).toBe(contbotSymbol());
+    expect(dougFavicon()).not.toContain("#f5c047");
+    expect(contbotSymbol()).toContain("#f5c047");
+    expect(read("index.html")).toContain('rel="icon" href="/favicon.svg"');
   });
-  test("the boot screen draws the Doug inline, as the code draws him, and no image", () => {
+  test("the boot screen shows ContBot's symbol beside its name, as the code writes it", () => {
     const html = read("index.html");
     expect(html).toContain(`<!-- dougbot:boot -->${dougBoot()}<!-- /dougbot:boot -->`);
-    expect(html).not.toMatch(/<img[^>]+doug/);
-    expect(html).toContain("<title>DougBot</title>");
+    expect(html).toContain("<title>ContBot</title>");
   });
-  test("the page shown while the server is away carries the Doug in its tab and asleep in its middle", () => {
+  test("the page shown while the server is away carries both ContBot symbols", () => {
     const html = read("public/unavailable.html");
     expect(html).toContain(dougOutageIcon());
     expect(html).toContain(dougOutageMark());
