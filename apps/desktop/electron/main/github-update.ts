@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { buildNumber, CLONE_FOLDERS, versionLabel } from "../shared/contbot-version";
 import { api } from "./api";
 import { backupFromWindow, folder } from "./local-server";
 import { stopChildrenBeforeUpdate } from "./updater";
@@ -32,10 +33,8 @@ export async function githubUpdate(): Promise<boolean> {
   const { app, dialog } = api();
   const inform = (message: string, detail?: string) => dialog.showMessageBox({ message, detail, buttons: ["OK"] });
   // The local clone the update fetches into and builds from: the first of these that is a git checkout.
-  const cwd =
-    [join(homedir(), "orca", "ContBot"), join(homedir(), "t3code", "ContBot")].find((dir) =>
-      existsSync(join(dir, ".git")),
-    ) ?? join(homedir(), "orca", "ContBot");
+  const clones = CLONE_FOLDERS.map((parts) => join(homedir(), ...parts));
+  const cwd = clones.find((dir) => existsSync(join(dir, ".git"))) ?? (clones[0] as string);
   let scratch: string | undefined;
   let stage: string | undefined;
   let failure = "Confira a conexão e o acesso ao GitHub privado.";
@@ -47,11 +46,24 @@ export async function githubUpdate(): Promise<boolean> {
     const current = await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
     const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
     if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(current)) throw new Error();
+    await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
+    // "0.8.26 (13566)": the app's version at that revision and its commit count on main.
+    const builds = new Map<string, number>();
+    const buildOf = async (rev: string) => {
+      const build = buildNumber(await git("rev-list", "--count", rev));
+      if (build === null) throw new Error();
+      builds.set(rev, build);
+      return build;
+    };
+    const labelOf = async (rev: string) => {
+      const pkg = JSON.parse(await git("show", `${rev}:apps/desktop/package.json`)) as { version?: unknown };
+      if (typeof pkg.version !== "string") throw new Error();
+      return versionLabel(pkg.version, await buildOf(rev));
+    };
     if (current === sha) {
-      await inform("Seu ContBot já está atualizado.");
+      await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
       return true;
     }
-    await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
     const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
     failure = "A main ainda não contém uma versão compatível do ContBot. Seu app foi mantido.";
     if (!compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) throw new Error();
@@ -62,9 +74,11 @@ export async function githubUpdate(): Promise<boolean> {
       return false;
     }
     const changes = await git("log", "-6", "--format=%s", `${current}..${sha}`);
+    const from = await labelOf(current);
+    const to = await labelOf(sha);
     const answer = await dialog.showMessageBox({
       message: "Atualizar o ContBot pela main do GitHub?",
-      detail: `${current.slice(0, 10)} → ${sha.slice(0, 10)}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
+      detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
       buttons: ["Cancelar", "Atualizar"],
       cancelId: 0,
       defaultId: 0,
@@ -79,7 +93,7 @@ export async function githubUpdate(): Promise<boolean> {
     await command("bun", ["--no-env-file", "install", "--frozen-lockfile"], scratch);
     await command(
       "bun",
-      ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha],
+      ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha, "--build", String(builds.get(sha))],
       join(scratch, "apps/desktop"),
     );
     const built = join(scratch, "apps/desktop/release/mac-arm64/ContBot.app");

@@ -11,6 +11,7 @@ import { BRAND_NAME } from "@dougbot/i18n/brand";
  * menus as Electron's templates; what a choice does is `menu-actions.ts`, which the entry hands to `setChooser`.
  */
 import type { MenuItemConstructorOptions } from "electron";
+import { versionParts } from "../shared/contbot-version";
 import { api, inElectron } from "./api";
 import { isHere, phase } from "./local-server";
 import { currentServerWindow, openServerOrigins } from "./main-ref";
@@ -372,9 +373,12 @@ export function rebuild(): void {
   if (!isMac() || !inElectron()) return;
   if (Object.keys(labelsNow).length === 0) return; // the popover hasn't sent them yet
   const { Menu, app } = api();
+  // "Versão 0.8.26 (13566)": the Mac draws the build in parentheses after the version (electron/shared/contbot-version.ts).
+  const { base, build } = versionParts(app.getVersion());
   app.setAboutPanelOptions({
     applicationName: app.getName(),
-    applicationVersion: app.getVersion(),
+    applicationVersion: base,
+    ...(build === null ? {} : { version: String(build) }),
     // The license's required attribution (NOTICE, AGPL-3.0 section 7(b)); never removed.
     copyright:
       "ContBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)\nBased on agentes.chat by Codari Global, LLC\nCopyright © 2026 Codari Global, LLC and contributors\nAGPL-3.0-only, with no warranty",

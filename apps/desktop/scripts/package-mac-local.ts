@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_BROWSER_SHA256, agentBrowserUrl } from "../../../packages/adapters/src/machine-protocol";
+import { buildNumber, CLONE_FOLDERS, contbotVersion } from "../electron/shared/contbot-version";
 import pkg from "../package.json";
 
 if (process.platform !== "darwin" || process.arch !== "arm64") throw new Error("Use um Mac Apple Silicon.");
@@ -18,6 +20,25 @@ const run = (cmd: string[], cwd = desktop) => {
   if (result.exitCode !== 0) throw new Error(`${cmd[0]} falhou`);
 };
 const bun = [process.execPath, "--no-env-file"];
+// Read first, so a build that would end unnumbered stops before the long part.
+const revision = process.argv.includes("--revision")
+  ? (process.argv[process.argv.indexOf("--revision") + 1] ?? "")
+  : Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: root }).stdout.toString().trim();
+if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Revisão desconhecida");
+// The build's number: the revision's commit count on main (electron/shared/contbot-version.ts). The GitHub update
+// passes it (its snapshot has no git history); otherwise it is counted here, or in the local clone.
+const counted = () => {
+  for (const dir of [root, ...CLONE_FOLDERS.map((parts) => join(homedir(), ...parts))]) {
+    const out = Bun.spawnSync(["git", "rev-list", "--count", revision], { cwd: dir, stderr: "ignore" });
+    const n = out.exitCode === 0 ? buildNumber(out.stdout.toString()) : null;
+    if (n !== null) return n;
+  }
+  return null;
+};
+const build = process.argv.includes("--build")
+  ? buildNumber(process.argv[process.argv.indexOf("--build") + 1] ?? "")
+  : counted();
+if (!build) throw new Error("Número da versão desconhecido");
 const bins = join(desktop, "resources/binaries");
 mkdirSync(bins, { recursive: true });
 if (!process.argv.includes("--reuse-resources")) {
@@ -63,6 +84,7 @@ run(["node_modules/.bin/electron-vite", "build"]);
 run([...bun, "scripts/verify-preload.ts"]);
 // Keep Apple's release signing settings untouched. Only this generated config is ad hoc.
 const config = Bun.YAML.parse(readFileSync("electron-builder.yml", "utf8")) as {
+  buildVersion?: string;
   mac: { extendInfo: Record<string, string> };
   dmg: { sign: boolean };
   extraMetadata: { version: string };
@@ -74,13 +96,11 @@ Object.assign(config.mac, {
   target: [{ target: "dmg", arch: ["arm64"] }],
 });
 config.dmg.sign = false;
-const revision = process.argv.includes("--revision")
-  ? (process.argv[process.argv.indexOf("--revision") + 1] ?? "")
-  : Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: root }).stdout.toString().trim();
-if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Revisão desconhecida");
 config.mac.extendInfo.ContBotRevision = revision;
+config.mac.extendInfo.ContBotBuild = String(build);
+config.buildVersion = String(build);
 // The embedded server keeps one copy per version, even if upstream did not bump its version.
-config.extraMetadata = { version: `${pkg.version}-contbot.${revision.slice(0, 10)}` };
+config.extraMetadata = { version: contbotVersion(pkg.version, build) };
 mkdirSync("release", { recursive: true });
 writeFileSync("release/local.json", JSON.stringify(config));
 run([

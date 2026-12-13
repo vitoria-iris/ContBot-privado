@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { compatibleMain } from "../../electron/main/github-update";
 import { APP_ID, SERVER_FOLDER } from "../../electron/main/paths";
+import { buildNumber, contbotVersion, readableVersion, versionParts } from "../../electron/shared/contbot-version";
 
 test("only a main with ContBot identity, storage and publishing disabled can replace the app", () => {
   const read = (file: string) => readFileSync(join(import.meta.dir, "../..", file), "utf8");
@@ -16,4 +17,15 @@ test("only a main with ContBot identity, storage and publishing disabled can rep
   expect(
     compatibleMain(config, paths.replace(`SERVER_FOLDER = "${SERVER_FOLDER}"`, 'SERVER_FOLDER = ".agentes"')),
   ).toBe(false);
+});
+
+test("a ContBot build reads as its version and commit count", () => {
+  expect(contbotVersion("0.8.26", 13566)).toBe("0.8.26-contbot.13566");
+  expect(readableVersion("0.8.26-contbot.13566")).toBe("0.8.26 (13566)");
+  expect(versionParts("0.8.26-contbot.13566")).toEqual({ base: "0.8.26", build: 13566 });
+  // Builds made before the number keep their commit, as written.
+  expect(readableVersion("0.8.26-contbot.67c9844fb0")).toBe("0.8.26-contbot.67c9844fb0");
+  expect(buildNumber("13566\n")).toBe(13566);
+  expect(buildNumber("")).toBeNull();
+  expect(buildNumber("abc")).toBeNull();
 });

@@ -4,6 +4,7 @@ import { DOCS_SITE } from "@dougbot/i18n/docs";
 import { Button } from "@dougbot/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { readableVersion } from "../../../electron/shared/contbot-version";
 import { useHost } from "../../app";
 import { type UpdateCheck, useAppInfo, useOnShown } from "../../hooks";
 import { PrefCard, PrefHead, PrefRow } from "../../ui/settings";
@@ -28,7 +29,7 @@ export function Updates({ update }: { update: UpdateCheck }) {
       <PrefHead title={t("desktop.prefs.updates.title")} />
       <PrefCard padded>
         <div className="dk-ver">
-          <span className="dk-ver__big ac-num">{update.version}</span>
+          <span className="dk-ver__big ac-num">{update.version && readableVersion(update.version)}</span>
           <Button
             size="sm"
             loading={busy}
