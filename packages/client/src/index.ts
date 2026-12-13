@@ -61,6 +61,7 @@ export * from "./wallet/queries";
 export * from "./wallet/types";
 export * from "./whatsapp/hooks";
 export * from "./whatsapp/types";
+export * from "./workspace-folders";
 
 /** The client the web app uses: the real backend on the same origin (`/api/health`, `/api/app/*`). */
 export function createApiClient(options: { fetch?: FetchLike } = {}): ApiClient {

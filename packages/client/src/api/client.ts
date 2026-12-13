@@ -91,6 +91,7 @@ import type {
   WhatsAppSimulationResult,
   WhatsAppVoices,
 } from "../whatsapp/types";
+import type { WorkspaceFoldersApi } from "../workspace-folders/api";
 import type { UploadOptions } from "./http";
 import type {
   AccessInput,
@@ -2480,6 +2481,8 @@ export interface ApiClient {
   dashboards: DashboardsApi;
   /** Boards & Flexible CRM (Quadros, docs/adr/doug-0050-boards.md, doug-0088). */
   kanban: KanbanApi;
+  /** The QG tree in the sidebar (docs/adr/doug-0172-workspace-folders.md). */
+  workspaceFolders: WorkspaceFoldersApi;
   /** Marketplace of bots and skills (docs/adr/doug-0114-marketplace-bots-skills.md). */
   marketplace: MarketplaceApi;
   /** Installable Mini-Apps (docs/adr/doug-0133-mini-apps.md). */

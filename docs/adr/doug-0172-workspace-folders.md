@@ -41,7 +41,14 @@ Rules, in `packages/engine/src/workspace-folders.ts`:
 
 ## Consequences
 
-- The web's sidebar draws the tree from `GET …/folders` and the conversations it already lists. The phone keeps its
-  list until it draws the tree in a step of its own.
+- The web's sidebar draws the tree from `GET …/folders` and the conversations it already lists
+  (`apps/web/src/components/lab/QgTree.tsx`, client `packages/client/src/workspace-folders`). It takes Todas at rest
+  once the workspace has a folder: before that, the list and the sectors stay as they were, and owners and
+  administrators make the first folder from the sidebar's "+" ("Nova pasta do workspace"). A search, a filter, Não
+  lidas or a category is still the list. The phone keeps its list until it draws the tree in a step of its own.
+- Owners and administrators move things by hand (a row or a folder dropped onto a folder, or between two rows: the
+  browser's drag and drop, with a line where it lands and a plate on a folder it goes into) and by the menus: a
+  folder's own (new subfolder, new agent or channel in it, rename, color, move to, archive) and "Mover para pasta" on
+  a row's menu, for the keys and a finger.
 - `channel_categories` stays for the classic sidebar; nothing moves between the two.
 - A workspace reset erases both tables (`RESET_ERASES`), like the rest of the workspace's arrangement of work.

@@ -27,6 +27,8 @@ export interface NewAgentRequest {
   resume?: { sel: Pick; drafts: Partial<Record<Pick, Draft>>; connected: string | null };
   /** A plan account of the person's own just connected ("Criar um agente com este plano"): it thinks with that one. */
   accountId?: string;
+  /** Told of the new agent once it is made (a QG's "Novo agente aqui" puts it in that QG). Not kept across a resume. */
+  onMade?: (agentId: string) => void;
 }
 
 export interface Flight {

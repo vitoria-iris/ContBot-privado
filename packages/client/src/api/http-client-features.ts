@@ -73,6 +73,7 @@ import type {
   WhatsAppSimulationResult,
   WhatsAppVoices,
 } from "../whatsapp/types";
+import { createWorkspaceFoldersApi } from "../workspace-folders/api";
 import type { HttpApi, OpenedWorkspace } from "./client";
 import { createRequester, enc } from "./http";
 import type {
@@ -2464,6 +2465,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
     },
     dashboards: createDashboardsApi(request),
     kanban: createKanbanApi(request, files),
+    workspaceFolders: createWorkspaceFoldersApi(request),
     marketplace: createMarketplaceApi(request),
     localApps: createLocalAppsApi(request),
     crm: createCrmApi(request, files),

@@ -232,9 +232,12 @@ export function NewChannelDialog({
   onOpenChange,
   category = null,
   roleIds,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Told of the new channel before it opens (a QG's "Novo canal aqui" puts it in that QG). */
+  onCreated?: (channel: { id: string }) => void;
   /** Opened from a category's +: it starts chosen. */
   category?: string | null;
   /** Opened from a cargo's Canais: it starts limited to these cargos. */
@@ -267,6 +270,7 @@ export function NewChannelDialog({
       return channel;
     },
     onSuccess: async (channel) => {
+      onCreated?.(channel);
       await qc.invalidateQueries({ queryKey: keys.channels(org.id) });
       void qc.invalidateQueries({ queryKey: keys.channelCategories(org.id) });
       onOpenChange(false);

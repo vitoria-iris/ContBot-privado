@@ -232,8 +232,10 @@ mudam, todo mundo vê. A outra opção é qualquer membro mudar, e aí uma pesso
 
 ## Ordem combinada
 
-1. **Barra de ícones à esquerda**: feito no código, falta conferir na tela.
-2. **Árvore de QGs**: primeiro o banco e a API com testes, depois a árvore na barra lateral, o arrastar e o menu.
+1. **Barra de ícones à esquerda**: feito e conferido na tela.
+2. **Árvore de QGs**: feito. O banco e a API, depois a árvore na barra lateral, o arrastar e o menu da pasta. A árvore
+   aparece na aba Todas assim que o workspace tem a primeira pasta (antes disso a lista continua igual). Donos e
+   administradores criam a primeira pelo "+", em "Nova pasta do workspace". No celular a árvore ainda não aparece.
 3. **Barra lateral no formato do design** (busca, abas Todos e Não lidas, favoritos), junto com a árvore.
 4. **Barra recolhida (tela 3)**.
 5. **Área do chat e cartão de aprovação**.

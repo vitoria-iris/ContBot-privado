@@ -582,6 +582,7 @@ export function NewAgentDialog({
       void qc.invalidateQueries({ queryKey: keys.aiStatus(org.id) });
       if (failures.length > 0)
         toast.show(t("newAgent.partly", { ...agentGrammar(name), reason: failureText(t, failures[0]) }), "error");
+      request.onMade?.(agent.id);
       const from = hero.current?.getBoundingClientRect();
       onCreated(from && !prefersReducedMotion() ? { agentId: agent.id, look: draft.look, from } : null);
       void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId: agent.id } });

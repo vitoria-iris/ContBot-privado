@@ -418,6 +418,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
     issues: lazyNamespace(loadFeatures, "issues"),
     dashboards: lazyNamespace(loadFeatures, "dashboards"),
     kanban: lazyNamespace(loadFeatures, "kanban"),
+    workspaceFolders: lazyNamespace(loadFeatures, "workspaceFolders"),
     marketplace: lazyNamespace(loadFeatures, "marketplace"),
     localApps: lazyNamespace(loadFeatures, "localApps"),
     crm: lazyNamespace(loadFeatures, "crm"),
