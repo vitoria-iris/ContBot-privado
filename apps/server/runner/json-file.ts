@@ -16,13 +16,22 @@ export function readJson<T>(file: string): T | null {
  * anywhere. With `owner`, only a file of that user's.
  */
 export function readSmallJson(file: string, maxBytes: number, follow = false, owner?: number): unknown {
+  const text = readSmallText(file, maxBytes, follow, owner);
+  try {
+    return text === null ? null : JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+export function readSmallText(file: string, maxBytes: number, follow = false, owner?: number): string | null {
   let fd: number | undefined;
   try {
     fd = openSync(file, constants.O_RDONLY | (follow ? 0 : (constants.O_NOFOLLOW ?? 0)) | (constants.O_NONBLOCK ?? 0));
     const st = fstatSync(fd);
     if (!st.isFile() || st.size > maxBytes || (owner !== undefined && st.uid !== owner)) return null;
     const bytes = Buffer.alloc(st.size);
-    return JSON.parse(bytes.toString("utf8", 0, readSync(fd, bytes, 0, st.size, 0)));
+    return bytes.toString("utf8", 0, readSync(fd, bytes, 0, st.size, 0));
   } catch {
     return null;
   } finally {

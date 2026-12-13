@@ -110,6 +110,10 @@ switch (args.replace(/^auth login --email \S+$/, "auth login")) {
     break;
   }
   case "auth login": {
+    if (process.env.BROWSER?.endsWith("/browser-capture")) {
+      const { execFileSync } = await import("node:child_process");
+      execFileSync(process.env.BROWSER, [process.env.FAKE_LOOPBACK_URL ?? "invalid"]);
+    }
     if (mode === "silent") {
       waitForever();
       break;

@@ -1485,9 +1485,10 @@ async function handleAccount(
         req.shared === true,
         req.method === undefined ? undefined : requireString(req.method, "method"),
       );
+    case "callback":
     case "code":
       if (typeof req.box !== "object" || req.box === null) throw new RunnerError("bad_request", "box is required");
-      await accounts.code(requireString(req.loginId, "loginId"), requireString(req.aad, "aad"), req.box);
+      await accounts[req.action](requireString(req.loginId, "loginId"), requireString(req.aad, "aad"), req.box);
       return {};
     case "status":
       return accounts.status(requireString(req.loginId, "loginId"));
