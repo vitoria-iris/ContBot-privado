@@ -90,16 +90,28 @@ export function DougStage({
     clock.current.ask();
   }, [leaving]);
 
+  // ContBot: the walk still runs (its clock ends the screen through `onLeft`), unseen, under ContBot's mark.
   return (
-    <svg
-      ref={svg}
+    <span
       className={cx("db-stage", className)}
-      width={size}
-      height={size}
-      style={style}
-      aria-hidden="true"
-      focusable="false"
-    />
+      style={{ position: "relative", display: "inline-block", width: size, height: size, ...style }}
+    >
+      <svg
+        ref={svg}
+        width={size}
+        height={size}
+        aria-hidden="true"
+        focusable="false"
+        style={{ position: "absolute", inset: 0, visibility: "hidden" }}
+      />
+      <img
+        src="/contbot.svg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
+      />
+    </span>
   );
 }
 

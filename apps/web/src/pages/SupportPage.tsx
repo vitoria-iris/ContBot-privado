@@ -28,7 +28,7 @@ type Words = {
 const WORDS: Record<"en" | "pt", Words> = {
   en: {
     title: "Support",
-    lead: "DougBot is a workspace where people and AI agents work together. If something does not work, or you have a question about your account, write to us.",
+    lead: "ContBot is a workspace where people and AI agents work together. If something does not work, or you have a question about your account, write to us.",
     writeTo: "Write to",
     whatsapp: "WhatsApp",
     include: "To help us answer faster, tell us:",
@@ -47,7 +47,7 @@ const WORDS: Record<"en" | "pt", Words> = {
   },
   pt: {
     title: "Suporte",
-    lead: "O DougBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos. Se algo não funciona, ou se você tem uma dúvida sobre a sua conta, escreva para nós.",
+    lead: "O ContBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos. Se algo não funciona, ou se você tem uma dúvida sobre a sua conta, escreva para nós.",
     writeTo: "Escreva para",
     whatsapp: "WhatsApp",
     include: "Para responder mais rápido, conte:",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { BRAND_NAME, brandText, brandTree, STRINGS } from "../src";
-import { KEPT_KEYS, UPSTREAM_NAME } from "../src/brand";
+import { brandWords, KEPT_KEYS, UPSTREAM_NAME } from "../src/brand";
 import { appDocsUrl, BRAND_SITE, DOWNLOAD_URL } from "../src/docs";
 import { loadStrings } from "../src/load";
 import { LOCALE_CODES } from "../src/locale";
@@ -86,5 +86,22 @@ describe("this instance's name (ContBot)", () => {
     expect(appDocsUrl("computers", "folders")).toBe("https://dougbot.app/docs/computers#folders");
     expect(DOWNLOAD_URL).toBe("https://dougbot.app/download");
     for (const url of [appDocsUrl("wiki"), DOWNLOAD_URL]) expect(url).not.toContain(UPSTREAM_NAME);
+  });
+});
+
+describe("the upstream's mascot by name", () => {
+  test("reads as the product's name, never inside a word, an address or a lowercase handle", () => {
+    expect(brandText("O Time Doug e a Doug Wallet")).toBe(`O Time ${BRAND_NAME} e a ${BRAND_NAME} Wallet`);
+    expect(brandText("O papel do DOUG.")).toBe(`O papel do ${BRAND_NAME}.`);
+    expect(brandText("@Doug preciso")).toBe(`@${BRAND_NAME} preciso`);
+    expect(brandText("Douglas, @doug, docs/adr/doug-0030-time-doug.md, dougbot.app")).toBe(
+      "Douglas, @doug, docs/adr/doug-0030-time-doug.md, dougbot.app",
+    );
+  });
+
+  test("a screen's own words, functions included", () => {
+    const words = brandWords({ title: "Time Doug", failed: (name: string) => `${name}: veja a conversa com o Doug.` });
+    expect(words.title).toBe(`Time ${BRAND_NAME}`);
+    expect(words.failed("Rosa")).toBe(`Rosa: veja a conversa com o ${BRAND_NAME}.`);
   });
 });

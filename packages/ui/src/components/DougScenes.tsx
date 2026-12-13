@@ -163,15 +163,32 @@ const Svg = ({
   height: number;
   className?: string;
   style?: CSSProperties;
+}) => {
+  // ContBot: the scene's painter has nothing to draw on (`useScene` waits for an SVG); its mark stands in its box.
+  void innerRef;
+  return <ContBotMark width={width} height={height} className={cx("db-scene", className)} style={style} />;
+};
+
+/** ContBot shows its own mark where the upstream drew the Doug (design/contbot.pen): still, in the box the art had. */
+const ContBotMark = ({
+  width,
+  height,
+  className,
+  style,
+}: {
+  width: number | string;
+  height: number | string;
+  className?: string;
+  style?: CSSProperties;
 }) => (
-  <svg
-    ref={innerRef}
-    className={cx("db-scene", className)}
-    width={width}
-    height={height}
+  <img
+    src="/contbot.svg"
+    alt=""
     aria-hidden="true"
-    focusable="false"
-    style={style}
+    draggable={false}
+    decoding="async"
+    className={className}
+    style={{ width, height, objectFit: "contain", display: "inline-block", ...style }}
   />
 );
 

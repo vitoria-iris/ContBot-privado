@@ -1,6 +1,7 @@
 import { isPhoneCallActive, useApi, useEndPhoneCall, usePhoneCall, useTakeOverPhoneCall } from "@dougbot/client";
 import type { PhoneCallCard } from "@dougbot/client/lib/action-cards";
 import { errorText } from "@dougbot/client/lib/errors";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Button, Icon } from "@dougbot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -145,7 +146,7 @@ export function PhoneCallCardView({ card }: { card: PhoneCallCard }) {
               : t("places.call.failed");
 
   const speakerLabel = (w: "agent" | "person" | "owner") =>
-    w === "agent" ? "Doug" : w === "owner" ? t("places.call.youLabel") : speaker;
+    w === "agent" ? BRAND_NAME : w === "owner" ? t("places.call.youLabel") : speaker;
 
   const recordingSrc =
     status === "ended" && call?.hasRecording && api.phoneCalls?.recordingUrl

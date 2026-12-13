@@ -1,3 +1,4 @@
+import { brandWords } from "@dougbot/i18n/brand";
 import type { MarketplaceCategory, MarketplaceKnowledgeItem } from "../marketplace/types";
 
 /**
@@ -656,7 +657,10 @@ export type MarketplaceWords = typeof en;
 
 /** Portuguese for `pt-*`, English for every other language. */
 export const marketplaceWords = (language?: string): MarketplaceWords =>
-  language?.toLowerCase().startsWith("pt") ? ptBR : en;
+  language?.toLowerCase().startsWith("pt") ? BRANDED.pt : BRANDED.en;
+
+/** The words with the product's name as this instance's (`brandWords`), made once. */
+const BRANDED = { en: brandWords(en), pt: brandWords(ptBR) };
 
 /** A category's name; one this build doesn't know reads as the server wrote it. */
 export const categoryName = (w: MarketplaceWords, category: string) =>
