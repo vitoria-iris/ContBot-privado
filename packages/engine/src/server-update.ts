@@ -267,7 +267,8 @@ export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUp
     }
     latest = latestCache.value.commit;
     available = latest !== null && (current === null || !sameCommit(current, latest));
-    if (available && current && latest) ({ behind, changes } = await changesBetween(deps.sourceUrl, current, latest, fetcher));
+    if (available && current && latest)
+      ({ behind, changes } = await changesBetween(deps.sourceUrl, current, latest, fetcher));
   }
 
   let updater = false;
