@@ -20536,6 +20536,12 @@
   "rightHandApprovals.card.undoSettings": {
     "value": "Undo puts the settings back. It lasts until {{until}}."
   },
+  "contbotUpdate.building": {
+    "value": "Updating…"
+  },
+  "contbotUpdate.title": {
+    "value": "New DougBot version: {{version}}"
+  },
   "serverUpdate.label": {
     "value": "Update"
   },

@@ -9043,6 +9043,10 @@
       "undoSettings": "Отмена вернёт настройки. Действует до {{until}}."
     }
   },
+  "contbotUpdate": {
+    "building": "Обновление…",
+    "title": "Новая версия DougBot: {{version}}"
+  },
   "serverUpdate": {
     "label": "Обновить",
     "title": "Обновить DougBot",
