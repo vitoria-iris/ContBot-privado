@@ -1,5 +1,5 @@
 /**
- * Making this copy of the app the one the system opens `dougbot://` (and the older `agenteschat://`) links with, where
+ * Making this copy of the app the one the system opens `contbot://` (and the older `agenteschat://`) links with, where
  * the package doesn't do it. A `.deb` and a Mac's Info.plist register the schemes themselves (`electron-builder.yml`
  * `protocols`); these copies don't:
  *  - an AppImage, which installs nothing: its link handler is a launcher in the person's own applications folder,
@@ -17,7 +17,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { api } from "./api";
-import { LEGACY_SCHEME, SCHEME } from "./deep-link";
+import { SCHEME } from "./deep-link";
 import { appRoot, homeDir, isLinux } from "./paths";
 
 /** The launcher's file name (in `~/.local/share/applications`). */
@@ -25,7 +25,7 @@ export const ENTRY_NAME = "dougbot-appimage.desktop";
 /** The launcher the `.deb` installs: while it exists, it is the handler. */
 export const PACKAGE_ENTRY = "/usr/share/applications/dougbot.desktop";
 
-const SCHEMES = [SCHEME, LEGACY_SCHEME];
+const SCHEMES = [SCHEME];
 
 /**
  * One word of an `Exec=` line. Left bare when nothing in it needs quoting: `xdg-open`'s own fallback (a desktop it

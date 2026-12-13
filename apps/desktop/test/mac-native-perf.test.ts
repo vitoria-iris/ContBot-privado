@@ -111,7 +111,7 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
       /await|runners\.startAll|hostSync\.start|workspaces\.start|migrateLoginItem|refreshLoginItem/,
     );
     const late = index.slice(index.indexOf("export async function bootLate"), index.indexOf("function wireApp"));
-    for (const call of ["migrateLoginItem()", "runners.startAll()", "hostSync.start()", "workspaces.start()"]) {
+    for (const call of ["refreshLoginItem()", "runners.startAll()", "hostSync.start()", "workspaces.start()"]) {
       expect(late).toContain(call);
     }
     expect(ready).not.toContain("registerLinkHandler()");
@@ -187,7 +187,7 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
       expect(src).toContain("COALESCE_MS");
       dir = mkdtempSync(path.join(tmpdir(), "dougbot-window-"));
       configurePaths({ home: dir, platform: "darwin", env: {}, resources: null });
-      const file = path.join(dir, "Library", "Application Support", "app.dougbot.desktop", "window.json");
+      const file = path.join(dir, "Library", "Application Support", "app.contbot.desktop", "window.json");
       expect(load().width).toBeNull();
       const before = writeGeneration();
       for (let n = 1; n <= 20; n += 1) {

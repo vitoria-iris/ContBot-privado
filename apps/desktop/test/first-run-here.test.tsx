@@ -110,7 +110,7 @@ describe("The first screen (doug-0154)", () => {
     const chosen: (string | undefined)[] = [];
     return firstRun(
       "first",
-      async ({ el, press, until, button }) => {
+      async ({ el, until, button }) => {
         await until(() => el.querySelector("form.dk-fr__here"));
         expect(el.querySelector("h1")?.textContent).toBe("Build your AI team.");
         expect(el.querySelector(".dk-lead")?.textContent).toBe("Your agents work on this Mac, free, while it's on.");
@@ -128,11 +128,17 @@ describe("The first screen (doug-0154)", () => {
         expect(switchRows(el).map((r) => r.label)).toEqual(["Send anonymous usage statistics to ContBot"]);
         expect(button("Start")?.getAttribute("type")).toBe("submit");
         expect(el.querySelector(".dk-choose__more")?.textContent).toBe("Have a server already? Sign in by its address");
-        await press("I already have an account on dougbot.app");
-        expect(chosen).toEqual(["/login"]);
+        expect(button("I already have an account on dougbot.app")).toBeUndefined();
+        expect(chosen).toEqual([]);
       },
       {
         host: (host) => {
+          // An unrelated Docker server must not take over the embedded setup.
+          const check = host.checkServer;
+          host.checkServer = async (url) =>
+            url === "http://127.0.0.1:3000"
+              ? ({ ok: true, server: url, instance: { name: "dougbot" } } as Awaited<ReturnType<typeof check>>)
+              : check(url);
           host.chooseServer = async (_server, page) => {
             chosen.push(page);
           };
@@ -461,12 +467,8 @@ describe("Where is your DougBot?", () => {
         expect(el.querySelector(".dk-choose__more")?.textContent).toBe(
           "On a computer that's always on? See how to install",
         );
-        // The quiet line at the foot signs in on DougBot's own server, and only that.
-        const account = el.querySelector<HTMLButtonElement>("button.dk-choose__account");
-        expect(account?.textContent).toBe("I already have an account on dougbot.app");
-        expect(account?.classList.contains("dk-btn-lg")).toBe(false);
-        await press("I already have an account on dougbot.app");
-        expect(chosen).toEqual(["/login"]);
+        expect(button("I already have an account on dougbot.app")).toBeUndefined();
+        expect(chosen).toEqual([]);
       },
       {
         host: (host) => {
@@ -489,7 +491,7 @@ describe("Where is your DougBot?", () => {
         expect(el.querySelector(".dk-choose__where")?.getAttribute("data-kind")).toBe("linux");
         expect(el.querySelector(".dk-choose__more")).toBeNull();
         await press("See how to install");
-        expect(el.querySelector("h1")?.textContent).toBe("Install on a computer that's always on");
+        expect(el.querySelector("h1")?.textContent).toBe("My server");
       },
       {
         host: (host) => {
@@ -527,48 +529,14 @@ describe("Where is your DougBot?", () => {
 });
 
 describe("Install on a computer that's always on", () => {
-  test("two steps with the command, and the words to send to whoever installs it", async () => {
-    const copied: string[] = [];
-    const clipboard = Object.getOwnPropertyDescriptor(window.navigator, "clipboard");
-    Object.defineProperty(window.navigator, "clipboard", {
-      configurable: true,
-      value: {
-        writeText: async (text: string) => {
-          copied.push(text);
-        },
-      },
-    });
-    try {
-      await firstRun("first", async ({ el, press, until, button }) => {
-        await until(() => el.querySelector("form.dk-fr__here"));
-        await press("Sign in by its address");
-        await press("See how to install");
-        expect(el.querySelector("h1")?.textContent).toBe("Install on a computer that's always on");
-        expect([...el.querySelectorAll(".dk-fr__ways > li b")].map((b) => b.textContent)).toEqual([
-          "On the computer that stays on, open the Terminal and paste this",
-          "At the end a link shows up. Open it here and that's it.",
-        ]);
-        expect(el.querySelector(".dk-fr__ways code")?.textContent).toBe("curl -fsSL https://dougbot.app/install | sh");
-        await press("Copy the instructions");
-        await until(() => button("Instructions copied"));
-        expect(copied).toHaveLength(1);
-        expect(copied[0]).toContain("curl -fsSL https://dougbot.app/install | sh");
-        expect(copied[0]).toContain("At the end a link shows up.");
-        await press("Sign in by its address");
-        expect(el.querySelector("h1")?.textContent).toBe("Sign in to a workspace that already exists");
-      });
-    } finally {
-      if (clipboard) Object.defineProperty(window.navigator, "clipboard", clipboard);
-      else delete (window.navigator as { clipboard?: unknown }).clipboard;
-    }
-  });
-
-  test("Connect sends one who has none yet to the install", () =>
+  test("connecting another server never offers the upstream installer", () =>
     firstRun("first", async ({ el, press, until }) => {
       await until(() => el.querySelector("form.dk-fr__here"));
       await press("Sign in by its address");
       await press("See how to install");
-      expect(el.querySelector("h1")?.textContent).toBe("Install on a computer that's always on");
+      expect(el.textContent).not.toContain("dougbot.app/install");
+      await press("Sign in by its address");
+      expect(el.querySelector("h1")?.textContent).toBe("Sign in to a workspace that already exists");
     }));
 });
 
@@ -1043,33 +1011,19 @@ describe("Add a workspace", () => {
     host.hideWindow = async () => {};
   };
 
-  test("not signed in to DougBot: only the quiet sign-in there, never a new workspace or an account", () => {
-    const chosen: (string | undefined)[] = [];
-    return firstRun(
-      "first",
-      async ({ el, press, until, button }) => {
-        await until(() => el.querySelector("h1")?.textContent === "Add a workspace");
-        expect(button("Create a workspace on ContBot")).toBeUndefined();
-        expect(button("Create one")).toBeUndefined();
-        expect(button("Create an account")).toBeUndefined();
-        await press("I already have an account on dougbot.app");
-        expect(chosen).toEqual(["/login"]);
-      },
-      { host: adding(false, chosen) },
-    );
-  });
-
-  test("signed in to DougBot here already: a new workspace there is the quiet line", () => {
-    const chosen: (string | undefined)[] = [];
-    return firstRun(
-      "first",
-      async ({ press, until, button }) => {
-        await until(() => button("Create a workspace on ContBot"));
-        expect(button("Create one")).toBeUndefined();
-        await press("Create a workspace on ContBot");
-        expect(chosen).toEqual(["/onboarding"]);
-      },
-      { host: adding(true, chosen) },
-    );
-  });
+  for (const signedIn of [true, false]) {
+    test(`no upstream shortcut even when a cloud session exists: ${signedIn}`, () => {
+      const chosen: (string | undefined)[] = [];
+      return firstRun(
+        "first",
+        async ({ el, until, button }) => {
+          await until(() => el.querySelector("h1")?.textContent === "Add a workspace");
+          expect(button("Create a workspace on ContBot")).toBeUndefined();
+          expect(el.textContent).not.toContain("dougbot.app");
+          expect(chosen).toEqual([]);
+        },
+        { host: adding(signedIn, chosen) },
+      );
+    });
+  }
 });

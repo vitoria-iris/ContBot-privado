@@ -22,9 +22,6 @@ export type FirstScreen = "choose" | "install" | "connect" | "here" | "link" | "
 export const escapeAction = (screensBack: number, busy: boolean): "stay" | "back" | "close" =>
   busy ? "stay" : screensBack > 0 ? "back" : "close";
 
-/** The one-command setup, for a server without a screen. */
-export const INSTALL_COMMAND = "curl -fsSL https://dougbot.app/install | sh";
-
 /**
  * Discovery: how long the app may take to list the candidates (this computer's ports, and `tailscale status`, which
  * alone can take 2 s), then how long each candidate's own check may take. Each found server shows as soon as its

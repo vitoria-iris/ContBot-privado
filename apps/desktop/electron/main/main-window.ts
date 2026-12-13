@@ -18,6 +18,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type {
   BrowserWindow,
   Event as ElectronEvent,
@@ -126,7 +127,7 @@ export function outsideOrDrop(url: URL): "outside" | "drop" {
     case "http:":
     case "https:":
     case "mailto:":
-    case "dougbot:":
+    case "contbot:":
     case "agenteschat:":
       return "outside";
     default:
@@ -209,7 +210,8 @@ export function goInPage(url: URL): string | null {
 export function windowTitle(title: string): string {
   const t = title.trim();
   // The window is named DougBot; the site's long title may still start with either name.
-  if (t === "" || t.startsWith("agentes.chat ·") || t.startsWith("DougBot ·")) return "DougBot";
+  if (t === "" || t.startsWith("agentes.chat ·") || t.startsWith("DougBot ·") || t.startsWith("ContBot ·"))
+    return BRAND_NAME;
   return t;
 }
 
@@ -234,7 +236,7 @@ export function downloadTarget(dir: string, suggested: string, exists: (path: st
 }
 
 /** The quarantine mark a browser gives (flags, when in hex seconds, who): the Mac checks the file before it opens. */
-export const quarantineValue = (nowSecs: number): string => `0081;${nowSecs.toString(16)};DougBot;`;
+export const quarantineValue = (nowSecs: number): string => `0081;${nowSecs.toString(16)};${BRAND_NAME};`;
 
 /**
  * A file downloaded from the site gets the quarantine mark, as from a browser, so the Mac checks it before it opens.
@@ -858,7 +860,7 @@ export function windowOptions(
   partition: string = sessions.DEFAULT_PARTITION,
 ): import("electron").BrowserWindowConstructorOptions {
   const common: import("electron").BrowserWindowConstructorOptions = {
-    title: "DougBot",
+    title: BRAND_NAME,
     show: false,
     useContentSize: true,
     minWidth: MIN_WIDTH,

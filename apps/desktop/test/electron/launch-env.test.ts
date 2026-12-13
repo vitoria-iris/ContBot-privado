@@ -49,6 +49,7 @@ describe("launchEnv", () => {
     });
     expect(env).toEqual({
       BUN_BE_BUN: "1",
+      SERVER_UPDATE_CHECK: "off",
       HOME: "/Users/ana",
       PATH: `${bin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin`,
       SERVER_BROWSER_BIN: join(bin, "agent-browser"),
@@ -59,7 +60,7 @@ describe("launchEnv", () => {
   test("Linux: the app's bin/ first, and no program named that the build doesn't carry", () => {
     configurePaths({ home: "/home/ana", platform: "linux", env: {}, resources });
     const env = launchEnv({ PATH: "/usr/bin", HOME: "/home/ana" });
-    expect(env).toEqual({ BUN_BE_BUN: "1", HOME: "/home/ana", PATH: `${bin}:/usr/bin` });
+    expect(env).toEqual({ BUN_BE_BUN: "1", SERVER_UPDATE_CHECK: "off", HOME: "/home/ana", PATH: `${bin}:/usr/bin` });
   });
 
   test("Windows: `;` between folders, `Path` read as PATH, the system's own variables, the browser in Windows' temp", () => {
@@ -74,6 +75,7 @@ describe("launchEnv", () => {
     });
     expect(env).toEqual({
       BUN_BE_BUN: "1",
+      SERVER_UPDATE_CHECK: "off",
       PATH: `${bin};C:\\Windows\\system32;C:\\Windows`,
       SystemRoot: "C:\\Windows",
       USERPROFILE: "C:\\Users\\ana",

@@ -1,9 +1,9 @@
 /**
  * The server here ("Run DougBot on this computer"): DougBot's native server (one program with its database built in)
- * as a child of the app, in `~/.agentes`. The app carries the server's files (`server/` and `web/` among its
+ * as a child of the app, in `~/contbot`. The app carries the server's files (`server/` and `web/` among its
  * resources) and runs them with its own runner binary acting as Bun (`BUN_BE_BUN=1`), so nothing downloads and the
  * server moves with the app's updates: on the first start of each version its files are copied into
- * `~/.agentes/app/<version>` (the previous copy and a copy of the database stay, so a version that doesn't start
+ * `~/contbot/app/<version>` (the previous copy and a copy of the database stay, so a version that doesn't start
  * goes back to them).
  *
  * The app makes the folder's secrets itself before the first start: `AGENTES_SECRET`, the owner key (only the app
@@ -38,6 +38,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type {
   KeepRunning,
   LocalChoice,
@@ -266,7 +267,7 @@ export interface Launch {
  * profiles go in Windows' own temporary folder.
  */
 export function launchEnv(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { BUN_BE_BUN: "1" };
+  const env: NodeJS.ProcessEnv = { BUN_BE_BUN: "1", SERVER_UPDATE_CHECK: "off" };
   const windows = isWindows();
   for (const key of [...KEPT_ENV, ...WINDOWS_ENV]) {
     // Windows' environment is case-blind: its PATH is often `Path`.
@@ -992,7 +993,7 @@ export function status(welcome: boolean): LocalServerStatus {
     url: validPort !== null ? loopbackUrl(validPort) : typeof ready?.url === "string" ? ready.url : null,
     reach,
     publicUrl: pub,
-    usage: telemetryOn(envGet(env, "TELEMETRY")),
+    usage: kind !== "none" && telemetryOn(envGet(env, "TELEMETRY")),
     installedVersion,
     serverVersion,
     dir: f.path,
@@ -1297,7 +1298,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
 }
 
 /**
- * The folder's database was migrated by another build (agentes.chat keeps its server in `~/.agentes` too): it says so
+ * The folder's database was migrated by another build (agentes.chat keeps its server in `~/contbot` too): it says so
  * like any start that fails, and the welcome window asks whether DougBot starts with a new database or the other app
  * keeps this one (`settleOtherBuild`). A setup under way asks on its own screen.
  */
@@ -1306,7 +1307,7 @@ async function otherBuildFound(): Promise<void> {
   inner.failed = 0;
   // Its previous copy can't open it either: never back to it, now or at the next start.
   setUpdateFrom(null);
-  note("another build (such as agentes.chat) migrated this folder's database: DougBot asks what to do with it");
+  note("another build (such as agentes.chat) migrated this folder's database: ContBot asks what to do with it");
   failedToStart();
   if (settingUp()) return;
   setWelcomeMode("owner");
@@ -2136,7 +2137,7 @@ export function diagnostics(): string {
   const shown = s.phase.charAt(0).toUpperCase() + s.phase.slice(1);
   const summary = formatLifecycleSummary(s.phase, inner.lastExit, inner.restarts);
   return (
-    `DougBot app ${appVersion()} (${osName()} ${archName()})\n` +
+    `${BRAND_NAME} app ${appVersion()} (${osName()} ${archName()})\n` +
     `server here: ${shown}, installed package version ${s.installedVersion ?? "unknown"}, ` +
     `internal server version ${s.serverVersion ?? "unknown"}, at ${s.publicUrl ?? ""}, ` +
     `reach ${s.reach ? "on" : "off"}, usage statistics ${s.usage ? "on" : "off"}\n` +

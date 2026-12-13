@@ -49,7 +49,7 @@ export const inElectron = () => bridge() !== undefined;
 
 export function createElectronHost(): Host {
   const shell = bridge();
-  if (!shell) throw new Error("not inside the DougBot app");
+  if (!shell) throw new Error("not inside the ContBot app");
   const invoke = <T = unknown>(cmd: string, args?: Record<string, unknown>) => shell.invoke<T>(cmd, args);
   /** The shell's `on` already answers with a plain unsubscribe. */
   const subscribe = <T>(event: string, cb: (payload: T) => void): (() => void) =>

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 /**
  * The program's first lines. Before anything of the app loads: its name and where it keeps its data (the folder it has
  * always used, so a server list, a window's place and a setup in progress carry over); every page sandboxed
@@ -14,7 +15,7 @@ import { choose } from "./graphics";
 import { APP_ID, appDataDir } from "./paths";
 import { privilegedScheme } from "./protocol";
 
-app.setName("DougBot");
+app.setName(BRAND_NAME);
 app.setPath("userData", appDataDir());
 crashReporter.start({ submitURL: "", uploadToServer: false, compress: false });
 // Windows groups the taskbar button and shows toasts under this name: the identifier of the package (`appId`).

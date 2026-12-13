@@ -8,7 +8,6 @@ import {
   Chip,
   type ComputerState,
   CountChip,
-  DougLogoImage,
   type Expression,
   Icon,
   type IconName,
@@ -144,7 +143,15 @@ const BRAND_PX = { xs: 18, sm: 24, md: 36, lg: 56, xl: 112 } as const;
  * (docs/adr/doug-0055-redesign-vidro.md). `state` is kept for the callers; the logo holds still.
  */
 export function BrandFace({ size = "sm" }: { size?: "xs" | "sm" | "md" | "lg" | "xl"; state?: AgentState }) {
-  return <DougLogoImage size={BRAND_PX[size]} className="dk-brandface" />;
+  return (
+    <img
+      src={new URL("../../../web/public/contbot.svg", import.meta.url).href}
+      width={BRAND_PX[size]}
+      height={BRAND_PX[size]}
+      className="dk-brandface"
+      alt=""
+    />
+  );
 }
 
 /**

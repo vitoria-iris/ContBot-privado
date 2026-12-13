@@ -7,7 +7,7 @@
  * main window and its cover, and only then `bootLate` (the runners, the host sync, the workspaces, the login item).
  */
 import { app, ipcMain } from "electron";
-import { migrateLoginItem, refreshLoginItem, startedAtLogin } from "./autostart";
+import { refreshLoginItem, startedAtLogin } from "./autostart";
 import { bootInfo } from "./boot-info";
 import { registerCommands } from "./commands";
 import { logLine } from "./cover";
@@ -55,9 +55,7 @@ export function bootEarly(): BootResult {
  * server's workspaces, for the site's menu and Preferences.
  */
 export async function bootLate(): Promise<void> {
-  const login = migrateLoginItem()
-    .then(() => refreshLoginItem())
-    .catch(() => {});
+  const login = refreshLoginItem().catch(() => {});
   await runners.startAll().catch((error: unknown) => {
     process.stderr.write(`DougBot: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
   });

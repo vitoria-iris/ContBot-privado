@@ -353,7 +353,7 @@ describe("the details line names the Mac's version", () => {
     configurePaths({ home: root, platform: "linux", env: {}, resources: null });
     graphics.resetGraphics();
     await graphics.warmDetails();
-    expect(graphics.details()).toMatch(/^DougBot \S+ · Linux/);
+    expect(graphics.details()).toMatch(/^ContBot \S+ · Linux/);
     const entry = read("index.ts");
     const late = entry.slice(entry.indexOf("export async function bootLate"), entry.indexOf("function wireApp"));
     expect(late).toContain("void warmDetails();");

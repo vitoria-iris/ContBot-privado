@@ -1,12 +1,11 @@
 /**
  * DougBot's welcome window (docs/adr/doug-0154-start-here.md): where this build carries the server, it starts on this
- * computer at once ("Monte seu time de IA": name, email, Start), one's own server and DougBot's own one as quiet lines
+ * computer at once (name, email, Start), with a link to an existing server
  * under it; adding a workspace, or a build without the server, asks where (one's own server, or installing one).
  * Existing servers and connect/pair links stay available; choosing one opens the main window there and closes this
  * window.
  */
 import {
-  CLOUD_SERVER,
   type ConnectLink,
   connectLink,
   isLoopback,
@@ -14,6 +13,7 @@ import {
   type ServerCheck,
 } from "@dougbot/client/lib/server";
 import { isEmail } from "@dougbot/client/lib/text";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Avatar, Button, Chip, Field, Icon, Input, OptionList, Switch, useNow } from "@dougbot/ui";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,6 @@ import {
   escapeAction,
   type FirstScreen,
   foundServers,
-  INSTALL_COMMAND,
   type LinkView,
   LOOK_MS,
   linkView,
@@ -67,8 +66,6 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
   const [screen, setScreen] = useState<FirstScreen>(start ?? "choose");
   // Opened by the site's "Add a workspace" (ADR 0154): its first screen says so.
   const [adding, setAdding] = useState(false);
-  // Adding a workspace with DougBot already signed in here: making one is the big button, not signing in.
-  const [cloudSignedIn, setCloudSignedIn] = useState(false);
   const [trail, setTrail] = useState<FirstScreen[]>(start ? ["choose"] : []);
   // `typed`: the sheet confirms an address typed or picked in Connect, so Cancel goes back there with it.
   const [link, setLink] = useState<{ raw: string; parsed: ConnectLink | null; view: LinkView; typed?: boolean } | null>(
@@ -183,10 +180,6 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
         setFresh((n) => n + 1);
       })
       .catch(() => setAdding(false));
-    void host
-      .workspaces()
-      .then((list) => setCloudSignedIn(list.some((s) => s.server === CLOUD_SERVER && s.signedIn)))
-      .catch(() => setCloudSignedIn(false));
   }, [host]);
   useEffect(takeMode, [takeMode]);
 
@@ -247,7 +240,7 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
       <div className="dk-fr__body" key={`${screen}:${fresh}`}>
         {screen === "choose" && localRead && startsHere && (
           <RunHere
-            first={{ onConnect: () => go("connect"), onCloud: () => void finish(CLOUD_SERVER, "/login") }}
+            first={{ onConnect: () => go("connect") }}
             onBack={back}
             onUse={finish}
             onConfirm={confirm}
@@ -258,9 +251,7 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
         {screen === "choose" && localRead && !startsHere && (
           <Choose
             adding={adding}
-            cloudSignedIn={cloudSignedIn}
             canRunHere={canRunHere}
-            onCloud={(page) => void finish(CLOUD_SERVER, page)}
             onHere={() => go("here")}
             onBox={() => go("install")}
             onConnect={() => go("connect")}
@@ -321,29 +312,17 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
   );
 }
 
-/**
- * "Onde fica o seu DougBot?" (ADR 0066 §1, docs/adr/doug-0060-animations.md addendum 2026-12-05): DougBot is launched
- * self-hosted, so the two ways are one's own server (by its address) and installing one, free: on this computer where
- * the build carries the server (the agents work while the app is open), with the always-on computer's one-command
- * install as the line under the button, or that install alone. DougBot's own server takes invited people only: it is
- * neither recommended nor a place to make an account, and a quiet line at the foot signs in who has one there. `adding`
- * (the site's "Add a workspace", ADR 0154): its own title, and with DougBot already signed in here that line makes a new
- * workspace there instead.
- */
+/** A second workspace may connect by address or use the bundled server. */
 function Choose({
   adding,
-  cloudSignedIn,
   canRunHere,
-  onCloud,
   onHere,
   onBox,
   onConnect,
 }: {
   adding: boolean;
-  cloudSignedIn: boolean;
   /** This build carries the server: installing offers this computer first. */
   canRunHere: boolean;
-  onCloud: (page: string) => void;
   onHere: () => void;
   onBox: () => void;
   onConnect: () => void;
@@ -351,7 +330,6 @@ function Choose({
   const { t } = useTranslation();
   const host = useHost();
   const [pick, setPick] = useState<Choice>("own");
-  const makeOnCloud = adding && cloudSignedIn;
   const go = () => {
     if (pick === "own") return onConnect();
     if (canRunHere) return onHere();
@@ -367,7 +345,7 @@ function Choose({
         <span className="dk-choose__hero">
           <BrandFace size="xl" />
           {/* The wordmark under the logo, one lockup as the web's opening (not a small label in the corner). */}
-          <span className="dk-choose__brand">DougBot</span>
+          <span className="dk-choose__brand">{BRAND_NAME}</span>
           {/* The chosen place as its drawing alone: the selected row beside it already says its name, so the badge
               under the logo doesn't say it twice (docs/adr/doug-0055-redesign-vidro.md). */}
           <span className="dk-choose__where" key={pick} data-place={pick} data-kind={kind} aria-hidden="true">
@@ -414,15 +392,6 @@ function Choose({
             </button>
           </span>
         )}
-        {/* DougBot's own server, quietly at the foot: sign in there (never sign up), or a new workspace there for who
-            is signed in already. */}
-        <button
-          type="button"
-          className="ac-link dk-link dk-choose__account"
-          onClick={() => onCloud(makeOnCloud ? "/onboarding" : "/login")}
-        >
-          {t(makeOnCloud ? "desktop.first.addCloud" : "desktop.place.haveAccount")}
-        </button>
       </div>
     </div>
   );
@@ -448,55 +417,14 @@ function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/**
- * "Num computador sempre ligado": the one-command install (ADR 0060 §1) in two steps, run on the computer that stays
- * on, whose last line is the link that opens it here; and the same as words to send to whoever installs it.
- */
 function Install({ onBack, onConnect }: { onBack: () => void; onConnect: () => void }) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  const copy = () =>
-    void navigator.clipboard
-      .writeText(t("desktop.install.text", { command: INSTALL_COMMAND }))
-      .then(() => setCopied(true))
-      .catch(() => {});
   return (
     <>
       <BackLink label={t("desktop.common.back")} onClick={onBack} />
-      <h1 className="dk-fr__h1sm">{t("desktop.install.title")}</h1>
-      <p className="dk-lead">{t("desktop.install.lead")}</p>
-      <ol className="dk-fr__ways">
-        <li>
-          <span className="dk-fr__num">1</span>
-          <div>
-            <b>{t("desktop.install.step1")}</b>
-            <CommandCopy command={INSTALL_COMMAND} />
-          </div>
-        </li>
-        <li>
-          <span className="dk-fr__num">2</span>
-          <div>
-            <b>{t("desktop.install.step2")}</b>
-            <span className="dk-help">
-              {t("desktop.install.noLink")}{" "}
-              <button type="button" className="ac-link dk-link" onClick={onConnect}>
-                {t("desktop.place.haveOneLink")}
-              </button>
-            </span>
-          </div>
-        </li>
-      </ol>
-      <div className="dk-fr__share">
-        <span className="dk-help">{t("desktop.install.someoneElse")}</span>
-        <Button icon={copied ? "check" : "copy"} onClick={copy}>
-          {t(copied ? "desktop.install.copied" : "desktop.install.copy")}
-        </Button>
-      </div>
+      <h1>{t("desktop.place.own")}</h1>
+      <p className="dk-lead">{t("desktop.place.ownText")}</p>
+      <Button onClick={onConnect}>{t("desktop.place.haveOneLink")}</Button>
     </>
   );
 }
@@ -764,7 +692,7 @@ function Connect({
 
 /**
  * DougBot on this computer, inside the app: the owner's name and email (until the owner exists), reach
- * through Tailscale (off), usage statistics (on; as they were, for one that ran here before), then Start, and the
+ * through Tailscale (off), usage statistics (off; as they were, for one that ran here before), then Start, and the
  * steps as the app runs them, each problem on its own step. One installed from the terminal already runs here:
  * Use it (its owner page while it waits for one); installed but not running: it starts there. The app runs it
  * already: open it.
@@ -778,7 +706,7 @@ function RunHere({
   onBusy,
 }: {
   /** The window's first screen: no way back, the form in the brand's frame, the other ways in as lines under it. */
-  first?: { onConnect: () => void; onCloud: () => void };
+  first?: { onConnect: () => void };
   onBack: () => void;
   onUse: (server: string) => Promise<void>;
   onConfirm: (server: string) => Promise<void>;
@@ -789,13 +717,12 @@ function RunHere({
   const { t } = useTranslation();
   const host = useHost();
   const [status, setStatus] = useState<LocalServerStatus | null>(null);
-  // A server (a Docker install) answering on this computer when the app doesn't run one: checked once.
-  const [answering, setAnswering] = useState<string | null | undefined>(undefined);
+
   const tailnet = useTailnet();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [reach, setReach] = useState(false);
-  const [usage, setUsage] = useState(true);
+  const [usage, setUsage] = useState(false);
   // Start was pressed with a field missing: each one says what it needs.
   const [tried, setTried] = useState(false);
   const [setup, setSetup] = useState<Setup | null>(null);
@@ -818,10 +745,6 @@ function RunHere({
         setUsage(s.usage);
       })
       .catch(() => {});
-    void host
-      .checkServer("http://127.0.0.1:3000")
-      .then((c) => setAnswering(c.ok ? c.server : null))
-      .catch(() => setAnswering(null));
   }, [host]);
   useEffect(read, [read]);
   const backLink = first ? null : <BackLink label={t("desktop.common.back")} onClick={onBack} />;
@@ -843,7 +766,7 @@ function RunHere({
     [host],
   );
 
-  if (!status || answering === undefined) {
+  if (!status) {
     return (
       <>
         {backLink}
@@ -854,7 +777,7 @@ function RunHere({
       </>
     );
   }
-  const view = hereView(status, answering);
+  const view = hereView(status, null);
 
   if (view.kind === "running") {
     return (
@@ -1063,7 +986,7 @@ function RunHere({
         <div className="dk-choose__sky" aria-hidden="true">
           <span className="dk-choose__hero">
             <BrandFace size="xl" />
-            <span className="dk-choose__brand">DougBot</span>
+            <span className="dk-choose__brand">{BRAND_NAME}</span>
             <span className="dk-choose__where" data-place="install" data-kind={host.platform}>
               <Icon name={placeIcon("install", true, host.platform)} size={18} />
             </span>
@@ -1086,9 +1009,6 @@ function RunHere({
               {t("desktop.place.haveOneLink")}
             </button>
           </span>
-          <button type="button" className="ac-link dk-link dk-choose__account" onClick={first.onCloud}>
-            {t("desktop.place.haveAccount")}
-          </button>
         </div>
       </div>
     );
@@ -1106,7 +1026,14 @@ function RunHere({
           {usageRow}
         </div>
         <p className="dk-fr__rest">
-          <Avatar kind="agent" name="DougBot" appearance={{ color: "sky" }} size="md" framed={false} state="sleeping" />
+          <Avatar
+            kind="agent"
+            name={BRAND_NAME}
+            appearance={{ color: "sky" }}
+            size="md"
+            framed={false}
+            state="sleeping"
+          />
           <span>{t("desktop.here.rest")}</span>
         </p>
         <div className="dk-fr__end">

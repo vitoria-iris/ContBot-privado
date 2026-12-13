@@ -16,6 +16,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { api } from "./api";
 import { setSystemFacts } from "./boot-info";
 import { appConfigDir, isLinux, osName } from "./paths";
@@ -187,7 +188,7 @@ export function systemLine(system: System): string {
 export function detailsLine(version: string, os: string, systemVersion: string | null, linux: System | null): string {
   const name = os === "macos" ? "macOS" : os === "windows" ? "Windows" : os === "linux" ? "Linux" : os;
   const system = systemVersion ? `${name} ${systemVersion}` : name;
-  let line = `DougBot ${version} · ${system}`;
+  let line = `${BRAND_NAME} ${version} · ${system}`;
   const extra = linux ? systemLine(linux) : "";
   if (extra) line += ` · ${extra}`;
   return line;

@@ -11,6 +11,7 @@
  *    up only hides it: the setup goes on (Cancel stops it).
  */
 import { join } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { BrowserWindow, Rectangle } from "electron";
 import { api } from "./api";
 import { show as showAppIcon } from "./app-icon";
@@ -132,7 +133,7 @@ function create(name: UiWindow): BrowserWindow {
     // The popover owns the computers' bridge: its page keeps answering while it is hidden.
     backgroundThrottling: name !== "popover",
   };
-  const base = { show: false, useContentSize: true, title: "DougBot", webPreferences: web } as const;
+  const base = { show: false, useContentSize: true, title: BRAND_NAME, webPreferences: web } as const;
   const ground = dark ? "#0a0a09" : "#f8f8f6";
   let win: BrowserWindow;
   if (name === "popover") {

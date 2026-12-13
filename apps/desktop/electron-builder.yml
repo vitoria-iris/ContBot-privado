@@ -1,9 +1,9 @@
 # The desktop app's packages (ADR 0036, docs/adr/doug-0104-desktop-electron.md). `bun run package:mac|win|linux`
 # builds the app (electron-vite) and packs it; CI fills `resources/binaries` (the runner and agent-browser, per system)
-# and `resources/native` (the server's own files and the web app, for "Run DougBot on this computer") before it does.
-# The same `appId` as the Tauri app's identifier: the app's folders, its login item and its cookies carry over.
-appId: app.dougbot.desktop
-productName: DougBot
+# and `resources/native` (the server's own files and the web app, for "Run ContBot on this computer") before it does.
+# ContBot owns separate preferences, cookies and login items.
+appId: app.contbot.desktop
+productName: ContBot
 copyright: Copyright © 2026 ZIM INOVA SIMPLES (I.S.)
 asar: true
 # What is unpacked from the archive: a native module can't be loaded from inside it.
@@ -31,10 +31,9 @@ electronFuses:
   loadBrowserProcessSpecificV8Snapshot: false
   grantFileProtocolExtraPrivileges: false
 protocols:
-  - name: DougBot
+  - name: ContBot
     schemes:
-      - dougbot
-      - agenteschat
+      - contbot
 extraResources:
   - from: resources/icons
     to: icons
@@ -103,8 +102,8 @@ mac:
       - tr
       - pl
       - ru
-    NSMicrophoneUsageDescription: DougBot uses the microphone for voice messages and voice calls.
-    NSSpeechRecognitionUsageDescription: DougBot uses speech recognition to turn what you say into text when you dictate a message.
+    NSMicrophoneUsageDescription: ContBot uses the microphone for voice messages and voice calls.
+    NSSpeechRecognitionUsageDescription: ContBot uses speech recognition to turn what you say into text when you dictate a message.
     NSDesktopFolderUsageDescription: Lets the agents working on this Mac open files on your Desktop.
     NSDocumentsFolderUsageDescription: Lets the agents working on this Mac open files in your Documents folder.
     NSDownloadsFolderUsageDescription: Lets the agents working on this Mac open files in your Downloads folder.
@@ -159,7 +158,7 @@ nsis:
   buildUniversalInstaller: false
   # Apps › Installed apps says the name alone, as the Tauri app did.
   uninstallDisplayName: ${productName}
-  # `DougBot_<version>_<arch>-setup.exe`: the name the download page and the update feed know (apps/server routes/desktop.ts).
+  # `ContBot_<version>_<arch>-setup.exe`: the name the download page and the update feed know (apps/server routes/desktop.ts).
   artifactName: ${productName}_${version}_${arch}-setup.${ext}
   oneClick: false
   perMachine: false
@@ -190,7 +189,7 @@ linux:
       to: bin
   category: Network;Chat
   icon: build/icons/app-icon-tile.png
-  synopsis: DougBot, where people and AI agents work together.
+  synopsis: ContBot, where people and AI agents work together.
   mimeTypes:
     - x-scheme-handler/dougbot
     - x-scheme-handler/agenteschat
@@ -206,7 +205,4 @@ linux:
 deb:
   recommends:
     - fonts-noto-cjk
-publish:
-  provider: generic
-  url: https://dougbot.app/api/desktop/electron-update
-  useMultipleRangeRequest: false
+publish: null

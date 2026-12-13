@@ -14,6 +14,7 @@
  * taken away, a resolution or the notch's topology changing) uses Electron's own `screen` events: no polling.
  */
 import { join } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { BrowserWindow } from "electron";
 import { api } from "./api";
 import { register } from "./ipc";
@@ -179,7 +180,7 @@ async function makeWindow(): Promise<void> {
   const compact = boundsFor(found, false);
   const made = new BrowserWindow({
     ...compact,
-    title: "DougBot",
+    title: BRAND_NAME,
     type: "panel",
     show: false,
     useContentSize: true,

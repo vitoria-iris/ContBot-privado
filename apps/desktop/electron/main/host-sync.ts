@@ -72,8 +72,7 @@ async function sync(rotate: readonly string[]): Promise<void> {
   const runner = runnerBinary();
   const server = loopback();
   if (!runner || !server) return;
-  // A home this sync wrote in the folder shared with the agentes.chat app goes on in DougBot's own, never made anew.
-  runners.moveOwnHomes();
+  // Never migrate homes from a different app.
   const args = ["host", "--once", "--server", server, "--token-file", folder().hostToken(), "--state", runnerRoot()];
   const name = await computerName();
   if (name) args.push("--name", name);

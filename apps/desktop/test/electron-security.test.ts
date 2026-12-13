@@ -394,7 +394,7 @@ describe("the main window's navigation: where a link goes", () => {
     }
     for (const url of [
       "mailto:a@b.c",
-      "dougbot://desktop/sign-in?code=x",
+      "contbot://desktop/sign-in?code=x",
       "agenteschat://desktop/sign-in?code=x",
       "https://x.example/",
     ]) {
@@ -407,9 +407,9 @@ describe("the main window's navigation: where a link goes", () => {
 
   test("the window is named after the page, and the site's long titles are the app's name", () => {
     expect(windowTitle("#loja · Acme")).toBe("#loja · Acme");
-    expect(windowTitle("DougBot · Your team and your agents")).toBe("DougBot");
-    expect(windowTitle("agentes.chat · x")).toBe("DougBot");
-    expect(windowTitle("   ")).toBe("DougBot");
+    expect(windowTitle("ContBot · Your team and your agents")).toBe("ContBot");
+    expect(windowTitle("agentes.chat · x")).toBe("ContBot");
+    expect(windowTitle("   ")).toBe("ContBot");
   });
 });
 
@@ -425,7 +425,7 @@ describe("downloads land in Downloads, never over a file, and a Mac marks them a
     expect(downloadTarget("/d", "..", free)).toBeNull();
     expect(downloadTarget("/d", "", free)).toBeNull();
     expect(downloadTarget("/d", "x.pdf", () => true)).toBeNull();
-    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;DougBot;");
+    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;ContBot;");
   });
 });
 

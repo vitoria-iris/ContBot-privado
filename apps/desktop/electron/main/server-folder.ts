@@ -1,5 +1,5 @@
 /**
- * The server here's folder (`~/.agentes`), as `agentes-server` keeps it, and everything the app does to it that
+ * The server here's folder (`~/contbot`), as `agentes-server` keeps it, and everything the app does to it that
  * needs no running process: its settings (`.env`), its secrets, the copies of the server the app carries (one per
  * app version, the previous one kept so an update that doesn't start goes back), backups, and the erase's order.
  */
@@ -73,7 +73,7 @@ const isDir = (path: string): boolean => {
   }
 };
 
-/** What `~/.agentes` holds: nothing, the app's own server (its owner key is there), or one installed from the terminal. */
+/** What `~/contbot` holds: nothing, the app's own server (its owner key is there), or one installed from the terminal. */
 export function installed(folder: Folder): Installed {
   if (isFile(folder.ownerKey())) return "app";
   if (isFile(folder.env()) || isFile(folder.ready())) return "terminal";
@@ -154,7 +154,7 @@ export function writeEnv(folder: Folder, entries: ReadonlyArray<readonly [string
 }
 
 const ENV_HEADER =
-  "# DougBot on this computer, run by the DougBot app. Help:\n" +
+  "# ContBot on this computer, run by the ContBot app. Help:\n" +
   "# https://dougbot.app/docs/run-on-your-computer. AGENTES_SECRET encrypts the keys stored in the database: it\n" +
   "# travels with the folder in a backup, and changing it makes them unreadable.\n";
 
@@ -467,7 +467,7 @@ export function eraseRefusal(kind: Installed, settingUp: boolean, moving: boolea
 /** Where an erased folder goes: a visible folder in `home` named with the day, with a number after it when that name is `taken`. Null once 99 of them are there. */
 export function erasedFolder(home: string, date: string, taken: (path: string) => boolean): string | null {
   for (let n = 1; n < 100; n += 1) {
-    const path = join(home, n === 1 ? `DougBot erased ${date}` : `DougBot erased ${date} ${n}`);
+    const path = join(home, n === 1 ? `ContBot erased ${date}` : `ContBot erased ${date} ${n}`);
     if (!taken(path)) return path;
   }
   return null;

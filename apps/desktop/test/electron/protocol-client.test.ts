@@ -21,7 +21,7 @@ describe("the link handler of a copy no package registered", () => {
     expect(entryText(["/home/ana/DougBot.AppImage"])).toContain("Exec=/home/ana/DougBot.AppImage %U\n");
     const text = entryText(["/home/ana/My Apps/DougBot.AppImage"]);
     expect(text).toContain('Exec="/home/ana/My Apps/DougBot.AppImage" %U\n');
-    expect(text).toContain("MimeType=x-scheme-handler/dougbot;x-scheme-handler/agenteschat;\n");
+    expect(text).toContain("MimeType=x-scheme-handler/contbot;\n");
   });
 
   test("what starts the copy: the AppImage file, never its mount; the source's program and folder; else nothing", () => {

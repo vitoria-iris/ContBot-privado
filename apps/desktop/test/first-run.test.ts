@@ -6,7 +6,6 @@ import {
   connectOutcome,
   escapeAction,
   foundServers,
-  INSTALL_COMMAND,
   linkView,
   ownAddresses,
   PROBLEM_TEXT,
@@ -40,10 +39,6 @@ describe("which screen", () => {
     expect(platformOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15")).toBe("mac");
     expect(platformOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/130.0")).toBe("windows");
     expect(platformOf("Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15")).toBe("linux");
-  });
-
-  test("the setup's command", () => {
-    expect(INSTALL_COMMAND).toBe("curl -fsSL https://dougbot.app/install | sh");
   });
 
   test("Esc: back a screen, or the window closes; never while DougBot is being set up here", () => {
@@ -174,7 +169,7 @@ describe("a link to a server", () => {
       button: "connect",
       leave: null,
     });
-    expect(linkView(link(), ok(BOX), "https://dougbot.app")).toMatchObject({ kind: "ask", leave: "DougBot" });
+    expect(linkView(link(), ok(BOX), "https://dougbot.app")).toMatchObject({ kind: "ask", leave: "ContBot" });
     expect(linkView(link(), ok(BOX), BOX)).toEqual({ kind: "front", server: BOX });
   });
 
@@ -196,7 +191,7 @@ describe("a link to a server", () => {
       question: "questionClaim",
       button: "continue",
       page: `/owner#claim=${CLAIM}`,
-      leave: "DougBot",
+      leave: "ContBot",
     });
     expect(linkView(link({ claim: CLAIM }), ok(BOX), null)).toMatchObject({ kind: "ask", question: "question" });
     // A server waiting for its owner, without the claim: the installer's link is needed.

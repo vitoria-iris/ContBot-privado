@@ -149,7 +149,7 @@ export const NO_SERVER: LocalServerStatus = {
   usage: true,
   installedVersion: null,
   serverVersion: null,
-  dir: "~/.agentes",
+  dir: "~/contbot",
   systemName: null,
   serving: false,
   claim: null,

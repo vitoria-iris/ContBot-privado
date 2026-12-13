@@ -1,24 +1,16 @@
-/**
- * Where the app keeps and finds things. Most folders are the ones the app has always used, so people who update keep
- * their server list, their server here's record, their window's place and their settings: `~/.agentes` (the server
- * here) and the app's own folder named after its identifier in the system's per-user data place, which the config and
- * data folders both are on a Mac and Windows (Linux splits them as the XDG folders do). The runners' homes are DougBot's
- * own, `~/.dougbot-runner/orgs`: the agentes.chat app reads `~/.agentes-runner/orgs`, and with both apps on one
- * computer the one that opened first ran every home there (`runner-move.ts` brings DougBot's out). Everything is
- * computed from the environment, not from Electron, so the tests set it.
- */
+/** ContBot keeps its own local server, runner homes and Electron preferences. */
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The app's identifier, the folder's name (`electron-builder.yml` `appId`). */
-export const APP_ID = "app.dougbot.desktop";
+export const APP_ID = "app.contbot.desktop";
 
 /** The server here's data folder, under the person's home. */
-export const SERVER_FOLDER = ".agentes";
+export const SERVER_FOLDER = "contbot";
 /** The runners' state folder, under the person's home. */
-export const RUNNER_FOLDER = ".dougbot-runner";
+export const RUNNER_FOLDER = ".contbot-runner";
 /**
  * The runners' folder the app shared with the agentes.chat app, which still reads it: DougBot's homes move out of it
  * once (`runner-move.ts`), and a terminal install on a Mac keeps its own there.
@@ -105,10 +97,10 @@ export function appLogDir(): string {
 /** The agentes.chat app's config folder (its `servers.json`), where that app keeps it. */
 export const agentesAppConfigDir = (): string => join(configRoot(current()), AGENTES_APP_ID);
 
-/** `~/.agentes`, the server here's folder. */
+/** `~/contbot`, the server here's folder. */
 export const serverFolder = (): string => join(current().home, SERVER_FOLDER);
 
-/** `~/.dougbot-runner`, the runners' state. */
+/** `~/.contbot-runner`, the runners' state. */
 export const runnerRoot = (): string => join(current().home, RUNNER_FOLDER);
 
 /** One home per organization the app's runners serve. */
@@ -119,7 +111,7 @@ export const sharedOrgsRoot = (): string => join(current().home, SHARED_RUNNER_F
 
 /**
  * Where the homes a terminal install's host wrote may be (the app only reads them): on a Mac its runner keeps the
- * older name's folder, `~/.agentes-runner/host`, and one installed under DougBot's names `~/.dougbot-runner/host`.
+ * older name's folder, `~/.agentes-runner/host`, and one installed under DougBot's names `~/.contbot-runner/host`.
  */
 export const hostOrgsRoots = (): string[] => [
   join(current().home, SHARED_RUNNER_FOLDER, "host", "orgs"),
