@@ -1,15 +1,15 @@
 # Especificação de Motion v2 · Mascotes Contbot (Pelúcia 3D em PNG)
 
-**Versão:** 2.1 (Aprovada pela Vitória · Opção A nas 4 decisões)  
+**Versão:** 2.2 (10 formas oficiais · Aprovada pela Vitória com Opção A nas 4 decisões)  
 **Autor:** Contbot · Animador  
 **Revisão e aprovação:** Contbot · Diretor de Arte (validada por CONTO / Vitória)  
-**Bases de referência:** `especificacao-motion-v1.md` (preservada intacta), `guia-mascote.md`, `briefing-04-revisao-fase2-pelucia.md` e pacote oficial em `/data/OpenBot/Shared/Contbot/Design/refinamentos/mascotes/` (45 PNGs: 31 base + 14 detalhes por estado)
+**Bases de referência:** `especificacao-motion-v1.md` (preservada intacta), `guia-mascote.md`, `briefing-04-revisao-fase2-pelucia.md` e pacote oficial em `/data/OpenBot/Shared/Contbot/Design/refinamentos/mascotes/` (63 PNGs: 10 formas oficiais com detalhes por estado)
 
 ---
 
 ## 1. Resumo e Arquitetura de Camadas (Fidelidade 1:1 aos PNGs 3D)
 
-A v2 mantém 100% da fidelidade visual aos **7 mascotes aprovados em pelúcia 3D** (`arco-iris`, `nuvem`, `gota`, `triangulo`, `hexagono`, `quadrado`, `pentagono`), usando exclusivamente os **31 PNGs oficiais** (sem estilo vetorial chapado e sem simulação de pelúcia por shader).
+A v2 mantém 100% da fidelidade visual aos **10 mascotes aprovados em pelúcia 3D** (`arco-iris`, `nuvem`, `gota`, `triangulo`, `hexagono`, `quadrado`, `pentagono`, `circulo`, `losango`, `estrela`), usando exclusivamente os **63 PNGs oficiais** (sem estilo vetorial chapado e sem simulação de pelúcia por shader).
 
 ### Estrutura de arquivos por forma (`refinamentos/mascotes/{forma}/`)
 - `{forma}.png` (`1024×1024`, RGBA): render final colorido de referência.
@@ -97,7 +97,7 @@ Todos os tempos abaixo assumem `speed = 1` (para outros valores, dividir duraç�
 
 ### Adaptações obrigatórias por forma e tamanho
 - **`arco-iris` (`transform-origin: 50% 92%`):** pivô fixo na base plana-arredondada; reduz `jumpHeight` em `20%` (ex.: clique `14%`, ocasional `11%`, precisa `6%`) e limita `lean` a `±2.5°` para manter a sensação de almofada larga bem assentada.
-- **Demais 6 formas (`nuvem`, `gota`, `triangulo`, `hexagono`, `quadrado`, `pentagono`):** pivô padrão `transform-origin: 50% 82%`.
+- **Demais 9 formas (`nuvem`, `gota`, `triangulo`, `hexagono`, `quadrado`, `pentagono`, `circulo`, `losango`, `estrela`):** pivô padrão `transform-origin: 50% 82%`.
 - **Miniaturas (`< 48px`, ex.: `20px`, `24px`, `28px`, `32px`, `40px`):**
   - **Pulo ocasional em `parado`:** **desativado** (`0`) para não poluir listas/sidebars.
   - **Pulinho em `precisa`:** reduzido para `jumpHeight: 6%` (mín. `2 px`) e squash suave (`1.04 / 0.96`) para não borrar subpixels.
@@ -147,7 +147,7 @@ Para manter o consumo de CPU/GPU mínimo mesmo com dezenas de mascotes em listas
 
 Todo `<ContbotMascot>` renderiza com `role="img"` (ou `role="button"` quando `aoClicar` estiver presente, preservando o mesmo rótulo acessível) e `aria-label` dinâmico em português combinando **forma + estado** (e prefixo opcional `rotulo` quando informado, ex.: `"CONTO · Arco-íris trabalhando"`).
 
-### Tabela completa de `aria-label` padrão (7 formas × 4 estados)
+### Tabela completa de `aria-label` padrão (10 formas × 4 estados)
 
 | Forma (`forma`) | `parado` | `trabalhando` | `precisa` | `dormindo` |
 | :--- | :--- | :--- | :--- | :--- |
@@ -158,6 +158,9 @@ Todo `<ContbotMascot>` renderiza com `role="img"` (ou `role="button"` quando `ao
 | **`hexagono`** | `"Hexágono parado"` | `"Hexágono trabalhando"` | `"Hexágono precisa de você"` | `"Hexágono dormindo"` |
 | **`quadrado`** | `"Quadrado parado"` | `"Quadrado trabalhando"` | `"Quadrado precisa de você"` | `"Quadrado dormindo"` |
 | **`pentagono`** | `"Pentágono parado"` | `"Pentágono trabalhando"` | `"Pentágono precisa de você"` | `"Pentágono dormindo"` |
+| **`circulo`** | `"Círculo parado"` | `"Círculo trabalhando"` | `"Círculo precisa de você"` | `"Círculo dormindo"` |
+| **`losango`** | `"Losango parado"` | `"Losango trabalhando"` | `"Losango precisa de você"` | `"Losango dormindo"` |
+| **`estrela`** | `"Estrela parada"` | `"Estrela trabalhando"` | `"Estrela precisa de você"` | `"Estrela dormindo"` |
 
 - **Com `rotulo` / nome do agente:** se `rotulo="Diretor de Arte"` e `estado="trabalhando"`, o `aria-label` é composto como `"Diretor de Arte · Nuvem trabalhando"` (ou apenas o valor customizado se o app desejar sobrescrever).
 - **Elementos decorativos internos** (`<img>` de textura/detalhes e overlays) recebem `alt=""` e `aria-hidden="true"` para não duplicar leitura em leitores de tela.
@@ -213,7 +216,10 @@ export type FormaMascote =
   | "triangulo"
   | "hexagono"
   | "quadrado"
-  | "pentagono";
+  | "pentagono"
+  | "circulo"
+  | "losango"
+  | "estrela";
 
 export type EstadoMascote =
   | "parado"
@@ -280,7 +286,7 @@ export interface ContbotMascotProps {
 
 Os itens abaixo foram analisados e estão **explicitamente descartados** da especificação Contbot v2:
 
-- **Biblioteca `bot-avatars` e suas formas:** não instalar nem usar (`clover`, `flower`, `blob`, `ghost`, `cat`, `droid`, `mech`, `alien`, etc.). Usamos apenas as 7 formas proprietárias do Contbot.
+- **Biblioteca `bot-avatars` e suas formas:** não instalar nem usar (`clover`, `flower`, `blob`, `ghost`, `cat`, `droid`, `mech`, `alien`, etc.). Usamos apenas as 10 formas proprietárias do Contbot.
 - **Pelúcia simulada via canvas/shader:** descartado. Usamos exclusivamente os PNGs 3D aprovados em `refinamentos/mascotes/`.
 - **Boca:** descartada. O rosto do Contbot é conduzido apenas pelos olhos 3D (padrão unificado sem boca).
 - **Acessórios externos:** descartados (`hat`, `glasses`, `headphones`, `bowTie`). Apenas os detalhes oficiais já presentes em `{forma}-detalhes.png` (como as 5 estrelinhas douradas do `hexagono`) fazem parte do personagem.

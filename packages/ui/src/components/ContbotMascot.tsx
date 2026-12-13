@@ -9,7 +9,10 @@ export type FormaMascote =
   | "triangulo"
   | "hexagono"
   | "quadrado"
-  | "pentagono";
+  | "pentagono"
+  | "circulo"
+  | "losango"
+  | "estrela";
 
 export type EstadoMascote = "parado" | "trabalhando" | "precisa" | "dormindo";
 
@@ -57,6 +60,9 @@ export const CONTBOT_FORMAS: readonly FormaMascote[] = [
   "hexagono",
   "quadrado",
   "pentagono",
+  "circulo",
+  "losango",
+  "estrela",
 ] as const;
 
 export const CONTBOT_ESTADOS: readonly EstadoMascote[] = [
@@ -74,6 +80,9 @@ const FORMA_LABELS: Record<FormaMascote, { nome: string; parado: string }> = {
   hexagono: { nome: "Hexágono", parado: "parado" },
   quadrado: { nome: "Quadrado", parado: "parado" },
   pentagono: { nome: "Pentágono", parado: "parado" },
+  circulo: { nome: "Círculo", parado: "parado" },
+  losango: { nome: "Losango", parado: "parado" },
+  estrela: { nome: "Estrela", parado: "parada" },
 };
 
 const COR_PADRAO: Record<FormaMascote, CorMascote> = {
@@ -84,6 +93,9 @@ const COR_PADRAO: Record<FormaMascote, CorMascote> = {
   hexagono: "#00A896",
   quadrado: "#1E6DE6",
   pentagono: "#3C4A57",
+  circulo: "#FF7A3D",
+  losango: "#22C55E",
+  estrela: "#0EA5E9",
 };
 
 /** Tabela oficial de aria-label em português (7 formas × 4 estados) */
