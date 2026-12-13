@@ -86,6 +86,7 @@ case "$*" in
 "compose ps -q dougbot") echo cid ;;
 "inspect --format {{.Image}} cid") echo sha256:img ;;
 "image inspect"*) printf 'PATH=/bin\\nDOUG_COMMIT=%s\\n' "$STUB_RUNNING" ;;
+"compose exec -T dougbot sh -c"*"/request"*) echo "$STUB_REQUEST" ;;
 "compose exec -T dougbot sh -c"*) cat >"$STUB_STATE/\${@: -1}" ;;
 esac
 `,
@@ -104,6 +105,12 @@ esac
     const latest = JSON.parse(readFileSync(join(state, "latest"), "utf8"));
     expect(latest).toMatchObject({ commit: newest, behind: 2, changes: ["Second change", 'First "quoted" change'] });
     expect(existsSync(join(install, "source.git"))).toBe(true);
+  });
+
+  test("a stale request cannot rebuild the running commit even with newer changes on main", () => {
+    sh(["sh", script, "run"], { ...env, STUB_REQUEST: JSON.stringify({ to: running }) });
+    expect(JSON.parse(readFileSync(join(state, "status"), "utf8")).state).toBe("failed");
+    expect(readFileSync(join(install, "update.log"), "utf8")).not.toContain("building ");
   });
 
   test("nothing to offer when the server already runs main, or main doesn't carry this updater", () => {

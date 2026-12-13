@@ -114,6 +114,7 @@ commit = None if sys.argv[1] == "null" else sys.argv[1]
 lines = [l for l in sys.stdin.read().splitlines() if l.strip()]
 print(json.dumps({"at": sys.argv[3], "commit": commit, "behind": int(sys.argv[2]) if commit else None, "changes": lines}))' \
     "$commit" "$behind" "$(now_iso)" | put latest
+  [ "$?" -eq 0 ] || return 1
   date +%s >"$DIR/.last-check"
   LATEST=$commit
 }
@@ -174,7 +175,7 @@ update() { # update <commit>
     sleep 5
     waited=$((waited + 5))
   done
-  if [ "$(health "$(container)")" = healthy ]; then
+  if [ "$(health "$(container)")" = healthy ] && [ "$(current)" = "$TO" ]; then
     # The updater of this commit, for the next update (moved in place: this run keeps reading its own copy).
     git_src show "$TO:deploy/contbot/contbot-update.sh" >"$DIR/contbot-update.sh.new" &&
       mv "$DIR/contbot-update.sh.new" "$DIR/contbot-update.sh"
@@ -209,7 +210,9 @@ run() {
   [ -n "$request" ] || return 0
   # Only the commit the owner saw, and only while main still has it to offer.
   to=$(printf '%s' "$request" | sed -n 's/.*"to":"\([0-9a-f]\{40\}\)".*/\1/p')
-  if [ "$LATEST" = null ] || ! git_src merge-base --is-ancestor "${to:-x}" "$LATEST" 2>/dev/null; then
+  if [ "$LATEST" = null ] || ! is_sha "$to" || [ "$cur" = "$to" ] ||
+    ! git_src merge-base --is-ancestor "$cur" "$to" 2>/dev/null ||
+    ! git_src merge-base --is-ancestor "$to" "$LATEST" 2>/dev/null || ! compatible "$to"; then
     say "update asked for ${to:-nothing}, but main has nothing newer to take"
     status failed "$(current)" "$to"
     return 0
