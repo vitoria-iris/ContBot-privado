@@ -438,7 +438,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
 
   test("the setup's first .env gives WhatsApp, the meeting bot, Firecrawl Local and every relay", () => {
     const dotenv = firstRun();
-    expect(Object.keys(dotenv).sort()).toEqual(["DOUGBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
+    expect(Object.keys(dotenv).sort()).toEqual(["CONTBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
     const { compose: c } = assertDockerParity("docker-compose.yml", "dougbot", dotenv);
     expect(c.services.dougbot?.image).toBe(`\${DOUGBOT_IMAGE:-${IMAGE}}`);
     // The optional services are pulled from DougBot's own images, the same ones the setup puts back in a .env.
