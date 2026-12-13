@@ -168,7 +168,7 @@ describe("connect links", () => {
 
   test("the desktop app's pair link: the server and the connect link's code", () => {
     expect(pairLink("https://app.agentes.chat", "K7QM-4ZPA")).toBe(
-      "dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
+      "contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
     );
     expect(parseConnectLink(pairLink("https://app.agentes.chat", "K7QM-4ZPA"))).toBeNull();
     // Only where the app takes it: https, not on this computer.
