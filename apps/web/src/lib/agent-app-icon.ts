@@ -1,9 +1,9 @@
-import { type AgentAppearance, botDoAgente, DougBot } from "@dougbot/ui";
+import { type AgentAppearance, MASCOT_BASE, MASCOT_DEFAULT_COLORS, type MascotShape, mascotOf } from "@dougbot/ui";
 
 /**
- * A workspace's agent as the app icon (ADR 0179, redrawn for DougBot in doug-0010): the agent's own DougBot (the
- * identity's bot for its name, or its free bot), drawn by the identity's code on the brand's black stage, as the
- * Doug's own icons are. No pixel art. The desktop app can't draw: it is sent the Dock's and the windows' pictures.
+ * A workspace's agent as the app icon (ADR 0179): ContBot draws the agent's felt mascot (design/mascotes) in the form
+ * and color saved in its look, on ContBot's light stage, where the upstream drew its DougBot. The desktop app can't
+ * draw: it is sent the Dock's and the windows' pictures.
  */
 export interface AgentIcon {
   orgId: string;
@@ -12,26 +12,17 @@ export interface AgentIcon {
   look: AgentAppearance;
 }
 
-/** The brand's stage (`--db-palco`) and a touch of light at the top, as the Doug's night icons. */
-const STAGE = "#0A0A0A";
-const STAGE_TOP = "#1A1A1A";
+/** ContBot's stage: a light paper, a touch of the rainbow's lavender at the foot (the scenes' tile). */
+const STAGE = "#EEEDF8";
+const STAGE_TOP = "#FFFFFF";
+/** The rainbow's arcs, outside in, as `Mascote` paints them. */
+const RAINBOW_ARCS = ["#fc6e58", "#fec335", "#47ccb0"] as const;
 
 function canvas(px: number) {
   const c = document.createElement("canvas");
   c.width = c.height = px;
   return c;
 }
-
-/** The agent's bot as SVG text, `px` wide (no title: an icon has no words). */
-function botSvg(look: AgentAppearance, name: string | undefined, px: number) {
-  const bot = botDoAgente({ name: name ?? "", look: look.shape ? look : null });
-  return DougBot.avatar({ ...bot, estado: "ok", tamanho: px, brilho: false, id: `icon${px}` }).replace(
-    /<title>[^<]*<\/title>/,
-    "",
-  );
-}
-
-const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement | null>((resolve) => {
@@ -42,7 +33,57 @@ function loadImage(src: string) {
   });
 }
 
-/** The icon's square scene at `px`: the stage, then the bot, 80% of the side, centered. */
+const mascotFor = (look: AgentAppearance, name: string | undefined) => mascotOf(look, name ?? "");
+
+/**
+ * One felt piece in `color`, as `Mascote` paints it in CSS: the color cut to the piece by its texture, the texture over
+ * it in `multiply` (the felt's light and fibers), brightened by 1.15 because the textures' felt is a light gray.
+ */
+function feltPiece(texture: HTMLImageElement, color: string, px: number) {
+  const c = canvas(px);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  g.fillStyle = color;
+  g.fillRect(0, 0, px, px);
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(texture, 0, 0, px, px);
+  g.globalCompositeOperation = "multiply";
+  g.filter = "brightness(1.15)";
+  g.drawImage(texture, 0, 0, px, px);
+  g.filter = "none";
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(texture, 0, 0, px, px);
+  return c;
+}
+
+/** The agent's mascot alone, `px` square, transparent around it. */
+async function mascotPicture(shape: MascotShape, color: string, px: number) {
+  const dir = `${MASCOT_BASE}/${shape}/${shape}`;
+  const c = canvas(px);
+  const g = c.getContext("2d");
+  if (!g) return c;
+  if (color === MASCOT_DEFAULT_COLORS[shape]) {
+    const img = await loadImage(`${dir}.png`);
+    if (img) g.drawImage(img, 0, 0, px, px);
+    return c;
+  }
+  const pieces =
+    shape === "arco-iris"
+      ? [
+          ...RAINBOW_ARCS.map((arc, i) => ({ src: `${dir}-textura-${i + 1}.png`, color: arc })),
+          { src: `${dir}-textura-4.png`, color },
+        ]
+      : [{ src: `${dir}-textura.png`, color }];
+  for (const piece of pieces) {
+    const texture = await loadImage(piece.src);
+    if (texture) g.drawImage(feltPiece(texture, piece.color, px), 0, 0);
+  }
+  const details = await loadImage(`${dir}-detalhes.png`);
+  if (details) g.drawImage(details, 0, 0, px, px);
+  return c;
+}
+
+/** The icon's square scene at `px`: the stage, then the mascot, 80% of the side, centered. */
 async function scene(px: number, look: AgentAppearance, name?: string) {
   const c = canvas(px);
   const g = c.getContext("2d");
@@ -53,8 +94,8 @@ async function scene(px: number, look: AgentAppearance, name?: string) {
   g.fillStyle = ground;
   g.fillRect(0, 0, px, px);
   const side = Math.round(px * 0.8);
-  const img = await loadImage(svgUrl(botSvg(look, name, side)));
-  if (img) g.drawImage(img, (px - side) / 2, (px - side) / 2, side, side);
+  const { shape, color } = mascotFor(look, name);
+  g.drawImage(await mascotPicture(shape, color, side), (px - side) / 2, (px - side) / 2, side, side);
   return c;
 }
 
@@ -63,12 +104,13 @@ export async function agentIconPicture(look: AgentAppearance, px = 160, name?: s
   return (await scene(px, look, name)).toDataURL("image/png");
 }
 
-/** The tab's icon: the agent's bot as SVG on the brand's black tile (a vector favicon, sharp at any size). */
-export function agentFavicon(look: AgentAppearance, N: 16 | 32 = 32, name?: string) {
-  const bot = botSvg(look, name, 26);
-  const inner = encodeURIComponent(bot);
-  const tile = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${N}" height="${N}" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${STAGE}"/><image x="3" y="3" width="26" height="26" href="data:image/svg+xml;charset=utf-8,${inner}"/></svg>`;
-  return svgUrl(tile);
+/**
+ * The tab's icon: the agent's mascot's small picture (`{forma}-mini.png`, its form in the default color; a picture a
+ * favicon can load by itself, which an SVG holding another file can't).
+ */
+export function agentFavicon(look: AgentAppearance, _N: 16 | 32 = 32, name?: string) {
+  const { shape } = mascotFor(look, name);
+  return `${MASCOT_BASE}/${shape}/${shape}-mini.png`;
 }
 
 /** macOS's shape on Apple's grid (as the generator's `macLayers`): a superellipse of 824 at 100, a soft shadow under. */
@@ -127,4 +169,6 @@ export const sameAgent = (a: AgentIcon, b: AgentIcon) =>
   (a.look.color ?? "") === (b.look.color ?? "") &&
   (a.look.eyes ?? "") === (b.look.eyes ?? "") &&
   (a.look.accessory ?? "") === (b.look.accessory ?? "") &&
-  (a.look.shape ?? "") === (b.look.shape ?? "");
+  (a.look.shape ?? "") === (b.look.shape ?? "") &&
+  (a.look.mascot ?? "") === (b.look.mascot ?? "") &&
+  (a.look.mascotColor ?? "") === (b.look.mascotColor ?? "");

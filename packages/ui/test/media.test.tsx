@@ -143,7 +143,7 @@ describe("the agents' stickers (ADR 0091)", () => {
     expect(stickerSeed("ag-1")).toBeLessThan(10);
   });
 
-  test.skipIf(PIXEL_ART)("AgentSticker in DougBot: the agent's bot in its mood's face, named when labelled", () => {
+  test.skipIf(PIXEL_ART)("AgentSticker in ContBot: the agent's felt mascot in its mood, named when labelled", () => {
     const { container } = render(
       <>
         <AgentSticker who={{ name: "Dev" }} mood="love" size={120} label="Figurinha do Dev: amei" />
@@ -158,9 +158,11 @@ describe("the agents' stickers (ADR 0091)", () => {
     const quiet = container.querySelectorAll(".ac-sticker")[1] as HTMLElement;
     expect(quiet.getAttribute("aria-hidden")).toBe("true");
     expect(quiet.querySelector(".ac-bot")?.getAttribute("data-estado")).toBe("trabalhando");
-    // No pixel agent left: every sticker is drawn by the identity's code, in SVG.
+    // No pixel agent and no DougBot: every sticker is ContBot's felt mascot, the right hand's rainbow when no agent is given.
     expect(container.querySelectorAll("canvas")).toHaveLength(0);
-    expect(container.querySelectorAll("svg")).toHaveLength(2);
+    expect(container.querySelectorAll("svg")).toHaveLength(0);
+    expect(container.querySelectorAll(".cb-mascote")).toHaveLength(2);
+    expect(quiet.querySelector(".cb-mascote")?.getAttribute("data-forma")).toBe("arco-iris");
   });
 
   test.skipIf(!PIXEL_ART)(

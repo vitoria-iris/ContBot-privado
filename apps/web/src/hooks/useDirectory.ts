@@ -5,13 +5,22 @@ import { agentsByAnyHandle, formerById } from "@dougbot/client/lib/directory";
 import { memberRoleColor } from "@dougbot/client/lib/member-groups";
 import { shownName } from "@dougbot/client/lib/shown-name";
 import { appAuthor } from "@dougbot/client/lib/via";
+import { mascotOf } from "@dougbot/ui/agent/look";
 import { type AgentColor, agentGradient } from "@dougbot/ui/boot";
-import { botDoAgente, corDoBot, DougBot } from "@dougbot/ui/brand/dougbot-time";
+import { DougBot } from "@dougbot/ui/brand/dougbot-time";
 import { type QueryClient, QueryObserver, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { createContext, createElement, type ReactNode, useContext, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { lookOf } from "@/lib/look";
+
+/** An agent's color in ContBot: its mascot's felt color (saved in its look, else its form's; the rainbow's for the right hand). */
+const mascotColorOf = (agent: {
+  name: string;
+  handle?: string | null;
+  builtin?: string | null;
+  appearance?: unknown;
+}) => mascotOf(lookOf(agent), agent.handle || agent.name, agent.builtin === "right_hand").color as AgentColor;
 
 /** What a directory is built from: the four lists as the cache holds them, and whether two are still on their way. */
 export interface DirectoryInput {
@@ -81,17 +90,8 @@ export function buildDirectory(input: DirectoryInput, t: TFunction) {
    */
   const mentionTone = (handle: string): AgentColor | undefined => {
     const agent = agentByHandle.get(handle.toLowerCase());
-    // Its bot's color (IDENTIDADE.md: a bot's color shows where it is), a hex the chip's gradient takes.
-    if (agent)
-      return corDoBot(
-        botDoAgente({
-          name: agent.name,
-          handle: agent.handle,
-          role: agent.role,
-          builtin: agent.builtin,
-          look: lookOf(agent),
-        }),
-      ) as AgentColor;
+    // Its mascot's felt color (ContBot: an agent's color shows where it is), a hex the chip's gradient takes.
+    if (agent) return mascotColorOf(agent);
     const person = mentionPerson(handle);
     return person ? (memberRoleColor(person, roleList) as AgentColor | undefined) : undefined;
   };
@@ -108,11 +108,7 @@ export function buildDirectory(input: DirectoryInput, t: TFunction) {
     // read AA on white.
     if (author.type === "agent") {
       const a = anyAgent(author.id ?? "");
-      const cor = corDoBot(
-        botDoAgente(
-          a ? { name: a.name, handle: a.handle, role: a.role, builtin: a.builtin, look: lookOf(a) } : { name: "" },
-        ),
-      );
+      const cor = a ? mascotColorOf(a) : mascotOf(null, "").color;
       return [DougBot.mix(cor, "#000000", 0.55), cor] as const;
     }
     const color = memberRoleColor(memberById.get(author.id ?? "") ?? { role: "member" }, roleList);
