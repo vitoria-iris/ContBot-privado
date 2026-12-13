@@ -1,3 +1,5 @@
+import { brandWords } from "@dougbot/i18n/brand";
+
 /**
  * Novidades: what changed in DougBot, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown
  * by the rail's "…" › Novidades on the web, never as a chat message: a deploy that posted its commits into a channel
@@ -206,7 +208,7 @@ export const CHANGELOG: readonly ChangeEntry[] = [
 
 /** The words of an entry in the reader's language: Portuguese for `pt-*`, English for any other. */
 export const changeWords = (entry: ChangeEntry, language?: string): ChangeWords =>
-  language?.toLowerCase().startsWith("pt") ? entry.pt : entry.en;
+  brandWords(language?.toLowerCase().startsWith("pt") ? entry.pt : entry.en);
 
 /** How many entries are newer than the last one the person saw (all of them when they never opened Novidades). */
 export function unseenChanges(entries: readonly ChangeEntry[], lastSeen: string | null): number {

@@ -17,6 +17,7 @@ import { errorText } from "@dougbot/client/lib/errors";
 import { serverBody } from "@dougbot/client/lib/message-body";
 import { sessionFresh } from "@dougbot/client/lib/session-fresh";
 import { usageLine } from "@dougbot/client/lib/usage";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import {
   Alert,
   Button,
@@ -480,7 +481,7 @@ export function PhoneCallDialog({
                   .trim()
                   .replace(/[\s().-]/g, "")
                   .startsWith("+55")
-                  ? t("places.call.callerIdBrazil", { line: ready.data.fromNumber || "Doug" })
+                  ? t("places.call.callerIdBrazil", { line: ready.data.fromNumber || BRAND_NAME })
                   : t("places.call.callerIdMine", { number: ready.data.myNumber })}
               </p>
             )}

@@ -1,4 +1,5 @@
 import { errorText } from "@dougbot/client/lib/errors";
+import { brandWords } from "@dougbot/i18n/brand";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -168,8 +169,11 @@ const pt: typeof en = {
 export type LocalAppsWords = typeof en;
 
 export function localAppsWords(lang?: string): LocalAppsWords {
-  return lang?.toLowerCase().startsWith("pt") ? pt : en;
+  return lang?.toLowerCase().startsWith("pt") ? BRANDED.pt : BRANDED.en;
 }
+
+/** The words with the product's name as this instance's (`brandWords`), made once. */
+const BRANDED = { en: brandWords(en), pt: brandWords(pt) };
 
 export function useLocalAppsWords(): LocalAppsWords {
   const { i18n } = useTranslation();
