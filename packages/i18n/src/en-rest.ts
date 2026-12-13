@@ -7229,6 +7229,8 @@ export const enRest = {
           /** OpenCode thinks with its free models without any key: the key is for its paid models. */
           opencodeFree: "No key needed for OpenCode's free models. A key from OpenCode's console adds its paid ones.",
           /** Cursor's sign-in ends on the computer by itself once the person signs in on its page. */
+          browserFinish: "Complete sign-in in your browser",
+          manualInstead: "Prefer to paste the code?",
           cursorFinish: "Sign in on Cursor's page, and the sign-in finishes on {{computer}} by itself.",
           grokFinish: "Sign in on Grok's page, and the sign-in finishes on {{computer}} by itself.",
           devinStepTwo: "Paste the token Devin's page shows",

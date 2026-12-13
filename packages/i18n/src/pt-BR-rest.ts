@@ -7128,6 +7128,8 @@ export const ptBRRest = {
           opencodeFree:
             "Os modelos grátis do OpenCode não pedem chave. Uma chave do console do OpenCode libera os pagos.",
           /** Cursor's sign-in ends on the computer by itself once the person signs in on its page. */
+          browserFinish: "Termine o login no navegador",
+          manualInstead: "Prefere colar o código?",
           cursorFinish: "Entre na página do Cursor. O {{computer}} termina sozinho.",
           grokFinish: "Entre na página do Grok. O {{computer}} termina sozinho.",
           devinStepTwo: "Cole o token que a página do Devin mostra",
