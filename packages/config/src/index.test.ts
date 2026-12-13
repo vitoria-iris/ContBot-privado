@@ -125,7 +125,7 @@ describe("loadConfig", () => {
       expect(error).toBeInstanceOf(ConfigError);
       const issues = (error as ConfigError).issues.join("\n");
       expect(issues).toContain("DATABASE_URL is required");
-      expect(issues).toContain("DOUGBOT_SECRET is required");
+      expect(issues).toContain("CONTBOT_SECRET is required");
       expect(issues).toContain("PORT:");
     }
   });
@@ -141,8 +141,21 @@ describe("loadConfig", () => {
     );
   });
 
+  test("the master secret under ContBot's name comes first, and the older names are read when it is unset", () => {
+    const secret = "c".repeat(48);
+    const { AGENTES_SECRET: _, ...bare } = valid;
+    const config = loadConfig({ ...bare, CONTBOT_SECRET: secret });
+    expect([config.CONTBOT_SECRET, config.DOUGBOT_SECRET, config.AGENTES_SECRET]).toEqual([secret, secret, secret]);
+    expect(loadConfig({ ...bare, DOUGBOT_SECRET: secret }).CONTBOT_SECRET).toBe(secret);
+    expect(loadConfig({ ...bare, CONTBOT_SECRET: secret, DOUGBOT_SECRET: secret }).AGENTES_SECRET).toBe(secret);
+    expect(() => loadConfig({ ...bare, CONTBOT_SECRET: secret, DOUGBOT_SECRET: "e".repeat(48) })).toThrow(
+      /CONTBOT_SECRET and DOUGBOT_SECRET are set to different values/,
+    );
+    expect(() => loadConfig({ ...bare, CONTBOT_SECRET: "short" })).toThrow(/CONTBOT_SECRET/);
+  });
+
   test("rejects a short secret and a non-postgres URL", () => {
-    expect(() => loadConfig({ ...valid, AGENTES_SECRET: "short" })).toThrow(/AGENTES_SECRET/);
+    expect(() => loadConfig({ ...valid, AGENTES_SECRET: "short" })).toThrow(/CONTBOT_SECRET/);
     expect(() => loadConfig({ ...valid, DATABASE_URL: "mysql://x" })).toThrow(/DATABASE_URL/);
   });
 

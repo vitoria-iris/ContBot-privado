@@ -73,13 +73,14 @@ export class ConfigError extends Error {
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   // Treat empty strings as unset so `FOO=` in a .env file falls back to the default.
   const raw = Object.fromEntries(Object.keys(envVars).map((key) => [key, env[key] === "" ? undefined : env[key]]));
-  // The master secret's DougBot name, or the one an older install's .env has: one value, read as both.
-  if (raw.DOUGBOT_SECRET && raw.AGENTES_SECRET && raw.DOUGBOT_SECRET !== raw.AGENTES_SECRET) {
+  // The master secret's ContBot name first, then the names an older install's .env has: one value, read as all three.
+  const secretNames = (["CONTBOT_SECRET", "DOUGBOT_SECRET", "AGENTES_SECRET"] as const).filter((key) => raw[key]);
+  if (new Set(secretNames.map((key) => raw[key])).size > 1) {
     throw new ConfigError([
-      "DOUGBOT_SECRET and AGENTES_SECRET are both set, to different values: keep the one this server has always used and remove the other",
+      `${secretNames.join(" and ")} are set to different values: keep CONTBOT_SECRET with the value this server has always used and remove the others`,
     ]);
   }
-  raw.DOUGBOT_SECRET ??= raw.AGENTES_SECRET;
+  raw.CONTBOT_SECRET ??= raw.DOUGBOT_SECRET ?? raw.AGENTES_SECRET;
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ConfigError(
@@ -90,7 +91,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       }),
     );
   }
-  const config: Config = { ...result.data, AGENTES_SECRET: result.data.DOUGBOT_SECRET };
+  const config: Config = {
+    ...result.data,
+    DOUGBOT_SECRET: result.data.CONTBOT_SECRET,
+    AGENTES_SECRET: result.data.CONTBOT_SECRET,
+  };
   // Only a real installation goes to DougBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
   // production. Not told apart by address: an install for this machine only runs at localhost too.

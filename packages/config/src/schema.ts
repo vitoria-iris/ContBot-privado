@@ -325,12 +325,22 @@ export const envVars = {
       "Apply pending database migrations when the server starts. Disable only if you run migrations as a separate deployment step.",
     section: "Database",
   },
-  DOUGBOT_SECRET: {
+  CONTBOT_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
-      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An older install's `AGENTES_SECRET` counts as this one.",
+      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
     section: "Security",
     example: "<output of openssl rand -base64 48>",
+    secret: true,
+  },
+  DOUGBOT_SECRET: {
+    schema: z
+      .string()
+      .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
+      .optional(),
+    description:
+      "The master secret under DougBot's name, read when `CONTBOT_SECRET` is unset, so an install made before the ContBot name keeps its .env. The server reads them as one value: never set them to different ones.",
+    section: "Security",
     secret: true,
   },
   AGENTES_SECRET: {
@@ -339,7 +349,7 @@ export const envVars = {
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "The master secret under the original project's name, read when `DOUGBOT_SECRET` is unset, so an older install keeps its .env. The server reads both as one value: never set them to different ones.",
+      "The master secret under the original project's name, read when `CONTBOT_SECRET` and `DOUGBOT_SECRET` are unset, so an older install keeps its .env. The server reads them as one value: never set them to different ones.",
     section: "Security",
     secret: true,
   },
@@ -1711,7 +1721,7 @@ export const envVars = {
   AGENT_MAIL_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters").optional(),
     description:
-      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET`. Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
+      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET` (the Worker's name for this server's `CONTBOT_SECRET`). Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
     section: "Email for agents",
     secret: true,
   },
@@ -2408,7 +2418,10 @@ export const configSchema = z.object(
 );
 
 /**
- * `AGENTES_SECRET` is always the master secret once loaded (`loadConfig` reads `DOUGBOT_SECRET` into it): the code keeps
- * the original project's name, so merges from it stay clean.
+ * `AGENTES_SECRET` and `DOUGBOT_SECRET` are always the master secret once loaded (`loadConfig` reads `CONTBOT_SECRET`,
+ * or either older name, into all three): the code keeps the earlier names, so merges from upstream stay clean.
  */
-export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET"> & { AGENTES_SECRET: string };
+export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET" | "DOUGBOT_SECRET"> & {
+  AGENTES_SECRET: string;
+  DOUGBOT_SECRET: string;
+};

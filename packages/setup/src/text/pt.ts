@@ -120,7 +120,7 @@ Guia: ${guide}`,
   },
 
   envHeader: (guide) => `# Configurações do DougBot, gravadas pelo instalador (pode rodar de novo sem medo). O guia:
-# ${guide}. O DOUGBOT_SECRET protege as chaves guardadas no
+# ${guide}. O CONTBOT_SECRET protege as chaves guardadas no
 # banco de dados: faça uma cópia dele separada do banco e nunca o troque.
 `,
 
@@ -276,7 +276,7 @@ Guia: ${guide}`,
       `Corrija esses valores no .env e rode a instalação de novo. O comando docker compose logs ${service} mostra a mensagem inteira.`,
     passwordError: "O banco de dados daqui é de uma instalação anterior e recusa a senha (POSTGRES_PASSWORD) do .env.",
     passwordFix: (user, service) =>
-      `Seus dados continuam aí. O melhor: coloque de volta nesta pasta o .env da instalação anterior (ele também tem o DOUGBOT_SECRET que abre as suas chaves salvas) e rode a instalação de novo. Se esse arquivo se perdeu, passe a senha nova para o banco: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (digite o POSTGRES_PASSWORD do .env) e depois docker compose up -d --force-recreate ${service}. As chaves de IA salvas antes disso precisam ser digitadas de novo.`,
+      `Seus dados continuam aí. O melhor: coloque de volta nesta pasta o .env da instalação anterior (ele também tem o CONTBOT_SECRET (ou DOUGBOT_SECRET) que abre as suas chaves salvas) e rode a instalação de novo. Se esse arquivo se perdeu, passe a senha nova para o banco: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (digite o POSTGRES_PASSWORD do .env) e depois docker compose up -d --force-recreate ${service}. As chaves de IA salvas antes disso precisam ser digitadas de novo.`,
     upstreamFolderError: (dir) =>
       `${dir} é uma instalação do projeto original (github.com/agentes-chat/agentes-chat), e o DougBot não abre o banco de dados dela: os bancos dos dois projetos se separaram em novembro de 2026.`,
     upstreamFolderFix:

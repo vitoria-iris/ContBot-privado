@@ -578,10 +578,13 @@ export function withNetworkProfile(content: string, profile: Profile): string {
 /** What the compose file needs and the .env lacks: the master secret and the database password. */
 export function secretEntries(content: string | null): Record<string, string> {
   return {
-    // AGENTES_SECRET is an older install's name for it (packages/config reads both): never a second one beside it.
-    ...(envValue(content, "DOUGBOT_SECRET") || envValue(content, "AGENTES_SECRET")
+    // CONTBOT_SECRET is ContBot's name for it and AGENTES_SECRET an older install's (packages/config reads all three):
+    // never a second one beside it.
+    ...(envValue(content, "CONTBOT_SECRET") ||
+    envValue(content, "DOUGBOT_SECRET") ||
+    envValue(content, "AGENTES_SECRET")
       ? {}
-      : { DOUGBOT_SECRET: randomBytes(48).toString("base64") }),
+      : { CONTBOT_SECRET: randomBytes(48).toString("base64") }),
     // Hex: the compose file puts it inside the database URL.
     ...(envValue(content, "POSTGRES_PASSWORD") ? {} : { POSTGRES_PASSWORD: randomBytes(24).toString("hex") }),
   };

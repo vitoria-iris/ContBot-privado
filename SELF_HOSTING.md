@@ -19,7 +19,7 @@ address (the machine's LAN IP and a tunnel hostname, say), list the others in
 `EXTRA_TRUSTED_ORIGINS`, comma-separated; `PUBLIC_URL` stays trusted either way.
 
 The server needs no model key of its own. Each organization adds its own keys (Claude, OpenAI,
-Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `DOUGBOT_SECRET` and are
+Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `CONTBOT_SECRET` and are
 never sent to browsers.
 
 **Requirements**
@@ -659,7 +659,7 @@ laptop. By hand, in an empty directory:
 
 ```sh
 curl -fsSLO https://dougbot.app/install/docker-compose.yml
-(umask 077 && printf 'DOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
+(umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 docker compose up -d
 ```
 
@@ -668,7 +668,7 @@ open http://localhost:3000 and create the owner account.
 
 `.env` holds three values:
 
-- `DOUGBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
+- `CONTBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
   connectors, mailboxes, databases). Back it up apart from the database: a database restored without
   it has all of those keys unreadable.
 - `POSTGRES_PASSWORD` goes into the database URL the compose file builds, so it stays hex.
@@ -807,10 +807,10 @@ tar -xzf agentes-native-1.4.0-linux-x64.tar.gz -C ~/.agentes/app --strip-compone
 ~/.agentes/app/1.4.0/bin/agentes-server --data ~/.agentes
 ```
 
-The first start makes the folder (readable by you only) and its `.env`, with a new `DOUGBOT_SECRET`
+The first start makes the folder (readable by you only) and its `.env`, with a new `CONTBOT_SECRET`
 and a free port from 4310, migrates the database and answers at `http://127.0.0.1:4310` (it prints the
 address; `PORT` in `.env` changes it). Open it and create the owner account: the first account owns the
-installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `DOUGBOT_SECRET`
+installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `CONTBOT_SECRET`
 encrypts the keys organizations store: it travels with the folder in a backup, and changing it makes
 them unreadable.
 
@@ -863,7 +863,7 @@ version's `service install`:
 1. Stop it (`agentes-server service uninstall`, or Ctrl-C), then dump:
    `agentes-server db dump --data ~/.agentes --out agentes.sql`.
 2. Install with Docker, but don't start the app yet (`curl -fsSL https://dougbot.app/install | sh -s -- --no-start`,
-   or This machine only, by hand). In the new install's `.env`, set `DOUGBOT_SECRET` to the master
+   or This machine only, by hand). In the new install's `.env`, set `CONTBOT_SECRET` to the master
    secret of `~/.agentes/.env` (`DOUGBOT_SECRET` there, or `AGENTES_SECRET` where the desktop app wrote
    it), replacing the one the setup made: with both lines and two values, the server doesn't start. Then
    start only the database, `docker compose up -d postgres`.
@@ -970,7 +970,7 @@ ones a self-hosted instance usually touches:
 | --- | --- | --- |
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
-| `DOUGBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the DougBot name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
+| `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
 | `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE`, `AUTO_UPDATE_EVERY` | `on`, `5` | The updater service brings each new version on its own, looking every so many minutes (Upgrades). `off` turns it off. |
@@ -1486,7 +1486,7 @@ There are two ways to set the app up:
 - **From Settings.** The server's owner opens **Settings → Connectors** and, on the card **This server's GitHub
   app**, chooses **Create the app on GitHub**. GitHub creates the app under their GitHub account with everything
   filled in, and sends them back; the app's keys are kept sealed in the database (they open only with this
-  `DOUGBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
+  `CONTBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
   owner sees the card. The phone app's **Create in the browser** opens it on the web.
 - **With environment variables** (they win when set): register a GitHub App by hand and set `GITHUB_APP_ID`,
   `GITHUB_APP_PRIVATE_KEY` (the PEM, raw or base64), `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`,
@@ -1925,7 +1925,7 @@ A computer on your server never measures or reports its public address: only a w
 <summary><b>AI: plans and keys</b></summary>
 
 **API keys.** Each organization adds its own provider keys in **Settings → AI and usage**. They are
-stored encrypted with a key derived from `DOUGBOT_SECRET`, never sent back to a browser, and every
+stored encrypted with a key derived from `CONTBOT_SECRET`, never sent back to a browser, and every
 model call goes through the server, which records its usage and cost per agent.
 
 **Jev (optional).** Jev is a fast model by TypeSafe that DougBot asks small questions: who should
@@ -2197,7 +2197,7 @@ runs as an unprivileged user, so on a host whose umask is stricter than 022, clo
 <summary><b>Backups and restore</b></summary>
 
 An instance is three things: the database, the `files` volume (uploaded files, with the compose
-file's `FILES_DIR`), and `DOUGBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
+file's `FILES_DIR`), and `CONTBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
 without it has every stored key (model providers, connectors, mailboxes, databases) unreadable, and
 anyone who holds both can read those keys.
 

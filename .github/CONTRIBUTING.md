@@ -39,7 +39,7 @@ database with the pgvector extension, of its own: never a production one.
 
 ```sh
 bun install
-cp .env.example .env   # set DATABASE_URL and DOUGBOT_SECRET (openssl rand -base64 48)
+cp .env.example .env   # set DATABASE_URL and CONTBOT_SECRET (openssl rand -base64 48)
 bun run dev
 ```
 
@@ -106,7 +106,7 @@ novo com a extensão pgvector, só para desenvolvimento: nunca um de produção.
 
 ```sh
 bun install
-cp .env.example .env   # preencha DATABASE_URL e DOUGBOT_SECRET (openssl rand -base64 48)
+cp .env.example .env   # preencha DATABASE_URL e CONTBOT_SECRET (openssl rand -base64 48)
 bun run dev
 ```
 
