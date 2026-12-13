@@ -2119,6 +2119,10 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<void>(`${org(orgId)}/machines/${enc(machineId)}/account-logins/${enc(loginId)}/code`, {
           json: { box },
         }),
+      sendAccountCallback: (orgId, machineId, loginId, box) =>
+        request<void>(`${org(orgId)}/machines/${enc(machineId)}/account-logins/${enc(loginId)}/callback`, {
+          json: { box },
+        }),
       accountLogin: (orgId, machineId, loginId) =>
         request<AccountLoginStatus>(`${org(orgId)}/machines/${enc(machineId)}/account-logins/${enc(loginId)}`),
       cancelAccountLogin: (orgId, machineId, loginId) =>

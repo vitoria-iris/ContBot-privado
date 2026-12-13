@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import {
+  accountCallbackAad,
   accountCodeAad,
   generateSecretKeyPair,
   MACHINE_PROTOCOL_VERSION,
@@ -39,6 +40,7 @@ interface Account {
 }
 
 /** A runner that signs Claude Code in like the real one would: a key per sign-in, the code opened with the AAD. */
+const browserPage = "https://claude.com/cai/oauth/authorize?state=s&redirect_uri=http://localhost:12345/callback";
 function fakeRunner() {
   const hub = t.engine.machineHub;
   const keys = new Map<string, string>();
@@ -58,7 +60,24 @@ function fakeRunner() {
         if (frame.action === "begin") {
           const pair = await generateSecretKeyPair();
           keys.set(frame.loginId, pair.privateKey);
-          return ok({ url: "https://claude.ai/oauth/authorize?code=true", publicKey: pair.publicKey });
+          return ok({
+            url: "https://claude.ai/oauth/authorize?code=true",
+            loopbackUrl: browserPage,
+            publicKey: pair.publicKey,
+          });
+        }
+        if (frame.action === "callback") {
+          try {
+            await openSecret(keys.get(frame.loginId) ?? "", frame.box, frame.aad);
+            return ok({});
+          } catch {
+            return reply({
+              type: "result",
+              id: frame.id,
+              ok: false,
+              error: { code: "bad_request", message: "Invalid callback" },
+            });
+          }
         }
         if (frame.action === "code") {
           codes.set(frame.loginId, await openSecret(keys.get(frame.loginId) ?? "", frame.box, frame.aad));
@@ -176,6 +195,7 @@ test("accounts on a computer: the runner's list, signing in with a sealed code, 
   const begun = await api(`${base}/account-logins`, { json: { kind: "claude_code" } });
   expect(begun.status).toBe(201);
   const login = (await begun.json()) as { loginId: string; url: string; publicKey: string; expiresAt: string };
+  expect(login).toMatchObject({ loopbackUrl: browserPage });
   expect(login.url).toBe("https://claude.ai/oauth/authorize?code=true");
   const waiting = (await (await api(`${base}/account-logins/${login.loginId}`)).json()) as { state: string };
   expect(waiting.state).toBe("waiting");
@@ -352,6 +372,7 @@ test("the OpenAPI document lists the account routes", async () => {
     "/app/organizations/{orgId}/machines/{machineId}/accounts/{accountId}",
     "/app/organizations/{orgId}/machines/{machineId}/account-logins",
     "/app/organizations/{orgId}/machines/{machineId}/account-logins/{loginId}",
+    "/app/organizations/{orgId}/machines/{machineId}/account-logins/{loginId}/callback",
     "/app/organizations/{orgId}/machines/{machineId}/account-logins/{loginId}/code",
     "/app/organizations/{orgId}/ai-accounts",
     "/app/organizations/{orgId}/ai-accounts/refresh",
@@ -458,4 +479,32 @@ test("Contas de IA: the caller's own accounts with their computer, and where the
     json: { kind: "claude_code", provider: "nope" },
   });
   expect(bad.status).toBe(400);
+});
+
+test("only the initiator may relay a live Claude callback, sealed for that route", async () => {
+  const { api, asAdmin, orgId } = await workspace();
+  const mac = await pairComputer(t, api, { ...RUNNER, exec: true }, { name: "mac" });
+  const runner = fakeRunner();
+  await runner.hello(mac.token);
+  const base = `/machines/${mac.machineId}/account-logins`;
+  const login = (await (await api(base, { json: { kind: "claude_code" } })).json()) as {
+    loginId: string;
+    publicKey: string;
+  };
+  const id = login.loginId;
+  const route = `${base}/${id}/callback`;
+  const box = await sealSecret(login.publicKey, "code=test&state=s", accountCallbackAad(id, orgId));
+  const init = { json: { box } };
+  expect((await asAdmin(route, init)).status).toBe(404);
+  expect((await api(`${base}/${crypto.randomUUID()}/callback`, init)).status).toBe(404);
+  expect(runner.accountRequests("callback")).toHaveLength(0);
+  expect((await api(route, init)).status).toBe(204);
+  const wrong = await sealSecret(login.publicKey, "code=test&state=s", accountCodeAad(id, orgId));
+  expect((await api(route, { json: { box: wrong } })).ok).toBe(false);
+  await t.db
+    .update(schema.machineAccounts)
+    .set({ createdAt: new Date(0) })
+    .where(eq(schema.machineAccounts.id, id));
+  expect((await api(route, init)).status).toBe(404);
+  expect(runner.accountRequests("callback")).toHaveLength(2);
 });
