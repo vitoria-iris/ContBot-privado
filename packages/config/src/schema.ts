@@ -192,7 +192,7 @@ export const envVars = {
     schema: z
       .stringbool()
       .transform((on) => (on ? "on" : "off") as "on" | "off")
-      .default("on"),
+      .default("off"),
     description:
       "Once a day, ask DougBot's site (`SERVER_UPDATE_URL`) which server version is the newest, and show this server's workspace owners and administrators a notice while this one is older, with the command that updates it (docs/adr/doug-0071-outdated-server-notice.md). The request carries only this server's commit, so the answer lists what changed since. `off`: no check and no notice. DougBot's own servers never check.",
     section: "Server",
@@ -2282,7 +2282,7 @@ export const envVars = {
     schema: z
       .stringbool()
       .transform((on) => (on ? "on" : "off") as "on" | "off")
-      .default("on"),
+      .default("off"),
     description:
       "Send anonymous usage statistics to DougBot once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://dougbot.app/docs/install-on-a-server#data).",
     section: "Usage report",

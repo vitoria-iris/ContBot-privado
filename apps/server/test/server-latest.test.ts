@@ -66,7 +66,7 @@ test("any other server has no such answer", async () => {
 });
 
 test("the daily check keeps the answer, and only owners and admins see it until the server is updated", async () => {
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", DOUG_COMMIT: OLD } });
+  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", SERVER_UPDATE_CHECK: "on", DOUG_COMMIT: OLD } });
   const server = t;
   const asked: string[] = [];
   const official = (async (input: string | URL | Request) => {

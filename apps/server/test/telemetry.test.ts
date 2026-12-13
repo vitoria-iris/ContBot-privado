@@ -17,7 +17,7 @@ import {
 import { browser, createTestServer, deletionCode, deletionsDue, signUp, type TestServer } from "./harness";
 
 const log = createLogger("error");
-const PROD = { NODE_ENV: "production" };
+const PROD = { NODE_ENV: "production", TELEMETRY: "on" };
 
 /**
  * Timers that run only when a test fires them, on a clock of their own. `fire(ms)` runs the newest one with
@@ -294,7 +294,7 @@ test("agentes telemetry prints exactly the next report, on or off, and sends not
 
 describe("the switch in Settings", () => {
   async function server(env: Record<string, string> = {}) {
-    t = await createTestServer({ env: { ALLOW_SIGNUP: "true", ...env } });
+    t = await createTestServer({ env: { TELEMETRY: "on", ALLOW_SIGNUP: "true", ...env } });
     const owner = browser(t);
     await signUp(owner, "owner@example.com");
     const other = browser(t);
@@ -326,7 +326,7 @@ describe("the switch in Settings", () => {
   });
 
   test("once no account is left, the next first account has the switch", async () => {
-    const app = await createTestServer({ env: { ALLOW_SIGNUP: "true" } });
+    const app = await createTestServer({ env: { TELEMETRY: "on", ALLOW_SIGNUP: "true" } });
     t = app;
     const first = browser(app);
     await signUp(first, "first@example.com");
@@ -347,7 +347,7 @@ describe("the switch in Settings", () => {
 
   test("on agentes.chat itself nobody has it", async () => {
     const origin = "https://agentes.chat";
-    t = await createTestServer({ env: { ALLOW_SIGNUP: "true", PUBLIC_URL: origin } });
+    t = await createTestServer({ env: { TELEMETRY: "on", ALLOW_SIGNUP: "true", PUBLIC_URL: origin } });
     const first = browser(t);
     const signedUp = await first("/api/auth/sign-up/email", {
       json: { email: "first@example.com", password: "correct horse battery", name: "First" },

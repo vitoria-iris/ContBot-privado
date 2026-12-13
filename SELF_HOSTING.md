@@ -1331,7 +1331,7 @@ for another day, `--org <workspace id>` for one workspace).
 <details>
 <summary><b>Optional services and what they receive</b></summary>
 
-**The usage report.** The instance sends DougBot anonymous usage statistics: counts such as people,
+**The usage report.** ContBot defaults to `TELEMETRY=off`. With `TELEMETRY=on`, the instance sends DougBot anonymous usage statistics: counts such as people,
 agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive, never
 messages, files, names or sites. The first goes about an hour after the server first starts, then one a
 day at that time, restarts or not (one that came due while the server was off goes about 10 minutes
@@ -1393,7 +1393,7 @@ the desktop app's own updates: a check at start and every 6 hours
 one, `https://dougbot.app/api/desktop/update` (its version and package type too) and
 `/api/desktop/download/…`. The page that offers the app asks
 for its newest version from the browser (Connect a computer, above, says what that request carries).
-With `SERVER_UPDATE_CHECK` on (the default) the instance asks DougBot once a day which server version is the newest
+With `SERVER_UPDATE_CHECK` on (off by default in ContBot) the instance asks DougBot once a day which server version is the newest
 (`https://dougbot.app/api/server/latest?from=<its commit>`), carrying nothing else about it.
 Beyond that, the instance itself downloads nothing from DougBot. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
 open, the newest image's description from its registry (`https://ghcr.io/v2/dougbotapp/dougbot/…`, without an account) and,
