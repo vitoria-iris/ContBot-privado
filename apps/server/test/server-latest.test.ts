@@ -35,6 +35,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
   t = await createTestServer({
     env: {
       PUBLIC_URL: "https://dougbot.app",
+      SOURCE_URL: "https://github.com/DougBotAPP/dougbot",
       DOUG_COMMIT: NEW,
       APP_VERSION: "2026.11.27.1",
       DOUG_BUILT_AT: "2026-11-27T12:00:00Z",

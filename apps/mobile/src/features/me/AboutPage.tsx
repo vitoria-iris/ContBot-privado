@@ -12,7 +12,7 @@ import { Page } from "./parts";
  * DougBot's own source (AGPL-3.0 §13: whoever uses it over a network is offered the source); the server's
  * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@dougbot/client/lib/about`.
  */
-export const DOUGBOT_SOURCE_URL = "https://github.com/DougBotAPP/dougbot";
+export const DOUGBOT_SOURCE_URL = "https://github.com/vitoria-iris/ContBot-privado";
 
 const link = (href: string) => (
   <Text variant="footnote" accessibilityRole="link" style={styles.link} onPress={() => openLink(href)} />

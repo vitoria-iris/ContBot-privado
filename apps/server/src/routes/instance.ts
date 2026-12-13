@@ -23,7 +23,7 @@ const MIN_API = 1;
  * The product name the app API answers with. An app accepts this and the project's old name (`SERVER_NAMES` in
  * `packages/client` `readInstance`), so a server and an app may be updated in either order.
  */
-const INSTANCE_NAME = "dougbot" as const;
+const INSTANCE_NAME = "contbot" as const;
 
 const InstanceResponse = z
   .object({
@@ -37,7 +37,7 @@ const InstanceResponse = z
     sourceUrl: z.string().openapi({
       description:
         "Where to get this server's source code (AGPL-3.0 section 13): `SOURCE_URL`, or with `SOURCE_ARCHIVE=on` the address of this server's own source archive.",
-      example: "https://github.com/DougBotAPP/dougbot",
+      example: "https://github.com/vitoria-iris/ContBot-privado",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
     signup: z.enum(["open", "invite"]).openapi({ description: "`invite`: only people with an invitation sign up." }),

@@ -229,9 +229,9 @@ export const envVars = {
   },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
-    schema: z.url().default("https://github.com/DougBotAPP/dougbot"),
+    schema: z.url().default("https://github.com/vitoria-iris/ContBot-privado"),
     description:
-      "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. Default: DougBot's official repository (docs/adr/doug-0044-dougbot-official-repo.md).",
+      'Where people get this server\'s source code, shown as "Source code" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. The ContBot repository is private. Offer a source archive or an accessible URL to users without repository access.',
     section: "Server",
     example: "https://github.com/your-org/your-fork",
   },

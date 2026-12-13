@@ -19,7 +19,7 @@ import {
 } from "../src/lib/server";
 
 const instance = (over: Record<string, unknown> = {}) => ({
-  name: "dougbot",
+  name: "contbot",
   version: "1.2.0",
   api: APP_API,
   minApi: APP_API,
@@ -204,8 +204,10 @@ describe("a server refused only for being plain http", () => {
 });
 
 describe("checking a server", () => {
-  test("an agentes.chat server the app can use", () => {
-    expect(readInstance("https://box.tail1234.ts.net", instance())).toMatchObject({ ok: true });
+  test("accepts ContBot and older server names", () => {
+    for (const name of ["contbot", "dougbot", "agentes.chat"]) {
+      expect(readInstance("https://box.tail1234.ts.net", instance({ name }))).toMatchObject({ ok: true });
+    }
   });
 
   test("not ours, or a version that doesn't match", () => {
