@@ -8042,6 +8042,10 @@
       "undoSettings": "撤销会恢复设置。有效期至 {{until}}。"
     }
   },
+  "contbotUpdate": {
+    "building": "正在更新…",
+    "title": "DougBot 新版本：{{version}}"
+  },
   "serverUpdate": {
     "label": "更新",
     "title": "更新 DougBot",

@@ -8686,6 +8686,10 @@
       "undoSettings": "Annuler rétablit les réglages. Possible jusqu'à {{until}}."
     }
   },
+  "contbotUpdate": {
+    "building": "Mise à jour…",
+    "title": "Nouvelle version de DougBot : {{version}}"
+  },
   "serverUpdate": {
     "label": "Mettre à jour",
     "title": "Mettre à jour DougBot",

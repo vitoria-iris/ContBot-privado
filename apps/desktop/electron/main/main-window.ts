@@ -373,6 +373,9 @@ export function checked(raw: unknown): Request {
     case "files":
       return { kind: "files" };
     // A finished download in its folder: the page names the token the app gave it (`downloads.ts`), never a path.
+    // ContBot's update from GitHub's main: whether one is there (the sidebar's notice), or start it (its own dialog asks).
+    case "contbotUpdate":
+      return raw.install === true ? { kind: "contbotUpdate", install: true } : { kind: "contbotUpdate" };
     case "revealDownload": {
       const id = text("id") ?? "";
       if (!DOWNLOAD_TOKEN.test(id)) throw "bad download";
@@ -1575,6 +1578,14 @@ export async function thisMac(caller: Caller, raw: unknown, env: BridgeEnv = rea
     case "newWindow":
       await env.actions.newWindow(origin);
       return {};
+    case "contbotUpdate": {
+      const updater = await import("./github-update");
+      if (request.install === true) {
+        void updater.githubUpdate();
+        return {};
+      }
+      return { update: await updater.availableMainUpdate(), busy: updater.githubUpdateBusy() };
+    }
     case "revealDownload":
       await env.actions.revealDownload(String(request.id));
       return {};

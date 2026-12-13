@@ -8704,6 +8704,10 @@
       "undoSettings": "Annulla ripristina le impostazioni. Vale fino a {{until}}."
     }
   },
+  "contbotUpdate": {
+    "building": "Aggiornamento…",
+    "title": "Nuova versione di DougBot: {{version}}"
+  },
   "serverUpdate": {
     "label": "Aggiorna",
     "title": "Aggiorna DougBot",
