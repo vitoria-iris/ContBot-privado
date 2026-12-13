@@ -1,6 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { EventEmitter } from "node:events";
-import { chmodSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -31,6 +40,7 @@ import {
   opencodeKeyOf,
   withoutSignIns,
 } from "./accounts";
+import { isConfigFolder } from "./config";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import {
@@ -55,6 +65,10 @@ const T3_MAX_CALL_TIMEOUT_MS = 300_000;
 const T3_DEFAULT_IDLE_MS = 30 * 60_000;
 const T3_REDIRECT_URI = "http://127.0.0.1/callback";
 const DOUGBOT_INSTANCE_PREFIX = "dougbot-";
+/** How the agents' sessions show in the person's own T3 Code (Settings › Connections), where they can be revoked. */
+const T3_EXTERNAL_LABEL = "DougBot agents";
+const T3_EXTERNAL_PROBE_MS = 3000;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 /** T3 Code's driver per account kind; a kind it has no driver for (Devin) is not mirrored. */
 const DRIVER_BY_KIND: Partial<Record<AccountKind, string>> = {
@@ -96,8 +110,21 @@ export interface BuiltProviderInstances {
   fingerprint: string;
 }
 
+/**
+ * The person's own T3 Code on this computer (ADR doug-0137 addendum 2026-12-13): its data folder, the one
+ * `t3 --base-dir` takes. Never a default: the person names it (`dougbot-runner t3 use <folder>`).
+ */
+export interface T3ExternalTarget {
+  baseDir: string;
+}
+
 export interface T3CodeDeps {
   accounts?: AccountFolders;
+  /**
+   * Read on every request: the person's own T3 Code to work in, or null for each agent's own headless one.
+   * Absent: always the headless one (system mode, where agents are other OS users).
+   */
+  external?: () => T3ExternalTarget | null | undefined;
   toolsDir?: string;
   idleMs?: number;
   log?: (line: string) => void;
@@ -114,7 +141,7 @@ export interface T3CodeDeps {
     child: ChildProcess;
     origin: string;
   };
-  createPairing?: (binaryPath: string, baseDir: string, signal?: AbortSignal) => Promise<string>;
+  createPairing?: (binaryPath: string, baseDir: string, signal?: AbortSignal, label?: string) => Promise<string>;
   fetch?: typeof fetch;
   now?: () => number;
 }
@@ -133,7 +160,10 @@ interface ManagedServer {
   binaryPath: string;
   version?: string;
   origin: string;
-  child: ChildProcess;
+  /** Absent for the person's own T3 Code: it isn't ours to start or stop. */
+  child?: ChildProcess;
+  /** The person's own T3 Code: no accounts mirrored, nothing spawned, threads shown in their app. */
+  external: boolean;
   exited: boolean;
   exitError?: string;
   stderrTail: string[];
@@ -731,10 +761,15 @@ export function parsePairingJson(stdout: string): string | null {
   return null;
 }
 
-async function defaultCreatePairing(binaryPath: string, baseDir: string, signal?: AbortSignal): Promise<string> {
+async function defaultCreatePairing(
+  binaryPath: string,
+  baseDir: string,
+  signal?: AbortSignal,
+  label?: string,
+): Promise<string> {
   const r = await runCliCapture(
     [binaryPath],
-    ["auth", "pairing", "create", "--base-dir", baseDir, "--json", "--ttl", "5m"],
+    ["auth", "pairing", "create", "--base-dir", baseDir, "--json", "--ttl", "5m", ...(label ? ["--label", label] : [])],
     {
       cwd: baseDir,
       env: { ...withoutSignIns(process.env), T3CODE_TELEMETRY_ENABLED: "false" },
@@ -787,6 +822,54 @@ async function waitForServerReady(
     "internal",
     redactAll(`t3 serve did not become ready within ${T3_SERVER_STARTUP_MS / 1000}s`, secrets),
   );
+}
+
+/**
+ * Why a folder can't be the person's own T3 Code here, or null. System mode refuses it: there every agent is its own
+ * OS user, and a person's T3 Code would run their work as that person.
+ */
+export function t3CodeDirRefusal(dir: unknown, mode?: "user" | "system"): string | null {
+  if (mode === "system") {
+    return "This computer runs each agent as its own user (system mode): agents keep their own T3 Code here";
+  }
+  if (!isConfigFolder(dir)) return "T3 Code's folder must be an absolute path";
+  try {
+    if (!statSync(dir).isDirectory()) return `${dir} isn't a folder`;
+  } catch {
+    return `${dir} doesn't exist`;
+  }
+  return null;
+}
+
+/**
+ * Where the person's own T3 Code listens now: `<baseDir>/userdata/server-runtime.json`, written by T3 Code each
+ * time it starts (its port can change between starts). Only a loopback address is taken: a pairing code never
+ * leaves this computer.
+ */
+export function readT3Runtime(baseDir: string): { origin: string } {
+  const file = path.join(baseDir, "userdata", "server-runtime.json");
+  if (!existsSync(file)) {
+    throw new RunnerError(
+      "tool_missing",
+      `T3 Code isn't running from ${baseDir} (no userdata/server-runtime.json). Open T3 Code on this computer, or check the folder given to \`t3 use\`.`,
+    );
+  }
+  let origin: unknown;
+  try {
+    origin = (JSON.parse(readFileSync(file, "utf8")) as { origin?: unknown }).origin;
+  } catch {
+    throw new RunnerError("internal", `T3 Code's ${file} isn't valid JSON`);
+  }
+  let url: URL;
+  try {
+    url = new URL(String(origin));
+  } catch {
+    throw new RunnerError("internal", `T3 Code's ${file} names no address`);
+  }
+  if (url.protocol !== "http:" || !LOOPBACK_HOSTS.has(url.hostname)) {
+    throw new RunnerError("not_allowed", `T3 Code listens on ${url.host}, not on this computer's loopback`);
+  }
+  return { origin: url.origin };
 }
 
 /** Completes dynamic OAuth PKCE pairing exchange against `t3 serve`'s `/oauth/mcp/*` endpoints. */
@@ -1052,6 +1135,8 @@ export class T3CodeManager {
 
   private touchIdle(server: ManagedServer) {
     if (server.idleTimer) clearTimeout(server.idleTimer);
+    // The person's own T3 Code keeps running; dropping an idle session would only pair a new one next time.
+    if (server.external) return;
     const idleMs = this.deps.idleMs ?? T3_DEFAULT_IDLE_MS;
     if (idleMs <= 0) return;
     server.idleTimer = setTimeout(() => {
@@ -1100,13 +1185,19 @@ export class T3CodeManager {
       }
     }
     server.releases = [];
+    if (!server.child) {
+      // The person's own T3 Code: forgetting the session is all; it keeps running.
+      server.exited = true;
+      return;
+    }
+    const child = server.child;
     if (!server.exited) {
       server.exited = true;
       try {
-        killTree(server.child, "SIGTERM");
+        killTree(child, "SIGTERM");
         setTimeout(() => {
-          if (server.child.exitCode === null && server.child.signalCode === null) {
-            killTree(server.child, "SIGKILL");
+          if (child.exitCode === null && child.signalCode === null) {
+            killTree(child, "SIGKILL");
           }
         }, 2000).unref?.();
       } catch {
@@ -1120,6 +1211,8 @@ export class T3CodeManager {
     accounts: readonly T3CodeAccountRef[] | undefined,
     allowInstall: boolean,
   ): Promise<ManagedServer> {
+    const external = this.externalTarget();
+    if (external) return this.ensureExternalServer(ctx, external, allowInstall);
     const baseDir = path.join(ctx.workspaceReal, ".t3-code");
     const binaryPath = await this.ensureBinary(ctx.workspaceReal, allowInstall, ctx.signal);
     if (!binaryPath) {
@@ -1149,6 +1242,7 @@ export class T3CodeManager {
     const shouldReuse =
       existing &&
       !existing.exited &&
+      !existing.external &&
       existing.workspaceReal === ctx.workspaceReal &&
       existing.binaryPath === binaryPath &&
       (!built || existing.fingerprint === built.fingerprint);
@@ -1188,6 +1282,7 @@ export class T3CodeManager {
       version,
       origin: spawned.origin,
       child: spawned.child,
+      external: false,
       exited: false,
       stderrTail: [],
       fingerprint: built?.fingerprint ?? prior?.fingerprint ?? "",
@@ -1231,6 +1326,83 @@ export class T3CodeManager {
     return server;
   }
 
+  private externalTarget(): T3ExternalTarget | null {
+    const target = this.deps.external?.();
+    return target?.baseDir ? target : null;
+  }
+
+  private baseDirFor(workspaceReal: string): string {
+    return this.externalTarget()?.baseDir ?? path.join(workspaceReal, ".t3-code");
+  }
+
+  /**
+   * The person's own T3 Code: read where it listens now, check it answers, and keep one session per agent while
+   * it stays at that address. Accounts are never mirrored into it (its own settings are the person's).
+   */
+  private async ensureExternalServer(
+    ctx: T3RequestContext,
+    target: T3ExternalTarget,
+    allowInstall: boolean,
+  ): Promise<ManagedServer> {
+    const binaryPath = await this.ensureBinary(ctx.workspaceReal, allowInstall, ctx.signal);
+    if (!binaryPath) {
+      throw new RunnerError(
+        "tool_missing",
+        "T3 Code's command (`t3`) isn't found on this computer, and the runner needs it to pair with T3 Code. Install it (`npm i -g t3`) or set T3_CODE_BIN.",
+      );
+    }
+    const { origin } = readT3Runtime(target.baseDir);
+    const existing = this.servers.get(ctx.agentId);
+    if (
+      existing &&
+      !existing.exited &&
+      existing.external &&
+      existing.baseDir === target.baseDir &&
+      existing.origin === origin &&
+      existing.binaryPath === binaryPath
+    ) {
+      return existing;
+    }
+    if (existing) {
+      this.servers.delete(ctx.agentId);
+      this.stopServerSync(existing);
+    }
+
+    const probe = combineAbortSignals(ctx.signal, T3_EXTERNAL_PROBE_MS);
+    try {
+      const res = await this.fetchFn()(origin, { method: "GET", signal: probe.signal });
+      await res.body?.cancel().catch(() => undefined);
+    } catch {
+      throw new RunnerError(
+        "tool_missing",
+        `T3 Code isn't answering at ${origin}. Open T3 Code on this computer and try again.`,
+      );
+    } finally {
+      probe.cleanup();
+    }
+
+    const server: ManagedServer = {
+      agentId: ctx.agentId,
+      workspaceReal: ctx.workspaceReal,
+      baseDir: target.baseDir,
+      binaryPath,
+      version: await this.versionFor(binaryPath),
+      origin,
+      external: true,
+      exited: false,
+      stderrTail: [],
+      fingerprint: "",
+      synced: [],
+      secrets: [],
+      releases: [],
+      accessTokenExpiresAt: 0,
+      mcpInitialized: false,
+      rpcSeq: 0,
+    };
+    this.servers.set(ctx.agentId, server);
+    return server;
+  }
+
   private async ensureMcpSession(server: ManagedServer, signal?: AbortSignal, forceReauth = false): Promise<void> {
     if (forceReauth) {
       server.accessToken = undefined;
@@ -1243,6 +1415,7 @@ export class T3CodeManager {
         server.binaryPath,
         server.baseDir,
         signal,
+        server.external ? T3_EXTERNAL_LABEL : undefined,
       );
       server.secrets.push(credential);
       const auth = await authenticateMcp(
@@ -1369,20 +1542,26 @@ export class T3CodeManager {
     const early = await this.withAgentLock(ctx.agentId, async () => {
       const existing = this.servers.get(ctx.agentId);
       const ensure = req.ensureRunning !== false;
+      const external = Boolean(this.externalTarget());
 
       if (!ensure && (!existing || existing.exited)) {
         const bin = await this.ensureBinary(ctx.workspaceReal, false, ctx.signal);
-        const built = await buildProviderInstances(req.accounts ?? [], {
-          folders: this.deps.accounts,
-          grants: ctx.grants,
-        });
-        for (const release of built.releases) release();
+        let synced: T3CodeSyncedProvider[] = [];
+        if (!external) {
+          const built = await buildProviderInstances(req.accounts ?? [], {
+            folders: this.deps.accounts,
+            grants: ctx.grants,
+          });
+          for (const release of built.releases) release();
+          synced = built.synced;
+        }
         return {
           installed: Boolean(bin),
           running: false,
+          ...(external ? { external: true } : {}),
           ...(bin ? { binaryPath: bin, version: await this.versionFor(bin) } : {}),
-          baseDir: path.join(ctx.workspaceReal, ".t3-code"),
-          syncedProviders: built.synced,
+          baseDir: this.baseDirFor(ctx.workspaceReal),
+          syncedProviders: synced,
         } satisfies T3CodeStatusReply;
       }
 
@@ -1398,8 +1577,9 @@ export class T3CodeManager {
         return {
           installed: Boolean(bin),
           running: false,
+          ...(external ? { external: true } : {}),
           ...(bin ? { binaryPath: bin } : {}),
-          baseDir: path.join(ctx.workspaceReal, ".t3-code"),
+          baseDir: this.baseDirFor(ctx.workspaceReal),
           syncedProviders: [],
           error: redactCommon(err instanceof Error ? err.message : String(err)),
         } satisfies T3CodeStatusReply;
@@ -1411,7 +1591,7 @@ export class T3CodeManager {
         early ?? {
           installed: false,
           running: false,
-          baseDir: path.join(ctx.workspaceReal, ".t3-code"),
+          baseDir: this.baseDirFor(ctx.workspaceReal),
           syncedProviders: [],
         }
       );
@@ -1439,6 +1619,7 @@ export class T3CodeManager {
     return {
       installed: true,
       running: !capServer.exited,
+      ...(capServer.external ? { external: true } : {}),
       ...(capServer.version ? { version: capServer.version } : {}),
       binaryPath: capServer.binaryPath,
       baseDir: capServer.baseDir,

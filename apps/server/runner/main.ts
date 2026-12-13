@@ -119,6 +119,7 @@ import { installService, installSystemService, removeOwnService, serviceStatus, 
 import { spawnSync } from "./spawn";
 import { askStandby, STANDBY_DEFAULT_MINUTES, STANDBY_MAX_MINUTES, standbyAcked } from "./standby";
 import type { DataListener, DataSocket } from "./streams";
+import { t3Command } from "./t3-command";
 import { runTaskWrapper } from "./tasks";
 import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalsOptions } from "./terminal";
 import { probeToolchains, TOOLCHAINS_FILE } from "./toolchains";
@@ -179,6 +180,10 @@ Usage:
       here and says why when it isn't used; off keeps the runner out of it for good (DOUGBOT_RUNNER_BOX=off
       for one run); allow shows a folder to the box (folders allow does it too); both apply at the next start;
       exec runs a command in it as the agents have it.
+  dougbot-runner t3 [status [--json] | use <folder> | off]
+      Which T3 Code coding agents work in here. use <folder> names your own T3 Code by its data folder
+      (required; the folder that holds its userdata/), so their threads show in your T3 Code and use the AI
+      accounts signed in there; off goes back to each agent's own headless T3 Code. Applies without a restart.
   dougbot-runner status
       The connection, the service, and whether the agents' desktops and the terminal can run here.
   dougbot-runner doctor [--wait | --no-wait] [--json]
@@ -1725,6 +1730,16 @@ async function main(argv: string[]): Promise<number> {
       return status();
     case "box":
       return boxCommand(p);
+    case "t3":
+      return t3Command(
+        p.positional[1],
+        p.positional[2],
+        { json: p.flags.has("json") },
+        {
+          out: (line) => console.log(line),
+          err: (line) => console.error(line),
+        },
+      );
     case "doctor": {
       const json = p.flags.has("json");
       const interactive = process.stdout.isTTY === true && process.stdin.isTTY === true;

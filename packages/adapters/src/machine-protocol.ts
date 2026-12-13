@@ -1420,6 +1420,11 @@ export interface T3CodeStatusReply {
   binaryPath?: string;
   baseDir?: string;
   endpoint?: string;
+  /**
+   * The person's own T3 Code on this computer (ADR doug-0137 addendum 2026-12-13): threads show in their app,
+   * it answers with the AI accounts signed in there, and nothing is mirrored (`syncedProviders` is empty).
+   */
+  external?: boolean;
   syncedProviders: T3CodeSyncedProvider[];
   capabilities?: unknown;
   error?: string;

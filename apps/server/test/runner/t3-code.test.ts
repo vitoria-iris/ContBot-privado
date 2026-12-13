@@ -16,6 +16,7 @@ import {
 } from "@dougbot/adapters/machine-protocol";
 import type { AccountFolders, AccountGrant } from "../../runner/accounts";
 import { AGENT_USERS_FILE, type AgentUser } from "../../runner/agent-users";
+import { readStoredConfig, writeConfig } from "../../runner/config";
 import { describeRequest, type HandlerContext, handleRequest } from "../../runner/handlers";
 import { readLines } from "../../runner/lines";
 import type { ChildProcess } from "../../runner/spawn";
@@ -23,10 +24,13 @@ import { Supervisor, type WorkerProcess, type WorkerState } from "../../runner/s
 import {
   buildProviderInstances,
   parsePairingJson,
+  readT3Runtime,
   syncT3SettingsFile,
   T3CodeManager,
+  t3CodeDirRefusal,
   t3ProviderInstanceId,
 } from "../../runner/t3-code";
+import { t3Command } from "../../runner/t3-command";
 import { errorCode, removeDirs, tempDir } from "./helpers";
 
 const dirs: string[] = [];
@@ -741,5 +745,163 @@ describe("T3 Code protocol & runner account mirroring (ADR doug-0137)", () => {
     const out = await runPromise;
     expect(out).toMatchObject({ installed: true, running: true });
     expect(chmodSync).toBeDefined();
+  });
+});
+
+/** A data folder as the person's own T3 Code leaves it while running: `userdata/server-runtime.json` with its address. */
+function ownT3Folder(origin: string): string {
+  const dir = tempDir("t3-own-");
+  dirs.push(dir);
+  mkdirSync(path.join(dir, "userdata"), { recursive: true });
+  writeFileSync(
+    path.join(dir, "userdata", "server-runtime.json"),
+    JSON.stringify({ version: 1, pid: 1, host: "127.0.0.1", origin, serverVersion: "0.1.16" }),
+  );
+  return dir;
+}
+
+describe("the person's own T3 Code (ADR doug-0137 addendum 2026-12-13)", () => {
+  test("works in the running T3 Code it names: never spawns, never mirrors accounts, pairs once with a label", async () => {
+    const fakeHttp = await startFakeT3HttpServer();
+    const baseDir = ownT3Folder(fakeHttp.origin);
+    const ws = tempDir("t3-own-ws-");
+    dirs.push(ws);
+    const ocId = "00000000-0000-4000-8000-000000000098";
+    const accDir = path.join(ws, "accs", "opencode", ocId);
+    mkdirSync(accDir, { recursive: true });
+    writeFileSync(path.join(accDir, "opencode-key.json"), JSON.stringify({ key: "sk-test-own-t3" }));
+    let spawns = 0;
+    const pairings: Array<{ baseDir: string; label?: string }> = [];
+    let target: { baseDir: string } | null = { baseDir };
+
+    const mgr = new T3CodeManager({
+      accounts: { accountDir: (_k, id) => (id === ocId ? accDir : null) },
+      external: () => target,
+      findBinary: () => "/bin/t3-fake",
+      versionOf: async () => "t3 0.1.16",
+      allocatePort: async () => fakeHttp.port,
+      spawnServer: (_bin, _dir, port) => {
+        spawns++;
+        return { child: makeFakeChild().child, origin: `http://127.0.0.1:${port}` };
+      },
+      createPairing: async (_bin, dir, _signal, label) => {
+        pairings.push({ baseDir: dir, ...(label ? { label } : {}) });
+        return "pair-ok-own";
+      },
+      idleMs: 1,
+    });
+    managers.push(mgr);
+    const ctx = { agentId: "agent-own", workspaceReal: ws };
+    const accounts = [{ kind: "opencode" as const, id: ocId, label: "OpenCode" }];
+
+    const status = await mgr.status(ctx, { accounts, ensureRunning: true, includeCapabilities: true });
+    expect(status.external).toBe(true);
+    expect(status.running).toBe(true);
+    expect(status.endpoint).toBe(fakeHttp.origin);
+    expect(status.baseDir).toBe(baseDir);
+    expect(status.syncedProviders).toEqual([]);
+    expect(status.capabilities).toBeDefined();
+
+    await new Promise((r) => setTimeout(r, 20)); // past idleMs: the person's session is kept anyway
+    const res = await mgr.call(ctx, { tool: "t3_thread_list", arguments: {}, accounts });
+    expect(res.ok).toBe(true);
+    expect(spawns).toBe(0);
+    expect(pairings).toEqual([{ baseDir, label: "DougBot agents" }]);
+    expect(existsSync(path.join(baseDir, "userdata", "settings.json"))).toBe(false);
+    expect(existsSync(path.join(ws, ".t3-code"))).toBe(false);
+
+    // Stopping only forgets the session: nothing of the person's is killed.
+    expect((await mgr.stop("agent-own")).stopped).toBe(true);
+
+    // Turned off: the same manager goes back to the agent's own headless T3 Code.
+    target = null;
+    const headless = await mgr.call(ctx, { tool: "t3_project_list", arguments: {} });
+    expect(headless.ok).toBe(true);
+    expect(spawns).toBe(1);
+  });
+
+  test("follows T3 Code to a new port after it restarts, and says when it isn't open", async () => {
+    const first = await startFakeT3HttpServer();
+    const second = await startFakeT3HttpServer();
+    const baseDir = ownT3Folder(first.origin);
+    const ws = tempDir("t3-own-ws-");
+    dirs.push(ws);
+    const mgr = new T3CodeManager({
+      external: () => ({ baseDir }),
+      findBinary: () => "/bin/t3-fake",
+      versionOf: async () => "t3 0.1.16",
+      createPairing: async () => "pair-ok-own",
+    });
+    managers.push(mgr);
+    const ctx = { agentId: "agent-own", workspaceReal: ws };
+
+    expect((await mgr.call(ctx, { tool: "t3_project_list" })).ok).toBe(true);
+    writeFileSync(path.join(baseDir, "userdata", "server-runtime.json"), JSON.stringify({ origin: second.origin }));
+    expect((await mgr.call(ctx, { tool: "t3_project_list" })).ok).toBe(true);
+    expect(first.calls.length).toBe(1);
+    expect(second.calls.length).toBe(1);
+
+    // Closed: T3 Code isn't answering at the address it left.
+    const closedDir = ownT3Folder("http://127.0.0.1:1");
+    const closed = new T3CodeManager({
+      external: () => ({ baseDir: closedDir }),
+      findBinary: () => "/bin/t3-fake",
+      versionOf: async () => undefined,
+      createPairing: async () => "pair-ok-own",
+    });
+    managers.push(closed);
+    expect(await errorCode(() => closed.call(ctx, { tool: "t3_project_list" }))).toBe("tool_missing");
+    const status = await closed.status(ctx, { ensureRunning: true });
+    expect(status.external).toBe(true);
+    expect(status.running).toBe(false);
+    expect(status.error).toContain("Open T3 Code");
+  });
+
+  test("takes only a loopback address and a folder that exists, never in system mode", () => {
+    const remote = ownT3Folder("http://192.168.0.10:3773");
+    expect(() => readT3Runtime(remote)).toThrow("loopback");
+    const empty = tempDir("t3-own-empty-");
+    dirs.push(empty);
+    expect(() => readT3Runtime(empty)).toThrow("isn't running");
+    expect(readT3Runtime(ownT3Folder("http://localhost:3773/")).origin).toBe("http://localhost:3773");
+
+    expect(t3CodeDirRefusal("relative/t3")).toContain("absolute");
+    expect(t3CodeDirRefusal(path.join(empty, "missing"))).toContain("doesn't exist");
+    expect(t3CodeDirRefusal(empty, "system")).toContain("system mode");
+    expect(t3CodeDirRefusal(empty)).toBeNull();
+  });
+
+  test("`t3 use` requires the folder, writes it, `t3 status` reports it, and `t3 off` removes it", async () => {
+    const home = tempDir("t3-own-home-");
+    dirs.push(home);
+    writeConfig({ server: "https://example.test", machineId: "m1", token: "agm_x", workspace: home }, home);
+    const out: string[] = [];
+    const err: string[] = [];
+    const io = { out: (l: string) => out.push(l), err: (l: string) => err.push(l), platform: "darwin" as const };
+
+    expect(await t3Command("use", undefined, {}, io, home)).toBe(1);
+    expect(err.join("\n")).toContain("required");
+    expect(readStoredConfig(home)?.t3Code).toBeUndefined();
+
+    const fakeHttp = await startFakeT3HttpServer();
+    const baseDir = ownT3Folder(fakeHttp.origin);
+    expect(await t3Command("use", baseDir, {}, io, home)).toBe(0);
+    expect(readStoredConfig(home)?.t3Code).toEqual({ baseDir });
+    expect(readStoredConfig(home)?.token).toBe("agm_x");
+
+    out.length = 0;
+    expect(await t3Command("status", undefined, { json: true }, io, home)).toBe(0);
+    expect(JSON.parse(out[0] ?? "{}")).toEqual({ mode: "own", baseDir, endpoint: fakeHttp.origin, answering: true });
+
+    expect(await t3Command("off", undefined, {}, io, home)).toBe(0);
+    expect(readStoredConfig(home)?.t3Code).toBeUndefined();
+    out.length = 0;
+    expect(await t3Command("status", undefined, { json: true }, io, home)).toBe(0);
+    expect(JSON.parse(out[0] ?? "{}")).toEqual({ mode: "headless" });
+
+    writeConfig({ ...readStoredConfig(home), mode: "system" }, home);
+    err.length = 0;
+    expect(await t3Command("use", baseDir, {}, io, home)).toBe(1);
+    expect(err.join("\n")).toContain("system mode");
   });
 });

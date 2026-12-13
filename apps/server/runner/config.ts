@@ -50,6 +50,11 @@ export interface RunnerConfig {
   /** macOS: keep this Mac awake with `caffeinate -i` while connected to AC power (ADR doug-0100). */
   keepAwakeOnAc?: boolean;
   /**
+   * The person's own T3 Code, which coding agents work in instead of a headless one of their own (ADR doug-0137
+   * addendum 2026-12-13): its data folder as `t3 --base-dir` takes it. No default: `t3 use <folder>` names it.
+   */
+  t3Code?: { baseDir: string };
+  /**
    * A home something else keeps: `desktop`, the desktop app's (ADR 0036);
    * `host`, one organization's on the server's own computer (`agentes-runner
    * host`). `pair`, `update` and `service install` refuse here.
@@ -233,6 +238,16 @@ export function readStoredConfig(home = runnerHome()): StoredConfig | null {
   return normalizeStored(raw);
 }
 
+/** An absolute folder path as config takes one: at most 4096 characters, no NUL. */
+export function isConfigFolder(v: unknown): v is string {
+  return typeof v === "string" && path.isAbsolute(v) && v.length <= 4096 && !v.includes("\0");
+}
+
+function t3CodeOf(raw: unknown): { baseDir: string } | undefined {
+  const baseDir = raw && typeof raw === "object" ? (raw as { baseDir?: unknown }).baseDir : undefined;
+  return isConfigFolder(baseDir) ? { baseDir: path.resolve(baseDir) } : undefined;
+}
+
 export function normalizeStored(raw: Record<string, unknown>): StoredConfig {
   if (raw.networkMark !== undefined) validateNetworkMark(raw.networkMark);
   if (
@@ -264,6 +279,7 @@ export function normalizeStored(raw: Record<string, unknown>): StoredConfig {
     ...(positive(raw.brainIdleMinutes) ? { brainIdleMinutes: positive(raw.brainIdleMinutes) } : {}),
     ...(positive(raw.brainMaxProcesses) ? { brainMaxProcesses: positive(raw.brainMaxProcesses) } : {}),
     ...(typeof raw.keepAwakeOnAc === "boolean" ? { keepAwakeOnAc: raw.keepAwakeOnAc } : {}),
+    ...(t3CodeOf(raw.t3Code) ? { t3Code: t3CodeOf(raw.t3Code) } : {}),
     ...(raw.managedBy === "desktop" || raw.managedBy === "host" ? { managedBy: raw.managedBy } : {}),
     ...(paused ? { paused } : {}),
     ...(access ? { access } : {}),
