@@ -24,26 +24,56 @@ export const updateShown = (u: ServerUpdate | null | undefined): u is ServerUpda
   Boolean(u && (u.available || u.state === "requested" || u.state === "updating" || u.state === "failed"));
 
 /**
+ * The sidebar foot's update button, the server's and the desktop app's alike: one look and one text, "Atualizar
+ * ContBot" (`serverUpdate.title`), the words beside the icon on the open sidebar and the icon alone on the rail.
+ */
+export function UpdateFootButton({
+  iconOnly = false,
+  busy = false,
+  hint,
+  className,
+  state,
+  onClick,
+}: {
+  iconOnly?: boolean;
+  busy?: boolean;
+  /** The tooltip, when it says more than the label (the version). */
+  hint?: string;
+  className?: string;
+  state?: string;
+  onClick: () => void;
+}) {
+  const { t } = useTranslation();
+  const label = busy ? t("contbotUpdate.building") : t("serverUpdate.title");
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon="update"
+      iconOnly={iconOnly}
+      className={[className, !iconOnly && "sidebar__footbar-update--words"].filter(Boolean).join(" ")}
+      loading={busy}
+      data-state={state}
+      aria-label={iconOnly ? label : undefined}
+      title={hint ?? label}
+      onClick={onClick}
+    >
+      {iconOnly ? undefined : label}
+    </Button>
+  );
+}
+
+/**
  * The owner's update button (docs/adr/doug-0063-update-from-the-app.md): at the sidebar's foot when a newer DougBot is
  * published, opening what it brings and "Atualizar agora". Nothing for anyone else (the server answers 404).
  */
-export function ServerUpdateButton({ className }: { className?: string }) {
-  const { t } = useTranslation();
+export function ServerUpdateButton({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const update = useServerUpdate().data;
   const [open, setOpen] = useState(false);
   if (!updateShown(update)) return null;
   return (
     <>
-      <Button
-        variant="ghost"
-        iconOnly
-        icon="update"
-        className={className}
-        data-state={update.state}
-        aria-label={t("serverUpdate.title")}
-        title={t("serverUpdate.title")}
-        onClick={() => setOpen(true)}
-      />
+      <UpdateFootButton iconOnly={iconOnly} className={className} state={update.state} onClick={() => setOpen(true)} />
       <ServerUpdateDialog open={open} onClose={() => setOpen(false)} update={update} />
     </>
   );

@@ -9044,7 +9044,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "Обновить приложение",
     "building": "Обновление…",
     "title": "Новая версия DougBot: {{version}}"
   },

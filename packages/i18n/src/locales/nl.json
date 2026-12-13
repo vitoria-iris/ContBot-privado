@@ -8401,7 +8401,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "App bijwerken",
     "building": "Bijwerken…",
     "title": "Nieuwe DougBot-versie: {{version}}"
   },

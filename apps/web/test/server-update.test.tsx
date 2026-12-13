@@ -49,15 +49,15 @@ const foot = () => nav().querySelector(".sidebar__footbar") as HTMLElement;
 test("Uso is at the foot for every member; the update only when the owner has one", async () => {
   await go(seedState());
   const uso = within(foot()).getByRole("button", { name: "IA e uso" });
-  expect(within(foot()).queryByRole("button", { name: "Atualizar o ContBot" })).toBeNull();
+  expect(within(foot()).queryByRole("button", { name: "Atualizar ContBot" })).toBeNull();
   await click(uso);
   expect(path()).toBe(`/org/${ORG_ID}/settings/usage`);
 });
 
 test("a newer DougBot: the dialog says from where to where and what changed, and asks the updater", async () => {
   const state = await go(seedState({ serverUpdate: available() }));
-  await click(within(foot()).getByRole("button", { name: "Atualizar o ContBot" }));
-  const dialog = screen().getByRole("dialog", { name: "Atualizar o ContBot" });
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContBot" }));
+  const dialog = screen().getByRole("dialog", { name: "Atualizar ContBot" });
   expect(dialog.textContent).toContain("Da versão 1111111 para a 2222222");
   expect([...dialog.querySelectorAll(".server-update__changes li")].map((li) => li.textContent)).toEqual([
     "Celular: Editar antes abre uma tela do app",
@@ -72,8 +72,8 @@ test("a newer DougBot: the dialog says from where to where and what changed, and
 
 test("no updater on the machine: the command comes from the server address, never private GitHub, and no button to press", async () => {
   await go(seedState({ serverUpdate: available({ updater: false, current: null }) }));
-  await click(within(foot()).getByRole("button", { name: "Atualizar o ContBot" }));
-  const dialog = screen().getByRole("dialog", { name: "Atualizar o ContBot" });
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContBot" }));
+  const dialog = screen().getByRole("dialog", { name: "Atualizar ContBot" });
   expect(dialog.textContent).toContain("Versão nova: 2222222");
   const code = dialog.querySelector(".machine-command code")?.textContent ?? "";
   expect(code).toBe(
@@ -90,9 +90,9 @@ test("no updater on the machine: the command comes from the server address, neve
       instance: { url: "https://meu.servidor.example" },
     }),
   );
-  await click(within(foot()).getByRole("button", { name: "Atualizar o ContBot" }));
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContBot" }));
   const customCode = screen()
-    .getByRole("dialog", { name: "Atualizar o ContBot" })
+    .getByRole("dialog", { name: "Atualizar ContBot" })
     .querySelector(".machine-command code")?.textContent;
   expect(customCode).toBe(
     "sudo curl -fsSL https://meu.servidor.example/install/doug-update.sh -o doug-update.sh && sudo sh doug-update.sh install",
@@ -109,4 +109,37 @@ test("updaterCommand normalizes the server origin and falls back cleanly", () =>
   expect(updaterCommand("javascript:alert(1)")).toBe(
     "sudo curl -fsSL https://dougbot.app/install/doug-update.sh -o doug-update.sh && sudo sh doug-update.sh install",
   );
+});
+
+test("in the desktop app with a newer ContBot on main: one button, the same words, the version in its hint", async () => {
+  const w = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
+  const asked: unknown[] = [];
+  w.__agentesDesktop = { version: "0.8.26" };
+  w.__TAURI_INTERNALS__ = {
+    invoke: async (cmd: string, args: { request?: { kind?: string; install?: boolean } }) => {
+      if (cmd !== "this_mac") return {};
+      if (args.request?.kind === "contbotUpdate") {
+        asked.push(args.request);
+        return { update: { version: "0.8.26 (13570)" }, busy: false };
+      }
+      return { orgs: [] };
+    },
+  };
+  try {
+    // The server has one too: the app's update brings its server along, so only one shows.
+    await go(seedState({ serverUpdate: available() }));
+    const buttons = within(foot()).getAllByRole("button", { name: "Atualizar ContBot" });
+    expect(buttons).toHaveLength(1);
+    const button = buttons[0] as HTMLElement;
+    expect(button.textContent).toBe("Atualizar ContBot");
+    expect(button.getAttribute("title")).toBe("Nova versão do ContBot: 0.8.26 (13570)");
+    await click(button);
+    await click(within(nav()).getByRole("button", { name: "Minimizar barra lateral" }));
+    expect(within(nav()).getByRole("button", { name: "Atualizar ContBot" }).textContent).toBe("");
+    expect(asked).toContainEqual({ kind: "contbotUpdate", install: true });
+    expect(screen().queryByRole("dialog", { name: "Atualizar ContBot" })).toBeNull();
+  } finally {
+    delete w.__agentesDesktop;
+    delete w.__TAURI_INTERNALS__;
+  }
 });

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { buildNumber, CLONE_FOLDERS, versionLabel } from "../shared/contbot-version";
 import { api } from "./api";
-import { leaveUpdateNote, setGithubUpdateBuilding } from "./github-update-notice";
+import { cachedUpdate, leaveUpdateNote, loadLook, saveLook, setGithubUpdateBuilding } from "./github-update-notice";
 import { backupFromWindow, folder } from "./local-server";
 import { systemNotify } from "./notify";
 import { stopChildrenBeforeUpdate } from "./updater";
@@ -39,28 +39,35 @@ export interface MainUpdate {
   version: string;
 }
 
-/** How long one look at GitHub's main is believed: the sidebar asks often, GitHub is asked at most this often. */
-const LOOK_EVERY_MS = 30 * 60_000;
-let looked: { at: number; update: MainUpdate | null } | null = null;
 let looking: Promise<MainUpdate | null> | null = null;
+
+/** The revision this app runs (`ContBotRevision` in its Info.plist); throws in a development run. */
+async function runningRevision(): Promise<string> {
+  const info = join(process.resourcesPath, "..", "Info.plist");
+  return (await run("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info], { env })).stdout.trim();
+}
 
 /**
  * Whether GitHub's main has a version this app could update to (the sidebar's notice): newer than the one running,
- * after it on main and a ContBot build, the same checks the update makes before asking. Null when there is none, and
- * when GitHub, the clone or a development run can't tell: the notice only shows what is sure.
+ * after it on main and a ContBot build, the same checks the update makes before asking. GitHub is asked at most once a
+ * day (`LOOK_EVERY_MS`, kept across restarts); the sidebar's asks between are answered from that look. Null when there
+ * is none, and when GitHub, the clone or a development run can't tell: the notice only shows what is sure.
  */
 export async function availableMainUpdate(now: number = Date.now()): Promise<MainUpdate | null> {
-  if (looked && now - looked.at < LOOK_EVERY_MS) return looked.update;
   looking ??= (async () => {
+    let current: string;
+    try {
+      current = await runningRevision();
+    } catch {
+      return null;
+    }
+    const cached = cachedUpdate(loadLook(), current, now);
+    if (cached !== undefined) return cached;
     let update: MainUpdate | null = null;
     try {
       const cwd = cloneFolder();
       const git = async (...args: string[]) =>
         (await run("/usr/bin/git", args, { cwd, env, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
-      const info = join(process.resourcesPath, "..", "Info.plist");
-      const current = (
-        await run("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info], { env })
-      ).stdout.trim();
       const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
       if (/^[a-f0-9]{40}$/.test(sha) && /^[a-f0-9]{40}$/.test(current) && sha !== current) {
         await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
@@ -75,7 +82,7 @@ export async function availableMainUpdate(now: number = Date.now()): Promise<Mai
     } catch {
       // No answer is no notice.
     }
-    looked = { at: now, update };
+    saveLook({ at: now, running: current, update });
     return update;
   })().finally(() => {
     looking = null;
@@ -119,7 +126,7 @@ export async function githubUpdate(): Promise<boolean> {
       return versionLabel(pkg.version, await buildOf(rev));
     };
     if (current === sha) {
-      looked = { at: Date.now(), update: null };
+      saveLook({ at: Date.now(), running: current, update: null });
       await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
       return true;
     }

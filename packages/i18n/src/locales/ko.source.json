@@ -20536,9 +20536,6 @@
   "rightHandApprovals.card.undoSettings": {
     "value": "Undo puts the settings back. It lasts until {{until}}."
   },
-  "contbotUpdate.label": {
-    "value": "Update app"
-  },
   "contbotUpdate.building": {
     "value": "Updating…"
   },

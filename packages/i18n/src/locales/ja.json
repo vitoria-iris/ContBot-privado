@@ -7985,7 +7985,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "アプリを更新",
     "building": "更新中…",
     "title": "DougBot の新しいバージョン: {{version}}"
   },

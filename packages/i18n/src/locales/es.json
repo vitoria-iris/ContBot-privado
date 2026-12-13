@@ -8676,7 +8676,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "Actualizar app",
     "building": "Actualizando…",
     "title": "Nueva versión de DougBot: {{version}}"
   },

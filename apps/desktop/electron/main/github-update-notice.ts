@@ -23,6 +23,57 @@ export function setGithubUpdateBuilding(now: boolean): void {
   void import("./menus").then((m) => m.rebuild()).catch(() => {});
 }
 
+/** How long one look at GitHub's main is believed: once a day (the owner's choice), across restarts. */
+export const LOOK_EVERY_MS = 24 * 60 * 60_000;
+
+/** The last look at GitHub's main, kept in the app's own folder so a restart doesn't ask again. */
+export interface SavedLook {
+  /** When it looked, and the revision the app ran then. */
+  at: number;
+  running: string;
+  /** The version it found to update to, or null for none. */
+  update: { version: string } | null;
+}
+
+const lookPath = () => join(api().app.getPath("userData"), "contbot-update-check.json");
+
+/** Undefined allows a new check. After installing another revision, hide stale results until the day is up. */
+export function cachedUpdate(saved: SavedLook | null, running: string, now: number): SavedLook["update"] | undefined {
+  if (!saved || now < saved.at || now - saved.at >= LOOK_EVERY_MS) return undefined;
+  return saved.running === running ? saved.update : null;
+}
+
+/** The saved look as written, or null when it is missing or not one. */
+export function readSavedLook(text: string): SavedLook | null {
+  try {
+    const o = JSON.parse(text) as Record<string, unknown>;
+    const update = o.update as Record<string, unknown> | null | undefined;
+    if (typeof o.at !== "number" || typeof o.running !== "string") return null;
+    if (update === null) return { at: o.at, running: o.running, update: null };
+    if (!update || typeof update.version !== "string") return null;
+    return { at: o.at, running: o.running, update: { version: update.version } };
+  } catch {
+    return null;
+  }
+}
+
+export function loadLook(): SavedLook | null {
+  try {
+    return readSavedLook(readFileSync(lookPath(), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Never fails: without it the app only looks again sooner. */
+export function saveLook(look: SavedLook): void {
+  try {
+    writeFileSync(lookPath(), JSON.stringify(look), { mode: 0o600 });
+  } catch {
+    // Looked again at the next ask.
+  }
+}
+
 /** The note the app leaves itself before quitting for the switch. */
 export interface UpdateNote {
   /** The revision it ran and the one it switches to. */
@@ -58,13 +109,27 @@ export function readUpdateNote(text: string): UpdateNote | null {
   }
 }
 
+/** At most this many of the newest changes in the "updated" dialog: a short list (the owner's choice). */
+export const SHORT_CHANGES = 5;
+
+/** The newest commits' subjects as a short list, one bullet each, merges and work in progress left out. */
+export function shortChanges(changes: string): string {
+  return changes
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !/^(merge\b|wip\b)/i.test(line))
+    .slice(0, SHORT_CHANGES)
+    .map((line) => `• ${line}`)
+    .join("\n");
+}
+
 /**
  * What the app says on its first start after an update, given the revision it runs now: updated (it runs the new
  * one), or still on the old one (the switch was put back). Null for any other revision: the note is stale.
  */
 export function updateNotice(note: UpdateNote, running: string): { message: string; detail: string } | null {
   if (running === note.to) {
-    const changes = note.changes.trim();
+    const changes = shortChanges(note.changes);
     return {
       message: `ContBot atualizado para a versão ${note.toLabel}`,
       detail: `Antes: ${note.fromLabel}.${changes ? `\n\nNovidades:\n${changes}` : ""}`,

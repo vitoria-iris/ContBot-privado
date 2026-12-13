@@ -4017,13 +4017,12 @@ export const ptBRRest = {
   },
   /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
   contbotUpdate: {
-    label: "Atualizar app",
     building: "Atualizando…",
     title: "Nova versão do DougBot: {{version}}",
   },
   serverUpdate: {
     label: "Atualizar",
-    title: "Atualizar o DougBot",
+    title: "Atualizar DougBot",
     from: "Da versão {{from}} para a {{to}}",
     to: "Versão nova: {{to}}",
     what: "Antes de trocar, ele faz backup do banco e espera os agentes terminarem o passo em que estão.",

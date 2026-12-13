@@ -8056,7 +8056,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "Perbarui aplikasi",
     "building": "Memperbarui…",
     "title": "Versi DougBot baru: {{version}}"
   },

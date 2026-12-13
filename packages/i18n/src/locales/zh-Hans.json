@@ -8043,7 +8043,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "更新应用",
     "building": "正在更新…",
     "title": "DougBot 新版本：{{version}}"
   },

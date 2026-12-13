@@ -7980,7 +7980,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "앱 업데이트",
     "building": "업데이트 중…",
     "title": "새 DougBot 버전: {{version}}"
   },

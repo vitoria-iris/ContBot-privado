@@ -8317,7 +8317,6 @@
     }
   },
   "contbotUpdate": {
-    "label": "Uygulamayı güncelle",
     "building": "Güncelleniyor…",
     "title": "Yeni DougBot sürümü: {{version}}"
   },
