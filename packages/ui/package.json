@@ -24,6 +24,8 @@
     "./agent/stickers": "./src/agent/stickers.ts",
     "./components/doug-scenes": "./src/components/DougScenes.tsx",
     "./components/DougStage": "./src/components/DougStage.tsx",
+    "./components/ContbotMascot": "./src/components/ContbotMascot.tsx",
+    "./contbot-mascot.css": "./src/styles/contbot-mascot.css",
     "./brain/portrait": {
       "types": "./src/brain/portrait.d.ts",
       "default": "./src/brain/portrait.js"

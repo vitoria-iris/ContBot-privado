@@ -661,3 +661,13 @@ export {
   type WidgetOrganize,
 } from "./widgets/WidgetCard";
 export { WidgetGlyph } from "./widgets/WidgetGlyph";
+export {
+  CONTBOT_ESTADOS,
+  CONTBOT_FORMAS,
+  ContbotMascot,
+  contbotMascotAriaLabel,
+  type ContbotMascotProps,
+  type CorMascote,
+  type EstadoMascote,
+  type FormaMascote,
+} from "./components/ContbotMascot";
