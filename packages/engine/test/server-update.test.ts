@@ -171,3 +171,43 @@ describe("asking for the update", () => {
     expect((await serverUpdateView(deps({ now: () => nextDay }))).state).toBe("idle");
   });
 });
+
+describe("built on this machine from main (UPDATE_SOURCE=host)", () => {
+  const latest = async (body: unknown) => {
+    await mkdir(join(dir, UPDATE_FOLDER), { recursive: true });
+    await writeFile(join(dir, UPDATE_FOLDER, "latest"), JSON.stringify(body));
+  };
+  const offline = (calls: string[]) =>
+    (async (input: string | URL | Request) => {
+      calls.push(String(input));
+      return new Response("offline", { status: 500 });
+    }) as typeof fetch;
+
+  test("the updater's newest commit of main, with what it brings, never the registry or GitHub", async () => {
+    const calls: string[] = [];
+    await beat();
+    await latest({ at: at.toISOString(), commit: NEW, behind: 2, changes: ["Segunda mudança", "Primeira mudança"] });
+    const view = await serverUpdateView(deps({ source: "host", fetch: offline(calls) }));
+    expect(view).toMatchObject({
+      current: OLD,
+      latest: NEW,
+      available: true,
+      behind: 2,
+      changes: ["Segunda mudança", "Primeira mudança"],
+      updater: true,
+    });
+    expect(view.howTo.command).toBe("sh contbot-update.sh now");
+    expect(calls).toEqual([]);
+    expect((await requestServerUpdate(deps({ source: "host", fetch: offline(calls) }))).state).toBe("requested");
+  });
+
+  test("nothing read, nothing newer, or main with nothing to take: no update", async () => {
+    expect((await serverUpdateView(deps({ source: "host" }))).available).toBe(false);
+    await latest({ at: at.toISOString(), commit: OLD, changes: ["x"] });
+    expect((await serverUpdateView(deps({ source: "host" }))).available).toBe(false);
+    await latest({ at: at.toISOString(), commit: null });
+    expect((await serverUpdateView(deps({ source: "host" }))).latest).toBe(null);
+    await latest({ at: at.toISOString(), commit: "not a commit; rm -rf /" });
+    expect((await serverUpdateView(deps({ source: "host" }))).latest).toBe(null);
+  });
+});
