@@ -1,12 +1,12 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { addLiveSticker, drawLiveSticker, type LiveSticker, stickerNow } from "../agent/sticker-live";
 import { type StickerMood, stickerSeed } from "../agent/stickers";
 import { PIXEL_ART } from "../brand/doug";
 import type { DougBotEstado } from "../brand/dougbot-avatar.js";
-import { type AgenteParaBot, botDoAgente } from "../brand/dougbot-time";
+import type { AgenteParaBot } from "../brand/dougbot-time";
 import { cx } from "../cx";
 import type { AgentAppearance } from "./AgentLook";
-import { BotFace } from "./BotFace";
+import { Mascote, mascotOfWho } from "./Mascote";
 
 export interface AgentStickerProps {
   /** The agent's look (color, eyes, accessory); none draws the default agent. */
@@ -21,17 +21,11 @@ export interface AgentStickerProps {
   /** The accessible name ("Figurinha do Dev: comemorando"); without it the sticker is decorative. */
   label?: string;
   className?: string;
-  /** Who the agent is, for its DougBot (`brand/dougbot-time.ts`); left out, the Doug. */
+  /** Who the agent is, for its mascot; left out, the right hand's rainbow. */
   who?: AgenteParaBot;
 }
 
-/** The Doug, for a sticker with no agent of its own (an empty place, the onboarding's guide). */
-const DOUG: AgenteParaBot = { name: "Doug", builtin: "right_hand" };
-
-/**
- * A mood as the bot's face says it (IDENTIDADE.md §7): it has no arms, so a mood is its eyes plus a small motion of
- * its own (`.ac-sticker--bot[data-mood]` in doug.css).
- */
+/** A mood as the bot's state, kept on its box (`data-estado`) for the CSS that reads a bot's state. */
 const MOOD_ESTADO: Record<StickerMood, DougBotEstado> = {
   celebrate: "terminou",
   love: "terminou",
@@ -43,20 +37,17 @@ const MOOD_ESTADO: Record<StickerMood, DougBotEstado> = {
 };
 
 /**
- * One of an agent's stickers (ADR 0091). In Doug (`PIXEL_ART` off) it is the agent's DougBot, drawn by the
- * identity's code, in its mood's face and motion; with the pixel art on, the pixel agent from the agent engine.
+ * One of an agent's stickers (ADR 0091). In ContBot (`PIXEL_ART` off) it is the agent's felt mascot (design/mascotes),
+ * in the form and color saved in its look (the rainbow for the right hand and for a sticker with no agent of its own),
+ * its mood a small motion of its own (`.ac-sticker--bot[data-mood]` in doug.css); with the pixel art on, the pixel
+ * agent from the agent engine.
  */
 export function AgentSticker(props: AgentStickerProps) {
   return PIXEL_ART ? <PixelSticker {...props} /> : <BotSticker {...props} />;
 }
 
 function BotSticker({ appearance, mood, playFor, size = 120, label, className, who }: AgentStickerProps) {
-  const picked = appearance?.shape ? appearance : null;
-  const key = `${who?.name ?? ""}|${who?.handle ?? ""}|${who?.role ?? ""}|${who?.builtin ?? ""}|${
-    picked ? `${picked.shape}/${picked.color ?? ""}/${picked.eyes ?? ""}/${picked.accessory ?? ""}` : ""
-  }`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the key is who it is and how it looks
-  const bot = useMemo(() => botDoAgente({ ...(who ?? DOUG), look: picked }), [key]);
+  const { shape, color } = mascotOfWho(who, appearance);
   return (
     <span
       className={cx("ac-sticker", "ac-sticker--bot", className)}
@@ -65,7 +56,9 @@ function BotSticker({ appearance, mood, playFor, size = 120, label, className, w
       data-once={playFor !== undefined ? "" : undefined}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
-      <BotFace bot={bot} estado={MOOD_ESTADO[mood]} guess={size} />
+      <span className="ac-bot" data-estado={MOOD_ESTADO[mood]}>
+        <Mascote forma={shape} cor={color} tamanho="fill" medida={size} />
+      </span>
     </span>
   );
 }

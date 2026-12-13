@@ -1940,6 +1940,7 @@ img.ac-logo__mark {
   line-height: 0;
 }
 .ac-bot > svg,
+.ac-bot > .cb-mascote,
 .ac-bot > .ac-bot__img {
   display: block;
   width: 100%;

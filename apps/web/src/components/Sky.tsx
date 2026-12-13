@@ -5,9 +5,7 @@ import {
   type AgentColor,
   agentGradient,
   agentTones,
-  botDoAgente,
   cloudAt,
-  corDoBot,
   cx,
   drawSprite,
   EYE,
@@ -16,6 +14,7 @@ import {
   headerField,
   Icon,
   isDarkSurface,
+  mascotOf,
   mix,
   PIXEL_ART,
   PixelSky,
@@ -55,8 +54,8 @@ export const colorOf = (agent: { appearance?: unknown } | undefined | null): Age
   lookOf(agent)?.color ?? "sky";
 
 /**
- * An agent's color where the Doug's look draws glass in it (a widget's lines and fills): its bot's own (IDENTIDADE.md
- * §4, a bot's color shows where it is), the Doug's green for the Doug. A hex, as `widgetTileVars` takes it.
+ * An agent's color where its look draws in it (a widget's lines and fills): ContBot's, the felt color of its mascot
+ * (saved in its look, else its form's), the rainbow's lavender for the right hand. A hex, as `widgetTileVars` takes it.
  */
 export const botColorOf = (
   agent:
@@ -64,13 +63,8 @@ export const botColorOf = (
     | undefined
     | null,
 ): AgentColor =>
-  corDoBot(
-    botDoAgente(
-      agent
-        ? { name: agent.name, handle: agent.handle, role: agent.role, builtin: agent.builtin, look: lookOf(agent) }
-        : { name: "" },
-    ),
-  ) as AgentColor;
+  mascotOf(agent ? lookOf(agent) : null, agent ? agent.handle || agent.name : "", agent?.builtin === "right_hand")
+    .color as AgentColor;
 
 /** A chart's color (`ChartAccent`): the agent's tones with the pixel art, its bot's own color in DougBot. */
 export const chartColorOf = (agent: Parameters<typeof botColorOf>[0]): AgentColor =>

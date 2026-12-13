@@ -6,7 +6,17 @@ import {
   dougPickHandles,
   dougPickList,
 } from "@dougbot/client/lib/team-plan";
-import { AgentSticker, Avatar, Button, Chip, Icon, type IconName, Spinner, type StickerMood } from "@dougbot/ui";
+import {
+  Avatar,
+  Button,
+  Chip,
+  Icon,
+  type IconName,
+  Mascote,
+  type MascotShape,
+  Spinner,
+  type StickerMood,
+} from "@dougbot/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -18,37 +28,35 @@ import "./first-run.css";
  * the steps after the first and the team again, with a scribble, while the workspace opens.
  */
 
-/** The house's bots, the Doug in the middle and tallest: the identity's own faces (`BOTS_DO_TIME`). */
-const TEAM = ["rosa", "sony", "mark", "doug", "chess", "kiara", "junin"] as const;
-const bot = (handle: string) => ({
-  name: handle.toUpperCase(),
-  handle,
-  builtin: handle === "doug" ? "right_hand" : null,
-});
+/**
+ * ContBot's felt mascots, the rainbow in the middle and tallest (design/contbot.pen): this instance's own faces where
+ * the upstream drew its house team, whose agents this server does not offer (`DOUG_TEAM_TEXTS=off`).
+ */
+const TEAM: readonly MascotShape[] = ["nuvem", "gota", "triangulo", "arco-iris", "hexagono", "quadrado", "pentagono"];
 
-/** The team in a row, sizes rising to the Doug in the middle. Decorative: the title says it. */
+/** The team in a row, sizes rising to the rainbow in the middle. Decorative: the title says it. */
 export function FirstRunTeam({
   small = false,
   beat = 0,
-  mood = "wave",
 }: {
   small?: boolean;
   /** Counts the steps taken: each new one makes the team hop, one after the other. */
   beat?: number;
+  /** Kept for callers; ContBot's felt mascots have no moods. */
   mood?: StickerMood;
 }) {
   return (
     <div className="frun__crew" data-small={small ? "" : undefined} aria-hidden="true">
       <div className="frun__team">
-        {TEAM.map((handle, i) => (
-          <span key={handle} className="frun__member" style={{ animationDelay: `${i * 60}ms` }}>
+        {TEAM.map((form, i) => (
+          <span key={form} className="frun__member" style={{ animationDelay: `${i * 60}ms` }}>
             {/* Two names for one hop: switching between them on each beat plays it again, nothing remounted. */}
             <span
               className="frun__bob"
               data-beat={beat === 0 ? undefined : beat % 2 === 0 ? "a" : "b"}
               style={{ animationDelay: `${i * 50}ms` }}
             >
-              <AgentSticker who={bot(handle)} mood={mood} size={SIZES[i] ?? 52} seed={handle} />
+              <Mascote forma={form} tamanho={SIZES[i] ?? 52} />
             </span>
           </span>
         ))}
@@ -172,13 +180,13 @@ export function TypeCards({
         "personal",
         <>
           <Avatar kind="person" name={you.name} imageUrl={you.image} size="md" />
-          <AgentSticker who={bot("doug")} mood="wave" size={36} seed="doug-personal" />
+          <Mascote forma="arco-iris" tamanho={36} />
         </>,
       )}
       {card(
         "team",
-        ["doug", "rosa", "mark", "sony"].map((h) => (
-          <AgentSticker key={h} who={bot(h)} mood="wave" size={36} seed={`${h}-team`} />
+        (["arco-iris", "gota", "triangulo", "quadrado"] as const).map((form) => (
+          <Mascote key={form} forma={form} tamanho={36} />
         )),
       )}
     </div>

@@ -173,7 +173,19 @@ describe("Pessoal or Profissional", () => {
     await renderApp("/onboarding", { api: createFakeApi(state) });
     await settle(10);
     expect(heading()).toBe(TYPE);
-    expect(document.querySelectorAll(".frun__team .frun__member")).toHaveLength(7);
+    const forms = (selector: string) =>
+      Array.from(document.querySelectorAll(selector), (el) => el.getAttribute("data-forma"));
+    expect(forms(".frun__team .frun__member [data-forma]")).toEqual([
+      "nuvem",
+      "gota",
+      "triangulo",
+      "arco-iris",
+      "hexagono",
+      "quadrado",
+      "pentagono",
+    ]);
+    expect(forms(".frun__card:first-child [data-forma]")).toEqual(["arco-iris"]);
+    expect(forms(".frun__card:last-child [data-forma]")).toEqual(["arco-iris", "gota", "triangulo", "quadrado"]);
     expect([...document.querySelectorAll(".frun__card b")].map((b) => b.textContent)).toEqual([
       "Pessoal",
       "Profissional",

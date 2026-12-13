@@ -8,8 +8,7 @@
  * him is outside the tile) and black clipped by the tile on top, so whatever of him is over the green tile is black.
  * Each frame only sets attributes on a few elements: transform and opacity, and the eyes' paths.
  */
-import { type DougFaceName, EYES_AT_REST, eyePathD, eyeShape, eyeStroke, SOLTA } from "../motion/doug-face";
-import { DOUG_FACE_ART } from "../motion/doug-face-art.gen";
+import type { DougFaceName } from "../motion/doug-face";
 import type { DougPose, WalkFrame } from "../motion/doug-walk";
 import { WALK } from "../motion/doug-walk";
 
@@ -26,14 +25,19 @@ export interface DougStageHandle {
   destroy(): void;
 }
 
-/** The logo's green glass ground, as an image address (the tile of every scene). */
-export const DOUG_GROUND_URI = uri(DOUG_FACE_ART.logoGround);
+/**
+ * The tile of every scene, as an image address. ContBot's: a light paper with the rainbow's lavender in the corner
+ * where its symbol stands (the upstream's was the Doug logo's green glass).
+ */
+export const DOUG_GROUND_URI = uri(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEEDF8"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="512" cy="760" r="560"><stop offset="0" stop-color="#8E8FE0" stop-opacity=".22"/><stop offset="1" stop-color="#8E8FE0" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
+);
 /**
  * The night's ground (the app icons' `night` stage, `doug-icons.js`): near black with the lime light where his head is,
- * for the theme turning dark.
+ * for the theme turning dark; its light is ContBot's lavender.
  */
 export const DOUG_NIGHT_URI = uri(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#2A2D31"/><stop offset=".45" stop-color="#16171A"/><stop offset="1" stop-color="#08080A"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="655" cy="740" r="560"><stop offset="0" stop-color="#9CFA05" stop-opacity=".2"/><stop offset=".5" stop-color="#9CFA05" stop-opacity=".07"/><stop offset="1" stop-color="#9CFA05" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#2A2D31"/><stop offset=".45" stop-color="#16171A"/><stop offset="1" stop-color="#08080A"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="655" cy="740" r="560"><stop offset="0" stop-color="#8E8FE0" stop-opacity=".28"/><stop offset=".5" stop-color="#8E8FE0" stop-opacity=".1"/><stop offset="1" stop-color="#8E8FE0" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
 );
 
 /** An SVG element with its attributes, appended to `parent` when given. */
@@ -70,20 +74,43 @@ export interface DougHeadHandle {
   draw(pose: DougPose, eyes: DougEyes, opacity?: number): void;
 }
 
+/** ContBot's rainbow (design/contbot.pen, `contbotSymbol`), without its eyes: the arcs and the body, in 100×84. */
+const CONTBOT_ARCS: readonly [string, string][] = [
+  ["#f4806e", "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"],
+  ["#f5c047", "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"],
+  ["#4fbfa8", "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z"],
+  ["#8e8fe0", "M35 80l0-22a15 15 0 0 1 30 0l0 22z"],
+];
+/** The symbol's eyes: centers, radii and ink. */
+const CONTBOT_EYES = { y: 63, xs: [44.8, 55.2], rx: 2.8, ry: 3.5, ink: "#0b2426" } as const;
+/** How far the eyes go when he looks all the way to one side, in the symbol's units. */
+const LOOK_REACH = 2.2;
+/** How open each face leaves the eyes (1 open, 0 shut). */
+const FACE_OPEN: Record<DougFaceName, number> = {
+  idle: 1,
+  lookLeft: 1,
+  lookRight: 1,
+  happy: 0.45,
+  thinking: 0.8,
+  sleeping: 0.12,
+  surprised: 1.25,
+  wink: 1,
+};
+
 /**
- * His head in `parent`, in its user units: black with white eyes (the logo's) or green glass with ink eyes (the old
- * logo, outside a tile). The scenes (`DougScenes`) and the stage draw him with it.
+ * His head in `parent`, in its user units (a 120 box). ContBot draws its rainbow there (the same symbol as its logo)
+ * where the upstream drew the Doug's head, so every scene (`DougScenes`) and the stage keep their timing and motion
+ * in this instance's identity: the eyes look where the scene looks, close on a blink and follow the face. `material`
+ * is kept for the callers (black in a tile, green outside it); the rainbow is the same in both.
  */
-export function createDougHead(parent: Element, material: "black" | "green"): DougHeadHandle {
+export function createDougHead(parent: Element, _material: "black" | "green"): DougHeadHandle {
   const g = el("g", {}, parent);
-  el(
-    "image",
-    { href: uri(material === "green" ? DOUG_FACE_ART.headDark : DOUG_FACE_ART.headLight), width: 120, height: 120 },
-    g,
+  // The symbol's 100×84 centered in the 120 box, standing on the same base as the head it replaces.
+  const art = el("g", { transform: "translate(6 18) scale(1.08)" }, g);
+  for (const [fill, d] of CONTBOT_ARCS) el("path", { fill, d }, art);
+  const eyes = CONTBOT_EYES.xs.map((cx) =>
+    el("ellipse", { fill: CONTBOT_EYES.ink, cx, cy: CONTBOT_EYES.y, rx: CONTBOT_EYES.rx, ry: CONTBOT_EYES.ry }, art),
   );
-  const eyes = el("g", { transform: `translate(${SOLTA.tx} ${SOLTA.ty}) scale(${SOLTA.scale})` }, g);
-  const ink = material === "green" ? "#0A0A0A" : "#FFFFFF";
-  const paths = [0, 1].map(() => el("path", { stroke: ink, "stroke-linecap": "round", fill: "none" }, eyes));
   let last = "";
   return {
     g,
@@ -95,11 +122,16 @@ export function createDougHead(parent: Element, material: "black" | "green"): Do
       const key = `${e.face} ${e.lookX.toFixed(3)} ${e.lookY.toFixed(3)} ${e.blink.toFixed(3)}`;
       if (key === last) return;
       last = key;
-      for (let i = 0; i < 2; i++) {
-        const s = eyeStroke(eyeShape(e.face, i), { ...EYES_AT_REST, lookX: e.lookX, lookY: e.lookY, blink: e.blink });
-        paths[i]?.setAttribute("d", eyePathD(s));
-        paths[i]?.setAttribute("stroke-width", String(s.width));
-      }
+      const side = e.face === "lookLeft" ? -1 : e.face === "lookRight" ? 1 : 0;
+      const dx = Math.max(-1, Math.min(1, e.lookX + side)) * LOOK_REACH;
+      const dy = Math.max(-1, Math.min(1, e.lookY)) * LOOK_REACH * 0.6;
+      const open = Math.max(0.08, (FACE_OPEN[e.face] ?? 1) * (1 - Math.max(0, Math.min(1, e.blink))));
+      eyes.forEach((eye, i) => {
+        const shut = e.face === "wink" && i === 1 ? 0.12 : open;
+        eye.setAttribute("cx", String((CONTBOT_EYES.xs[i] ?? 50) + dx));
+        eye.setAttribute("cy", String(CONTBOT_EYES.y + dy));
+        eye.setAttribute("ry", String(CONTBOT_EYES.ry * shut));
+      });
     },
   };
 }
