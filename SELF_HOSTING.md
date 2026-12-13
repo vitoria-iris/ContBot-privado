@@ -1,5 +1,10 @@
 # Self-hosting DougBot
 
+> **ContBot:** this guide installs DougBot's published image. To run ContBot, built on your server from the ContBot
+> repository and updated from its main only when the owner presses the update button, follow
+> [deploy/contbot/README.md](deploy/contbot/README.md) instead (docs/adr/doug-0173-contbot-update-from-main.md); the
+> configuration, backups and restore below apply to it as well.
+
 Self-hosting is free and always will be: AGPL-3.0, no license key. If you'd rather not run it
 yourself, the DougBot team implements it in your company: join the list at
 [dougbot.app](https://dougbot.app/#lista). Changing it without publishing your changes, or reselling it under your own brand,
