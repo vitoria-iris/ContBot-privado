@@ -139,7 +139,7 @@ export async function githubUpdate(): Promise<boolean> {
       await inform("Mova o ContBot para Aplicativos e abra-o de lá para atualizar.");
       return false;
     }
-    const changes = await git("log", "-6", "--format=%s", `${current}..${sha}`);
+    const changes = await git("log", "--no-merges", "-6", "--format=%s", `${current}..${sha}`);
     const from = await labelOf(current);
     const to = await labelOf(sha);
     const answer = await dialog.showMessageBox({
