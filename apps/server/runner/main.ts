@@ -180,10 +180,12 @@ Usage:
       here and says why when it isn't used; off keeps the runner out of it for good (DOUGBOT_RUNNER_BOX=off
       for one run); allow shows a folder to the box (folders allow does it too); both apply at the next start;
       exec runs a command in it as the agents have it.
-  dougbot-runner t3 [status [--json] | use <folder> | off]
-      Which T3 Code coding agents work in here. use <folder> names your own T3 Code by its data folder
-      (required; the folder that holds its userdata/), so their threads show in your T3 Code and use the AI
-      accounts signed in there; off goes back to each agent's own headless T3 Code. Applies without a restart.
+  dougbot-runner t3 [status [--json] | use <pairing link> [--code <code>] | use <data folder> | off]
+      Which T3 Code coding agents work in. use names your own (required), so their threads show in your
+      T3 Code and use the AI accounts signed in there: on any computer online by a pairing link from T3 Code
+      (t3 pair, or its "pair a device"; https unless on a private network or tailnet), or on this computer by
+      its data folder (the one that holds userdata/). off goes back to each agent's own headless T3 Code.
+      Applies without a restart.
   dougbot-runner status
       The connection, the service, and whether the agents' desktops and the terminal can run here.
   dougbot-runner doctor [--wait | --no-wait] [--json]
@@ -1734,7 +1736,7 @@ async function main(argv: string[]): Promise<number> {
       return t3Command(
         p.positional[1],
         p.positional[2],
-        { json: p.flags.has("json") },
+        { json: p.flags.has("json"), code: flagString(p, "code") },
         {
           out: (line) => console.log(line),
           err: (line) => console.error(line),

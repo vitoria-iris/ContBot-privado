@@ -23,12 +23,15 @@ import type { ChildProcess } from "../../runner/spawn";
 import { Supervisor, type WorkerProcess, type WorkerState } from "../../runner/supervisor";
 import {
   buildProviderInstances,
+  pairWithT3,
   parsePairingJson,
+  parseT3PairLink,
   readT3Runtime,
   syncT3SettingsFile,
   T3CodeManager,
   t3CodeDirRefusal,
   t3ProviderInstanceId,
+  t3UrlRefusal,
 } from "../../runner/t3-code";
 import { t3Command } from "../../runner/t3-command";
 import { errorCode, removeDirs, tempDir } from "./helpers";
@@ -880,7 +883,7 @@ describe("the person's own T3 Code (ADR doug-0137 addendum 2026-12-13)", () => {
     const io = { out: (l: string) => out.push(l), err: (l: string) => err.push(l), platform: "darwin" as const };
 
     expect(await t3Command("use", undefined, {}, io, home)).toBe(1);
-    expect(err.join("\n")).toContain("required");
+    expect(err.join("\n")).toContain("pairing link, or its data folder");
     expect(readStoredConfig(home)?.t3Code).toBeUndefined();
 
     const fakeHttp = await startFakeT3HttpServer();
@@ -891,7 +894,7 @@ describe("the person's own T3 Code (ADR doug-0137 addendum 2026-12-13)", () => {
 
     out.length = 0;
     expect(await t3Command("status", undefined, { json: true }, io, home)).toBe(0);
-    expect(JSON.parse(out[0] ?? "{}")).toEqual({ mode: "own", baseDir, endpoint: fakeHttp.origin, answering: true });
+    expect(JSON.parse(out[0] ?? "{}")).toEqual({ mode: "folder", baseDir, endpoint: fakeHttp.origin, answering: true });
 
     expect(await t3Command("off", undefined, {}, io, home)).toBe(0);
     expect(readStoredConfig(home)?.t3Code).toBeUndefined();
@@ -903,5 +906,98 @@ describe("the person's own T3 Code (ADR doug-0137 addendum 2026-12-13)", () => {
     err.length = 0;
     expect(await t3Command("use", baseDir, {}, io, home)).toBe(1);
     expect(err.join("\n")).toContain("system mode");
+  });
+
+  test("a T3 Code on another computer, by its pairing link: traded once, never re-paired here, expiry said", async () => {
+    const fakeHttp = await startFakeT3HttpServer();
+    const ws = tempDir("t3-link-ws-");
+    dirs.push(ws);
+    const paired = await pairWithT3(fakeHttp.origin, "pair-ok-link", fetch, () => 1_000);
+    expect(paired.token).toStartWith("mcp-token-");
+    let pairings = 0;
+    let spawns = 0;
+    let target = { url: fakeHttp.origin, token: paired.token, expiresAt: Date.now() + 3_600_000 };
+    const mgr = new T3CodeManager({
+      external: () => target,
+      findBinary: () => null,
+      allocatePort: async () => fakeHttp.port,
+      spawnServer: (_bin, _dir, port) => {
+        spawns++;
+        return { child: makeFakeChild().child, origin: `http://127.0.0.1:${port}` };
+      },
+      createPairing: async () => {
+        pairings++;
+        return "pair-ok-never";
+      },
+    });
+    managers.push(mgr);
+    const ctx = { agentId: "agent-link", workspaceReal: ws };
+
+    const status = await mgr.status(ctx, { ensureRunning: true, includeCapabilities: true });
+    expect(status).toMatchObject({ external: true, remote: true, running: true, endpoint: fakeHttp.origin });
+    expect(status.baseDir).toBeUndefined();
+    expect((await mgr.call(ctx, { tool: "t3_thread_list" })).ok).toBe(true);
+    expect(pairings).toBe(0);
+    expect(spawns).toBe(0);
+
+    // Revoked there: the agent is told to pair again, nothing is re-paired behind the person's back.
+    fakeHttp.expireNext();
+    expect(await errorCode(() => mgr.call(ctx, { tool: "t3_thread_list" }))).toBe("tool_missing");
+    expect(pairings).toBe(0);
+
+    // Expired by date: said before any call goes out.
+    target = { ...target, expiresAt: Date.now() - 1 };
+    await mgr.stop("agent-link");
+    const before = fakeHttp.calls.length;
+    const expired = await mgr.status(ctx, { ensureRunning: true, includeCapabilities: true });
+    expect(expired.error ?? "").toContain("Pair again");
+    expect(fakeHttp.calls.length).toBe(before);
+  });
+
+  test("pairing links and addresses: the code from the link or --code, https past private networks", () => {
+    expect(parseT3PairLink("https://box.tail1234.ts.net/pair#token=ABC123")).toEqual({
+      origin: "https://box.tail1234.ts.net",
+      code: "ABC123",
+    });
+    expect(parseT3PairLink("https://t3.example.com/pair?token=Q1")?.code).toBe("Q1");
+    expect(parseT3PairLink("https://t3.example.com", "ZZ9")).toEqual({ origin: "https://t3.example.com", code: "ZZ9" });
+    expect(parseT3PairLink("https://t3.example.com")).toBeNull();
+    expect(parseT3PairLink("not a link")).toBeNull();
+
+    expect(t3UrlRefusal("https://t3.example.com")).toBeNull();
+    expect(t3UrlRefusal("http://192.168.1.20:3773")).toBeNull();
+    expect(t3UrlRefusal("http://10.0.0.5:3773")).toBeNull();
+    expect(t3UrlRefusal("http://100.101.102.103:3773")).toBeNull();
+    expect(t3UrlRefusal("http://127.0.0.1:3773")).toBeNull();
+    expect(t3UrlRefusal("http://203.0.113.5:3773")).toContain("https");
+    expect(t3UrlRefusal("http://t3.example.com")).toContain("https");
+    expect(t3UrlRefusal("ftp://t3.example.com")).toContain("https");
+  });
+
+  test("`t3 use <pairing link>` trades the code at once and keeps the token out of status", async () => {
+    const home = tempDir("t3-link-home-");
+    dirs.push(home);
+    writeConfig({ server: "https://example.test", machineId: "m1", token: "agm_x", workspace: home }, home);
+    const out: string[] = [];
+    const err: string[] = [];
+    const io = { out: (l: string) => out.push(l), err: (l: string) => err.push(l), platform: "darwin" as const };
+    const fakeHttp = await startFakeT3HttpServer();
+
+    expect(await t3Command("use", `${fakeHttp.origin}/pair`, {}, io, home)).toBe(1);
+    expect(err.join("\n")).toContain("no pairing code");
+    expect(await t3Command("use", `${fakeHttp.origin}/pair#token=wrong`, {}, io, home)).toBe(1);
+    expect(err.join("\n")).toContain("didn't take the pairing code");
+    expect(await t3Command("use", "http://203.0.113.5/pair#token=pair-ok-1", {}, io, home)).toBe(1);
+    expect(readStoredConfig(home)?.t3Code).toBeUndefined();
+
+    expect(await t3Command("use", `${fakeHttp.origin}/pair#token=pair-ok-1`, {}, io, home)).toBe(0);
+    const stored = readStoredConfig(home)?.t3Code;
+    expect(stored && "url" in stored ? stored.url : "").toBe(fakeHttp.origin);
+    expect(stored && "token" in stored ? stored.token : "").toStartWith("mcp-token-");
+
+    out.length = 0;
+    expect(await t3Command("status", undefined, { json: true }, io, home)).toBe(0);
+    expect(out[0]).not.toContain("mcp-token-");
+    expect(JSON.parse(out[0] ?? "{}")).toMatchObject({ mode: "link", endpoint: fakeHttp.origin, answering: true });
   });
 });

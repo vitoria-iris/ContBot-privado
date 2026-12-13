@@ -213,8 +213,10 @@ export interface ControlConfigPatch {
 /** Settings as `config.get` returns them. */
 export interface ControlConfig extends Omit<Required<ControlConfigPatch>, "keepAwakeOnAc" | "t3CodeDir"> {
   keepAwakeOnAc?: boolean;
-  /** Absent: each coding agent has its own headless T3 Code. */
+  /** Absent (and no `t3CodeUrl`): each coding agent has its own headless T3 Code. */
   t3CodeDir?: string;
+  /** A T3 Code on another computer, linked with `t3 use <pairing link>` (its token never leaves the runner). */
+  t3CodeUrl?: string;
   workspace: string;
   managedBy?: "desktop";
 }

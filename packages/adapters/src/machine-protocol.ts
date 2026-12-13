@@ -1425,6 +1425,8 @@ export interface T3CodeStatusReply {
    * it answers with the AI accounts signed in there, and nothing is mirrored (`syncedProviders` is empty).
    */
   external?: boolean;
+  /** That T3 Code runs on another computer, reached online by its pairing link (no `baseDir`). */
+  remote?: boolean;
   syncedProviders: T3CodeSyncedProvider[];
   capabilities?: unknown;
   error?: string;

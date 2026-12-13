@@ -111,12 +111,27 @@ export interface BuiltProviderInstances {
 }
 
 /**
- * The person's own T3 Code on this computer (ADR doug-0137 addendum 2026-12-13): its data folder, the one
- * `t3 --base-dir` takes. Never a default: the person names it (`dougbot-runner t3 use <folder>`).
+ * The person's own T3 Code (ADR doug-0137 addendum 2026-12-13), never a default: the person names it with
+ * `dougbot-runner t3 use`. On this computer by its data folder (the one `t3 --base-dir` takes), which the runner
+ * pairs with by itself; on any computer online by the pairing link T3 Code gave, traded once for a token.
  */
-export interface T3ExternalTarget {
+export type T3ExternalTarget = T3LocalTarget | T3RemoteTarget;
+
+export interface T3LocalTarget {
   baseDir: string;
 }
+
+export interface T3RemoteTarget {
+  /** T3 Code's address (an origin, no path). */
+  url: string;
+  /** The bearer token the pairing link was traded for. Never printed, never sent anywhere else. */
+  token: string;
+  /** When T3 Code stops taking it (ms since the epoch); then the person pairs again. */
+  expiresAt: number;
+}
+
+export const isRemoteT3 = (t: T3ExternalTarget | null | undefined): t is T3RemoteTarget =>
+  Boolean(t && "url" in t && t.url);
 
 export interface T3CodeDeps {
   accounts?: AccountFolders;
@@ -164,6 +179,8 @@ interface ManagedServer {
   child?: ChildProcess;
   /** The person's own T3 Code: no accounts mirrored, nothing spawned, threads shown in their app. */
   external: boolean;
+  /** Paired by a link, on any computer: its token can't be renewed here, only by pairing again. */
+  remote?: boolean;
   exited: boolean;
   exitError?: string;
   stderrTail: string[];
@@ -872,6 +889,71 @@ export function readT3Runtime(baseDir: string): { origin: string } {
   return { origin: url.origin };
 }
 
+/** A host a plain-http T3 Code may be reached on: this computer, a private network or a tailnet (100.64.0.0/10). */
+function privateHost(host: string): boolean {
+  if (LOOPBACK_HOSTS.has(host) || host.endsWith(".local")) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(host);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return (
+    a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)
+  );
+}
+
+/**
+ * Why an address can't be the person's T3 Code, or null. Over the internet only https: a token on the wire would
+ * give the agents' access to whoever reads it. Plain http only on this computer, a private network or a tailnet.
+ */
+export function t3UrlRefusal(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return `${raw} isn't an address`;
+  }
+  if (url.protocol === "https:") return null;
+  if (url.protocol !== "http:") return "T3 Code's address must start with https://";
+  return privateHost(url.hostname)
+    ? null
+    : `${url.host} is on the internet: use T3 Code's https address (t3 pair --tailscale, or a domain with https)`;
+}
+
+/**
+ * A pairing link as T3 Code prints it (`https://host/pair#token=…`, from `t3 pair` or its "pair a device"): its
+ * origin and one-use code. A code given apart (`--code`) wins over the link's.
+ */
+export function parseT3PairLink(link: string, code?: string): { origin: string; code: string } | null {
+  let url: URL;
+  try {
+    url = new URL(link.trim());
+  } catch {
+    return null;
+  }
+  const fromLink =
+    new URLSearchParams(url.hash.replace(/^#/, "")).get("token") ?? url.searchParams.get("token") ?? undefined;
+  const pairing = (code ?? fromLink)?.trim();
+  return pairing ? { origin: url.origin, code: pairing } : null;
+}
+
+/** Trades a pairing code for T3 Code's bearer token, once, as any client of it does. */
+export async function pairWithT3(
+  origin: string,
+  code: string,
+  fetchFn: typeof fetch = fetch,
+  now: () => number = Date.now,
+): Promise<{ token: string; expiresAt: number }> {
+  const auth = await authenticateMcp(origin, code, fetchFn, [], now, AbortSignal.timeout(15_000));
+  return { token: auth.accessToken, expiresAt: auth.expiresAt };
+}
+
+/** A linked T3 Code that stopped taking its token (expired, or revoked there): only the person can pair again. */
+function linkExpired(origin: string): RunnerError {
+  return new RunnerError(
+    "tool_missing",
+    `The link to T3 Code at ${origin} expired or was revoked there. Pair again: dougbot-runner t3 use <pairing link>.`,
+  );
+}
+
 /** Completes dynamic OAuth PKCE pairing exchange against `t3 serve`'s `/oauth/mcp/*` endpoints. */
 async function authenticateMcp(
   origin: string,
@@ -1328,11 +1410,73 @@ export class T3CodeManager {
 
   private externalTarget(): T3ExternalTarget | null {
     const target = this.deps.external?.();
-    return target?.baseDir ? target : null;
+    if (isRemoteT3(target)) return target.token ? target : null;
+    return target && "baseDir" in target && target.baseDir ? target : null;
   }
 
-  private baseDirFor(workspaceReal: string): string {
-    return this.externalTarget()?.baseDir ?? path.join(workspaceReal, ".t3-code");
+  /** The data folder a status names: none for a T3 Code on another computer. */
+  private baseDirFor(workspaceReal: string): string | undefined {
+    const target = this.externalTarget();
+    if (isRemoteT3(target)) return undefined;
+    return target?.baseDir ?? path.join(workspaceReal, ".t3-code");
+  }
+
+  private baseDirField(workspaceReal: string): { baseDir?: string } {
+    const baseDir = this.baseDirFor(workspaceReal);
+    return baseDir ? { baseDir } : {};
+  }
+
+  /** A T3 Code on any computer, by the token its pairing link was traded for: nothing to start or pair here. */
+  private async ensureRemoteServer(ctx: T3RequestContext, target: T3RemoteTarget): Promise<ManagedServer> {
+    const origin = new URL(target.url).origin;
+    const existing = this.servers.get(ctx.agentId);
+    if (existing && !existing.exited && existing.remote && existing.origin === origin) {
+      if (existing.accessToken !== target.token) {
+        existing.accessToken = target.token;
+        existing.accessTokenExpiresAt = target.expiresAt;
+        existing.secrets.push(target.token);
+        existing.mcpInitialized = false;
+        existing.mcpSessionId = undefined;
+      }
+      return existing;
+    }
+    if (existing) {
+      this.servers.delete(ctx.agentId);
+      this.stopServerSync(existing);
+    }
+    const probe = combineAbortSignals(ctx.signal, T3_EXTERNAL_PROBE_MS * 3);
+    try {
+      const res = await this.fetchFn()(origin, { method: "GET", signal: probe.signal });
+      await res.body?.cancel().catch(() => undefined);
+    } catch {
+      throw new RunnerError(
+        "tool_missing",
+        `T3 Code isn't answering at ${origin}. Check that T3 Code is running and online on its computer.`,
+      );
+    } finally {
+      probe.cleanup();
+    }
+    const server: ManagedServer = {
+      agentId: ctx.agentId,
+      workspaceReal: ctx.workspaceReal,
+      baseDir: "",
+      binaryPath: "",
+      origin,
+      external: true,
+      remote: true,
+      exited: false,
+      stderrTail: [],
+      fingerprint: "",
+      synced: [],
+      secrets: [target.token],
+      releases: [],
+      accessToken: target.token,
+      accessTokenExpiresAt: target.expiresAt,
+      mcpInitialized: false,
+      rpcSeq: 0,
+    };
+    this.servers.set(ctx.agentId, server);
+    return server;
   }
 
   /**
@@ -1344,6 +1488,7 @@ export class T3CodeManager {
     target: T3ExternalTarget,
     allowInstall: boolean,
   ): Promise<ManagedServer> {
+    if (isRemoteT3(target)) return this.ensureRemoteServer(ctx, target);
     const binaryPath = await this.ensureBinary(ctx.workspaceReal, allowInstall, ctx.signal);
     if (!binaryPath) {
       throw new RunnerError(
@@ -1405,12 +1550,16 @@ export class T3CodeManager {
 
   private async ensureMcpSession(server: ManagedServer, signal?: AbortSignal, forceReauth = false): Promise<void> {
     if (forceReauth) {
-      server.accessToken = undefined;
-      server.accessTokenExpiresAt = 0;
+      // A linked T3 Code's token can't be renewed here: only the MCP session starts again.
+      if (!server.remote) {
+        server.accessToken = undefined;
+        server.accessTokenExpiresAt = 0;
+      }
       server.mcpInitialized = false;
       server.mcpSessionId = undefined;
     }
     if (!server.accessToken || this.now() >= server.accessTokenExpiresAt) {
+      if (server.remote) throw linkExpired(server.origin);
       const credential = await (this.deps.createPairing ?? defaultCreatePairing)(
         server.binaryPath,
         server.baseDir,
@@ -1445,6 +1594,7 @@ export class T3CodeManager {
         { fetchFn: this.fetchFn(), signal },
       );
       if (init.status === 401 || init.status === 403) {
+        if (server.remote) throw linkExpired(server.origin);
         if (!forceReauth) {
           await this.ensureMcpSession(server, signal, true);
           return;
@@ -1543,6 +1693,7 @@ export class T3CodeManager {
       const existing = this.servers.get(ctx.agentId);
       const ensure = req.ensureRunning !== false;
       const external = Boolean(this.externalTarget());
+      const remote = isRemoteT3(this.externalTarget());
 
       if (!ensure && (!existing || existing.exited)) {
         const bin = await this.ensureBinary(ctx.workspaceReal, false, ctx.signal);
@@ -1556,11 +1707,12 @@ export class T3CodeManager {
           synced = built.synced;
         }
         return {
-          installed: Boolean(bin),
+          installed: remote || Boolean(bin),
           running: false,
           ...(external ? { external: true } : {}),
+          ...(remote ? { remote: true } : {}),
           ...(bin ? { binaryPath: bin, version: await this.versionFor(bin) } : {}),
-          baseDir: this.baseDirFor(ctx.workspaceReal),
+          ...this.baseDirField(ctx.workspaceReal),
           syncedProviders: synced,
         } satisfies T3CodeStatusReply;
       }
@@ -1575,11 +1727,12 @@ export class T3CodeManager {
       } catch (err) {
         const bin = await this.ensureBinary(ctx.workspaceReal, false, ctx.signal).catch(() => null);
         return {
-          installed: Boolean(bin),
+          installed: remote || Boolean(bin),
           running: false,
           ...(external ? { external: true } : {}),
+          ...(remote ? { remote: true } : {}),
           ...(bin ? { binaryPath: bin } : {}),
-          baseDir: this.baseDirFor(ctx.workspaceReal),
+          ...this.baseDirField(ctx.workspaceReal),
           syncedProviders: [],
           error: redactCommon(err instanceof Error ? err.message : String(err)),
         } satisfies T3CodeStatusReply;
@@ -1591,7 +1744,7 @@ export class T3CodeManager {
         early ?? {
           installed: false,
           running: false,
-          baseDir: this.baseDirFor(ctx.workspaceReal),
+          ...this.baseDirField(ctx.workspaceReal),
           syncedProviders: [],
         }
       );
@@ -1621,8 +1774,9 @@ export class T3CodeManager {
       running: !capServer.exited,
       ...(capServer.external ? { external: true } : {}),
       ...(capServer.version ? { version: capServer.version } : {}),
-      binaryPath: capServer.binaryPath,
-      baseDir: capServer.baseDir,
+      ...(capServer.binaryPath ? { binaryPath: capServer.binaryPath } : {}),
+      ...(capServer.baseDir ? { baseDir: capServer.baseDir } : {}),
+      ...(capServer.remote ? { remote: true } : {}),
       endpoint: capServer.origin,
       syncedProviders: capServer.synced,
       ...(capabilities !== undefined ? { capabilities } : {}),

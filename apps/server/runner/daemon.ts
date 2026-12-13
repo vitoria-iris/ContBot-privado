@@ -2924,7 +2924,8 @@ export class RunnerDaemon implements RequestObserver {
       brainIdleMinutes: c.brainIdleMinutes ?? DEFAULT_LIMITS.brainIdleMinutes,
       brainMaxProcesses: c.brainMaxProcesses ?? DEFAULT_LIMITS.brainMaxProcesses,
       keepAwakeOnAc: c.keepAwakeOnAc === true,
-      ...(c.t3Code ? { t3CodeDir: c.t3Code.baseDir } : {}),
+      ...(c.t3Code && "baseDir" in c.t3Code ? { t3CodeDir: c.t3Code.baseDir } : {}),
+      ...(c.t3Code && "url" in c.t3Code ? { t3CodeUrl: c.t3Code.url } : {}),
       workspace: this.session?.workspaceReal ?? c.workspace,
       ...(c.managedBy === "desktop" ? { managedBy: c.managedBy } : {}),
     };
