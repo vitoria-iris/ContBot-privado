@@ -79,7 +79,7 @@ export interface UpdateNote {
   /** The revision it ran and the one it switches to. */
   from: string;
   to: string;
-  /** Their versions as people read them: "0.8.26 (13566)". */
+  /** Their versions as people read them: "0.8.26.13566". */
   fromLabel: string;
   toLabel: string;
   /** The newest commits' subjects, one per line. */

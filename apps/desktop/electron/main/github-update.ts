@@ -34,7 +34,7 @@ function cloneFolder(): string {
   return clones.find((dir) => existsSync(join(dir, ".git"))) ?? (clones[0] as string);
 }
 
-/** A newer version on GitHub's main that this app could update to, as people read it: "0.8.26 (13570)". */
+/** A newer version on GitHub's main that this app could update to, as people read it: "0.8.26.13570". */
 export interface MainUpdate {
   version: string;
 }
@@ -112,7 +112,7 @@ export async function githubUpdate(): Promise<boolean> {
     const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
     if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(current)) throw new Error();
     await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
-    // "0.8.26 (13566)": the app's version at that revision and its commit count on main.
+    // "0.8.26.13566": the app's version at that revision and its commit count on main.
     const builds = new Map<string, number>();
     const buildOf = async (rev: string) => {
       const build = buildNumber(await git("rev-list", "--count", rev));
