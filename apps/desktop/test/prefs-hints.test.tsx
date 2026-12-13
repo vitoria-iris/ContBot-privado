@@ -615,7 +615,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
       },
     ));
 
-  test("Updates: no lead; Update and reopen alone, and the manual way keeps what stays", async () => {
+  test("Updates: GitHub is manual even if an old release is cached", async () => {
     const latest = { version: "9.9.9", url: "https://dougbot.app/api/desktop/download/9.9.9/agentes.dmg" };
     const update: UpdateCheck = {
       state: { latest, available: true, required: false },
@@ -628,18 +628,22 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
     await pane(
       "selfhost",
       <Updates update={update} />,
-      (el) => el.querySelector(".dk-ver__acts"),
+      (el) => el.querySelector(".dk-ver"),
       async (el, host) => {
         expect(el.querySelector(".dk-phead .dk-lead")).toBeNull();
         // The license's attribution and legal notices, always at the end.
         expect(el.textContent).toContain("Based on agentes.chat by Codari Global, LLC");
         expect(el.textContent).toContain("Copyright © 2026 Codari Global, LLC and contributors");
-        const acts = el.querySelector(".dk-ver__acts") as HTMLElement;
-        expect(acts.textContent).toBe("Update and reopen");
-        host.installUpdate = async () => false;
+        const acts = el.querySelector(".dk-ver") as HTMLElement;
+        expect(acts.textContent).toContain("GitHub");
+        expect(el.textContent).not.toContain("9.9.9");
+        let asked = false;
+        host.installUpdate = async () => {
+          asked = true;
+          return false;
+        };
         await act(async () => (acts.querySelector("button") as HTMLButtonElement).click());
-        await until(() => el.textContent?.includes("Download version 9.9.9"));
-        expect(el.querySelector(".dk-ver__acts .dk-help")?.textContent).toBe("Your servers and settings stay.");
+        expect(asked).toBe(true);
       },
     );
   });
@@ -687,43 +691,6 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
     } finally {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
     }
-  });
-
-  test("Updates: the download with its bar and Cancel, which drops it; once whole, Installing… with no Cancel", async () => {
-    const latest = { version: "9.9.9", url: "https://dougbot.app/api/desktop/download/9.9.9/agentes.dmg" };
-    const update: UpdateCheck = {
-      state: { latest, available: true, required: false },
-      checkedAt: null,
-      checking: false,
-      failed: false,
-      check: async () => null,
-      version: "0.6.0",
-    };
-    await pane(
-      "selfhost",
-      <Updates update={update} />,
-      (el) => el.querySelector(".dk-ver__acts"),
-      async (el) => {
-        const install = () => act(async () => (el.querySelector(".dk-ver__acts button") as HTMLButtonElement).click());
-        const bar = () => el.querySelector('.dk-upd [role="progressbar"]');
-        await install();
-        await until(() => Number(bar()?.getAttribute("aria-valuenow")) > 0);
-        expect(el.querySelector(".dk-upd__label")?.textContent).toBe("Downloading…");
-        expect([...el.querySelectorAll(".dk-upd button")].map((b) => b.textContent)).toEqual(["Cancel"]);
-        // Cancel: nothing installed, Update and reopen again, and no manual way.
-        await act(async () => (el.querySelector(".dk-upd button") as HTMLButtonElement).click());
-        await until(() => el.querySelector(".dk-ver__acts")?.textContent === "Update and reopen");
-        expect(el.querySelector(".dk-upd")).toBeNull();
-        expect(el.textContent).not.toContain("Update by hand");
-        await install();
-        await until(() => el.querySelector(".dk-upd__label")?.textContent === "Installing…");
-        expect(el.querySelector(".dk-upd button")).toBeNull();
-        expect(bar()?.getAttribute("aria-valuenow")).toBe("100");
-        // The fake ends the install a moment later (nothing installs here): wait for it, or its state lands after
-        // the DOM is gone and breaks the next file.
-        await until(() => el.textContent?.includes("Download version 9.9.9"));
-      },
-    );
   });
 
   test("Updates: About uses the active server's sourceUrl when offered, falling back to PUBLIC_SOURCE_URL", async () => {

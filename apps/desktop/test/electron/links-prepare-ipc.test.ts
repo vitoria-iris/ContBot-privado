@@ -42,23 +42,23 @@ describe("links the app opens from", () => {
 
   test("only our links", () => {
     expect(d.accept(u("agenteschat://connect?server=https%3A%2F%2Fagentes.tail1234.ts.net"))).toBe(true);
-    expect(d.accept(u("dougbot://connect?server=x"))).toBe(true);
+    expect(d.accept(u("contbot://connect?server=x"))).toBe(true);
     expect(d.accept(u("https://app.agentes.chat/connect"))).toBe(false);
     expect(d.accept(u(`agenteschat://connect?server=x&pad=${"a".repeat(2048)}`))).toBe(false);
     expect(d.inArgs(["/usr/bin/agentes", "agenteschat://connect?server=x"])).toBe(true);
-    expect(d.inArgs(["/usr/bin/agentes", "dougbot://pair?server=x"])).toBe(true);
+    expect(d.inArgs(["/usr/bin/agentes", "contbot://pair?server=x"])).toBe(true);
     expect(d.inArgs(["/usr/bin/agentes", "--autostart"])).toBe(false);
-    expect(d.urlsIn(["x", "dougbot://open", "--y"])).toEqual(["dougbot://open"]);
-    expect(d.isOpenApp(u("dougbot://open"))).toBe(true);
-    expect(d.isOpenApp(u("dougbot://open/x"))).toBe(false);
-    expect(d.isOpenApp(u("dougbot://pair?server=x"))).toBe(false);
+    expect(d.urlsIn(["x", "contbot://open", "--y"])).toEqual(["contbot://open"]);
+    expect(d.isOpenApp(u("contbot://open"))).toBe(true);
+    expect(d.isOpenApp(u("contbot://open/x"))).toBe(false);
+    expect(d.isOpenApp(u("contbot://pair?server=x"))).toBe(false);
   });
 
   test("pair links", () => {
     const pair = (s: string) => d.pairLink(u(s));
     const ok = { server: "https://app.agentes.chat", code: "ABCDEFGH" };
     expect(pair("agenteschat://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
-    expect(pair("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
+    expect(pair("contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
     expect(pair("agenteschat://pair/?link=abcdefgh&server=https://app.agentes.chat/&utm=x")).toEqual(ok);
     expect(pair("agenteschat://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH")?.server).toBe(
       "http://127.0.0.1:4310",
@@ -80,7 +80,7 @@ describe("links the app opens from", () => {
       expect({ bad, pair: pair(bad) }).toEqual({ bad, pair: null });
     }
     // The window gets only the two fields, as the server stores the code.
-    expect(d.pairUrl(ok)).toBe("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
+    expect(d.pairUrl(ok)).toBe("contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
   });
 
   test("the live link's answer", () => {
@@ -137,22 +137,27 @@ describe("links the app opens from", () => {
     });
     await d.receive(["https://example.com/x"]);
     expect(d.takeLink()).toBeNull();
-    await d.receive(["dougbot://desktop/connectors/oauth?org=o1&state=s&code=c"]);
+    await d.receive(["contbot://desktop/connectors/oauth?org=o1&state=s&code=c"]);
     expect(shown).toEqual(["https://dougbot.app/desktop/connector?org=o1&state=s&code=c"]);
     expect(presented).toEqual([]);
-    await d.receive(["dougbot://connect?server=https%3A%2F%2Fx.example.com"]);
-    expect(d.takeLink()).toBe("dougbot://connect?server=https%3A%2F%2Fx.example.com");
+    await d.receive(["contbot://connect?server=https%3A%2F%2Fx.example.com"]);
+    expect(d.takeLink()).toBe("contbot://connect?server=https%3A%2F%2Fx.example.com");
     expect(d.takeLink()).toBeNull();
     expect(presented).toEqual(["welcome"]);
     // A pair link for a server on this computer is left out.
-    await d.receive(["dougbot://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH"]);
+    await d.receive(["contbot://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH"]);
     expect(d.takeLink()).toBeNull();
-    await d.receive(["dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH"]);
-    expect(d.takeLink()).toBe("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
+    await d.receive(["contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH"]);
+    expect(d.takeLink()).toBe("contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
   });
 });
 
 describe("what opens in the browser", () => {
+  test("ContBot rejects the upstream desktop installer", async () => {
+    await expect(openExternal("https://dougbot.app/api/desktop/download/x")).rejects.toBe(
+      "Use the ContBot GitHub update menu",
+    );
+  });
   test("the providers' sign-in, the app's own downloads and the help pages", () => {
     expect(isSignInUrl("https://claude.ai/oauth/authorize?client_id=x")).toBe(true);
     expect(isSignInUrl("https://claude.ai.evil.com/oauth/authorize?")).toBe(false);
@@ -437,8 +442,8 @@ describe("links that arrive while the app starts", () => {
         presented.push(`${name}:${d.takeLink()}`);
       },
     });
-    const a = "dougbot://connect?server=https%3A%2F%2Fa.example";
-    const b = "dougbot://connect?server=https%3A%2F%2Fb.example";
+    const a = "contbot://connect?server=https%3A%2F%2Fa.example";
+    const b = "contbot://connect?server=https%3A%2F%2Fb.example";
     await d.receiveWhenReady([a]);
     expect(presented).toEqual([]);
     await d.markReady([b]);

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 /**
  * The app's menus: the menu bar (with the servers it opens), the tray's own menu on Windows and Linux (tray.ts), and the
  * site's right-click menu when the person chose the system's look. The popover sends every label in the app's language
@@ -10,7 +11,7 @@
  * menus as Electron's templates; what a choice does is `menu-actions.ts`, which the entry hands to `setChooser`.
  */
 import type { MenuItemConstructorOptions } from "electron";
-import { api } from "./api";
+import { api, inElectron } from "./api";
 import { isHere, phase } from "./local-server";
 import { currentServerWindow, openServerOrigins } from "./main-ref";
 import { systemNotify } from "./notify";
@@ -238,7 +239,7 @@ export function serversMenu(l: Say = say(labelsNow), open: ReadonlySet<string> =
   file.servers.forEach((server, n) => {
     // Named as everywhere else in the app: DougBot, the server here by what it is, any other by its host.
     const here = isHere(server) ? l("serverTitle") : null;
-    const name = serverName(server, "DougBot", here);
+    const name = serverName(server, BRAND_NAME, here);
     named.push([name, n]);
     const shown = open.has(server) || (open.size === 0 && file.current === server);
     if (here !== null) {
@@ -263,7 +264,7 @@ export function appMenuTemplate(
   labelsIn: Record<string, string>,
   orgs: ReadonlyArray<readonly [string, string]>,
   agentsWork: boolean,
-  appName = "DougBot",
+  appName: string = BRAND_NAME,
 ): Template[] {
   const l = say(labelsIn);
   const site = (key: string): Template => {
@@ -277,6 +278,14 @@ export function appMenuTemplate(
     submenu: [
       { role: "about", label: l("about") },
       own("updates"),
+      {
+        label: "Atualizar pela main do GitHub…",
+        click: () => void import("./github-update").then((m) => m.githubUpdate()),
+      },
+      {
+        label: "Abrir pasta de dados",
+        click: () => void import("./paths").then((m) => api().shell.openPath(m.serverFolder())),
+      },
       sep,
       own("prefs", "CmdOrCtrl+,"),
       serversMenu(l),
@@ -360,7 +369,7 @@ export function appMenuTemplate(
 /** The menu bar again, with the labels, servers and organizations it has now. The Mac's only. */
 export function rebuild(): void {
   // Windows and Linux would show it inside every window, the popover too: the menu bar is the Mac's.
-  if (!isMac()) return;
+  if (!isMac() || !inElectron()) return;
   if (Object.keys(labelsNow).length === 0) return; // the popover hasn't sent them yet
   const { Menu, app } = api();
   app.setAboutPanelOptions({
@@ -368,7 +377,7 @@ export function rebuild(): void {
     applicationVersion: app.getVersion(),
     // The license's required attribution (NOTICE, AGPL-3.0 section 7(b)); never removed.
     copyright:
-      "Based on agentes.chat by Codari Global, LLC\nCopyright © 2026 Codari Global, LLC and contributors\nAGPL-3.0-only, with no warranty",
+      "ContBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)\nBased on agentes.chat by Codari Global, LLC\nCopyright © 2026 Codari Global, LLC and contributors\nAGPL-3.0-only, with no warranty",
   });
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(appMenuTemplate(labelsNow, orgsOf(), runners.anyPaired(), app.getName())),

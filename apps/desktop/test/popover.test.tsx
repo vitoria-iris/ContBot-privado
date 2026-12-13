@@ -225,48 +225,24 @@ test("the middle fades out at the bottom while its end is out of sight, by the l
   }));
 
 describe("the menu's banners say only what matters there", () => {
-  /** A newer version of the app, from the release the menu checks. */
-  async function withUpdate(run: () => Promise<void>) {
+  test("the menu never requests an upstream release", async () => {
     const before = globalThis.fetch;
-    globalThis.fetch = (async () =>
-      Response.json({
-        version: "9.9.9",
-        url: "https://dougbot.app/api/desktop/download/9.9.9/agentes_9.9.9_universal.dmg",
-      })) as unknown as typeof fetch;
+    const requests: string[] = [];
+    globalThis.fetch = (async (url: unknown) => {
+      requests.push(String(url));
+      return Response.json({ version: "9.9.9" });
+    }) as unknown as typeof fetch;
     try {
-      await run();
+      await withMenu(
+        (el) => expect(el.querySelector(".dk-psec--update")).toBeNull(),
+        createFakeHost("popover", "here"),
+        (el) => el.querySelector(".dk-req"),
+      );
+      expect(requests.some((url) => url.includes("/api/desktop/"))).toBe(false);
     } finally {
       globalThis.fetch = before;
     }
-  }
-  /** The new version as one of the menu's rows (docs/adr/doug-0055-redesign-vidro.md): its title, "See what's new" after it. */
-  const updateRow = (el: HTMLElement) => {
-    const row = el.querySelector<HTMLElement>(".dk-psec--update .dk-mi");
-    if (!row) return null;
-    const hint = row.querySelector(".dk-mi__hint")?.textContent ?? null;
-    return { tag: row.tagName, title: row.textContent?.replace(hint ?? "", "").trim(), hint };
-  };
-  const update = { tag: "BUTTON", title: "Version 9.9.9 is available", hint: "See what's new" };
-
-  test("a new version: a row with its title and See what's new, not a banner, with or without agents working here", () =>
-    withUpdate(async () => {
-      await withMenu(
-        (el) => {
-          expect(updateRow(el)).toEqual(update);
-          expect(banners(el).map((b) => b.title)).not.toContain(update.title);
-        },
-        createFakeHost("popover", "here"),
-        (el) => el.querySelector(".dk-req") && updateRow(el),
-      );
-      await withMenu(
-        (el) => {
-          expect(updateRow(el)).toEqual(update);
-          expect(banners(el)).toEqual([]);
-        },
-        createFakeHost("popover", "cloud"),
-        (el) => updateRow(el),
-      );
-    }));
+  });
 
   test("DougBot not starting here: its title, why and where to look, Copy details, the logs and Try again", () =>
     withMenu(

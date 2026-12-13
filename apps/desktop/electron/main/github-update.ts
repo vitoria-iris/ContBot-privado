@@ -1,0 +1,128 @@
+import { execFile, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { api } from "./api";
+import { backupFromWindow, folder } from "./local-server";
+import { stopChildrenBeforeUpdate } from "./updater";
+
+const run = promisify(execFile);
+const remote = "https://github.com/vitoria-iris/ContBot-privado.git";
+const installed = "/Applications/ContBot.app";
+const env = {
+  ...process.env,
+  PATH: `/opt/homebrew/bin:/usr/local/bin:${homedir()}/.bun/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+  GIT_TERMINAL_PROMPT: "0",
+};
+
+export function compatibleMain(config: string, paths: string): boolean {
+  return (
+    /^appId: app\.contbot\.desktop\s*$/m.test(config) &&
+    /^productName: ContBot\s*$/m.test(config) &&
+    /^publish: null\s*$/m.test(config) &&
+    paths.includes('SERVER_FOLDER = "contbot"')
+  );
+}
+
+let busy = false;
+export async function githubUpdate(): Promise<boolean> {
+  if (busy) return false;
+  busy = true;
+  const { app, dialog } = api();
+  const inform = (message: string, detail?: string) => dialog.showMessageBox({ message, detail, buttons: ["OK"] });
+  const cwd = join(homedir(), "orca", "ContBot");
+  let scratch: string | undefined;
+  let stage: string | undefined;
+  let failure = "Confira a conexão e o acesso ao GitHub privado.";
+  const command = async (file: string, args: string[], dir = cwd) =>
+    (await run(file, args, { cwd: dir, env, timeout: 1800000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
+  const git = (...args: string[]) => command("/usr/bin/git", args);
+  try {
+    const info = join(process.resourcesPath, "..", "Info.plist");
+    const current = await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
+    const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
+    if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(current)) throw new Error();
+    if (current === sha) {
+      await inform("Seu ContBot já está atualizado.");
+      return true;
+    }
+    await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
+    const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
+    failure = "A main ainda não contém uma versão compatível do ContBot. Seu app foi mantido.";
+    if (!compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) throw new Error();
+    await git("show", `${sha}:apps/desktop/scripts/package-mac-local.ts`);
+    await git("merge-base", "--is-ancestor", current, sha);
+    if (process.execPath !== `${installed}/Contents/MacOS/ContBot`) {
+      await inform("Mova o ContBot para Aplicativos e abra-o de lá para atualizar.");
+      return false;
+    }
+    const changes = await git("log", "-6", "--format=%s", `${current}..${sha}`);
+    const answer = await dialog.showMessageBox({
+      message: "Atualizar o ContBot pela main do GitHub?",
+      detail: `${current.slice(0, 10)} → ${sha.slice(0, 10)}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
+      buttons: ["Cancelar", "Atualizar"],
+      cancelId: 0,
+      defaultId: 0,
+    });
+    if (answer.response !== 1) return false;
+    failure = "Não foi possível montar a atualização. Verifique o Bun, o Node e o espaço livre no Mac.";
+    // A disposable snapshot under the ignored build output. Never switch or pull the user's branch.
+    mkdirSync(join(cwd, "apps/desktop/release"), { recursive: true });
+    scratch = mkdtempSync(join(cwd, "apps/desktop/release/update-"));
+    await git("archive", "--format=tar", `--output=${join(scratch, "main.tar")}`, sha);
+    await command("/usr/bin/tar", ["-xf", "main.tar"], scratch);
+    await command("bun", ["--no-env-file", "install", "--frozen-lockfile"], scratch);
+    await command(
+      "bun",
+      ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha],
+      join(scratch, "apps/desktop"),
+    );
+    const built = join(scratch, "apps/desktop/release/mac-arm64/ContBot.app");
+    failure = "Não foi possível verificar ou instalar o ContBot em Aplicativos.";
+    stage = mkdtempSync("/Applications/.contbot-update-");
+    const next = join(stage, "ContBot.app");
+    await command("/usr/bin/ditto", [built, next]);
+    await command("/usr/bin/codesign", ["--verify", "--deep", "--strict", next]);
+    const plist = join(next, "Contents/Info.plist");
+    if (
+      (await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", plist])) !== sha ||
+      (await command("/usr/bin/plutil", ["-extract", "CFBundleIdentifier", "raw", plist])) !== "app.contbot.desktop"
+    )
+      throw new Error();
+    failure = "O backup não foi concluído. A versão instalada foi mantida.";
+    if (existsSync(folder().db())) await backupFromWindow();
+    rmSync(scratch, { recursive: true, force: true });
+    scratch = undefined;
+    const previous = join(stage, "Anterior.app");
+    // Wait for this exact process to exit before switching bundles on the same filesystem.
+    const script = `while kill -0 "$1" 2>/dev/null; do sleep 1; done
+  mv "$2" "$3" || exit 1
+  if mv "$4" "$2"; then
+    open "$2" && exit 0
+    mv "$2" "$4" || exit 1
+  fi
+  mv "$3" "$2" && open "$2"`;
+    failure = "Não foi possível preparar a reinicialização.";
+    const helper = spawn("/bin/sh", ["-c", script, "contbot", String(process.pid), installed, previous, next], {
+      detached: true,
+      stdio: "ignore",
+      env,
+    });
+    await new Promise<void>((resolve, reject) => {
+      helper.once("spawn", resolve);
+      helper.once("error", reject);
+    });
+    helper.unref();
+    stage = undefined;
+    await stopChildrenBeforeUpdate();
+    app.exit(0);
+    return true;
+  } catch {
+    await inform("Atualização interrompida", failure);
+    return false;
+  } finally {
+    busy = false;
+    for (const dir of [scratch, stage]) if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+}

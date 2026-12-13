@@ -11,6 +11,8 @@
       "!**/dist",
       "!**/out",
       "!**/release",
+      "!apps/desktop/resources/native",
+      "!apps/desktop/resources/native-stage",
       "!**/migrations/meta",
       "!**/*.html",
       "!apps/server/runner/calibrate",

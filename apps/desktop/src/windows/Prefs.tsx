@@ -46,7 +46,6 @@ export function Prefs() {
     const asked = readPref<string | null>("prefsTab", null);
     if (isTab(asked)) setTab(asked);
     writePref("prefsTab", null);
-    void update.check();
   });
 
   const homes = pairedHomes(snap);

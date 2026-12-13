@@ -7,14 +7,7 @@ import { siteApi } from "./control/devices";
 import { type LocalServerStatus, NO_SERVER, type Tailnet } from "./control/local-server";
 import type { ServerWorkspaces } from "./control/server";
 import type { Home } from "./control/store";
-import {
-  CHECK_EVERY_MS,
-  type LatestRelease,
-  latestUrl,
-  parseLatest,
-  type UpdateState,
-  updateStateOf,
-} from "./control/version";
+import { type UpdateState, updateStateOf } from "./control/version";
 import type { AppInfo, WindowName } from "./host/types";
 
 /**
@@ -86,52 +79,11 @@ export interface UpdateCheck {
   version: string | null;
 }
 
-/**
- * The "Versão nova" check against our server (ADR 0036 §9). `auto`: at start and every 6 hours
- * (the popover window, which owns the tray icon); otherwise only when asked (Preferences).
- */
-export function useUpdateCheck(auto: boolean): UpdateCheck {
-  const info = useAppInfo();
-  const [latest, setLatest] = useState<LatestRelease | null>(null);
-  const [checkedAt, setCheckedAt] = useState<number | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const version = info?.version ?? null;
-  const arch = info?.arch ?? null;
-  const os = info?.os ?? null;
-
-  const check = useCallback(async (): Promise<UpdateState | null> => {
-    if (!version || !arch || !os) return null;
-    setChecking(true);
-    setFailed(false);
-    // A check that hasn't answered in 15 s failed. A timer, not `AbortSignal.timeout`, which macOS 11's WebKit lacks.
-    const quit = new AbortController();
-    const timer = setTimeout(() => quit.abort(), 15_000);
-    try {
-      const res = await fetch(latestUrl(os, arch), { headers: { accept: "application/json" }, signal: quit.signal });
-      // 404: no release published yet (or the server can't read them): nothing to offer.
-      const found = res.ok ? parseLatest(await res.json()) : null;
-      if (!res.ok && res.status !== 404) throw new Error(String(res.status));
-      setLatest(found);
-      setCheckedAt(Date.now());
-      return updateStateOf(version, found);
-    } catch {
-      setFailed(true);
-      return null;
-    } finally {
-      clearTimeout(timer);
-      setChecking(false);
-    }
-  }, [version, arch, os]);
-
-  useEffect(() => {
-    if (!auto || !version) return;
-    void check();
-    const timer = setInterval(() => void check(), CHECK_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [auto, version, check]);
-
-  return { state: updateStateOf(version ?? "0.0.0", latest), checkedAt, checking, failed, check, version };
+/** ContBot only checks GitHub on request, from the native menu or Preferences. */
+export function useUpdateCheck(_auto: boolean): UpdateCheck {
+  const version = useAppInfo()?.version ?? null;
+  const state = updateStateOf(version ?? "0.0.0", null);
+  return { state, checkedAt: null, checking: false, failed: false, check: async () => null, version };
 }
 
 /** The server here (`local-server.ts`), kept current. */

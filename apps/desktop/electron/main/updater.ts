@@ -15,7 +15,7 @@ import { emitTo } from "./windows";
 const requireModule = createRequire(import.meta.url);
 
 /** Where the update feed is; the files `electron-updater` asks for are named after it (`latest-mac.yml`…). */
-export const FEED_URL = "https://dougbot.app/api/desktop/electron-update";
+export const FEED_URL = "https://updates.invalid/disabled";
 /** The check gets this long to answer: a download of any length is fine while it keeps moving. */
 const CHECK_WAIT_MS = 30_000;
 export const PROGRESS_EVENT = "update://progress";
@@ -94,6 +94,7 @@ export function progressStep(transferred: number, total: number | null): number 
  * check or the download.
  */
 export function installUpdate(): Promise<boolean> {
+  if (!provided) return Promise.resolve(false);
   // One install at a time: Preferences, the window's card and the night's install share the one under way.
   running ??= install().finally(() => {
     running = null;

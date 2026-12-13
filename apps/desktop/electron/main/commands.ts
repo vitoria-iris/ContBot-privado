@@ -5,12 +5,14 @@
  */
 import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { LocalChoice } from "../shared/types";
 import * as appUpdate from "./app-update";
 import { autostartEnabled, setAutostart } from "./autostart";
 import * as deepLink from "./deep-link";
 import { discover } from "./discover";
 import { openPath, openUrl } from "./external";
+import { githubUpdate } from "./github-update";
 import { rememberMacVersion } from "./graphics";
 import { hooks } from "./hooks";
 import * as hostSync from "./host-sync";
@@ -61,7 +63,7 @@ export function isSignInUrl(url: string): boolean {
   ].some((prefix) => url.startsWith(prefix));
 }
 
-/** The app's own builds ("Download version …" in Updates), whichever server it opens: served by this fork's own site. */
+/** Upstream downloads cannot replace this private build. */
 export const isAppDownload = (url: string): boolean => url.startsWith("https://dougbot.app/api/desktop/download/");
 
 /**
@@ -113,8 +115,8 @@ export function isAboutUrl(url: string): boolean {
  */
 export async function openExternal(url: string): Promise<void> {
   if (url.length > 4096 || hasControlOrSpace(url)) throw "not a link the app opens";
-  if (isSignInUrl(url) || isAppDownload(url) || isHelpPage(url) || isSourceArchive(url) || isAboutUrl(url))
-    return openUrl(url);
+  if (isAppDownload(url)) throw "Use the ContBot GitHub update menu";
+  if (isSignInUrl(url) || isHelpPage(url) || isSourceArchive(url) || isAboutUrl(url)) return openUrl(url);
   let page: URL;
   try {
     page = new URL(url);
@@ -136,7 +138,7 @@ export function appInfo(readSystem: () => string | null = prepare.systemVersion)
     os: osName(),
     arch: archName(),
     system,
-    details: hooks.details() ?? `DougBot ${appVersion()} · ${osName()} ${archName()}`,
+    details: hooks.details() ?? `${BRAND_NAME} ${appVersion()} · ${osName()} ${archName()}`,
   };
 }
 
@@ -173,7 +175,7 @@ export function registerCommands(): void {
   register("autostart_set", (args) => setAutostart(flag(args, "on")));
   register("background_service_get", () => backgroundServiceEnabled());
   register("background_service_set", (args) => setBackgroundService(flag(args, "on")));
-  register("update_install", () => updater.installUpdate());
+  register("update_install", githubUpdate, ["prefs"]);
   register("update_cancel", () => updater.cancelUpdate());
   // The popover's check found a newer version: every server window shows its card (`app-update.ts`).
   const pages = appUpdate.callServerPages(allServerWindows);

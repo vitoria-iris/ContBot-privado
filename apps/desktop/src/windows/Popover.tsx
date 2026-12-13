@@ -46,7 +46,6 @@ import { homeServer, type ServerList, type ServerWorkspaces, serverName } from "
 import { type Home, isIncompatible, isRefusedHome, orgName, pairedHomes } from "../control/store";
 import { answerThisMac, type PrefsTab, whenHostHomeReady } from "../control/this-mac";
 import { isOnline, macStateOf, trayStateOf } from "../control/tray";
-import { AUTO_UPDATE_PREF, autoUpdateOn, installNight } from "../control/version";
 import { agentOf, readPref, useLocalServer, useOnShown, usePending, useUpdateCheck, writePref } from "../hooks";
 import type { BadgeCounts } from "../host/types";
 import { AgentFace, Banner, BrandFace, Count, HelpLink, MacPortrait, MenuRow, OrgTile, Spinner } from "../ui/bits";
@@ -247,18 +246,6 @@ export function Popover() {
       })
       .catch(() => {});
   }, [latestVersion, latestNotes, host, t]);
-
-  // Preferences › Updates › "Install updates by itself, at night": the update the check found installs in the
-  // night's window once no agent works on this Mac, with "Update and reopen"'s path (its rollback included). A
-  // night's try is made once: one that fails or finds nothing waits for the next night.
-  const triedNight = useRef<string | null>(null);
-  useEffect(() => {
-    const night = installNight(new Date(now));
-    if (!night || triedNight.current === night || !update.state.available || jobs.length > 0) return;
-    if (!autoUpdateOn(readPref<boolean | null>(AUTO_UPDATE_PREF, null))) return;
-    triedNight.current = night;
-    void host.installUpdate().catch(() => {});
-  }, [now, update.state.available, jobs.length, host]);
 
   useOnShown("popover", () => {
     setPauseMenu(false);
@@ -721,7 +708,7 @@ export function Popover() {
 
           {incompatible && (
             <Banner icon="alert" title={t("desktop.tray.incompatibleTitle")}>
-              {t("desktop.tray.incompatibleBody")}
+              {t("desktop.prefs.updates.title")} · GitHub
             </Banner>
           )}
           {(update.state.required || outdated) && (

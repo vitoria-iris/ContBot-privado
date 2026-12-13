@@ -13,3 +13,4 @@ resources/native/
 # The installer's and the disk image's pictures, drawn by CI (scripts/installer-art.ts, scripts/dmg-art.ts).
 build/installer/*.bmp
 build/dmg/
+resources/native-stage/

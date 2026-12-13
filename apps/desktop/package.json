@@ -2,8 +2,8 @@
   "name": "@dougbot/desktop",
   "version": "0.8.26",
   "private": true,
-  "description": "DougBot, where people and AI agents work together.",
-  "homepage": "https://dougbot.app",
+  "description": "ContBot, um espaço para pessoas e agentes de IA trabalharem juntos.",
+  "homepage": "https://github.com/vitoria-iris/ContBot-privado",
   "author": {
     "name": "DougBot",
     "email": "ping@dougbot.app"
@@ -19,6 +19,7 @@
     "smoke:boot": "bun scripts/smoke-boot.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.electron.json",
     "icons": "bun scripts/icons.ts",
+    "package:mac:local": "bun --no-env-file scripts/package-mac-local.ts",
     "package:mac": "bun scripts/install-electron.ts && electron-vite build && bun scripts/verify-preload.ts && electron-builder --mac --universal --publish never",
     "package:win": "bun scripts/install-electron.ts && electron-vite build && bun scripts/verify-preload.ts && electron-builder --win --x64 --arm64 --publish never",
     "package:linux": "bun scripts/install-electron.ts && electron-vite build && bun scripts/verify-preload.ts && electron-builder --linux --x64 --arm64 --publish never"

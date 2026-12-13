@@ -105,7 +105,6 @@ export const WINDOW_COMMANDS: Readonly<Record<WindowLabel, readonly string[]>> =
     "accessibility_access",
     "disk_access",
     "privacy_open",
-    "update_install",
     "app_update_found",
   ],
   prefs: [
