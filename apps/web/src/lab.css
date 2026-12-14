@@ -1237,6 +1237,11 @@ html:not([data-pointer]) .lab-side__pin:focus-visible::before {
    along the strip to another place, down onto the list to leave the pinned, and a row of the list comes up to be
    pinned where it is let go. With nothing pinned the strip is there all the same, for that row to land on: out of
    sight and out of the layout until one comes, its hairline with it. */
+.lab-side__scroll:has(.qg__item[data-dragging]) .lab-side__pins[data-empty] {
+  display: grid;
+  min-height: var(--side-face);
+  background: var(--lab-lens-hover-bg);
+}
 .lab-side__pins[data-empty]:not([data-drag]),
 .lab-side__pins[data-empty]:not([data-drag]) + .lab-side__sep {
   display: none;
@@ -2914,7 +2919,7 @@ html[data-shape="lab"] .ac-dialog.table-viewer {
 }
 
 /* The workspace's tree of QGs on Todas at rest (docs/adr/doug-0172-workspace-folders.md, design/contbot.pen screens
-   1, 4 and 5): rows of 32, each level 16 further in, the workspace's own head on the sidebar's edge. */
+   1, 4 and 5): rows of 32, each level 16 further in, loose rows and top-level folders on the sidebar's edge. */
 .qg {
   display: flex;
   flex-direction: column;
@@ -2928,9 +2933,6 @@ html[data-shape="lab"] .ac-dialog.table-viewer {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.qg__head--root + .qg__list {
-  margin-top: 2px;
 }
 .qg__folder {
   display: flex;
@@ -2979,7 +2981,6 @@ html:not([data-pointer]) .qg__row:focus-visible {
   color: var(--faint);
   transition: transform 160ms ease;
 }
-.qg__head--root:not(:has(+ .qg__list)) .qg__chevron,
 .qg__folder:not([data-open]) > .qg__head .qg__chevron {
   transform: rotate(-90deg);
 }

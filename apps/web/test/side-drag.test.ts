@@ -597,6 +597,27 @@ describe("a pinned face, taken down onto the list", () => {
 });
 
 describe("a conversation's row, taken up onto the strip", () => {
+  test("an editable folder row keeps its native drag and can still land on the strip", () => {
+    const { p, said, state } = setup();
+    const row = p.row("a:9");
+    row.classList.add("qg__item");
+    const link = p.rowLink("a:9");
+    link.classList.add("qg__row");
+    link.setAttribute("draggable", "true");
+    down(link, 150, 277);
+    moveTo(150, 260);
+    expect(link.dispatchEvent(new (win().Event)("dragstart", { bubbles: true, cancelable: true }))).toBe(true);
+    expect(row.hasAttribute("data-lifted")).toBe(false);
+    row.dataset.dragging = "true";
+    const send = (type: string) => p.strip.dispatchEvent(new (win().Event)(type, { bubbles: true, cancelable: true }));
+    state.room = false;
+    expect(send("dragover")).toBe(true);
+    state.room = true;
+    expect(send("dragover")).toBe(false);
+    send("drop");
+    expect(said).toEqual(["pin a:9 5"]);
+  });
+
   test("its face comes under the pointer, a place opens (a line more when it takes one), and it is pinned there", () => {
     const { p, c, said, drag } = setup();
     const row = p.row("a:9");

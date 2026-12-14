@@ -1,6 +1,6 @@
 /*
- * The workspace's folders, QGs, in the conversations sidebar (docs/adr/doug-0172-workspace-folders.md): on Todos at
- * rest, the workspace on top with what is in no folder, then its folders, each opening and closing, three deep at
+ * The workspace's folders, QGs, in the conversations sidebar (docs/adr/doug-0172-workspace-folders.md): on Todas at
+ * rest, loose conversations followed by folders that open and close independently, three deep at
  * most. Everyone sees the same tree, each person only the conversations they already see; owners and administrators
  * arrange it, by its menus or by hand (a row or a folder dragged onto a folder, or between two rows).
  */
@@ -66,7 +66,6 @@ export interface QgRow {
 /** A folder's colors: the mascots' own, so a QG reads as one of the team's. */
 const QG_COLORS = Object.values(MASCOT_DEFAULT_COLORS);
 
-const ROOT: SectionId = "lab:qg-root";
 const partOf = (folderId: string): SectionId => `lab:qg:${folderId}`;
 
 /** What a row is in the tree: an agent or a channel by its id. A person's conversation is in no folder. */
@@ -475,53 +474,16 @@ export function QgTree<R extends QgRow>({
     );
   };
 
-  const rootOpen = isOpen(ROOT, true);
   return (
     <section className="qg" aria-label={t("lab.qg.tree")} data-holding={held ? held.what : undefined}>
-      <div
-        className="qg__head qg__head--root"
-        style={{ "--qg-depth": 0 } as CSSProperties}
-        data-drop={spotOf("root")}
-        {...dropProps("root", "root")}
-      >
-        <button
-          type="button"
-          className="qg__toggle"
-          aria-expanded={rootOpen}
-          aria-controls="qg-root"
-          onClick={() => toggle(ROOT, true)}
-        >
-          <Icon name="chevronDown" size={14} className="qg__chevron" />
-          <span className="qg__name">{org.name}</span>
-          {!rootOpen && rows.some((r) => r.unread > 0) && (
-            <span
-              className={cx("qg__dot", rows.some((r) => r.unread > 0 && r.calls) && "qg__dot--calls")}
-              role="img"
-              aria-label={t("lab.qg.unread")}
-            />
-          )}
-          <span className="qg__count" aria-hidden="true">
-            {rows.length}
-          </span>
-          <span className="ac-visually-hidden">{t("lab.qg.count", { count: rows.length })}</span>
-        </button>
-        {editable && (
-          <button
-            type="button"
-            className="qg__more"
-            aria-label={t("lab.qg.newFolder")}
-            title={t("lab.qg.newFolder")}
-            onClick={() => setAsked({ mode: "new", parent: null })}
-          >
-            <Icon name="folderPlus" size={16} />
-          </button>
-        )}
-      </div>
-      {rootOpen && (
-        <ul id="qg-root" className="qg__list" data-open={rootOpen || undefined}>
-          {loose.map((r) => rowOf(r, 1))}
-          {subfoldersOf(tree, null).map((f) => folderOf(f, 1))}
-        </ul>
+      <ul className="qg__list">
+        {loose.map((r) => rowOf(r, 0))}
+        {subfoldersOf(tree, null).map((f) => folderOf(f, 0))}
+      </ul>
+      {held && (
+        <div className="qg__head" data-drop={spotOf("root")} {...dropProps("root", "root")}>
+          <span className="qg__name">{t("lab.qg.top")}</span>
+        </div>
       )}
       {asked && (
         <QgDialog

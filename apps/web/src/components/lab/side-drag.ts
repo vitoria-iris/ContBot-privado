@@ -636,6 +636,8 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
     if (phase !== "idle" || press || e.button !== 0 || e.pointerType === "touch") return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const target = e.target instanceof win.Element ? e.target : null;
+    // Editable tree rows use native drag for folders. Starting a second drag here cancels theirs.
+    if (target?.closest('.qg__row[draggable="true"]')) return;
     const pin = target?.closest<HTMLElement>("li[data-pin-key]") ?? null;
     // A row is taken anywhere but by its "…", which opens its menu.
     const row = pin || target?.closest(".lab-side__row-more") ? null : target?.closest<HTMLElement>("li[data-row-key]");
@@ -651,6 +653,22 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
   const onNativeDrag = (e: Event) => {
     if (press || drag) e.preventDefault();
   };
+  // Keep dragging those same rows up to the pinned strip. Only accept a row held in this sidebar.
+  const onTreePin = (e: DragEvent) => {
+    const target = e.target instanceof win.Element ? e.target : null;
+    const strip = target?.closest(".lab-side__pins");
+    if (!strip) return;
+    const key = scroller.querySelector<HTMLElement>(".qg__item[data-dragging]")?.dataset.rowKey;
+    if (!key || !options().hasRoom(key)) return;
+    e.preventDefault();
+    if (e.type !== "drop") return;
+    const faces = [...strip.querySelectorAll<HTMLElement>("[data-pin-key]")];
+    const face = target?.closest<HTMLElement>("[data-pin-key]");
+    const to = face ? faces.indexOf(face) + Number(e.clientX > middle(face).x) : faces.length;
+    options().onPin(key, to);
+  };
+  scroller.addEventListener("dragover", onTreePin);
+  scroller.addEventListener("drop", onTreePin);
   scroller.addEventListener("pointerdown", onDown);
   scroller.addEventListener("dragstart", onNativeDrag, true);
 
@@ -672,6 +690,8 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
     },
     detach() {
       clear();
+      scroller.removeEventListener("dragover", onTreePin);
+      scroller.removeEventListener("drop", onTreePin);
       scroller.removeEventListener("pointerdown", onDown);
       scroller.removeEventListener("dragstart", onNativeDrag, true);
     },
