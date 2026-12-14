@@ -64,6 +64,12 @@
     border-bottom: 1px solid var(--line);
     background: var(--surface);
   }
+  /* Keep the raised bell count and workspace below the standalone status bar fade. */
+  @media (display-mode: standalone) {
+    .shell:has(.lab-home) .shell__bar--brand {
+      padding-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, env(safe-area-inset-top, 0px), 40px));
+    }
+  }
   .shell:has(.channel__header) .shell__bar {
     display: none;
   }
