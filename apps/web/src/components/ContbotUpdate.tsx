@@ -5,7 +5,7 @@ import { ServerUpdateButton, UpdateFootButton } from "./ServerUpdate";
 
 /**
  * How often the page asks the app. The app looks at GitHub at most once a day and answers from that look between
- * (github-update.ts), so asking is cheap; while it builds, it is asked often so "Atualizando…" ends with the build.
+ * (github-update.ts), so asking is cheap; while it builds, it is asked often so "Atualizando… 42%" moves and ends with the build.
  */
 const ASK_EVERY_MS = 30 * 60_000;
 const ASK_WHILE_BUILDING_MS = 5_000;
@@ -32,6 +32,7 @@ export function SidebarUpdateButton({ className, iconOnly = false }: { className
     <UpdateFootButton
       iconOnly={iconOnly}
       busy={answer.busy}
+      percent={typeof answer.progress === "number" ? answer.progress : null}
       hint={t("contbotUpdate.title", { version })}
       className={className}
       onClick={() => {
