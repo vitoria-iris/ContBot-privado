@@ -468,7 +468,7 @@ describe("the ready-made teams in a company that has agents", () => {
     const state = withRightHand(seedState(), { setup: { role: null, done: [] } });
     state.dougTemplate = doug(true);
     const dialog = await open(state);
-    expect(dialog.textContent).toContain("Este workspace já tem o Time Doug.");
+    expect(dialog.textContent).toContain("Este workspace já tem o Time ContBot.");
     expect(dialog.textContent).not.toContain("o novo entra como");
     expect((within(dialog).getByRole("button", { name: "Criar o time" }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -488,9 +488,9 @@ describe("the ready-made teams in a company that has agents", () => {
     ];
     const dialog = await open(state);
     expect(dialog.querySelector(".tp-gallery__list > li > .doug-away")).toBeTruthy();
-    expect(dialog.textContent).toContain("O Time Doug está indisponível agora");
-    expect(dialog.textContent).toContain("O dougbot.app não liberou o time para este servidor.");
-    expect(dialog.textContent).toContain("Versão básica, sem o Time Doug");
+    expect(dialog.textContent).toContain("O Time ContBot está indisponível agora");
+    expect(dialog.textContent).toContain("O acesso ao time foi negado para este servidor.");
+    expect(dialog.textContent).toContain("Versão básica, sem o Time ContBot");
     const before = calls(state, "agents.dougTemplate").length;
     await click(within(dialog).getByRole("button", { name: "Tentar de novo" }), 10);
     expect(calls(state, "agents.dougTemplate").length).toBeGreaterThan(before);

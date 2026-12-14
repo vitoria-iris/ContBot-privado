@@ -11,13 +11,13 @@ export const enRest = {
       reply: "Answered without the house material, which this server can't open right now.",
       opening: "The Doug Team is without the house instructions and skills while this server opens the team.",
       relayUnreachable:
-        "The Doug Team is without the house instructions and skills because this server can't reach dougbot.app. It keeps trying.",
+        "The Doug Team is without the house instructions and skills because this server can't reach the catalog. It keeps trying.",
       relayRefused:
-        "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. The reason is in the server's log.",
+        "The Doug Team is without the house instructions and skills because this server was denied access to the team. The reason is in the server's log.",
       relayRefusedRetrying:
-        "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. It keeps trying.",
+        "The Doug Team is without the house instructions and skills because this server was denied access to the team. It keeps trying.",
       relayOff:
-        "The Doug Team is without the house instructions and skills because the connection to dougbot.app is turned off on this server.",
+        "The Doug Team is without the house instructions and skills because the connection to the catalog is turned off on this server.",
       unreadable:
         "The Doug Team is without the house instructions and skills because this server couldn't read the team's texts. The reason is in the server's log.",
     },
@@ -25,12 +25,12 @@ export const enRest = {
     unavailable: {
       title: "The Doug team is unavailable right now",
       waiting: "The Doug team hasn't arrived yet",
-      relayRefusedRetrying: "dougbot.app didn't release the team to this server. It keeps trying.",
+      relayRefusedRetrying: "This server was denied access to the team. It keeps trying.",
       basic: "Basic version, without the Doug team",
       opening: "This server is still opening the team. It keeps trying.",
-      relayUnreachable: "This server couldn't reach dougbot.app. It keeps trying.",
-      relayRefused: "dougbot.app didn't release the team to this server. The reason is in the server's log.",
-      relayOff: "The team needs dougbot.app, and that connection is turned off on this server.",
+      relayUnreachable: "This server couldn't reach the catalog. It keeps trying.",
+      relayRefused: "This server was denied access to the team. The reason is in the server's log.",
+      relayOff: "The connection to the catalog is turned off on this server.",
       unreadable: "This server couldn't read the team's texts. The reason is in the server's log.",
     },
     name: "Doug Team",
