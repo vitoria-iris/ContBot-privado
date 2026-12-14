@@ -314,10 +314,23 @@ describe("the right hand elsewhere", () => {
     await click(screen().getByRole("button", { name: "Mudar o visual do Doug" }));
     const dialog = screen().getByRole("dialog", { name: "Mudar visual" });
     const body = dialog.querySelector(":scope > .ac-dialog__body") as HTMLElement;
-    expect(body.querySelector(".rh-set__face")).not.toBeNull();
+    const face = body.querySelector(".rh-set__face") as HTMLElement;
+    expect(face).not.toBeNull();
+    // Initial preview for the right hand starts on its default rainbow mascot, matching the selected option.
+    expect(face.querySelector(".cb-mascote")?.getAttribute("data-forma")).toBe("arco-iris");
     expect(body.querySelector(".agp-look")).not.toBeNull();
+    expect(within(body).queryByRole("group", { name: "Material" })).toBeNull();
+    expect(within(body).queryByRole("group", { name: "Olhos" })).toBeNull();
+    expect(within(body).queryByRole("group", { name: "Acessório" })).toBeNull();
+    await click(within(body).getByRole("button", { name: "Gota" }));
+    expect(face.querySelector(".cb-mascote")?.getAttribute("data-forma")).toBe("gota");
     const foot = dialog.querySelector(":scope > .ac-dialog__foot") as HTMLElement;
     expect([...foot.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Cancelar", "Salvar"]);
+    // Canceling and reopening starts back from the saved mascot rather than the canceled pick.
+    await click(within(foot).getByRole("button", { name: "Cancelar" }));
+    await click(screen().getByRole("button", { name: "Mudar o visual do Doug" }));
+    const reopened = screen().getByRole("dialog", { name: "Mudar visual" });
+    expect(reopened.querySelector(".rh-set__face .cb-mascote")?.getAttribute("data-forma")).toBe("arco-iris");
   });
 
   test("renaming it there saves the name and its @", async () => {

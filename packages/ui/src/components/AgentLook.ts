@@ -1,4 +1,11 @@
-import { AGENT_COLORS, AGENT_SHAPES, type AgentAppearance, type AgentColor } from "@dougbot/tokens/look";
+import {
+  AGENT_COLORS,
+  AGENT_SHAPES,
+  type AgentAppearance,
+  type AgentColor,
+  MASCOT_PALETTE,
+  MASCOT_SHAPES,
+} from "@dougbot/tokens/look";
 import type { CSSProperties } from "react";
 import { gradientOf } from "../agent/gradients";
 
@@ -24,12 +31,14 @@ export {
 } from "@dougbot/tokens/look";
 
 /**
- * A random look ("Sortear") for the DougBot: a form, a color, eyes and an accessory it draws (IDENTIDADE.md §6), different
- * from `current` when possible.
+ * A random look ("Sortear"): ContBot's felt mascot form and color (plus legacy DougBot fields for older clients),
+ * different from `current` when possible.
  */
 export function randomAppearance(current: AgentAppearance = {}, rand: () => number = Math.random): AgentAppearance {
   const one = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
   const roll = (): AgentAppearance => ({
+    mascot: one(MASCOT_SHAPES),
+    mascotColor: one(MASCOT_PALETTE),
     shape: one(AGENT_SHAPES),
     color: one(AGENT_COLORS),
     eyes: one(RANDOM_EYES),
@@ -37,13 +46,14 @@ export function randomAppearance(current: AgentAppearance = {}, rand: () => numb
   });
   for (let i = 0; i < 5; i++) {
     const next = roll();
-    if (
-      next.shape !== current.shape ||
-      next.color !== current.color ||
-      next.eyes !== current.eyes ||
-      next.accessory !== current.accessory
-    )
-      return next;
+    const sameMascot =
+      current.mascot !== undefined && next.mascot === current.mascot && next.mascotColor === current.mascotColor;
+    const sameLegacy =
+      next.shape === current.shape &&
+      next.color === current.color &&
+      next.eyes === current.eyes &&
+      next.accessory === current.accessory;
+    if (!sameMascot && !sameLegacy) return next;
   }
   return roll();
 }
