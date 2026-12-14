@@ -178,8 +178,23 @@ function MomentCurtain({ moment }: { moment: DougMoment }) {
   const played = () => setLeaving(true);
   const covers = moment.kind === "ready";
   useEffect(() => (covers ? keepTypingUnderCurtain() : undefined), [covers]);
+  // Nobody is ever held behind it: a click or Escape lifts it before the scene has played.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLeaving(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
-    <div className="sky-boot db-switch db-moment" data-leaving={leaving || undefined} role="status" aria-live="polite">
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape lifts it too, from the window's listener above
+    <div
+      className="sky-boot db-switch db-moment"
+      data-leaving={leaving || undefined}
+      role="status"
+      aria-live="polite"
+      onClick={played}
+    >
       <div className="db-boot__in">
         {moment.kind === "ready" ? (
           <>
