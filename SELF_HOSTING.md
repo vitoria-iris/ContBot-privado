@@ -1863,6 +1863,16 @@ aren't isolated from each other: code the agent runs there can see its screen an
 type passwords into desktop apps; a person signs in with take control, and the sign-in stays in the
 agent's home. Mac and Windows computers have no desktop use.
 
+**Signing in on a VPS from your browser.** In the AI plans panel, choose **Sign in on VPS**, select the
+VPS by its computer name and choose the provider. Check the destination before approving the sign-in.
+For ChatGPT, enter the device code on the provider's page. For Claude, paste the return code into the
+app if prompted. Cancel closes the pending sign-in. If it expires, start again with a new code.
+
+The VPS must already be connected as a computer with a runner and the provider's CLI. The web image
+alone does not run the agents. Use HTTPS and keep the runner's private account storage on persistent
+disk across restarts. The runner checks the sign-in and keeps the credentials there. Adding an account
+does not move agents. Assign the account to agents working on that computer.
+
 **This server as the agents' computer.** The machine DougBot runs on can be a computer too, for
 the organizations the installation's first account made and is an owner or an admin of. The setup
 does it by default, after asking: on Linux each agent gets a user of its own with a screen (as root,

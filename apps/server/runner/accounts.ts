@@ -2641,7 +2641,8 @@ export class AccountManager {
       }
       if (login.state === "waiting") {
         const printed = this.printed(login);
-        const said = saidIn(printed);
+        // Device prompts can echo a one-time code or a URL with the code in its query.
+        const said = login.kind === "codex" || login.kind === "grok" ? undefined : saidIn(printed);
         if (login.spawnError === "ENOENT") {
           this.failWith(login, "failed", "not_installed", `${LABEL[login.kind]} is not installed on this computer.`);
         } else {
@@ -2778,7 +2779,7 @@ export class AccountManager {
     this.settle(login, state, error);
     login.failure = failure;
     if (said) login.said = said;
-    this.log(`account sign-in ${login.id.slice(0, 8)} (${login.kind}) ${state}: ${failure}${said ? `: ${said}` : ""}`);
+    this.log(`account sign-in ${login.id.slice(0, 8)} (${login.kind}) ${state}: ${failure}`);
   }
 
   private settle(login: Login, state: AccountLoginState, error?: string) {

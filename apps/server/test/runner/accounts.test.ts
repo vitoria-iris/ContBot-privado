@@ -473,11 +473,15 @@ test.if(posix)(
 
 test.if(posix)("a Codex sign-in that fails is failed and its folder goes", async () => {
   process.env.FAKE_ACCOUNT_MODE = "fail";
-  const { m, root } = setup();
+  const logs: string[] = [];
+  const { m, root } = setup({ log: (line) => logs.push(line) });
   const id = LOGIN(4);
   await m.begin("codex", id);
   await waitFor(() => m.status(id).state !== "waiting", 5000);
   expect(m.status(id).state).toBe("failed");
+  expect(m.status(id).code).toBe("bad_code");
+  expect(m.status(id).message).toBeUndefined();
+  expect(JSON.stringify([m.status(id), logs])).not.toMatch(/7HYC-J6JGM|Error logging in/);
   await waitFor(() => !existsSync(path.join(root, "codex", id)));
 });
 

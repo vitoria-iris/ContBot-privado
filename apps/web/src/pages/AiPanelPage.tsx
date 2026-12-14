@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AccountSlotsCard, type BrainModelChoiceList } from "@/components/ai/AccountSlotsCard";
 import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
+import { ComputerLoginDialog } from "@/components/ai/ConnectAiSteps";
 import { NoQuota } from "@/components/ai/NoQuota";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
 import { ErrorState, LoadingList } from "@/components/Loading";
@@ -219,6 +220,7 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
   const connectAi = useConnectAi();
   const mayConnect = useMayConnectAi();
 
+  const [computerLogin, setComputerLogin] = useState(false);
   const matrixHeadingId = useId();
   const selectAllId = useId();
 
@@ -343,6 +345,11 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
                 {t("aiPanel.usage")}
               </Link>
             </Button>
+            {mayConnect && (
+              <Button size="sm" icon="computer" onClick={() => setComputerLogin(true)}>
+                {t("aiCockpit.computerLogin")}
+              </Button>
+            )}
             {mayConnect && connectAi && (
               <Button size="sm" variant="primary" icon="plus" onClick={() => connectAi.open({})}>
                 {t("aiCockpit.connectAccount")}
@@ -352,6 +359,7 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
         }
       />
 
+      {computerLogin && <ComputerLoginDialog key={org.id} onClose={() => setComputerLogin(false)} />}
       <NoQuota />
 
       {cockpit.isPending ? (
