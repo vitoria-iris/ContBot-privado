@@ -5,7 +5,14 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { buildNumber, CLONE_FOLDERS, versionLabel } from "../shared/contbot-version";
 import { api } from "./api";
-import { cachedUpdate, leaveUpdateNote, loadLook, saveLook, setGithubUpdateBuilding } from "./github-update-notice";
+import {
+  cachedUpdate,
+  leaveUpdateNote,
+  loadLook,
+  saveLook,
+  setGithubUpdateBuilding,
+  setGithubUpdatePercent,
+} from "./github-update-notice";
 import { backupFromWindow, folder } from "./local-server";
 import { systemNotify } from "./notify";
 import { stopChildrenBeforeUpdate } from "./updater";
@@ -122,11 +129,14 @@ export function buildPercent(step: BuildStep, elapsed: number): number {
 }
 
 let building: { step: BuildStep; since: number } | null = null;
+/** How often the menu item's percent is looked at while the build runs (it is drawn again only when it changed). */
+const MENU_PERCENT_EVERY_MS = 2_000;
 /** The build's percent while it runs (after the person said yes), else null: checking and the question show none. */
 export const githubUpdateProgress = (now: number = Date.now()): number | null =>
   building ? buildPercent(building.step, now - building.since) : null;
 const enter = (step: BuildStep) => {
   building = { step, since: Date.now() };
+  setGithubUpdatePercent(githubUpdateProgress());
 };
 
 export async function githubUpdate(): Promise<boolean> {
@@ -137,6 +147,7 @@ export async function githubUpdate(): Promise<boolean> {
   const cwd = cloneFolder();
   let scratch: string | undefined;
   let stage: string | undefined;
+  let ticker: ReturnType<typeof setInterval> | undefined;
   let failure = "Confira a conexão e o acesso ao GitHub privado.";
   const command = async (file: string, args: string[], dir = cwd) =>
     (await run(file, args, { cwd: dir, env, timeout: 1800000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
@@ -187,6 +198,7 @@ export async function githubUpdate(): Promise<boolean> {
     if (answer.response !== 1) return false;
     // Minutes with no window of its own: the menu item and a notification say it is under way.
     setGithubUpdateBuilding(true);
+    ticker = setInterval(() => setGithubUpdatePercent(githubUpdateProgress()), MENU_PERCENT_EVERY_MS);
     void systemNotify(
       "Montando a atualização do ContBot",
       `Versão ${to}. Leva alguns minutos: deixe o ContBot aberto, ele fecha e reabre sozinho quando terminar.`,
@@ -256,6 +268,7 @@ export async function githubUpdate(): Promise<boolean> {
   } finally {
     busy = false;
     building = null;
+    if (ticker) clearInterval(ticker);
     setGithubUpdateBuilding(false);
     for (const dir of [scratch, stage]) if (dir) rmSync(dir, { recursive: true, force: true });
   }
