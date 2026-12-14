@@ -6,7 +6,6 @@ import {
   arrived,
   backdrop,
   ground,
-  INTRO_FILE,
   introFor,
   liftedLine,
   PAGE_LOOK_SCRIPT,
@@ -353,18 +352,9 @@ describe("the mascots' opening on the cover", () => {
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  test("the brand opening plays once per version (an install, an update), the daily one every other time", () => {
-    expect(introFor("1.0.1", dir)).toBe("brand");
-    expect(readFileSync(join(dir, INTRO_FILE), "utf8")).toBe("1.0.1");
-    expect(introFor("1.0.1", dir)).toBe("daily");
-    expect(introFor("1.0.1", dir)).toBe("daily");
-    // Updated: the brand opening once more.
-    expect(introFor("1.0.2", dir)).toBe("brand");
-    expect(introFor("1.0.2", dir)).toBe("daily");
-    // A folder that can't keep the marker never plays the long one at every opening.
-    const file = join(dir, "not-a-folder");
-    writeFileSync(file, "");
-    expect(introFor("1.0.2", join(file, "inside"))).toBe("daily");
+  test("every app opening plays the brand opening", () => {
+    expect(introFor()).toBe("brand");
+    expect(introFor()).toBe("brand");
   });
 
   test("the cover's ground is ContBot's, by the person's theme, else the system's", () => {
@@ -386,13 +376,13 @@ describe("the mascots' opening on the cover", () => {
 
   test("the shell tells the page which opening, as data, when the window shows; the page waits to say anything", () => {
     const main = read(join(MAIN, "cover.ts"));
-    expect(main).toContain('JSON.stringify(this.shown.intro ?? "daily")');
+    expect(main).toContain('JSON.stringify(this.shown.intro ?? "brand")');
     expect(main).toContain("window.__coverStart?.(");
     expect(main).toContain("const timing = introTiming(intro, lessMotion());");
     expect(main).toContain("shown.since = { at: Date.now(), min: timing.settleMs };");
     const page = read(join(COVER, "main.ts"));
     expect(page).not.toContain("doug-walk");
-    expect(page).toContain('stage?.play(intro === "brand" ? "brand" : "daily");');
+    expect(page).toContain('stage?.play(intro === "daily" ? "daily" : "brand");');
     // Its words (starting, out of reach, the buttons) wait while the mascots are falling.
     expect(read(join(COVER, "cover.css"))).toContain(
       ".cover[data-entering] :is(.cover__line, .cover__to, .cover__time, .cover__acts) {\n  visibility: hidden;",
