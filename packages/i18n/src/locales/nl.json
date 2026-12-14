@@ -20514,6 +20514,7 @@
       "making": "De regel wordt gemaakt",
       "once": "Werkt één keer, 10 minuten lang",
       "onceHint": "De computer die hem uitvoert vraagt alleen om lid te worden. Hier laat jij hem toe.",
+      "clisHint": "Hij installeert ook Claude Code en Codex als ze ontbreken, zodat je agents je Claude- of ChatGPT-abonnement kunnen gebruiken.",
       "waitingServer": "Wachten op de server…",
       "waitingComputer": "Wachten op de computer…",
       "expired": "Deze regel is verlopen.",

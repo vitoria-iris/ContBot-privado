@@ -938,32 +938,34 @@ test("the setup asks about the requirements the installer installs, by the same 
   expect([...SETUP_REQUIREMENTS]).toEqual([...REQUIREMENTS]);
 });
 
-test.skipIf(process.platform === "win32")(
-  "--requirements: Ubuntu on ARM gets the snap's Chromium, the screens' packages, Claude Code and Codex in its PATH",
-  () => {
-    const pc = rootArm({ aptFails: true });
-    const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
-    for (const tool of ["tar", "gzip", "readlink", "bash", "ln", "mktemp", "rm", "cp"]) {
-      const real = Bun.which(tool);
-      if (real && !existsSync(path.join(pc.sys, tool))) symlinkSync(real, path.join(pc.sys, tool));
-    }
-    // Codex's release: its whole package for this processor (the CLI and the helpers it starts), and the sums.
-    const release = path.join(pc.home, "codex-release");
-    mkdirSync(path.join(release, "bin"), { recursive: true });
-    writeFileSync(path.join(release, "bin/codex"), '#!/bin/sh\necho "codex-cli 0.167.0"\n', { mode: 0o755 });
-    writeFileSync(path.join(release, "bin/codex-code-mode-host"), "#!/bin/sh\n", { mode: 0o755 });
-    writeFileSync(path.join(release, "codex-package.json"), '{"layoutVersion":1,"entrypoint":"bin/codex"}\n');
-    const tarball = path.join(pc.home, "codex.tar.gz");
-    spawnSync("tar", ["-czf", tarball, "-C", release, "bin", "codex-package.json"]);
-    const sums = path.join(pc.home, "codex-sums");
-    const sha = createHash("sha256").update(readFileSync(tarball)).digest("hex");
-    const goodSums =
-      `${"0".repeat(64)}  codex-package-x86_64-unknown-linux-musl.tar.gz\n` +
-      `${sha}  codex-package-aarch64-unknown-linux-musl.tar.gz\n`;
-    writeFileSync(sums, goodSums);
-    fake(
-      "curl",
-      `#!/bin/sh
+/**
+ * Claude Code's and Codex's downloads on a fake computer: Anthropic's installer (a binary in ~/.local/share linked
+ * from ~/.local/bin, as the real one does) and Codex's whole package for arm64 with the release's sums. Its curl
+ * serves them and the runner for anything else.
+ */
+function fakeCliDownloads(pc: { home: string; fake: string; sys: string }) {
+  const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
+  for (const tool of ["tar", "gzip", "readlink", "bash", "ln", "mktemp", "rm", "cp"]) {
+    const real = Bun.which(tool);
+    if (real && !existsSync(path.join(pc.sys, tool))) symlinkSync(real, path.join(pc.sys, tool));
+  }
+  // Codex's release: its whole package for this processor (the CLI and the helpers it starts), and the sums.
+  const release = path.join(pc.home, "codex-release");
+  mkdirSync(path.join(release, "bin"), { recursive: true });
+  writeFileSync(path.join(release, "bin/codex"), '#!/bin/sh\necho "codex-cli 0.167.0"\n', { mode: 0o755 });
+  writeFileSync(path.join(release, "bin/codex-code-mode-host"), "#!/bin/sh\n", { mode: 0o755 });
+  writeFileSync(path.join(release, "codex-package.json"), '{"layoutVersion":1,"entrypoint":"bin/codex"}\n');
+  const tarball = path.join(pc.home, "codex.tar.gz");
+  spawnSync("tar", ["-czf", tarball, "-C", release, "bin", "codex-package.json"]);
+  const sums = path.join(pc.home, "codex-sums");
+  const sha = createHash("sha256").update(readFileSync(tarball)).digest("hex");
+  const goodSums =
+    `${"0".repeat(64)}  codex-package-x86_64-unknown-linux-musl.tar.gz\n` +
+    `${sha}  codex-package-aarch64-unknown-linux-musl.tar.gz\n`;
+  writeFileSync(sums, goodSums);
+  fake(
+    "curl",
+    `#!/bin/sh
 while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift 2 ;; -*) shift ;; *) url=$1; shift ;; esac; done
 echo "curl $url" >> "$LOG"
 case "$url" in
@@ -976,7 +978,16 @@ case "$url" in
   *) printf '#!/usr/bin/env node\\n' > "$out" ;;
 esac
 `,
-    );
+  );
+  return { sums, sha, goodSums };
+}
+
+test.skipIf(process.platform === "win32")(
+  "--requirements: Ubuntu on ARM gets the snap's Chromium, the screens' packages, Claude Code and Codex in its PATH",
+  () => {
+    const pc = rootArm({ aptFails: true });
+    const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
+    const { sums, sha, goodSums } = fakeCliDownloads(pc);
     fake(
       "snap",
       `#!/bin/sh
@@ -1145,21 +1156,97 @@ test.skipIf(process.platform === "win32")(
   30_000,
 );
 
-test.skipIf(process.platform === "win32")("--requirements goes alone, as root, with names it knows", () => {
-  const root = rootArm();
-  const unknown = root.install(root.script, ["--requirements", "browser,chrome"]);
-  expect(unknown.status).toBe(1);
-  expect(unknown.out).toContain("--requirements takes browser, desktop, claude, codex, box: not chrome");
-  expect(unknown.log).toBe("");
-  const withSystem = root.install(root.script, ["--requirements", "claude", "--system"]);
-  expect(withSystem.status).toBe(1);
-  expect(withSystem.out).toContain("--requirements goes alone");
-  const user = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
-  writeFileSync(path.join(user.fake, "id"), "#!/bin/sh\necho 1001\n", { mode: 0o755 });
-  const notRoot = user.install(installScript("https://agentes.test"), ["--requirements", "claude"]);
-  expect(notRoot.status).toBe(1);
-  expect(notRoot.out).toContain("--requirements installs packages: run it as root");
-});
+test.skipIf(process.platform === "win32")(
+  "--requirements: names it knows, packages only as root, none only beside a connection",
+  () => {
+    const root = rootArm();
+    const unknown = root.install(root.script, ["--requirements", "browser,chrome"]);
+    expect(unknown.status).toBe(1);
+    expect(unknown.out).toContain("--requirements takes browser, desktop, claude, codex, box (or none): not chrome");
+    expect(unknown.log).toBe("");
+    const token = path.join(root.home, "host-token");
+    writeFileSync(token, "t".repeat(64));
+    const withHost = root.install(root.script, ["--requirements", "claude", "--system", "--host-token-file", token]);
+    expect(withHost.status).toBe(1);
+    expect(withHost.out).toContain("--requirements doesn't go with --host-token-file");
+    const none = root.install(root.script, ["--requirements", "none"]);
+    expect(none.status).toBe(1);
+    expect(none.out).toContain("--requirements none goes with --link, --enroll-file or --system");
+    const user = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
+    writeFileSync(path.join(user.fake, "id"), "#!/bin/sh\necho 1001\n", { mode: 0o755 });
+    const notRoot = user.install(installScript("https://agentes.test"), ["--requirements", "claude,browser"]);
+    expect(notRoot.status).toBe(1);
+    expect(notRoot.out).toContain(
+      "--requirements installs browser as a package: run it as root (sudo), or leave browser out",
+    );
+    expect(notRoot.log).toBe("");
+  },
+);
+
+test.skipIf(process.platform === "win32")(
+  "a link's one line as root on Linux: Claude Code and Codex in the agents' PATH, then the computer connects",
+  () => {
+    const pc = rootArm();
+    fakeCliDownloads(pc);
+    mkdirSync(pc.at("bin"), { recursive: true });
+    const script = pc.script
+      .replace("LINK=''", "LINK='7KQ2-M9XD'")
+      .replace(/^CLAUDE_EXE=.*$/m, `CLAUDE_EXE=${shQuote(pc.at("bin/claude"))}`)
+      .replace(/^CODEX_EXE=.*$/m, `CODEX_EXE=${shQuote(pc.at("bin/codex"))}`);
+    const r = pc.install(script, ["--no-start"]);
+    expect(r.status).toBe(0);
+    // Root where systemd keeps agents apart: the runner for the whole computer, with the CLIs beside it.
+    expect(r.out).toContain(`Claude Code 2.1.319, in ${pc.at("bin/claude")}`);
+    expect(r.out).toContain(`Codex 0.167.0, in ${pc.at("bin/codex")}`);
+    expect(readlinkSync(pc.at("bin/codex"))).toBe(pc.at("lib/codex/bin/codex"));
+    // Installed before it connects: the pairing waits on a person, the CLIs don't.
+    const claudeAt = r.log.indexOf("curl https://claude.ai/install.sh");
+    const pairAt = r.log.indexOf("pair --server https://agentes.test --link 7KQ2-M9XD");
+    expect(claudeAt).toBeGreaterThan(-1);
+    expect(pairAt).toBeGreaterThan(claudeAt);
+
+    // Again: both kept, none downloaded; --requirements none leaves them out altogether.
+    const again = pc.install(script, ["--no-start"]);
+    expect(again.status).toBe(0);
+    expect(again.out).toContain("Claude Code 2.1.319\n");
+    expect(again.log.split("claude.ai/install.sh").length).toBe(2);
+    const none = pc.install(script, ["--no-start", "--requirements", "none"]);
+    expect(none.status).toBe(0);
+    expect(none.out).not.toContain("Claude Code");
+    expect(none.log.split("pair --server").length).toBe(4);
+  },
+  30_000,
+);
+
+test.skipIf(process.platform === "win32")(
+  "a link's one line as a person on Linux: Claude Code and Codex in ~/.local/bin, one already on the PATH kept",
+  () => {
+    const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
+    writeFileSync(path.join(pc.fake, "id"), "#!/bin/sh\necho 1001\n", { mode: 0o755 });
+    symlinkSync(Bun.which("head") as string, path.join(pc.sys, "head"));
+    fakeCliDownloads(pc);
+    const script = installScript("https://agentes.test", { link: "7KQ2-M9XD" });
+    const r = pc.install(script, ["--no-service"]);
+    expect(r.status).toBe(0);
+    // Anthropic's installer as is, for this person (no home thrown away, no sudo).
+    expect(r.log).toContain("claude install as \n");
+    const local = path.join(pc.home, ".local/bin");
+    expect(r.out).toContain(`Claude Code 2.1.319, in ${local}/claude`);
+    expect(readlinkSync(`${local}/codex`)).toBe(path.join(pc.home, ".local/lib/codex/bin/codex"));
+    expect(r.out).toContain(`Codex 0.167.0, in ${local}/codex`);
+    expect(r.log).toContain("pair --server https://agentes.test --link 7KQ2-M9XD");
+
+    // A Claude Code of the person's own on the PATH is theirs to keep.
+    rmSync(path.join(pc.home, ".local"), { recursive: true });
+    writeFileSync(path.join(pc.fake, "claude"), "#!/bin/sh\necho 2.1.300 \\(Claude Code\\)\n", { mode: 0o755 });
+    const own = pc.install(script, ["--no-service", "--requirements", "claude"]);
+    expect(own.status).toBe(0);
+    expect(own.out).toContain(`Claude Code 2.1.300 (${path.join(pc.fake, "claude")})`);
+    expect(own.log.split("claude.ai/install.sh").length).toBe(2);
+    expect(own.log.split("codex-package-aarch64").length).toBe(2);
+  },
+  30_000,
+);
 
 test.skipIf(process.platform === "win32")(
   "as a person on arm64 Linux: without Chromium told how to install it, with Debian's or Ubuntu's snap not",
@@ -1279,7 +1366,8 @@ test.skipIf(process.platform === "win32")(
     const script = installScript(`file://${site}`, { link: "7KQ2-M9XD" });
     expect(script).toContain("LINK='7KQ2-M9XD'");
     const install = (text: string, ...args: string[]) =>
-      spawnSync("sh", ["-s", "--", ...args, "--no-service"], {
+      // The CLIs a link installs are another test's: this one runs on the real computer.
+      spawnSync("sh", ["-s", "--", ...args, "--no-service", "--requirements", "none"], {
         input: text,
         env: {
           ...process.env,

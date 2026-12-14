@@ -21,6 +21,7 @@ The modules of this feature are already in ContBot through the fork, under `NOTI
 | Stage | File in ContBot | From agentes.chat at `5ee4b6c` | What changed |
 |---|---|---|---|
 | 1. Runner: missing CLI | — | — | Nothing copied: `not_installed` from the runner to the screen is ContBot's own code. |
+| 4. Installer: both CLIs with the link | — | — | Nothing copied: installing Claude Code and Codex in the same run as the pairing (`LINK_REQUIREMENTS`, `read_requirements`, `get_requirements` in `install-script.ts`) is ContBot's own code. It reuses the fork's `install_claude` and `install_codex`. |
 | 3. One sign-in, then the agents | `packages/engine/src/ai-account-agents.ts` | `packages/engine/src/ai-accounts/agents.ts` | Moved out of the `ai-accounts/` module, which ContBot doesn't have. Who may take an agent off: the account's owner or an administrator (agentes.chat reads its "Gerenciar" permission). The agent goes to the computer's own sign-in or the API, never to its owner's next account (`releaseAgents` without `next`), so the result names no account. Imports from `@dougbot/*`. |
 
 The rest of stage 3 is ContBot's own code: `AccountAgentsDialog` (`apps/web/src/components/ai/AccountAgents.tsx`), `accountAgentRows` (`packages/client/src/lib/ai-accounts.ts`), the route `POST …/ai-accounts/{accountId}/release` and the client's `releaseAccountAgents`. They follow the flow of agentes.chat's account "Agentes" page without copying its code or its words.

@@ -20970,6 +20970,7 @@
       "making": "Generando la línea",
       "once": "Funciona una vez, durante 10 minutos",
       "onceHint": "La computadora que la ejecuta solo pide unirse. Tú la dejas entrar aquí.",
+      "clisHint": "También instala Claude Code y Codex, si faltan, para que tus agentes usen tu plan de Claude o ChatGPT.",
       "waitingServer": "Esperando al servidor…",
       "waitingComputer": "Esperando a la computadora…",
       "expired": "Esta línea venció.",

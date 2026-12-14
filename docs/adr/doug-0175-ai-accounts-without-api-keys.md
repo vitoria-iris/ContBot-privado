@@ -54,8 +54,24 @@ Two gaps showed up when ContBot's clients connected their plans:
    - Not taken from agentes.chat: its three permissions per account and its order of use (they would replace the
      Cockpit's rules), and moving an unchecked agent to its owner's next account first. A later sync may bring them
      in with their own decision.
+5. **One line connects the computer and installs both CLIs.** *Added 14 December 2026.* This settles the second gap
+   of the context. A connect link's line (`curl -fsSL <server>/i/<code> | sh`, Settings › Devices) installs Claude
+   Code and Codex before the computer asks to join (`LINK_REQUIREMENTS` in `apps/server/runner/install-script.ts`).
+   The pairing waits on a person; the CLIs don't, so they come first. Then the person's first sign-in finds the program
+   there and never meets `not_installed`.
+   - As root on Linux (`sudo`), they go to /usr/local/bin, on every agent's PATH in either mode, as `--requirements`
+     already installed them. On a Mac, or as another user on Linux, they go to the person's `~/.local/bin`, which the
+     runner looks in (`usualDirs`), and a CLI already on the PATH is kept. One that fails to install is a warning: the
+     computer still connects, and the app's Instalar is still there.
+   - `--requirements` no longer goes alone. Beside `--link`, `--enroll-file` or `--system` it installs what it names
+     in the same run, before the computer connects. Alone it still stops after installing, which is what the self-host
+     setup runs. `--requirements none` leaves the CLIs out of a link's line. It doesn't go with `--host-token-file`:
+     the setup asks about the requirements in a step of its own.
+   - The Windows line (`irm …/ps | iex`) installs neither: the app's Instalar does that there.
 
 ## Consequences
 
 - An older server reads `not_installed` like `internal`, as before.
+- A link's line downloads more on a computer without the CLIs: Anthropic's installer and Codex's release package, each
+  checked as `--requirements` checks it.
 - Code adapted from agentes.chat for this work is listed in `THIRD_PARTY.md` at the repository's root.

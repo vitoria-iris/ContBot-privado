@@ -19868,6 +19868,7 @@
       "making": "正在生成命令",
       "once": "只能用一次，10 分钟内有效",
       "onceHint": "运行它的电脑只会请求加入。由你在这里放行。",
+      "clisHint": "如果缺少 Claude Code 和 Codex，它也会一并安装，让你的智能体使用你的 Claude 或 ChatGPT 套餐。",
       "waitingServer": "正在等待服务器…",
       "waitingComputer": "正在等待电脑…",
       "expired": "这条命令已过期。",

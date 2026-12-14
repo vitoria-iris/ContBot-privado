@@ -460,6 +460,7 @@ function LinkFlow({
                       <span>{t("devices.link.once")}</span>
                       <InfoHint name={t("common.about", { label: t("devices.link.once") })}>
                         {t("devices.link.onceHint")}
+                        {tab === "unix" ? ` ${t("devices.link.clisHint")}` : null}
                       </InfoHint>
                     </span>
                   </span>
