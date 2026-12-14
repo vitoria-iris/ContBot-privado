@@ -47,8 +47,6 @@ export const LABEL = COVER_LABEL;
  * a plain fade of `FADE_MS` before it is closed.
  */
 export { FADE_MS, introTiming };
-/** Which opening played last, by the app's version: the first opening after an install or an update plays "brand". */
-export const INTRO_FILE = "intro";
 /** A workspace switch's words count for the page load that follows them within this. */
 export const NOTE_FRESH_MS = 10_000;
 /** The ContBot ground (cover.css `--stage`, dark and light), behind the cover's page before it paints. */
@@ -124,25 +122,8 @@ export function stageGround(systemDark: boolean, dir?: string): string {
   return (own ? own === "dark" : systemDark) ? SKY : SKY_LIGHT;
 }
 
-/**
- * The opening to play now: "brand" the first time this version opens (an install, an update), kept in `INTRO_FILE`;
- * "daily" every other time. A folder that can't keep it plays "daily", never the long one at every opening.
- */
-export function introFor(version: string = appVersion(), dir: string = appConfigDir()): CoverIntro {
-  const path = join(dir, INTRO_FILE);
-  try {
-    if (readFileSync(path, "utf8").trim() === version) return "daily";
-  } catch {
-    // Never opened yet.
-  }
-  try {
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(path, version);
-    return "brand";
-  } catch {
-    return "daily";
-  }
-}
+/** The opening played every time the app starts: always the "brand" framing opening (option 3). */
+export const introFor = (): CoverIntro => "brand";
 
 /** The system asks for less motion (macOS' Reduce motion, Windows' animations off): the opening is still and short. */
 export function lessMotion(): boolean {
@@ -494,7 +475,7 @@ export class CoverView {
     const current = this.view;
     if (!current || current.webContents.isDestroyed()) return;
     // The opening's name as JSON: data for the cover's page, never script. Stored on `window` too in case the module loads after `dom-ready`.
-    const intro = JSON.stringify(this.shown.intro ?? "daily");
+    const intro = JSON.stringify(this.shown.intro ?? "brand");
     const call = `window.__coverPendingIntro=${intro};window.__coverStart?.(${intro})`;
     const run = () => void current.webContents.executeJavaScript(call).catch(() => {});
     if (current.webContents.isLoading()) current.webContents.once("dom-ready", run);

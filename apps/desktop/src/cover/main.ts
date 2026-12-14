@@ -96,19 +96,19 @@ let mode: "opening" | "again" | "switch" = "opening";
 let opened = false;
 
 /**
- * The opening, at the moment the window becomes visible (cover.ts `revealed`): "brand" on the first opening after an
- * install or an update, "daily" on the others. The cover's words wait until the mascots have settled.
+ * The opening, at the moment the window becomes visible (cover.ts `revealed`): always "brand" on app launch unless
+ * "daily" is explicitly requested. The cover's words wait until the mascots have settled.
  */
 function startOpening(intro?: unknown) {
   if (mode !== "opening" || root?.hasAttribute("data-fading")) return;
   opened = true;
   clearTimeout(unasked);
   shownAt = performance.now();
-  stage?.play(intro === "brand" ? "brand" : "daily");
+  stage?.play(intro === "daily" ? "daily" : "brand");
 }
-// Without the shell's word (a browser while designing), the everyday opening plays by itself.
+// Without the shell's word (a browser while designing), the brand opening plays by itself.
 const unasked = setTimeout(() => {
-  if (!opened && mode === "opening") startOpening("daily");
+  if (!opened && mode === "opening") startOpening("brand");
 }, 1000);
 
 let checkTimer: ReturnType<typeof setInterval> | null = null;
