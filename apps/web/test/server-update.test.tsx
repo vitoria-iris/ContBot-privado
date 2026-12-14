@@ -143,3 +143,13 @@ test("in the desktop app with a newer ContBot on main: one button, the same word
     delete w.__TAURI_INTERNALS__;
   }
 });
+
+test("built by Easypanel: the dialog says Easypanel builds and swaps, never a backup or a way back it doesn't take", async () => {
+  await go(seedState({ serverUpdate: available({ via: "easypanel", state: "updating" }) }));
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContBot" }));
+  const dialog = screen().getByRole("dialog", { name: "Atualizar ContBot" });
+  expect(dialog.textContent).toContain("O Easypanel monta a versão nova e troca o app quando ela fica pronta.");
+  expect(dialog.textContent).toContain("O Easypanel está montando a versão nova.");
+  expect(dialog.textContent).not.toContain("backup");
+  expect(within(dialog).getByRole("button", { name: "Atualizar agora" }).hasAttribute("disabled")).toBe(true);
+});

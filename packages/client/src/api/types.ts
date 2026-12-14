@@ -55,6 +55,8 @@ export interface ServerUpdate {
   since: string | null;
   /** How to update by hand; absent from a server built before it said so. */
   howTo?: UpdateHowTo;
+  /** `easypanel`: the button calls Easypanel's deploy webhook, which builds and swaps the app (ADR doug-0173). */
+  via?: "easypanel";
 }
 
 /** How a server is updated by hand. `pinned`: `DOUGBOT_IMAGE` holds a version, and the command takes that out first. */

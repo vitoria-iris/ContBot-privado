@@ -607,6 +607,7 @@ export * from "./separate-operation";
 export * from "./server-latest";
 export * from "./server-sandbox";
 export * from "./server-update";
+export * from "./server-update-deploy";
 export * from "./session-compaction";
 export * from "./session-screening";
 export * from "./settings-proposals";

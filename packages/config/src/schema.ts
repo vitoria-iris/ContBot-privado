@@ -227,6 +227,39 @@ export const envVars = {
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },
+  GIT_SHA: {
+    schema: z
+      .string()
+      .regex(/^[0-9a-f]{7,40}$/, "must be a git commit")
+      .optional(),
+    description:
+      "The commit Easypanel built this app from, which it puts in the app's environment by itself. Read as `DOUG_COMMIT` when that is unset, so the update button knows which version runs (docs/adr/doug-0173-contbot-update-through-easypanel.md).",
+    section: "Server",
+  },
+  UPDATE_DEPLOY_HOOK: {
+    schema: z.url().optional(),
+    description:
+      "The deploy webhook of the app's service in Easypanel (the app › Deployments › Deploy Webhook), optional. Set, the owner's update button reads the newest commit of `UPDATE_BRANCH` from `SOURCE_URL` and, when pressed, calls this address so Easypanel builds and deploys it (docs/adr/doug-0173-contbot-update-through-easypanel.md). It never leaves this server.",
+    section: "Server",
+    example: "http://easypanel:3000/api/deploy/<token>",
+    secret: true,
+  },
+  UPDATE_GITHUB_TOKEN: {
+    schema: z.string().min(1).optional(),
+    description:
+      "A GitHub token that can read the source repository (`SOURCE_URL`), for the update button with `UPDATE_DEPLOY_HOOK` when the repository is private: a fine-grained token with read-only Contents on that repository alone is enough. It never leaves this server.",
+    section: "Server",
+    secret: true,
+  },
+  UPDATE_BRANCH: {
+    schema: z
+      .string()
+      .regex(/^[\w./-]+$/, "must be a branch name")
+      .default("main"),
+    description:
+      "The branch of `SOURCE_URL` whose newest commit the update button offers with `UPDATE_DEPLOY_HOOK`: the one Easypanel builds the app from.",
+    section: "Server",
+  },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
     schema: z.url().default("https://github.com/vitoria-iris/ContBot-privado"),
