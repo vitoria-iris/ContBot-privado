@@ -1043,6 +1043,17 @@ describe("the Doug team's highlight", () => {
     expect(inCard("MARK").getByText(/1 especialista|1 specialist/)).toBeTruthy();
   });
 
+  test("a refused team shows the retry message without the upstream brand", async () => {
+    const state = personal();
+    state.dougUnavailable = { cause: "relay_refused", retrying: true };
+    await open({ state });
+    const status = within(screen().getByRole("region", { name: /Time ContBot|ContBot team/ })).getByRole("status");
+    expect(status.textContent).toMatch(
+      /O acesso ao time foi negado para este servidor. Ele continua tentando.|This server was denied access to the team. It keeps trying./,
+    );
+    expect(status.textContent).not.toMatch(/dougbot/i);
+  });
+
   test("a server whose team is away says why and tries again, never a page without it", async () => {
     const state = personal();
     state.dougUnavailable = { cause: "relay_unreachable", retrying: false };

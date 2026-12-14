@@ -269,7 +269,7 @@ describe("Pessoal or Profissional", () => {
     const away = document.querySelector(".frun__grid > .doug-away");
     expect(away).toBe(document.querySelector(".frun__grid")?.firstElementChild ?? null);
     expect(away?.textContent).toContain("O Time ContBot ainda não chegou");
-    expect(away?.textContent).toContain("Este servidor não alcançou o dougbot.app. Ele continua tentando.");
+    expect(away?.textContent).toContain("Este servidor não conseguiu se conectar ao catálogo. Ele continua tentando.");
     expect(button("Pular")).toBeTruthy();
     snapshot();
     // The relay is back: the team takes the notice's place.
