@@ -2681,10 +2681,8 @@ html[data-theme] .ac-composer .ac-btn {
   overflow: hidden;
   pointer-events: none;
   opacity: 1;
-  background: linear-gradient(180deg, rgba(197, 255, 82, 0.24) 0%, rgba(197, 255, 82, 0.1) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(226, 255, 143, 0.42),
-    inset 0 0 0 1px rgba(197, 255, 82, 0.3);
+  background: var(--cb-primaria-suave);
+  box-shadow: inset 0 0 0 1px var(--cb-primaria);
   transform: translate3d(calc(var(--tab-index, 0) * 100%), 0, 0);
   transition:
     transform 0.32s cubic-bezier(0.22, 1.12, 0.36, 1),
@@ -2706,12 +2704,6 @@ html[data-theme] .ac-composer .ac-btn {
 .ac-tabbar__indicator[data-active="false"] {
   opacity: 0;
 }
-[data-theme="light"] .ac-tabbar__indicator {
-  background: linear-gradient(180deg, rgba(140, 218, 12, 0.26) 0%, rgba(63, 133, 0, 0.12) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.84),
-    inset 0 0 0 1px rgba(63, 133, 0, 0.28);
-}
 [data-theme] .vd-tabbar.ac-tabbar .ac-tabbar__item {
   position: relative;
   z-index: 1;
@@ -2724,7 +2716,7 @@ html[data-theme] .ac-composer .ac-btn {
   justify-content: center;
   gap: 2px;
   margin: 0;
-  padding: 6px 1px 5px;
+  padding: 6px 1px;
   border-radius: 999px;
   background: transparent;
   box-shadow: none;
@@ -2743,10 +2735,7 @@ html[data-theme] .ac-composer .ac-btn {
 [data-theme] .vd-tabbar.ac-tabbar .ac-tabbar__item[aria-current="page"] {
   background: transparent;
   box-shadow: none;
-  color: var(--vd-accent);
-}
-[data-theme="light"] .vd-tabbar.ac-tabbar .ac-tabbar__item[aria-current="page"] {
-  color: #2c5e00;
+  color: var(--cb-primaria-forte);
 }
 .vd-tabbar.ac-tabbar .ac-tabbar__item:active {
   transform: translateZ(0) scale(0.91);
@@ -2788,6 +2777,8 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
   pointer-events: none;
 }
 [data-theme] .vd-tabbar.ac-tabbar .ac-tabbar__label {
+  /* The sidebar label grows horizontally. Here it would take up the vertical space below the icon. */
+  flex: none;
   display: block;
   max-width: 100%;
   font-size: 10px;
