@@ -724,6 +724,15 @@ export function createApp(options: AppOptions) {
       res.headers.set("content-type", "text/javascript; charset=utf-8");
       return res;
     });
+    // The web app manifest (home-screen install, full screen): its own media type and always revalidated, and
+    // never the SPA when missing.
+    app.get("/manifest.webmanifest", async (c) => {
+      const res = await assets(c, async () => {});
+      if (!res) return c.text("Not found", 404);
+      res.headers.set("cache-control", "no-cache");
+      res.headers.set("content-type", "application/manifest+json; charset=utf-8");
+      return res;
+    });
     // Emails' pictures and font: fetched by mail clients and Gmail's image proxy, so readable without a
     // session and from any origin; never the SPA when missing. A changed picture gets a new name.
     app.get("/email/*", async (c) => {

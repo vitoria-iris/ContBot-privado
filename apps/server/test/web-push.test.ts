@@ -194,4 +194,25 @@ describe("the service worker", () => {
       rmSync(web, { recursive: true, force: true });
     }
   });
+
+  test("/manifest.webmanifest: the manifest's type, always revalidated; a plain 404 when the build has none", async () => {
+    const web = mkdtempSync(join(tmpdir(), "agentes-manifest-"));
+    try {
+      writeFileSync(join(web, "index.html"), '<!doctype html><div id="root"></div>');
+      const app = () =>
+        createApp({ edition: "selfhost", version: "1", modules: [], pingDatabase: async () => {}, webDir: web });
+      const missing = await app().request("/manifest.webmanifest");
+      expect(missing.status).toBe(404);
+      expect(await missing.text()).not.toContain("root");
+
+      writeFileSync(join(web, "manifest.webmanifest"), '{"name":"ContBot","display":"standalone"}');
+      const res = await app().request("/manifest.webmanifest");
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toStartWith("application/manifest+json");
+      expect(res.headers.get("cache-control")).toBe("no-cache");
+      expect(await res.json()).toMatchObject({ display: "standalone" });
+    } finally {
+      rmSync(web, { recursive: true, force: true });
+    }
+  });
 });
