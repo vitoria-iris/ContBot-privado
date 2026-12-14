@@ -381,8 +381,14 @@ export function checked(raw: unknown): Request {
       return { kind: "files" };
     // A finished download in its folder: the page names the token the app gave it (`downloads.ts`), never a path.
     // ContBot's update from GitHub's main: whether one is there (the sidebar's notice), or start it (its own dialog asks).
-    case "contbotUpdate":
-      return raw.install === true ? { kind: "contbotUpdate", install: true } : { kind: "contbotUpdate" };
+    case "contbotUpdate": {
+      if (raw.install === true) return { kind: "contbotUpdate", install: true };
+      // The server's daily update schedule (docs/adr/doug-0174-contbot-daily-update.md), checked again where it lands.
+      const schedule = raw.schedule;
+      return schedule && typeof schedule === "object"
+        ? { kind: "contbotUpdate", schedule: schedule as Record<string, unknown> }
+        : { kind: "contbotUpdate" };
+    }
     case "revealDownload": {
       const id = text("id") ?? "";
       if (!DOWNLOAD_TOKEN.test(id)) throw "bad download";
@@ -1620,6 +1626,9 @@ export async function thisMac(caller: Caller, raw: unknown, env: BridgeEnv = rea
         void updater.githubUpdate();
         return {};
       }
+      const daily = await import("./daily-update");
+      const schedule = daily.scheduleOf(request.schedule);
+      if (schedule) daily.setSchedule(schedule);
       return {
         update: await updater.availableMainUpdate(),
         busy: updater.githubUpdateBusy(),
