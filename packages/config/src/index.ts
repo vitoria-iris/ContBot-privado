@@ -96,9 +96,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     DOUGBOT_SECRET: result.data.CONTBOT_SECRET,
     AGENTES_SECRET: result.data.CONTBOT_SECRET,
   };
-  // Easypanel puts the commit it built from in GIT_SHA: the version this server runs when the image doesn't say
-  // (docs/adr/doug-0173-contbot-update-through-easypanel.md).
-  config.DOUG_COMMIT ??= config.GIT_SHA;
   // Only a real installation goes to DougBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
   // production. Not told apart by address: an install for this machine only runs at localhost too.

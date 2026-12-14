@@ -2002,12 +2002,6 @@ computer's backups: they hold sign-ins. The server's database never has them.
 <summary><b>Upgrades</b></summary>
 
 ContBot on Easypanel updates through **Deploy**. The Compose file in this fork has no automatic updater.
-The owner can also update from the app (docs/adr/doug-0173-contbot-update-through-easypanel.md): in the app's
-**Environment** in Easypanel, set `UPDATE_DEPLOY_HOOK` to the app's **Deploy Webhook** (in its **Deployments**) and
-`UPDATE_GITHUB_TOKEN` to a GitHub fine-grained token with read-only **Contents** on the repository alone. When the
-branch Easypanel builds (`UPDATE_BRANCH`, `main` by default) has a newer commit than the one running (Easypanel's
-`GIT_SHA`), the owner sees **Update** at the foot of the sidebar, with what changed; **Update now** calls the
-webhook, and Easypanel builds and swaps the app. Nothing is deployed until the owner presses it.
 The manual steps below describe upstream DougBot installations.
 The server the desktop app runs on a Mac or a PC updates with the app, at night.
 

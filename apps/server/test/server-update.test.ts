@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetDeployUpdateCache, resetServerUpdateCache, UPDATE_FOLDER } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_FOLDER } from "@dougbot/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -22,7 +22,6 @@ let dir: string;
 
 beforeEach(async () => {
   resetServerUpdateCache();
-  resetDeployUpdateCache();
   dir = await mkdtemp(join(tmpdir(), "doug-update-route-"));
 });
 afterEach(async () => {
@@ -31,7 +30,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-async function server(env: Record<string, string> = {}, updateFetch: typeof fetch = registry) {
+async function server(env: Record<string, string> = {}) {
   t = await createTestServer({
     env: {
       ALLOW_SIGNUP: "true",
@@ -40,7 +39,7 @@ async function server(env: Record<string, string> = {}, updateFetch: typeof fetc
       DOUG_COMMIT: "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       ...env,
     },
-    updateFetch,
+    updateFetch: registry,
   });
   const owner = browser(t);
   await signUp(owner, "owner@example.com");
@@ -94,44 +93,4 @@ test("the answer says how to update by hand, taking out the pin of a server held
     command: "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d",
     pinned: true,
   });
-});
-
-test("built by Easypanel: Easypanel's commit is this server's, and the button calls its deploy webhook, never shown", async () => {
-  const HOOK = "http://easypanel:3000/api/deploy/hook-secret";
-  const called: string[] = [];
-  const net = (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = String(input);
-    called.push(`${init?.method ?? "GET"} ${url}`);
-    const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
-    if (url.endsWith("/repos/vitoria-iris/ContBot-privado/commits/main")) return ok({ sha: NEW });
-    if (url.includes("/repos/vitoria-iris/ContBot-privado/compare/")) return ok({ ahead_by: 1, commits: [] });
-    if (url === HOOK) return new Response("ok", { status: 200 });
-    return new Response("", { status: 404 });
-  }) as typeof fetch;
-  const { owner, other } = await server(
-    {
-      DOUG_COMMIT: "",
-      GIT_SHA: "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      UPDATE_DEPLOY_HOOK: HOOK,
-      UPDATE_GITHUB_TOKEN: "github-token-secret",
-    },
-    net,
-  );
-  expect((await other("/api/app/server-update", { method: "POST", json: {} })).status).toBe(404);
-  const seen = await (await owner("/api/app/server-update")).text();
-  expect(JSON.parse(seen)).toMatchObject({
-    current: "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    latest: NEW,
-    available: true,
-    updater: true,
-    state: "idle",
-    via: "easypanel",
-  });
-  const asked = await (await owner("/api/app/server-update", { method: "POST", json: {} })).text();
-  expect(JSON.parse(asked)).toMatchObject({ state: "updating" });
-  expect(called.filter((c) => c === `POST ${HOOK}`)).toHaveLength(1);
-  for (const body of [seen, asked]) {
-    expect(body).not.toContain("hook-secret");
-    expect(body).not.toContain("github-token-secret");
-  }
 });

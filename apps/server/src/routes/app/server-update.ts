@@ -1,10 +1,7 @@
 import {
-  type DeployUpdateDeps,
-  deployUpdateView,
   isAgentesCloud,
   NotFoundError,
   pinnedOwner,
-  requestDeployUpdate,
   requestServerUpdate,
   type ServerUpdateDeps,
   serverUpdateView,
@@ -36,10 +33,6 @@ const ServerUpdate = z
         }),
       })
       .openapi({ description: "How to update by hand, where the machine has no updater for the button." }),
-    via: z.literal("easypanel").optional().openapi({
-      description:
-        "The button calls Easypanel's deploy webhook (`UPDATE_DEPLOY_HOOK`), which builds and swaps the app.",
-    }),
   })
   .openapi("ServerUpdate");
 
@@ -68,24 +61,6 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     sourceUrl: config.SOURCE_URL,
     ...(options.fetch ? { fetch: options.fetch } : {}),
   });
-  // Easypanel builds this server from Git: the button reads the branch and calls its deploy webhook (doug-0173).
-  const deployDeps = (hookUrl: string): DeployUpdateDeps => ({
-    filesDir: config.FILES_DIR,
-    commit: config.DOUG_COMMIT,
-    sourceUrl: config.SOURCE_URL,
-    branch: config.UPDATE_BRANCH,
-    hookUrl,
-    githubToken: config.UPDATE_GITHUB_TOKEN,
-    ...(options.fetch ? { fetch: options.fetch } : {}),
-  });
-  const view = () =>
-    config.UPDATE_DEPLOY_HOOK
-      ? deployUpdateView(deployDeps(config.UPDATE_DEPLOY_HOOK))
-      : serverUpdateView(updateDeps());
-  const request = () =>
-    config.UPDATE_DEPLOY_HOOK
-      ? requestDeployUpdate(deployDeps(config.UPDATE_DEPLOY_HOOK))
-      : requestServerUpdate(updateDeps());
 
   app.openapi(
     createRoute({
@@ -100,7 +75,7 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     }),
     async (c) => {
       await requireOwner(c.get("user").id);
-      return c.json(await view(), 200);
+      return c.json(await serverUpdateView(updateDeps()), 200);
     },
   );
 
@@ -117,7 +92,7 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     }),
     async (c) => {
       await requireOwner(c.get("user").id);
-      return c.json(await request(), 200);
+      return c.json(await requestServerUpdate(updateDeps()), 200);
     },
   );
 

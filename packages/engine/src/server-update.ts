@@ -84,8 +84,6 @@ export type ServerUpdateView = {
   since: string | null;
   /** How to update by hand, for where the button can't (no updater on the machine). */
   howTo: UpdateHowTo;
-  /** `easypanel`: the button calls Easypanel's deploy webhook (docs/adr/doug-0173-contbot-update-through-easypanel.md). */
-  via?: "easypanel";
 };
 
 export type ServerUpdateDeps = {

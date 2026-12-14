@@ -100,7 +100,6 @@ export function ServerUpdateDialog({
   const instance = useQuery(instanceQuery(useApi())).data;
   const command = updaterCommand(instance?.url ?? (typeof window === "undefined" ? null : window.location.origin));
   const busy = update.state === "requested" || update.state === "updating";
-  const easypanel = update.via === "easypanel";
   const version = update.current
     ? t("serverUpdate.from", { from: short(update.current), to: short(update.latest) })
     : t("serverUpdate.to", { to: short(update.latest) });
@@ -108,7 +107,7 @@ export function ServerUpdateDialog({
     update.state === "requested"
       ? t("serverUpdate.requested")
       : update.state === "updating"
-        ? t(easypanel ? "serverUpdate.updatingEasypanel" : "serverUpdate.updating")
+        ? t("serverUpdate.updating")
         : null;
   return (
     <Dialog
@@ -116,15 +115,13 @@ export function ServerUpdateDialog({
       onOpenChange={(o) => !o && onClose()}
       title={t("serverUpdate.title")}
       subtitle={update.latest ? version : undefined}
-      description={t(easypanel ? "serverUpdate.viaEasypanel" : "serverUpdate.what")}
+      description={t("serverUpdate.what")}
       closeLabel={t("common.close")}
       width={440}
     >
       <DialogBody className="server-update">
         {stateLine && <Alert tone="neutral">{stateLine}</Alert>}
-        {update.state === "failed" && (
-          <Alert>{t(easypanel ? "serverUpdate.failedEasypanel" : "serverUpdate.failed")}</Alert>
-        )}
+        {update.state === "failed" && <Alert>{t("serverUpdate.failed")}</Alert>}
         {ask.error && <Alert>{errorText(t, ask.error)}</Alert>}
         {update.changes.length > 0 && (
           <section className="server-update__changes">

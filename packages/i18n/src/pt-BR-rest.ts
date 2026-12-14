@@ -4034,11 +4034,6 @@ export const ptBRRest = {
     done: "DougBot atualizado.",
     failed: "A atualização não subiu, e o servidor voltou para a versão anterior.",
     setup: "Para atualizar por aqui, rode uma vez na pasta do DougBot no servidor:",
-    viaEasypanel:
-      "O Easypanel monta a versão nova e troca o app quando ela fica pronta. Isso leva alguns minutos, e os agentes podem ser interrompidos na troca.",
-    updatingEasypanel: "O Easypanel está montando a versão nova. O DougBot volta sozinho quando ela ficar pronta.",
-    failedEasypanel:
-      "A versão nova não entrou no ar. O servidor continua na versão de antes. Veja o deploy do app no Easypanel.",
   },
   agentGroups: {
     group: "Setor",

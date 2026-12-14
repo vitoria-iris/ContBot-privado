@@ -4099,11 +4099,6 @@ export const enRest = {
     done: "DougBot is up to date.",
     failed: "The update didn't come up, and the server went back to the previous version.",
     setup: "To update from here, run this once in DougBot's folder on the server:",
-    viaEasypanel:
-      "Easypanel builds the new version and swaps the app once it's ready. It takes a few minutes, and agents may be cut off during the swap.",
-    updatingEasypanel: "Easypanel is building the new version. DougBot comes back on its own when it's ready.",
-    failedEasypanel:
-      "The new version didn't go live. The server stays on the version it had. Check the app's deploy in Easypanel.",
   },
   agentGroups: {
     group: "Department",
