@@ -1,17 +1,16 @@
 import { type BotKitState, photoMoodOfState, resolveBotState } from "@dougbot/client/lib/bot-state";
+import { mascotOf } from "@dougbot/tokens/look";
 import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@dougbot/ui/agent/engine";
-import { kitFaceSpec } from "@dougbot/ui/brand/bot-kit";
 import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@dougbot/ui/sky/avatar";
 import { Image as MovingImage } from "expo-image";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";
-import { botDoAgente } from "@/brand/bots";
 import { appHeaders, lastCookie } from "@/lib/auth";
 import { photoSource } from "@/lib/photo";
 import { serverUrl } from "@/lib/server";
-import { BotVivoMobile } from "./BotVivoMobile";
 import type { AgentLookInput } from "./looks";
+import { Mascote } from "./Mascote";
 import { type AgentMode, agentLayout, framedLayout, poseFor, STILL_T } from "./poses";
 import { asCtx, compile, RecordingContext } from "./recorder";
 
@@ -121,10 +120,8 @@ export function wearsDougLogo(_agent: AgentLookInput): boolean {
 }
 
 /**
- * An agent's face on the phone (docs/adr/doug-0083-bot-alive.md): its real photo when a person gave it one, else its
- * live avatar kit 0.3 bot (`BotVivoMobile`, shared geometry & motion with web/Mac, drawn with Skia + Reanimated under
- * the shared mobile budget). The Doug is the kit's Doug (green glass piece with centered black head), and every team
- * and free agent uses the kit's figures (`flor`, `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`, …).
+ * An agent's face on the phone: its real photo when a person gave it one, else ContBot's felt mascot (`Mascote`),
+ * in the form and color saved in its look (rainbow by default for the right hand, matching web's `MascotAvatar`).
  */
 function AgentAvatarView({
   agent,
@@ -138,42 +135,10 @@ function AgentAvatarView({
   radius,
 }: AgentAvatarProps) {
   const { t: tr } = useTranslation();
-  const bot = useMemo(
-    () =>
-      botDoAgente({
-        name: agent.name ?? name,
-        handle: agent.handle,
-        role: agent.role,
-        builtin: agent.builtin,
-        id: agent.id ?? agent.color,
-        look:
-          agent.shape || agent.figure || agent.material
-            ? {
-                shape: agent.shape,
-                figure: agent.figure,
-                material: agent.material,
-                color: agent.color,
-                eyes: agent.eyes,
-                accessory: agent.accessory,
-              }
-            : null,
-      }),
-    [
-      agent.name,
-      name,
-      agent.handle,
-      agent.role,
-      agent.builtin,
-      agent.id,
-      agent.color,
-      agent.shape,
-      agent.figure,
-      agent.material,
-      agent.eyes,
-      agent.accessory,
-    ],
-  );
-  const spec = useMemo(() => kitFaceSpec(bot), [bot]);
+  const appearance =
+    agent.mascot || agent.mascotColor ? { mascot: agent.mascot, mascotColor: agent.mascotColor } : undefined;
+  const seed = agent.handle || agent.name || name || "";
+  const mascot = mascotOf(appearance, seed, agent.builtin === "right_hand");
   const estado = resolveBotState({ estado: estadoProp, bodyless, expression, mode });
   const photo = useMemo(() => photoSource(agent.photo ?? null, serverUrl(), appHeaders(lastCookie())), [agent.photo]);
   const [failed, setFailed] = useState(false);
@@ -193,7 +158,6 @@ function AgentAvatarView({
     ? tr(working ? "mobile.a11y.agentWorking" : "mobile.a11y.agent", { name })
     : tr("mobile.a11y.agentPlain");
   const inset = Math.round(size * PHOTO_INSET);
-  const seedKey = agent.id ?? agent.handle ?? agent.name ?? name ?? spec.nome;
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width: size, height: size }}>
@@ -234,22 +198,17 @@ function AgentAvatarView({
           ]}
         />
       ) : (
-        <BotVivoMobile
-          spec={spec}
-          estado={estado}
-          size={size}
-          seedKey={seedKey}
-          live={live}
-          material={bot.materialDoKit}
-        />
+        <View style={bodyless ? styles.dim : undefined}>
+          <Mascote forma={mascot.shape} cor={mascot.color} size={size} />
+        </View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ photo: { position: "absolute" } });
+const styles = StyleSheet.create({ photo: { position: "absolute" }, dim: { opacity: 0.4 } });
 
-/** An agent's face: its photo or its live avatar kit 0.3 bot (`AgentAvatarView`). */
+/** An agent's face: its photo or ContBot's felt mascot (`AgentAvatarView`). */
 export const AgentAvatar = memo(
   AgentAvatarView,
   (a, b) =>
@@ -269,6 +228,8 @@ export const AgentAvatar = memo(
     a.agent.builtin === b.agent.builtin &&
     a.agent.photo === b.agent.photo &&
     a.agent.photoMoods === b.agent.photoMoods &&
+    a.agent.mascot === b.agent.mascot &&
+    a.agent.mascotColor === b.agent.mascotColor &&
     a.agent.shape === b.agent.shape &&
     a.agent.figure === b.agent.figure &&
     a.agent.material === b.agent.material &&

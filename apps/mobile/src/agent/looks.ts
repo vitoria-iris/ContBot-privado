@@ -1,3 +1,4 @@
+import type { MascotShape } from "@dougbot/tokens/look";
 import type { AgentColorName, EyeStyle } from "@dougbot/ui/agent/engine";
 
 /** What the engine needs to draw an agent. */
@@ -18,6 +19,10 @@ export interface AgentLookInput {
   photo?: string | null;
   /** The photo animated in each state, a light GIF each (docs/adr/doug-0167-animated-agent-pictures.md). */
   photoMoods?: Partial<Record<"idle" | "working" | "waiting" | "sleeping", string>> | null;
+  /** ContBot's felt mascot form picked for this agent. */
+  mascot?: MascotShape;
+  /** ContBot's felt mascot color (`#rrggbb`) picked for this agent. */
+  mascotColor?: `#${string}`;
   /** The DougBot form picked for it: with one, the bot is drawn as picked (form, color, eyes, accessory). */
   shape?: string;
   /** A free figure of the kit picked for it, drawn instead of `shape`. */
@@ -44,6 +49,8 @@ export function rememberAgentLooks(list: Iterable<{ id: string } & AgentLookInpu
       ...(a.role ? { role: a.role } : {}),
       ...(a.builtin ? { builtin: a.builtin } : {}),
       ...(a.photo ? { photo: a.photo } : {}),
+      ...(a.mascot ? { mascot: a.mascot } : {}),
+      ...(a.mascotColor ? { mascotColor: a.mascotColor } : {}),
       ...(a.shape ? { shape: a.shape } : {}),
       ...(a.figure ? { figure: a.figure } : {}),
       ...(a.material ? { material: a.material } : {}),

@@ -1,6 +1,6 @@
 import { type DougArt, type DougFaceName, eyeShape, eyeStroke, faceSwap } from "@dougbot/ui/motion/doug-face";
-import { Canvas, Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
-import { memo, useEffect, useId, useMemo } from "react";
+import { Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
+import { memo, useEffect, useMemo } from "react";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -16,11 +16,10 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { SvgXml } from "react-native-svg";
 import { useLivePaused } from "@/agent/live";
-import { scopeSvgIds } from "../DougLogo";
-import { useReducedMotion, useTheme } from "../theme";
-import { type DougSurface, eyeInk, eyeSteps, headArt, logoFigure, logoGround, resolveDougDark } from "./doug-art";
+import { DougLogo } from "../DougLogo";
+import { useReducedMotion } from "../theme";
+import { type DougSurface, eyeSteps } from "./doug-art";
 import { useAppInFront, useLightMotion } from "./light";
 
 export type { DougSurface };
@@ -270,60 +269,36 @@ export function DougEyes({ eyes, ink }: { eyes: ReturnType<typeof useDougEyes>; 
 }
 
 /**
- * The Doug's face that moves (docs/adr/doug-0060-animations.md): the identity's own drawing, still, with his eyes drawn
- * over it by Skia from `@dougbot/ui/motion/doug-face`, every change on the UI thread (Reanimated drives Skia's values
- * directly: no render, no JS loop). Idle he blinks now and then; the faces are idle, looking left or right, happy,
- * thinking, sleeping, surprised and a wink. One component for the launch, empty states and his avatar (pull to refresh
- * draws his head and these eyes in its own masked canvas, `PullDoug`). Hidden from screen readers (the place around it
- * says what it means).
+ * ContBot's mark wherever the upstream drew the Doug's face (matching web's `packages/ui/src/components/DougFace.tsx`).
+ * Props stay compatible with every caller (`drive?.head` and `drive?.headOpacity` still drive its entrance/motion).
  */
 export const DougFace = memo(function DougFace({
   size,
-  art = "logo",
-  face = "idle",
-  alive = true,
+  art: _art = "logo",
+  face: _face = "idle",
+  alive: _alive = true,
   drive,
-  radius,
-  seed = 1,
-  surface = "auto",
+  radius: _radius,
+  seed: _seed = 1,
+  surface: _surface = "auto",
   style,
 }: DougFaceProps) {
-  const { scheme } = useTheme();
-  const dark = resolveDougDark(scheme, surface);
-  const logo = art === "logo";
-  // Each drawing's inner ids made its own: on the web every inline SVG shares one id space, and a screen kept under
-  // another (the stack) would lend its gradients and clips to this one, painting nothing (`scopeSvgIds`).
-  const scope = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const figure = useMemo(() => scopeSvgIds(logo ? logoFigure() : headArt(dark), `${scope}f`), [logo, dark, scope]);
-  const ground = useMemo(() => (logo ? scopeSvgIds(logoGround(), `${scope}g`) : null), [logo, scope]);
-  const ink = eyeInk(art, dark);
-  const eyes = useDougEyes({ art, size, face, alive, seed, ...(drive ? { drive } : {}) });
-  const { breath, dHead } = eyes;
+  const dHead = drive?.head;
   const dHeadOpacity = drive?.headOpacity;
   const headStyle = useAnimatedStyle(() => ({
     opacity: dHeadOpacity ? dHeadOpacity.value : 1,
-    transform: [{ translateY: size * ((dHead ? dHead.value : 0) + 0.012 * breath.value) }],
+    transform: [{ translateY: dHead ? size * dHead.value : 0 }],
   }));
 
   return (
     <View
-      style={[
-        { width: size, height: size },
-        logo ? { borderRadius: radius ?? Math.round(size * 0.28), overflow: "hidden" } : null,
-        style,
-      ]}
+      style={[{ width: size, height: size }, style]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
     >
-      {ground ? <SvgXml xml={ground} width={size} height={size} style={StyleSheet.absoluteFill} /> : null}
       <Animated.View style={[StyleSheet.absoluteFill, headStyle]}>
-        <View style={StyleSheet.absoluteFill} shouldRasterizeIOS renderToHardwareTextureAndroid>
-          <SvgXml xml={figure} width={size} height={size} />
-        </View>
-        <Canvas style={StyleSheet.absoluteFill}>
-          <DougEyes eyes={eyes} ink={ink} />
-        </Canvas>
+        <DougLogo size={size} />
       </Animated.View>
     </View>
   );

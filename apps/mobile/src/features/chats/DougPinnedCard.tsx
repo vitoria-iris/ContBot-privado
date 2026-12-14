@@ -1,9 +1,9 @@
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import Svg, { Circle, Defs, Mask, Pattern, RadialGradient, Rect, Stop, SvgXml } from "react-native-svg";
-import { iconSvg } from "@/brand/doug-icons.js";
+import Svg, { Circle, Defs, Mask, Pattern, RadialGradient, Rect, Stop } from "react-native-svg";
 import { Button, IconButton, Text, useTheme } from "@/ui";
+import { DougLogo } from "@/ui/DougLogo";
 
 /** This fork's own words, in Portuguese and English (any other language reads English). */
 const WORDS = {
@@ -132,15 +132,9 @@ export function DougPinnedCard({
   );
 }
 
-/** Doug's own app icon (the lime ground, him peeking from the corner), drawn once: no animation, nothing per frame. */
-const DOUG_ICON_XML = iconSvg({ ground: "day", color: "green", face: "normal", pose: "peek" });
-
+/** ContBot's official symbol for the pinned right-hand card. */
 export function DougIcon({ size = DOUG_FACE }: { size?: number }) {
-  return (
-    <View style={[styles.icon, { width: size, height: size, borderRadius: Math.round(size * 0.24) }]}>
-      <SvgXml xml={DOUG_ICON_XML} width={size} height={size} />
-    </View>
-  );
+  return <DougLogo size={size} />;
 }
 
 /**
@@ -186,7 +180,6 @@ const styles = StyleSheet.create({
   section: { marginHorizontal: 16, marginTop: 8, paddingTop: 8, paddingBottom: 8, paddingHorizontal: 4, gap: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   words: { flex: 1, minWidth: 0, gap: 2 },
-  icon: { overflow: "hidden" },
   name: { fontWeight: "700" },
   status: { fontWeight: "600" },
   // Two buttons 8 apart: Ver as decisões as wide as its words, Conversar takes the rest. With the largest text the

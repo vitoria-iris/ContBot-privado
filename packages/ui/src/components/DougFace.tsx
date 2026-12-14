@@ -42,7 +42,7 @@ export function DougFace({
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       <img
-        src="/contbot.svg"
+        src={size <= 32 ? "/favicon.svg" : "/contbot.svg"}
         alt=""
         draggable={false}
         decoding="async"

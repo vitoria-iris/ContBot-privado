@@ -6,7 +6,14 @@
 
 import { isFeminineName } from "@dougbot/client/lib/grammar";
 import { plainLine } from "@dougbot/client/lib/markdown";
-import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@dougbot/tokens/look";
+import {
+  AGENT_FIGURES,
+  AGENT_MATERIALS,
+  type AgentFigure,
+  type AgentMaterial,
+  isMascotShape,
+  type MascotShape,
+} from "@dougbot/tokens/look";
 import { type AgentColorName, isHexColor } from "@dougbot/ui/agent/engine";
 
 /** The preset colors; a custom "#rrggbb" ("Personalizar") is a color too. */
@@ -51,6 +58,10 @@ export interface AgentLook {
   photo?: string | null;
   /** The photo animated in each state (doug-0167): only beside a photo. */
   photoMoods?: Partial<Record<"idle" | "working" | "waiting" | "sleeping", string>>;
+  /** ContBot's felt mascot form picked for this agent. */
+  mascot?: MascotShape;
+  /** ContBot's felt mascot color (`#rrggbb`) picked for this agent. */
+  mascotColor?: `#${string}`;
   shape?: AgentShape;
   /** A free figure of the kit, drawn instead of `shape`. */
   figure?: AgentFigure;
@@ -84,6 +95,8 @@ export function agentLook(
   const raw = agent?.appearance;
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const accessory = pick(ALL_ACCESSORIES, o.accessory);
+  const mascot = isMascotShape(o.mascot) ? o.mascot : undefined;
+  const mascotColor = isHexColor(o.mascotColor) ? (o.mascotColor.toLowerCase() as `#${string}`) : undefined;
   const shape = pick(AGENT_SHAPES, o.shape);
   const figure = pick(AGENT_FIGURES, o.figure);
   const material = pick(AGENT_MATERIALS, o.material);
@@ -106,6 +119,8 @@ export function agentLook(
     ...(builtin ? { builtin } : {}),
     ...(photo ? { photo } : {}),
     ...(moods ? { photoMoods: moods } : {}),
+    ...(mascot ? { mascot } : {}),
+    ...(mascotColor ? { mascotColor } : {}),
     ...(shape ? { shape } : {}),
     ...(figure ? { figure } : {}),
     ...(material ? { material } : {}),
