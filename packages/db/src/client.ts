@@ -2788,6 +2788,10 @@ export const EXTRA_COLUMNS = [
     ('pentagono', '#24303c', '#3d4c5c')
   ) AS d("shape", "old", "new")
   WHERE a."appearance" ->> 'mascot' = d."shape" AND lower(a."appearance" ->> 'mascotColor') = d."old"`,
+  // Partial/composite indexes for high-frequency relay polling and per-conversation usage queries (avoids full scans on PGlite).
+  `CREATE INDEX IF NOT EXISTS "phone_calls_relay_active_index" ON "phone_calls" ("created_at") WHERE "relay_event_seq" IS NOT NULL AND "ended_at" IS NULL`,
+  `CREATE INDEX IF NOT EXISTS "person_phones_verify_relay_index" ON "person_phones" ("user_id") WHERE "verify_relay_id" IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_created_index" ON "agent_runs" ("org_id", "channel_id", "created_at")`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

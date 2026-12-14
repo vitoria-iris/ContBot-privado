@@ -302,4 +302,10 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
     expect(first).toContain("void main.openAtStart(page)");
     expect(first).not.toMatch(/\bawait\b/);
   });
+
+  test("macOS disables App Nap, guards active runners with powerSaveBlocker, and waits on bootout locks", () => {
+    expect(readSrc("electron-builder.yml")).toContain("NSAppSleepDisabled: true");
+    expect(readSrc("electron/main/index.ts")).toContain('powerSaveBlocker.start("prevent-app-suspension")');
+    expect(readSrc("electron/main/runners.ts")).toContain("waitForReleasedLocks(");
+  });
 });
