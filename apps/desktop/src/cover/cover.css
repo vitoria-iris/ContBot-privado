@@ -1,17 +1,20 @@
 /*
- * The main window's cover (electron/main/cover.ts, ADR 0036) and its opening (docs/adr/doug-0055-redesign-vidro.md): the stage,
- * near black (ice in light), with the official logo's green glass tile and the name under it. launch.ts moves it;
- * main.ts writes each frame's values here as custom properties, so only transform and opacity change.
+ * The main window's cover (electron/main/cover.ts, ADR 0036) and its opening (mascots.ts,
+ * design/mascotes/especificacao-splash-opcoes-v1.md): the ContBot ground, the ten mascots drawn on the canvas, and the
+ * cover's words under them. mascots.ts writes each frame's values here as custom properties (`--l-stage`, `--l-name`,
+ * `--l-scale`), so only opacity and transform change.
  */
 .cover {
-  --tile: 112px;
-  --stage: #0a0a0a;
-  --ink: #f2f3ef;
-  --ink-2: rgba(242, 243, 239, 0.6);
+  /* The ContBot design system: dark ground and ink, its muted ink, the action color and the border. */
+  --stage: #1a1f24;
+  --ink: #e6eaee;
+  --ink-2: #98a6ae;
+  --accent: #159a93;
+  --on-accent: #0f1417;
+  --border: #2a333b;
+  --mascot-shade: rgba(0, 0, 0, 0.42);
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
   overflow: hidden;
   background: transparent;
   color: var(--ink);
@@ -25,18 +28,26 @@
   -webkit-user-select: none;
   cursor: default;
 }
-/* Light: the person's own choice in DougBot (`data-theme`, set by cover.ts from what the site last painted with), else
+/* Light: the person's own choice in ContBot (`data-theme`, set by cover.ts from what the site last painted with), else
    the system's. */
 :root[data-theme="light"] .cover {
-  --stage: #f4f6f2;
-  --ink: #0d0e0c;
-  --ink-2: rgba(13, 14, 12, 0.6);
+  --stage: #ffffff;
+  --ink: #0b3b3c;
+  --ink-2: #52686a;
+  --accent: #0e7c7b;
+  --on-accent: #ffffff;
+  --border: #e6eaeb;
+  --mascot-shade: rgba(11, 59, 60, 0.16);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) .cover {
-    --stage: #f4f6f2;
-    --ink: #0d0e0c;
-    --ink-2: rgba(13, 14, 12, 0.6);
+    --stage: #ffffff;
+    --ink: #0b3b3c;
+    --ink-2: #52686a;
+    --accent: #0e7c7b;
+    --on-accent: #ffffff;
+    --border: #e6eaeb;
+    --mascot-shade: rgba(11, 59, 60, 0.16);
   }
 }
 .cover__stage {
@@ -46,87 +57,36 @@
   opacity: var(--l-stage, 1);
   will-change: opacity;
 }
+/* The mascots (mascots.ts): as large as the window, under the words, never in the way of a click or a drag. */
+.cover__mascots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+/* The words start just under the daily row's floor (mascots.ts `dailyFloor`, the window's middle + 8 px); on the brand
+   opening the name's middle is the window's (`brandWordY`), the rainbow landing over it. */
 .cover__in {
-  position: relative;
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 16px;
+  right: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   text-align: center;
   pointer-events: none;
-  /* The tile's middle at the window's: the room the words take under it (gap, name, gap, the line's 20) above it. */
-  margin-top: 94px;
 }
-/* The Doug walking into his tile (@dougbot/ui motion/doug-stage.ts): the SVG is the tile's size with its overflow
-   visible, so he walks and jumps around it; the lime glow and the light on the floor under him are drawn here. */
-.cover__doug {
-  display: block;
-  width: var(--tile);
-  height: var(--tile);
-  overflow: visible;
-  will-change: transform, opacity;
+.cover[data-intro="brand"] .cover__in {
+  top: calc(50% - 21px);
 }
-.cover .db-stage__glow,
-.cover .db-stage__floor {
-  fill: #9cfa05;
-}
-:root[data-theme="light"] .cover .db-stage__floor {
-  fill: #5e9603;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .cover .db-stage__floor {
-    fill: #5e9603;
-  }
-}
-/* Asleep while the server can't be reached (docs/adr/doug-0060-animations.md, addendum 2026-11-30): three lime "z"s rise
-   from his tile's top corner in turn and fade. Transform and opacity only; none with less motion asked for. */
-.cover__nap {
-  position: relative;
-}
-.cover__z {
-  position: absolute;
-  left: 86%;
-  top: 4%;
-  font-family: "Manrope Variable", "Inter Variable", sans-serif;
-  font-weight: 800;
-  font-size: 15px;
-  line-height: 1;
-  color: #9cfa05;
-  opacity: 0;
-}
-.cover[data-asleep] .cover__z {
-  animation: cover-z 1.4s linear infinite;
-}
-.cover[data-asleep] .cover__z:nth-child(3) {
-  animation-delay: 0.47s;
-}
-.cover[data-asleep] .cover__z:nth-child(4) {
-  animation-delay: 0.93s;
-}
-@keyframes cover-z {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.8);
-  }
-  50% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(30px, -46px) scale(1.5);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover[data-asleep] .cover__z {
-    animation: none;
-  }
-}
-:root[data-theme="light"] .cover__z {
-  color: #5e9603;
-}
-/* The name: Manrope, "Doug" 800 and "Bot" 500, as the signature. */
+/* The name, on the brand opening only: Manrope, "Cont" 800 and "Bot" 500, as the signature. */
 .cover__word {
-  margin: 4px 0 0;
+  display: none;
+  margin: 0;
   font-family: "Manrope Variable", "Inter Variable", sans-serif;
   font-weight: 500;
   font-size: 34px;
@@ -134,6 +94,10 @@
   letter-spacing: -0.035em;
   color: var(--ink);
   opacity: var(--l-name, 0);
+  transform: scale(var(--l-scale, 1));
+}
+.cover[data-intro="brand"] .cover__word {
+  display: block;
 }
 .cover__word b {
   font-weight: 800;
@@ -143,8 +107,12 @@
   min-height: 20px;
   max-width: 46ch;
   color: var(--ink-2);
-  /* Said at any moment (a server starting, out of reach): it does not wait for the name, it goes with the stage. */
+  /* Said at any moment (a server starting, out of reach): it goes with the stage. */
   opacity: var(--l-stage, 1);
+}
+/* While the mascots are still falling, what the cover says waits: they settle first, then the words show. */
+.cover[data-entering] :is(.cover__line, .cover__to, .cover__time, .cover__acts) {
+  visibility: hidden;
 }
 /* A workspace switch (the site's words, cover.ts `note`): "Switching workspace…" in the ink, where to under it, and no
    name. */
@@ -175,9 +143,11 @@
   display: none;
 }
 /* The cover's buttons ("Start it", "Copy details", "Use another server", …): the only things on it that click. The
-   first is the main one, in the brand's lime; the rest are clear glass pills. */
+   first is the main one, in the action color; the rest are outlined. */
 .cover__acts {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   pointer-events: auto;
 }
@@ -186,42 +156,22 @@
 }
 .cover__acts button {
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   height: 36px;
   padding: 0 16px;
-  border: 0;
+  border: 1px solid var(--accent);
   border-radius: 999px;
   cursor: pointer;
-  color: #0a0a0a;
-  background: linear-gradient(135deg, #e2ff8f, #c5ff52 35%, #9cfa05 70%, #84e407);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 10px 24px -10px rgba(156, 250, 5, 0.6);
+  color: var(--on-accent);
+  background: var(--accent);
 }
 .cover__acts button + button {
   color: var(--ink);
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-@media (prefers-color-scheme: light) {
-  .cover__acts button + button {
-    background: linear-gradient(
-      160deg,
-      rgba(255, 255, 255, 0.8),
-      rgba(255, 255, 255, 0.3) 55%,
-      rgba(255, 255, 255, 0.55)
-    );
-    box-shadow:
-      inset 0 1.5px 0 #fff,
-      0 0 0 0.5px rgba(13, 14, 12, 0.12),
-      0 8px 16px -10px rgba(13, 14, 12, 0.3);
-  }
+  background: transparent;
+  border-color: var(--border);
 }
 .cover__acts button:focus-visible {
-  outline: 2px solid #c5ff52;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

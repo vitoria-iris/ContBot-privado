@@ -6,12 +6,15 @@ import {
   arrived,
   backdrop,
   ground,
+  INTRO_FILE,
+  introFor,
   liftedLine,
   PAGE_LOOK_SCRIPT,
   pageLook,
   rememberTheme,
   savedTheme,
   siteLoaded,
+  stageGround,
   themeScript,
   unpaintedOnGpu,
   windowDetails,
@@ -232,7 +235,7 @@ test("the cover and the window's ground follow the person's own theme, then the 
   expect(mainWindow).toContain('cover.savedTheme() ? cover.savedTheme() === "dark" : nativeTheme.shouldUseDarkColors');
   expect(mainWindow).toContain("cover.savedTheme() !== null");
   expect(cover).toContain(
-    'transparent && process.platform !== "win32" ? "#00000000" : ground(nativeTheme.shouldUseDarkColors)',
+    'transparent && process.platform !== "win32" ? "#00000000" : stageGround(nativeTheme.shouldUseDarkColors)',
   );
   expect(cover).toContain("setBackdrop(made, false)");
   expect(cover).toContain("setBackdrop(closing, true)");
@@ -340,5 +343,59 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
       'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"))',
     );
     expect(main).not.toMatch(/__dougbotElectron|__TAURI_INTERNALS__|@tauri-apps/);
+  });
+});
+
+describe("the mascots' opening on the cover", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "cover-intro-"));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  test("the brand opening plays once per version (an install, an update), the daily one every other time", () => {
+    expect(introFor("1.0.1", dir)).toBe("brand");
+    expect(readFileSync(join(dir, INTRO_FILE), "utf8")).toBe("1.0.1");
+    expect(introFor("1.0.1", dir)).toBe("daily");
+    expect(introFor("1.0.1", dir)).toBe("daily");
+    // Updated: the brand opening once more.
+    expect(introFor("1.0.2", dir)).toBe("brand");
+    expect(introFor("1.0.2", dir)).toBe("daily");
+    // A folder that can't keep the marker never plays the long one at every opening.
+    const file = join(dir, "not-a-folder");
+    writeFileSync(file, "");
+    expect(introFor("1.0.2", join(file, "inside"))).toBe("daily");
+  });
+
+  test("the cover's ground is ContBot's, by the person's theme, else the system's", () => {
+    expect(stageGround(true, dir)).toBe("#1a1f24");
+    expect(stageGround(false, dir)).toBe("#ffffff");
+    rememberTheme("light", dir);
+    expect(stageGround(true, dir)).toBe("#ffffff");
+    rememberTheme("dark", dir);
+    expect(stageGround(false, dir)).toBe("#1a1f24");
+    const page = read(join(import.meta.dir, "../cover.html"));
+    expect(page).toContain("background: #1a1f24;");
+    expect(page).toContain("background: #ffffff;");
+    expect(page).not.toContain("#0a0a0a");
+    const css = read(join(COVER, "cover.css"));
+    for (const color of ["#1a1f24", "#ffffff", "#0b3b3c", "#e6eaee"]) expect(css).toContain(color);
+    expect(css).not.toMatch(/#0a0a0a|#9cfa05|DougBot ground/i);
+    expect(read(join(MAIN, "cover.ts"))).not.toContain("DougBot ground");
+  });
+
+  test("the shell tells the page which opening, as data, when the window shows; the page waits to say anything", () => {
+    const main = read(join(MAIN, "cover.ts"));
+    expect(main).toContain('JSON.stringify(this.shown.intro ?? "daily")');
+    expect(main).toContain("window.__coverStart?.(");
+    expect(main).toContain("const timing = introTiming(intro, lessMotion());");
+    expect(main).toContain("shown.since = { at: Date.now(), min: timing.settleMs };");
+    const page = read(join(COVER, "main.ts"));
+    expect(page).not.toContain("doug-walk");
+    expect(page).toContain('stage?.play(intro === "brand" ? "brand" : "daily");');
+    // Its words (starting, out of reach, the buttons) wait while the mascots are falling.
+    expect(read(join(COVER, "cover.css"))).toContain(
+      ".cover[data-entering] :is(.cover__line, .cover__to, .cover__time, .cover__acts) {\n  visibility: hidden;",
+    );
   });
 });
