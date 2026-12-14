@@ -3,14 +3,22 @@ import { editsAgent, managesAgent } from "@dougbot/client/lib/audience";
 import { AGENT_HANDLE, cleanHandle, handleProblemText, takenHandles } from "@dougbot/client/lib/new-agent";
 import { can } from "@dougbot/client/lib/permissions";
 import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { colorKey, gradientOf, isHexColor, rgbOf } from "@dougbot/ui/agent/engine";
-import { lookDoBot } from "@dougbot/ui/brand/dougbot-time";
+import {
+  MASCOT_DEFAULT_COLORS,
+  MASCOT_NAMES,
+  MASCOT_PALETTE,
+  MASCOT_SHAPES,
+  type MascotShape,
+  mascotOf,
+} from "@dougbot/tokens/look";
+import { isHexColor, rgbOf } from "@dougbot/ui/agent/engine";
 import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { usePreventRemove } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionSheetIOS, Alert, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Mascote } from "@/agent/Mascote";
 import { useOrg } from "@/providers/org";
 import {
   AgentAvatar,
@@ -32,19 +40,7 @@ import { router } from "@/ui/navigation";
 import { filePart } from "../review/media";
 import { SettingsPage } from "../settings/parts";
 import { useColors, useDirectory, useErrorToast, useMeId, useOrgId } from "../shared/hooks";
-import {
-  AGENT_COLORS,
-  AGENT_EYES,
-  AGENT_FIGURES,
-  AGENT_MATERIALS,
-  AGENT_SHAPES,
-  type AgentAccessory,
-  type AgentColor,
-  type AgentEyes,
-  type AgentShape,
-  ALL_ACCESSORIES,
-  agentLook,
-} from "../shared/logic";
+import { agentLook } from "../shared/logic";
 import { goBack, successHaptic, tapHaptic } from "../shared/parts";
 import { type FullLook, fullLook } from "./edit";
 
@@ -57,7 +53,7 @@ export const openAgentLook = (agentId: string) =>
 
 /**
  * Native editor for an agent's look, photo, and identity: live avatar preview, real photo upload/remove,
- * color/shape/eyes/accessory pickers, and editable name, @handle, and role.
+ * the mascot's form and color, and editable name, @handle, and role.
  */
 export function AgentLookScreen({ agentId }: { agentId: string }) {
   const { t } = useTranslation();
@@ -94,17 +90,6 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
   const update = useUpdateAgent(orgId, agent.id);
 
   const initialLook = useMemo(() => fullLook(agent.appearance), [agent.appearance]);
-  const fallbackShape = useMemo<AgentShape>(
-    () =>
-      initialLook.shape ??
-      lookDoBot({
-        name: agent.name,
-        handle: agent.handle,
-        role: agent.role,
-        builtin: agent.builtin,
-      }).shape,
-    [agent.builtin, agent.handle, agent.name, agent.role, initialLook.shape],
-  );
 
   const [name, setName] = useState(agent.name);
   const [handle, setHandle] = useState(agent.handle);
@@ -125,13 +110,7 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
   const handleChanged = canEditLook && handle !== agent.handle;
   const roleChanged = !rightHand && role.trim() !== (agent.role ?? "").trim();
   const lookChanged =
-    canEditLook &&
-    (look.color !== initialLook.color ||
-      look.eyes !== initialLook.eyes ||
-      look.accessory !== initialLook.accessory ||
-      look.shape !== initialLook.shape ||
-      look.figure !== initialLook.figure ||
-      look.material !== initialLook.material);
+    canEditLook && (look.mascot !== initialLook.mascot || look.mascotColor !== initialLook.mascotColor);
 
   const changed = nameChanged || handleChanged || roleChanged || lookChanged;
   const valid = (!canEditLook || (name.trim().length > 0 && handleOk)) && !update.isPending;
@@ -146,13 +125,7 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
 
   const pickLook = (patch: Partial<FullLook>) => {
     tapHaptic();
-    // A material alone keeps the bot the agent is (a team's bot stays that bot); any other part picks its form too.
-    const materialOnly = Object.keys(patch).every((k) => k === "material");
-    setLook((prev) => ({
-      ...prev,
-      ...(materialOnly ? {} : { shape: prev.shape ?? fallbackShape }),
-      ...patch,
-    }));
+    setLook((prev) => ({ ...prev, ...patch }));
   };
 
   const currentPhoto = photoPreview !== undefined ? photoPreview : (agent.photo ?? null);
@@ -272,22 +245,8 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
     });
   };
 
-  const previewAgent = useMemo(
-    () => ({
-      ...agentLook(agent),
-      color: look.color,
-      eyes: look.eyes,
-      ...(look.accessory !== "none" ? { accessory: look.accessory } : { accessory: undefined }),
-      ...(look.shape ? { shape: look.shape } : {}),
-      ...(look.figure ? { figure: look.figure } : { figure: undefined }),
-      ...(look.material ? { material: look.material } : {}),
-      name: name.trim() || agent.name,
-      handle: handle || agent.handle,
-      ...(role.trim() ? { role: role.trim() } : {}),
-      photo: currentPhoto,
-    }),
-    [agent, currentPhoto, handle, look, name, role],
-  );
+  const seed = agent.handle || agent.name;
+  const mascot = mascotOf(look, seed, rightHand);
 
   return (
     <SettingsPage
@@ -297,7 +256,15 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
       action={{ label: t("common.save"), onPress: save, disabled: !changed || !valid }}
     >
       <View style={styles.previewBox}>
-        <AgentAvatar agent={previewAgent} size={96} name={name.trim() || agent.name} />
+        {currentPhoto ? (
+          <AgentAvatar
+            agent={{ ...agentLook(agent), photo: currentPhoto }}
+            size={96}
+            name={name.trim() || agent.name}
+          />
+        ) : (
+          <Mascote forma={mascot.shape} cor={mascot.color} size={96} />
+        )}
         {canEditLook ? (
           <View style={styles.photoActions}>
             <Button
@@ -396,13 +363,7 @@ function AgentLookForm({ agent, rightHand, canEditLook }: { agent: Agent; rightH
       ) : null}
 
       {canEditLook ? (
-        <LookPickers
-          look={look}
-          fallbackShape={fallbackShape}
-          disabled={update.isPending}
-          allowCustomHex
-          onPick={pickLook}
-        />
+        <LookPickers look={look} seed={seed} rightHand={rightHand} disabled={update.isPending} onPick={pickLook} />
       ) : null}
     </SettingsPage>
   );
@@ -419,116 +380,106 @@ function swatchInk(hex: string): string {
   return lum > 0.35 ? "#111111" : "#ffffff";
 }
 
+/** The form row holds at most this many forms. */
+const MAX_FORMS = 10;
+
 /**
- * Shared native look pickers (color presets + optional custom hex, shape, eyes, accessory) used by
- * `AgentLookScreen` and `AgentNewScreen`.
+ * The look as the web's "Mudar visual" has it (ContBot: the agent is its felt mascot): every form once, the rainbow
+ * included for any agent, each in its own color and the picked one in the agent's; then the color, from the design
+ * system's nine and a custom hex. Shared by `AgentLookScreen` and `AgentNewScreen`.
  */
 export function LookPickers({
   look,
-  fallbackShape,
+  seed,
+  rightHand = false,
   disabled = false,
-  allowCustomHex = false,
   onPick,
 }: {
   look: FullLook;
-  fallbackShape: AgentShape;
+  /** Who it is, for the default form until one is saved (its handle, else its name). */
+  seed: string;
+  rightHand?: boolean;
   disabled?: boolean;
-  allowCustomHex?: boolean;
   onPick: (patch: Partial<FullLook>) => void;
 }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
-  const activeShape = look.shape ?? fallbackShape;
-  const isCustom = isHexColor(look.color);
+  const { shape, color } = mascotOf(look, seed, rightHand);
+  const isCustom = !(MASCOT_PALETTE as readonly string[]).includes(color);
   const [customOpen, setCustomOpen] = useState(isCustom);
-  const [hexDraft, setHexDraft] = useState<string>(isCustom ? look.color : "#");
+  const [hexDraft, setHexDraft] = useState<string>(color);
+
+  const pick = (next: { mascot?: MascotShape; mascotColor?: string }) =>
+    onPick({
+      mascot: next.mascot ?? shape,
+      mascotColor: (next.mascotColor ?? color).toLowerCase() as `#${string}`,
+    });
+  // A new form takes its own color, unless a color other than the old form's was picked.
+  const pickForm = (form: MascotShape) =>
+    pick({ mascot: form, mascotColor: color === MASCOT_DEFAULT_COLORS[shape] ? MASCOT_DEFAULT_COLORS[form] : color });
 
   const handleHexChange = (raw: string) => {
-    const cleaned = raw.startsWith("#")
-      ? `#${raw
-          .slice(1)
-          .replace(/[^0-9a-fA-F]/g, "")
-          .slice(0, 6)}`
-      : `#${raw.replace(/[^0-9a-fA-F]/g, "").slice(0, 6)}`;
+    const cleaned = `#${raw
+      .replace(/^#/, "")
+      .replace(/[^0-9a-fA-F]/g, "")
+      .slice(0, 6)}`;
     setHexDraft(cleaned);
-    if (isHexColor(cleaned)) onPick({ color: cleaned.toLowerCase() as AgentColor });
+    if (isHexColor(cleaned)) pick({ mascotColor: cleaned });
   };
 
-  // What every tile draws besides the part it offers: the form or figure picked, the color, the eyes.
-  const drawn = {
-    color: look.color,
-    eyes: look.eyes,
-    shape: activeShape,
-    ...(look.figure ? { figure: look.figure } : {}),
-  };
-  const nowMaterial = look.material ?? "vidro";
   return (
     <>
-      <GroupedHeader>{t("look.material")}</GroupedHeader>
+      <GroupedHeader>{t("look.shape")}</GroupedHeader>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.choiceRow}
         accessibilityRole="radiogroup"
-        accessibilityLabel={t("look.material")}
+        accessibilityLabel={t("look.shape")}
       >
-        {AGENT_MATERIALS.map((material) => {
-          const selected = nowMaterial === material;
+        {MASCOT_SHAPES.slice(0, MAX_FORMS).map((form) => {
+          const selected = form === shape;
           return (
             <PressScale
-              key={material}
+              key={form}
               to={0.95}
               disabled={disabled}
               accessibilityRole="radio"
-              accessibilityLabel={t(`look.materials.${material}`)}
+              accessibilityLabel={MASCOT_NAMES[form]}
               accessibilityState={{ checked: selected }}
-              onPress={() => onPick({ material })}
-              style={[
-                styles.choiceTile,
-                {
-                  backgroundColor: c.raised,
-                  borderColor: selected ? c.ink : c.line,
-                },
-              ]}
+              onPress={() => pickForm(form)}
+              style={[styles.choiceTile, { backgroundColor: c.raised, borderColor: selected ? c.ink : c.line }]}
               contentStyle={styles.choiceTileInner}
             >
-              <AgentAvatar
-                agent={{
-                  ...drawn,
-                  ...(look.accessory !== "none" ? { accessory: look.accessory } : {}),
-                  material,
-                }}
-                size={44}
-              />
+              <Mascote forma={form} cor={selected ? color : MASCOT_DEFAULT_COLORS[form]} size={44} />
               <Text variant="footnote" tone={selected ? "ink" : "muted"} numberOfLines={1}>
-                {t(`look.materials.${material}`)}
+                {MASCOT_NAMES[form]}
               </Text>
             </PressScale>
           );
         })}
       </ScrollView>
 
-      <GroupedHeader>{`${t("look.color")} · ${t(`look.colors.${colorKey(look.color)}`)}`}</GroupedHeader>
+      <GroupedHeader>{t("look.color")}</GroupedHeader>
       <View
         style={[styles.card, { backgroundColor: c.raised, borderColor: c.line }]}
         accessibilityRole="radiogroup"
         accessibilityLabel={t("look.color")}
       >
         <View style={styles.swatchGrid}>
-          {AGENT_COLORS.map((color) => {
-            const [, swatch] = gradientOf(color);
-            const selected = look.color === color;
+          {MASCOT_PALETTE.map((swatch) => {
+            const selected = color === swatch;
             return (
               <PressScale
-                key={color}
+                key={swatch}
                 to={0.92}
                 disabled={disabled}
                 accessibilityRole="radio"
-                accessibilityLabel={t(`look.colors.${color}`)}
+                accessibilityLabel={swatch}
                 accessibilityState={{ checked: selected }}
                 onPress={() => {
                   setCustomOpen(false);
-                  onPick({ color });
+                  pick({ mascotColor: swatch });
                 }}
                 style={[styles.swatchRing, { borderColor: selected ? c.ink : "transparent" }]}
                 contentStyle={styles.centered}
@@ -539,35 +490,26 @@ export function LookPickers({
               </PressScale>
             );
           })}
-          {allowCustomHex ? (
-            <PressScale
-              to={0.92}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityLabel={t("look.customColor")}
-              accessibilityState={{ checked: isCustom }}
-              onPress={() => {
-                tapHaptic();
-                setCustomOpen((open) => !open);
-                if (!hexDraft || hexDraft === "#") {
-                  setHexDraft(isCustom ? look.color : gradientOf(look.color)[1]);
-                }
-              }}
-              style={[styles.swatchRing, { borderColor: isCustom || customOpen ? c.ink : "transparent" }]}
-              contentStyle={styles.centered}
-            >
-              {(() => {
-                const customSwatch = isCustom ? gradientOf(look.color)[1] : null;
-                return (
-                  <View style={[styles.swatchDot, { backgroundColor: customSwatch ?? c.sunken }]}>
-                    <Icon name="pen" size={15} color={customSwatch ? swatchInk(customSwatch) : c.ink2} />
-                  </View>
-                );
-              })()}
-            </PressScale>
-          ) : null}
+          <PressScale
+            to={0.92}
+            disabled={disabled}
+            accessibilityRole="radio"
+            accessibilityLabel={t("look.customColor")}
+            accessibilityState={{ checked: isCustom }}
+            onPress={() => {
+              tapHaptic();
+              setCustomOpen((open) => !open);
+              setHexDraft(color);
+            }}
+            style={[styles.swatchRing, { borderColor: isCustom || customOpen ? c.ink : "transparent" }]}
+            contentStyle={styles.centered}
+          >
+            <View style={[styles.swatchDot, { backgroundColor: isCustom ? color : c.sunken }]}>
+              <Icon name="pen" size={15} color={isCustom ? swatchInk(color) : c.ink2} />
+            </View>
+          </PressScale>
         </View>
-        {allowCustomHex && (customOpen || isCustom) ? (
+        {customOpen || isCustom ? (
           <View style={[styles.hexRow, { borderTopColor: c.line }]}>
             <Text variant="footnote" tone="muted">
               {t("look.hex")}
@@ -588,170 +530,6 @@ export function LookPickers({
           </View>
         ) : null}
       </View>
-
-      <GroupedHeader>{t("look.shape")}</GroupedHeader>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.choiceRow}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t("look.shape")}
-      >
-        {AGENT_SHAPES.map((shape) => {
-          const selected = !look.figure && activeShape === shape;
-          return (
-            <PressScale
-              key={shape}
-              to={0.95}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`look.shapes.${shape}`)}
-              accessibilityState={{ checked: selected }}
-              onPress={() => onPick({ shape, figure: undefined })}
-              style={[
-                styles.choiceTile,
-                {
-                  backgroundColor: c.raised,
-                  borderColor: selected ? c.ink : c.line,
-                },
-              ]}
-              contentStyle={styles.choiceTileInner}
-            >
-              <AgentAvatar
-                agent={{
-                  color: look.color,
-                  eyes: look.eyes,
-                  ...(look.accessory !== "none" ? { accessory: look.accessory } : {}),
-                  shape,
-                }}
-                size={44}
-                live={false}
-              />
-              <Text variant="footnote" tone={selected ? "ink" : "muted"} numberOfLines={1}>
-                {t(`look.shapes.${shape}`)}
-              </Text>
-            </PressScale>
-          );
-        })}
-        {AGENT_FIGURES.map((figure) => {
-          const selected = look.figure === figure;
-          return (
-            <PressScale
-              key={figure}
-              to={0.95}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`look.figures.${figure}`)}
-              accessibilityState={{ checked: selected }}
-              // Older apps draw a look by its `shape` alone: the bare form keeps them on its color and eyes.
-              onPress={() => onPick({ shape: "squircle", figure })}
-              style={[
-                styles.choiceTile,
-                {
-                  backgroundColor: c.raised,
-                  borderColor: selected ? c.ink : c.line,
-                },
-              ]}
-              contentStyle={styles.choiceTileInner}
-            >
-              <AgentAvatar
-                agent={{
-                  color: look.color,
-                  eyes: look.eyes,
-                  ...(look.accessory !== "none" ? { accessory: look.accessory } : {}),
-                  shape: "squircle",
-                  figure,
-                }}
-                size={44}
-                live={false}
-              />
-              <Text variant="footnote" tone={selected ? "ink" : "muted"} numberOfLines={1}>
-                {t(`look.figures.${figure}`)}
-              </Text>
-            </PressScale>
-          );
-        })}
-      </ScrollView>
-
-      <GroupedHeader>{t("look.eyes")}</GroupedHeader>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.choiceRow}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t("look.eyes")}
-      >
-        {AGENT_EYES.map((eyes: AgentEyes) => {
-          const selected = look.eyes === eyes;
-          return (
-            <PressScale
-              key={eyes}
-              to={0.95}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`look.eyesNames.${eyes}`)}
-              accessibilityState={{ checked: selected }}
-              onPress={() => onPick({ eyes })}
-              style={[
-                styles.choiceTile,
-                {
-                  backgroundColor: c.raised,
-                  borderColor: selected ? c.ink : c.line,
-                },
-              ]}
-              contentStyle={styles.choiceTileInner}
-            >
-              <AgentAvatar agent={{ ...drawn, eyes }} size={44} live={false} />
-              <Text variant="footnote" tone={selected ? "ink" : "muted"} numberOfLines={1}>
-                {t(`look.eyesNames.${eyes}`)}
-              </Text>
-            </PressScale>
-          );
-        })}
-      </ScrollView>
-
-      <GroupedHeader>{t("look.accessory")}</GroupedHeader>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.choiceRow}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t("look.accessory")}
-      >
-        {ALL_ACCESSORIES.map((accessory: AgentAccessory) => {
-          const selected = look.accessory === accessory;
-          return (
-            <PressScale
-              key={accessory}
-              to={0.95}
-              disabled={disabled}
-              accessibilityRole="radio"
-              accessibilityLabel={t(`look.accessories.${accessory}`)}
-              accessibilityState={{ checked: selected }}
-              onPress={() => onPick({ accessory })}
-              style={[
-                styles.choiceTile,
-                {
-                  backgroundColor: c.raised,
-                  borderColor: selected ? c.ink : c.line,
-                },
-              ]}
-              contentStyle={styles.choiceTileInner}
-            >
-              {accessory === "none" ? (
-                <View style={[styles.noneStage, { backgroundColor: c.sunken }]}>
-                  <Icon name="x" size={20} color={c.muted} />
-                </View>
-              ) : (
-                <AgentAvatar agent={{ ...drawn, accessory }} size={44} live={false} />
-              )}
-              <Text variant="footnote" tone={selected ? "ink" : "muted"} numberOfLines={1}>
-                {t(`look.accessories.${accessory}`)}
-              </Text>
-            </PressScale>
-          );
-        })}
-      </ScrollView>
     </>
   );
 }
@@ -800,12 +578,5 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 6,
     gap: 6,
-  },
-  noneStage: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });

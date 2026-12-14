@@ -12,6 +12,7 @@ import { cx } from "../cx";
 
 export {
   MASCOT_DEFAULT_COLORS,
+  MASCOT_NAMES,
   MASCOT_PALETTE,
   MASCOT_SHAPES,
   type MascotShape,
@@ -50,17 +51,6 @@ export const MASCOT_BASE = "/mascotes";
 
 /** Below this, the form's own small picture (`{forma}-mini.png`) when its color is the default. */
 const MINI_BELOW = 32;
-
-/** The forms' names as people read them (the picker's labels). */
-export const MASCOT_NAMES: Record<MascotShape, string> = {
-  "arco-iris": "Arco-íris",
-  nuvem: "Nuvem",
-  gota: "Gota",
-  triangulo: "Triângulo",
-  hexagono: "Hexágono",
-  quadrado: "Quadrado",
-  pentagono: "Pentágono",
-};
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

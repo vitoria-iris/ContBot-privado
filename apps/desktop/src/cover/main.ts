@@ -1,7 +1,7 @@
 import { BRAND_NAME } from "@dougbot/i18n/brand";
 /**
- * The main window's cover (cover.ts): the DougBot ground with the Doug, over the server's page while it
- * loads, so the window is never blank. Rust shows it and hides it (the page says when it painted); this page
+ * The main window's cover (cover.ts): the ContBot ground with the mascots' opening (mascots.ts), over the server's page
+ * while it loads, so the window is never blank. Rust shows it and hides it (the page says when it painted); this page
  * only tells, while it shows, whether the server open now can be reached ("No internet connection…" or
  * "Can't reach {{host}}…"), and when it is back it asks to load the page again. Over the server here it says
  * that one's state instead (starting, updating, stopped, not starting, or Tailscale not connected), with the
@@ -13,7 +13,6 @@ import { CLOUD_SERVER, isTailnet, serverHost } from "@dougbot/client/lib/server"
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./cover.css";
-import { openingFrame, switchFrame, type WalkFrame, waitingFrame } from "@dougbot/ui/motion/doug-walk";
 import {
   coverHere,
   coverTailnet,
@@ -29,6 +28,7 @@ import { SITE_URL } from "../control/version";
 import type { DesktopTranslations } from "../i18n/keys.en";
 import { systemLocale } from "../i18n/locale";
 import { elapsedClock, fillIn } from "../ui/time";
+import { createStage } from "./mascots";
 import { stuckAction } from "./stuck";
 
 /** How long the cover waits before it asks whether the site can be reached, and how often after. */
@@ -69,7 +69,7 @@ const acts = document.querySelector<HTMLElement>(".cover__acts");
 document.documentElement.lang = systemLocale();
 
 let shownAt = performance.now();
-/** The site couldn't be reached: the sky calms down and the agent closes its eyes. */
+/** The site couldn't be reached: the cover says why and the mascots stay where they settled. */
 let unreachable = false;
 /** The server here wasn't up: once it answers, the page loads again. */
 let hereWaiting = false;
@@ -87,49 +87,29 @@ function sayAside(text: string) {
   tick();
 }
 
-/** Motion the person asked the system to keep down: nothing moves, the logo fades in and out. */
+/** Motion the person asked the system to keep down: a still composition and a short fade (mascots.ts). */
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** The showing's clock: when it started, when the page painted, and what it plays. */
-let playFrom = performance.now();
-let exitAt: number | null = null;
+const canvas = document.querySelector<HTMLCanvasElement>(".cover__mascots");
+const stage = canvas && root ? createStage(canvas, root, reduced) : null;
+/** What this showing plays: the opening (cover.ts `revealed`), or a still row over a reload or a workspace switch. */
 let mode: "opening" | "again" | "switch" = "opening";
-let frameAsked = 0;
+let opened = false;
 
-/** One frame on the stage, and the words' and the ground's opacity as the cover's custom properties. */
-function paint(f: WalkFrame) {
-  root?.style.setProperty("--l-stage", f.stage.toFixed(3));
-  root?.style.setProperty("--l-name", f.words.toFixed(3));
-}
-
-/** The frame `ms` into this showing. */
-function frameAt(ms: number): WalkFrame {
-  const out = exitAt === null ? null : exitAt - playFrom;
-  // Asleep: his place, his eyes shut, nothing moving (until the server answers again or the page paints).
-  if (unreachable && out === null) return { ...waitingFrame(0), face: "sleeping", lookX: 0, lookY: 0, done: true };
-  if (mode === "switch") return switchFrame(ms, out, reduced());
-  return openingFrame(ms, out, reduced(), mode === "again");
-}
-
-/** Plays until it holds still (reduced motion, asleep, or the way out over), then stops asking for frames. */
-function play() {
-  cancelAnimationFrame(frameAsked);
-  const step = (now: number) => {
-    const f = frameAt(Math.max(0, now - playFrom));
-    paint(f);
-    if (!f.done) frameAsked = requestAnimationFrame(step);
-    else frameAsked = 0;
-  };
-  step(performance.now());
-}
-play();
-
-/** Restarts the opening animation from frame 0 at the exact moment the window becomes visible. */
-function startOpening() {
-  if (mode !== "opening" || exitAt !== null || unreachable) return;
+/**
+ * The opening, at the moment the window becomes visible (cover.ts `revealed`): "brand" on the first opening after an
+ * install or an update, "daily" on the others. The cover's words wait until the mascots have settled.
+ */
+function startOpening(intro?: unknown) {
+  if (mode !== "opening" || root?.hasAttribute("data-fading")) return;
+  opened = true;
+  clearTimeout(unasked);
   shownAt = performance.now();
-  playFrom = shownAt;
-  play();
+  stage?.play(intro === "brand" ? "brand" : "daily");
 }
+// Without the shell's word (a browser while designing), the everyday opening plays by itself.
+const unasked = setTimeout(() => {
+  if (!opened && mode === "opening") startOpening("daily");
+}, 1000);
 
 let checkTimer: ReturnType<typeof setInterval> | null = null;
 let tickTimer: ReturnType<typeof setInterval> | null = null;
@@ -150,9 +130,6 @@ function stopTimers() {
 
 function say(text: string) {
   if (line) line.textContent = text;
-  // Asleep while the server can't be reached: "z"s rise over his tile (cover.css).
-  root?.toggleAttribute("data-asleep", unreachable);
-  play();
 }
 
 /** The cover's buttons: label and what it does; the first is the main one. */
@@ -208,9 +185,9 @@ interface CoverNote {
  */
 function shown(note?: CoverNote | null) {
   shownAt = performance.now();
-  playFrom = shownAt;
-  exitAt = null;
   mode = note ? "switch" : "again";
+  clearTimeout(unasked);
+  stage?.still();
   unreachable = false;
   waitSince = null;
   stuckSteps = 0;
@@ -224,16 +201,16 @@ function shown(note?: CoverNote | null) {
   void check();
 }
 
-/** On its way out (cover.ts `hide`): the tile lifts and goes, the stage thins into the site. */
+/** On its way out (cover.ts `hide`): the opening's own way out, or a plain fade, the stage thinning into the site. */
 function fade() {
   root?.setAttribute("data-fading", "");
   stopTimers();
-  exitAt = performance.now();
-  play();
+  clearTimeout(unasked);
+  stage?.exit();
 }
 
 const w = window as {
-  __coverStart?: () => void;
+  __coverStart?: (intro?: unknown) => void;
   __coverShown?: (note?: CoverNote | null) => void;
   __coverFade?: () => void;
 };
