@@ -17447,6 +17447,7 @@ export const ptBRRest = {
       adminAskSelf: "Você mesmo pode fazer isso aqui.",
       accountMethodUnsupported:
         "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do DougBot nele, ou use uma chave de API.",
+      accountCliMissing: "O {{program}} ainda não está instalado no {{name}}. Instale nele para entrar.",
       offline: "{{name}} está fora do ar agora. Tente de novo quando ele voltar.",
       paused: "{{name}} está pausado: nada novo começa nele até ele ser retomado.",
       timeout: "O computador não respondeu a tempo. Tente de novo.",

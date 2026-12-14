@@ -2158,7 +2158,8 @@ export class AccountManager {
       this.settle(login, "failed", message);
       this.logins.delete(loginId);
       await this.drop(login);
-      throw new RunnerError("internal", message);
+      // A missing CLI has a code of its own, so the apps offer to install it instead of a generic failure.
+      throw new RunnerError(missing ? "not_installed" : "internal", message);
     }
     login.started = true;
     this.log(`account sign-in ${loginId.slice(0, 8)} (${kind}) started`);

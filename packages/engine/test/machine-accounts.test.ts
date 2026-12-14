@@ -45,6 +45,7 @@ import {
   listMachineAccounts,
   type MachineHub,
   MachineOfflineError,
+  MachineRequestError,
   type MachineStatus,
   NotFoundError,
   noteModelLimit,
@@ -755,6 +756,30 @@ test("a sign-in needs the computer online, a runner that knows accounts and a pr
   // The half-started sign-in is stopped on the computer, and its row goes.
   expect(bad.calls.map((c) => c.action)).toEqual(["begin", "cancel"]);
   expect(await accountRows(machineId)).toEqual([]);
+
+  // A CLI missing on the computer is said as such (`account.not_installed`), from a runner's own code or an older
+  // runner's fixed sentence; any other failure keeps its own code.
+  for (const thrown of [
+    new MachineRequestError("not_installed", "Codex is not installed on this computer."),
+    new MachineRequestError("internal", "Codex is not installed on this computer."),
+  ]) {
+    const missing = fakeHub(machineId, (req) => {
+      if (req.action === "begin") throw thrown;
+      return {};
+    });
+    const said = await beginAccountLogin(missing.deps, f.owner.id, f.org.id, machineId, "codex").catch((e) => e);
+    expect(said).toBeInstanceOf(ConflictError);
+    expect(said).toMatchObject({ code: "account.not_installed" });
+    expect(missing.calls.map((c) => c.action)).toEqual(["begin", "cancel"]);
+    expect(await accountRows(machineId)).toEqual([]);
+  }
+  const other = fakeHub(machineId, (req) => {
+    if (req.action === "begin") throw new MachineRequestError("internal", "Codex didn't show a sign-in link.");
+    return {};
+  });
+  const kept = await beginAccountLogin(other.deps, f.owner.id, f.org.id, machineId, "codex").catch((e) => e);
+  expect(kept).toBeInstanceOf(MachineRequestError);
+  expect(kept.code).toBe("internal");
 
   const codex = fakeHub(machineId, () => ({ url: "https://auth.openai.com/codex/device", userCode: "ABCD-1234" }));
   expect(await beginAccountLogin(codex.deps, f.owner.id, f.org.id, machineId, "codex")).toMatchObject({

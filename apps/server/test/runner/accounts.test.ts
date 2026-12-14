@@ -503,6 +503,8 @@ test.if(posix)("a CLI that prints no link, or isn't installed, fails the begin a
     (e: Error) => e,
   );
   expect(err2?.message).toContain("not installed");
+  // Its own code, so the apps offer to install the CLI instead of a generic failure.
+  expect((err2 as { code?: string } | null)?.code).toBe("not_installed");
   expect(existsSync(path.join(missing.root, "claude_code", LOGIN(6)))).toBe(false);
   // Behind the auth egress prefix too, which would otherwise start and exit 127.
   const prefixed = setup({
@@ -516,6 +518,9 @@ test.if(posix)("a CLI that prints no link, or isn't installed, fails the begin a
     (e: Error) => e,
   );
   expect(err3?.message).toContain("not installed");
+  expect((err3 as { code?: string } | null)?.code).toBe("not_installed");
+  // A CLI that is there but prints no link stays `internal`: installing it again wouldn't help.
+  expect((err as { code?: string } | null)?.code).toBe("internal");
 });
 
 test.if(posix)("a sign-in nobody finishes expires: the CLI is killed and the folder removed", async () => {

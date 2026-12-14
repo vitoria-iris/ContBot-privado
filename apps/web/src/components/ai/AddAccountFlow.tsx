@@ -1,11 +1,12 @@
 import type { AccountLoginStart, AccountLoginStatus, MachineAccount, MachineAccountKind } from "@dougbot/client";
-import { keys, useAccountLogin, useAiAccounts, useApi } from "@dougbot/client";
+import { keys, useAccountLogin, useAiAccounts, useApi, useMachines } from "@dougbot/client";
 import { accountTitle, reusableAccount, signInOf } from "@dougbot/client/lib/ai-accounts";
-import { knownErrorText } from "@dougbot/client/lib/errors";
+import { errorCode, knownErrorText } from "@dougbot/client/lib/errors";
 import {
   beginLogin,
   freeDuplicate,
   geminiNotShared,
+  installableCli,
   isSignInCode,
   isUrlWithoutCode,
   type LoginRead,
@@ -25,6 +26,7 @@ import { useOrg } from "@/components/org-context";
 import { inDesktopApp } from "@/lib/desktop";
 import { accountLoopback } from "@/lib/desktop-env";
 import { openPopup, openWaitingPopup, sendPopup } from "@/lib/popup";
+import { CliMissing } from "./CliMissing";
 
 /*
  * "Add account" (ADR 0041 §2, ADR 0059): the computer starts the
@@ -315,6 +317,8 @@ function AddAccountFlow({
   const [starting, setStarting] = useState(false);
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
+  // The computer has no copy of the CLI (`account.not_installed`): the way on is installing it, never a bare failure.
+  const [startMissing, setStartMissing] = useState(false);
   const [automatic, setAutomatic] = useState(false);
   const activeLoopback = useRef<string | null>(null);
   const [opened, setOpened] = useState(false);
@@ -356,6 +360,7 @@ function AddAccountFlow({
   const begin = async (popup?: Window | null): Promise<AccountLoginStart | null> => {
     setStarting(true);
     setStartFailed(null);
+    setStartMissing(false);
     try {
       const l = await beginLogin((input) => api.machines.beginAccountLogin(org.id, machineId, kind, input), kind, {
         again,
@@ -373,8 +378,10 @@ function AddAccountFlow({
       return l;
     } catch (error) {
       popup?.close();
-      if (!gone.current)
+      if (!gone.current) {
+        setStartMissing(errorCode(error) === "account.not_installed");
         setStartFailed(knownErrorText(t, error) ?? t("agentPage.work.brain.add.startFailed", { computer }));
+      }
       return null;
     } finally {
       if (!gone.current) setStarting(false);
@@ -681,6 +688,19 @@ function AddAccountFlow({
   // What the provider's own program said, under the line about it.
   const said = byCode && !notShared && failure.detail ? shown?.message?.trim() || null : null;
 
+  // A CLI missing on the computer, said by the begin or by the sign-in's end: the panel that installs it (null where
+  // nobody installs from here, and the plain line stays).
+  const machines = useMachines(org.id);
+  const machineRow = machines.data?.find((m) => m.id === machineId);
+  const cliMissing =
+    !plan &&
+    !other &&
+    machineRow &&
+    machineRow.kind !== "managed" &&
+    installableCli(kind) &&
+    (startMissing || (byCode && shown?.code === "not_installed")) ? (
+      <CliMissing machine={machineRow} kind={kind} computer={computer} reason="not_installed" />
+    ) : null;
   const endWhy = other || ended ? why : null;
   useEffect(() => {
     onEnd?.(endWhy);
@@ -1048,7 +1068,12 @@ function AddAccountFlow({
           </b>
         </div>
       )}
-      {(other || ended) && quiet && actionsAt ? (
+      {(other || ended) && cliMissing ? (
+        <div className="ai-panel__row">
+          {cliMissing}
+          {retry}
+        </div>
+      ) : (other || ended) && quiet && actionsAt ? (
         // The place above says why; its way on is the dialog's footer: skipping, the account that came back, again.
         createPortal(
           <>
