@@ -510,7 +510,7 @@ export function NewAgentDialog({
     setPreview(null);
     update({ look: next });
     react();
-    burst(hero.current, next.color);
+    burst(hero.current, next.mascotColor ?? next.color);
   };
 
   const submit = async () => {

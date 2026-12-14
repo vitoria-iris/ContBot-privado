@@ -31,6 +31,7 @@ type AgentAvatarProps = Omit<AvatarProps, "kind" | "running" | "state" | "appear
     name?: string;
     handle?: string;
     role?: string;
+    builtin?: string | null;
     photo?: string | null;
     photoMoods?: Partial<Record<PhotoMood, string>> | null;
   } | null;
