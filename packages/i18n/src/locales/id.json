@@ -1479,6 +1479,23 @@
         "connect": "Hubungkan akun lain"
       }
     },
+    "agentList": {
+      "open": "Agen",
+      "title": "Agen di {{label}}",
+      "titleFresh": "{{label}} terhubung. Agen mana yang memakainya?",
+      "titlePlain": "Agen akun ini",
+      "search": "Cari agen",
+      "noMatch": "Tidak ada agen yang cocok dengan \"{{q}}\".",
+      "none": "Belum ada agen di {{computer}} yang bisa memakai akun ini.",
+      "confirm": "Konfirmasi",
+      "saved": "Agen di {{label}} disimpan.",
+      "someFailed_other": "{{count}} agen tidak bisa diubah. Coba lagi.",
+      "toOwn_other": "{{count}} agen kembali ke akun komputer ini.",
+      "toApi_other": "{{count}} agen keluar dari paket dan memakai kunci API workspace, jika ada.",
+      "locked_not_yours": "Hanya pemilik agen atau akun yang bisa mengubahnya",
+      "locked_restricted": "Tidak termasuk agen yang diizinkan untuk akun ini di Cockpit",
+      "locked_on_key": "Memakai kunci API workspace. Ubah di halaman agen"
+    },
     "share": {
       "switch": "Menjawab orang lain",
       "switchAll": "Jawab orang lain",

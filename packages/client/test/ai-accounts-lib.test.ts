@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import type { AiAccounts, AiComputer, Credential, MachineAccount, PlanUsage } from "../src/api/types";
 import {
   accountAbout,
+  accountAgentRows,
   accountChain,
   accountChoices,
   accountLogin,
@@ -470,6 +471,51 @@ describe("an account for all of its owner's agents", () => {
     // One made for one agent, or someone else's: nothing to give.
     expect(give({ shared: false })).toEqual([]);
     expect(give({ mine: false })).toEqual([]);
+  });
+
+  // docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3: one sign-in, then the agents picked.
+  const named = [
+    { id: "ada", name: "Ada", ownerUserId: ana },
+    { id: "theo", name: "Theo", ownerUserId: ana },
+    { id: "lia", name: "Lia", ownerUserId: ana },
+    { id: "bo", name: "Bo", ownerUserId: "u_bia" },
+    { id: "cy", name: "Cy", ownerUserId: ana },
+    { id: "doug", name: "Doug", ownerUserId: ana, builtin: "right_hand" as const },
+  ];
+  const here = { agents: ["ada", "theo", "lia", "bo", "doug"].map((id) => ({ id, name: id, handle: id })) };
+  const list = (over: Partial<MachineAccount> = {}, viewerId = ana) =>
+    accountAgentRows({
+      account: [login("s", { shared: true, serves: "everyone", usedByIds: ["ada"], ...over })],
+      agents: named,
+      machine: here,
+      viewerId,
+      onKey: (id) => id === "lia",
+    }).map((r) => [r.agent.id, r.checked, r.locked ?? null]);
+
+  test("Agentes: the agents on its computer, the ones on it checked first; never the right hand", () => {
+    // Ada is on it; Theo may be; Lia waits on the API key; Bo is Bia's, which the viewer doesn't manage; Cy is elsewhere.
+    expect(list()).toEqual([
+      ["ada", true, null],
+      ["lia", false, "on_key"],
+      ["theo", false, null],
+    ]);
+    // Bia, who owns Bo, sees Bo (the account serves everyone) and Ada locked: neither the agent nor the account is hers.
+    expect(list({ mine: false }, "u_bia")).toEqual([
+      ["ada", true, "not_yours"],
+      ["bo", false, null],
+    ]);
+    // Kept to its owner, it never serves Bo.
+    expect(list({ mine: false, serves: "owner" }, "u_bia")).toEqual([["ada", true, "not_yours"]]);
+  });
+
+  test("Agentes: a login for one agent takes no more; the Cockpit's allowed agents lock the rest", () => {
+    expect(list({ shared: false })).toEqual([["ada", true, null]]);
+    expect(list({ status: "signed_out" })).toEqual([["ada", true, null]]);
+    expect(list({ policy: { allowedAgentIds: ["ada"] } })).toEqual([
+      ["ada", true, null],
+      ["lia", false, "restricted"],
+      ["theo", false, "restricted"],
+    ]);
   });
 
   test("disconnecting ends it on Claude only through Claude's settings: a token, where each agent is its own user", () => {

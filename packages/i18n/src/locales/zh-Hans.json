@@ -1482,6 +1482,23 @@
         "connect": "连接其他账号"
       }
     },
+    "agentList": {
+      "open": "智能体",
+      "title": "{{label}} 上的智能体",
+      "titleFresh": "{{label}} 已连接。哪些智能体使用它？",
+      "titlePlain": "账号的智能体",
+      "search": "搜索智能体",
+      "noMatch": "没有与“{{q}}”匹配的智能体。",
+      "none": "{{computer}} 上暂时没有智能体能使用这个账号。",
+      "confirm": "确认",
+      "saved": "已保存 {{label}} 的智能体。",
+      "someFailed_other": "有 {{count}} 个智能体无法更改。请重试。",
+      "toOwn_other": "{{count}} 个智能体将回到这台电脑的账号。",
+      "toApi_other": "{{count}} 个智能体将离开该套餐，如有工作区 API 密钥则改用它。",
+      "locked_not_yours": "只有智能体或账号的所有者可以更改",
+      "locked_restricted": "不在 Cockpit 中此账号允许的智能体之列",
+      "locked_on_key": "正在使用工作区的 API 密钥。请在智能体页面更改"
+    },
     "share": {
       "switch": "回复其他成员",
       "switchAll": "回复其他成员",

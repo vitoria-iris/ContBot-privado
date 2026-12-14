@@ -100,6 +100,7 @@ import type {
   AccountLoginStatus,
   AccountMachine,
   AccountPolicyInput,
+  AccountReleaseResult,
   ActiveRun,
   AdminAsk,
   Agent,
@@ -2183,6 +2184,15 @@ export interface ApiClient {
      * such agent.
      */
     takeBackPlan(orgId: string, accountId: string, agentId?: string): Promise<{ agentIds: string[] }>;
+    /**
+     * An account's "Agentes" unchecks agents (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3): each goes
+     * to its computer's own sign-in or the API. `preview`: where they would go, nothing changed.
+     */
+    releaseAccountAgents(
+      orgId: string,
+      accountId: string,
+      input: { agentIds: string[]; preview?: boolean },
+    ): Promise<{ results: AccountReleaseResult[] }>;
     /**
      * "Verificar de novo": the viewer's account read as at its limit is asked again, without signing in again; what it
      * finds arrives as `machine.updated`.

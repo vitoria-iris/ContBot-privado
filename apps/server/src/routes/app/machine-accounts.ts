@@ -8,8 +8,10 @@ import {
   getMachineAccounts,
   listAiAccounts,
   publishMachineAgentsChanged,
+  RELEASE_AGENTS_MAX,
   recheckAiAccount,
   refreshAiAccounts,
+  releaseAccountAgents,
   removeMachineAccount,
   renameMachineAccount,
   sendAccountLoginCallback,
@@ -437,6 +439,53 @@ export function machineAccountRoutes(deps: AppDeps) {
       );
       if (result.agentIds.length) await publishMachineAgentsChanged(pubsub, orgId);
       return c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/ai-accounts/{accountId}/release",
+      tags,
+      security,
+      summary: "Take agents off an AI account (its owner, an administrator, or whoever owns or manages each agent)",
+      description:
+        "docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3: the account's \"Agentes\" list unchecks agents. Each goes where it would if the account were removed: the computer's own sign-in when that is its owner's, else the API. `preview`: what would happen, nothing changed. Audited as `agent.brain` with `via: account`.",
+      request: {
+        params: PlanParams,
+        body: body(
+          z.object({
+            agentIds: z.array(z.uuid()).max(RELEASE_AGENTS_MAX),
+            preview: z.boolean().optional(),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            results: z.array(
+              z.object({
+                agentId: z.uuid(),
+                status: z.enum(["moved", "skipped"]),
+                reason: z.enum(["not_allowed", "not_on_account"]).optional(),
+                to: z.object({ kind: z.enum(["own", "api"]) }).optional(),
+              }),
+            ),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, accountId } = c.req.valid("param");
+      const results = await releaseAccountAgents(
+        { db, pubsub },
+        c.get("user").id,
+        orgId,
+        accountId,
+        c.req.valid("json"),
+      );
+      return c.json({ results }, 200);
     },
   );
 

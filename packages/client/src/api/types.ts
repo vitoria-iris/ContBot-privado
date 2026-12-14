@@ -7876,6 +7876,17 @@ export interface MachineAccount {
 /** Who a plan thinks for (ADR 0059 §3): everyone in the workspace, or only the person who connected it. */
 export type PlanServes = "everyone" | "owner";
 
+/**
+ * One agent of an account's "Agentes" taken off it (`releaseAccountAgents`): `moved` goes `to` its computer's own
+ * sign-in or the API; `skipped` stays, because the caller may not change it or it doesn't think with the account.
+ */
+export interface AccountReleaseResult {
+  agentId: string;
+  status: "moved" | "skipped";
+  reason?: "not_allowed" | "not_on_account";
+  to?: { kind: "own" | "api" };
+}
+
 /** `GET …/ai-accounts`: the viewer's AI accounts on the organization's computers, and where they can add one. */
 /**
  * An AI account at its plan's limit with agents stopped on it and nothing standing in (ADR doug-0003, addendum

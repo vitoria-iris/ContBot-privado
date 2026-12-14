@@ -1535,6 +1535,26 @@
         "connect": "Weiteres Konto verbinden"
       }
     },
+    "agentList": {
+      "open": "Agenten",
+      "title": "Agenten auf {{label}}",
+      "titleFresh": "{{label}} verbunden. Welche Agenten nutzen es?",
+      "titlePlain": "Agenten des Kontos",
+      "search": "Agenten suchen",
+      "noMatch": "Kein Agent passt zu „{{q}}“.",
+      "none": "Kein Agent auf {{computer}} kann dieses Konto gerade nutzen.",
+      "confirm": "Bestätigen",
+      "saved": "Agenten auf {{label}} gespeichert.",
+      "someFailed_one": "{{count}} Agent ließ sich nicht ändern. Versuch es noch einmal.",
+      "someFailed_other": "{{count}} Agenten ließen sich nicht ändern. Versuch es noch einmal.",
+      "toOwn_one": "{{count}} Agent geht zurück zum Konto dieses Computers.",
+      "toOwn_other": "{{count}} Agenten gehen zurück zum Konto dieses Computers.",
+      "toApi_one": "{{count}} Agent verlässt den Plan und nutzt den API-Schlüssel des Workspace, falls es einen gibt.",
+      "toApi_other": "{{count}} Agenten verlassen den Plan und nutzen den API-Schlüssel des Workspace, falls es einen gibt.",
+      "locked_not_yours": "Nur der Besitzer des Agenten oder des Kontos ändert das",
+      "locked_restricted": "Nicht unter den erlaubten Agenten dieses Kontos im Cockpit",
+      "locked_on_key": "Nutzt den API-Schlüssel des Workspace. Ändere das auf der Seite des Agenten"
+    },
     "share": {
       "switch": "Antwortet anderen Personen",
       "switchAll": "Anderen Personen antworten",

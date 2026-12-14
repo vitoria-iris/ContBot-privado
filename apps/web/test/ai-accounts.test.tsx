@@ -422,7 +422,7 @@ describe("IA e uso: a plan with a login per agent", () => {
       within(acts)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["Usar em todos os agentes", "Renomear", "Trocar a chave", "Desconectar"]);
+    ).toEqual(["Agentes", "Usar em todos os agentes", "Renomear", "Trocar a chave", "Desconectar"]);
   });
 
   test("one login signed out: whose, said under the facts", async () => {
@@ -514,7 +514,7 @@ describe("IA e uso: a plan with a login per agent", () => {
     expect(screen().queryByRole("dialog")).toBeNull();
   });
 
-  test("an account for all of Walter's agents there: Use for Atlas too gives it, no sign-in; Disconnect says to revoke the token on Claude", async () => {
+  test("an account for all of Walter's agents there: checking Atlas in Agentes gives it, no sign-in; unchecking Ada asks first; Disconnect says to revoke the token on Claude", async () => {
     const state = seedState();
     for (const a of state.agents) a.ownerUserId = "u-walter";
     state.aiStatus = { any: false, agents: [{ agentId: ATLAS_ID, state: "no_ai", reason: "no_key" }] };
@@ -540,12 +540,31 @@ describe("IA e uso: a plan with a login per agent", () => {
     await settle(6);
     const row = await opened(rows()[0]);
     expect(row.querySelector(".plan-shares__row")?.textContent).toBe("Ada · usa agora");
-    await click(within(row).getByRole("button", { name: "Usar também para o Atlas" }));
+    // One sign-in, then the agents (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3).
+    await click(within(row).getByRole("button", { name: "Agentes" }));
+    await settle(4);
+    let agentsDialog = screen().getByRole("dialog", { name: "Agentes na Claude" });
+    expect(within(agentsDialog).getByRole("checkbox", { name: "Ada" }).getAttribute("aria-checked")).toBe("true");
+    await click(within(agentsDialog).getByRole("checkbox", { name: "Atlas" }));
+    await click(within(agentsDialog).getByRole("button", { name: "Salvar" }));
     await settle(4);
     expect(state.calls.filter((c) => c.method === "agents.setBrain").map((c) => c.args)).toEqual([
       [ORG_ID, ATLAS_ID, { brain: "claude_code", account: "acct_all" }],
     ]);
     expect(state.calls.some((c) => c.method === "machines.beginAccountLogin")).toBe(false);
+    // Unchecking says where the agent goes before anything changes.
+    await click(within(row).getByRole("button", { name: "Agentes" }));
+    await settle(4);
+    agentsDialog = screen().getByRole("dialog", { name: "Agentes na Claude" });
+    await click(within(agentsDialog).getByRole("checkbox", { name: "Ada" }));
+    await click(within(agentsDialog).getByRole("button", { name: "Salvar" }));
+    await settle(4);
+    const release = () => state.calls.filter((c) => c.method === "machines.releaseAccountAgents").map((c) => c.args);
+    expect(release()).toEqual([[ORG_ID, "acct_all", { agentIds: [ADA_ID], preview: true }]]);
+    expect(agentsDialog.textContent).toContain("1 agente fica sem plano");
+    await click(within(agentsDialog).getByRole("button", { name: "Confirmar" }));
+    await settle(4);
+    expect(release()[1]).toEqual([ORG_ID, "acct_all", { agentIds: [ADA_ID] }]);
     await click(within(row).getByRole("button", { name: "Desconectar" }));
     const dialog = screen().getByRole("dialog");
     expect(dialog.textContent).toContain("Para encerrar também no Claude, revogue nas configurações do Claude.");

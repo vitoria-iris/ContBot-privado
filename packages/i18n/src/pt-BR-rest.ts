@@ -12388,6 +12388,26 @@ export const ptBRRest = {
     },
   },
   aiAccounts: {
+    agentList: {
+      open: "Agentes",
+      title: "Agentes na {{label}}",
+      titleFresh: "{{label}} conectada. Quais agentes usam?",
+      titlePlain: "Agentes da conta",
+      search: "Buscar agente",
+      noMatch: 'Nenhum agente com "{{q}}".',
+      none: "Nenhum agente no {{computer}} pode usar esta conta agora.",
+      confirm: "Confirmar",
+      saved: "Agentes da {{label}} salvos.",
+      someFailed_one: "Não deu para mudar {{count}} agente. Tente de novo.",
+      someFailed_other: "Não deu para mudar {{count}} agentes. Tente de novo.",
+      toOwn_one: "{{count}} agente volta para a conta deste computador.",
+      toOwn_other: "{{count}} agentes voltam para a conta deste computador.",
+      toApi_one: "{{count}} agente fica sem plano e passa a usar a chave de API do workspace, se houver.",
+      toApi_other: "{{count}} agentes ficam sem plano e passam a usar a chave de API do workspace, se houver.",
+      locked_not_yours: "Só quem é dono do agente ou da conta muda",
+      locked_restricted: "Fora dos agentes permitidos desta conta no Cockpit",
+      locked_on_key: "Usa a chave de API do workspace. Troque na página do agente",
+    },
     share: {
       /** Off by default: the agent answers only its owner while it thinks with their plan. */
       switch: "Atende outras pessoas",

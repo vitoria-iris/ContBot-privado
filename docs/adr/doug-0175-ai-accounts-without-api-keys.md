@@ -1,7 +1,8 @@
 # doug-0175: AI accounts without API keys, from the CLI on a connected computer
 
-Status: accepted, 14 December 2026. This instance's own. Builds on docs/adr/0041-claude-accounts-per-agent.md,
-docs/adr/0059-ai-accounts-belong-to-people.md and docs/adr/0150-claude-sign-in-method-per-connection.md.
+Status: accepted, 14 December 2026; decision 3 added the same day. This instance's own. Builds on
+docs/adr/0041-claude-accounts-per-agent.md, docs/adr/0059-ai-accounts-belong-to-people.md and
+docs/adr/0150-claude-sign-in-method-per-connection.md.
 
 ## Context
 
@@ -31,6 +32,28 @@ Two gaps showed up when ContBot's clients connected their plans:
    `CliMissing` already offers one-click installation through `cli.install` to whoever connected the computer. It
    shows the plain line where nobody installs from the app (the workspace's own managed computer, a CLI with no
    installer).
+3. **One sign-in, then the agents.** *Added 14 December 2026.* In a shared workspace, connecting a plan went through
+   Connect an AI, which is organized by agent: whose AI is it for, and one login per agent wherever one sign-in can't
+   think for several. agentes.chat signs in once and picks the agents afterwards (its ADR 0059, addendum of
+   2026-12-08). ContBot keeps its own account model, the AI Cockpit (docs/adr/doug-0171-surgical-plan-control.md:
+   roles, order, allowed agents), and takes only that flow:
+   - The Cockpit's "Entrar na VPS" (`ComputerLoginDialog`) signs in on a computer without choosing an agent, then
+     opens the account's **Agentes** (`AccountAgentsDialog`). Every account the viewer owns has the same list among its
+     actions in Settings, in place of "Usar para…", which gave the account to one agent at a time.
+   - The list (`accountAgentRows` in `packages/client/src/lib/ai-accounts.ts`) holds the agents on the account's
+     computer: the ones on it, checked, then the ones it may think for. That needs a sign-in made for all agents
+     (`shared`) and signed in, and it serves the agent's owner (its own, or everyone's while "Quem usa" is everyone).
+     The viewer must own or manage the agent. The Cockpit's allowed agents and an agent on the workspace's API key
+     show locked, with the reason. The team's right hand keeps its own way to a plan.
+   - Checking an agent is the agent's own brain setting (`setAgentBrain`), by its rules. Unchecking one is
+     `POST …/ai-accounts/{accountId}/release` (`releaseAccountAgents` in `packages/engine/src/ai-account-agents.ts`,
+     adapted from agentes.chat). It first answers a preview that changes nothing, which the screen shows before
+     Confirmar. Then each agent goes where it would if the account were removed: the computer's own sign-in when that
+     is its owner's, else the API. The account's owner or an administrator takes any agent off it, anyone else only
+     agents they own or manage. Audited as `agent.brain` with `via: account`.
+   - Not taken from agentes.chat: its three permissions per account and its order of use (they would replace the
+     Cockpit's rules), and moving an unchecked agent to its owner's next account first. A later sync may bring them
+     in with their own decision.
 
 ## Consequences
 

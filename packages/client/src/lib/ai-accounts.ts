@@ -217,6 +217,68 @@ export function agentsToGive<A extends { id: string; ownerUserId: string | null 
   return agents.filter((a) => here.has(a.id) && a.ownerUserId === viewerId && !using.has(a.id) && !onKey(a.id));
 }
 
+/** Why an agent of an account's "Agentes" can't be checked or unchecked by the viewer. */
+export type AccountAgentLock = "not_yours" | "restricted" | "on_key";
+
+/** One agent of an account's "Agentes": checked while it thinks with the account. */
+export interface AccountAgentRow<A> {
+  agent: A;
+  checked: boolean;
+  /** Set when the viewer can't change it, and why. */
+  locked?: AccountAgentLock;
+}
+
+/**
+ * An account's "Agentes" (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3): the agents on its computer
+ * that think with it, then those it may think for, each checked while it does. An account thinks for more than one
+ * agent only when it was made for all of them (`shared`); it serves its owner's agents, and everyone's while "Quem usa"
+ * is everyone. The Cockpit's list of allowed agents (`policy.allowedAgentIds`) keeps the rest out. The viewer changes an
+ * agent they own or manage; the account's owner also takes any agent off it. One on the workspace's API key stays
+ * there: a plan makes an agent answer only its owner, so that one moves on its own page. The team's right hand has its
+ * own way to a plan.
+ */
+export function accountAgentRows<A extends Pick<Agent, "id" | "name" | "ownerUserId" | "canManage" | "builtin">>({
+  account,
+  agents,
+  machine,
+  viewerId,
+  onKey,
+}: {
+  /** The account's logins (`PlanAccount.logins`): the agents on any of them are checked. */
+  account: readonly Pick<
+    MachineAccount,
+    "id" | "shared" | "mine" | "ownerId" | "serves" | "usedByIds" | "policy" | "status"
+  >[];
+  agents: readonly A[];
+  /** The account's computer (`useMachines`): the agents on it. */
+  machine: Pick<Machine, "agents"> | undefined;
+  viewerId: string;
+  /** The agent thinks with the workspace's API key now. */
+  onKey: (agentId: string) => boolean;
+}): AccountAgentRow<A>[] {
+  const first = account.find((l) => l.shared === true) ?? account[0];
+  if (!first || !machine) return [];
+  const here = new Set(machine.agents.map((a) => a.id));
+  const using = new Set(account.flatMap((l) => l.usedByIds ?? []));
+  const allowed = first.policy?.allowedAgentIds ?? null;
+  const rows: AccountAgentRow<A>[] = [];
+  for (const agent of agents) {
+    if (!here.has(agent.id) || isRightHand(agent)) continue;
+    const checked = using.has(agent.id);
+    const changes = agent.ownerUserId === viewerId || agent.canManage === true;
+    if (checked) {
+      rows.push({ agent, checked, ...(changes || first.mine ? {} : { locked: "not_yours" as const }) });
+      continue;
+    }
+    const serves = first.serves !== "owner" ? agent.ownerUserId !== null : agent.ownerUserId === first.ownerId;
+    if (first.shared !== true || first.status !== "active" || !serves || !changes) continue;
+    const locked: AccountAgentLock | undefined =
+      allowed && !allowed.includes(agent.id) ? "restricted" : onKey(agent.id) ? "on_key" : undefined;
+    rows.push({ agent, checked, ...(locked ? { locked } : {}) });
+  }
+  return rows.sort((x, y) => Number(y.checked) - Number(x.checked) || x.agent.name.localeCompare(y.agent.name));
+}
+
 /**
  * Disconnecting ends the account's sign-in on the computer only: a Claude account made for all agents where each is
  * its own OS user is a token, which only Claude's settings revoke.

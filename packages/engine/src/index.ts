@@ -32,6 +32,7 @@ export { joinInstructions, mergeInstructions } from "./agent-twins-merge";
 export * from "./agent-undo";
 export * from "./agent-work";
 export * from "./agents";
+export * from "./ai-account-agents";
 export * from "./ai-account-match";
 export * from "./ai-accounts-analytics";
 export * from "./ai-cockpit";
