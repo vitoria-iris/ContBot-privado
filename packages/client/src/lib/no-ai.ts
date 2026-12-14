@@ -584,7 +584,8 @@ export function planGateWithoutAgent({
   choice,
   edition,
   setup,
-  computers,
+  computers: available,
+  machineId,
   machines,
   standing,
   now = Date.now(),
@@ -592,6 +593,8 @@ export function planGateWithoutAgent({
   choice: PlanChoice;
   edition: Edition | null;
   setup: SetupView | null;
+  /** An explicit sign-in destination must never fall back to a different runner. */
+  machineId?: string;
   computers: readonly AiComputer[] | undefined;
   machines?: readonly Pick<Machine, "id" | "pairedBy">[] | undefined;
   standing?: Pick<OrgStanding, "state" | "reason"> | null;
@@ -600,6 +603,7 @@ export function planGateWithoutAgent({
   const hold = planHoldOf(edition, standing);
   if (hold) return { gate: { state: "billing", hold } };
   if (edition === "cloud" && setupPending(setup)) return { gate: { state: "preparing", view: setup } };
+  const computers = machineId === undefined ? available : available?.filter((c) => c.machineId === machineId);
   if (!computers || !edition) return { gate: { state: "loading" } };
   const kind = kindOf(choice);
   const machineOf = (c: AiComputer) => machines?.find((m) => m.id === c.machineId);

@@ -6955,6 +6955,12 @@ export const enRest = {
   aiCockpit: {
     title: "AI plans and control",
     subtitle: "Exact account order, usage ceilings per account, and per-context rules for every agent.",
+    computerLogin: "Sign in on VPS",
+    pickComputer: "Choose the VPS computer",
+    hostComputer: "Server · {{name}}",
+    loginHint: "The account stays on the selected computer. Use it with agents running there.",
+    needComputer: "Connect the VPS as a workspace computer and check that you can add accounts there.",
+    loginDone: "Account connected on {{name}}.",
     connectAccount: "Connect account",
     advancedDialog: "Setup wizard",
     slotsTitle: "Your accounts and reserve queue",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
+import { BRAND_NAME, resources } from "@dougbot/i18n";
 import { matchesWords } from "@dougbot/ui/search";
 import i18next, { type TFunction } from "i18next";
 import type {
@@ -367,6 +367,15 @@ describe("planGateWithoutAgent: a plan connected before its owner has any agent"
   const SERVER: AiComputer = { ...MAC, machineId: "m2", name: "Servidor", mine: false };
   const at = (patch: Partial<Parameters<typeof planGateWithoutAgent>[0]> = {}) =>
     planGateWithoutAgent({ choice: "claude", edition: "selfhost", setup: null, computers: [MAC], ...patch });
+
+  test("a selected server never falls back to a ready local CLI", () => {
+    const selected = (servers: AiComputer[]) => at({ machineId: SERVER.machineId, computers: [MAC, ...servers] });
+    expect(selected([SERVER])).toEqual({ gate: { state: "ready" }, computer: SERVER });
+    expect(selected([{ ...SERVER, online: false }]).gate.state).toBe("offline");
+    expect(selected([{ ...SERVER, canAdd: false }]).gate.state).toBe("locked");
+    expect(selected([{ ...SERVER, brains: { ...SERVER.brains, claude_code: false } }]).gate.state).toBe("unsupported");
+    expect(selected([])).toEqual({ gate: { state: "missing" } });
+  });
 
   test("ready on a computer they may add accounts to, with no agent at all", () => {
     expect(at()).toEqual({ gate: { state: "ready" }, computer: MAC });
@@ -831,8 +840,7 @@ describe("why a plan can't sign in yet, in plain words (`gateLine`)", () => {
       text: "O Codex está sendo instalado no Computador da Acme. Isto muda sozinho quando terminar.",
       rechecks: true,
     });
-    const runner =
-      "O programa do DougBot no Computador da Acme está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.";
+    const runner = `O programa do ${BRAND_NAME} no Computador da Acme está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.`;
     expect(line(off("runner_old"), "cloud")).toEqual({ text: runner, rechecks: true });
     expect(line(off("keys"), "cloud")).toEqual({ text: runner, rechecks: true });
     expect(line(off("exec_off"), "cloud", "claude_code")).toEqual({
@@ -1157,11 +1165,11 @@ describe("the right hand's stand-in line (ADR 0137 §7, amended 2026-11-15)", ()
     const ptI18n = i18next.createInstance();
     void ptI18n.init({ lng: "pt-BR", resources, initAsync: false, interpolation: { escapeValue: false } });
     expect(serverBody(ptI18n.t.bind(ptI18n), "Answered…", housed, "pt-BR")).toBe(
-      "Respondi com a IA reserva do DougBot: Claude Max chegou ao limite.",
+      `Respondi com a IA reserva do ${BRAND_NAME}: Claude Max chegou ao limite.`,
     );
     const card = noAiCardOf(housed);
     expect(card?.standIn).toEqual({ via, plan: "Claude Max", why: "limit", house: true });
-    expect(standInVia(enT, card?.standIn ?? { via })).toBe("DougBot's reserve AI");
+    expect(standInVia(enT, card?.standIn ?? { via })).toBe(`${BRAND_NAME}'s reserve AI`);
     expect(standInVia(enT, { via: "Claude da Ana" })).toBe("Claude da Ana");
   });
 });

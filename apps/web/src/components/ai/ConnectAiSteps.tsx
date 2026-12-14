@@ -75,6 +75,8 @@ import {
   Button,
   Card,
   Dialog,
+  DialogBody,
+  DialogFooter,
   Icon,
   InfoHint,
   Input,
@@ -94,6 +96,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ToolOffWayOut } from "@/components/devices/ToolOneClick";
+import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { KeyMismatch, KeyRefused, ProviderSelect } from "@/components/ProviderKey";
 import { managedOf, SetupProgress, useSetupWait, useWaitReader } from "@/components/WorkspaceComputer";
@@ -889,6 +892,126 @@ export function PlanWithoutAgent({
   );
 }
 
+/** Sign in directly on a named runner without moving an agent or selecting a local account. */
+export function ComputerLoginDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const ai = useAiAccounts(org.id, true, 5000);
+  const machines = useMachines(org.id);
+  const setup = useComputerSetup(org.id);
+  const edition = computerEdition(setup.data);
+  const [machineId, pick] = useState<string>();
+  const [choice, choose] = useState<PlanChoice>();
+  const [signingIn, setSigningIn] = useState(false);
+  const targets = ai.data?.computers.filter((c) => c.canAdd) ?? [];
+  const selected = targets.find((c) => c.machineId === machineId);
+  const result =
+    selected &&
+    choice &&
+    planGateWithoutAgent({
+      choice,
+      machineId: selected.machineId,
+      edition,
+      setup: setupView(setup.data, setup.dataUpdatedAt),
+      computers: ai.data?.computers,
+      machines: machines.data,
+      standing: org.standing,
+    });
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t("aiCockpit.computerLogin")}
+      closeLabel={t("common.close")}
+      width={520}
+    >
+      <DialogBody>
+        <div className="stack-4 ai-panel">
+          {ai.isPending ? (
+            <Spinner />
+          ) : !ai.data || (setup.isError && !setup.data) ? (
+            <ErrorState
+              onRetry={() => {
+                void ai.refetch();
+                void setup.refetch();
+              }}
+            />
+          ) : !targets.length ? (
+            <SettingNote icon="computer">{t("aiCockpit.needComputer")}</SettingNote>
+          ) : (
+            <>
+              <SettingNote icon="computer">{t("aiCockpit.loginHint")}</SettingNote>
+              <Select
+                aria-label={t("aiCockpit.pickComputer")}
+                placeholder={t("aiCockpit.pickComputer")}
+                value={selected?.machineId}
+                disabled={signingIn && !!selected}
+                onValueChange={pick}
+                options={targets.map((c) => ({
+                  value: c.machineId,
+                  label: machines.data?.some((m) => m.id === c.machineId && m.kind === "host")
+                    ? t("aiCockpit.hostComputer", { name: c.name })
+                    : c.name,
+                }))}
+              />
+              {selected && (
+                <ProviderSelect<PlanChoice>
+                  aria-label={t("connectAi.pick.plan")}
+                  placeholder={t("connectAi.pick.placeholder")}
+                  value={choice}
+                  onValueChange={choose}
+                  disabled={signingIn}
+                  matches={(o, q) => matchesWords(planPickText(t, o.value), q)}
+                  options={PLAN_CHOICES.map((c) => ({
+                    value: c,
+                    label: planLabel(t, c),
+                    leading: <ProviderLogo id={planMark(c)} size="xs" />,
+                  }))}
+                />
+              )}
+              {selected && choice && result && (
+                <>
+                  <GateWait
+                    gate={result.gate}
+                    kind={kindOf(choice)}
+                    coding={isPlanId(choice)}
+                    machineId={selected.machineId}
+                    computer={selected.name}
+                    edition={edition}
+                    said={false}
+                    signingIn={signingIn}
+                  />
+                  {(result.gate.state === "ready" || (signingIn && result.gate.state === "offline")) && (
+                    <AddAccount
+                      key={JSON.stringify([selected.machineId, choice])}
+                      machineId={selected.machineId}
+                      computer={selected.name}
+                      kind={kindOf(choice)}
+                      ready={result.gate.state === "ready"}
+                      {...(isPlanId(choice) ? { provider: choice } : {})}
+                      onSigningIn={setSigningIn}
+                      onAdded={() => {
+                        void qc.invalidateQueries({ queryKey: keys.aiAccounts(org.id) });
+                        toast.show(t("aiCockpit.loginDone", { name: selected.name }));
+                        onClose();
+                      }}
+                    />
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </DialogBody>
+      <DialogFooter>
+        <Button onClick={onClose}>{t("common.cancel")}</Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
 /** A plan's panel: what it covers and for whom, its steps or what they wait for, then who the agents answer. */
 export function PlanPanel(props: PlanPanelProps) {
   const { t } = useTranslation();
@@ -1639,7 +1762,7 @@ function GateWait({
   said: boolean;
   hostConnecting?: boolean;
   signingIn: boolean;
-  onKey: () => void;
+  onKey?: () => void;
   /** `PlanPanelProps.onComputer`. */
   onComputer?: () => void;
   /** `PlanPanelProps.pairsHere`. */
@@ -1651,11 +1774,12 @@ function GateWait({
   const machines = useMachines(org.id, edition !== null);
   const preparing = gate.state === "preparing" ? gate.view : null;
   const { eta, email } = useSetupWait(preparing, reader.held);
-  const keyButton = keyFitsPlan(kind) ? (
-    <Button size="sm" onClick={onKey}>
-      {t("connectAi.wait.useKey")}
-    </Button>
-  ) : null;
+  const keyButton =
+    onKey && keyFitsPlan(kind) ? (
+      <Button size="sm" onClick={onKey}>
+        {t("connectAi.wait.useKey")}
+      </Button>
+    ) : null;
   const useKey = keyButton && <span>{keyButton}</span>;
   const line = (lead: ReactNode, text: string) => (
     <p className="setup-line ac-iconline" role="status">

@@ -6842,6 +6842,12 @@ export const ptBRRest = {
   aiCockpit: {
     title: "Controle de planos e IAs",
     subtitle: "Ordem exata de contas, teto por conta e regras por contexto em um só lugar.",
+    computerLogin: "Entrar na VPS",
+    pickComputer: "Escolha o computador da VPS",
+    hostComputer: "Servidor · {{name}}",
+    loginHint: "A conta fica no computador escolhido. Use-a com agentes que trabalham nele.",
+    needComputer: "Conecte a VPS como computador do espaço e verifique se você pode adicionar contas nela.",
+    loginDone: "Conta conectada em {{name}}.",
     connectAccount: "Conectar conta",
     advancedDialog: "Assistente",
     slotsTitle: "Suas contas e fila de reserva",

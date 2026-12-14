@@ -2519,3 +2519,57 @@ for (const mode of ["automatic", "manual", "busy"] as const) {
     }
   }, 15000);
 }
+
+async function openVpsLogin() {
+  const state = seedState();
+  const api = createFakeApi(state);
+  fakeMachinesOf.get(api)?.setAiAccounts({
+    accounts: [],
+    computers: [MAC, { ...MAC, machineId: "remote", name: "VPS Acme", mine: false }],
+  });
+  await renderApp(`/org/${ORG_ID}/ai`, { api });
+  await settle(8);
+  await click(screen().getByRole("button", { name: "Entrar na VPS" }));
+  const dialog = screen().getByRole("dialog", { name: "Entrar na VPS" });
+  const picker = within(dialog).getByRole("combobox", { name: "Escolha o computador da VPS" });
+  await act(async () => fireEvent.keyDown(picker, { key: "Enter" }));
+  await settle(4);
+  const option = screen().getByRole("option", { name: "VPS Acme" });
+  await act(async () => {
+    option.focus();
+    fireEvent.keyDown(option, { key: "Enter" });
+  });
+  await settle(4);
+  return { state, api, dialog };
+}
+
+test("VPS login starts and cancels Codex on the selected runner even with a local computer first", async () => {
+  const { state, dialog } = await openVpsLogin();
+  await chooseAi(dialog, "ChatGPT");
+  expect(calls(state, "machines.beginAccountLogin")).toHaveLength(0);
+  await withPopup(() => click(within(dialog).getByRole("button", { name: "Entrar com ChatGPT" })));
+  await settle(6);
+  expect(calls(state, "machines.beginAccountLogin").map((c) => c.args)).toEqual([[ORG_ID, "remote", "codex"]]);
+  expect(within(dialog).getByLabelText("Código para o ChatGPT").textContent).toBe("ABCD-1234");
+  await click(within(dialog).getByRole("button", { name: "Cancelar" }));
+  expect(calls(state, "machines.cancelAccountLogin").map((c) => c.args)).toEqual([[ORG_ID, "remote", "login_1"]]);
+});
+
+test("VPS login seals the Claude return code and closes after confirmation from that computer", async () => {
+  const { state, api, dialog } = await openVpsLogin();
+  await chooseAi(dialog, "Claude");
+  await withPopup(() => click(within(dialog).getByRole("button", { name: "Entrar com Claude" })));
+  await settle(6);
+  const machines = fakeMachinesOf.get(api);
+  const send = api.machines.sendAccountCode;
+  api.machines.sendAccountCode = async (...args) => {
+    await send(...args);
+    machines?.endLogin(args[2], { state: "done", account: account() });
+  };
+  await type(within(dialog).getByRole("textbox", { name: "Código do Claude" }), "c0de#st4te");
+  await waitFor(() => expect(screen().queryByRole("dialog", { name: "Entrar na VPS" })).toBeNull());
+  expect(calls(state, "machines.sendAccountCode").map((c) => c.args)).toEqual([[ORG_ID, "remote", "login_1"]]);
+  expect(machines?.lastLogin()?.box).toBeTruthy();
+  expect(JSON.stringify(machines?.lastLogin()?.box)).not.toContain("c0de");
+  expect(calls(state, "machines.cancelAccountLogin")).toHaveLength(0);
+});
