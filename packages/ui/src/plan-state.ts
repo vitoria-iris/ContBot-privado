@@ -57,7 +57,12 @@ export interface PlanMeterText {
    * account's own, "Todos os modelos". Absent: the windows stay one list, each by its own name.
    */
   group?(name: string | null): string;
+  /** Explicit percentage consumed ("89% usado", "89% used"). Absent: `"89%"`. */
+  used?(percent: number): string;
 }
+
+/** A window's consumed percentage as text: explicit ("89% usado") when `text.used` is provided, else `"89%"`. */
+export const usedLabel = (text: Pick<PlanMeterText, "used">, used: number) => text.used?.(used) ?? `${used}%`;
 
 export type PlanState = "ok" | "almost" | "limited";
 
@@ -266,9 +271,9 @@ export function planLine(usage: PlanMeterUsage, text: PlanMeterText, now = Date.
     age: stale ? text.stale(at) : old >= PLAN_AGE_SHOWN_MS || state === "limited" ? text.ago(at) : null,
     line: rows
       .slice(0, LINE_WINDOWS)
-      .map((w) => `${text.short(w)} ${w.used}%`)
+      .map((w) => `${text.short(w)} ${usedLabel(text, w.used)}`)
       .join(" · "),
-    title: rows.map((w) => join([`${text.window(w)} ${w.used}%`, reset(w)])).join("\n"),
+    title: rows.map((w) => join([`${text.window(w)} ${usedLabel(text, w.used)}`, reset(w)])).join("\n"),
     alert: state === "limited" ? text.limited(until) : state === "almost" ? join([text.almost, reset(top)]) : null,
   };
 }

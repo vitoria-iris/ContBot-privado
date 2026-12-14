@@ -318,7 +318,7 @@ function AccountRow({
         {line?.top && !open ? (
           <View style={styles.rowMeter}>
             <Text variant="caption" tone="muted" style={styles.tabular}>
-              {`${text.short(line.top)} ${line.top.used}%`}
+              {`${text.short(line.top)} ${text.used(line.top.used)}`}
             </Text>
             <Meter value={line.top.used} label={text.window(line.top)} mark={PLAN_ALMOST} color={tone} />
           </View>

@@ -58,7 +58,7 @@ export function PlanWindows({ usage, provider }: { usage: PlanUsage; provider?: 
               <span className="bd-win__bar" aria-hidden="true">
                 <i style={{ "--used": `${Math.min(100, w.used)}%` } as CSSProperties} />
               </span>
-              <span className="bd-win__n">{w.used}%</span>
+              <span className="bd-win__n">{text.used(w.used)}</span>
               <small className="bd-win__at">{renews}</small>
             </div>
           );

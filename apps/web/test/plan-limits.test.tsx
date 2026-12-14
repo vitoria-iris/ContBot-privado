@@ -112,7 +112,7 @@ describe("Sua conta: your plans' limits", () => {
     expect(plan.querySelector(".settings-row__icon .ac-brand")?.getAttribute("data-mark")).toBeTruthy();
     expect(plan.querySelector(".settings-row__label")?.textContent).toBe("Claude Team");
     // Its tightest windows and one bar for the fullest: the line the agents' facts and AI accounts draw.
-    expect(plan.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 40% · 5h 12%");
+    expect(plan.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 40% usado · 5h 12% usado");
     expect(
       within(plan)
         .getAllByRole("meter")
@@ -207,7 +207,7 @@ describe("IA e uso › Contas with many accounts and long names", () => {
     );
     // One meter each, none while nothing is known: never 0%.
     expect(heads.map((h) => within(h).queryAllByRole("meter").length)).toEqual([...Array(11).fill(1), 0]);
-    expect(heads[0]?.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 96%");
+    expect(heads[0]?.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 96% usado");
     expect(heads.map((h) => h.getAttribute("aria-expanded"))).toEqual(["true", "true", ...Array(10).fill("false")]);
     expect(heads.map((h) => Boolean(h.querySelector(".plan-row__alert")))).toEqual([
       true,

@@ -12573,6 +12573,8 @@ export const enRest = {
       },
       resetsAt: "resets at {{time}}",
       resetsOn: "resets {{day}} at {{time}}",
+      /** Explicit percentage consumed on a plan meter ("89% used"), so it never reads as remaining quota. */
+      used: "{{percent}}% used",
       /** The full meter's heading over a plan's own quotas, when some quotas bind only some models. */
       /** The heading over a model group's own quotas ({{name}}: "Claude and GPT", "Gemini 4 Argon"). */
       onlyModels: "Only {{name}}",

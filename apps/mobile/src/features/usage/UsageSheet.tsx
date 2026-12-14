@@ -119,7 +119,7 @@ export function UsageSheet() {
                   {text.window(w)}
                 </Text>
                 <Text variant="subhead" style={[styles.tabular, styles.bold, { color: level === "ok" ? c.ink : tone }]}>
-                  {`${w.used}%`}
+                  {text.used(w.used)}
                 </Text>
               </View>
               <Meter value={w.used} label={text.window(w)} mark={PLAN_ALMOST} color={tone} />
@@ -160,7 +160,7 @@ export function UsageSheet() {
               const line = a.usage ? planLine(a.usage, text, now) : null;
               const sub = [
                 a.plan ? planName(a.plan) : null,
-                line?.top ? `${text.short(line.top)} ${line.top.used}%` : null,
+                line?.top ? `${text.short(line.top)} ${text.used(line.top.used)}` : null,
               ]
                 .filter(Boolean)
                 .join(" · ");

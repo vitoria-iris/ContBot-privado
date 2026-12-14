@@ -197,7 +197,7 @@ describe("Agentes", () => {
     expect(head.getAttribute("aria-expanded")).toBe("true");
     const fold = quase.querySelector(".ac-foldrow__fold") as HTMLElement;
     expect(fold.inert).toBe(false);
-    expect(fold.querySelector(".ac-planmeter__line")?.textContent).toBe("Claude 2 · semana 95% · 5h 3%");
+    expect(fold.querySelector(".ac-planmeter__line")?.textContent).toBe("Claude 2 · semana 95% usado · 5h 3% usado");
     expect(fold.querySelector(".ac-planmeter__state")?.textContent).toStartWith("Quase no limite · renova ");
     expect(within(fold).getByRole("meter")).toBeTruthy();
     expect(within(fold).getByRole("link", { name: "Ver perfil" }).getAttribute("href")).toBe(

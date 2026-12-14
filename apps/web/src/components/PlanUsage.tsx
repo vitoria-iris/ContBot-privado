@@ -275,7 +275,7 @@ function AccountRow({
             className="ac-planmeter ac-planmeter--compact plan-row__meter"
             data-level={planLevel(line.top.used, line.state === "limited")}
           >
-            <span className="ac-planmeter__line">{`${text.short(line.top)} ${line.top.used}%`}</span>
+            <span className="ac-planmeter__line">{`${text.short(line.top)} ${text.used(line.top.used)}`}</span>
             <Meter value={line.top.used} max={100} label={text.window(line.top)} marks={[PLAN_ALMOST]} />
           </span>
         )}

@@ -469,3 +469,51 @@ test("full meter: a model group's quotas under its own heading, after the accoun
   expect(plain.querySelector(".ac-planmeter__group")).toBeNull();
   expect(rows(plain)[2]?.[0]).toBe("Claude and GPT models · 7d");
 });
+
+test("explicit used label: full meter, compact line and title say 'usado' across 0%, almost and 100%", () => {
+  const explicit: PlanMeterText = {
+    ...text,
+    group: (name) => `Só ${name ?? "Gemini"}`,
+    used: (percent) => `${percent}% usado`,
+  };
+  const usage: PlanMeterUsage = {
+    windows: [
+      { kind: "seven_day", usedPercent: 89, resetsAt: at(48 * HOUR) },
+      { kind: "five_hour", usedPercent: 15, resetsAt: at(2 * HOUR) },
+      { kind: "other", label: "Claude and GPT models · 7d", usedPercent: 5, resetsAt: at(72 * HOUR) },
+      { kind: "other", label: "Claude and GPT models · 5h", usedPercent: 0 },
+    ],
+    at: at(0),
+  };
+  const { container } = render(<PlanMeter usage={usage} text={explicit} now={NOW} />);
+  const items = [...container.querySelectorAll(".ac-planmeter__window")].map((li) => [
+    li.querySelector(".ac-planmeter__group")?.textContent ?? null,
+    li.querySelector(".ac-planmeter__name")?.textContent,
+    li.querySelector(".ac-planmeter__pct")?.textContent,
+  ]);
+  expect(items).toEqual([
+    ["Só Gemini", "Semana", "89% usado"],
+    [null, "5 horas", "15% usado"],
+    ["Só Claude and GPT", "Semana", "5% usado"],
+    [null, "5 horas", "0% usado"],
+  ]);
+  expect((container.firstChild as HTMLElement).dataset.state).toBe("almost");
+  expect(container.querySelector(".ac-planmeter__state")?.textContent).toBe("Quase no limite");
+  expect(planLine(usage, explicit, NOW)).toMatchObject({
+    state: "almost",
+    line: "semana 89% usado · 5h 15% usado",
+    title:
+      "Semana 89% usado · renova 12:00\n5 horas 15% usado · renova 14:00\nClaude and GPT models · 7d 5% usado · renova 12:00\nClaude and GPT models · 5h 0% usado",
+    alert: "Quase no limite · renova 12:00",
+  });
+  cleanup();
+  const full = render(
+    <PlanMeter
+      usage={{ windows: [{ kind: "seven_day", usedPercent: 100, resetsAt: at(HOUR) }], at: at(0) }}
+      text={explicit}
+      now={NOW}
+    />,
+  ).container;
+  expect(full.querySelector(".ac-planmeter__pct")?.textContent).toBe("100% usado");
+  expect(full.querySelector(".ac-planmeter__state")?.textContent).toBe("No limite até 13:00");
+});

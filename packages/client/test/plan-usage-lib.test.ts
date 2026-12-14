@@ -66,7 +66,8 @@ describe("what an agent's usage shows where its budget did (ADR 0063 §5)", () =
 });
 
 test("the compact line names a window short; a known label in the app's words, another by its name", () => {
-  const t = ((key: string) => key) as unknown as TFunction;
+  const t = ((key: string, opts?: Record<string, unknown>) =>
+    opts?.percent !== undefined ? `${key}(${opts.percent})` : key) as unknown as TFunction;
   const text = planMeterText(t, "en");
   expect(text.short({ kind: "five_hour" })).toBe("aiAccounts.usage.short.five_hour");
   expect(text.short({ kind: "seven_day_opus" })).toBe("aiAccounts.usage.short.seven_day_opus");
@@ -76,6 +77,8 @@ test("the compact line names a window short; a known label in the app's words, a
   expect(text.window({ kind: "other", label: "constructor" })).toBe("constructor");
   expect(text.short({ kind: "other" })).toBe("aiAccounts.usage.short.other");
   expect(text.window({ kind: "seven_day" })).toBe("aiAccounts.usage.window.seven_day");
+  expect(text.used(89)).toBe("aiAccounts.usage.used(89)");
+  expect(text.used(0)).toBe("aiAccounts.usage.used(0)");
 });
 
 describe("the workspace's budget only where it uses the API (ADR 0063 §5)", () => {

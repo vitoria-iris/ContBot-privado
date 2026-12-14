@@ -176,7 +176,7 @@ export function PlanMeter({
                 {name}
               </Text>
               <Text variant="small" tone="muted" style={[styles.tabular, level !== "ok" && { color: tone }]}>
-                {w.used}%
+                {text.used(w.used)}
               </Text>
             </View>
             <Meter

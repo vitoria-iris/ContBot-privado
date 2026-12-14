@@ -149,6 +149,7 @@
 .bd-win__n {
   min-width: 34px;
   text-align: end;
+  white-space: nowrap;
 }
 .bd-win[data-level="almost"] .bd-win__n,
 .bd-win[data-level="critical"] .bd-win__n {
