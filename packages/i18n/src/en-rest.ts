@@ -4083,6 +4083,7 @@ export const enRest = {
   /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
   contbotUpdate: {
     building: "Updating…",
+    buildingPercent: "Updating… {{percent}}%",
     title: "New DougBot version: {{version}}",
   },
   serverUpdate: {

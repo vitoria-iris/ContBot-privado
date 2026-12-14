@@ -153,3 +153,25 @@ test("built by Easypanel: the dialog says Easypanel builds and swaps, never a ba
   expect(dialog.textContent).not.toContain("backup");
   expect(within(dialog).getByRole("button", { name: "Atualizar agora" }).hasAttribute("disabled")).toBe(true);
 });
+
+test("while the app builds its update, the button says how far it is", async () => {
+  const w = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
+  w.__agentesDesktop = { version: "0.8.26" };
+  w.__TAURI_INTERNALS__ = {
+    invoke: async (cmd: string, args: { request?: { kind?: string } }) => {
+      if (cmd !== "this_mac") return {};
+      if (args.request?.kind === "contbotUpdate")
+        return { update: { version: "0.8.26 (13570)" }, busy: true, progress: 42 };
+      return { orgs: [] };
+    },
+  };
+  try {
+    await go(seedState({}));
+    const button = within(foot()).getByRole("button", { name: /Atualizando… 42%/ });
+    expect(button.textContent).toContain("Atualizando… 42%");
+    expect(button.getAttribute("title")).toBe("Atualizando… 42%");
+  } finally {
+    delete w.__agentesDesktop;
+    delete w.__TAURI_INTERNALS__;
+  }
+});

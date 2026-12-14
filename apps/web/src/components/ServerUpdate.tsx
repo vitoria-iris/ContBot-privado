@@ -30,6 +30,7 @@ export const updateShown = (u: ServerUpdate | null | undefined): u is ServerUpda
 export function UpdateFootButton({
   iconOnly = false,
   busy = false,
+  percent = null,
   hint,
   className,
   state,
@@ -37,6 +38,8 @@ export function UpdateFootButton({
 }: {
   iconOnly?: boolean;
   busy?: boolean;
+  /** How far the busy update is, 0 to 100, when the app can tell: said after "Atualizando…". */
+  percent?: number | null;
   /** The tooltip, when it says more than the label (the version). */
   hint?: string;
   className?: string;
@@ -44,7 +47,11 @@ export function UpdateFootButton({
   onClick: () => void;
 }) {
   const { t } = useTranslation();
-  const label = busy ? t("contbotUpdate.building") : t("serverUpdate.title");
+  const label = !busy
+    ? t("serverUpdate.title")
+    : percent === null
+      ? t("contbotUpdate.building")
+      : t("contbotUpdate.buildingPercent", { percent });
   return (
     <Button
       variant="ghost"
@@ -55,7 +62,7 @@ export function UpdateFootButton({
       loading={busy}
       data-state={state}
       aria-label={iconOnly ? label : undefined}
-      title={hint ?? label}
+      title={busy ? label : (hint ?? label)}
       onClick={onClick}
     >
       {iconOnly ? undefined : label}

@@ -1620,7 +1620,11 @@ export async function thisMac(caller: Caller, raw: unknown, env: BridgeEnv = rea
         void updater.githubUpdate();
         return {};
       }
-      return { update: await updater.availableMainUpdate(), busy: updater.githubUpdateBusy() };
+      return {
+        update: await updater.availableMainUpdate(),
+        busy: updater.githubUpdateBusy(),
+        progress: updater.githubUpdateProgress(),
+      };
     }
     case "revealDownload":
       await env.actions.revealDownload(String(request.id));

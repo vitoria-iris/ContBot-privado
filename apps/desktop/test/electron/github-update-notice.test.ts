@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  buildingLabel,
   cachedUpdate,
   LOOK_EVERY_MS,
   readSavedLook,
@@ -63,4 +64,9 @@ test("only a whole saved look is read", () => {
   expect(readSavedLook(JSON.stringify({ ...look, at: "1" }))).toBeNull();
   expect(readSavedLook(JSON.stringify({ ...look, update: { version: 2 } }))).toBeNull();
   expect(readSavedLook("{")).toBeNull();
+});
+
+test("the menu item says the build's percent once it is known", () => {
+  expect(buildingLabel(null)).toBe("Montando a atualização…");
+  expect(buildingLabel(42)).toBe("Montando a atualização… 42%");
 });

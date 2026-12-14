@@ -13,7 +13,7 @@ import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { MenuItemConstructorOptions } from "electron";
 import { readableVersion } from "../shared/contbot-version";
 import { api, inElectron } from "./api";
-import { githubUpdateBuilding } from "./github-update-notice";
+import { buildingLabel, githubUpdateBuilding } from "./github-update-notice";
 import { isHere, phase } from "./local-server";
 import { currentServerWindow, openServerOrigins } from "./main-ref";
 import { systemNotify } from "./notify";
@@ -281,7 +281,7 @@ export function appMenuTemplate(
       { role: "about", label: l("about") },
       own("updates"),
       githubUpdateBuilding()
-        ? { label: "Montando a atualização…", enabled: false }
+        ? { label: buildingLabel(), enabled: false }
         : {
             label: "Atualizar pela main do GitHub…",
             click: () => void import("./github-update").then((m) => m.githubUpdate()),

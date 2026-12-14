@@ -212,13 +212,14 @@ describe("Criar agente: steps", () => {
     expect(title()).toBe("Quem é");
     expect((screen().getByLabelText("Nome") as HTMLInputElement).value).toBe("Iris");
     expect((screen().getByLabelText("No chat") as HTMLInputElement).value).toBe("iris");
-    // The look starts from the bot the role draws (no shape picked: it comes from the name and the role), one choice
-    // marked in each of the picker's groups.
-    for (const group of ["Formato", "Cor", "Olhos", "Acessório"])
+    // The look offers only the mascot's form and color, one choice marked in each group.
+    for (const group of ["Formato", "Cor"])
       expect([
         group,
         within(screen().getByRole("group", { name: group })).getAllByRole("button", { pressed: true }).length,
       ]).toEqual([group, 1]);
+    for (const gone of ["Material", "Olhos", "Acessório"])
+      expect(screen().queryByRole("group", { name: gone })).toBeNull();
     const preview = screen().getByRole("complementary", { name: "Prévia do agente" });
     expect(preview.textContent).toContain("Iris");
     expect(preview.textContent).toContain("@iris");
