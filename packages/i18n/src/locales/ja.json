@@ -1463,6 +1463,7 @@
       },
       "resetsAt": "{{time}}にリセット",
       "resetsOn": "{{day}} {{time}}にリセット",
+      "used": "{{percent}}% 使用済み",
       "onlyModels": "{{name}} のみ",
       "limited": "上限に達しました",
       "limitedUntil": "{{when}}まで上限に達しています",
@@ -20729,6 +20730,59 @@
       "workLocked": "チームに切り替えられるのは、このワークスペースを管理する人だけです。"
     }
   },
+  "runUsage": {
+    "tab": "実行ごと",
+    "title": "実行ごとの使用量",
+    "about": "エージェントの作業ごとに、種類別のトークンを表示します: 新しい入力、出力、キャッシュからの読み取り、キャッシュへの書き込み。使用上限が数えるのは新しい入力と出力だけです。",
+    "sub": "実行: {{runs}} · トークン: {{tokens}}",
+    "export": "CSVを書き出す",
+    "periodLabel": "期間",
+    "period": {
+      "today": "今日",
+      "last7": "過去7日間",
+      "month": "今月",
+      "lastMonth": "先月"
+    },
+    "agentLabel": "エージェント",
+    "agentAll": "エージェント: すべて",
+    "groupLabel": "グループ化",
+    "group": {
+      "run": "実行",
+      "task": "タスク",
+      "agent": "エージェント"
+    },
+    "columns": {
+      "when": "日時",
+      "runs": "実行数",
+      "input": "新しい入力",
+      "output": "出力",
+      "cacheRead": "キャッシュ読み取り",
+      "cacheWrite": "キャッシュ書き込み",
+      "total": "合計",
+      "cost": "費用"
+    },
+    "place": {
+      "dm": "ダイレクトメッセージ",
+      "hidden": "あなたが見られない会話",
+      "noTask": "タスクなし"
+    },
+    "agents": "エージェント: {{n}}",
+    "truncated": "最新の{{n}}件の実行を表示しています。残りを見るには、期間を短くするかエージェントを1つ選んでください。",
+    "emptyTitle": "この期間の実行はありません",
+    "empty": "エージェントが作業すると、実行ごとにトークンとともにここに表示されます。",
+    "steps": {
+      "title": "実行",
+      "calls": "モデル呼び出し: {{n}}",
+      "noCalls": "トークンのあるモデル呼び出しはありません。",
+      "tools": "ツール: {{n}}",
+      "noTools": "呼び出したツールはありません。",
+      "tool": "ツール",
+      "toolCalls": "呼び出し",
+      "images": "画像",
+      "resultChars": "返った文字数",
+      "errors": "失敗: {{n}}"
+    }
+  },
   "peopleUsage": {
     "tabs": {
       "summary": "概要",
@@ -27752,97 +27806,6 @@
       "save": "保存"
     }
   },
-  "evidence": {
-    "title": "監査のための証跡",
-    "lead": "ISO/IEC 42001 の監査人が求める記録を、署名付きの1つのファイルで。",
-    "from": "開始",
-    "to": "終了",
-    "generate": "パッケージを作成",
-    "invalid": "終了日が開始日より前です。",
-    "tooLong": "1つのパッケージは最大 {{days}} 日です。",
-    "integrity": {
-      "title": "記録の完全性",
-      "ok": "検証済み: {{checked}} 行に変更はありません。",
-      "broken": "チェーンは {{seq}} 行目で途切れています。"
-    },
-    "controls": {
-      "title": "管理策マップ",
-      "lead": "各管理策について製品が示せることと、組織に残ること。"
-    },
-    "support": {
-      "product": "製品が証跡を示す",
-      "shared": "組織と分担",
-      "organization": "組織の責任"
-    },
-    "orgDuty": "組織: {{duty}}"
-  },
-  "crossMachine": {
-    "channelLabel": "この会話のコンピューター",
-    "online": "オンライン",
-    "offline": "オフライン",
-    "worksOn": "{{name}} で作業",
-    "linkedBadge": "別のワークスペースから",
-    "linksTitle": "ほかのワークスペースにあるあなたのコンピューター",
-    "linksHint": "ほかのワークスペースで接続したコンピューターを持ってくると、このワークスペースでもその状態が見えます。",
-    "linksBring": "ここに持ってくる",
-    "linksRemove": "ここから外す",
-    "linksFrom": "{{workspace}} から",
-    "linksFailed": "変更できませんでした。もう一度お試しください。",
-    "sameWorkspace": "このコンピューターはすでにこのワークスペースにあります。"
-  },
-  "runUsage": {
-    "tab": "実行ごと",
-    "title": "実行ごとの使用量",
-    "about": "エージェントの作業ごとに、種類別のトークンを表示します: 新しい入力、出力、キャッシュからの読み取り、キャッシュへの書き込み。使用上限が数えるのは新しい入力と出力だけです。",
-    "sub": "実行: {{runs}} · トークン: {{tokens}}",
-    "export": "CSVを書き出す",
-    "periodLabel": "期間",
-    "period": {
-      "today": "今日",
-      "last7": "過去7日間",
-      "month": "今月",
-      "lastMonth": "先月"
-    },
-    "agentLabel": "エージェント",
-    "agentAll": "エージェント: すべて",
-    "groupLabel": "グループ化",
-    "group": {
-      "run": "実行",
-      "task": "タスク",
-      "agent": "エージェント"
-    },
-    "columns": {
-      "when": "日時",
-      "runs": "実行数",
-      "input": "新しい入力",
-      "output": "出力",
-      "cacheRead": "キャッシュ読み取り",
-      "cacheWrite": "キャッシュ書き込み",
-      "total": "合計",
-      "cost": "費用"
-    },
-    "place": {
-      "dm": "ダイレクトメッセージ",
-      "hidden": "あなたが見られない会話",
-      "noTask": "タスクなし"
-    },
-    "agents": "エージェント: {{n}}",
-    "truncated": "最新の{{n}}件の実行を表示しています。残りを見るには、期間を短くするかエージェントを1つ選んでください。",
-    "emptyTitle": "この期間の実行はありません",
-    "empty": "エージェントが作業すると、実行ごとにトークンとともにここに表示されます。",
-    "steps": {
-      "title": "実行",
-      "calls": "モデル呼び出し: {{n}}",
-      "noCalls": "トークンのあるモデル呼び出しはありません。",
-      "tools": "ツール: {{n}}",
-      "noTools": "呼び出したツールはありません。",
-      "tool": "ツール",
-      "toolCalls": "呼び出し",
-      "images": "画像",
-      "resultChars": "返った文字数",
-      "errors": "失敗: {{n}}"
-    }
-  },
   "agentFallback": {
     "title": "AIの優先順位とフォールバック",
     "subtitle": "メインのAIが失敗・オフライン・上限到達したときの動作を選びます。",
@@ -27888,5 +27851,43 @@
     "errSystemMode": "単一ユーザーモードのコンピュータはフォールバックに使えません",
     "errDuplicate": "そのプロバイダーまたはプランは既に順番に入っています",
     "errLimit": "エージェントごとに最大7件の予備を設定できます"
+  },
+  "evidence": {
+    "title": "監査のための証跡",
+    "lead": "ISO/IEC 42001 の監査人が求める記録を、署名付きの1つのファイルで。",
+    "from": "開始",
+    "to": "終了",
+    "generate": "パッケージを作成",
+    "invalid": "終了日が開始日より前です。",
+    "tooLong": "1つのパッケージは最大 {{days}} 日です。",
+    "integrity": {
+      "title": "記録の完全性",
+      "ok": "検証済み: {{checked}} 行に変更はありません。",
+      "broken": "チェーンは {{seq}} 行目で途切れています。"
+    },
+    "controls": {
+      "title": "管理策マップ",
+      "lead": "各管理策について製品が示せることと、組織に残ること。"
+    },
+    "support": {
+      "product": "製品が証跡を示す",
+      "shared": "組織と分担",
+      "organization": "組織の責任"
+    },
+    "orgDuty": "組織: {{duty}}"
+  },
+  "crossMachine": {
+    "channelLabel": "この会話のコンピューター",
+    "online": "オンライン",
+    "offline": "オフライン",
+    "worksOn": "{{name}} で作業",
+    "linkedBadge": "別のワークスペースから",
+    "linksTitle": "ほかのワークスペースにあるあなたのコンピューター",
+    "linksHint": "ほかのワークスペースで接続したコンピューターを持ってくると、このワークスペースでもその状態が見えます。",
+    "linksBring": "ここに持ってくる",
+    "linksRemove": "ここから外す",
+    "linksFrom": "{{workspace}} から",
+    "linksFailed": "変更できませんでした。もう一度お試しください。",
+    "sameWorkspace": "このコンピューターはすでにこのワークスペースにあります。"
   }
 }

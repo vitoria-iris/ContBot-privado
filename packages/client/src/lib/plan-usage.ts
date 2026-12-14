@@ -241,6 +241,7 @@ export function planMeterText(
   ago(iso: string): string;
   stale(iso: string): string;
   group(name: string | null): string;
+  used(percent: number): string;
 } {
   const named = (w: Pick<MeterWindow, "kind" | "label">, words: "window" | "short") => {
     const kind = WINDOW_NAMES.find((k) => k === w.kind) ?? LABEL_NAMES.get(w.label ?? "");
@@ -265,6 +266,7 @@ export function planMeterText(
     // Only Antigravity's report has groups (ADR 0143): the plan's own windows are its Gemini group's, a pool apart
     // from Claude and GPT's, never "all models".
     group: (name) => t("aiAccounts.usage.onlyModels", { name: name ?? "Gemini" }),
+    used: (percent) => t("aiAccounts.usage.used", { percent }),
   };
 }
 

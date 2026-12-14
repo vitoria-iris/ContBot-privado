@@ -108,7 +108,7 @@ describe("IA e uso: the viewer's own accounts", () => {
     expect((head.textContent ?? "").replaceAll("\u200B", "")).toContain(
       "Trabalho\u2002Team\u2002walt@acme.com · MacBook",
     );
-    expect(head.querySelector(".ac-planmeter__line")?.textContent).toBe("5h 84%");
+    expect(head.querySelector(".ac-planmeter__line")?.textContent).toBe("5h 84% usado");
     expect(within(head).getAllByRole("meter")).toHaveLength(1);
     // Near its limit: what matters then on one line under them, and the row starts open.
     expect(head.querySelector(".plan-row__alert")?.textContent).toMatch(/^Quase no limite · renova /);
@@ -323,7 +323,7 @@ describe("IA e uso: a plan with a login per agent", () => {
     await page([team]);
     const [account] = rows();
     const head = account?.querySelector(".plan-row__head") as HTMLElement;
-    expect(head.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 40%");
+    expect(head.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 40% usado");
     expect(
       within(head)
         .getAllByRole("meter")
@@ -334,14 +334,58 @@ describe("IA e uso: a plan with a login per agent", () => {
     expect(head.getAttribute("aria-expanded")).toBe("false");
     await opened(account);
     expect([...(account as HTMLElement).querySelectorAll(".ac-planmeter__window")].map((w) => w.textContent)).toEqual([
-      "Semana40%",
-      "5 horas12%",
-      "Semana · Sonnet3%",
+      "Semana40% usado",
+      "5 horas12% usado",
+      "Semana · Sonnet3% usado",
     ]);
     // Closing it takes what it folds out of reach.
     await click(head);
     expect(head.getAttribute("aria-expanded")).toBe("false");
     expect(account?.querySelector(".plan-row__fold")?.hasAttribute("inert")).toBe(true);
+  });
+
+  test("Antigravity account renders explicit 'usado' labels across Gemini and Claude/GPT pools", async () => {
+    const agy: Row = {
+      ...WORK,
+      id: "acct_agy",
+      kind: "antigravity",
+      label: "Gemini",
+      plan: null,
+      email: "user@example.com",
+      usage: {
+        windows: [
+          { kind: "seven_day", usedPercent: 89, resetsAt: new Date(Date.now() + 48 * 3_600_000).toISOString() },
+          { kind: "five_hour", usedPercent: 15, resetsAt: new Date(Date.now() + 2 * 3_600_000).toISOString() },
+          {
+            kind: "other",
+            label: "Claude and GPT models · 7d",
+            usedPercent: 5,
+            resetsAt: new Date(Date.now() + 72 * 3_600_000).toISOString(),
+          },
+          { kind: "other", label: "Claude and GPT models · 5h", usedPercent: 0 },
+        ],
+        source: "probe",
+        at: new Date().toISOString(),
+      },
+    };
+    await page([agy]);
+    const [account] = rows();
+    const head = account?.querySelector(".plan-row__head") as HTMLElement;
+    expect(head.querySelector(".ac-planmeter__line")?.textContent).toBe("semana 89% usado");
+    expect(head.querySelector(".plan-row__alert")?.textContent).toMatch(/^Quase no limite · renova /);
+    expect(head.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      [...(account as HTMLElement).querySelectorAll(".ac-planmeter__window")].map((w) => [
+        w.querySelector(".ac-planmeter__group")?.textContent ?? null,
+        w.querySelector(".ac-planmeter__name")?.textContent,
+        w.querySelector(".ac-planmeter__pct")?.textContent,
+      ]),
+    ).toEqual([
+      ["Só Gemini", "Semana", "89% usado"],
+      [null, "5 horas", "15% usado"],
+      ["Só Claude and GPT", "Semana", "5% usado"],
+      [null, "5 horas", "0% usado"],
+    ]);
   });
 
   /** One GLM key signed in for Ada, Theo and Lia: three logins, one account. */
@@ -365,7 +409,7 @@ describe("IA e uso: a plan with a login per agent", () => {
     await page(LOGINS);
     expect(rows()).toHaveLength(1);
     const row = await opened(rows()[0]);
-    expect(row.querySelector(".plan-row__head .ac-planmeter__line")?.textContent).toBe("5h 62%");
+    expect(row.querySelector(".plan-row__head .ac-planmeter__line")?.textContent).toBe("5h 62% usado");
     expect(row.textContent).toContain("chave …4f2a");
     expect([...row.querySelectorAll(".plan-shares__row")].map((r) => r.textContent)).toEqual([
       "Ada · usa agora",

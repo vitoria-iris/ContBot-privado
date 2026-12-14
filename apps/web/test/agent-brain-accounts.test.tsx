@@ -617,7 +617,10 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     const d = await brainDialog();
     expect(brainScreen(d)).toBe("Quem pensa pela Ada");
     const wins = d.querySelector(".bd-wins") as HTMLElement;
-    expect(Array.from(wins.querySelectorAll(".bd-win__n")).map((n) => n.textContent)).toEqual(["86%", "40%"]);
+    expect(Array.from(wins.querySelectorAll(".bd-win__n")).map((n) => n.textContent)).toEqual([
+      "86% usado",
+      "40% usado",
+    ]);
     expect(brainLines(d).map((l) => l.label)).toEqual(["Modelo", "Mais opções"]);
   });
 

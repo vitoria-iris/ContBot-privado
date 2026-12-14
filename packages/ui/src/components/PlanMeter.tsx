@@ -10,6 +10,7 @@ import {
   planState,
   planWindows,
   renewals,
+  usedLabel,
 } from "../plan-state";
 import { Meter } from "./Surfaces";
 
@@ -30,6 +31,7 @@ export {
   planLine,
   planState,
   planWindows,
+  usedLabel,
 } from "../plan-state";
 
 const passed = (iso: string | undefined, now: number) => iso !== undefined && Date.parse(iso) <= now;
@@ -105,7 +107,7 @@ export function PlanMeter({
               <li key={`${w.kind}:${w.label ?? i}`} className="ac-planmeter__window" data-level={planLevel(w.used)}>
                 {heading && <span className="ac-planmeter__group">{heading}</span>}
                 <span className="ac-planmeter__name">{name}</span>
-                <span className="ac-planmeter__pct">{w.used}%</span>
+                <span className="ac-planmeter__pct">{usedLabel(text, w.used)}</span>
                 <Meter
                   value={w.used}
                   max={100}

@@ -300,12 +300,12 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
       { kind: "five_hour", usedPercent: 12 },
       { kind: "seven_day", usedPercent: 40 },
     ]);
-    expect(planLine(both, pt, NOW.getTime())?.line).toBe("semana 40% · 5h 12%");
-    expect(planLine(both, en, NOW.getTime())?.line).toBe("week 40% · 5h 12%");
+    expect(planLine(both, pt, NOW.getTime())?.line).toBe("semana 40% usado · 5h 12% usado");
+    expect(planLine(both, en, NOW.getTime())?.line).toBe("week 40% used · 5h 12% used");
     expect(planLine(both, pt, NOW.getTime())?.alert).toBeNull();
     // The profile's month row keeps the tightest window alone as its value.
     const top = planLine(both, pt, NOW.getTime())?.top;
-    expect(top ? `${pt.short(top)} ${top.used}%` : null).toBe("semana 40%");
+    expect(top ? `${pt.short(top)} ${pt.used(top.used)}` : null).toBe("semana 40% usado");
     const soon = new Date(NOW.getTime() + 90 * 60_000).toISOString();
     expect(planLine(usage([{ kind: "five_hour", usedPercent: 92, resetsAt: soon }]), pt, NOW.getTime())?.alert).toBe(
       "Quase no limite · renova às 16:30",

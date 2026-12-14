@@ -56,7 +56,7 @@
 .plan-row__head {
   display: grid;
   --line: 24px;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 180px) auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 220px) auto;
   align-items: start;
   gap: var(--space-1) var(--space-3);
   width: 100%;
