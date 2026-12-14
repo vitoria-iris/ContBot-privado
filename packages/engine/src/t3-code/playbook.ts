@@ -21,6 +21,7 @@ When \`t3_*\` tools are available, treat T3 Code as your multi-session engineeri
 
 ## 3. Synced account discovery + 3-tier model routing
 - Before non-trivial work, call \`t3_status\` with \`include_capabilities: true\` to see the person's already-authenticated DougBot AI accounts mirrored into T3 Code (\`syncedProviders\`) and available models (\`capabilities\`). Never ask the person to re-authenticate an account that is already synced.
+- When \`t3_status\` says \`external: true\`, T3 Code is the person's own app on their computer: every thread you launch shows there, where they can follow it and answer it themselves; its models are the accounts signed in there (\`capabilities\`), \`syncedProviders\` is empty, and its settings stay theirs.
 - Match \`model_selection\` (\`provider\`, \`model\`, \`instanceId\`) to each subtask's complexity across available providers:
   - **Workhorse / fast tier** (DeepSeek via OpenCode/OpenCode Go, GLM Flash, MiniMax, Haiku, Gemini Flash): codebase exploration, scaffolding, mechanical refactors, unit-test boilerplate, quick lint/typefix loops.
   - **Balanced implementation tier** (Sonnet, Codex standard, GLM-5.3, Kimi Coding, Gemini balanced): core features, API/UI implementation, multi-file integration.
