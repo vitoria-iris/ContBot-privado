@@ -9,13 +9,14 @@ import {
 } from "@dougbot/client/lib/new-agent";
 import { can } from "@dougbot/client/lib/permissions";
 import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { mascotOf } from "@dougbot/tokens/look";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";
+import { Mascote } from "@/agent/Mascote";
 import { useOrg } from "@/providers/org";
 import {
-  AgentAvatar,
   Button,
   EmptyState,
   fieldText,
@@ -160,21 +161,10 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
       }
     >
       <View style={styles.previewBox}>
-        <AgentAvatar
-          agent={{
-            color: look.color,
-            eyes: look.eyes,
-            ...(look.accessory !== "none" ? { accessory: look.accessory } : {}),
-            ...(look.shape ? { shape: look.shape } : {}),
-            ...(look.figure ? { figure: look.figure } : {}),
-            ...(look.material ? { material: look.material } : {}),
-            ...(trimmedName ? { name: trimmedName } : {}),
-            ...(handle ? { handle } : {}),
-            ...(role.trim() ? { role: role.trim() } : {}),
-          }}
-          size={88}
-          name={trimmedName || t("newAgent.previewName")}
-        />
+        {(() => {
+          const m = mascotOf(look, handle || trimmedName, false);
+          return <Mascote forma={m.shape} cor={m.color} size={88} />;
+        })()}
       </View>
 
       <GroupedHeader>{t("newAgent.steps.identity.name")}</GroupedHeader>
@@ -253,13 +243,7 @@ export function AgentNewScreen({ channel }: { channel?: string | undefined }) {
         editable={!creating}
       />
 
-      <LookPickers
-        look={look}
-        fallbackShape={look.shape ?? "squircle"}
-        disabled={creating}
-        allowCustomHex
-        onPick={pickLook}
-      />
+      <LookPickers look={look} seed={handle || trimmedName} disabled={creating} onPick={pickLook} />
     </SettingsPage>
   );
 }
