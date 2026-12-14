@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { compatibleMain } from "../../electron/main/github-update";
+import { BUILD_STEPS, buildPercent, compatibleMain } from "../../electron/main/github-update";
 import { APP_ID, SERVER_FOLDER } from "../../electron/main/paths";
 import { buildNumber, contbotVersion, readableVersion, versionParts } from "../../electron/shared/contbot-version";
 
@@ -28,4 +28,17 @@ test("a ContBot build reads as its version and commit count", () => {
   expect(buildNumber("13566\n")).toBe(13566);
   expect(buildNumber("")).toBeNull();
   expect(buildNumber("abc")).toBeNull();
+});
+
+test("the build's percent moves with each step and its time, never past the next step or 99", () => {
+  expect(buildPercent("snapshot", 0)).toBe(0);
+  // A step that runs long slows near its share and never reaches the next step's start.
+  expect(buildPercent("install", 60 * 60_000)).toBeLessThan(BUILD_STEPS.snapshot.share + BUILD_STEPS.install.share);
+  expect(buildPercent("package", 0)).toBe(BUILD_STEPS.snapshot.share + BUILD_STEPS.install.share);
+  const early = buildPercent("package", 60_000);
+  const later = buildPercent("package", 4 * 60_000);
+  expect(later).toBeGreaterThan(early);
+  expect(buildPercent("backup", 60 * 60_000)).toBeLessThanOrEqual(99);
+  const shares = Object.values(BUILD_STEPS).reduce((sum, step) => sum + step.share, 0);
+  expect(shares).toBe(100);
 });
