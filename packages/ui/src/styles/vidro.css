@@ -1656,12 +1656,30 @@ button.vd-fold {
 .vd-runpane__tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   flex: none;
 }
-.vd-runpane__tabs > .ac-seg {
+[data-theme] .vd-runpane__tabs > .ac-seg {
   flex: 1;
   min-width: 0;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.vd-runpane__tabs > .ac-seg > .ac-seg__item {
+  flex: 1 0 auto;
+  min-width: max-content;
+  min-height: calc(var(--seg-h) - 2 * var(--seg-in));
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+/* The sliding plate only tracks the horizontal axis. Keep selection on the button when rows wrap. */
+.vd-runpane__tabs > .ac-seg > .ac-seg__pill {
+  display: none;
+}
+.vd-runpane__tabs > .ac-seg > .ac-seg__item[data-on] {
+  background: var(--vd-chosen);
+  box-shadow: var(--vd-pill-shadow);
 }
 .vd-runpane__close {
   flex: none;
@@ -1814,7 +1832,7 @@ button.vd-fold {
    1280px (`DOCK_PANELS_QUERY`). */
 @media (min-width: 761px) {
   [data-theme] .dm-side:not(.dm-side--float) {
-    margin: 0 0 0 12px;
+    margin: 0 0 0 var(--space-2);
     padding: 14px;
     border: 1.5px solid transparent;
     border-radius: 24px;
@@ -1878,7 +1896,7 @@ button.vd-fold {
 
 @media (min-width: 1280px) {
   [data-theme] .thread-panel--docked {
-    margin: 0 0 0 12px;
+    margin: 0 0 0 var(--space-2);
     padding: 0;
     border: 1.5px solid transparent;
     border-radius: 24px;

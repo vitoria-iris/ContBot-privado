@@ -1111,6 +1111,7 @@ img.ac-logo__mark {
   }
   [data-theme] .shell__work:not(.shell__work--bare) {
     padding: var(--dg-s3);
+    padding-left: var(--space-2);
   }
   [data-theme] .shell__pages {
     --r-outer: var(--dg-r-sheet);

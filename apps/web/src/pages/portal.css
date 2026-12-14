@@ -2491,7 +2491,7 @@ html:not([data-pointer]) .portal-tile:focus-visible {
 /* ── A client's page as the mock's Cronograma header (docs/adr/doug-0055-redesign-vidro.md) ──────────────────────
    The client's logo, then its name (16 px) over the tab's name in lime; the two segmented pairs, the same height and
    halves of equal width, Cronograma | Materiais after the name and Quadro | Calendário at the end before "+ Lista";
-   a hairline under it all. On a wide screen the way back is the sidebar's Portal, so the back arrow shows on a phone. */
+   a hairline under it all. The back arrow precedes the logo at every width. */
 [data-theme] .page.portal > .ac-pagehead:has(.portal-tabs) .ac-pagehead__text {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
@@ -2556,17 +2556,6 @@ html:not([data-pointer]) .portal-tile:focus-visible {
 }
 [data-theme] .page.portal .portal-newlist {
   height: 36px;
-}
-@media (min-width: 761px) {
-  [data-theme] .page.portal > .ac-pagehead:has(.portal-tabs) .portal-back {
-    display: none;
-  }
-  [data-theme] .page.portal > .ac-pagehead:has(.portal-tabs) :is(.portal-mark, .portal-head-who) {
-    grid-column: 1;
-  }
-  [data-theme] .page.portal > .ac-pagehead:has(.portal-tabs) :is(.ac-pagehead__title, .ac-pagehead__meta) {
-    grid-column: 2 / span 2;
-  }
 }
 @media (min-width: 1100px) {
   [data-theme] .page.portal > .ac-pagehead:has(.portal-tabs) {

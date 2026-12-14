@@ -539,6 +539,7 @@ function AddList({ onAdd }: { onAdd: (name: string) => void }) {
   return (
     <form
       className="plan-add__form"
+      data-plan-draft={name.trim() ? true : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
@@ -590,6 +591,7 @@ function AddCard({ client, list, cards }: { client: string; list: string; cards:
   return (
     <form
       className="plan-add__form"
+      data-plan-draft={title.trim() ? true : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         if (!title.trim()) return;
