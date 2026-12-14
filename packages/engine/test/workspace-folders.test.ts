@@ -37,6 +37,7 @@ test("owners and administrators arrange the tree, every member reads it", async 
   const admin = await addMember(f.db, f.org.id, "admin");
   const member = await addMember(f.db, f.org.id, "member");
   await createWorkspaceFolder(f.db, f.owner.id, f.org.id, { name: "QG Design" });
+  expect(await shape(member.id)).toEqual([{ name: "QG Design", in: null, holds: [] }]);
   await createWorkspaceFolder(f.db, admin.id, f.org.id, { name: "QG Código" });
   await expect(createWorkspaceFolder(f.db, member.id, f.org.id, { name: "Meu" })).rejects.toBeInstanceOf(
     ForbiddenError,

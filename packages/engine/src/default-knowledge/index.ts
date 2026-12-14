@@ -1,5 +1,6 @@
 import type { PromptSkillEntry } from "../context/skill-rules";
 import { LOCAL_SCRIPTS_KNOWLEDGE } from "./local-scripts";
+import { SIDEBAR_FOLDERS } from "./sidebar-folders";
 import { TRADE_KNOWLEDGE } from "./trades";
 import type { DefaultKnowledge } from "./types";
 import { WEB_SCRAPING_KNOWLEDGE } from "./web-scraping";
@@ -24,6 +25,7 @@ export const DEFAULT_KNOWLEDGE_BODY_MAX = 64 * 1024;
 export const DEFAULT_KNOWLEDGE: readonly DefaultKnowledge[] = [
   WEB_SCRAPING_KNOWLEDGE,
   LOCAL_SCRIPTS_KNOWLEDGE,
+  SIDEBAR_FOLDERS,
   ...TRADE_KNOWLEDGE,
 ];
 

@@ -137,8 +137,15 @@ describe("merging with the workspace's skills", () => {
     expect(withMatchingDefaultKnowledge([], "oi")).toEqual([]);
     const own = [{ name: "Web-Scraping", description: "Do workspace." }];
     expect(withMatchingDefaultKnowledge(own, text)).toEqual(own);
-    expect(defaultKnowledgeCliSkills(new Set()).map((s) => s.slug)).toEqual(["web-scraping", "local-scripts"]);
-    expect(defaultKnowledgeCliSkills(new Set(["WEB-SCRAPING"])).map((s) => s.slug)).toEqual(["local-scripts"]);
+    expect(defaultKnowledgeCliSkills(new Set()).map((s) => s.slug)).toEqual([
+      "web-scraping",
+      "local-scripts",
+      "sidebar-folders",
+    ]);
+    expect(defaultKnowledgeCliSkills(new Set(["WEB-SCRAPING"])).map((s) => s.slug)).toEqual([
+      "local-scripts",
+      "sidebar-folders",
+    ]);
     expect(defaultKnowledgeTurnHint([])).toBe("");
     expect(defaultKnowledgeTurnHint([WEB_SCRAPING_KNOWLEDGE])).toBe(
       "# Built-in knowledge\nRelevant default knowledge for this task: load `web-scraping` with `load_skill` before acting.",
@@ -263,14 +270,50 @@ describe("in a run", () => {
     await post(f, "@dev prepara o relatório da semana");
     await drainOutbox(f.db, handlers);
     const quiet = seen[0];
-    expect(quiet?.skills?.map((s) => s.slug)).toEqual(["web-scraping", "local-scripts"]);
+    expect(quiet?.skills?.map((s) => s.slug)).toEqual(["web-scraping", "local-scripts", "sidebar-folders"]);
     expect(quiet?.skills?.[0]?.body).toBe(WEB_SCRAPING_KNOWLEDGE.body);
     expect(quiet?.thisTurn ?? "").not.toContain("# Built-in knowledge");
 
     await post(f, "@dev raspa os preços do portal https://precos.example");
     await drainOutbox(f.db, handlers);
     const scraping = seen.at(-1);
-    expect(scraping?.skills?.map((s) => s.slug)).toEqual(["web-scraping", "local-scripts"]);
+    expect(scraping?.skills?.map((s) => s.slug)).toEqual(["web-scraping", "local-scripts", "sidebar-folders"]);
     expect(scraping?.thisTurn ?? "").toContain(defaultKnowledgeTurnHint([WEB_SCRAPING_KNOWLEDGE]));
   });
+});
+
+test("sidebar questions use the shared folder guide unless the workspace supplies its own", async () => {
+  const question = "Como criar seções e subpastas na barra lateral?";
+  const own = [{ name: "sidebar-folders", description: "Do workspace." }];
+  expect(withMatchingDefaultKnowledge(own, question)).toEqual(own);
+  expect(withMatchingDefaultKnowledge([], "Crie uma pasta no Drive")).toEqual([]);
+  expect(defaultKnowledgeHint()).toContain("sidebar-folders");
+  f = await setup({
+    skillTools: true,
+    reply: (request) => {
+      const result = request.messages
+        .flatMap((m) => (typeof m.content === "string" ? [] : m.content))
+        .find((b) => b.type === "tool_result");
+      if (result?.type === "tool_result") {
+        return {
+          chunks: [
+            result.content
+              .split("\n")
+              .filter((line) => /^(Em Todas|Para criar|Só donos)/.test(line))
+              .join("\n"),
+          ],
+        };
+      }
+      return { chunks: [], toolUses: [{ name: "load_skill", input: { name: "sidebar-folders" } }] };
+    },
+  });
+  await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+    body: `@dev ${question}`,
+  });
+  await drainOutbox(f.db, f.handlers);
+  expect(systemText(f.provider.calls[0]?.request.system ?? "")).toContain("- sidebar-folders:");
+  const answer = (await f.db.select().from(schema.messages)).find((m) => m.body.includes("Nova pasta do workspace"));
+  expect(answer?.body).toContain("Nova subpasta");
+  expect(answer?.body).toContain("três níveis");
+  expect(answer?.body).toContain("Só donos e administradores");
 });
