@@ -893,7 +893,14 @@ export function PlanWithoutAgent({
 }
 
 /** Sign in directly on a named runner without moving an agent or selecting a local account. */
-export function ComputerLoginDialog({ onClose }: { onClose: () => void }) {
+export function ComputerLoginDialog({
+  onClose,
+  onAdded,
+}: {
+  onClose: () => void;
+  /** The account signed in: where it opens next (its "Agentes", docs/adr/doug-0175, decision 3). Closes otherwise. */
+  onAdded?: (added: { machineId: string; accountId: string }) => void;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const toast = useToast();
@@ -992,10 +999,11 @@ export function ComputerLoginDialog({ onClose }: { onClose: () => void }) {
                       ready={result.gate.state === "ready"}
                       {...(isPlanId(choice) ? { provider: choice } : {})}
                       onSigningIn={setSigningIn}
-                      onAdded={() => {
+                      onAdded={(account) => {
                         void qc.invalidateQueries({ queryKey: keys.aiAccounts(org.id) });
                         toast.show(t("aiCockpit.loginDone", { name: selected.name }));
-                        onClose();
+                        if (onAdded) onAdded({ machineId: selected.machineId, accountId: account.id });
+                        else onClose();
                       }}
                     />
                   )}

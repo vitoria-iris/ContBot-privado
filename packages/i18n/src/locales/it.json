@@ -1591,6 +1591,29 @@
         "connect": "Collega un altro account"
       }
     },
+    "agentList": {
+      "open": "Agenti",
+      "title": "Agenti su {{label}}",
+      "titleFresh": "{{label}} collegato. Quali agenti lo usano?",
+      "titlePlain": "Agenti dell’account",
+      "search": "Cerca agente",
+      "noMatch": "Nessun agente corrisponde a \"{{q}}\".",
+      "none": "Nessun agente su {{computer}} può usare questo account ora.",
+      "confirm": "Conferma",
+      "saved": "Agenti di {{label}} salvati.",
+      "someFailed_one": "Non è stato possibile cambiare {{count}} agente. Riprova.",
+      "someFailed_many": "Non è stato possibile cambiare {{count}} agenti. Riprova.",
+      "someFailed_other": "Non è stato possibile cambiare {{count}} agenti. Riprova.",
+      "toOwn_one": "{{count}} agente torna all’account di questo computer.",
+      "toOwn_many": "{{count}} agenti tornano all’account di questo computer.",
+      "toOwn_other": "{{count}} agenti tornano all’account di questo computer.",
+      "toApi_one": "{{count}} agente lascia il piano e usa la chiave API del workspace, se c’è.",
+      "toApi_many": "{{count}} agenti lasciano il piano e usano la chiave API del workspace, se c’è.",
+      "toApi_other": "{{count}} agenti lasciano il piano e usano la chiave API del workspace, se c’è.",
+      "locked_not_yours": "Solo il proprietario dell’agente o dell’account può cambiarlo",
+      "locked_restricted": "Fuori dagli agenti consentiti per questo account nel Cockpit",
+      "locked_on_key": "Usa la chiave API del workspace. Cambiala nella pagina dell’agente"
+    },
     "share": {
       "switch": "Risponde ad altre persone",
       "switchAll": "Rispondono ad altre persone",

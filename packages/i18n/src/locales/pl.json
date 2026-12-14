@@ -1652,6 +1652,32 @@
         "connect": "Połącz inne konto"
       }
     },
+    "agentList": {
+      "open": "Agenci",
+      "title": "Agenci na {{label}}",
+      "titleFresh": "Połączono {{label}}. Którzy agenci z niego korzystają?",
+      "titlePlain": "Agenci konta",
+      "search": "Szukaj agenta",
+      "noMatch": "Żaden agent nie pasuje do „{{q}}”.",
+      "none": "Żaden agent na {{computer}} nie może teraz korzystać z tego konta.",
+      "confirm": "Potwierdź",
+      "saved": "Zapisano agentów na {{label}}.",
+      "someFailed_one": "Nie udało się zmienić {{count}} agenta. Spróbuj ponownie.",
+      "someFailed_few": "Nie udało się zmienić {{count}} agentów. Spróbuj ponownie.",
+      "someFailed_many": "Nie udało się zmienić {{count}} agentów. Spróbuj ponownie.",
+      "someFailed_other": "Nie udało się zmienić {{count}} agenta. Spróbuj ponownie.",
+      "toOwn_one": "{{count}} agent wraca do konta tego komputera.",
+      "toOwn_few": "{{count}} agentów wraca do konta tego komputera.",
+      "toOwn_many": "{{count}} agentów wraca do konta tego komputera.",
+      "toOwn_other": "{{count}} agenta wraca do konta tego komputera.",
+      "toApi_one": "{{count}} agent opuszcza plan i używa klucza API workspace, jeśli jest.",
+      "toApi_few": "{{count}} agentów opuszcza plan i używa klucza API workspace, jeśli jest.",
+      "toApi_many": "{{count}} agentów opuszcza plan i używa klucza API workspace, jeśli jest.",
+      "toApi_other": "{{count}} agenta opuszcza plan i używa klucza API workspace, jeśli jest.",
+      "locked_not_yours": "Zmienia to tylko właściciel agenta lub konta",
+      "locked_restricted": "Poza dozwolonymi agentami tego konta w Cockpicie",
+      "locked_on_key": "Używa klucza API workspace. Zmień to na stronie agenta"
+    },
     "share": {
       "switch": "Odpowiada innym osobom",
       "switchAll": "Odpowiadają innym osobom",

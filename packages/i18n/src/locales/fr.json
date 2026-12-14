@@ -1591,6 +1591,29 @@
         "connect": "Connecter un autre compte"
       }
     },
+    "agentList": {
+      "open": "Agents",
+      "title": "Agents sur {{label}}",
+      "titleFresh": "{{label}} connecté. Quels agents l’utilisent ?",
+      "titlePlain": "Agents du compte",
+      "search": "Rechercher un agent",
+      "noMatch": "Aucun agent ne correspond à « {{q}} ».",
+      "none": "Aucun agent sur {{computer}} ne peut utiliser ce compte pour l’instant.",
+      "confirm": "Confirmer",
+      "saved": "Agents de {{label}} enregistrés.",
+      "someFailed_one": "{{count}} agent n’a pas pu être modifié. Réessayez.",
+      "someFailed_many": "{{count}} agents n’ont pas pu être modifiés. Réessayez.",
+      "someFailed_other": "{{count}} agents n’ont pas pu être modifiés. Réessayez.",
+      "toOwn_one": "{{count}} agent revient au compte de cet ordinateur.",
+      "toOwn_many": "{{count}} agents reviennent au compte de cet ordinateur.",
+      "toOwn_other": "{{count}} agents reviennent au compte de cet ordinateur.",
+      "toApi_one": "{{count}} agent quitte le forfait et utilise la clé API de l’espace de travail, s’il y en a une.",
+      "toApi_many": "{{count}} agents quittent le forfait et utilisent la clé API de l’espace de travail, s’il y en a une.",
+      "toApi_other": "{{count}} agents quittent le forfait et utilisent la clé API de l’espace de travail, s’il y en a une.",
+      "locked_not_yours": "Seul le propriétaire de l’agent ou du compte peut le changer",
+      "locked_restricted": "Hors des agents autorisés de ce compte dans le Cockpit",
+      "locked_on_key": "Utilise la clé API de l’espace de travail. Changez-la sur la page de l’agent"
+    },
     "share": {
       "switch": "Répond aux autres personnes",
       "switchAll": "Répondre aux autres personnes",

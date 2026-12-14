@@ -355,6 +355,16 @@ export function createFakeMachines(ctx: MockContext, log: (method: string, ...ar
         log("machines.takeBackPlan", orgId, accountId, agentId);
         return { agentIds: agentId ? [agentId] : [] };
       },
+      releaseAccountAgents: async (orgId, accountId, input) => {
+        log("machines.releaseAccountAgents", orgId, accountId, input);
+        return {
+          results: input.agentIds.map((agentId) => ({
+            agentId,
+            status: "moved" as const,
+            to: { kind: "api" as const },
+          })),
+        };
+      },
       setAccountServes: async (orgId, accountId, serves) => {
         log("machines.setAccountServes", orgId, accountId, serves);
         return { serves, agentIds: [] };

@@ -3908,6 +3908,60 @@
   "aiAccounts.usage.offer.connect": {
     "value": "Connect another account"
   },
+  "aiAccounts.agentList.open": {
+    "value": "Agents"
+  },
+  "aiAccounts.agentList.title": {
+    "value": "Agents on {{label}}"
+  },
+  "aiAccounts.agentList.titleFresh": {
+    "value": "{{label}} connected. Which agents use it?"
+  },
+  "aiAccounts.agentList.titlePlain": {
+    "value": "The account's agents"
+  },
+  "aiAccounts.agentList.search": {
+    "value": "Search agents"
+  },
+  "aiAccounts.agentList.noMatch": {
+    "value": "No agent matches \"{{q}}\"."
+  },
+  "aiAccounts.agentList.none": {
+    "value": "No agent on {{computer}} can use this account now."
+  },
+  "aiAccounts.agentList.confirm": {
+    "value": "Confirm"
+  },
+  "aiAccounts.agentList.saved": {
+    "value": "Agents on {{label}} saved."
+  },
+  "aiAccounts.agentList.someFailed": {
+    "value": {
+      "one": "{{count}} agent couldn't change. Try again.",
+      "other": "{{count}} agents couldn't change. Try again."
+    }
+  },
+  "aiAccounts.agentList.toOwn": {
+    "value": {
+      "one": "{{count}} agent goes back to this computer's account.",
+      "other": "{{count}} agents go back to this computer's account."
+    }
+  },
+  "aiAccounts.agentList.toApi": {
+    "value": {
+      "one": "{{count}} agent leaves the plan and uses the workspace's API key, if there is one.",
+      "other": "{{count}} agents leave the plan and use the workspace's API key, if there is one."
+    }
+  },
+  "aiAccounts.agentList.locked_not_yours": {
+    "value": "Only the agent's or the account's owner changes it"
+  },
+  "aiAccounts.agentList.locked_restricted": {
+    "value": "Not among this account's allowed agents in the Cockpit"
+  },
+  "aiAccounts.agentList.locked_on_key": {
+    "value": "Uses the workspace's API key. Change it on the agent's page"
+  },
   "aiAccounts.share.switch": {
     "value": "Answers other people"
   },

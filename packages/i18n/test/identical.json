@@ -816,6 +816,7 @@
       "runUsage.columns.total"
     ],
     "fr": [
+      "aiAccounts.agentList.open",
       "photo.studio.style",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
@@ -2607,6 +2608,7 @@
       "runUsage.columns.output"
     ],
     "nl": [
+      "aiAccounts.agentList.open",
       "photo.studio.styles.animated",
       "photo.studio.styles.bot",
       "photo.studio.styles.pixel",

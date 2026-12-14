@@ -1,7 +1,6 @@
 import type { AiAccounts as AiAccountsView } from "@dougbot/client";
-import { keys, useAiAccounts, useAiStatus, useApi, useMachines } from "@dougbot/client";
+import { keys, useAiAccounts, useApi, useMachines } from "@dougbot/client";
 import {
-  agentsToGive,
   endsOnClaude,
   groupPlans,
   identityUnknown,
@@ -12,28 +11,15 @@ import {
 } from "@dougbot/client/lib/ai-accounts";
 import { computerNameOf } from "@dougbot/client/lib/computer";
 import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { agentAi, aiStateOf } from "@dougbot/client/lib/no-ai";
 import { isPlanId, planOf, signInProviderOf } from "@dougbot/client/lib/plans";
 import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  Field,
-  Input,
-  Locked,
-  Menu,
-  MenuItem,
-  SettingNote,
-} from "@dougbot/ui";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, SettingNote } from "@dougbot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
-import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
+import { AccountAgentsDialog } from "./AccountAgents";
 import { AddAccount } from "./AddAccountFlow";
 import { PlanHold, usePlanHold } from "./plan-hold";
 import { UseKeyForAll } from "./UseKeyForAll";
@@ -45,19 +31,17 @@ import { UseKeyForAll } from "./UseKeyForAll";
  */
 
 type Row = AiAccountsView["accounts"][number];
-type Open = { type: "rename" | "again" | "remove" | "all"; account: PlanAccount<Row> };
+type Open = { type: "rename" | "again" | "remove" | "all" | "agents"; account: PlanAccount<Row> };
 
 /** The viewer's own account's notes and actions, by one of its logins; nothing for an account that isn't theirs. */
 export function AccountActions({ machineId, accountId }: { machineId: string; accountId: string }) {
   const { t } = useTranslation();
-  const { org, me } = useOrg();
+  const { org } = useOrg();
   const api = useApi();
   const qc = useQueryClient();
   const toast = useToast();
   const ai = useAiAccounts(org.id);
   const machines = useMachines(org.id);
-  const dir = useDirectory(org.id);
-  const status = useAiStatus(org.id);
   const [open, setOpen] = useState<Open | null>(null);
   const [busy, setBusy] = useState(false);
   const account = groupPlans(ai.data?.accounts ?? []).find((g) =>
@@ -72,29 +56,6 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
   };
   const machine = machines.data?.find((m) => m.id === a.machineId);
   const computer = computerNameOf(t, org.name, a.computer, isPersonal(org));
-
-  // One more of the person's agents thinks with an account made for all of them there: no sign-in.
-  const giveTo = async (agent: { id: string; name: string }) => {
-    setBusy(true);
-    try {
-      await api.agents.setBrain(org.id, agent.id, { brain: a.kind, account: a.id });
-      toast.show(t("aiAccounts.done.savedAgent", { agent: agent.name, label: a.label }));
-      refetch();
-      for (const key of [keys.agents(org.id), keys.aiStatus(org.id), keys.agentBrain(org.id, agent.id)])
-        void qc.invalidateQueries({ queryKey: key });
-    } catch {
-      toast.show(t("agentPage.work.failed"), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-  const give = agentsToGive({
-    account: a,
-    agents: dir.agents,
-    machine,
-    viewerId: me.user.id,
-    onKey: (id) => agentAi(dir.agentById.get(id), aiStateOf(status.data, id)) === "key",
-  });
 
   // Every login of the account goes; `copies`: only those that think for no agent, each a sign-in made again.
   const remove = async (gone: Row[], done: string) => {
@@ -159,28 +120,9 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
         <SettingNote icon="repeat">{t("aiAccounts.page.copies", { count: copies.length })}</SettingNote>
       )}
       <div className="ac-acts ai-accounts__acts">
-        {give.length === 1 && give[0] ? (
-          <Button variant="link" disabled={busy} onClick={() => give[0] && void giveTo(give[0])}>
-            {t("aiAccounts.page.useFor", agentGrammar(give[0].name))}
-          </Button>
-        ) : (
-          give.length > 1 && (
-            <Menu
-              label={t("aiAccounts.page.useForMenu")}
-              trigger={
-                <Button variant="link" disabled={busy}>
-                  {t("aiAccounts.page.useForMenu")}
-                </Button>
-              }
-            >
-              {give.map((g) => (
-                <MenuItem key={g.id} onSelect={() => void giveTo(g)}>
-                  {g.name}
-                </MenuItem>
-              ))}
-            </Menu>
-          )
-        )}
+        <Button variant="link" disabled={busy} onClick={() => setOpen({ type: "agents", account })}>
+          {t("aiAccounts.agentList.open")}
+        </Button>
         {plan && a.status === "active" && (
           <Button variant="link" disabled={busy} onClick={() => setOpen({ type: "all", account })}>
             {t("aiAccounts.page.useAll")}
@@ -219,6 +161,9 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
       </div>
 
       {open?.type === "all" && <UseKeyForAll account={a} onClose={() => setOpen(null)} />}
+      {open?.type === "agents" && (
+        <AccountAgentsDialog machineId={a.machineId} accountId={a.id} onClose={() => setOpen(null)} />
+      )}
       {open?.type === "rename" && open.account.logins[0] && (
         <RenameDialog
           account={open.account.logins[0]}

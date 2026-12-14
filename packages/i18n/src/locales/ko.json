@@ -1477,6 +1477,23 @@
         "connect": "다른 계정 연결"
       }
     },
+    "agentList": {
+      "open": "에이전트",
+      "title": "{{label}}의 에이전트",
+      "titleFresh": "{{label}} 연결됨. 어떤 에이전트가 사용하나요?",
+      "titlePlain": "계정의 에이전트",
+      "search": "에이전트 검색",
+      "noMatch": "\"{{q}}\"와 일치하는 에이전트가 없습니다.",
+      "none": "지금 {{computer}}에서 이 계정을 쓸 수 있는 에이전트가 없습니다.",
+      "confirm": "확인",
+      "saved": "{{label}}의 에이전트를 저장했습니다.",
+      "someFailed_other": "에이전트 {{count}}개를 바꾸지 못했습니다. 다시 시도하세요.",
+      "toOwn_other": "에이전트 {{count}}개가 이 컴퓨터의 계정으로 돌아갑니다.",
+      "toApi_other": "에이전트 {{count}}개가 플랜을 떠나 워크스페이스의 API 키가 있으면 그것을 사용합니다.",
+      "locked_not_yours": "에이전트나 계정의 소유자만 바꿀 수 있습니다",
+      "locked_restricted": "Cockpit에서 이 계정에 허용된 에이전트가 아닙니다",
+      "locked_on_key": "워크스페이스의 API 키를 사용 중입니다. 에이전트 페이지에서 바꾸세요"
+    },
     "share": {
       "switch": "다른 사람에게도 답해요",
       "switchAll": "다른 사람에게도 답하기",

@@ -1540,6 +1540,26 @@
         "connect": "Ander account koppelen"
       }
     },
+    "agentList": {
+      "open": "Agents",
+      "title": "Agents op {{label}}",
+      "titleFresh": "{{label}} verbonden. Welke agents gebruiken het?",
+      "titlePlain": "Agents van het account",
+      "search": "Agent zoeken",
+      "noMatch": "Geen agent komt overeen met \"{{q}}\".",
+      "none": "Geen agent op {{computer}} kan dit account nu gebruiken.",
+      "confirm": "Bevestigen",
+      "saved": "Agents op {{label}} opgeslagen.",
+      "someFailed_one": "{{count}} agent kon niet worden gewijzigd. Probeer het opnieuw.",
+      "someFailed_other": "{{count}} agents konden niet worden gewijzigd. Probeer het opnieuw.",
+      "toOwn_one": "{{count}} agent gaat terug naar het account van deze computer.",
+      "toOwn_other": "{{count}} agents gaan terug naar het account van deze computer.",
+      "toApi_one": "{{count}} agent verlaat het abonnement en gebruikt de API-sleutel van de workspace, als die er is.",
+      "toApi_other": "{{count}} agents verlaten het abonnement en gebruiken de API-sleutel van de workspace, als die er is.",
+      "locked_not_yours": "Alleen de eigenaar van de agent of het account wijzigt dit",
+      "locked_restricted": "Niet bij de toegestane agents van dit account in de Cockpit",
+      "locked_on_key": "Gebruikt de API-sleutel van de workspace. Wijzig het op de pagina van de agent"
+    },
     "share": {
       "switch": "Antwoordt andere mensen",
       "switchAll": "Andere mensen antwoorden",

@@ -18,6 +18,7 @@ import type { TFunction } from "i18next";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { AccountAgentsDialog } from "@/components/ai/AccountAgents";
 import { AccountSlotsCard, type BrainModelChoiceList } from "@/components/ai/AccountSlotsCard";
 import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
 import { ComputerLoginDialog } from "@/components/ai/ConnectAiSteps";
@@ -221,6 +222,7 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
   const mayConnect = useMayConnectAi();
 
   const [computerLogin, setComputerLogin] = useState(false);
+  const [pickAgents, setPickAgents] = useState<{ machineId: string; accountId: string } | null>(null);
   const matrixHeadingId = useId();
   const selectAllId = useId();
 
@@ -359,7 +361,18 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
         }
       />
 
-      {computerLogin && <ComputerLoginDialog key={org.id} onClose={() => setComputerLogin(false)} />}
+      {computerLogin && (
+        <ComputerLoginDialog
+          key={org.id}
+          onClose={() => setComputerLogin(false)}
+          onAdded={(added) => {
+            setComputerLogin(false);
+            setPickAgents(added);
+          }}
+        />
+      )}
+      {/* One sign-in, then the agents that think with it (docs/adr/doug-0175-ai-accounts-without-api-keys.md). */}
+      {pickAgents && <AccountAgentsDialog {...pickAgents} fresh onClose={() => setPickAgents(null)} />}
       <NoQuota />
 
       {cockpit.isPending ? (

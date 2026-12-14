@@ -1534,6 +1534,26 @@
         "connect": "Başka bir hesap bağla"
       }
     },
+    "agentList": {
+      "open": "Ajanlar",
+      "title": "{{label}} üzerindeki ajanlar",
+      "titleFresh": "{{label}} bağlandı. Hangi ajanlar kullansın?",
+      "titlePlain": "Hesabın ajanları",
+      "search": "Ajan ara",
+      "noMatch": "\"{{q}}\" ile eşleşen ajan yok.",
+      "none": "{{computer}} üzerinde şu anda bu hesabı kullanabilecek ajan yok.",
+      "confirm": "Onayla",
+      "saved": "{{label}} ajanları kaydedildi.",
+      "someFailed_one": "{{count}} ajan değiştirilemedi. Tekrar deneyin.",
+      "someFailed_other": "{{count}} ajan değiştirilemedi. Tekrar deneyin.",
+      "toOwn_one": "{{count}} ajan bu bilgisayarın hesabına döner.",
+      "toOwn_other": "{{count}} ajan bu bilgisayarın hesabına döner.",
+      "toApi_one": "{{count}} ajan plandan çıkar ve varsa çalışma alanının API anahtarını kullanır.",
+      "toApi_other": "{{count}} ajan plandan çıkar ve varsa çalışma alanının API anahtarını kullanır.",
+      "locked_not_yours": "Bunu yalnızca ajanın veya hesabın sahibi değiştirir",
+      "locked_restricted": "Cockpit'te bu hesap için izin verilen ajanlar arasında değil",
+      "locked_on_key": "Çalışma alanının API anahtarını kullanıyor. Ajanın sayfasında değiştirin"
+    },
     "share": {
       "switch": "Başka kişilere de yanıt verir",
       "switchAll": "Başka kişilere de yanıt ver",

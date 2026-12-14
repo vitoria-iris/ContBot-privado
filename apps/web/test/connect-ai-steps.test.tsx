@@ -2555,7 +2555,7 @@ test("VPS login starts and cancels Codex on the selected runner even with a loca
   expect(calls(state, "machines.cancelAccountLogin").map((c) => c.args)).toEqual([[ORG_ID, "remote", "login_1"]]);
 });
 
-test("VPS login seals the Claude return code and closes after confirmation from that computer", async () => {
+test("VPS login seals the Claude return code, then asks which agents use the account", async () => {
   const { state, api, dialog } = await openVpsLogin();
   await chooseAi(dialog, "Claude");
   await withPopup(() => click(within(dialog).getByRole("button", { name: "Entrar com Claude" })));
@@ -2568,6 +2568,12 @@ test("VPS login seals the Claude return code and closes after confirmation from 
   };
   await type(within(dialog).getByRole("textbox", { name: "Código do Claude" }), "c0de#st4te");
   await waitFor(() => expect(screen().queryByRole("dialog", { name: "Entrar na VPS" })).toBeNull());
+  // One sign-in, then the agents that use it (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3).
+  await waitFor(() =>
+    expect(
+      screen().getByRole("dialog", { name: /^(Agentes da conta|.+ conectada\. Quais agentes usam\?)$/ }),
+    ).toBeTruthy(),
+  );
   expect(calls(state, "machines.sendAccountCode").map((c) => c.args)).toEqual([[ORG_ID, "remote", "login_1"]]);
   expect(machines?.lastLogin()?.box).toBeTruthy();
   expect(JSON.stringify(machines?.lastLogin()?.box)).not.toContain("c0de");
