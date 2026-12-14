@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { resetServerUpdateCache } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_COMMAND } from "@dougbot/engine";
 import { startServerUpdateCheck } from "../src/server-update-check";
 import { browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 
@@ -53,7 +53,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
     behind: null,
     howTo: {
       guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
-      command: "docker compose pull && docker compose up -d",
+      command: UPDATE_COMMAND,
     },
   });
   const from = await (await t.app.request(`/api/server/latest?from=${OLD}`)).json();

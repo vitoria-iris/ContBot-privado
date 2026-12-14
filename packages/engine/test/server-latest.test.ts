@@ -7,6 +7,7 @@ import {
   serverCheckDue,
   serverLatest,
   serverUpdateNotice,
+  UPDATE_COMMAND,
 } from "../src";
 
 /** docs/adr/doug-0071-outdated-server-notice.md */
@@ -47,7 +48,7 @@ test("an answer from elsewhere is read defensively", () => {
   const odd = readServerLatest({ commit: NEW, notes: [1, "ok"], howTo: { guideUrl: "javascript:alert(1)" } });
   expect(odd).toMatchObject({
     notes: ["ok"],
-    howTo: { guideUrl: "", command: "docker compose pull && docker compose up -d" },
+    howTo: { guideUrl: "", command: UPDATE_COMMAND },
   });
 });
 
@@ -121,7 +122,7 @@ test("a server held on a version gets the command that takes its pin out, whatev
   ]) {
     expect((await notice(image))?.howTo).toEqual({
       guideUrl: latestBody.howTo.guideUrl,
-      command: "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d",
+      command: `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`,
       pinned: true,
     });
   }

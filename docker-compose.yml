@@ -60,7 +60,10 @@ services:
       - ALL
 
   dougbot:
-    image: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
+    # ContBot publishes no image: this one is built here from the checkout, by `deploy/update/doug-update.sh install`
+    # and again by its updates (docs/adr/doug-0174-contbot-daily-update.md).
+    image: "${DOUGBOT_IMAGE:-contbot:local}"
+    pull_policy: never
     env_file: .env
     environment:
       DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"

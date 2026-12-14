@@ -214,16 +214,16 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Look for a newer published image (`UPDATE_IMAGE`) every few hours and offer the installation's owner the update in the app, which the machine's updater (`deploy/update/doug-update.sh`) carries out (docs/adr/doug-0063-update-from-the-app.md). `off`: no check and no button. Only Docker installs with `FILES_DIR` have it; never on DougBot's own servers.",
+      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which builds the newest commit of the Git branch (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on DougBot's own servers.",
     section: "Server",
   },
   UPDATE_IMAGE: {
     schema: z
       .string()
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
-      .default("ghcr.io/dougbotapp/dougbot:latest"),
+      .optional(),
     description:
-      "The published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Set it to your own image when you run a modified version.",
+      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). ContBot publishes none: unset, the update comes from the Git branch its updater builds (`deploy/update/doug-update.sh`, docs/adr/doug-0174-contbot-daily-update.md). Set it only when you run your own published image.",
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },

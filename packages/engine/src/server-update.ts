@@ -9,9 +9,11 @@ import { appDocsUrl } from "@dougbot/i18n/docs";
  * (`deploy/update/doug-update.sh`) does the rest. The two talk through three small files in a folder of `FILES_DIR`,
  * which the updater reads and writes with `docker compose exec`:
  *
- * - `agent`: the updater's heartbeat, `{ at }`, rewritten every minute while it runs;
+ * - `agent`: the updater's heartbeat, `{ at, source? }`, rewritten every minute while it runs;
  * - `request`: written here when the owner asks, `{ at, to }`, removed by the updater when it starts;
- * - `status`: written by the updater, `{ state: "updating" | "done" | "failed", at, from?, to? }`.
+ * - `status`: written by the updater, `{ state: "updating" | "done" | "failed", at, from?, to? }`;
+ * - `source`: ContBot's updater (`source: "git"` in `agent`) builds from its Git checkout instead of pulling an image,
+ *   and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contbot-daily-update.md).
  */
 
 export const UPDATE_FOLDER = ".doug-update";
@@ -22,8 +24,15 @@ export const LATEST_TTL_MS = 3 * 60 * 60_000;
 /** How many changes the card lists. */
 export const CHANGES_SHOWN = 12;
 
-/** The one command that updates a docker-compose install, run in its folder (SELF_HOSTING.md, "Updating"). */
-export const UPDATE_COMMAND = "docker compose pull && docker compose up -d";
+/**
+ * The one command that updates a docker-compose install, run in its checkout (SELF_HOSTING.md, "Upgrades"): ContBot
+ * publishes no image, so the update builds the branch here; it also installs the updater the button needs.
+ */
+export const UPDATE_COMMAND =
+  "sudo sh deploy/update/doug-update.sh install && sudo sh deploy/update/doug-update.sh now";
+
+/** The image a ContBot checkout builds and runs (docker-compose.yml), which the updater builds again: no version held. */
+export const LOCAL_IMAGE = "contbot:local";
 
 /** On a server held on a version, the same after taking its pin out of .env (`-i.bak` works on Linux and a Mac). */
 export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`;
@@ -33,7 +42,7 @@ export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_C
  * leaves alone (`held` in deploy/updater/update.sh) and `docker compose pull` brings nothing new of.
  */
 export function holdsVersion(image: string | undefined) {
-  if (!image) return false;
+  if (!image || image === LOCAL_IMAGE) return false;
   if (image.includes("@") || !image.includes("/")) return true;
   const tag = image.slice(image.lastIndexOf("/") + 1).split(":")[1];
   return tag !== undefined && tag !== "latest" && tag !== "edge";
@@ -90,7 +99,8 @@ export type ServerUpdateDeps = {
   /** `FILES_DIR`; without it there is nowhere to meet the updater. */
   filesDir: string | undefined;
   commit: string | undefined;
-  image: string;
+  /** `UPDATE_IMAGE`: a published image to compare with; none where the updater builds from Git. */
+  image: string | undefined;
   /** `DOUGBOT_IMAGE`: the version this install is held on, if any. */
   pinnedImage?: string | undefined;
   /** `SOURCE_URL`: a GitHub repository lists the changes. */
@@ -100,7 +110,7 @@ export type ServerUpdateDeps = {
 };
 
 type Latest = { commit: string | null; at: number };
-let latestCache: { image: string; value: Latest } | null = null;
+let latestCache: { image: string | undefined; value: Latest } | null = null;
 const changesCache = new Map<string, { behind: number | null; changes: string[] }>();
 
 /** Test hook: forget what was read from the registry and GitHub. */
@@ -219,31 +229,59 @@ async function readJson(path: string): Promise<Record<string, unknown> | null> {
   }
 }
 
+/** What ContBot's updater said its branch has (`source`), each part checked; nothing for a file it didn't write. */
+export function gitSource(file: Record<string, unknown> | null | undefined): {
+  commit: string | null;
+  behind: number | null;
+  changes: string[];
+} {
+  const commit = typeof file?.commit === "string" && /^[0-9a-f]{40}$/.test(file.commit) ? file.commit : null;
+  const behind = typeof file?.behind === "number" && Number.isInteger(file.behind) ? file.behind : null;
+  const changes = Array.isArray(file?.changes)
+    ? file.changes
+        .filter((c): c is string => typeof c === "string")
+        .map((c) => c.trim().slice(0, 200))
+        .filter(Boolean)
+        .slice(0, CHANGES_SHOWN)
+    : [];
+  return { commit, behind, changes };
+}
+
 const timeOf = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? Date.parse(v) : null);
 
 /** What the owner's card shows. */
 export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUpdateView> {
   const now = (deps.now?.() ?? new Date()).getTime();
   const fetcher = deps.fetch ?? fetch;
-  if (!latestCache || latestCache.image !== deps.image || now - latestCache.value.at > LATEST_TTL_MS) {
-    latestCache = { image: deps.image, value: { commit: await publishedCommit(deps.image, fetcher), at: now } };
-  }
-  const latest = latestCache.value.commit;
+  const [agent, request, status, source] = deps.filesDir
+    ? await Promise.all(
+        ["agent", "request", "status", "source"].map((f) => readJson(join(deps.filesDir as string, UPDATE_FOLDER, f))),
+      )
+    : [null, null, null, null];
   const current = deps.commit ?? null;
+  let latest: string | null;
+  let behind: number | null = null;
+  let changes: string[] = [];
+  if (agent?.source === "git") {
+    // ContBot's updater builds from its checkout and says what the branch has: GitHub is read there, with its access.
+    const told = gitSource(source);
+    latest = told.commit;
+    if (latest !== null && current !== null && !sameCommit(current, latest)) ({ behind, changes } = told);
+  } else {
+    if (!latestCache || latestCache.image !== deps.image || now - latestCache.value.at > LATEST_TTL_MS) {
+      const commit = deps.image ? await publishedCommit(deps.image, fetcher) : null;
+      latestCache = { image: deps.image, value: { commit, at: now } };
+    }
+    latest = latestCache.value.commit;
+    if (latest !== null && current !== null && !sameCommit(current, latest))
+      ({ behind, changes } = await changesBetween(deps.sourceUrl, current, latest, fetcher));
+  }
   const available = latest !== null && (current === null || !sameCommit(current, latest));
-  const { behind, changes } =
-    available && current
-      ? await changesBetween(deps.sourceUrl, current, latest, fetcher)
-      : { behind: null, changes: [] };
 
   let updater = false;
   let state: UpdateState = "idle";
   let since: string | null = null;
   if (deps.filesDir) {
-    const dir = join(deps.filesDir, UPDATE_FOLDER);
-    const [agent, request, status] = await Promise.all(
-      ["agent", "request", "status"].map((f) => readJson(join(dir, f))),
-    );
     const beat = timeOf(agent?.at);
     updater = beat !== null && now - beat < UPDATER_STALE_MS;
     const statusAt = timeOf(status?.at);
