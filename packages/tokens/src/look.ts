@@ -91,6 +91,16 @@ export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
   quadrado: "#2d7ae6",
   pentagono: "#3d4c5c",
 };
+/** The forms' names as people read them (the picker's labels). */
+export const MASCOT_NAMES: Record<MascotShape, string> = {
+  "arco-iris": "Arco-íris",
+  nuvem: "Nuvem",
+  gota: "Gota",
+  triangulo: "Triângulo",
+  hexagono: "Hexágono",
+  quadrado: "Quadrado",
+  pentagono: "Pentágono",
+};
 /** The rainbow's arcs, outside in (`arco-iris-textura-1..3`); its body (`-textura-4`) is the agent's color. */
 export const RAINBOW_ARCS = ["#fc6e58", "#fec335", "#47ccb0"] as const;
 /** The color picker's nine dots: the design system's mascot palette (`cb-m-*` and the rainbow's). */

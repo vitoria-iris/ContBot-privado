@@ -703,7 +703,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
           <span className="rh-set__face">
             <AgentAvatar name={agent.name} appearance={look} size="lg" />
           </span>
-          <LookRows look={look} onChange={setLook} />
+          <LookRows look={look} onChange={setLook} seed={agent.handle || agent.name} rightHand />
         </DialogBody>
         <DialogFooter>
           <Button onClick={() => setLooking(false)}>{t("common.cancel")}</Button>
