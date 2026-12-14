@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ContBot</title>
-    <!-- Transparent: the stage is the cover's own layer, which thins into the site on the way out (cover.rs paints the
-         dark ground behind it before this page paints). -->
+    <!-- Transparent: the stage is the cover's own layer, which thins into the site on the way out (cover.ts paints the
+         same ContBot ground behind it before this page paints). -->
     <style>
       html,
       body {
@@ -16,14 +16,14 @@
       .cover__stage {
         position: fixed;
         inset: 0;
-        background: #0a0a0a;
+        background: #1a1f24;
       }
       :root[data-theme="light"] .cover__stage {
-        background: #f4f6f2;
+        background: #ffffff;
       }
       @media (prefers-color-scheme: light) {
         :root:not([data-theme]) .cover__stage {
-          background: #f4f6f2;
+          background: #ffffff;
         }
       }
       .cover__word {
@@ -34,11 +34,8 @@
   <body>
     <main class="cover" data-tauri-drag-region>
       <div class="cover__stage" aria-hidden="true"></div>
+      <canvas class="cover__mascots" aria-hidden="true"></canvas>
       <div class="cover__in">
-        <div class="cover__nap">
-          <img class="cover__doug" src="../web/public/contbot.svg" alt="" />
-          <span class="cover__z" aria-hidden="true">z</span><span class="cover__z" aria-hidden="true">z</span><span class="cover__z" aria-hidden="true">z</span>
-        </div>
         <p class="cover__word" aria-label="ContBot"><b>Cont</b>Bot</p>
         <p class="cover__line" role="status" aria-live="polite"></p>
         <p class="cover__to"></p>
