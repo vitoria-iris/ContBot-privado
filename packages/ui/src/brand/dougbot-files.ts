@@ -14,15 +14,15 @@ const small = `
   <ellipse fill="#0b2426" cx="58.5" cy="62" rx="3.5" ry="6"/>`;
 
 export const contbotSymbol =
-  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContBot"><title>ContBot</title>${symbol}
+  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContoBot"><title>ContoBot</title>${symbol}
 </svg>\n`;
 
 export const dougFavicon =
-  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100" role="img" aria-label="ContBot"><title>ContBot</title>${small}
+  () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100" role="img" aria-label="ContoBot"><title>ContoBot</title>${small}
 </svg>\n`;
 
 export const dougBoot = () =>
-  '<img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContBot</b>';
+  '<img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b>';
 
 /** Self-contained pages cannot rely on external assets. */
 export const dougMark = () => contbotSymbol().trim().replace("<svg ", '<svg aria-hidden="true" ');

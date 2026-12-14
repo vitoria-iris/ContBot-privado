@@ -50,7 +50,7 @@ const escapeHtml = (s: string) =>
  * The app's signature (`Logo` in packages/ui): the Doug close up, as the identity's code draws him, then the name.
  * Drawn in the page itself: nothing loads.
  */
-const LOGO = `<span class="logo" role="img" aria-label="ContBot">${dougMark()}<span aria-hidden="true"><b>ContBot</b></span></span>`;
+const LOGO = `<span class="logo" role="img" aria-label="ContoBot">${dougMark()}<span aria-hidden="true"><b>ContoBot</b></span></span>`;
 
 /** DougBot's colors (packages/ui/src/styles/dougbot-tokens.css): dark is the identity's own, light from the system. */
 const DARK =

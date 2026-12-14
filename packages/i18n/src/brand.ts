@@ -7,7 +7,7 @@
  * `/Applications/agentes.chat.app`), and the legal attribution (NOTICE, TRADEMARKS, the terms), which must keep
  * naming the project and its company. Those never go through `brandText`, or go through and stay as written.
  */
-export const BRAND_NAME = "ContBot";
+export const BRAND_NAME = "ContoBot";
 
 /**
  * The name this build had before ContBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`

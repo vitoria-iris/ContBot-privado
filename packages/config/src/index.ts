@@ -45,7 +45,7 @@ const mailDomainOf = (hostname: string) => {
  * name as text; `BRAND_NAME` in `@dougbot/i18n/brand` is the one to change, and a test keeps the two equal
  * (`apps/server/test/brand.test.ts`).
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "ContoBot";
 
 /** Whether a VAPID public key (an uncompressed P-256 point) belongs to this private key (`d`), both base64url. */
 function vapidPairMatches(publicKey: string, privateKey: string): boolean {
