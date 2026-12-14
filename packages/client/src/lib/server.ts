@@ -191,12 +191,8 @@ export type ServerCheck =
   | { ok: true; server: string; instance: Instance }
   | { ok: false; server: string; problem: ServerProblem };
 
-/**
- * The names `GET /api/instance` answers with on a server these apps use: `dougbot` now, and `agentes.chat` from a
- * server (or an app build) before the rename. Both are accepted, so an app and a server may be updated in either
- * order without one refusing the other.
- */
-const SERVER_NAMES = ["dougbot", "agentes.chat"] as const;
+/** Keep older servers reachable while clients and servers upgrade independently. */
+const SERVER_NAMES = ["contbot", "dougbot", "agentes.chat"] as const;
 
 /** What `GET /api/instance` answered: a DougBot server these apps can use, or why not. */
 export function readInstance(server: string, body: unknown): ServerCheck {

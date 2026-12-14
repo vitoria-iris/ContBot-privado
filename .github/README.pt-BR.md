@@ -254,7 +254,7 @@ tem o do Android como APK. Aponte qualquer um deles para o seu servidor com o QR
   `curl -fsSL https://dougbot.app/install | sh -s -- --yes --tailscale-key tskey-auth-…`
 - **Quer ver antes?** `curl -fsSL https://dougbot.app/install | sh -s -- --plan` mostra o que o instalador faria, sem
   fazer nada.
-- **Guarde uma cópia do `.env`**, separada do banco: o `DOUGBOT_SECRET` dele criptografa as chaves guardadas no
+- **Guarde uma cópia do `.env`**, separada do banco: o `CONTBOT_SECRET` dele (`DOUGBOT_SECRET` numa instalação antiga) criptografa as chaves guardadas no
   banco, e sem ele elas não podem ser lidas.
 - **Só quer experimentar no seu computador?** O app de computador para Mac e Windows roda o DougBot no próprio
   computador, sem Docker.

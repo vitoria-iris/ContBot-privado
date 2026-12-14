@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { resetServerUpdateCache } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_COMMAND } from "@dougbot/engine";
 import { startServerUpdateCheck } from "../src/server-update-check";
 import { browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 
@@ -35,6 +35,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
   t = await createTestServer({
     env: {
       PUBLIC_URL: "https://dougbot.app",
+      SOURCE_URL: "https://github.com/DougBotAPP/dougbot",
       DOUG_COMMIT: NEW,
       APP_VERSION: "2026.11.27.1",
       DOUG_BUILT_AT: "2026-11-27T12:00:00Z",
@@ -52,7 +53,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
     behind: null,
     howTo: {
       guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
-      command: "docker compose pull && docker compose up -d",
+      command: UPDATE_COMMAND,
     },
   });
   const from = await (await t.app.request(`/api/server/latest?from=${OLD}`)).json();
@@ -66,7 +67,7 @@ test("any other server has no such answer", async () => {
 });
 
 test("the daily check keeps the answer, and only owners and admins see it until the server is updated", async () => {
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", DOUG_COMMIT: OLD } });
+  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", SERVER_UPDATE_CHECK: "on", DOUG_COMMIT: OLD } });
   const server = t;
   const asked: string[] = [];
   const official = (async (input: string | URL | Request) => {

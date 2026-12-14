@@ -133,7 +133,7 @@ Guide: ${guide}`,
 
   /** The top of a .env the setup creates. */
   envHeader: (guide: string) => `# DougBot settings, written by its installer (running it again is safe). The guide:
-# ${guide}. DOUGBOT_SECRET encrypts the keys stored in the
+# ${guide}. CONTBOT_SECRET encrypts the keys stored in the
 # database: back it up apart from the database, and never change it.
 `,
 
@@ -290,7 +290,7 @@ Guide: ${guide}`,
       `Fix those values in .env, then run the setup again. docker compose logs ${service} shows the whole message.`,
     passwordError: "The database here is from an earlier install, and it refuses the POSTGRES_PASSWORD in .env.",
     passwordFix: (user: string, service: string) =>
-      `Your data is still there. Best: put the earlier install's .env back in this folder (it also holds the DOUGBOT_SECRET that reads your saved keys), then run the setup again. If that file is lost, give the database the new password instead: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (type the POSTGRES_PASSWORD from .env), then docker compose up -d --force-recreate ${service}. AI keys saved before then have to be entered again.`,
+      `Your data is still there. Best: put the earlier install's .env back in this folder (it also holds the CONTBOT_SECRET (or DOUGBOT_SECRET) that reads your saved keys), then run the setup again. If that file is lost, give the database the new password instead: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (type the POSTGRES_PASSWORD from .env), then docker compose up -d --force-recreate ${service}. AI keys saved before then have to be entered again.`,
     upstreamFolderError: (dir: string) =>
       `${dir} is an install of the original project (github.com/agentes-chat/agentes-chat), and DougBot can't open its database: the two projects' databases split in November 2026.`,
     upstreamFolderFix:

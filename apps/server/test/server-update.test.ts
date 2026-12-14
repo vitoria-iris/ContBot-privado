@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetServerUpdateCache, UPDATE_FOLDER } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_COMMAND, UPDATE_FOLDER } from "@dougbot/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -49,7 +49,7 @@ async function server(env: Record<string, string> = {}) {
 }
 
 test("only the installation's owner sees the update and asks for it", async () => {
-  const { owner, other } = await server();
+  const { owner, other } = await server({ UPDATE_IMAGE: "ghcr.io/dougbotapp/dougbot:latest" });
   expect((await other("/api/app/server-update")).status).toBe(404);
   expect((await other("/api/app/server-update", { method: "POST", json: {} })).status).toBe(404);
 
@@ -82,7 +82,7 @@ test("the answer says how to update by hand, taking out the pin of a server held
   const howTo = async (as: typeof owner) =>
     ((await (await as("/api/app/server-update")).json()) as { howTo: unknown }).howTo;
   expect(await howTo(owner)).toEqual({
-    command: "docker compose pull && docker compose up -d",
+    command: UPDATE_COMMAND,
     guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
   });
   await t?.close();
@@ -90,7 +90,37 @@ test("the answer says how to update by hand, taking out the pin of a server held
 
   const held = await server({ DOUGBOT_IMAGE: "ghcr.io/dougbotapp/dougbot:1.2.3" });
   expect(await howTo(held.owner)).toMatchObject({
-    command: "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d",
+    command: `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`,
     pinned: true,
   });
+});
+
+test("ContBot builds from Git: with no image set, the branch its updater reads is the update, never a registry", async () => {
+  const { owner } = await server();
+  // The registry stand-in would answer NEW; nothing should ask it.
+  const view = async () => (await (await owner("/api/app/server-update")).json()) as Record<string, unknown>;
+  expect(await view()).toMatchObject({ latest: null, available: false });
+
+  await mkdir(join(dir, UPDATE_FOLDER), { recursive: true });
+  const now = new Date().toISOString();
+  await writeFile(join(dir, UPDATE_FOLDER, "agent"), JSON.stringify({ at: now, source: "git", branch: "main" }));
+  const branch = "3".repeat(40);
+  await writeFile(
+    join(dir, UPDATE_FOLDER, "source"),
+    JSON.stringify({ at: now, commit: branch, behind: 3, changes: ["Chat: faster"] }),
+  );
+  expect(await view()).toMatchObject({ latest: branch, available: true, behind: 3, changes: ["Chat: faster"] });
+});
+
+test("the daily update: on at 10:00 by default, read by everyone, changed only by the installation's owner", async () => {
+  const { owner, other } = await server();
+  const read = async (as: typeof owner) => (await (await as("/api/app/auto-update")).json()) as Record<string, unknown>;
+  expect(await read(owner)).toEqual({ on: true, at: "10:00", zone: "America/Sao_Paulo", canEdit: true });
+  expect(await read(other)).toEqual({ on: true, at: "10:00", zone: "America/Sao_Paulo", canEdit: false });
+
+  expect((await other("/api/app/auto-update", { method: "PUT", json: { on: false, at: "08:00" } })).status).toBe(404);
+  expect((await owner("/api/app/auto-update", { method: "PUT", json: { on: true, at: "8h" } })).status).toBe(400);
+  const changed = await owner("/api/app/auto-update", { method: "PUT", json: { on: true, at: "07:30" } });
+  expect(changed.status).toBe(200);
+  expect(await read(other)).toMatchObject({ on: true, at: "07:30", canEdit: false });
 });

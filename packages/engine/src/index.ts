@@ -70,6 +70,7 @@ export * from "./audit-evidence";
 export * from "./authority";
 export * from "./auto-continue";
 export * from "./auto-model";
+export * from "./auto-update";
 export * from "./autonomy-report";
 export * from "./avatars";
 export * from "./billing-link";

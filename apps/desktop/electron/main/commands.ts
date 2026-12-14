@@ -105,6 +105,7 @@ export function isAboutUrl(url: string): boolean {
     url === "https://www.gnu.org/licenses/agpl-3.0.html" ||
     url === "https://agentes.chat" ||
     url === "https://agentes.chat/" ||
+    url === "https://github.com/vitoria-iris/ContBot-privado" ||
     url === "https://github.com/DougBotAPP/dougbot"
   );
 }

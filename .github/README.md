@@ -256,7 +256,7 @@ has the Android app as an APK. Point either at your server with the QR code from
   `curl -fsSL https://dougbot.app/install | sh -s -- --yes --tailscale-key tskey-auth-…`
 - **Want to see it first?** `curl -fsSL https://dougbot.app/install | sh -s -- --plan` prints what the installer would
   do, and does nothing.
-- **Back up `.env`**, apart from the database: its `DOUGBOT_SECRET` encrypts the keys stored in the database, and
+- **Back up `.env`**, apart from the database: its `CONTBOT_SECRET` (`DOUGBOT_SECRET` on an older install) encrypts the keys stored in the database, and
   without it they can't be read.
 - **Just trying it on your computer?** The desktop app for Mac and Windows can run DougBot on that computer itself,
   without Docker.

@@ -27,6 +27,13 @@ export const instanceTelemetry = pgTable(
      * the next oldest never inherits them. No foreign key: a deleted owner's id keeps matching nobody.
      */
     ownerUserId: text(),
+    /**
+     * The daily update (docs/adr/doug-0174-contbot-daily-update.md): on unless the owner turns it off, at this hour of
+     * Brasília's clock ("HH:MM"); `autoUpdateDay` is the day (`YYYY-MM-DD` there) it last looked, once a day.
+     */
+    autoUpdate: boolean().notNull().default(true),
+    autoUpdateAt: text().notNull().default("10:00"),
+    autoUpdateDay: text(),
   },
   (t) => [check("instance_telemetry_one_row", sql`${t.id} = 1`)],
 );

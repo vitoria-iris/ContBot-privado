@@ -741,7 +741,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
       async (el, _host, opened) => {
         const sourceBtn = buttonIn(el.querySelector(".dk-about") ?? el, "Source code");
         await act(async () => sourceBtn?.click());
-        expect(opened).toEqual(["https://github.com/DougBotAPP/dougbot"]);
+        expect(opened).toEqual(["https://github.com/vitoria-iris/ContBot-privado"]);
       },
       {
         host: (host) => {

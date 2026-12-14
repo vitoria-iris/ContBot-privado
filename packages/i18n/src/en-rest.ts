@@ -4086,6 +4086,15 @@ export const enRest = {
     buildingPercent: "Updating… {{percent}}%",
     title: "New DougBot version: {{version}}",
   },
+  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contbot-daily-update.md). */
+  autoUpdate: {
+    title: "Automatic update",
+    help: "Every day at the chosen time, DougBot checks for a new version. If there is one, it waits for the agents to finish the step they are on and updates itself. It applies to the server and to the desktop apps connected to it.",
+    switch: "Update every day",
+    at: "Time",
+    atHelp: "Brasília time, even on a computer in another time zone.",
+    failed: "Couldn't save the time. Try again.",
+  },
   serverUpdate: {
     label: "Update",
     title: "Update DougBot",

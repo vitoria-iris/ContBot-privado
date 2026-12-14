@@ -192,7 +192,7 @@ export const envVars = {
     schema: z
       .stringbool()
       .transform((on) => (on ? "on" : "off") as "on" | "off")
-      .default("on"),
+      .default("off"),
     description:
       "Once a day, ask DougBot's site (`SERVER_UPDATE_URL`) which server version is the newest, and show this server's workspace owners and administrators a notice while this one is older, with the command that updates it (docs/adr/doug-0071-outdated-server-notice.md). The request carries only this server's commit, so the answer lists what changed since. `off`: no check and no notice. DougBot's own servers never check.",
     section: "Server",
@@ -214,24 +214,24 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Look for a newer published image (`UPDATE_IMAGE`) every few hours and offer the installation's owner the update in the app, which the machine's updater (`deploy/update/doug-update.sh`) carries out (docs/adr/doug-0063-update-from-the-app.md). `off`: no check and no button. Only Docker installs with `FILES_DIR` have it; never on DougBot's own servers.",
+      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which builds the newest commit of the Git branch (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on DougBot's own servers.",
     section: "Server",
   },
   UPDATE_IMAGE: {
     schema: z
       .string()
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
-      .default("ghcr.io/dougbotapp/dougbot:latest"),
+      .optional(),
     description:
-      "The published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Set it to your own image when you run a modified version.",
+      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). ContBot publishes none: unset, the update comes from the Git branch its updater builds (`deploy/update/doug-update.sh`, docs/adr/doug-0174-contbot-daily-update.md). Set it only when you run your own published image.",
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
-    schema: z.url().default("https://github.com/DougBotAPP/dougbot"),
+    schema: z.url().default("https://github.com/vitoria-iris/ContBot-privado"),
     description:
-      "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. Default: DougBot's official repository (docs/adr/doug-0044-dougbot-official-repo.md).",
+      'Where people get this server\'s source code, shown as "Source code" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. The ContBot repository is private. Offer a source archive or an accessible URL to users without repository access.',
     section: "Server",
     example: "https://github.com/your-org/your-fork",
   },
@@ -325,12 +325,22 @@ export const envVars = {
       "Apply pending database migrations when the server starts. Disable only if you run migrations as a separate deployment step.",
     section: "Database",
   },
-  DOUGBOT_SECRET: {
+  CONTBOT_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
-      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An older install's `AGENTES_SECRET` counts as this one.",
+      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
     section: "Security",
     example: "<output of openssl rand -base64 48>",
+    secret: true,
+  },
+  DOUGBOT_SECRET: {
+    schema: z
+      .string()
+      .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
+      .optional(),
+    description:
+      "The master secret under DougBot's name, read when `CONTBOT_SECRET` is unset, so an install made before the ContBot name keeps its .env. The server reads them as one value: never set them to different ones.",
+    section: "Security",
     secret: true,
   },
   AGENTES_SECRET: {
@@ -339,7 +349,7 @@ export const envVars = {
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "The master secret under the original project's name, read when `DOUGBOT_SECRET` is unset, so an older install keeps its .env. The server reads both as one value: never set them to different ones.",
+      "The master secret under the original project's name, read when `CONTBOT_SECRET` and `DOUGBOT_SECRET` are unset, so an older install keeps its .env. The server reads them as one value: never set them to different ones.",
     section: "Security",
     secret: true,
   },
@@ -1711,7 +1721,7 @@ export const envVars = {
   AGENT_MAIL_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters").optional(),
     description:
-      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET`. Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
+      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET` (the Worker's name for this server's `CONTBOT_SECRET`). Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
     section: "Email for agents",
     secret: true,
   },
@@ -2272,7 +2282,7 @@ export const envVars = {
     schema: z
       .stringbool()
       .transform((on) => (on ? "on" : "off") as "on" | "off")
-      .default("on"),
+      .default("off"),
     description:
       "Send anonymous usage statistics to DougBot once a day: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `off` stops it, whatever the switch in Settings → General says (the installation's owner can turn it off there too). `docker compose run --rm agentes telemetry` prints exactly what would be sent (https://dougbot.app/docs/install-on-a-server#data).",
     section: "Usage report",
@@ -2408,7 +2418,10 @@ export const configSchema = z.object(
 );
 
 /**
- * `AGENTES_SECRET` is always the master secret once loaded (`loadConfig` reads `DOUGBOT_SECRET` into it): the code keeps
- * the original project's name, so merges from it stay clean.
+ * `AGENTES_SECRET` and `DOUGBOT_SECRET` are always the master secret once loaded (`loadConfig` reads `CONTBOT_SECRET`,
+ * or either older name, into all three): the code keeps the earlier names, so merges from upstream stay clean.
  */
-export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET"> & { AGENTES_SECRET: string };
+export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET" | "DOUGBOT_SECRET"> & {
+  AGENTES_SECRET: string;
+  DOUGBOT_SECRET: string;
+};

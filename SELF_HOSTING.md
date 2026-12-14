@@ -19,7 +19,7 @@ address (the machine's LAN IP and a tunnel hostname, say), list the others in
 `EXTRA_TRUSTED_ORIGINS`, comma-separated; `PUBLIC_URL` stays trusted either way.
 
 The server needs no model key of its own. Each organization adds its own keys (Claude, OpenAI,
-Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `DOUGBOT_SECRET` and are
+Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `CONTBOT_SECRET` and are
 never sent to browsers.
 
 **Requirements**
@@ -196,7 +196,7 @@ docker compose pull && docker compose up -d
 If it answers "permission denied" (an install made with sudo keeps `.env` to the administrator), put `sudo` before
 each `docker compose`.
 
-Your settings stay in `.env` and the database in its volume, so nothing is lost. Once a day the server asks
+Your settings stay in `.env` and the database in its volume, so nothing is lost. With `SERVER_UPDATE_CHECK=on` (off by default), once a day the server asks
 `https://dougbot.app/api/server/latest` which version is the newest (the request carries only this server's commit,
 so the answer lists what changed since). While yours is older, every workspace owner and administrator sees a line at
 the top of the app, with **How to update**, and a row in **You** on the phone. Closing the line hides it until the page
@@ -206,23 +206,30 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-The server looks for a newer published image (`UPDATE_IMAGE`, DougBot's `ghcr.io/dougbotapp/dougbot:latest` by
-default) at most every 3 hours while the owner has the app open. When there is one, the installation's owner sees an arrow at the foot of the sidebar: it
-opens what changed and **Update now**. The server can't replace its own container, so a small updater on the machine
-does it, run every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
+ContBot publishes no image: on a server, it runs an image built on the machine from its own Git checkout, and a
+small updater builds each new version the same way. The server can't replace its own container, so the updater does
+it, run every minute by a systemd timer. Turn it on once, in the folder you cloned ContBot into, with `.env` made:
 
 ```sh
-sudo curl -fsSL https://dougbot.app/install/doug-update.sh -o doug-update.sh
-sudo sh doug-update.sh install
+sudo sh deploy/update/doug-update.sh install
 ```
 
-An update backs the database up into `backups/` (the last 7 kept), pulls the new image, tells the server to stop at a
-stopping point (each agent finishes the step it is on, 15 minutes at most), swaps the container and, if the new one
-isn't healthy within 3 minutes, goes back to the image it had. `update.log` in the same folder says what happened.
-`sudo sh doug-update.sh now` updates right away, and `sudo sh doug-update.sh uninstall` turns the timer off.
-`UPDATES=off` hides the button and stops the check. Without the updater, `docker compose pull && docker compose up -d`
-still updates by hand. The updater reaches the server only through `docker compose exec`, and the server only reads
-the registry and GitHub's public list of changes (docs/adr/doug-0063-update-from-the-app.md).
+The first run builds the checkout's commit into `contbot:local` (several minutes), starts the services and turns the
+timer on. From then on, once an hour, it reads the `main` branch on GitHub (with the checkout owner's own access, so a
+private repository works) and tells the app what is new. The installation's owner then sees an arrow at the foot of
+the sidebar: it opens what changed and **Update now**.
+
+**Every day at 10:00, Brasília time, the update also runs by itself** when `main` has something new. The owner changes
+the hour or turns it off in **Settings › General › Automatic update**; the hour is always on Brasília's clock, and the
+Mac app connected to the server follows the same schedule (docs/adr/doug-0174-contbot-daily-update.md).
+
+An update builds the new commit from a copy of it (the checkout's own files and branch are left alone), backs the
+database up into `backups/` (the last 7 kept), tells the server to stop at a stopping point (each agent finishes the
+step it is on, 15 minutes at most), swaps the container and, if the new one isn't healthy within 3 minutes, goes back
+to the image it had. A build that fails changes nothing. `update.log` in the same folder says what happened.
+`sudo sh deploy/update/doug-update.sh now` updates right away, and `sudo sh deploy/update/doug-update.sh uninstall`
+turns the timer off. `UPDATES=off` hides the button and stops the daily update. The updater reaches the server only
+through `docker compose exec` (docs/adr/doug-0063-update-from-the-app.md).
 
 </details>
 
@@ -659,7 +666,7 @@ laptop. By hand, in an empty directory:
 
 ```sh
 curl -fsSLO https://dougbot.app/install/docker-compose.yml
-(umask 077 && printf 'DOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
+(umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 docker compose up -d
 ```
 
@@ -668,7 +675,7 @@ open http://localhost:3000 and create the owner account.
 
 `.env` holds three values:
 
-- `DOUGBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
+- `CONTBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
   connectors, mailboxes, databases). Back it up apart from the database: a database restored without
   it has all of those keys unreadable.
 - `POSTGRES_PASSWORD` goes into the database URL the compose file builds, so it stays hex.
@@ -790,7 +797,7 @@ computer and opens DougBot, signed in.
   (on Linux, the deb's `/opt/DougBot/resources/bin/agentes-runner` in its place, `/usr/bin/agentes-runner`
   in app 0.8.19 and earlier).
 
-**Usage statistics.** Like any self-hosted install, it sends DougBot an anonymous usage report
+**Usage statistics.** With `TELEMETRY=on`, it sends DougBot an anonymous usage report
 once a day (Optional services and what they receive lists every field in it). To turn it off, put
 `TELEMETRY=off` in `~/.agentes/.env` and start it again (the desktop app's **Send anonymous usage
 statistics** switch does that), or use the switch in **Settings → General → Usage statistics**.
@@ -807,10 +814,10 @@ tar -xzf agentes-native-1.4.0-linux-x64.tar.gz -C ~/.agentes/app --strip-compone
 ~/.agentes/app/1.4.0/bin/agentes-server --data ~/.agentes
 ```
 
-The first start makes the folder (readable by you only) and its `.env`, with a new `DOUGBOT_SECRET`
+The first start makes the folder (readable by you only) and its `.env`, with a new `CONTBOT_SECRET`
 and a free port from 4310, migrates the database and answers at `http://127.0.0.1:4310` (it prints the
 address; `PORT` in `.env` changes it). Open it and create the owner account: the first account owns the
-installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `DOUGBOT_SECRET`
+installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `CONTBOT_SECRET`
 encrypts the keys organizations store: it travels with the folder in a backup, and changing it makes
 them unreadable.
 
@@ -863,7 +870,7 @@ version's `service install`:
 1. Stop it (`agentes-server service uninstall`, or Ctrl-C), then dump:
    `agentes-server db dump --data ~/.agentes --out agentes.sql`.
 2. Install with Docker, but don't start the app yet (`curl -fsSL https://dougbot.app/install | sh -s -- --no-start`,
-   or This machine only, by hand). In the new install's `.env`, set `DOUGBOT_SECRET` to the master
+   or This machine only, by hand). In the new install's `.env`, set `CONTBOT_SECRET` to the master
    secret of `~/.agentes/.env` (`DOUGBOT_SECRET` there, or `AGENTES_SECRET` where the desktop app wrote
    it), replacing the one the setup made: with both lines and two values, the server doesn't start. Then
    start only the database, `docker compose up -d postgres`.
@@ -970,10 +977,9 @@ ones a self-hosted instance usually touches:
 | --- | --- | --- |
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
-| `DOUGBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the DougBot name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
+| `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
 | `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
-| `AUTO_UPDATE`, `AUTO_UPDATE_EVERY` | `on`, `5` | The updater service brings each new version on its own, looking every so many minutes (Upgrades). `off` turns it off. |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
 | `DOUGBOT_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. On a machine with less than 10 GiB of memory, the setup writes three quarters of it here instead: a limit above the machine's memory never fires. The speech server's is `SPEECH_MEMORY` (Voice messages). |
 | `COMPOSE_PROFILES` | | How people reach it: `tailscale`, `https` (Caddy for `DOMAIN`), or neither (this machine only, the setup's default). Comma-separated, with other optional services: `backup` (Backups and restore), `speech` (Voice messages), `embeddings` (Search across languages). |
@@ -999,7 +1005,7 @@ ones a self-hosted instance usually touches:
 | `RUN_MIGRATIONS_ON_BOOT` | `true` | `false` only if you run `docker compose run --rm dougbot migrate` yourself before each start. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `LOG_FORMAT` | `json` | `gcp` for Google Cloud Logging (`severity` and `message`). |
-| `TELEMETRY` | `on` | `off` stops the anonymous usage report (Optional services and what they receive). |
+| `TELEMETRY` | `off` | `on` enables the anonymous usage report (Optional services and what they receive). |
 | `FEEDBACK_RELAY` | `true` | The apps' feedback form sends what a person writes to the DougBot team. `false`: no form (Optional services and what they receive). |
 | `TYPESAFE_API_KEY` | | Your TypeSafe key for Jev, or an OpenRouter key (`sk-or-…`) to call the same Jev through OpenRouter (AI: plans and keys). Wins over the key added in Settings → AI and usage. |
 | `JEV_RELAY_URL` | `https://dougbot.app` | Jev's courtesy week: 7 days of DougBot's Jev, once per DougBot account, while the owner connects their own key. `off` hides the offer. |
@@ -1070,9 +1076,9 @@ sign-in page then emails a link to the web app's reset page (`/reset-password`).
   doesn't say it, the app shows both: run the one whose name your compose file has. If you renamed the service, set
   `DOUG_COMPOSE_SERVICE` to your name under its `environment`.
 
-**WhatsApp numbers.** People who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations in the app. It runs on Evolution Go (Apache-2.0), a separate service that speaks WhatsApp Web: WhatsApp offers no API for an ordinary number, so a number can be banned for it. The compose file pulls DougBot's image of it, `ghcr.io/dougbotapp/whatsapp`, built from `deploy/whatsapp` and kept up to date with WhatsApp's changes (`WHATSAPP_GATEWAY_IMAGE` names another; a server that built `evolution-go:local` by hand from the older instructions should drop that line from `.env`, or the setup does it). It is on in every install with nothing to set: the compose file runs it and points the app at it (`WHATSAPP_GATEWAY_URL=http://whatsapp:8080`, `WHATSAPP_HOOK_URL=http://dougbot:3000`), and its key is `WHATSAPP_GATEWAY_KEY`, or else `POSTGRES_PASSWORD`, which the gateway already holds for its own databases; anything set in `.env` wins. The updater brings it up after the app, and a gateway that doesn't start never rolls the app back. Its two databases (`evogo_auth`, `evogo_users`) are made beside the app's on the same Postgres, which the backup's dump of the app's database doesn't include: they hold the sessions, so after a restore each number reads a new QR code. No port is published, so only the app reaches it. The gateway keeps the sessions; the conversations are stored in the app's database, from the moment a number connects with what the phone sends of its earlier conversations when it is linked (how far back is WhatsApp's choice, and a conversation's older messages can be asked of the phone from the app). A number may have one of the workspace's agents answer it, turned on in the number's settings: it answers only someone who wrote, with that agent's own AI account and no tools, stays quiet for an hour in a conversation a person answered, and hands over to a person what it can't answer. `WHATSAPP_DEVICE_NAME` is what a phone lists under "Linked devices", and `WHATSAPP_MEMORY` (1g) the most memory it may take.
+**WhatsApp numbers.** People who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations in the app. It runs on Evolution Go (Apache-2.0), a separate service that speaks WhatsApp Web: WhatsApp offers no API for an ordinary number, so a number can be banned for it. The compose file pulls DougBot's image of it, `ghcr.io/dougbotapp/whatsapp`, built from `deploy/whatsapp` and kept up to date with WhatsApp's changes (`WHATSAPP_GATEWAY_IMAGE` names another; a server that built `evolution-go:local` by hand from the older instructions should drop that line from `.env`, or the setup does it). It is on in every install with nothing to set: the compose file runs it and points the app at it (`WHATSAPP_GATEWAY_URL=http://whatsapp:8080`, `WHATSAPP_HOOK_URL=http://dougbot:3000`), and its key is `WHATSAPP_GATEWAY_KEY`, or else `POSTGRES_PASSWORD`, which the gateway already holds for its own databases; anything set in `.env` wins. Its two databases (`evogo_auth`, `evogo_users`) are made beside the app's on the same Postgres, which the backup's dump of the app's database doesn't include: they hold the sessions, so after a restore each number reads a new QR code. No port is published, so only the app reaches it. The gateway keeps the sessions; the conversations are stored in the app's database, from the moment a number connects with what the phone sends of its earlier conversations when it is linked (how far back is WhatsApp's choice, and a conversation's older messages can be asked of the phone from the app). A number may have one of the workspace's agents answer it, turned on in the number's settings: it answers only someone who wrote, with that agent's own AI account and no tools, stays quiet for an hour in a conversation a person answered, and hands over to a person what it can't answer. `WHATSAPP_DEVICE_NAME` is what a phone lists under "Linked devices", and `WHATSAPP_MEMORY` (1g) the most memory it may take.
 
-**The meeting bot.** An agent joins a Google Meet or Microsoft Teams call to listen and take notes, as on DougBot's own servers (docs/adr/doug-0126-meeting-bot.md). It is on in every install with nothing to set: the compose file runs `meeting-egress` and `meeting-bot` (DougBot's images `ghcr.io/dougbotapp/meeting-egress` and `ghcr.io/dougbotapp/meeting-bot`, about 1.6 GB together on disk) and points the app at them (`MEETING_BRIDGE_URL=http://meeting-egress:8090`), with `MEETING_BRIDGE_KEY`, or else `POSTGRES_PASSWORD`, as their shared key; anything set in `.env` wins, and a key under 16 characters leaves the bot off with a line in the app's log. The bot's browser reaches only `meeting-egress`, which reaches the internet on the ports in `MEETING_EGRESS_PORTS` (80,443), and neither reaches the app or the database. Between calls they take a few megabytes; in a call the browser takes up to `MEETING_BOT_CPUS` (2) and `MEETING_BOT_MEMORY` (2g). The updater brings them up after the app, and never while a call is going on.
+**The meeting bot.** An agent joins a Google Meet or Microsoft Teams call to listen and take notes, as on DougBot's own servers (docs/adr/doug-0126-meeting-bot.md). It is on in every install with nothing to set: the compose file runs `meeting-egress` and `meeting-bot` (DougBot's images `ghcr.io/dougbotapp/meeting-egress` and `ghcr.io/dougbotapp/meeting-bot`, about 1.6 GB together on disk) and points the app at them (`MEETING_BRIDGE_URL=http://meeting-egress:8090`), with `MEETING_BRIDGE_KEY`, or else `POSTGRES_PASSWORD`, as their shared key; anything set in `.env` wins, and a key under 16 characters leaves the bot off with a line in the app's log. The bot's browser reaches only `meeting-egress`, which reaches the internet on the ports in `MEETING_EGRESS_PORTS` (80,443), and neither reaches the app or the database. Between calls they take a few megabytes; in a call the browser takes up to `MEETING_BOT_CPUS` (2) and `MEETING_BOT_MEMORY` (2g).
 
 **Changing an account's email** (Settings › Your account › Email). With email set up, the person types the new
 address, then a code sent to the current one, or signs in again when they can't open that inbox (or when the account
@@ -1331,7 +1337,7 @@ for another day, `--org <workspace id>` for one workspace).
 <details>
 <summary><b>Optional services and what they receive</b></summary>
 
-**The usage report.** The instance sends DougBot anonymous usage statistics: counts such as people,
+**The usage report.** ContBot defaults to `TELEMETRY=off`. With `TELEMETRY=on`, the instance sends DougBot anonymous usage statistics: counts such as people,
 agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive, never
 messages, files, names or sites. The first goes about an hour after the server first starts, then one a
 day at that time, restarts or not (one that came due while the server was off goes about 10 minutes
@@ -1393,7 +1399,7 @@ the desktop app's own updates: a check at start and every 6 hours
 one, `https://dougbot.app/api/desktop/update` (its version and package type too) and
 `/api/desktop/download/…`. The page that offers the app asks
 for its newest version from the browser (Connect a computer, above, says what that request carries).
-With `SERVER_UPDATE_CHECK` on (the default) the instance asks DougBot once a day which server version is the newest
+With `SERVER_UPDATE_CHECK` on (off by default in ContBot) the instance asks DougBot once a day which server version is the newest
 (`https://dougbot.app/api/server/latest?from=<its commit>`), carrying nothing else about it.
 Beyond that, the instance itself downloads nothing from DougBot. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
 open, the newest image's description from its registry (`https://ghcr.io/v2/dougbotapp/dougbot/…`, without an account) and,
@@ -1486,7 +1492,7 @@ There are two ways to set the app up:
 - **From Settings.** The server's owner opens **Settings → Connectors** and, on the card **This server's GitHub
   app**, chooses **Create the app on GitHub**. GitHub creates the app under their GitHub account with everything
   filled in, and sends them back; the app's keys are kept sealed in the database (they open only with this
-  `DOUGBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
+  `CONTBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
   owner sees the card. The phone app's **Create in the browser** opens it on the web.
 - **With environment variables** (they win when set): register a GitHub App by hand and set `GITHUB_APP_ID`,
   `GITHUB_APP_PRIVATE_KEY` (the PEM, raw or base64), `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`,
@@ -1925,7 +1931,7 @@ A computer on your server never measures or reports its public address: only a w
 <summary><b>AI: plans and keys</b></summary>
 
 **API keys.** Each organization adds its own provider keys in **Settings → AI and usage**. They are
-stored encrypted with a key derived from `DOUGBOT_SECRET`, never sent back to a browser, and every
+stored encrypted with a key derived from `CONTBOT_SECRET`, never sent back to a browser, and every
 model call goes through the server, which records its usage and cost per agent.
 
 **Jev (optional).** Jev is a fast model by TypeSafe that DougBot asks small questions: who should
@@ -2002,15 +2008,9 @@ computer's backups: they hold sign-ins. The server's database never has them.
 <details>
 <summary><b>Upgrades</b></summary>
 
-The compose file's `updater` service does this on its own: a few minutes after a new image is
-published it downloads the compose file again, migrates, lets agents stop at their next step, swaps the
-app and goes back to the version before if the new one isn't healthy
-([doug-0077](docs/adr/doug-0077-self-host-updates.md)). `docker compose logs updater` shows what it did;
-`AUTO_UPDATE=off` in `.env` turns it off, `AUTO_UPDATE_EVERY` sets how many minutes between looks (5),
-and a version tag or digest in `DOUGBOT_IMAGE` holds that version. It works wherever Docker runs
-DougBot: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows (Docker Desktop, from WSL 2 or
-PowerShell). A server installed before the updater existed gets it with one upgrade by hand, below.
-The server the desktop app runs on a Mac or a PC updates with the app, at night.
+A ContBot server updates through its updater (Updates from the app, above): every day at the hour set in the app, or
+right away with `sudo sh deploy/update/doug-update.sh now`. The server the desktop app runs on a Mac updates with the
+app, at the same hour. The manual steps below describe upstream DougBot installations.
 
 By hand: download the compose file again with each release, since a release can change it, then pull and
 restart. Take it from the release's tag (here `v1.2.3`, the newest on the
@@ -2197,7 +2197,7 @@ runs as an unprivileged user, so on a host whose umask is stricter than 022, clo
 <summary><b>Backups and restore</b></summary>
 
 An instance is three things: the database, the `files` volume (uploaded files, with the compose
-file's `FILES_DIR`), and `DOUGBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
+file's `FILES_DIR`), and `CONTBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
 without it has every stored key (model providers, connectors, mailboxes, databases) unreadable, and
 anyone who holds both can read those keys.
 

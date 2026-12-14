@@ -113,7 +113,7 @@ export function nativeFiles(dir: string) {
 const restoreFolders = (db: string) => ({ building: `${db}.new`, complete: `${db}.restored` });
 
 const ENV_HEADER = `# DougBot on this computer, with its database built in (agentes-server). The guide:
-# ${INSTALL_DOCS_URL}. DOUGBOT_SECRET encrypts the keys stored in the database: it
+# ${INSTALL_DOCS_URL}. CONTBOT_SECRET encrypts the keys stored in the database: it
 # travels with the folder in a backup, and changing it makes them unreadable.
 `;
 
@@ -148,8 +148,10 @@ export async function nativeEnv(
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
   if (!existsSync(files.env)) {
+    // A master secret the environment already gives (under any of its names) is the one: never a second beside it.
+    const given = env.CONTBOT_SECRET || env.DOUGBOT_SECRET || env.AGENTES_SECRET;
     const entries = {
-      DOUGBOT_SECRET: randomBytes(48).toString("base64"),
+      ...(given ? {} : { CONTBOT_SECRET: randomBytes(48).toString("base64") }),
       PORT: env.PORT ?? String(await firstFreePort()),
     };
     writeFileSync(files.env, upsertEnv(ENV_HEADER, entries), { mode: 0o600, flag: "wx" });

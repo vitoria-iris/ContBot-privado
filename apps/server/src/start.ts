@@ -157,6 +157,7 @@ import { createModelProviders, enableOpenRouterModels } from "@dougbot/providers
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";
+import { startDailyUpdate } from "./daily-update";
 import {
   type DougTextsFromRelay,
   dougTextsCounts,
@@ -1025,6 +1026,8 @@ async function boot(
   routeTimingsTimer.unref?.();
   // Whether a newer DougBot server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
   const serverCheck = worker ? null : startServerUpdateCheck({ db: database.db, config, log });
+  // The daily update at the hour the owner set (docs/adr/doug-0174-contbot-daily-update.md).
+  const dailyUpdate = worker ? null : startDailyUpdate({ db: database.db, config, log });
 
   const auth = createAuth({
     db: database.db,
@@ -1257,6 +1260,7 @@ async function boot(
     if (clientVitalsTimer) clearInterval(clientVitalsTimer);
     clearInterval(routeTimingsTimer);
     serverCheck?.stop();
+    dailyUpdate?.stop();
     dougUnlock?.stop();
     void server?.stop();
     void operator?.stop();

@@ -642,7 +642,7 @@ describe(".env", () => {
 
   test("secrets are generated only when missing, never replaced", () => {
     const fresh = secretEntries(null);
-    expect(fresh.DOUGBOT_SECRET?.length).toBe(64);
+    expect(fresh.CONTBOT_SECRET?.length).toBe(64);
     expect(fresh).not.toHaveProperty("AGENTES_SECRET");
     expect(fresh.POSTGRES_PASSWORD).toMatch(/^[0-9a-f]{48}$/);
     expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
@@ -665,8 +665,8 @@ describe(".env", () => {
     const required = [...readFileSync(join(root, ".env.example"), "utf8").matchAll(/^# Required\.\n(\w+)=/gm)].map(
       (m) => m[1],
     );
-    expect(required.sort()).toEqual(["DATABASE_URL", "DOUGBOT_SECRET"]);
-    expect(Object.keys(secretEntries(null))).toContain("DOUGBOT_SECRET");
+    expect(required.sort()).toEqual(["CONTBOT_SECRET", "DATABASE_URL"]);
+    expect(Object.keys(secretEntries(null))).toContain("CONTBOT_SECRET");
     expect(readFileSync(join(root, "docker-compose.yml"), "utf8")).toContain("DATABASE_URL:");
   });
 

@@ -87,6 +87,7 @@ import { WorkspaceApprovalsRow } from "@/components/ApprovalsLevelDialog";
 import { AppsDownloadSection } from "@/components/AppsDownload";
 import { AuditSection } from "@/components/Audit";
 import { AutoModelsRow } from "@/components/AutoModels";
+import { AutoUpdateCard } from "@/components/AutoUpdateCard";
 import { AccountSlotsCard } from "@/components/ai/AccountSlotsCard";
 import { EndpointForm } from "@/components/ai/EndpointForm";
 import { FixedIpCard } from "@/components/ai/FixedIpCard";
@@ -775,6 +776,7 @@ function GeneralSection() {
       <TeamMemoryCard />
       {!personal && <SeparateOperationCard />}
 
+      <AutoUpdateCard />
       <UsageStatisticsCard />
       {org.role === "owner" && !org.deletion && <DeleteWorkspaceCard />}
       <OrgLogoDialog open={logo} onClose={() => setLogo(false)} />

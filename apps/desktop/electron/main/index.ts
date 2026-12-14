@@ -74,6 +74,16 @@ export async function bootLate(): Promise<void> {
   linkTimer.unref();
   // After an update from GitHub's main: says it was updated, once (github-update-notice.ts).
   void import("./github-update-notice").then((m) => m.announceGithubUpdate()).catch(() => {});
+  // The daily update at the owner's hour, on Brasília's clock (docs/adr/doug-0174-contbot-daily-update.md).
+  void Promise.all([import("./daily-update"), import("./github-update")])
+    .then(([daily, updater]) =>
+      daily.startDailyUpdate({
+        available: async () => (await updater.availableMainUpdate(Date.now(), true)) !== null,
+        busy: updater.githubUpdateBusy,
+        install: () => updater.githubUpdate({ unattended: true }),
+      }),
+    )
+    .catch(() => {});
   await login;
 }
 

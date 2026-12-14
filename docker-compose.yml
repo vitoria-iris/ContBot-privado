@@ -8,12 +8,7 @@
 #   https      a public DOMAIN with a Let's Encrypt certificate (Caddy), on ports 80 and 443
 #   neither    http://localhost:3000 on this machine only (the setup's default)
 #
-# Upgrades come on their own: the updater service below brings each new version a few minutes after
-# dougbot.app runs it (AUTO_UPDATE=off in .env turns that off). By hand, as follows.
-# Upgrade: download this file again (settings live in .env, never here), then docker compose pull
-# && docker compose up -d --remove-orphans (migrations run on boot). To hold a version, set DOUGBOT_IMAGE in .env
-# to a version tag or an @sha256 digest. Running the installer again does all of this, and keeps the names an older
-# install chose (POSTGRES_USER, POSTGRES_DB and TS_HOSTNAME in .env).
+# ContBot on Easypanel uses Deploy. This Compose file has no automatic updater.
 services:
   postgres:
     # pgvector: the first migration creates the vector extension.
@@ -65,7 +60,10 @@ services:
       - ALL
 
   dougbot:
-    image: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
+    # ContBot publishes no image: this one is built here from the checkout, by `deploy/update/doug-update.sh install`
+    # and again by its updates (docs/adr/doug-0174-contbot-daily-update.md).
+    image: "${DOUGBOT_IMAGE:-contbot:local}"
+    pull_policy: never
     env_file: .env
     environment:
       DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
@@ -106,42 +104,6 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-
-  updater:
-    # Keeps this server on DougBot's latest version (docs/adr/doug-0077-self-host-updates.md): every
-    # AUTO_UPDATE_EVERY minutes it looks for a new image, and with one it downloads this file again, migrates,
-    # announces the restart so agents stop at their next step, swaps the app and goes back to the version
-    # before when the new one isn't healthy. Its log: docker compose logs updater. AUTO_UPDATE=off in .env
-    # turns it off; DOUGBOT_IMAGE set to a version tag or a digest holds that version. It drives Docker
-    # through its socket, so it publishes no port and reaches only the registry, this file's address and the app.
-    image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
-    entrypoint: ["sh", "/updater/update.sh"]
-    environment:
-      AUTO_UPDATE: "${AUTO_UPDATE:-on}"
-      AUTO_UPDATE_EVERY: "${AUTO_UPDATE_EVERY:-5}"
-      AUTO_UPDATE_COMPOSE_URL: "${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}"
-      # The app's image as the dougbot service above reads it.
-      UPDATER_IMAGE: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
-    configs:
-      - source: updater-script
-        target: /updater/update.sh
-    volumes:
-      - "${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock"
-      # This directory, whose compose file it replaces; .env is only read.
-      - .:/project
-      - updater-state:/state
-    restart: unless-stopped
-    mem_limit: 256m
-    init: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    cap_add:
-      # Root here writes the new compose file over the old one, in a directory that is often a person's own (an
-      # install made without root): without it the file stayed old and nothing it added ever started. It holds
-      # Docker's socket already, which is more than this.
-      - DAC_OVERRIDE
 
   speech:
     # Voice messages' words on this machine (ADR 0100, deploy/speech): Parakeet for the 25 European languages it
@@ -591,254 +553,6 @@ configs:
       </script>
       </body>
       </html>
-  # deploy/updater/update.sh, with each $ as $$ (this file is downloaded alone): `bun run sync:updater` writes it
-  # here after every change to the script.
-  updater-script:
-    content: |
-      #!/bin/sh
-      # DougBot's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
-      # self-hosted server on the version dougbot.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
-      # that brings a new one it downloads the compose file again, migrates while the running version still serves,
-      # announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
-      # runs and goes back to the version before when the new one isn't healthy, never trying that one again.
-      #
-      # This file travels inside docker-compose.yml (the `updater-script` config, which people download alone):
-      # `bun run sync:updater` copies it there after every change. POSIX sh and busybox: it runs in the docker:cli image.
-      # The same on every machine Docker runs DougBot on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
-      # (Docker Desktop, from WSL 2 or from PowerShell).
-      set -u
-
-      EVERY=$${AUTO_UPDATE_EVERY:-5}
-      COMPOSE_URL=$${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}
-      REF=$${UPDATER_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}
-      STATE=$${UPDATER_STATE:-/state}
-      MOUNT=$${UPDATER_PROJECT:-/project}
-      APP=$${UPDATER_APP_URL:-http://dougbot:3000}
-      # The server lets go of a hold nobody followed with a restart after 30 minutes (RESTART_HOLD_MAX_MS).
-      HOLD_MAX=$${UPDATER_HOLD_MAX:-1800}
-      TICK=$${UPDATER_TICK:-10}
-
-      say() { printf '%s updater: %s\n' "$$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$$*"; }
-      short() { id=$${1#sha256:}; printf '%.12s' "$$id"; }
-      lower() { printf '%s' "$$1" | tr '[:upper:]' '[:lower:]'; }
-
-      # Compose as the person runs it: their project, files and directory, read from this container's own labels. The
-      # directory is mounted at MOUNT and reached by its path on the host, so the paths Compose hands Docker are the host's.
-      self=$${UPDATER_SELF:-$$(hostname)}
-      label() { docker inspect --format "{{index .Config.Labels \"com.docker.compose.$$1\"}}" "$$self" 2>/dev/null; }
-      project=$$(label project)
-      workdir=$$(label project.working_dir)
-      files=$$(label project.config_files)
-      if [ -z "$$project" ] || [ -z "$$workdir" ] || [ -z "$$files" ]; then
-        say "not started by Docker Compose, nothing to update"
-        exec sleep 2147483647
-      fi
-      # Docker Desktop on Windows, run from PowerShell or cmd: the paths are the Windows side's (C:\Users\…), which only the
-      # Windows CLI translates. The directory is then reached at MOUNT itself: no service but this one mounts a path of it.
-      windows=
-      case $$workdir in
-      [A-Za-z]:[\\/]* | \\\\*)
-        windows=1
-        list=
-        rest=$$files,
-        while [ -n "$$rest" ]; do
-          one=$${rest%%,*}
-          rest=$${rest#*,}
-          one=$$(printf '%s' "$$one" | tr '\134' /)
-          list=$${list:+$$list,}$$MOUNT/$${one##*/}
-        done
-        files=$$list
-        workdir=$$MOUNT
-        ;;
-      esac
-      if [ "$$workdir" != "$$MOUNT" ] && [ ! -e "$$workdir" ]; then
-        mkdir -p "$$(dirname "$$workdir")" && ln -s "$$MOUNT" "$$workdir"
-      fi
-      cd "$$workdir" || exit 1
-      COMPOSE_PROJECT_NAME=$$project
-      COMPOSE_FILE=$$files
-      COMPOSE_PATH_SEPARATOR=,
-      export COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PATH_SEPARATOR
-      main_file=$${files%%,*}
-      mkdir -p "$$STATE"
-
-      # Every core service except this one, the meeting sidecars (updated in their own idle-only pass, doug-0126) and the
-      # WhatsApp gateway (its own pass below).
-      services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp|whatsapp-db'; }
-
-      # The WhatsApp gateway, on in every install (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-10), comes up
-      # after the app in a pass of its own: a gateway that doesn't start never sends the app back to the version before.
-      update_whatsapp() {
-        if ! docker compose config --services | grep -qx whatsapp; then return 0; fi
-        docker compose up --detach whatsapp >/dev/null 2>&1 ||
-          say "the WhatsApp gateway didn't start, the app stays on the new version: docker compose logs whatsapp"
-      }
-
-      # Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `dougbot`.
-      update_meetings() {
-        meeting_svcs=$$(docker compose config --services | grep -xE 'meeting-bot|meeting-egress' || true)
-        if [ -z "$$meeting_svcs" ]; then return 0; fi
-        if docker compose ps --quiet meeting-bot 2>/dev/null | grep -q .; then
-          bot_health=$$(docker compose exec -T meeting-bot sh -c 'wget -q -T 3 -O - http://127.0.0.1:8092/health 2>/dev/null || true' 2>/dev/null || true)
-          case $$bot_health in
-          *'"busy":true'*)
-            say "meeting-bot is in a call: skipping sidecar update until idle"
-            return 0
-            ;;
-          esac
-        fi
-        # shellcheck disable=SC2086 # one word per service
-        docker compose up --detach --no-deps $$meeting_svcs >/dev/null 2>&1 ||
-          say "meeting sidecars didn't update; the app stays on the new version"
-      }
-
-      # The app is back once /api/health answers; announced, it says `restart: ready` once nothing long runs there.
-      health() { wget -q -T 5 -O - "$$APP/api/health" 2>/dev/null; }
-
-      hold_for_restart() {
-        container=$$1
-        # Sent from inside the container. `docker kill` with a signal marks it as stopped by hand (the image names no
-        # STOPSIGNAL for dockerd to tell them apart), and `restart: unless-stopped` then leaves it down after a reboot or
-        # a crash should this update be cut short. PID 1 is Docker's init (`init: true`), which passes it to the server.
-        if ! docker exec "$$container" sh -c 'kill -USR2 1' >/dev/null 2>&1; then
-          say "couldn't announce the restart, swapping now"
-          return
-        fi
-        waited=0
-        while [ "$$waited" -lt "$$HOLD_MAX" ]; do
-          case $$(health) in
-          *'"restart":"ready"'*) return ;;
-          esac
-          sleep "$$TICK"
-          waited=$$((waited + TICK))
-        done
-        say "agents still at work after $$((HOLD_MAX / 60)) minutes, swapping now"
-      }
-
-      # The new compose file in place of the old, kept only when Compose reads it. It is downloaded into this service's own
-      # volume and written over the old file in place, so the file keeps its owner and mode: the directory is often a
-      # person's, not root's, and a file there is written only with DAC_OVERRIDE (the compose file's cap_add).
-      fresh_compose() {
-        if [ "$$(lower "$$COMPOSE_URL")" = off ]; then return 0; fi
-        fresh=$$STATE/compose.new
-        if ! wget -q -T 30 -O "$$fresh" "$$COMPOSE_URL" || ! grep -q '^services:' "$$fresh"; then
-          rm -f "$$fresh"
-          say "couldn't download the compose file from $$COMPOSE_URL, keeping this one"
-          return 0
-        fi
-        if cmp -s "$$fresh" "$$main_file"; then
-          rm -f "$$fresh"
-          return 0
-        fi
-        if ! cat "$$fresh" >"$$main_file" 2>/dev/null; then
-          rm -f "$$fresh"
-          cat "$$STATE/compose.previous" >"$$main_file" 2>/dev/null
-          say "couldn't write the new compose file over $$main_file, keeping this one: download it there by hand from $$COMPOSE_URL and run docker compose up -d"
-          return 0
-        fi
-        rm -f "$$fresh"
-        if ! docker compose config --quiet; then
-          cp "$$STATE/compose.previous" "$$main_file"
-          say "the new compose file doesn't read with this .env, keeping the one before"
-        fi
-      }
-
-      # This service runs the old script until it is recreated, which it can't do to itself: a container of the same
-      # image does it a moment later, with the host's directory at its own path.
-      swap_self() {
-        if [ -n "$$windows" ]; then
-          say "the updater itself changed: docker compose up -d, on this computer, starts the new one"
-          return
-        fi
-        image=$$(docker inspect --format '{{.Config.Image}}' "$$self")
-        socket=$$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}{{.Source}}{{end}}{{end}}' "$$self")
-        docker run --detach --rm --volume "$${socket:-/var/run/docker.sock}:/var/run/docker.sock" \
-          --volume "$$workdir:$$workdir" --workdir "$$workdir" \
-          --env COMPOSE_PROJECT_NAME --env COMPOSE_FILE --env COMPOSE_PATH_SEPARATOR \
-          --entrypoint sh "$$image" -c 'sleep 3; docker compose up --detach --no-deps updater' >/dev/null ||
-          say "couldn't restart the updater on the new compose file: docker compose up -d does it"
-      }
-
-      update() {
-        container=$$1 running=$$2 new=$$3
-        say "new version $$(short "$$new") (this server runs $$(short "$$running")): updating"
-        cp "$$main_file" "$$STATE/compose.previous"
-        fresh_compose
-        # Before the swap, so a migration that fails leaves the running version serving.
-        if ! docker compose run --rm --no-deps -T dougbot migrate; then
-          cp "$$STATE/compose.previous" "$$main_file"
-          printf '%s\n' "$$new" >"$$STATE/skip"
-          say "the migration failed: this server stays on $$(short "$$running") and won't try $$(short "$$new") again"
-          return
-        fi
-        hold_for_restart "$$container"
-        # Past the image's health check start period (120 s, Dockerfile): a slow boot isn't a broken version.
-        # shellcheck disable=SC2046 # one word per service
-        # A service the new file renamed leaves its old container behind, holding the old one's port: it goes.
-        if docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services); then
-          rm -f "$$STATE/skip"
-          say "updated to $$(short "$$new")"
-          update_whatsapp
-          update_meetings
-          if ! cmp -s "$$STATE/compose.previous" "$$main_file"; then swap_self; fi
-          return
-        fi
-        docker compose logs --no-color --tail 50 dougbot || true
-        say "$$(short "$$new") is not healthy, going back to $$(short "$$running")"
-        cp "$$STATE/compose.previous" "$$main_file"
-        printf '%s\n' "$$new" >"$$STATE/skip"
-        # shellcheck disable=SC2046 # one word per service
-        DOUGBOT_IMAGE=$$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
-          say "the version before is not healthy either"
-      }
-
-      # A digest, a version tag or an image of this machine holds that version (SELF_HOSTING.md, Upgrades); the app's
-      # notice reads DOUGBOT_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
-      held() {
-        case $$REF in
-        *@*) return 0 ;;
-        */*) ;;
-        *) return 0 ;;
-        esac
-        case $${REF##*/} in
-        *:latest | *:edge) return 1 ;;
-        *:*) return 0 ;;
-        esac
-        return 1
-      }
-
-      check() {
-        if [ "$$(lower "$${AUTO_UPDATE:-on}")" = off ]; then return; fi
-        if held; then return; fi
-        container=$$(docker compose ps --quiet dougbot 2>/dev/null)
-        if [ -z "$$container" ]; then return; fi
-        running=$$(docker inspect --format '{{.Image}}' "$$container") || return
-        if ! docker pull --quiet "$$REF" >/dev/null; then
-          say "couldn't reach $$REF, trying again in $$EVERY minutes"
-          return
-        fi
-        new=$$(docker image inspect --format '{{.Id}}' "$$REF") || return
-        if [ "$$new" = "$$running" ]; then return; fi
-        if [ -f "$$STATE/skip" ] && [ "$$(cat "$$STATE/skip")" = "$$new" ]; then return; fi
-        update "$$container" "$$running" "$$new"
-      }
-
-      if [ "$$(lower "$${AUTO_UPDATE:-on}")" = off ]; then
-        say "off (AUTO_UPDATE=off in .env)"
-      elif held; then
-        say "not updating: DOUGBOT_IMAGE holds this server on $$REF. For new versions again, remove the DOUGBOT_IMAGE line from .env and run docker compose pull && docker compose up -d"
-      else
-        say "on: looking for a new version of $$REF every $$EVERY minutes"
-      fi
-      if [ -n "$${UPDATER_ONCE:-}" ]; then
-        check
-        exit 0
-      fi
-      sleep 60
-      while :; do
-        check
-        sleep $$((EVERY * 60))
-      done
 
 networks:
   # The speech service's: the app reaches it there, and it reaches nothing else, the internet included.
@@ -862,4 +576,3 @@ volumes:
   embeddings-models:
   caddy-data:
   tailscale-state:
-  updater-state:

@@ -1,3 +1,4 @@
+import { useAutoUpdate } from "@dougbot/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { inDesktopApp, thisMac } from "@/lib/desktop-env";
@@ -19,9 +20,12 @@ const KEY = ["desktop", "contbotUpdate"] as const;
 export function SidebarUpdateButton({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const { t } = useTranslation();
   const queries = useQueryClient();
+  // The server's daily update, handed to the app so it updates itself at the same hour (doug-0174).
+  const schedule = useAutoUpdate().data;
+  const daily = schedule ? { on: schedule.on, at: schedule.at } : undefined;
   const answer = useQuery({
-    queryKey: KEY,
-    queryFn: () => thisMac.contbotUpdate(),
+    queryKey: [...KEY, daily?.on, daily?.at],
+    queryFn: () => thisMac.contbotUpdate(daily),
     enabled: inDesktopApp(),
     refetchInterval: (q) => (q.state.data?.busy ? ASK_WHILE_BUILDING_MS : ASK_EVERY_MS),
     retry: false,

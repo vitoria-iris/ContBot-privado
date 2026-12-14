@@ -9,6 +9,7 @@ export const keys = {
   telemetry: ["telemetry"] as const,
   /** The installation's update (ADR doug-0063), not a workspace's. */
   serverUpdate: ["server-update"] as const,
+  autoUpdate: ["auto-update"] as const,
   jev: ["jev"] as const,
   /** The installation's GIPHY key (ADR 0091), not a workspace's: it stays when switching organizations. */
   gifKey: ["gif-key"] as const,

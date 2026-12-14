@@ -60,7 +60,9 @@ async function runningRevision(): Promise<string> {
  * day (`LOOK_EVERY_MS`, kept across restarts); the sidebar's asks between are answered from that look. Null when there
  * is none, and when GitHub, the clone or a development run can't tell: the notice only shows what is sure.
  */
-export async function availableMainUpdate(now: number = Date.now()): Promise<MainUpdate | null> {
+export async function availableMainUpdate(now: number = Date.now(), fresh = false): Promise<MainUpdate | null> {
+  // The daily update (daily-update.ts) looks again: a day-old look could miss what reached main since.
+  if (fresh) await looking;
   looking ??= (async () => {
     let current: string;
     try {
@@ -68,7 +70,7 @@ export async function availableMainUpdate(now: number = Date.now()): Promise<Mai
     } catch {
       return null;
     }
-    const cached = cachedUpdate(loadLook(), current, now);
+    const cached = fresh ? undefined : cachedUpdate(loadLook(), current, now);
     if (cached !== undefined) return cached;
     let update: MainUpdate | null = null;
     try {
@@ -139,11 +141,19 @@ const enter = (step: BuildStep) => {
   setGithubUpdatePercent(githubUpdateProgress());
 };
 
-export async function githubUpdate(): Promise<boolean> {
+/**
+ * The update from GitHub's main. `unattended`: the daily update at the owner's hour (daily-update.ts,
+ * docs/adr/doug-0174-contbot-daily-update.md): nothing is asked, and what would be a dialog is a notification.
+ */
+export async function githubUpdate(options: { unattended?: boolean } = {}): Promise<boolean> {
   if (busy) return false;
   busy = true;
+  const unattended = options.unattended === true;
   const { app, dialog } = api();
-  const inform = (message: string, detail?: string) => dialog.showMessageBox({ message, detail, buttons: ["OK"] });
+  const inform = async (message: string, detail?: string) => {
+    if (unattended) await systemNotify(message, detail ?? "");
+    else await dialog.showMessageBox({ message, detail, buttons: ["OK"] });
+  };
   const cwd = cloneFolder();
   let scratch: string | undefined;
   let stage: string | undefined;
@@ -173,7 +183,7 @@ export async function githubUpdate(): Promise<boolean> {
     };
     if (current === sha) {
       saveLook({ at: Date.now(), running: current, update: null });
-      await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
+      if (!unattended) await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
       return true;
     }
     const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
@@ -188,14 +198,16 @@ export async function githubUpdate(): Promise<boolean> {
     const changes = await git("log", "--no-merges", "-6", "--format=%s", `${current}..${sha}`);
     const from = await labelOf(current);
     const to = await labelOf(sha);
-    const answer = await dialog.showMessageBox({
-      message: "Atualizar o ContBot pela main do GitHub?",
-      detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
-      buttons: ["Cancelar", "Atualizar"],
-      cancelId: 0,
-      defaultId: 0,
-    });
-    if (answer.response !== 1) return false;
+    if (!unattended) {
+      const answer = await dialog.showMessageBox({
+        message: "Atualizar o ContBot pela main do GitHub?",
+        detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
+        buttons: ["Cancelar", "Atualizar"],
+        cancelId: 0,
+        defaultId: 0,
+      });
+      if (answer.response !== 1) return false;
+    }
     // Minutes with no window of its own: the menu item and a notification say it is under way.
     setGithubUpdateBuilding(true);
     ticker = setInterval(() => setGithubUpdatePercent(githubUpdateProgress()), MENU_PERCENT_EVERY_MS);

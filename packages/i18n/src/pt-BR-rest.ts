@@ -4021,6 +4021,15 @@ export const ptBRRest = {
     buildingPercent: "Atualizando… {{percent}}%",
     title: "Nova versão do DougBot: {{version}}",
   },
+  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contbot-daily-update.md). */
+  autoUpdate: {
+    title: "Atualização automática",
+    help: "Todo dia, no horário escolhido, o DougBot confere se há versão nova. Se houver, ele espera os agentes terminarem o passo em que estão e se atualiza sozinho. Vale para o servidor e para os apps de computador conectados a ele.",
+    switch: "Atualizar todo dia",
+    at: "Horário",
+    atHelp: "Horário de Brasília, mesmo num computador com outro fuso.",
+    failed: "Não deu para salvar o horário. Tente de novo.",
+  },
   serverUpdate: {
     label: "Atualizar",
     title: "Atualizar DougBot",

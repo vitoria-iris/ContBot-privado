@@ -347,10 +347,13 @@ export const thisMac = {
   revealDownload: (id: string) => invoke<unknown>({ kind: "revealDownload", id }),
   /**
    * ContBot's newer version on GitHub's main, if there is one this app can update to (apps/desktop
-   * `github-update.ts`), and whether an update is under way; an older app refuses it.
+   * `github-update.ts`), and whether an update is under way; an older app refuses it. `schedule` hands the app the
+   * server's daily update (docs/adr/doug-0174-contbot-daily-update.md), which it follows from then on.
    */
-  contbotUpdate: () =>
-    invoke<{ update: { version: string } | null; busy: boolean; progress?: number | null }>({ kind: "contbotUpdate" }),
+  contbotUpdate: (schedule?: { on: boolean; at: string }) =>
+    invoke<{ update: { version: string } | null; busy: boolean; progress?: number | null }>(
+      schedule ? { kind: "contbotUpdate", schedule } : { kind: "contbotUpdate" },
+    ),
   /** Starts ContBot's update from GitHub's main: the app's own dialog asks first. */
   installContbotUpdate: () => invoke<unknown>({ kind: "contbotUpdate", install: true }),
   /** The app's own newer version, if its check found one (apps/desktop `app-update.ts`). */

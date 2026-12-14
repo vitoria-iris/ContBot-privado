@@ -52,7 +52,7 @@ describe("GET /api/app/legal", () => {
         ...NO_SERVICES,
         push: true,
         pushRelay: true,
-        telemetry: true,
+        telemetry: false,
         composio: true,
         walletRelay: true,
         media: true,
@@ -95,7 +95,7 @@ describe("GET /api/app/legal", () => {
         ...NO_SERVICES,
         push: true,
         pushRelay: true,
-        telemetry: true,
+        telemetry: false,
         composio: true,
         walletRelay: true,
         media: true,
@@ -213,11 +213,11 @@ describe("GET /api/app/legal", () => {
     ).toEqual([false, false]);
   });
 
-  test("the usage report is on by default, cannot be switched off on agentes.chat's own hosts, and off with TELEMETRY=off", async () => {
+  test("the usage report defaults off except on agentes.chat hosts", async () => {
     const t1 = await createTestServer();
     expect(
       ((await (await browser(t1)("/api/app/legal")).json()) as { services: { telemetry: boolean } }).services.telemetry,
-    ).toBe(true);
+    ).toBe(false);
     await t1.close();
     const t2 = await createTestServer({ env: { TELEMETRY: "off", PUBLIC_URL: "https://app.agentes.chat" } });
     const forced = (await (await browser(t2)("/api/app/legal")).json()) as {
