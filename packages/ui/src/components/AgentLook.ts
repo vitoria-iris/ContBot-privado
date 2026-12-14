@@ -18,6 +18,7 @@ export {
   type AgentFullLook,
   type AgentMaterial,
   type AgentShape,
+  mascotOf,
   normalizeAppearance,
   pickedLook,
 } from "@dougbot/tokens/look";

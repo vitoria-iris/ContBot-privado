@@ -32,6 +32,7 @@ export function secretAad(input: { requestId: string; orgId: string; name: strin
  * `packages/adapters/src/machine-protocol.ts` (the client doesn't depend on adapters).
  */
 export const accountCodeAad = (loginId: string, orgId: string) => `${loginId}|${orgId}|account`;
+export const accountCallbackAad = (loginId: string, orgId: string) => `${loginId}|${orgId}|account-callback`;
 
 /**
  * `crypto.subtle` only exists on https or localhost: a page at a plain-http address has none, and reading it there

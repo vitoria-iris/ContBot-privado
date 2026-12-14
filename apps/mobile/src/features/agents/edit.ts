@@ -1,3 +1,4 @@
+import { isMascotShape, type MascotShape } from "@dougbot/tokens/look";
 import {
   AGENT_EYES,
   AGENT_FIGURES,
@@ -25,6 +26,9 @@ export interface FullLook {
   figure?: AgentFigure;
   /** The body's material: glass, plush or flat. */
   material?: AgentMaterial;
+  /** ContBot's felt mascot: its form, and its color "#rrggbb" (the rainbow's body). */
+  mascot?: MascotShape;
+  mascotColor?: `#${string}`;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
@@ -45,6 +49,10 @@ export function fullLook(appearance: unknown): FullLook {
       : {}),
     ...(typeof o.material === "string" && (AGENT_MATERIALS as readonly string[]).includes(o.material)
       ? { material: o.material as AgentMaterial }
+      : {}),
+    ...(isMascotShape(o.mascot) ? { mascot: o.mascot } : {}),
+    ...(typeof o.mascotColor === "string" && /^#[0-9a-f]{6}$/i.test(o.mascotColor)
+      ? { mascotColor: o.mascotColor.toLowerCase() as `#${string}` }
       : {}),
   };
 }

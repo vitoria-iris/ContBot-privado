@@ -1,31 +1,56 @@
-import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, RAINBOW_ARCS } from "@dougbot/tokens/look";
+import {
+  type AgentAppearance,
+  defaultMascotShape,
+  MASCOT_DEFAULT_COLORS,
+  MASCOT_SHAPES,
+  type MascotShape,
+  mascotOf,
+  RAINBOW_ARCS,
+} from "@dougbot/tokens/look";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../cx";
 
 export {
   MASCOT_DEFAULT_COLORS,
+  MASCOT_NAMES,
   MASCOT_PALETTE,
   MASCOT_SHAPES,
   type MascotShape,
   mascotOf,
 } from "@dougbot/tokens/look";
 
+/**
+ * The mascot for one of the upstream's drawn bots (`DougBotOpcoes`: a house bot by name, or a free form), where no
+ * agent's saved look is at hand (the landing pages, a still fallback): the rainbow for the Doug, else a form picked
+ * from who it is, in its default color. Where the agent is known, `mascotOfWho` reads its saved mascot instead.
+ */
+export function mascotOfBot(bot: {
+  bot?: string | undefined;
+  forma?: string | undefined;
+  figura?: string | undefined;
+  cor?: string | undefined;
+}): { shape: MascotShape; color: `#${string}` } {
+  const shape = defaultMascotShape(
+    bot.bot ?? `${bot.forma ?? ""}|${bot.figura ?? ""}|${bot.cor ?? ""}`,
+    bot.bot === "doug",
+  );
+  return { shape, color: MASCOT_DEFAULT_COLORS[shape] };
+}
+
+/** An agent's mascot from who it is (`AgenteParaBot`'s fields): its saved look, else its form by handle or name. */
+export function mascotOfWho(
+  who: { name: string; handle?: string | null; builtin?: string | null; look?: AgentAppearance | null } | undefined,
+  appearance?: AgentAppearance | null,
+): { shape: MascotShape; color: `#${string}` } {
+  if (!who) return mascotOf(appearance, "", true);
+  return mascotOf(appearance ?? who.look, who.handle || who.name, who.builtin === "right_hand");
+}
+
 /** Where the web app serves the felt pictures (apps/web/public/mascotes, copied from design/mascotes). */
 export const MASCOT_BASE = "/mascotes";
 
 /** Below this, the form's own small picture (`{forma}-mini.png`) when its color is the default. */
 const MINI_BELOW = 32;
-
-/** The forms' names as people read them (the picker's labels). */
-export const MASCOT_NAMES: Record<MascotShape, string> = {
-  "arco-iris": "Arco-íris",
-  nuvem: "Nuvem",
-  gota: "Gota",
-  triangulo: "Triângulo",
-  hexagono: "Hexágono",
-  quadrado: "Quadrado",
-  pentagono: "Pentágono",
-};
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

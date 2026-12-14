@@ -296,6 +296,8 @@ export {
   type MascoteProps,
   type MascotShape,
   mascotOf,
+  mascotOfBot,
+  mascotOfWho,
 } from "./components/Mascote";
 export {
   GifPicker,

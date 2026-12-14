@@ -8143,6 +8143,7 @@ export interface NewAgentSetup {
 
 /** `POST …/machines/{id}/account-logins` (201): what the person needs to sign in. */
 export interface AccountLoginStart {
+  loopbackUrl?: string;
   loginId: string;
   kind: MachineAccountKind;
   /** The provider's own page (Claude's sign-in, the device page for Codex, or where a plan's key is made). */

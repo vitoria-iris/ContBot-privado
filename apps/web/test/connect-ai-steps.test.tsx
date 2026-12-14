@@ -2472,3 +2472,50 @@ describe("A sign-in through a restart of the server or a reconnect of its comput
     expect(calls(state, "machines.beginAccountLogin")).toHaveLength(1);
   });
 });
+
+for (const mode of ["automatic", "manual", "busy"] as const) {
+  test(`Claude desktop loopback: ${mode}`, async () => {
+    const { api, dialog, state, machines } = await connect();
+    const original = api.machines.beginAccountLogin;
+    const loopbackUrl =
+      "https://claude.com/cai/oauth/authorize?redirect_uri=http://localhost:41234/callback&state=test";
+    api.machines.beginAccountLogin = async (...args) => ({ ...(await original(...args)), loopbackUrl });
+    const desktop = window as { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };
+    const requests: unknown[] = [];
+    let complete: ((value: unknown) => void) | undefined;
+    desktop.__agentesDesktop = { platform: "mac", engine: "electron" };
+    desktop.__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, { request }: { request: { kind: string; url?: string } }) => {
+        if (cmd !== "this_mac" || request?.kind !== "accountLoopback") return;
+        requests.push(request);
+        if (!request.url) return;
+        if (mode === "busy") return { fallback: "port_busy" };
+        return new Promise((resolve) => {
+          complete = resolve;
+        });
+      },
+    };
+    try {
+      const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
+      await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com Claude" })));
+      await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+      expect(requests[0]).toMatchObject({ id: "login_1", url: loopbackUrl });
+      if (mode !== "busy") {
+        expect(shownText(panel)).toContain("Termine o login no navegador");
+        if (mode === "manual")
+          await withPopup(() => click(within(panel).getByRole("button", { name: "Prefere colar o código?" })));
+        await act(async () => complete?.({ query: "code=private-code&state=test" }));
+      }
+      if (mode === "automatic") {
+        await waitFor(() => expect(calls(state, "machines.sendAccountCallback")).toHaveLength(1));
+        expect(JSON.stringify(machines?.logins()[0]?.box)).not.toContain("private-code");
+      } else {
+        expect(within(panel).getByLabelText("Código do Claude")).toBeTruthy();
+        expect(calls(state, "machines.sendAccountCallback")).toHaveLength(0);
+      }
+    } finally {
+      delete desktop.__agentesDesktop;
+      delete desktop.__TAURI_INTERNALS__;
+    }
+  }, 15000);
+}

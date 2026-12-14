@@ -139,6 +139,13 @@ export interface ThisMacStatus {
   local?: boolean;
 }
 
+export async function accountLoopback(id: string, url?: string) {
+  const reply = await invoke<unknown>({ kind: "accountLoopback", id, url });
+  return reply && typeof reply === "object" && "query" in reply && typeof reply.query === "string"
+    ? reply.query
+    : undefined;
+}
+
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 const invoke = <T>(request: Record<string, unknown>): Promise<T> => {
   const tauri = (window as { __TAURI_INTERNALS__?: { invoke?: Invoke } }).__TAURI_INTERNALS__;

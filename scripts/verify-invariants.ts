@@ -1261,11 +1261,11 @@ async function checkCover(): Promise<Result[]> {
       clock,
       // What the cover keeps besides `covering()`, for the state's key: every private field but the view.
       inner: () => {
-        const shown = own.shown as { since: unknown; fading: boolean; longExit: boolean };
+        const shown = own.shown as { since: unknown; fading: boolean; exitMs: number };
         const fields = Object.fromEntries(
           Object.entries(own).filter(([k, v]) => typeof v === "boolean" && k !== "disposed"),
         );
-        return { fading: shown.fading, longExit: shown.longExit, since: shown.since !== null, ...fields };
+        return { fading: shown.fading, exitMs: shown.exitMs, since: shown.since !== null, ...fields };
       },
       dispose: () => clock.uninstall(),
     };

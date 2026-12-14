@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import {
+  accountCallbackAad,
   accountCodeAad,
   CLAUDE_AUTH_PROTOCOL,
   claudeLoginMethodsOf,
@@ -214,6 +215,7 @@ test.if(posix)(
     const id = LOGIN(1);
     const begun = await m.begin("claude_code", id);
     expect(begun.url).toStartWith("https://claude.com/cai/oauth/authorize?");
+    expect(begun.loopbackUrl).toBeUndefined();
     expect(begun.url).toContain("state=st4te");
     expect(typeof begun.publicKey).toBe("string");
     expect(begun.userCode).toBeUndefined();
@@ -1002,6 +1004,7 @@ test.if(posix)(
     const id = LOGIN(70);
     const begun = await m.begin("claude_code", id, false, undefined, undefined, true);
     expect(begun.url).toStartWith("https://claude.com/cai/oauth/authorize?");
+    expect(begun.loopbackUrl).toBeUndefined();
     expect(begun.url).toContain("scope=user%3Ainference");
     expect(typeof begun.publicKey).toBe("string");
     const dir = path.join(root, "claude_code", id);
@@ -1688,6 +1691,8 @@ function sharedLoginSetup(ready = true, over: Partial<AccountManagerOptions> = {
           PATH: process.env.PATH,
           CLAUDE_CONFIG_DIR: store,
           FAKE_ACCOUNT_LOG: process.env.FAKE_ACCOUNT_LOG,
+          FAKE_LOOPBACK_URL:
+            "https://claude.com/cai/oauth/authorize?state=test&redirect_uri=http://localhost:12345/callback",
           ...(process.env.FAKE_ACCOUNT_MODE ? { FAKE_ACCOUNT_MODE: process.env.FAKE_ACCOUNT_MODE } : {}),
         } as Record<string, string>,
         home: store,
@@ -1728,6 +1733,8 @@ test.if(posix)(
     expect(m.claudeLoginMethods()).toEqual(["setup_token", "cli_login"]);
     const id = LOGIN(200);
     const begun = await m.begin("claude_code", id, false, "ada@example.com", undefined, true, "cli_login");
+    expect(begun.loopbackUrl).toContain("localhost:12345/callback");
+    for (const file of ["browser-capture", "browser-url"]) expect(existsSync(path.join(store, file))).toBe(false);
     const { aad, box } = await sealed(begun.publicKey as string, id, "good-code");
     await m.code(id, aad, box);
     await waitFor(() => m.status(id).state !== "waiting", 8000);
@@ -2047,3 +2054,55 @@ test("a Codex sign-in says which ChatGPT account it is only in its id_token's cl
   expect(codexIdentity({ tokens: { id_token: "garbage" } })).toEqual({});
   expect(codexIdentity(null)).toEqual({});
 });
+
+test.if(posix)(
+  "Claude callback is bound to the captured listener, session, state and AAD",
+  async () => {
+    const hits: string[] = [];
+    const logs: string[] = [];
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch(req) {
+        hits.push(req.url);
+        return Response.redirect(new URL("/wrong", req.url).href, 302);
+      },
+    });
+    const raw = `https://claude.com/cai/oauth/authorize?redirect_uri=http://localhost:${server.port}/callback&state=secret-state`;
+    process.env.FAKE_LOOPBACK_URL = raw;
+    try {
+      const { m } = setup({ log: (line) => logs.push(line) });
+      const id = LOGIN(74);
+      const start = await m.begin("claude_code", id);
+      expect(start.loopbackUrl).toBe(raw);
+      const aad = accountCallbackAad(id, ORG);
+      const query = "code=private-code&state=secret-state";
+      const seal = (q: string, a = aad) => sealSecret(start.publicKey as string, q, a);
+      for (const box of [
+        await seal(`${query}x`),
+        await seal(`/wrong?${query}`),
+        await seal(query, accountCodeAad(id, ORG)),
+      ]) {
+        expect(await errorCode(() => m.callback(id, aad, box))).toBe("bad_request");
+      }
+      expect(hits).toHaveLength(0);
+      const box = await seal(query);
+      await m.callback(id, aad, box);
+      expect(await errorCode(() => m.callback(id, aad, box))).toBe("bad_request");
+      expect(hits).toEqual([`http://127.0.0.1:${server.port}/callback?${query}`]);
+      expect(logs.join(" ")).not.toMatch(/secret-state|private-code/);
+      const expired = setup({ ttlMs: 1000 }).m;
+      const other = LOGIN(75);
+      const key = await expired.begin("claude_code", other);
+      const a = accountCallbackAad(other, ORG);
+      const b = await sealSecret(key.publicKey as string, query, a);
+      await waitFor(() => expired.status(other).state !== "waiting", 3000);
+      expect(await errorCode(() => expired.callback(other, a, b))).toBe("bad_request");
+      expect(hits).toHaveLength(1);
+    } finally {
+      delete process.env.FAKE_LOOPBACK_URL;
+      server.stop(true);
+    }
+  },
+  10000,
+);

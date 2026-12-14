@@ -2,8 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WALK } from "@dougbot/ui/motion/doug-walk";
-import { FADE_LONG_MS, FADE_MS, OPENING_MS } from "../electron/main/cover";
+import { FADE_MS, introTiming } from "../electron/main/cover";
 import { SERVED_HERE_TTL_MS } from "../electron/main/discover";
 import { physicalNotchSize } from "../electron/main/mac-native";
 import { DRAG_CSS, windowOptions } from "../electron/main/main-window";
@@ -157,13 +156,18 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
     expect(readSrc("electron/main/notch.ts")).toContain('import("./mac-native")');
   });
 
-  test("cover.ts closes its web contents after the fade to free RAM, and its fade is the Doug's own exit", () => {
-    expect(FADE_MS).toBe(WALK.exit);
-    expect(FADE_LONG_MS).toBeGreaterThanOrEqual(WALK.fly + WALK.exit);
-    expect(FADE_LONG_MS).toBe(600);
-    expect(OPENING_MS).toBe(600);
+  test("cover.ts closes its web contents after the fade to free RAM, and its times are the mascots' own", () => {
+    // The spec's lengths (design/mascotes/especificacao-splash-opcoes-v1.md): option 2 ~1.75 s, option 3 ~3.2 s in all.
+    const daily = introTiming("daily", false);
+    const brand = introTiming("brand", false);
+    expect(daily.settleMs + daily.exitMs).toBe(1750);
+    expect(brand.settleMs + brand.exitMs).toBe(3220);
+    // Less motion: a still moment and a short fade (450 + 180 ms, 750 + 220 ms).
+    expect(introTiming("daily", true)).toEqual({ settleMs: 450, exitMs: 180 });
+    expect(introTiming("brand", true)).toEqual({ settleMs: 750, exitMs: 220 });
+    expect(FADE_MS).toBe(260);
     const src = readSrc("electron/main/cover.ts");
-    expect(src).toContain(`export const FADE_MS = ${WALK.exit};`);
+    expect(src).toContain("export { FADE_MS, introTiming };");
     expect(src).toContain("window.__coverFade?.()");
     expect(src).toContain("webContents.close()");
     expect(src).toContain("removeChildView(closing)");

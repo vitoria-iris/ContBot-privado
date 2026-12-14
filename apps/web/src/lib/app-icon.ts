@@ -9,7 +9,9 @@ const sameAgent = (a: AgentIcon, b: AgentIcon) =>
   (a.look.color ?? "") === (b.look.color ?? "") &&
   (a.look.eyes ?? "") === (b.look.eyes ?? "") &&
   (a.look.accessory ?? "") === (b.look.accessory ?? "") &&
-  (a.look.shape ?? "") === (b.look.shape ?? "");
+  (a.look.shape ?? "") === (b.look.shape ?? "") &&
+  (a.look.mascot ?? "") === (b.look.mascot ?? "") &&
+  (a.look.mascotColor ?? "") === (b.look.mascotColor ?? "");
 
 /**
  * The app icon on this device (ADR 0179): one of the app's icons, or one of a workspace's agents (web and desktop
