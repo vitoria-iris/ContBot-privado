@@ -365,17 +365,19 @@ console.log("a server chosen: the main window, its cover and its six calls");
           coverCalls,
         );
         const stageReady = await waitFor(
-          "the cover renders its Doug SVG stage",
+          "the cover draws its mascots' stage",
           async () => {
             const state = (await evaluate(
               cover,
-              "({ images: document.querySelectorAll('.cover__doug image').length, stage: getComputedStyle(document.querySelector('.cover')).getPropertyValue('--l-stage').trim() })",
-            )) as { images?: number; stage?: string };
-            return typeof state?.images === "number" && state.images >= 3 && state.stage === "1.000" ? state : null;
+              "({ canvas: document.querySelector('.cover__mascots')?.width ?? 0, intro: document.querySelector('.cover')?.dataset.intro ?? '', stage: getComputedStyle(document.querySelector('.cover')).getPropertyValue('--l-stage').trim() })",
+            )) as { canvas?: number; intro?: string; stage?: string };
+            return typeof state?.canvas === "number" && state.canvas > 0 && state.intro && state.stage === "1.000"
+              ? state
+              : null;
           },
           5000,
         );
-        check(stageReady !== null, "the cover renders the Doug stage opaque before page_ready", stageReady);
+        check(stageReady !== null, "the cover draws the mascots' stage opaque before page_ready", stageReady);
       }
       await evaluate(
         main,

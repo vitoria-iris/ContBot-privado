@@ -231,8 +231,8 @@ describe("the cover shown again while it fades out wakes up", () => {
       cover.resetCover();
       covering.show(0);
       expect(made.contents.calls.filter((c) => c.startsWith("window.__coverShown"))).toHaveLength(1);
-      // Starts with a solid backdrop matching the dark ground, never transparent.
-      expect(made.backgrounds.at(-1)).toBe("#0a0a09");
+      // Starts with a solid backdrop matching the cover's dark stage, never transparent.
+      expect(made.backgrounds.at(-1)).toBe("#1a1f24");
 
       // The site painted: the cover is told to fade (its timers stop, `data-fading` is set, and backdrop turns transparent for the cross-fade).
       covering.hide();
@@ -244,7 +244,7 @@ describe("the cover shown again while it fades out wakes up", () => {
       // A reload starts during the fade: the cover must show again with a solid backdrop, not stay faded and transparent.
       covering.show(0);
       expect(made.contents.calls.filter((c) => c.startsWith("window.__coverShown"))).toHaveLength(2);
-      expect(made.backgrounds.at(-1)).toBe("#0a0a09");
+      expect(made.backgrounds.at(-1)).toBe("#1a1f24");
 
       // Past the fade's own length: the close it had planned was cancelled.
       await sleep(cover.FADE_MS + 120);
@@ -307,11 +307,78 @@ describe("the cover shown again while it fades out wakes up", () => {
     try {
       cover.resetCover();
       await covering.attach();
-      expect(made.backgrounds).toEqual(["#0a0a09"]);
+      // The cover's own ground (the ContBot dark stage) until its page paints.
+      expect(made.backgrounds).toEqual(["#1a1f24"]);
+      // A first opening of this version plays the brand opening: it stays its whole cycle, then leaves in its own time.
+      const opening = covering.opening();
+      expect(opening).toEqual({ intro: "brand", ...cover.introTiming("brand", false) });
       covering.hide();
-      await sleep(cover.OPENING_MS + 40);
+      await sleep(40);
+      expect(made.backgrounds.at(-1)).toBe("#1a1f24");
+      await sleep((opening?.settleMs ?? 0) + 40);
       expect(made.backgrounds.at(-1)).toBe("#00000000");
-      await sleep(cover.FADE_LONG_MS + 80);
+      await sleep((opening?.exitMs ?? 0) + 80);
+      expect(made.closed()).toBe(1);
+    } finally {
+      cover.resetCover();
+    }
+  }, 10_000);
+
+  test("an early hide before revealed() is rescheduled so the full opening still plays", async () => {
+    configurePaths({ home: root, platform: "darwin", env: {}, resources: null });
+    const made = fakeView();
+    class FakeView {
+      webContents = made.contents;
+      setBackgroundColor(color: string) {
+        made.backgrounds.push(color);
+      }
+      setBounds() {}
+      setVisible() {}
+    }
+    const children: unknown[] = [];
+    provideApi({
+      WebContentsView: FakeView as never,
+      nativeTheme: { shouldUseDarkColors: true } as never,
+      systemPreferences: { getAnimationSettings: () => ({ prefersReducedMotion: true }) } as never,
+    });
+    const covering = cover.createCover({
+      id: 8,
+      site: () => new URL("https://app.example.com"),
+      partition: "",
+      window: {
+        isDestroyed: () => false,
+        isFocused: () => false,
+        getContentSize: () => [800, 600],
+        contentView: {
+          children,
+          addChildView(child: unknown) {
+            children.push(child);
+          },
+          removeChildView(child: unknown) {
+            const i = children.indexOf(child);
+            if (i >= 0) children.splice(i, 1);
+          },
+        },
+        on() {},
+        removeListener() {},
+        webContents: { focus() {} },
+      } as never,
+    });
+    try {
+      cover.resetCover();
+      await covering.attach();
+      const opening = covering.opening();
+      expect(opening).toEqual({ intro: "brand", ...cover.introTiming("brand", true) });
+      // Site signals ready before the window is revealed.
+      covering.hide();
+      await sleep(300);
+      // Window becomes visible now: the full 750 ms minimum must restart from here.
+      covering.revealed();
+      await sleep(500);
+      expect(made.backgrounds.at(-1)).toBe("#1a1f24");
+      await sleep(320);
+      expect(made.backgrounds.at(-1)).toBe("#00000000");
+      await sleep((opening?.exitMs ?? 0) + 80);
       expect(made.closed()).toBe(1);
     } finally {
       cover.resetCover();

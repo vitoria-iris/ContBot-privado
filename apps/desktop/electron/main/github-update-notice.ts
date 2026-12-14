@@ -16,11 +16,30 @@ let building = false;
 
 export const githubUpdateBuilding = (): boolean => building;
 
+/** How far the build is (github-update.ts `buildPercent`), said after the menu item's words; null before it starts. */
+let percent: number | null = null;
+
+export const githubUpdatePercent = (): number | null => percent;
+
+/** The menu item's words while a build runs: "Montando a atualização… 42%". */
+export const buildingLabel = (now: number | null = percent): string =>
+  now === null ? "Montando a atualização…" : `Montando a atualização… ${now}%`;
+
+const redraw = () => void import("./menus").then((m) => m.rebuild()).catch(() => {});
+
 /** The build started or ended: the menu is drawn again so its item says so. */
 export function setGithubUpdateBuilding(now: boolean): void {
   if (building === now) return;
   building = now;
-  void import("./menus").then((m) => m.rebuild()).catch(() => {});
+  if (!now) percent = null;
+  redraw();
+}
+
+/** The build's percent moved: the menu is drawn again only when the number it shows changed. */
+export function setGithubUpdatePercent(now: number | null): void {
+  if (percent === now) return;
+  percent = now;
+  if (building) redraw();
 }
 
 /** How long one look at GitHub's main is believed: once a day (the owner's choice), across restarts. */

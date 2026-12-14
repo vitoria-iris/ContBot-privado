@@ -4018,6 +4018,7 @@ export const ptBRRest = {
   /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
   contbotUpdate: {
     building: "Atualizando…",
+    buildingPercent: "Atualizando… {{percent}}%",
     title: "Nova versão do DougBot: {{version}}",
   },
   serverUpdate: {

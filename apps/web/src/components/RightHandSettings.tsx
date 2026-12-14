@@ -578,7 +578,10 @@ function RightHandForm({ agent }: { agent: Agent }) {
                   className="rh-set__face-edit"
                   aria-label={t("rightHand.settings.lookEdit", g)}
                   title={t("rightHand.settings.lookEdit", g)}
-                  onClick={() => setLooking(true)}
+                  onClick={() => {
+                    setLook(fullLook(lookOf(agent)));
+                    setLooking(true);
+                  }}
                 >
                   <AgentAvatar agentId={agent.id} name={agent.name} size="md" />
                 </button>
@@ -701,9 +704,14 @@ function RightHandForm({ agent }: { agent: Agent }) {
       >
         <DialogBody>
           <span className="rh-set__face">
-            <AgentAvatar name={agent.name} appearance={look} size="lg" />
+            <AgentAvatar
+              agent={{ name: agent.name, handle: agent.handle, builtin: agent.builtin }}
+              name={agent.name}
+              appearance={look}
+              size="lg"
+            />
           </span>
-          <LookRows look={look} onChange={setLook} />
+          <LookRows look={look} onChange={setLook} seed={agent.handle || agent.name} rightHand />
         </DialogBody>
         <DialogFooter>
           <Button onClick={() => setLooking(false)}>{t("common.cancel")}</Button>

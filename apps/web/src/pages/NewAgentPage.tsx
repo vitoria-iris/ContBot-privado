@@ -60,7 +60,6 @@ import {
   Button,
   Card,
   CheckboxPill,
-  colorKey,
   Dialog,
   DialogFooter,
   EmptyState,
@@ -73,6 +72,8 @@ import {
   Kbd,
   Locked,
   Logo,
+  MASCOT_NAMES,
+  mascotOf,
   modKey,
   overLimit,
   ProviderLogo,
@@ -1320,7 +1321,13 @@ function NewAgentFlow({
             onPick={(next) => {
               // The picker sends the whole look: the reaction follows what changed.
               setLook((l) => ({ ...l, ...next }));
-              if (next.color !== look.color || next.shape !== look.shape) mood.react("happy", 1100);
+              if (
+                next.mascot !== look.mascot ||
+                next.mascotColor !== look.mascotColor ||
+                next.color !== look.color ||
+                next.shape !== look.shape
+              )
+                mood.react("happy", 1100);
               else if (next.eyes !== look.eyes) mood.react("wink", 700);
               else if (next.accessory && next.accessory !== "none") mood.react("happy", 900);
             }}
@@ -1776,17 +1783,10 @@ function NewAgentFlow({
                   <b>{displayName}</b> <span className="muted">@{handle}</span>
                 </span>
                 <span className="small muted">
-                  {[
-                    ...(look.figure
-                      ? [t(`look.figures.${look.figure}`)]
-                      : look.shape
-                        ? [t(`look.shapes.${look.shape}`)]
-                        : []),
-                    ...(look.material ? [t(`look.materials.${look.material}`)] : []),
-                    t(`look.colors.${colorKey(look.color)}`),
-                    t(`look.eyesNames.${look.eyes}`),
-                    ...(look.accessory !== "none" ? [t(`look.accessories.${look.accessory}`)] : []),
-                  ].join(" · ")}
+                  {(() => {
+                    const m = mascotOf(look, handle || name);
+                    return `${MASCOT_NAMES[m.shape]} · ${m.color}`;
+                  })()}
                 </span>
               </>,
             )}

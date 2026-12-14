@@ -26,6 +26,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { join } from "node:path";
 import type { BrowserWindow, WebContentsView } from "electron";
 import { COVER_LABEL, type CoverLabel, coverLabelFor, windowIdOf } from "../shared/commands";
+import { type CoverIntro, FADE_MS, type IntroTiming, introTiming } from "../shared/cover-intro";
 import { api } from "./api";
 import { GPU_LOADED, GPU_LOADING, marker, PENDING_FILE } from "./graphics";
 import { register } from "./ipc";
@@ -39,16 +40,18 @@ import { registerPage, unregisterPage } from "./windows";
 
 export const LABEL = COVER_LABEL;
 
-/** The splash when the app opens stays at least this long, even when the site is ready sooner: the intro's length (the tile's pop and the start of the Doug's walk, packages/ui motion/doug-walk.ts) and a beat; a page ready sooner sends him flying into his place (`FADE_LONG_MS`). */
-export const OPENING_MS = 600;
-/** The cover fades out (`WALK.exit`, 260 ms in packages/ui motion/doug-walk.ts) before it is closed. */
-export const FADE_MS = 260;
-/** Its way out when the Doug may still be walking (the opening, a workspace switch): he flies into his place first (`WALK.fly` + `WALK.exit`, rounded up). */
-export const FADE_LONG_MS = 600;
+/**
+ * The opening (electron/shared/cover-intro.ts): the cover stays at least the mascots' `settleMs`, even when the site is
+ * ready sooner, so the animation ends its own cycle and is never cut; then it leaves in its `exitMs`. A page that takes
+ * longer finds them settled, the cover's words under them. Any other showing (a reload, a workspace switch) leaves with
+ * a plain fade of `FADE_MS` before it is closed.
+ */
+export { FADE_MS, introTiming };
 /** A workspace switch's words count for the page load that follows them within this. */
 export const NOTE_FRESH_MS = 10_000;
-/** The DougBot ground (`--db-palco`, packages/ui dougbot-tokens.css), before the cover's page paints. */
-export const SKY = "#0a0a0a";
+/** The ContBot ground (cover.css `--stage`, dark and light), behind the cover's page before it paints. */
+export const SKY = "#1a1f24";
+export const SKY_LIGHT = "#ffffff";
 /** The person's theme in DougBot ("light", "dark" or "system"), as the site said it the last time it painted (`page_ready`): the window's ground and the cover follow it from the next opening, not only the system's. */
 export const THEME_FILE = "theme";
 export { PENDING_FILE };
@@ -65,8 +68,10 @@ interface Shown {
   generation: number;
   /** The words of a workspace switch the site said is loading (`note`), for the next showing. */
   note: { words: Note; at: number } | null;
-  /** This showing plays the Doug walking (the opening, a switch): its way out is `FADE_LONG_MS`. */
-  longExit: boolean;
+  /** How long this showing's way out takes: the opening's own (`introTiming`), else `FADE_MS`. */
+  exitMs: number;
+  /** The opening this showing plays (`attach`), told to the cover's page when the window shows (`revealed`). */
+  intro: CoverIntro | null;
   /** `hide` told the cover's page to fade and its timers are stopped: the page is on its way out and inert until `show` wakes it again. */
   fading: boolean;
 }
@@ -109,6 +114,24 @@ export const backdrop = (dark: boolean): string => (dark ? "#0a0a09" : "#f8f8f6"
 export function ground(systemDark: boolean, dir?: string): string {
   const own = savedTheme(dir);
   return backdrop(own ? own === "dark" : systemDark);
+}
+
+/** The cover's own ground (cover.css `--stage`) for the person's theme, else the system's: what shows before its page paints. */
+export function stageGround(systemDark: boolean, dir?: string): string {
+  const own = savedTheme(dir);
+  return (own ? own === "dark" : systemDark) ? SKY : SKY_LIGHT;
+}
+
+/** The opening played every time the app starts: always the "brand" framing opening (option 3). */
+export const introFor = (): CoverIntro => "brand";
+
+/** The system asks for less motion (macOS' Reduce motion, Windows' animations off): the opening is still and short. */
+export function lessMotion(): boolean {
+  try {
+    return api().systemPreferences?.getAnimationSettings?.().prefersReducedMotion === true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -210,7 +233,14 @@ const covers = new Map<number, CoverView>();
 export class CoverView {
   readonly owner: CoverOwner;
   readonly label: CoverLabel;
-  private readonly shown: Shown = { since: null, generation: 0, note: null, longExit: false, fading: false };
+  private readonly shown: Shown = {
+    since: null,
+    generation: 0,
+    note: null,
+    exitMs: FADE_MS,
+    intro: null,
+    fading: false,
+  };
   /** The document on screen now said it painted (`pageReady`); a new document (`newDocument`) hasn't yet. */
   private documentPainted = false;
   /**
@@ -221,6 +251,13 @@ export class CoverView {
   private awaitingCommit = false;
   private view: WebContentsView | null = null;
   private followSize: (() => void) | null = null;
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private clearHideTimer(): void {
+    if (!this.hideTimer) return;
+    clearTimeout(this.hideTimer);
+    this.hideTimer = null;
+  }
 
   constructor(owner: CoverOwner) {
     this.owner = owner;
@@ -323,6 +360,7 @@ export class CoverView {
 
   /** Takes the view away and frees its page, its timers and its process memory. */
   private closeView(): void {
+    this.clearHideTimer();
     const closing = this.view;
     this.view = null;
     this.shown.fading = false;
@@ -383,11 +421,15 @@ export class CoverView {
 
   /** Adds the cover to the freshly made window, showing (the splash), and settles once cover.html finishes loading (or after a short fallback). */
   attach(): Promise<void> {
+    this.clearHideTimer();
     const current = this.view && !this.view.webContents.isDestroyed() ? this.view : this.makeView();
     const shown = this.shown;
-    shown.since = { at: Date.now(), min: OPENING_MS };
+    const intro = introFor();
+    const timing = introTiming(intro, lessMotion());
+    shown.since = { at: Date.now(), min: timing.settleMs };
     shown.generation += 1;
-    shown.longExit = true;
+    shown.exitMs = timing.exitMs;
+    shown.intro = intro;
     shown.fading = false;
     const generation = shown.generation;
     if (!current || current.webContents.isDestroyed() || !current.webContents.isLoading()) return Promise.resolve();
@@ -428,9 +470,14 @@ export class CoverView {
   revealed(): void {
     if (!this.shown.since || this.shown.fading) return;
     this.shown.since.at = Date.now();
+    // If `page_ready` arrived before the window was visible, restart the hide countdown from now so the full opening plays.
+    if (this.hideTimer) this.hide();
     const current = this.view;
     if (!current || current.webContents.isDestroyed()) return;
-    const run = () => void current.webContents.executeJavaScript("window.__coverStart?.()").catch(() => {});
+    // The opening's name as JSON: data for the cover's page, never script. Stored on `window` too in case the module loads after `dom-ready`.
+    const intro = JSON.stringify(this.shown.intro ?? "brand");
+    const call = `window.__coverPendingIntro=${intro};window.__coverStart?.(${intro})`;
+    const run = () => void current.webContents.executeJavaScript(call).catch(() => {});
     if (current.webContents.isLoading()) current.webContents.once("dom-ready", run);
     else run();
   }
@@ -442,6 +489,7 @@ export class CoverView {
 
   /** Covers the site now (it is loading a whole page again), for at least `minMs`. Already covering (the splash, when the first load starts), it keeps whatever minimum is left. */
   show(minMs: number): void {
+    this.clearHideTimer();
     const shown = this.shown;
     const now = Date.now();
     const left = shown.since ? Math.max(0, shown.since.min - (now - shown.since.at)) : 0;
@@ -456,7 +504,10 @@ export class CoverView {
     // A switch's words count once, for a load soon after the site said them.
     const words = shown.note && now - shown.note.at < NOTE_FRESH_MS ? shown.note.words : null;
     shown.note = null;
-    if (!was || wasFading) shown.longExit = words !== null;
+    if (!was || wasFading) {
+      shown.exitMs = FADE_MS;
+      shown.intro = null;
+    }
     const current = this.view && !this.view.webContents.isDestroyed() ? this.view : this.makeView();
     if (!current) return;
     setBackdrop(current, false);
@@ -482,11 +533,13 @@ export class CoverView {
   hide(): void {
     const shown = this.shown;
     const current = shown.since;
-    if (!current) return;
-    const fade = shown.longExit ? FADE_LONG_MS : FADE_MS;
+    if (!current || shown.fading) return;
+    this.clearHideTimer();
+    const fade = shown.exitMs;
     const wait = Math.max(0, current.min - (Date.now() - current.at));
     const generation = shown.generation;
-    setTimeout(() => {
+    this.hideTimer = setTimeout(() => {
+      this.hideTimer = null;
       if (shown.generation !== generation) return;
       const closing = this.view;
       if (closing && !closing.webContents.isDestroyed()) {
@@ -503,6 +556,12 @@ export class CoverView {
         closing ? fade : 0,
       );
     }, wait);
+  }
+
+  /** The opening this showing plays and its times, or null for a reload's or a switch's (a test). */
+  opening(): (IntroTiming & { intro: CoverIntro }) | null {
+    const { since, intro, exitMs } = this.shown;
+    return since && intro ? { intro, settleMs: since.min, exitMs } : null;
   }
 
   /** Whether the cover is on screen (a test, the fit). */
@@ -617,7 +676,7 @@ function setBackdrop(target: WebContentsView, transparent: boolean): void {
   const { nativeTheme } = api();
   // Transparent only while fading out so raw macOS vibrancy never bleeds through at startup and transparent Skia views don't smear during SVG animations.
   target.setBackgroundColor(
-    transparent && process.platform !== "win32" ? "#00000000" : ground(nativeTheme.shouldUseDarkColors),
+    transparent && process.platform !== "win32" ? "#00000000" : stageGround(nativeTheme.shouldUseDarkColors),
   );
 }
 

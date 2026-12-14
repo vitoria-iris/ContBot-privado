@@ -82,7 +82,24 @@ run([...bun, "scripts/icons.ts"]);
 run([...bun, "scripts/contbot-art.ts"]);
 run(["node_modules/.bin/electron-vite", "build"]);
 run([...bun, "scripts/verify-preload.ts"]);
-// Keep Apple's release signing settings untouched. Only this generated config is ad hoc.
+// The signing identity. Chromium keeps the cookie key in the Keychain item "ContBot Safe Storage", and the Keychain
+// trusts the app by its signature: an ad hoc one is the binary's own hash, new with every build, so each build or
+// "Atualizar ContBot" asked for the Mac password again. A fixed certificate (CONTBOT_SIGN_IDENTITY, else a
+// "ContBot Local" self-signed code signing certificate the person made once in Keychain Access) keeps one identity
+// across builds. Without one the build stays ad hoc; the certificate is never made here.
+const LOCAL_IDENTITY = "ContBot Local";
+const signIdentity = (() => {
+  const named = process.env.CONTBOT_SIGN_IDENTITY?.trim();
+  if (named) return named;
+  const found = Bun.spawnSync(["/usr/bin/security", "find-identity", "-v", "-p", "codesigning"], { stderr: "ignore" });
+  if (found.exitCode === 0 && found.stdout.toString().includes(`"${LOCAL_IDENTITY}"`)) return LOCAL_IDENTITY;
+  console.warn(
+    `Aviso: nenhum certificado "${LOCAL_IDENTITY}" encontrado; o app sai com assinatura ad hoc e vai pedir a senha das Chaves ("ContBot Safe Storage") depois de cada build.`,
+  );
+  return "-";
+})();
+console.log(`Assinando com: ${signIdentity === "-" ? "ad hoc" : signIdentity}`);
+// Keep Apple's release signing settings untouched. Only this generated config is local.
 const config = Bun.YAML.parse(readFileSync("electron-builder.yml", "utf8")) as {
   buildVersion?: string;
   mac: { extendInfo: Record<string, string> };
@@ -90,7 +107,9 @@ const config = Bun.YAML.parse(readFileSync("electron-builder.yml", "utf8")) as {
   extraMetadata: { version: string };
 };
 Object.assign(config.mac, {
-  identity: "-",
+  identity: signIdentity,
+  // No notarization, so no Apple timestamp: signing stays offline and never waits on Apple's server.
+  ...(signIdentity === "-" ? {} : { timestamp: "none" }),
   hardenedRuntime: false,
   notarize: false,
   target: [{ target: "dmg", arch: ["arm64"] }],

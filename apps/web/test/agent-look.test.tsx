@@ -3,7 +3,15 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 
 setupDom();
 
-import { ACCESSORIES, AGENT_ACCESSORIES, Avatar, normalizeAppearance, randomAppearance } from "@dougbot/ui";
+import {
+  ACCESSORIES,
+  AGENT_ACCESSORIES,
+  Avatar,
+  MASCOT_PALETTE,
+  MASCOT_SHAPES,
+  normalizeAppearance,
+  randomAppearance,
+} from "@dougbot/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -30,9 +38,14 @@ describe("the agent's look", () => {
     });
     expect(normalizeAppearance(null)).toEqual({ color: undefined, eyes: undefined, accessory: undefined });
     let i = 0;
-    const seq = [0, 0, 0, 0.5, 0.5, 0.5];
-    const r = randomAppearance({ color: "sky", eyes: "round", accessory: "none" }, () => seq[i++ % seq.length] ?? 0);
-    expect(r).not.toEqual({ color: "sky", eyes: "round", accessory: "none" });
+    const seq = [0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    const r = randomAppearance(
+      { mascot: MASCOT_SHAPES[0], mascotColor: MASCOT_PALETTE[0], color: "sky", eyes: "round", accessory: "none" },
+      () => seq[i++ % seq.length] ?? 0,
+    );
+    expect(MASCOT_SHAPES as readonly unknown[]).toContain(r.mascot);
+    expect(MASCOT_PALETTE as readonly unknown[]).toContain(r.mascotColor);
+    expect([r.mascot, r.mascotColor]).not.toEqual([MASCOT_SHAPES[0], MASCOT_PALETTE[0]]);
   });
 
   test("the avatar draws the saved mascot and keeps its live state", () => {
