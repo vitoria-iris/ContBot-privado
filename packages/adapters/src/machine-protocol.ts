@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), packages/adapters/src/machine-protocol.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import type { MergeDone } from "./command-policy";
 /**
  * The wire protocol between our server and the runner on a connected
@@ -1913,6 +1917,47 @@ export interface RunnerAccountInfo {
   /** Protocol 50: the Claude organization it signed in to (no secret). */
   providerOrgId?: string;
   orgName?: string;
+  /** Signed out by a refusal the computer saw (`loggedIn` false): when and why. Absent: an older runner, or no refusal. */
+  signedOut?: AccountSignOut;
+}
+
+/**
+ * Why and when the computer marked an account signed out, with no secret: what the provider refused (a turn or a
+ * task), its HTTP status and the CLI's own words when they said them, and whether the CLI then tried the sign-in once
+ * more as its folder held it (`retried`, refreshing it first when due) before the computer gave up on it.
+ */
+export interface AccountSignOut {
+  at: string;
+  by?: "turn" | "task";
+  httpStatus?: number;
+  cause?: ProviderFailureCause;
+  /** At most `ACCOUNT_SIGN_OUT_SAID_MAX` characters, tokens masked. */
+  said?: string;
+  retried: boolean;
+}
+
+export const ACCOUNT_SIGN_OUT_SAID_MAX = 300;
+
+/** `RunnerAccountInfo.signedOut`, checked: a date, known words, a status, short words with no control characters. */
+export function parseAccountSignOut(v: unknown): AccountSignOut | undefined {
+  if (!isObject(v)) return undefined;
+  const at = isString(v.at) && v.at.length <= 40 && !Number.isNaN(Date.parse(v.at)) ? v.at : undefined;
+  if (!at) return undefined;
+  const status = typeof v.httpStatus === "number" && Number.isInteger(v.httpStatus) ? v.httpStatus : 0;
+  const said = isString(v.said)
+    ? v.said
+        .replace(/\p{Cc}/gu, " ")
+        .trim()
+        .slice(0, ACCOUNT_SIGN_OUT_SAID_MAX)
+    : "";
+  return {
+    at: new Date(at).toISOString(),
+    ...(v.by === "turn" || v.by === "task" ? { by: v.by } : {}),
+    ...(status >= 100 && status <= 599 ? { httpStatus: status } : {}),
+    ...(isProviderFailureCause(v.cause) ? { cause: v.cause } : {}),
+    ...(said ? { said } : {}),
+    retried: v.retried === true,
+  };
 }
 
 /** A plan's usage window: how much of it is used (0–100) and when it resets. */
@@ -4680,6 +4725,7 @@ export function parseAccounts(v: unknown[]): RunnerAccountInfo[] {
     const keyHint = isString(a.keyHint) && /^[\x21-\x7e]{1,4}$/.test(a.keyHint) ? a.keyHint : undefined;
     const providerOrgId = providerOrgIdOf(a.providerOrgId);
     const orgName = providerOrgNameOf(a.orgName);
+    const signedOut = a.loggedIn === true ? undefined : parseAccountSignOut(a.signedOut);
     out.push({
       id: a.id,
       kind: a.kind,
@@ -4694,6 +4740,7 @@ export function parseAccounts(v: unknown[]): RunnerAccountInfo[] {
       ...(a.statusUnknown === true ? { statusUnknown: true as const } : {}),
       ...(providerOrgId ? { providerOrgId } : {}),
       ...(orgName ? { orgName } : {}),
+      ...(signedOut ? { signedOut } : {}),
     });
   }
   return out;

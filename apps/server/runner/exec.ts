@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), apps/server/runner/exec.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import type { EventEmitter } from "node:events";
 import { constants } from "node:os";
 import path from "node:path";
@@ -138,6 +142,19 @@ export function killTree(
       // already gone
     }
   }
+}
+
+/** How long `endTree` waits after SIGTERM before it kills what is left. */
+export const END_GRACE_MS = 10_000;
+
+/**
+ * Asks the command and everything it started to end, and kills what is left after `graceMs`. Claude Code saves a
+ * refreshed sign-in before it exits on SIGTERM; killed outright mid-refresh, the provider has already rotated the
+ * refresh token the folder still holds, and that sign-in is lost.
+ */
+export function endTree(child: Parameters<typeof killTree>[0], graceMs = END_GRACE_MS) {
+  killTree(child, "SIGTERM");
+  setTimeout(() => killTree(child, "SIGKILL"), graceMs).unref?.();
 }
 
 /**

@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), apps/server/test/machine-accounts.test.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import { afterEach, expect, test } from "bun:test";
 import {
   accountCallbackAad,
@@ -161,6 +165,7 @@ test("accounts on a computer: the runner's list, signing in with a sealed code, 
         plan: null,
         status: "signed_out",
         statusKnown: true,
+        signedOut: null,
         ownerId,
         ownerName: "owner",
         mine: true,

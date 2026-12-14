@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), packages/client/src/api/types.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 /** Types of the private web-app API (`/api/app/*`, apps/server/src/routes/app). */
 
 import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@dougbot/live";
@@ -7831,6 +7835,11 @@ export interface MachineAccount {
   status: "active" | "signed_out";
   /** False: the computer's last look at its sign-in said nothing for sure; `status` is the last known (older servers leave it out). */
   statusKnown?: boolean;
+  /**
+   * Signed out by a refusal the computer saw: when, the HTTP status, and (its owner's eyes only) the CLI's words. Null
+   * while signed in or not said; absent: an older server.
+   */
+  signedOut?: { at: string; httpStatus: number | null; said: string | null } | null;
   /** Whose it is (the person who signed it in); null: nobody's. */
   ownerId: string | null;
   ownerName: string | null;

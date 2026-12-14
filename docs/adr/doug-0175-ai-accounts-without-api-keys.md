@@ -1,6 +1,6 @@
 # doug-0175: AI accounts without API keys, from the CLI on a connected computer
 
-Status: accepted, 14 December 2026; decision 3 added the same day. This instance's own. Builds on
+Status: accepted, 14 December 2026; decisions 3 and 4 added the same day. This instance's own. Builds on
 docs/adr/0041-claude-accounts-per-agent.md, docs/adr/0059-ai-accounts-belong-to-people.md and
 docs/adr/0150-claude-sign-in-method-per-connection.md.
 
@@ -55,7 +55,27 @@ Two gaps showed up when ContBot's clients connected their plans:
      Cockpit's rules), and moving an unchecked agent to its owner's next account first. A later sync may bring them
      in with their own decision.
 
+4. **A Claude sign-in says when it was refused, and why.** *Added 14 December 2026.* The Claude sign-in itself was
+   already in place: `claude auth login` (or `claude setup-token` where each agent is an OS user) in the account's own
+   folder (700, files 600), and the code the person pastes sealed in their browser to the runner's one-use key
+   (`publicKey` from `begin`, `vault/seal.ts`), relayed and never kept. Two of its states needed more:
+   - **Recusada.** A turn or task that the provider refused (`not_logged_in`) marked the login signed out at once,
+     with no reason kept. Now a Claude login is tried once more first (`checkClaudeSignIn`: a `get_usage` that reads
+     the folder's sign-in as it is now, refreshing it when due, in the account's one-at-a-time CLI chain). It answers:
+     kept. Refused again, or the turn's own words say the sign-in ended: refused, and the folder's `.invalid` marker
+     holds why (when, turn or task, HTTP status, cause, the CLI's words with tokens masked, whether it was tried
+     again). The runner reports it (`RunnerAccountInfo.signedOut`, checked by `parseAccountSignOut`), the server keeps
+     it in `machine_accounts.signed_out` (added by `EXTRA_COLUMNS`), and the account reads "Recusada hoje 10:44:
+     <reason>. Entre de novo…" in Settings and on the phone's agent screen (`signedOutWhy`). The CLI's words go to the
+     account's owner only; others see the HTTP status. Tokens and keys never refresh: still refused at once.
+   - **Não verificado.** A look at the sign-in that says nothing for sure (`statusUnknown`, protocol 50) already left
+     the account as it was; its note now opens with "Não verificado".
+   - Usage and status probes end Claude Code with SIGTERM and kill it only 10 s later (`endTree`), so a refresh it
+     started is saved; killed outright mid-refresh, the folder kept a refresh token the provider had already retired.
+   Adapted from agentes.chat (its commit `fa5d135`, in `5ee4b6c`); the interface words are ContBot's.
+
 ## Consequences
 
-- An older server reads `not_installed` like `internal`, as before.
+- An older server reads `not_installed` like `internal`, as before. An older runner reports no reason: the account reads
+  as signed out, as before.
 - Code adapted from agentes.chat for this work is listed in `THIRD_PARTY.md` at the repository's root.

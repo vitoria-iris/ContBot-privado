@@ -12522,10 +12522,18 @@ export const enRest = {
       noAgent: "No agent yet",
       ownOn: "Signed in on {{computer}} · its agents think with it",
       signedOut: "Signed out. Sign in again so your agents can use it.",
+      /**
+       * A sign-in the computer marked refused when its provider turned it down: `when` is "today 10:44" or "12 Oct",
+       * `reason` the CLI's own words or `refusedReason`.
+       */
+      signedOutWhy: "Refused {{when}}: {{reason}}. Sign in again so your agents can use this account.",
+      refusedReason: "the provider refused the sign-in",
+      /** `status`: the provider's HTTP status, like 401. */
+      refusedReasonHttp: "the provider refused the sign-in (HTTP {{status}})",
       signedOutFor_one: "{{agents}} is signed out.",
       signedOutFor_other: "{{agents}} are signed out.",
       keyRefused: "The key was refused: replace it with a new one.",
-      statusUnknown: "The computer couldn't confirm the sign-in this time. It checks again on its own.",
+      statusUnknown: "Not verified: the computer couldn't confirm the sign-in this time. It checks again on its own.",
       /** Where an account's email would be: a Claude token made for all agents doesn't say which account it is. */
       identityUnknown: "account not identified",
       rename: "Rename",

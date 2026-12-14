@@ -152,6 +152,8 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "machine_accounts" ADD COLUMN IF NOT EXISTS "stand_in_model" text`,
   `ALTER TABLE "machine_accounts" ADD COLUMN IF NOT EXISTS "account_role" text NOT NULL DEFAULT 'queue'`,
   `ALTER TABLE "machine_accounts" ADD COLUMN IF NOT EXISTS "policy" jsonb`,
+  // Why and when the computer marked an account refused (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3).
+  `ALTER TABLE "machine_accounts" ADD COLUMN IF NOT EXISTS "signed_out" jsonb`,
   // A routine named from its instructions was cut at 60 characters mid-word ("…nesta DM privada com"): the same name cut
   // at its last whole word with "…" (`routineNameOf` in packages/engine/src/routines.ts). Once: the new name no longer
   // matches its instructions' first 60 characters. Reminders (`once`) keep theirs: the app shows their text.

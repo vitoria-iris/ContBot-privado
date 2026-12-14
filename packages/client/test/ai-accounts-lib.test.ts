@@ -29,6 +29,7 @@ import {
   planWordOf,
   removableLogins,
   reusableAccount,
+  signedOutWhy,
   signInOf,
   signInPlan,
   stuckAtLimit,
@@ -790,4 +791,23 @@ describe("the alert at the top names the account", () => {
     );
     expect(aiLimitTitleAccount({ ...alert, email: null })).toBe("Claude · Max");
   });
+});
+
+test("signed out by a refusal the computer saw: when and why, the CLI's words where its owner may read them", () => {
+  const t = ((key: string, o: Record<string, unknown> = {}) =>
+    Object.keys(o).length ? `${key}(${Object.values(o).join(",")})` : key) as unknown as TFunction;
+  const at = "2026-12-04T12:00:00Z";
+  const now = new Date("2026-12-04T12:30:00Z");
+  const said = { at, httpStatus: 401, said: "OAuth token has been revoked." };
+  const why = signedOutWhy(t, "en", { signedOut: said }, now);
+  expect(why).toStartWith("aiAccounts.page.signedOutWhy(format.todayAt(");
+  expect(why).toEndWith(",OAuth token has been revoked)");
+  expect(signedOutWhy(t, "en", { signedOut: { ...said, said: null } }, now)).toEndWith(
+    ",aiAccounts.page.refusedReasonHttp(401))",
+  );
+  expect(signedOutWhy(t, "en", { signedOut: { at, httpStatus: null, said: null } }, now)).toEndWith(
+    ",aiAccounts.page.refusedReason)",
+  );
+  expect(signedOutWhy(t, "en", { signedOut: null })).toBeNull();
+  expect(signedOutWhy(t, "en", {})).toBeNull();
 });

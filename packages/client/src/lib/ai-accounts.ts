@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), packages/client/src/lib/ai-accounts.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@dougbot/providers/plans";
 import { planState } from "@dougbot/ui/plan-state";
 import type { TFunction } from "i18next";
@@ -14,7 +18,7 @@ import type {
   PlanUsage,
 } from "../api/types";
 import { ACCOUNT_KINDS } from "./account-kinds";
-import { joinNames } from "./format";
+import { joinNames, whenAt } from "./format";
 import { isPlanId, loginPerAgent, planName } from "./plans";
 import { shownKeys } from "./providers";
 import { isRightHand } from "./right-hand";
@@ -56,6 +60,28 @@ export interface PlanAccount<A extends MachineAccount> {
  */
 export const signInOf = (a: Pick<MachineAccount, "status" | "statusKnown">): "active" | "signed_out" | "unknown" =>
   a.status === "active" ? "active" : a.statusKnown === false ? "unknown" : "signed_out";
+
+/**
+ * When and why the computer marked a login signed out ("Recusada hoje 10:44: o provedor recusou o login (HTTP 401).
+ * Entre de novo…"), the CLI's own words as the reason where its owner may read them. Null where the computer or the
+ * server didn't say.
+ */
+export function signedOutWhy(
+  t: TFunction,
+  locale: string,
+  a: Pick<MachineAccount, "signedOut">,
+  now = new Date(),
+): string | null {
+  const out = a.signedOut;
+  if (!out) return null;
+  const said = out.said?.trim().replace(/[.\s]+$/, "");
+  const reason =
+    said ||
+    (out.httpStatus
+      ? t("aiAccounts.page.refusedReasonHttp", { status: out.httpStatus })
+      : t("aiAccounts.page.refusedReason"));
+  return t("aiAccounts.page.signedOutWhy", { when: whenAt(t, locale, out.at, now), reason });
+}
 
 /**
  * A signed-in login whose plan reads as at its limit now (`planState`): its agents stop on it, so its owner may ask
