@@ -1,4 +1,5 @@
 import { type AgentColor, agentGradient } from "@dougbot/ui/boot";
+import { BYE, CARRY, READY, THEME_TURN } from "@dougbot/ui/motion/doug-scenes";
 import { resetArrivalTyping } from "./arrival-typing";
 
 /**
@@ -18,6 +19,34 @@ const tell = () => {
   for (const l of listeners) l();
 };
 
+/** What a moment's scene plays for, in ms. */
+const SCENE_MS: Record<DougMoment["kind"], number> = {
+  ready: READY.length,
+  bye: BYE.length,
+  theme: THEME_TURN.length,
+  agent: CARRY.length,
+};
+/** Past its scene's length, a moment waits this long for the scene to say it played, then it ends anyway. */
+export const MOMENT_SLACK_MS = 2500;
+
+/**
+ * The latest a moment stays on screen. The scene ends it when it has played, but its clock is the browser's frames,
+ * which a window may stop sending (the desktop app's window under its cover, a page the system thinks is hidden): a
+ * curtain over the whole app is never left waiting on them, so the moment ends by this time on its own.
+ */
+export const momentCapMs = (kind: DougMoment["kind"]) => SCENE_MS[kind] + MOMENT_SLACK_MS;
+
+let cap: ReturnType<typeof setTimeout> | undefined;
+function play(moment: DougMoment) {
+  if (cap !== undefined) clearTimeout(cap);
+  current = moment;
+  cap = setTimeout(() => {
+    cap = undefined;
+    if (current === moment) endDougMoment();
+  }, momentCapMs(moment.kind));
+  tell();
+}
+
 export const dougMomentNow = () => current;
 export function subscribeDougMoment(listener: () => void) {
   listeners.add(listener);
@@ -27,30 +56,28 @@ export function subscribeDougMoment(listener: () => void) {
 /** A workspace was made: `name` and its logo's address, when it has one. */
 export function showWorkspaceReady(name: string, logo: string | null) {
   resetArrivalTyping();
-  current = { kind: "ready", name, logo, at: Date.now() };
-  tell();
+  play({ kind: "ready", name, logo, at: Date.now() });
 }
 
 /** The person turned the theme to dark or light: his tile turns with it, floating over the page. */
 export function showThemeTurn(toDark: boolean) {
-  current = { kind: "theme", toDark, at: Date.now() };
-  tell();
+  play({ kind: "theme", toDark, at: Date.now() });
 }
 
 /** An agent was made: he carries its avatar (in its color, `appearance.color`) in and sets it in its place. */
 export function showAgentMade(name: string, color: string | null | undefined) {
   const [, deep] = agentGradient((color ?? "sky") as AgentColor);
-  current = { kind: "agent", name, color: deep ?? agentGradient("sky")[1], at: Date.now() };
-  tell();
+  play({ kind: "agent", name, color: deep ?? agentGradient("sky")[1], at: Date.now() });
 }
 
 /** The person signs out. */
 export function showBye() {
-  current = { kind: "bye", at: Date.now() };
-  tell();
+  play({ kind: "bye", at: Date.now() });
 }
 
 export function endDougMoment() {
+  if (cap !== undefined) clearTimeout(cap);
+  cap = undefined;
   current = null;
   tell();
 }
