@@ -7,9 +7,11 @@ import {
   type AccountLoginState,
   ANTIGRAVITY_PROTOCOL,
   type AuthMethod,
+  accountCallbackAad,
   accountCodeAad,
   type BrainEffort,
   CLAUDE_AUTH_PROTOCOL,
+  CLAUDE_LOOPBACK_PROTOCOL,
   type ClaudeLoginMethod,
   CURSOR_KEY_PROVIDER,
   CURSOR_PROTOCOL,
@@ -1543,6 +1545,7 @@ export const CURSOR_KEYS_URL = "https://cursor.com/dashboard?tab=integrations";
 export const OPENCODE_KEYS_URL = "https://opencode.ai/console";
 
 export interface AccountLoginView {
+  loopbackUrl?: string;
   loginId: string;
   kind: AccountKind;
   /** The provider's page (Claude's sign-in, Codex's device page, or where a plan's key is made). */
@@ -1760,6 +1763,13 @@ export async function beginAccountLogin(
     loginId,
     kind,
     url: reply.url as string,
+    ...(protocol >= CLAUDE_LOOPBACK_PROTOCOL &&
+    !again &&
+    kind === "claude_code" &&
+    publicKey &&
+    typeof reply.loopbackUrl === "string"
+      ? { loopbackUrl: reply.loopbackUrl }
+      : {}),
     ...(publicKey ? { publicKey } : {}),
     ...(userCode ? { userCode } : {}),
     expiresAt,
@@ -1785,6 +1795,37 @@ export async function sendAccountLoginCode(
     action: "code",
     loginId: row.id,
     aad: accountCodeAad(row.id, orgId),
+    box,
+  });
+}
+
+export async function sendAccountLoginCallback(
+  deps: MachineAccountHubDeps,
+  userId: string,
+  orgId: string,
+  machineId: string,
+  loginId: string,
+  rawBox: unknown,
+) {
+  const box = parseSecretBox(rawBox);
+  if (!box) throw new ValidationError("The sealed code is malformed", "account.invalid_code");
+  const { machine } = await memberMachine(deps.db, userId, orgId, machineId);
+  const row = await getMachineAccount(deps.db, orgId, machine.id, loginIdOf(loginId));
+  if (
+    !row ||
+    row.createdBy !== userId ||
+    row.status !== "signing_in" ||
+    row.kind !== "claude_code" ||
+    row.authMethod !== "cli_login" ||
+    Date.now() - row.createdAt.getTime() >= ACCOUNT_LOGIN_TTL_MS
+  )
+    throw new NotFoundError("Sign-in not found", "account.login_not_found");
+  await requireLive(deps, machine, CLAUDE_LOOPBACK_PROTOCOL);
+  await deps.hub.call(machine.id, {
+    op: "account",
+    action: "callback",
+    loginId: row.id,
+    aad: accountCallbackAad(row.id, orgId),
     box,
   });
 }

@@ -110,7 +110,7 @@
 }
 
 /* The Doug's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
-   the "z"s of his nap and the "?" of a page not found in the brand's lime, the confetti of a workspace made, and the
+   the "z"s of his nap and the "?" of a page not found in ContBot's lavender, the confetti in its rainbow of a workspace made, and the
    tile a workspace without a logo turns into (its color from the host, `--their-color`). */
 .db-scene {
   display: block;
@@ -119,18 +119,23 @@
 }
 .db-scene__z,
 .db-scene__ask {
-  fill: #9cfa05;
+  /* ContBot: the rainbow's lavender where the upstream used its lime. */
+  fill: #8e8fe0;
   font-family: var(--db-f-titulo, "Manrope Variable", sans-serif);
   font-weight: 800;
 }
 [data-theme="light"] :is(.db-scene__z, .db-scene__ask) {
-  fill: #5e9603;
+  fill: #5f60c4;
 }
+/* The confetti in the rainbow's arcs. */
 .db-scene__bit {
-  fill: #9cfa05;
+  fill: #f4806e;
+}
+.db-scene__bit:nth-of-type(3n + 2) {
+  fill: #4fbfa8;
 }
 .db-scene__bit--light {
-  fill: #e2ff98;
+  fill: #f5c047;
 }
 .db-scene__their-tile {
   fill: var(--their-color, #7c5cff);
@@ -141,14 +146,14 @@
   font-weight: 800;
 }
 .db-scene__cable {
-  stroke: #9cfa05;
+  stroke: #8e8fe0;
 }
 .db-scene__lens {
   fill: rgba(255, 255, 255, 0.08);
-  stroke: #9cfa05;
+  stroke: #8e8fe0;
 }
 [data-theme="light"] :is(.db-scene__cable, .db-scene__lens) {
-  stroke: #5e9603;
+  stroke: #5f60c4;
 }
 
 /* A message sent (Composer, docs/adr/doug-0060-animations.md): the send button pops where it is, 1 → 1.12 → 1 in about

@@ -7,7 +7,8 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 85;
+// Protocol 86 adds optional Claude loopback sign-in and its sealed callback.
+export const MACHINE_PROTOCOL_VERSION = 86;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** Protocol 76 (ADR doug-0100): native macOS automation ops (`mac.*`) and macOS ScreenSurface desktop use. */
 export const MAC_AUTOMATION_PROTOCOL = 76;
@@ -585,6 +586,8 @@ export const PASSWORD_LENGTH = { min: 8, max: 128, default: 20 } as const;
  * runner's missing `claudeLoginMethods` as `claudeLoginMethodsOf` says.
  */
 export const CLAUDE_AUTH_PROTOCOL = 50;
+/** A sealed browser callback for a new Claude subscription sign-in. */
+export const CLAUDE_LOOPBACK_PROTOCOL = 86;
 /**
  * From this protocol on: a system-mode runner may list `cli_login` in `claudeLoginMethods`. Its turns on such a sign-in
  * run in root, as the sign-in's own OS user, with no tool of the CLI's that touches files or runs code; each agent's
@@ -2044,6 +2047,7 @@ export type AccountRequest =
       shared?: boolean;
       method?: ClaudeLoginMethod;
     }
+  | { action: "callback"; loginId: string; aad: string; box: WireSecretBox }
   | { action: "code"; loginId: string; aad: string; box: WireSecretBox }
   | { action: "status"; loginId: string }
   | { action: "cancel"; loginId: string }
@@ -2069,7 +2073,8 @@ export const isPlanProviderWord = (v: unknown): v is string =>
 
 /** Accounts per machine: the runner adds no more, and a list this long is never taken as complete by the server. */
 export const MAX_MACHINE_ACCOUNTS = 100;
-/** The AAD that binds a sealed Claude sign-in code to its sign-in and organization. */
+/** Distinct AAD prevents a sealed browser query being reused as a pasted code or vice versa. */
+export const accountCallbackAad = (loginId: string, orgId: string) => `${loginId}|${orgId}|account-callback`;
 export const accountCodeAad = (loginId: string, orgId: string) => `${loginId}|${orgId}|account`;
 
 /**
@@ -3983,6 +3988,7 @@ export interface MachineReplies {
    * `status`: `state` and, when done, `account`; `list`: `accounts`; `code`, `cancel`, `remove`: `{}`.
    */
   account: {
+    loopbackUrl?: string;
     url?: string;
     userCode?: string;
     publicKey?: string;

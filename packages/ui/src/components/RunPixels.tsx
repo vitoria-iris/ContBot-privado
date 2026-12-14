@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
-import { type AgenteParaBot, botDoAgente } from "../brand/dougbot-time";
+import type { AgenteParaBot } from "../brand/dougbot-time";
 import { cx } from "../cx";
 import type { AgentColor, AgentEyes } from "./AgentLook";
-import { BotFace } from "./BotFace";
+import { Mascote, mascotOfWho } from "./Mascote";
 
 /*
  * An agent's work at a glance: a routine's runs, its month, its browser steps, a task's criteria, a mission's plan, a
@@ -28,6 +28,12 @@ export interface RunPixel {
 export const CELL = 2;
 
 export type RunWho = AgenteParaBot;
+
+/** The agent's felt mascot where the next run stands (ContBot's, its saved look or its form by name). */
+const mascotProps = (who: RunWho | undefined) => {
+  const { shape, color } = mascotOfWho(who ?? { name: "" });
+  return { forma: shape, cor: color };
+};
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -137,7 +143,9 @@ export function RunLane({
       </span>
       {(running || next !== undefined) && (
         <span className="ac-run-lane__bot" style={{ left }} data-running={running || undefined}>
-          <BotFace bot={botDoAgente(who ?? { name: "" })} estado={running ? "trabalhando" : "ok"} guess={20} />
+          <span className="ac-bot" data-estado={running ? "trabalhando" : "ok"}>
+            <Mascote {...mascotProps(who)} tamanho="fill" medida={20} />
+          </span>
         </span>
       )}
     </span>

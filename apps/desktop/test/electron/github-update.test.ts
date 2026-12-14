@@ -21,7 +21,7 @@ test("only a main with ContBot identity, storage and publishing disabled can rep
 
 test("a ContBot build reads as its version and commit count", () => {
   expect(contbotVersion("0.8.26", 13566)).toBe("0.8.26-contbot.13566");
-  expect(readableVersion("0.8.26-contbot.13566")).toBe("0.8.26 (13566)");
+  expect(readableVersion("0.8.26-contbot.13566")).toBe("0.8.26.13566");
   expect(versionParts("0.8.26-contbot.13566")).toEqual({ base: "0.8.26", build: 13566 });
   // Builds made before the number keep their commit, as written.
   expect(readableVersion("0.8.26-contbot.67c9844fb0")).toBe("0.8.26-contbot.67c9844fb0");

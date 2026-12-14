@@ -15,7 +15,7 @@ import {
   otherThanHint,
 } from "@dougbot/client/lib/machines";
 import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@dougbot/client/lib/plans";
-import { accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@dougbot/client/lib/secret-box";
+import { accountCallbackAad, accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@dougbot/client/lib/secret-box";
 import { AffixInput, Button, cx, Icon, InfoHint, Locked, ProviderLogo, SettingNote, SwapLabel } from "@dougbot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -23,6 +23,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { inDesktopApp } from "@/lib/desktop";
+import { accountLoopback } from "@/lib/desktop-env";
 import { openPopup, openWaitingPopup, sendPopup } from "@/lib/popup";
 
 /*
@@ -314,6 +315,8 @@ function AddAccountFlow({
   const [starting, setStarting] = useState(false);
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
+  const [automatic, setAutomatic] = useState(false);
+  const activeLoopback = useRef<string | null>(null);
   const [opened, setOpened] = useState(false);
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
@@ -383,6 +386,9 @@ function AddAccountFlow({
     gone.current = false;
     return () => {
       gone.current = true;
+      const active = activeLoopback.current;
+      activeLoopback.current = null;
+      if (active) void accountLoopback(active).catch(() => undefined);
       const runs = running.current;
       running.current = [];
       for (const run of runs)
@@ -398,6 +404,10 @@ function AddAccountFlow({
 
   useEffect(() => {
     if (!result || result.state === "waiting" || !login) return;
+    if (activeLoopback.current === login.loginId) {
+      activeLoopback.current = null;
+      void accountLoopback(login.loginId).catch(() => undefined);
+    }
     // Ended on the computer: nothing left to stop.
     running.current = running.current.filter((r) => r.loginId !== login.loginId);
     if (result.state === "done" && result.account && !reported.current) {
@@ -702,13 +712,36 @@ function AddAccountFlow({
       ? { account: free, use: () => onUse(free) }
       : null;
 
-  // Opened on the click itself, then sent to the provider's page once the computer has it.
+  const manual = (l: AccountLoginStart) => {
+    activeLoopback.current = null;
+    setAutomatic(false);
+    void accountLoopback(l.loginId).catch(() => undefined);
+    openPopup(l.url);
+  };
   const start = () => {
     const popup = openWaitingPopup(kind);
     setOpened(true);
     // The desktop app has no popup: its page goes to the browser (main-window.ts).
     void begin(popup).then((l) => {
-      if (l && inDesktopApp()) openPopup(l.url);
+      if (!l || !inDesktopApp() || gone.current) return;
+      const { loginId, loopbackUrl, publicKey } = l;
+      if (!loopbackUrl || !publicKey || kind !== "claude_code") {
+        openPopup(l.url);
+        return;
+      }
+      activeLoopback.current = loginId;
+      setAutomatic(true);
+      void accountLoopback(loginId, loopbackUrl)
+        .then(async (query) => {
+          if (activeLoopback.current !== loginId) return;
+          if (!query) return manual(l);
+          const box = await sealSecret(publicKey, query, accountCallbackAad(loginId, org.id));
+          if (activeLoopback.current === loginId)
+            await api.machines.sendAccountCallback(org.id, machineId, loginId, box);
+        })
+        .catch(() => {
+          if (activeLoopback.current === loginId) manual(l);
+        });
     });
   };
   const openAgain = (url: string) => (
@@ -956,6 +989,15 @@ function AddAccountFlow({
         )}
         {login?.userCode && deviceCode(after(3), t("agentPage.work.brain.add.deviceCode"), login.userCode)}
       </>
+    );
+  } else if (automatic && login) {
+    steps = (
+      <Step side={waiting}>
+        <b>{t("agentPage.work.brain.add.browserFinish")}</b>
+        <Button variant="ghost" size="sm" onClick={() => manual(login)}>
+          {t("agentPage.work.brain.add.manualInstead")}
+        </Button>
+      </Step>
     );
   } else {
     steps = (

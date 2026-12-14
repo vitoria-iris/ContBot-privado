@@ -15,6 +15,7 @@
  * The rules (where a navigation goes, what a request may hold, how often a notification shows) are plain functions;
  * a window is made in `open`.
  */
+
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
@@ -26,6 +27,7 @@ import type {
   Notification as SystemNotification,
 } from "electron";
 import { isMainLabel, mainLabelFor, type ServerWindowLabel } from "../shared/commands";
+import { signIn as signInAccount } from "./account-loopback";
 import { api } from "./api";
 import * as appIcon from "./app-icon";
 import * as appUpdate from "./app-update";
@@ -341,6 +343,11 @@ export function checked(raw: unknown): Request {
       return { kind: "status" };
     case "requests":
       return { kind: "requests" };
+    case "accountLoopback": {
+      const id = text("id");
+      if (!id || !goodId(id) || (raw.url !== undefined && !text("url"))) throw "invalid request";
+      return { kind: "accountLoopback", id, url: text("url") };
+    }
     case "signIn":
       return { kind: "signIn" };
     case "servers":
@@ -1306,6 +1313,33 @@ export async function askToPair(org: string, host: string): Promise<boolean> {
   return answer.response === 0;
 }
 
+/** A browser sign-in belongs to the server window that opened it. */
+const pendingLogins = new Map<number, { id: string; controller: AbortController }>();
+async function accountLoopback(source: number, payload: Request) {
+  const sender = allServerWindows().find((entry) => entry.webContentsId === source)?.window.webContents;
+  if (!sender || typeof payload.id !== "string") throw "invalid request";
+  const key = sender.id;
+  const current = pendingLogins.get(key);
+  if (payload.url === undefined) {
+    if (current?.id === payload.id) current.controller.abort();
+    return;
+  }
+  if (typeof payload.url !== "string") throw "invalid request";
+  current?.controller.abort();
+  const controller = new AbortController();
+  pendingLogins.set(key, { id: payload.id, controller });
+  const cancel = () => controller.abort();
+  sender.once("destroyed", cancel);
+  sender.once("did-start-loading", cancel);
+  try {
+    return await signInAccount(payload.url, (url) => api().shell.openExternal(url), controller.signal);
+  } finally {
+    sender.off("destroyed", cancel);
+    sender.off("did-start-loading", cancel);
+    if (pendingLogins.get(key)?.controller === controller) pendingLogins.delete(key);
+  }
+}
+
 /** What `thisMac` takes of the world: the app's own state, so the rules read as rules. */
 export interface BridgeEnv {
   servers(): string[];
@@ -1541,6 +1575,8 @@ export async function thisMac(caller: Caller, raw: unknown, env: BridgeEnv = rea
     case "orgs":
       env.actions.orgs(request.orgs as Array<{ id: string; name: string }>, serverHere, source);
       return {};
+    case "accountLoopback":
+      return accountLoopback(source, request);
     case "signIn": {
       if (!serverHere) throw "not_here";
       const now = env.now();

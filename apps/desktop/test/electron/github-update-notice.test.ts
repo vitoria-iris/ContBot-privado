@@ -13,17 +13,17 @@ import {
 const note: UpdateNote = {
   from: "a".repeat(40),
   to: "b".repeat(40),
-  fromLabel: "0.8.26 (13566)",
-  toLabel: "0.8.26 (13570)",
+  fromLabel: "0.8.26.13566",
+  toLabel: "0.8.26.13570",
   changes: "Aviso de atualização\nNúmeros de versão",
 };
 
 test("the app opened on the new version says so, with what changed", () => {
   expect(updateNotice(note, note.to)).toEqual({
-    message: "ContBot atualizado para a versão 0.8.26 (13570)",
-    detail: "Antes: 0.8.26 (13566).\n\nNovidades:\n• Aviso de atualização\n• Números de versão",
+    message: "ContBot atualizado para a versão 0.8.26.13570",
+    detail: "Antes: 0.8.26.13566.\n\nNovidades:\n• Aviso de atualização\n• Números de versão",
   });
-  expect(updateNotice({ ...note, changes: "" }, note.to)?.detail).toBe("Antes: 0.8.26 (13566).");
+  expect(updateNotice({ ...note, changes: "" }, note.to)?.detail).toBe("Antes: 0.8.26.13566.");
 });
 
 test("put back on the old version, it says the update didn't finish", () => {
@@ -47,7 +47,7 @@ test("the list of what changed stays short, without merges or work in progress",
 });
 
 test("GitHub is looked at once a day, even across revisions", () => {
-  const look: SavedLook = { at: 1_000, running: note.from, update: { version: "0.8.26 (13570)" } };
+  const look: SavedLook = { at: 1_000, running: note.from, update: { version: "0.8.26.13570" } };
   expect(LOOK_EVERY_MS).toBe(86_400_000);
   expect(cachedUpdate(look, note.from, 1_000 + LOOK_EVERY_MS - 1)).toEqual(look.update);
   expect(cachedUpdate(look, note.from, 1_000 + LOOK_EVERY_MS)).toBeUndefined();

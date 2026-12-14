@@ -10,10 +10,13 @@ import {
   readFileSync,
   renameSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { chmod, lchown, lstat, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { get } from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { claudeLoopback, validClaudeQuery } from "@dougbot/adapters/claude-loopback";
 import { AGENT_WORKER_HOMES, GROK_ACCOUNT_HOMES } from "@dougbot/adapters/command-policy";
 import {
   ACCOUNT_KINDS,
@@ -22,6 +25,7 @@ import {
   type AccountLoginFailure,
   type AccountLoginState,
   type AuthMethod,
+  accountCallbackAad,
   accountCodeAad,
   CURSOR_KEY_PROVIDER,
   type CursorModelInfo,
@@ -92,7 +96,7 @@ import {
   parseGrokModels,
   resolveCommand,
 } from "./executors";
-import { readSmallJson, writeJson } from "./json-file";
+import { readSmallJson, readSmallText, writeJson } from "./json-file";
 import {
   antigravityUsage,
   checkClaudeToken,
@@ -1594,7 +1598,18 @@ interface TokenProcess {
   write(text: string): void;
 }
 
+// Installed by the CLI's own user, after any system-mode privilege drop.
+const CAPTURE_SCRIPT = '#!/bin/sh\numask 077\nprintf "%s" "$1" > "$(dirname "$0")/browser-url"\nexit 0\n';
+const PREPARE_BROWSER = [
+  'if (umask 077; set -C; printf "%s" "$1" > "$BROWSER" && chmod 700 "$BROWSER"); then :; else unset BROWSER; fi',
+  "shift",
+  'exec "$@"',
+].join("\n");
+
 interface Login {
+  capture?: string;
+  callbackSent?: boolean;
+  loopback?: ReturnType<typeof claudeLoopback>;
   id: string;
   kind: AccountKind;
   dir: string;
@@ -1855,12 +1870,13 @@ export class AccountManager {
   }
 
   /** The Claude CLI as the sign-in's own user, with the runner's proxies as root's own CLIs have them. */
-  private sharedCli(id: string): { command: string[]; env: NodeJS.ProcessEnv; cwd: string } {
+  private sharedCli(id: string, browser = false): { command: string[]; env: NodeJS.ProcessEnv; cwd: string } {
     const l = this.opts.sharedLogin?.launcher(id);
     if (!l) throw new RunnerError("unsupported", "This computer can't run this Claude sign-in");
     const env: NodeJS.ProcessEnv = { ...l.env };
     for (const k of NETWORK_ENV) if (process.env[k]) env[k] = process.env[k];
-    return { command: this.sharedCommand(l.prefix), env, cwd: l.home };
+    const prefix = browser ? [...l.prefix, "/bin/sh", "-c", PREPARE_BROWSER, "sh", CAPTURE_SCRIPT] : l.prefix;
+    return { command: this.sharedCommand(prefix), env, cwd: l.home };
   }
 
   /**
@@ -2116,6 +2132,22 @@ export class AccountManager {
       };
       login.watch();
     });
+    let loopbackUrl: string | undefined;
+    if (login.capture) {
+      const file = path.join(path.dirname(login.capture), "browser-url");
+      const deadline = login.startedAt + (this.opts.beginWaitMs ?? ACCOUNT_BEGIN_WAIT_MS);
+      while (found && !login.exited && login.state === "waiting") {
+        const raw = readSmallText(file, 16384);
+        if (raw) {
+          login.loopback = claudeLoopback(raw);
+          if (login.loopback) loopbackUrl = raw;
+          break;
+        }
+        if (Date.now() >= deadline) break;
+        await sleep(40);
+      }
+      await Promise.all([file, login.capture].map((name) => rm(name, { force: true }).catch(() => {})));
+    }
     if (!found || login.state !== "waiting") {
       const missing = login.spawnError === "ENOENT";
       const message = missing
@@ -2132,6 +2164,7 @@ export class AccountManager {
     this.log(`account sign-in ${loginId.slice(0, 8)} (${kind}) started`);
     return {
       url: found.url,
+      ...(loopbackUrl ? { loopbackUrl } : {}),
       ...(found.userCode ? { userCode: found.userCode } : {}),
       ...(pair ? { publicKey: pair.publicKey } : {}),
     };
@@ -2144,9 +2177,20 @@ export class AccountManager {
 
   /** The CLI's own sign-in with plain pipes (`claude auth login`, `codex login --device-auth`). */
   private spawnLogin(login: Login, email?: string) {
+    const capture = login.kind === "claude_code" && !login.again && this.platform() !== "win32";
     const { command, env, cwd } = login.cliShared
-      ? this.sharedCli(login.id)
+      ? this.sharedCli(login.id, capture)
       : { command: this.command(login.kind), env: this.env(login.kind, login.dir), cwd: login.dir };
+    if (capture) {
+      const script = path.join(env.CLAUDE_CONFIG_DIR ?? cwd, "browser-capture");
+      try {
+        if (!login.cliShared) writeFileSync(script, CAPTURE_SCRIPT, { mode: 0o700, flag: "wx" });
+        login.capture = script;
+        env.BROWSER = script;
+      } catch {
+        /* Keep the printed link when the folder cannot hold a script. */
+      }
+    }
     const run = cliSpawn(command, [...LOGIN_ARGS[login.kind], ...(email ? ["--email", email] : [])], env.PATH);
     const child = spawn(run.file, run.args, {
       cwd,
@@ -2293,6 +2337,45 @@ export class AccountManager {
       await rm(this.marker(kind, id, "lent"), { force: true });
       await rm(this.marker(kind, id, "shared"), { force: true });
     });
+  }
+
+  async callback(loginId: string, aad: string, box: WireSecretBox): Promise<void> {
+    const login = this.waiting(loginId);
+    const target = login.loopback;
+    const org = this.opts.orgId?.() ?? aad.split("|")[1];
+    const invalid = () => new RunnerError("bad_request", "Invalid or expired browser callback");
+    if (!target || !login.privateKey || !org || aad !== accountCallbackAad(loginId, org)) throw invalid();
+    const query = await openSecret(login.privateKey, box, aad).catch(() => {
+      throw invalid();
+    });
+    if (
+      !validClaudeQuery(query, target.state) ||
+      this.waiting(loginId) !== login ||
+      login.exited ||
+      login.loopback !== target ||
+      Date.now() - login.startedAt >= (this.opts.ttlMs ?? ACCOUNT_LOGIN_TTL_MS)
+    )
+      throw invalid();
+    login.callbackSent = true;
+    login.loopback = undefined;
+    // No redirect handling, proxy, response body or provider errors cross this boundary.
+    const status = await new Promise<number>((resolve) => {
+      const request = get(
+        {
+          host: "127.0.0.1",
+          port: target.port,
+          path: `${target.path}?${query}`,
+          agent: false,
+          signal: AbortSignal.timeout(10000),
+        },
+        (response) => {
+          response.destroy();
+          resolve(response.statusCode ?? 0);
+        },
+      );
+      request.on("error", () => resolve(0));
+    });
+    if (status < 200 || status >= 400) throw new RunnerError("internal", "The browser callback failed");
   }
 
   /** The code the person pasted (Claude Code) or a plan's key, sealed to this sign-in's key: written to the CLI, or kept. */
@@ -2670,9 +2753,16 @@ export class AccountManager {
    * shows it in its field.
    */
   private printed(login: Login): string {
+    // A CLI may echo callback parameters in an error. Never include that output in diagnostics.
+    if (login.callbackSent) return "";
     const code = login.code;
     return withoutTokens(stripAnsi(this.shown(login)))
       .split("\n")
+      .filter(
+        (line) =>
+          !login.loopback ||
+          (!line.includes(login.loopback.state) && !line.includes(encodeURIComponent(login.loopback.state))),
+      )
       .filter((l) => !code || !(l.includes(code) || l.includes(encodeURIComponent(code))))
       .join("\n");
   }
@@ -2694,6 +2784,7 @@ export class AccountManager {
   private settle(login: Login, state: AccountLoginState, error?: string) {
     login.state = state;
     if (error) login.error = error;
+    login.loopback = undefined;
     login.privateKey = undefined;
     login.code = undefined;
     login.token = undefined;

@@ -328,6 +328,10 @@ export function createFakeMachines(ctx: MockContext, log: (method: string, ...ar
         log("machines.sendAccountCode", orgId, machineId, loginId);
         login(loginId).box = box;
       },
+      sendAccountCallback: async (orgId, machineId, loginId, box) => {
+        log("machines.sendAccountCallback", orgId, machineId, loginId);
+        login(loginId).box = box;
+      },
       // Asked every 2 s while the block is open: not logged.
       accountLogin: async (_orgId, _machineId, loginId) => {
         login(loginId);

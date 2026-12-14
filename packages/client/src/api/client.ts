@@ -2164,6 +2164,7 @@ export interface ApiClient {
       options?: { accountId?: string; email?: string; provider?: string },
     ): Promise<AccountLoginStart>;
     /** Claude Code: the code Claude showed (or a plan's key), sealed in the browser to the computer's key (`sealSecret`). */
+    sendAccountCallback(orgId: string, machineId: string, loginId: string, box: SecretBox): Promise<void>;
     sendAccountCode(orgId: string, machineId: string, loginId: string, box: SecretBox): Promise<void>;
     accountLogin(orgId: string, machineId: string, loginId: string): Promise<AccountLoginStatus>;
     /** Gives up on a sign-in (Voltar, the dialog closed): the computer stops it. */
