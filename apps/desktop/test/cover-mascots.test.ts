@@ -47,10 +47,10 @@ describe("daily (option 2)", () => {
   test("all ten fall, bounce once and settle in a row on the floor, none on top of another", () => {
     const world = makeWorld("daily", false, W, H);
     expect(world.bodies.every((b) => b.y < 0)).toBe(true);
-    run(world, introTiming("daily", false).settleMs / 1000);
+    run(world, introTiming("daily", false).settleMs / 1000 + 0.02);
     expect(settled(world)).toBe(true);
     expect(world.bodies.every((b) => b.active && b.bounces >= 1)).toBe(true);
-    run(world, 2);
+    // Every mascot has finished bouncing and sits still well before the cover may leave.
     expect(resting(world)).toBe(true);
     for (const b of world.bodies) expect(b.y + b.r).toBeCloseTo(dailyFloor(H), 0);
     const xs = world.bodies.map((b) => b.x);
@@ -60,12 +60,13 @@ describe("daily (option 2)", () => {
 
   test("its way out gathers them toward the sidebar as the stage fades, and then it is gone", () => {
     const world = makeWorld("daily", false, W, H);
-    run(world, 1.08);
+    const timing = introTiming("daily", false);
+    run(world, timing.settleMs / 1000);
     startExit(world);
-    run(world, 0.3);
+    run(world, (timing.exitMs / 1000) * 0.5);
     expect(world.bodies.every((b) => b.x < W / 2 + 200 && b.sx < 1)).toBe(true);
     expect(lookOf(world).stage).toBeLessThan(1);
-    run(world, introTiming("daily", false).exitMs / 1000);
+    run(world, (timing.exitMs / 1000) * 0.6);
     expect(gone(world)).toBe(true);
     expect(lookOf(world).stage).toBe(0);
   });
@@ -74,7 +75,7 @@ describe("daily (option 2)", () => {
     const world = makeWorld("daily", false, W, H);
     run(world, 0.4);
     startExit(world);
-    run(world, 0.7);
+    run(world, introTiming("daily", false).exitMs / 1000 + 0.05);
     expect(gone(world)).toBe(true);
   });
 });
@@ -83,8 +84,9 @@ describe("brand (option 3)", () => {
   test("the name comes in, the rainbow lands over it and the others stay out of the shield", () => {
     const world = makeWorld("brand", false, W, H);
     expect(lookOf(world).name).toBe(0);
-    run(world, introTiming("brand", false).settleMs / 1000);
+    run(world, introTiming("brand", false).settleMs / 1000 + 0.02);
     expect(settled(world)).toBe(true);
+    expect(resting(world)).toBe(true);
     expect(lookOf(world).name).toBe(1);
     const hero = world.bodies.find((b) => b.hero);
     expect(hero?.shape).toBe("arco-iris");
@@ -98,15 +100,16 @@ describe("brand (option 3)", () => {
     }
   });
 
-  test("its way out grows and fades everything in 0.6 s", () => {
+  test("its way out grows and fades everything in 0.8 s", () => {
     const world = makeWorld("brand", false, W, H);
-    run(world, 2.62);
+    const timing = introTiming("brand", false);
+    run(world, timing.settleMs / 1000);
     startExit(world);
-    run(world, 0.3);
+    run(world, (timing.exitMs / 1000) * 0.5);
     const look = lookOf(world);
     expect(look.scale).toBeGreaterThan(1);
     expect(look.content).toBeLessThan(1);
-    run(world, 0.35);
+    run(world, (timing.exitMs / 1000) * 0.6);
     expect(gone(world)).toBe(true);
   });
 });

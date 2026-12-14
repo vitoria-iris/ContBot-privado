@@ -210,6 +210,7 @@ function fade() {
 }
 
 const w = window as {
+  __coverPendingIntro?: unknown;
   __coverStart?: (intro?: unknown) => void;
   __coverShown?: (note?: CoverNote | null) => void;
   __coverFade?: () => void;
@@ -217,6 +218,11 @@ const w = window as {
 w.__coverStart = startOpening;
 w.__coverShown = shown;
 w.__coverFade = fade;
+if (w.__coverPendingIntro !== undefined) {
+  const pending = w.__coverPendingIntro;
+  w.__coverPendingIntro = undefined;
+  startOpening(pending);
+}
 
 /** The server the main window opens (servers.json, through Rust); DougBot before one is chosen. */
 const currentServer = () =>

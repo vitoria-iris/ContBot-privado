@@ -41,10 +41,10 @@ const PICTURES: Record<Shape, string> = {
   estrela: new URL("./mascotes/estrela.png", import.meta.url).href,
 };
 
-/** The spec's physics per option: gravity (px/s²), restitution on the floor and between bodies, squash on impact. */
+/** Physics per option: gravity (px/s²), restitution on the floor and between bodies, squash on impact. */
 export const PHYSICS: Record<CoverIntro, { g: number; floor: number; between: number; squash: number }> = {
   brand: { g: 2150, floor: 0.38, between: 0.3, squash: 0.12 },
-  daily: { g: 3200, floor: 0.54, between: 0.32, squash: 0.18 },
+  daily: { g: 2150, floor: 0.5, between: 0.32, squash: 0.18 },
 };
 
 /** The longest step the world takes at once, whatever the time between two frames (a slow or throttled page). */
@@ -164,10 +164,10 @@ function fallingBodies(intro: CoverIntro, W: number, H: number): Body[] {
       const k = i / (SHAPES.length - 1);
       return body(shape, xs[i] ?? W / 2, -r * 1.4 - Math.sin(k * Math.PI) * 34, r, {
         vx: (0.5 - k) * 36,
-        vy: 140,
+        vy: 80,
         rot: (i % 2 === 0 ? -1 : 1) * 0.22,
-        vrot: (i % 2 === 0 ? 1 : -1) * 1.4,
-        delay: i * 0.042,
+        vrot: (i % 2 === 0 ? 1 : -1) * 1.2,
+        delay: i * 0.068,
         homeY: 96 + (i % 6) * 36,
       });
     });
@@ -257,13 +257,14 @@ function substep(world: World, sdt: number): void {
     if (gathering) {
       // Daily's way out: each one glides to its agent in the sidebar, shrinking, and fades (the stage fades with it).
       const te = t - (world.exitAt ?? t);
-      const k = 1 - 0.04 ** (sdt * 6);
+      const dur = Math.max(world.exitFor, 0.001);
+      const k = 1 - Math.exp((-4.2 * sdt) / dur);
       b.x = lerp(b.x, b.homeX, k);
       b.y = lerp(b.y, b.homeY, k);
-      b.rot *= 0.15 ** (sdt * 6);
-      b.sx = lerp(b.sx, 0.52, sdt * 8);
-      b.sy = lerp(b.sy, 0.52, sdt * 8);
-      b.alpha = 1 - smoothstep((te - 0.16) / 0.44);
+      b.rot *= Math.exp((-5 * sdt) / dur);
+      b.sx = lerp(b.sx, 0.52, clamp((sdt * 4.5) / dur, 0, 1));
+      b.sy = lerp(b.sy, 0.52, clamp((sdt * 4.5) / dur, 0, 1));
+      b.alpha = 1 - smoothstep((te - dur * 0.24) / (dur * 0.7));
       continue;
     }
     if (b.hero) {
@@ -401,17 +402,18 @@ export interface Look {
 export function lookOf(world: World): Look {
   const { t, intro } = world;
   const te = world.exitAt === null ? null : t - world.exitAt;
-  const name = intro === "brand" ? (world.still ? 1 : easeOutCubic((t - 0.18) / 0.52)) : 0;
+  const name = intro === "brand" ? (world.still ? 1 : easeOutCubic((t - 0.18) / 0.64)) : 0;
   if (te === null) return { stage: 1, name, content: 1, scale: 1 };
+  const dur = Math.max(world.exitFor, 0.001);
   if (world.still) {
-    const p = smoothstep(te / world.exitFor);
+    const p = smoothstep(te / dur);
     return { stage: 1 - p, name: name * (1 - p), content: 1 - p, scale: 1 };
   }
   if (intro === "brand") {
-    const p = smoothstep(te / 0.58);
+    const p = smoothstep(te / (dur * 0.96));
     return { stage: 1 - p, name: name * (1 - p), content: 1 - p, scale: lerp(1, 1.05, p) };
   }
-  return { stage: 1 - smoothstep((te - 0.16) / 0.46), name: 0, content: 1, scale: 1 };
+  return { stage: 1 - smoothstep((te - dur * 0.24) / (dur * 0.72)), name: 0, content: 1, scale: 1 };
 }
 
 /** Whether the opening's part has played (the cover may leave, and its words show). */
