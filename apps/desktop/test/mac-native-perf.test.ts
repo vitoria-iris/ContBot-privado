@@ -157,11 +157,11 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
   });
 
   test("cover.ts closes its web contents after the fade to free RAM, and its times are the mascots' own", () => {
-    // The spec's lengths (design/mascotes/especificacao-splash-opcoes-v1.md): option 2 ~1.75 s, option 3 ~3.2 s in all.
+    // Daily ~3.6 s (cascade, bounce, hold + gather/fade), brand ~4.7 s (fall around the name, hold + scale/fade).
     const daily = introTiming("daily", false);
     const brand = introTiming("brand", false);
-    expect(daily.settleMs + daily.exitMs).toBe(1750);
-    expect(brand.settleMs + brand.exitMs).toBe(3220);
+    expect(daily.settleMs + daily.exitMs).toBe(3600);
+    expect(brand.settleMs + brand.exitMs).toBe(4700);
     // Less motion: a still moment and a short fade (450 + 180 ms, 750 + 220 ms).
     expect(introTiming("daily", true)).toEqual({ settleMs: 450, exitMs: 180 });
     expect(introTiming("brand", true)).toEqual({ settleMs: 750, exitMs: 220 });

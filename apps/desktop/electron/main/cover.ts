@@ -270,6 +270,13 @@ export class CoverView {
   private awaitingCommit = false;
   private view: WebContentsView | null = null;
   private followSize: (() => void) | null = null;
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private clearHideTimer(): void {
+    if (!this.hideTimer) return;
+    clearTimeout(this.hideTimer);
+    this.hideTimer = null;
+  }
 
   constructor(owner: CoverOwner) {
     this.owner = owner;
@@ -372,6 +379,7 @@ export class CoverView {
 
   /** Takes the view away and frees its page, its timers and its process memory. */
   private closeView(): void {
+    this.clearHideTimer();
     const closing = this.view;
     this.view = null;
     this.shown.fading = false;
@@ -432,6 +440,7 @@ export class CoverView {
 
   /** Adds the cover to the freshly made window, showing (the splash), and settles once cover.html finishes loading (or after a short fallback). */
   attach(): Promise<void> {
+    this.clearHideTimer();
     const current = this.view && !this.view.webContents.isDestroyed() ? this.view : this.makeView();
     const shown = this.shown;
     const intro = introFor();
@@ -480,10 +489,13 @@ export class CoverView {
   revealed(): void {
     if (!this.shown.since || this.shown.fading) return;
     this.shown.since.at = Date.now();
+    // If `page_ready` arrived before the window was visible, restart the hide countdown from now so the full opening plays.
+    if (this.hideTimer) this.hide();
     const current = this.view;
     if (!current || current.webContents.isDestroyed()) return;
-    // The opening's name as JSON: data for the cover's page, never script.
-    const call = `window.__coverStart?.(${JSON.stringify(this.shown.intro ?? "daily")})`;
+    // The opening's name as JSON: data for the cover's page, never script. Stored on `window` too in case the module loads after `dom-ready`.
+    const intro = JSON.stringify(this.shown.intro ?? "daily");
+    const call = `window.__coverPendingIntro=${intro};window.__coverStart?.(${intro})`;
     const run = () => void current.webContents.executeJavaScript(call).catch(() => {});
     if (current.webContents.isLoading()) current.webContents.once("dom-ready", run);
     else run();
@@ -496,6 +508,7 @@ export class CoverView {
 
   /** Covers the site now (it is loading a whole page again), for at least `minMs`. Already covering (the splash, when the first load starts), it keeps whatever minimum is left. */
   show(minMs: number): void {
+    this.clearHideTimer();
     const shown = this.shown;
     const now = Date.now();
     const left = shown.since ? Math.max(0, shown.since.min - (now - shown.since.at)) : 0;
@@ -539,11 +552,13 @@ export class CoverView {
   hide(): void {
     const shown = this.shown;
     const current = shown.since;
-    if (!current) return;
+    if (!current || shown.fading) return;
+    this.clearHideTimer();
     const fade = shown.exitMs;
     const wait = Math.max(0, current.min - (Date.now() - current.at));
     const generation = shown.generation;
-    setTimeout(() => {
+    this.hideTimer = setTimeout(() => {
+      this.hideTimer = null;
       if (shown.generation !== generation) return;
       const closing = this.view;
       if (closing && !closing.webContents.isDestroyed()) {
