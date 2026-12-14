@@ -47810,6 +47810,9 @@
   "errors.machine.accountMethodUnsupported": {
     "value": "This computer can't connect Claude this way yet. Update the agentes.chat program on it, or use an API key."
   },
+  "errors.machine.accountCliMissing": {
+    "value": "{{program}} isn't installed on {{name}} yet. Install it there to sign in."
+  },
   "errors.machine.offline": {
     "value": "{{name}} is offline right now. Try again once it's back."
   },

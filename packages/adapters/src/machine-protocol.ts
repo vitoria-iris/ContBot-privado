@@ -4248,6 +4248,12 @@ export type MachineErrorCode =
    * message says why. Older servers read it like `internal`.
    */
   | "unsupported"
+  /**
+   * `account` `begin`: the coding CLI the sign-in runs isn't installed on the computer (its process found no
+   * program). The apps offer to install it (docs/adr/doug-0175-ai-accounts-without-api-keys.md). Older runners say
+   * `internal` with "… is not installed on this computer."; older servers read it like `internal`.
+   */
+  | "not_installed"
   /** `PHONES_PROTOCOL`: the host doesn't see this phone now (unplugged, adb restarted). */
   | "phone_missing"
   /** Another holder has the phone; the message names it. */

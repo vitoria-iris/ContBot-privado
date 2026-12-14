@@ -186,6 +186,7 @@ const KNOWN = {
   "machine_link.same_workspace": "crossMachine.sameWorkspace",
   "machine.name_required": "errors.machine.nameRequired",
   "account.method_unsupported": "errors.machine.accountMethodUnsupported",
+  "account.not_installed": "errors.machine.accountCliMissing",
   "machine.pairing_invalid": "errors.machine.pairingInvalid",
   "machine.pairing_off": "errors.machine.pairingOff",
   "machine.target_offline": "errors.machine.targetOffline",

@@ -1572,6 +1572,17 @@ async function dropSignIn(db: Executor, orgId: string, loginId: string) {
 }
 
 /**
+ * The computer has no copy of the CLI a sign-in runs (`not_installed`), said as such so the apps offer to install it
+ * instead of a generic failure (docs/adr/doug-0175-ai-accounts-without-api-keys.md). An older runner says `internal`
+ * with its own fixed sentence.
+ */
+export function cliMissing(error: unknown): boolean {
+  if (!(error instanceof MachineRequestError)) return false;
+  if (error.code === "not_installed") return true;
+  return error.code === "internal" && / is not installed on this computer\.$/.test(error.message);
+}
+
+/**
  * Starts the CLI's sign-in on the computer, in a new account folder named
  * `loginId`, as the caller's account from this moment on.
  */
@@ -1721,6 +1732,13 @@ export async function beginAccountLogin(
     });
   } catch (error) {
     await fail();
+    if (cliMissing(error)) {
+      throw new ConflictError(`${BRAIN_NAMES[kind]} isn't installed on ${machine.name}.`, "account.not_installed", {
+        name: machine.name,
+        kind,
+        program: BRAIN_NAMES[kind],
+      });
+    }
     throw error;
   }
   const publicKey =
