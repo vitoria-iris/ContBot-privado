@@ -25,6 +25,7 @@ import type {
   AiStatus,
   AppNotification,
   AuthConfig,
+  AutoUpdate,
   Channel,
   ChannelCategory,
   ChannelMember,
@@ -155,6 +156,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       telemetry: () => nullOn(404, () => request<ServerTelemetry>("/api/app/telemetry")),
       reportVitals: (report) => request<void>("/api/app/client-vitals", { method: "POST", json: report }),
       serverUpdate: () => nullOn(404, () => request<ServerUpdate>("/api/app/server-update")),
+      autoUpdate: () => nullOn(404, () => request<AutoUpdate>("/api/app/auto-update")),
     }),
     account: lazyNamespace(loadFeatures, "account", {
       authConfig: () => request<AuthConfig>("/api/app/auth-config"),

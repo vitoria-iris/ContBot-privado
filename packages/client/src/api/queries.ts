@@ -296,6 +296,21 @@ export function useRequestServerUpdate() {
   });
 }
 
+/** The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md). */
+export const useAutoUpdate = () => {
+  const api = useApi();
+  return useQuery({ queryKey: keys.autoUpdate, queryFn: () => api.system.autoUpdate(), retry: false });
+};
+
+export function useSetAutoUpdate() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { on: boolean; at: string }) => api.system.setAutoUpdate(input),
+    onSuccess: (schedule) => qc.setQueryData(keys.autoUpdate, schedule),
+  });
+}
+
 export function useSetServerTelemetry() {
   const api = useApi();
   const qc = useQueryClient();

@@ -57,6 +57,18 @@ export interface ServerUpdate {
   howTo?: UpdateHowTo;
 }
 
+/**
+ * The daily update's schedule (`GET /api/app/auto-update`, docs/adr/doug-0174-contbot-daily-update.md): on by default,
+ * at 10:00 on Brasília's clock; the server and the desktop apps update at that hour. Only the installation's owner edits.
+ */
+export interface AutoUpdate {
+  on: boolean;
+  /** "HH:MM" on Brasília's clock. */
+  at: string;
+  zone: "America/Sao_Paulo";
+  canEdit: boolean;
+}
+
 /** How a server is updated by hand. `pinned`: `DOUGBOT_IMAGE` holds a version, and the command takes that out first. */
 export interface UpdateHowTo {
   guideUrl: string;

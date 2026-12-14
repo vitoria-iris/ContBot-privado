@@ -206,23 +206,30 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-The server looks for a newer published image (`UPDATE_IMAGE`, DougBot's `ghcr.io/dougbotapp/dougbot:latest` by
-default) at most every 3 hours while the owner has the app open. When there is one, the installation's owner sees an arrow at the foot of the sidebar: it
-opens what changed and **Update now**. The server can't replace its own container, so a small updater on the machine
-does it, run every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
+ContBot publishes no image: on a server, it runs an image built on the machine from its own Git checkout, and a
+small updater builds each new version the same way. The server can't replace its own container, so the updater does
+it, run every minute by a systemd timer. Turn it on once, in the folder you cloned ContBot into, with `.env` made:
 
 ```sh
-sudo curl -fsSL https://dougbot.app/install/doug-update.sh -o doug-update.sh
-sudo sh doug-update.sh install
+sudo sh deploy/update/doug-update.sh install
 ```
 
-An update backs the database up into `backups/` (the last 7 kept), pulls the new image, tells the server to stop at a
-stopping point (each agent finishes the step it is on, 15 minutes at most), swaps the container and, if the new one
-isn't healthy within 3 minutes, goes back to the image it had. `update.log` in the same folder says what happened.
-`sudo sh doug-update.sh now` updates right away, and `sudo sh doug-update.sh uninstall` turns the timer off.
-`UPDATES=off` hides the button and stops the check. Without the updater, `docker compose pull && docker compose up -d`
-still updates by hand. The updater reaches the server only through `docker compose exec`, and the server only reads
-the registry and GitHub's public list of changes (docs/adr/doug-0063-update-from-the-app.md).
+The first run builds the checkout's commit into `contbot:local` (several minutes), starts the services and turns the
+timer on. From then on, once an hour, it reads the `main` branch on GitHub (with the checkout owner's own access, so a
+private repository works) and tells the app what is new. The installation's owner then sees an arrow at the foot of
+the sidebar: it opens what changed and **Update now**.
+
+**Every day at 10:00, Brasília time, the update also runs by itself** when `main` has something new. The owner changes
+the hour or turns it off in **Settings › General › Automatic update**; the hour is always on Brasília's clock, and the
+Mac app connected to the server follows the same schedule (docs/adr/doug-0174-contbot-daily-update.md).
+
+An update builds the new commit from a copy of it (the checkout's own files and branch are left alone), backs the
+database up into `backups/` (the last 7 kept), tells the server to stop at a stopping point (each agent finishes the
+step it is on, 15 minutes at most), swaps the container and, if the new one isn't healthy within 3 minutes, goes back
+to the image it had. A build that fails changes nothing. `update.log` in the same folder says what happened.
+`sudo sh deploy/update/doug-update.sh now` updates right away, and `sudo sh deploy/update/doug-update.sh uninstall`
+turns the timer off. `UPDATES=off` hides the button and stops the daily update. The updater reaches the server only
+through `docker compose exec` (docs/adr/doug-0063-update-from-the-app.md).
 
 </details>
 
@@ -2001,9 +2008,9 @@ computer's backups: they hold sign-ins. The server's database never has them.
 <details>
 <summary><b>Upgrades</b></summary>
 
-ContBot on Easypanel updates through **Deploy**. The Compose file in this fork has no automatic updater.
-The manual steps below describe upstream DougBot installations.
-The server the desktop app runs on a Mac or a PC updates with the app, at night.
+A ContBot server updates through its updater (Updates from the app, above): every day at the hour set in the app, or
+right away with `sudo sh deploy/update/doug-update.sh now`. The server the desktop app runs on a Mac updates with the
+app, at the same hour. The manual steps below describe upstream DougBot installations.
 
 By hand: download the compose file again with each release, since a release can change it, then pull and
 restart. Take it from the release's tag (here `v1.2.3`, the newest on the

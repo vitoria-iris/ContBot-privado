@@ -1494,6 +1494,10 @@ export const EXTRA_COLUMNS = [
     "fetched_at" timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT "instance_media_catalog_one_row" CHECK ("instance_media_catalog"."id" = 1)
   )`,
+  // The daily update's switch, hour and last day (docs/adr/doug-0174-contbot-daily-update.md).
+  `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update" boolean DEFAULT true NOT NULL`,
+  `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_at" text DEFAULT '10:00' NOT NULL`,
+  `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_day" text`,
   // The newest DougBot server as this installation last heard it (docs/adr/doug-0071-outdated-server-notice.md): one
   // row for the whole installation, no tenant's.
   `CREATE TABLE IF NOT EXISTS "instance_server_update" (

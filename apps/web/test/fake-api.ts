@@ -24,6 +24,7 @@ import type {
   ArchivedChannel,
   AuditRow,
   AuthConfig,
+  AutoUpdate,
   Availability,
   BrainMachine,
   BrandView,
@@ -519,6 +520,7 @@ export interface FakeState {
   telemetry?: ServerTelemetry;
   /** `system.serverUpdate`: the installation's update (ADR doug-0063); unset = not the owner (null). */
   serverUpdate?: ServerUpdate;
+  autoUpdate?: AutoUpdate;
   /** `system.bugReportDesk`: who takes bug reports (`/reportabug`); unset = this server takes none (null). */
   bugReportDesk?: BugReportDesk;
   /** `system.bugReportPulls`: the pull requests the desk's agent opened for me. */
@@ -1790,6 +1792,12 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return state.telemetry;
       },
       serverUpdate: async () => state.serverUpdate ?? null,
+      autoUpdate: async () => state.autoUpdate ?? null,
+      setAutoUpdate: async (input: { on: boolean; at: string }) => {
+        log("system.setAutoUpdate", input);
+        state.autoUpdate = { ...input, zone: "America/Sao_Paulo" as const, canEdit: true };
+        return state.autoUpdate;
+      },
       requestServerUpdate: async () => {
         log("system.requestServerUpdate");
         if (!state.serverUpdate) throw new ApiError(404, "not_found", "Not found");
