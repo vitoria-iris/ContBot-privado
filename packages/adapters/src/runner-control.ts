@@ -203,11 +203,20 @@ export interface ControlConfigPatch {
   brainMaxProcesses?: number;
   /** macOS: keep this Mac awake with `caffeinate -i` while connected to AC power (ADR doug-0100). */
   keepAwakeOnAc?: boolean;
+  /**
+   * The person's own T3 Code's data folder (absolute), which coding agents work in; null goes back to each
+   * agent's own headless T3 Code (ADR doug-0137 addendum 2026-12-13).
+   */
+  t3CodeDir?: string | null;
 }
 
 /** Settings as `config.get` returns them. */
-export interface ControlConfig extends Omit<Required<ControlConfigPatch>, "keepAwakeOnAc"> {
+export interface ControlConfig extends Omit<Required<ControlConfigPatch>, "keepAwakeOnAc" | "t3CodeDir"> {
   keepAwakeOnAc?: boolean;
+  /** Absent (and no `t3CodeUrl`): each coding agent has its own headless T3 Code. */
+  t3CodeDir?: string;
+  /** A T3 Code on another computer, linked with `t3 use <pairing link>` (its token never leaves the runner). */
+  t3CodeUrl?: string;
   workspace: string;
   managedBy?: "desktop";
 }

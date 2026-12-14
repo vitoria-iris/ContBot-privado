@@ -279,6 +279,7 @@ export function createT3CodeToolSource(deps: T3CodeToolSourceDeps): ToolSource {
           await audit(ctx, target, "t3_status", {
             installed: status.installed,
             running: status.running,
+            external: status.external === true,
             syncedCount: status.syncedProviders.filter((p) => p.mode === "synced").length,
           });
           return {

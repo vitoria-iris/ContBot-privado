@@ -194,7 +194,7 @@ import {
   type WorkerDesktopUse,
   type WorkerState,
 } from "./supervisor";
-import { T3CodeManager } from "./t3-code";
+import { T3CodeManager, t3CodeDirRefusal } from "./t3-code";
 import { type SettledTask, TaskManager } from "./tasks";
 import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalUser } from "./terminal";
 import { requestUseOf, type ToolUse, toolUseOf } from "./tool-use";
@@ -311,6 +311,7 @@ export function configFromGrant(
     ...(prev?.brainIdleMinutes ? { brainIdleMinutes: prev.brainIdleMinutes } : {}),
     ...(prev?.brainMaxProcesses ? { brainMaxProcesses: prev.brainMaxProcesses } : {}),
     ...(typeof prev?.keepAwakeOnAc === "boolean" ? { keepAwakeOnAc: prev.keepAwakeOnAc } : {}),
+    ...(prev?.t3Code ? { t3Code: prev.t3Code } : {}),
     ...(input.desktop || prev?.managedBy === "desktop" ? { managedBy: "desktop" as const } : {}),
     server: input.server,
     machineId: grant.machineId,
@@ -1734,6 +1735,8 @@ export class RunnerDaemon implements RequestObserver {
       : new T3CodeManager({
           accounts: this.accounts,
           toolsDir: path.join(home, "tools", "t3-code"),
+          // Read on each request, so `t3 use` and `t3 off` apply without a restart.
+          external: () => this.stored?.t3Code ?? null,
           log,
         });
     const context: HandlerContext = {
@@ -2921,6 +2924,8 @@ export class RunnerDaemon implements RequestObserver {
       brainIdleMinutes: c.brainIdleMinutes ?? DEFAULT_LIMITS.brainIdleMinutes,
       brainMaxProcesses: c.brainMaxProcesses ?? DEFAULT_LIMITS.brainMaxProcesses,
       keepAwakeOnAc: c.keepAwakeOnAc === true,
+      ...(c.t3Code && "baseDir" in c.t3Code ? { t3CodeDir: c.t3Code.baseDir } : {}),
+      ...(c.t3Code && "url" in c.t3Code ? { t3CodeUrl: c.t3Code.url } : {}),
       workspace: this.session?.workspaceReal ?? c.workspace,
       ...(c.managedBy === "desktop" ? { managedBy: c.managedBy } : {}),
     };
@@ -2941,6 +2946,14 @@ export class RunnerDaemon implements RequestObserver {
         throw new ControlError("bad_request", "keepAwakeOnAc must be a boolean");
       }
       next.keepAwakeOnAc = patch.keepAwakeOnAc;
+    }
+    if (patch.t3CodeDir !== undefined) {
+      if (patch.t3CodeDir === null) delete next.t3Code;
+      else {
+        const why = t3CodeDirRefusal(patch.t3CodeDir, this.stored?.mode);
+        if (why) throw new ControlError("bad_request", why);
+        next.t3Code = { baseDir: path.resolve(patch.t3CodeDir) };
+      }
     }
     for (const key of Object.keys(LIMIT_BOUNDS) as (keyof typeof LIMIT_BOUNDS)[]) {
       const v = patch[key];

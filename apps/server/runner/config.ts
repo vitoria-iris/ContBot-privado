@@ -50,6 +50,12 @@ export interface RunnerConfig {
   /** macOS: keep this Mac awake with `caffeinate -i` while connected to AC power (ADR doug-0100). */
   keepAwakeOnAc?: boolean;
   /**
+   * The person's own T3 Code, which coding agents work in instead of a headless one of their own (ADR doug-0137
+   * addendum 2026-12-13). No default: `t3 use` names it, on this computer by its data folder (as `t3 --base-dir`
+   * takes it), or on any computer online by its address and the token its pairing link was traded for.
+   */
+  t3Code?: StoredT3Code;
+  /**
    * A home something else keeps: `desktop`, the desktop app's (ADR 0036);
    * `host`, one organization's on the server's own computer (`agentes-runner
    * host`). `pair`, `update` and `service install` refuse here.
@@ -233,6 +239,29 @@ export function readStoredConfig(home = runnerHome()): StoredConfig | null {
   return normalizeStored(raw);
 }
 
+export type StoredT3Code = { baseDir: string } | { url: string; token: string; expiresAt: number };
+
+/** An absolute folder path as config takes one: at most 4096 characters, no NUL. */
+export function isConfigFolder(v: unknown): v is string {
+  return typeof v === "string" && path.isAbsolute(v) && v.length <= 4096 && !v.includes("\0");
+}
+
+function t3CodeOf(raw: unknown): StoredT3Code | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as { baseDir?: unknown; url?: unknown; token?: unknown; expiresAt?: unknown };
+  if (isConfigFolder(r.baseDir)) return { baseDir: path.resolve(r.baseDir) };
+  const url = text(r.url, 2000);
+  const token = text(r.token, 4000);
+  if (!url || !token || typeof r.expiresAt !== "number" || !Number.isFinite(r.expiresAt)) return undefined;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return undefined;
+    return { url: parsed.origin, token, expiresAt: r.expiresAt };
+  } catch {
+    return undefined;
+  }
+}
+
 export function normalizeStored(raw: Record<string, unknown>): StoredConfig {
   if (raw.networkMark !== undefined) validateNetworkMark(raw.networkMark);
   if (
@@ -264,6 +293,7 @@ export function normalizeStored(raw: Record<string, unknown>): StoredConfig {
     ...(positive(raw.brainIdleMinutes) ? { brainIdleMinutes: positive(raw.brainIdleMinutes) } : {}),
     ...(positive(raw.brainMaxProcesses) ? { brainMaxProcesses: positive(raw.brainMaxProcesses) } : {}),
     ...(typeof raw.keepAwakeOnAc === "boolean" ? { keepAwakeOnAc: raw.keepAwakeOnAc } : {}),
+    ...(t3CodeOf(raw.t3Code) ? { t3Code: t3CodeOf(raw.t3Code) } : {}),
     ...(raw.managedBy === "desktop" || raw.managedBy === "host" ? { managedBy: raw.managedBy } : {}),
     ...(paused ? { paused } : {}),
     ...(access ? { access } : {}),
