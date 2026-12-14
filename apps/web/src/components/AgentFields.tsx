@@ -3,32 +3,27 @@ import { apiPickOptions, type BrainPickOption, brainPickText } from "@dougbot/cl
 import { keyLine, keySource, type ModelChoice } from "@dougbot/client/lib/providers";
 import { isPersonal } from "@dougbot/client/lib/workspace-mode";
 import {
-  ACESSORIOS_DO_PICKER,
   AffixInput,
-  AGENT_COLORS,
-  AGENT_FIGURES,
-  AGENT_MATERIALS,
-  AGENT_SHAPES,
   type AgenteParaBot,
   type AgentFullLook,
   Avatar,
-  agentGradient,
   Button,
-  Carousel,
   ChosenValue,
   ColorPicker,
-  colorKey,
   Field,
   fold,
   Icon,
   type IconName,
-  isHexColor,
-  lookDoBot,
+  MASCOT_DEFAULT_COLORS,
+  MASCOT_NAMES,
+  MASCOT_PALETTE,
+  MASCOT_SHAPES,
+  Mascote,
+  type MascotShape,
+  mascotOf,
   matchesWords,
-  OLHOS_DO_PICKER,
   Popover,
   ProviderLogo,
-  pickedLook,
   SearchSelect,
   Select,
   type SelectOption,
@@ -46,7 +41,6 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
 import { QUICK_BUDGETS, ROLE_IDS, ROLE_PRESETS, readBudget } from "@/lib/new-agent";
 
@@ -223,16 +217,10 @@ type LookPatch = Partial<AgentFullLook>;
 
 type LookPickProps = {
   look: AgentFullLook;
-  onPick: (patch: LookPatch) => void;
+  onPick: (look: AgentFullLook) => void;
   /** Pointing at an option tries it on the agent; null takes it off again (a new agent's card, ADR 0164). */
-  onPreview?: (patch: LookPatch | null) => void;
+  onPreview?: (look: LookPatch | null) => void;
 };
-
-/** Pointing at an option previews it, leaving takes it off (only when the picker asks for previews). */
-const tryOn = (onPreview: LookPickProps["onPreview"], patch: LookPatch) =>
-  onPreview
-    ? { onPointerEnter: () => onPreview(patch), onPointerLeave: () => onPreview(null) }
-    : ({} as Record<string, never>);
 
 /** "Foto": a real photo in place of the drawn bot, or back to the bot. */
 export type LookPhoto = {
@@ -242,86 +230,121 @@ export type LookPhoto = {
   onRemove: () => void;
 };
 
+/** Who the mascot is drawn for until a form is saved: its handle, else its name, and whether it is the right hand. */
+type MascotWho = { seed: string; rightHand?: boolean };
+
 /**
- * Where the picker starts: a look picked for the bot as it is; otherwise the bot the agent already is (from its trade
- * and name, IDENTIDADE.md §6), so the first pick changes only what was picked. Every pick then sends the whole look,
- * with its form: a look with a form draws as picked.
+ * ContBot's look: the agent is its felt mascot, so the picker offers only its form and its color (design/contbot.pen).
+ * Every form once, the rainbow included, each in its own color and the picked one in the agent's.
  */
-function botPicks({ look, onPick, onPreview }: LookPickProps, who: AgenteParaBot | undefined): LookPickProps {
-  const base: AgentFullLook = pickedLook(look)
-    ? look
-    : { ...lookDoBot(who ?? { name: "" }), ...(look.material ? { material: look.material } : {}) };
-  // A material alone keeps the bot the agent is (a team's bot stays that bot): only a form, a color, eyes or what it
-  // wears turn its look into one picked by hand.
-  const merged = (patch: LookPatch): AgentFullLook =>
-    Object.keys(patch).every((k) => k === "material") ? { ...look, ...patch } : { ...base, ...patch };
-  return {
-    look: base,
-    onPick: (patch) => onPick(merged(patch)),
-    onPreview: onPreview && ((patch) => onPreview(patch ? merged(patch) : null)),
-  };
+function MascotChoices({ look, onPick, onPreview, seed, rightHand }: LookPickProps & MascotWho) {
+  const { t } = useTranslation();
+  const { shape, color } = mascotOf(look, seed, rightHand);
+  const withPick = (next: { mascot?: MascotShape; mascotColor?: string }): AgentFullLook => ({
+    ...look,
+    mascot: next.mascot ?? shape,
+    mascotColor: (next.mascotColor ?? color).toLowerCase() as `#${string}`,
+  });
+  // A new form takes its own color, unless a color other than the old form's was picked.
+  const formPick = (form: MascotShape) =>
+    withPick({
+      mascot: form,
+      mascotColor: color === MASCOT_DEFAULT_COLORS[shape] ? MASCOT_DEFAULT_COLORS[form] : color,
+    });
+  const tryOn = (next: AgentFullLook) =>
+    onPreview ? { onPointerEnter: () => onPreview(next), onPointerLeave: () => onPreview(null) } : {};
+  return (
+    <>
+      <div className="agp-look__row">
+        <span className="newag__label">{t("look.shape")}</span>
+        {/* biome-ignore lint/a11y/useSemanticElements: pressable options, not a native fieldset */}
+        <div className="newag__opts" role="group" aria-label={t("look.shape")}>
+          {MASCOT_SHAPES.slice(0, MAX_FORMS).map((form) => (
+            <button
+              key={form}
+              type="button"
+              className="newag__opt"
+              aria-pressed={form === shape}
+              onClick={() => onPick(formPick(form))}
+              {...tryOn(formPick(form))}
+            >
+              <span className="newag__stage">
+                <Mascote forma={form} cor={form === shape ? color : MASCOT_DEFAULT_COLORS[form]} tamanho={40} />
+              </span>
+              {MASCOT_NAMES[form]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="agp-look__row">
+        <span className="newag__label">{t("look.color")}</span>
+        {/* biome-ignore lint/a11y/useSemanticElements: pressable swatches, not a native fieldset */}
+        <div className="newag__swatches" role="group" aria-label={t("look.color")}>
+          {MASCOT_PALETTE.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className="newag__swatch"
+              aria-label={c}
+              title={c}
+              aria-pressed={c === color}
+              style={{ "--a": c, "--b": c } as CSSProperties}
+              onClick={() => onPick(withPick({ mascotColor: c }))}
+              {...tryOn(withPick({ mascotColor: c }))}
+            />
+          ))}
+          <CustomMascotColor color={color} onPick={(c) => onPick(withPick({ mascotColor: c }))} />
+        </div>
+      </div>
+    </>
+  );
 }
 
-/** The choices of a look row: wrapping ("Criar agente") or one sliding row (the agent's settings). */
-function ChoiceRow({
-  label,
-  carousel,
-  acc,
-  children,
-}: {
-  label: string;
-  carousel?: boolean;
-  acc?: boolean;
-  children: ReactNode;
-}) {
+/** The form row holds at most this many forms. */
+const MAX_FORMS = 10;
+
+/** The last swatch, "Personalizar": a rainbow until a color outside the palette is picked, then that color. */
+function CustomMascotColor({ color, onPick }: { color: string; onPick: (color: string) => void }) {
   const { t } = useTranslation();
-  if (carousel)
-    return (
-      <Carousel label={label} previousLabel={t("look.previous")} nextLabel={t("look.next")} className="newag__car">
-        {children}
-      </Carousel>
-    );
+  const [open, setOpen] = useState(false);
+  const custom = !(MASCOT_PALETTE as readonly string[]).includes(color);
   return (
-    // biome-ignore lint/a11y/useSemanticElements: pressable options, not a native fieldset
-    <div className={acc ? "newag__opts newag__opts--acc" : "newag__opts"} role="group" aria-label={label}>
-      {children}
-    </div>
+    <Popover
+      label={t("look.customColor")}
+      side="bottom"
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <button
+          type="button"
+          className={custom ? "newag__swatch" : "newag__swatch newag__swatch--custom"}
+          aria-label={t("look.customColor")}
+          title={t("look.customColor")}
+          aria-pressed={custom}
+          style={custom ? ({ "--a": color, "--b": color } as CSSProperties) : undefined}
+        />
+      }
+    >
+      <ColorPicker
+        value={color}
+        onChange={onPick}
+        onDone={() => setOpen(false)}
+        labels={{ area: t("look.colorArea"), hue: t("look.hue"), hex: t("look.hex") }}
+      />
+    </Popover>
   );
 }
 
 /**
- * The bot's form, color, eyes and accessory, each a live bot, and a photo in its place. `onPick` gets the whole look.
- * `who` is the agent the bot is drawn for (its name and trade): where a look not yet picked starts.
+ * The look when an agent is made: its mascot's form and color, and a photo in its place. `onPick` gets the whole look.
+ * `who` is the agent the mascot is drawn for: where a look not yet picked starts.
  */
 export function LookPicker({ who, photo, ...props }: LookPickProps & { who?: AgenteParaBot; photo?: LookPhoto }) {
-  const { t } = useTranslation();
-  const p = botPicks(props, who);
   return (
     <>
       {photo && <PhotoRow photo={photo} />}
-      <div className="newag__look-row">
-        <span className="newag__label">{t("look.material")}</span>
-        <MaterialChoices {...p} />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">{t("look.shape")}</span>
-        <ShapeChoices {...p} carousel />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">
-          {t("look.color")} <span className="newag__opt-label">{t(`look.colors.${colorKey(p.look.color)}`)}</span>
-        </span>
-        <ColorChoices {...p} />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">{t("look.eyes")}</span>
-        <EyesChoices {...p} />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">
-          {t("look.accessory")} <span className="newag__opt-label">{t("newAgent.optional")}</span>
-        </span>
-        <AccessoryChoices {...p} />
+      <div className="agp-look">
+        <MascotChoices {...props} seed={who?.handle || who?.name || ""} />
       </div>
     </>
   );
@@ -349,243 +372,19 @@ function PhotoRow({ photo }: { photo: LookPhoto }) {
   );
 }
 
-/**
- * What the body is made of: glass, plush or flat, each the agent itself in it. These three stay alive whatever the page
- * holds (`parado={false}`): the choice is the material, which a still or budget-flat face wouldn't show.
- */
-function MaterialChoices({ look, onPick, onPreview }: LookPickProps) {
-  const { t } = useTranslation();
-  const now = look.material ?? "vidro";
-  return (
-    <ChoiceRow label={t("look.material")}>
-      {AGENT_MATERIALS.map((m) => (
-        <button
-          key={m}
-          type="button"
-          className="newag__opt"
-          aria-pressed={now === m}
-          onClick={() => onPick({ material: m })}
-          {...tryOn(onPreview, { material: m })}
-        >
-          <span className="newag__stage">
-            <AgentAvatar
-              framed={false}
-              parado={false}
-              name={t(`look.materials.${m}`)}
-              appearance={{ ...look, material: m }}
-            />
-          </span>
-          {t(`look.materials.${m}`)}
-        </button>
-      ))}
-    </ChoiceRow>
-  );
-}
-
-/** The form: the team's six figures and the bare one, then the kit's twenty free figures, in one sliding row. */
-function ShapeChoices({ look, onPick, onPreview, carousel }: LookPickProps & { carousel?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <ChoiceRow label={t("look.shape")} carousel={carousel}>
-      {AGENT_SHAPES.map((s) => {
-        const patch = { shape: s, figure: undefined };
-        return (
-          <button
-            key={s}
-            type="button"
-            className="newag__opt"
-            aria-pressed={!look.figure && look.shape === s}
-            onClick={() => onPick(patch)}
-            {...tryOn(onPreview, patch)}
-          >
-            <span className="newag__stage">
-              <AgentAvatar framed={false} name={t(`look.shapes.${s}`)} appearance={{ ...look, ...patch }} />
-            </span>
-            {t(`look.shapes.${s}`)}
-          </button>
-        );
-      })}
-      {AGENT_FIGURES.map((f) => {
-        // Older apps draw a look by its `shape` alone: the bare form keeps them on a look of its own color and eyes.
-        const patch = { shape: "squircle" as const, figure: f };
-        return (
-          <button
-            key={f}
-            type="button"
-            className="newag__opt"
-            aria-pressed={look.figure === f}
-            onClick={() => onPick(patch)}
-            {...tryOn(onPreview, patch)}
-          >
-            <span className="newag__stage">
-              <AgentAvatar framed={false} name={t(`look.figures.${f}`)} appearance={{ ...look, ...patch }} />
-            </span>
-            {t(`look.figures.${f}`)}
-          </button>
-        );
-      })}
-    </ChoiceRow>
-  );
-}
-
-function ColorChoices({ look, onPick, onPreview }: LookPickProps) {
-  const { t } = useTranslation();
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: pressable swatches, not a native fieldset
-    <div className="newag__swatches" role="group" aria-label={t("look.color")}>
-      {AGENT_COLORS.map((c) => {
-        const [top, bottom] = agentGradient(c);
-        return (
-          <button
-            key={c}
-            type="button"
-            className="newag__swatch"
-            aria-label={t(`look.colors.${c}`)}
-            title={t(`look.colors.${c}`)}
-            aria-pressed={look.color === c}
-            style={{ "--a": top, "--b": bottom } as CSSProperties}
-            onClick={() => onPick({ color: c })}
-            {...tryOn(onPreview, { color: c })}
-          />
-        );
-      })}
-      <CustomColor look={look} onPick={onPick} />
-    </div>
-  );
-}
-
-/** The ninth swatch, "Personalizar": a rainbow until a custom color is picked, then that color, selected. */
-function CustomColor({ look, onPick }: LookPickProps) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const custom = isHexColor(look.color);
-  const [top, bottom] = custom ? agentGradient(look.color) : [];
-  return (
-    <Popover
-      label={t("look.customColor")}
-      side="bottom"
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        <button
-          type="button"
-          className={custom ? "newag__swatch" : "newag__swatch newag__swatch--custom"}
-          aria-label={t("look.customColor")}
-          title={t("look.customColor")}
-          aria-pressed={custom}
-          style={custom ? ({ "--a": top, "--b": bottom } as CSSProperties) : undefined}
-        />
-      }
-    >
-      <ColorPicker
-        value={look.color}
-        onChange={(color) => onPick({ color })}
-        onDone={() => setOpen(false)}
-        labels={{ area: t("look.colorArea"), hue: t("look.hue"), hex: t("look.hex") }}
-      />
-    </Popover>
-  );
-}
-
-function EyesChoices({ look, onPick, onPreview, carousel }: LookPickProps & { carousel?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <ChoiceRow label={t("look.eyes")} carousel={carousel}>
-      {OLHOS_DO_PICKER.map((e) => (
-        <button
-          key={e}
-          type="button"
-          className="newag__opt"
-          aria-pressed={look.eyes === e || (e === "round" && look.eyes === "happy")}
-          onClick={() => onPick({ eyes: e })}
-          {...tryOn(onPreview, { eyes: e })}
-        >
-          <span className="newag__stage">
-            <AgentAvatar
-              framed={false}
-              name={t(`look.eyesNames.${e}`)}
-              appearance={{ ...look, eyes: e, accessory: "none" }}
-            />
-          </span>
-          {t(`look.eyesNames.${e}`)}
-        </button>
-      ))}
-    </ChoiceRow>
-  );
-}
-
-function AccessoryChoices({ look, onPick, onPreview, carousel }: LookPickProps & { carousel?: boolean }) {
-  const { t } = useTranslation();
-  // The bot draws the headphones for a headset too; what it doesn't draw reads as none.
-  const worn = look.accessory === "headset" ? "headphones" : look.accessory;
-  const shown = ACESSORIOS_DO_PICKER.includes(worn) ? worn : "none";
-  return (
-    <ChoiceRow label={t("look.accessory")} carousel={carousel} acc>
-      {ACESSORIOS_DO_PICKER.map((a) => (
-        <button
-          key={a}
-          type="button"
-          className="newag__opt"
-          aria-pressed={shown === a}
-          onClick={() => onPick({ accessory: a })}
-          {...tryOn(onPreview, { accessory: a })}
-        >
-          <span className="newag__stage">
-            {a === "none" ? (
-              <Icon name="block" />
-            ) : (
-              <AgentAvatar
-                size="sm"
-                framed={false}
-                name={t(`look.accessories.${a}`)}
-                appearance={{ ...look, accessory: a }}
-              />
-            )}
-          </span>
-          {t(`look.accessories.${a}`)}
-        </button>
-      ))}
-    </ChoiceRow>
-  );
-}
-
-/**
- * The look right on the agent's settings: the form and the colors, then the eyes and what it wears as one sliding row
- * each, so the section stays short. Each pick shows at once. `who`: the agent, where a look not yet picked starts.
- */
+/** The look right on an agent's settings ("Mudar visual"): its mascot's form and color. Each pick shows at once. */
 export function LookRows({
   look,
   onChange,
-  who,
+  seed = "",
+  rightHand,
 }: {
   look: AgentFullLook;
   onChange: (look: AgentFullLook) => void;
-  who?: AgenteParaBot;
-}) {
-  const { t } = useTranslation();
-  const p = botPicks({ look, onPick: (patch) => onChange({ ...look, ...patch }) }, who);
+} & Partial<MascotWho>) {
   return (
     <div className="agp-look">
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.material")}</span>
-        <MaterialChoices {...p} />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.shape")}</span>
-        <ShapeChoices {...p} carousel />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.color")}</span>
-        <ColorChoices {...p} />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.eyes")}</span>
-        <EyesChoices {...p} carousel />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.onHead")}</span>
-        <AccessoryChoices {...p} carousel />
-      </div>
+      <MascotChoices look={look} onPick={onChange} seed={seed} rightHand={rightHand} />
     </div>
   );
 }
