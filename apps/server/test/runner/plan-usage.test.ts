@@ -314,6 +314,61 @@ test("Antigravity usage --json: reads groups and buckets, skips disabled and unt
   ).toBeNull();
 });
 
+/** `agy usage --json` with one Gemini group of these buckets. */
+const agyJson = (...buckets: Record<string, unknown>[]) =>
+  JSON.stringify({
+    status: "SUCCESS",
+    command: { name: "usage", data: { groups: [{ name: "Gemini Models", buckets }] } },
+  });
+
+test("Antigravity usage --json: a spent week is 100% used and the plan at its limit, by fraction or by count", () => {
+  const week = { id: "gemini-weekly", window: "weekly", reset_time: "2030-01-06T00:00:00Z" };
+  const spent = { kind: "seven_day", usedPercent: 100, resetsAt: "2030-01-06T00:00:00.000Z" };
+  for (const left of [
+    { remaining_fraction: 0 },
+    { remaining_amount: 0 },
+    { remaining_fraction: 0, remaining_amount: 0 },
+  ]) {
+    const usage = antigravityUsage(agyJson({ ...week, ...left }), "probe", NOW) as PlanUsage;
+    expect(usage.windows).toEqual([spent as PlanUsage["windows"][number]]);
+    expect(planState(usage, NOW)).toEqual({ state: "limited", until: spent.resetsAt, used: 100 });
+  }
+  // The other window having room never hides the spent one.
+  const both = antigravityUsage(
+    agyJson({ id: "gemini-5h", window: "5h", remaining_fraction: 0.86 }, { ...week, remaining_amount: 0 }),
+    "probe",
+    NOW,
+  ) as PlanUsage;
+  expect(both.windows.map((w) => [w.kind, w.usedPercent])).toEqual([
+    ["five_hour", 14],
+    ["seven_day", 100],
+  ]);
+  expect(planState(both, NOW).state).toBe("limited");
+});
+
+test("Antigravity usage --json: what the CLI doesn't know is no window, never full nor spent", () => {
+  const week = { id: "gemini-weekly", window: "weekly", reset_time: "2030-01-06T00:00:00Z" };
+  expect(antigravityUsage(agyJson(week), "probe", NOW)).toBeNull();
+  // A count with no total is no percentage.
+  expect(antigravityUsage(agyJson({ ...week, remaining_amount: 12 }), "probe", NOW)).toBeNull();
+  // Before 1.5.28 a count the CLI didn't know came as 0: with no reset ahead it says nothing.
+  for (const reset_time of [undefined, "1970-01-01T00:00:00Z"])
+    expect(antigravityUsage(agyJson({ ...week, reset_time, remaining_amount: 0 }), "probe", NOW)).toBeNull();
+  // The fraction wins over the count.
+  expect(
+    antigravityUsage(agyJson({ ...week, remaining_fraction: 0.8, remaining_amount: 0 }), "probe", NOW)?.windows[0]
+      ?.usedPercent,
+  ).toBe(20);
+});
+
+test("Antigravity's rows: a spent quota is 100% used however it is said; unavailable and disabled are no window", () => {
+  const row = (left: string) =>
+    antigravityUsage(`Gemini Models\tWeekly Limit Remaining\t${left}\t2030-01-06T00:00:00Z`, "probe", NOW);
+  for (const left of ["0%", "0.00%", "0 remaining", "Quota exhausted"])
+    expect(row(left)?.windows).toEqual([{ kind: "seven_day", usedPercent: 100, resetsAt: "2030-01-06T00:00:00.000Z" }]);
+  for (const left of ["quota info unavailable", "disabled", "12 remaining", ""]) expect(row(left)).toBeNull();
+});
+
 test("people hear at once only when a limit is hit or cleared or a window crosses 80, 90 (its bar turns red) or 100", () => {
   const u = (used: number, limited?: boolean): PlanUsage => ({
     windows: [{ kind: "five_hour", usedPercent: used }],
