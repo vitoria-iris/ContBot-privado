@@ -7102,7 +7102,7 @@
       "pickCrew_other": "Datang bersama {{count}} spesialis timnya",
       "skip": "Lewati",
       "aiTitle": "Hubungkan paketmu.",
-      "aiLead": "Masuk sekali. Agenmu memakai paketmu.",
+      "aiLead": "Gunakan langgananmu, mulai gratis, atau hubungkan kunci API.",
       "next": "Lanjut",
       "opening": "Membuka DougBot…"
     },
@@ -20182,11 +20182,31 @@
         "paused": "dijeda",
         "offline": "offline"
       },
-      "saved": "{{name}} sekarang memakai {{computer}}."
+      "saved": "{{name}} sekarang memakai {{computer}}.",
+      "rightHand": "{{name}} tidak punya komputer tetap. Saat membuat agen lain, kamu bisa memilih tempatnya bekerja.",
+      "unavailable": "Tidak ada agenmu yang bisa menggunakan komputer ini.",
+      "choose": "Pilih agen",
+      "assign": "Tugaskan",
+      "assignName": "Tugaskan {{name}} ke {{computer}}",
+      "move": "Pindahkan",
+      "confirm": "Pindahkan {{name}} ke {{computer}}?",
+      "moveHint": "Agen tidak akan lagi memakai {{computer}}. Kamu mungkin perlu masuk lagi ke akun AI di komputer lain."
     },
     "about": "Tentang komputer ini",
     "how": "Cara kerja komputer",
-    "hostMissing": "Server ini juga bisa jadi komputer agenmu: <guide>begini caranya</guide>."
+    "hostMissing": "Server ini juga bisa jadi komputer agenmu: <guide>begini caranya</guide>.",
+    "batch": {
+      "everyone": "Semua",
+      "unassigned": "Hanya yang tanpa komputer",
+      "destination": "{{count}} ke {{computer}}",
+      "all": "Tetapkan semua ke satu komputer",
+      "target": "Pilih komputer",
+      "summary": "Agen yang akan memakai {{computer}} ({{count}}):",
+      "warning": "Agen yang pindah komputer mungkin perlu masuk lagi ke akun AI.",
+      "done": "Agen ditetapkan ke {{computer}}.",
+      "failed": "Gagal menetapkan: {{names}}.",
+      "changed": "Daftar berubah. Tutup dan pilih lagi."
+    }
   },
   "connect": {
     "title": "Hubungkan komputer ini?",
@@ -27632,10 +27652,15 @@
       "text": "Pakai langganan yang sudah kamu punya. Tidak ada yang berubah di paketmu.",
       "others": "Paket lain",
       "free": "Mulai gratis",
-      "freeText": "Dengan model gratis OpenCode",
+      "freeText": "Model gratis dari OpenCode",
       "noPlan": "Tanpa langganan",
       "without": "Tanpa AI, agen tidak menjawab.",
-      "later": "Nanti saja"
+      "later": "Nanti saja",
+      "subscription": "Gunakan langganan yang sudah ada",
+      "morePlans": "{{names}} dan {{count}} lainnya",
+      "computer": "Paket dan OpenCode memerlukan komputer yang terhubung.",
+      "keyNow": "Bayar sesuai pemakaian tanpa menghubungkan komputer.",
+      "keyText": "Bayar penyedia sesuai pemakaian."
     }
   },
   "cliMcps": {
@@ -28040,11 +28065,19 @@
     "worksOn": "Bekerja di {{name}}",
     "linkedBadge": "dari ruang kerja lain",
     "linksTitle": "Komputer Anda di ruang kerja lain",
-    "linksHint": "Bawa komputer yang Anda hubungkan di ruang kerja Anda yang lain, agar ruang kerja ini melihatnya dan kondisinya.",
-    "linksBring": "Bawa ke sini",
-    "linksRemove": "Hapus dari sini",
+    "linksHint": "Pemantauan hanya menampilkan status. Untuk menugaskan agen ke komputer, izinkan akses di ruang kerja ini.",
+    "linksBring": "Pantau saja",
+    "linksRemove": "Berhenti memantau",
     "linksFrom": "Dari {{workspace}}",
     "linksFailed": "Tidak bisa diubah. Coba lagi.",
-    "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini."
+    "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini.",
+    "use": "Gunakan dengan agen",
+    "suggest": "Gunakan komputer dari akunmu",
+    "more": "Lihat semua komputer ({{count}})",
+    "less": "Tampilkan lebih sedikit",
+    "connect": "Hubungkan {{name}}",
+    "authorize": "Izinkan agen di {{org}} memakai komputer ini. Koneksi ke {{source}} tetap aktif.",
+    "open": "Di {{name}}, buka aplikasi DougBot dengan akun yang sama. Pilih {{org}} dan izinkan penggunaan komputer ini.",
+    "here": "Saya memakai komputer ini"
   }
 }

@@ -7355,7 +7355,7 @@
       "pickCrew_other": "Bringt {{count}} Spezialisten aus seinem Team mit",
       "skip": "Überspringen",
       "aiTitle": "Verbinde deinen Plan.",
-      "aiLead": "Einmal anmelden. Deine Agenten nutzen deinen Plan.",
+      "aiLead": "Nutze ein Abo, starte kostenlos oder verbinde einen API-Schlüssel.",
       "next": "Weiter",
       "opening": "DougBot wird geöffnet…"
     },
@@ -20732,11 +20732,31 @@
         "paused": "pausiert",
         "offline": "offline"
       },
-      "saved": "{{name}} nutzt jetzt {{computer}}."
+      "saved": "{{name}} nutzt jetzt {{computer}}.",
+      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
+      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
+      "choose": "Agenten auswählen",
+      "assign": "Zuweisen",
+      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
+      "move": "Verschieben",
+      "confirm": "{{name}} zu {{computer}} verschieben?",
+      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden."
     },
     "about": "Über diesen Computer",
     "how": "So funktionieren Computer",
-    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>."
+    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>.",
+    "batch": {
+      "everyone": "Alle",
+      "unassigned": "Nur ohne Computer",
+      "destination": "{{count}} auf {{computer}}",
+      "all": "Alle einem Computer zuweisen",
+      "target": "Computer auswählen",
+      "summary": "Agenten, die künftig {{computer}} nutzen ({{count}}):",
+      "warning": "Bei einem Wechsel ist eventuell eine erneute Anmeldung beim KI-Konto nötig.",
+      "done": "Agenten wurden {{computer}} zugewiesen.",
+      "failed": "Zuweisung fehlgeschlagen: {{names}}.",
+      "changed": "Die Liste hat sich geändert. Schließe sie und wähle erneut."
+    }
   },
   "connect": {
     "title": "Diesen Computer verbinden?",
@@ -28305,10 +28325,15 @@
       "text": "Nutze ein Abo, das du schon hast. An deinem Abo ändert sich nichts.",
       "others": "Anderes Abo",
       "free": "Kostenlos starten",
-      "freeText": "Mit den kostenlosen Modellen von OpenCode",
+      "freeText": "Kostenlose Modelle von OpenCode",
       "noPlan": "Ohne Abo",
       "without": "Ohne KI antworten die Agenten nicht.",
-      "later": "Nicht jetzt"
+      "later": "Nicht jetzt",
+      "subscription": "Vorhandenes Abo nutzen",
+      "morePlans": "{{names}} und {{count}} weitere",
+      "computer": "Für Abos und OpenCode brauchst du einen verbundenen Computer.",
+      "keyNow": "Nach Nutzung zahlen, ohne einen Computer zu verbinden.",
+      "keyText": "Bezahle den Anbieter nach Verbrauch."
     }
   },
   "cliMcps": {
@@ -28713,11 +28738,19 @@
     "worksOn": "Arbeitet auf {{name}}",
     "linkedBadge": "aus einem anderen Workspace",
     "linksTitle": "Deine Computer in anderen Workspaces",
-    "linksHint": "Hol einen Computer, den du in einem anderen deiner Workspaces verbunden hast, damit dieser ihn und seinen Zustand sieht.",
-    "linksBring": "Hierher holen",
-    "linksRemove": "Von hier entfernen",
+    "linksHint": "Beim Beobachten siehst du nur den Status. Um den Computer Agenten zuzuweisen, erlaube den Zugriff in diesem Workspace.",
+    "linksBring": "Nur beobachten",
+    "linksRemove": "Nicht mehr beobachten",
     "linksFrom": "Aus {{workspace}}",
     "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
-    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
+    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace.",
+    "use": "Mit Agenten nutzen",
+    "suggest": "Einen Computer aus deinem Konto nutzen",
+    "more": "Alle Computer anzeigen ({{count}})",
+    "less": "Weniger anzeigen",
+    "connect": "{{name}} verbinden",
+    "authorize": "Erlaube den Agenten in {{org}}, diesen Computer zu nutzen. Er bleibt mit {{source}} verbunden.",
+    "open": "Öffne auf {{name}} die DougBot-App mit demselben Konto. Wähle {{org}} und erlaube die Nutzung dieses Computers.",
+    "here": "Ich bin an diesem Computer"
   }
 }

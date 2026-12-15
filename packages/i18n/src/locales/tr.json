@@ -7328,7 +7328,7 @@
       "pickCrew_other": "Ekibinden {{count}} uzmanla gelir",
       "skip": "Atla",
       "aiTitle": "Planını bağla.",
-      "aiLead": "Bir kez giriş yap. Ajanların senin planını kullanır.",
+      "aiLead": "Aboneliğinizi kullanın, ücretsiz başlayın veya bir API anahtarı bağlayın.",
       "next": "İleri",
       "opening": "DougBot açılıyor…"
     },
@@ -20669,11 +20669,31 @@
         "paused": "duraklatıldı",
         "offline": "çevrimdışı"
       },
-      "saved": "{{name}} artık {{computer}} kullanıyor."
+      "saved": "{{name}} artık {{computer}} kullanıyor.",
+      "rightHand": "{{name}} sabit bir bilgisayar kullanmaz. Başka ajanlar oluşturduğunuzda nerede çalışacaklarını seçebilirsiniz.",
+      "unavailable": "Bu bilgisayarı kullanabilecek ajanınız yok.",
+      "choose": "Ajanları seç",
+      "assign": "Ata",
+      "assignName": "{{name}} adlı ajanı {{computer}} bilgisayarına ata",
+      "move": "Taşı",
+      "confirm": "{{name}} adlı ajan {{computer}} bilgisayarına taşınsın mı?",
+      "moveHint": "Ajan artık {{computer}} bilgisayarını kullanmayacak. Diğer bilgisayarda yapay zekâ hesabınıza tekrar giriş yapmanız gerekebilir."
     },
     "about": "Bu bilgisayar hakkında",
     "how": "Bilgisayarlar nasıl çalışır",
-    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>."
+    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>.",
+    "batch": {
+      "everyone": "Tümü",
+      "unassigned": "Yalnızca bilgisayarı olmayanlar",
+      "destination": "{{computer}} için {{count}}",
+      "all": "Tümünü aynı bilgisayara ata",
+      "target": "Bilgisayar seç",
+      "summary": "{{computer}} bilgisayarını kullanacak ajanlar ({{count}}):",
+      "warning": "Bilgisayar değişince yapay zekâ hesabına tekrar giriş yapmak gerekebilir.",
+      "done": "Ajanlar {{computer}} bilgisayarına atandı.",
+      "failed": "Atanamadı: {{names}}.",
+      "changed": "Liste değişti. Kapatıp tekrar seçin."
+    }
   },
   "connect": {
     "title": "Bu bilgisayar bağlansın mı?",
@@ -28233,10 +28253,15 @@
       "text": "Zaten sahip olduğunuz bir aboneliği kullanın. Planınızda hiçbir şey değişmez.",
       "others": "Başka bir plan",
       "free": "Ücretsiz başlayın",
-      "freeText": "OpenCode'un ücretsiz modelleriyle",
+      "freeText": "OpenCode ücretsiz modelleri",
       "noPlan": "Abonelik yok",
       "without": "Yapay zeka olmadan ajanlar yanıt vermez.",
-      "later": "Şimdi değil"
+      "later": "Şimdi değil",
+      "subscription": "Mevcut aboneliğimi kullan",
+      "morePlans": "{{names}} ve {{count}} seçenek daha",
+      "computer": "Planlar ve OpenCode için bağlı bir bilgisayar gerekir.",
+      "keyNow": "Bilgisayar bağlamadan kullandıkça ödeyin.",
+      "keyText": "Sağlayıcıya kullandığınız kadar ödeyin."
     }
   },
   "cliMcps": {
@@ -28641,11 +28666,19 @@
     "worksOn": "{{name}} üzerinde çalışıyor",
     "linkedBadge": "başka bir çalışma alanından",
     "linksTitle": "Diğer çalışma alanlarındaki bilgisayarlarınız",
-    "linksHint": "Diğer çalışma alanlarınızdan birinde bağladığınız bir bilgisayarı buraya getirin, bu çalışma alanı onu ve durumunu görsün.",
-    "linksBring": "Buraya getir",
-    "linksRemove": "Buradan kaldır",
+    "linksHint": "İzleme yalnızca durumu gösterir. Bilgisayarı ajanlara atamak için bu çalışma alanında erişime izin verin.",
+    "linksBring": "Yalnızca izle",
+    "linksRemove": "İzlemeyi bırak",
     "linksFrom": "{{workspace}} alanından",
     "linksFailed": "Değiştirilemedi. Tekrar deneyin.",
-    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında."
+    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında.",
+    "use": "Ajanlarla kullan",
+    "suggest": "Hesabınızdaki bir bilgisayarı kullanın",
+    "more": "Tüm bilgisayarları gör ({{count}})",
+    "less": "Daha az göster",
+    "connect": "{{name}} bilgisayarını bağla",
+    "authorize": "{{org}} ajanlarının bu bilgisayarı kullanmasına izin verin. {{source}} bağlantısı devam eder.",
+    "open": "{{name}} bilgisayarında DougBot uygulamasını aynı hesapla açın. {{org}} çalışma alanını seçin ve bilgisayarın kullanımına izin verin.",
+    "here": "Bu bilgisayarı kullanıyorum"
   }
 }
