@@ -18200,8 +18200,7 @@ export const enRest = {
       once: "Works once, for 10 minutes",
       onceHint: "The computer that runs it only asks to join. You let it in here.",
       /** Linux and macOS: the link's line also installs the coding CLIs the AI accounts sign in with. */
-      clisHint:
-        "It also installs Claude Code and Codex, if they're missing, so your agents can use your Claude or ChatGPT plan.",
+      clisHint: "It also installs Claude Code and Codex if they're missing.",
       waitingServer: "Waiting for the server…",
       waitingComputer: "Waiting for the computer…",
       expired: "This line expired.",

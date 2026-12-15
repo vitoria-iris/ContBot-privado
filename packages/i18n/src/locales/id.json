@@ -19854,7 +19854,7 @@
       "making": "Membuat barisnya",
       "once": "Berlaku sekali, selama 10 menit",
       "onceHint": "Komputer yang menjalankannya hanya meminta bergabung. Kamu yang mengizinkannya masuk, di sini.",
-      "clisHint": "Ini juga memasang Claude Code dan Codex jika belum ada, agar agen Anda bisa memakai paket Claude atau ChatGPT Anda.",
+      "clisHint": "Ini juga memasang Claude Code dan Codex jika belum ada.",
       "waitingServer": "Menunggu server…",
       "waitingComputer": "Menunggu komputer…",
       "expired": "Baris ini sudah kedaluwarsa.",

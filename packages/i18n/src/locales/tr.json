@@ -20338,7 +20338,7 @@
       "making": "Satır hazırlanıyor",
       "once": "Bir kez, 10 dakika boyunca çalışır",
       "onceHint": "Onu çalıştıran bilgisayar yalnızca katılmak ister. İçeri alan sizsiniz, burada.",
-      "clisHint": "Eksikse Claude Code ve Codex'i de kurar, böylece ajanlarınız Claude veya ChatGPT planınızı kullanabilir.",
+      "clisHint": "Eksikse Claude Code ve Codex'i de kurar.",
       "waitingServer": "Sunucu bekleniyor…",
       "waitingComputer": "Bilgisayar bekleniyor…",
       "expired": "Bu satırın süresi doldu.",

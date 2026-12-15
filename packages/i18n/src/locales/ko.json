@@ -19746,7 +19746,7 @@
       "making": "명령어 만드는 중",
       "once": "한 번만, 10분 동안 작동해요",
       "onceHint": "이 명령을 실행한 컴퓨터는 참여를 요청할 뿐이에요. 들어오게 하는 건 여기서 해요.",
-      "clisHint": "Claude Code와 Codex가 없으면 함께 설치해 에이전트가 Claude 또는 ChatGPT 요금제를 쓸 수 있게 합니다.",
+      "clisHint": "Claude Code와 Codex가 없으면 함께 설치합니다.",
       "waitingServer": "서버를 기다리는 중…",
       "waitingComputer": "컴퓨터를 기다리는 중…",
       "expired": "이 명령어는 만료됐어요.",

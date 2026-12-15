@@ -21058,7 +21058,7 @@
       "making": "Creazione della riga",
       "once": "Funziona una volta, per 10 minuti",
       "onceHint": "Il computer che la esegue chiede solo di entrare. Sei tu a farlo entrare, qui.",
-      "clisHint": "Installa anche Claude Code e Codex, se mancano, così i tuoi agenti possono usare il tuo piano Claude o ChatGPT.",
+      "clisHint": "Installa anche Claude Code e Codex, se mancano.",
       "waitingServer": "In attesa del server…",
       "waitingComputer": "In attesa del computer…",
       "expired": "Questa riga è scaduta.",
