@@ -21746,6 +21746,7 @@
   },
   "usageViews": {
     "signedOut": "Uitgelogd",
+    "unverified": "Niet gecontroleerd",
     "whose": "Van {{name}}",
     "cache": {
       "title": "Promptcache",

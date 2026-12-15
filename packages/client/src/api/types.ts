@@ -10382,6 +10382,8 @@ export interface PlanAccountInfo {
   /** Only for its owner. */
   email: string | null;
   signedOut: boolean;
+  /** Its computer couldn't confirm the sign-in at its last look: shown as "Não verificado". Older servers leave it out. */
+  unverified?: boolean;
   /** Who it thinks for; null for the computer's own sign-in (absent: an older server). */
   serves?: PlanServes | null;
   /** The same seat whoever connected it (opaque): rows with one `seat` are one account. Null: not known. */

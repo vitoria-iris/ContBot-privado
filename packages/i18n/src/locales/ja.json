@@ -20976,6 +20976,7 @@
   },
   "usageViews": {
     "signedOut": "ログアウト済み",
+    "unverified": "未確認",
     "whose": "{{name}}の",
     "cache": {
       "title": "プロンプトキャッシュ",

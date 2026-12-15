@@ -19912,6 +19912,8 @@ export const enRest = {
   },
   usageViews: {
     signedOut: "Signed out",
+    /** Its computer couldn't confirm the sign-in at its last look. */
+    unverified: "Not verified",
     whose: "{{name}}'s",
     /** The month's prompt cache: what the provider read from its cache, over everything sent to the AI. */
     cache: {

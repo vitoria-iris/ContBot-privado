@@ -20968,6 +20968,7 @@
   },
   "usageViews": {
     "signedOut": "로그아웃됨",
+    "unverified": "확인되지 않음",
     "whose": "{{name}}의 계정",
     "cache": {
       "title": "프롬프트 캐시",

@@ -21633,6 +21633,7 @@
   },
   "usageViews": {
     "signedOut": "Abgemeldet",
+    "unverified": "Nicht überprüft",
     "whose": "von {{name}}",
     "cache": {
       "title": "Prompt-Cache",

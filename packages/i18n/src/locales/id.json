@@ -21076,6 +21076,7 @@
   },
   "usageViews": {
     "signedOut": "Sudah keluar",
+    "unverified": "Belum diverifikasi",
     "whose": "Milik {{name}}",
     "cache": {
       "title": "Cache prompt",

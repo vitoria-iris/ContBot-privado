@@ -67,9 +67,11 @@ Two gaps showed up when ContBot's clients connected their plans:
      again). The runner reports it (`RunnerAccountInfo.signedOut`, checked by `parseAccountSignOut`), the server keeps
      it in `machine_accounts.signed_out` (added by `EXTRA_COLUMNS`), and the account reads "Recusada hoje 10:44:
      <reason>. Entre de novo…" in Settings and on the phone's agent screen (`signedOutWhy`). The CLI's words go to the
-     account's owner only; others see the HTTP status. Tokens and keys never refresh: still refused at once.
+     account's owner only, without the provider's JSON (`plainSaid` keeps
+     its `message`, or leaves the HTTP status to speak); others see the HTTP status. Tokens and keys never refresh: still refused at once.
    - **Não verificado.** A look at the sign-in that says nothing for sure (`statusUnknown`, protocol 50) already left
-     the account as it was; its note now opens with "Não verificado".
+     the account as it was; its note now opens with "Não verificado", and the usage list's chip says "Não
+     verificado" in place of the "Saiu da conta" it kept from before (`PlanAccountInfo.unverified`, web and phone).
    - Usage and status probes end Claude Code with SIGTERM and kill it only 10 s later (`endTree`), so a refresh it
      started is saved; killed outright mid-refresh, the folder kept a refresh token the provider had already retired.
    Adapted from agentes.chat (its commit `fa5d135`, in `5ee4b6c`); the interface words are ContBot's.

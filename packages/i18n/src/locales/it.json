@@ -22300,6 +22300,7 @@
   },
   "usageViews": {
     "signedOut": "Disconnesso",
+    "unverified": "Non verificato",
     "whose": "di {{name}}",
     "cache": {
       "title": "Cache dei prompt",

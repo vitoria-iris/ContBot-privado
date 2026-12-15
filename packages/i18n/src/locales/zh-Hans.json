@@ -21090,6 +21090,7 @@
   },
   "usageViews": {
     "signedOut": "已退出登录",
+    "unverified": "未验证",
     "whose": "{{name}} 的",
     "cache": {
       "title": "提示缓存",

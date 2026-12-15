@@ -22893,6 +22893,7 @@
   },
   "usageViews": {
     "signedOut": "Wylogowane",
+    "unverified": "Niezweryfikowane",
     "whose": "Należy do: {{name}}",
     "cache": {
       "title": "Pamięć podręczna promptów",

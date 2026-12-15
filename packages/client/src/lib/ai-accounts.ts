@@ -66,6 +66,25 @@ export const signInOf = (a: Pick<MachineAccount, "status" | "statusKnown">): "ac
  * Entre de novo…"), the CLI's own words as the reason where its owner may read them. Null where the computer or the
  * server didn't say.
  */
+/**
+ * The CLI's words without the markup a person never reads (rule 53 of the UI rules): a provider's error often comes as
+ * JSON ("API Error: 401 {"type":"error","error":{…,"message":"OAuth token has been revoked…"}}"), whose `message` is
+ * the sentence. Words with JSON and no message say nothing a person reads: null, so the HTTP status speaks.
+ */
+export function plainSaid(said: string | null | undefined): string | null {
+  const text = said?.trim();
+  if (!text) return null;
+  if (!text.includes("{")) return text;
+  const messages = [...text.matchAll(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] ?? "");
+  const message = messages.at(-1);
+  if (!message) return null;
+  try {
+    return (JSON.parse(`"${message}"`) as string).trim() || null;
+  } catch {
+    return message.trim() || null;
+  }
+}
+
 export function signedOutWhy(
   t: TFunction,
   locale: string,
@@ -74,7 +93,7 @@ export function signedOutWhy(
 ): string | null {
   const out = a.signedOut;
   if (!out) return null;
-  const said = out.said?.trim().replace(/[.\s]+$/, "");
+  const said = plainSaid(out.said)?.replace(/[.\s]+$/, "");
   const reason =
     said ||
     (out.httpStatus

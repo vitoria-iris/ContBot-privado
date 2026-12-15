@@ -22878,6 +22878,7 @@
   },
   "usageViews": {
     "signedOut": "Выполнен выход",
+    "unverified": "Не проверено",
     "whose": "{{name}}",
     "cache": {
       "title": "Кэш промптов",

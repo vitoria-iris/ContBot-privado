@@ -22212,6 +22212,7 @@
   },
   "usageViews": {
     "signedOut": "Sesión cerrada",
+    "unverified": "Sin verificar",
     "whose": "De {{name}}",
     "cache": {
       "title": "Caché de prompts",

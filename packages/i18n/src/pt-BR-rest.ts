@@ -19787,6 +19787,7 @@ export const ptBRRest = {
   },
   usageViews: {
     signedOut: "Saiu da conta",
+    unverified: "Não verificado",
     whose: "de {{name}}",
     /** The month's prompt cache: what the provider read from its cache, over everything sent to the AI. */
     cache: {

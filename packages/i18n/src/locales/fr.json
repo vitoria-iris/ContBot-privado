@@ -22284,6 +22284,7 @@
   },
   "usageViews": {
     "signedOut": "Déconnecté",
+    "unverified": "Non vérifié",
     "whose": "De {{name}}",
     "cache": {
       "title": "Cache des prompts",

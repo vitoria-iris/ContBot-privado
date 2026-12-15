@@ -21570,6 +21570,7 @@
   },
   "usageViews": {
     "signedOut": "Oturum kapatıldı",
+    "unverified": "Doğrulanmadı",
     "whose": "{{name}} hesabı",
     "cache": {
       "title": "İstem önbelleği",
