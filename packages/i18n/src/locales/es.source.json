@@ -4168,6 +4168,15 @@
   "aiAccounts.page.signedOut": {
     "value": "Signed out. Sign in again so your agents can use it."
   },
+  "aiAccounts.page.signedOutWhy": {
+    "value": "Refused {{when}}: {{reason}}. Sign in again so your agents can use this account."
+  },
+  "aiAccounts.page.refusedReason": {
+    "value": "the provider refused the sign-in"
+  },
+  "aiAccounts.page.refusedReasonHttp": {
+    "value": "the provider refused the sign-in (HTTP {{status}})"
+  },
   "aiAccounts.page.signedOutFor": {
     "value": {
       "one": "{{agents}} is signed out.",
@@ -4178,7 +4187,7 @@
     "value": "The key was refused: replace it with a new one."
   },
   "aiAccounts.page.statusUnknown": {
-    "value": "The computer couldn't confirm the sign-in this time. It checks again on its own."
+    "value": "Not verified: the computer couldn't confirm the sign-in this time. It checks again on its own."
   },
   "aiAccounts.page.identityUnknown": {
     "value": "account not identified"
@@ -52584,6 +52593,9 @@
   },
   "usageViews.signedOut": {
     "value": "Signed out"
+  },
+  "usageViews.unverified": {
+    "value": "Not verified"
   },
   "usageViews.whose": {
     "value": "{{name}}'s"

@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), apps/server/runner/handlers.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import type { Dirent } from "node:fs";
 import { lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -8,6 +12,7 @@ import {
   browserSetupOf,
   type EgressUpstream,
   type FileEntry,
+  isProviderFailureCause,
   isStreamId,
   isT3CodeToolName,
   isTerminalSize,
@@ -27,7 +32,7 @@ import {
 import { redactSecrets } from "@dougbot/adapters/secret-box";
 import { realFoldersFor } from "./access";
 import type { AccountBrains } from "./account-brains";
-import type { AccountFolders, AccountGrant, AccountManager } from "./accounts";
+import type { AccountFolders, AccountGrant, AccountManager, RefusalSeen } from "./accounts";
 import type { AppControl } from "./apps";
 import { type BrainManager, brainKey } from "./brain";
 import { type AntigravityBrainTurnRequest, handleAntigravityBrainTurn } from "./brain-antigravity";
@@ -1661,8 +1666,8 @@ function doBrainSteer(
  */
 function signedOut(
   ctx: HandlerContext,
-  req: { kind?: unknown; account?: unknown },
-  final: { type: string; code?: string } | undefined,
+  req: { op?: unknown; kind?: unknown; account?: unknown },
+  final: { type: string; code?: string; message?: string; cause?: string; httpStatus?: number } | undefined,
 ) {
   const accounts = ctx.accounts;
   if (!accounts || typeof req.account !== "string" || !req.account || final?.type !== "error") return;
@@ -1676,7 +1681,13 @@ function signedOut(
     req.kind === "devin"
       ? req.kind
       : "claude_code";
-  void (final.code === "not_logged_in" ? accounts.refused(kind, req.account) : Promise.resolve())
+  const seen: RefusalSeen = {
+    by: req.op === "task.start" ? "task" : "turn",
+    ...(final.message ? { message: final.message } : {}),
+    ...(isProviderFailureCause(final.cause) ? { cause: final.cause } : {}),
+    ...(final.httpStatus ? { httpStatus: final.httpStatus } : {}),
+  };
+  void (final.code === "not_logged_in" ? accounts.refused(kind, req.account, seen) : Promise.resolve())
     .catch(() => undefined)
     .then(() => {
       accounts.invalidate();

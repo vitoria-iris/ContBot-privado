@@ -120,3 +120,17 @@ test("no hint from the server, no hint; no kinds (an older server), no list", as
   expect(body.querySelector(".plan-kinds__label")).toBeNull();
   cleanup();
 });
+
+test("a signed-out account says so; one its computer couldn't check says it isn't verified, never signed out", async () => {
+  const chips = () => [...document.querySelectorAll(".plan-row .plan-acct__chip")].map((c) => c.textContent);
+  await openUsage(claudeMax({ signedOut: true }));
+  expect(chips()).toEqual(["Max", "Saiu da conta"]);
+  cleanup();
+  await openUsage(claudeMax({ signedOut: true, unverified: true }));
+  expect(chips()).toEqual(["Max", "Não verificado"]);
+  expect(document.querySelector(".plan-acct__chip--out")).toBeNull();
+  cleanup();
+  await openUsage(claudeMax({ plan: null, unverified: true }));
+  expect(chips()).toEqual(["Não verificado"]);
+  cleanup();
+});

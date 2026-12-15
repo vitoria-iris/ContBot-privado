@@ -26,9 +26,11 @@ import {
   ownSignInName,
   ownSignInReady,
   ownSignIns,
+  plainSaid,
   planWordOf,
   removableLogins,
   reusableAccount,
+  signedOutWhy,
   signInOf,
   signInPlan,
   stuckAtLimit,
@@ -790,4 +792,42 @@ describe("the alert at the top names the account", () => {
     );
     expect(aiLimitTitleAccount({ ...alert, email: null })).toBe("Claude · Max");
   });
+});
+
+test("signed out by a refusal the computer saw: when and why, the CLI's words where its owner may read them", () => {
+  const t = ((key: string, o: Record<string, unknown> = {}) =>
+    Object.keys(o).length ? `${key}(${Object.values(o).join(",")})` : key) as unknown as TFunction;
+  const at = "2026-12-04T12:00:00Z";
+  const now = new Date("2026-12-04T12:30:00Z");
+  const said = { at, httpStatus: 401, said: "OAuth token has been revoked." };
+  const why = signedOutWhy(t, "en", { signedOut: said }, now);
+  expect(why).toStartWith("aiAccounts.page.signedOutWhy(format.todayAt(");
+  expect(why).toEndWith(",OAuth token has been revoked)");
+  expect(signedOutWhy(t, "en", { signedOut: { ...said, said: null } }, now)).toEndWith(
+    ",aiAccounts.page.refusedReasonHttp(401))",
+  );
+  expect(signedOutWhy(t, "en", { signedOut: { at, httpStatus: null, said: null } }, now)).toEndWith(
+    ",aiAccounts.page.refusedReason)",
+  );
+  expect(signedOutWhy(t, "en", { signedOut: null })).toBeNull();
+  expect(signedOutWhy(t, "en", {})).toBeNull();
+});
+
+test("the CLI's words reach a person without the provider's JSON: its message, or nothing", () => {
+  expect(plainSaid("OAuth token has been revoked.")).toBe("OAuth token has been revoked.");
+  expect(
+    plainSaid(
+      'API Error: 401 {"type":"error","error":{"type":"authentication_error","message":"OAuth token has been revoked. Please run \\"/login\\"."}}',
+    ),
+  ).toBe('OAuth token has been revoked. Please run "/login".');
+  // Cut at the runner's 300 characters before its message closed: nothing to read, so the HTTP status speaks.
+  expect(plainSaid('API Error: 401 {"type":"error","error":{"type":"authentication_error","mess')).toBeNull();
+  expect(plainSaid("  ")).toBeNull();
+  expect(plainSaid(null)).toBeNull();
+  const t = ((key: string, o: Record<string, unknown> = {}) =>
+    Object.keys(o).length ? `${key}(${Object.values(o).join(",")})` : key) as unknown as TFunction;
+  const signedOut = { at: "2026-12-04T12:00:00Z", httpStatus: 401, said: '401 {"error":{"type":"x"}}' };
+  expect(signedOutWhy(t, "en", { signedOut }, new Date("2026-12-04T12:30:00Z"))).toEndWith(
+    ",aiAccounts.page.refusedReasonHttp(401))",
+  );
 });

@@ -547,6 +547,13 @@ test("an agent with no account where the computer never proved its own sign-in c
   const view = await orgPlanUsage(f.db, f.owner.id, f.org.id);
   expect(view.accounts.map((a) => a.accountId)).toEqual([PESSOAL]);
   expect(view.accounts[0]?.agents.find((a) => a.agentId === atlas.id)?.now).toBe(true);
+  expect(view.accounts[0]?.unverified).toBe(false);
+
+  // Its computer couldn't confirm the sign-in this time: the account says so, its status kept.
+  await f.db.update(schema.machineAccounts).set({ statusUnknown: true }).where(eq(schema.machineAccounts.id, PESSOAL));
+  const unknown = await orgPlanUsage(f.db, f.owner.id, f.org.id);
+  expect(unknown.accounts.find((a) => a.accountId === PESSOAL)).toMatchObject({ unverified: true, signedOut: false });
+  await f.db.update(schema.machineAccounts).set({ statusUnknown: false }).where(eq(schema.machineAccounts.id, PESSOAL));
 
   // Pessoal signed out: nothing stands in, Atlas is on the computer's own sign-in again, as its turns are.
   await f.db.update(schema.machineAccounts).set({ status: "signed_out" }).where(eq(schema.machineAccounts.id, PESSOAL));

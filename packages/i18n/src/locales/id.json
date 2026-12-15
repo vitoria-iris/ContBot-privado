@@ -1585,9 +1585,12 @@
       "noAgent": "Belum ada agen",
       "ownOn": "Masuk di {{computer}} · agennya berpikir dengan akun ini",
       "signedOut": "Sudah keluar. Masuk lagi agar agenmu bisa memakainya.",
+      "signedOutWhy": "Ditolak {{when}}: {{reason}}. Masuk lagi agar agenmu bisa memakai akun ini.",
+      "refusedReason": "penyedia menolak login",
+      "refusedReasonHttp": "penyedia menolak login (HTTP {{status}})",
       "signedOutFor_other": "{{agents}} sudah keluar.",
       "keyRefused": "Kunci ditolak: ganti dengan yang baru.",
-      "statusUnknown": "Komputer tidak bisa memastikan login kali ini. Komputer akan mengeceknya lagi sendiri.",
+      "statusUnknown": "Belum diverifikasi: komputer tidak bisa memastikan login kali ini. Komputer akan mengeceknya lagi sendiri.",
       "identityUnknown": "akun tidak dikenali",
       "rename": "Ganti nama",
       "signInAgain": "Masuk lagi",
@@ -21074,6 +21077,7 @@
   },
   "usageViews": {
     "signedOut": "Sudah keluar",
+    "unverified": "Belum diverifikasi",
     "whose": "Milik {{name}}",
     "cache": {
       "title": "Cache prompt",

@@ -1583,9 +1583,12 @@
       "noAgent": "まだエージェントはいません",
       "ownOn": "{{computer}}でログイン済み · そのエージェントがこれで考えます",
       "signedOut": "ログアウトされています。エージェントが使えるよう、もう一度ログインしてください。",
+      "signedOutWhy": "{{when}}に拒否されました：{{reason}}。エージェントがこのアカウントを使えるよう、もう一度ログインしてください。",
+      "refusedReason": "プロバイダーがログインを拒否しました",
+      "refusedReasonHttp": "プロバイダーがログインを拒否しました（HTTP {{status}}）",
       "signedOutFor_other": "{{agents}}はログアウトされています。",
       "keyRefused": "キーが拒否されました。新しいキーに置き換えてください。",
-      "statusUnknown": "今回はコンピューターがログインを確認できませんでした。自動でもう一度確認します。",
+      "statusUnknown": "未確認：今回はコンピューターがログインを確認できませんでした。自動でもう一度確認します。",
       "identityUnknown": "アカウント不明",
       "rename": "名前を変更",
       "signInAgain": "もう一度ログイン",
@@ -20974,6 +20977,7 @@
   },
   "usageViews": {
     "signedOut": "ログアウト済み",
+    "unverified": "未確認",
     "whose": "{{name}}の",
     "cache": {
       "title": "プロンプトキャッシュ",

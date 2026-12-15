@@ -72,6 +72,17 @@ import "./plan-usage.css";
 const WIDE_SPACE = "\u2002";
 
 /** An account's head: the maker's mark, its name and plan, its maker and whose it is. */
+/**
+ * "Saiu da conta" for a login its computer found signed out, "Não verificado" while its last look confirmed nothing:
+ * the status kept then is the one before, which the chip mustn't state as fact (docs/adr/doug-0175).
+ */
+function OutChip({ account }: { account: Pick<PlanAccountInfo, "signedOut" | "unverified"> }) {
+  const { t } = useTranslation();
+  if (account.unverified) return <span className="plan-acct__chip">{t("usageViews.unverified")}</span>;
+  if (!account.signedOut) return null;
+  return <span className="plan-acct__chip plan-acct__chip--out">{t("usageViews.signedOut")}</span>;
+}
+
 export function AccountHead({ account, extra }: { account: PlanAccountInfo; extra?: string | null }) {
   const { t } = useTranslation();
   const whose = account.email ?? accountOwner(t, account);
@@ -84,9 +95,7 @@ export function AccountHead({ account, extra }: { account: PlanAccountInfo; extr
         <span className="plan-acct__name">
           {accountName(t, account)}
           {account.plan && <span className="plan-acct__chip">{planName(account.plan)}</span>}
-          {account.signedOut && (
-            <span className="plan-acct__chip plan-acct__chip--out">{t("usageViews.signedOut")}</span>
-          )}
+          <OutChip account={account} />
         </span>
       </span>
       <span className="ac-mediarow__body plan-acct__sub">
@@ -226,7 +235,7 @@ function AccountRow({
     ...new Set([who, computer, servesText(t, account), loginsText(t, account)].filter((f): f is string => Boolean(f))),
   ];
   const owner = facts.length > 0;
-  const chips = Boolean(account.plan) || Boolean(account.signedOut);
+  const chips = Boolean(account.plan) || Boolean(account.signedOut) || Boolean(account.unverified);
   return (
     <div className="plan-row" data-open={open || undefined}>
       <button
@@ -251,10 +260,8 @@ function AccountRow({
           {(chips || owner) && (
             <span className="plan-row__facts">
               {account.plan && <span className="plan-acct__chip">{planName(account.plan)}</span>}
-              {account.plan && account.signedOut && WIDE_SPACE}
-              {account.signedOut && (
-                <span className="plan-acct__chip plan-acct__chip--out">{t("usageViews.signedOut")}</span>
-              )}
+              {account.plan && (account.signedOut || account.unverified) && WIDE_SPACE}
+              <OutChip account={account} />
               {chips && owner && WIDE_SPACE}
               {facts.map((f, i) => (
                 <Fragment key={f}>

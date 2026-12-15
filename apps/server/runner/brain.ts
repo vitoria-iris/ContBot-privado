@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), apps/server/runner/brain.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import { createHash } from "node:crypto";
 import type { EventEmitter } from "node:events";
 import {
@@ -54,6 +58,7 @@ import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,
   type AccountGrant,
+  AUTH_TEXT,
   accountEnv,
   accountSettingsEnv,
   accountSignIn,
@@ -299,9 +304,6 @@ export const LIMIT_TEXT =
   /usage limit|hit your (?:[\w-]+ )?limit|limit reached|out of extra usage|spend limit|rate limit/i;
 /** The server throttling everyone, which it says is no plan limit. */
 export const NOT_LIMIT_TEXT = /not your usage limit/i;
-/** Claude Code can't authenticate (not logged in, a revoked token, a bad key). */
-export const AUTH_TEXT =
-  /not logged in|\/login|invalid api key|authentication[_ ]failed|oauth token|(?:invalid|expired|revoked|missing) credentials|credentials (?:are |were |have )?(?:invalid|expired|revoked|missing)/i;
 
 /** The provider's own words that the account or its organization is shut off: never read in the model's prose. */
 const DISABLED_TEXT = /\b(?:organization|account) (?:has been|is|was) (?:disabled|suspended|banned)\b/i;

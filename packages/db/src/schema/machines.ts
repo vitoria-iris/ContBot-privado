@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), packages/db/src/schema/machines.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -37,6 +41,16 @@ export interface MachinePlanUsage {
   answered?: string;
   /** Stuck at its limit: when the server last asked its computer to read it again (`recheckStuckPlans`). */
   checkedAt?: string;
+}
+
+/** `AccountSignOut` in the machine protocol, as `machine_accounts.signed_out` keeps it. */
+export interface MachineAccountSignOut {
+  at: string;
+  by?: "turn" | "task";
+  httpStatus?: number;
+  cause?: string;
+  said?: string;
+  retried: boolean;
 }
 
 /**
@@ -484,6 +498,8 @@ export const machineAccounts = pgTable(
     authMethod: text(),
     /** The runner's last look at its status was inconclusive: `status` is the last conclusive one. */
     statusUnknown: boolean().notNull().default(false),
+    /** Why and when the computer marked it signed out (`AccountSignOut`); null while signed in or not said. */
+    signedOut: jsonb().$type<MachineAccountSignOut>(),
     /** The Claude organization it signed in to, as the CLI reports it (no secret). */
     providerOrgId: text(),
     /** Why its last turn failed (a `ProviderFailureCause`), and when; and when a turn last succeeded. */

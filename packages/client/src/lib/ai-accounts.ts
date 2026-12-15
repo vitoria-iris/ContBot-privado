@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), packages/client/src/lib/ai-accounts.ts, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@dougbot/providers/plans";
 import { planState } from "@dougbot/ui/plan-state";
 import type { TFunction } from "i18next";
@@ -14,7 +18,7 @@ import type {
   PlanUsage,
 } from "../api/types";
 import { ACCOUNT_KINDS } from "./account-kinds";
-import { joinNames } from "./format";
+import { joinNames, whenAt } from "./format";
 import { isPlanId, loginPerAgent, planName } from "./plans";
 import { shownKeys } from "./providers";
 import { isRightHand } from "./right-hand";
@@ -56,6 +60,47 @@ export interface PlanAccount<A extends MachineAccount> {
  */
 export const signInOf = (a: Pick<MachineAccount, "status" | "statusKnown">): "active" | "signed_out" | "unknown" =>
   a.status === "active" ? "active" : a.statusKnown === false ? "unknown" : "signed_out";
+
+/**
+ * When and why the computer marked a login signed out ("Recusada hoje 10:44: o provedor recusou o login (HTTP 401).
+ * Entre de novo…"), the CLI's own words as the reason where its owner may read them. Null where the computer or the
+ * server didn't say.
+ */
+/**
+ * The CLI's words without the markup a person never reads (rule 53 of the UI rules): a provider's error often comes as
+ * JSON ("API Error: 401 {"type":"error","error":{…,"message":"OAuth token has been revoked…"}}"), whose `message` is
+ * the sentence. Words with JSON and no message say nothing a person reads: null, so the HTTP status speaks.
+ */
+export function plainSaid(said: string | null | undefined): string | null {
+  const text = said?.trim();
+  if (!text) return null;
+  if (!text.includes("{")) return text;
+  const messages = [...text.matchAll(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] ?? "");
+  const message = messages.at(-1);
+  if (!message) return null;
+  try {
+    return (JSON.parse(`"${message}"`) as string).trim() || null;
+  } catch {
+    return message.trim() || null;
+  }
+}
+
+export function signedOutWhy(
+  t: TFunction,
+  locale: string,
+  a: Pick<MachineAccount, "signedOut">,
+  now = new Date(),
+): string | null {
+  const out = a.signedOut;
+  if (!out) return null;
+  const said = plainSaid(out.said)?.replace(/[.\s]+$/, "");
+  const reason =
+    said ||
+    (out.httpStatus
+      ? t("aiAccounts.page.refusedReasonHttp", { status: out.httpStatus })
+      : t("aiAccounts.page.refusedReason"));
+  return t("aiAccounts.page.signedOutWhy", { when: whenAt(t, locale, out.at, now), reason });
+}
 
 /**
  * A signed-in login whose plan reads as at its limit now (`planState`): its agents stop on it, so its owner may ask

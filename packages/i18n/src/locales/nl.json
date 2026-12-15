@@ -1658,10 +1658,13 @@
       "noAgent": "Nog geen agent",
       "ownOn": "Ingelogd op {{computer}} · de agents daar denken ermee",
       "signedOut": "Uitgelogd. Log opnieuw in zodat je agents het kunnen gebruiken.",
+      "signedOutWhy": "Geweigerd {{when}}: {{reason}}. Log opnieuw in zodat je agents dit account weer gebruiken.",
+      "refusedReason": "de aanbieder heeft de aanmelding geweigerd",
+      "refusedReasonHttp": "de aanbieder heeft de aanmelding geweigerd (HTTP {{status}})",
       "signedOutFor_one": "{{agents}} is uitgelogd.",
       "signedOutFor_other": "{{agents}} zijn uitgelogd.",
       "keyRefused": "De sleutel is geweigerd: vervang hem door een nieuwe.",
-      "statusUnknown": "De computer kon de login deze keer niet bevestigen. Hij controleert het vanzelf opnieuw.",
+      "statusUnknown": "Niet gecontroleerd: de computer kon de login deze keer niet bevestigen. Hij controleert het vanzelf opnieuw.",
       "identityUnknown": "account niet herkend",
       "rename": "Hernoemen",
       "signInAgain": "Opnieuw inloggen",
@@ -21744,6 +21747,7 @@
   },
   "usageViews": {
     "signedOut": "Uitgelogd",
+    "unverified": "Niet gecontroleerd",
     "whose": "Van {{name}}",
     "cache": {
       "title": "Promptcache",

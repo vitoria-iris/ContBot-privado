@@ -151,9 +151,22 @@ describe("IA e uso: the viewer's own accounts", () => {
   test("a signed-out account its computer couldn't check says so, and still signs in again", async () => {
     await page([{ ...WORK, status: "signed_out" as const, statusKnown: false }]);
     const row = await opened(rows()[0]);
-    expect(row.textContent).toContain("O computador não conseguiu confirmar o login desta vez.");
+    expect(row.textContent).toContain("Não verificado: o computador não conseguiu confirmar o login desta vez.");
     expect(row.textContent).not.toContain("Saiu da conta.");
     expect(within(row).getByRole("button", { name: "Entrar de novo" })).toBeTruthy();
+  });
+
+  test("an account its provider refused says so, with the CLI's words as the reason, and signs in again", async () => {
+    const at = new Date().toISOString();
+    const signedOut = { at, httpStatus: 401, said: "OAuth token has been revoked." };
+    await page([{ ...WORK, status: "signed_out" as const, signedOut }]);
+    const row = await opened(rows()[0]);
+    expect(row.textContent).toContain("Recusada agora: OAuth token has been revoked. Entre de novo");
+    expect(within(row).getByRole("button", { name: "Entrar de novo" })).toBeTruthy();
+    cleanup();
+    // Without the CLI's words (someone else's account, or none said): the provider's HTTP status.
+    await page([{ ...WORK, status: "signed_out" as const, signedOut: { ...signedOut, said: null } }]);
+    expect((await opened(rows()[0])).textContent).toContain("o provedor recusou o login (HTTP 401)");
   });
 
   test("Sign in again: the account's own email goes to Claude's sign-in unseen; another account coming back is said, with Try again only", async () => {
