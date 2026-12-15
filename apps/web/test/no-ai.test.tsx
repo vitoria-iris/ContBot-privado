@@ -167,7 +167,7 @@ describe("no AI connected: above the composer", () => {
     // The plan is for her, on the MacBook he connected.
     const panel = within(first).getByRole("region", { name: "Seu plano do Claude" });
     expect(within(panel).queryByRole("combobox", { name: "Agentes que usam este plano" })).toBeNull();
-    expect(panel.textContent).toContain("A conta que os seus agentes dividem");
+    expect(within(first).getByRole("button", { name: /^Entrar (no|com) Claude/ })).toBeTruthy();
   });
 
   test("a channel with one agent of the person's: Connect for the whole team all the same, its other agents too", async () => {
@@ -767,8 +767,7 @@ describe("the agent's no-AI card", () => {
     await click(within(row).getByRole("button", { name: "Conectar" }), 8);
     const plan = dialog("Conectar uma IA para a Ada") as HTMLElement;
     expect(aiSelect(plan).textContent).toBe("ChatGPT");
-    // Nothing of that computer's to share: ChatGPT's own sign-in, from here.
-    expect(within(plan).queryByRole("button", { name: /^A conta que os seus agentes dividem/ })).toBeNull();
+    // Straight to the sign-in, from here.
     expect(within(plan).getByRole("button", { name: "Entrar com ChatGPT" })).toBeTruthy();
   });
 

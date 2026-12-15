@@ -8403,7 +8403,6 @@
       "asleep_other": "AI가 없는 에이전트 {{count}}개",
       "asleepSome": "에이전트 {{total}}개 중 {{n}}개 AI 없음",
       "choose": "선택",
-      "perAgent": "에이전트마다 로그인",
       "pickTitle": "대상 에이전트 선택",
       "marked": "{{total}}개 중 {{n}}개 선택됨.",
       "useThese_other": "이 {{count}}개에 사용",
@@ -8530,12 +8529,8 @@
     },
     "theComputer": "컴퓨터",
     "own": {
-      "shared": "에이전트가 함께 쓰는 계정",
-      "sharedLower": "에이전트가 함께 쓰는 계정",
       "free": "OpenCode 무료 모델",
-      "freeLower": "OpenCode 무료 모델",
-      "one": "{{name}} 전용 계정",
-      "each": "각 에이전트 전용 계정"
+      "freeLower": "OpenCode 무료 모델"
     },
     "popup": {
       "title": "{{name}} 연결 중",
@@ -8560,13 +8555,13 @@
     "for": "대상",
     "all": "모든 에이전트",
     "agentAria": "이 요금제를 쓰는 에이전트",
-    "each": "같은 계정으로 에이전트마다 한 번씩 로그인해요.",
     "eachHint": "에이전트마다 자기 로그인을 따로 유지해요. 모두 요금제 한도를 함께 써요.",
     "once": "모두 한 번만 로그인해요.",
     "onceHint": "모두 요금제 한도를 함께 써요.",
     "use": "{{label}} 사용",
     "signAgain": "{{plan}}에 다시 로그인",
     "another": "다른 계정",
+    "reach": "새 계정은 workspace의 모든 사람이 쓸 수 있어요. “{{control}}”에서 바꿀 수 있어요.",
     "reuse": {
       "active": "여기에 이미 {{label}}이(가) 있어요. 그 계정에 다시 로그인하거나 다른 계정을 쓰세요.",
       "signedOut": "여기서 {{label}}이(가) 로그아웃됐어요. 다시 로그인하면 에이전트가 계속 써요."
@@ -21044,7 +21039,6 @@
       "sentence_female": "{{month}}에 {{name}}이(가) 토큰 {{tokens}}개를 사용했어요: {{parts}}.",
       "accountPart": "{{account}} 계정 {{percent}}",
       "computerPart": "{{computer}}의 자체 계정 {{percent}}",
-      "sharedPart": "에이전트들이 공유하는 계정 {{percent}}",
       "removedPart": "삭제된 계정 {{percent}}",
       "oldPart": "계정 도입 이전 {{brand}} {{percent}}",
       "apiPart": "API {{percent}}",

@@ -900,7 +900,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor, Devin ve OpenCode",
         blocks: [
-          "Her ajanın bilgisayarda kendi kullanıcısı olarak çalıştığı yerde, örneğin [çalışma alanının bilgisayarında](/help/workspace-computer), Cursor, Devin ve OpenCode her ajan için ayrı giriş ister. Hesap da plan da aynıdır, her ajan için yeniden giriş yapılır ve planın limitlerini paylaşırlar. **Ekip için bir yapay zeka bağlayın** bu planları **Her ajan için ayrı giriş** ile işaretler ve her ajanın girişinde sırayla size yol gösterir.",
+          "Her ajanın bilgisayarda kendi kullanıcısı olarak çalıştığı yerde, örneğin [çalışma alanının bilgisayarında](/help/workspace-computer), Cursor, Devin ve OpenCode her ajan için ayrı giriş ister. Hesap da plan da aynıdır, her ajan için yeniden giriş yapılır ve planın limitlerini paylaşırlar. **Ekip için bir yapay zeka bağlayın** her ajanın girişinde sırayla size yol gösterir.",
           "Ajanların sizin kullanıcınızla çalıştığı bir bilgisayarda, örneğin kendi bilgisayarınızdaki uygulamada, bunlarda da tek giriş hepsi için düşünür.",
         ],
       },

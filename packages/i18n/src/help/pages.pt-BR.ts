@@ -893,7 +893,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "per-agent",
         heading: "Cursor, Devin e OpenCode",
         blocks: [
-          "Onde cada agente trabalha como um usuário próprio do computador, como no [computador do workspace](/help/workspace-computer), Cursor, Devin e OpenCode pedem um login por agente. É a mesma conta e o mesmo plano, com login feito de novo para cada agente, e eles dividem os limites dele. **Conectar uma IA para o time** marca esses planos com **Um login por agente** e conduz o login de cada agente, um de cada vez.",
+          "Onde cada agente trabalha como um usuário próprio do computador, como no [computador do workspace](/help/workspace-computer), Cursor, Devin e OpenCode pedem um login por agente. É a mesma conta e o mesmo plano, com login feito de novo para cada agente, e eles dividem os limites dele. **Conectar uma IA para o time** conduz o login de cada agente, um de cada vez.",
           "Num computador onde os agentes trabalham como você, como o app no seu próprio computador, um login desses também pensa por todos eles.",
         ],
       },

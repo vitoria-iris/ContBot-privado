@@ -119,15 +119,15 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
 
   test("the cell names the account when the computer has more than one; the effort and the account each save on their own screen", async () => {
     const { state } = await onMac();
-    // The computer's own sign-in by the name the Connect cards give it, never the computer's.
+    // The computer's own sign-in said by where it is, as its plan is named already, never the computer's name.
     expect(brainCell()).toEqual({
       label: "Pensa com Claude",
       value: "Sonnet 5.5 · esforço médio",
-      sub: "A conta que os seus agentes dividem",
+      sub: "Conta deste computador",
     });
     expect(sentence().textContent).not.toContain("Conta deste MacBook");
     const d = await brainDialog();
-    expect(brainRows(d).map((r) => [r.title, r.still])).toEqual([["A conta que os seus agentes dividem", true]]);
+    expect(brainRows(d).map((r) => [r.title, r.still])).toEqual([["Claude", true]]);
     // Effort, under "Mais opções": the pixel ramp, a slider (Médio → Alto with the arrow key).
     await toScreen(d, "Mais opções");
     await toScreen(d, "Esforço");
@@ -143,7 +143,7 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     expect(brainScreen(d)).toBe("Quem pensa pela Ada");
     await toScreen(d, "Trocar de conta");
     expect(brainRows(d).map((r) => [r.group, r.title, r.lines])).toEqual([
-      ["Em uso", "A conta que os seus agentes dividem", []],
+      ["Em uso", "Claude", ["Conta deste computador"]],
       // Grouped by AI, the workspace's keys last.
       ["Claude", "Trabalho · Team", ["walt@acme.com"]],
       ["Chaves de API", "Chave padrão do workspace", ["Claude · termina em 7f2a"]],
@@ -215,9 +215,9 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     await toScreen(d, "Trocar de conta");
     await click(within(d).getByRole("button", { name: /^Ver as/ }));
     const rows = brainRows(d);
-    // The computer's own sign-in says its plan under its name, as "Seus planos" titles it; Ana's other account,
+    // The computer's own sign-in goes by its name and plan, as "Seus planos" titles it; Ana's other account,
     // thinking for nobody here, isn't Ada's to pick.
-    expect(rows.find((r) => r.title === "A conta que os seus agentes dividem")?.lines).toEqual(["Claude · Max"]);
+    expect(rows.find((r) => r.title === "Claude · Max")?.lines).toEqual(["Conta deste computador"]);
     expect(rows.find((r) => r.title === "Pessoal · Max")?.lines).toEqual(["walt@pessoal.com · Também usada por Theo"]);
     expect(rows.map((r) => r.title)).not.toContain("Claude Team 3");
     await pickRow(d, "Pessoal");
@@ -500,16 +500,16 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     expect(brainScreen(d)).toBe("Pronto");
   });
 
-  test("the computer's own sign-in, chosen again, is the account the agents share, as the Connect cards name it", async () => {
+  test("the computer's own sign-in, chosen again, is said by its name and plan", async () => {
     const { state } = await onMac({ account: "acct_work" }, { claude_code: { plan: "max" } });
     const d = await brainDialog();
     await toScreen(d, "Trocar de conta");
     await pickRow(d, (r) => r.mark === "claude" && r.group !== "Em uso");
-    expect(mainButton(d)?.textContent).toBe("Trocar para A conta que os seus agentes dividem");
+    expect(mainButton(d)?.textContent).toBe("Trocar para Claude · Max");
     await click(mainButton(d) as HTMLElement);
     await settle(6);
     expect(brainCalls(state).at(-1)).toEqual({ brain: "claude_code", account: null });
-    expect(d.textContent).toContain("A Ada agora pensa com A conta que os seus agentes dividem.");
+    expect(d.textContent).toContain("A Ada agora pensa com Claude · Max.");
   });
 
   test("the computer's own sign-in is offered only once its runner says it's signed in there", async () => {
@@ -523,7 +523,7 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     d = await brainDialog();
     await toScreen(d, "Trocar de conta");
     expect(others(d).map((r) => [r.title, r.lines])).toEqual([
-      ["A conta que os seus agentes dividem", ["Claude · Max"]],
+      ["Claude · Max", ["Conta deste computador"]],
       ["Chave padrão do workspace", ["Claude · termina em 7f2a"]],
     ]);
   });
@@ -578,12 +578,12 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
     const { state } = await onMac({ brain: "model", effectiveModel: null, accounts: [plus] }, { codex: { usage } });
     let d = await brainDialog();
     await toScreen(d, "Trocar de conta");
-    // Codex's own sign-in is reported on the MacBook its owner connected: the account the agents share. Claude Code's
+    // Codex's own sign-in is reported on the MacBook its owner connected: ChatGPT, by its name. Claude Code's
     // isn't, and nothing of Claude's is there: no row of Claude's.
     const openai = brainRows(d).filter((r) => r.mark === "openai");
-    expect(openai.map((r) => r.title).sort()).toEqual(["A conta que os seus agentes dividem", "Pessoal · Plus"]);
+    expect(openai.map((r) => r.title).sort()).toEqual(["ChatGPT", "Pessoal · Plus"]);
     expect(brainRows(d).some((r) => r.mark === "claude" && r.group !== "Em uso")).toBe(false);
-    await pickRow(d, (r) => r.mark === "openai" && r.title === "A conta que os seus agentes dividem");
+    await pickRow(d, (r) => r.mark === "openai" && r.title === "ChatGPT");
     await click(mainButton(d) as HTMLElement);
     await settle(6);
     // From the API another plan starts on its own default model.

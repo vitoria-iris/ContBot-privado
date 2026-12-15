@@ -108,6 +108,9 @@ test("Doug takes a Claude plan signed in as an account, never a computer's own s
   // Before a plan: the computer it would sign one in on, the caller's.
   const before = await getAgentBrain(deps, fx.owner.id, fx.org.id, id);
   expect(before).toMatchObject({ brain: "model", computer: { machineId }, canUsePlans: true });
+  // The computer's own sign-in is refused above, so it is never said to be a choice: the apps once offered it
+  // for the right hand, and it failed there (ADR 0059, amended 2026-12-15).
+  expect(before.ownSignIn).toBe(false);
   const view = await setAgentBrain(deps, fx.owner.id, fx.org.id, id, { brain: "claude_code", account: ANAS });
   expect(view).toMatchObject({ brain: "claude_code", account: ANAS, computer: { machineId }, onlyOwner: true });
   expect(await lodi()).toMatchObject({

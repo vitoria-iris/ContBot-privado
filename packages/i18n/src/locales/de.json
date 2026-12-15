@@ -8791,7 +8791,6 @@
       "asleep_other": "{{count}} Agenten ohne KI",
       "asleepSome": "{{n}} von {{total}} Agenten ohne KI",
       "choose": "Auswählen",
-      "perAgent": "Eine Anmeldung pro Agent",
       "pickTitle": "Für welche Agenten",
       "marked": "{{n}} von {{total}} ausgewählt.",
       "useThese_one": "Diesen Agenten nutzen",
@@ -8921,12 +8920,8 @@
     },
     "theComputer": "Computer",
     "own": {
-      "shared": "Das Konto, das deine Agenten teilen",
-      "sharedLower": "das Konto, das deine Agenten teilen",
       "free": "Die kostenlosen Modelle von OpenCode",
-      "freeLower": "die kostenlosen Modelle von OpenCode",
-      "one": "Ein Konto nur für {{name}}",
-      "each": "Ein eigenes Konto für jeden"
+      "freeLower": "die kostenlosen Modelle von OpenCode"
     },
     "popup": {
       "title": "{{name}} wird verbunden",
@@ -8951,13 +8946,13 @@
     "for": "Für",
     "all": "Alle Agenten",
     "agentAria": "Agenten, die dieses Abo nutzen",
-    "each": "Eine Anmeldung pro Agent, mit demselben Konto.",
     "eachHint": "Jeder Agent behält seine eigene Anmeldung. Alle teilen sich die Limits deines Abos.",
     "once": "Eine Anmeldung für alle.",
     "onceHint": "Alle teilen sich die Limits deines Abos.",
     "use": "{{label}} nutzen",
     "signAgain": "Erneut bei {{plan}} anmelden",
     "another": "Anderes Konto",
+    "reach": "Alle im Workspace können ein neues Konto nutzen. Das lässt sich unter „{{control}}“ ändern.",
     "reuse": {
       "active": "Du hast {{label}} hier schon. Melde dich erneut an oder nimm ein anderes Konto.",
       "signedOut": "{{label}} ist hier abgemeldet. Melde dich erneut an, und seine Agenten behalten es."
@@ -21711,7 +21706,6 @@
       "sentence_female": "Im {{month}} hat {{name}} {{tokens}} Tokens verbraucht: {{parts}}.",
       "accountPart": "{{percent}} über das Konto {{account}}",
       "computerPart": "{{percent}} über das eigene Konto von {{computer}}",
-      "sharedPart": "{{percent}} über das Konto, das deine Agenten teilen",
       "removedPart": "{{percent}} über ein entferntes Konto",
       "oldPart": "{{percent}} über {{brand}}, aus der Zeit vor den Konten",
       "apiPart": "{{percent}} über die API",

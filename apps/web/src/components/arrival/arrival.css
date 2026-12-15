@@ -497,10 +497,6 @@
   margin-inline-start: auto;
   font-size: 13.5px;
 }
-/* A plan that asks for one login per agent there: said at its card's end, quietly. */
-.arrival-opts__tag--quiet {
-  color: var(--ink-muted);
-}
 /* Whom of them: one row each, a long name whole (it wraps, never cut; ADR 0160 addendum) with the box and the face on
    its first line, the list scrolling inside the dialog and fading at its foot, as every account's does. */
 .arrival-picks {

@@ -16,6 +16,7 @@ export {
   notSharedText,
   noWindowsText,
   ownPlanLines,
+  ownSignInPlace,
   partedUsage,
   planMeterText,
   servesTerms,

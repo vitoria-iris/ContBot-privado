@@ -554,9 +554,9 @@ describe("Configurações do workspace", () => {
     // The plan accounts, each a row that opens to its windows with every agent's part, then the API per agent
     // (ADR 0063).
     const plans = screen().getByRole("region", { name: "Contas" });
-    const head = within(plans).getByRole("button", { name: /^A conta que os seus agentes dividem/ });
+    const head = within(plans).getByRole("button", { name: /^Claude/ });
     // Closed: its name, plan and owner, and one meter, the fullest window. One computer: it isn't named.
-    expect(head.textContent).toBe("A conta que os seus agentes dividem\u2002Max\u2002de Walter5h 62% usado");
+    expect(head.textContent).toBe("Claude\u2002Max\u2002Conta deste computador · Só você usa5h 62% usado");
     expect(head.getAttribute("aria-expanded")).toBe("false");
     expect(within(plans).getAllByRole("meter")).toHaveLength(1);
     expect(plans.textContent).not.toContain("MacBook");
@@ -773,7 +773,7 @@ describe("a plan account's agents (IA e uso › Contas)", () => {
     await renderApp(`/org/${ORG_ID}/settings/usage`, { api: crowded() });
     await settle(5);
     const plans = screen().getByRole("region", { name: "Contas" });
-    await click(within(plans).getByRole("button", { name: /^A conta que os seus agentes dividem/ }));
+    await click(within(plans).getByRole("button", { name: /^Claude/ }));
     const week = within(plans).getByRole("meter", { name: "Semana" });
     const segs = [...week.querySelectorAll<HTMLElement>(".ac-meter__seg")];
     // Colours only for the agents the list shows: the folded ones stay the plain use under them.

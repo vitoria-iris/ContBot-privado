@@ -37,10 +37,9 @@ import {
   planOfAccount,
   planTitle,
   signsInOnce,
-  signsInPerAgent,
 } from "@dougbot/client/lib/no-ai";
 import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { isPlanId, planOf } from "@dougbot/client/lib/plans";
+import { planOf } from "@dougbot/client/lib/plans";
 import { keyThinks, providerGuess, providerLabel } from "@dougbot/client/lib/providers";
 import {
   isRightHand,
@@ -857,10 +856,6 @@ export function ConnectAiDialog({
       cast.find((a) => isRightHand(a)),
     );
     const mark = chosen ? choice : account ? planOfAccount(account) : undefined;
-    // A plan that will ask for one login per agent on their computer says so on its card (ADR 0059 §2).
-    const computer = accounts.data?.computers.find((m) => m.machineId === machineOf(planAgents[0]?.id ?? ""));
-    const perAgent = (c: PlanChoice) =>
-      planAgents.length >= 2 && !isPlanId(c) && signsInPerAgent(c) && !signsInOnce(c, computer);
     const applyPick = () => {
       const kept = teamIds.filter((id) => pickDraft.includes(id));
       // The right hand alone is one agent alone: its own Connect, as anywhere else.
@@ -1092,7 +1087,7 @@ export function ConnectAiDialog({
                 )}
               </>
             ) : (
-              <ConnectChoices mayAddKey={mayAddKey} dims={dims} perAgent={perAgent} onPick={(next) => pick(next)} />
+              <ConnectChoices mayAddKey={mayAddKey} dims={dims} onPick={(next) => pick(next)} />
             )}
           </div>
         )}

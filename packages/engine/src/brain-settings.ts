@@ -778,7 +778,8 @@ function view(
     canUsePlans: agent.ownerUserId === userId,
     // Every plan that serves the workspace is listed for whoever chooses (ADR 0059 §3): no permission lends one.
     canUseOthersPlans: true,
-    ownSignIn: Boolean(machine?.pairedByUserId) && machine?.pairedByUserId === agent.ownerUserId,
+    // Never the right hand's: it thinks only with an account (`brain.right_hand_account`), so it isn't offered one.
+    ownSignIn: !isRightHand(agent) && Boolean(machine?.pairedByUserId) && machine?.pairedByUserId === agent.ownerUserId,
     ownUsage: machine?.executors?.ownUsage ?? {},
     autonomy: agentMissionApproval(agent),
     routineBrain: routineBrainOf(agent.routineBrain),

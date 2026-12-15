@@ -460,6 +460,86 @@ describe("IA e uso: a plan with a login per agent", () => {
     ]);
   });
 
+  const OTHER_MAC: AiComputer = { ...MAC, machineId: "machine_2", name: "Mac mini" };
+  const CLAUDE = (id: string, over: Partial<Row> = {}): Row => ({
+    ...base,
+    id,
+    label: `Claude ${id}`,
+    email: `${id}@acme.com`,
+    plan: "max",
+    usedBy: [],
+    movable: true,
+    accountRole: "queue",
+    useOrder: null,
+    ...over,
+  });
+  /** The rows that say their place in the queue: they come first, before the computer's own sign-in. */
+  const queued = () =>
+    ([...document.querySelectorAll(".plan-row")] as HTMLElement[]).filter((r) =>
+      r.querySelector(".plan-row__head .slots-badge"),
+    );
+  const names = () => queued().map((r) => r.querySelector(".plan-row__title")?.textContent?.trim());
+
+  test("each account once, with one connect button: its place in the queue, its rules and its actions on its row", async () => {
+    const { state } = await page([
+      CLAUDE("parada", { accountRole: "paused" }),
+      CLAUDE("b", { useOrder: 2, policy: { maxWindowPercent: 70 } }),
+      CLAUDE("a", { useOrder: 1 }),
+    ]);
+    expect(screen().queryByText("Suas contas e fila de reserva")).toBeNull();
+    expect(screen().getAllByRole("button", { name: /^Conectar (uma IA|conta)$/ })).toHaveLength(1);
+    // The queue's order, the one it leaves out after it, and each says where it stands while closed.
+    expect(names()).toEqual(["Claude a", "Claude b", "Claude parada"]);
+    expect(queued().map((r) => r.querySelector(".plan-row__head .slots-badge")?.textContent)).toEqual([
+      "Conta #1 · Titular",
+      "Reserva #1",
+      "Pausada",
+    ]);
+    const b = await opened(queued()[1]);
+    expect(b.textContent).toContain("teto 70%");
+    for (const name of ["Renomear", "Desconectar", "Regras"])
+      expect(within(b).getAllByRole("button", { name })).toHaveLength(1);
+    await click(within(b).getByRole("button", { name: "Subir Claude b" }));
+    expect(state.calls.find((c) => c.method === "machines.setStandInOrder")?.args[1]).toEqual(["b", "a"]);
+    await click(within(b).getByRole("button", { name: "Regras" }));
+    await click(within(within(b).getByTestId("slot-inspector-b")).getByRole("button", { name: "50%" }));
+    expect(state.calls.find((c) => c.method === "machines.setAccountPolicy")?.args[1]).toBe("b");
+  });
+
+  test("an account of several logins keeps each login's place and rules, under its one row", async () => {
+    await page(LOGINS.map((l, i) => ({ ...l, movable: true, accountRole: "queue" as const, useOrder: i + 1 })));
+    expect(queued()).toHaveLength(1);
+    const row = await opened(queued()[0]);
+    expect(row.querySelector(".plan-row__head .slots-badge")?.textContent).toBe("Conta #1 · Titular");
+    expect([...row.querySelectorAll(".plan-serves .slots-badge")].map((x) => x.textContent)).toEqual([
+      "Conta #1 · Titular",
+      "Reserva #1",
+      "Reserva #2",
+    ]);
+    expect(within(row).getAllByRole("button", { name: "Regras" })).toHaveLength(3);
+  });
+
+  test("accounts on two computers: one list, narrowed to a computer", async () => {
+    await page(
+      [CLAUDE("a", { useOrder: 1 }), CLAUDE("b", { useOrder: 2, machineId: "machine_2", computer: "Mac mini" })],
+      "owner",
+      [MAC, OTHER_MAC],
+    );
+    const filter = screen().getByRole("combobox", { name: "Computador" });
+    await act(async () => fireEvent.keyDown(filter, { key: "Enter" }));
+    await settle(3);
+    const mini = screen().getByRole("option", { name: "Mac mini" });
+    await act(async () => {
+      mini.focus();
+      fireEvent.keyDown(mini, { key: "Enter" });
+    });
+    await settle(3);
+    const left = [...document.querySelectorAll(".plan-row")];
+    expect(left).toHaveLength(1);
+    // Its number is the queue's, not the filtered list's.
+    expect(left[0]?.querySelector(".slots-badge")?.textContent).toBe("Reserva #1");
+  });
+
   test("two accounts with the same name stay two rows: a name is anyone's to repeat", async () => {
     const other = glm("acct_bo", "Bo", { keyHint: "9z9z" });
     const { state } = await page([...LOGINS, other]);

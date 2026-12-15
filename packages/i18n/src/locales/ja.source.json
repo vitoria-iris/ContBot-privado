@@ -21622,9 +21622,6 @@
   "connectAi.team.choose": {
     "value": "Choose"
   },
-  "connectAi.team.perAgent": {
-    "value": "One sign-in per agent"
-  },
   "connectAi.team.pickTitle": {
     "value": "For which agents"
   },
@@ -21895,23 +21892,11 @@
   "connectAi.theComputer": {
     "value": "the computer"
   },
-  "connectAi.own.shared": {
-    "value": "The account your agents share"
-  },
-  "connectAi.own.sharedLower": {
-    "value": "the account your agents share"
-  },
   "connectAi.own.free": {
     "value": "OpenCode's free models"
   },
   "connectAi.own.freeLower": {
     "value": "OpenCode's free models"
-  },
-  "connectAi.own.one": {
-    "value": "An account just for {{name}}"
-  },
-  "connectAi.own.each": {
-    "value": "An account just for them"
   },
   "connectAi.popup.title": {
     "value": "Connecting {{name}}"
@@ -21958,9 +21943,6 @@
   "connectAi.agentAria": {
     "value": "Agents that use this plan"
   },
-  "connectAi.each": {
-    "value": "One sign-in per agent, with the same account."
-  },
   "connectAi.eachHint": {
     "value": "Each agent keeps its own sign-in. They all share your plan's limits."
   },
@@ -21978,6 +21960,9 @@
   },
   "connectAi.another": {
     "value": "Another account"
+  },
+  "connectAi.reach": {
+    "value": "Everyone in the workspace can use a new account. You can change that under “{{control}}”."
   },
   "connectAi.reuse.active": {
     "value": "You already have {{label}} here. Sign in to it again, or use another account."
@@ -52800,9 +52785,6 @@
   },
   "usageViews.agent.computerPart": {
     "value": "{{percent}} on {{computer}}'s own account"
-  },
-  "usageViews.agent.sharedPart": {
-    "value": "{{percent}} on the account your agents share"
   },
   "usageViews.agent.removedPart": {
     "value": "{{percent}} on a removed account"

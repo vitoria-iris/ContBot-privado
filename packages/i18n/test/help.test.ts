@@ -284,7 +284,6 @@ describe("help pages in every language", () => {
     const keys = [
       "aiAccounts.page.connect",
       "connectAi.team.title",
-      "connectAi.team.perAgent",
       "agentPage.work.cell.brain",
       "agentPage.work.brain.v2.everyone",
       "aiAccounts.page.signInAgain",

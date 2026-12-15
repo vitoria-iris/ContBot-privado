@@ -9509,7 +9509,6 @@
       "asleep_other": "{{count}} agenta bez AI",
       "asleepSome": "{{n}} z {{total}} agentów bez AI",
       "choose": "Wybierz",
-      "perAgent": "Osobne logowanie dla każdego agenta",
       "pickTitle": "Dla których agentów",
       "marked": "Zaznaczono {{n}} z {{total}}.",
       "useThese_one": "Użyj tego agenta",
@@ -9643,12 +9642,8 @@
     },
     "theComputer": "komputer",
     "own": {
-      "shared": "Konto wspólne dla twoich agentów",
-      "sharedLower": "konto wspólne dla twoich agentów",
       "free": "Darmowe modele OpenCode",
-      "freeLower": "darmowe modele OpenCode",
-      "one": "Konto tylko dla: {{name}}",
-      "each": "Osobne konto dla każdego"
+      "freeLower": "darmowe modele OpenCode"
     },
     "popup": {
       "title": "Łączenie z {{name}}",
@@ -9673,13 +9668,13 @@
     "for": "Dla",
     "all": "Wszyscy agenci",
     "agentAria": "Agenci, którzy używają tego planu",
-    "each": "Osobne logowanie dla każdego agenta, na to samo konto.",
     "eachHint": "Każdy agent ma własne logowanie. Wszyscy dzielą limity twojego planu.",
     "once": "Jedno logowanie dla wszystkich.",
     "onceHint": "Wszyscy dzielą limity twojego planu.",
     "use": "Użyj {{label}}",
     "signAgain": "Zaloguj się ponownie do {{plan}}",
     "another": "Inne konto",
+    "reach": "Z nowego konta może korzystać cały workspace. Możesz to zmienić w „{{control}}”.",
     "reuse": {
       "active": "Masz już tu {{label}}. Zaloguj się na nie ponownie albo użyj innego konta.",
       "signedOut": "{{label}} jest tu wylogowane. Zaloguj się ponownie, a jego agenci dalej z niego korzystają."
@@ -22972,7 +22967,6 @@
       "sentence": "Zużycie {{name}} w okresie {{month}}: {{tokens}} tokenów, w tym {{parts}}.",
       "accountPart": "{{percent}} na koncie {{account}}",
       "computerPart": "{{percent}} na własnym koncie komputera {{computer}}",
-      "sharedPart": "{{percent}} na koncie wspólnym dla twoich agentów",
       "removedPart": "{{percent}} na usuniętym koncie",
       "oldPart": "{{percent}} na {{brand}}, sprzed kont",
       "apiPart": "{{percent}} przez API",

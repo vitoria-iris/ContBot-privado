@@ -12,14 +12,7 @@ import {
   useMachines,
   useModels,
 } from "@dougbot/client";
-import {
-  accountTitle,
-  type ExistingAi,
-  groupPlans,
-  listsExisting,
-  planWordOf,
-  signInPlan,
-} from "@dougbot/client/lib/ai-accounts";
+import { accountTitle, type ExistingAi, groupPlans, listsExisting, signInPlan } from "@dougbot/client/lib/ai-accounts";
 import { computerEdition, computerName, managedNamed, setupView } from "@dougbot/client/lib/computer";
 import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
 import { errorText, holdText, keyRefusal } from "@dougbot/client/lib/errors";
@@ -1138,7 +1131,8 @@ function PlanSteps({
       setSaving(false);
     }
   };
-  const saveOwn = async () => {
+  // OpenCode's free models: no sign-in, so no account (ADR 0132 §6).
+  const pickFree = async () => {
     try {
       qc.setQueryData(
         keys.agentBrain(orgId, agentId),
@@ -1194,9 +1188,9 @@ function PlanSteps({
   const steps = ready || gate.state === "preparing" || (gate.state === "offline" && signingIn);
   // The sign-in asked for: a row's, or one more login of the account with `email`; never the agent's own then.
   const hint: Pick<ExistingSignIn, "again" | "email"> | undefined = login ?? (email ? { email } : undefined);
-  const ownable = ready && !hint && ownSignInFor(choice, view, gates.row);
-  // The shared sign-in's plan, where the computer says it ("Claude Max").
-  const ownPlan = planWordOf(gates.row?.own?.[kind]?.plan ?? null);
+  // One way to connect, whoever it is for: signing in (ADR 0059, amended 2026-12-15). The computer's own sign-in is no
+  // choice here; OpenCode's free models are, as they need no sign-in at all.
+  const free = ready && !hint && kind === "opencode" && ownSignInFor(choice, view, gates.row);
   const current = view?.accounts.find(
     (a) => a.id === view.account && a.kind === kind && providerFitsChoice(a.provider, choice, coding),
   );
@@ -1218,7 +1212,7 @@ function PlanSteps({
           ),
         ).flatMap((g) => g.logins.slice(0, 1))
       : [];
-  const choosing = ownable || existing.length > 0;
+  const choosing = free || existing.length > 0;
   return (
     <View style={styles.gap}>
       {wait}
@@ -1234,13 +1228,7 @@ function PlanSteps({
       ) : null}
       {choosing ? (
         <GroupedList>
-          {ownable ? (
-            <GroupedRow
-              label={kind === "opencode" ? t("connectAi.own.free") : t("connectAi.own.shared")}
-              {...(ownPlan ? { sub: `${planLabel(t, choice)} ${ownPlan}` } : {})}
-              onPress={() => void saveOwn()}
-            />
-          ) : null}
+          {free ? <GroupedRow label={t("connectAi.own.free")} onPress={() => void pickFree()} /> : null}
           {existing.map((a) => (
             <GroupedRow
               key={a.id}
@@ -1251,11 +1239,7 @@ function PlanSteps({
               onPress={() => void assign(a)}
             />
           ))}
-          <GroupedRow
-            label={ownable ? t("connectAi.own.one", agentGrammar(agentName)) : t("connectAi.another")}
-            checked={other}
-            onPress={() => setOther(true)}
-          />
+          <GroupedRow label={t("connectAi.another")} checked={other} onPress={() => setOther(true)} />
         </GroupedList>
       ) : null}
       {steps && (!choosing || other) ? (
@@ -1272,7 +1256,7 @@ function PlanSteps({
           fresh={existing.length > 0 && other}
           again={hint ? hint.again : signedOut?.id}
           email={hint ? hint.email : signedOut?.email}
-          local={view?.ownSignIn}
+          local={gates.row?.mine}
           ready={ready}
           loading={gates.catching}
           onAdded={(a) => void assign(a)}
@@ -1280,7 +1264,7 @@ function PlanSteps({
           onSigningIn={setSigningIn}
         />
       ) : null}
-      {steps || ownable ? repliesRow : null}
+      {steps ? repliesRow : null}
     </View>
   );
 }

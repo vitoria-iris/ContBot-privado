@@ -1,10 +1,11 @@
 import type { AiAccounts, PlanAccountInfo, PlanAccountUsage, PlanServes, PlanUseKind } from "@dougbot/client";
 import { keys, useAiAccounts, useApi, useModels, usePlanUsage } from "@dougbot/client";
 import { breakableEmail, removableLogins } from "@dougbot/client/lib/ai-accounts";
+import type { SlottedAccount } from "@dougbot/client/lib/ai-cockpit";
 import { computerNameOf } from "@dougbot/client/lib/computer";
 import { errorText } from "@dougbot/client/lib/errors";
 import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@dougbot/client/lib/format";
-import { accountKinds, kindFacts } from "@dougbot/client/lib/plan-usage";
+import { accountKinds, kindFacts, loginIdsOf } from "@dougbot/client/lib/plan-usage";
 import { planName } from "@dougbot/client/lib/plans";
 import { AUTO, apiProviderOf } from "@dougbot/client/lib/providers";
 import { isPersonal } from "@dougbot/client/lib/workspace-mode";
@@ -28,12 +29,22 @@ import {
   planLevel,
   planLine,
   Segmented,
+  Select,
 } from "@dougbot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import {
+  type AccountSlots,
+  SlotBadge,
+  SlotControls,
+  SlotTags,
+  type SlottedMachineAccount,
+  slotSays,
+  useAccountSlots,
+} from "@/components/ai/AccountSlots";
 import { AccountActions } from "@/components/ai/AiAccounts";
 import { PlanHold, usePlanHold } from "@/components/ai/plan-hold";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
@@ -50,6 +61,7 @@ import {
   groupUsageAccounts,
   loginsText,
   noWindowsText,
+  ownSignInPlace,
   planMeterText,
   servesTerms,
   servesText,
@@ -106,8 +118,10 @@ export function AccountHead({ account, extra }: { account: PlanAccountInfo; extr
 }
 
 /**
- * Configurações › IA e uso, "Contas": every plan account of the workspace as one row that opens. The API per agent is
- * `ApiCard`, its own card, only where the workspace bills per use.
+ * Configurações › IA e uso, "Contas": every plan account of the workspace as one row that opens, the only list of them on
+ * the page: the viewer's own also carry their place in the backup queue and their rules
+ * (docs/adr/doug-0171-surgical-plan-control.md), and stand in that order. The API per agent is `ApiCard`, its own card,
+ * only where the workspace bills per use.
  */
 export function PlanUsageCards() {
   const { t } = useTranslation();
@@ -119,6 +133,8 @@ export function PlanUsageCards() {
   const connectAi = useConnectAi();
   const mayConnect = useMayConnectAi();
   const hold = usePlanHold();
+  const slots = useAccountSlots(mine.data?.accounts ?? []);
+  const [computerId, setComputerId] = useState("all");
   // Looking at the plans: their usage is looked up again (it comes back as `machine.updated`).
   useEffect(() => {
     void api.machines.refreshAccountUsage(org.id).catch(() => undefined);
@@ -139,8 +155,16 @@ export function PlanUsageCards() {
   }
   const { money } = usage.data;
   // The viewer's own logins of one account are one row, as their plans group them.
-  const accounts = groupUsageAccounts(usage.data.accounts, mine.data);
-  const several = new Set(accounts.map((a) => a.machineId)).size > 1;
+  const computers = [...new Map(usage.data.accounts.map((a) => [a.machineId, a.machineName]))];
+  const several = computers.length > 1;
+  const shown = computers.some(([id]) => id === computerId) ? computerId : "all";
+  const accounts = bySlot(
+    groupUsageAccounts(
+      usage.data.accounts.filter((a) => shown === "all" || a.machineId === shown),
+      mine.data,
+    ),
+    slots.partition.all,
+  );
   // One Grok login per agent is what connecting the same account for every agent left behind (issue #319): the batch
   // removal takes them all at once, and only ever the viewer's own.
   const grokLogins = removableLogins(mine.data?.accounts ?? [], "grok");
@@ -156,7 +180,28 @@ export function PlanUsageCards() {
         icon="computer"
         title={t("usageViews.accounts.title")}
         hint={{ name: t("common.about", { label: t("usageViews.accounts.title") }), text: t("usageViews.estimate") }}
-        action={accounts.length > 0 ? connect : undefined}
+        action={
+          accounts.length > 0 ? (
+            <div className="slots-head-acts">
+              {several && (
+                <Select
+                  size="sm"
+                  aria-label={t("aiCockpit.computerFilter")}
+                  value={shown}
+                  onValueChange={setComputerId}
+                  options={[
+                    { value: "all", label: t("aiCockpit.allComputers") },
+                    ...computers.map(([value, name]) => ({
+                      value,
+                      label: computerNameOf(t, org.name, name, isPersonal(org)),
+                    })),
+                  ]}
+                />
+              )}
+              {connect}
+            </div>
+          ) : undefined
+        }
       />
       {/* What comes first: an invitation to connect a plan would contradict it. */}
       {hold && <PlanHold hold={hold} />}
@@ -179,10 +224,12 @@ export function PlanUsageCards() {
       )}
       {accounts.length > 0 && (
         <List className="plan-rows">
-          {accounts.map((a) => (
+          {accounts.map(({ account: a, own }) => (
             <AccountRow
               key={a.key}
               account={a}
+              own={own}
+              slots={slots}
               money={money}
               computer={several ? computerNameOf(t, org.name, a.machineName, isPersonal(org)) : null}
             />
@@ -194,19 +241,37 @@ export function PlanUsageCards() {
   );
 }
 
+type Slot = SlottedAccount<SlottedMachineAccount>;
+
+/** The rows with the viewer's own logins on each, in the queue's order; the ones outside it after, as they came. */
+function bySlot(accounts: readonly PlanAccountUsage[], all: readonly Slot[]) {
+  const place = (own: readonly Slot[]) => own[0]?.queueSlot ?? Number.POSITIVE_INFINITY;
+  return accounts
+    .map((account) => {
+      const ids = loginIdsOf(account);
+      return { account, own: all.filter((s) => s.account.mine && ids.includes(s.account.id)) };
+    })
+    .sort((a, b) => (place(a.own) === place(b.own) ? 0 : place(a.own) - place(b.own)));
+}
+
 /**
  * A plan account as a row that opens. Closed: its maker's mark, its name and plan, whose it is and one meter, the
  * window closest to its limit, with what matters near the limit on a line under them. Open: its maker and address,
  * every window with its bar split by agent in their colours, its agents (share of the window the bar splits, tokens
- * this month), when it renews, the month's total and, for its owner, what they do with it. Near its limit it starts
- * open.
+ * this month), when it renews, the month's total and, for its owner, its place in the backup queue with its rules and
+ * what they do with it. Near its limit it starts open.
  */
 function AccountRow({
   account,
+  own,
+  slots,
   money,
   computer,
 }: {
   account: PlanAccountUsage;
+  /** The viewer's logins on it, in the queue's order. */
+  own: readonly Slot[];
+  slots: AccountSlots;
   money: boolean;
   computer: string | null;
 }) {
@@ -229,13 +294,21 @@ function AccountRow({
   );
   // Who it is (the viewer's own by its sign-in, so two "Claude Max" read apart; anyone else's by whose it is), who uses
   // it, on which computer where there are several, and how many logins it stands for: each moves to the next line whole (ADR doug-0003, addendum 2026-11-28).
-  const who = (account.mine && account.email && breakableEmail(account.email)) || accountOwner(t, account);
+  // The viewer's own computer sign-in goes by that: "de Ana" to Ana says nothing more.
+  const place = ownSignInPlace(t, account);
+  const who =
+    (account.mine && account.email && breakableEmail(account.email)) ||
+    (account.mine && place ? null : accountOwner(t, account));
   // Deduplicated: a computer named like its login would otherwise repeat (and collide as a key).
   const facts = [
-    ...new Set([who, computer, servesText(t, account), loginsText(t, account)].filter((f): f is string => Boolean(f))),
+    ...new Set(
+      [who, place, computer, servesText(t, account), loginsText(t, account)].filter((f): f is string => Boolean(f)),
+    ),
   ];
   const owner = facts.length > 0;
-  const chips = Boolean(account.plan) || Boolean(account.signedOut) || Boolean(account.unverified);
+  // Only a place worth saying: its number, or that the queue leaves it out.
+  const badge = own.find(slotSays);
+  const chips = Boolean(badge) || Boolean(account.plan) || Boolean(account.signedOut) || Boolean(account.unverified);
   return (
     <div className="plan-row" data-open={open || undefined}>
       <button
@@ -259,6 +332,8 @@ function AccountRow({
           </span>
           {(chips || owner) && (
             <span className="plan-row__facts">
+              {badge && <SlotBadge slot={badge} />}
+              {badge && (account.plan || account.signedOut || account.unverified) && WIDE_SPACE}
               {account.plan && <span className="plan-acct__chip">{planName(account.plan)}</span>}
               {account.plan && (account.signedOut || account.unverified) && WIDE_SPACE}
               <OutChip account={account} />
@@ -346,6 +421,9 @@ function AccountRow({
               {account.mine && account.accountId && account.serves && (
                 <WhoUses accountId={account.accountId} account={account} />
               )}
+              {own.map((slot) => (
+                <QueuePlace key={slot.account.id} slot={slot} slots={slots} several={own.length > 1} />
+              ))}
               {account.mine && account.accountId && (
                 <AccountActions machineId={account.machineId} accountId={account.accountId} />
               )}
@@ -353,6 +431,28 @@ function AccountRow({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A login's place in the backup queue, with what changes it: how hard it thinks there, up, down and its rules. */
+function QueuePlace({ slot, slots, several }: { slot: Slot; slots: AccountSlots; several: boolean }) {
+  const { t } = useTranslation();
+  // An account of several logins says which each line is, by the agents on it.
+  const who = several ? joinNames(slot.account.usedBy, t) : "";
+  return (
+    <div className="plan-serves">
+      <span className="plan-serves__label">
+        {[t("aiCockpit.roleQueue"), who].filter(Boolean).join(" · ")}
+        {several && slotSays(slot) && (
+          <>
+            {WIDE_SPACE}
+            <SlotBadge slot={slot} />
+          </>
+        )}
+      </span>
+      <SlotTags account={slot.account} />
+      <SlotControls slot={slot} slots={slots} />
     </div>
   );
 }

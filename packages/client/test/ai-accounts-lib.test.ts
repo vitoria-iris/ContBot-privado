@@ -357,9 +357,9 @@ describe("the computers' own sign-ins", () => {
     expect(ownSignInReady(agent, computer(running), "opencode")).toBe(false);
     // Not where the CLI can't run.
     expect(ownSignInReady({ ownSignIn: true }, computer({ own: {} }), "opencode")).toBe(false);
-    expect(ownSignInName(t, true, "Mac", "opencode")).toBe("connectAi.own.free");
-    expect(ownSignInName(t, true, "Mac", "claude_code")).toBe("connectAi.own.shared");
+    expect(ownSignInName(t, true, "Mac", { kind: "opencode", plan: null })).toBe("connectAi.own.free");
     expect(ownSignInLower(t, "opencode")).toBe("connectAi.own.freeLower");
+    expect(ownSignInLower(t, "codex")).toBe("aiAccounts.connect.codex");
   });
 
   test("an agent's account choice offers the computer's own sign-in only where it can think for the agent", () => {
@@ -415,19 +415,19 @@ describe("the computers' own sign-ins", () => {
 
 describe("the computer's own sign-in by name", () => {
   const WORDS: Record<string, string> = {
-    "connectAi.own.shared": "The account your agents share",
+    "aiAccounts.connect.claude_code": "Claude",
     "agentPage.work.brain.thisComputer": "{{computer}}'s account",
-    "usageViews.agent.sharedPart": "{{percent}} on the account your agents share",
+    "usageViews.agent.accountPart": "{{percent}} on the {{account}} account",
     "usageViews.agent.computerPart": "{{percent}} on {{computer}}'s own account",
   };
   const t = ((key: string, o: Record<string, string> = {}) =>
     (WORDS[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k: string) => o[k] ?? "")) as unknown as TFunction;
 
-  test("the viewer's own computer: the account their agents share; someone else's: that computer's", () => {
-    expect(ownSignInName(t, true, "MacBook")).toBe("The account your agents share");
-    expect(ownSignInName(t, false, "MacBook")).toBe("MacBook's account");
+  test("the viewer's own computer: the account it is, never a sentence about who shares it; someone else's: that computer's", () => {
+    expect(ownSignInName(t, true, "MacBook", { kind: "claude_code", plan: "max" })).toBe("Claude · Max");
+    expect(ownSignInName(t, false, "MacBook", { kind: "claude_code", plan: "max" })).toBe("MacBook's account");
     const own = { label: null, machineName: "MacBook", mine: true, kind: "claude_code" as const };
-    expect(accountName(t, own)).toBe("The account your agents share");
+    expect(accountName(t, own)).toBe("Claude");
     expect(accountName(t, { ...own, mine: false })).toBe("MacBook's account");
     expect(accountName(t, { ...own, label: "Trabalho" })).toBe("Trabalho");
     const source = (mine: boolean) =>
@@ -435,14 +435,14 @@ describe("the computer's own sign-in by name", () => {
         key: "m1:claude_code:computer",
         type: "plan",
         kind: "claude_code",
-        account: { accountId: null, label: null, machineName: "MacBook", mine },
+        account: { accountId: null, kind: "claude_code", label: null, machineName: "MacBook", mine },
         removed: false,
         tokens: 1000,
         share: 97,
         lastDay: null,
         now: true,
       }) as unknown as Parameters<typeof usageSourcePart>[2];
-    expect(usageSourcePart(t, "en", source(true))).toBe("97% on the account your agents share");
+    expect(usageSourcePart(t, "en", source(true))).toBe("97% on the Claude account");
     expect(usageSourcePart(t, "en", source(false))).toBe("97% on MacBook's own account");
   });
 });

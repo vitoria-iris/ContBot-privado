@@ -902,7 +902,7 @@ export const helpFr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor, Devin et OpenCode",
         blocks: [
-          "Là où chaque agent travaille comme un utilisateur à part sur l’ordinateur, comme sur l’[ordinateur de l’espace de travail](/help/workspace-computer), Cursor, Devin et OpenCode demandent une connexion par agent. C’est le même compte et le même forfait, reconnecté pour chaque agent, et ils en partagent les limites. **Connecter une IA pour l'équipe** signale ces forfaits par **Une connexion par agent** et vous guide dans la connexion de chaque agent, l’un après l’autre.",
+          "Là où chaque agent travaille comme un utilisateur à part sur l’ordinateur, comme sur l’[ordinateur de l’espace de travail](/help/workspace-computer), Cursor, Devin et OpenCode demandent une connexion par agent. C’est le même compte et le même forfait, reconnecté pour chaque agent, et ils en partagent les limites. **Connecter une IA pour l'équipe** vous guide dans la connexion de chaque agent, l’un après l’autre.",
           "Sur un ordinateur où les agents travaillent sous votre utilisateur, comme l’app sur votre propre ordinateur, une seule connexion de ceux-ci réfléchit aussi pour tous.",
         ],
       },

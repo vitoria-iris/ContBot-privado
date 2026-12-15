@@ -9149,7 +9149,6 @@
       "asleep_other": "{{count}} agentes sin IA",
       "asleepSome": "{{n}} de {{total}} agentes sin IA",
       "choose": "Elegir",
-      "perAgent": "Un inicio de sesión por agente",
       "pickTitle": "Para qué agentes",
       "marked": "{{n}} de {{total}} marcados.",
       "useThese_one": "Usar este agente",
@@ -9280,13 +9279,8 @@
     },
     "theComputer": "la computadora",
     "own": {
-      "shared": "La cuenta que comparten tus agentes",
-      "sharedLower": "la cuenta que comparten tus agentes",
       "free": "Modelos gratis de OpenCode",
-      "freeLower": "los modelos gratis de OpenCode",
-      "one": "Una cuenta solo para {{name}}",
-      "one_female": "Una cuenta solo para {{name}}",
-      "each": "Una cuenta solo para ellos"
+      "freeLower": "los modelos gratis de OpenCode"
     },
     "popup": {
       "title": "Conectando {{name}}",
@@ -9311,13 +9305,13 @@
     "for": "Para",
     "all": "Todos los agentes",
     "agentAria": "Agentes que usan este plan",
-    "each": "Un inicio de sesión por agente, con la misma cuenta.",
     "eachHint": "Cada agente mantiene su propio inicio de sesión. Todos comparten los límites de tu plan.",
     "once": "Un solo inicio de sesión para todos.",
     "onceHint": "Todos comparten los límites de tu plan.",
     "use": "Usar {{label}}",
     "signAgain": "Entrar de nuevo en {{plan}}",
     "another": "Otra cuenta",
+    "reach": "Todo el workspace puede usar una cuenta nueva. Puedes cambiarlo en «{{control}}».",
     "reuse": {
       "active": "Ya tienes {{label}} aquí. Vuelve a iniciar sesión en ella o usa otra cuenta.",
       "signedOut": "{{label}} cerró sesión aquí. Vuelve a iniciar sesión y sus agentes la siguen usando."
@@ -22292,7 +22286,6 @@
       "sentence_female": "En {{month}}, {{name}} usó {{tokens}} tokens: {{parts}}.",
       "accountPart": "{{percent}} en la cuenta {{account}}",
       "computerPart": "{{percent}} en la cuenta propia de {{computer}}",
-      "sharedPart": "{{percent}} en la cuenta que comparten tus agentes",
       "removedPart": "{{percent}} en una cuenta quitada",
       "oldPart": "{{percent}} en {{brand}}, de antes de las cuentas",
       "apiPart": "{{percent}} por la API",

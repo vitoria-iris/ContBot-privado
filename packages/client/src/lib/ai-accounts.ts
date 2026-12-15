@@ -565,19 +565,25 @@ export const ownSignInTitle = (t: TFunction, o: Pick<OwnSignInRow, "kind" | "pla
   accountTitle({ label: t(`aiAccounts.connect.${o.kind}`), plan: o.plan });
 
 /**
- * A computer's own sign-in by name: on a computer the viewer connected, the account their agents there share; on
- * someone else's, that computer's ("MacBook's account"). OpenCode with no account is nobody's: its free models.
+ * A computer's own sign-in by name: on a computer the viewer connected, the account it is ("Claude · Max",
+ * `ownSignInTitle`), never a sentence about who shares it; on someone else's, that computer's ("MacBook's account").
+ * OpenCode with no account is nobody's: its free models.
  */
-export const ownSignInName = (t: TFunction, mine: boolean, computer: string, kind?: MachineAccountKind) =>
-  kind === "opencode"
+export const ownSignInName = (
+  t: TFunction,
+  mine: boolean,
+  computer: string,
+  own: Pick<OwnSignInRow, "kind" | "plan">,
+) =>
+  own.kind === "opencode"
     ? t("connectAi.own.free")
     : mine
-      ? t("connectAi.own.shared")
+      ? ownSignInTitle(t, own)
       : t("agentPage.work.brain.thisComputer", { computer });
 
-/** `ownSignInName` inside a sentence ("Ada pensa com a conta que os seus agentes dividem"). */
+/** The same inside a sentence ("Ada agora pensa com ChatGPT"). */
 export const ownSignInLower = (t: TFunction, kind: string | null) =>
-  t(kind === "opencode" ? "connectAi.own.freeLower" : "connectAi.own.sharedLower");
+  kind === "opencode" || !kind ? t("connectAi.own.freeLower") : t(`aiAccounts.connect.${kind as MachineAccountKind}`);
 
 /**
  * The computer's own sign-in of `kind` can think for the agent (ADR 0041, ADR 0059 §3): whoever connected that

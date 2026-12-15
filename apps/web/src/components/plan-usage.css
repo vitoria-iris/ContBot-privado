@@ -584,3 +584,16 @@ div.plan-legend {
 .plan-serves__label {
   font-weight: 500;
 }
+/* A place in the queue beside words, the plan chip's size and on its line. */
+.plan-row__facts > .slots-badge,
+.plan-serves__label > .slots-badge {
+  box-sizing: border-box;
+  height: 19px;
+  margin-top: 1.5px;
+  padding-block: 0;
+  vertical-align: top;
+}
+/* A login's place in the queue: its words, then its controls, and the rules it opens under both at the row's width. */
+.plan-serves > .slots-inspector {
+  flex: 1 0 100%;
+}

@@ -273,6 +273,7 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
     if (!accountsOn(plan) || !ownSignInListed(view, agentRow, k)) return [];
     const current = kind === k && view.account === null;
     const ownPlan = agentRow?.own?.[k]?.plan ?? null;
+    const theirs = view.ownSignIn && view.canUsePlans;
     return [
       {
         id: `own:${k}`,
@@ -281,8 +282,14 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
         brain: k,
         act: current ? "current" : "use",
         current,
-        title: ownSignInName(t, view.ownSignIn && view.canUsePlans, computerName, k),
-        about: ownPlan ? ownSignInTitle(t, { kind: k, plan: ownPlan }) : undefined,
+        title: ownSignInName(t, theirs, computerName, { kind: k, plan: ownPlan }),
+        // The owner reads the account's name, and here where it is signed in: a named account may be called the same.
+        about:
+          theirs && k !== "opencode"
+            ? t("brain.picker.ownSignIn")
+            : ownPlan
+              ? ownSignInTitle(t, { kind: k, plan: ownPlan })
+              : undefined,
         whose: ownersWhose,
         group: ownersGroup,
         mark: <ProviderLogo id={k} size="xs" />,

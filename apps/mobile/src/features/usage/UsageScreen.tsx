@@ -23,6 +23,7 @@ import {
   groupUsageAccounts,
   loginsText,
   noWindowsText,
+  ownSignInPlace,
   planMeterText,
   servesTerms,
   servesText,
@@ -284,6 +285,7 @@ function AccountRow({
   const owner = [
     ownerShown ? accountOwner(t, account) : null,
     ownerShown ? servesText(t, account) : null,
+    ownSignInPlace(t, account),
     loginsText(t, account),
   ]
     .filter(Boolean)

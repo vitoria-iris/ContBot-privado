@@ -8408,7 +8408,6 @@
       "asleep_other": "AIのないエージェント{{count}}体",
       "asleepSome": "{{total}}体中{{n}}体のエージェントにAIがありません",
       "choose": "選ぶ",
-      "perAgent": "エージェントごとにログイン",
       "pickTitle": "どのエージェントに使うか",
       "marked": "{{total}}体中{{n}}体を選択中。",
       "useThese_other": "この{{count}}体に使う",
@@ -8535,12 +8534,8 @@
     },
     "theComputer": "コンピューター",
     "own": {
-      "shared": "エージェントが共有するアカウント",
-      "sharedLower": "エージェントが共有するアカウント",
       "free": "OpenCode の無料モデル",
-      "freeLower": "OpenCode の無料モデル",
-      "one": "{{name}}専用のアカウント",
-      "each": "それぞれ専用のアカウント"
+      "freeLower": "OpenCode の無料モデル"
     },
     "popup": {
       "title": "{{name}} に接続しています",
@@ -8565,13 +8560,13 @@
     "for": "対象",
     "all": "すべてのエージェント",
     "agentAria": "このプランを使うエージェント",
-    "each": "同じアカウントで、エージェントごとにログインします。",
     "eachHint": "各エージェントが自分のログインを持ちます。プランの上限はみんなで共有します。",
     "once": "全員まとめて1回ログインします。",
     "onceHint": "プランの上限はみんなで共有します。",
     "use": "{{label}}を使う",
     "signAgain": "{{plan}}に再度ログイン",
     "another": "別のアカウント",
+    "reach": "新しいアカウントは workspace の全員が使えます。「{{control}}」で変更できます。",
     "reuse": {
       "active": "{{label}}はすでにここにあります。もう一度ログインするか、別のアカウントを使ってください。",
       "signedOut": "{{label}}はここでログアウトしています。もう一度ログインすると、エージェントはそのまま使えます。"
@@ -21052,7 +21047,6 @@
       "sentence_female": "{{month}}、{{name}}は{{tokens}}トークンを使いました: {{parts}}。",
       "accountPart": "{{account}}アカウントで{{percent}}",
       "computerPart": "{{computer}}専用のアカウントで{{percent}}",
-      "sharedPart": "エージェント共有のアカウントで{{percent}}",
       "removedPart": "削除されたアカウントで{{percent}}",
       "oldPart": "{{brand}}（アカウント導入前）で{{percent}}",
       "apiPart": "API経由で{{percent}}",

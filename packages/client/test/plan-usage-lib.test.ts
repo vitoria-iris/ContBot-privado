@@ -8,9 +8,11 @@ import {
   connectedPlanLines,
   groupUsageAccounts,
   kindFacts,
+  loginIdsOf,
   loginsText,
   notSharedText,
   ownPlanLines,
+  ownSignInPlace,
   planMeterText,
   planModelUsage,
   SHARES_SHOWN,
@@ -485,20 +487,35 @@ describe("the viewer's own logins of one account are one row (IA e uso › Conta
       ["b", true, 2],
       ["c", true, 1],
     ]);
+    // The row keeps whose logins it stands for, its own first: each one's place in the queue shows on it.
+    expect(loginIdsOf(rows[0] as PlanAccountUsage)).toEqual(["b", "a"]);
+    expect(loginIdsOf(rows[1] as PlanAccountUsage)).toEqual(["c"]);
     expect(rows.map((r) => loginsText(t, r))).toEqual(['usageViews.logins {"count":2}', null]);
   });
 
-  test("who uses a plan, in a few words: everyone, only you, only its owner; nothing for a computer's own sign-in", () => {
+  test("who uses a plan, in a few words: everyone, only you, only its owner; a computer's own sign-in alike", () => {
+    const row = { accountId: "a", kind: "codex" } as const;
     const t = ((key: string, o?: Record<string, unknown>) =>
       o ? `${key} ${JSON.stringify(o)}` : key) as unknown as TFunction;
-    expect(servesText(t, { serves: "everyone", ownerName: "Bia Lima", mine: false })).toBe(
+    expect(servesText(t, { ...row, serves: "everyone", ownerName: "Bia Lima", mine: false })).toBe(
       "usageViews.serves.everyone",
     );
-    expect(servesText(t, { serves: "owner", ownerName: "Bia Lima", mine: true })).toBe("usageViews.serves.onlyYou");
-    expect(servesText(t, { serves: "owner", ownerName: "Bia Lima", mine: false })).toBe(
+    expect(servesText(t, { ...row, serves: "owner", ownerName: "Bia Lima", mine: true })).toBe(
+      "usageViews.serves.onlyYou",
+    );
+    expect(servesText(t, { ...row, serves: "owner", ownerName: "Bia Lima", mine: false })).toBe(
       'usageViews.serves.only {"name":"Bia"}',
     );
-    expect(servesText(t, { serves: null, ownerName: "Bia", mine: false })).toBeNull();
+    // An older server that doesn't say.
+    expect(servesText(t, { ...row, serves: null, ownerName: "Bia", mine: false })).toBeNull();
+    // A computer's own sign-in thinks only for the agents of who connected it, and says where it is signed in.
+    const own = { accountId: null, kind: "codex", serves: null, ownerName: "Bia Lima" } as const;
+    expect(servesText(t, { ...own, mine: true })).toBe("usageViews.serves.onlyYou");
+    expect(servesText(t, { ...own, mine: false })).toBe('usageViews.serves.only {"name":"Bia"}');
+    expect(ownSignInPlace(t, { ...own, mine: true })).toBe("brain.picker.ownSignIn");
+    expect(ownSignInPlace(t, { ...row, mine: true })).toBeNull();
+    // OpenCode's free models are nobody's.
+    expect(servesText(t, { ...own, kind: "opencode", mine: true })).toBeNull();
   });
 });
 

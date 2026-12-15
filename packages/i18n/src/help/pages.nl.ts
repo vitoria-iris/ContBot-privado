@@ -897,7 +897,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor, Devin en OpenCode",
         blocks: [
-          "Waar elke agent als eigen gebruiker op de computer werkt, zoals op de [computer van de werkruimte](/help/workspace-computer), vragen Cursor, Devin en OpenCode één login per agent. Het is hetzelfde account en hetzelfde abonnement, voor elke agent opnieuw ingelogd, en ze delen de limieten ervan. **Een AI koppelen voor het team** markeert deze abonnementen met **Eén login per agent** en leidt je één voor één door de login van elke agent.",
+          "Waar elke agent als eigen gebruiker op de computer werkt, zoals op de [computer van de werkruimte](/help/workspace-computer), vragen Cursor, Devin en OpenCode één login per agent. Het is hetzelfde account en hetzelfde abonnement, voor elke agent opnieuw ingelogd, en ze delen de limieten ervan. **Een AI koppelen voor het team** leidt je één voor één door de login van elke agent.",
           "Op een computer waar de agents als jou werken, zoals de app op je eigen computer, denkt ook hier één login voor allemaal.",
         ],
       },

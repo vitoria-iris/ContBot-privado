@@ -890,7 +890,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "per-agent",
         heading: "Cursor, Devin and OpenCode",
         blocks: [
-          "Where each agent works as its own user on the computer, as on the [workspace computer](/help/workspace-computer), Cursor, Devin and OpenCode ask for one sign-in per agent. It's the same account and the same plan, signed in again for each agent, and they share its limits. **Connect an AI for the team** marks these plans with **One sign-in per agent** and walks you through each agent's sign-in in turn.",
+          "Where each agent works as its own user on the computer, as on the [workspace computer](/help/workspace-computer), Cursor, Devin and OpenCode ask for one sign-in per agent. It's the same account and the same plan, signed in again for each agent, and they share its limits. **Connect an AI for the team** walks you through each agent's sign-in in turn.",
           "On a computer where the agents work as you, such as the app on your own computer, one sign-in of these thinks for all of them too.",
         ],
       },

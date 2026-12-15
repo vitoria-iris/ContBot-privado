@@ -9178,7 +9178,6 @@
       "asleep_other": "{{count}} agenti senza IA",
       "asleepSome": "{{n}} agenti su {{total}} senza IA",
       "choose": "Scegli",
-      "perAgent": "Un accesso per agente",
       "pickTitle": "Per quali agenti",
       "marked": "{{n}} su {{total}} selezionati.",
       "useThese_one": "Usa questo agente",
@@ -9310,13 +9309,8 @@
     },
     "theComputer": "computer",
     "own": {
-      "shared": "L'account condiviso dai tuoi agenti",
-      "sharedLower": "l'account condiviso dai tuoi agenti",
       "free": "Modelli gratuiti di OpenCode",
-      "freeLower": "i modelli gratuiti di OpenCode",
-      "one": "Un account solo per {{name}}",
-      "one_female": "Un account solo per {{name}}",
-      "each": "Un account solo per loro"
+      "freeLower": "i modelli gratuiti di OpenCode"
     },
     "popup": {
       "title": "Connessione a {{name}}",
@@ -9341,13 +9335,13 @@
     "for": "Per",
     "all": "Tutti gli agenti",
     "agentAria": "Agenti che usano questo piano",
-    "each": "Un accesso per agente, con lo stesso account.",
     "eachHint": "Ogni agente mantiene il proprio accesso. Tutti condividono i limiti del tuo piano.",
     "once": "Un solo accesso per tutti.",
     "onceHint": "Tutti condividono i limiti del tuo piano.",
     "use": "Usa {{label}}",
     "signAgain": "Accedi di nuovo a {{plan}}",
     "another": "Un altro account",
+    "reach": "Tutto il workspace può usare un nuovo account. Puoi cambiarlo in “{{control}}”.",
     "reuse": {
       "active": "Hai già {{label}} qui. Accedi di nuovo a questo account, oppure usane un altro.",
       "signedOut": "{{label}} è disconnesso qui. Accedi di nuovo e i suoi agenti continuano a usarlo."
@@ -22377,7 +22371,6 @@
       "sentence": "A {{month}}, {{name}} ha usato {{tokens}} token: {{parts}}.",
       "accountPart": "{{percent}} sull'account {{account}}",
       "computerPart": "{{percent}} sull'account di {{computer}}",
-      "sharedPart": "{{percent}} sull'account condiviso dai tuoi agenti",
       "removedPart": "{{percent}} su un account rimosso",
       "oldPart": "{{percent}} su {{brand}}, da prima degli account",
       "apiPart": "{{percent}} tramite API",
