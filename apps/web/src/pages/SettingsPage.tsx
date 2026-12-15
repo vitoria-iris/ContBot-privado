@@ -88,7 +88,6 @@ import { AppsDownloadSection } from "@/components/AppsDownload";
 import { AuditSection } from "@/components/Audit";
 import { AutoModelsRow } from "@/components/AutoModels";
 import { AutoUpdateCard } from "@/components/AutoUpdateCard";
-import { AccountSlotsCard } from "@/components/ai/AccountSlotsCard";
 import { EndpointForm } from "@/components/ai/EndpointForm";
 import { FixedIpCard } from "@/components/ai/FixedIpCard";
 import { HouseAiCard } from "@/components/ai/HouseAiCard";
@@ -1364,7 +1363,6 @@ function UsageSection() {
       </Card>
       <WalletEntryCard />
       <PlanUsageCards />
-      <AccountSlotsCard />
       <WorkspaceUsageCapsCard />
       {composio.data && showsComposioUsage(composio.data) && (
         <Card>

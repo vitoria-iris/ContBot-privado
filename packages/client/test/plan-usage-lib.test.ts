@@ -8,6 +8,7 @@ import {
   connectedPlanLines,
   groupUsageAccounts,
   kindFacts,
+  loginIdsOf,
   loginsText,
   notSharedText,
   ownPlanLines,
@@ -486,6 +487,9 @@ describe("the viewer's own logins of one account are one row (IA e uso › Conta
       ["b", true, 2],
       ["c", true, 1],
     ]);
+    // The row keeps whose logins it stands for, its own first: each one's place in the queue shows on it.
+    expect(loginIdsOf(rows[0] as PlanAccountUsage)).toEqual(["b", "a"]);
+    expect(loginIdsOf(rows[1] as PlanAccountUsage)).toEqual(["c"]);
     expect(rows.map((r) => loginsText(t, r))).toEqual(['usageViews.logins {"count":2}', null]);
   });
 

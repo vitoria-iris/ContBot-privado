@@ -556,7 +556,7 @@ describe("Configurações do workspace", () => {
     const plans = screen().getByRole("region", { name: "Contas" });
     const head = within(plans).getByRole("button", { name: /^Claude/ });
     // Closed: its name, plan and owner, and one meter, the fullest window. One computer: it isn't named.
-    expect(head.textContent).toBe("Claude\u2002Max\u2002de Walter · Conta deste computador · Só você usa5h 62% usado");
+    expect(head.textContent).toBe("Claude\u2002Max\u2002Conta deste computador · Só você usa5h 62% usado");
     expect(head.getAttribute("aria-expanded")).toBe("false");
     expect(within(plans).getAllByRole("meter")).toHaveLength(1);
     expect(plans.textContent).not.toContain("MacBook");

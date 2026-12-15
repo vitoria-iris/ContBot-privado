@@ -10390,6 +10390,8 @@ export interface PlanAccountInfo {
   seat?: string | null;
   /** How many logins this row stands for, once grouped (`groupUsageAccounts`); absent: one. */
   logins?: number;
+  /** Those logins' ids, the row's own first, once grouped; absent: `accountId` alone. */
+  loginIds?: string[];
 }
 
 /** What a plan's use was for: work handed between agents, people's conversations, routines. */

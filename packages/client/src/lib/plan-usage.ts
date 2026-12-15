@@ -590,6 +590,10 @@ export function servesTerms(t: TFunction, a: Pick<PlanAccountInfo, "kind" | "pla
 
 type AccountWindows = NonNullable<PlanAccountUsage["usage"]>;
 
+/** The logins a usage row stands for; none for a computer's own sign-in. */
+export const loginIdsOf = (a: Pick<PlanAccountInfo, "accountId" | "loginIds">): string[] =>
+  a.loginIds ?? (a.accountId ? [a.accountId] : []);
+
 /**
  * Two logins of one account as one: the newest reading of its windows with both logins' agents, their months summed.
  * The viewer's own login leads, so the row keeps their "Quem usa" and actions.
@@ -608,6 +612,7 @@ function mergeLogin(x: PlanAccountUsage, y: PlanAccountUsage): PlanAccountUsage 
   return {
     ...a,
     logins: (a.logins ?? 1) + (b.logins ?? 1),
+    loginIds: [...loginIdsOf(a), ...loginIdsOf(b)],
     signedOut: a.signedOut && b.signedOut,
     usage: usage
       ? {

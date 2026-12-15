@@ -1,6 +1,7 @@
 # doug-0171: surgical plan control, account slots, guardrails, and per-agent context matrix
 
-Status: accepted (2026-12-11). This instance's own. Extends ADR 0032 (computer brains), ADR 0041 and ADR 0059 (AI accounts on
+Status: accepted (2026-12-11), amended 2026-12-15 (one list of accounts in Settings, §4). This instance's own.
+Extends ADR 0032 (computer brains), ADR 0041 and ADR 0059 (AI accounts on
 computers), ADR doug-0003 (stand-in accounts and use order), ADR doug-0085 (routine brain), and ADR doug-0094 (turn failover).
 
 ## Context
@@ -62,6 +63,13 @@ which slot runs what, under which ceiling, and in which order.
    - `GET /organizations/{orgId}/ai-cockpit`, `POST /organizations/{orgId}/ai-cockpit/batch`, and
      `PUT /organizations/{orgId}/ai-accounts/{accountId}/policy` load and update accounts and the Agent × Context Matrix
      without per-agent modal waterfalls.
+   - Amended 2026-12-15: the cockpit has the list of slots with the escalation ladder. Settings › IA e uso has **one** list
+     of accounts, "Contas" (ADR 0063), never a second one beside it: each of the viewer's accounts says its place on its
+     own row (`Conta #1 · Titular`, `Reserva #N`, isolated, paused), the rows stand in the queue's order, and an open row
+     holds its effort, up, down and "Regras" beside "Quem usa" and the account's actions. Two lists of the same accounts,
+     each with its own connect button, read as accounts connected twice. An account of several logins is one row with
+     each login's place under it, and two accounts of one maker stay two rows. The pieces both screens draw are
+     `apps/web/src/components/ai/AccountSlots.tsx`.
 
 ## Consequences
 
