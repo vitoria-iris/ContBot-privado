@@ -158,6 +158,12 @@ export const CLAUDE_EXE = "/usr/local/bin/claude";
  */
 export const CODEX_RELEASES = "https://github.com/openai/codex/releases/latest/download";
 export const CODEX_EXE = "/usr/local/bin/codex";
+/**
+ * What a connect link's one line installs when it names no `--requirements`: the coding CLIs the person's AI accounts
+ * sign in with (docs/adr/doug-0175-ai-accounts-without-api-keys.md), as root on Linux in /usr/local/bin, else for the
+ * person in ~/.local/bin.
+ */
+export const LINK_REQUIREMENTS = ["claude", "codex"] as const satisfies readonly Requirement[];
 
 /**
  * The installer served at `GET /api/machines/install.sh`:
@@ -217,16 +223,20 @@ export const CODEX_EXE = "/usr/local/bin/codex";
  *
  * `--host-token-file` alone on Linux as a user other than root is the
  * self-host setup's simple mode (ADR 0153 §5): this server's computer runs as
- * that user, its agents sharing it. `--requirements LIST` (alone, as root on
- * Linux) installs only what the agents need of `REQUIREMENTS` and stops: the
+ * that user, its agents sharing it. `--requirements LIST` alone installs only
+ * what the agents need of `REQUIREMENTS` and stops: as root on Linux the
  * browser (`get_chrome`; on Linux on ARM Debian's Chromium, else Ubuntu's
  * snap), the packages for their screens, and Claude Code and Codex in
- * /usr/local/bin.
+ * /usr/local/bin; on a Mac or as another user on Linux, Claude Code and Codex
+ * alone, in ~/.local/bin. Beside `--system`, `--link` or `--enroll-file` it
+ * installs them in the same run, before the computer connects.
  *
  * `--link CODE` (any mode, baked in by `/i/<code>`, so `curl -fsSL <publicUrl>/i/<code> | sh` takes no arguments)
  * connects with a connect link's code instead (`agentes-runner pair --link`): the link's maker lets this computer
  * join. Run as root on Linux where systemd keeps agents apart (`+BPF_FRAMEWORK`), it installs the runner for the
- * whole computer as `--system` does; anywhere else, for the user who runs it.
+ * whole computer as `--system` does; anywhere else, for the user who runs it. It also installs `LINK_REQUIREMENTS`,
+ * Claude Code and Codex, unless `--requirements` says otherwise (`none`), so one line connects the computer with the
+ * CLIs the person's AI accounts sign in with (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 5).
  */
 export function installScript(publicUrl: string, options: { link?: string } = {}): string {
   const server = shQuote(withoutTrailingSlashes(publicUrl.trim()));
@@ -293,6 +303,9 @@ UID_RANGE=""
 RUNNER_SHA256=""
 HOST_TOKEN_FILE=""
 REQUIREMENTS=""
+REQUIREMENTS_SET=0
+R_LIST=""
+CLIS_FOR_USER=0
 SERVER_FLAG=""
 ENROLL_FILE=""
 
@@ -326,7 +339,8 @@ usage() {
     "  --runner-sha256    install the runner only if its download has this SHA-256 (64 hex digits)" \\
     "  --server           where this computer reaches the server, if not at $SERVER" \\
     "  --host-token-file  with --system (alone on a Mac, or on Linux as another user): this server's own computer, with HOST_COMPUTER_TOKEN from this file" \\
-    "  --requirements     alone, as root on Linux: install only these for the agents (${REQUIREMENTS.join(",")}), then stop" \\
+    "  --requirements     install these for the agents (${REQUIREMENTS.join(",")}, or none): alone it stops there; with" \\
+    "                     --system, --link or --enroll-file, then this computer connects (a link: ${LINK_REQUIREMENTS.join(",")} unless said)" \\
     "  --enroll-file      connect with the code issued for this computer in FILE (removed once read), connected before or not" \\
     "  --link             connect with the code of a link made under Settings › Devices (its maker lets this computer join)"
 }
@@ -781,12 +795,12 @@ box_packages() {
 }
 
 # Claude Code for every user (an agent's PATH is /usr/local/bin:/usr/bin:/bin): Anthropic's installer, run in a home
-# of its own that is thrown away, then its binary copied to $CLAUDE_EXE. On a Mac, for this user: the installer as is,
-# into ~/.local/bin.
+# of its own that is thrown away, then its binary copied to $CLAUDE_EXE. On a Mac, or on Linux as a user other than
+# root (CLIS_FOR_USER), for this user: the installer as is, into ~/.local/bin.
 install_claude() {
   command -v bash >/dev/null 2>&1 || return 1
   CL=$(mktemp -d) || return 1
-  if [ "$(uname -s)" = Darwin ]; then
+  if [ "$CLIS_FOR_USER" = 1 ]; then
     if download "$CLAUDE_INSTALL_URL" "$CL/install.sh" && bash "$CL/install.sh" && [ -x "$CLAUDE_EXE" ]; then
       rm -rf "$CL"
       return 0
@@ -860,9 +874,14 @@ cli_whole() {
 }
 
 # $1 (claude or codex) at $2, named $3: kept when it is there whole (it updates itself), else installed with install_$1.
+# For this user (CLIS_FOR_USER) one already on the PATH is kept as well: the runner finds it there (executors.ts).
 get_cli() {
   if [ -x "$2" ] && cli_whole "$1" "$2"; then
     t_step "$3 $("$2" --version 2>/dev/null | head -n 1 | sed 's/^[^0-9]*//; s/ .*//')"
+    return 0
+  fi
+  if [ "$CLIS_FOR_USER" = 1 ] && C_ON=$(command -v "$1" 2>/dev/null) && [ -x "$C_ON" ] && cli_whole "$1" "$C_ON"; then
+    t_step "$3 $("$C_ON" --version 2>/dev/null | head -n 1 | sed 's/^[^0-9]*//; s/ .*//') ($C_ON)"
     return 0
   fi
   WHAT="Installing $3"
@@ -875,43 +894,58 @@ get_cli() {
   t_step "$3 $("$2" --version 2>/dev/null | head -n 1 | sed 's/^[^0-9]*//; s/ .*//'), in $2"
 }
 
-# --requirements: only what the agents need that was asked for, as root on Linux, then stop. The self-host setup runs
-# it for the requirements the person said yes to. On a Mac: Claude Code and Codex alone, for this user, in ~/.local/bin.
-install_requirements() {
-  MAC_CLIS=0
-  if [ "$(uname -s)" = Darwin ]; then
-    MAC_CLIS=1
-    CLAUDE_EXE="$HOME/.local/bin/claude" CODEX_EXE="$HOME/.local/bin/codex"
-  else
-    [ "$(id -u)" -eq 0 ] || die "--requirements installs packages: run it as root"
-    [ "$(uname -s)" = Linux ] || die "--requirements is for Linux"
-  fi
-  # The list, split on its commas by the shell alone.
+# --requirements' list, checked before anything is installed: R_LIST, the names split on their commas by the shell
+# alone (\`none\` is none). Packages need root on Linux; on a Mac, or on Linux as a user other than root
+# (CLIS_FOR_USER), only Claude Code and Codex, for this user, in ~/.local/bin (the runner finds them there, executors.ts).
+read_requirements() {
   R_LIST="" REST="$REQUIREMENTS,"
   while [ -n "$REST" ]; do
     R=\${REST%%,*} REST=\${REST#*,}
-    [ -z "$R" ] || R_LIST="$R_LIST $R"
+    [ -z "$R" ] || [ "$R" = none ] || R_LIST="$R_LIST $R"
   done
+  [ -n "$R_LIST" ] || return 0
+  CLIS_FOR_USER=0
+  if [ "$(uname -s)" = Darwin ]; then
+    CLIS_FOR_USER=1
+  else
+    [ "$(uname -s)" = Linux ] || die "--requirements is for Linux and macOS"
+    [ "$(id -u)" -eq 0 ] || CLIS_FOR_USER=1
+  fi
+  if [ "$CLIS_FOR_USER" = 1 ]; then CLAUDE_EXE="$HOME/.local/bin/claude" CODEX_EXE="$HOME/.local/bin/codex"; fi
   for R in $R_LIST; do
     case "$R" in
-      browser | desktop | box) [ "$MAC_CLIS" = 0 ] || die "--requirements on a Mac takes claude and codex: not $R" ;;
+      browser | desktop | box)
+        [ "$(uname -s)" != Darwin ] || die "--requirements on a Mac takes claude and codex: not $R"
+        [ "$CLIS_FOR_USER" = 0 ] || die "--requirements installs $R as a package: run it as root (sudo), or leave $R out"
+        ;;
     esac
     case "$R" in
       browser | claude | codex | box) ;;
       desktop) DESKTOP=1 ;;
-      *) die "--requirements takes ${REQUIREMENTS.join(", ")}: not $R" ;;
+      *) die "--requirements takes ${REQUIREMENTS.join(", ")} (or none): not $R" ;;
     esac
   done
-  start_frame
+}
+
+# Installs R_LIST, inside the frame. Beside --system, which already put in the browser and, with desktop, the screens'
+# packages (system_packages), only the rest.
+get_requirements() {
   for R in $R_LIST; do
     case "$R" in
-      browser) get_chrome ;;
-      desktop) desktop_packages ;;
+      browser) [ "$SYSTEM" -eq 1 ] || get_chrome ;;
+      desktop) [ "$SYSTEM" -eq 1 ] || desktop_packages ;;
       box) box_packages ;;
       claude) get_cli claude "$CLAUDE_EXE" "Claude Code" ;;
       codex) get_cli codex "$CODEX_EXE" Codex ;;
     esac
   done
+}
+
+# --requirements alone: only what the agents need that was asked for, then stop. The self-host setup runs it for the
+# requirements the person said yes to.
+install_requirements() {
+  start_frame
+  get_requirements
   t_gap
   t_end Done
 }
@@ -960,6 +994,7 @@ install_system() {
   get_bun
   get_browser
   get_chrome
+  get_requirements
   get_runner
   set -- service install --system --no-start
   if [ -n "$UID_RANGE" ]; then set -- "$@" --agent-uid-range "$UID_RANGE"; fi
@@ -1038,6 +1073,7 @@ install_user() {
   fi
 
   get_runner
+  get_requirements
   chrome_or_warn
   if [ -n "$HOST_TOKEN_FILE" ]; then
     chmod 600 "$HOST_TOKEN_FILE"
@@ -1108,8 +1144,8 @@ main() {
       --enroll-file=*) ENROLL_FILE="\${1#--enroll-file=}"; shift ;;
       --link) need_value "$1" $#; LINK="$2"; shift 2 ;;
       --link=*) LINK="\${1#--link=}"; shift ;;
-      --requirements) need_value "$1" $#; REQUIREMENTS="$2"; shift 2 ;;
-      --requirements=*) REQUIREMENTS="\${1#--requirements=}"; shift ;;
+      --requirements) need_value "$1" $#; REQUIREMENTS="$2"; REQUIREMENTS_SET=1; shift 2 ;;
+      --requirements=*) REQUIREMENTS="\${1#--requirements=}"; REQUIREMENTS_SET=1; shift ;;
       -h|--help) usage; exit 0 ;;
       *) die "unknown option: $1" ;;
     esac
@@ -1135,7 +1171,9 @@ main() {
     [ -z "$ENROLL_FILE" ] || die "--link and --enroll-file each connect this computer: use one"
     [ "$NO_PAIR" -eq 0 ] || die "--link connects this computer, so it doesn't go with --no-pair"
     [ -z "$HOST_TOKEN_FILE" ] || die "--link doesn't go with --host-token-file: this server's own computer connects with its token"
-    [ -z "$REQUIREMENTS" ] || die "--requirements goes alone: it only installs what the agents need"
+    # A link's one line also puts in Claude Code and Codex, so the person's AI accounts sign in on this computer
+    # (docs/adr/doug-0175-ai-accounts-without-api-keys.md): --requirements none leaves them out.
+    [ "$REQUIREMENTS_SET" -eq 1 ] || REQUIREMENTS=${shQuote(LINK_REQUIREMENTS.join(","))}
     # As root on Linux, where systemd can keep agents apart, the computer is a server: the runner for all of it.
     if [ "$SYSTEM" -eq 0 ] && [ -z "$DIR" ] && [ "$(uname -s)" = Linux ] && [ "$(id -u)" -eq 0 ] &&
       systemctl --version 2>/dev/null | grep -q '+BPF_FRAMEWORK'; then
@@ -1145,10 +1183,13 @@ main() {
   [ -z "$ENROLL_FILE" ] || [ "$NO_PAIR" -eq 0 ] || die "--enroll-file connects this computer, so it doesn't go with --no-pair"
   [ -z "$ENROLL_FILE" ] || [ -z "$HOST_TOKEN_FILE" ] ||
     die "--enroll-file doesn't go with --host-token-file: this server's own computer connects with its token"
-  if [ -n "$REQUIREMENTS" ]; then
-    if [ "$SYSTEM" -eq 1 ] || [ -n "$HOST_TOKEN_FILE" ] || [ -n "$ENROLL_FILE" ]; then
-      die "--requirements goes alone: it only installs what the agents need"
-    fi
+  [ -z "$REQUIREMENTS" ] || [ -z "$HOST_TOKEN_FILE" ] ||
+    die "--requirements doesn't go with --host-token-file: run it alone first"
+  read_requirements
+  # Alone, it installs what the agents need and stops; with --system, --link or --enroll-file, it does so in the same
+  # run, before this computer connects.
+  if [ "$REQUIREMENTS_SET" -eq 1 ] && [ "$SYSTEM" -eq 0 ] && [ -z "$LINK" ] && [ -z "$ENROLL_FILE" ]; then
+    [ -n "$R_LIST" ] || die "--requirements none goes with --link, --enroll-file or --system"
     install_requirements
     return 0
   fi

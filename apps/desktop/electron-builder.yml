@@ -88,6 +88,7 @@ mac:
   extendInfo:
     # Keep macOS App Nap from throttling the tray app and its runner child processes past the server's heartbeat timeout.
     NSAppSleepDisabled: true
+    CFBundleDisplayName: ContoBot
     CFBundleAllowMixedLocalizations: true
     CFBundleLocalizations:
       - en
@@ -104,8 +105,8 @@ mac:
       - tr
       - pl
       - ru
-    NSMicrophoneUsageDescription: ContBot uses the microphone for voice messages and voice calls.
-    NSSpeechRecognitionUsageDescription: ContBot uses speech recognition to turn what you say into text when you dictate a message.
+    NSMicrophoneUsageDescription: ContoBot uses the microphone for voice messages and voice calls.
+    NSSpeechRecognitionUsageDescription: ContoBot uses speech recognition to turn what you say into text when you dictate a message.
     NSDesktopFolderUsageDescription: Lets the agents working on this Mac open files on your Desktop.
     NSDocumentsFolderUsageDescription: Lets the agents working on this Mac open files in your Documents folder.
     NSDownloadsFolderUsageDescription: Lets the agents working on this Mac open files in your Downloads folder.
@@ -191,7 +192,7 @@ linux:
       to: bin
   category: Network;Chat
   icon: build/icons/app-icon-tile.png
-  synopsis: ContBot, where people and AI agents work together.
+  synopsis: ContoBot, where people and AI agents work together.
   mimeTypes:
     - x-scheme-handler/dougbot
     - x-scheme-handler/agenteschat

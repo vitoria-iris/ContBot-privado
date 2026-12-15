@@ -1,3 +1,20 @@
+/* Keep Agora's state visible without replacing the product mark. */
+.agora-btn[data-mark="you"] .db-logo {
+  border-bottom: 2px solid var(--warn);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agora-btn[data-working] .db-logo {
+    animation: agora-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes agora-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
 /*
  * Agora (`Agora.tsx`). Its button takes its place's sizes: the sidebar's collapse beside it (layout.css), the title
  * bar's buttons (desktop.css). Its popover: 360 wide (the window less its room on a phone), as tall as the window lets

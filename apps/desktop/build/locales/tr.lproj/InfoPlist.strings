@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "ContBot, sesli mesajlar ve sesli aramalar için mikrofonu kullanır.";
-"NSSpeechRecognitionUsageDescription" = "ContBot, bir mesajı dikte ettiğinizde söylediklerinizi metne çevirmek için konuşma tanımayı kullanır.";
+"NSMicrophoneUsageDescription" = "ContoBot, sesli mesajlar ve sesli aramalar için mikrofonu kullanır.";
+"NSSpeechRecognitionUsageDescription" = "ContoBot, bir mesajı dikte ettiğinizde söylediklerinizi metne çevirmek için konuşma tanımayı kullanır.";
 "NSDesktopFolderUsageDescription" = "Bu Mac'te çalışan ajanların Masaüstü'nüzdeki dosyaları açmasını sağlar.";
 "NSDocumentsFolderUsageDescription" = "Bu Mac'te çalışan ajanların Belgeler klasörünüzdeki dosyaları açmasını sağlar.";
 "NSDownloadsFolderUsageDescription" = "Bu Mac'te çalışan ajanların İndirilenler klasörünüzdeki dosyaları açmasını sağlar.";

@@ -5,6 +5,7 @@ import {
   offersSignInAgain,
   ownSignInListed,
   ownSignInName,
+  signedOutWhy,
   signInOf,
 } from "@dougbot/client/lib/ai-accounts";
 import { managesAgent } from "@dougbot/client/lib/audience";
@@ -180,7 +181,9 @@ export function AgentAiScreen({ agentId }: { agentId: string }) {
   // Someone else's plans listed for whoever may use them: whose they are, and that their owner hears it.
   const lends = view?.canUseOthersPlans === true && accounts.some((a) => !a.mine && a.ownerId !== agent?.ownerUserId);
   const accountNote = signedOut
-    ? t(refused ? "aiAccounts.page.keyRefused" : "agentPage.work.brain.accountSignedOut")
+    ? refused
+      ? t("aiAccounts.page.keyRefused")
+      : ((current && signedOutWhy(t, i18n.language, current)) ?? t("agentPage.work.brain.accountSignedOut"))
     : current != null && signInOf(current) === "unknown"
       ? t("aiAccounts.page.statusUnknown")
       : waits

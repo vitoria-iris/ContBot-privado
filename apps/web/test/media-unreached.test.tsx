@@ -33,7 +33,7 @@ const page = () => document.querySelector(".media-page")?.textContent ?? "";
 describe("the Mídia page without media", () => {
   test("dougbot.app out of reach is said as that, with a way to try again", async () => {
     const { asked } = await mediaPage(
-      new ApiError(404, "media.off", "This server couldn't reach ContBot's wallet relay", { reason: "unreached" }),
+      new ApiError(404, "media.off", "This server couldn't reach ContoBot's wallet relay", { reason: "unreached" }),
     );
     expect(page()).toContain(ptBR.mediaGen.unreached.title);
     expect(page()).toContain("https://dougbot.app (porta 443)");

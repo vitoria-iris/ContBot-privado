@@ -1,4 +1,4 @@
-import { eyeShape, eyeStroke, SOLTA } from "@dougbot/ui/motion/doug-face";
+import { eyeShape, eyeStroke } from "@dougbot/ui/motion/doug-face";
 import { type DougPose, WALK, type WalkFrame } from "@dougbot/ui/motion/doug-walk";
 import {
   BlurMask,
@@ -71,7 +71,7 @@ function poseMatrix(p: DougPose): SkMatrix {
 }
 
 /** From his 120 box to the drawer's inner coordinates, where his eyes are drawn (`SOLTA`). */
-const EYES_IN = Skia.Matrix().translate(SOLTA.tx, SOLTA.ty).scale(SOLTA.scale, SOLTA.scale);
+const EYES_IN = Skia.Matrix().translate(60, 85.2).scale(0.468, 0.468).translate(-60, -69.6);
 
 export interface StageBox {
   x: number;
@@ -203,12 +203,12 @@ export function DougWalkStage({
         {/* Green outside the tile, black over it. */}
         <Group matrix={pose} opacity={greenOpacity}>
           {green ? <SkiaImage image={green} x={0} y={0} width={120} height={120} fit="fill" /> : null}
-          {eyes("#0A0A0A")}
+          {eyes("#0b2426")}
         </Group>
         <Group clip={unit}>
           <Group matrix={pose} opacity={blackOpacity}>
             {black ? <SkiaImage image={black} x={0} y={0} width={120} height={120} fit="fill" /> : null}
-            {eyes("#FFFFFF")}
+            {eyes("#0b2426")}
           </Group>
         </Group>
       </Group>

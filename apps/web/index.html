@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="ContBot" />
+    <meta name="apple-mobile-web-app-title" content="ContoBot" />
     <!-- Added to an iPhone's home screen (Safari › Share › Add to Home Screen) the site opens full screen, without
          Safari's bars, like an app: no store and no Apple signing. Standalone is also what lets iOS take web push (ADR 0071). -->
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -13,11 +13,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- viewport-fit=cover: the layout pads itself with env(safe-area-inset-*); the keyboard resizes the page (composer stays visible). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>ContBot</title>
+    <title>ContoBot</title>
     <meta name="description" content="AI agents join the chat as teammates: each with a role, tools, a budget and a person in charge. They work in the open in the channel and ask for your approval before anything sensitive." />
     <!-- Share card: ContBot's mark (public/icon-512.png). -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ContBot" />
+    <meta property="og:site_name" content="ContoBot" />
     <meta property="og:url" content="https://dougbot.app/" />
     <meta property="og:title" content="Your team and your agents, in the same conversation." />
     <meta property="og:description" content="AI agents join the chat as teammates, work in the open in the channel and ask for your approval before anything sensitive." />
@@ -25,7 +25,7 @@
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="ContBot" />
+    <meta property="og:image:alt" content="ContoBot" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Your team and your agents, in the same conversation." />
@@ -107,20 +107,20 @@
         };
         // The words in every language of the app (packages/i18n/src/locale.ts), before any of its files loaded.
         const WORDS = {
-          en: ["ContBot didn't open", "Part of the app didn't load. Check your connection, then reload.", "Reload"],
-          "pt-BR": ["O ContBot não abriu", "Uma parte do app não carregou. Confira a conexão e recarregue.", "Recarregar"],
-          es: ["ContBot no se abrió", "Una parte de la app no cargó. Revisa tu conexión y vuelve a cargar.", "Volver a cargar"],
-          fr: ["ContBot ne s'est pas ouvert", "Une partie de l'app n'a pas chargé. Vérifiez votre connexion, puis rechargez.", "Recharger"],
-          de: ["ContBot hat sich nicht geöffnet", "Ein Teil der App wurde nicht geladen. Prüf deine Verbindung und lade neu.", "Neu laden"],
-          it: ["ContBot non si è aperto", "Una parte dell'app non si è caricata. Controlla la connessione e ricarica.", "Ricarica"],
-          nl: ["ContBot is niet geopend", "Een deel van de app is niet geladen. Controleer je verbinding en laad opnieuw.", "Opnieuw laden"],
-          ja: ["ContBot を開けませんでした", "アプリの一部が読み込まれませんでした。接続を確認して、再読み込みしてください。", "再読み込み"],
-          ko: ["ContBot을 열지 못했어요", "앱 일부를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러오세요.", "다시 불러오기"],
-          "zh-Hans": ["ContBot 未能打开", "应用的部分内容未能加载。请检查网络连接，然后重新加载。", "重新加载"],
-          id: ["ContBot tidak terbuka", "Sebagian aplikasi tidak termuat. Periksa koneksimu, lalu muat ulang.", "Muat ulang"],
-          tr: ["ContBot açılmadı", "Uygulamanın bir kısmı yüklenmedi. Bağlantınızı kontrol edip yeniden yükleyin.", "Yeniden yükle"],
-          pl: ["ContBot się nie otworzył", "Część aplikacji się nie wczytała. Sprawdź połączenie i odśwież.", "Odśwież"],
-          ru: ["ContBot не открылся", "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу.", "Перезагрузить"],
+          en: ["ContoBot didn't open", "Part of the app didn't load. Check your connection, then reload.", "Reload"],
+          "pt-BR": ["O ContoBot não abriu", "Uma parte do app não carregou. Confira a conexão e recarregue.", "Recarregar"],
+          es: ["ContoBot no se abrió", "Una parte de la app no cargó. Revisa tu conexión y vuelve a cargar.", "Volver a cargar"],
+          fr: ["ContoBot ne s'est pas ouvert", "Une partie de l'app n'a pas chargé. Vérifiez votre connexion, puis rechargez.", "Recharger"],
+          de: ["ContoBot hat sich nicht geöffnet", "Ein Teil der App wurde nicht geladen. Prüf deine Verbindung und lade neu.", "Neu laden"],
+          it: ["ContoBot non si è aperto", "Una parte dell'app non si è caricata. Controlla la connessione e ricarica.", "Ricarica"],
+          nl: ["ContoBot is niet geopend", "Een deel van de app is niet geladen. Controleer je verbinding en laad opnieuw.", "Opnieuw laden"],
+          ja: ["ContoBot を開けませんでした", "アプリの一部が読み込まれませんでした。接続を確認して、再読み込みしてください。", "再読み込み"],
+          ko: ["ContoBot을 열지 못했어요", "앱 일부를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러오세요.", "다시 불러오기"],
+          "zh-Hans": ["ContoBot 未能打开", "应用的部分内容未能加载。请检查网络连接，然后重新加载。", "重新加载"],
+          id: ["ContoBot tidak terbuka", "Sebagian aplikasi tidak termuat. Periksa koneksimu, lalu muat ulang.", "Muat ulang"],
+          tr: ["ContoBot açılmadı", "Uygulamanın bir kısmı yüklenmedi. Bağlantınızı kontrol edip yeniden yükleyin.", "Yeniden yükle"],
+          pl: ["ContoBot się nie otworzył", "Część aplikacji się nie wczytała. Sprawdź połączenie i odśwież.", "Odśwież"],
+          ru: ["ContoBot не открылся", "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу.", "Перезагрузить"],
         };
         /** "pt-PT" → pt-BR, "zh-TW" → zh-Hans, "in" → id, "es-MX" → es; else null (as `appLocale` does). */
         const known = (tag) => {
@@ -316,7 +316,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- dougbot:boot --><img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContBot</b><!-- /dougbot:boot --></span></div>
+    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- dougbot:boot --><img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b><!-- /dougbot:boot --></span></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

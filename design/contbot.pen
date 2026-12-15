@@ -2108,6 +2108,1798 @@
     },
     {
       "type": "page",
+      "id": "egLXWr",
+      "name": "ContoBot – Marca (teste)",
+      "children": [
+        {
+          "type": "ref",
+          "id": "CybCSu",
+          "ref": "u4atG",
+          "name": "Símbolo ContoBot",
+          "x": 0,
+          "y": -400,
+          "width": 100,
+          "height": 84
+        },
+        {
+          "type": "frame",
+          "id": "wJtYE1",
+          "x": 0,
+          "y": 0,
+          "name": "Marca ContoBot",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "fill": "$cb-fundo",
+          "layout": "vertical",
+          "gap": 48,
+          "padding": [
+            64,
+            72
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "zKrhU6",
+              "name": "Abertura Marca",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "9U6Upj",
+                  "name": "Título Marca",
+                  "fill": "$cb-tinta",
+                  "fontFamily": "$cb-fonte-titulo",
+                  "fontSize": 40,
+                  "fontWeight": "800",
+                  "letterSpacing": -1,
+                  "content": "Marca ContoBot"
+                },
+                {
+                  "type": "text",
+                  "id": "q9yuoP",
+                  "name": "Intro Marca",
+                  "width": 760,
+                  "fill": "$cb-texto-suave",
+                  "fontFamily": "$cb-fonte-texto",
+                  "fontSize": 16,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.55,
+                  "content": "O símbolo é o CONTO, diretor-geral do time: os três arcos de feltro viram faixas planas e o corpinho lilás guarda os olhos de continha. Os arcos abraçam o personagem como o ContoBot abraça os agentes.",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mEwvz5",
+              "name": "Assinatura Principal",
+              "width": "fill_container",
+              "height": 360,
+              "fill": "$cb-superficie",
+              "cornerRadius": "$cb-r-g",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "SGWto3",
+                  "ref": "hEd4K",
+                  "name": "Assinatura Horizontal",
+                  "descendants": {
+                    "WYQwi": {
+                      "content": "ContoBot"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "8mwc1K",
+              "name": "Variações",
+              "width": "fill_container",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "wEXUzj",
+                  "name": "Empilhada",
+                  "width": "fill_container",
+                  "height": 280,
+                  "stroke": "$cb-linha",
+                  "strokeWidth": 1,
+                  "fill": "$cb-fundo",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ref",
+                      "id": "aHHC1r",
+                      "ref": "FOkww",
+                      "name": "Assinatura Empilhada",
+                      "descendants": {
+                        "zsYss": {
+                          "content": "ContoBot"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "yyppdp",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Empilhada"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "66P7rb",
+                  "name": "Negativa",
+                  "width": "fill_container",
+                  "height": 280,
+                  "stroke": "#00000000",
+                  "strokeWidth": 1,
+                  "fill": "#0b3b3c",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G5XXxP",
+                      "name": "Assinatura Negativa",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "EH9I2V",
+                          "name": "Símbolo",
+                          "width": 64,
+                          "height": 53.76,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "4LBjY0",
+                              "x": 2.56,
+                              "y": 7.68,
+                              "name": "Arco 1",
+                              "width": 58.88,
+                              "height": 43.52,
+                              "fill": "#f4806e",
+                              "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                              "viewBox": [
+                                4,
+                                12,
+                                92,
+                                68
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "P7tROw",
+                              "x": 9.6,
+                              "y": 14.72,
+                              "name": "Arco 2",
+                              "width": 44.800000000000004,
+                              "height": 36.480000000000004,
+                              "fill": "#f5c047",
+                              "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                              "viewBox": [
+                                15,
+                                23,
+                                70,
+                                57
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "uT4buq",
+                              "x": 16.64,
+                              "y": 21.76,
+                              "name": "Arco 3",
+                              "width": 30.72,
+                              "height": 29.44,
+                              "fill": "#4fbfa8",
+                              "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                              "viewBox": [
+                                26,
+                                34,
+                                48,
+                                46
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "nak5Nd",
+                              "x": 22.400000000000002,
+                              "y": 27.52,
+                              "name": "Corpo",
+                              "width": 19.2,
+                              "height": 23.68,
+                              "fill": "#8e8fe0",
+                              "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                              "viewBox": [
+                                35,
+                                43,
+                                30,
+                                37
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "earCIF",
+                              "x": 26.88,
+                              "y": 38.08,
+                              "name": "Olho 1",
+                              "width": 3.5839999999999996,
+                              "height": 4.48,
+                              "fill": "#0b2426"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "M07zfb",
+                              "x": 33.536,
+                              "y": 38.08,
+                              "name": "Olho 2",
+                              "width": 3.5839999999999996,
+                              "height": 4.48,
+                              "fill": "#0b2426"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "rotCT4",
+                          "name": "Logotipo",
+                          "fill": "#ffffff",
+                          "fontFamily": "$cb-fonte-titulo",
+                          "fontSize": 40,
+                          "fontWeight": "800",
+                          "letterSpacing": -1.3,
+                          "content": "ContoBot"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ir3Rcw",
+                      "name": "Legenda",
+                      "fill": "#9fc7c3",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Sobre a tinta #0B3B3C"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ujFGzn",
+                  "name": "Uma cor",
+                  "width": "fill_container",
+                  "height": 280,
+                  "stroke": "$cb-linha",
+                  "strokeWidth": 1,
+                  "fill": "$cb-fundo",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UGL9cG",
+                      "name": "Assinatura Uma Cor",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "40EOgi",
+                          "name": "Símbolo",
+                          "width": 64,
+                          "height": 53.76,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "SdLkVB",
+                              "x": 2.56,
+                              "y": 7.68,
+                              "name": "Arco 1",
+                              "width": 58.88,
+                              "height": 43.52,
+                              "fill": "#0b3b3c",
+                              "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                              "viewBox": [
+                                4,
+                                12,
+                                92,
+                                68
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "dEgk4g",
+                              "x": 9.6,
+                              "y": 14.72,
+                              "name": "Arco 2",
+                              "width": 44.800000000000004,
+                              "height": 36.480000000000004,
+                              "fill": "#0b3b3c",
+                              "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                              "viewBox": [
+                                15,
+                                23,
+                                70,
+                                57
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "WjHasO",
+                              "x": 16.64,
+                              "y": 21.76,
+                              "name": "Arco 3",
+                              "width": 30.72,
+                              "height": 29.44,
+                              "fill": "#0b3b3c",
+                              "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                              "viewBox": [
+                                26,
+                                34,
+                                48,
+                                46
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "PdGGNb",
+                              "x": 22.400000000000002,
+                              "y": 27.52,
+                              "name": "Corpo",
+                              "width": 19.2,
+                              "height": 23.68,
+                              "fill": "#0b3b3c",
+                              "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                              "viewBox": [
+                                35,
+                                43,
+                                30,
+                                37
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "l8vjIY",
+                              "x": 26.88,
+                              "y": 38.08,
+                              "name": "Olho 1",
+                              "width": 3.5839999999999996,
+                              "height": 4.48,
+                              "fill": "#ffffff"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "kQKNwp",
+                              "x": 33.536,
+                              "y": 38.08,
+                              "name": "Olho 2",
+                              "width": 3.5839999999999996,
+                              "height": 4.48,
+                              "fill": "#ffffff"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "FMc3cU",
+                          "name": "Logotipo",
+                          "fill": "#0b3b3c",
+                          "fontFamily": "$cb-fonte-titulo",
+                          "fontSize": 40,
+                          "fontWeight": "800",
+                          "letterSpacing": -1.3,
+                          "content": "ContoBot"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "FEMD9a",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Uma cor (carimbo, impressão)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "m0q5ni",
+              "name": "Ícones",
+              "width": "fill_container",
+              "gap": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "0TGoDl",
+                  "name": "Ícone do App",
+                  "width": "fill_container",
+                  "height": 300,
+                  "stroke": "#00000000",
+                  "strokeWidth": 1,
+                  "fill": "$cb-superficie",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "ref",
+                      "id": "CWErYo",
+                      "ref": "o9wXr",
+                      "name": "Ícone App",
+                      "width": 180,
+                      "height": 180
+                    },
+                    {
+                      "type": "text",
+                      "id": "QoGvdQ",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Ícone do app"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vtztxl",
+                  "name": "Ícone Escuro",
+                  "width": "fill_container",
+                  "height": 300,
+                  "stroke": "#00000000",
+                  "strokeWidth": 1,
+                  "fill": "$cb-superficie",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "3cu8ri",
+                      "name": "Ícone App Escuro",
+                      "width": 180,
+                      "height": 180,
+                      "fill": "#0b3b3c",
+                      "cornerRadius": 42,
+                      "padding": [
+                        18,
+                        0,
+                        0,
+                        0
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ibXAPW",
+                          "name": "Símbolo",
+                          "width": 128,
+                          "height": 107.52,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "iBltSp",
+                              "x": 5.12,
+                              "y": 15.36,
+                              "name": "Arco 1",
+                              "width": 117.76,
+                              "height": 87.04,
+                              "fill": "#f4806e",
+                              "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                              "viewBox": [
+                                4,
+                                12,
+                                92,
+                                68
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "PNed56",
+                              "x": 19.2,
+                              "y": 29.44,
+                              "name": "Arco 2",
+                              "width": 89.60000000000001,
+                              "height": 72.96000000000001,
+                              "fill": "#f5c047",
+                              "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                              "viewBox": [
+                                15,
+                                23,
+                                70,
+                                57
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "EBJS0Q",
+                              "x": 33.28,
+                              "y": 43.52,
+                              "name": "Arco 3",
+                              "width": 61.44,
+                              "height": 58.88,
+                              "fill": "#4fbfa8",
+                              "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                              "viewBox": [
+                                26,
+                                34,
+                                48,
+                                46
+                              ]
+                            },
+                            {
+                              "type": "path",
+                              "id": "mlSHiz",
+                              "x": 44.800000000000004,
+                              "y": 55.04,
+                              "name": "Corpo",
+                              "width": 38.4,
+                              "height": 47.36,
+                              "fill": "#8e8fe0",
+                              "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                              "viewBox": [
+                                35,
+                                43,
+                                30,
+                                37
+                              ]
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "MCcN0J",
+                              "x": 53.76,
+                              "y": 76.16,
+                              "name": "Olho 1",
+                              "width": 7.167999999999999,
+                              "height": 8.96,
+                              "fill": "#0b2426"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "HPjm3a",
+                              "x": 67.072,
+                              "y": 76.16,
+                              "name": "Olho 2",
+                              "width": 7.167999999999999,
+                              "height": 8.96,
+                              "fill": "#0b2426"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "9aNrEu",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Ícone do app, tema escuro"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "U27Xim",
+                  "name": "Tamanhos Pequenos",
+                  "width": "fill_container",
+                  "height": 300,
+                  "stroke": "#00000000",
+                  "strokeWidth": 1,
+                  "fill": "$cb-superficie",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ItrnMc",
+                      "name": "Escala",
+                      "layout": "vertical",
+                      "gap": 18,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nzFm6i",
+                          "name": "Linha Padrão",
+                          "gap": 18,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RrlCh1",
+                              "name": "Tamanho 64",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "7gBvdh",
+                                  "name": "Favicon 64",
+                                  "width": 64,
+                                  "height": 64,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 14.72,
+                                  "padding": [
+                                    6.4,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "UlIjvy",
+                                      "name": "Símbolo",
+                                      "width": 47.36,
+                                      "height": 39.7824,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "6mtOZV",
+                                          "x": 1.8944,
+                                          "y": 5.6832,
+                                          "name": "Arco 1",
+                                          "width": 43.571200000000005,
+                                          "height": 32.2048,
+                                          "fill": "#f4806e",
+                                          "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                                          "viewBox": [
+                                            4,
+                                            12,
+                                            92,
+                                            68
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "7gE4wK",
+                                          "x": 7.104,
+                                          "y": 10.892800000000001,
+                                          "name": "Arco 2",
+                                          "width": 33.152,
+                                          "height": 26.9952,
+                                          "fill": "#f5c047",
+                                          "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                                          "viewBox": [
+                                            15,
+                                            23,
+                                            70,
+                                            57
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "MeQXyw",
+                                          "x": 12.313600000000001,
+                                          "y": 16.1024,
+                                          "name": "Arco 3",
+                                          "width": 22.7328,
+                                          "height": 21.785600000000002,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                                          "viewBox": [
+                                            26,
+                                            34,
+                                            48,
+                                            46
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "wqJwGE",
+                                          "x": 16.576,
+                                          "y": 20.364800000000002,
+                                          "name": "Corpo",
+                                          "width": 14.208,
+                                          "height": 17.5232,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                                          "viewBox": [
+                                            35,
+                                            43,
+                                            30,
+                                            37
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "vzmpyt",
+                                          "x": 19.8912,
+                                          "y": 28.1792,
+                                          "name": "Olho 1",
+                                          "width": 2.65216,
+                                          "height": 3.3152,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "vbPYAR",
+                                          "x": 24.81664,
+                                          "y": 28.1792,
+                                          "name": "Olho 2",
+                                          "width": 2.65216,
+                                          "height": 3.3152,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "NfN45G",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "64 px"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M1sXIG",
+                              "name": "Tamanho 32",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "0VRE0H",
+                                  "name": "Favicon 32",
+                                  "width": 32,
+                                  "height": 32,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 7.36,
+                                  "padding": [
+                                    3.2,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Qi9BxO",
+                                      "name": "Símbolo",
+                                      "width": 23.68,
+                                      "height": 19.8912,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "rCpXUr",
+                                          "x": 0.9472,
+                                          "y": 2.8416,
+                                          "name": "Arco 1",
+                                          "width": 21.785600000000002,
+                                          "height": 16.1024,
+                                          "fill": "#f4806e",
+                                          "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                                          "viewBox": [
+                                            4,
+                                            12,
+                                            92,
+                                            68
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "joynQT",
+                                          "x": 3.552,
+                                          "y": 5.446400000000001,
+                                          "name": "Arco 2",
+                                          "width": 16.576,
+                                          "height": 13.4976,
+                                          "fill": "#f5c047",
+                                          "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                                          "viewBox": [
+                                            15,
+                                            23,
+                                            70,
+                                            57
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "uW7Den",
+                                          "x": 6.1568000000000005,
+                                          "y": 8.0512,
+                                          "name": "Arco 3",
+                                          "width": 11.3664,
+                                          "height": 10.892800000000001,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                                          "viewBox": [
+                                            26,
+                                            34,
+                                            48,
+                                            46
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "0uQbOI",
+                                          "x": 8.288,
+                                          "y": 10.182400000000001,
+                                          "name": "Corpo",
+                                          "width": 7.104,
+                                          "height": 8.7616,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                                          "viewBox": [
+                                            35,
+                                            43,
+                                            30,
+                                            37
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "oEV3w4",
+                                          "x": 9.9456,
+                                          "y": 14.0896,
+                                          "name": "Olho 1",
+                                          "width": 1.32608,
+                                          "height": 1.6576,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "QvV07p",
+                                          "x": 12.40832,
+                                          "y": 14.0896,
+                                          "name": "Olho 2",
+                                          "width": 1.32608,
+                                          "height": 1.6576,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "AnwVtr",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "32 px"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WcWViD",
+                              "name": "Tamanho 24",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "p1g5KK",
+                                  "name": "Favicon 24",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 5.5200000000000005,
+                                  "padding": [
+                                    2.4000000000000004,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "4BKY3X",
+                                      "name": "Símbolo",
+                                      "width": 17.759999999999998,
+                                      "height": 14.918399999999998,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "6EGTPg",
+                                          "x": 0.7103999999999999,
+                                          "y": 2.1311999999999998,
+                                          "name": "Arco 1",
+                                          "width": 16.339199999999998,
+                                          "height": 12.076799999999999,
+                                          "fill": "#f4806e",
+                                          "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                                          "viewBox": [
+                                            4,
+                                            12,
+                                            92,
+                                            68
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "3ak7FN",
+                                          "x": 2.6639999999999997,
+                                          "y": 4.0847999999999995,
+                                          "name": "Arco 2",
+                                          "width": 12.431999999999999,
+                                          "height": 10.123199999999999,
+                                          "fill": "#f5c047",
+                                          "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                                          "viewBox": [
+                                            15,
+                                            23,
+                                            70,
+                                            57
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "tVl9oP",
+                                          "x": 4.6175999999999995,
+                                          "y": 6.038399999999999,
+                                          "name": "Arco 3",
+                                          "width": 8.524799999999999,
+                                          "height": 8.169599999999999,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                                          "viewBox": [
+                                            26,
+                                            34,
+                                            48,
+                                            46
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "w3MxMI",
+                                          "x": 6.215999999999999,
+                                          "y": 7.636799999999999,
+                                          "name": "Corpo",
+                                          "width": 5.327999999999999,
+                                          "height": 6.571199999999999,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                                          "viewBox": [
+                                            35,
+                                            43,
+                                            30,
+                                            37
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "u7agWw",
+                                          "x": 7.459199999999999,
+                                          "y": 10.5672,
+                                          "name": "Olho 1",
+                                          "width": 0.9945599999999998,
+                                          "height": 1.2431999999999999,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "022H9t",
+                                          "x": 9.306239999999999,
+                                          "y": 10.5672,
+                                          "name": "Olho 2",
+                                          "width": 0.9945599999999998,
+                                          "height": 1.2431999999999999,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "qbSS3u",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "24 px"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PEamy6",
+                              "name": "Tamanho 16",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "NrMJbi",
+                                  "name": "Favicon 16",
+                                  "width": 16,
+                                  "height": 16,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 3.68,
+                                  "padding": [
+                                    1.6,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ausvbT",
+                                      "name": "Símbolo",
+                                      "width": 11.84,
+                                      "height": 9.9456,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "mqKmyj",
+                                          "x": 0.4736,
+                                          "y": 1.4208,
+                                          "name": "Arco 1",
+                                          "width": 10.892800000000001,
+                                          "height": 8.0512,
+                                          "fill": "#f4806e",
+                                          "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                                          "viewBox": [
+                                            4,
+                                            12,
+                                            92,
+                                            68
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "8Tdvq4",
+                                          "x": 1.776,
+                                          "y": 2.7232000000000003,
+                                          "name": "Arco 2",
+                                          "width": 8.288,
+                                          "height": 6.7488,
+                                          "fill": "#f5c047",
+                                          "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                                          "viewBox": [
+                                            15,
+                                            23,
+                                            70,
+                                            57
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "n6pOTP",
+                                          "x": 3.0784000000000002,
+                                          "y": 4.0256,
+                                          "name": "Arco 3",
+                                          "width": 5.6832,
+                                          "height": 5.446400000000001,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                                          "viewBox": [
+                                            26,
+                                            34,
+                                            48,
+                                            46
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "JaRKKB",
+                                          "x": 4.144,
+                                          "y": 5.091200000000001,
+                                          "name": "Corpo",
+                                          "width": 3.552,
+                                          "height": 4.3808,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                                          "viewBox": [
+                                            35,
+                                            43,
+                                            30,
+                                            37
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Xwa1GX",
+                                          "x": 4.9728,
+                                          "y": 7.0448,
+                                          "name": "Olho 1",
+                                          "width": 0.66304,
+                                          "height": 0.8288,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "QPYWvc",
+                                          "x": 6.20416,
+                                          "y": 7.0448,
+                                          "name": "Olho 2",
+                                          "width": 0.66304,
+                                          "height": 0.8288,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ZzOmL0",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "16 px"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mADATG",
+                          "name": "Linha Pequeno",
+                          "gap": 18,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iUYX97",
+                              "name": "Pequeno 24",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CbRqcv",
+                                  "name": "Favicon Pequeno 24",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 5.5200000000000005,
+                                  "padding": [
+                                    1.44,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "8JhZRU",
+                                      "name": "Símbolo Pequeno",
+                                      "width": 24,
+                                      "height": 20.16,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "NqD9Tb",
+                                          "x": 0.48,
+                                          "y": 2.4,
+                                          "name": "Arco 1",
+                                          "width": 23.04,
+                                          "height": 16.8,
+                                          "fill": "#f4806e",
+                                          "geometry": "M2 80l0-22a48 48 0 0 1 96 0l0 22-12 0 0-22a36 36 0 0 0-72 0l0 22z",
+                                          "viewBox": [
+                                            2,
+                                            10,
+                                            96,
+                                            70
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "PpA7HX",
+                                          "x": 4.32,
+                                          "y": 6.239999999999999,
+                                          "name": "Arco 2",
+                                          "width": 15.36,
+                                          "height": 12.959999999999999,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M18 80l0-22a32 32 0 0 1 64 0l0 22-9 0 0-22a23 23 0 0 0-46 0l0 22z",
+                                          "viewBox": [
+                                            18,
+                                            26,
+                                            64,
+                                            54
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "KKGuHD",
+                                          "x": 7.4399999999999995,
+                                          "y": 9.36,
+                                          "name": "Corpo",
+                                          "width": 9.12,
+                                          "height": 9.84,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M31 80l0-22a19 19 0 0 1 38 0l0 22z",
+                                          "viewBox": [
+                                            31,
+                                            39,
+                                            38,
+                                            41
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "MhNNST",
+                                          "x": 9.12,
+                                          "y": 13.44,
+                                          "name": "Olho 1",
+                                          "width": 1.68,
+                                          "height": 2.88,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "lS6cwk",
+                                          "x": 13.2,
+                                          "y": 13.44,
+                                          "name": "Olho 2",
+                                          "width": 1.68,
+                                          "height": 2.88,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yHCvzd",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "24 px (pequeno)"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yhXvhF",
+                              "name": "Pequeno 16",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qAEErr",
+                                  "name": "Favicon Pequeno 16",
+                                  "width": 16,
+                                  "height": 16,
+                                  "fill": "#e6f4f1",
+                                  "cornerRadius": 3.68,
+                                  "padding": [
+                                    0.96,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "VOVSt8",
+                                      "name": "Símbolo Pequeno",
+                                      "width": 16,
+                                      "height": 13.44,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "path",
+                                          "id": "dJAbGx",
+                                          "x": 0.32,
+                                          "y": 1.6,
+                                          "name": "Arco 1",
+                                          "width": 15.36,
+                                          "height": 11.200000000000001,
+                                          "fill": "#f4806e",
+                                          "geometry": "M2 80l0-22a48 48 0 0 1 96 0l0 22-12 0 0-22a36 36 0 0 0-72 0l0 22z",
+                                          "viewBox": [
+                                            2,
+                                            10,
+                                            96,
+                                            70
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "cjTef0",
+                                          "x": 2.88,
+                                          "y": 4.16,
+                                          "name": "Arco 2",
+                                          "width": 10.24,
+                                          "height": 8.64,
+                                          "fill": "#4fbfa8",
+                                          "geometry": "M18 80l0-22a32 32 0 0 1 64 0l0 22-9 0 0-22a23 23 0 0 0-46 0l0 22z",
+                                          "viewBox": [
+                                            18,
+                                            26,
+                                            64,
+                                            54
+                                          ]
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "1BnavE",
+                                          "x": 4.96,
+                                          "y": 6.24,
+                                          "name": "Corpo",
+                                          "width": 6.08,
+                                          "height": 6.5600000000000005,
+                                          "fill": "#8e8fe0",
+                                          "geometry": "M31 80l0-22a19 19 0 0 1 38 0l0 22z",
+                                          "viewBox": [
+                                            31,
+                                            39,
+                                            38,
+                                            41
+                                          ]
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "5lcBie",
+                                          "x": 6.08,
+                                          "y": 8.96,
+                                          "name": "Olho 1",
+                                          "width": 1.12,
+                                          "height": 1.92,
+                                          "fill": "#0b2426"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Q0jXDP",
+                                          "x": 8.8,
+                                          "y": 8.96,
+                                          "name": "Olho 2",
+                                          "width": 1.12,
+                                          "height": 1.92,
+                                          "fill": "#0b2426"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "gBVS1D",
+                                  "name": "Medida",
+                                  "fill": "$cb-texto-suave",
+                                  "fontFamily": "$cb-fonte-texto",
+                                  "fontSize": 11,
+                                  "fontWeight": "normal",
+                                  "content": "16 px (pequeno)"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "wX7dnj",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Favicon e aba do navegador"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iTqpDB",
+                  "name": "Comparação 16 px",
+                  "width": "fill_container",
+                  "height": 300,
+                  "fill": "$cb-superficie",
+                  "cornerRadius": "$cb-r-g",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "x9C6UM",
+                      "name": "Abas Navegador",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "rck1wK",
+                          "name": "Aba Padrão",
+                          "width": 220,
+                          "height": 34,
+                          "stroke": "$cb-linha",
+                          "strokeWidth": 1,
+                          "fill": "$cb-fundo",
+                          "cornerRadius": 8,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "q66jnV",
+                              "name": "Ícone Aba",
+                              "width": 16,
+                              "height": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Lk8GMa",
+                                  "name": "Símbolo",
+                                  "width": 16,
+                                  "height": 13.44,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "path",
+                                      "id": "hHKYPs",
+                                      "x": 0.64,
+                                      "y": 1.92,
+                                      "name": "Arco 1",
+                                      "width": 14.72,
+                                      "height": 10.88,
+                                      "fill": "#f4806e",
+                                      "geometry": "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z",
+                                      "viewBox": [
+                                        4,
+                                        12,
+                                        92,
+                                        68
+                                      ]
+                                    },
+                                    {
+                                      "type": "path",
+                                      "id": "myafmL",
+                                      "x": 2.4,
+                                      "y": 3.68,
+                                      "name": "Arco 2",
+                                      "width": 11.200000000000001,
+                                      "height": 9.120000000000001,
+                                      "fill": "#f5c047",
+                                      "geometry": "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z",
+                                      "viewBox": [
+                                        15,
+                                        23,
+                                        70,
+                                        57
+                                      ]
+                                    },
+                                    {
+                                      "type": "path",
+                                      "id": "jfuSd0",
+                                      "x": 4.16,
+                                      "y": 5.44,
+                                      "name": "Arco 3",
+                                      "width": 7.68,
+                                      "height": 7.36,
+                                      "fill": "#4fbfa8",
+                                      "geometry": "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z",
+                                      "viewBox": [
+                                        26,
+                                        34,
+                                        48,
+                                        46
+                                      ]
+                                    },
+                                    {
+                                      "type": "path",
+                                      "id": "1gbNza",
+                                      "x": 5.6000000000000005,
+                                      "y": 6.88,
+                                      "name": "Corpo",
+                                      "width": 4.8,
+                                      "height": 5.92,
+                                      "fill": "#8e8fe0",
+                                      "geometry": "M35 80l0-22a15 15 0 0 1 30 0l0 22z",
+                                      "viewBox": [
+                                        35,
+                                        43,
+                                        30,
+                                        37
+                                      ]
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "AlbbBx",
+                                      "x": 6.72,
+                                      "y": 9.52,
+                                      "name": "Olho 1",
+                                      "width": 0.8959999999999999,
+                                      "height": 1.12,
+                                      "fill": "#0b2426"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "VgBxYw",
+                                      "x": 8.384,
+                                      "y": 9.52,
+                                      "name": "Olho 2",
+                                      "width": 0.8959999999999999,
+                                      "height": 1.12,
+                                      "fill": "#0b2426"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "c1moQF",
+                              "name": "Título Aba",
+                              "fill": "$cb-tinta",
+                              "fontFamily": "$cb-fonte-texto",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "ContoBot · CONTO"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "jiVb5r",
+                          "name": "Legenda Aba",
+                          "fill": "$cb-texto-suave",
+                          "fontFamily": "$cb-fonte-texto",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Símbolo completo a 16 px"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gFFIb5",
+                          "name": "Aba Pequeno",
+                          "width": 220,
+                          "height": 34,
+                          "stroke": "$cb-linha",
+                          "strokeWidth": 1,
+                          "fill": "$cb-fundo",
+                          "cornerRadius": 8,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Ki8guo",
+                              "name": "Ícone Aba",
+                              "width": 16,
+                              "height": 16,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "WXAtMA",
+                                  "name": "Símbolo Pequeno",
+                                  "width": 16,
+                                  "height": 13.44,
+                                  "layout": "none",
+                                  "children": [
+                                    {
+                                      "type": "path",
+                                      "id": "MMRlUH",
+                                      "x": 0.32,
+                                      "y": 1.6,
+                                      "name": "Arco 1",
+                                      "width": 15.36,
+                                      "height": 11.200000000000001,
+                                      "fill": "#f4806e",
+                                      "geometry": "M2 80l0-22a48 48 0 0 1 96 0l0 22-12 0 0-22a36 36 0 0 0-72 0l0 22z",
+                                      "viewBox": [
+                                        2,
+                                        10,
+                                        96,
+                                        70
+                                      ]
+                                    },
+                                    {
+                                      "type": "path",
+                                      "id": "hRyVPJ",
+                                      "x": 2.88,
+                                      "y": 4.16,
+                                      "name": "Arco 2",
+                                      "width": 10.24,
+                                      "height": 8.64,
+                                      "fill": "#4fbfa8",
+                                      "geometry": "M18 80l0-22a32 32 0 0 1 64 0l0 22-9 0 0-22a23 23 0 0 0-46 0l0 22z",
+                                      "viewBox": [
+                                        18,
+                                        26,
+                                        64,
+                                        54
+                                      ]
+                                    },
+                                    {
+                                      "type": "path",
+                                      "id": "tXI6Kq",
+                                      "x": 4.96,
+                                      "y": 6.24,
+                                      "name": "Corpo",
+                                      "width": 6.08,
+                                      "height": 6.5600000000000005,
+                                      "fill": "#8e8fe0",
+                                      "geometry": "M31 80l0-22a19 19 0 0 1 38 0l0 22z",
+                                      "viewBox": [
+                                        31,
+                                        39,
+                                        38,
+                                        41
+                                      ]
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "ZnSbix",
+                                      "x": 6.08,
+                                      "y": 8.96,
+                                      "name": "Olho 1",
+                                      "width": 1.12,
+                                      "height": 1.92,
+                                      "fill": "#0b2426"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Z7FL3l",
+                                      "x": 8.8,
+                                      "y": 8.96,
+                                      "name": "Olho 2",
+                                      "width": 1.12,
+                                      "height": 1.92,
+                                      "fill": "#0b2426"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "660aaN",
+                              "name": "Título Aba",
+                              "fill": "$cb-tinta",
+                              "fontFamily": "$cb-fonte-texto",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "ContoBot · CONTO"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "xzvr6I",
+                          "name": "Legenda Aba",
+                          "fill": "$cb-texto-suave",
+                          "fontFamily": "$cb-fonte-texto",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Versão pequena a 16 px"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "PsfIBb",
+                      "name": "Legenda",
+                      "fill": "$cb-texto-suave",
+                      "fontFamily": "$cb-fonte-texto",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Aba do navegador, tamanho real"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "id": "DX0ODb",
+          "ref": "JuCSQ",
+          "name": "Símbolo ContoBot – Pequeno",
+          "x": 160,
+          "y": -400,
+          "width": 100,
+          "height": 84
+        }
+      ]
+    },
+    {
+      "type": "page",
       "id": "A6Wfg",
       "name": "ContBot – Design System",
       "children": [

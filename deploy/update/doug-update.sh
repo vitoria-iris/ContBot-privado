@@ -187,19 +187,19 @@ run() {
 install_units() {
   [ "$(id -u)" = 0 ] || { echo "Run it with sudo: it installs a systemd timer." >&2; exit 1; }
   [ -f "$DIR/docker-compose.yml" ] && git_here rev-parse --git-dir >/dev/null 2>&1 ||
-    { echo "No ContBot checkout in $DIR: run it from the folder you cloned." >&2; exit 1; }
+    { echo "No ContoBot checkout in $DIR: run it from the folder you cloned." >&2; exit 1; }
   [ -f "$DIR/.env" ] || { echo "No .env in $DIR: make it first (SELF_HOSTING.md, Installing)." >&2; exit 1; }
   image=$(sed -n 's/^DOUGBOT_IMAGE=//p' "$DIR/.env" | tail -n1)
   image=${image:-$DEFAULT_IMAGE}
   if ! docker image inspect "$image" >/dev/null 2>&1; then
     head=$(git_here rev-parse HEAD)
-    echo "Building ContBot ($head) into $image: this takes several minutes."
+    echo "Building ContoBot ($head) into $image: this takes several minutes."
     build "$head" "$image" || { echo "The build failed: see $LOG." >&2; exit 1; }
   fi
   compose up -d >>"$LOG" 2>&1 || { echo "docker compose up failed: see $LOG." >&2; exit 1; }
   cat >/etc/systemd/system/$UNIT.service <<EOF
 [Unit]
-Description=ContBot updater (the app's update button and daily update)
+Description=ContoBot updater (the app's update button and daily update)
 After=docker.service
 Requires=docker.service
 
@@ -210,7 +210,7 @@ ExecStart=/bin/sh $DIR/deploy/update/doug-update.sh run
 EOF
   cat >/etc/systemd/system/$UNIT.timer <<EOF
 [Unit]
-Description=ContBot updater, every minute
+Description=ContoBot updater, every minute
 
 [Timer]
 OnBootSec=1min
@@ -221,7 +221,7 @@ AccuracySec=10s
 WantedBy=timers.target
 EOF
   systemctl daemon-reload && systemctl enable --now $UNIT.timer
-  echo "ContBot is up, and its updater is on: the owner sees updates in the app within a minute (log: $LOG)."
+  echo "ContoBot is up, and its updater is on: the owner sees updates in the app within a minute (log: $LOG)."
 }
 
 # One run at a time: the timer's next pass waits for an update in progress.

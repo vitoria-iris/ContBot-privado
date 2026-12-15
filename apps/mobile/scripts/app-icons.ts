@@ -13,7 +13,7 @@
  * The icons a person makes are drawn when the app is built (scripts/made-icons.mjs), and the shipped icon's own files
  * (assets/images/icon*.png) by scripts/brand-assets.ts, from the same drawing.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { iconSvg, READY_ICONS } from "../src/brand/doug-icons.js";
 import { ico, opaquePng, png, rounded } from "./icon-png.mjs";
@@ -48,3 +48,7 @@ for (const id of ids) {
   write(`apps/web/public/app-icons/${id}.ico`, favicon);
   write(`apps/web/public/app-icons/${id}.png`, opaquePng(iconSvg(light), 160));
 }
+
+// Keep the legacy browser fallback in sync with the compact web mark.
+const compact = readFileSync(join(ROOT, "apps/web/public/favicon.svg"), "utf8");
+write("apps/web/public/favicon.ico", ico([16, 32, 48].map((size) => ({ size, png: png(compact, size) }))));

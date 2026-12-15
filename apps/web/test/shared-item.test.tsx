@@ -95,7 +95,7 @@ test("signed out, the person's own server comes first, remembered next time, and
     await renderApp(`/s/${SHARE_ID}`, { api });
     await settle(8);
     // Signed out, the person's own server comes first, its address in sight.
-    expect(screen().getByRole("heading", { level: 2, name: "Adicione ao seu ContBot" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 2, name: "Adicione ao seu ContoBot" })).toBeTruthy();
     const field = screen().getByLabelText("Endereço do seu servidor");
     fireEvent.change(field, { target: { value: "not an address" } });
     fireEvent.click(screen().getByRole("button", { name: "Abrir lá" }));

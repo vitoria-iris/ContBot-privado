@@ -45,7 +45,7 @@ describe("a client's name and color in the web app (ADR doug-0032)", () => {
     // And the name reads as the client's, not the build's: the product's name over the workspace's on top of the
     // sidebar (docs/adr/doug-0055-redesign-vidro.md, the workspace switcher).
     expect(productLine()).toStartWith(EXAMPLE.name);
-    expect(productLine()).not.toContain("ContBot");
+    expect(productLine()).not.toContain("ContoBot");
   });
 
   test("a server with no client paints no color and keeps the build's name", async () => {
@@ -54,14 +54,14 @@ describe("a client's name and color in the web app (ADR doug-0032)", () => {
     expect(styled()).toBe("");
     // No mark: a nested `[data-theme]` keeps the green of its own theme (doug.css).
     expect(marked()).toBe(false);
-    expect(productLine()).toStartWith("ContBot");
+    expect(productLine()).toStartWith("ContoBot");
   });
 });
 
 describe("the signature's markup (ADR doug-0032)", () => {
-  test("with no client it is the identity's own: <b>ContBot</b>, not a name split at a space", () => {
+  test("with no client it is the identity's own: <b>ContoBot</b>, not a name split at a space", () => {
     const { container } = render(<Logo />);
-    expect(container.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>ContBot</b>");
+    expect(container.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>ContoBot</b>");
   });
 
   test("a client's name splits at its first space, the first word 800", () => {
@@ -74,7 +74,7 @@ describe("the signature's markup (ADR doug-0032)", () => {
 describe("the signature follows the name (subscribeBrand)", () => {
   test("a Logo on screen redraws when the client's name arrives after it", async () => {
     const { getByRole } = render(<Logo />);
-    expect(getByRole("img").getAttribute("aria-label")).toBe("ContBot");
+    expect(getByRole("img").getAttribute("aria-label")).toBe("ContoBot");
     await act(async () => {
       setClientProductName("Café Sol");
       await settle();
@@ -85,6 +85,6 @@ describe("the signature follows the name (subscribeBrand)", () => {
       setClientProductName(null);
       await settle();
     });
-    expect(getByRole("img").getAttribute("aria-label")).toBe("ContBot");
+    expect(getByRole("img").getAttribute("aria-label")).toBe("ContoBot");
   });
 });

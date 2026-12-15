@@ -44,7 +44,7 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
   // ContBot: the right hand carries the product's name (its handle stays `doug`, an identifier other code reads).
-  name: "ContBot",
+  name: "ContoBot",
   handle: "doug",
   model: AUTO_MODEL,
   appearance: { color: "teal", eyes: "happy", accessory: "headset" },

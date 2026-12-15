@@ -1,12 +1,13 @@
 import { useClientLook } from "@dougbot/client";
 import { productName } from "@dougbot/client/lib/client-custom";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Text as RNText, View } from "react-native";
 import { DB_FONTES } from "@/brand/tokens";
 import { LogoMark } from "./LogoMark";
 import { useTheme } from "./theme";
 
 /** This build's own name, what a server with no client signs (ADR doug-0032). */
-const BUILD_NAME = "DougBot";
+const BUILD_NAME = BRAND_NAME;
 
 /** The first word's weight, 800: what the signature draws "Doug" in, and a client's name's first word too. */
 const BOLD = { fontFamily: DB_FONTES.titulo800, fontWeight: "800" } as const;
@@ -22,7 +23,7 @@ function SignatureName({ name }: { name: string }) {
   if (name === BUILD_NAME) {
     return (
       <>
-        <RNText style={BOLD}>Doug</RNText>
+        <RNText style={BOLD}>{BUILD_NAME.slice(0, -3)}</RNText>
         Bot
       </>
     );

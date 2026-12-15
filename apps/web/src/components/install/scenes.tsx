@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { DougMark } from "@dougbot/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,7 @@ export const SCENE_W = 400;
 export const SCENE_H = 250;
 
 // DougBot: the name the drawings show is this app's own.
-const APP = "DougBot";
+const APP = BRAND_NAME;
 const CLOCK = "9:41";
 /** Names the systems show as they are, in every language. */
 const FILEVAULT = "FileVault";

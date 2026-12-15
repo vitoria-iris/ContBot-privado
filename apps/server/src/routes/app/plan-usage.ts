@@ -22,6 +22,7 @@ const PlanAccountInfo = z.object({
   mine: z.boolean().openapi({ description: "The caller owns it." }),
   email: z.string().nullable().openapi({ description: "Only for its owner." }),
   signedOut: z.boolean(),
+  unverified: z.boolean().optional(),
 });
 
 const PlanAccountUsage = PlanAccountInfo.extend({

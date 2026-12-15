@@ -46,7 +46,7 @@ const ACCOUNT: SignInOptions = { account: true, password: true, providers: [], c
 const NEW: SignInOptions = { account: false, password: false, providers: [], canSignUp: true };
 
 describe("the sign-in forms when the server doesn't answer", () => {
-  const UNREACHABLE = "Sem conexão com o ContBot agora. Tente de novo em instantes.";
+  const UNREACHABLE = "Sem conexão com o ContoBot agora. Tente de novo em instantes.";
   const alertText = () => screen().getByRole("alert").textContent;
 
   test("Continuar with no answer: why, under the field, and Continuar works again", async () => {
@@ -244,7 +244,7 @@ describe("Entrar (e-mail primeiro)", () => {
       await renderApp("/login", { api: authApi(ACCOUNT).api, auth: createFakeAuth().auth });
       await settle(4);
       const line = document.querySelector(".auth__place") as HTMLElement;
-      expect(line.textContent).toContain("Entrando no ContBot");
+      expect(line.textContent).toContain("Entrando no ContoBot");
       expect(document.querySelector(".auth__selfhost")?.getAttribute("href")).toBe("/docs/install-on-a-server");
       await act(async () => fireEvent.click(within(line).getByRole("button", { name: "Trocar de servidor" })));
       await settle(2);
@@ -280,7 +280,7 @@ describe("Entrar (e-mail primeiro)", () => {
       await act(async () => fireEvent.change(field, { target: { value: "nowhere.example.org" } }));
       await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Conectar" })));
       await settle(4);
-      expect(sheet.textContent).toContain("Não achamos o ContBot em nowhere.example.org.");
+      expect(sheet.textContent).toContain("Não achamos o ContoBot em nowhere.example.org.");
       await act(async () => fireEvent.change(field, { target: { value: "agentes.example.com" } }));
       await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Conectar" })));
       await settle(4);
@@ -319,7 +319,7 @@ describe("Entrar (e-mail primeiro)", () => {
     await type("E-mail", "ninguem@exemplo.com");
     await press(/^Continuar(?! com)/);
     expect(heading()).toBe(`Não achei esse e-mail em ${host}.`);
-    expect(lead()).toBe(`O cadastro no ${host} é só por convite. No seu próprio servidor, o ContBot é grátis.`);
+    expect(lead()).toBe(`O cadastro no ${host} é só por convite. No seu próprio servidor, o ContoBot é grátis.`);
     expect(screen().getByRole("link", { name: "Instalar o meu, grátis" }).getAttribute("href")).toBe(
       "/docs/install-on-a-server",
     );
@@ -370,7 +370,7 @@ describe("Entrar (e-mail primeiro)", () => {
       "docker compose run --rm agentes password-link marina@acme.com.br",
     ]);
     expect(document.body.textContent).toContain(
-      "Use o comando com o nome que está no seu docker-compose.yml: dougbot nas instalações atuais, agentes nas de antes do nome ContBot.",
+      "Use o comando com o nome que está no seu docker-compose.yml: dougbot nas instalações atuais, agentes nas de antes do nome ContoBot.",
     );
     // An install made as the administrator keeps its .env to root: said where the command is.
     expect(document.body.textContent).toContain("Se ele responder “permission denied”, comece o comando com sudo.");
@@ -479,7 +479,7 @@ describe("Entrar a caminho de algum lugar: a página diz para onde", () => {
 
     // An AI app's sign-in (ADR 0119): back to its consent page.
     await renderApp(at("/autorizar?req=0192"), { api, auth: createFakeAuth().auth });
-    expect(lead()).toBe("Para conectar um app ao ContBot.");
+    expect(lead()).toBe("Para conectar um app ao ContoBot.");
   });
 
   test("a link that no longer works, an unknown one, or anywhere else: the general line", async () => {
@@ -598,7 +598,7 @@ describe("Criar conta (e-mail novo)", () => {
     await press(/^Continuar(?! com)/);
     expect(heading()).toBe("Não achei esse e-mail aqui.");
     // The page is its own server: no other one to pick here, only the e-mail to fix.
-    expect(screen().queryByRole("button", { name: "Meu ContBot fica em outro endereço" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Meu ContoBot fica em outro endereço" })).toBeNull();
     await press("Corrigir o e-mail");
     expect(heading()).toBe("Oi. Qual é o seu e-mail?");
   });
@@ -620,7 +620,7 @@ describe("Criar conta (e-mail novo)", () => {
       await press(/^Continuar(?! com)/);
       expect(heading()).toBe(`Não achei esse e-mail em ${window.location.host}.`);
       expect(lead()).toContain("outro endereço");
-      await press("Meu ContBot fica em outro endereço");
+      await press("Meu ContoBot fica em outro endereço");
       expect(asked).toContain("servers");
       await press("Corrigir o e-mail");
       expect(heading()).toBe("Oi. Qual é o seu e-mail?");
@@ -790,7 +790,7 @@ describe("Acesso antecipado (o link do convite)", () => {
     cleanup();
     await renderApp("/login?error=SIGNUP_CLOSED&error_description=x", { api, auth: createFakeAuth().auth });
     expect(screen().getByRole("alert").textContent).toBe(
-      "Esse e-mail ainda não tem conta aqui. Se o seu ContBot fica em outro endereço, entre por lá. Se não, peça um convite a quem já usa o ContBot com você.",
+      "Esse e-mail ainda não tem conta aqui. Se o seu ContoBot fica em outro endereço, entre por lá. Se não, peça um convite a quem já usa o ContoBot com você.",
     );
     // Nothing is wrong with a field nobody typed in.
     expect(screen().getByLabelText("E-mail").getAttribute("aria-invalid")).toBeNull();

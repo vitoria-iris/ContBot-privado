@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import {
   ApprovalCard,
   Avatar,
@@ -175,7 +176,7 @@ export function GalleryPage() {
         </div>
       </Section>
 
-      <Section title="DougBot">
+      <Section title={BRAND_NAME}>
         {/* The identity's bots (IDENTIDADE.md §7), drawn by code: each one in its five states, the Doug in his two cuts. */}
         <div className="db-galeria">
           {(["ok", "trabalhando", "pedindo", "terminou", "dormindo"] as const).map((estado) => (

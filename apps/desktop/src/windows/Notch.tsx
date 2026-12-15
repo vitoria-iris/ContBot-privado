@@ -12,7 +12,7 @@
  */
 import "../notch/dynamic-island.css";
 import type { ControlAgent } from "@dougbot/adapters/runner-control";
-import { Button, DougLogoImage, Icon } from "@dougbot/ui";
+import { Button, Icon } from "@dougbot/ui";
 import {
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
@@ -861,7 +861,13 @@ function CompactLeading({ presentation, homes }: { presentation: Presentation; h
   if (presentation.mode === "idle") {
     return (
       <span className="dynamic-island-surface-leading-anchor" data-island-spatial-anchor="center">
-        <DougLogoImage size={20} className="dynamic-island-surface-logo" />
+        <img
+          src={new URL("../../../web/public/favicon.svg", import.meta.url).href}
+          width={20}
+          height={20}
+          alt=""
+          className="dynamic-island-surface-logo"
+        />
       </span>
     );
   }

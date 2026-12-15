@@ -11,6 +11,7 @@ import type { AgentMode } from "@/agent/poses";
 import { useLaunched } from "@/features/launch/launched";
 import { uiThreadCaught } from "@/lib/ui-thread-errors";
 import { Sky, WorkspaceSky } from "@/sky/Sky";
+import { DougLogo } from "@/ui/DougLogo";
 import { IconButton } from "../IconButton";
 import { StatusBarBackdrop } from "../StatusBarBackdrop";
 import { StageBlock, setStageLift, useStageRequest, useStageSpacer } from "../stage/DougStage";
@@ -172,7 +173,12 @@ function SkyScaffold({
               <Sky color="sky" depth={0.9} fade={0.55} style={skyStyle} />
             )}
             <View style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", marginBottom: -AGENT_OVERLAP }}>
-              {hero ?? <AgentAvatar agent={agent} size={AGENT} mode={agentMode} expression={expression} />}
+              {hero ??
+                (agent === APP_AGENT ? (
+                  <DougLogo size={AGENT} />
+                ) : (
+                  <AgentAvatar agent={agent} size={AGENT} mode={agentMode} expression={expression} />
+                ))}
             </View>
             {onBack ? (
               <View style={{ position: "absolute", top: insets.top + 8, left: 16 }}>

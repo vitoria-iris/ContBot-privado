@@ -299,7 +299,7 @@ const __alvo = {};
     });
   }
 
-  var api = { avatar: avatar, montar: montar, ficha: ficha, mix: mix, TIME: TIME, ORDEM: ORDEM, CORPOS: CORPOS, VISORES: VISORES, QUADRO: QUADRO, CABECA: CABECA, ACESSORIOS: ACESSORIOS, versao: '0.13' };
+  var api = { olhosDoDoug: olhosDoDoug, avatar: avatar, montar: montar, ficha: ficha, mix: mix, TIME: TIME, ORDEM: ORDEM, CORPOS: CORPOS, VISORES: VISORES, QUADRO: QUADRO, CABECA: CABECA, ACESSORIOS: ACESSORIOS, versao: '0.13' };
   raiz.DougBot = api;
 })(__alvo);
 export default __alvo.DougBot;

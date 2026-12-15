@@ -12525,10 +12525,14 @@ export const ptBRRest = {
       noAgent: "Nenhum agente ainda",
       ownOn: "Login no {{computer}} · os agentes de lá pensam com ela",
       signedOut: "Saiu da conta. Entre de novo para os agentes voltarem a usá-la.",
+      signedOutWhy: "Recusada {{when}}: {{reason}}. Entre de novo para os agentes voltarem a usar esta conta.",
+      refusedReason: "o provedor recusou o login",
+      refusedReasonHttp: "o provedor recusou o login (HTTP {{status}})",
       signedOutFor_one: "{{agents}} ficou sem login.",
       signedOutFor_other: "{{agents}} ficaram sem login.",
       keyRefused: "A chave foi recusada: troque por uma nova.",
-      statusUnknown: "O computador não conseguiu confirmar o login desta vez. Ele confere de novo sozinho.",
+      statusUnknown:
+        "Não verificado: o computador não conseguiu confirmar o login desta vez. Ele confere de novo sozinho.",
       identityUnknown: "conta não identificada",
       rename: "Renomear",
       signInAgain: "Entrar de novo",
@@ -18154,6 +18158,7 @@ export const ptBRRest = {
       making: "Criando a linha",
       once: "Funciona uma vez, por 10 minutos",
       onceHint: "O computador que a roda só pede para entrar. Quem deixa entrar é você, aqui.",
+      clisHint: "Ela também instala o Claude Code e o Codex, se faltarem.",
       waitingServer: "Esperando o servidor…",
       waitingComputer: "Esperando o computador…",
       expired: "Esta linha expirou.",
@@ -19783,6 +19788,7 @@ export const ptBRRest = {
   },
   usageViews: {
     signedOut: "Saiu da conta",
+    unverified: "Não verificado",
     whose: "de {{name}}",
     /** The month's prompt cache: what the provider read from its cache, over everything sent to the AI. */
     cache: {

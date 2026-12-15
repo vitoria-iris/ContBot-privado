@@ -153,6 +153,6 @@ describe("an agent in Claude or Gemini (docs/adr/doug-0158-external-ai-mcp-workf
     await click(within(dialog).getByRole("button", { name: /^Gemini/ }));
     const steps = screen().getByRole("dialog");
     expect(within(steps).getByRole("heading", { name: "Gemini" })).toBeTruthy();
-    expect(steps.textContent).toContain("Use o ContBot para pedir a @ada");
+    expect(steps.textContent).toContain("Use o ContoBot para pedir a @ada");
   });
 });

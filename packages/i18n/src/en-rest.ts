@@ -12522,10 +12522,18 @@ export const enRest = {
       noAgent: "No agent yet",
       ownOn: "Signed in on {{computer}} · its agents think with it",
       signedOut: "Signed out. Sign in again so your agents can use it.",
+      /**
+       * A sign-in the computer marked refused when its provider turned it down: `when` is "today 10:44" or "12 Oct",
+       * `reason` the CLI's own words or `refusedReason`.
+       */
+      signedOutWhy: "Refused {{when}}: {{reason}}. Sign in again so your agents can use this account.",
+      refusedReason: "the provider refused the sign-in",
+      /** `status`: the provider's HTTP status, like 401. */
+      refusedReasonHttp: "the provider refused the sign-in (HTTP {{status}})",
       signedOutFor_one: "{{agents}} is signed out.",
       signedOutFor_other: "{{agents}} are signed out.",
       keyRefused: "The key was refused: replace it with a new one.",
-      statusUnknown: "The computer couldn't confirm the sign-in this time. It checks again on its own.",
+      statusUnknown: "Not verified: the computer couldn't confirm the sign-in this time. It checks again on its own.",
       /** Where an account's email would be: a Claude token made for all agents doesn't say which account it is. */
       identityUnknown: "account not identified",
       rename: "Rename",
@@ -18199,6 +18207,8 @@ export const enRest = {
       making: "Making the line",
       once: "Works once, for 10 minutes",
       onceHint: "The computer that runs it only asks to join. You let it in here.",
+      /** Linux and macOS: the link's line also installs the coding CLIs the AI accounts sign in with. */
+      clisHint: "It also installs Claude Code and Codex if they're missing.",
       waitingServer: "Waiting for the server…",
       waitingComputer: "Waiting for the computer…",
       expired: "This line expired.",
@@ -19904,6 +19914,8 @@ export const enRest = {
   },
   usageViews: {
     signedOut: "Signed out",
+    /** Its computer couldn't confirm the sign-in at its last look. */
+    unverified: "Not verified",
     whose: "{{name}}'s",
     /** The month's prompt cache: what the provider read from its cache, over everything sent to the AI. */
     cache: {

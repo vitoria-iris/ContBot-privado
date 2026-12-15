@@ -145,11 +145,11 @@ describe("finding the settings", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     state.instance = { version: "2026.11.06.1", sourceUrl: "https://git.example.com/fork" };
     await go("settings/about", state);
-    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o ContBot" }).length).toBeGreaterThan(0);
+    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o ContoBot" }).length).toBeGreaterThan(0);
     const site = screen().getByRole("link", { name: "agentes.chat" });
     // A quiet footnote (no card, no heading of its own): the attribution's words whole on its first line.
     const foot = site.closest(".about-foot");
-    expect(foot?.getAttribute("aria-label")).toBe("Sobre o ContBot");
+    expect(foot?.getAttribute("aria-label")).toBe("Sobre o ContoBot");
     expect(site.closest("p")?.textContent).toContain("Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0");
     expect(site.getAttribute("href")).toBe("https://agentes.chat");
     expect(foot?.textContent).toContain("Versão 2026.11.06.1");
@@ -176,7 +176,7 @@ describe("finding the settings", () => {
     // Sua conta, and Sobre o DougBot is its open part.
     const aboutPart = () =>
       [...screen().queryAllByRole("tab"), ...screen().queryAllByRole("link")].find(
-        (e) => e.textContent?.trim() === "Sobre o ContBot",
+        (e) => e.textContent?.trim() === "Sobre o ContoBot",
       );
     const current = () =>
       nav()

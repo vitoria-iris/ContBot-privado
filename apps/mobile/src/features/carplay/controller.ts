@@ -1,4 +1,5 @@
 import type { Approval } from "@dougbot/client";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { CAR_FACES } from "./faces";
 import {
   CAR_APPROVAL_LINE,
@@ -329,7 +330,7 @@ export class CarController {
 
   private voiceScreen() {
     const { t } = this.o;
-    const name = this.current?.name ?? "DougBot";
+    const name = this.current?.name ?? BRAND_NAME;
     return this.o.native.showVoice({
       // The name once, as it calls; after that the state alone, read at a glance.
       states: CAR_STATES.map((id) => ({

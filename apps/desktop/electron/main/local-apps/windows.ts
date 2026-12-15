@@ -208,7 +208,7 @@ export async function openLocalAppWindow(input: {
   );
 
   const win = new BrowserWindow({
-    title: input.title?.trim() || "ContBot",
+    title: input.title?.trim() || "ContoBot",
     useContentSize: true,
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
@@ -263,7 +263,7 @@ export async function openLocalAppWindow(input: {
   contents.on("page-title-updated", (event, pageTitle) => {
     event.preventDefault();
     const clean = pageTitle.trim();
-    if (!win.isDestroyed()) win.setTitle(clean || input.title?.trim() || "ContBot");
+    if (!win.isDestroyed()) win.setTitle(clean || input.title?.trim() || "ContoBot");
   });
 
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -339,7 +339,7 @@ export function installLocalAppIpc(): void {
   ipcMain.handle(LOCAL_APP_CHANNELS.install, (event, raw) =>
     respond(() => {
       const { sender, body } = checked(event, raw);
-      const name = typeof body.name === "string" ? body.name : "ContBot App";
+      const name = typeof body.name === "string" ? body.name : "ContoBot App";
       return installLocalApp({ orgId: sender.orgId, appId: sender.appId, name });
     }),
   );
@@ -354,7 +354,7 @@ export function installLocalAppIpc(): void {
   ipcMain.handle(LOCAL_APP_CHANNELS.addToDesktop, (event, raw) =>
     respond(() => {
       const { sender, body } = checked(event, raw);
-      const name = typeof body.name === "string" ? body.name : "ContBot App";
+      const name = typeof body.name === "string" ? body.name : "ContoBot App";
       return addLocalAppToDesktop({ orgId: sender.orgId, appId: sender.appId, name });
     }),
   );

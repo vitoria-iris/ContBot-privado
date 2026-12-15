@@ -153,9 +153,9 @@ describe("links the app opens from", () => {
 });
 
 describe("what opens in the browser", () => {
-  test("ContBot rejects the upstream desktop installer", async () => {
+  test("ContoBot rejects the upstream desktop installer", async () => {
     await expect(openExternal("https://dougbot.app/api/desktop/download/x")).rejects.toBe(
-      "Use the ContBot GitHub update menu",
+      "Use the ContoBot GitHub update menu",
     );
   });
   test("the providers' sign-in, the app's own downloads and the help pages", () => {

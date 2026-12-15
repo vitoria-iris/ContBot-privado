@@ -120,7 +120,7 @@ function About() {
   const source = useServerSourceUrl();
   return (
     <section className="dk-about" aria-label={t("settings.section.about")}>
-      <p>ContBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)</p>
+      <p>ContoBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)</p>
       <p>
         <Trans i18nKey="settings.about.basedOn" components={{ site: <Out href={DOCS_SITE} /> }} /> ·{" "}
         {source ? <Out href={source}>{t("settings.about.source")}</Out> : <span>{t("settings.about.source")}</span>}

@@ -118,7 +118,7 @@ describe("Configurações → Armazenamento", () => {
     expect(within(section()).queryByRole("button", { name: "Mostrar a pasta" })).toBeNull();
   });
 
-  test("on the Cloud, ContBot storage keeps its words", async () => {
+  test("on the Cloud, ContoBot storage keeps its words", async () => {
     const api = createFakeApi(seedState());
     fakeMachinesOf.get(api)?.setSetup({ state: "ready", machineId: "machine_1" });
     await renderApp(`/org/${ORG_ID}/settings/storage`, { api });
@@ -477,7 +477,7 @@ describe("Configurações → Armazenamento", () => {
     expect(linesOf(ownStorage())).toEqual(["Cloudflare R2 · acme-instavel", "2 GB de arquivos"]);
   });
 
-  test("switch back to this server after confirming, or to ContBot storage on the Cloud", async () => {
+  test("switch back to this server after confirming, or to ContoBot storage on the Cloud", async () => {
     const back = async (cloud: boolean) => {
       cleanup();
       const api = createFakeApi(seedState());
@@ -502,11 +502,11 @@ describe("Configurações → Armazenamento", () => {
 
     await back(true);
     expect(section().textContent).toContain(
-      "Copia para o seu bucket os arquivos que o armazenamento do ContBot ainda guarda.",
+      "Copia para o seu bucket os arquivos que o armazenamento do ContoBot ainda guarda.",
     );
-    await click(within(section()).getByRole("button", { name: "Voltar para o armazenamento do ContBot" }));
-    const cloud = screen().getByRole("dialog", { name: "Voltar para o armazenamento do ContBot?" });
-    expect(cloud.textContent).toContain("Novos arquivos voltam para o armazenamento do ContBot.");
+    await click(within(section()).getByRole("button", { name: "Voltar para o armazenamento do ContoBot" }));
+    const cloud = screen().getByRole("dialog", { name: "Voltar para o armazenamento do ContoBot?" });
+    expect(cloud.textContent).toContain("Novos arquivos voltam para o armazenamento do ContoBot.");
   });
 });
 

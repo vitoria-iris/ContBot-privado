@@ -2,8 +2,8 @@ import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Defs, Mask, Pattern, RadialGradient, Rect, Stop, SvgXml } from "react-native-svg";
-import { iconSvg } from "@/brand/doug-icons.js";
 import { Button, IconButton, Text, useTheme } from "@/ui";
+import { DOUG_LOGO_XML } from "@/ui/DougLogo";
 
 /** This fork's own words, in Portuguese and English (any other language reads English). */
 const WORDS = {
@@ -132,13 +132,10 @@ export function DougPinnedCard({
   );
 }
 
-/** Doug's own app icon (the lime ground, him peeking from the corner), drawn once: no animation, nothing per frame. */
-const DOUG_ICON_XML = iconSvg({ ground: "day", color: "green", face: "normal", pose: "peek" });
-
 export function DougIcon({ size = DOUG_FACE }: { size?: number }) {
   return (
     <View style={[styles.icon, { width: size, height: size, borderRadius: Math.round(size * 0.24) }]}>
-      <SvgXml xml={DOUG_ICON_XML} width={size} height={size} />
+      <SvgXml xml={DOUG_LOGO_XML} width={size} height={size} />
     </View>
   );
 }

@@ -228,21 +228,21 @@ describe("what the popover, the cover and Preferences say", () => {
 
   test("Rust's labels for the tray line and the notifications, with {version} left for Rust", () => {
     const labels = menuLabels(createDesktopI18n("en", "linux").t);
-    expect(labels.serverTitle).toBe("ContBot on this computer");
+    expect(labels.serverTitle).toBe("ContoBot on this computer");
     expect(labels.serverStop).toBe("Stop");
-    expect(labels.hereBack).toBe("The update didn't start. ContBot is back on {version}.");
+    expect(labels.hereBack).toBe("The update didn't start. ContoBot is back on {version}.");
   });
 
   test("Rust's notification for a setup that failed while its window was closed, in both languages", () => {
     const en = menuLabels(createDesktopI18n("en", "mac").t);
     expect([en.setupFailed, en.setupFailedBody]).toEqual([
-      "Setting up ContBot on this Mac didn't finish",
-      "Open ContBot to see what happened.",
+      "Setting up ContoBot on this Mac didn't finish",
+      "Open ContoBot to see what happened.",
     ]);
     const pt = menuLabels(createDesktopI18n("pt-BR", "windows").t);
     expect([pt.setupFailed, pt.setupFailedBody]).toEqual([
-      "A preparação do ContBot neste PC não terminou",
-      "Abra o ContBot para ver o que aconteceu.",
+      "A preparação do ContoBot neste PC não terminou",
+      "Abra o ContoBot para ver o que aconteceu.",
     ]);
   });
 });

@@ -11,7 +11,6 @@ import {
   type Expression,
   Icon,
   type IconName,
-  LogoMark,
   normalizeAppearance,
 } from "@dougbot/ui";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
@@ -108,7 +107,15 @@ export function OrgTile({ logo, size = "md" }: { logo?: string | null; size?: "s
       />
     );
   }
-  return <LogoMark className="dk-orgmark" size={ORG_TILE_PX[size]} />;
+  return (
+    <img
+      src={new URL("../../../web/public/favicon.svg", import.meta.url).href}
+      className="dk-orgmark"
+      width={ORG_TILE_PX[size]}
+      height={ORG_TILE_PX[size]}
+      alt=""
+    />
+  );
 }
 
 /** An agent drawn by the shared engine, from the look the server sends with the agents frame. */

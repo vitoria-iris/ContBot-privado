@@ -284,14 +284,14 @@ describe("Configurações → Importar e exportar", () => {
     expect(steps.map((li) => (li.querySelector(".apps-step > span") ?? li).textContent)).toEqual([
       "Na conversa com o seu bot, mande:",
       "Clique em Add it e depois em Authorize.",
-      "Entre com sua conta do ContBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do ContoBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
       "Na conversa, digite @ e escolha doug.",
       "Cole este pedido no app:",
     ]);
     expect([...mcp.querySelectorAll(".machine-command__code")].map((c) => c.textContent)).toEqual([
       `Add a custom MCP server called doug at ${SERVER_URL}`,
     ]);
-    const prompt = `Use o servidor MCP do ContBot que você acabou de conectar (${SERVER_URL}) para trazer o que você tem para o ContBot. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.`;
+    const prompt = `Use o servidor MCP do ContoBot que você acabou de conectar (${SERVER_URL}) para trazer o que você tem para o ContoBot. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.`;
     expect((within(mcp).getByLabelText("Pedido para o seu app de IA") as HTMLTextAreaElement).value).toBe(prompt);
     await click(within(mcp).getByRole("button", { name: "Copiar o pedido" }), 2);
     expect(writes).toEqual([prompt]);
@@ -331,7 +331,7 @@ describe("Configurações → Importar e exportar", () => {
     expect(within(mcp).getByText(SERVER_URL)).toBeTruthy();
     expect(mcp.textContent).toContain("Não dá para adicionar pelo app do celular.");
     expect(mcp.textContent).toContain(
-      "Entre com sua conta do ContBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do ContoBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
     );
   });
 
@@ -347,7 +347,7 @@ describe("Configurações → Importar e exportar", () => {
     expect(words()).toEqual([
       "Cole em ~/.hermes/config.yaml:",
       "Para entrar, rode hermes mcp login doug.",
-      "Entre com sua conta do ContBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do ContoBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
       "Depois digite /reload-mcp na conversa.",
       "Cole este pedido no app:",
     ]);

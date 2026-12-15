@@ -53,7 +53,7 @@ Licensing: AGPL-3.0-only for everything public, outside contributions under the 
 
 `bun run ci:local` (every CI check but the image boot) · `bun test` · `bun run typecheck` · `bun run lint` · `bun run format` · `bun run check:boundaries` · `bun run check:licenses` · `bun run db:generate <name>` · `bun run docs:env` · `bun run dev`
 
-Run lint, typecheck, tests and boundaries before declaring work done.
+Before declaring work done, run lint, boundaries, the tests you touched, and typecheck only in the packages you changed, one at a time (`cd <package> && timeout 300 bun run typecheck`). Do not run the root `bun run typecheck` or `bun run ci:local` on the shared server: they type-check every package at once, and two of them in parallel ran it out of memory. CI type-checks every package on each PR. If a typecheck reaches the 5-minute limit, stop and report it instead of retrying.
 
 ## Map
 

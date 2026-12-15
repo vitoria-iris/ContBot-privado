@@ -54,7 +54,7 @@ describe("the balance card", () => {
   test("the balance as the largest number, its worth in reais, its pace, the facts and one action", async () => {
     await open();
     const hero = document.querySelector(".wallet-hero") as HTMLElement;
-    expect(screen().getByRole("heading", { level: 1, name: "ContBot Wallet" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "ContoBot Wallet" })).toBeTruthy();
     expect(text()).toContain("Acme");
     expect(hero.querySelector(".wallet-hero__number")?.textContent).toBe("24.380");
     expect(hero.querySelector(".wallet-hero__unit")?.textContent).toBe("créditos");
@@ -84,7 +84,7 @@ describe("the balance card", () => {
   test("no credits yet: says in two lines what credits turn on, the packs right below", async () => {
     await open(walletView({ balance: 0, month: { since: "2026-12-01T00:00:00.000Z", credits: 0, other: [] } }));
     expect(document.querySelector(".wallet-hero__number")?.textContent).toBe("0");
-    expect(text()).toContain("Adicione créditos para ligar o que vem com o ContBot.");
+    expect(text()).toContain("Adicione créditos para ligar o que vem com o ContoBot.");
     expect(text()).toContain(
       "Imagens e vídeos, voz nas chamadas, transcrição, Jev, IA reserva e IP fixo brasileiro, sem colar nenhuma chave.",
     );
@@ -108,7 +108,7 @@ describe("the balance card", () => {
   test("with a relay serving no calls and no search, neither is promised nor listed", async () => {
     await open(walletView(EMPTY, RELAYED));
     expect(document.querySelector(".wallet-hero__sub")?.textContent).toBe(
-      "Adicione créditos para ligar o que vem com o ContBot.Imagens e vídeos, transcrição, voz no WhatsApp, Jev e IP fixo brasileiro, sem colar nenhuma chave.",
+      "Adicione créditos para ligar o que vem com o ContoBot.Imagens e vídeos, transcrição, voz no WhatsApp, Jev e IP fixo brasileiro, sem colar nenhuma chave.",
     );
     expect(text()).not.toContain("chamadas no app");
     expect(text()).not.toContain("Voz nas chamadas");

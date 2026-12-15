@@ -188,7 +188,7 @@ export function DesktopTitleBar({ focused = false }: { focused?: boolean } = {})
               onClick={() => router.history.forward()}
             />
           </NavShortcutTip>
-          <AgoraButton below size="sm" className="titlebar__agora" />
+          <AgoraButton titleBar below size="sm" className="titlebar__agora" />
         </div>
         <div className="titlebar__workspace">
           <WorkspaceSwitcher brand={brand} bar />

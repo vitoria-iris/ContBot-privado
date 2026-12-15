@@ -5,6 +5,7 @@
  *
  * Pure (no React Native): unit-tested.
  */
+
 import {
   AGENT_FIGURES,
   AGENT_MATERIALS,
@@ -25,6 +26,7 @@ import {
   corDoBot,
   OFICIOS,
 } from "@dougbot/ui/brand/dougbot-time";
+import { markWithLook } from "./doug-icons.js";
 
 export type { DougBotEstado, DougBotOpcoes, EstadoDoKit };
 export { BOTS_DO_TIME, CORES_LIVRES, corDoBot, DougBot, OFICIOS };
@@ -100,6 +102,11 @@ export function estadoDoModo(modo: ModoDoAgente, expressao?: string): EstadoDoKi
  * off-budget still faces). Removes fixed width/height/title so native views size and label it.
  */
 export function svgDoBot(opcoes: DougBotOpcoes & { tamanho: number; estado?: EstadoDoKit; claro?: boolean }): string {
+  // The right hand is drawn as the product's mark, its eyes saying the state (a still never wears the old head).
+  if (opcoes.bot === "doug") {
+    const look = opcoes.estado ?? "ok";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${opcoes.tamanho}" height="${opcoes.tamanho}" viewBox="0 -8 100 100">${markWithLook(opcoes.olhar ?? look)}</svg>`;
+  }
   const spec = kitFaceSpec(opcoes);
   return kitSvg(spec, {
     estado: opcoes.estado ?? "ok",

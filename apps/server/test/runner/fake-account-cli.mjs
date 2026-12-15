@@ -1,3 +1,7 @@
+/*
+ * Adaptado de agentes.chat (AGPL-3.0), apps/server/test/runner/fake-account-cli.mjs, commit 5ee4b6c.
+ * Modificado para o ContBot em 2026-12-14.
+ */
 // A fake `claude` / `codex` for account tests: signs in to the folder in
 // $CLAUDE_CONFIG_DIR / $CODEX_HOME, printing what Claude Code 2.1.304 and
 // Codex 0.163.0 print (escapes and the OSC 8 hyperlink included). The file
@@ -9,6 +13,10 @@
 // stand-in for running as the sign-in's own user).
 // $FAKE_ACCOUNT_STATUS: "garbage" makes `auth status` answer no JSON; "org" adds the Claude organization.
 // $FAKE_ACCOUNT_STATUS_DELAY: `auth status` answers after that many ms (and logs `done` then).
+// $FAKE_ACCOUNT_USAGE: Claude Code's usage probe (`-p … stream-json`) answers `get_usage` while signed in, and refuses
+// it with a 401 once signed out; "network" fails it as a connection error would. $FAKE_ACCOUNT_USAGE_DELAY: it answers
+// after that many ms, logging `usage: "start"` and `usage: "end"`. $FAKE_ACCOUNT_LINGER: it stays after answering, as
+// a CLI still saving a refreshed sign-in does, and logs `sigterm` when asked to end.
 // `auth login --email <address>` signs in like `auth login` (the address is only the account
 // to offer). With $ANTHROPIC_API_KEY set, `auth status` says it is signed in with that key, as
 // Claude Code does whatever the folder holds. `setup-token` draws Claude Code 2.1.314's screen
@@ -264,5 +272,51 @@ switch (args.replace(/^auth login --email \S+$/, "auth login")) {
     end(0, "Successfully logged out\n");
     break;
   default:
+    if (process.env.FAKE_ACCOUNT_USAGE && args.startsWith("-p ")) {
+      const usageHome = process.env.CLAUDE_CONFIG_DIR ?? "";
+      const note = (fields) => log && appendFileSync(log, `${JSON.stringify({ args, home: usageHome, ...fields })}\n`);
+      const linger = Boolean(process.env.FAKE_ACCOUNT_LINGER);
+      if (linger) {
+        process.on("SIGTERM", () => {
+          note({ sigterm: true });
+          process.exit(0);
+        });
+      }
+      const answer = (code, text) => (linger ? process.stdout.write(text) : end(code, text));
+      const lines = createInterface({ input: process.stdin });
+      lines.on("line", (line) => {
+        const { request_id: id, request } = JSON.parse(line);
+        const ok = { type: "control_response", response: { subtype: "success", request_id: id } };
+        if (request?.subtype === "initialize") {
+          process.stdout.write(`${JSON.stringify(ok)}\n`);
+          return;
+        }
+        const timed = process.env.FAKE_ACCOUNT_USAGE_DELAY !== undefined;
+        if (timed) note({ usage: "start" });
+        setTimeout(
+          () => {
+            if (timed) note({ usage: "end" });
+            const signedIn = existsSync(path.join(usageHome, "signed-in"));
+            const refusal = (error) =>
+              answer(
+                1,
+                `${JSON.stringify({ type: "control_response", response: { subtype: "error", request_id: id, error } })}\n`,
+              );
+            if (process.env.FAKE_ACCOUNT_USAGE === "network") refusal("Connection error.");
+            else if (signedIn) {
+              const five_hour = { utilization: 12, resets_at: "2030-01-01T00:00:00Z" };
+              const response = { rate_limits_available: true, rate_limits: { five_hour } };
+              answer(0, `${JSON.stringify({ ...ok, response: { ...ok.response, response } })}\n`);
+            } else
+              refusal(
+                'API Error: 401 {"type":"error","error":{"type":"authentication_error","message":"OAuth token has been revoked. Please run /login"}}',
+              );
+          },
+          Number(process.env.FAKE_ACCOUNT_USAGE_DELAY ?? 0),
+        );
+      });
+      if (linger) waitForever();
+      break;
+    }
     end(2, `unknown command: ${args}\n`, process.stderr);
 }

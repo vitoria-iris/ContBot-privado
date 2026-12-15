@@ -12,6 +12,7 @@ import { photoSource } from "@/lib/photo";
 import { serverUrl } from "@/lib/server";
 import { BotVivoMobile } from "./BotVivoMobile";
 import type { AgentLookInput } from "./looks";
+import { Mascote } from "./Mascote";
 import { type AgentMode, agentLayout, framedLayout, poseFor, STILL_T } from "./poses";
 import { asCtx, compile, RecordingContext } from "./recorder";
 
@@ -123,7 +124,7 @@ export function wearsDougLogo(_agent: AgentLookInput): boolean {
 /**
  * An agent's face on the phone (docs/adr/doug-0083-bot-alive.md): its real photo when a person gave it one, else its
  * live avatar kit 0.3 bot (`BotVivoMobile`, shared geometry & motion with web/Mac, drawn with Skia + Reanimated under
- * the shared mobile budget). The Doug is the kit's Doug (green glass piece with centered black head), and every team
+ * the shared mobile budget). The right hand is the felt rainbow (`Mascote`), as on the web; every other team
  * and free agent uses the kit's figures (`flor`, `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`, …).
  */
 function AgentAvatarView({
@@ -233,6 +234,10 @@ function AgentAvatarView({
             },
           ]}
         />
+      ) : bot.bot === "doug" ? (
+        <View style={bodyless ? styles.away : undefined}>
+          <Mascote forma="arco-iris" size={size} />
+        </View>
       ) : (
         <BotVivoMobile
           spec={spec}
@@ -247,7 +252,7 @@ function AgentAvatarView({
   );
 }
 
-const styles = StyleSheet.create({ photo: { position: "absolute" } });
+const styles = StyleSheet.create({ photo: { position: "absolute" }, away: { opacity: 0.4 } });
 
 /** An agent's face: its photo or its live avatar kit 0.3 bot (`AgentAvatarView`). */
 export const AgentAvatar = memo(

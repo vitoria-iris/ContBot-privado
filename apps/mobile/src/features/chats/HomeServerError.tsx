@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 import { AgentAvatar } from "@/agent/AgentAvatar";
 import { serverUrl } from "@/lib/server";
 import { Button, LineIcon, Text } from "@/ui";
+import { DougLogo } from "@/ui/DougLogo";
 import { problemText } from "../server";
 import { RETRY_EVERY_MS, RetryWick } from "../server/ServerDown";
 import { useColors, useDirectory } from "../shared/hooks";
@@ -80,12 +81,10 @@ export function HomeServerError({ retry }: { retry: () => Promise<unknown> }) {
   const dir = useDirectory();
   // The right hand when the directory has it; the app's own agent before anything loaded.
   const rightHand = dir.agents.find((a) => a.builtin === "right_hand");
-  const look = rightHand
-    ? { ...agentLook(rightHand), id: rightHand.id }
-    : { color: "sky" as const, eyes: "round" as const, id: "doug", name: "Doug" };
+  const look = rightHand ? { ...agentLook(rightHand), id: rightHand.id } : null;
   return (
     <View style={styles.full} accessibilityLiveRegion="polite">
-      <AgentAvatar agent={look} size={96} mode="sleep" framed={false} />
+      {look ? <AgentAvatar agent={look} size={96} mode="sleep" framed={false} /> : <DougLogo size={96} />}
       <Text variant="body" style={[styles.center, styles.bold, styles.title]}>
         {trouble.title}
       </Text>

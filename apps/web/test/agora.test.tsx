@@ -540,6 +540,12 @@ describe("the rail and the Mac app", () => {
       const nav = bar.querySelector(".titlebar__nav") as HTMLElement;
       const buttons = [...nav.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
       expect(buttons.at(-1)).toBe("Agora");
+      const mark = nav.querySelector(".titlebar__agora img");
+      expect(mark?.getAttribute("src")).toBe("/favicon.svg");
+      expect(mark?.getAttribute("alt")).toBe("");
+      expect(await Bun.file(new URL("../public/favicon.svg", import.meta.url)).text()).toContain(
+        "<title>ContoBot</title>",
+      );
       // On a Mac the end is empty (Windows' window buttons go there), so no round button reads as a window's own.
       const end = bar.lastElementChild as HTMLElement;
       expect(end.className).toBe("titlebar__end");

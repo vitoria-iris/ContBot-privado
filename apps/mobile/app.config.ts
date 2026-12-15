@@ -180,7 +180,7 @@ export const APP_LINK_PATTERNS = [
 const DOUGBOT_EAS_PROJECT_ID = "da14fac0-0136-48a5-a4ab-f59280bf25d6";
 const projectId = process.env.EAS_PROJECT_ID || DOUGBOT_EAS_PROJECT_ID || undefined;
 /** The app's name on the home screen and in the stores. */
-const APP_NAME = "DougBot";
+const APP_NAME = "ContoBot";
 // The bundle id / package: app.dougbot (the dougbot.app domain, reversed), with .preview and .development side by side.
 const BUNDLE_ID = `app.dougbot${suffix}`;
 // expo-image-picker and expo-camera both set iOS's camera text: one text for both uses (pt-BR and the other languages

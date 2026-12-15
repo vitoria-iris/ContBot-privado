@@ -23,7 +23,7 @@ describe("the docs say their language on the document", () => {
     fireEvent.click(screen().getByRole("combobox", { name: "Idioma" }));
     fireEvent.click(await screen().findByRole("option", { name: "English" }));
     await settle(6);
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Install ContBot on a server");
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Install ContoBot on a server");
     expect(document.documentElement.lang).toBe("en");
     cleanup();
     expect(document.documentElement.lang).not.toBe("en");

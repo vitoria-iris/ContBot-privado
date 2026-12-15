@@ -98,16 +98,16 @@ describe("every buy credits leads to the wallet", () => {
   test("with a wallet: the fixed IP's link opens it, and IA e plano starts with its card", async () => {
     await usage({ wallet: "direct", zimMedia: true });
     expect(screen().getByRole("link", { name: "Comprar créditos" }).getAttribute("href")).toBe(`/org/${ORG_ID}/wallet`);
-    const entry = screen().getByRole("region", { name: /^ContBot Wallet/ });
+    const entry = screen().getByRole("region", { name: /^ContoBot Wallet/ });
     expect(plain(entry.textContent)).toContain("24.380 créditos");
-    expect(within(entry).getByRole("button", { name: "Abrir a ContBot Wallet" })).toBeTruthy();
+    expect(within(entry).getByRole("button", { name: "Abrir a ContoBot Wallet" })).toBeTruthy();
   });
 
   test("with none: nothing offers to buy credits and there is no wallet card", async () => {
     await usage({ wallet: null, zimMedia: false });
     expect(screen().getByText("IP fixo brasileiro")).toBeTruthy();
     expect(screen().queryByRole("link", { name: "Comprar créditos" })).toBeNull();
-    expect(screen().queryByRole("region", { name: /^ContBot Wallet/ })).toBeNull();
+    expect(screen().queryByRole("region", { name: /^ContoBot Wallet/ })).toBeNull();
   });
 
   test("a server from before the wallet: the link stays the Mídia page's", async () => {
@@ -120,12 +120,12 @@ test("the wallet's refusals read as words, each with what to do", () => {
   const i18n = createI18n("pt-BR");
   const say = (code: string) => errorText(i18n.t, new ApiError(402, code, "x"), "pt-BR");
   expect(say("wallet.off")).toBe(
-    "A ContBot Wallet não está disponível aqui. As chaves próprias, onde houver, continuam valendo.",
+    "A ContoBot Wallet não está disponível aqui. As chaves próprias, onde houver, continuam valendo.",
   );
   expect(say("media.no_credits")).toBe(
-    "Faltam créditos para isso. Adicione créditos na ContBot Wallet e tente de novo.",
+    "Faltam créditos para isso. Adicione créditos na ContoBot Wallet e tente de novo.",
   );
   expect(say("media.refused")).toBe("O serviço recusou o pedido. Confira o que foi pedido e tente de novo.");
   expect(say("media.unavailable")).toBe("O serviço de créditos não respondeu agora. Tente de novo em instantes.");
-  expect(say("wallet.unavailable")).toBe("A ContBot Wallet não respondeu agora. Tente de novo em instantes.");
+  expect(say("wallet.unavailable")).toBe("A ContoBot Wallet não respondeu agora. Tente de novo em instantes.");
 });
