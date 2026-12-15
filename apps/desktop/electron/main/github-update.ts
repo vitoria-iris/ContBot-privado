@@ -183,16 +183,16 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     };
     if (current === sha) {
       saveLook({ at: Date.now(), running: current, update: null });
-      if (!unattended) await inform(`Seu ContBot já está atualizado (versão ${await labelOf(current)}).`);
+      if (!unattended) await inform(`Seu ContoBot já está atualizado (versão ${await labelOf(current)}).`);
       return true;
     }
     const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
-    failure = "A main ainda não contém uma versão compatível do ContBot. Seu app foi mantido.";
+    failure = "A main ainda não contém uma versão compatível do ContoBot. Seu app foi mantido.";
     if (!compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) throw new Error();
     await git("show", `${sha}:apps/desktop/scripts/package-mac-local.ts`);
     await git("merge-base", "--is-ancestor", current, sha);
     if (process.execPath !== `${installed}/Contents/MacOS/ContBot`) {
-      await inform("Mova o ContBot para Aplicativos e abra-o de lá para atualizar.");
+      await inform("Mova o ContoBot para Aplicativos e abra-o de lá para atualizar.");
       return false;
     }
     const changes = await git("log", "--no-merges", "-6", "--format=%s", `${current}..${sha}`);
@@ -200,7 +200,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     const to = await labelOf(sha);
     if (!unattended) {
       const answer = await dialog.showMessageBox({
-        message: "Atualizar o ContBot pela main do GitHub?",
+        message: "Atualizar o ContoBot pela main do GitHub?",
         detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
         buttons: ["Cancelar", "Atualizar"],
         cancelId: 0,
@@ -212,8 +212,8 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     setGithubUpdateBuilding(true);
     ticker = setInterval(() => setGithubUpdatePercent(githubUpdateProgress()), MENU_PERCENT_EVERY_MS);
     void systemNotify(
-      "Montando a atualização do ContBot",
-      `Versão ${to}. Leva alguns minutos: deixe o ContBot aberto, ele fecha e reabre sozinho quando terminar.`,
+      "Montando a atualização do ContoBot",
+      `Versão ${to}. Leva alguns minutos: deixe o ContoBot aberto, ele fecha e reabre sozinho quando terminar.`,
     );
     failure = "Não foi possível montar a atualização. Verifique o Bun, o Node e o espaço livre no Mac.";
     // A disposable snapshot under the ignored build output. Never switch or pull the user's branch.
@@ -231,7 +231,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       join(scratch, "apps/desktop"),
     );
     const built = join(scratch, "apps/desktop/release/mac-arm64/ContBot.app");
-    failure = "Não foi possível verificar ou instalar o ContBot em Aplicativos.";
+    failure = "Não foi possível verificar ou instalar o ContoBot em Aplicativos.";
     enter("verify");
     stage = mkdtempSync("/Applications/.contbot-update-");
     const next = join(stage, "ContBot.app");

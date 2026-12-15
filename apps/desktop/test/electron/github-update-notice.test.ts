@@ -21,7 +21,7 @@ const note: UpdateNote = {
 
 test("the app opened on the new version says so, with what changed", () => {
   expect(updateNotice(note, note.to)).toEqual({
-    message: "ContBot atualizado para a versão 0.8.26.13570",
+    message: "ContoBot atualizado para a versão 0.8.26.13570",
     detail: "Antes: 0.8.26.13566.\n\nNovidades:\n• Aviso de atualização\n• Números de versão",
   });
   expect(updateNotice({ ...note, changes: "" }, note.to)?.detail).toBe("Antes: 0.8.26.13566.");

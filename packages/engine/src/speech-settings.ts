@@ -307,7 +307,7 @@ export function createWalletVoiceOut(wallet: DougWallet): VoiceOut {
     id: "elevenlabs",
     availableFor: ready,
     async voices() {
-      return [{ id: DEFAULT_VOICE_OUT, name: "ContBot", labels: [] }];
+      return [{ id: DEFAULT_VOICE_OUT, name: "ContoBot", labels: [] }];
     },
     async speak({ voice, text, model, orgId }) {
       const relay = wallet.relay;

@@ -18,19 +18,19 @@ function leaves(node: unknown, path = ""): [string, string][] {
  */
 const kept = (path: string) => [...KEPT_KEYS].some((key) => path.endsWith(key));
 
-describe("this instance's name (ContBot)", () => {
+describe("this instance's name (ContoBot)", () => {
   test("the product's name becomes ours, as a word", () => {
-    expect(BRAND_NAME).toBe("ContBot");
-    expect(brandText("Welcome to agentes.chat")).toBe("Welcome to ContBot");
-    expect(brandText("agentes.chat is ready. Open agentes.chat.")).toBe("ContBot is ready. Open ContBot.");
-    expect(brandText("o app do agentes.chat, e o agentes.chat Cloud")).toBe("o app do ContBot, e o ContBot Cloud");
-    expect(brandText("agentes.chat's servers (agentes.chat)")).toBe("ContBot's servers (ContBot)");
-    expect(brandText("“agentes.chat”: `agentes.chat`")).toBe("“ContBot”: `ContBot`");
-    expect(brandText("agentes.chat\nagentes.chat")).toBe("ContBot\nContBot");
+    expect(BRAND_NAME).toBe("ContoBot");
+    expect(brandText("Welcome to agentes.chat")).toBe("Welcome to ContoBot");
+    expect(brandText("agentes.chat is ready. Open agentes.chat.")).toBe("ContoBot is ready. Open ContoBot.");
+    expect(brandText("o app do agentes.chat, e o agentes.chat Cloud")).toBe("o app do ContoBot, e o ContoBot Cloud");
+    expect(brandText("agentes.chat's servers (agentes.chat)")).toBe("ContoBot's servers (ContoBot)");
+    expect(brandText("“agentes.chat”: `agentes.chat`")).toBe("“ContoBot”: `ContoBot`");
+    expect(brandText("agentes.chat\nagentes.chat")).toBe("ContoBot\nContoBot");
     // The hyphenated name is a word too, and a hyphen that glues a noun on is a word a person reads (`agentes.chat-Server`).
-    expect(brandText("Setting up agentes-chat ({{version}}) ...")).toBe("Setting up ContBot ({{version}}) ...");
-    expect(brandText("{{host}} ist kein agentes.chat-Server.")).toBe("{{host}} ist kein ContBot-Server.");
-    expect(brandText("Di mana agentes.chat-mu?")).toBe("Di mana ContBot-mu?");
+    expect(brandText("Setting up agentes-chat ({{version}}) ...")).toBe("Setting up ContoBot ({{version}}) ...");
+    expect(brandText("{{host}} ist kein agentes.chat-Server.")).toBe("{{host}} ist kein ContoBot-Server.");
+    expect(brandText("Di mana agentes.chat-mu?")).toBe("Di mana ContoBot-mu?");
   });
 
   test("an address stays as written: it has to keep working", () => {
@@ -40,7 +40,7 @@ describe("this instance's name (ContBot)", () => {
       "https://agentes.chat",
       "curl -fsSL https://agentes.chat/install | sh",
       "ping@agentes.chat",
-      "ContBot <ping@agentes.chat>",
+      "ContoBot <ping@agentes.chat>",
       "app.agentes.chat",
       "https://app.agentes.chat/api/push-relay/v1",
       "/Applications/agentes.chat.app/Contents/MacOS/agentes-runner",
@@ -51,18 +51,18 @@ describe("this instance's name (ContBot)", () => {
     ])
       expect(brandText(address)).toBe(address);
     expect(brandText("Write to help@agentes.chat about agentes.chat.")).toBe(
-      "Write to help@agentes.chat about ContBot.",
+      "Write to help@agentes.chat about ContoBot.",
     );
   });
 
   test("a tree of words is renamed whole, and one with nothing to rename comes back as it was", () => {
     const tree = { a: "agentes.chat", b: { c: ["on agentes.chat", 3, null], d: (n: number) => `${n}` }, e: "plain" };
     const out = brandTree(tree);
-    expect(out.a).toBe("ContBot");
-    expect(out.b.c).toEqual(["on ContBot", 3, null]);
+    expect(out.a).toBe("ContoBot");
+    expect(out.b.c).toEqual(["on ContoBot", 3, null]);
     expect(out.b.d).toBe(tree.b.d);
     expect(out.e).toBe("plain");
-    const same = { a: "ContBot", b: { c: ["https://agentes.chat/install"] } };
+    const same = { a: "ContoBot", b: { c: ["https://agentes.chat/install"] } };
     expect(brandTree(same)).toBe(same);
   });
 

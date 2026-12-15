@@ -28,7 +28,7 @@ export async function signIn(
         res.writeHead(404).end();
         return;
       }
-      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end("Pronto, pode voltar ao ContBot");
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end("Pronto, pode voltar ao ContoBot");
       finish({ query });
     });
     let done = false;

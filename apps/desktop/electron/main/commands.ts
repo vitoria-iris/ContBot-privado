@@ -116,7 +116,7 @@ export function isAboutUrl(url: string): boolean {
  */
 export async function openExternal(url: string): Promise<void> {
   if (url.length > 4096 || hasControlOrSpace(url)) throw "not a link the app opens";
-  if (isAppDownload(url)) throw "Use the ContBot GitHub update menu";
+  if (isAppDownload(url)) throw "Use the ContoBot GitHub update menu";
   if (isSignInUrl(url) || isHelpPage(url) || isSourceArchive(url) || isAboutUrl(url)) return openUrl(url);
   let page: URL;
   try {

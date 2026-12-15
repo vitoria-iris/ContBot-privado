@@ -25,9 +25,9 @@ export function sanitizeLauncherName(raw: string): string {
     .replace(/\.+$/, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (!clean || clean === "." || clean === "..") return "ContBot App";
+  if (!clean || clean === "." || clean === "..") return "ContoBot App";
   clean = Array.from(clean).slice(0, LAUNCHER_NAME_MAX).join("").trim().replace(/\.+$/, "");
-  if (!clean) return "ContBot App";
+  if (!clean) return "ContoBot App";
   if (WINDOWS_RESERVED.test(clean)) clean = `${clean} App`;
   return clean;
 }

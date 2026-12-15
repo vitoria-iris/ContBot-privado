@@ -212,7 +212,13 @@ export function goInPage(url: URL): string | null {
 export function windowTitle(title: string): string {
   const t = title.trim();
   // The window is named DougBot; the site's long title may still start with either name.
-  if (t === "" || t.startsWith("agentes.chat ·") || t.startsWith("DougBot ·") || t.startsWith("ContBot ·"))
+  if (
+    t === "" ||
+    t.startsWith("agentes.chat ·") ||
+    t.startsWith("DougBot ·") ||
+    t.startsWith("ContBot ·") ||
+    t.startsWith("ContoBot ·")
+  )
     return BRAND_NAME;
   return t;
 }
