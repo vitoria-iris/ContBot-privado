@@ -180,9 +180,9 @@ export function AddAccount(props: AddAccountProps) {
     );
   const again = reuse && chosen === "again" ? { again: reuse.id, email: reuse.email } : {};
   // A new account serves everyone in the workspace until its owner says otherwise (`machine_accounts.serves`, ADR 0059
-  // §3): said before signing in. One signed in again keeps whom it serves.
-  const isNew =
-    chosen === "new" && !props.again && !props.email && !props.quiet && !fanOut?.some((target) => target.again);
+  // §3): said before signing in. One signed in again keeps whom it serves, and a next agent's turn (its email the hint)
+  // is the same account.
+  const isNew = chosen === "new" && !props.again && !props.email && !fanOut?.some((target) => target.again);
   return (
     <>
       {reuse && chosen === "again" && pick === undefined && (

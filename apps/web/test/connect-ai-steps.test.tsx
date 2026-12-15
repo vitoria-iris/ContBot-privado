@@ -1682,6 +1682,8 @@ describe("All agents: one plan for the team, a login per agent", () => {
     expect(facesOf(panel)).toEqual(["now", "next", "next"]);
     // One instruction at a time: how far along, whose turn, the help under it; the sign-in is the dialog's action.
     expect(shownText(panel)).toContain("É a mesma conta. O Claude só pede o login de novo para cada agente.");
+    // The first sign-in makes the account, which starts serving everyone: said before it, as with one login for all.
+    expect(shownText(panel)).toContain("Todos do workspace podem usar uma conta nova.");
     expect(shownText(panel)).not.toContain("por agente");
     for (const [n, line] of [
       [1, "Entre no Claude para a Ada"],
