@@ -477,6 +477,29 @@ describe("what I pinned, a strip of faces under the Doug", () => {
     ]);
   });
 
+  test("each has its name under it, and a long one, cut there, is said whole on hover", async () => {
+    await go(scene({ worst: true, pins: "many" }));
+    const names = all(".lab-side__pin").map((a) => a.querySelector(".lab-side__pin-name")?.textContent);
+    expect(names).toEqual([
+      "Sony",
+      "Rosa",
+      "Junin",
+      "Humanizador",
+      ...Array.from({ length: 8 }, (_, i) => `Analista ${i + 1}`),
+      "Bia Castro",
+      "ORBITA",
+      "Padaria Aurora",
+    ]);
+    const said = () => [...document.querySelectorAll(".lab-rail-label[data-shown]")].map((el) => el.textContent);
+    const over = (el: Element) => act(async () => void el.dispatchEvent(pointerEvent("pointerover", 0, 0)));
+    await over(face("Rosa"));
+    expect(said()).toEqual([]);
+    const long = face("Humanizador");
+    Object.defineProperty(long.querySelector(".lab-side__pin-name") as Element, "scrollWidth", { value: 90 });
+    await over(long);
+    expect(said()).toEqual(["Humanizador"]);
+  });
+
   test("a face says how much waits on its corner: in the accent when it calls me, quiet for a group that doesn't", async () => {
     await go(scene({ pins: "many" }));
     expect(pinned()).toEqual([
@@ -821,10 +844,10 @@ describe("the pinned faces, moved by hand and by their menu", () => {
   test("a face dragged down onto the list is taken off the pinned, and is a row again", async () => {
     const { state } = await go(scene());
     byHand();
-    await take(face("Rosa"), placeMiddle(1), { x: 84, y: 300 });
+    await take(face("Rosa"), placeMiddle(1), { x: 98, y: 300 });
     // Held over the list: the label under it says what letting go does.
     expect(held().said).toEqual(["Tirar do topo"]);
-    await letGo({ x: 84, y: 300 });
+    await letGo({ x: 98, y: 300 });
     expect(state.sidebarView?.pins?.agents).toEqual([SONY, JUNIN, HUMANIZADOR]);
     // A strip nobody arranged stays that way.
     expect(state.sidebarView?.pinOrder ?? []).toEqual([]);
@@ -864,7 +887,7 @@ describe("the pinned faces, moved by hand and by their menu", () => {
     const { state } = await go(scene({ pins: "none" }));
     byHand();
     const strip = side().querySelector(".lab-side__pins") as HTMLElement;
-    await dragTo(row("Rosa"), rowFace("Rosa", 0), { x: 84, y: 100 });
+    await dragTo(row("Rosa"), rowFace("Rosa", 0), { x: 98, y: 100 });
     expect(pinned()).toEqual(["Rosa"]);
     expect(state.sidebarView?.pins).toEqual({ agents: [ROSA], channels: [], people: [] });
     expect(strip.hasAttribute("data-empty")).toBe(false);

@@ -88,14 +88,17 @@ type Asked =
 
 export function QgTree<R extends QgRow>({
   rows,
+  pinnedAbove,
   isOpen,
   toggle,
   entries,
   onPrefetch,
   readOnly = false,
 }: {
-  /** Every conversation the person sees here (the Doug and the pinned included or not, as the sidebar chooses). */
+  /** Every conversation the person sees here, the pinned included: a folder shows and counts all it holds. */
   rows: readonly R[];
+  /** The ones that already stand over the tree (the pinned strip): never again among the loose ones. */
+  pinnedAbove?: ReadonlySet<string>;
   isOpen: (id: SectionId, byDefault?: boolean) => boolean;
   toggle: (id: SectionId, byDefault?: boolean) => void;
   /** A row's own menu (pin, the person's categories), the tree's moves added after it. */
@@ -133,7 +136,7 @@ export function QgTree<R extends QgRow>({
     ...rowsIn(folderId),
     ...subfoldersOf(tree, folderId).flatMap((f) => allIn(f.id)),
   ];
-  const loose = rows.filter((r) => !filed.has(r.key));
+  const loose = rows.filter((r) => !filed.has(r.key) && !pinnedAbove?.has(r.key));
 
   const moveItem = (kind: WorkspaceFolderItemKind, itemId: string, folderId: string | null, position?: number) =>
     place.mutate({ kind, itemId, folderId, position }, { onError: failed });

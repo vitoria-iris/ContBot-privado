@@ -586,6 +586,9 @@ html[data-shape="lab"] .shell__work > .outages {
      the shadow under a face it holds. */
   --side-pins-top: 8px;
   --side-pins-foot: 4px;
+  /* A pinned face's place: as wide as its name may be, the name's line and the 4 over it under the face. */
+  --side-pin: 60px;
+  --side-pin-name: 18px;
   --side-lift-shadow: 0 8px 14px rgba(0, 0, 0, 0.42);
 }
 [data-theme="light"] .lab-side {
@@ -1185,27 +1188,35 @@ html:not([data-pointer]) .lab-side__more:focus-visible {
   border-radius: 50%;
   object-fit: cover;
 }
-/* What the person pinned, a strip of faces under the Doug: as many to a line as fit, the first on the faces' edge and
-   the last on the times', so a line of fewer keeps the places a full one has. A face stands on the list's plate while
-   its conversation is open, and on the hover's under the pointer: 2 past the face on every side, so two plates side
-   by side never touch (the faces are 6 apart at their closest). */
+/* What the person pinned, a strip of faces under the Doug, each with its name under it: as many to a line as fit, the
+   first face on the faces' edge and the last on the times' (a place is wider than its face, so it starts that much
+   before the edge), so a line of fewer keeps the places a full one has. A face stands on the list's plate while its
+   conversation is open, and on the hover's under the pointer: 2 past the face on every side. */
 .lab-side__pins {
   /* What the place a held face would land on is placed from (`::before`, below). */
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--side-face));
+  grid-template-columns: repeat(auto-fill, var(--side-pin));
   justify-content: space-between;
-  gap: 12px 6px;
+  gap: 12px 4px;
   margin: 0;
-  padding: var(--side-pins-top) var(--side-in) var(--side-pins-foot);
+  padding: var(--side-pins-top) calc(var(--side-in) - (var(--side-pin) - var(--side-face)) / 2) var(--side-pins-foot);
   list-style: none;
 }
 .lab-side__pins > li {
   display: flex;
+  min-width: 0;
+  /* Held, it grows around its face's middle, which is what the hand places (side-drag.ts). */
+  transform-origin: 50% calc(var(--side-face) / 2);
 }
 .lab-side__pin {
   position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   border-radius: var(--side-plate-r);
   color: var(--ink);
   text-decoration: none;
@@ -1216,8 +1227,28 @@ html:not([data-pointer]) .lab-side__more:focus-visible {
 .lab-side__pin::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  top: -2px;
+  left: calc(50% - var(--side-face) / 2 - 2px);
+  width: calc(var(--side-face) + 4px);
+  height: calc(var(--side-face) + 4px);
   border-radius: inherit;
+}
+/* One line, cut with "…": the whole name is the link's own, and its label's on hover and focus (`RailLabel`). */
+.lab-side__pin-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.lab-side__pin:is(:hover, :focus-visible, [data-status="active"], [data-unread="true"]) .lab-side__pin-name {
+  color: var(--ink);
+}
+.lab-side__pin:is([data-status="active"], [data-unread="true"]) .lab-side__pin-name {
+  font-weight: 650;
 }
 .lab-side__pin:hover::before {
   background: var(--lab-lens-hover-bg);
