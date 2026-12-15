@@ -385,7 +385,7 @@ export function rebuild(): void {
     version: label,
     // The license's required attribution (NOTICE, AGPL-3.0 section 7(b)); never removed.
     copyright:
-      "ContBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)\nBased on agentes.chat by Codari Global, LLC\nCopyright © 2026 Codari Global, LLC and contributors\nAGPL-3.0-only, with no warranty",
+      "ContoBot · Derivado de DougBot © 2026 ZIM INOVA SIMPLES (I.S.)\nBased on agentes.chat by Codari Global, LLC\nCopyright © 2026 Codari Global, LLC and contributors\nAGPL-3.0-only, with no warranty",
   });
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(appMenuTemplate(labelsNow, orgsOf(), runners.anyPaired(), app.getName())),

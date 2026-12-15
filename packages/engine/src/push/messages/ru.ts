@@ -43,7 +43,7 @@ export const strings: Partial<PushStrings> = {
   browserHandoffBody: "Нажмите, чтобы открыть экран.",
   desktopHandoffTitle: (a) => `${a}: нужна ваша помощь на компьютере`,
   desktopHandoffReminderTitle: (a) => `${a}: всё ещё нужна ваша помощь на компьютере`,
-  desktopHandoffBody: "Откройте ContBot на ноутбуке, чтобы помочь.",
+  desktopHandoffBody: "Откройте ContoBot на ноутбуке, чтобы помочь.",
   secretTitle: (a) => `${a} просит у вас секрет`,
   secretBody: "Нажмите, чтобы отправить его безопасно.",
   widgetAlertTitle: (a, w) => (w ? `${a}: ${w}` : `${a}: оповещение по виджету`),

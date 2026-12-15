@@ -69,7 +69,7 @@ describe("desktop local apps", () => {
     expect(sanitizeLauncherName("../../etc/passwd\u0000")).not.toContain("/");
     expect(sanitizeLauncherName("../../etc/passwd\u0000")).not.toContain("..");
     expect(sanitizeLauncherName("   CON  ")).not.toBe("CON");
-    expect(sanitizeLauncherName("")).toBe("ContBot App");
+    expect(sanitizeLauncherName("")).toBe("ContoBot App");
     expect(sanitizeLauncherName("X".repeat(200)).length).toBeLessThanOrEqual(LAUNCHER_NAME_MAX);
   });
 

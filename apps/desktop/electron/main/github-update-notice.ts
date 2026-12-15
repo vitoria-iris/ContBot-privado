@@ -150,14 +150,14 @@ export function updateNotice(note: UpdateNote, running: string): { message: stri
   if (running === note.to) {
     const changes = shortChanges(note.changes);
     return {
-      message: `ContBot atualizado para a versão ${note.toLabel}`,
+      message: `ContoBot atualizado para a versão ${note.toLabel}`,
       detail: `Antes: ${note.fromLabel}.${changes ? `\n\nNovidades:\n${changes}` : ""}`,
     };
   }
   if (running === note.from) {
     return {
       message: "A atualização não foi concluída",
-      detail: `A versão nova não abriu, então o ContBot voltou para a versão ${note.fromLabel}. Seus dados estão como antes.`,
+      detail: `A versão nova não abriu, então o ContoBot voltou para a versão ${note.fromLabel}. Seus dados estão como antes.`,
     };
   }
   return null;

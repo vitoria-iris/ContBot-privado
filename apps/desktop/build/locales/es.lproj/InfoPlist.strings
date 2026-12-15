@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "ContBot usa el micrófono para grabar mensajes de voz y hablar en llamadas de voz.";
-"NSSpeechRecognitionUsageDescription" = "ContBot usa el reconocimiento de voz para convertir en texto lo que dices cuando dictas un mensaje.";
+"NSMicrophoneUsageDescription" = "ContoBot usa el micrófono para grabar mensajes de voz y hablar en llamadas de voz.";
+"NSSpeechRecognitionUsageDescription" = "ContoBot usa el reconocimiento de voz para convertir en texto lo que dices cuando dictas un mensaje.";
 "NSDesktopFolderUsageDescription" = "Permite que los agentes que trabajan en esta Mac abran archivos de tu Escritorio.";
 "NSDocumentsFolderUsageDescription" = "Permite que los agentes que trabajan en esta Mac abran archivos de tu carpeta Documentos.";
 "NSDownloadsFolderUsageDescription" = "Permite que los agentes que trabajan en esta Mac abran archivos de tu carpeta Descargas.";
