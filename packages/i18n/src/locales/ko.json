@@ -8374,7 +8374,8 @@
       "getGit": "Git for Windows 다운로드",
       "cantStart": "{{program}}이(가) {{computer}}에 있지만 실행되지 않습니다: {{message}}",
       "outdated": "여기서 설치하려면 {{computer}}의 DougBot 앱을 업데이트하세요.",
-      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다."
+      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다.",
+      "serverCommand": "{{computer}}의 터미널에서 이 명령을 실행하세요. Linux에서는 root로 실행하세요:"
     },
     "titleFor": "{{name}}의 AI 연결",
     "have": {

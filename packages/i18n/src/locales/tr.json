@@ -8734,7 +8734,8 @@
       "getGit": "Git for Windows'u indir",
       "cantStart": "{{program}}, {{computer}} üzerinde var ama açılmıyor: {{message}}",
       "outdated": "Buradan kurmak için {{computer}} üzerindeki DougBot uygulamasını güncelleyin.",
-      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır."
+      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır.",
+      "serverCommand": "Bunu {{computer}} terminalinde çalıştırın. Linux'ta root olarak:"
     },
     "titleFor": "{{name}} için bir yapay zeka bağlayın",
     "have": {

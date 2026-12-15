@@ -4534,6 +4534,8 @@ export const enRest = {
       /** It is there and its own check of its version fails: `message` is its error. */
       cantStart: "{{program}} is on {{computer}}, but it won't start: {{message}}",
       outdated: "Update the DougBot app on {{computer}} to install from here.",
+      /** The server's own computer, whose runner is too old to install from here: a command to copy comes right under. */
+      serverCommand: "Run this in {{computer}}'s terminal. On Linux, as root:",
       asked: "Request sent. {{name}} gets a button to install it.",
     },
     titleFor: "Connect an AI for {{name}}",
@@ -13824,7 +13826,7 @@ export const enRest = {
       no_computer: "Choose the agent's computer under Computer to use it.",
       exec_off: "The computer was connected without permission to run programs.",
       runner_old: "Update the DougBot program on the computer to use it.",
-      /** `program`: "Claude Code" or "Codex" (`brain.card`). */
+      /** `program`: a coding CLI's name (`brain.card`). */
       tool_off: "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app: Preferences → Tools.",
       tool_offLinux:
         "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app or with {{command}}.",

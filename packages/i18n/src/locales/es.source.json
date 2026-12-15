@@ -69686,5 +69686,8 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
+  },
+  "connectAi.cli.serverCommand": {
+    "value": "Run this in {{computer}}'s terminal. On Linux, as root:"
   }
 }

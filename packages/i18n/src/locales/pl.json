@@ -9477,7 +9477,8 @@
       "getGit": "Pobierz Git for Windows",
       "cantStart": "{{program}} jest na {{computer}}, ale się nie uruchamia: {{message}}",
       "outdated": "Zaktualizuj aplikację DougBot na {{computer}}, żeby instalować stąd.",
-      "asked": "Prośba wysłana. {{name}} dostanie przycisk do instalacji."
+      "asked": "Prośba wysłana. {{name}} dostanie przycisk do instalacji.",
+      "serverCommand": "Uruchom to w terminalu na {{computer}}. Na Linuksie jako root:"
     },
     "titleFor": "Połącz AI dla: {{name}}",
     "have": {

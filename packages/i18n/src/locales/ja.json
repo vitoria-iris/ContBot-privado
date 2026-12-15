@@ -8379,7 +8379,8 @@
       "getGit": "Git for Windows をダウンロード",
       "cantStart": "{{program}} は {{computer}} にありますが、起動しません: {{message}}",
       "outdated": "ここからインストールするには、{{computer}} の DougBot アプリを更新してください。",
-      "asked": "依頼を送りました。{{name}} さんにインストールのボタンが届きます。"
+      "asked": "依頼を送りました。{{name}} さんにインストールのボタンが届きます。",
+      "serverCommand": "{{computer}} のターミナルでこれを実行してください。Linux では root で実行します:"
     },
     "titleFor": "{{name}}のAIを接続",
     "have": {

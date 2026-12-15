@@ -4449,6 +4449,8 @@ export const ptBRRest = {
       /** It is there and its own check of its version fails: `message` is its error. */
       cantStart: "O {{program}} está no {{computer}}, mas não abre: {{message}}",
       outdated: "Atualize o app do DougBot no {{computer}} para instalar daqui.",
+      /** The server's own computer, whose runner is too old to install from here: a command to copy comes right under. */
+      serverCommand: "Rode isto no terminal do {{computer}}. No Linux, como root:",
       asked: "Pedido enviado. {{name}} recebe um botão para instalar.",
     },
     titleFor: "Conectar uma IA para o {{name}}",
@@ -13847,7 +13849,7 @@ export const ptBRRest = {
       no_computer: "Escolha o computador do agente em Computador para usar.",
       exec_off: "O computador foi conectado sem permissão para rodar programas.",
       runner_old: "Atualize o programa do DougBot no computador para usar.",
-      /** `program`: "Claude Code" or "Codex" (`brain.card`). */
+      /** `program`: a coding CLI's name (`brain.card`). */
       tool_off:
         "O {{program}} está desligado no {{computer}}. Ligue lá, no app do DougBot: Preferências → Ferramentas.",
       tool_offLinux: "O {{program}} está desligado no {{computer}}. Ligue lá, no app do DougBot ou com {{command}}.",

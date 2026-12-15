@@ -8761,7 +8761,8 @@
       "getGit": "Git for Windows herunterladen",
       "cantStart": "{{program}} ist auf {{computer}}, startet aber nicht: {{message}}",
       "outdated": "Aktualisiere die DougBot-App auf {{computer}}, um von hier zu installieren.",
-      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren."
+      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren.",
+      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:"
     },
     "titleFor": "Eine KI für {{name}} verbinden",
     "have": {

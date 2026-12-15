@@ -9508,7 +9508,8 @@
       "getGit": "Скачать Git for Windows",
       "cantStart": "{{program}} есть на {{computer}}, но не запускается: {{message}}",
       "outdated": "Обновите приложение DougBot на {{computer}}, чтобы устанавливать отсюда.",
-      "asked": "Запрос отправлен. {{name}} получит кнопку для установки."
+      "asked": "Запрос отправлен. {{name}} получит кнопку для установки.",
+      "serverCommand": "Выполните это в терминале {{computer}}. В Linux от имени root:"
     },
     "titleFor": "Подключить ИИ для {{name}}",
     "titleFor_female": "Подключить ИИ для {{name}}",

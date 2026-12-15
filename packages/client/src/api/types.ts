@@ -6471,6 +6471,8 @@ export interface Machine {
    * (`…/cli-install`); `false` or absent: its app is too old, or it is the workspace's own computer.
    */
   cliInstall?: boolean;
+  /** Which of them it installs from the apps; absent from an older server (`cliOneClick` then goes by `cliInstall`). */
+  cliInstalls?: InstallableCli[];
   /**
    * The coding CLIs there that can't start (`claude`, `codex`…), each with its own last error line, or
    * `CLI_GIT_MISSING`; null or absent for people who don't manage it.
@@ -10948,7 +10950,7 @@ export interface XcodeFix {
 }
 
 /** The coding CLIs a computer installs from the apps (`INSTALLABLE_CLIS`). */
-export type InstallableCli = "claude" | "codex";
+export type InstallableCli = "claude" | "codex" | "opencode" | "antigravity";
 
 /**
  * Where an install of a coding CLI stands (`…/cli-install`): `failed` with the installer's `message`, or a `cause`:
