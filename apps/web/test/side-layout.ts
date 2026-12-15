@@ -7,7 +7,7 @@
 export const SIDE = {
   left: 0,
   top: 60,
-  width: 268,
+  width: 324,
   height: 640,
   /** Where the strip starts, under the Doug. */
   stripTop: 120,
@@ -15,9 +15,12 @@ export const SIDE = {
   padTop: 8,
   padFoot: 4,
   face: 44,
+  /** A face's place: wider than it, for the name under it, which takes `name` of height. */
+  place: 60,
+  name: 18,
   cols: 5,
-  stepX: 50,
-  stepY: 56,
+  stepX: 64,
+  stepY: 74,
   rowGap: 12,
   /** The hairline under the strip, with its margins. */
   sep: 9,
@@ -64,11 +67,16 @@ function sideBox(el: Element): DOMRect | null {
   if (el.matches("li[data-pin-key]")) {
     const i = faces(el.parentElement as Element).indexOf(el);
     return rect(
-      SIDE.pad + (i % SIDE.cols) * SIDE.stepX + at.x,
+      SIDE.pad - (SIDE.place - SIDE.face) / 2 + (i % SIDE.cols) * SIDE.stepX + at.x,
       SIDE.stripTop + SIDE.padTop + Math.floor(i / SIDE.cols) * SIDE.stepY + at.y,
-      SIDE.face,
-      SIDE.face,
+      SIDE.place,
+      SIDE.face + SIDE.name,
     );
+  }
+  const pin = el.closest("li[data-pin-key]");
+  if (pin && el.matches(".lab-side__face")) {
+    const place = sideBox(pin) as DOMRect;
+    return rect(place.left + (SIDE.place - SIDE.face) / 2, place.top, SIDE.face, SIDE.face);
   }
   if (el.matches("li[data-row-key]")) return rect(SIDE.left, rowTop(el, scroller) + at.y, SIDE.width, SIDE.row);
   const row = el.closest("li[data-row-key]");

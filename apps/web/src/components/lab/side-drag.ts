@@ -107,8 +107,10 @@ export function previewSlots(count: number, from: number, hole: number): number[
   return out;
 }
 
-/** The strip's grid with what surrounds it: the room before its first place, and over and under its lines. */
+/** The strip's grid with what surrounds it: the room before its first face, and over and under its lines. */
 export interface StripBox extends StripGrid {
+  /** What a face's name takes under it. */
+  name: number;
   padLeft: number;
   padTop: number;
   padFoot: number;
@@ -129,18 +131,22 @@ const px = (value: string | null | undefined, fallback: number) => {
 export function readStrip(strip: HTMLElement): StripBox {
   const style = getComputedStyle(strip);
   const face = px(style.getPropertyValue("--side-face"), 44);
-  const colGap = px(style.columnGap, 6);
+  const place = Math.max(face, px(style.getPropertyValue("--side-pin"), 60));
+  const name = px(style.getPropertyValue("--side-pin-name"), 18);
+  const colGap = px(style.columnGap, 4);
   const rowGap = px(style.rowGap, 12);
-  const padLeft = px(style.paddingLeft, 12);
-  const padRight = px(style.paddingRight, 12);
-  const inner = Math.max(face, strip.getBoundingClientRect().width - padLeft - padRight);
-  const cols = Math.max(1, Math.floor((inner + colGap) / (face + colGap)));
+  const padLeft = px(style.paddingLeft, 4);
+  const padRight = px(style.paddingRight, 4);
+  const inner = Math.max(place, strip.getBoundingClientRect().width - padLeft - padRight);
+  const cols = Math.max(1, Math.floor((inner + colGap) / (place + colGap)));
   return {
     face,
     cols,
-    stepX: cols > 1 ? (inner - face) / (cols - 1) : 0,
-    stepY: face + rowGap,
-    padLeft,
+    stepX: cols > 1 ? (inner - place) / (cols - 1) : 0,
+    stepY: face + name + rowGap,
+    // A face is on the middle of its place, which its name makes wider.
+    padLeft: padLeft + (place - face) / 2,
+    name,
     padTop: px(style.getPropertyValue("--side-pins-top"), 8),
     padFoot: px(style.getPropertyValue("--side-pins-foot"), 4),
     rowGap,
@@ -172,6 +178,8 @@ interface Drag {
   /** The item that is held (the strip's or the list's), and what of it follows the pointer. */
   item: HTMLElement;
   held: HTMLElement;
+  /** The face of what follows the pointer, which is what is placed: a pinned one has its name under it. */
+  face: HTMLElement;
   restLines: number;
   restHeight: number;
   /** A row: whether its kind has room among the pinned. */
@@ -219,6 +227,7 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
   let timer: ReturnType<typeof setTimeout> | undefined;
   const pointer = { x: 0, y: 0 };
 
+  const faceOf = (el: HTMLElement) => el.querySelector<HTMLElement>(".lab-side__face") ?? el;
   const middle = (el: Element) => {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -240,7 +249,7 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
    * list scrolls and the strip opens under it, and its own place moves with them.
    */
   const placeAt = (d: Drag, x: number, y: number, scale: number) => {
-    const at = middle(d.held);
+    const at = middle(d.face);
     d.tx += x - at.x;
     d.ty += y - at.y;
     d.scale = scale;
@@ -272,12 +281,12 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
     d.label.setAttribute("data-shown", "");
   };
 
-  /** The label under the held face, or over it where the window ends too soon. */
+  /** The label under the held face (and the name a pinned one has), or over it where the window ends too soon. */
   const followWith = (d: Drag, x: number, y: number) => {
     if (!d.label) return;
     const { tipGap = 6, edgeRoom = 12 } = options();
     const half = d.box.face / 2;
-    const under = y + half + tipGap + LABEL_H / 2;
+    const under = y + half + (d.kind === "pin" ? d.box.name : 0) + tipGap + LABEL_H / 2;
     const fits = under + LABEL_H / 2 <= win.innerHeight - edgeRoom;
     d.label.style.setProperty("--tip-y", `${Math.round(fits ? under : y - half - tipGap - LABEL_H / 2)}px`);
     const left = clamp(x - d.labelWidth / 2, edgeRoom, win.innerWidth - edgeRoom - d.labelWidth);
@@ -396,7 +405,7 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
    */
   const glide = (d: Drag, to: () => { x: number; y: number } | null, scale: number, done: () => void) => {
     const started = now();
-    const from = middle(d.held);
+    const from = middle(d.face);
     const scale0 = d.scale;
     const ms = still() ? 0 : LAND_MS;
     const run = () => {
@@ -467,7 +476,7 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
     glide(
       d,
       () => {
-        const at = middle(d.held);
+        const at = middle(d.face);
         return { x: at.x - d.tx, y: at.y - d.ty };
       },
       1,
@@ -527,7 +536,8 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
     const restHeight = items.length ? strip.getBoundingClientRect().height : 0;
     strip.dataset.lines = String(restLines);
     strip.style.height = `${restHeight}px`;
-    const at = held.getBoundingClientRect();
+    const face = faceOf(held);
+    const at = face.getBoundingClientRect();
     const d: Drag = {
       kind: p.kind,
       key: p.key,
@@ -538,6 +548,7 @@ export function attachSideDrag(scroller: HTMLElement, options: () => SideDragOpt
       from: p.kind === "pin" ? items.indexOf(p.item) : -1,
       item: p.item,
       held,
+      face,
       restLines,
       restHeight,
       room: p.kind === "row" && options().hasRoom(p.key),

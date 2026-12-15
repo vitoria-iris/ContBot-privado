@@ -566,3 +566,19 @@ An agent's profile and its settings in simple mode (`!showsAdvanced(org)`) becom
 1. **One list, complete and without duplicates.** `LabProfile` includes `Orçamento` in `Cérebro`, separates active memories from pending proposals (`Chip tone="waiting"`) in `Memória`, shows active failure count in `Ver execuções`, includes `Grupos` in `Regras`, exposes inline identity editing (`Editar nome e função`) from the header, and folds technical settings (`Quem pode editar`, `Computador`, `Acompanhar sozinho`, `Trabalho que ninguém pediu`, `Nos seus outros workspaces`, `Imagens e vídeos`, `Template do Marketplace`, `Arquivar ou apagar`) under one collapsible `Avançado` drawer instead of `"Todos os ajustes"`. The `⋯` menu drops items already shown in the list (`Ver memória`, `Ver execuções`, `Ajustes`, `Publicar no Marketplace`).
 2. **Level 2 renders only the opened section.** Opening any row (or legacy `?tab=…` / `?sec=…`) in `!showsAdvanced(org)` renders a single back-button header (`< Nome`) and the focused view (`SettingsTab onlySection` without `.agp-subnav`, or the matching tab view) with the same `SaveBar` and unsaved-changes guard. Legacy `?tab=settings` without `sec` and `?tab=advanced` resolve to the unified root list.
 3. **Modo Dev stays intact.** With `showsAdvanced(org)` on, `AgentFront` and the tabbed `AgentPage` remain unchanged.
+
+## Addendum 2026-12-15: a pinned face has its name, and an agent stands once
+
+The owner, on the strip of pinned faces: four faces with no name say nobody, and the same agents stood again in the
+list under them. This replaces "a face says its name on hover" of the addendum 2026-12-08 ("the pinned are faces").
+
+1. **The name under each face**, one line in a place 60 wide (`--side-pin`), so four to a line at the default width.
+   A long one is cut with "…"; the link's own name is always whole, and the label shows it on hover and keyboard focus
+   only where it is cut. The first face still starts on the sidebar's edge and the last ends on the other.
+2. **An agent on the strip is not among the loose conversations of the folders' tree** (docs/adr/doug-0172): the tree
+   took every conversation, so the rule "the pinned leave the list" was lost once a workspace had a folder. A folder
+   still shows and counts all it holds, the pinned too, since it is the team's arrangement. Taken off the strip, an
+   agent is back in the place the tree gives it.
+
+Pinned channels and people are still loose rows of the tree as well, as they were. Held by
+`apps/web/test/lab-qg-tree.test.tsx`, `lab-side.test.tsx` and `side-drag.test.ts`.

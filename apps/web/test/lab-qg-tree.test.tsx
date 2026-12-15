@@ -4,7 +4,7 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 setupDom();
 
 import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { act, cleanup, createEvent, fireEvent } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, within } from "@testing-library/react";
 import { loadSidebarState } from "@/components/shell-events";
 import { createFakeApi, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -150,4 +150,95 @@ test("the first folder starts empty, a drop moves only its row and a subfolder s
   expect((await api.workspaceFolders.tree(ORG_ID)).items).toEqual([]);
   expect(element(`.qg > ul > ${row}`)).toBeTruthy();
   expect(heads()).toEqual(["Projetos", "Arte"]);
+});
+
+/*
+ * What is pinned stands on the strip over the tree (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-15): an agent
+ * there is not among the loose conversations too, a folder keeps and counts its own, and nobody goes missing.
+ */
+describe("the pinned agents over the tree", () => {
+  const keysOf = (selector: string, name: "pinKey" | "rowKey") =>
+    [...document.querySelectorAll<HTMLElement>(selector)].map((el) => el.dataset[name] ?? "");
+  const strip = () => keysOf(".lab-side__pins > li", "pinKey");
+  const loose = () => keysOf(".qg > .qg__list > .qg__item", "rowKey");
+  const filed = () => keysOf(".qg__folder .qg__item", "rowKey");
+  const face = (key: string) => {
+    const el = document.querySelector(`[data-pin-key="${key}"] .lab-side__pin`);
+    if (!el) throw new Error(`not pinned: ${key}`);
+    return el;
+  };
+  const choose = async (on: Element, item: string) => {
+    await act(async () => fireEvent.contextMenu(on, { clientX: 100, clientY: 200 }));
+    await settle(3);
+    await act(async () => fireEvent.click(within(screen().getByRole("menu")).getByRole("menuitem", { name: item })));
+    await settle(4);
+  };
+
+  async function scene() {
+    const state = withChatPrefs(seedState(), {});
+    const base = state.agents.find((a) => !isRightHand(a) && a.canTalk !== false);
+    if (!base) throw new Error("missing agent");
+    // Two that look the same: told apart by who they are, never by their face.
+    const made = ["Pils", "Conto", "Dr. Eggbot", "Organizador pessoal"].map((name, i) => ({
+      ...base,
+      id: `00000000-0000-4000-8000-00000000c0${i}0`,
+      name,
+      handle: `qa-${i}`,
+    }));
+    state.agents = [...state.agents.filter(isRightHand), ...made];
+    const [pils, conto, eggbot, organizer] = made.map((a) => `a:${a.id}`) as [string, string, string, string];
+    const channel = state.channels.find((c) => c.isMember);
+    if (!channel) throw new Error("missing channel");
+    state.sidebarView = {
+      agentSort: "recent",
+      showAllAgents: false,
+      pins: { agents: [pils, conto, organizer].map((k) => k.slice(2)), channels: [channel.id], people: [] },
+      hiddenAgents: [],
+      folders: [],
+    };
+    const api = createFakeApi(state);
+    const qg = await api.workspaceFolders.create(ORG_ID, { name: "Vida" });
+    await api.workspaceFolders.place(ORG_ID, { kind: "agent", itemId: organizer.slice(2), folderId: qg.id });
+    const show = async () => {
+      await renderApp(`/org/${ORG_ID}/dm/agent/${eggbot.slice(2)}`, { api });
+      await settle(10);
+    };
+    await show();
+    return { pils, conto, eggbot, organizer, channel: `c:${channel.id}`, show };
+  }
+
+  test("an agent on the strip is not loose too, the others are, and a folder keeps and counts its own", async () => {
+    const { pils, conto, eggbot, organizer, channel } = await scene();
+    expect(new Set(strip())).toEqual(new Set([pils, conto, organizer, channel]));
+    expect(loose()).toContain(eggbot);
+    for (const key of [pils, conto, organizer]) expect(loose()).not.toContain(key);
+    // Channels are as they were.
+    expect(loose()).toContain(channel);
+    expect(filed()).toEqual([organizer]);
+    expect(document.querySelector(".qg__folder .qg__count")?.textContent).toBe("1");
+    expect(face(pils).querySelector(".lab-side__pin-name")?.textContent).toBe("Pils");
+    expect(face(organizer).querySelector(".lab-side__pin-name")?.textContent).toBe("Organizador pessoal");
+    expect(face(organizer).getAttribute("aria-label")).toBe("Organizador pessoal");
+  });
+
+  test("taken off and pinned again it changes both places at once, back where it was, and stays so reopened", async () => {
+    const { pils, conto, eggbot, show } = await scene();
+    const agents = () => loose().filter((k) => k.startsWith("a:"));
+    await choose(face(pils), "Tirar do topo");
+    expect(strip()).not.toContain(pils);
+    expect(agents()).toEqual([pils, eggbot]);
+    await choose(face(conto), "Tirar do topo");
+    expect(agents()).toEqual([pils, conto, eggbot]);
+    cleanup();
+    await show();
+    expect(agents()).toEqual([pils, conto, eggbot]);
+
+    await choose(document.querySelector(`.qg [data-row-key="${conto}"] .qg__row`) as Element, "Fixar no topo");
+    expect(strip()).toContain(conto);
+    expect(agents()).toEqual([pils, eggbot]);
+    cleanup();
+    await show();
+    expect(strip()).toContain(conto);
+    expect(agents()).toEqual([pils, eggbot]);
+  });
 });

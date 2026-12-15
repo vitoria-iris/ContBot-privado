@@ -434,6 +434,9 @@ export function LabSidebar() {
   // the sectors and the list.
   const qgFolders = useWorkspaceFolders(orgId).data?.folders.length ?? 0;
   const treeOn = stripOn && qgFolders > 0;
+  // The agents the strip shows, left out of the tree's loose ones (a folder keeps its own): by what is really on the
+  // strip, so one that isn't there never goes missing.
+  const agentsOnStrip = new Set(strip.flatMap((r) => (r.kind === "agent" ? [r.key] : [])));
   const grouped = stripOn && !treeOn ? bySector(inList, sectors) : null;
   const inParts = grouped !== null && grouped.sectors.length > 0;
   const partsOpen = agentRows.length <= 12;
@@ -905,6 +908,7 @@ export function LabSidebar() {
         {treeOn && !listLoading && (
           <QgTree
             rows={rows.filter((r) => !r.doug)}
+            pinnedAbove={agentsOnStrip}
             isOpen={parts.isOpen}
             toggle={parts.toggle}
             entries={renderEntries}
@@ -1400,8 +1404,8 @@ function useHoldMenu(build: () => MenuEntry[]) {
 
 /**
  * What the person pinned, a strip of faces under the Doug (the owner, 8 December 2026): out of the list, each face
- * opening its conversation, its unread count on its corner, the open one on the list's plate, its name under it on
- * hover or the keys' focus (`RailLabel`). A face has no "…": its menu (unpin, a place to the left or the right,
+ * opening its conversation, its unread count on its corner, the open one on the list's plate, its name under it, cut
+ * with "…" when it is long and then whole on hover or the keys' focus (`RailLabel`). A face has no "…": its menu (unpin, a place to the left or the right,
  * category) opens on a right click, the menu key or a finger held on it. The arrows move between the faces. A mouse
  * moves them by hand (`side-drag.ts`): along the strip to another place, down onto the list to take one off, and a
  * row of the list up onto the strip to pin it there. With nothing pinned the strip is still there, out of sight
@@ -1465,7 +1469,7 @@ const STRIP_KEYS: Record<string, (at: number, count: number) => number> = {
   End: (_, count) => count - 1,
 };
 
-/** One pinned conversation: its face, which opens it. */
+/** One pinned conversation: its face with its name under it, which opens it. */
 function PinnedFace({
   row: r,
   onPrefetch,
@@ -1495,7 +1499,12 @@ function PinnedFace({
       menu.onContextMenu(e);
     },
   };
-  const face = <FaceWithCount row={r} face={rowFace(r, personShown?.presence ?? null)} />;
+  const face = (
+    <>
+      <FaceWithCount row={r} face={rowFace(r, personShown?.presence ?? null)} />
+      <span className="lab-side__pin-name">{r.name}</span>
+    </>
+  );
   return (
     // `data-pin-key`: what a drag takes it by (`side-drag.ts`).
     <li data-pin-key={r.key}>
@@ -1978,7 +1987,7 @@ type RailTip = { label: string; top: number; x: number; glide: boolean; on: bool
 
 /**
  * `left`: the pages' rail, its label on its left; `right`: the conversations' rail, on its right; `below`: the strip
- * of pinned faces, its label under the face and on its middle. What it names (`data-rail-label`) carries `data-no-tip`
+ * of pinned faces, its label under the face's name and on its middle. What it names (`data-rail-label`) carries `data-no-tip`
  * too: the name is said once, here, never again by the kit's tip over the same button (ui-polish rule 72).
  */
 function RailLabel({
@@ -2000,11 +2009,14 @@ function RailLabel({
       // While a face is held (`side-drag.ts`) the label under it says what letting go does: no name beside it.
       if (document.body.classList.contains("lab-side-dragging")) return hide();
       if (!button || !nav.contains(button) || button.getAttribute("aria-expanded") === "true") return hide();
+      // A name that shows whole under its face isn't said again.
+      const name = button.querySelector(".lab-side__pin-name");
+      if (name && name.scrollWidth <= name.clientWidth) return hide();
       const box = button.getBoundingClientRect();
       const label = button.dataset.railLabel ?? "";
       setTip(
         side === "below"
-          ? // `top` is the pill's middle (its 32 of height): `TIP_GAP` under the face.
+          ? // `top` is the pill's middle (its 32 of height): `TIP_GAP` under the face's name.
             { label, top: box.bottom + TIP_GAP + 16, x: box.left + box.width / 2, glide: shown, on: true }
           : {
               label,

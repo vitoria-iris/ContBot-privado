@@ -85,14 +85,26 @@ describe("the strip as a grid of places", () => {
     let width = 268;
     strip.getBoundingClientRect = () => ({ width, height: 56, left: 0, top: 0, right: width, bottom: 56 }) as DOMRect;
     // No stylesheet: the stylesheet's own numbers.
-    const bare = { face: 44, cols: 5, stepX: 50, stepY: 56, padLeft: 12, padTop: 8, padFoot: 4, rowGap: 12 };
+    const bare = {
+      face: 44,
+      name: 18,
+      cols: 4,
+      stepX: 200 / 3,
+      stepY: 74,
+      padLeft: 12,
+      padTop: 8,
+      padFoot: 4,
+      rowGap: 12,
+    };
     expect(readStrip(strip)).toEqual(bare);
-    // Wider, the same five to a line, further apart: the last still ends on the strip's edge.
-    width = 300;
-    expect(readStrip(strip)).toEqual({ ...bare, stepX: 58 });
+    // Wider, the same four to a line, further apart: the last still ends on the strip's edge.
+    width = 308;
+    expect(readStrip(strip)).toEqual({ ...bare, stepX: 80 });
     width = 324;
-    expect(readStrip(strip)).toEqual({ ...bare, cols: 6, stepX: 51.2 });
-    // Too narrow for two: one to a line.
+    expect(readStrip(strip)).toEqual({ ...bare, cols: 5, stepX: 64 });
+    // Narrower, three; too narrow for two, one to a line.
+    width = 210;
+    expect(readStrip(strip)).toEqual({ ...bare, cols: 3, stepX: 71 });
     width = 80;
     expect(readStrip(strip)).toEqual({ ...bare, cols: 1, stepX: 0 });
     // Its own numbers, when it has them.
@@ -102,14 +114,17 @@ describe("the strip as a grid of places", () => {
     strip.style.paddingLeft = "20px";
     strip.style.paddingRight = "20px";
     strip.style.setProperty("--side-face", "40px");
+    strip.style.setProperty("--side-pin", "50px");
+    strip.style.setProperty("--side-pin-name", "20px");
     strip.style.setProperty("--side-pins-top", "10px");
     strip.style.setProperty("--side-pins-foot", "6px");
     expect(readStrip(strip)).toEqual({
       face: 40,
-      cols: 4,
-      stepX: (228 - 40) / 3,
-      stepY: 48,
-      padLeft: 20,
+      name: 20,
+      cols: 3,
+      stepX: (228 - 50) / 2,
+      stepY: 68,
+      padLeft: 25,
       padTop: 10,
       padFoot: 6,
       rowGap: 8,
@@ -126,6 +141,7 @@ const pinItem = (key: string) => {
   li.dataset.pinKey = key;
   const a = document.createElement("a");
   a.className = "lab-side__pin";
+  a.innerHTML = '<span class="lab-side__face"></span><span class="lab-side__pin-name"></span>';
   li.append(a);
   return li;
 };
@@ -264,8 +280,9 @@ const clicks = (el: Element) => {
   document.removeEventListener("click", hear);
   return heard && !e.defaultPrevented;
 };
+/** The middle of a face: a pinned one's, whatever its name takes under it. */
 const middle = (el: Element) => {
-  const r = el.getBoundingClientRect();
+  const r = (el.querySelector("[data-pin-key] .lab-side__face") ?? el).getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 /** Each of the strip's faces: how far it stands from its own place, "" where it is on it. */
@@ -315,7 +332,7 @@ describe("a pinned face, moved along its strip", () => {
     expect(p.strip.hasAttribute("data-drag")).toBe(true);
     // The strip's height is the hand's from here: what its faces take now.
     expect(p.strip.dataset.lines).toBe("1");
-    expect(p.strip.style.height).toBe("56px");
+    expect(p.strip.style.height).toBe("74px");
     // Over its own place: the plate under it (2 past the face), and nobody moves.
     expect(p.strip.hasAttribute("data-slot")).toBe(true);
     expect(p.strip.style.getPropertyValue("--slot-x")).toBe("10.00px");
@@ -327,12 +344,12 @@ describe("a pinned face, moved along its strip", () => {
     c.frame();
     expect(shifts(p, 0)).toEqual([
       "held",
-      "translate3d(-50.00px, 0.00px, 0)",
-      "translate3d(-50.00px, 0.00px, 0)",
+      "translate3d(-64.00px, 0.00px, 0)",
+      "translate3d(-64.00px, 0.00px, 0)",
       "",
       "",
     ]);
-    expect(p.strip.style.getPropertyValue("--slot-x")).toBe("110.00px");
+    expect(p.strip.style.getPropertyValue("--slot-x")).toBe("138.00px");
     expect(middle(p.faces[0] as HTMLElement)).toEqual(to);
     // A move along the strip says nothing: the place that opens is what it would do.
     expect(label()).toBeNull();
@@ -342,7 +359,7 @@ describe("a pinned face, moved along its strip", () => {
     c.pass(LAND_MS);
     expect(said).toEqual(["move a:1 2"]);
     // What the hand arranged stays until the strip shows it: nothing jumps back in between.
-    expect(p.faces[1]?.style.transform).toBe("translate3d(-50.00px, 0.00px, 0)");
+    expect(p.faces[1]?.style.transform).toBe("translate3d(-64.00px, 0.00px, 0)");
     expect(middle(p.faces[0] as HTMLElement)).toEqual(to);
     p.strip.insertBefore(p.faces[0] as HTMLElement, p.faces[3] as HTMLElement);
     drag.settle();
@@ -366,15 +383,15 @@ describe("a pinned face, moved along its strip", () => {
     const { p, c, said } = setup({ pins: Array.from({ length: 10 }, (_, i) => `a:${i + 1}`) });
     const to = hold(p, c, 0, 7);
     expect(p.strip.dataset.lines).toBe("2");
-    expect(p.strip.style.height).toBe("112px");
-    const back = "translate3d(-50.00px, 0.00px, 0)";
+    expect(p.strip.style.height).toBe("148px");
+    const back = "translate3d(-64.00px, 0.00px, 0)";
     expect(shifts(p, 0)).toEqual([
       "held",
       back,
       back,
       back,
       back,
-      "translate3d(200.00px, -56.00px, 0)",
+      "translate3d(256.00px, -74.00px, 0)",
       back,
       back,
       "",
@@ -437,7 +454,7 @@ describe("a pinned face, taken down onto the list", () => {
     moveTo(from.x, from.y + 6);
     moveTo(from.x, 260);
     c.frame();
-    const back = "translate3d(-50.00px, 0.00px, 0)";
+    const back = "translate3d(-64.00px, 0.00px, 0)";
     expect(shifts(p, 1)).toEqual(["", "held", back, back, back]);
     expect(p.strip.hasAttribute("data-slot")).toBe(false);
     expect(p.strip.dataset.lines).toBe("1");
@@ -446,9 +463,9 @@ describe("a pinned face, taken down onto the list", () => {
     expect(tip.hasAttribute("data-shown")).toBe(true);
     expect(tip.dataset.side).toBe("below");
     expect(tip.getAttribute("aria-hidden")).toBe("true");
-    // Under the face: half a face, the gap, half the label.
-    expect(tip.style.getPropertyValue("--tip-y")).toBe("304px");
-    expect(tip.style.left).toBe("84px");
+    // Under the face and its name: half a face, the name, the gap, half the label.
+    expect(tip.style.getPropertyValue("--tip-y")).toBe("322px");
+    expect(tip.style.left).toBe("98px");
 
     moveTo(from.x, from.y);
     c.frame();
@@ -480,32 +497,32 @@ describe("a pinned face, taken down onto the list", () => {
     undo.push(() => {
       w.innerHeight = height;
     });
-    down(p.link(1), 84, 150);
-    moveTo(84, 156);
-    moveTo(84, 260);
+    down(p.link(1), 98, 150);
+    moveTo(98, 156);
+    moveTo(98, 260);
     c.frame();
-    expect(label()?.style.getPropertyValue("--tip-y")).toBe("308px");
-    w.innerHeight = 330;
-    moveTo(84, 262);
+    expect(label()?.style.getPropertyValue("--tip-y")).toBe("326px");
+    w.innerHeight = 350;
+    moveTo(98, 262);
     c.frame();
-    // 262 + 22 + 10 + 32 = 326 is past 330 - 16: over the face instead.
+    // 262 + 22 + 18 + 10 + 32 = 344 is past 350 - 16: over the face instead.
     expect(label()?.style.getPropertyValue("--tip-y")).toBe("214px");
   });
 
   test("let go there it fades where it is and is taken off; its row then comes in as the list has it", () => {
     const { p, c, said, drag } = setup({ rows: Array.from({ length: 12 }, (_, i) => `c:${i + 1}`) });
     const asked = animations();
-    down(p.link(1), 84, 150);
-    moveTo(84, 156);
-    moveTo(84, 260);
+    down(p.link(1), 98, 150);
+    moveTo(98, 156);
+    moveTo(98, 260);
     c.frame();
-    up(84, 260);
+    up(98, 260);
     const held = p.faces[1] as HTMLElement;
     expect(held.hasAttribute("data-leaving")).toBe(true);
     c.pass(LAND_MS);
     expect(said).toEqual(["unpin a:2"]);
     expect(held.style.transform).toEndWith("scale(0.9000)");
-    expect(middle(held)).toEqual({ x: 84, y: 260 });
+    expect(middle(held)).toEqual({ x: 98, y: 260 });
     expect(asked).toEqual([]);
 
     // The page shows it: the face gone from the strip, a row for it in the list, second there.
@@ -532,11 +549,11 @@ describe("a pinned face, taken down onto the list", () => {
     const first = setup();
     const asked = animations();
     const unpin = (s: typeof first, at: number) => {
-      down(s.p.link(1), 84, 150);
-      moveTo(84, 156);
-      moveTo(84, 260);
+      down(s.p.link(1), 98, 150);
+      moveTo(98, 156);
+      moveTo(98, 260);
       s.c.frame();
-      up(84, 260);
+      up(98, 260);
       s.c.pass(LAND_MS);
       s.p.faces[1]?.remove();
       const row = rowItem("a:2");
@@ -565,11 +582,11 @@ describe("a pinned face, taken down onto the list", () => {
       (query: string) => ({ matches: query.includes("reduce") }) as MediaQueryList,
     );
     undo.push(() => media.mockRestore());
-    down(p.link(1), 84, 150);
-    moveTo(84, 156);
-    moveTo(84, 260);
+    down(p.link(1), 98, 150);
+    moveTo(98, 156);
+    moveTo(98, 260);
     c.frame();
-    up(84, 260);
+    up(98, 260);
     expect(said).toEqual(["unpin a:2"]);
     p.faces[1]?.remove();
     const row = rowItem("a:2");
@@ -581,11 +598,11 @@ describe("a pinned face, taken down onto the list", () => {
 
   test("a browser with no `animate`: nothing breaks", () => {
     const { p, c, drag } = setup();
-    down(p.link(1), 84, 150);
-    moveTo(84, 156);
-    moveTo(84, 260);
+    down(p.link(1), 98, 150);
+    moveTo(98, 156);
+    moveTo(98, 260);
     c.frame();
-    up(84, 260);
+    up(98, 260);
     c.pass(LAND_MS);
     p.faces[1]?.remove();
     const row = rowItem("a:2");
@@ -604,7 +621,7 @@ describe("a conversation's row, taken up onto the strip", () => {
     const link = p.rowLink("a:9");
     link.classList.add("qg__row");
     link.setAttribute("draggable", "true");
-    down(link, 150, 277);
+    down(link, 150, 295);
     moveTo(150, 260);
     expect(link.dispatchEvent(new (win().Event)("dragstart", { bubbles: true, cancelable: true }))).toBe(true);
     expect(row.hasAttribute("data-lifted")).toBe(false);
@@ -622,8 +639,8 @@ describe("a conversation's row, taken up onto the strip", () => {
     const { p, c, said, drag } = setup();
     const row = p.row("a:9");
     // Pressed on its words, 138 from its face's edge.
-    down(p.rowLink("a:9"), 150, 277);
-    moveTo(150, 271);
+    down(p.rowLink("a:9"), 150, 295);
+    moveTo(150, 289);
     expect(row.hasAttribute("data-lifted")).toBe(true);
     expect(p.strip.hasAttribute("data-drag")).toBe(true);
     // It is the row's face that is held, not the row.
@@ -636,11 +653,11 @@ describe("a conversation's row, taken up onto the strip", () => {
     const to = placeMiddle(1);
     moveTo(to.x, to.y);
     c.pass(120);
-    const on = "translate3d(50.00px, 0.00px, 0)";
-    expect(shifts(p)).toEqual(["", on, on, on, "translate3d(-200.00px, 56.00px, 0)"]);
+    const on = "translate3d(64.00px, 0.00px, 0)";
+    expect(shifts(p)).toEqual(["", on, on, on, "translate3d(-256.00px, 74.00px, 0)"]);
     expect(p.strip.dataset.lines).toBe("2");
-    expect(p.strip.style.height).toBe("112px");
-    expect(p.strip.style.getPropertyValue("--slot-x")).toBe("60.00px");
+    expect(p.strip.style.height).toBe("148px");
+    expect(p.strip.style.getPropertyValue("--slot-x")).toBe("74.00px");
     expect(label()?.textContent).toBe("pin a:9");
     // The list went down as the strip opened: the face is under the pointer all the same.
     expect(middle(p.rowFace("a:9"))).toEqual(to);
@@ -664,16 +681,16 @@ describe("a conversation's row, taken up onto the strip", () => {
 
   test("once on the strip it stays on it down to the line it opened: no flicker at the edge", () => {
     const { p, c } = setup();
-    down(p.rowLink("a:9"), 150, 277);
-    moveTo(150, 271);
-    moveTo(84, 150);
+    down(p.rowLink("a:9"), 150, 295);
+    moveTo(150, 289);
+    moveTo(98, 150);
     c.pass(120);
     expect(p.strip.dataset.lines).toBe("2");
     // Under the first line, on the second it opened: still the strip's.
-    moveTo(34, 206);
+    moveTo(34, 224);
     c.frame();
     expect(p.strip.dataset.lines).toBe("2");
-    expect(p.strip.style.getPropertyValue("--slot-y")).toBe("62.00px");
+    expect(p.strip.style.getPropertyValue("--slot-y")).toBe("80.00px");
     // Past it: the list's again, and the strip closes to what it had.
     moveTo(34, 300);
     c.frame();
@@ -685,16 +702,16 @@ describe("a conversation's row, taken up onto the strip", () => {
   test("no room among the pinned of its kind: nothing opens, the label says so, and letting go changes nothing", () => {
     const { p, c, said, state } = setup();
     state.room = false;
-    down(p.rowLink("a:9"), 150, 277);
-    moveTo(150, 271);
-    moveTo(84, 150);
+    down(p.rowLink("a:9"), 150, 295);
+    moveTo(150, 289);
+    moveTo(98, 150);
     c.pass(120);
     expect(shifts(p)).toEqual(["", "", "", "", ""]);
     expect(p.strip.hasAttribute("data-slot")).toBe(false);
     expect(p.strip.dataset.lines).toBe("1");
     expect(label()?.textContent).toBe("full a:9");
     expect(label()?.hasAttribute("data-shown")).toBe(true);
-    up(84, 150);
+    up(98, 150);
     c.pass(LAND_MS);
     expect(said).toEqual([]);
     expect(left(p)).toEqual(NOTHING);
@@ -702,8 +719,8 @@ describe("a conversation's row, taken up onto the strip", () => {
 
   test("moved about the list and let go there: nothing changes", () => {
     const { p, c, said } = setup();
-    down(p.rowLink("a:9"), 150, 277);
-    moveTo(150, 271);
+    down(p.rowLink("a:9"), 150, 295);
+    moveTo(150, 289);
     moveTo(120, 420);
     c.pass(120);
     expect(label()).toBeNull();
@@ -722,13 +739,13 @@ describe("a conversation's row, taken up onto the strip", () => {
     expect(p.strip.dataset.lines).toBe("0");
     expect(p.strip.style.height).toBe("0px");
     // Over the top of the list, where the strip will be.
-    moveTo(84, 100);
+    moveTo(98, 100);
     c.pass(120);
     expect(p.strip.dataset.lines).toBe("1");
-    expect(p.strip.style.height).toBe("56px");
+    expect(p.strip.style.height).toBe("74px");
     expect(p.strip.style.getPropertyValue("--slot-x")).toBe("10.00px");
     expect(label()?.textContent).toBe("pin c:1");
-    up(84, 100);
+    up(98, 100);
     c.pass(LAND_MS);
     expect(said).toEqual(["pin c:1 0"]);
     expect(middle(p.rowFace("c:1"))).toEqual(placeMiddle(0));
@@ -743,8 +760,8 @@ describe("a conversation's row, taken up onto the strip", () => {
   test("near the top the list scrolls up under the held face", () => {
     const { p, c } = setup();
     p.scroller.scrollTop = 100;
-    down(p.rowLink("a:8"), 150, 339);
-    moveTo(150, 333);
+    down(p.rowLink("a:8"), 150, 357);
+    moveTo(150, 351);
     c.frame();
     expect(p.scroller.scrollTop).toBe(100);
     moveTo(150, 80);
@@ -935,7 +952,7 @@ describe("the page and the hand", () => {
     hold(p, c, 0, 2);
     drag.detach();
     expect(left(p)).toEqual(NOTHING);
-    down(p.link(1), 84, 150);
+    down(p.link(1), 98, 150);
     moveTo(184, 150);
     up(184, 150);
     c.pass(LAND_MS);
