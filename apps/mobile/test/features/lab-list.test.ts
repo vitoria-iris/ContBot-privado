@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import { labHome, labKeyOf, pinnedKeys, splitUnreadLab, withoutPinnedLab } from "../../src/features/chats/lab-list";
-import type { ConversationRow } from "../../src/features/chats/logic";
+import { type ConversationRow, homeLayout, toggleHomeCollapsed } from "../../src/features/chats/logic";
 import {
   PINNED_DOUG_AVATAR,
   PINNED_DOUG_MIN_HEIGHT,
@@ -12,6 +12,7 @@ import {
   pinnedDougWords,
   shouldShowPinnedDoug,
 } from "../../src/features/chats/pinned-doug";
+import { groupSections, workspaceTree } from "../../src/features/chats/workspace-tree";
 
 const dm = (
   type: "agent" | "person",
@@ -209,4 +210,52 @@ describe("Conversas as one list (the web's lab shape)", () => {
       "largeTitle: { fontFamily: DB_FONTES.titulo800, fontSize: 23, lineHeight: 28, letterSpacing: -0.55 }",
     );
   });
+});
+
+test("workspace folders follow saved positions, keep visible DMs and leave loose conversations outside", () => {
+  const ada = dm("agent", "ada", null);
+  const ben = dm("agent", "ben", null, "");
+  const team = group("team", null);
+  const folder = (id: string, position: number, parentId: string | null = null) => ({
+    id,
+    name: id,
+    color: null,
+    position,
+    parentId,
+  });
+  const layout = {
+    folders: [folder("last", 1), folder("sub", 0, "first"), folder("first", 0)],
+    items: [
+      { kind: "agent" as const, itemId: "ada", folderId: "sub", position: 1 },
+      { kind: "channel" as const, itemId: "team", folderId: "sub", position: 0 },
+      { kind: "agent" as const, itemId: "ben", folderId: "first", position: 0 },
+      { kind: "agent" as const, itemId: "hidden", folderId: "first", position: 1 },
+    ],
+  };
+  const before = structuredClone(layout);
+  const other = group("other", null);
+  const source = [ada, dm("agent", "ada", null, ""), team, other, ben];
+  const { folders, loose } = workspaceTree(layout, source);
+  expect(folders.map((b) => b.folder.id)).toEqual(["first", "last"]);
+  expect(folders[0]?.rows).toEqual([ben]);
+  expect(folders[0]?.children[0]?.rows).toEqual([team, ada]);
+  expect(folders[0]?.count).toBe(3);
+  expect(source.filter(loose)).toEqual([other]);
+  expect(layout).toEqual(before);
+});
+
+test("Groups closes all categories including unread channels and restores them on reopening", () => {
+  const channel = group("one", null);
+  if (channel.kind !== "channel") throw new Error("expected channel");
+  const blocks = homeLayout(
+    [{ ...channel, categoryId: "work", unread: 2 }, group("two", null), dm("agent", "ada", null)],
+    [{ id: "work", name: "Work" }],
+  );
+  const closed = toggleHomeCollapsed(["category:work"], "channels");
+  expect(groupSections(blocks, closed).map((b) => b.key)).toEqual(["channels", "agents"]);
+  const reopened = toggleHomeCollapsed(closed, "channels");
+  expect(reopened).toEqual(["category:work"]);
+  const shown = groupSections(blocks, reopened);
+  expect(shown[0]?.total).toBe(2);
+  expect(shown.flatMap((b) => b.rows.map((r) => r.key))).toEqual(["c:two", "c:one", "d:ch-ada"]);
 });
