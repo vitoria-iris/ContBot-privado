@@ -531,6 +531,22 @@ const AGY_WEEKLY_MS = 7 * 24 * 3600_000;
 const AGY_UNTOUCHED_TOLERANCE_MS = 60_000;
 
 /**
+ * What is left of a bucket of `agy usage --json`, 0 to 1. The CLI writes a spent one as `remaining_fraction: 0`; a
+ * quota counted in requests has `remaining_amount` instead, and none left is a spent quota too (how many it started
+ * with isn't said, so any other count is no percentage). Neither field: the CLI doesn't know ("quota info
+ * unavailable", 1.5.28), which is never read as full nor as spent. Before 1.5.28 the CLI also wrote an amount of 0
+ * for a count it didn't know, so a 0 counts only with the reset it waits for.
+ */
+function agyRemaining(b: Record<string, unknown>, now: number): number | undefined {
+  const fraction = finite(b.remaining_fraction);
+  if (fraction !== undefined) return fraction;
+  const reset = resetIso(b.reset_time);
+  return b.remaining_amount === 0 && reset && Date.parse(reset) > now ? 0 : undefined;
+}
+/** A row's amount cell that says a quota is spent without a percentage. */
+const AGY_SPENT = /^(?:0 remaining|(?:quota )?exhausted)$/i;
+
+/**
  * `agy usage --json` output (Antigravity CLI 1.5.22+): `{ status: "SUCCESS", command: { name: "usage", data: { groups } } }`.
  * Rejects prompt responses (`num_turns > 0` / `conversation_id`) if `/usage` was run as a chat prompt instead of a command.
  */
@@ -572,7 +588,7 @@ function antigravityUsageJson(text: string, source: PlanUsage["source"], now: nu
       const where = typeof g.name === "string" ? g.name.trim() : "";
       for (const b of g.buckets) {
         if (!isObj(b) || b.disabled === true) continue;
-        const remaining = finite(b.remaining_fraction);
+        const remaining = agyRemaining(b, now);
         if (remaining === undefined) continue;
         const which =
           b.window === "5h" ? ("five_hour" as const) : b.window === "weekly" ? ("seven_day" as const) : null;
@@ -653,6 +669,7 @@ export function antigravityUsage(text: string, source: PlanUsage["source"], now 
       const at = cells[3] ? resetIso(cells[3]) : undefined;
       const used = /\bused\b/i.test(cells[1] ?? "");
       if (shown?.[1]) add(cells[0] ?? "", row.which, used ? Number(shown[1]) : 100 - Number(shown[1]), at);
+      else if (AGY_SPENT.test(cells[2] ?? "")) add(cells[0] ?? "", row.which, 100, at);
       continue;
     }
     // The docs' panel.
