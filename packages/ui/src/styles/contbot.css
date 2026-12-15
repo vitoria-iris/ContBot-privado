@@ -263,7 +263,12 @@ html[data-theme] .ac-avatar.ac-avatar--mascote > .cb-mascote {
   inset: 0;
 }
 
-/* ContBot: the mascot picker on an agent's settings (design/contbot.pen). */
+/* ContBot: the mascot picker on an agent's settings (design/contbot.pen). Its layout follows the card's own
+   width, never the window's: the same card opens on the agent's page and in the narrow pane beside its conversation. */
+.cb-mpick-box {
+  container: cb-mpick / inline-size;
+  min-width: 0;
+}
 .cb-mpick {
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
@@ -388,12 +393,23 @@ html[data-theme] .ac-avatar.ac-avatar--mascote > .cb-mascote {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   text-transform: lowercase;
 }
-@media (max-width: 560px) {
+/* Narrow: the preview is a band over the choices, and the forms share the card's width, three to a row at its least. */
+@container cb-mpick (max-width: 479px) {
   .cb-mpick {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
   .cb-mpick__preview {
-    justify-self: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .cb-mpick__forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+  .cb-mpick__form {
+    width: auto;
+    min-width: 0;
   }
 }
 
