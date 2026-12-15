@@ -145,6 +145,11 @@ test("the first folder starts empty, a drop moves only its row and a subfolder s
   await act(async () => fireEvent.dragStart(inside, { dataTransfer }));
   const outside = element(".qg > .qg__head");
   await act(async () => fireEvent.dragOver(outside, { dataTransfer }));
+  expect(outside.getAttribute("data-drop")).toBe("into");
+  // The list scrolled it from under the pointer: it stops saying a drop would count, until the pointer is back on it.
+  await act(async () => fireEvent.dragLeave(outside, { dataTransfer, relatedTarget: document.body }));
+  expect(outside.hasAttribute("data-drop")).toBe(false);
+  await act(async () => fireEvent.dragOver(outside, { dataTransfer }));
   await act(async () => fireEvent.drop(outside, { dataTransfer }));
   await settle(5);
   expect((await api.workspaceFolders.tree(ORG_ID)).items).toEqual([]);

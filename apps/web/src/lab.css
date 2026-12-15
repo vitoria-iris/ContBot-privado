@@ -3160,6 +3160,13 @@ html:not([data-pointer]) .qg__row:focus-visible {
   background: var(--cb-primaria-suave, var(--lab-lens-bg));
   box-shadow: inset 0 0 0 1px var(--cb-primaria, var(--accent));
 }
+/* "Fora das pastas" takes the empty foot under it too: near the list's end the browser scrolls it up while something is
+   held, and the pointer is left there. As far as the tree's own foot and the scroller's, so nothing more scrolls. */
+.qg__head--out::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 calc(-8px - var(--side-foot));
+}
 .qg-dialog__colors {
   display: flex;
   flex-direction: column;
