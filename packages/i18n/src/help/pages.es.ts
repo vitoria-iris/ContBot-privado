@@ -901,7 +901,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor, Devin y OpenCode",
         blocks: [
-          "Donde cada agente trabaja como un usuario propio de la computadora, como en la [computadora del espacio de trabajo](/help/workspace-computer), Cursor, Devin y OpenCode piden un inicio de sesión por agente. Es la misma cuenta y el mismo plan, con la sesión iniciada de nuevo para cada agente, y comparten sus límites. **Conecta una IA para el equipo** marca esos planes con **Un inicio de sesión por agente** y te guía por el inicio de sesión de cada agente, uno tras otro.",
+          "Donde cada agente trabaja como un usuario propio de la computadora, como en la [computadora del espacio de trabajo](/help/workspace-computer), Cursor, Devin y OpenCode piden un inicio de sesión por agente. Es la misma cuenta y el mismo plan, con la sesión iniciada de nuevo para cada agente, y comparten sus límites. **Conecta una IA para el equipo** te guía por el inicio de sesión de cada agente, uno tras otro.",
           "En una computadora donde los agentes trabajan como tú, como la app en tu propia computadora, un inicio de sesión de estos también piensa por todos.",
         ],
       },

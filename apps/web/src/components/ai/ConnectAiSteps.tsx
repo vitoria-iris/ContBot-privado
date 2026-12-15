@@ -1502,6 +1502,8 @@ function PlanSteps({
   // One sign-in there thinks for all of the person's agents (ADR 0059 §2): the accounts of this plan they already
   // have there for all of their agents come first, one click each, before another account.
   const once = signsInOnce(choice, gates.row);
+  // How many times they sign in, and that it is one account either way: never "an AI per agent".
+  const signIns = once ? t("connectAi.once") : t("connectAi.team.turnHelp", { plan: brand });
   const existing =
     ready && !login
       ? groupPlans(
@@ -1611,8 +1613,8 @@ function PlanSteps({
       {everyone && !coding && steps && !perAgent && (
         <p className="ai-panel__each">
           <span className="ac-hintline">
-            <span>{t(once ? "connectAi.once" : "connectAi.each")}</span>
-            <InfoHint name={t("common.about", { label: t(once ? "connectAi.once" : "connectAi.each") })}>
+            <span>{signIns}</span>
+            <InfoHint name={t("common.about", { label: signIns })}>
               {t(once ? "connectAi.onceHint" : "connectAi.eachHint")}
             </InfoHint>
           </span>

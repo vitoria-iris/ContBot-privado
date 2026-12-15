@@ -133,7 +133,6 @@ const CLOUD_EXTRA = [
   "onboarding.keyStep.paid",
   ...["ready", "waiting", "noAi", "noAiAny"].map((k) => `onboarding.done.first.${k}`),
   ...["signIn", "key", "email", "ready", "useKey"].map((k) => `connectAi.wait.${k}`),
-  "connectAi.each",
   "connectAi.eachHint",
   "connectAi.titleFor",
   "agentPage.work.brain.add.startFailed",

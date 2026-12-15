@@ -4570,8 +4570,6 @@ export const enRest = {
       /** The "For" line once the agents were narrowed with Choose. */
       asleepSome: "{{n}} of {{total}} agents without AI",
       choose: "Choose",
-      /** A quiet tag at the end of a plan's card: that plan asks for one sign-in per agent. */
-      perAgent: "One sign-in per agent",
       pickTitle: "For which agents",
       marked: "{{n}} of {{total}} checked.",
       useThese_one: "Use this agent",
@@ -4728,7 +4726,6 @@ export const enRest = {
     for: "For",
     all: "All agents",
     agentAria: "Agents that use this plan",
-    each: "One sign-in per agent, with the same account.",
     eachHint: "Each agent keeps its own sign-in. They all share your plan's limits.",
     once: "One sign-in for all of them.",
     onceHint: "They all share your plan's limits.",

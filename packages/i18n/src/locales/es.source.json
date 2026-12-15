@@ -21622,9 +21622,6 @@
   "connectAi.team.choose": {
     "value": "Choose"
   },
-  "connectAi.team.perAgent": {
-    "value": "One sign-in per agent"
-  },
   "connectAi.team.pickTitle": {
     "value": "For which agents"
   },
@@ -21945,9 +21942,6 @@
   },
   "connectAi.agentAria": {
     "value": "Agents that use this plan"
-  },
-  "connectAi.each": {
-    "value": "One sign-in per agent, with the same account."
   },
   "connectAi.eachHint": {
     "value": "Each agent keeps its own sign-in. They all share your plan's limits."

@@ -4487,8 +4487,6 @@ export const ptBRRest = {
       /** The "For" line once the agents were narrowed with Choose. */
       asleepSome: "{{n}} de {{total}} agentes sem IA",
       choose: "Escolher",
-      /** A quiet tag at the end of a plan's card: that plan asks for one sign-in per agent. */
-      perAgent: "Um login por agente",
       pickTitle: "Para quais agentes",
       marked: "{{n}} de {{total}} marcados.",
       useThese_one: "Usar este agente",
@@ -4641,7 +4639,6 @@ export const ptBRRest = {
     for: "Para",
     all: "Todos os agentes",
     agentAria: "Agentes que usam este plano",
-    each: "Um login por agente, com a mesma conta.",
     eachHint: "Cada agente tem o próprio login. Todos dividem os limites do seu plano.",
     once: "Um login só para todos.",
     onceHint: "Todos dividem os limites do seu plano.",

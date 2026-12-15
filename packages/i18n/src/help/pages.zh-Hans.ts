@@ -880,7 +880,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor、Devin 和 OpenCode",
         blocks: [
-          "在每个智能体都以自己的用户身份在电脑上工作的地方，比如[工作区的电脑](/help/workspace-computer)，Cursor、Devin 和 OpenCode 需要每个智能体登录一次。这是同一个账号、同一个套餐，只是为每个智能体重新登录，它们共用套餐的额度。**为团队连接 AI** 会把这些套餐标为 **每个智能体单独登录**，并带你依次完成每个智能体的登录。",
+          "在每个智能体都以自己的用户身份在电脑上工作的地方，比如[工作区的电脑](/help/workspace-computer)，Cursor、Devin 和 OpenCode 需要每个智能体登录一次。这是同一个账号、同一个套餐，只是为每个智能体重新登录，它们共用套餐的额度。**为团队连接 AI** 会带你依次完成每个智能体的登录。",
           "在智能体以你的用户身份工作的电脑上，比如你自己电脑上的应用，这些也只需登录一次就能为所有智能体思考。",
         ],
       },

@@ -1604,18 +1604,20 @@ describe("Atende outras pessoas, in the plan's panel", () => {
 });
 
 describe("All agents: one plan for the team, a login per agent", () => {
-  test("the team's first screen: whom on one line, the AIs as the list, a plan asking one login per agent says so", async () => {
+  test("the team's first screen: whom on one line, the AIs as the list, no plan tagged as an AI per agent", async () => {
     const { dialog } = await connect({ crew: true });
     expect(inBand(dialog)).toBe(true);
     expect(shownText(dialog)).toContain("Conectar uma IA para o time");
     const line = dialog.querySelector(".arrival-forline") as HTMLElement;
     expect(line.querySelectorAll(".ac-avatar")).toHaveLength(3);
     expect(shownText(line)).toBe("3 agentes sem IAEscolher");
-    // No tabs and no select: the AIs are the list. On the MacBook each agent signs in to Claude on its own.
+    // No tabs and no select: the AIs are the list. On the MacBook each agent signs in to Claude on its own, which its
+    // steps say as it happens: a tag here read as one AI per agent, while it is one account for all of them.
     expect(dialog.querySelector(".ai-picker")).toBeNull();
     const tag = (name: RegExp) => within(dialog).getByRole("button", { name }).querySelector(".arrival-opts__tag");
-    expect(tag(/^Claude/)?.textContent).toBe("Um login por agente");
-    expect(tag(/^ChatGPT/)?.textContent).toBe("Um login por agente");
+    expect(tag(/^Claude/)).toBeNull();
+    expect(tag(/^ChatGPT/)).toBeNull();
+    expect(shownText(dialog)).not.toMatch(/(login|IA) por agente/);
     // The footer: the quiet note at its start, "Not now" at its end.
     expect(shownText(dialog.querySelector(".ac-dialog__foot") as HTMLElement)).toBe(
       "Sem uma IA, os agentes não respondem.Agora não",
@@ -1680,7 +1682,7 @@ describe("All agents: one plan for the team, a login per agent", () => {
     expect(facesOf(panel)).toEqual(["now", "next", "next"]);
     // One instruction at a time: how far along, whose turn, the help under it; the sign-in is the dialog's action.
     expect(shownText(panel)).toContain("É a mesma conta. O Claude só pede o login de novo para cada agente.");
-    expect(shownText(panel)).not.toContain("Um login por agente, com a mesma conta.");
+    expect(shownText(panel)).not.toContain("por agente");
     for (const [n, line] of [
       [1, "Entre no Claude para a Ada"],
       [2, "Entre no Claude para o Atlas"],
@@ -1774,7 +1776,7 @@ describe("All agents: one plan for the team, a login per agent", () => {
     await pickPlan(dialog, "Claude");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
     expect(hintOf("Um login só para todos.", panel).text).toBe("Todos dividem os limites do seu plano.");
-    expect(shownText(panel)).not.toContain("Um login por agente");
+    expect(shownText(panel)).not.toContain("por agente");
     // No one at a time: one sign-in, its own words, and no faces.
     expect(panel.querySelector(".ai-strip")).toBeNull();
     await withPopup(() => click(within(dialog).getByRole("button", { name: "Entrar com Claude" })));
@@ -1840,7 +1842,7 @@ describe("All agents: one plan for the team, a login per agent", () => {
     await choose("GLM Coding");
     const panel = within(dialog).getByRole("region", { name: "GLM Coding Plan" });
     // The steps look like one agent's: no sign-in per agent to say.
-    expect(shownText(panel)).not.toContain("Um login por agente");
+    expect(shownText(panel)).not.toContain("por agente");
     expect(machines?.logins()).toEqual([]);
     const KEY = "0123456789abcdef0123456789abcdef.AbCdEfGhIjKlMnOp";
     await type(within(panel).getByLabelText("Chave do GLM Coding"), KEY);

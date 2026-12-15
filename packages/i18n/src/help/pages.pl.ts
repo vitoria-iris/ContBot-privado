@@ -893,7 +893,7 @@ export const helpPl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "per-agent",
         heading: "Cursor, Devin i OpenCode",
         blocks: [
-          "Tam, gdzie każdy agent pracuje na komputerze jako osobny użytkownik, jak na [komputerze przestrzeni roboczej](/help/workspace-computer), Cursor, Devin i OpenCode wymagają osobnego logowania dla każdego agenta. To to samo konto i ten sam plan, zalogowane ponownie dla każdego agenta, a limity są wspólne. **Połącz AI dla zespołu** oznacza te plany jako **Osobne logowanie dla każdego agenta** i prowadzi cię po kolei przez logowanie każdego agenta.",
+          "Tam, gdzie każdy agent pracuje na komputerze jako osobny użytkownik, jak na [komputerze przestrzeni roboczej](/help/workspace-computer), Cursor, Devin i OpenCode wymagają osobnego logowania dla każdego agenta. To to samo konto i ten sam plan, zalogowane ponownie dla każdego agenta, a limity są wspólne. **Połącz AI dla zespołu** prowadzi cię po kolei przez logowanie każdego agenta.",
           "Na komputerze, na którym agenci pracują jako twój użytkownik, na przykład w aplikacji na twoim komputerze, także tu jedno logowanie myśli za wszystkich.",
         ],
       },
