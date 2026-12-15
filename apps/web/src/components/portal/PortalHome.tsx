@@ -12,7 +12,7 @@ import {
 import { EmptyState, FilterToggle, Icon, SearchField } from "@dougbot/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { Fragment, type ReactNode, useDeferredValue, useState } from "react";
+import { Fragment, type ReactNode, useDeferredValue } from "react";
 import { useTranslation } from "react-i18next";
 import { usePreviewUrl } from "@/components/artifacts/FileView";
 import { ErrorState, LoadingCards } from "@/components/Loading";
@@ -54,7 +54,11 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 export function PortalHome({
   clients,
   hidden,
+  query,
+  setQuery,
 }: {
+  query: string;
+  setQuery: (query: string) => void;
   clients: PortalClientSummary[];
   /** The clients the team hid, for who may show them again (empty for anyone else). */
   hidden: readonly { client: string }[];
@@ -64,7 +68,6 @@ export function PortalHome({
   const { search, go } = usePortalSearch();
   const mode = portalHomeMode(search);
   const pipeline = usePortalPipeline(org.id);
-  const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query.trim());
   const entries = pipeline.data?.entries ?? [];
   const names = clients.map((c) => c.client);

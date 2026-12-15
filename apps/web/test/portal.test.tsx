@@ -131,7 +131,7 @@ describe("the overview", () => {
     expect(router.state.location.search).toEqual({ client: "blue-studio" });
     expect(within(main()).getByRole("heading", { level: 1 }).textContent).toBe("Blue Studio");
     expect(cardsIn("Aprovado")).toEqual(["Antes e depois"]);
-    await click(within(main()).getByRole("button", { name: "Todos os clientes" }));
+    await click(within(main()).getByRole("button", { name: /Voltar.*Gestão de projetos/ }));
     expect(router.state.location.search).toEqual({});
     expect(main().querySelectorAll(".ph-client").length).toBe(2);
   });

@@ -132,9 +132,22 @@ describe("the portal's clients, as glass cards", () => {
   });
 
   test("an old link with the full overview's filters still opens it", async () => {
-    await go("portal?stage=you");
+    const { router } = await go("portal?stage=you");
     expect(within(main()).getByRole("region", { name: "Agora" })).toBeTruthy();
     expect(chip(/^Visão completa/).getAttribute("aria-pressed")).toBe("true");
+    await click(main().querySelector(".portal-clientcard") as HTMLElement);
+    await click(within(main()).getByRole("button", { name: /Voltar.*Gestão de projetos/ }));
+    expect(router.state.location.search).toEqual({ stage: "you" });
+  });
+
+  test("returning from a project restores the overview search", async () => {
+    await go();
+    const field = within(main()).getByRole("searchbox", { name: "Procurar" });
+    await act(async () => fireEvent.change(field, { target: { value: "CAFÉ" } }));
+    await settle(4);
+    await click(card("Orla Cafe") as HTMLElement);
+    await click(within(main()).getByRole("button", { name: /Voltar.*Gestão de projetos/ }));
+    expect(cards().map((c) => c.querySelector(".ph-client__name")?.textContent)).toEqual(["Orla Cafe"]);
   });
 
   test("the search keeps the clients whose name has it, without case or accents", async () => {
