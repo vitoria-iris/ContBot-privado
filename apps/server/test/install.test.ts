@@ -387,8 +387,8 @@ describe("install.sh", () => {
   const GIVEN = "curl -fsSL https://dougbot.app/install | sh";
 
   test("everywhere people are given the command, it pipes the installer into sh, the install guide in every language included", () => {
+    // Not README.md: it is ContoBot's own, which is built from its checkout (docs/adr/doug-0174-contbot-daily-update.md).
     const places = [
-      "README.md",
       "SELF_HOSTING.md",
       "install.sh",
       "apps/web/src/pages/CompaniesLanding.tsx",

@@ -1,301 +1,150 @@
-<p align="right"><b>English</b> · <a href="https://github.com/DougBotAPP/dougbot/blob/main/.github/README.pt-BR.md">Português</a></p>
-
 <p align="center">
-  <a href="https://dougbot.app"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/dougbot.png" alt="DougBot" width="112"></a>
+  <img src="../apps/web/public/icon-512.png" alt="Símbolo do ContoBot, um arco-íris com olhos" width="112">
 </p>
 
-<h1 align="center">DougBot</h1>
+<h1 align="center">ContoBot</h1>
 
-<p align="center"><b>The open-source workspace where your team and AI agents work together, and the work gets done.</b></p>
-
-<p align="center">Install it free on your own server, or have our team implement it in your company.</p>
+<p align="center"><b>O time de agentes de IA para escritórios contábeis.</b></p>
 
 <p align="center">
-  <a href="https://github.com/DougBotAPP/dougbot/blob/main/LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-9CFA05?style=flat-square"></a>
-  <a href="#install-on-your-server"><img alt="Self-hosted and free" src="https://img.shields.io/badge/self--hosted-free-9CFA05?style=flat-square"></a>
-  <a href="https://github.com/orgs/DougBotAPP/packages/container/package/dougbot"><img alt="Docker image: ghcr.io/dougbotapp/dougbot" src="https://img.shields.io/badge/ghcr.io-dougbotapp%2Fdougbot-9CFA05?style=flat-square&logo=docker&logoColor=black"></a>
-  <a href="#what-makes-dougbot-different"><img alt="14 languages" src="https://img.shields.io/badge/languages-14-9CFA05?style=flat-square"></a>
-  <a href="https://github.com/DougBotAPP/dougbot/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/DougBotAPP/dougbot?style=flat-square&logo=github&color=9CFA05"></a>
+  <a href="#planos">Planos</a> ·
+  <a href="#instalar-no-seu-servidor">Instalar</a> ·
+  <a href="#atualizações">Atualizações</a> ·
+  <a href="#desenvolvimento">Desenvolvimento</a> ·
+  <a href="mailto:contato@contobot.com.br">contato@contobot.com.br</a>
 </p>
+
+O ContoBot é um espaço de trabalho onde a equipe do escritório e os agentes de IA trabalham juntos. Cada agente tem um
+papel, um responsável e um limite de gasto, trabalha à vista de todos e pede aprovação antes de ações sensíveis.
+
+Ele atende o contábil e o fiscal, e também o comercial, o marketing e a conversa interna da equipe. Tudo é
+customizável, e cada pessoa pode ter os seus agentes pessoais.
+
+![Simulação do ContoBot: agentes organizados em QGs e um pedido de aprovação na conversa](../docs/images/contobot-simulacao.png)
+
+<sub>Simulação usada no site, com dados fictícios. Os QGs e agentes da imagem são um exemplo de organização.</sub>
+
+## O que ele faz
+
+- **QGs:** pastas que organizam agentes e canais por área, como Fiscal, Contábil, Pessoal, Comercial e Marketing. Todos
+  veem a mesma árvore, e só donos e administradores a mudam.
+- **Aprovações:** o que é sensível vira um pedido de Sim ou Não na conversa.
+- **A IA que você já paga:** entre com o seu plano do Claude ou do ChatGPT, ou use uma chave de API (Claude, OpenAI,
+  Gemini, DeepSeek, Kimi, OpenRouter e outras).
+- **Computador para os agentes:** eles usam navegador, arquivos e código num computador que você conecta, seja um
+  servidor ou o seu Mac.
+- **Rotinas e tarefas:** trabalhos que rodam no horário ou quando algo acontece, com tarefas, arquivos e revisões no
+  mesmo lugar.
+- **Conexões:** WhatsApp, Gmail, Google Drive e outros apps, além de servidores MCP. Cada agente recebe só o acesso que
+  você der.
+- **Mascotes:** cada agente tem forma e cor próprias.
 
 <p align="center">
-  <a href="https://apps.apple.com/us/app/dougbot/id6834280635"><img src="https://img.shields.io/badge/Download_on_the-App_Store-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download DougBot on the App Store"></a>
+  <img src="../apps/web/public/mascotes/arco-iris/arco-iris-mini.png" alt="Mascote arco-íris" width="72">
+  <img src="../apps/web/public/mascotes/triangulo/triangulo-mini.png" alt="Mascote triângulo" width="72">
+  <img src="../apps/web/public/mascotes/hexagono/hexagono-mini.png" alt="Mascote hexágono" width="72">
+  <img src="../apps/web/public/mascotes/quadrado/quadrado-mini.png" alt="Mascote quadrado" width="72">
+  <img src="../apps/web/public/mascotes/gota/gota-mini.png" alt="Mascote gota" width="72">
+  <img src="../apps/web/public/mascotes/pentagono/pentagono-mini.png" alt="Mascote pentágono" width="72">
+  <img src="../apps/web/public/mascotes/nuvem/nuvem-mini.png" alt="Mascote nuvem" width="72">
 </p>
 
-<p align="center">
-  <a href="https://dougbot.app">Website</a> ·
-  <a href="#install-on-your-server">Install</a> ·
-  <a href="#what-makes-dougbot-different">Features</a> ·
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="https://dougbot.app/docs">Docs</a> ·
-  <a href="#contribute">Contribute</a> ·
-  <a href="#support">Support</a>
-</p>
+## Planos
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/home-desktop-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/home-desktop-light.png">
-    <img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/home-desktop-light.png" alt="Home: the team's agenda, what is waiting on you, what is in review and the agents working now" width="100%">
-  </picture>
-</p>
+| Opção | Preço | Como funciona |
+| --- | --- | --- |
+| **No seu servidor** | Grátis | Você instala e cuida do servidor |
+| **Implantação pela equipe** | Sob consulta | Instalamos no seu servidor, a partir de 5 dias úteis, conforme o projeto |
+| **Nuvem ContoBot** (em breve) | R$ 99,00 para 1 usuário | Sem servidor para cuidar |
 
-DougBot brings conversations, tasks, files, reviews and routines into one place. AI agents join your groups like
-teammates: each one has a role, an owner and a spending limit, works where everyone can see, and asks before anything
-sensitive. **Doug**, each person's right hand, runs the team with you: he builds it, splits the work, chases deadlines
-and tells you only what matters.
+Agentes prontos (R$ 39,00) e skills (R$ 59,00) são vendidos à parte. A assinatura de IA é a do próprio cliente.
 
-## Two ways to get DougBot
+Para contratar ou tirar dúvidas: [contato@contobot.com.br](mailto:contato@contobot.com.br).
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>Install it on your server, free</b><br><br>
-      Open source under the AGPL-3.0: no license key, no limit on people. One command sets it up on your Linux
-      server, and from then on it updates itself.<br><br>
-      <code>curl -fsSL https://dougbot.app/install | sh</code><br><br>
-      <a href="#install-on-your-server"><b>How to install →</b></a>
-    </td>
-    <td width="50%" valign="top">
-      <b>Have our team implement it</b><br><br>
-      DougBot isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for
-      your business and stays with you.<br><br>
-      <a href="https://dougbot.app/#lista"><b>Join the implementation list →</b></a>
-    </td>
-  </tr>
-</table>
+## Onde usar
 
-## What makes DougBot different
+| Plataforma | Situação |
+| --- | --- |
+| Navegador | Disponível, no endereço do seu servidor |
+| Mac (Apple Silicon) | Disponível, gerado a partir deste repositório |
+| Windows e Linux | Em breve |
+| iPhone e Android | Código em [`apps/mobile`](../apps/mobile), ainda sem link de loja |
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><b>Open source, on your server.</b> AGPL-3.0 and free to run for as many people as you like. Everything DougBot keeps lives on your server, in its Postgres and its files volume, and AI keys are stored encrypted and never sent to a browser.</td>
-    <td width="50%" valign="top"><b>Doug, everyone's right hand.</b> He builds the team with you, splits the work, chases deadlines and tells you only what matters.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Agents that finish the job.</b> They keep going while there is progress, ask for the app they are missing and pick the task back up once you connect it. A quiet line under the answer shows the proof: the file, the task, the link.</td>
-    <td valign="top"><b>Any AI, the one you already pay for.</b> Claude, ChatGPT (Codex), Gemini, DeepSeek, Kimi, GLM, MiniMax, OpenRouter and more, through your plan or an API key. When one account hits its limit, the next in your backup order takes over.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>A computer and a browser for each agent.</b> Agents open sites, fill in forms, run code and edit files on a computer you connect: the server itself, another server or your Mac. Watch them live or take over at any time.</td>
-    <td valign="top"><b>You approve what matters.</b> Publishing, paying, deploying: each becomes a Yes/No card in the conversation, on your phone too. Edit a message before it goes out, or approve a kind of action for good.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Routines, and agents that learn.</b> Routines run on a schedule, when something happens or from a webhook. When an agent learns something it tells you, and when the work repeats it offers to make it a routine in one tap.</td>
-    <td valign="top"><b>Reviews that close the loop.</b> Videos, covers and designs go into a review with notes pinned to the exact second or spot. People and agents comment, the agent fixes, and the client approves.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>A client portal, no account needed.</b> Each client gets a link to see what is coming and approve or ask for changes. Your team follows every piece, client by client, stage by stage.</td>
-    <td valign="top"><b>WhatsApp, with an agent on it.</b> Your WhatsApp number in the workspace: conversations, files and voice notes, answered by an agent when you want and handed to a person when it matters. An optional service you switch on.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Connect your apps.</b> Any MCP server, plus Gmail, Google Drive, Slack, Instagram and many more through Composio. The workspace connects an app once, and each agent gets only the access you give it.</td>
-    <td valign="top"><b>Everything in one place.</b> Groups and direct messages, tasks, boards, a Drive with live documents, spreadsheets and presentations, dashboards, and a Vault for logins shared with exactly who you choose.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Plain words, technical work backstage.</b> Screens speak the language of people who are not technical. Steps, tools and commands stay one tap away for whoever wants them.</td>
-    <td valign="top"><b>On every screen, in 14 languages.</b> The web app, desktop apps for Mac, Windows and Linux, and phone apps for iPhone and Android, in English, Portuguese, Spanish, French, German, Italian, Dutch, Japanese, Korean, Chinese, Indonesian, Turkish, Polish and Russian.</td>
-  </tr>
-</table>
+## Instalar no seu servidor
 
-## Screenshots
+Você precisa de um servidor Linux de 64 bits com Git e Docker. O ContoBot não publica uma imagem pronta: ela é montada
+no próprio servidor, a partir deste repositório.
 
-The web app today, in light and dark: GitHub shows the one that matches your theme.
+> [!IMPORTANT]
+> Não use o comando `curl … dougbot.app/install`. Ele instala o DougBot, o projeto original, e não o ContoBot.
 
-<table>
-  <tr>
-    <td width="72%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-desktop-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-desktop-light.png">
-        <img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-desktop-light.png" alt="A conversation with Doug, with his panel open beside it" width="100%">
-      </picture>
-    </td>
-    <td width="28%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-mobile-dark.png">
-        <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-mobile-light.png">
-        <img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/ui/chat-mobile-light.png" alt="The same conversation with Doug on a phone-sized screen" width="100%">
-      </picture>
-    </td>
-  </tr>
-  <tr>
-    <td><b>Talking to Doug</b>: type, dictate or call him by voice from the composer.</td>
-    <td><b>On a phone's screen</b>: the same web app.</td>
-  </tr>
-</table>
-
-More of what DougBot does:
-
-<table>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/home.png" alt="Home: two things waiting on you, the agents working now and what is coming up"></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/doug.png" alt="A conversation with Doug: the day's summary, group by group"></td>
-  </tr>
-  <tr>
-    <td><b>Home</b>: what is waiting on you and which agents are working now.</td>
-    <td><b>Doug</b> tells you what matters and chases the team for you.</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/team.png" alt="Your team now: who is working, on what, and who is waiting for approval"></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/portal-overview.png" alt="Every client at a glance: what needs you, what is in production, with the client and to schedule"></td>
-  </tr>
-  <tr>
-    <td><b>Your team now</b>: who is working, on what, and who is waiting for you.</td>
-    <td><b>Project management</b>: every client at a glance, from production to the schedule.</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/portal.png" alt="One client's board: pieces move from to do to approval, with the client's note on the card"></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/whatsapp.png" alt="WhatsApp in the workspace, with an agent answering a customer"></td>
-  </tr>
-  <tr>
-    <td><b>A client's board</b>: each piece by stage, with the client's notes.</td>
-    <td><b>WhatsApp</b>: your number, answered by an agent or by you.</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/video-review.png" alt="Video review with notes at exact seconds"></td>
-    <td width="50%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/design-review.png" alt="Design review with notes on the image"></td>
-  </tr>
-  <tr>
-    <td><b>Video review</b>: notes at the exact second, from people and agents.</td>
-    <td><b>Design review</b>: covers and pieces, approved or sent back with notes.</td>
-  </tr>
-</table>
-
-**On your phone.** The same DougBot in your pocket: conversations, approvals, your team and notifications, on iPhone
-and Android. Your clients approve from theirs, with no account.
-
-<p align="center">
-  <a href="https://apps.apple.com/us/app/dougbot/id6834280635"><img src="https://img.shields.io/badge/Download_on_the-App_Store-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download DougBot for iPhone on the App Store"></a>
-</p>
-
-<table>
-  <tr>
-    <td width="20%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/phone-home.png" alt="Home on the phone"></td>
-    <td width="20%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/phone-channel.png" alt="A group on the phone"></td>
-    <td width="20%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/phone-doug.png" alt="Talking to Doug on the phone"></td>
-    <td width="20%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/phone-team.png" alt="Your team now on the phone"></td>
-    <td width="20%"><img src="https://raw.githubusercontent.com/DougBotAPP/.github/main/media/en/client-portal.png" alt="The client's approval page: a post waiting, with Approve and Ask for a change"></td>
-  </tr>
-  <tr>
-    <td>Home</td>
-    <td>A group</td>
-    <td>Doug</td>
-    <td>Your team</td>
-    <td>The client's link</td>
-  </tr>
-</table>
-
-## Install on your server
-
-On the server, run:
+### Com Docker Compose
 
 ```sh
-curl -fsSL https://dougbot.app/install | sh
+git clone https://github.com/vitoria-iris/ContBot-privado.git contobot
+cd contobot
+(umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 ```
 
-The installer speaks English or Brazilian Portuguese, picked from the server's locale, and Portuguese when the locale
-names no language (many fresh servers). For English, add `--lang en`:
+O último comando cria o `.env` com o segredo e a senha do banco já gerados. Troque `PUBLIC_URL` pelo endereço exato que
+as pessoas vão abrir.
+
+Depois, monte e ligue:
 
 ```sh
-curl -fsSL https://dougbot.app/install | sh -s -- --lang en
+sudo sh deploy/update/doug-update.sh install
 ```
 
-**What you need**
+Por padrão, ele atende só na própria máquina, na porta 3000. Para abrir à equipe, ponha um domínio com HTTPS ou o
+Tailscale na frente, como explica o [SELF_HOSTING.md](../SELF_HOSTING.md).
 
-- **A 64-bit Linux server**, x64 or arm64. To start a small team: 2 vCPUs, 4 GB of RAM and 20 GB of disk. Alpine and
-  other musl systems take the manual steps. A Mac with Docker Desktop, OrbStack or Colima works for trying it, and on
-  Windows it runs in WSL 2.
-- **Nothing else installed.** The installer sets up Docker and its Compose plugin when they are missing (it asks
-  first) and fetches the Bun it runs the setup with. No GitHub account or token: the image,
-  `ghcr.io/dougbotapp/dougbot` (amd64 and arm64), is public.
-- **A way in, for your phone and your team.** A free [Tailscale](https://tailscale.com) account (private HTTPS, no
-  domain, no open port), or a domain that points at the server, with ports 80 and 443 open. With neither, DougBot
-  stays on the server only, which is enough to try it.
+### Com EasyPanel
 
-**What it asks** (Enter takes the default)
+1. Crie um Postgres com a imagem `pgvector/pgvector:0.8.7-pg18`.
+2. Crie um app com este repositório, a branch `main` e o build por **Dockerfile** (não Nixpacks).
+3. Aponte o domínio para a porta `3000` e monte um volume em `/data/files`.
+4. Defina `PUBLIC_URL`, `DATABASE_URL`, `CONTBOT_SECRET` e `FILES_DIR=/data/files`.
 
-1. How people reach DougBot: through Tailscale (press 1, then Enter at the key question, and sign in with the link or
-   QR code it shows), a public domain with HTTPS, or this machine only. Enter alone takes this machine only: the setup
-   prints the SSH tunnel that opens it from your computer, and running it again later lets you choose Tailscale or a
-   domain.
-2. Email for invitations and password resets: skip it for now, or use SMTP or a Resend-compatible API.
-3. Whether this server is also your agents' computer, and whether to install what their screens and browsers need.
-4. Whether to send anonymous usage statistics: counts only, never messages, files, names or sites.
+### Primeiro acesso
 
-At the end it prints your DougBot's address and a QR code for the phone app, with the links to the iPhone, Android
-and desktop apps. Open the address and create the first account: it becomes the owner, and after it people join by
-invitation. Then add your AI: an API key, or the plan you already pay for.
+Abra o endereço e crie a primeira conta: ela vira a dona do servidor, e as outras pessoas entram por convite. Em
+seguida, conecte a sua IA em **Configurações › IA e uso**.
 
-**It updates itself.** Every 5 minutes an `updater` service looks for a new version. It installs it, lets the agents
-stop at their next step, and goes back to the previous version if the new one does not come up healthy.
-`AUTO_UPDATE=off` in `.env` turns it off.
+Guarde uma cópia do `CONTBOT_SECRET` separada do backup do banco. Sem ele, as chaves guardadas não podem ser lidas.
 
-**The apps.** Desktop apps for [Mac](https://dougbot.app/download?system=mac),
-[Windows](https://dougbot.app/download?system=windows) and [Linux](https://dougbot.app/download?system=linux) open
-your server in a window of their own. On your phone, the iPhone app is on the
-[App Store](https://apps.apple.com/us/app/dougbot/id6834280635), and [dougbot.app/download](https://dougbot.app/download)
-has the Android app as an APK. Point either at your server with the QR code from the install.
+## Atualizações
 
-<details>
-<summary><b>Install tips</b></summary>
+- **Docker Compose:** o servidor confere a `main` e se atualiza todo dia às 10h (horário de Brasília). Antes, faz
+  backup do banco, e volta para a versão anterior se a nova não ligar bem. Quem é dono muda a hora ou desliga em
+  **Configurações › Geral › Atualização automática**, e também pode atualizar na hora pelo app.
+- **Mac:** o app segue o mesmo horário e monta a versão nova a partir da `main`.
+- **EasyPanel:** atualize pelo botão **Deploy** do painel.
 
-<br>
+## Desenvolvimento
 
-- **Start from a fresh server** and run the command as root or as a user with `sudo`: it runs itself again with
-  `sudo` when it needs Docker or sets up the agents' computer.
-- **Using a domain?** Before you install, add a DNS `A` record (`AAAA` for IPv6) that points the name at the server's
-  public IP, and open ports 80 and 443. An IP address alone can't get an HTTPS certificate.
-- **Using Tailscale?** Install it on your computer and your phone with the same account. When the setup asks, turn on
-  MagicDNS and HTTPS in Tailscale's admin console. Then open the server's **⋯** menu on the Machines page and choose
-  **Disable Key Expiry**, or it leaves your tailnet when its key expires (after 180 days by default).
-- **Debian or Ubuntu** (with `apt-get`) let the installer set up the agents' computer on the server too. Each agent's
-  screen takes about 0.2 GB of memory and its browser 0.6 GB more, so give a bigger team more RAM. On Debian 13 each
-  agent gets a system user of its own; on Ubuntu they share one user (simple mode).
-- **No terminal** (cloud-init, say)? Pass a Tailscale auth key:
-  `curl -fsSL https://dougbot.app/install | sh -s -- --yes --tailscale-key tskey-auth-…`
-- **Want to see it first?** `curl -fsSL https://dougbot.app/install | sh -s -- --plan` prints what the installer would
-  do, and does nothing.
-- **Back up `.env`**, apart from the database: its `CONTBOT_SECRET` (`DOUGBOT_SECRET` on an older install) encrypts the keys stored in the database, and
-  without it they can't be read.
-- **Just trying it on your computer?** The desktop app for Mac and Windows can run DougBot on that computer itself,
-  without Docker.
+Você precisa do [Bun](https://bun.sh) 1.4.4 e de um PostgreSQL 15 ou mais novo com a extensão pgvector.
 
-</details>
+```sh
+bun install
+cp .env.example .env   # preencha DATABASE_URL e CONTBOT_SECRET
+bun run dev            # site em http://localhost:5173, servidor na porta 3000
+```
 
-Every setting, the optional services (WhatsApp, backups, voice) and what to do when something fails are in
-[SELF_HOSTING.md](https://github.com/DougBotAPP/dougbot/blob/main/SELF_HOSTING.md). The installation guide:
-[dougbot.app/docs/install-on-a-server](https://dougbot.app/docs/install-on-a-server).
+| Pasta | Conteúdo |
+| --- | --- |
+| [`apps/web`](../apps/web) | O app no navegador |
+| [`apps/server`](../apps/server) | O servidor e a API |
+| [`apps/desktop`](../apps/desktop) | O app de computador |
+| [`apps/mobile`](../apps/mobile) | O app de celular |
+| [`packages`](../packages) | Motor dos agentes, banco, traduções e componentes |
+| [`design`](../design) | Telas e marca (`contbot.pen`) e os mascotes |
+| [`docs/adr`](../docs/adr) | As decisões de arquitetura |
 
-## Want us to implement it in your company?
+As regras de engenharia estão no [CLAUDE.md](../CLAUDE.md). Alguns nomes internos continuam como ContBot ou DougBot
+(pacotes `@dougbot/*`, `CONTBOT_SECRET`, `ContBot.app`), porque as instalações e as atualizações dependem deles.
 
-DougBot isn't a SaaS: it is software with a service. Our team installs it on a server that is your company's alone,
-sets up Doug and the agents for your business, and stays with you. Leave your email on the implementation list and
-we'll get in touch.
+## Licença e créditos
 
-<p align="center"><a href="https://dougbot.app/#lista"><b>Join the implementation list at dougbot.app →</b></a></p>
-
-Questions first? Write to [dev@dougbot.app](mailto:dev@dougbot.app).
-
-## Contribute
-
-DougBot is built in the open, and anyone can help. Fork the repository, make your change with tests, sign off every
-commit (`git commit -s`) and open a pull request against `main`: what lands here reaches every server that updates.
-The steps are in [CONTRIBUTING.md](https://github.com/DougBotAPP/dougbot/blob/main/.github/CONTRIBUTING.md), and the
-engineering rules, for people and coding agents, in [CLAUDE.md](https://github.com/DougBotAPP/dougbot/blob/main/CLAUDE.md).
-
-## Support
-
-- **Questions, bugs and ideas:** [GitHub Issues](https://github.com/DougBotAPP/dougbot/issues).
-- **Email:** [dev@dougbot.app](mailto:dev@dougbot.app).
-- **Security problems:** privately, never in a public issue. See
-  [SECURITY.md](https://github.com/DougBotAPP/dougbot/blob/main/SECURITY.md).
-- **Docs:** [dougbot.app/docs](https://dougbot.app/docs).
-
-## License and credits
-
-DougBot is free software under the [AGPL-3.0](https://github.com/DougBotAPP/dougbot/blob/main/LICENSE). Based on
-[agentes.chat](https://agentes.chat) by Codari Global, LLC
-([NOTICE](https://github.com/DougBotAPP/dougbot/blob/main/NOTICE)).
-
-<sub>[dougbot.app](https://dougbot.app) · [Terms](https://dougbot.app/terms) · [Privacy](https://dougbot.app/privacy)</sub>
+O ContoBot é software livre sob a licença [AGPL-3.0](../LICENSE). É um fork do
+[DougBot](https://github.com/DougBotAPP/dougbot), que é baseado no [agentes.chat](https://agentes.chat), da Codari
+Global, LLC. Os avisos completos estão em [NOTICE](../NOTICE) e [TRADEMARKS.md](../TRADEMARKS.md).
