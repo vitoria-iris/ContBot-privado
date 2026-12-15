@@ -8608,13 +8608,8 @@
     },
     "theComputer": "komputer",
     "own": {
-      "shared": "Akun yang dipakai bersama agenmu",
-      "sharedLower": "akun yang dipakai bersama agenmu",
       "free": "Model gratis OpenCode",
-      "freeLower": "model gratis OpenCode",
-      "one": "Akun khusus untuk {{name}}",
-      "one_female": "Akun khusus untuk {{name}}",
-      "each": "Akun khusus untuk mereka"
+      "freeLower": "model gratis OpenCode"
     },
     "popup": {
       "title": "Menghubungkan {{name}}",
@@ -8646,6 +8641,7 @@
     "use": "Pakai {{label}}",
     "signAgain": "Masuk lagi ke {{plan}}",
     "another": "Akun lain",
+    "reach": "Semua orang di workspace bisa memakai akun baru. Kamu bisa mengubahnya di “{{control}}”.",
     "reuse": {
       "active": "Kamu sudah punya {{label}} di sini. Masuk lagi ke akun itu, atau pakai akun lain.",
       "signedOut": "{{label}} sudah keluar di sini. Masuk lagi dan agennya tetap memakainya."
@@ -21152,7 +21148,6 @@
       "sentence_female": "Di {{month}}, {{name}} memakai {{tokens}} token: {{parts}}.",
       "accountPart": "{{percent}} di akun {{account}}",
       "computerPart": "{{percent}} di akun milik {{computer}} sendiri",
-      "sharedPart": "{{percent}} di akun yang dipakai bersama agen-agenmu",
       "removedPart": "{{percent}} di akun yang sudah dihapus",
       "oldPart": "{{percent}} di {{brand}}, dari sebelum ada akun",
       "apiPart": "{{percent}} lewat API",

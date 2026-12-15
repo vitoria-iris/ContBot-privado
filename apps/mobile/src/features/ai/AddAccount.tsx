@@ -134,6 +134,10 @@ export function AddAccount(props: AddAccountProps) {
         {...(reuse && chosen === "again" ? { again: reuse.id, email: reuse.email } : {})}
         onRetry={() => setAttempt((n) => n + 1)}
       />
+      {/* A new account serves everyone in the workspace until its owner says otherwise (ADR 0059 §3), as on the web. */}
+      {chosen === "new" && !props.again && !props.email ? (
+        <Note icon="info">{t("connectAi.reach", { control: t("usageViews.serves.label") })}</Note>
+      ) : null}
     </>
   );
 }

@@ -4616,15 +4616,10 @@ export const ptBRRest = {
     },
     /** Without its article: the sentences carry it ("Enviar ao {{computer}}", "O {{computer}} está…"). */
     theComputer: "computador",
+    /** OpenCode with no account: its free models. */
     own: {
-      shared: "A conta que os seus agentes dividem",
-      sharedLower: "a conta que os seus agentes dividem",
       free: "Modelos grátis do OpenCode",
       freeLower: "os modelos grátis do OpenCode",
-      one: "Uma conta só para o {{name}}",
-      one_female: "Uma conta só para a {{name}}",
-      /** For "Todos os agentes": one sign-in each, with the same account. */
-      each: "Uma conta só para eles",
     },
     popup: {
       title: "Conectando {{name}}",
@@ -4653,6 +4648,8 @@ export const ptBRRest = {
     use: "Usar {{label}}",
     signAgain: "Entrar de novo no {{plan}}",
     another: "Outra conta",
+    /** Under a new sign-in: whom the account serves from the start (`control` is `usageViews.serves.label`). */
+    reach: "Todos do workspace podem usar uma conta nova. Dá para mudar em “{{control}}”.",
     /** Before a new sign-in, where the person already has an account of that plan on that computer (`reusableAccount`). */
     reuse: {
       active: "Você já tem {{label}} aqui. Entre de novo nela, ou use outra conta.",
@@ -19878,7 +19875,6 @@ export const ptBRRest = {
       sentence_female: "Em {{month}}, a {{name}} usou {{tokens}} tokens: {{parts}}.",
       accountPart: "{{percent}} na conta {{account}}",
       computerPart: "{{percent}} na conta deste {{computer}}",
-      sharedPart: "{{percent}} na conta que os seus agentes dividem",
       removedPart: "{{percent}} numa conta removida",
       oldPart: "{{percent}} no {{brand}}, de antes das contas",
       apiPart: "{{percent}} pela API",

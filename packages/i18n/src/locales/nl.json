@@ -8980,13 +8980,8 @@
     },
     "theComputer": "de computer",
     "own": {
-      "shared": "Het account dat je agents delen",
-      "sharedLower": "het account dat je agents delen",
       "free": "Gratis modellen van OpenCode",
-      "freeLower": "de gratis modellen van OpenCode",
-      "one": "Een account alleen voor {{name}}",
-      "one_female": "Een account alleen voor {{name}}",
-      "each": "Een account alleen voor hen"
+      "freeLower": "de gratis modellen van OpenCode"
     },
     "popup": {
       "title": "{{name}} verbinden",
@@ -9018,6 +9013,7 @@
     "use": "{{label}} gebruiken",
     "signAgain": "Opnieuw inloggen bij {{plan}}",
     "another": "Een ander account",
+    "reach": "Iedereen in de workspace kan een nieuw account gebruiken. Je kunt dat wijzigen bij “{{control}}”.",
     "reuse": {
       "active": "Je hebt {{label}} hier al. Log er opnieuw op in, of gebruik een ander account.",
       "signedOut": "{{label}} is hier uitgelogd. Log opnieuw in en de agents ervan houden het."
@@ -21821,7 +21817,6 @@
       "sentence": "In {{month}} gebruikte {{name}} {{tokens}} tokens: {{parts}}.",
       "accountPart": "{{percent}} op het account {{account}}",
       "computerPart": "{{percent}} op het eigen account van {{computer}}",
-      "sharedPart": "{{percent}} op het account dat je agents delen",
       "removedPart": "{{percent}} op een verwijderd account",
       "oldPart": "{{percent}} op {{brand}}, van voor de accounts",
       "apiPart": "{{percent}} via de API",

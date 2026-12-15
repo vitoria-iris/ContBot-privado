@@ -186,8 +186,7 @@ const SELFHOST_EXTRA = [
   "onboarding.keyStep.leadNoComputer",
   "onboarding.brain.failed",
   "connectAi.wait.connecting",
-  ...["shared", "one", "each"].map((k) => `connectAi.own.${k}`),
-  "usageViews.agent.sharedPart",
+  "connectAi.reach",
   "agentPage.work.brain.add.duplicate.claude_code",
   "agentPage.work.brain.add.duplicate.codex",
   "connectAi.otherAccount.claude_code",
@@ -272,29 +271,17 @@ describe("computer copy", () => {
     }
   });
 
-  test("the account choice says who shares the sign-in, never which computer it is on", () => {
-    // Shown only where the person connected the computer (the server's own, a computer of theirs), never on the
-    // Cloud's: words that name no computer and no sign-in are true on each. Someone with agents on two such computers
-    // sees one shared account on each, so it never claims to be every agent's.
+  test("connecting asks nothing about who shares the sign-in, and says whom a new account serves", () => {
+    // The choice between the computer's own sign-in and one just for an agent is gone (ADR 0059, amended 2026-12-15).
     for (const strings of [ptBR, en]) {
       const values = valuesOf(strings);
-      const choice = ["own.shared", "own.one", "own.each"].map((k) => values.get(`connectAi.${k}`) ?? "");
-      const shared = [values.get("connectAi.own.shared") ?? "", values.get("usageViews.agent.sharedPart") ?? ""];
-      expect([...choice, ...shared].every(Boolean)).toBe(true);
-      const placed = /\{\{(computer|brand)\}\}|comput|login|signed in|outra|another/i;
-      expect([...choice, ...shared].filter((v) => placed.test(v))).toEqual([]);
-      expect(shared.filter((v) => /\ball\b|\btod[oa]s\b/i.test(v))).toEqual([]);
-      // The usage sentence says the same name.
-      expect(shared[1]?.toLowerCase()).toContain((shared[0] ?? "").replace(/^(the|a) /i, "").toLowerCase());
+      expect([...values.keys()].filter((k) => k.startsWith("connectAi.own.")).sort()).toEqual([
+        "connectAi.own.free",
+        "connectAi.own.freeLower",
+      ]);
+      expect(values.get("connectAi.reach")).toContain("{{control}}");
     }
-    expect(SELFHOST_EXTRA).toEqual(
-      expect.arrayContaining(["connectAi.own.shared", "connectAi.own.one", "usageViews.agent.sharedPart"]),
-    );
-    expect(CLOUD_EXTRA.filter((k) => k.startsWith("connectAi.own.") || k === "usageViews.agent.sharedPart")).toEqual(
-      [],
-    );
   });
-
   test("an agent on a plan answers other people once its owner says so: nothing to accept, the terms behind the ⓘ", () => {
     for (const strings of [ptBR, en]) {
       const values = valuesOf(strings);

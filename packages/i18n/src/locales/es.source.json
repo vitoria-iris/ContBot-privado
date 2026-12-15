@@ -21895,23 +21895,11 @@
   "connectAi.theComputer": {
     "value": "the computer"
   },
-  "connectAi.own.shared": {
-    "value": "The account your agents share"
-  },
-  "connectAi.own.sharedLower": {
-    "value": "the account your agents share"
-  },
   "connectAi.own.free": {
     "value": "OpenCode's free models"
   },
   "connectAi.own.freeLower": {
     "value": "OpenCode's free models"
-  },
-  "connectAi.own.one": {
-    "value": "An account just for {{name}}"
-  },
-  "connectAi.own.each": {
-    "value": "An account just for them"
   },
   "connectAi.popup.title": {
     "value": "Connecting {{name}}"
@@ -21978,6 +21966,9 @@
   },
   "connectAi.another": {
     "value": "Another account"
+  },
+  "connectAi.reach": {
+    "value": "Everyone in the workspace can use a new account. You can change that under “{{control}}”."
   },
   "connectAi.reuse.active": {
     "value": "You already have {{label}} here. Sign in to it again, or use another account."
@@ -52776,9 +52767,6 @@
   },
   "usageViews.agent.computerPart": {
     "value": "{{percent}} on {{computer}}'s own account"
-  },
-  "usageViews.agent.sharedPart": {
-    "value": "{{percent}} on the account your agents share"
   },
   "usageViews.agent.removedPart": {
     "value": "{{percent}} on a removed account"

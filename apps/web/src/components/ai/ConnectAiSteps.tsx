@@ -7,7 +7,6 @@ import {
   existingAi,
   groupPlans,
   ownSignInLower,
-  planWordOf,
   signInPlan,
 } from "@dougbot/client/lib/ai-accounts";
 import { answersOthers, audienceOf } from "@dougbot/client/lib/audience";
@@ -692,11 +691,6 @@ export interface PlanPanelProps {
   onTarget: (target: string) => void;
   /** Why this person connects no plan here (an agent of someone else's, no agent of their own): nothing else shows. */
   locked?: ReactNode;
-  /**
-   * The setup on a computer the person connected: its own sign-in thinks for every agent, chosen or not (saved by
-   * the caller). Elsewhere, choosing it saves it for the agent at once.
-   */
-  own?: { chosen: boolean; onChoose: (own: boolean) => void };
   /** This server's own computer, picked a step before and not connected yet. */
   hostConnecting?: boolean;
   /** The person came because the computer just got ready (its email, its notification): said first, once it is. */
@@ -1023,11 +1017,8 @@ export function ComputerLoginDialog({
 /** A plan's panel: what it covers and for whom, its steps or what they wait for, then who the agents answer. */
 export function PlanPanel(props: PlanPanelProps) {
   const { t } = useTranslation();
-  const { choice, gates, agents, all, target, onTarget, own, locked, plain } = props;
+  const { choice, agents, all, target, onTarget, locked, plain } = props;
   const title = planTitle(t, choice);
-  // The computer's own sign-in covers every agent: no agent to choose then.
-  const everyAgent =
-    own?.chosen === true && ownSignInFor(choice, gates.view, gates.row) && gates.gateOf(choice).state === "ready";
   const forWhom: PlanSetAgent[] = target === ALL_AGENTS ? all : agents.filter((a) => a.id === target);
   const [agent] = forWhom;
   return (
@@ -1040,15 +1031,14 @@ export function PlanPanel(props: PlanPanelProps) {
           sub={t(`connectAi.plan.${choice}.tiers`)}
           aside={
             agents.length > 1 &&
-            forWhom.length > 0 &&
-            !everyAgent && <ForSelect agents={agents} all={all} target={target} onTarget={onTarget} />
+            forWhom.length > 0 && <ForSelect agents={agents} all={all} target={target} onTarget={onTarget} />
           }
         />
       )}
       {locked ? (
         <SettingNote icon="lock">{locked}</SettingNote>
       ) : agent ? (
-        <PlanSteps key={target} {...props} forWhom={forWhom} agent={agent} everyAgent={everyAgent} />
+        <PlanSteps key={target} {...props} forWhom={forWhom} agent={agent} />
       ) : (
         <Spinner />
       )}
@@ -1204,9 +1194,7 @@ function PlanSteps({
   gates,
   forWhom,
   agent,
-  everyAgent,
   target,
-  own,
   hostConnecting,
   justReady,
   said = false,
@@ -1226,7 +1214,6 @@ function PlanSteps({
   forWhom: PlanSetAgent[];
   /** The agent it's for, or the first of "All agents". */
   agent: PlanSetAgent;
-  everyAgent: boolean;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -1257,13 +1244,13 @@ function PlanSteps({
   const [skipped, setSkipped] = useState<string[]>([]);
   const [endWhy, setEndWhy] = useState<string | null>(null);
   const [other, setOther] = useState(false);
-  const [ownSaved, setOwnSaved] = useState(false);
+  const [freeSaved, setFreeSaved] = useState(false);
   // A sign-in begun here keeps its steps while its computer is offline: they say Reconnecting, and it goes on.
   const [signingIn, setSigningIn] = useState(false);
   const dir = useDirectory(org.id);
   // "Atende outras pessoas" (ADR 0059 §5) for whom the panel is: an agent already on this brain shows its own and
   // changes it at once, one moved onto it starts on its owner alone unless this is on (the move says so).
-  const onBrain = (id: string) => ownSaved || id in assigned || dir.agentById.get(id)?.brain?.kind === kind;
+  const onBrain = (id: string) => freeSaved || id in assigned || dir.agentById.get(id)?.brain?.kind === kind;
   const repliesNow = (id: string) => {
     const row = dir.agentById.get(id);
     return row !== undefined && answersOthers(audienceOf(row), row.ownerUserId);
@@ -1315,10 +1302,11 @@ function PlanSteps({
   const assignAll = async (a: MachineAccount) => {
     for (const x of todo) if (!assigned[x.id]) await assign(x.id, a);
   };
-  const saveOwn = async () => {
+  // OpenCode's free models: no sign-in, so no account (ADR 0132 §6).
+  const pickFree = async () => {
     try {
       for (const a of todo) await api.agents.setBrain(org.id, a.id, { brain: kind, account: null, ...toEveryone });
-      setOwnSaved(true);
+      setFreeSaved(true);
       refresh(todo.map((a) => a.id));
       onDone(
         todo.map((a) => a.id),
@@ -1381,8 +1369,8 @@ function PlanSteps({
   const current = view?.accounts.find(
     (a) => a.id === view.account && a.kind === kind && providerFitsChoice(a.provider, choice, coding),
   );
-  // The sign-in in play: one just made, the computer's own chosen here, or what the agent already thinks with.
-  const signIn = own?.chosen || ownSaved ? OWN_SIGN_IN : view?.brain === kind ? view : undefined;
+  // The sign-in in play: one just made, the free models chosen here, or what the agent already thinks with.
+  const signIn = freeSaved ? OWN_SIGN_IN : view?.brain === kind ? view : undefined;
   // Who the agents answer, once for the plan, as its foot: its icon says it, its switch changes it. The team's right
   // hand's own AI for the person serves them alone: no switch.
   const foot =
@@ -1390,7 +1378,7 @@ function PlanSteps({
       <div className="ac-card__foot ac-iconline ai-panel__replies">
         <Icon name={replyAll ? "audienceEveryone" : "audienceOwner"} size={14} />
         <PlanReplies
-          agent={everyone || everyAgent ? null : agent.name}
+          agent={everyone ? null : agent.name}
           on={replyAll}
           onChange={(on) => void replyToEveryone(on)}
           brain={kind}
@@ -1443,7 +1431,7 @@ function PlanSteps({
       </>
     );
   }
-  if (ownSaved) {
+  if (freeSaved) {
     const label = ownSignInLower(t, kind);
     return (
       <>
@@ -1508,9 +1496,9 @@ function PlanSteps({
 
   // The steps stay in view while they wait (their computer actions off); a reason alone otherwise.
   const steps = ready || gate.state === "preparing" || (gate.state === "offline" && (hostConnecting || signingIn));
-  const ownable = ready && !login && ownSignInFor(choice, view, gates.row);
-  // The shared sign-in's plan, where the computer says it ("Claude Max").
-  const ownPlan = planWordOf(gates.row?.own?.[kind]?.plan ?? null);
+  // One way to connect, whoever it is for: signing in (ADR 0059, amended 2026-12-15). The computer's own sign-in is no
+  // choice here; OpenCode's free models are, as they need no sign-in at all.
+  const free = ready && !login && kind === "opencode" && ownSignInFor(choice, view, gates.row);
   // One sign-in there thinks for all of the person's agents (ADR 0059 §2): the accounts of this plan they already
   // have there for all of their agents come first, one click each, before another account.
   const once = signsInOnce(choice, gates.row);
@@ -1528,8 +1516,7 @@ function PlanSteps({
           ),
         ).flatMap((g) => g.logins.slice(0, 1))
       : [];
-  const choosing = ownable || existing.length > 0;
-  const otherChosen = ownable && own ? !own.chosen : other;
+  const choosing = free || existing.length > 0;
   const signedOut = !everyone && current?.status === "signed_out" ? current : undefined;
   // One sign-in per agent, in turn: the agent signing in now, and the account the first one signed in as.
   const turn = everyone && !coding && !once ? todo.find((a) => !assigned[a.id] && !skipped.includes(a.id)) : undefined;
@@ -1632,13 +1619,13 @@ function PlanSteps({
         </p>
       )}
       {retry}
-      {choice === "gemini" && choosing && !otherChosen && existing.some(geminiPersonal) && (
+      {choice === "gemini" && choosing && !other && existing.some(geminiPersonal) && (
         <SettingNote icon="alert">{t("connectAi.plan.gemini.warning")}</SettingNote>
       )}
       {choosing &&
         plain &&
-        !ownable &&
-        !otherChosen &&
+        !free &&
+        !other &&
         actionsAt &&
         createPortal(
           <>
@@ -1651,19 +1638,15 @@ function PlanSteps({
           </>,
           actionsAt,
         )}
-      {choosing && !(plain && !ownable) && (
-        // Who shares the sign-in: the computer's own, which any of its pairer's agents there thinks with, an account
-        // of this plan the person already has there for all of their agents, or another sign-in (ADR 0059 §2). Small
-        // columns: indented to the panel's text column, two still fit side by side in the setup's column.
+      {choosing && !(plain && !free) && (
+        // Which account: OpenCode's free models, one of this plan the person already has there for all of their agents,
+        // or another sign-in (ADR 0059 §2). Never whom it is for: "Quem usa" says that, per account. Small columns: indented to the panel's text column, two still fit side by side in the setup's column.
         // biome-ignore lint/a11y/useSemanticElements: pressable cards, not a native fieldset
         <div className="grid-options grid-options--sm" role="group" aria-label={planTitle(t, choice)}>
-          {ownable && (
-            <OptionCard pressed={own?.chosen ?? false} onClick={() => (own ? own.onChoose(true) : void saveOwn())}>
+          {free && (
+            <OptionCard pressed={false} onClick={() => void pickFree()}>
               <span className="ac-option__text">
-                <span className="ac-option__title">
-                  {kind === "opencode" ? t("connectAi.own.free") : t("connectAi.own.shared")}
-                </span>
-                {ownPlan && <span className="ac-option__desc">{`${brand} ${ownPlan}`}</span>}
+                <span className="ac-option__title">{t("connectAi.own.free")}</span>
               </span>
             </OptionCard>
           )}
@@ -1679,20 +1662,14 @@ function PlanSteps({
               </span>
             </OptionCard>
           ))}
-          <OptionCard pressed={otherChosen} onClick={() => (ownable && own ? own.onChoose(false) : setOther(true))}>
+          <OptionCard pressed={other} onClick={() => setOther(true)}>
             <span className="ac-option__text">
-              <span className="ac-option__title">
-                {!ownable
-                  ? t("connectAi.another")
-                  : everyone
-                    ? t("connectAi.own.each")
-                    : t("connectAi.own.one", agentGrammar(agent.name))}
-              </span>
+              <span className="ac-option__title">{t("connectAi.another")}</span>
             </span>
           </OptionCard>
         </div>
       )}
-      {steps && (!choosing || otherChosen) && (
+      {steps && (!choosing || other) && (
         <AddAccount
           key={turn?.id ?? login?.from}
           machineId={view?.computer?.machineId ?? ""}
@@ -1705,9 +1682,9 @@ function PlanSteps({
               ? { provider: signInProviderOf(signedOut?.provider) }
               : {})}
           again={login ? login.again : signedOut?.id}
-          fresh={existing.length > 0 && otherChosen}
+          fresh={existing.length > 0 && other}
           email={turn && sameAs ? sameAs : login ? login.email : signedOut?.email}
-          local={view?.ownSignIn}
+          local={gates.row?.mine}
           ready={ready}
           loading={gates.catching}
           {...(perAgent
@@ -1730,7 +1707,7 @@ function PlanSteps({
         />
       )}
       {/* Under the conversation's Connect who the agents answer is said once they think, not at every step. */}
-      {(steps || ownable) && !plain && foot}
+      {steps && !plain && foot}
     </>
   );
 }

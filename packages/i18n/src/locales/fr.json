@@ -9292,13 +9292,8 @@
     },
     "theComputer": "ordinateur",
     "own": {
-      "shared": "Le compte partagé par vos agents",
-      "sharedLower": "le compte partagé par vos agents",
       "free": "Modèles gratuits d'OpenCode",
-      "freeLower": "les modèles gratuits d'OpenCode",
-      "one": "Un compte rien que pour {{name}}",
-      "one_female": "Un compte rien que pour {{name}}",
-      "each": "Un compte rien que pour eux"
+      "freeLower": "les modèles gratuits d'OpenCode"
     },
     "popup": {
       "title": "Connexion à {{name}}",
@@ -9330,6 +9325,7 @@
     "use": "Utiliser {{label}}",
     "signAgain": "Se reconnecter à {{plan}}",
     "another": "Un autre compte",
+    "reach": "Tout le workspace peut utiliser un nouveau compte. Vous pouvez changer cela dans « {{control}} ».",
     "reuse": {
       "active": "Vous avez déjà {{label}} ici. Reconnectez-vous à ce compte, ou utilisez-en un autre.",
       "signedOut": "{{label}} est déconnecté ici. Reconnectez-vous, et ses agents le gardent."
@@ -22364,7 +22360,6 @@
       "sentence_female": "En {{month}}, {{name}} a utilisé {{tokens}} jetons : {{parts}}.",
       "accountPart": "{{percent}} sur le compte {{account}}",
       "computerPart": "{{percent}} sur le compte propre de {{computer}}",
-      "sharedPart": "{{percent}} sur le compte que vos agents partagent",
       "removedPart": "{{percent}} sur un compte retiré",
       "oldPart": "{{percent}} sur {{brand}}, d'avant les comptes",
       "apiPart": "{{percent}} via l'API",

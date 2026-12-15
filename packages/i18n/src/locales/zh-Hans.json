@@ -8595,13 +8595,8 @@
     },
     "theComputer": "电脑",
     "own": {
-      "shared": "你的智能体共用的账号",
-      "sharedLower": "你的智能体共用的账号",
       "free": "OpenCode 的免费模型",
-      "freeLower": "OpenCode 的免费模型",
-      "one": "{{name}} 专用的账号",
-      "one_female": "{{name}} 专用的账号",
-      "each": "每个智能体专用的账号"
+      "freeLower": "OpenCode 的免费模型"
     },
     "popup": {
       "title": "正在连接 {{name}}",
@@ -8633,6 +8628,7 @@
     "use": "使用 {{label}}",
     "signAgain": "重新登录{{plan}}",
     "another": "其他账号",
+    "reach": "新账号可供 workspace 中的所有人使用。你可以在“{{control}}”中更改。",
     "reuse": {
       "active": "你在这里已经有 {{label}}。重新登录它，或使用其他账号。",
       "signedOut": "{{label}} 在这里已退出登录。重新登录后，它的智能体会继续使用它。"
@@ -21163,7 +21159,6 @@
       "sentence": "{{name}} 在{{month}}使用了 {{tokens}} 个 token：{{parts}}。",
       "accountPart": "{{percent}} 来自 {{account}} 账号",
       "computerPart": "{{percent}} 来自 {{computer}} 自己的账号",
-      "sharedPart": "{{percent}} 来自你的智能体共用的账号",
       "removedPart": "{{percent}} 来自已移除的账号",
       "oldPart": "{{percent}} 来自 {{brand}}，在启用账号之前",
       "apiPart": "{{percent}} 通过 API",

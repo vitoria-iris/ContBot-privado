@@ -231,7 +231,13 @@ export function AgentAiScreen({ agentId }: { agentId: string }) {
                   {ownRow ? (
                     <GroupedRow
                       leading={<ProviderLogo id={kind} size="sm" />}
-                      label={ownSignInName(t, view.ownSignIn && view.canUsePlans, computer, kind)}
+                      label={ownSignInName(t, view.ownSignIn && view.canUsePlans, computer, {
+                        kind,
+                        plan: row?.own?.[kind]?.plan ?? null,
+                      })}
+                      {...(view.ownSignIn && view.canUsePlans && kind !== "opencode"
+                        ? { sub: t("brain.picker.ownSignIn") }
+                        : {})}
                       checked={view.account === null}
                       disabled={!mayPick}
                       onPress={() => choose(null)}

@@ -4704,13 +4704,10 @@ export const enRest = {
     },
     /** The Cloud's one computer in a plan's sign-in, unnamed: "Send to the computer". */
     theComputer: "the computer",
+    /** OpenCode with no account: its free models. */
     own: {
-      shared: "The account your agents share",
-      sharedLower: "the account your agents share",
       free: "OpenCode's free models",
       freeLower: "OpenCode's free models",
-      one: "An account just for {{name}}",
-      each: "An account just for them",
     },
     popup: {
       title: "Connecting {{name}}",
@@ -4739,6 +4736,8 @@ export const enRest = {
     use: "Use {{label}}",
     signAgain: "Sign in to {{plan}} again",
     another: "Another account",
+    /** Under a new sign-in: whom the account serves from the start (`control` is `usageViews.serves.label`). */
+    reach: "Everyone in the workspace can use a new account. You can change that under “{{control}}”.",
     /** Before a new sign-in, where the person already has an account of that plan on that computer (`reusableAccount`). */
     reuse: {
       active: "You already have {{label}} here. Sign in to it again, or use another account.",
@@ -20002,7 +20001,6 @@ export const enRest = {
       sentence: "In {{month}}, {{name}} used {{tokens}} tokens: {{parts}}.",
       accountPart: "{{percent}} on the {{account}} account",
       computerPart: "{{percent}} on {{computer}}'s own account",
-      sharedPart: "{{percent}} on the account your agents share",
       removedPart: "{{percent}} on a removed account",
       oldPart: "{{percent}} on {{brand}}, from before accounts",
       apiPart: "{{percent}} through the API",

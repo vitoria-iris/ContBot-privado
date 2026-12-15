@@ -8893,12 +8893,8 @@
     },
     "theComputer": "bilgisayar",
     "own": {
-      "shared": "Ajanlarınızın paylaştığı hesap",
-      "sharedLower": "ajanlarınızın paylaştığı hesap",
       "free": "OpenCode'un ücretsiz modelleri",
-      "freeLower": "OpenCode'un ücretsiz modelleri",
-      "one": "Yalnızca {{name}} için bir hesap",
-      "each": "Yalnızca onlar için bir hesap"
+      "freeLower": "OpenCode'un ücretsiz modelleri"
     },
     "popup": {
       "title": "{{name}} bağlanıyor",
@@ -8930,6 +8926,7 @@
     "use": "{{label}} kullan",
     "signAgain": "{{plan}} hesabına yeniden giriş yap",
     "another": "Başka bir hesap",
+    "reach": "Yeni bir hesabı workspace'teki herkes kullanabilir. Bunu “{{control}}” bölümünden değiştirebilirsiniz.",
     "reuse": {
       "active": "{{label}} burada zaten var. Ona yeniden giriş yapın ya da başka bir hesap kullanın.",
       "signedOut": "{{label}} burada oturumu kapattı. Yeniden giriş yapın, ajanları onu kullanmaya devam eder."
@@ -21645,7 +21642,6 @@
       "sentence": "{{month}} ayında {{name}} {{tokens}} token kullandı: {{parts}}.",
       "accountPart": "{{percent}} {{account}} hesabında",
       "computerPart": "{{percent}} {{computer}} bilgisayarının kendi hesabında",
-      "sharedPart": "{{percent}} ajanlarınızın paylaştığı hesapta",
       "removedPart": "{{percent}} kaldırılmış bir hesapta",
       "oldPart": "{{percent}} {{brand}} üzerinde, hesaplardan önce",
       "apiPart": "{{percent}} API üzerinden",

@@ -550,12 +550,22 @@ export const kindFacts = (
 export const accountOwner = (t: TFunction, a: Pick<PlanAccountInfo, "ownerName">) =>
   a.ownerName ? t("usageViews.whose", { name: firstName(a.ownerName) }) : null;
 
+/** A computer's own sign-in, signed in at its terminal rather than in the app; OpenCode's free models are nobody's. */
+const isOwnSignIn = (a: Pick<PlanAccountInfo, "accountId" | "kind">) => a.accountId === null && a.kind !== "opencode";
+
+/** Where the viewer's own computer's sign-in is signed in, under its name: a named account may be called the same. */
+export const ownSignInPlace = (t: TFunction, a: Pick<PlanAccountInfo, "accountId" | "kind" | "mine">) =>
+  isOwnSignIn(a) && a.mine ? t("brain.picker.ownSignIn") : null;
+
 /**
- * Who uses a plan (ADR 0059 §3), in a few words for its row: "Todos usam", "Só você usa", "Só Ana usa". Null for the
- * computer's own sign-in, which thinks for its pairer's agents, or an older server that doesn't say.
+ * Who uses a plan (ADR 0059 §3), in a few words for its row: "Todos usam", "Só você usa", "Só Ana usa". A computer's
+ * own sign-in thinks only for the agents of who connected it. Null for an older server that doesn't say.
  */
-export function servesText(t: TFunction, a: Pick<PlanAccountInfo, "serves" | "ownerName" | "mine">) {
-  if (!a.serves) return null;
+export function servesText(
+  t: TFunction,
+  a: Pick<PlanAccountInfo, "serves" | "ownerName" | "mine" | "accountId" | "kind">,
+) {
+  if (!a.serves && !isOwnSignIn(a)) return null;
   if (a.serves === "everyone") return t("usageViews.serves.everyone");
   return a.mine
     ? t("usageViews.serves.onlyYou")
@@ -645,9 +655,12 @@ export function groupUsageAccounts(
   return out;
 }
 
-/** What people call a plan account: its label, or the computer's own sign-in's name (`ownSignInName`). */
+/**
+ * What people call a plan account: its label, or the computer's own sign-in's name (`ownSignInName`), without its plan:
+ * every place that names an account shows the plan beside it.
+ */
 export const accountName = (t: TFunction, a: Pick<PlanAccountInfo, "label" | "machineName" | "mine" | "kind">) =>
-  a.label ?? ownSignInName(t, a.mine, a.machineName, a.kind);
+  a.label ?? ownSignInName(t, a.mine, a.machineName, { kind: a.kind, plan: null });
 
 /** Who makes what an account thinks with: a coding plan's maker, else Claude Code or Codex. */
 export const brandOf = (a: Pick<PlanAccountInfo, "kind" | "provider">) =>
@@ -668,15 +681,12 @@ export function usageSourceName(t: TFunction, s: AgentUsageSource) {
   return t("usageViews.agent.old", { brand: brandOf({ kind: s.kind ?? "claude_code", provider: null }) });
 }
 
-/** A source's share of the agent's month in a sentence: "97% na conta que os seus agentes dividem", "3% pela API". */
+/** A source's share of the agent's month in a sentence: "97% na conta Claude", "3% pela API". */
 export function usageSourcePart(t: TFunction, locale: string, s: AgentUsageSource) {
   const percent = formatPercent(locale, s.share);
   if (s.type === "api") return t("usageViews.agent.apiPart", { percent });
-  if (s.account?.accountId === null && s.account.kind !== "opencode") {
-    return s.account.mine
-      ? t("usageViews.agent.sharedPart", { percent })
-      : t("usageViews.agent.computerPart", { percent, computer: s.account.machineName });
-  }
+  if (s.account?.accountId === null && s.account.kind !== "opencode" && !s.account.mine)
+    return t("usageViews.agent.computerPart", { percent, computer: s.account.machineName });
   if (s.account) return t("usageViews.agent.accountPart", { percent, account: accountName(t, s.account) });
   if (s.removed) return t("usageViews.agent.removedPart", { percent });
   return t("usageViews.agent.oldPart", { percent, brand: brandOf({ kind: s.kind ?? "claude_code", provider: null }) });

@@ -324,7 +324,10 @@ describe("Conectar uma IA: one picker, plans first", () => {
       "Os planos do Claude são para uso pessoal. Deixar outras pessoas usarem o seu é uma zona cinzenta nos termos do Claude.",
     );
     expect(panel.classList.contains("ai-panel--plan")).toBe(true);
-    expect(panel.querySelectorAll(".ac-setnote")).toHaveLength(0);
+    // One note: whom a new account serves.
+    expect([...panel.querySelectorAll(".ac-setnote")].map((n) => shownText(n as HTMLElement))).toEqual([
+      "Todos do workspace podem usar uma conta nova. Dá para mudar em “Quem usa”.",
+    ]);
     // One agent of the viewer's: nobody to choose.
     expect(within(panel).queryByRole("combobox")).toBeNull();
     // A first sign-in asks for no account, and nothing asks for a computer or a name.
@@ -811,42 +814,33 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(ruleOf(layout, ".agp-addacct__paste .ac-input-affix")).toContain("flex: 1 1 100%");
   });
 
-  test("a computer the person connected: the account their agents share, saved for the agent at once; or one just for it", async () => {
-    const { state, dialog } = await connect({
+  test("a computer whose own Claude is signed in: one way to connect, the sign-in, and whom the account serves", async () => {
+    const { state, machines, dialog } = await connect({
       brain: { ownSignIn: true },
-      computers: [{ ...MAC, own: { claude_code: { plan: "max" } } }],
+      computers: [{ ...MAC, own: { claude_code: { plan: "max" }, codex: {} } }],
     });
-    // Who shares the sign-in, in the person's words, with the plan the computer says: never which computer it's on.
-    const own = within(dialog).getByRole("button", { name: /^A conta que os seus agentes dividem/ });
-    expect(own.querySelector(".ac-option__title")?.textContent).toBe("A conta que os seus agentes dividem");
-    expect(own.querySelector(".ac-option__desc")?.textContent).toBe("Claude Max");
-    expect(shownText(dialog)).not.toMatch(/login no|MacBook\b.*conta|Outra conta|todos os seus/);
-    // Small columns, so the two cards sit side by side on the panel's text column in the setup too.
-    expect(own.parentElement?.className).toBe("grid-options grid-options--sm");
-    // Who it replies to is the foot's, once, either way.
-    expect(within(dialog).getAllByRole("switch", { name: "Atende outras pessoas" })).toHaveLength(1);
-    // One just for Ada: its title alone; then the sign-in, which asks for no address: Claude's own page does.
-    const one = within(dialog).getByRole("button", { name: "Uma conta só para a Ada" });
-    expect(one.textContent).toBe("Uma conta só para a Ada");
-    await click(one);
     const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
-    expect(within(panel).getByRole("button", { name: "Entrar com Claude" })).toBeTruthy();
-    expect(within(dialog).getAllByRole("switch", { name: "Atende outras pessoas" })).toHaveLength(1);
-    expect(panel.querySelector("input")).toBeNull();
-    expect(within(panel).queryByRole("textbox")).toBeNull();
-    expect(shownText(panel)).not.toMatch(/Qual conta|Email da conta|opcional/);
+    // No choice between sharing the AI and keeping it for Ada (ADR 0059, amended 2026-12-15): straight to the sign-in.
+    expect(panel.querySelector(".grid-options")).toBeNull();
+    expect(shownText(panel)).not.toMatch(/dividem|Uma conta só para|Outra conta/);
+    // What the account's row will say, before signing in: everyone uses it, and where that changes.
+    expect(shownText(panel)).toContain("Todos do workspace podem usar uma conta nova. Dá para mudar em “Quem usa”.");
+    machines?.endLogin("login_1", {
+      state: "done",
+      account: account({ id: "acct_1", label: "Claude", plan: "max", provider: null, keyHint: null, shared: true }),
+    });
     await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com Claude" })));
-    await settle(6);
+    await settle(8);
     expect(calls(state, "machines.beginAccountLogin").map((c) => c.args)).toEqual([
       [ORG_ID, "machine_1", "claude_code"],
     ]);
-    await click(own);
-    await settle(4);
-    expect(calls(state, "agents.setBrain")[0]?.args).toEqual([ORG_ID, ADA_ID, { brain: "claude_code", account: null }]);
-    expect(dialog.textContent).toContain("Ada agora pensa com a conta que os seus agentes dividem.");
+    // Ada thinks with the account just signed in, by its name: never `account: null`.
+    expect(calls(state, "agents.setBrain").map((c) => c.args)).toEqual([
+      [ORG_ID, ADA_ID, { brain: "claude_code", account: "acct_1" }],
+    ]);
   });
 
-  test("all of them on a computer the person connected: the account their agents share, or one just for them, signed in for each", async () => {
+  test("all of them on a computer whose own Claude is signed in: the sign-in alike, no choice before it", async () => {
     const { dialog } = await connect({
       crew: true,
       brain: { ownSignIn: true },
@@ -854,28 +848,12 @@ describe("Conectar uma IA: one picker, plans first", () => {
     });
     await pickPlan(dialog, "Claude");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
-    // Never one agent's name while the panel is for all of them.
-    expect(within(panel).queryByRole("button", { name: /^Uma conta só para (a|o) / })).toBeNull();
-    await click(within(panel).getByRole("button", { name: "Uma conta só para eles" }));
-    // Then one at a time, the first one's turn said above the faces, its sign-in the dialog's own action.
+    expect(panel.querySelector(".grid-options")).toBeNull();
     expect(shownText(panel)).toContain("Entre no Claude para a Ada");
     expect(within(dialog).getByRole("button", { name: "Entrar no Claude" })).toBeTruthy();
   });
 
-  test("a computer the person connected whose Claude isn't signed in: no account to share, only the sign-in", async () => {
-    // The computer says its own sign-ins (`own`); with none for Claude Code, the first card would name no account.
-    const { dialog, choose } = await connect({ brain: { ownSignIn: true } });
-    const panel = () => within(dialog).getByRole("region", { name: /^Seu plano do/ });
-    expect(within(dialog).queryByRole("button", { name: /^A conta que os seus agentes dividem/ })).toBeNull();
-    expect(within(panel()).getByRole("button", { name: "Entrar com Claude" })).toBeTruthy();
-    expect(within(panel()).getAllByRole("switch", { name: "Atende outras pessoas" })).toHaveLength(1);
-    // ChatGPT's alike: none reported for Codex, so only its sign-in.
-    await choose("ChatGPT");
-    expect(within(panel()).queryByRole("button", { name: "A conta que os seus agentes dividem" })).toBeNull();
-    expect(within(panel()).getByRole("button", { name: "Entrar com ChatGPT" })).toBeTruthy();
-  });
-
-  test("ChatGPT's own sign-in to share once the computer reports it (the usage it read with it)", async () => {
+  test("ChatGPT on a computer whose own ChatGPT is signed in: the same one way", async () => {
     const usage = { windows: [], source: "probe" as const, at: "2026-10-30T12:00:00.000Z" };
     const { dialog, choose } = await connect({
       brain: { ownSignIn: true },
@@ -883,8 +861,9 @@ describe("Conectar uma IA: one picker, plans first", () => {
     });
     await choose("ChatGPT");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
-    expect(within(panel).getByRole("button", { name: "A conta que os seus agentes dividem" })).toBeTruthy();
-    expect(within(panel).getByRole("button", { name: "Uma conta só para a Ada" })).toBeTruthy();
+    expect(panel.querySelector(".grid-options")).toBeNull();
+    expect(within(panel).getByRole("button", { name: "Entrar com ChatGPT" })).toBeTruthy();
+    expect(within(panel).getAllByRole("switch", { name: "Atende outras pessoas" })).toHaveLength(1);
   });
 
   test("a plan its computer can't take: its logo dims, and its panel says why, with the key one click away", async () => {
@@ -1558,20 +1537,38 @@ describe("Atende outras pessoas, in the plan's panel", () => {
     expect(screen().getAllByRole("dialog")).toHaveLength(1);
   });
 
-  test("an agent already on the plan's brain shows its own, and the account their agents share keeps it", async () => {
+  test("an agent already on the plan's brain shows its own, and an account already connected keeps it", async () => {
     const { state, dialog } = await connect({
-      brain: { ownSignIn: true },
+      brain: {
+        ownSignIn: true,
+        accounts: [
+          account({
+            id: "acct_1",
+            label: "Claude",
+            plan: "max",
+            provider: null,
+            keyHint: null,
+            shared: true,
+            usedBy: [],
+          }),
+        ],
+      },
       computers: [{ ...MAC, own: { claude_code: { plan: "max" } } }],
       ada: { brain: { kind: "claude_code", model: "Sonnet" }, audience: { mode: "everyone", userIds: [] } },
     });
     const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
     expect(replies(panel).getAttribute("aria-checked")).toBe("true");
-    await click(within(panel).getByRole("button", { name: /^A conta que os seus agentes dividem/ }));
+    // Two accounts to choose from, never whom one is for: the one already there, and another.
+    expect([...panel.querySelectorAll(".grid-options .ac-option__title")].map((e) => e.textContent)).toEqual([
+      "Usar Claude · Max",
+      "Outra conta",
+    ]);
+    await click(within(panel).getByRole("button", { name: "Usar Claude · Max" }));
     await settle(4);
     expect(calls(state, "agents.setBrain")[0]?.args).toEqual([
       ORG_ID,
       ADA_ID,
-      { brain: "claude_code", account: null, onlyOwner: false },
+      { brain: "claude_code", account: "acct_1", onlyOwner: false },
     ]);
   });
 

@@ -50,6 +50,7 @@ import {
   groupUsageAccounts,
   loginsText,
   noWindowsText,
+  ownSignInPlace,
   planMeterText,
   servesTerms,
   servesText,
@@ -232,7 +233,11 @@ function AccountRow({
   const who = (account.mine && account.email && breakableEmail(account.email)) || accountOwner(t, account);
   // Deduplicated: a computer named like its login would otherwise repeat (and collide as a key).
   const facts = [
-    ...new Set([who, computer, servesText(t, account), loginsText(t, account)].filter((f): f is string => Boolean(f))),
+    ...new Set(
+      [who, ownSignInPlace(t, account), computer, servesText(t, account), loginsText(t, account)].filter(
+        (f): f is string => Boolean(f),
+      ),
+    ),
   ];
   const owner = facts.length > 0;
   const chips = Boolean(account.plan) || Boolean(account.signedOut) || Boolean(account.unverified);

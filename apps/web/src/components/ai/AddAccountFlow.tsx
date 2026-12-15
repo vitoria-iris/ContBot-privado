@@ -179,6 +179,10 @@ export function AddAccount(props: AddAccountProps) {
       </div>
     );
   const again = reuse && chosen === "again" ? { again: reuse.id, email: reuse.email } : {};
+  // A new account serves everyone in the workspace until its owner says otherwise (`machine_accounts.serves`, ADR 0059
+  // §3): said before signing in. One signed in again keeps whom it serves.
+  const isNew =
+    chosen === "new" && !props.again && !props.email && !props.quiet && !fanOut?.some((target) => target.again);
   return (
     <>
       {reuse && chosen === "again" && pick === undefined && (
@@ -198,6 +202,11 @@ export function AddAccount(props: AddAccountProps) {
         }}
         onRetry={() => setAttempt((n) => n + 1)}
       />
+      {isNew && (
+        <SettingNote icon="audienceEveryone">
+          {t("connectAi.reach", { control: t("usageViews.serves.label") })}
+        </SettingNote>
+      )}
     </>
   );
 }

@@ -153,8 +153,8 @@ describe("Quem pensa (its dialog)", () => {
     api.agents.brain = async () => fakeAgentBrain(ADA_ID, { brain: "claude_code", effectiveModel: "sonnet" });
     await open(state, api);
     const d = await brainDialog();
-    // The computer's own sign-in, by the name the Connect cards give it: nothing about where it runs.
-    expect(inUse(d)).toMatchObject({ title: "A conta que os seus agentes dividem", mark: "claude", lines: [] });
+    // The computer's own sign-in, by its name, and that it is this computer's.
+    expect(inUse(d)).toMatchObject({ title: "Claude", mark: "claude", lines: ["Conta deste computador"] });
     expect(shownText(d)).not.toContain("MacBook");
     await toScreen(d, "Trocar de conta");
     expect(brainRows(d).flatMap((r) => r.lines)).not.toContain("Vai para o MacBook");
@@ -340,7 +340,7 @@ describe("Quem pensa (its dialog)", () => {
       api.agents.brain = async () => ({ ...base, options, machines: [{ ...computer, options }] });
       await open(state, api);
       const d = await brainDialog();
-      expect(inUse(d)?.title).toBe("A conta que os seus agentes dividem");
+      expect(inUse(d)?.title).toBe(kind === "codex" ? "ChatGPT" : "Claude");
       return shownText(d);
     };
     // Why it can't think there and what to do, never only that no computer has it.

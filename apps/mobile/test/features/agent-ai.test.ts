@@ -251,7 +251,7 @@ describe("the agent's AI", () => {
     expect(screen).toContain("owner={view.canUsePlans ? undefined : ownerFirst}");
     expect(screen).not.toContain("PlanRepliesOf");
     // On a plan's page: under its steps or the account cards, and on the page that says it's done.
-    expect(connect).toContain("{steps || ownable ? repliesRow : null}");
+    expect(connect).toContain("{steps ? repliesRow : null}");
     expect(connect).toContain("<View style={styles.doneReplies}>{repliesRow}</View>");
     // Both say the plan of what the agent thinks with, the computer's own sign-in's included (`signInPlan`).
     expect(screen).toContain("plan={signInPlan(view, row, kind)}");
@@ -283,8 +283,10 @@ describe("the agent's AI", () => {
     expect(t("connectAi.otherAccount.claude_code", { email: "walt@gmail.com", account: "walt@acme.com" })).toBe(
       "O Claude entrou como walt@gmail.com, não como walt@acme.com. Saia na página do Claude e tente de novo.",
     );
-    expect(t("connectAi.own.one", { context: "female", name: "Ada" })).toBe("Uma conta só para a Ada");
-    expect(t("connectAi.own.shared")).toBe("A conta que os seus agentes dividem");
+    // One way to connect: no choice between sharing the AI and keeping it for one agent (ADR 0059, 2026-12-15).
+    const steps = await Bun.file(new URL("../../src/features/ai/ConnectAiSteps.tsx", import.meta.url).pathname).text();
+    expect(steps).not.toMatch(/own\.(shared|one|each)/);
+    expect(flow).toContain('t("connectAi.reach", { control: t("usageViews.serves.label") })');
   });
 
   test("a Gemini sign-in the computer can't share with every agent says so and what to use instead, no Tentar de novo", async () => {
@@ -829,7 +831,7 @@ describe("the agent's AI", () => {
       "A Ada agora usa a conta Trabalho.",
     );
     expect(accountSaved(t, "pt-BR", "Ada", null, accountInput(opus, null), { ...opus, account: null })).toBe(
-      "Ada agora pensa com a conta que os seus agentes dividem.",
+      "Ada agora pensa com Claude.",
     );
     const screen = await Bun.file(new URL("../../src/features/ai/AgentAiScreen.tsx", import.meta.url).pathname).text();
     expect(screen).toContain(

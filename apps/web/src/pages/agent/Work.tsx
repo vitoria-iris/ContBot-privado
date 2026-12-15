@@ -200,12 +200,12 @@ export function WorkCard({
       ? null
       : view?.account
         ? (planAccounts.find((a) => a.id === view.account)?.label ?? null)
-        : ownSignInName(
-            t,
-            view?.ownSignIn === true && view.canUsePlans,
-            computerNameOf(t, org.name, view?.computer?.name ?? "", isPersonal(org)),
-            kind === "model" ? undefined : kind,
-          );
+        : view?.ownSignIn === true && view.canUsePlans && kind !== "opencode"
+          ? t("brain.picker.ownSignIn")
+          : ownSignInName(t, false, computerNameOf(t, org.name, view?.computer?.name ?? "", isPersonal(org)), {
+              kind: kind === "model" ? "claude_code" : kind,
+              plan: null,
+            });
   // Near or at its plan's limit: said where the account is.
   const usage =
     !view || kind === "model"
