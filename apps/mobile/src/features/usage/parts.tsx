@@ -252,7 +252,11 @@ export function AccountHead({ account, extra }: { account: PlanAccountInfo; extr
             {accountName(t, account)}
           </Text>
           {account.plan ? <Tag text={planName(account.plan)} color={c.muted} /> : null}
-          {account.signedOut ? <Tag text={t("usageViews.signedOut")} color={c.warn} /> : null}
+          {account.unverified ? (
+            <Tag text={t("usageViews.unverified")} color={c.muted} />
+          ) : account.signedOut ? (
+            <Tag text={t("usageViews.signedOut")} color={c.warn} />
+          ) : null}
         </View>
       </View>
       <Text variant="small" tone="muted">

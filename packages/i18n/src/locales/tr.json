@@ -1644,10 +1644,13 @@
       "noAgent": "Henüz ajan yok",
       "ownOn": "{{computer}} üzerinde oturum açık · oradaki ajanlar bununla düşünür",
       "signedOut": "Oturum kapandı. Ajanlarınızın kullanabilmesi için yeniden giriş yapın.",
+      "signedOutWhy": "Reddedildi ({{when}}): {{reason}}. Ajanlarınızın bu hesabı kullanabilmesi için yeniden giriş yapın.",
+      "refusedReason": "sağlayıcı girişi reddetti",
+      "refusedReasonHttp": "sağlayıcı girişi reddetti (HTTP {{status}})",
       "signedOutFor_one": "{{agents}} oturumu kapalı.",
       "signedOutFor_other": "{{agents}} oturumu kapalı.",
       "keyRefused": "Anahtar reddedildi: yenisiyle değiştirin.",
-      "statusUnknown": "Bilgisayar bu sefer girişi doğrulayamadı. Kendiliğinden yeniden kontrol edecek.",
+      "statusUnknown": "Doğrulanmadı: bilgisayar bu sefer girişi doğrulayamadı. Kendiliğinden yeniden kontrol edecek.",
       "identityUnknown": "hesap belirlenemedi",
       "rename": "Yeniden adlandır",
       "signInAgain": "Yeniden giriş yap",
@@ -21567,6 +21570,7 @@
   },
   "usageViews": {
     "signedOut": "Oturum kapatıldı",
+    "unverified": "Doğrulanmadı",
     "whose": "{{name}} hesabı",
     "cache": {
       "title": "İstem önbelleği",

@@ -76,6 +76,11 @@ export interface PlanAccountInfo {
   /** Its owner's eyes only. */
   email: string | null;
   signedOut: boolean;
+  /**
+   * Its computer couldn't confirm the sign-in at its last look (`statusUnknown`): the status kept is the one before,
+   * so the screens say "Não verificado" rather than what it last was (docs/adr/doug-0175-ai-accounts-without-api-keys.md).
+   */
+  unverified: boolean;
   /** Who it thinks for (ADR 0059 §3); null for the computer's own sign-in, which thinks for its pairer's agents. */
   serves: PlanServes | null;
   /**
@@ -425,6 +430,7 @@ function accountOf(ctx: Context, key: string, viewerId: string | null): FoundAcc
         mine: viewerId !== null && machine.pairer === viewerId,
         email: null,
         signedOut: kind === "claude_code" && machine.claudeOut,
+        unverified: false,
         serves: null,
         seat: null,
       },
@@ -449,6 +455,7 @@ function accountOf(ctx: Context, key: string, viewerId: string | null): FoundAcc
       mine,
       email: mine ? row.email : null,
       signedOut: row.status === "signed_out",
+      unverified: row.statusUnknown,
       serves: servesOf(row.serves),
       seat:
         row.email && !row.provider

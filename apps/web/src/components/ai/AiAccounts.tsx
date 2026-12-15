@@ -6,6 +6,7 @@ import {
   identityUnknown,
   offersSignInAgain,
   type PlanAccount,
+  signedOutWhy,
   stuckAtLimit,
   unusedCopies,
 } from "@dougbot/client/lib/ai-accounts";
@@ -35,7 +36,7 @@ type Open = { type: "rename" | "again" | "remove" | "all" | "agents"; account: P
 
 /** The viewer's own account's notes and actions, by one of its logins; nothing for an account that isn't theirs. */
 export function AccountActions({ machineId, accountId }: { machineId: string; accountId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
   const qc = useQueryClient();
@@ -110,7 +111,7 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
             ? t("aiAccounts.page.signedOutFor", { count: outFor.length, agents: names(outFor) })
             : plan
               ? t("aiAccounts.page.keyRefused")
-              : t("aiAccounts.page.signedOut")}
+              : ((signedOut[0] && signedOutWhy(t, i18n.language, signedOut[0])) ?? t("aiAccounts.page.signedOut"))}
         </SettingNote>
       )}
       {signedOut.length === 0 && unknown.length > 0 && (
