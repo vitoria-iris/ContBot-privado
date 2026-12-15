@@ -22,6 +22,7 @@ import {
   WORKSPACE_MODES,
 } from "@dougbot/engine";
 import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@dougbot/providers";
+import { MASCOT_SHAPES } from "@dougbot/tokens/look";
 import { z } from "@hono/zod-openapi";
 
 /** Provenance and 3-way sync status for an agent or skill installed from the Marketplace (ADR doug-0114). */
@@ -497,7 +498,7 @@ export const PhotoMoods = z
 export const AgentAppearance = z
   .object({
     mascot: z
-      .enum(["arco-iris", "nuvem", "gota", "triangulo", "hexagono", "quadrado", "pentagono"])
+      .enum(MASCOT_SHAPES)
       .optional()
       .openapi({ description: "ContBot's felt mascot: its form (design/mascotes)." }),
     mascotColor: z

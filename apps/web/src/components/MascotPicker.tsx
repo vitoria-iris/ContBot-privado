@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
- * ContBot's mascot picker (design/contbot.pen): the seven felt forms, the design system's nine colors and a custom
+ * ContBot's mascot picker (design/contbot.pen): the felt forms, the design system's nine colors and a custom
  * hex, with the mascot drawn live as it changes. It edits the look's `mascot` and `mascotColor`; the agent's page saves
  * them with the rest of its look, and every place the agent shows follows (they all draw its look).
  */

@@ -77,10 +77,21 @@ export const AGENT_MATERIALS = ["vidro", "pelucia", "chapado"] as const;
 export type AgentMaterial = (typeof AGENT_MATERIALS)[number];
 
 /**
- * ContBot's felt mascots (design/mascotes): each agent is one of seven forms, in a color of its own. The forms' default
+ * ContBot's felt mascots (design/mascotes): each agent is one of ten forms, in a color of its own. The forms' default
  * felt is the design's (`cb-m-*`); the rainbow's default is its body's, its three arcs keep their colors.
  */
-export const MASCOT_SHAPES = ["arco-iris", "nuvem", "gota", "triangulo", "hexagono", "quadrado", "pentagono"] as const;
+export const MASCOT_SHAPES = [
+  "arco-iris",
+  "nuvem",
+  "gota",
+  "triangulo",
+  "hexagono",
+  "quadrado",
+  "pentagono",
+  "circulo",
+  "losango",
+  "estrela",
+] as const;
 export type MascotShape = (typeof MASCOT_SHAPES)[number];
 export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
   "arco-iris": "#8c8dee",
@@ -90,6 +101,9 @@ export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
   hexagono: "#0ca49c",
   quadrado: "#2d7ae6",
   pentagono: "#3d4c5c",
+  circulo: "#ff7a3d",
+  losango: "#22c55e",
+  estrela: "#0ea5e9",
 };
 /** The forms' names as people read them (the picker's labels). */
 export const MASCOT_NAMES: Record<MascotShape, string> = {
@@ -100,6 +114,9 @@ export const MASCOT_NAMES: Record<MascotShape, string> = {
   hexagono: "Hexágono",
   quadrado: "Quadrado",
   pentagono: "Pentágono",
+  circulo: "Círculo",
+  losango: "Losango",
+  estrela: "Estrela",
 };
 /** The rainbow's arcs, outside in (`arco-iris-textura-1..3`); its body (`-textura-4`) is the agent's color. */
 export const RAINBOW_ARCS = ["#fc6e58", "#fec335", "#47ccb0"] as const;
@@ -119,13 +136,26 @@ export const MASCOT_PALETTE = [
 export const isMascotShape = (v: unknown): v is MascotShape =>
   typeof v === "string" && (MASCOT_SHAPES as readonly string[]).includes(v);
 
+/**
+ * The forms given to an agent nobody picked one for. Kept to these six: the pick is a hash over the list's length, so a
+ * longer list would change the face of agents that already have one, and the boot step that saves it
+ * (`packages/db/src/client.ts`) picks from the same six. Newer forms are only picked by a person or by "Sortear".
+ */
+const DEFAULT_MASCOT_SHAPES = [
+  "nuvem",
+  "gota",
+  "triangulo",
+  "hexagono",
+  "quadrado",
+  "pentagono",
+] as const satisfies readonly MascotShape[];
+
 /** The form an agent gets before one is saved: the rainbow for the right hand, else one picked from its id or name. */
 export function defaultMascotShape(seed: string, rightHand = false): MascotShape {
   if (rightHand) return "arco-iris";
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-  const others = MASCOT_SHAPES.slice(1);
-  return others[Math.abs(h) % others.length] as MascotShape;
+  return DEFAULT_MASCOT_SHAPES[Math.abs(h) % DEFAULT_MASCOT_SHAPES.length] as MascotShape;
 }
 
 /** An agent's mascot: its saved form and color, or the defaults (`seed`: its id, else its name). */
