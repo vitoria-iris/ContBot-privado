@@ -125,7 +125,7 @@ describe("native phone calls UI (docs/adr/doug-0035-phone-calls.md)", () => {
     await settle(6);
 
     const region = screen().getByRole("region", { name: "Ligações por telefone" });
-    expect(region.textContent).toContain("Pronto para ligar com a linha integrada do ContBot.");
+    expect(region.textContent).toContain("Pronto para ligar com a linha integrada do ContoBot.");
     expect(region.textContent).toContain("Ligar com o seu número");
 
     const numInput = within(region).getByLabelText("Seu número") as HTMLInputElement;
@@ -151,7 +151,7 @@ describe("native phone calls UI (docs/adr/doug-0035-phone-calls.md)", () => {
     const verifiedRegion = screen().getByRole("region", { name: "Ligações por telefone" });
     expect(verifiedRegion.textContent).toContain("Verificado");
     expect(verifiedRegion.textContent).toContain(
-      "Ligações para números do Brasil (+55) saem pelo número do ContBot porque as operadoras bloqueiam número externo.",
+      "Ligações para números do Brasil (+55) saem pelo número do ContoBot porque as operadoras bloqueiam número externo.",
     );
     const toggle = within(verifiedRegion).getByRole("switch", { name: "Mostrar meu número nas ligações" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");

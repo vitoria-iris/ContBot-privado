@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { BUILD_STEPS, buildPercent, compatibleMain } from "../../electron/main/github-update";
 import { APP_ID, SERVER_FOLDER } from "../../electron/main/paths";
 import { buildNumber, contbotVersion, readableVersion, versionParts } from "../../electron/shared/contbot-version";
@@ -12,7 +11,7 @@ test("only a main with ContBot identity, storage and publishing disabled can rep
   const paths = read("electron/main/paths.ts");
   expect(compatibleMain(config, paths)).toBe(true);
   expect(compatibleMain(config.replace(APP_ID, "app.dougbot.desktop"), paths)).toBe(false);
-  expect(compatibleMain(config.replace(`productName: ${BRAND_NAME}`, "productName: DougBot"), paths)).toBe(false);
+  expect(compatibleMain(config.replace("productName: ContBot", "productName: DougBot"), paths)).toBe(false);
   expect(compatibleMain(config.replace("publish: null", "publish: github"), paths)).toBe(false);
   expect(
     compatibleMain(config, paths.replace(`SERVER_FOLDER = "${SERVER_FOLDER}"`, 'SERVER_FOLDER = ".agentes"')),

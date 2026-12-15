@@ -169,7 +169,7 @@ describe("a link to a server", () => {
       button: "connect",
       leave: null,
     });
-    expect(linkView(link(), ok(BOX), "https://dougbot.app")).toMatchObject({ kind: "ask", leave: "ContBot" });
+    expect(linkView(link(), ok(BOX), "https://dougbot.app")).toMatchObject({ kind: "ask", leave: "ContoBot" });
     expect(linkView(link(), ok(BOX), BOX)).toEqual({ kind: "front", server: BOX });
   });
 
@@ -191,7 +191,7 @@ describe("a link to a server", () => {
       question: "questionClaim",
       button: "continue",
       page: `/owner#claim=${CLAIM}`,
-      leave: "ContBot",
+      leave: "ContoBot",
     });
     expect(linkView(link({ claim: CLAIM }), ok(BOX), null)).toMatchObject({ kind: "ask", question: "question" });
     // A server waiting for its owner, without the claim: the installer's link is needed.
@@ -234,7 +234,7 @@ describe("the menu bar and the labels Rust shows", () => {
         // Another server's new notifications (ADR 0154): Rust fills the count in.
         expect(labels.workspaceNewsMany).toContain("{count}");
         expect(labels.workspaceNewsOne).not.toContain("{count}");
-        expect(labels.serversCloud).toBe("ContBot");
+        expect(labels.serversCloud).toBe("ContoBot");
       }
     }
   });

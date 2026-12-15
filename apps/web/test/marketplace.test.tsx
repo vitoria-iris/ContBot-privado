@@ -107,7 +107,7 @@ const PILOT: MarketplaceOperationView = {
   description: "Planeja, publica, mede e cuida do caixa.",
   category: "operations",
   tags: ["operação"],
-  authorName: "ContBot",
+  authorName: "ContoBot",
   connectors: ["instagram"],
   members: [
     {
@@ -766,7 +766,7 @@ describe("provenance and safe 3-way updates", () => {
       listingId: null,
       source: "builtin",
       sourceName: "Ops Mentor",
-      authorName: "ContBot",
+      authorName: "ContoBot",
       visibility: "curated",
       installedVersion: 1,
       latestVersion: 2,
@@ -1047,7 +1047,7 @@ describe("the Doug team's highlight", () => {
     const state = personal();
     state.dougUnavailable = { cause: "relay_refused", retrying: true };
     await open({ state });
-    const status = within(screen().getByRole("region", { name: /Time ContBot|ContBot team/ })).getByRole("status");
+    const status = within(screen().getByRole("region", { name: /Time ContoBot|ContoBot team/ })).getByRole("status");
     expect(status.textContent).toMatch(
       /O acesso ao time foi negado para este servidor. Ele continua tentando.|This server was denied access to the team. It keeps trying./,
     );
@@ -1059,7 +1059,7 @@ describe("the Doug team's highlight", () => {
     state.dougUnavailable = { cause: "relay_unreachable", retrying: false };
     await open({ state });
     noCard("MARK");
-    const region = within(screen().getByRole("region", { name: /Time ContBot|ContBot team/ }));
+    const region = within(screen().getByRole("region", { name: /Time ContoBot|ContoBot team/ }));
     expect(region.getByRole("status")).toBeTruthy();
     const before = calls(state, "agents.dougTemplate").length;
     await press(region, /Tentar de novo|Try again/);

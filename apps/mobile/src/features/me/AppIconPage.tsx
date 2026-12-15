@@ -14,8 +14,8 @@ import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { svgDoBot } from "@/brand/bots";
-import { ICON_HEX, ICON_LOOKS, iconSvg } from "@/brand/doug-icons.js";
+
+import { ICON_HEX, iconSvg } from "@/brand/doug-icons.js";
 import DougBot from "@/brand/dougbot-avatar.js";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, Icon, Text, useTheme, useToast } from "@/ui";
 import { useColors } from "../shared/hooks";
@@ -59,21 +59,8 @@ export function useAppIconName(icon: PhoneIcon) {
   return typeof icon === "string" ? t(appIconNameKey(icon)) : t("appIcon.yours");
 }
 
-/** The Doug's head with a face, as the picker's choice shows it: black with white eyes, like the shipped icon's. */
 function Face({ face, size }: { face: MadeIcon["face"]; size: number }) {
-  const xml = useMemo(
-    () =>
-      svgDoBot({
-        bot: "doug",
-        tamanho: size,
-        peca: false,
-        material: "preto",
-        brilho: false,
-        olhar: ICON_LOOKS[face],
-        id: `face${face}`,
-      }),
-    [face, size],
-  );
+  const xml = useMemo(() => iconSvg({ face }), [face]);
   return <SvgXml xml={xml} width={size} height={size} />;
 }
 

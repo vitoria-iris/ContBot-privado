@@ -1,9 +1,5 @@
 // The source of packages/ui/src/motion/doug-face-art.gen.ts (scripts/doug-face-art.ts writes it; a test compares).
 import { iconParts } from "../../../apps/mobile/src/brand/doug-icons.js";
-import DougBot from "../src/brand/dougbot-avatar.js";
-
-const LOGO = { ground: "day", color: "green", face: "normal", pose: "peek" } as const;
-
 /** Every inner id of a drawing prefixed, so two drawings on one page never share a gradient or a filter. */
 export function prefixIds(svg: string, prefix: string): string {
   return svg.replace(/(id="|url\(#)([A-Za-z][\w-]*)/g, (_, lead: string, id: string) => `${lead}${prefix}${id}`);
@@ -13,21 +9,12 @@ const one = (svg: string) => svg.replace(/\n/g, "");
 
 /** The four drawings the generated file holds. */
 export function dougFaceArtValues() {
-  const parts = iconParts(LOGO);
-  const head = (dark: boolean) =>
-    DougBot.avatar({
-      bot: "doug",
-      peca: false,
-      brilho: false,
-      olhar: "sem-olhos",
-      id: dark ? "dfd" : "dfl",
-      ...(dark ? {} : { material: "preto" as const }),
-    }).replace(/ role="img" aria-label="[^"]*"><title>[^<]*<\/title>/, ">");
+  const parts = iconParts();
   return {
     logoGround: one(prefixIds(parts.ground, "dfg")),
     logoFigure: one(prefixIds(parts.figure, "dff")),
-    headLight: one(head(false)),
-    headDark: one(head(true)),
+    headLight: one(parts.figure),
+    headDark: one(parts.figure),
   };
 }
 

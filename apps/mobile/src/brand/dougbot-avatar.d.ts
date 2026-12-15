@@ -63,6 +63,7 @@ export interface DougBotFicha {
 }
 
 export interface DougBotApi {
+  olhosDoDoug(look: DougBotOlhar, color: string): string;
   avatar(opcoes?: DougBotOpcoes): string;
   montar(onde?: ParentNode): void;
   ficha(opcoes: DougBotOpcoes): DougBotFicha & DougBotOpcoes;

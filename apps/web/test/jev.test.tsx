@@ -531,7 +531,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
 
   test("offered: seven free days first, its own key beside it", async () => {
     await open({ jev: { ...OFF, trialOffered: true } });
-    expect(card().textContent).toContain("Use o Jev do ContBot grátis por 7 dias");
+    expect(card().textContent).toContain("Use o Jev do ContoBot grátis por 7 dias");
     const buttons = within(card())
       .getAllByRole("button")
       .map((b) => b.textContent)
@@ -542,7 +542,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
   test("in use: its account and the days left, then its own key or stop", async () => {
     const { state } = await open({ jev: onTrial(3.5) });
     expect(card().querySelector(".ac-chip")?.textContent).toBe("Ligado");
-    expect(card().textContent).toContain("Jev do ContBot, semana de cortesia");
+    expect(card().textContent).toContain("Jev do ContoBot, semana de cortesia");
     expect(card().textContent).toContain("Conta dono@exemplo.com · Faltam 4 dias");
     expect(card().textContent).toContain("Quando a semana acabar, o Jev desliga aqui até você conectar sua chave.");
     await click(within(card()).getByRole("button", { name: "Parar de usar" }), 6);
@@ -564,7 +564,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
     } catch {}
     await open({ jev: onTrial(2.5) });
     const banner = () => screen().queryByRole("region", { name: "Jev de cortesia" });
-    expect(banner()?.textContent).toContain("Faltam 3 dias do Jev do ContBot");
+    expect(banner()?.textContent).toContain("Faltam 3 dias do Jev do ContoBot");
     expect(
       within(banner() as HTMLElement)
         .getByRole("link", { name: "Conectar o Jev" })
@@ -591,9 +591,9 @@ describe("DougBot's consent page for the courtesy week", () => {
   test("names the server that asked, what it costs and what passes through DougBot", async () => {
     await page({ jevCourtesy: { trial: null, days: 7 } });
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Usar o Jev do ContBot por 7 dias");
+    expect(text).toContain("Usar o Jev do ContoBot por 7 dias");
     expect(text).toContain("Para o servidor em http://casa.local:3000");
-    expect(text).toContain("as mensagens que o Jev lê passam pelo ContBot");
+    expect(text).toContain("as mensagens que o Jev lê passam pelo ContoBot");
     expect(screen().getByRole("button", { name: "Começar os 7 dias" })).toBeTruthy();
   });
 

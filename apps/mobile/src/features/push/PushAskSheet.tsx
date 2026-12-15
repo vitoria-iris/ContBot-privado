@@ -4,17 +4,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { svgDoBot } from "@/brand/bots";
 import { pushPermission } from "@/lib/push";
 import { usePush } from "@/providers/push";
 import { Button, SheetScreen, Text, useToast } from "@/ui";
+import { DOUG_LOGO_XML } from "@/ui/DougLogo";
 import { AppIconPicture } from "../me/AppIconPage";
 import { APP_ICON_PICTURES, useAppIcon } from "../me/app-icon";
 import { useDirectory } from "../shared/hooks";
 import { useSurface } from "../shared/parts";
-
-/** The app's icon in the example notifications: the Doug, drawn by code like everywhere else (no bitmap in the UI). */
-const APP_ICON = svgDoBot({ bot: "doug", tamanho: 34, id: "push-ask-icon" });
 
 /** The examples, top to bottom: what someone gets most, fading a little as they stack. */
 const EXAMPLES = [
@@ -91,7 +88,7 @@ function Example({ title, body, time, opacity }: { title: string; body: string; 
     <View style={[styles.example, surface, { opacity }]}>
       {icon === "night" ? (
         <View style={styles.icon}>
-          <SvgXml xml={APP_ICON} width={34} height={34} />
+          <SvgXml xml={DOUG_LOGO_XML} width={34} height={34} />
         </View>
       ) : typeof icon === "string" ? (
         <Image source={APP_ICON_PICTURES[icon].light} style={styles.icon} />

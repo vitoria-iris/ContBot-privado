@@ -1,5 +1,6 @@
 import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@dougbot/client";
 import { howToUpdate, latestLabel } from "@dougbot/client/lib/server-outdated";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
 
 /**
@@ -31,7 +32,7 @@ export interface UpdateHeroWords {
 const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
   pt: {
     badge: "Nova versão",
-    title: (version) => (version ? `DougBot ${version} chegou` : "Nova versão do DougBot"),
+    title: (version) => (version ? `${BRAND_NAME} ${version} chegou` : `Nova versão do ${BRAND_NAME}`),
     subtitleDefault: "Seu servidor ainda não está nela. Atualize para receber as novidades.",
     subtitlePinned: "Seu servidor está preso numa versão anterior e não muda sozinho.",
     subtitleUpdating: "Atualizando seu servidor agora",
@@ -41,7 +42,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
     later: "Depois",
     whatsNew: "Novidades",
     hideNotes: "Ocultar",
-    changelogTitle: (version) => (version ? `DougBot ${version}` : "DougBot"),
+    changelogTitle: (version) => (version ? `${BRAND_NAME} ${version}` : BRAND_NAME),
     sectionNew: "Novo",
     sectionChanged: "Alterado",
     sectionFixed: "Corrigido",
@@ -50,7 +51,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
   },
   en: {
     badge: "New release",
-    title: (version) => (version ? `DougBot ${version} is here` : "New DougBot release"),
+    title: (version) => (version ? `${BRAND_NAME} ${version} is here` : `New ${BRAND_NAME} release`),
     subtitleDefault: "Your server doesn't run it yet. Update to get what's new.",
     subtitlePinned: "Your server is held on an earlier version and won't change by itself.",
     subtitleUpdating: "Updating your server now",
@@ -60,7 +61,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
     later: "Later",
     whatsNew: "What's new",
     hideNotes: "Hide",
-    changelogTitle: (version) => (version ? `DougBot ${version}` : "DougBot"),
+    changelogTitle: (version) => (version ? `${BRAND_NAME} ${version}` : BRAND_NAME),
     sectionNew: "New",
     sectionChanged: "Changed",
     sectionFixed: "Fixed",

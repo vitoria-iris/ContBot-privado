@@ -34,8 +34,8 @@ const click = async (name: string) => {
   await act(async () => fireEvent.click(screen().getByRole("button", { name })));
   await settle(4);
 };
-const PAYS = "A ContBot Wallet paga isto aqui";
-const OWN_USED = "A sua própria chave é a usada. Nada é cobrado da ContBot Wallet.";
+const PAYS = "A ContoBot Wallet paga isto aqui";
+const OWN_USED = "A sua própria chave é a usada. Nada é cobrado da ContoBot Wallet.";
 
 describe("GPT-Live", () => {
   test("no wallet: as it was, the key's steps", async () => {
@@ -47,8 +47,8 @@ describe("GPT-Live", () => {
 
   test("the wallet pays: said first with the price, the key behind Usar minha própria chave", async () => {
     await go("voice", {}, "wallet", "gpt-live");
-    expect(text()).toContain("A ContBot Wallet paga isto aqui: 72 créditos por minuto.");
-    const link = screen().getByRole("link", { name: "Abrir a ContBot Wallet" });
+    expect(text()).toContain("A ContoBot Wallet paga isto aqui: 72 créditos por minuto.");
+    const link = screen().getByRole("link", { name: "Abrir a ContoBot Wallet" });
     expect(link.getAttribute("href")).toBe(`/org/${ORG_ID}/wallet`);
     expect(screen().queryByRole("button", { name: "Colocar a chave" })).toBeNull();
     await click("Usar minha própria chave");
@@ -84,7 +84,7 @@ describe("Jev", () => {
 
   test("the wallet pays: said first, on, the key behind Usar minha própria chave", async () => {
     await go("keys", { jev: JEV_OFF }, "wallet", "jev");
-    expect(jev().textContent).toContain("A ContBot Wallet paga isto aqui.");
+    expect(jev().textContent).toContain("A ContoBot Wallet paga isto aqui.");
     expect(within(jev()).queryByRole("button", { name: "Configurar o Jev" })).toBeNull();
     await act(async () => fireEvent.click(within(jev()).getByRole("button", { name: "Usar minha própria chave" })));
     await settle(4);

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { brandTree } from "@dougbot/i18n/brand";
 import { LOCALES } from "@dougbot/i18n/locale";
 import appConfig from "../../app.config";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
@@ -393,12 +394,17 @@ describe("what the build carries", () => {
           : code === "pt-BR"
             ? featureKeysPtBR
             : (JSON.parse(read(`src/features/i18n/locales/${code}.json`)) as typeof featureKeysEn);
-      return tree.shortcuts;
+      // As the app shows them: under this instance's name.
+      return brandTree(tree.shortcuts);
     };
     const words = {
-      en: { control: "Dictate to DougBot", talk: "Talk to DougBot", siri: "Dictate to my agent in DougBot" },
-      "pt-BR": { control: "Ditar para DougBot", talk: "Falar com DougBot", siri: "Ditar para meu agente no DougBot" },
-      es: { control: "Dictar a DougBot", talk: "Hablar con DougBot", siri: "Dictar a mi agente en DougBot" },
+      en: { control: "Dictate to ContoBot", talk: "Talk to ContoBot", siri: "Dictate to my agent in ContoBot" },
+      "pt-BR": {
+        control: "Ditar para ContoBot",
+        talk: "Falar com ContoBot",
+        siri: "Ditar para meu agente no ContoBot",
+      },
+      es: { control: "Dictar a ContoBot", talk: "Hablar con ContoBot", siri: "Dictar a mi agente en ContoBot" },
     };
     const xc = catalog("targets/live-activity/DougTalk.xcstrings").strings["control.dictate"]?.localizations as Record<
       string,

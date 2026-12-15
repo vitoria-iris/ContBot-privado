@@ -26,7 +26,9 @@ import {
   LOGO_PAGE,
   MARK,
 } from "../../../packages/engine/src/email/layout";
+import { BRAND_NAME } from "../../../packages/i18n/src/brand";
 import DougBot from "../../../packages/ui/src/brand/dougbot-avatar.js";
+import { CONTBOT_MARK } from "../src/brand/doug-icons.js";
 
 const out = join(import.meta.dir, "..", "..", "web", "public", "email");
 const fonts = join(import.meta.dir, "..", "node_modules", "@expo-google-fonts", "manrope");
@@ -43,12 +45,11 @@ const png = (svg: string, width: number) =>
     .render()
     .asPng();
 
-/** A drawing's inside (viewBox 120), to place in a larger picture. */
-const inner = (svg: string) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
-
 // Every bot at twice its shown size, closed on its face as the app draws it under 60 px, no light on the floor
 // (a light ground, a row of names).
 for (const bot of EMAIL_BOTS) {
+  // The right hand's picture is the felt rainbow, kept as a file.
+  if (bot.bot === "doug") continue;
   const svg = DougBot.avatar({ ...bot, tamanho: 120, perto: true, brilho: false, id: "b" });
   writeFileSync(join(out, botFile(bot)), png(svg, BOT_SHOWN.scene * 2));
 }
@@ -60,19 +61,18 @@ for (const bot of EMAIL_BOTS) {
 function signature(color: string, tile?: string) {
   const { width: w, height: h, name: t } = LOGO;
   const doug = Math.round(t * 1.42);
-  const k = doug / 120;
+  const k = doug / 100;
   const x = doug + t * 0.36;
-  const face = inner(DougBot.avatar({ bot: "doug", tamanho: 120, perto: true, brilho: false, id: "d" }));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${
     tile ? `<rect width="${w}" height="${h}" rx="8" fill="${tile}"/>` : ""
-  }<g transform="translate(0 ${(h - doug) / 2}) scale(${k})">${face}</g><text x="${x}" y="${h / 2}" dominant-baseline="central" font-family="Manrope" font-size="${t}" letter-spacing="${-0.02 * t}" fill="${color}"><tspan font-weight="800">Doug</tspan><tspan font-weight="500">Bot</tspan></text></svg>`;
+  }<g transform="translate(0 ${(h - doug) / 2}) scale(${k}) translate(0 8)">${CONTBOT_MARK}</g><text x="${x}" y="${h / 2}" dominant-baseline="central" font-family="Manrope" font-size="${t}" letter-spacing="${-0.02 * t}" fill="${color}"><tspan font-weight="800">${BRAND_NAME}</tspan></text></svg>`;
 }
 writeFileSync(join(out, LOGO_INK), png(signature("#0A0A0A", LOGO_PAGE), LOGO.width * 2));
 writeFileSync(join(out, LOGO_BONE), png(signature("#EDEDED"), LOGO.width * 2));
 // A browser notification's picture: the Doug whole, as the app's icon.
 writeFileSync(
   join(out, MARK),
-  png(DougBot.avatar({ bot: "doug", tamanho: 120, perto: false, brilho: false, id: "m" }), 192),
+  png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`, 192),
 );
 
 console.log(`${EMAIL_BOTS.length} bots, the signature and the mark written into ${out}`);

@@ -116,7 +116,7 @@ test("the API's refusals read in the person's language", async () => {
   expect(stepFailedText(en, refuse("brand.tone_required"), "en")).toBe(
     "Pick a tone of voice or write it in your own words.",
   );
-  expect(stepFailedText(pt, new ApiError(409, "doug_team.made", "x"), "pt-BR")).toContain("Time Doug");
+  expect(stepFailedText(pt, new ApiError(409, "doug_team.made", "x"), "pt-BR")).toContain("Time ContoBot");
   expect(stepFailedText(pt, new ApiError(409, "onboarding.brand_pending", "x"), "pt-BR")).toContain("marca");
   // What isn't listed says only that it didn't save.
   expect(stepFailedText(pt, new Error("boom"), "pt-BR")).toBe(pt("mobile.onb.failed"));

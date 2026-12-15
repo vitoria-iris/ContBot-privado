@@ -1,11 +1,11 @@
 import { authErrorText } from "@dougbot/client/lib/errors";
 import { passwordState } from "@dougbot/client/lib/text";
-import { Button, Icon, Input, Locked } from "@dougbot/ui";
+import { Button, DougMark, Icon, Input, Locked } from "@dougbot/ui";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
-import { AgentAvatar } from "@/components/AgentAvatar";
+
 import { AuthShell } from "@/components/AuthLayout";
 import { PasswordHelp } from "@/pages/AuthPage";
 
@@ -15,7 +15,6 @@ export function ResetPasswordPage({ token }: { token?: string }) {
   const auth = useAuth();
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
-  const [focus, setFocus] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -39,13 +38,12 @@ export function ResetPasswordPage({ token }: { token?: string }) {
     : done
       ? [t("auth.reset.done"), t("auth.reset.doneLead")]
       : [t("auth.reset.title")];
-  const expression = done ? "happy" : focus && !show ? "closed" : undefined;
 
   return (
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask">
-          <AgentAvatar name="DougBot" size="lg" state={pending ? "writing" : undefined} expression={expression} />
+          <DougMark size={48} />
           <div className="auth__bubble" key={`${expired}-${done}`} aria-live="polite">
             <h1 className="auth__title">{title}</h1>
             {lead && <p className="auth__lead">{lead}</p>}
@@ -68,8 +66,6 @@ export function ResetPasswordPage({ token }: { token?: string }) {
                       autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      onFocus={() => setFocus(true)}
-                      onBlur={() => setFocus(false)}
                       autoFocus
                     />
                     <Button

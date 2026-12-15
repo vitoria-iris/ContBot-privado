@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 // The command line's logo lives in the MIT setup package, which can't import the drawer: it keeps a copy.
 import { LOGO_MARK } from "../../setup/src/term";
-import { DOUG_OUTLINE_PATH } from "../src/brand/doug-outline";
+import DougBot from "../src/brand/dougbot-avatar.js";
 
 /** The head's path (M, C, H, V, absolute, on the drawer's 120 frame) as a polygon, its curves in short steps. */
 function outline(path: string): [number, number][] {
@@ -38,7 +38,7 @@ function outline(path: string): [number, number][] {
 }
 
 test("the command line's logo is the Doug's head: the drawer's path and eyes on a 12×12 grid", () => {
-  const pts = outline(DOUG_OUTLINE_PATH);
+  const pts = outline(DougBot.CABECA);
   const inside = (px: number, py: number) => {
     let r = false;
     for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {

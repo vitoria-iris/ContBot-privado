@@ -26,6 +26,7 @@ import { linePlace, taskWaitWords, todayStart } from "@dougbot/client/lib/task-m
 import {
   Button,
   cx,
+  DougLogoImage,
   GroupHeading,
   Icon,
   Menu,
@@ -65,7 +66,17 @@ const SECTIONS: AgoraSection[] = ["you", "working", "waiting"];
  * `below`: its list opens under it (the Mac app's title bar, a phone's drawer), else on its right, clear of the
  * sidebar's agents. `size`: the title bar's buttons'; the sidebar's sizes it as the collapse beside it.
  */
-export function AgoraButton({ below = false, size, className }: { below?: boolean; size?: "sm"; className?: string }) {
+export function AgoraButton({
+  below = false,
+  titleBar = false,
+  size,
+  className,
+}: {
+  below?: boolean;
+  titleBar?: boolean;
+  size?: "sm";
+  className?: string;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -123,7 +134,9 @@ export function AgoraButton({ below = false, size, className }: { below?: boolea
             aria-description={tip.replaceAll("\n", ". ")}
             title={tip}
           >
-            {glyph.mark === "you" ? (
+            {titleBar ? (
+              <DougLogoImage size={16} />
+            ) : glyph.mark === "you" ? (
               <WaitMark />
             ) : glyph.mark === "working" ? (
               <PixelSpinner size={16} color={glyph.agentId ? colorOf(dir.anyAgent(glyph.agentId)) : undefined} />

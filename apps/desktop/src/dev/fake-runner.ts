@@ -432,7 +432,11 @@ export class FakeRunner {
       case "config.get":
         return reply(this.config);
       case "config.set":
-        this.config = { ...this.config, ...msg.patch };
+        this.config = {
+          ...this.config,
+          ...msg.patch,
+          t3CodeDir: msg.patch.t3CodeDir === null ? undefined : (msg.patch.t3CodeDir ?? this.config.t3CodeDir),
+        };
         if (msg.patch.name) this.machineName = msg.patch.name;
         this.emit({ kind: "status", status: this.status() });
         return reply(this.config);

@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { doug, name, PAPER, picture, STAGE } from "./brand-art";
+import { mark, name, PAPER, picture, STAGE } from "./brand-art";
 import type { Picture } from "./pixel-art";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,27 +22,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /* ---------- The three pictures ---------- */
 
 /** The welcome and finish pages' side (164×314): the Doug on the stage, his light on the floor, the name under him. */
-function side(done: boolean): Picture {
+function side(): Picture {
   const W = 164;
   const H = 314;
-  return picture(
-    W,
-    H,
-    STAGE,
-    doug((W - 104) / 2, 78, 104, { brilho: true, estado: done ? "terminou" : "ok" }) + name(W / 2, 206, 92, "#FFFFFF"),
-  );
+  return picture(W, H, STAGE, mark((W - 104) / 2, 78, 104) + name(W / 2, 206, 92, "#FFFFFF"));
 }
 
 /** The header (150×57), right of the page's title: the Doug close up on the installer's white. */
 function header(): Picture {
   const W = 150;
   const H = 57;
-  return picture(W, H, PAPER, doug(W - 52, 9, 40, { perto: true }));
+  return picture(W, H, PAPER, mark(W - 52, 9, 40));
 }
 
 const dir = join(root, "build", "installer");
 mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, "side.bmp"), side(false).bmp());
-writeFileSync(join(dir, "side-done.bmp"), side(true).bmp());
+writeFileSync(join(dir, "side.bmp"), side().bmp());
+writeFileSync(join(dir, "side-done.bmp"), side().bmp());
 writeFileSync(join(dir, "header.bmp"), header().bmp());
 console.log("installer art: side.bmp, side-done.bmp and header.bmp written");

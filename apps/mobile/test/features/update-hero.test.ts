@@ -208,7 +208,7 @@ describe("giant rocking & blinking eye worklet math", () => {
 describe("UpdateHero copy & structural guards", () => {
   test("provides crisp pt and en strings without semicolons, em dashes, or disallowed maker words", () => {
     const pt = updateHeroWords("pt-BR");
-    expect(pt.title("1.4.16")).toBe("DougBot 1.4.16 chegou");
+    expect(pt.title("1.4.16")).toBe("ContoBot 1.4.16 chegou");
     expect(pt.subtitleDefault).toBe("Seu servidor ainda não está nela. Atualize para receber as novidades.");
     expect(pt.update).toBe("Atualizar");
     expect(pt.later).toBe("Depois");

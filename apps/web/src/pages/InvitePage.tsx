@@ -27,6 +27,7 @@ import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
 import {
   Button,
   cx,
+  DougMark,
   type Expression,
   Field,
   Icon,
@@ -194,7 +195,7 @@ function InviteScreen({
 /** The host: the workspace's first agent, as it looks there; the product's own face when it has none. */
 function Host({ agent, expression, busy }: { agent?: Agentish | null; expression?: Expression; busy?: boolean }) {
   const state = busy ? "writing" : undefined;
-  if (!agent) return <AgentAvatar name="DougBot" size="lg" expression={expression} state={state} />;
+  if (!agent) return <DougMark size={48} />;
   return <AgentAvatar name={agent.name} appearance={lookOf(agent)} size="lg" expression={expression} state={state} />;
 }
 
