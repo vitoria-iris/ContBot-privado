@@ -249,6 +249,25 @@ describe("the strategic schedule", () => {
     expect(lists()).toContain("Semana 16 a 20/11");
   });
 
+  test("a project's Cronograma keeps the plan route and protects an unfinished list on return", async () => {
+    const { router } = await go("portal?client=acme", withPortal(), (portal) => {
+      fill(portal);
+      portal.made.acme = "project";
+    });
+    await click(within(main()).getByRole("radio", { name: "Cronograma" }));
+    expect(router.state.location.search).toEqual({ client: "acme", tab: "plan" });
+    await click(within(main()).getByRole("button", { name: "Adicionar lista" }));
+    const name = within(main()).getByRole("textbox", { name: "Nome da lista" });
+    await act(async () => fireEvent.change(name, { target: { value: "Rascunho" } }));
+    const back = within(main()).getByRole("button", { name: /Voltar.*Gestão de projetos/ });
+    await click(back);
+    await click(screen().getByRole("button", { name: "Continuar editando" }));
+    expect((name as HTMLInputElement).value).toBe("Rascunho");
+    await click(back);
+    await click(screen().getByRole("button", { name: "Descartar" }));
+    expect(router.state.location.search).toEqual({});
+  });
+
   test("Nova lista at the page's head: no card, a list made first in the schedule, which then shows", async () => {
     // Where there are lists: the board by stage has none, so it doesn't offer one (the redesign's rule).
     await go("portal?client=acme");

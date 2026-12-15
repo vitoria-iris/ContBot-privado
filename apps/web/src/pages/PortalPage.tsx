@@ -15,6 +15,7 @@ import {
   Button,
   Dialog,
   DialogBody,
+  DialogFooter,
   DougMark,
   EmptyState,
   Menu,
@@ -67,7 +68,8 @@ type Sending = { card: PortalCard | null };
  * shows its last good read: the page says so, with when it was read, and how many changes still wait to reach it.
  */
 export function PortalPage() {
-  return usePortalOn() ? <PortalHere /> : <PortalSoon />;
+  const { org } = useOrg();
+  return usePortalOn() ? <PortalHere key={org.id} /> : <PortalSoon />;
 }
 
 /**
@@ -112,7 +114,19 @@ export function PortalSoon() {
 function PortalHere() {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const { client, tab, view, card, go, openCard } = usePortalSearch();
+  const { client, tab, view, card, go, openCard, search } = usePortalSearch();
+  const [query, setQuery] = useState("");
+  const home = useRef<typeof search>({});
+  useLayoutEffect(() => {
+    if (!client) home.current = search;
+  }, [client, search]);
+  const page = useRef<HTMLDivElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  const back = () => {
+    setLeaving(false);
+    go(home.current);
+  };
+  const backLabel = `${t("common.back")} · ${t("portal.title")}`;
   const changes = can(org, "assign_work");
   const overview = usePortalOverview(org.id);
   const board = usePortalBoard(org.id, client);
@@ -246,7 +260,15 @@ function PortalHere() {
       </Menu>
     );
   return (
-    <div className="page page--list portal">
+    <div ref={page} className="page page--list portal">
+      <Dialog open={leaving} onOpenChange={setLeaving} title={t("edit.unsaved")} closeLabel={t("common.close")}>
+        <DialogFooter>
+          <Button onClick={() => setLeaving(false)}>{t("edit.keepEditing")}</Button>
+          <Button variant="danger" onClick={back}>
+            {t("edit.discard")}
+          </Button>
+        </DialogFooter>
+      </Dialog>
       <PageHeader
         // The name the team gave the client, and on its Cronograma the tab's name as the line, as the mock
         // (docs/adr/doug-0055-redesign-vidro.md).
@@ -254,7 +276,7 @@ function PortalHere() {
         meta={
           client
             ? tab === "plan"
-              ? t(production ? "portal.production.tab" : "portal.plan.tab")
+              ? t(production ? "portal.plan.tabShort" : "portal.plan.tab")
               : summary
                 ? t("portal.open", { count: summary.open })
                 : false
@@ -262,8 +284,7 @@ function PortalHere() {
               ? `${portalCountWords(t, clients)} · ${t("portal.open", { count: totals.open })}`
               : t("portal.subtitle")
         }
-        // The client's logo before its name, as the mock; the way back to every client shows on a phone (on a wide
-        // screen the sidebar's Portal is it).
+        // Keep the way back beside the project name at every width.
         lead={
           client && (
             <>
@@ -272,9 +293,12 @@ function PortalHere() {
                 iconOnly
                 icon="chevronLeft"
                 className="portal-back"
-                aria-label={t("portal.allClients")}
-                title={t("portal.allClients")}
-                onClick={() => go({})}
+                aria-label={backLabel}
+                title={backLabel}
+                onClick={() => {
+                  if (page.current?.querySelector("[data-plan-draft]")) setLeaving(true);
+                  else back();
+                }}
               />
               {board.data
                 ? clientMenu(
@@ -311,7 +335,7 @@ function PortalHere() {
                   // On the materials, a card or a list dragged onto it goes back to the schedule (ADR 9001 §20).
                   label: (
                     <span data-drop-away={changes && tab === "materials" ? "plan" : undefined}>
-                      {t(production ? "portal.production.tab" : "portal.plan.tabShort")}
+                      {t("portal.plan.tabShort")}
                     </span>
                   ),
                 },
@@ -370,7 +394,12 @@ function PortalHere() {
                 {changes && <HiddenClients hidden={overview.data.hidden ?? []} />}
               </>
             ) : (
-              <PortalHome clients={clients} hidden={changes ? (overview.data.hidden ?? []) : []} />
+              <PortalHome
+                query={query}
+                setQuery={setQuery}
+                clients={clients}
+                hidden={changes ? (overview.data.hidden ?? []) : []}
+              />
             ))}
           {client &&
             board.data &&
