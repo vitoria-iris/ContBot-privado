@@ -375,6 +375,12 @@ export function QgTree<R extends QgRow>({
             e.dataTransfer.dropEffect = "move";
             if (spot?.key !== key || spot.how !== how) setSpot(next);
           },
+          // Lit only while a drop here counts: a list that scrolls by itself takes the place from under the pointer.
+          onDragLeave: (e: DragEvent<HTMLElement>) => {
+            const to = e.relatedTarget;
+            if (to instanceof Node && e.currentTarget.contains(to)) return;
+            setSpot((s) => (s?.key === key ? null : s));
+          },
           onDrop: (e: DragEvent) => {
             if (!held || !spot) return;
             e.preventDefault();
@@ -487,7 +493,7 @@ export function QgTree<R extends QgRow>({
         {subfoldersOf(tree, null).map((f) => folderOf(f, 0))}
       </ul>
       {held && (
-        <div className="qg__head" data-drop={spotOf("root")} {...dropProps("root", "root")}>
+        <div className="qg__head qg__head--out" data-drop={spotOf("root")} {...dropProps("root", "root")}>
           <span className="qg__name">{t("lab.qg.top")}</span>
         </div>
       )}
@@ -536,6 +542,7 @@ function QgRowView({
   onDragStart?: (e: DragEvent) => void;
   onDragEnd?: () => void;
   onDragOver?: (e: DragEvent<HTMLElement>) => void;
+  onDragLeave?: (e: DragEvent<HTMLElement>) => void;
   onDrop?: (e: DragEvent) => void;
 }) {
   const { org } = useOrg();
@@ -572,6 +579,7 @@ function QgRowView({
       onDragStart={hand.onDragStart}
       onDragEnd={hand.onDragEnd}
       onDragOver={hand.onDragOver}
+      onDragLeave={hand.onDragLeave}
       onDrop={hand.onDrop}
     >
       {r.agent ? (
