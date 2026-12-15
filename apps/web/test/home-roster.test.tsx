@@ -3,7 +3,8 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 
 setupDom();
 
-import { cleanup } from "@testing-library/react";
+import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, fakePortalOf, ORG_ID, seedState } from "./fake-api";
 import { type FakePortal, portalItem } from "./fakes/portal";
 import { renderApp, settle } from "./render";
@@ -35,7 +36,10 @@ afterEach(() => {
   media = null;
 });
 
-async function phone(seed: (state: ReturnType<typeof seedState>, portal: FakePortal) => void = () => {}) {
+async function phone(
+  seed: (state: ReturnType<typeof seedState>, portal: FakePortal) => void = () => {},
+  prepare: (api: ReturnType<typeof createFakeApi>) => Promise<void> = async () => {},
+) {
   const real = window.matchMedia.bind(window);
   const narrow = { matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList;
   media = spyOn(window, "matchMedia").mockImplementation((q: string) =>
@@ -44,6 +48,7 @@ async function phone(seed: (state: ReturnType<typeof seedState>, portal: FakePor
   const state = talked(seedState({ authConfig: { approvalPortal: true } }));
   const api = createFakeApi(state);
   seed(state, fakePortalOf.get(api) as FakePortal);
+  await prepare(api);
   await renderApp(`/org/${ORG_ID}/home`, { api });
   await settle(12);
   return { state, api };
@@ -94,5 +99,87 @@ describe("Conversas on a phone: the team", () => {
     expect(document.querySelector(".vd-roster .sidebar__label--wait")).toBeNull();
     expect(sections()).toContain("Grupos");
     expect(document.querySelector('.vd-widget[data-widget="changes"]')).toBeNull();
+  });
+});
+
+describe("Conversas on a phone: folders and Grupos", () => {
+  const names = (css: string) => [...document.querySelectorAll(css)].map((e) => e.textContent);
+  const press = async (el: Element | null | undefined) => {
+    if (!el) throw new Error("nothing to press");
+    await act(async () => {
+      fireEvent.click(el);
+    });
+    await settle(2);
+  };
+
+  async function withFolders() {
+    localStorage.clear();
+    const state = seedState();
+    const [agent, inner] = state.agents.filter((a) => !isRightHand(a) && a.canTalk !== false);
+    const channel = state.channels.find((c) => c.isMember);
+    if (!agent || !inner || !channel) throw new Error("the seed changed");
+    const { api } = await phone(undefined, async (api) => {
+      const top = await api.workspaceFolders.create(ORG_ID, { name: "Atendimento" });
+      const sub = await api.workspaceFolders.create(ORG_ID, { name: "Suporte", parentId: top.id });
+      await api.workspaceFolders.create(ORG_ID, { name: "Nível 2", parentId: sub.id });
+      await api.workspaceFolders.place(ORG_ID, { kind: "agent", itemId: agent.id, folderId: top.id });
+      await api.workspaceFolders.place(ORG_ID, { kind: "agent", itemId: inner.id, folderId: sub.id });
+      await api.workspaceFolders.place(ORG_ID, { kind: "channel", itemId: channel.id, folderId: sub.id });
+    });
+    return { api, agent, inner, channel };
+  }
+  const head = (name: string) =>
+    [...document.querySelectorAll(".vd-roster .qg__toggle")].find(
+      (b) => b.querySelector(".qg__name")?.textContent === name,
+    );
+
+  test("each agent and channel is inside its folder, three levels deep, and nowhere else", async () => {
+    const { agent, inner, channel } = await withFolders();
+    expect(names(".vd-roster .qg__name")).toEqual(["Atendimento", "Suporte", "Nível 2"]);
+    const sub = head("Suporte")?.closest(".qg__folder");
+    expect(sub?.querySelector(`[data-row-key="a:${inner.id}"]`)).not.toBeNull();
+    expect(sub?.querySelector(`[data-row-key="c:${channel.id}"]`)).not.toBeNull();
+    expect(sub?.querySelector(`[data-row-key="a:${agent.id}"]`)).toBeNull();
+    expect(document.querySelector(`.vd-roster__row[href$="/c/${channel.id}"]`)).toBeNull();
+  });
+
+  test("folders and subfolders open and close, the saved tree stays, and nothing here arranges it", async () => {
+    const { api, agent, inner } = await withFolders();
+    const before = structuredClone(await api.workspaceFolders.tree(ORG_ID));
+    const row = (id: string) => document.querySelector(`.vd-roster [data-row-key="a:${id}"]`);
+    await press(head("Suporte"));
+    expect(row(inner.id)).toBeNull();
+    expect(row(agent.id)).not.toBeNull();
+    await press(head("Atendimento"));
+    expect(names(".vd-roster .qg__name")).toEqual(["Atendimento"]);
+    await press(head("Atendimento"));
+    // The subfolder closed before stays closed.
+    expect(head("Suporte")?.getAttribute("aria-expanded")).toBe("false");
+    expect(await api.workspaceFolders.tree(ORG_ID)).toEqual(before);
+    expect(document.querySelector(".vd-roster .qg__more, .vd-roster [draggable=true]")).toBeNull();
+  });
+
+  test("no folder: no tree", async () => {
+    await phone();
+    expect(document.querySelector(".vd-roster .qg")).toBeNull();
+  });
+
+  test("Grupos closes and opens by its title, and open it lists every group", async () => {
+    localStorage.clear();
+    await phone((s) => {
+      const one = s.channels.find((c) => c.isMember);
+      if (!one) throw new Error("the seed changed");
+      for (let i = 0; i < 9; i++) s.channels.push({ ...one, id: `more-${i}`, name: `grupo-${i}` });
+    });
+    const rows = () => document.querySelectorAll('.vd-roster section[aria-label="Grupos"] .vd-roster__row').length;
+    const title = () => document.querySelector(".vd-roster__toggle");
+    const all = rows();
+    expect(all).toBeGreaterThanOrEqual(10);
+    expect(title()?.getAttribute("aria-expanded")).toBe("true");
+    await press(title());
+    expect(rows()).toBe(0);
+    expect(title()?.getAttribute("aria-expanded")).toBe("false");
+    await press(title());
+    expect(rows()).toBe(all);
   });
 });

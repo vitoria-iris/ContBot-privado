@@ -284,8 +284,10 @@ function Home() {
   const tree =
     layout?.folders.length && (!lab || onTodas) ? workspaceTree(layout, withoutPinnedAgent(labSource, pinnedId)) : null;
   const loose = tree?.loose ?? (() => true);
-  const home = baseLab && onTodas ? [...baseLab.pinned, ...baseLab.rest].filter((r) => loose(r.row)) : [];
-  const channels = home.filter((r) => r.row.kind === "channel");
+  // Todas with folders, as the sidebar (docs/adr/doug-0172-workspace-folders.md): the loose conversations, then the
+  // folders, then the loose groups in a section of their own that closes. With no folder it stays one list.
+  const channels =
+    tree && baseLab ? [...baseLab.pinned, ...baseLab.rest].filter((r) => loose(r.row) && r.row.kind === "channel") : [];
   const inList = (r: LabRow) => loose(r.row) && r.row.kind !== "channel";
   // The pinned rows Todas shows, for "Mover para cima" / "Mover para baixo" (only there, where all of them are).
   labMenus.shownPins.current =
@@ -294,7 +296,7 @@ function Home() {
   const labList =
     baseLab && unreadOnly
       ? { pinned: baseLab.pinned.filter((r) => r.row.unread > 0), rest: baseLab.rest.filter((r) => r.row.unread > 0) }
-      : baseLab && onTodas
+      : baseLab && tree
         ? { pinned: baseLab.pinned.filter(inList), rest: baseLab.rest.filter(inList) }
         : baseLab;
   // Agents and people by their latest message alone, as WhatsApp's chats (docs/adr/doug-0014-latest-first.md): a pin
@@ -492,11 +494,27 @@ function Home() {
     </View>
   ) : undefined;
   const labNothing = !showPinnedDoug && (labList ? labList.pinned.length === 0 && labList.rest.length === 0 : false);
-  const folderView = ({ folder, rows, children, count }: FolderBranch): ReactNode => {
+  // A closed folder or Grupos says how much is unread in it.
+  const unreadIn = (rows: readonly ConversationRow[]) => {
+    const unread = rows.reduce((n, r) => n + r.unread, 0);
+    return unread > 0
+      ? { label: t("mobile.chats.unreadLabel", { count: unread }), node: <UnreadPill value={unread} mention={false} /> }
+      : null;
+  };
+  const rowsBelow = (b: FolderBranch): ConversationRow[] => [...b.rows, ...b.children.flatMap(rowsBelow)];
+  const folderView = (branch: FolderBranch): ReactNode => {
+    const { folder, rows, children, count } = branch;
     const key = `workspace-folder:${folder.id}`;
     const closed = collapsed.includes(key);
     return (
-      <CollapsibleSection key={key} title={folder.name} count={count} collapsed={closed} onToggle={() => toggle(key)}>
+      <CollapsibleSection
+        key={key}
+        title={folder.name}
+        count={count}
+        collapsed={closed}
+        onToggle={() => toggle(key)}
+        summary={unreadIn(rowsBelow(branch))}
+      >
         <View style={styles.folderContents}>
           {rows.map((r, i) => rowOf(r, !closed, false, i > 0))}
           {children.map(folderView)}
@@ -511,16 +529,6 @@ function Home() {
   };
   const labView = labList ? (
     <>
-      {channels.length ? (
-        <CollapsibleSection
-          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
-          count={channels.length}
-          collapsed={collapsed.includes("channels")}
-          onToggle={() => toggle("channels")}
-        >
-          {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
-        </CollapsibleSection>
-      ) : null}
       {unreadSplit && unreadSplit.unread.length > 0 ? (
         <View>
           <View style={styles.unreadHead}>
@@ -558,6 +566,18 @@ function Home() {
           {labList.rest.length > 0 ? <View>{labRowsOf(labList.rest, false, labList.pinned.length > 0)}</View> : null}
         </>
       )}
+      {tree?.folders.map(folderView)}
+      {channels.length ? (
+        <CollapsibleSection
+          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
+          count={channels.length}
+          collapsed={collapsed.includes("channels")}
+          onToggle={() => toggle("channels")}
+          summary={unreadIn(channels.map((r) => r.row))}
+        >
+          {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
+        </CollapsibleSection>
+      ) : null}
       {labNothing && (openFolder || unreadOnly) ? (
         <Text variant="small" tone="faint" style={styles.folderEmpty}>
           {openFolder ? t("lab.folders.empty") : t("lab.noUnread")}
@@ -740,7 +760,7 @@ function Home() {
               );
             })
           )}
-          {!failed && !list.loading ? tree?.folders.map(folderView) : null}
+          {!lab && !failed && !list.loading ? tree?.folders.map(folderView) : null}
           {others.length > 0 ? (
             <CollapsibleSection
               title={t(modeKey(org, "shell.otherChannels"))}

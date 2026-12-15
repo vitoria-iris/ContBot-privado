@@ -30,7 +30,7 @@ describe("the tabs of a personal workspace", () => {
 describe("Conversas in a personal workspace", () => {
   test("channels are group conversations, and a quiet #general stays out while the person is alone", () => {
     const chats = read("src/features/chats/ChatsScreen.tsx");
-    expect(chats).toContain("homeLayout(withoutQuietGeneral(rows, hideGeneral)");
+    expect(chats).toContain("withoutQuietGeneral(rows, hideGeneral).filter(loose)");
     expect(chats).toContain('t("shell.channelsPersonal")');
     // The rule itself lives with the lab's source of conversations, which the home and its lists share.
     expect(read("src/features/chats/useLabSource.ts")).toContain(

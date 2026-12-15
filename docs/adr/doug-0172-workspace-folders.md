@@ -52,3 +52,15 @@ Rules, in `packages/engine/src/workspace-folders.ts`:
   a row's menu, for the keys and a finger.
 - `channel_categories` stays for the classic sidebar; nothing moves between the two.
 - A workspace reset erases both tables (`RESET_ERASES`), like the rest of the workspace's arrangement of work.
+
+## Addendum, 15 December 2026: the folders on a phone
+
+Conversas on a phone draws the same tree, only to open and close it: arranging it stays in the sidebar of a wide window.
+
+- The site at a phone's width has no sidebar, so its list (`HomeRoster`) draws the sidebar's own tree (`QgTree` with
+  `readOnly`) under the Doug. What is in a folder is not repeated in Clientes or Grupos. Grupos closes by its title,
+  remembered like the sidebar's sections, and open it lists every group: there is no other list of them there.
+- The phone app draws it from the conversations it already lists (`workspaceTree` in
+  `apps/mobile/src/features/chats/workspace-tree.ts`). On Todas the loose conversations come first, then the folders,
+  then the loose groups in a section that closes. With no folder the list stays as it was.
+- A closed folder, and a closed Grupos, say that something is unread in them.
