@@ -21045,6 +21045,7 @@
       "making": "Création de la ligne",
       "once": "Fonctionne une fois, pendant 10 minutes",
       "onceHint": "L'ordinateur qui l'exécute demande seulement à rejoindre. C'est ici que vous le laissez entrer.",
+      "clisHint": "Elle installe aussi Claude Code et Codex s'ils manquent.",
       "waitingServer": "En attente du serveur…",
       "waitingComputer": "En attente de l'ordinateur…",
       "expired": "Cette ligne a expiré.",

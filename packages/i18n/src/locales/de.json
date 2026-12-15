@@ -20404,6 +20404,7 @@
       "making": "Zeile wird erstellt",
       "once": "Funktioniert einmal, 10 Minuten lang",
       "onceHint": "Der Computer, der sie ausführt, fragt nur an. Hereinlassen tust du ihn hier.",
+      "clisHint": "Sie installiert auch Claude Code und Codex, falls sie fehlen.",
       "waitingServer": "Warte auf den Server…",
       "waitingComputer": "Warte auf den Computer…",
       "expired": "Diese Zeile ist abgelaufen.",

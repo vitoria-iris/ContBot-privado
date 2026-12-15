@@ -18158,6 +18158,7 @@ export const ptBRRest = {
       making: "Criando a linha",
       once: "Funciona uma vez, por 10 minutos",
       onceHint: "O computador que a roda só pede para entrar. Quem deixa entrar é você, aqui.",
+      clisHint: "Ela também instala o Claude Code e o Codex, se faltarem.",
       waitingServer: "Esperando o servidor…",
       waitingComputer: "Esperando o computador…",
       expired: "Esta linha expirou.",

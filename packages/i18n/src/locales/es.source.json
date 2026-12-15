@@ -49597,6 +49597,9 @@
   "devices.link.onceHint": {
     "value": "The computer that runs it only asks to join. You let it in here."
   },
+  "devices.link.clisHint": {
+    "value": "It also installs Claude Code and Codex if they're missing."
+  },
   "devices.link.waitingServer": {
     "value": "Waiting for the server…"
   },

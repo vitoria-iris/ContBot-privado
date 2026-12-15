@@ -21643,6 +21643,7 @@
       "making": "Tworzę polecenie",
       "once": "Działa raz, przez 10 minut",
       "onceHint": "Komputer, który je uruchomi, tylko prosi o dołączenie. Wpuszczasz go ty, tutaj.",
+      "clisHint": "Instaluje też Claude Code i Codex, jeśli ich brakuje.",
       "waitingServer": "Czekam na serwer…",
       "waitingComputer": "Czekam na komputer…",
       "expired": "To polecenie wygasło.",
