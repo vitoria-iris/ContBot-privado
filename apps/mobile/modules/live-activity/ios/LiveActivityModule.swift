@@ -34,7 +34,7 @@ struct StateInput: Record {
 struct StartInput: Record {
   @Field var orgId: String = ""
   @Field var orgName: String = ""
-  @Field var brand: String = "DougBot"
+  @Field var brand: String = "ContoBot"
   @Field var since: Double = 0
   /// When the system shows it as out of date without an update (ms since 1970).
   @Field var staleAt: Double = 0

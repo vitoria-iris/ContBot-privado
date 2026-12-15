@@ -105,7 +105,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
     center.addObserver(
       self, selector: #selector(interruption(_:)), name: AVAudioSession.interruptionNotification, object: nil)
     // A root at once, as CarPlay asks for, before JavaScript has a word to show.
-    root(template([state("connecting", ["DougBot"])]))
+    root(template([state("connecting", ["ContoBot"])]))
   }
 
   func disconnect() {
@@ -153,7 +153,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
 
   func showNotice(_ view: [String: Any], done: @escaping (Bool) -> Void) {
     voice = nil
-    let made = state("notice", view["titles"] as? [String] ?? ["DougBot"])
+    let made = state("notice", view["titles"] as? [String] ?? ["ContoBot"])
     let shown: CPVoiceControlTemplate
     if #available(iOS 26.4, *) {
       if let talk = view["talk"] as? String { made.actionButtons = [button("mic.fill", talk, "talk")] }

@@ -1,8 +1,19 @@
 import { useDesktopLatest } from "@dougbot/client";
 import { latestDownloadHref } from "@dougbot/client/lib/machines";
 import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { DOCS_SITE, MAUSBOT_SITE } from "@dougbot/i18n/docs";
-import { Avatar, BotFace, Button, type DougBotNome, type DougBotOpcoes, Icon, Logo, ProviderLogo } from "@dougbot/ui";
+import {
+  Avatar,
+  BotFace,
+  Button,
+  type DougBotNome,
+  type DougBotOpcoes,
+  DougMark,
+  Icon,
+  Logo,
+  ProviderLogo,
+} from "@dougbot/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +21,6 @@ import { LanguageSelect } from "@/components/LanguageSelect";
 import { CommandBlock } from "@/components/machine-bits";
 import { useMarketplaceWords } from "@/components/marketplace/words";
 import { Crew } from "./landing/Crew";
-import { DougLogo } from "./landing/DougLogo";
 import { GlassField } from "./landing/GlassField";
 import { Manifesto } from "./landing/Manifesto";
 import { usePointer, useReveal, useScrollFrame } from "./landing/motion";
@@ -189,7 +199,7 @@ export function CompaniesLanding({ form, join }: { form: ReactNode; join: JoinSt
         <section className="cl-section cl-join" id="lista" aria-labelledby="cl-join">
           <div className="cl-join__aura" aria-hidden="true" />
           <div className="cl-join__text" data-reveal>
-            <DougLogo className="cl-join__doug" face={join === "open" ? "normal" : "happy"} intro={false} />
+            <DougMark className="cl-join__doug" />
             <SectionHead
               id="cl-join"
               eyebrow={t("companies.landing.join.eyebrow")}
@@ -365,7 +375,7 @@ function Emblem() {
     <div className="cl-emblem">
       <Orbit side="back" />
       <div className="cl-emblem__spot">
-        <DougLogo className="cl-emblem__logo" />
+        <DougMark className="cl-emblem__logo" />
       </div>
       <Orbit side="front" />
     </div>
@@ -622,8 +632,8 @@ function Compare() {
       <span className="cl-versus__name">
         {us ? (
           <>
-            <BotFace bot={BOTS.doug} guess={28} className="cl-versus__face" />
-            DougBot
+            <DougMark size={28} className="cl-versus__face" />
+            {BRAND_NAME}
           </>
         ) : (
           <>

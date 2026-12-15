@@ -1,7 +1,7 @@
 import type { MachineAccountKind } from "@dougbot/client";
-import { Button } from "@dougbot/ui";
+import { Button, DougMark } from "@dougbot/ui";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
+
 import { AuthShell } from "@/components/AuthLayout";
 
 /**
@@ -14,7 +14,7 @@ export function ConnectingPage({ kind }: { kind?: MachineAccountKind }) {
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="DougBot" size="lg" state="writing" />
+          <DougMark size={48} />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">
               {kind ? t("connectAi.popup.title", { name: t(`aiAccounts.connect.${kind}`) }) : t("connectAi.popup.any")}

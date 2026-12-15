@@ -1,13 +1,9 @@
 import { memo, useId, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { iconSvg } from "@/brand/doug-icons.js";
+import { CONTBOT_MARK } from "@/brand/doug-icons.js";
 
-/**
- * DougBot's official logo, also Doug's own face everywhere (rule 6 of the redesign): the lime piece with the Doug
- * peeking from the corner, drawn once by the identity's code.
- */
-export const DOUG_LOGO_XML = iconSvg({ ground: "day", color: "green", face: "normal", pose: "peek" });
+export const DOUG_LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
 
 /**
  * An SVG's ids made its own (`fp` → `fp-r3`, and every `url(#…)`/`href="#…"` with them): a page that draws the logo
@@ -35,7 +31,7 @@ export const DougLogo = memo(function DougLogo({ size }: { size: number }) {
   const xml = useMemo(() => scopeSvgIds(DOUG_LOGO_XML, scope), [scope]);
   return (
     <View
-      style={[styles.box, { width: size, height: size, borderRadius: Math.round(size * 0.28) }]}
+      style={[styles.box, { width: size, height: size, borderRadius: 0 }]}
       accessibilityElementsHidden
       importantForAccessibility="no"
     >

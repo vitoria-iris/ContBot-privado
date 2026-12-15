@@ -14,7 +14,8 @@ import { shortPath } from "../../ui/time";
  * The runner's defaults (the same numbers `agentes-runner`'s `DEFAULT_LIMITS` uses when the config has none): on
  * Linux, where it reads free memory and closes idle conversations for a turn that needs room, they stay open longer.
  */
-export const defaultLimits = (platform: Platform): Required<Omit<ControlConfigPatch, "name" | "keepAwakeOnAc">> => ({
+type LimitsPatch = Omit<ControlConfigPatch, "name" | "keepAwakeOnAc" | "t3CodeDir">;
+export const defaultLimits = (platform: Platform): Required<LimitsPatch> => ({
   maxConcurrentTasks: 3,
   taskMaxSeconds: 4 * 3600,
   brainMaxProcesses: platform === "linux" ? 2 : 1,
@@ -51,7 +52,7 @@ export function Advanced() {
   const limits = { ...defaults, ...(config ?? {}) };
 
   // Limits apply to each organization: the same numbers go to every one.
-  const change = async (patch: ControlConfigPatch, done?: string) => {
+  const change = async (patch: LimitsPatch, done?: string) => {
     setConfig((c) => (c ? { ...c, ...patch } : c));
     try {
       await store.requestAll({ type: "config.set", patch });

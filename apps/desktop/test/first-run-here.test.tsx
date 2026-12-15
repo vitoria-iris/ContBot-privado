@@ -18,7 +18,7 @@ import { until } from "./until";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const REACH_TEXT =
-  "With Tailscale, a private network for your devices: your phone and the people you invite join it, and nobody else can reach ContBot.";
+  "With Tailscale, a private network for your devices: your phone and the people you invite join it, and nobody else can reach ContoBot.";
 const USAGE_TEXT =
   "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites.";
 
@@ -125,7 +125,7 @@ describe("The first screen (doug-0154)", () => {
         ]);
         // Reach from the phone asks for Tailscale: Preferences' alone, never the first screen's.
         expect(el.querySelector("#here-reach")).toBeNull();
-        expect(switchRows(el).map((r) => r.label)).toEqual(["Send anonymous usage statistics to ContBot"]);
+        expect(switchRows(el).map((r) => r.label)).toEqual(["Send anonymous usage statistics to ContoBot"]);
         expect(button("Start")?.getAttribute("type")).toBe("submit");
         expect(el.querySelector(".dk-choose__more")?.textContent).toBe("Have a server already? Sign in by its address");
         expect(button("I already have an account on dougbot.app")).toBeUndefined();
@@ -212,8 +212,8 @@ describe("Run DougBot on this Mac", () => {
             line: null,
           },
           {
-            label: "Send anonymous usage statistics to ContBot",
-            about: "About Send anonymous usage statistics to ContBot",
+            label: "Send anonymous usage statistics to ContoBot",
+            about: "About Send anonymous usage statistics to ContoBot",
             hint: USAGE_TEXT,
             same: true,
             line: null,
@@ -324,7 +324,7 @@ describe("Run DougBot on this Mac", () => {
 
   test("running here already: one sentence, never its address", () =>
     firstRun("here", async ({ el, until }) => {
-      await until(() => el.querySelector("h1")?.textContent === "ContBot already runs on this Mac");
+      await until(() => el.querySelector("h1")?.textContent === "ContoBot already runs on this Mac");
       expect(el.querySelector(".dk-lead")?.textContent).toBe("This app runs it. Open it to sign in.");
     }));
 
@@ -608,11 +608,11 @@ describe("Setting it up here", () => {
       async (screen) => {
         const { el, until } = screen;
         await startSetup(screen);
-        await until(() => stepOf(el, "Turning ContBot on")?.dataset.state === "active");
+        await until(() => stepOf(el, "Turning ContoBot on")?.dataset.state === "active");
         setSystemTime(new Date(Date.now() + 31_000));
         try {
-          await until(() => stepOf(el, "Turning ContBot on")?.querySelector(".dk-fr__steptime"));
-          const step = stepOf(el, "Turning ContBot on") as HTMLElement;
+          await until(() => stepOf(el, "Turning ContoBot on")?.querySelector(".dk-fr__steptime"));
+          const step = stepOf(el, "Turning ContoBot on") as HTMLElement;
           expect(step.querySelector(".dk-fr__steptime")?.textContent).toBe("0:31");
           expect(step.querySelector(".dk-fr__steptime")?.getAttribute("aria-hidden")).toBe("true");
           expect(step.querySelector(".dk-fr__stepline")?.textContent).toBe(
@@ -648,7 +648,7 @@ describe("Setting it up here", () => {
         async (screen) => {
           const { el, until } = screen;
           await startSetup(screen);
-          await until(() => stepOf(el, "Turning ContBot on")?.dataset.state === "active");
+          await until(() => stepOf(el, "Turning ContoBot on")?.dataset.state === "active");
           const lead = () =>
             (el.querySelector(".dk-fr__setup") as HTMLElement).style.getPropertyValue("--dk-setup-lead");
           expect(lead()).toBe("94px");
@@ -656,7 +656,7 @@ describe("Setting it up here", () => {
           room = 82.6;
           setSystemTime(new Date(Date.now() + 31_000));
           try {
-            await until(() => stepOf(el, "Turning ContBot on")?.querySelector(".dk-fr__stepline"));
+            await until(() => stepOf(el, "Turning ContoBot on")?.querySelector(".dk-fr__stepline"));
             expect(lead()).toBe("94px");
           } finally {
             setSystemTime();
@@ -846,9 +846,9 @@ describe("Setting it up here", () => {
         const { el, until, button, press } = screen;
         await startSetup(screen);
         await until(() => button("Try again"));
-        const step = stepOf(el, "Turning ContBot on") as HTMLElement;
+        const step = stepOf(el, "Turning ContoBot on") as HTMLElement;
         expect(step.dataset.state).toBe("failed");
-        expect(step.querySelector(".dk-honest")?.textContent).toBe("ContBot didn't start on this Mac. Copy details");
+        expect(step.querySelector(".dk-honest")?.textContent).toBe("ContoBot didn't start on this Mac. Copy details");
         expect(runButtons(el)).toEqual(["Cancel", "Try again"]);
         expect(document.activeElement).toBe(button("Try again") ?? null);
         // The computer dims.
@@ -887,17 +887,17 @@ describe("Setting it up here", () => {
         await until(() => el.querySelector("h1")?.textContent === "Another app's database is in this folder");
         expect(el.querySelector(".dk-fr__setup")).toBeNull();
         expect(el.querySelector(".dk-lead")?.textContent).toBe(
-          "~/.agentes has a database another app made in the same folder, and ContBot can't open it. Nothing is deleted, whichever you choose.",
+          "~/.agentes has a database another app made in the same folder, and ContoBot can't open it. Nothing is deleted, whichever you choose.",
         );
         expect([...el.querySelectorAll(".dk-fr__end button")].map((b) => b.textContent)).toEqual([
           "Keep using the other app",
-          "Start ContBot with a new database",
+          "Start ContoBot with a new database",
         ]);
-        expect(document.activeElement).toBe(button("Start ContBot with a new database") ?? null);
-        await press("Start ContBot with a new database");
+        expect(document.activeElement).toBe(button("Start ContoBot with a new database") ?? null);
+        await press("Start ContoBot with a new database");
         await until(() => el.querySelector("form.dk-fr__here"));
         expect(el.querySelector(".dk-lead")?.textContent).toBe(
-          "The other app's database is kept in ~/.agentes/db-other-app-2026-12-06. Now set ContBot up.",
+          "The other app's database is kept in ~/.agentes/db-other-app-2026-12-06. Now set ContoBot up.",
         );
         // What was typed is still there: Start makes the owner on the new database.
         expect((el.querySelector('input[type="email"]') as HTMLInputElement).value).toBe("ana@example.com");
@@ -1001,7 +1001,7 @@ describe("Setting it up here", () => {
 });
 
 describe("Add a workspace", () => {
-  /** The welcome window opened by the site's "Add workspace", with ContBot signed in here or not. */
+  /** The welcome window opened by the site's "Add workspace", with ContoBot signed in here or not. */
   const adding = (cloud: boolean, chosen: (string | undefined)[]) => (host: FakeHost) => {
     host.welcomeMode = async () => "add";
     host.workspaces = async () => [{ server: "https://dougbot.app", signedIn: cloud, orgs: [] }];
@@ -1018,7 +1018,7 @@ describe("Add a workspace", () => {
         "first",
         async ({ el, until, button }) => {
           await until(() => el.querySelector("h1")?.textContent === "Add a workspace");
-          expect(button("Create a workspace on ContBot")).toBeUndefined();
+          expect(button("Create a workspace on ContoBot")).toBeUndefined();
           expect(el.textContent).not.toContain("dougbot.app");
           expect(chosen).toEqual([]);
         },

@@ -407,9 +407,9 @@ describe("the main window's navigation: where a link goes", () => {
 
   test("the window is named after the page, and the site's long titles are the app's name", () => {
     expect(windowTitle("#loja · Acme")).toBe("#loja · Acme");
-    expect(windowTitle("ContBot · Your team and your agents")).toBe("ContBot");
-    expect(windowTitle("agentes.chat · x")).toBe("ContBot");
-    expect(windowTitle("   ")).toBe("ContBot");
+    expect(windowTitle("ContoBot · Your team and your agents")).toBe("ContoBot");
+    expect(windowTitle("agentes.chat · x")).toBe("ContoBot");
+    expect(windowTitle("   ")).toBe("ContoBot");
   });
 });
 
@@ -425,7 +425,7 @@ describe("downloads land in Downloads, never over a file, and a Mac marks them a
     expect(downloadTarget("/d", "..", free)).toBeNull();
     expect(downloadTarget("/d", "", free)).toBeNull();
     expect(downloadTarget("/d", "x.pdf", () => true)).toBeNull();
-    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;ContBot;");
+    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;ContoBot;");
   });
 });
 

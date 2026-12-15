@@ -17,7 +17,7 @@ const OLD = /agentes\.chat/;
 test("/docs lists the pages and /docs/<page> shows one, signed out", async () => {
   const api = createFakeApi(seedState({ me: null }));
   await renderApp("/docs", { api });
-  expect(await screen().findByRole("heading", { level: 1, name: "Documentação do ContBot" })).toBeTruthy();
+  expect(await screen().findByRole("heading", { level: 1, name: "Documentação do ContoBot" })).toBeTruthy();
   expect(
     screen()
       .getByRole("link", { name: /Código aberto/ })

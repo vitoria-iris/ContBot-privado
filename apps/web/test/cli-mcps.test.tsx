@@ -111,7 +111,7 @@ describe("the section", () => {
     expect(page.getByText("De plugins")).toBeTruthy();
     expect(page.getAllByText("Deste Mac").length).toBeGreaterThan(0);
     expect(page.getAllByText("~/.claude.json").length).toBeGreaterThan(0);
-    expect(page.getAllByText("Do ContBot").length).toBeGreaterThan(0);
+    expect(page.getAllByText("Do ContoBot").length).toBeGreaterThan(0);
     expect(page.getAllByText("Conectado").length).toBeGreaterThan(0);
     expect(page.getAllByText("Pede entrar").length).toBeGreaterThan(0);
     expect(page.getByText("Não conectou")).toBeTruthy();
@@ -148,11 +148,11 @@ describe("the section", () => {
 
   test("a switch turns a server off for the workspace's turns, and the row says so", async () => {
     const { state, machine } = await open();
-    const toggle = screen().getByRole("switch", { name: "Usar fs nos turnos do ContBot" });
+    const toggle = screen().getByRole("switch", { name: "Usar fs nos turnos do ContoBot" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     await click(toggle);
     expect(state.machineMcps?.[machine.id]?.disabled).toEqual({ claude: ["fs"] });
-    expect(screen().getByRole("switch", { name: "Usar fs nos turnos do ContBot" }).getAttribute("aria-checked")).toBe(
+    expect(screen().getByRole("switch", { name: "Usar fs nos turnos do ContoBot" }).getAttribute("aria-checked")).toBe(
       "false",
     );
     expect(screen().getAllByText("Desligado aqui").length).toBeGreaterThan(0);
@@ -166,16 +166,18 @@ describe("the section", () => {
     }));
     expect(screen().queryByRole("button", { name: "Adicionar MCP" })).toBeNull();
     expect(screen().getByText("Só quem conectou este computador religa.")).toBeTruthy();
-    const off = screen().getByRole("switch", { name: "Usar fs nos turnos do ContBot" });
+    const off = screen().getByRole("switch", { name: "Usar fs nos turnos do ContoBot" });
     expect(off.getAttribute("aria-checked")).toBe("false");
     expect(off.hasAttribute("disabled") || off.getAttribute("aria-disabled") === "true").toBe(true);
-    const on = screen().getByRole("switch", { name: "Usar Linear nos turnos do ContBot" });
+    const on = screen().getByRole("switch", { name: "Usar Linear nos turnos do ContoBot" });
     expect(on.hasAttribute("disabled") || on.getAttribute("aria-disabled") === "true").toBe(false);
   });
 
   test("an older app and an offline computer say why, the last list kept", async () => {
     await open(() => ({ state: "outdated", snapshot: null }));
-    expect(screen().getByText("Atualize o app do ContBot em Mac da Bia para ver os servidores das CLIs.")).toBeTruthy();
+    expect(
+      screen().getByText("Atualize o app do ContoBot em Mac da Bia para ver os servidores das CLIs."),
+    ).toBeTruthy();
     cleanup();
     await open(() => ({ state: "offline" }));
     expect(screen().getByText("Mac da Bia está offline. Esta é a última lista que ele mandou.")).toBeTruthy();

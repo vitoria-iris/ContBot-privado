@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Resvg } from "@resvg/resvg-js";
+
 import { png } from "../../scripts/icon-png.mjs";
-import { DougBot } from "../../src/brand/bots";
+import { CONTBOT_MARK } from "../../src/brand/doug-icons.js";
 import { CURTAIN, curtainFrame } from "../../src/features/launch/curtain";
 import {
   LAUNCH,
@@ -83,49 +83,13 @@ describe("launch splash", () => {
 });
 
 describe("the native launch image & Vidro Lima entrance", () => {
-  test("splash-icon.png is Doug's glossy black head with crisp white eyes on transparent background", async () => {
-    const script = await Bun.file(new URL("../../scripts/brand-assets.ts", import.meta.url).pathname).text();
-    const part = script.slice(
-      script.indexOf("// The native launch image"),
-      script.indexOf("// Android's notification glyph"),
+  test("the native splash uses the official web mark on transparent ground", () => {
+    const source = readFileSync(join(import.meta.dir, "../../../web/public/contbot.svg"), "utf8");
+    expect(source.split("</title>")[1]?.split("</svg>")[0]?.trim()).toBe(CONTBOT_MARK);
+    const splashSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+    expect(readFileSync(join(import.meta.dir, "../../assets/images/splash-icon.png")).equals(png(splashSvg, 512))).toBe(
+      true,
     );
-    expect(part).toContain("DougBot.avatar(");
-    expect(part).toContain('material: "preto"');
-    expect(part).toContain('olhar: "normal"');
-    expect(part).toContain("peca: false");
-
-    const splashSvg = DougBot.avatar({
-      bot: "doug",
-      tamanho: 512,
-      peca: false,
-      brilho: false,
-      material: "preto",
-      olhar: "normal",
-      id: "splash",
-    });
-    const rendered = png(splashSvg, 512);
-    const committed = readFileSync(join(import.meta.dir, "../../assets/images/splash-icon.png"));
-    expect(committed.equals(rendered)).toBe(true);
-
-    // Corners stay transparent; center has dark glossy head + crisp white eye pixels.
-    const { width, height, pixels } = new Resvg(splashSvg, {
-      fitTo: { mode: "width", value: 128 },
-      font: { loadSystemFonts: false },
-    }).render();
-    expect([width, height]).toEqual([128, 128]);
-    expect(pixels[3]).toBe(0);
-    let darkPixels = 0;
-    let whiteEyePixels = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      const r = pixels[i] ?? 0;
-      const g = pixels[i + 1] ?? 0;
-      const b = pixels[i + 2] ?? 0;
-      const a = pixels[i + 3] ?? 0;
-      if (a > 240 && r < 40 && g < 40 && b < 40) darkPixels += 1;
-      if (a > 240 && r > 245 && g > 245 && b > 245) whiteEyePixels += 1;
-    }
-    expect(darkPixels).toBeGreaterThan(1000);
-    expect(whiteEyePixels).toBeGreaterThan(50);
   });
 
   test("GPU curtain translateY slides cleanly off-screen with zero sliver across iPhone heights", () => {
@@ -163,7 +127,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
     }
   });
 
-  test("DougFace surface contrast keeps glossy black head and white eyes on bright lime in dark mode", () => {
+  test("the mark keeps the same eye ink in both themes", () => {
     expect(resolveDougDark("dark", "light")).toBe(false);
     expect(resolveDougDark("light", "light")).toBe(false);
     expect(resolveDougDark("light", "dark")).toBe(true);
@@ -171,8 +135,8 @@ describe("the native launch image & Vidro Lima entrance", () => {
     expect(resolveDougDark("dark", "auto")).toBe(true);
     expect(resolveDougDark("light", "auto")).toBe(false);
 
-    expect(eyeInk("head", resolveDougDark("dark", "light"))).toBe("#FFFFFF");
-    expect(eyeInk("head", resolveDougDark("dark", "auto"))).toBe("#0A0A0A");
+    expect(eyeInk("head", resolveDougDark("dark", "light"))).toBe("#0b2426");
+    expect(eyeInk("head", resolveDougDark("dark", "auto"))).toBe("#0b2426");
     expect(headArt(resolveDougDark("dark", "light"))).toBe(headArt(false));
   });
 

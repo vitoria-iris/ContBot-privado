@@ -47,10 +47,10 @@ describe("the tab's title", () => {
   test("keeps the product name across languages, keeps the unread count in front and leaves a page's own title", async () => {
     const i18n = createI18n("en");
     translateTabTitle(i18n);
-    expect(document.title).toBe("ContBot");
+    expect(document.title).toBe("ContoBot");
     document.title = titledWithUnread(document.title, 3).title;
     await i18n.changeLanguage("pt-BR");
-    expect(document.title).toBe("(3) ContBot");
+    expect(document.title).toBe("(3) ContoBot");
     document.title = "#general · Example";
     await i18n.changeLanguage("de");
     expect(document.title).toBe("#general · Example");
@@ -76,7 +76,7 @@ describe("a client's name reaching the strings already loaded (ADR doug-0032)", 
   test("the bundles in the instance are branded again, so the title already starts with the client's name", () => {
     const i18n = createI18n("en");
     // The language's bundle was built before the server's answer: the build's own name, and English's title.
-    expect(i18n.t("app.tabTitle")).toBe("ContBot · Your team and your agents, in the same conversation");
+    expect(i18n.t("app.tabTitle")).toBe("ContoBot · Your team and your agents, in the same conversation");
     // main.tsx's two calls, in its order: the name, then every bundle already in the instance.
     setClientProductName("Padaria Aurora");
     rebrandLoaded(i18n);
@@ -90,7 +90,7 @@ describe("a client's name reaching the strings already loaded (ADR doug-0032)", 
 
   test("a page of the same language reads the name: the table's tooltip, a string with the product in it", () => {
     const i18n = createI18n("en");
-    expect(i18n.t("common.newVersion")).toBe("A new version of ContBot is out.");
+    expect(i18n.t("common.newVersion")).toBe("A new version of ContoBot is out.");
     setClientProductName("Café Sol");
     rebrandLoaded(i18n);
     expect(i18n.t("common.newVersion")).toBe("A new version of Café Sol is out.");

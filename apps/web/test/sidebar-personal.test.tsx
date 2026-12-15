@@ -435,9 +435,9 @@ describe("a personal workspace's sidebar", () => {
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
     await settle(10);
     expect(nav().querySelector(".sidebar__end")).toBeNull();
-    // The workspace switcher as the mock's brand block: "ContBot" over the workspace's name, the count in its tip.
+    // The workspace switcher as the mock's brand block: "ContoBot" over the workspace's name, the count in its tip.
     const pill = nav().querySelector(".vd-wspill") as HTMLElement;
-    expect(pill.querySelector(".vd-wspill__text b")?.textContent).toBe("ContBot");
+    expect(pill.querySelector(".vd-wspill__text b")?.textContent).toBe("ContoBot");
     expect(pill.querySelector(".vd-wspill__text small")?.textContent).toBe("Acme");
     expect(pill.getAttribute("title")).toMatch(/ContBot · \d+ workspaces?/);
     expect(nav().querySelector(".sidebar__search")).not.toBeNull();
@@ -461,7 +461,7 @@ describe("the workspace switcher (docs/adr/doug-0055-redesign-vidro.md, the appr
       ];
     await go(state);
     const pill = nav().querySelector(".vd-wspill") as HTMLElement;
-    expect(pill.getAttribute("title")).toBe("ContBot · 2 workspaces");
+    expect(pill.getAttribute("title")).toBe("ContoBot · 2 workspaces");
     await act(async () => fireEvent.click(pill));
     await settle(2);
     const list = screen().getByRole("dialog", { name: "Seus workspaces" });

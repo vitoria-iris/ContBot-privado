@@ -47,7 +47,7 @@ test("nothing while the server is the newest, or for whoever the server doesn't 
 test("the line names the version; Como atualizar shows the command, what's new and the guide", async () => {
   await go(true);
   const line = banner() as HTMLElement;
-  expect(line.textContent).toContain("Há uma versão nova do ContBot para este servidor: 2026.11.27.1.");
+  expect(line.textContent).toContain("Há uma versão nova do ContoBot para este servidor: 2026.11.27.1.");
   expect(line.textContent).toContain("Atualize para receber as novidades.");
   await click(within(line).getByRole("button", { name: "Como atualizar" }));
   const dialog = screen().getByRole("dialog", { name: "Atualizar este servidor" });

@@ -62,19 +62,26 @@ export const extraIcons = {
     ["rect", { x: "6", y: "6.5", width: "5.5", height: "3", rx: ".5" }],
     ["path", { d: "M6 12.75h5.5" }],
   ] as IconShape[],
-  /**
-   * The Doug (the right hand) as a line: his head with its curl, from the identity's own path (`CABECA` in
-   * dougbot-avatar.js) on this grid, and his two eyes. Where a glyph stands for the Doug himself; `agent` stays every
-   * other agent's.
-   */
+  /** The product mark on the icon grid, using the official compact SVG. */
   doug: [
     [
       "path",
       {
-        d: "M3.52 12.14C3.52 15.38 5.32 17.18 8.56 17.18H11.44C14.68 17.18 16.48 15.38 16.48 12.14V8.18C16.48 4.94 14.68 2.69 11.8 2.6C9.82 2.53 8.29 3.18 7.41 4.26C6.98 4.8 7.23 5.59 7.95 5.62C8.42 5.64 8.72 5.43 9.01 5.35C9.3 5.28 9.44 5.46 9.35 5.73C9.1 6.38 8.27 6.76 7.05 6.9C4.92 7.21 3.52 8.63 3.52 10.7Z",
+        d: "M2 80l0-22a48 48 0 0 1 96 0l0 22-12 0 0-22a36 36 0 0 0-72 0l0 22z",
+        transform: "translate(2 3) scale(.16)",
+        fill: "currentColor",
+        stroke: "none",
       },
     ],
-    ["path", { d: "M7.6 10.4v2M12.4 10.4v2" }],
+    [
+      "path",
+      {
+        d: "M18 80l0-22a32 32 0 0 1 64 0l0 22-9 0 0-22a23 23 0 0 0-46 0l0 22z",
+        transform: "translate(2 3) scale(.16)",
+        fill: "currentColor",
+        stroke: "none",
+      },
+    ],
   ],
   /** Sidebar: Issues (closed shape keeps the cut corner). */
   issues: [

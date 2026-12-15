@@ -16,7 +16,7 @@ import {
 afterEach(cleanup);
 
 describe("PixelSpinner", () => {
-  test("the outline is the Doug's head, closed and clockwise, measured in laps", () => {
+  test("the outline is the brand arch, closed and clockwise, measured in laps", () => {
     const { points, at } = dougOutline();
     expect(at).toHaveLength(points.length + 1);
     expect(at[0]).toBe(0);

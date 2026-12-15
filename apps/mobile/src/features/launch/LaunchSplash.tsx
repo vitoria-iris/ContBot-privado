@@ -1,5 +1,6 @@
 import { useClientLook } from "@dougbot/client";
 import { productName } from "@dougbot/client/lib/client-custom";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Canvas, Fill, ImageShader, Shader, type SkImage } from "@shopify/react-native-skia";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNetworkState } from "expo-network";
@@ -98,7 +99,7 @@ export function LaunchSplash({
   const light = useLightMotion();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const product = productName(useClientLook(), "DougBot");
+  const product = productName(useClientLook(), BRAND_NAME);
   const network = useNetworkState();
   const offline = network.isConnected === false || network.isInternetReachable === false;
   const words = launchWords(i18n.language);

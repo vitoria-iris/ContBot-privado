@@ -307,7 +307,7 @@ describe("the cover shown again while it fades out wakes up", () => {
     try {
       cover.resetCover();
       await covering.attach();
-      // The cover's own ground (the ContBot dark stage) until its page paints.
+      // The cover's own ground (the ContoBot dark stage) until its page paints.
       expect(made.backgrounds).toEqual(["#1a1f24"]);
       // A first opening of this version plays the brand opening: it stays its whole cycle, then leaves in its own time.
       const opening = covering.opening();
@@ -420,7 +420,7 @@ describe("the details line names the Mac's version", () => {
     configurePaths({ home: root, platform: "linux", env: {}, resources: null });
     graphics.resetGraphics();
     await graphics.warmDetails();
-    expect(graphics.details()).toMatch(/^ContBot \S+ · Linux/);
+    expect(graphics.details()).toMatch(/^ContoBot \S+ · Linux/);
     const entry = read("index.ts");
     const late = entry.slice(entry.indexOf("export async function bootLate"), entry.indexOf("function wireApp"));
     expect(late).toContain("void warmDetails();");

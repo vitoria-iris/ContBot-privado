@@ -106,6 +106,6 @@ describe("the phone's Marketplace", () => {
     const layout = readFileSync(join(import.meta.dir, "../../app/(app)/_layout.tsx"), "utf8");
     expect(layout).toContain('<Stack.Screen name="marketplace" options={{ ...pushed, ...scrollUnder }} />');
     expect(marketplaceWords("pt-BR").tabs.operations).toBe("Times");
-    expect(marketplaceWords("en").doug.title).toBe("Doug team");
+    expect(marketplaceWords("en").doug.title).toBe("ContoBot team");
   });
 });

@@ -92,7 +92,7 @@ test("the menu bar menu: what goes on here scrolls, and Open, Preferences and Qu
     expect(body?.querySelector(".dk-job")).toBeTruthy();
     expect(body?.querySelector("button.dk-mi")).toBeNull();
     const actions = [...(foot?.querySelectorAll("button.dk-mi") ?? [])].map((b) => b.textContent ?? "");
-    for (const label of ["Open ContBot", "Preferences…", "Quit ContBot"]) {
+    for (const label of ["Open ContoBot", "Preferences…", "Quit ContoBot"]) {
       expect(actions.some((text) => text.includes(label))).toBe(true);
     }
   }));
@@ -248,7 +248,7 @@ describe("the menu's banners say only what matters there", () => {
     withMenu(
       (el) =>
         expect(banners(el)).toContainEqual({
-          title: "ContBot isn't starting on this Mac",
+          title: "ContoBot isn't starting on this Mac",
           line: "The details say why: copy them for whoever helps you, or look at the logs. Help",
           actions: ["Copy details", "Show the logs", "Try again"],
         }),
@@ -315,7 +315,7 @@ describe("the menu's banners say only what matters there", () => {
 
   test("Quit: what happens to the work running here, and to everyone when DougBot runs here", async () => {
     const quit = async (el: HTMLElement) => {
-      const button = [...el.querySelectorAll("button.dk-mi")].find((b) => b.textContent?.includes("Quit ContBot"));
+      const button = [...el.querySelectorAll("button.dk-mi")].find((b) => b.textContent?.includes("Quit ContoBot"));
       await act(async () => (button as HTMLButtonElement | undefined)?.click());
       return el.querySelector(".dk-confirm p")?.textContent;
     };
@@ -328,7 +328,7 @@ describe("the menu's banners say only what matters there", () => {
     );
     await withMenu(async (el) =>
       expect(await quit(el)).toBe(
-        "ContBot stops on this Mac: nobody can use it, here, on your phone or your teammates', until you open the app again.",
+        "ContoBot stops on this Mac: nobody can use it, here, on your phone or your teammates', until you open the app again.",
       ),
     );
   });

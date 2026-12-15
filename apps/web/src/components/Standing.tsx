@@ -31,12 +31,12 @@ import { can } from "@dougbot/client/lib/permissions";
 import { isRightHand, leadsWithPlan, rightHandOf } from "@dougbot/client/lib/right-hand";
 import type { FirstRunPowers } from "@dougbot/client/lib/setup-checklist";
 import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, cx, Icon, InfoHint, Spinner } from "@dougbot/ui";
+import { Button, cx, DougMark, Icon, InfoHint, Spinner } from "@dougbot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
+
 import { AuthShell } from "@/components/AuthLayout";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { DeleteAccountEntry } from "@/components/DeleteAccount";
@@ -271,7 +271,7 @@ function ClosedScreen({
     <AuthShell languages={false}>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="DougBot" size="lg" />
+          <DougMark size={48} />
           <div className="auth__bubble">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">

@@ -29,12 +29,12 @@ describe("Respostas no X", () => {
     const detail = service("Respostas no X");
     expect(detail.textContent).toContain("Como funciona");
     expect(detail.textContent).toContain("“@dougbotapp resume isso”");
-    expect(detail.textContent).toContain("Nada do ContBot aparece no X.");
-    expect(detail.textContent).toContain("Pela extensão do ContBot no Chrome");
+    expect(detail.textContent).toContain("Nada do ContoBot aparece no X.");
+    expect(detail.textContent).toContain("Pela extensão do ContoBot no Chrome");
     await click(within(detail).getByRole("button", { name: "Conectar Respostas no X" }));
 
     // Step 1: the Chrome extension, from the store.
-    const one = screen().getByRole("dialog", { name: "Adicione o ContBot ao Chrome" });
+    const one = screen().getByRole("dialog", { name: "Adicione o ContoBot ao Chrome" });
     expect(one.querySelectorAll(".xr-steps li")).toHaveLength(3);
     const opened: string[] = [];
     const before = window.open;

@@ -50,13 +50,13 @@ describe("the download page on Linux: the AppImage for a distribution that takes
   });
 
   // DougBot: the drawings and the commands name this app.
-  test("the steps and their drawings name DougBot, never the project it comes from", () => {
+  test("the steps and their drawings name ContoBot, never the project it comes from", () => {
     for (const system of ["mac", "linux"] as const) {
       const el = steps(system, release({ appImage: { url: APP_IMAGE, sha256: "b".repeat(64) } }));
       expect(el.textContent).not.toContain("agentes.chat");
       expect(el.textContent).not.toContain("agentes_");
     }
-    expect(steps("mac", release()).textContent).toContain("ContBot");
+    expect(steps("mac", release()).textContent).toContain("ContoBot");
   });
 
   test("with no release, the line matches whichever version was downloaded, never a placeholder", () => {

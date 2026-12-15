@@ -1,19 +1,9 @@
-import DougBot from "./dougbot-avatar.js";
-
-/**
- * The Doug's head as a line: the identity's own path (`CABECA`, the head with its curl) flattened to points, so a
- * mark can draw only its contour and light a stretch of it. Our working indicator and the "waiting for you" mark
- * are this outline instead of a generic square or ring.
- */
+/** The outer arch of contbot.svg, converted to cubic segments for the canvas trail. */
 export type OutlinePoint = readonly [number, number];
+export const DOUG_OUTLINE_BOX = { x: 4, y: 12, w: 92, h: 68 } as const;
+export const DOUG_OUTLINE_PATH =
+  "M4 80V58C4 32.595 24.595 12 50 12C75.405 12 96 32.595 96 58V80H87V58C87 37.565 70.435 21 50 21C29.565 21 13 37.565 13 58V80Z";
 
-/** The head's box in the identity's 120 × 120 frame. */
-export const DOUG_OUTLINE_BOX = { x: 24, y: 21, w: 72, h: 81 } as const;
-
-/** The head's path, as the identity draws it (closed). */
-export const DOUG_OUTLINE_PATH: string = DougBot.CABECA;
-
-/** Segments per curve: the curl's tight turns stay round at 32 px. */
 const STEPS = 10;
 
 /** The path's absolute `M`, `C`, `H`, `V` and `Z` commands as a closed polyline. */
@@ -64,8 +54,7 @@ let cached: Outline | null = null;
 /** The head's contour, clockwise, with each point's place along it. */
 export function dougOutline(): Outline {
   if (cached) return cached;
-  // The identity draws it counter-clockwise: turned around, the light runs the way a clock does.
-  const points = flattenPath(DOUG_OUTLINE_PATH).reverse();
+  const points = flattenPath(DOUG_OUTLINE_PATH);
   const at = [0];
   let total = 0;
   for (let i = 0; i < points.length; i++) {

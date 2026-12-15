@@ -20,12 +20,12 @@ afterEach(() => cleanup());
  */
 type Who = "paid" | "owner" | "member" | "selfhost";
 
-const WHY = "Um plano entra no computador do workspace, e o computador vem com um plano ativo do ContBot.";
+const WHY = "Um plano entra no computador do workspace, e o computador vem com um plano ativo do ContoBot.";
 const ASK = "Quem administra o workspace pode resolver isso.";
-const PAY = "Ver planos do ContBot";
+const PAY = "Ver planos do ContoBot";
 const KEY = "Usar uma chave de API";
-const HELD = "Os agentes usam a chave quando o plano do ContBot do workspace estiver ativo.";
-const CLOSED = "As chaves de API abrem com o plano do ContBot do workspace.";
+const HELD = "Os agentes usam a chave quando o plano do ContoBot do workspace estiver ativo.";
+const CLOSED = "As chaves de API abrem com o plano do ContoBot do workspace.";
 
 const COMPUTER: AiComputer = {
   machineId: "machine_1",
@@ -174,7 +174,7 @@ describe("a plan with no DougBot plan in force", () => {
     const { dialog } = await connect("selfhost");
     for (const choice of PLAN_CHOICES) {
       const panel = await planPanel(dialog, choice);
-      expect(shownText(panel)).not.toContain("ContBot");
+      expect(shownText(panel)).not.toContain("ContoBot");
       expect(buttonNamed(panel, PAY)).toBeNull();
     }
     await pickCard(dialog, "Chave de API");

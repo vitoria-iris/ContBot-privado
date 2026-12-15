@@ -2,6 +2,7 @@ import { type Me, type OrgSummary, useApi, useMe } from "@dougbot/client";
 import { workspaceNotes } from "@dougbot/client/lib/deletion";
 import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@dougbot/client/lib/server";
 import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -275,7 +276,7 @@ export function AddWorkspacePage() {
         <GroupedRow
           icon="person"
           label={t("mobile.me.addAccount")}
-          sub={t("mobile.me.addAccountSub", { host: server === CLOUD_SERVER ? "DougBot" : serverHost(server) })}
+          sub={t("mobile.me.addAccountSub", { host: server === CLOUD_SERVER ? BRAND_NAME : serverHost(server) })}
           chevron
           onPress={() => void addAccount(server)}
         />

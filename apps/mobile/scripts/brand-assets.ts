@@ -1,18 +1,8 @@
-/**
- * DougBot's store bitmaps, written FROM THE CODE of the avatar (`src/brand/dougbot-avatar.js`, the identity's own
- * drawer): the only images the app ships of its own, because the stores and the launch screen demand bitmaps (the
- * icon in its three appearances, the Android adaptive icon's layers, the native splash and Android's notification
- * glyph). Every screen draws the Doug by code; nothing here is used inside the UI.
- *
- *   cd apps/mobile && bun scripts/brand-assets.ts
- *
- * Rendered with resvg (SVG → PNG, filters included). Run it again after the identity's drawing changes. The icon is
- * the app icons' shipped one (src/brand/doug-icons.js), the same drawing as every icon a person may pick.
- */
+// Regenerate the store, launcher, splash and notification bitmaps with Bun.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DougBot, svgDoBot } from "../src/brand/bots";
-import { iconSvg, SHIPPED_ICON } from "../src/brand/doug-icons.js";
+
+import { CONTBOT_MARK, iconSvg, SHIPPED_ICON } from "../src/brand/doug-icons.js";
 import { opaquePng, png } from "./icon-png.mjs";
 
 const out = join(import.meta.dir, "..", "assets", "images");
@@ -30,32 +20,6 @@ writeFileSync(join(out, "icon-tinted.png"), opaquePng(iconSvg(night, "tinted"), 
 writeFileSync(join(out, "adaptive-icon-background.png"), opaquePng(iconSvg(SHIPPED_ICON, "back"), S));
 writeFileSync(join(out, "adaptive-icon.png"), png(iconSvg(SHIPPED_ICON, "front"), S));
 writeFileSync(join(out, "adaptive-icon-monochrome.png"), png(iconSvg(SHIPPED_ICON, "mono"), S));
-// The native launch image: Doug's glossy black head with crisp white eyes on transparent background,
-// drawn from the same `DougBot.avatar` code `LaunchSplash` renders at `SPLASH_HEAD` (88 pt) on the
-// Vidro Lima curtain (`#B8FA32`), so native launch and frame 1 match with zero cut.
-writeFileSync(
-  join(out, "splash-icon.png"),
-  png(
-    DougBot.avatar({
-      bot: "doug",
-      tamanho: 512,
-      peca: false,
-      brilho: false,
-      material: "preto",
-      olhar: "normal",
-      id: "splash",
-    }),
-    512,
-  ),
-);
-// Android's notification glyph: one color on transparent (the system tints it): his head, the eyes cut out of it.
-writeFileSync(
-  join(out, "notification-icon.png"),
-  png(
-    svgDoBot({ bot: "doug", tamanho: 96, peca: false, material: "chapado", cor: "#fff", brilho: false, id: "n" }),
-    96,
-  ),
-);
-console.log(
-  "icon(.png|-dark.png|-tinted.png), adaptive-icon(.png|-background.png|-monochrome.png), splash-icon.png, notification-icon.png written from the Doug's code",
-);
+const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+writeFileSync(join(out, "splash-icon.png"), png(splash, 512));
+writeFileSync(join(out, "notification-icon.png"), png(iconSvg(SHIPPED_ICON, "mono"), 96));

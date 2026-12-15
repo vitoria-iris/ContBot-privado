@@ -808,85 +808,85 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Talk to DougBot"
+            "value": "Talk to ContoBot"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falar com DougBot"
+            "value": "Falar com ContoBot"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hablar con DougBot"
+            "value": "Hablar con ContoBot"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parler à DougBot"
+            "value": "Parler à ContoBot"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit DougBot sprechen"
+            "value": "Mit ContoBot sprechen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parla con DougBot"
+            "value": "Parla con ContoBot"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Praat met DougBot"
+            "value": "Praat met ContoBot"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBotと話す"
+            "value": "ContoBotと話す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot과 대화"
+            "value": "ContoBot과 대화"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "与 DougBot 对话"
+            "value": "与 ContoBot 对话"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bicara dengan DougBot"
+            "value": "Bicara dengan ContoBot"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot ile konuş"
+            "value": "ContoBot ile konuş"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porozmawiaj z DougBotem"
+            "value": "Porozmawiaj z ContoBotem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поговорить с DougBot"
+            "value": "Поговорить с ContoBot"
           }
         }
       }
@@ -897,85 +897,85 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dictate to DougBot"
+            "value": "Dictate to ContoBot"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditar para DougBot"
+            "value": "Ditar para ContoBot"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dictar a DougBot"
+            "value": "Dictar a ContoBot"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicter à DougBot"
+            "value": "Dicter à ContoBot"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot diktieren"
+            "value": "ContoBot diktieren"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detta a DougBot"
+            "value": "Detta a ContoBot"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicteer aan DougBot"
+            "value": "Dicteer aan ContoBot"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBotに音声入力"
+            "value": "ContoBotに音声入力"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot에게 말로 보내기"
+            "value": "ContoBot에게 말로 보내기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "向 DougBot 口述"
+            "value": "向 ContoBot 口述"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikte ke DougBot"
+            "value": "Dikte ke ContoBot"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot'a dikte et"
+            "value": "ContoBot'a dikte et"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podyktuj DougBotowi"
+            "value": "Podyktuj ContoBotowi"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Продиктовать DougBot"
+            "value": "Продиктовать ContoBot"
           }
         }
       }
