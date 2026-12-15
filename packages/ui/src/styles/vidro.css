@@ -2913,6 +2913,64 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
   text-transform: uppercase;
   color: var(--vd-ink-3);
 }
+/* Grupos' title closes and opens its list: a touch target across the row, its words where every title's are. */
+.vd-roster__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.vd-roster__total {
+  margin-inline-start: auto;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.vd-roster__chevron {
+  flex: none;
+  transition: transform 160ms ease;
+}
+.vd-roster__toggle[aria-expanded="false"] .vd-roster__chevron {
+  transform: rotate(-90deg);
+}
+/* The workspace's folders on the list's own edges, every row a finger's height, the faces larger than the sidebar's. */
+.vd-roster .qg {
+  --side-in: 2px;
+  padding-bottom: 0;
+}
+.vd-roster .qg :is(.qg__head, .qg__toggle, .qg__row) {
+  height: auto;
+  min-height: 44px;
+}
+.vd-roster .qg :is(.qg__toggle, .qg__row) {
+  font-size: 15px;
+}
+.vd-roster .qg__row-name {
+  line-height: 20px;
+}
+.vd-roster .qg__face,
+.vd-roster .qg__face .ac-avatar {
+  width: 28px;
+  height: 28px;
+}
+.vd-roster .qg__count {
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd-roster__chevron {
+    transition: none;
+  }
+}
 .vd-roster__row {
   display: flex;
   align-items: center;

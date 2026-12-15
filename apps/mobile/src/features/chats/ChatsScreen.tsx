@@ -9,6 +9,7 @@ import {
   useMuteChannel,
   usePortalOverview,
   useServerUpdate,
+  useWorkspaceFolders,
 } from "@dougbot/client";
 import { canTalk } from "@dougbot/client/lib/audience";
 import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@dougbot/client/lib/lab-list";
@@ -20,7 +21,7 @@ import { WORKING_POLL_MS } from "@dougbot/client/lib/working";
 import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { LivePause } from "@/agent/live";
@@ -106,6 +107,7 @@ import { dismissUpdateHero, resolveUpdateHero } from "./update-hero";
 import { useAgentRowStates } from "./useHomeNow";
 import { useHidesQuietGeneral, useLabSource } from "./useLabSource";
 import { useWaitingItems } from "./useWaitingItems";
+import { type FolderBranch, groupSections, workspaceTree } from "./workspace-tree";
 
 /** A section's "Ver todos", pushed: a kind, or one channel category (ADR 0080). */
 export const openKindList = (kind: ListKind | `category-${string}`) => router.push(`/conversations/${kind}`);
@@ -278,6 +280,15 @@ function Home() {
         );
   const baseLab = everyLab && showPinnedDoug ? withoutPinnedLab(everyLab, pinnedId) : everyLab;
   const onTodas = !unreadOnly && !openFolder && !openSector;
+  const layout = useWorkspaceFolders(orgId).data;
+  const tree =
+    layout?.folders.length && (!lab || onTodas) ? workspaceTree(layout, withoutPinnedAgent(labSource, pinnedId)) : null;
+  const loose = tree?.loose ?? (() => true);
+  // Todas with folders, as the sidebar (docs/adr/doug-0172-workspace-folders.md): the loose conversations, then the
+  // folders, then the loose groups in a section of their own that closes. With no folder it stays one list.
+  const channels =
+    tree && baseLab ? [...baseLab.pinned, ...baseLab.rest].filter((r) => loose(r.row) && r.row.kind === "channel") : [];
+  const inList = (r: LabRow) => loose(r.row) && r.row.kind !== "channel";
   // The pinned rows Todas shows, for "Mover para cima" / "Mover para baixo" (only there, where all of them are).
   labMenus.shownPins.current =
     onTodas && baseLab ? baseLab.pinned.filter((r) => r.key !== `a:${pinnedId}`).map((r) => r.key) : [];
@@ -285,16 +296,24 @@ function Home() {
   const labList =
     baseLab && unreadOnly
       ? { pinned: baseLab.pinned.filter((r) => r.row.unread > 0), rest: baseLab.rest.filter((r) => r.row.unread > 0) }
-      : baseLab;
+      : baseLab && tree
+        ? { pinned: baseLab.pinned.filter(inList), rest: baseLab.rest.filter(inList) }
+        : baseLab;
   // Agents and people by their latest message alone, as WhatsApp's chats (docs/adr/doug-0014-latest-first.md): a pin
   // keeps only channels on top.
-  const laid = homeLayout(withoutQuietGeneral(rows, hideGeneral), categories.data ?? [], undefined, starters, {
-    ...pins.pins,
-    agents: [],
-    people: [],
-  });
+  const laid = homeLayout(
+    withoutQuietGeneral(rows, hideGeneral).filter(loose),
+    categories.data ?? [],
+    undefined,
+    starters.filter(loose),
+    {
+      ...pins.pins,
+      agents: [],
+      people: [],
+    },
+  );
   // The redesign's order (rule 3's roster): Fixado (Doug), Clientes (channels and their categories), then Time.
-  const sections = teamLast(laid);
+  const sections = groupSections(teamLast(laid), collapsed);
   // A section's title: a fixed one by its key (a personal workspace's channels are its group conversations), a
   // category by its name.
   const sectionTitle = (b: HomeBlock) =>
@@ -317,7 +336,7 @@ function Home() {
   // A list that failed to load isn't an empty workspace: it says the server didn't answer.
   const failed = list.failed && list.rows.length === 0;
   // Agents already in the team fill the home (Agentes) instead of the invitation to create the first one.
-  const empty = !list.loading && !failed && allRows.length === 0 && starters.length === 0 && !pinnedId;
+  const empty = !tree && !list.loading && !failed && allRows.length === 0 && starters.length === 0 && !pinnedId;
   // One conversation's row: its long press (the lab's menu or the sections'), and swiped left Fixar no topo (or
   // Desafixar) and on a channel Silenciar (or Reativar), on panes.
   const rowMenus = lab ? labMenus : menus;
@@ -378,8 +397,8 @@ function Home() {
   // Todas in the team's sectors, under the Doug and the pinned rows, each a part that closes, then "Outras
   // conversas" (the web's). Here the unread conversations stay in their own part instead of a group on top: each
   // conversation in one place, a closed part saying on its head how many messages wait in it and who of it works.
-  const parts = labList && onTodas ? labParts(labList.rest, sectors) : null;
-  const unreadSplit = labList && onTodas && !parts ? splitUnreadLab(labList.pinned, labList.rest) : null;
+  const parts = labList && onTodas && !tree ? labParts(labList.rest, sectors) : null;
+  const unreadSplit = labList && onTodas && !tree && !parts ? splitUnreadLab(labList.pinned, labList.rest) : null;
   const partState = useCollapsedSections<string>(STORED.sectorParts, null);
   const agentsShown = new Set(labSource.flatMap((r) => (r.kind === "dm" && r.with.type === "agent" ? [r.with.id] : [])))
     .size;
@@ -475,6 +494,39 @@ function Home() {
     </View>
   ) : undefined;
   const labNothing = !showPinnedDoug && (labList ? labList.pinned.length === 0 && labList.rest.length === 0 : false);
+  // A closed folder or Grupos says how much is unread in it.
+  const unreadIn = (rows: readonly ConversationRow[]) => {
+    const unread = rows.reduce((n, r) => n + r.unread, 0);
+    return unread > 0
+      ? { label: t("mobile.chats.unreadLabel", { count: unread }), node: <UnreadPill value={unread} mention={false} /> }
+      : null;
+  };
+  const rowsBelow = (b: FolderBranch): ConversationRow[] => [...b.rows, ...b.children.flatMap(rowsBelow)];
+  const folderView = (branch: FolderBranch): ReactNode => {
+    const { folder, rows, children, count } = branch;
+    const key = `workspace-folder:${folder.id}`;
+    const closed = collapsed.includes(key);
+    return (
+      <CollapsibleSection
+        key={key}
+        title={folder.name}
+        count={count}
+        collapsed={closed}
+        onToggle={() => toggle(key)}
+        summary={unreadIn(rowsBelow(branch))}
+      >
+        <View style={styles.folderContents}>
+          {rows.map((r, i) => rowOf(r, !closed, false, i > 0))}
+          {children.map(folderView)}
+          {!count && !children.length ? (
+            <Text variant="small" tone="faint" style={styles.folderEmpty}>
+              {t("lab.qg.empty")}
+            </Text>
+          ) : null}
+        </View>
+      </CollapsibleSection>
+    );
+  };
   const labView = labList ? (
     <>
       {unreadSplit && unreadSplit.unread.length > 0 ? (
@@ -514,6 +566,18 @@ function Home() {
           {labList.rest.length > 0 ? <View>{labRowsOf(labList.rest, false, labList.pinned.length > 0)}</View> : null}
         </>
       )}
+      {tree?.folders.map(folderView)}
+      {channels.length ? (
+        <CollapsibleSection
+          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
+          count={channels.length}
+          collapsed={collapsed.includes("channels")}
+          onToggle={() => toggle("channels")}
+          summary={unreadIn(channels.map((r) => r.row))}
+        >
+          {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
+        </CollapsibleSection>
+      ) : null}
       {labNothing && (openFolder || unreadOnly) ? (
         <Text variant="small" tone="faint" style={styles.folderEmpty}>
           {openFolder ? t("lab.folders.empty") : t("lab.noUnread")}
@@ -678,7 +742,7 @@ function Home() {
                   count={s.total}
                   collapsed={off}
                   onToggle={() => toggle(s.key)}
-                  panel
+                  panel={s.key !== "channels"}
                   // A closed category keeps its unread channels in sight, as on the web.
                   {...(s.categoryId && s.unread.length > 0 ? { kept: s.unread.map((r, i) => row(r, i, true)) } : {})}
                   {...(hold
@@ -696,6 +760,7 @@ function Home() {
               );
             })
           )}
+          {!lab && !failed && !list.loading ? tree?.folders.map(folderView) : null}
           {others.length > 0 ? (
             <CollapsibleSection
               title={t(modeKey(org, "shell.otherChannels"))}
@@ -749,6 +814,7 @@ function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  folderContents: { paddingLeft: 16 },
   folderEmpty: { paddingHorizontal: 22, paddingVertical: 8 },
   // The chips sit 4 under the title's row and 8 over the first conversation.
   chips: { paddingTop: 0, paddingBottom: 6 },

@@ -1,4 +1,5 @@
-import { useChannels, usePortalOverview } from "@dougbot/client";
+import { useChannels, useDms, usePortalOverview, useWorkspaceFolders } from "@dougbot/client";
+import { canTalk, hiddenAgentIds } from "@dougbot/client/lib/audience";
 import { channelTitle } from "@dougbot/client/lib/channel-name";
 import { GROUP_MARK } from "@dougbot/client/lib/group-faces";
 import { previewBody } from "@dougbot/client/lib/message-body";
@@ -6,8 +7,9 @@ import { clientRoomOf } from "@dougbot/client/lib/portal";
 import { isRightHand } from "@dougbot/client/lib/right-hand";
 import { shownName } from "@dougbot/client/lib/shown-name";
 import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { Avatar } from "@dougbot/ui";
+import { Avatar, Icon } from "@dougbot/ui";
 import { Link } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentDoingLine } from "@/components/AgentDoingLine";
@@ -18,14 +20,22 @@ import { ClientFaces } from "@/components/sidebar-helpers";
 import { usePortalOn, useTeamFirst } from "@/components/sidebar-setup-hooks";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useAgentPresence } from "@/hooks/usePresence";
+import { useSidebarSections } from "@/hooks/useSidebarSections";
 
-/** How many clients the home lists (the rest are in the sidebar). */
+const LazyQgTree = lazy(() => import("@/components/lab/QgTree").then((m) => ({ default: m.QgTree })));
+
+/** A conversation's key in the workspace's folders. */
+const agentKey = (id: string) => `a:${id}`;
+const channelKey = (id: string) => `c:${id}`;
+
+/** How many clients the home lists. The groups are all there: their section closes, and a phone has no sidebar. */
 const CLIENTS = 6;
 
 /**
  * Conversas at a narrow width (docs/adr/doug-0055-redesign-vidro.md, phone.html's list): under the widgets, Fixado (the
- * Doug) and Clientes (the groups with something said, latest first), each with who spoke last and what they said. On a
- * wide window the sidebar holds them, so this shows nothing there.
+ * Doug), the workspace's folders as the sidebar draws them (docs/adr/doug-0172-workspace-folders.md), only to open and
+ * close, and Clientes (the groups with something said, latest first), each with who spoke last and what they said. What
+ * is in a folder is there alone. On a wide window the sidebar holds them, so this shows nothing there.
  */
 export function HomeRoster() {
   const { t, i18n } = useTranslation();
@@ -44,20 +54,58 @@ export function HomeRoster() {
   // The team, one row with its faces (the sidebar's Time on a phone): before the groups where there is no client yet (a
   // new workspace sees the team it just made on its first screen), after the clients' rooms otherwise.
   const teamFirst = useTeamFirst(org.id, false);
+  const tree = useWorkspaceFolders(org.id).data;
+  const dms = useDms(org.id).data ?? [];
+  const parts = useSidebarSections(me.user.id, org.id);
   if (!drawer?.compact) return null;
+  const hasFolders = (tree?.folders.length ?? 0) > 0;
+  const filed = new Set(
+    hasFolders ? tree?.items.map((i) => (i.kind === "agent" ? agentKey(i.itemId) : channelKey(i.itemId))) : [],
+  );
+  const dmOf = new Map(dms.map((d) => [d.with.id, d]));
   const team = dir.agents.filter((a) => !isRightHand(a));
   const talked = channels
-    .filter((c) => c.isMember && c.lastMessage)
+    .filter((c) => c.isMember && c.lastMessage && !filed.has(channelKey(c.id)))
     .sort((a, b) => (b.lastMessage?.createdAt ?? "").localeCompare(a.lastMessage?.createdAt ?? ""));
-  const recent = talked.length > 0 ? talked : channels.filter((c) => c.isMember);
+  const recent = talked.length > 0 ? talked : channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
   const isClientRoom = (c: (typeof recent)[number]) => Boolean(portalClients && clientRoomOf(c, portalClients));
   // While the clients load, one list under a quiet bar (the sidebar's `pending`): the title never flips. A read that
   // failed is known too (no clients until a later read brings them): the bar never stays.
   const clientsKnown = !portalOn || portalClients !== undefined || overview.isError;
   const clients = clientsKnown ? recent.filter(isClientRoom).slice(0, CLIENTS) : recent.slice(0, CLIENTS);
-  const groups = clientsKnown ? recent.filter((c) => !isClientRoom(c)).slice(0, CLIENTS) : [];
+  const groups = clientsKnown ? recent.filter((c) => !isClientRoom(c)) : [];
+  const groupsOpen = parts.isOpen("channels");
+  const groupsUnread = groups.some(looksUnread);
   const time = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const hidden = hiddenAgentIds(org, dir.agents);
+  // Only what is in a folder: the rest is in the sections under it.
+  const folderRows = !hasFolders
+    ? []
+    : [
+        ...team
+          .filter((a) => canTalk(a) && !hidden.has(a.id) && filed.has(agentKey(a.id)))
+          .map((a) => ({
+            key: agentKey(a.id),
+            kind: "agent" as const,
+            name: shownName(a.name),
+            unread: dmOf.get(a.id)?.unread ?? 0,
+            calls: true,
+            channelId: dmOf.get(a.id)?.channelId ?? null,
+            agent: a,
+          })),
+        ...channels
+          .filter((c) => c.isMember && filed.has(channelKey(c.id)))
+          .map((c) => ({
+            key: channelKey(c.id),
+            kind: "group" as const,
+            name: channelTitle(c),
+            unread: looksUnread(c) ? (c.unreadCount ?? 0) : 0,
+            calls: (c.mentionCount ?? 0) > 0,
+            channelId: c.id,
+            channel: c,
+          })),
+      ];
   return (
     <div className="vd-roster">
       {doug && (
@@ -80,6 +128,21 @@ export function HomeRoster() {
           </Link>
         </section>
       )}
+      {hasFolders && (
+        <section aria-label={t("lab.qg.tree")}>
+          <h2 className="vd-roster__title">{t("lab.qg.tree")}</h2>
+          <Suspense fallback={null}>
+            <LazyQgTree
+              rows={folderRows}
+              isOpen={parts.isOpen}
+              toggle={parts.toggle}
+              entries={() => []}
+              onPrefetch={() => {}}
+              readOnly
+            />
+          </Suspense>
+        </section>
+      )}
       {teamFirst && <TeamRow agents={team} />}
       {[
         { key: "clients", title: clientsKnown ? t("places.clients") : null, list: clients },
@@ -88,12 +151,28 @@ export function HomeRoster() {
         ({ key, title, list }) =>
           list.length > 0 && (
             <section key={key} aria-label={title ?? t("common.loadingList")}>
-              {title ? (
+              {key === "groups" ? (
+                <h2 className="vd-roster__title">
+                  <button
+                    type="button"
+                    className="vd-roster__toggle"
+                    aria-expanded={groupsOpen}
+                    onClick={() => parts.toggle("channels")}
+                  >
+                    <span>{title}</span>
+                    {!groupsOpen && groupsUnread && (
+                      <span className="qg__dot" role="img" aria-label={t("lab.qg.unread")} />
+                    )}
+                    <span className="vd-roster__total">{list.length}</span>
+                    <Icon name="chevronDown" size={16} className="vd-roster__chevron" />
+                  </button>
+                </h2>
+              ) : title ? (
                 <h2 className="vd-roster__title">{title}</h2>
               ) : (
                 <span className="vd-roster__title sidebar__label--wait" aria-hidden="true" />
               )}
-              {list.map((c) => {
+              {(key === "groups" && !groupsOpen ? [] : list).map((c) => {
                 const last = c.lastMessage;
                 const body = last ? previewBody(t, last.preview, last.meta ?? null, last.mediaKind) : (c.topic ?? "");
                 const unread = looksUnread(c) ? (c.unreadCount ?? 0) : 0;

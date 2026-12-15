@@ -92,6 +92,7 @@ export function QgTree<R extends QgRow>({
   toggle,
   entries,
   onPrefetch,
+  readOnly = false,
 }: {
   /** Every conversation the person sees here (the Doug and the pinned included or not, as the sidebar chooses). */
   rows: readonly R[];
@@ -100,6 +101,8 @@ export function QgTree<R extends QgRow>({
   /** A row's own menu (pin, the person's categories), the tree's moves added after it. */
   entries: (r: R) => MenuEntry[];
   onPrefetch: (channelId: string) => void;
+  /** Shown to open and close alone, with no menus and no dragging (Conversas on a phone). */
+  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -107,7 +110,7 @@ export function QgTree<R extends QgRow>({
   const newAgent = useNewAgent();
   const query = useWorkspaceFolders(org.id);
   const tree: WorkspaceFolderTree = query.data ?? { folders: [], items: [] };
-  const editable = can(org, "administrator");
+  const editable = !readOnly && can(org, "administrator");
   const create = useCreateWorkspaceFolder(org.id);
   const update = useUpdateWorkspaceFolder(org.id);
   const archive = useArchiveWorkspaceFolder(org.id);
