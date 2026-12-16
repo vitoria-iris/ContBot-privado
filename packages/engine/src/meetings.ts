@@ -76,7 +76,8 @@ const FAILURE_FACTS: Partial<Record<MeetingFailureReason, string>> = {
     "A plataforma recusou o bot sozinha, antes de o pedido aparecer para alguém na reunião: ninguém o recusou e não há nada a mudar na sala. Não mande outro agora: cada tentativa piora a próxima. Espere cerca de uma hora. No Google Meet, o que evita a recusa é quem cuida do servidor dar ao bot uma conta Google só dele.",
   denied: "Alguém na reunião recusou o pedido do bot para entrar.",
   lobby_timeout: "O pedido do bot ficou na sala de espera e ninguém o aceitou a tempo.",
-  signin_required: "A reunião só aceita quem entrou com uma conta, e o bot entra como convidado.",
+  signin_required:
+    "A plataforma pediu login antes de deixar o bot entrar: a reunião só aceita quem tem conta, ou o login da conta do bot venceu e quem cuida do servidor precisa refazê-lo.",
   chat_closed:
     "O chat da reunião está fechado para o bot. Ele avisa ali que está anotando e, sem esse aviso, não grava: saiu.",
   notice_unconfirmed:
