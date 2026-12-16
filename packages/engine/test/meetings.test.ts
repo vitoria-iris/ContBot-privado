@@ -90,7 +90,7 @@ describe("Meeting Bot pure helpers (doug-0126)", () => {
     expect(urls).toHaveLength(1);
     expect(urls[0]?.urlLabel).toBe("meet.google.com/abc-defg-hij");
 
-    expect(sanitizeMeetingDisplayName("DougBot (Notes)")).toBe("DougBot Notes");
+    expect(sanitizeMeetingDisplayName("ContoBot (Notes)")).toBe("ContoBot Notes");
     expect(sanitizeMeetingParticipantName("Ana\nSilva\u202e")).toBe("Ana Silva");
   });
 
@@ -150,7 +150,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     const cfg = await meetingSettingsView(deps, ws.user.id, ws.org.id);
     expect(cfg.available).toBe(true);
     expect(cfg.speechMode).toBe("local_only");
-    expect(cfg.displayName).toBe("DougBot Notes");
+    expect(cfg.displayName).toBe("ContoBot Notes");
 
     const { session, deduplicated } = await startMeetingSession(deps, {
       orgId: ws.org.id,

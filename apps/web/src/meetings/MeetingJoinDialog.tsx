@@ -7,7 +7,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 
 /**
- * Dialog opened from a conversation's menu or Settings › Voice to send `DougBot Notes`
+ * Dialog opened from a conversation's menu or Settings › Voice to send `ContoBot Notes`
  * directly into a Google Meet or Microsoft Teams call (docs/adr/doug-0126-meeting-bot.md).
  */
 export function MeetingJoinDialog({ channelId, onClose }: { channelId?: string; onClose: () => void }) {

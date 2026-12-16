@@ -18,6 +18,7 @@ import {
   speechEnginesFor,
 } from "@dougbot/adapters";
 import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@dougbot/db";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { getAgent } from "./agents";
 import { type ArtifactDeps, createArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
@@ -84,7 +85,7 @@ const FAILURE_FACTS: Partial<Record<MeetingFailureReason, string>> = {
     "O bot entrou, mas o aviso de que está anotando não apareceu no chat, e sem esse aviso ele não grava: saiu.",
   worker_lost: "O serviço do bot caiu ou parou de responder no meio da reunião.",
 };
-export const MEETING_DEFAULT_DISPLAY_NAME = "DougBot Notes";
+export const MEETING_DEFAULT_DISPLAY_NAME = `${BRAND_NAME} Notes`;
 const MEETING_URL_AAD = (orgId: string, sessionId: string) => `meeting-url|${orgId}|${sessionId}`;
 const ASYNC_POLLING_STT_PROVIDERS = new Set(["assemblyai", "soniox"]);
 const ACTIVE_EXCLUDED_STATES = [...MEETING_TERMINAL_STATES];
@@ -626,7 +627,7 @@ export async function startMeetingSession(
   }
 
   const agentId = input.agentId ?? (await rightHandId(deps.db, input.orgId));
-  if (!agentId) throw new ValidationError("This workspace has no Doug right hand configured.", "meeting.no_agent");
+  if (!agentId) throw new ValidationError("This workspace has no ContoBot right hand configured.", "meeting.no_agent");
   const agent = await getAgent(deps.db, input.orgId, agentId);
   if (!agent) throw new ValidationError("Agent not found.", "meeting.no_agent");
 
@@ -1596,7 +1597,7 @@ function meetingJoinTool(deps: MeetingDeps, pastedHashes: Set<string>): ToolDefi
   return {
     name: MEETING_JOIN_TOOL,
     description:
-      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`DougBot Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
+      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`ContoBot Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
     scope: "",
     // Always asks via `asksByChoice` (even on "Nunca perguntar") unless the person directly pasted a meeting link in the trigger message.
     sensitive: pastedHashes.size === 0,

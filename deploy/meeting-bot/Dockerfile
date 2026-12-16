@@ -12,13 +12,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 ENV CHROME_BIN=/usr/bin/chromium
-ENV MEETING_LOGO_Y4M=/app/assets/dougbot-notes-logo.y4m
+ENV MEETING_LOGO_Y4M=/app/assets/contobot-notes-logo.y4m
 
 WORKDIR /app
 COPY . .
 
-# Pre-generate static 1 FPS virtual camera frame with the official DougBot logo
-RUN mkdir -p /app/assets && bun -e 'import { ensureDougBotLogoY4m } from "./avatar.ts"; const p = await ensureDougBotLogoY4m("/app/assets/dougbot-notes-logo.y4m"); if (!p) process.exit(1);'
+# Pre-generate static 1 FPS virtual camera frame with the ContoBot logo
+RUN mkdir -p /app/assets && bun -e 'import { ensureDougBotLogoY4m } from "./avatar.ts"; const p = await ensureDougBotLogoY4m("/app/assets/contobot-notes-logo.y4m"); if (!p) process.exit(1);'
 
 # The bot's own Google sign-in, when it has one: a volume here keeps it (account.ts, sign-in.ts).
 RUN mkdir -p /account && chown bun:bun /account && chmod 700 /account

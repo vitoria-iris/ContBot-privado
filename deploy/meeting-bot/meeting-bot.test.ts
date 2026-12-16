@@ -91,7 +91,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(isStopCommand("notes stop", code)).toBe(true);
     expect(isStopCommand("  @Notes   STOP  ", code)).toBe(true);
     expect(isStopCommand("please notes stop now", code)).toBe(false);
-    expect(isStopCommand(`DougBot Notes: envie notes stop [${code}]`, code)).toBe(false);
+    expect(isStopCommand(`ContoBot Notes: envie notes stop [${code}]`, code)).toBe(false);
   });
 
   test("single late-joiner repost window guarantees <= 60 s worst case", () => {

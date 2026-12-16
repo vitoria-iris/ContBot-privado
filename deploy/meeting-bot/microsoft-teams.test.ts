@@ -430,8 +430,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       browser,
       {
         meetingUrl: url,
-        displayName: "DougBot Notes",
-        transparencyNotice: "DougBot Notes transcribing. Send notes stop [code-admit]",
+        displayName: "ContoBot Notes",
+        transparencyNotice: "ContoBot Notes transcribing. Send notes stop [code-admit]",
         sessionCode: "code-admit",
         lobbyTimeoutSec: 6,
         useLogoCamera: true,
@@ -456,11 +456,11 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
     expect(metrics.phase).toBe("in_call");
     expect(metrics.micChecked).toBe(false);
     expect(metrics.camChecked).toBe(true);
-    expect(metrics.displayName).toBe("DougBot Notes");
+    expect(metrics.displayName).toBe("ContoBot Notes");
 
     const gateRes = await driver.postAndConfirmNotice(
       browser,
-      "DougBot Notes transcribing. Send notes stop [code-admit]",
+      "ContoBot Notes transcribing. Send notes stop [code-admit]",
       "code-admit",
     );
     expect(gateRes).toEqual({ ok: true });
@@ -485,7 +485,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       browser,
       {
         meetingUrl: url,
-        displayName: "DougBot Notes",
+        displayName: "ContoBot Notes",
         transparencyNotice: "Notice [code-denied]",
         sessionCode: "code-denied",
         lobbyTimeoutSec: 5,
@@ -509,7 +509,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
           lobbyOutcome: "no_answer_banner",
           lobbyDelayMs: 250,
         }),
-        displayName: "DougBot Notes",
+        displayName: "ContoBot Notes",
         transparencyNotice: "Notice [code-noans1]",
         sessionCode: "code-noans1",
         lobbyTimeoutSec: 10,
@@ -527,7 +527,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         meetingUrl: urlFor("nobody-answers-timeout", {
           lobbyOutcome: "hang_forever",
         }),
-        displayName: "DougBot Notes",
+        displayName: "ContoBot Notes",
         transparencyNotice: "Notice [code-noans2]",
         sessionCode: "code-noans2",
         lobbyTimeoutSec: 0.6,
@@ -553,8 +553,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       browser,
       {
         meetingUrl: url,
-        displayName: "DougBot Notes",
-        transparencyNotice: "DougBot Notes active [code-slowchat]",
+        displayName: "ContoBot Notes",
+        transparencyNotice: "ContoBot Notes active [code-slowchat]",
         sessionCode: "code-slowchat",
         lobbyTimeoutSec: 5,
         useLogoCamera: false,
@@ -564,7 +564,11 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
     );
     expect(joinRes).toEqual({ ok: true });
 
-    const gateRes = await driver.postAndConfirmNotice(browser, "DougBot Notes active [code-slowchat]", "code-slowchat");
+    const gateRes = await driver.postAndConfirmNotice(
+      browser,
+      "ContoBot Notes active [code-slowchat]",
+      "code-slowchat",
+    );
     expect(gateRes).toEqual({ ok: true });
 
     const metrics = await browser.eval<{ chatButtonClicks: number; sendClicks: number; reactionClicks: number }>(
@@ -594,8 +598,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       browser,
       {
         meetingUrl: url,
-        displayName: "DougBot Notes",
-        transparencyNotice: "DougBot Notes active [code-slowconf]",
+        displayName: "ContoBot Notes",
+        transparencyNotice: "ContoBot Notes active [code-slowconf]",
         sessionCode: "code-slowconf",
         lobbyTimeoutSec: 5,
         useLogoCamera: false,
@@ -608,7 +612,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
     const t0 = Date.now();
     const firstGate = await driver.postAndConfirmNotice(
       browser,
-      "DougBot Notes active [code-slowconf]",
+      "ContoBot Notes active [code-slowconf]",
       "code-slowconf",
     );
     expect(firstGate).toEqual({ ok: true });
@@ -617,7 +621,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
     // Late-joiner repost also posts once and waits for a second message
     const secondGate = await driver.postAndConfirmNotice(
       browser,
-      "DougBot Notes active [code-slowconf]",
+      "ContoBot Notes active [code-slowconf]",
       "code-slowconf",
     );
     expect(secondGate).toEqual({ ok: true });
@@ -642,8 +646,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         browser,
         {
           meetingUrl: stuckUrl,
-          displayName: "DougBot Notes",
-          transparencyNotice: "DougBot Notes [code-stuck]",
+          displayName: "ContoBot Notes",
+          transparencyNotice: "ContoBot Notes [code-stuck]",
           sessionCode: "code-stuck",
           lobbyTimeoutSec: 5,
           useLogoCamera: false,
@@ -652,7 +656,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         () => false,
       ),
     ).toEqual({ ok: true });
-    expect(await strictDriver.postAndConfirmNotice(browser, "DougBot Notes [code-stuck]", "code-stuck")).toEqual({
+    expect(await strictDriver.postAndConfirmNotice(browser, "ContoBot Notes [code-stuck]", "code-stuck")).toEqual({
       ok: false,
       reason: "notice_unconfirmed",
     });
@@ -676,7 +680,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         browser,
         {
           meetingUrl: bannerUrl,
-          displayName: "DougBot Notes",
+          displayName: "ContoBot Notes",
           transparencyNotice: "Notice [code-nchat1]",
           sessionCode: "code-nchat1",
           lobbyTimeoutSec: 5,
@@ -702,7 +706,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         browser,
         {
           meetingUrl: btnUrl,
-          displayName: "DougBot Notes",
+          displayName: "ContoBot Notes",
           transparencyNotice: "Notice [code-nchat2]",
           sessionCode: "code-nchat2",
           lobbyTimeoutSec: 5,
@@ -731,8 +735,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         browser,
         {
           meetingUrl: url,
-          displayName: "DougBot Notes",
-          transparencyNotice: "DougBot Notes transcribing.\nSend notes stop to end [code-stop1]",
+          displayName: "ContoBot Notes",
+          transparencyNotice: "ContoBot Notes transcribing.\nSend notes stop to end [code-stop1]",
           sessionCode: "code-stop1",
           lobbyTimeoutSec: 5,
           useLogoCamera: false,
@@ -745,7 +749,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
     expect(
       await driver.postAndConfirmNotice(
         browser,
-        "DougBot Notes transcribing.\nSend notes stop to end [code-stop1]",
+        "ContoBot Notes transcribing.\nSend notes stop to end [code-stop1]",
         "code-stop1",
       ),
     ).toEqual({ ok: true });
@@ -781,8 +785,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
         browser,
         {
           meetingUrl: url,
-          displayName: "DougBot Notes",
-          transparencyNotice: "DougBot Notes active [code-rem1]",
+          displayName: "ContoBot Notes",
+          transparencyNotice: "ContoBot Notes active [code-rem1]",
           sessionCode: "code-rem1",
           lobbyTimeoutSec: 5,
           useLogoCamera: false,
@@ -792,7 +796,7 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       ),
     ).toEqual({ ok: true });
 
-    expect(await driver.postAndConfirmNotice(browser, "DougBot Notes active [code-rem1]", "code-rem1")).toEqual({
+    expect(await driver.postAndConfirmNotice(browser, "ContoBot Notes active [code-rem1]", "code-rem1")).toEqual({
       ok: true,
     });
 
@@ -805,8 +809,8 @@ describe("microsoftTeamsDriver (real Chrome scripted Teams fixtures)", () => {
       const own = document.createElement("div");
       own.setAttribute("data-tid", "roster-participant");
       own.setAttribute("data-is-speaking", "true");
-      own.setAttribute("aria-label", "DougBot Notes (Guest)");
-      own.textContent = "DougBot Notes (Guest)";
+      own.setAttribute("aria-label", "ContoBot Notes (Guest)");
+      own.textContent = "ContoBot Notes (Guest)";
       document.querySelector("[data-tid='call-stage']").appendChild(own);
     })()`);
     expect(await driver.observeRoom(browser, "code-rem1", Date.now())).toMatchObject({

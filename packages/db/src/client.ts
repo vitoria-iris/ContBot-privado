@@ -2106,8 +2106,11 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_speech" text`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_egress_mode" text NOT NULL DEFAULT 'direct'`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_platforms" jsonb NOT NULL DEFAULT '{"google_meet":true,"microsoft_teams":true}'::jsonb`,
-  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_display_name" text NOT NULL DEFAULT 'DougBot Notes'`,
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_display_name" text NOT NULL DEFAULT 'ContoBot Notes'`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_logo_camera" boolean NOT NULL DEFAULT true`,
+  // The bot shows this fork's name: rows and a default made under the previous one follow.
+  `ALTER TABLE "organization_settings" ALTER COLUMN "meeting_display_name" SET DEFAULT 'ContoBot Notes'`,
+  `UPDATE "organization_settings" SET "meeting_display_name" = 'ContoBot Notes' WHERE "meeting_display_name" = 'DougBot Notes'`,
   `CREATE TABLE IF NOT EXISTS "meeting_sessions" (
     "id" uuid PRIMARY KEY NOT NULL,
     "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
@@ -2127,7 +2130,7 @@ export const EXTRA_COLUMNS = [
     "url_kek_id" text NOT NULL,
     "url_label" text NOT NULL,
     "title" text NOT NULL DEFAULT '',
-    "display_name" text NOT NULL DEFAULT 'DougBot Notes',
+    "display_name" text NOT NULL DEFAULT 'ContoBot Notes',
     "egress_mode" text NOT NULL DEFAULT 'direct',
     "speech_mode" text NOT NULL DEFAULT 'local_only',
     "status" text NOT NULL DEFAULT 'requested',
@@ -2150,6 +2153,7 @@ export const EXTRA_COLUMNS = [
     "created_at" timestamp with time zone NOT NULL DEFAULT now(),
     "updated_at" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  `ALTER TABLE "meeting_sessions" ALTER COLUMN "display_name" SET DEFAULT 'ContoBot Notes'`,
   `CREATE INDEX IF NOT EXISTS "meeting_sessions_org_created_idx" ON "meeting_sessions" ("org_id", "created_at")`,
   `CREATE INDEX IF NOT EXISTS "meeting_sessions_org_status_idx" ON "meeting_sessions" ("org_id", "status")`,
   `CREATE INDEX IF NOT EXISTS "meeting_sessions_status_lease_idx" ON "meeting_sessions" ("status", "lease_expires_at")`,

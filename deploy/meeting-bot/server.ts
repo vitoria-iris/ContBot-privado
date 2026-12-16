@@ -25,7 +25,7 @@ const SERVER_ABSENT_LEAVE_MS = 10 * 60_000;
 const CALL_GONE_MS = Number(process.env.MEETING_CALL_GONE_MS || 5000);
 const PAGE_LOST_MS = Number(process.env.MEETING_PAGE_LOST_MS || 30_000);
 const MEMORY_RELOAD_MB = Number(process.env.MEETING_MEMORY_RELOAD_MB || 1700);
-const LOGO_Y4M_PATH = process.env.MEETING_LOGO_Y4M || join("/tmp", "dougbot-notes-logo.y4m");
+const LOGO_Y4M_PATH = process.env.MEETING_LOGO_Y4M || join("/tmp", "contobot-notes-logo.y4m");
 
 const DRIVERS: Record<string, MeetingPlatformDriver> = {
   google_meet: googleMeetDriver,

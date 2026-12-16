@@ -70,8 +70,8 @@ dougbot ──(meeting-control, internal)── meeting-egress ──(meeting-me
 ### 3. Zero disguise, zero evasion, and fail-closed Transparency Gate
 
 - Chromium uses its own explicit flag list with a unit test forbidding `AutomationControlled`.
-- The bot joins openly as `DougBot Notes` (configurable without parentheses; never a person's name), optionally exposing
-  a static 1 FPS virtual camera frame bearing the DougBot logo and `"DougBot Notes · Transcrevendo"`.
+- The bot joins openly as `ContoBot Notes` (configurable without parentheses; never a person's name), optionally exposing
+  a static 1 FPS virtual camera frame showing the ContoBot plush rainbow on a dark background.
 - CAPTCHA, platform bot blocks, or sign-in walls immediately terminate the session (`captcha`, `bot_blocked`,
   `signin_required`); the server never retries over another IP.
 - **Transparency Gate (fail-closed):** capture starts only after posting the notice in the call chat (teaching

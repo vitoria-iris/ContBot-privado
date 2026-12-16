@@ -1,12 +1,12 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-/** Where the official DougBot icon PNG may be: `MEETING_LOGO_PNG`, beside this file, or the web app's in a checkout. */
+/** Where the ContoBot icon PNG may be: `MEETING_LOGO_PNG`, beside this file, or the web app's in a checkout. */
 export function dougBotLogoPngCandidates(): string[] {
   return [
     process.env.MEETING_LOGO_PNG ?? "",
-    join(import.meta.dir, "assets", "dougbot-logo.png"),
-    join(import.meta.dir, "..", "..", "apps", "web", "public", "icon-512.png"),
+    join(import.meta.dir, "assets", "contobot-logo.png"),
+    join(import.meta.dir, "..", "..", "apps", "web", "public", "mascotes", "arco-iris", "arco-iris.png"),
   ].filter(Boolean);
 }
 
@@ -16,17 +16,29 @@ export function findDougBotLogoPng(candidates: readonly string[] = dougBotLogoPn
 }
 
 /**
- * Generates a static 1 FPS Y4M (640x360) virtual camera asset displaying the official
- * DougBot mark on a dark stage for `--use-file-for-fake-video-capture` (docs/adr/doug-0126-meeting-bot.md).
+ * Generates a static 1 FPS Y4M (640x360) virtual camera asset displaying the
+ * ContoBot mark on a dark stage for `--use-file-for-fake-video-capture` (docs/adr/doug-0126-meeting-bot.md).
  *
- * The official app icon PNG (`assets/dougbot-logo.png`, the same file as `apps/web/public/icon-512.png`) is
- * composited by `ffmpeg` onto a `#0a0a0a` 640x360 frame with rounded corners (docs/adr/doug-0127-meetings-hub.md).
- * When the PNG is missing, or `ffmpeg` can't read it, a procedural PPM badge (`#9cfa05` squircle, `#0a0a0a` Doug
- * silhouette with white eyes) is drawn instead, so minimal containers still get a camera (~10-20 MB/h at 1 FPS).
+ * The plush rainbow (`assets/contobot-logo.png`, `apps/web/public/mascotes/arco-iris/arco-iris.png` at 512 px) is
+ * composited by `ffmpeg` onto a `#0a0a0a` 640x360 frame by its own transparency (docs/adr/doug-0127-meetings-hub.md).
+ * When the PNG is missing, or `ffmpeg` can't read it, a procedural PPM badge (the ContoBot rainbow on a white
+ * squircle) is drawn instead, so minimal containers still get a camera (~10-20 MB/h at 1 FPS).
  */
 
 const WIDTH = 640;
 const HEIGHT = 360;
+
+const STAGE = [10, 10, 10] as const;
+/** The rainbow's arches from the outside in, white between them, as in the app's icon. */
+const ARCHES: readonly (readonly [radius: number, color: readonly number[]])[] = [
+  [58, [245, 129, 111]],
+  [47, [255, 255, 255]],
+  [44, [245, 192, 74]],
+  [34, [255, 255, 255]],
+  [31, [79, 191, 168]],
+  [22, [255, 255, 255]],
+  [19, [143, 143, 224]],
+];
 
 function inRoundedRect(x: number, y: number, cx: number, cy: number, halfW: number, halfH: number, r: number) {
   const dx = Math.max(Math.abs(x - cx) - (halfW - r), 0);
@@ -34,7 +46,7 @@ function inRoundedRect(x: number, y: number, cx: number, cy: number, halfW: numb
   return dx * dx + dy * dy <= r * r;
 }
 
-/** Draws a crisp 640x360 PPM buffer with the DougBot badge centered on the dark canvas. */
+/** Draws a crisp 640x360 PPM buffer with the ContoBot badge centered on the dark canvas. */
 export function renderDougBotCameraPpm(): Uint8Array {
   const header = Buffer.from(`P6\n${WIDTH} ${HEIGHT}\n255\n`, "ascii");
   const pixels = new Uint8Array(WIDTH * HEIGHT * 3);
@@ -44,51 +56,18 @@ export function renderDougBotCameraPpm(): Uint8Array {
 
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
-      // Subtle radial glow behind the Doug badge (`#0a0a0a` stage)
-      const dist = Math.hypot((x - cx) / 220, (y - cy) / 140);
-      const glow = Math.max(0, 1 - dist) * 0.12;
-      let r = Math.round(10 + 156 * glow);
-      let g = Math.round(10 + 250 * glow);
-      let b = Math.round(10 + 5 * glow);
-
-      // Outer DougBot green squircle (`#9cfa05`, 144x144 centered)
+      let color: readonly number[] = STAGE;
       if (inRoundedRect(x, y, cx, cy, 72, 72, 34)) {
-        r = 156;
-        g = 250;
-        b = 5;
-
-        // Inner dark Doug head silhouette (`#0a0a0a`)
-        if (inRoundedRect(x, y, cx, cy + 6, 48, 44, 24)) {
-          r = 10;
-          g = 10;
-          b = 10;
+        color = [255, 255, 255];
+        // The rainbow: each arch over the next, a half circle on straight legs, and two eyes on the last.
+        for (const [radius, paint] of ARCHES) {
+          const dx = Math.abs(x - cx);
+          const dy = y - (cy + 4);
+          if (dy <= 32 && (dy < 0 ? Math.hypot(dx, dy) : dx) <= radius) color = paint;
         }
-        // Iconic crest notch on top of the Doug silhouette
-        if (inRoundedRect(x, y, cx + 10, cy - 30, 24, 16, 10)) {
-          r = 10;
-          g = 10;
-          b = 10;
-        }
-        // Two white pill eyes (`#ffffff`)
-        if (inRoundedRect(x, y, cx - 18, cy + 12, 8, 15, 7) || inRoundedRect(x, y, cx + 18, cy + 12, 8, 15, 7)) {
-          r = 255;
-          g = 255;
-          b = 255;
-        }
+        if (Math.hypot((Math.abs(x - cx) - 8) / 3.5, (y - (cy + 12)) / 5) <= 1) color = [16, 36, 36];
       }
-
-      // Subtle recording status dot (`#9cfa05`) at bottom center
-      if (Math.hypot(x - (cx - 48), y - (cy + 104)) <= 5) {
-        r = 156;
-        g = 250;
-        b = 5;
-      }
-      // Subtle horizontal pill bar indicating "DougBot Notes"
-      if (inRoundedRect(x, y, cx + 12, cy + 104, 46, 3, 2)) {
-        r = 210;
-        g = 218;
-        b = 210;
-      }
+      const [r = 0, g = 0, b = 0] = color;
 
       const idx = (y * WIDTH + x) * 3;
       pixels[idx] = r;
@@ -112,13 +91,11 @@ async function ffmpeg(args: string[]): Promise<boolean> {
   }
 }
 
-/** The logo is scaled to this square, its corners rounded by this radius, centered slightly above the middle. */
-const LOGO_SIZE = 176;
-const LOGO_RADIUS = 40;
+/** The plush is scaled to this square: its transparent margins leave it about 320x230, centered on the stage. */
+const LOGO_SIZE = 400;
 
 /** `ffmpeg` arguments compositing the logo PNG onto the dark 640x360 stage as one 1 FPS Y4M frame. */
 export function logoCompositeArgs(logoPng: string, targetPath: string): string[] {
-  const corner = `if(gt(hypot(max(abs(X-W/2)-(W/2-${LOGO_RADIUS}),0),max(abs(Y-H/2)-(H/2-${LOGO_RADIUS}),0)),${LOGO_RADIUS}),0,255)`;
   return [
     "-f",
     "lavfi",
@@ -127,7 +104,7 @@ export function logoCompositeArgs(logoPng: string, targetPath: string): string[]
     "-i",
     logoPng,
     "-filter_complex",
-    `[1:v]scale=${LOGO_SIZE}:${LOGO_SIZE},format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${corner}'[logo];[0:v][logo]overlay=(W-w)/2:(H-h)/2-12:format=auto,format=yuv420p`,
+    `[1:v]scale=${LOGO_SIZE}:${LOGO_SIZE}:flags=lanczos,format=rgba[logo];[0:v][logo]overlay=(W-w)/2:(H-h)/2:format=auto,format=yuv420p`,
     "-frames:v",
     "1",
     "-r",
@@ -159,7 +136,7 @@ export async function ensureDougBotLogoY4m(
     return targetPath;
   }
 
-  const ppmPath = join(dirname(targetPath), "dougbot-logo.ppm");
+  const ppmPath = join(dirname(targetPath), "contobot-logo.ppm");
   writeFileSync(ppmPath, renderDougBotCameraPpm());
   const ok = await ffmpeg(["-i", ppmPath, "-vf", "format=yuv420p", "-r", "1", "-f", "yuv4mpegpipe", targetPath]);
   return ok && existsSync(targetPath) ? targetPath : null;

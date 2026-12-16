@@ -169,7 +169,7 @@ describe.skipIf(!tools)("signing in by hand", () => {
         browser,
         {
           meetingUrl: "https://meet.google.com/abc-defg-hij",
-          displayName: "DougBot Notes",
+          displayName: "ContoBot Notes",
           transparencyNotice: "n",
           sessionCode: "a1b2c3",
           lobbyTimeoutSec: 10,

@@ -10,7 +10,7 @@ import type { DriverFailureCode, MeetingPlatformDriver } from "./types";
  * - Up to 90 s Fluent UI pre-join hydration (`input[data-tid="prejoin-display-name-input"]`).
  * - Pre-join mic/camera controls (`toggle-mute`, `toggle-video`, sometimes rendered twice as switch + button) and the
  *   join button (`button[data-tid="prejoin-join-button"]`); reached the lobby cleanly as a guest without CAPTCHA.
- * - Sending the display name without parentheses (`DougBot Notes`), mic always off, virtual logo camera on when
+ * - Sending the display name without parentheses (`ContoBot Notes`), mic always off, virtual logo camera on when
  *   enabled (Teams often starts the pre-join video toggle off; docs/adr/doug-0127-meetings-hub.md).
  *
  * What comes from Teams web's known markup (not yet validated live inside an admitted call):

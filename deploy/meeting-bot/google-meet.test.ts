@@ -6,8 +6,8 @@ import { type MeetPage, meetPage } from "./fixtures/meet-page";
 
 const input: DriverJoinInput = {
   meetingUrl: "https://meet.google.com/abc-defg-hij",
-  displayName: "DougBot Notes",
-  transparencyNotice: "DougBot Notes entrou para transcrever esta reunião. Para encerrar, envie: notes stop [a1b2c3]",
+  displayName: "ContoBot Notes",
+  transparencyNotice: "ContoBot Notes entrou para transcrever esta reunião. Para encerrar, envie: notes stop [a1b2c3]",
   sessionCode: "a1b2c3",
   lobbyTimeoutSec: 2,
   useLogoCamera: true,

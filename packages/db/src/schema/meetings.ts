@@ -55,7 +55,7 @@ export const meetingSessions = pgTable(
     /** Redacted display label (e.g. `meet.google.com/abc-defg-hij` or `teams.live.com/meet/9392…`). */
     urlLabel: text().notNull(),
     title: text().notNull().default(""),
-    displayName: text().notNull().default("DougBot Notes"),
+    displayName: text().notNull().default("ContoBot Notes"),
     egressMode: text().notNull().default("direct"), // "direct" | "fixed_ip"
     speechMode: text().notNull().default("local_only"), // "local_only" | "chain"
     status: text().notNull().default("requested"),
