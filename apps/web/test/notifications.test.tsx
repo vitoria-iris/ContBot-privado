@@ -4,9 +4,10 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 setupDom();
 
 import { type AgentQuestion, ApiError, type AppNotification } from "@dougbot/client";
-import { type SoundName, setSoundPlayer } from "@dougbot/client/lib/sounds";
+import { playSound, type SoundName, setSoundPlayer } from "@dougbot/client/lib/sounds";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { dispatchPushOpen, pushOpenPath } from "../src/lib/push-open";
+import { setNoticeSound } from "../src/lib/sounds";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, type FakeState, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle } from "./render";
@@ -609,6 +610,40 @@ describe("Notificações", () => {
     await settle(2);
     expect(heard).toEqual(["mention"]);
     setSoundPlayer(null);
+  });
+
+  test("with their sound off a new one still shows, silent; on again it plays; other sounds keep playing", async () => {
+    const { sockets, state } = await go();
+    const heard: SoundName[] = [];
+    setSoundPlayer((name) => heard.push(name));
+    const socket = sockets.last();
+    await act(async () => socket.open());
+    const arrive = async (id: string) => {
+      const fresh = notification({ id, kind: "mention", actors: [{ type: "user", id: "u-joao" }] });
+      state.notifications = [...(state.notifications ?? []), fresh];
+      await act(async () =>
+        socket.push({
+          type: "event",
+          scope: "user",
+          event: { type: "notification.upserted", notification: fresh },
+        }),
+      );
+      await settle(4);
+    };
+    try {
+      setNoticeSound(false);
+      await arrive("n-silent");
+      expect(heard).toEqual([]);
+      expect(document.querySelector('[data-n="n-silent"]')).not.toBeNull();
+      playSound("stop");
+      expect(heard).toEqual(["stop"]);
+      setNoticeSound(true);
+      await arrive("n-heard");
+      expect(heard).toEqual(["stop", "mention"]);
+    } finally {
+      setNoticeSound(true);
+      setSoundPlayer(null);
+    }
   });
 
   test("Marcar tudo como lido, then Desfazer marks the same ones unread", async () => {

@@ -114,7 +114,7 @@ import { checkAppVersion } from "@/lib/app-version";
 import { desktopNotice, inDesktopApp, thisMac } from "@/lib/desktop";
 import { inExtension, ticketedSocket } from "@/lib/extension";
 import { feedIsland, island } from "@/lib/island";
-import { notificationAudience } from "@/lib/sounds";
+import { noticeSound, notificationAudience } from "@/lib/sounds";
 import { useToast } from "@/lib/toast";
 import { countReconnect } from "@/lib/vitals";
 import { settleShownPushes } from "@/lib/web-push";
@@ -465,10 +465,10 @@ function useRealtimeRuntime(orgId: string, createSocket: SocketFactory, streams:
       if (isNotificationEvent(event)) applyNotificationEvent(qc, orgId, event);
       // The island at the top (ADR 0071 §9): what reaches me while I'm here, and what I settled elsewhere leaves.
       if (isNotificationEvent(event)) feedIsland(event);
-      // Its sound (ADR 0070): in one tab only, and in the background only what matters.
+      // Its sound (ADR 0070), unless the person silenced these: in one tab only, in the background only what matters.
       if (isNotificationEvent(event) && event.type === "notification.upserted") {
         const { mine, background } = notificationAudience();
-        const sound = mine ? soundForEvent(event, background) : null;
+        const sound = mine && noticeSound() ? soundForEvent(event, background) : null;
         if (sound) playSound(sound);
       }
       // Notifications in this browser (ADR 0071): what was read, done or snoozed closes there too; a drop in

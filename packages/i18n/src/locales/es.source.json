@@ -67573,6 +67573,15 @@
   "noticePrefs.macHelp": {
     "value": "While the app is open, even in the background"
   },
+  "noticePrefs.sound": {
+    "value": "Sound for new notifications"
+  },
+  "noticePrefs.soundHelp": {
+    "value": "The sound the app plays when a notification arrives, on this device only"
+  },
+  "noticePrefs.soundMuted": {
+    "value": "Sounds are off in Your account"
+  },
   "noticePrefs.on": {
     "value": "On"
   },

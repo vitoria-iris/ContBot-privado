@@ -42,6 +42,19 @@ export function setSoundChoice(next: SoundChoice) {
   }
 }
 
+let notices = readValueSync(STORED.noticeSound) !== "off";
+/** Whether a new notification plays its sound here. With the sounds off altogether nothing plays, whatever this says. */
+export const noticeSound = () => notices;
+export const useNoticeSound = () => useSyncExternalStore(subscribe, noticeSound, noticeSound);
+
+/** Saves it and, switched on, lets the person hear one. */
+export function setNoticeSound(on: boolean) {
+  notices = on;
+  void writeValue(STORED.noticeSound, on ? "on" : "off");
+  for (const cb of listeners) cb();
+  if (on) play("mention");
+}
+
 const players = new Map<string, AudioPlayer>();
 const lastPlayed = new Map<SoundName, number>();
 

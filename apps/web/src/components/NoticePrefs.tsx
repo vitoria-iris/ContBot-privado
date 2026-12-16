@@ -1,12 +1,13 @@
 import { type NoticeCategory, useNoticePrefs, useSetNoticePref } from "@dougbot/client";
 import { Button, Card, CardHeader, Chip, Icon, type IconName, InfoHint, Switch } from "@dougbot/ui";
-import { cloneElement, isValidElement, type ReactElement, type ReactNode, useState } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadingLine } from "@/components/Loading";
 import { OpenOnPhoneDialog } from "@/components/OpenOnPhone";
 import { useOrg } from "@/components/org-context";
 import { useBrowserNotices } from "@/components/WebPush";
 import { inDesktopApp } from "@/lib/desktop";
+import { noticeSound, onSoundChoiceChange, setNoticeSound, soundChoice } from "@/lib/sounds";
 import { useToast } from "@/lib/toast";
 
 const ICONS: Record<NoticeCategory, IconName> = {
@@ -22,7 +23,7 @@ const ICONS: Record<NoticeCategory, IconName> = {
 
 /**
  * Configurações › Notificações (ADR 0071 §8): where notifications reach me (this browser, my phone, the Mac app),
- * then one switch per kind for this workspace. The inbox keeps everything; these choose what becomes a push or a
+ * whether they play a sound here, then one switch per kind for this workspace. The inbox keeps everything; these choose what becomes a push or a
  * banner.
  */
 export function NoticePrefsSection() {
@@ -34,6 +35,9 @@ export function NoticePrefsSection() {
   const browser = useBrowserNotices();
   const phones = prefs.data?.phones ?? 0;
   const [phoneCode, setPhoneCode] = useState(false);
+  const sound = useSyncExternalStore(onSoundChoiceChange, noticeSound);
+  // Sua conta › Sons on "Sem som": nothing plays, so the switch reads off and says where to change it.
+  const muted = useSyncExternalStore(onSoundChoiceChange, soundChoice) === "off";
 
   return (
     <>
@@ -77,6 +81,21 @@ export function NoticePrefsSection() {
             }
           />
           <PrefRow id="notice-mac" icon="computerMac" label={t("noticePrefs.mac")} hint={t("noticePrefs.macHelp")} />
+          <PrefRow
+            id="notice-sound"
+            icon="sound"
+            label={t("noticePrefs.sound")}
+            hint={t("noticePrefs.soundHelp")}
+            status={muted && t("noticePrefs.soundMuted")}
+            control={
+              <Switch
+                checked={sound && !muted}
+                onCheckedChange={setNoticeSound}
+                disabled={muted}
+                aria-label={t("noticePrefs.sound")}
+              />
+            }
+          />
         </div>
         <OpenOnPhoneDialog open={phoneCode} onClose={() => setPhoneCode(false)} />
       </Card>
