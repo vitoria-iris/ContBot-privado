@@ -51,6 +51,7 @@ import {
 import { previewBody } from "@dougbot/client/lib/message-body";
 import { can, makesAgents } from "@dougbot/client/lib/permissions";
 import { railSplit } from "@dougbot/client/lib/rail-pages";
+import { sidebarPeople } from "@dougbot/client/lib/recent";
 import { isRightHand } from "@dougbot/client/lib/right-hand";
 import { shownName } from "@dougbot/client/lib/shown-name";
 import { pinOfKey, placeAmong } from "@dougbot/client/lib/sidebar-view";
@@ -183,6 +184,9 @@ function when(language: string, iso: string) {
   return d.toLocaleDateString(language, { day: "numeric", month: "short" }).replace(".", "");
 }
 
+/** Past this many people I never talked to, they leave the list for a part of their own (as a long team's sectors). */
+const PEOPLE_IN_LIST = 12;
+
 /** What a category dialog is for: a new one (with a conversation to put in it), or renaming one. */
 type FolderDialog = { mode: "new"; key?: ConversationKey } | { mode: "rename"; folder: SidebarFolder };
 
@@ -313,25 +317,22 @@ export function LabSidebar() {
         doug: a === rightHand,
       };
     });
-  const personRows: Row[] = dms.flatMap((d) => {
-    const member = d.with.type === "person" ? dir.memberById.get(d.with.id) : undefined;
-    if (!member || member.userId === me.user.id) return [];
-    return [
-      {
-        key: `p:${member.userId}` as const,
-        kind: "person" as const,
-        name: member.name,
-        at: d.lastMessage?.createdAt ?? d.openedAt ?? null,
-        line: dmLine(d),
-        unread: d.unread,
-        calls: true,
-        channelId: d.channelId,
-        member,
-      },
-    ];
-  });
+  // The workspace's other people, whether or not we ever talked: someone who joins is here at once. Opened with nothing
+  // said yet, a conversation has no time: it stays among the ones by name, after everything that spoke.
+  const people = dmsQuery.data ? sidebarPeople(dir.members, dmsQuery.data, me.user.id) : [];
+  const personRows: Row[] = people.map(({ member, dm }) => ({
+    key: `p:${member.userId}` as const,
+    kind: "person",
+    name: member.name,
+    at: dm?.lastMessage?.createdAt ?? null,
+    line: dmLine(dm ?? undefined),
+    unread: dm?.unread ?? 0,
+    calls: true,
+    channelId: dm?.channelId ?? null,
+    member,
+  }));
   const firstAgentId = agentRows[0]?.agent?.id;
-  const firstPersonId = personRows[0]?.member?.userId;
+  const firstPersonId = personRows.find((r) => r.channelId)?.member?.userId;
   useEffect(() => {
     if (!inDesktopApp() || (!firstAgentId && !firstPersonId) || warmedDesktopForRef.current === orgId) return;
     warmedDesktopForRef.current = orgId;
@@ -425,7 +426,12 @@ export function LabSidebar() {
   const stripOn = !unreadOnly && !openFolder && !openSector && !q && kind === "all";
   const apart = pinsApart(listed, pinnedKeys);
   const strip = stripOn ? apart.pinned : [];
-  const inList = stripOn ? apart.rest : listed;
+  // A big workspace's people I never talked to are a part of their own at the end of Todas, which closes as a sector
+  // does, so they never bury the conversations. It starts open: who just joined is in sight.
+  const newPeople = personRows.filter((r) => r.at === null && !pinnedKeys.has(r.key));
+  const peoplePart = new Set(newPeople.length > PEOPLE_IN_LIST ? newPeople.map((r) => r.key) : []);
+  const peopleOpen = parts.isOpen("lab:people");
+  const inList = stripOn ? apart.rest.filter((r) => !peoplePart.has(r.key)) : listed;
   const pinnedOnTop = stripOn || apart.rest.length === 0 ? 0 : apart.pinned.length;
   // Todas at rest in the team's sectors, each a part that closes, then every other conversation in one more (issue
   // #486). A long team's sectors start closed, as the full sidebar's did; closed, a part still says who works and how
@@ -434,13 +440,17 @@ export function LabSidebar() {
   // the sectors and the list.
   const qgFolders = useWorkspaceFolders(orgId).data?.folders.length ?? 0;
   const treeOn = stripOn && qgFolders > 0;
-  // The agents the strip shows, left out of the tree's loose ones (a folder keeps its own): by what is really on the
-  // strip, so one that isn't there never goes missing.
-  const agentsOnStrip = new Set(strip.flatMap((r) => (r.kind === "agent" ? [r.key] : [])));
+  // The agents and people the strip shows, left out of the tree's loose ones (a folder keeps its own): by what is
+  // really on the strip, so one that isn't there never goes missing.
+  const onStrip = new Set(strip.flatMap((r) => (r.kind === "group" ? [] : [r.key])));
   const grouped = stripOn && !treeOn ? bySector(inList, sectors) : null;
   const inParts = grouped !== null && grouped.sectors.length > 0;
   const partsOpen = agentRows.length <= 12;
-  const partIds: SectionId[] = [...sectors.map((g) => `group:${g.id}` as const), "lab:rest"];
+  const partIds: SectionId[] = [
+    ...sectors.map((g) => `group:${g.id}` as const),
+    "lab:rest",
+    ...(peoplePart.size > 0 ? (["lab:people"] as const) : []),
+  ];
   const managesAgents = can(org, "manage_agents");
   const partEntries = (label: string): MenuEntry[] => [
     { kind: "header", label },
@@ -680,11 +690,11 @@ export function LabSidebar() {
 
   // Collapsed: the conversations as a column of faces (the owner, 28 November 2026), every one of them, in the list's
   // order with no search, filter or tab: the Doug, the pinned where the strip keeps them, then the rest by its last
-  // message.
+  // message. A closed Pessoas stays out of it.
   if (railed) {
     const all = pinsApart(
       chatList(
-        everyRow.filter((r) => !r.doug),
+        everyRow.filter((r) => !r.doug && (peopleOpen || !peoplePart.has(r.key))),
         pinnedKeys,
       ),
       pinnedKeys,
@@ -907,8 +917,8 @@ export function LabSidebar() {
         {stripOn && (treeOn ? strip.length > 0 : inList.length > 0) && <div className="lab-side__sep" />}
         {treeOn && !listLoading && (
           <QgTree
-            rows={rows.filter((r) => !r.doug)}
-            pinnedAbove={agentsOnStrip}
+            rows={rows.filter((r) => !r.doug && !peoplePart.has(r.key))}
+            pinnedAbove={onStrip}
             isOpen={parts.isOpen}
             toggle={parts.toggle}
             entries={renderEntries}
@@ -952,6 +962,19 @@ export function LabSidebar() {
                 : [rowOf(r)],
             )}
           </ul>
+        )}
+        {stripOn && peoplePart.size > 0 && (
+          <ListPart
+            id="lab:people"
+            label={t("lab.kinds.people")}
+            rows={newPeople}
+            open={peopleOpen}
+            onToggle={() => parts.toggle("lab:people")}
+            atWork={atWork}
+            entries={() => partEntries(t("lab.kinds.people"))}
+          >
+            {newPeople.map(rowOf)}
+          </ListPart>
         )}
         {nothing && !listLoading && <p className="lab-side__empty">{emptyWords}</p>}
         {/* An empty category's way to fill it: the same dialog that made it. */}

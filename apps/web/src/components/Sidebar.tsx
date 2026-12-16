@@ -62,7 +62,7 @@ import { can, makesAgents, managesChannel } from "@dougbot/client/lib/permission
 import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
 import { clientRoomOf, groupsAreClients } from "@dougbot/client/lib/portal";
 import { agentFaceWord, isOutOfOffice } from "@dougbot/client/lib/presence";
-import { recentDms } from "@dougbot/client/lib/recent";
+import { sidebarPeople } from "@dougbot/client/lib/recent";
 import { isRightHand, rightHandSeenKey } from "@dougbot/client/lib/right-hand";
 import { SERVER_PLACE_ICON } from "@dougbot/client/lib/server";
 import { shownName } from "@dougbot/client/lib/shown-name";
@@ -388,15 +388,12 @@ export function Sidebar() {
   // "Fixar no topo": a pinned channel sits on top of its section, above a thin line; a pinned agent joins the faces on
   // top. Agents and people otherwise go by their latest message alone (docs/adr/doug-0014-latest-first.md).
   const { view, setView, pins } = useSidebarPins();
-  // "Mensagens diretas": the people I talked to or just opened a DM with, latest first (an agent's row in AGENTES is
-  // its DM), a pinned one in its place with its mark.
-  const directs = recentDms(dms.data ?? [], hiddenAgents).flatMap((d) => {
-    const member = d.with.type === "person" ? dir.memberById.get(d.with.id) : undefined;
-    return member ? [{ dm: d, member }] : [];
-  });
+  // "Mensagens diretas": the workspace's other people, who I talked to first, latest message on top, then the rest by
+  // name (an agent's row in AGENTES is its DM), a pinned one in its place with its mark.
+  const directs = dms.data ? sidebarPeople(dir.members, dms.data, me.user.id) : [];
   const firstAgentId = rightHand?.id ?? dir.agents.find((a) => canTalk(a) && !hiddenAgents.has(a.id))?.id;
-  useWarmDesktopDmRoutes(orgId, firstAgentId, directs[0]?.member.userId);
-  const directsUnread = directs.reduce((n, x) => n + x.dm.unread, 0);
+  useWarmDesktopDmRoutes(orgId, firstAgentId, directs.find((x) => x.dm)?.member.userId);
+  const directsUnread = directs.reduce((n, x) => n + (x.dm?.unread ?? 0), 0);
   // When each agent's DM last spoke, for AGENTES' "latest message first".
   const lastActive = new Map<string, string>();
   for (const d of dms.data ?? [])
@@ -755,15 +752,15 @@ export function Sidebar() {
       <Button {...collapseProps} className="sidebar__collapse" />
     </div>
   );
-  // The people I talk to, under Time after the agents in a team's sidebar (the rail keeps their own section).
+  // The people, under Time after the agents in a team's sidebar (the rail keeps their own section).
   const personRows = directs.map(({ dm, member }) => (
-    <ErrorBoundary key={dm.channelId} resetKey={member} fallback={unshownRow}>
+    <ErrorBoundary key={member.userId} resetKey={member} fallback={unshownRow}>
       <PersonRow
         member={member}
-        unread={dm.unread}
+        unread={dm?.unread ?? 0}
         pinned={pins.people.includes(member.userId)}
-        onPrefetch={() => prefetch(dm.channelId)}
-        onOpen={() => markOpen(dm.channelId)}
+        onPrefetch={() => dm && prefetch(dm.channelId)}
+        onOpen={() => dm && markOpen(dm.channelId)}
       />
     </ErrorBoundary>
   ));
@@ -921,7 +918,7 @@ export function Sidebar() {
               !personal &&
               !dir.loading &&
               loose.length === 0 &&
-              personRows.length === 0 &&
+              directs.every((x) => !x.dm) &&
               (unlisted > 0 ? (
                 <Link to="/org/$orgId/team" params={{ orgId }} className="sidebar__item sidebar__see-all">
                   <Icon name="agent" />
@@ -1022,13 +1019,13 @@ export function Sidebar() {
         }
       >
         {directs.map(({ dm, member }) => (
-          <ErrorBoundary key={dm.channelId} resetKey={member} fallback={unshownRow}>
+          <ErrorBoundary key={member.userId} resetKey={member} fallback={unshownRow}>
             <PersonRow
               member={member}
-              unread={dm.unread}
+              unread={dm?.unread ?? 0}
               pinned={pins.people.includes(member.userId)}
-              onPrefetch={() => prefetch(dm.channelId)}
-              onOpen={() => markOpen(dm.channelId)}
+              onPrefetch={() => dm && prefetch(dm.channelId)}
+              onOpen={() => dm && markOpen(dm.channelId)}
             />
           </ErrorBoundary>
         ))}

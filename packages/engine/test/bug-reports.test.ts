@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { createMemoryPubSub, orgTopic } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
 import {
   bugDeskNow,
@@ -402,7 +403,13 @@ describe('open to anyone (addendum "open to anyone")', () => {
     f = await setup();
     const desk = { orgId: f.org.id, agentId: f.agent.id };
     const rita = await addUser(f.db, "rita");
-    expect(await enterBugDesk(f.db, desk, rita.id)).toBe("joined");
+    // The desk's open apps hear someone came in, once.
+    const told: unknown[] = [];
+    const pubsub = createMemoryPubSub();
+    await pubsub.subscribe(orgTopic(f.org.id), (e) => void told.push(e));
+    expect(await enterBugDesk(f.db, desk, rita.id, new Date(), pubsub)).toBe("joined");
+    expect(await enterBugDesk(f.db, desk, rita.id, new Date(), pubsub)).toBe("member");
+    expect(told).toEqual([{ type: "org.broadcast", orgId: f.org.id, event: { type: "org.members" } }]);
     expect(await enterBugDesk(f.db, desk, rita.id)).toBe("member");
     const noGitHub = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
     const [row] = await listBugInvites({ db: f.db, fetch: noGitHub }, desk, null);
