@@ -275,3 +275,28 @@ test("the news that a message arrived carries the message: its text and its atta
   expect(summary).toContain("Fim do pedido.");
   expect(summary).toContain("Attachments: pedido.pdf");
 });
+
+test("with mailboxes off, the agent keeps no mail tool, no screen shows one and nothing it had is deleted", async () => {
+  const { deps } = await setupAgentMail();
+  const { owner, org, agent } = { owner: m.f.owner.id, org: m.f.org.id, agent: m.f.agent.id };
+  const view = await createAgentMailbox(deps, owner, org, agent, { local: "ops" });
+  const d = delivery(view.mailbox?.address ?? "", mime("Kept"));
+  expect(await receiveAgentMail({ db: m.f.db, mail: m.mail }, d.headers, d.body)).toMatchObject({ outcome: "stored" });
+  const mailTools = async () =>
+    (await m.tools.list(await runContext(m.f))).map((tool) => tool.name).filter((name) => name.startsWith("mail_ops"));
+  expect((await mailTools()).length).toBeGreaterThan(0);
+
+  const on = m.mail.agentMail;
+  m.mail.agentMail = undefined;
+  expect(await agentMailboxView(deps, owner, org, agent)).toMatchObject({ available: false, mailbox: null });
+  expect(await mailTools()).toEqual([]);
+  await expect(createAgentMailbox(deps, owner, org, agent)).rejects.toThrow();
+
+  // Turned on again: the same address, message and routine.
+  m.mail.agentMail = on;
+  expect((await agentMailboxView(deps, owner, org, agent)).mailbox).toMatchObject({
+    address: view.mailbox?.address,
+    unread: 1,
+    routine: { active: true },
+  });
+});

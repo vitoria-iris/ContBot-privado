@@ -193,7 +193,7 @@ function relaysOn(config: Config) {
   };
 }
 const ALL_RELAYS: ReturnType<typeof relaysOn> = {
-  agentMail: "relay",
+  agentMail: "off",
   wallet: "relay",
   composio: true,
   push: true,
@@ -909,7 +909,10 @@ describe("precedence: what a server or a workspace has of its own always wins ov
   };
 
   test("its own agent mail domain and Worker, and its own wallet service", () => {
-    expect(agentMailModeOf(loadConfig(base))).toBe("relay");
+    // Agents have no mailboxes unless the server is told to (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-16).
+    expect(agentMailModeOf(loadConfig(base))).toBe("off");
+    const relay = { ...base, AGENT_MAIL_RELAY_URL: "https://dougbot.app/api/agent-mail-relay/v1" };
+    expect(agentMailModeOf(loadConfig(relay))).toBe("relay");
     expect(
       agentMailModeOf(loadConfig({ ...base, AGENT_MAIL_DOMAIN: "mail.self.test", AGENT_MAIL_SECRET: "m".repeat(40) })),
     ).toBe("direct");

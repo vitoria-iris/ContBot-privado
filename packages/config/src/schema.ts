@@ -1734,9 +1734,9 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => u.replace(/\/+$/, "")),
       ])
-      .default("https://dougbot.app/api/agent-mail-relay/v1"),
+      .default("off"),
     description:
-      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` gives its agents addresses at DougBot's mail domain through DougBot's mail relay, which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. Default: `https://dougbot.app/api/agent-mail-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off; a domain of your own always takes its place.",
+      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` can give its agents addresses at DougBot's mail domain through DougBot's mail relay (`https://dougbot.app/api/agent-mail-relay/v1`), which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. `off` (default here, addendum 2026-12-16): agents have no mailboxes, nothing in the apps shows them and the relay is never called; mailboxes already made and their messages stay in the database. A domain of your own always takes its place.",
     section: "Email for agents",
   },
   AGENT_MAIL_RELAY_SERVE: {
