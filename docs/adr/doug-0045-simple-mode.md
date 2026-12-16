@@ -582,3 +582,25 @@ list under them. This replaces "a face says its name on hover" of the addendum 2
 
 Pinned channels and people are still loose rows of the tree as well, as they were. Held by
 `apps/web/test/lab-qg-tree.test.tsx`, `lab-side.test.tsx` and `side-drag.test.ts`.
+
+## Addendum 2026-12-16: everyone in the workspace is in the sidebar
+
+The owner: a person who joined the workspace didn't show in the sidebar until somebody looked for them and opened a
+conversation. The list was built from the direct messages that exist, so a member nobody had talked to was nowhere.
+
+1. **People come from the members, not from the conversations** (`sidebarPeople` in `packages/client/src/lib/recent.ts`,
+   read by `LabShell.tsx` and the full sidebar): every member but oneself, once, whoever spoke last first, then the ones
+   nothing was ever said with, by name. No conversation is made and nobody is told anything: the direct message is
+   opened by the click, as before. Who leaves the workspace leaves the list, and an invitation not yet accepted is not a
+   member. This replaces "a conversation with nothing said shows for a short while after it is opened" for people.
+2. **At once.** The apps already read the members again on `org.members`, sent when an invitation or a request is
+   accepted and when someone leaves. The bug page's invitation was the one way in that didn't send it, and now does.
+3. **A long list closes.** Past 12 people never talked to, the number past which a team's sectors are closed parts, they
+   leave the list for a part of their own at its end, "Pessoas", with the sectors' header and its remembered open or
+   closed. It starts open, or who just joined would be out of sight again. Closed, it is also out of the rail of faces.
+4. **A person on the strip of pinned faces isn't a loose row of the folders' tree either**, as an agent isn't since the
+   addendum 2026-12-15: that one left people there, and now that everyone is listed they would stand twice. Pinned
+   channels are as they were.
+
+The phone's own list still shows only the people with a conversation. Held by `apps/web/test/lab-people.test.tsx`,
+`packages/client/test/recent.test.ts` and `packages/engine/test/bug-reports.test.ts`.

@@ -131,12 +131,13 @@ describe("the parts' headers", () => {
     expect(within(dms).getByRole("link", { name: /João/ })).toBeTruthy();
   });
 
-  test("no conversation with a person yet: Time has the agents alone; the agents' groups follow it", async () => {
+  test("no conversation with a person yet: they are in Time all the same, never me; the agents' groups follow it", async () => {
     const state = seedState();
     state.agentGroups = [{ id: "00000000-0000-4000-8000-0000000000e1", name: "Integrations", agentIds: [ADA_ID] }];
     await go(state);
     const team = head("Time").closest(".sidebar__section") as HTMLElement;
-    expect(team.querySelector("a.sidebar__item[href*='/dm/person/']")).toBeNull();
+    const people = [...team.querySelectorAll("a.sidebar__item[href*='/dm/person/'] .sidebar__item-label")];
+    expect(people.map((l) => l.textContent)).toEqual(["João"]);
     const group = head("Integrations").closest(".sidebar__section") as HTMLElement;
     expect(within(group).getByRole("link", { name: /^Ada/ })).toBeTruthy();
     expect(nav().querySelector(".sidebar__see-all")).toBeNull();

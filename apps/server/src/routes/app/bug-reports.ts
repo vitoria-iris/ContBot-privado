@@ -177,7 +177,7 @@ export function bugReportRoutes(deps: AppDeps) {
       if (!(await adapters.rateLimiter.consume(`bug-invite:${userId}`, OPENS_PER_HOUR)).allowed)
         throw new TooManyError("Too many tries for now");
       const { token } = c.req.valid("json");
-      return c.json({ outcome: await claimBugInvite(db, found, userId, token) }, 200);
+      return c.json({ outcome: await claimBugInvite(db, found, userId, token, new Date(), adapters.pubsub) }, 200);
     },
   );
 
@@ -197,7 +197,8 @@ export function bugReportRoutes(deps: AppDeps) {
         404: errors[404],
       },
     }),
-    async (c) => c.json({ outcome: await enterBugDesk(db, desk(), c.get("user").id) }, 200),
+    async (c) =>
+      c.json({ outcome: await enterBugDesk(db, desk(), c.get("user").id, new Date(), adapters.pubsub) }, 200),
   );
 
   app.openapi(

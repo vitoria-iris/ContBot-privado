@@ -5,7 +5,7 @@ import { caches } from "./cache";
 import { currentSessionTitle } from "./conversation-sessions";
 import { openDm, personAgentDmKey } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError } from "./errors";
-import { can, getMembership, joinOrganization, type Membership, removeMember } from "./organizations";
+import { announceMembers, can, getMembership, joinOrganization, type Membership, removeMember } from "./organizations";
 
 const { agentRuns, agents, bugReportInvites, channels, messages, organizationMembers, organizations, users } = schema;
 
@@ -112,7 +112,7 @@ export async function openBugReport(
 ): Promise<{ orgId: string; agentId: string; channelId: string }> {
   const { db } = deps;
   // Open to anyone signed in (addendum "open to anyone"): whoever isn't in yet comes in now, unless revoked.
-  await enterBugDesk(db, desk, userId);
+  await enterBugDesk(db, desk, userId, new Date(), deps.pubsub);
   const channel = await openDm(db, userId, desk.orgId, { agentId: desk.agentId }, { pubsub: deps.pubsub });
   const [person] = await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, userId));
   const topic = person ? reporterTopic(person) : null;
@@ -307,9 +307,10 @@ export async function claimBugInvite(
   userId: string,
   token: string,
   now = new Date(),
+  pubsub?: PubSub,
 ): Promise<"joined" | "member"> {
   if (await getMembership(db, userId, desk.orgId)) return "member";
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const [invite] = await tx
       .select({ id: bugReportInvites.id, usedAt: bugReportInvites.usedAt, revokedAt: bugReportInvites.revokedAt })
       .from(bugReportInvites)
@@ -323,8 +324,9 @@ export async function claimBugInvite(
       .update(bugReportInvites)
       .set({ usedAt: now, usedByUserId: userId })
       .where(eq(bugReportInvites.id, invite.id));
-    return "joined" as const;
   });
+  await announceMembers(pubsub, desk.orgId);
+  return "joined";
 }
 
 /**
@@ -338,6 +340,7 @@ export async function enterBugDesk(
   desk: BugReportDesk,
   userId: string,
   now = new Date(),
+  pubsub?: PubSub,
 ): Promise<"joined" | "member"> {
   if (await getMembership(db, userId, desk.orgId)) return "member";
   const rows = await db
@@ -360,6 +363,7 @@ export async function enterBugDesk(
         lastSeenAt: now,
       });
   });
+  await announceMembers(pubsub, desk.orgId);
   return "joined";
 }
 
