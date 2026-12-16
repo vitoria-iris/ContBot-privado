@@ -533,3 +533,45 @@ the 68 after 05:20 on 2026-12-06 searched, all on their first call, for `hand_of
 the mail tools. `hand_off`, `create_issue` and `update_issue`, listed directly in a CLI session (`DIRECT_TOOLS`), are
 always loaded now. No vain search happened (`toolHunt.vain` 0 in every run): the "hunt" counted before was the key
 `transcript.toolHunt`, which every API run with tool calls writes.
+
+## Addendum 2026-12-15 (2): every allowed tool is reachable, and what isn't is said
+
+(The original's first addendum of this date, a hook on Claude Code's own `ToolSearch`, its pull request #687, is not in
+this repository. This one doesn't depend on it.)
+
+**Context.** What a CLI session's `tool_search` read was the list the other runs get, where an app of more than 40 tools
+is two directory entries (`slack_find_tools`, `slack_use_tool`). Its real tools were in no answer, so a big app looked
+absent however the agent asked. In ten days the original's instance counted 57 calls of a tool "unknown" to a run, many of a tool the agent did have, or of an app whose listing had just
+failed.
+
+**Decision.**
+
+- **The catalog is the tools themselves.** A CLI session's `tool_search`, `tool_describe` and `tool_call` read what the
+  agent may call, each tool by its own name, never a directory (`reach` in `tools/gateway.ts`, `allBridgeTools` in
+  `run-tools.ts`). The list Claude Code gets at its start weighs the same.
+- **A name is understood as it was written**: with the harness's prefix, without the app's, with `-`, `_`, `.` or
+  camelCase (`closestTool`), only when it can mean one tool.
+- **Both searches read words the same way** (`tools/tool-words.ts`): camelCase parts, Portuguese and English ways to say
+  one thing, words that begin alike. An app's name lists all of its tools by name.
+- **A search says what it lacks.** An app it names that has no tools is listed again first; then why it still has none,
+  that it isn't allowed for this agent, that it isn't connected or asks to be reconnected, or that it has new tools an
+  admin hasn't turned on. Only of connections the agent holds and the run's person may use.
+- **Arguments in the usual shapes are read**: as a JSON text, under `args`/`input`/`parameters`, or beside the name; and
+  our own tools take the field names models write for them (`FIELD_ALIASES`, held to the real tools by
+  `apps/server/test/own-tool-fields.test.ts`).
+- **Tools that would share a name stay apart.** A name is cut at 64 characters and its signs become `_`; two that came
+  out the same were one tool, and the other vanished. Each gets a mark of its own (`exposedToolNames`), and what an
+  admin denied or allowed by the shared name holds for both (`ToolDefinition.sharedName`).
+
+Nothing about permission changed: `tool_call` goes through the gateway's `invoke` as before, with its scopes, approvals
+and policy.
+
+**Measured.** With the original's 971 connected tools and 231 questions in both languages, the right tool is in the
+first five for 209 (107 before) in a CLI session and 207 (107 before) in the other runs' `find_tools`; the dictionary was
+tuned on 191 of them, and on the 40 hard paraphrases kept apart it went from 21 to 26 and from 25 to 29. Over real HTTP
+servers of 4, 40, 41 and 170 tools, every tool is found by the words of its name in either kind of run
+(`connected-tools-live.test.ts`). With Claude Code on its smallest model and a server of 170 tools, nine of nine requests
+in Portuguese reached the right tool.
+
+**Not done.** Searching by meaning (embeddings): the hard paraphrases are what it would add, at the cost of a call a
+search.
