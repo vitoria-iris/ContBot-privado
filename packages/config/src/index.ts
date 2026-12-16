@@ -102,8 +102,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (raw.WALLET_RELAY_URL === undefined && config.NODE_ENV !== "production") config.WALLET_RELAY_URL = "off";
   // The same for the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md): a test reads no catalog off the internet.
   if (raw.MARKETPLACE_FEED_URL === undefined && config.NODE_ENV !== "production") config.MARKETPLACE_FEED_URL = "off";
-  // And for agents' mailboxes through DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11).
-  if (raw.AGENT_MAIL_RELAY_URL === undefined && config.NODE_ENV !== "production") config.AGENT_MAIL_RELAY_URL = "off";
   if (config.HOST_COMPUTER_TOKEN && config.ALLOW_SIGNUP) {
     throw new ConfigError([
       "HOST_COMPUTER_TOKEN can't be set with ALLOW_SIGNUP=true: this server's computer runs agents on the machine itself, so people join only by invitation",
@@ -219,7 +217,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 /**
  * How this server gives agents their own mailboxes (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11):
  * `direct` with a domain and its Worker's secret of its own, which always win; else `relay` through DougBot's mail
- * relay, unless it is turned off or is this server itself; else `off`.
+ * relay where `AGENT_MAIL_RELAY_URL` names one on another host; else `off`, the default (addendum 2026-12-16).
  */
 export function agentMailModeOf(
   config: Pick<Config, "AGENT_MAIL_DOMAIN" | "AGENT_MAIL_SECRET" | "AGENT_MAIL_RELAY_URL" | "PUBLIC_URL">,

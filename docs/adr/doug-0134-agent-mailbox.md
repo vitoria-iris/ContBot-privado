@@ -47,3 +47,11 @@ Only a server with a domain, a Cloudflare account and a Worker of its own could 
 - **Off until it answers.** A server whose relay never answered shows mailboxes as unavailable rather than an error, and a server that boots offline comes up as usual and turns them on when the relay answers; mailboxes already made keep showing on the relay's last answer.
 - **Limits of this design.** An installation that loses its identity (its database restored without the row, its key changed) registers again; addresses its old identity held stay held until a person at DougBot lets them go, and the reconcile reports them as taken. The relay's operator sees addresses and message sizes, never their text, which goes only to the installation; the raw sources sit in the relay's store until taken or for 7 days at most.
 - Code: `packages/engine/src/mail/agent-mail-relay.ts` (the relay's side), `apps/server/src/routes/agent-mail-relay.ts` (`/api/agent-mail-relay/v1`), the fallback in `POST /api/webhooks/agent-mail`, the ticks in `workers.ts`, tests `apps/server/test/agent-mail-relay.test.ts`.
+
+## Addendum 2026-12-16: off by default on ContBot
+
+ContBot's owner asked for agents' own mailboxes to go: their addresses were at DougBot's domain (`@mail.dougbot.app`). `AGENT_MAIL_RELAY_URL` is now `off` unless it is set, in production too, so a server with no mail domain of its own has none.
+
+- **What goes.** The "E-mail" row and tab on the web and the phone, the mail tools over those mailboxes, and every call to DougBot's mail relay. A routine started by email to such a mailbox stays in the list and no longer starts. People's Gmail, Outlook and IMAP mailboxes and the server's own emails are untouched.
+- **What stays.** The rows: mailboxes, messages, grants and routines, so setting `AGENT_MAIL_RELAY_URL` (or a domain and its secret) brings everything back. The code stays too, which keeps the daily merge of the original simple.
+- **Mail to the old addresses.** The addresses stay reserved at the relay, which keeps taking messages and drops each one nobody collects after 7 days; the sender is not told. Nothing forwards them.
