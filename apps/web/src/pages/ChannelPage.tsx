@@ -129,7 +129,7 @@ import { draftKeyOf } from "@dougbot/client/lib/composer-drafts";
 import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@dougbot/client/lib/consult-group";
 import { consultationsOf } from "@dougbot/client/lib/consultations";
 import { deviceWaitOf } from "@dougbot/client/lib/devices";
-import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@dougbot/client/lib/drafts";
+import { clearDraft, draftJoins, onDraftFor, peekDraft, setDraftFor } from "@dougbot/client/lib/drafts";
 import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
 import {
   errorCode,
@@ -486,6 +486,7 @@ import { composes, typingInField } from "@/lib/keys";
 import { lookOf } from "@/lib/look";
 import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
 import { reportPainted } from "@/lib/perf";
+import { quoteSelection, withQuote } from "@/lib/quote-selection";
 import { useToast } from "@/lib/toast";
 import { CallButton } from "@/live-voice/LiveVoice";
 import {
@@ -2787,6 +2788,32 @@ function ChannelView({
     !chrome?.locked &&
     isMember &&
     channel.can?.post !== false;
+  // "Citar trecho": the quote after what the box holds, the cursor under it.
+  const addQuote = (text: string) => {
+    setDraft((now) => withQuote(now, text));
+    // Once the text is in the box and the menu that asked is gone.
+    requestAnimationFrame(() => {
+      if (composer.current) focusAtEnd(composer.current);
+    });
+  };
+  // A passage quoted in the channel, for this thread's box: taken when the thread opens, or at once when it is open.
+  const quoteKey = thread ? quoteKeyOf(thread.id) : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `addQuote` writes through refs
+  useEffect(() => {
+    if (!quoteKey || !takesDrop) return;
+    const take = () => {
+      const handed = peekDraft(quoteKey);
+      if (handed === undefined) return;
+      clearDraft(quoteKey);
+      addQuote(handed);
+    };
+    take();
+    return onDraftFor(quoteKey, take);
+  }, [quoteKey, takesDrop]);
+  // A thread closed before it could take one (archived, read only) doesn't show it another day.
+  useEffect(() => {
+    if (quoteKey) return () => clearDraft(quoteKey);
+  }, [quoteKey]);
   const onConversationDragOver = (e: DragEvent) => {
     const types = Array.from(e.dataTransfer?.types ?? []);
     if (!types.includes("Files") && !types.includes("text/uri-list")) return;
@@ -3250,6 +3277,21 @@ function ChannelView({
           setSearchOpen(false);
           setPanel({ id: message.threadId ?? message.id, reply: true });
         },
+    quoteReply: (message, selected) => {
+      const text = quoteSelection(selected);
+      if (thread) {
+        latestActions.current.reply(message);
+        addQuote(text);
+        return;
+      }
+      if (profileKeeps()) return;
+      const id = message.threadId ?? message.id;
+      setDraftFor(quoteKeyOf(id), text);
+      // Already open: its box has the quote now, and opening it again would start the view over.
+      if (panel?.id === id) return;
+      setSearchOpen(false);
+      setPanel({ id, reply: true });
+    },
     openThread: (id, focus) => {
       if (profileKeeps()) return;
       setSearchOpen(false);
@@ -3292,6 +3334,7 @@ function ChannelView({
       letGo: () => now().letGo(),
       channelAgents,
       reply: replies ? (message) => now().reply(message) : undefined,
+      quoteReply: replies && takesDrop ? (message, selected) => now().quoteReply(message, selected) : undefined,
       // A thread view has no panel: its links go to the thread's page.
       openThread: inThread ? undefined : (id, focus) => now().openThread(id, focus),
       openConsultation: (id, group) => now().openConsultation(id, group),
@@ -4311,6 +4354,9 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
     />
   );
 });
+
+/** Where a passage quoted in a channel waits for its thread's box (`lib/drafts`). */
+const quoteKeyOf = (threadId: string) => `quote:${draftKeyOf("", threadId)}`;
 
 /** Initial rows mounted before idle window expansion; smaller on initial browser paint to curb LCP/TBT. */
 const INITIAL_WINDOW = 10;

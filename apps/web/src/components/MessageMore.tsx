@@ -20,6 +20,7 @@ import {
   selectedTextAt,
   tidy,
 } from "@/lib/context-menu";
+import { onItsLine } from "@/lib/quote-selection";
 import { useToast } from "@/lib/toast";
 import { useLiveVoiceActions } from "@/live-voice/LiveVoice";
 import { DOWN, ReactButton, reactionOf, UP, useMessageReactions } from "./Reactions";
@@ -98,7 +99,7 @@ export function PersonMessageActions({
 /**
  * A message's menu (lib/context-menu.ts), one list for its right click and its "…" (`more`): reactions with every
  * emoji, Responder, Copiar texto, Copiar link, Fixar mensagem, Salvar na wiki. With text selected in it, the
- * selection's own menu (Copiar, Responder; Salvar na wiki saves the selection). `touch` is the same menu for a tap on
+ * selection's own menu (Copiar, Responder, Citar trecho; Salvar na wiki saves the selection). `touch` is the same menu for a tap on
  * touch, where it stands in for the bar. An agent's reply (`feedback`) has Ajudou, Não ajudou and Corrigir resposta in
  * it, on every screen: the bar keeps one way to react. `dialog` goes with the message. Fixar needs `post` (the server's rule) and a conversation that isn't
  * read only.
@@ -171,7 +172,27 @@ export function useMessageMenu(
       run: () => setSaving(text),
     });
     if (selected) {
-      return [copy(selected, "copy", t("contextMenu.copy")), ...reply, { kind: "separator" }, copyLink, wiki(selected)];
+      // Read now: the menu's click may let go of the selection.
+      const passage = onItsLine(selected, window.getSelection());
+      const quote: MenuEntry[] = actions?.quoteReply
+        ? [
+            {
+              kind: "item",
+              id: "quote",
+              label: t("contextMenu.quote"),
+              icon: "quote",
+              run: () => actions.quoteReply?.(message, passage),
+            },
+          ]
+        : [];
+      return [
+        copy(selected, "copy", t("contextMenu.copy")),
+        ...reply,
+        ...quote,
+        { kind: "separator" },
+        copyLink,
+        wiki(selected),
+      ];
     }
     // A file with no words has no text to copy or save; a voice message only what was typed beside it.
     const text = listedText(message.body, message.meta);

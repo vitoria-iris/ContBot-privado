@@ -66751,6 +66751,9 @@
   "contextMenu.reply": {
     "value": "Reply"
   },
+  "contextMenu.quote": {
+    "value": "Quote selection"
+  },
   "contextMenu.copy": {
     "value": "Copy"
   },

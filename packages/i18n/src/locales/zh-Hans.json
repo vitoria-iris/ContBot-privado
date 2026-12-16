@@ -26851,6 +26851,7 @@
     "label": "操作",
     "react": "回应",
     "reply": "回复",
+    "quote": "引用所选内容",
     "copy": "复制",
     "copyText": "复制文本",
     "textCopied": "文本已复制。",

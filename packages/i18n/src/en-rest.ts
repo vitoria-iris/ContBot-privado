@@ -26807,6 +26807,8 @@ export const enRest = {
     label: "Actions",
     react: "React",
     reply: "Reply",
+    /** On words selected in a message: answers it with those words quoted in the box. */
+    quote: "Quote selection",
     copy: "Copy",
     copyText: "Copy text",
     textCopied: "Text copied.",
