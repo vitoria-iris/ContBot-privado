@@ -25033,7 +25033,8 @@ export const enRest = {
     },
     failure: {
       captcha: "The platform showed a CAPTCHA, and the bot never gets around one.",
-      bot_blocked: "The meeting's policy blocked outside bots.",
+      bot_blocked:
+        "The platform refused the bot by itself, before anyone in the meeting saw the request. Sending it again right away makes it worse: wait about an hour before you try.",
       signin_required: "The meeting asks for a sign-in to join.",
       lobby_timeout: "Time ran out in the waiting room (10 min).",
       denied: "The host turned the entry down.",

@@ -18,6 +18,7 @@ import {
   speechEnginesFor,
 } from "@dougbot/adapters";
 import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@dougbot/db";
+import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { getAgent } from "./agents";
 import { type ArtifactDeps, createArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
@@ -66,7 +67,25 @@ export const MEETING_MAX_JOINS_PER_HOUR = 6;
 export const MEETING_MAX_SECONDS_PER_DAY = 8 * 3600;
 export const MEETING_LEASE_MS = 30_000;
 export const MEETING_EMPTY_ROOM_TIMEOUT_SEC = 120;
-export const MEETING_DEFAULT_DISPLAY_NAME = "DougBot Notes";
+/** A little past the 10 minutes after which a worker nobody asks for leaves the call by itself. */
+export const MEETING_WORKER_LOST_MS = 11 * 60_000;
+/** Since when each session's worker has not answered this process. */
+const workerUnreachableSince = new Map<string, number>();
+/** What an ending without a transcript means, for the agent that tells it: a bare code reads as "someone refused it". */
+const FAILURE_FACTS: Partial<Record<MeetingFailureReason, string>> = {
+  bot_blocked:
+    "A plataforma recusou o bot sozinha, antes de o pedido aparecer para alguém na reunião: ninguém o recusou e não há nada a mudar na sala. Não mande outro agora: cada tentativa piora a próxima. Espere cerca de uma hora. No Google Meet, o que evita a recusa é quem cuida do servidor dar ao bot uma conta Google só dele.",
+  denied: "Alguém na reunião recusou o pedido do bot para entrar.",
+  lobby_timeout: "O pedido do bot ficou na sala de espera e ninguém o aceitou a tempo.",
+  signin_required:
+    "A plataforma pediu login antes de deixar o bot entrar: a reunião só aceita quem tem conta, ou o login da conta do bot venceu e quem cuida do servidor precisa refazê-lo.",
+  chat_closed:
+    "O chat da reunião está fechado para o bot. Ele avisa ali que está anotando e, sem esse aviso, não grava: saiu.",
+  notice_unconfirmed:
+    "O bot entrou, mas o aviso de que está anotando não apareceu no chat, e sem esse aviso ele não grava: saiu.",
+  worker_lost: "O serviço do bot caiu ou parou de responder no meio da reunião.",
+};
+export const MEETING_DEFAULT_DISPLAY_NAME = `${BRAND_NAME} Notes`;
 const MEETING_URL_AAD = (orgId: string, sessionId: string) => `meeting-url|${orgId}|${sessionId}`;
 const ASYNC_POLLING_STT_PROVIDERS = new Set(["assemblyai", "soniox"]);
 const ACTIVE_EXCLUDED_STATES = [...MEETING_TERMINAL_STATES];
@@ -608,7 +627,7 @@ export async function startMeetingSession(
   }
 
   const agentId = input.agentId ?? (await rightHandId(deps.db, input.orgId));
-  if (!agentId) throw new ValidationError("This workspace has no Doug right hand configured.", "meeting.no_agent");
+  if (!agentId) throw new ValidationError("This workspace has no ContoBot right hand configured.", "meeting.no_agent");
   const agent = await getAgent(deps.db, input.orgId, agentId);
   if (!agent) throw new ValidationError("Agent not found.", "meeting.no_agent");
 
@@ -1131,7 +1150,7 @@ async function finalizeMeetingSession(
 
     const noticeText = shouldWriteMinutes
       ? buildMapReduceMinutesPrompt(updated, segments, transcriptArtifactId)
-      : `A sessão do bot na reunião "${updated.title || updated.urlLabel}" encerrou sem transcrição (${finalState}${failureReason ? `: ${failureReason}` : ""}). Informe em uma linha curta na conversa o motivo do encerramento.`;
+      : `A sessão do bot na reunião "${updated.title || updated.urlLabel}" encerrou sem transcrição (${finalState}${failureReason ? `: ${failureReason}` : ""}).${failureReason ? ` ${FAILURE_FACTS[failureReason] ?? ""}`.trimEnd() : ""} Informe em uma linha curta na conversa o motivo do encerramento.`;
 
     const noticeDelivery = await deliverNotice(tx, {
       orgId: updated.orgId,
@@ -1228,8 +1247,18 @@ export async function pollOneMeetingSession(
       await finalizeMeetingSession(deps, leased, "interrupted", "worker_lost", leased.durationSeconds);
       return true;
     }
+    // A worker that stays out of reach has left the call by itself by now: the session ends here too, or it would
+    // keep the workspace from sending the bot to any other meeting.
+    const since = workerUnreachableSince.get(leased.id) ?? now.getTime();
+    workerUnreachableSince.set(leased.id, since);
+    if (now.getTime() - since >= MEETING_WORKER_LOST_MS) {
+      workerUnreachableSince.delete(leased.id);
+      await finalizeMeetingSession(deps, leased, "interrupted", "worker_lost", leased.durationSeconds);
+      return true;
+    }
     return false;
   }
+  workerUnreachableSince.delete(leased.id);
 
   // Worker restart detection via bootId
   if (leased.workerBootId && feed.bootId !== leased.workerBootId) {
@@ -1568,7 +1597,7 @@ function meetingJoinTool(deps: MeetingDeps, pastedHashes: Set<string>): ToolDefi
   return {
     name: MEETING_JOIN_TOOL,
     description:
-      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`DougBot Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
+      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`ContoBot Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
     scope: "",
     // Always asks via `asksByChoice` (even on "Nunca perguntar") unless the person directly pasted a meeting link in the trigger message.
     sensitive: pastedHashes.size === 0,

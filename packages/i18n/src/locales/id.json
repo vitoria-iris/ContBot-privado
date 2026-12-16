@@ -25186,7 +25186,7 @@
     },
     "failure": {
       "captcha": "Platform menampilkan CAPTCHA, dan bot tidak pernah mengakalinya.",
-      "bot_blocked": "Kebijakan rapat memblokir bot eksternal.",
+      "bot_blocked": "Platform menolak bot dengan sendirinya sebelum ada orang di rapat yang melihat permintaannya. Mengirimnya lagi sekarang malah memperburuk keadaan: tunggu sekitar satu jam sebelum mencoba lagi.",
       "signin_required": "Rapat meminta masuk dengan akun untuk bergabung.",
       "lobby_timeout": "Waktu di ruang tunggu habis (10 mnt).",
       "denied": "Tuan rumah menolak masuk.",

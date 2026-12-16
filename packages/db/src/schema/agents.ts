@@ -643,7 +643,7 @@ export const organizationSettings = pgTable("organization_settings", {
    * - `meetingSpeech`: `local_only` (default when local STT is first) or `chain`.
    * - `meetingEgressMode`: `direct` or `fixed_ip` (strict, requires `doug-0075` fixed IP).
    * - `meetingPlatforms`: per-platform kill-switch (`google_meet`, `microsoft_teams`).
-   * - `meetingDisplayName`: bot display name without parentheses (default `DougBot Notes`).
+   * - `meetingDisplayName`: bot display name without parentheses (default `ContoBot Notes`).
    * - `meetingLogoCamera`: whether to expose the static 1 FPS DougBot logo virtual camera frame.
    */
   meetingSpeech: text().$type<"local_only" | "chain">(),
@@ -652,7 +652,7 @@ export const organizationSettings = pgTable("organization_settings", {
     .$type<{ google_meet: boolean; microsoft_teams: boolean }>()
     .notNull()
     .default({ google_meet: true, microsoft_teams: true }),
-  meetingDisplayName: text().notNull().default("DougBot Notes"),
+  meetingDisplayName: text().notNull().default("ContoBot Notes"),
   meetingLogoCamera: boolean().notNull().default(true),
   /** Model that writes thread/period summaries. Null = `SUMMARY_MODEL` of the deployment. */
   summaryModel: text(),

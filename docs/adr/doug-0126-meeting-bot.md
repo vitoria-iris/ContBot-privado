@@ -70,8 +70,8 @@ dougbot ──(meeting-control, internal)── meeting-egress ──(meeting-me
 ### 3. Zero disguise, zero evasion, and fail-closed Transparency Gate
 
 - Chromium uses its own explicit flag list with a unit test forbidding `AutomationControlled`.
-- The bot joins openly as `DougBot Notes` (configurable without parentheses; never a person's name), optionally exposing
-  a static 1 FPS virtual camera frame bearing the DougBot logo and `"DougBot Notes · Transcrevendo"`.
+- The bot joins openly as `ContoBot Notes` (configurable without parentheses; never a person's name), optionally exposing
+  a static 1 FPS virtual camera frame showing the ContoBot plush rainbow on a dark background.
 - CAPTCHA, platform bot blocks, or sign-in walls immediately terminate the session (`captcha`, `bot_blocked`,
   `signin_required`); the server never retries over another IP.
 - **Transparency Gate (fail-closed):** capture starts only after posting the notice in the call chat (teaching
@@ -157,3 +157,95 @@ both sides use (the same fallback the WhatsApp gateway took, doug-0001 addendum 
 - Between calls the two take a few megabytes; the cost is the download, about 1.6 GB on disk.
 - The updater already brought the two up after the app and skips them during a call (§6); with the profile gone, the
   servers that never had them get them on their next update.
+
+## Addendum 2026-12-15: getting into Google Meet and staying there
+
+The bot asked to join, was let in and fell out of the call, or never got in. Measured in real calls in a meeting of
+our own, seven causes:
+
+1. Meet's hidden reCAPTCHA textarea was taken for the chat's box, so the bot believed the chat was open.
+2. The expression for the send button also matched "Send a reaction".
+3. The waiting room has "Leave call" and a chat button, so waiting was taken for being in the call.
+4. Meet turns guests down by itself, with no one asked ("You can't join this video call"). It was reported as a person
+   refusing, and never tried again.
+5. Chrome never reached the recorder: each program looked for PulseAudio under its own `HOME`, and the container's is
+   read-only. Calls that did go well had no words in their minutes.
+6. One unreadable look at the page ended the session, and what waited on a page that went away waited for good.
+7. Servers never took new images of the bot: `up` was run without a pull, and the question "is it in a call?" was
+   asked with `wget`, which the image doesn't have, so it always read as no.
+
+What holds now:
+
+- **Knocking again.** A refusal by Meet itself after asking is tried again with a fresh page, at most eight knocks in
+  all, waiting 2 s to 20 s between them and within the waiting room's deadline. A refusal before there was anything to
+  ask (the page opens on it) is Meet keeping that one meeting shut to the bot for a while after many knocks (another
+  meeting opened at the same moment, from the same server): three more tries, 30 s, 90 s and 180 s apart. A person's refusal is never asked again. It stays the same address and the same plainly named guest:
+  no disguise, no other way out, no CAPTCHA solved (§1 and §2 stand).
+- **One language.** Meet's page is asked for in English (`hl=en`, `--lang`, `Accept-Language`), so one set of labels
+  holds on every server. The person's own Meet isn't touched.
+- **In the call** means the call's own controls with no waiting room around them. The notice counts as posted only when
+  its whole text stands in the chat's messages, outside the box, and no sending error came after it. Audio still starts
+  only after that.
+- **One PulseAudio address** (`PULSE_SOCKET` in `audio.ts`) for the sink, Chrome and the recorder. With no sink the
+  session fails as `media_unreachable` before it knocks.
+- **Tolerance.** The call has to be gone for 5 s, or the page unreadable for 30 s (recording paused meanwhile), before
+  the bot takes it for over. After a reload for memory it joins and posts its notice again. A worker out of reach for
+  11 minutes ends the session on the server, or it would hold the workspace's only place.
+- **A log** of states, reasons and times, with no name, link or word said: `docker compose logs meeting-bot`.
+- **Updates** (§6): the hosted clients' updater (`deploy/swas/doug-atualizar-clientes`) pulls the sidecars' images at
+  every round and asks `bun` inside the image whether there is a call. One put off by a call comes at the next round.
+
+In ContBot, whose servers have no `deploy/updater/update.sh` (docs/adr/doug-0174-contbot-daily-update.md),
+`deploy/update/doug-update.sh` builds and swaps the app's service alone. It neither pulls nor restarts the bot, so an
+update never cuts a call, and a new image of the bot is taken by hand, with nobody in a call:
+`docker compose pull meeting-egress meeting-bot && docker compose up -d --no-deps meeting-egress meeting-bot`. These
+images are DougBot's: a change made to `deploy/meeting-bot` here runs only where `DOUGBOT_MEETING_BOT_IMAGE` names an
+image built from it.
+
+`deploy/meeting-bot/google-meet.test.ts` and `microsoft-teams.test.ts` hold the drivers against scripted pages in a
+real Chrome. What no code here settles is Meet's own gate for guests. From one server, eight calls out of eight were
+entered within eight knocks; after some 45 knocks in 12 minutes, the next 30, in three new meetings over half an hour,
+were all refused. So a busy server, or one whose address Google thinks little of, can be turned down every time. Two
+ways don't pass through that gate: a Google account for the bot, admitted like any invited person, and recording on the
+person's own computer, with nobody in the room. The first is below; ContBot doesn't have the second.
+
+Knocking again, the English pin and the structural reading of the chat follow what Vexa does
+(https://github.com/Vexa-ai/vexa, Apache-2.0); no code was copied, and its browser disguise was left out on purpose.
+
+## Addendum 2026-12-15: A Google account for the bot
+
+Hours after the fixes above, with nobody knocking in between, Meet still turned down every guest from that same server,
+in new rooms and in a room open to anyone with the link. A browser on the same server, signed in to an account, opened
+the same calls. So the gate is for guests, and the bot may now have an account of its own:
+
+- **A person signs in, once.** `deploy/meeting-bot/sign-in.ts` opens the image's own Chromium and shows it on a page
+  that passes on clicks and keys, second step and all. Nothing automates the sign-in and no debugger is attached to
+  that browser. The page answers on the server's loopback, behind a key printed in the terminal. What is typed goes
+  from the page to the browser and is never logged or kept.
+- **Only cookies stay** (`account.ts`): one file, 0600, in the volume `meeting-account`. Each Meet call copies it into
+  that call's throwaway profile, and copies back what Google renewed. A profile that ended signed out never replaces a
+  good sign-in, and one that expired leaves the bot a guest. Teams never sees it.
+- **The browser itself never signs in** (`ACCOUNT_CHROME_FLAGS`, in the sign-in and in every call). A Chromium has no
+  Google API keys, so it takes the account it finds in its cookies for a broken one and, opened a second time, signs it
+  out at Google. The first account kept on a server lasted until its first call. With `--allow-browser-signin=false` the
+  same cookies opened call after call. Meet also passes through Google's sign-in page on its way to a call, so that page
+  is a refusal only once it stays (`signInMs`).
+- **Still no disguise** (§3 stands). It is an account that says what it is, admitted as any account is: at once where it
+  belongs to the room's organization or was invited, otherwise by someone in the call. Nothing about the browser changes.
+- **One account per server**, as there is one bot. The bot's browser runs without Chrome's sandbox (§2), so a page that
+  broke it could read that file: the account must be the bot's alone, with nothing else in it. On a server used by more
+  than one company it must belong to no organization: inside one, it would walk into that company's calls for anybody on
+  the server who has a link.
+- **Not for hosted clients** (`deploy/swas`), in ContBot. Everything of such a client lives in its `dados/`, so removing
+  the client removes it; a named volume would leave the account's sign-in behind. Their bot stays a guest.
+- **Less knocking.** Once Meet has turned this server's guests down through every try, the next call in the hour knocks
+  once and says so, in seconds rather than two minutes. The card says to wait about an hour, and no longer a few
+  minutes: each refused knock makes the next calls' harder. (DougBot's points at recording from the browser, which
+  ContBot doesn't have.)
+
+`account.test.ts` signs in by hand on a page standing for Google's, at Google's address, in a real Chrome, and opens two
+calls with what was kept.
+
+Measured the same day from the server whose guests were all refused, in new rooms with the host admitting by hand: the
+signed-in bot got in on every try, in 5 to 13 seconds, and what was said came back as text. Leaving now waits for the
+page to be out of the call, since a browser closed on the click stays on everyone's screen for a minute more.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeMeetingBridge, type SpeechEngine, SpeechError } from "@dougbot/adapters";
+import { createFakeMeetingBridge, MeetingBridgeError, type SpeechEngine, SpeechError } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
 import {
   activeMeetingContextLine,
@@ -12,6 +12,7 @@ import {
   getMeetingSessionView,
   leaveMeetingSession,
   MEETING_JOIN_TOOL,
+  MEETING_WORKER_LOST_MS,
   type MeetingDeps,
   meetingSettingsView,
   parseMeetingUrl,
@@ -32,6 +33,16 @@ afterEach(async () => {
     await cleanups.pop()!();
   }
 });
+
+const silentEngine: SpeechEngine = {
+  id: "local",
+  model: "parakeet",
+  nanoUsdPerHour: 0,
+  minBilledSeconds: 0,
+  async file() {
+    return { text: "" };
+  },
+};
 
 function fakeSpeechSettings(engines: SpeechEngine[]): SpeechSettings {
   return {
@@ -79,7 +90,7 @@ describe("Meeting Bot pure helpers (doug-0126)", () => {
     expect(urls).toHaveLength(1);
     expect(urls[0]?.urlLabel).toBe("meet.google.com/abc-defg-hij");
 
-    expect(sanitizeMeetingDisplayName("DougBot (Notes)")).toBe("DougBot Notes");
+    expect(sanitizeMeetingDisplayName("ContoBot (Notes)")).toBe("ContoBot Notes");
     expect(sanitizeMeetingParticipantName("Ana\nSilva\u202e")).toBe("Ana Silva");
   });
 
@@ -139,7 +150,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     const cfg = await meetingSettingsView(deps, ws.user.id, ws.org.id);
     expect(cfg.available).toBe(true);
     expect(cfg.speechMode).toBe("local_only");
-    expect(cfg.displayName).toBe("DougBot Notes");
+    expect(cfg.displayName).toBe("ContoBot Notes");
 
     const { session, deduplicated } = await startMeetingSession(deps, {
       orgId: ws.org.id,
@@ -343,5 +354,54 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     // Tool source exposes all 4 controls for Doug
     const source = createMeetingToolSource(deps);
     expect(source.name).toBe("meetings");
+  });
+
+  test("a worker out of reach for good ends the session, and the next meeting can have the bot", async () => {
+    const { ws, bridge, deps } = await setup([silentEngine]);
+    let now = new Date();
+    const d = { ...deps, now: () => now };
+    const start = (code: string) =>
+      startMeetingSession(d, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: `https://meet.google.com/${code}`,
+        channelId: ws.channel.id,
+        source: "ui",
+      });
+    const { session } = await start("abc-defg-hij");
+    const pull = bridge.pullFeed;
+    bridge.pullFeed = async () => {
+      throw new MeetingBridgeError("unavailable", "down");
+    };
+    const status = async () => (await getMeetingSessionView(d, ws.user.id, ws.org.id, session.id)).status;
+    const before = await status();
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    now = new Date(now.getTime() + MEETING_WORKER_LOST_MS - 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect(await status()).toBe(before);
+    now = new Date(now.getTime() + 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect(await getMeetingSessionView(d, ws.user.id, ws.org.id, session.id)).toMatchObject({
+      status: "interrupted",
+      failureReason: "worker_lost",
+    });
+    bridge.pullFeed = pull;
+    await bridge.cleanup("http://fake-meeting-egress:8090", session.id);
+    expect((await start("xyz-abcd-efg")).session.id).not.toBe(session.id);
+  });
+
+  test("the platform's own refusal reaches the Doug in words, never as someone turning the bot down", async () => {
+    const { db, ws, bridge, deps } = await setup([silentEngine]);
+    const { session } = await startMeetingSession(deps, {
+      orgId: ws.org.id,
+      userId: ws.user.id,
+      meetingUrl: "https://meet.google.com/abc-defg-hij",
+      channelId: ws.channel.id,
+      source: "ui",
+    });
+    bridge.pushEvent(session.id, { kind: "failed", reason: "bot_blocked", durationSeconds: 0 });
+    await pollDueMeetingSessions(deps, "p", { waitSec: 0 });
+    const told = (await db.select().from(schema.messages)).map((m) => JSON.stringify(m)).join("\n");
+    expect(told).toContain("ninguém o recusou");
   });
 });
