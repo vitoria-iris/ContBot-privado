@@ -16,10 +16,13 @@ import {
   agentMailPartTaken,
   agentMailRelayCredentials,
   agentMailRelayRawKey,
+  createAgentMailAdapter,
   createAgentMailConnector,
   createOrganization,
   createRelayedAgentMailAdapter,
   forgetUnusedAgentMailRelayInstallations,
+  hasAgentMailboxesElsewhere,
+  moveAgentMailboxes,
   purgeExpiredRelayInbox,
   setAgentMailRelayInstallationBlocked,
 } from "@dougbot/engine";
@@ -737,5 +740,44 @@ describe("an installation without a domain", () => {
       .where(isNull(schema.agentMailRelayAddresses.revokedAt));
     expect(active.map((a) => a.address)).toEqual([address]);
     expect((await workerPost(r.server, address, plain(address, "Back"))).status).toBe(200);
+  });
+
+  test("with a domain of its own, the server moves its mailboxes and still takes what waits at the relay for them", async () => {
+    const { b, orgId, agentId } = await ownerOf(c.server, "owner@install.example");
+    const made = ((await (await b(mailboxPath(orgId, agentId), { json: {} })).json()) as View).mailbox;
+    const old = made?.address ?? "";
+    expect((await workerPost(r.server, old, plain(old, "Waiting"))).status).toBe(200);
+    // While it has no domain of its own nothing moves: the relay's domain is where its mailboxes are.
+    expect(await moveAgentMailboxes(c.server.db, c.adapter.domain)).toEqual({ moved: [], failed: [] });
+
+    // The server gets its domain: the mailbox moves, and the relay stays only for the old address.
+    const OWN = "agents.install.example";
+    const mail = c.server.adapters.mail;
+    if (!mail) throw new Error("no mail");
+    mail.agentMail = createAgentMailAdapter({
+      db: c.server.db,
+      blobs: c.server.platformBlobs,
+      email: c.server.email,
+      domain: OWN,
+      secret: "o".repeat(40),
+      formerRelay: c.adapter,
+    });
+    const now = old.replace(DOMAIN, OWN);
+    expect((await moveAgentMailboxes(c.server.db, OWN)).moved).toMatchObject([{ from: old, to: now }]);
+    expect(await hasAgentMailboxesElsewhere(c.server.db, OWN)).toBe(true);
+
+    // The relay is told of the old address still, so it keeps it and its mail, and the mail comes to the same mailbox.
+    expect(await c.adapter.reconcile()).toEqual({ released: [], claimed: [], conflicts: [] });
+    expect(await c.adapter.syncInbox()).toMatchObject({ pulled: 1, stored: 1, fired: 1, failed: 0 });
+    expect((await workerPost(r.server, old, plain(old, "Later"))).status).toBe(200);
+    expect(await c.adapter.syncInbox()).toMatchObject({ pulled: 1, stored: 1, failed: 0 });
+    const view = (await (await b(mailboxPath(orgId, agentId))).json()) as View;
+    expect(view).toMatchObject({ domain: OWN, mailbox: { accountId: made?.accountId, address: now, unread: 2 } });
+    expect(view.mailbox?.routine?.id).toBe(made?.routine?.id);
+
+    // Taken away, the old address is let go at the relay and its mail bounces again.
+    expect((await b(mailboxPath(orgId, agentId), { method: "DELETE" })).status).toBeLessThan(300);
+    expect((await workerPost(r.server, old, plain(old, "Gone"))).status).toBe(404);
+    expect(await hasAgentMailboxesElsewhere(c.server.db, OWN)).toBe(false);
   });
 });

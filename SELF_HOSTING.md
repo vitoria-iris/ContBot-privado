@@ -1013,6 +1013,7 @@ ones a self-hosted instance usually touches:
 | `COMPOSIO_RELAY_URL` | `https://dougbot.app/api/composio-relay/v1` | DougBot's connector relay, used when `COMPOSIO_API_KEY` is unset; `off` turns it off. |
 | `WALLET_RELAY_URL` | `https://dougbot.app/api/wallet-relay/v1` | DougBot's wallet relay: Doug Wallet and the paid services that aren't an agent's brain (below), used when `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` are unset; `off` turns it off. |
 | `AGENT_MAIL_RELAY_URL` | `https://dougbot.app/api/agent-mail-relay/v1` | DougBot's mail relay: agents' own addresses at DougBot's mail domain, used when `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` are unset (works behind NAT: the server only calls out); `off` turns it off. |
+| `AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET` | | Agents' mailboxes at a domain of your own (Agents' mailboxes at your own domain, below). Set both or neither. |
 | `COMPOSIO_AUTH_CONFIGS`, `COMPOSIO_CALLS_PER_MONTH` | `0` for the cap (none) | Auth configs of your own per toolkit (`googledrive=ac_…`), and the Composio calls a workspace may make per month. |
 | `CONNECTOR_GOOGLE_CLIENT_ID`, `CONNECTOR_GOOGLE_CLIENT_SECRET` | | Direct Google Workspace OAuth app (Gmail, Google Calendar and Google Drive), redirect URI `{PUBLIC_URL}/api/app/connectors/oauth/callback`. Works without Composio or `GOOGLE_RELAY`. |
 | `CONNECTOR_GOOGLE_BUNDLES` | `calendar,drive,gmail` | Comma-separated bundles users may request (`calendar`, `drive`, `drive_file`, `gmail`). Use `drive_file` instead of `drive` to limit access to created/opened files. |
@@ -1148,6 +1149,31 @@ deletes the account at Composio, without revoking it at the service. Instagram c
 creator accounts only, and WhatsApp a WhatsApp Business account, whose id Composio's page asks for.
 Composio's own LinkedIn and YouTube apps share their rate limits and daily quota with all of Composio's
 customers: with heavy use, give them OAuth apps of your own in `COMPOSIO_AUTH_CONFIGS`.
+
+**Agents' mailboxes at your own domain.** Out of the box, agents' addresses are at DougBot's mail domain, through its
+mail relay. To have them at yours (`agent.workspace@agents.example.com`):
+
+1. Update the server first, so it runs a version that knows how to move mailboxes, and back up the database.
+2. Have the domain, or the zone of the subdomain, on Cloudflare. A subdomain used for nothing else is safest: Email
+   Routing takes over the MX records of the name you give.
+3. Let the server's email sender (`MILLIONSEND_API_KEY` or `SMTP_URL`) send as that exact domain: add it at the
+   provider and publish the SPF and DKIM records it gives. Without this, agents receive but their replies fail or land
+   in spam. The relay's sender is no longer used. A name has a single SPF record: if Email Routing made one, merge the
+   provider's `include:` into it, unless the provider asks for its SPF at another name.
+4. Run `deploy/agent-mail/install.sh --domain agents.example.com --server https://<PUBLIC_URL>` with a Cloudflare token
+   ([what it needs](deploy/agent-mail/README.md)).
+5. Put the `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` it prints in `.env` and recreate the server's container
+   (`docker compose up -d`; a plain `restart` doesn't read `.env` again).
+6. Check the log line `agents' mailboxes moved to this server's domain`, an agent's address on its page, a message sent
+   to it from outside and the reply that comes back.
+
+At that start, every agent's mailbox moves to the domain with its messages, access and routines, and keeps its name
+(numbered, `rosa2.acme@`, when another has it there). Mail sent to the old address still reaches the agent while DougBot's relay holds
+that address and `AGENT_MAIL_RELAY_URL` isn't `off`: the server keeps taking it from there, what was waiting included, and
+agents answer from the new address. With the relay off, mail to the old address is lost there after 7 days with nobody told.
+
+To go back: remove both variables, recreate the container, run `docker compose run --rm dougbot
+agent-mail-back-to-relay`, and restart the server. Go back to an earlier version only after that.
 
 **Doug Wallet: on out of the box, through DougBot.** The only AI you plug in is your agents' brains
 (docs/adr/doug-0135-doug-wallet.md). Everything else is paid from Doug Wallet, a prepaid wallet of credits per
@@ -1434,7 +1460,7 @@ party only when you turn that service on:
 | Composio | `COMPOSIO_API_KEY`, or through DougBot's connector relay (below) | Gmail and Outlook mailboxes for agents, and the services connected through it (Google Drive, Calendar, Sheets and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Asana, Figma, Intercom, Dropbox, Square, Instagram, Facebook, LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business): Composio holds those connections, and what agents read or write there passes through it, files included. IMAP mailboxes and the other connectors connect directly. |
 | DougBot connector relay | No `COMPOSIO_API_KEY`, unless `COMPOSIO_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then everything the server would send Composio (above): which app a person connects and the address their sign-in comes back to, and each tool call's arguments and answer (a post's caption and media links, an email's text), which the relay passes to DougBot's Composio project without keeping them. The apps' sign-ins are held in that project. The relay counts calls, connections and events per installation. |
 | DougBot wallet relay | No `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`, unless `WALLET_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then, with the workspace's id on each call, a workspace's balance, usage and top-ups (the pack, and the address Mercado Pago's checkout comes back to), and, for each service a workspace pays with credits and has no key of its own for: images and videos (the request, its reference files and the finished file, passed to the wallet service); the fixed IP's address and credentials (the websites themselves go through the proxy, never dougbot.app); a call's audio on the house voice; on GPT-Live, the session's setup (the agent's instructions, the browser's connection offer, a hashed id of the person) and its control messages; Jev's questions (as for TypeSafe Jev, above); recordings to transcribe, with their type, language and the workspace's names to listen for, and the text of the WhatsApp agent's voice notes; search terms, page addresses, crawls and place searches; and the reserve AI's and the navigator's requests (the conversation it answers, a page's task and what it saw). The relay passes each on to the wallet service or to the provider (Empirio Labs, OpenAI, TypeSafe, the speech engines, ElevenLabs, Brave, Firecrawl, Google, DeepSeek, OpenRouter) on DougBot's key without keeping it, and keeps only what each call cost, per workspace. |
-| DougBot mail relay | No `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET`, unless `AGENT_MAIL_RELAY_URL=off`; only once someone opens an agent's mailbox | Once, to register the instance: its `PUBLIC_URL` and version. Then the workspace's id and name when its first address is made, each address made or removed, and, while the instance has a mailbox, a check every few seconds for mail. Messages to its agents' addresses wait at the relay (at most 7 days) until the instance takes them, then are deleted there. Replies an agent sends (recipients, subject, text, thread headers and attachments) pass through the relay to its email sender, which keeps nothing of them. |
+| DougBot mail relay | No `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET`, or mailboxes that had addresses there before them, unless `AGENT_MAIL_RELAY_URL=off`; only once someone opens an agent's mailbox | Once, to register the instance: its `PUBLIC_URL` and version. Then the workspace's id and name when its first address is made, each address made or removed, and, while the instance has a mailbox, a check every few seconds for mail. Messages to its agents' addresses wait at the relay (at most 7 days) until the instance takes them, then are deleted there. Replies an agent sends (recipients, subject, text, thread headers and attachments) pass through the relay to its email sender, which keeps nothing of them. |
 | MillionSend or Resend | `MILLIONSEND_API_KEY` | Each email the app sends: recipients, subject and body, links included. `SMTP_URL` uses your own mail server instead. |
 | DougBot push relay | A phone signed in to the instance: an Android phone unless `FIREBASE_SERVICE_ACCOUNT` is set, an iPhone unless `APNS_KEY` is, neither when `PUSH_SENDER` is `direct` or `off` | Once, to register the instance: its version. Then, for each push to that phone: its push token (FCM's or Apple's; for an iPhone also the app's bundle id), a title (up to 80 characters), a line of text (up to 180) and what the notification opens (ids of the workspace, conversation or request), which the relay passes to Firebase Cloud Messaging or to Apple without keeping them. |
 | Firebase Cloud Messaging (Google) | An Android phone signed in to the instance (through the relay above, or directly with `FIREBASE_SERVICE_ACCOUNT`) | For each push to that phone: its FCM token, the title, the line of text and what the notification opens. Directly, also a request signed with the service account's key, for an access token. |

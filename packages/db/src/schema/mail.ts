@@ -90,6 +90,11 @@ export const mailAccounts = pgTable(
      * person's mailbox (`EXTRA_COLUMNS`).
      */
     agentId: uuid(),
+    /**
+     * `via = agentmail`: the addresses this mailbox had before the server's mail domain changed, lowercase (doug-0134
+     * addendum 2026-12-16). Mail to them still comes here and no other agent can take them; nothing is sent from them.
+     */
+    formerAddresses: text().array().notNull().default(sql`'{}'::text[]`),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     revokedAt: timestamp({ withTimezone: true }),

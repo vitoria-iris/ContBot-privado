@@ -53,6 +53,7 @@ import {
   forgetUnusedWalletRelayRegistrations,
   type HouseAi,
   hasAgentMailboxes,
+  hasAgentMailboxesElsewhere,
   isHandback,
   type JobHandlers,
   LANE_SLOW_FOR_MS,
@@ -205,6 +206,11 @@ export interface WorkerDeps {
   phoneRelay?: PhoneDeps | null;
   /** Agents' mailboxes on DougBot's mail relay (doug-0134 addendum 2026-12-11): their mail is taken from it; null: not. */
   agentMailRelay?: AgentMailAdapter | null;
+  /**
+   * This server has its own mail domain now: `agentMailRelay` is only asked while a mailbox still has an address from
+   * before it (addendum 2026-12-16).
+   */
+  agentMailOwnDomain?: string | null;
   /** This server runs the mail relay: the store its queue's sources are in, purged hourly; null: it doesn't. */
   agentMailRelayServe?: { blobs: BlobStore } | null;
   /** Approval reminder emails. */
@@ -727,8 +733,10 @@ export function startWorkers(deps: WorkerDeps) {
     let pausedUntil = 0;
     let misses = 0;
     let reconciledAt = 0;
+    const own = deps.agentMailOwnDomain;
+    const wanted = () => (own ? hasAgentMailboxesElsewhere(db, own) : hasAgentMailboxes(db));
     every("agentMailRelaySync", WORKER_INTERVALS_MS.agentMailRelaySync, async () => {
-      if (Date.now() < pausedUntil || !(await hasAgentMailboxes(db))) return;
+      if (Date.now() < pausedUntil || !(await wanted())) return;
       try {
         // At the first look and every 6 hours: the addresses held there are the ones the mailboxes here have.
         if (relayMail.reconcile && Date.now() - reconciledAt >= AGENT_MAIL_RECONCILE_MS) {

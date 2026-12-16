@@ -34,7 +34,7 @@ import {
   trimReferences,
   verifyAgentMail,
 } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, ilike, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, type Executor, eq, gte, ilike, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
 import { requireAgentManager } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -147,6 +147,11 @@ export interface AgentMailAdapterDeps {
   email: EmailSender;
   domain: string;
   secret: string;
+  /**
+   * DougBot's mail relay, where this server's mailboxes had their addresses before it got its own domain (addendum
+   * 2026-12-16): a mailbox taken away lets its old address go there. Absent: it never used one.
+   */
+  formerRelay?: Pick<AgentMailAdapter, "releaseAddress"> | null;
 }
 
 /** `MailAdapters.agentMail`: on with a domain and a secret. */
@@ -158,11 +163,18 @@ export function createAgentMailAdapter(deps: AgentMailAdapterDeps): NonNullable<
     sends: deps.email.delivers,
     blobs: deps.blobs,
     connector: createAgentMailConnector(deps),
+    ...(deps.formerRelay
+      ? {
+          async releaseAddress(address: string) {
+            if (!address.endsWith(`@${deps.domain}`)) await deps.formerRelay?.releaseAddress?.(address);
+          },
+        }
+      : {}),
   };
 }
 
 /** Each mailbox opened from the database: no connection to hold. */
-export function createAgentMailConnector(deps: Omit<AgentMailAdapterDeps, "secret">): MailConnector {
+export function createAgentMailConnector(deps: Omit<AgentMailAdapterDeps, "secret" | "formerRelay">): MailConnector {
   const { db } = deps;
   return {
     async open(account) {
@@ -380,6 +392,10 @@ export async function receiveAgentMail(
   return storeAgentMailMessage({ db: deps.db, blobs: agentMail.blobs, now: () => now }, { to, delivery, body });
 }
 
+/** The mailbox with this address, now or before the server's mail domain changed (`moveAgentMailboxes`). */
+const hasAddress = (address: string) =>
+  sql`(${mailAccounts.address} = ${address} or ${mailAccounts.formerAddresses} @> array[${address}]::text[])`;
+
 /**
  * One raw message for an address of this server, whether the Worker posted it (`receiveAgentMail`) or this server took
  * it from DougBot's mail relay: kept once per delivery, its raw source in the blob store, and handed to every routine
@@ -399,11 +415,13 @@ export async function storeAgentMailMessage(
     .where(
       and(
         eq(mailAccounts.via, AGENT_MAIL_VIA),
-        eq(mailAccounts.address, to),
+        hasAddress(to),
         isNull(mailAccounts.revokedAt),
         eq(mailAccounts.status, "active"),
       ),
-    );
+    )
+    .orderBy(desc(eq(mailAccounts.address, to)))
+    .limit(1);
   if (!account) return { outcome: "unknown", fired: 0 };
   const [already] = await db
     .select({ id: agentMailMessages.id })
@@ -509,12 +527,22 @@ export async function agentMailPartTaken(db: Executor, part: string): Promise<bo
   return Boolean(remote);
 }
 
-/** Whether an address is held: by a mailbox of this server, or by an installation on its mail relay. */
-export async function agentMailAddressTaken(db: Executor, address: string): Promise<boolean> {
+/**
+ * Whether an address is held: by a mailbox of this server (a former address too: its mail is that agent's), or by an
+ * installation on its mail relay. `except`: a mailbox that doesn't count, the one asking for itself.
+ */
+export async function agentMailAddressTaken(db: Executor, address: string, except?: string): Promise<boolean> {
   const [local] = await db
     .select({ id: mailAccounts.id })
     .from(mailAccounts)
-    .where(and(eq(mailAccounts.via, AGENT_MAIL_VIA), eq(mailAccounts.address, address), isNull(mailAccounts.revokedAt)))
+    .where(
+      and(
+        eq(mailAccounts.via, AGENT_MAIL_VIA),
+        hasAddress(address),
+        isNull(mailAccounts.revokedAt),
+        except ? ne(mailAccounts.id, except) : undefined,
+      ),
+    )
     .limit(1);
   if (local) return true;
   const [remote] = await db
@@ -662,12 +690,12 @@ async function addressFree(db: Executor, address: string) {
   return !(await agentMailAddressTaken(db, address));
 }
 
-/** Whether an agent's mailbox on this server has the address now (not revoked). */
+/** Whether an agent's mailbox on this server has the address, or had it before its domain changed (not revoked). */
 async function addressHeldHere(db: Executor, address: string) {
   const [row] = await db
     .select({ id: mailAccounts.id })
     .from(mailAccounts)
-    .where(and(eq(mailAccounts.via, AGENT_MAIL_VIA), eq(mailAccounts.address, address), isNull(mailAccounts.revokedAt)))
+    .where(and(eq(mailAccounts.via, AGENT_MAIL_VIA), hasAddress(address), isNull(mailAccounts.revokedAt)))
     .limit(1);
   return Boolean(row);
 }
@@ -929,7 +957,8 @@ export async function removeAgentMailbox(
   caches.scopes.delete(`${orgId}:${agentId}`);
   if (blobs) for (const k of kept) if (k.key) await blobs.delete(k.key).catch(() => {});
   // Free again everywhere: on DougBot's mail relay, at once when it answers, else at the next reconcile.
-  if (on?.releaseAddress) await on.releaseAddress(row.address).catch(() => {});
+  if (on?.releaseAddress)
+    for (const address of [row.address, ...row.formerAddresses]) await on.releaseAddress(address).catch(() => {});
 }
 
 /** One message as the app shows it. */

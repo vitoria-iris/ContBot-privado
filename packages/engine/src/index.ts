@@ -430,6 +430,7 @@ export * from "./machine-tasks";
 export * from "./machine-wake";
 export * from "./machines";
 export * from "./mail/accounts";
+export * from "./mail/agent-mail-domain";
 export * from "./mail/agent-mail-relay";
 export * from "./mail/agent-mail-relay-client";
 export * from "./mail/agent-mailbox";

@@ -7,13 +7,15 @@
  * (`docker compose run --rm agentes telemetry`) prints the next usage report
  * and sends nothing.
  */
-import { loadConfig } from "@dougbot/config";
+import { agentMailModeOf, loadConfig } from "@dougbot/config";
 import { createDatabase, eq, or, schema } from "@dougbot/db";
 import {
   adminMachineKey,
+  agentMailRelayDomain,
   bugInviteUrl,
   bugReportDesk,
   createBugInvites,
+  moveAgentMailboxes,
   passwordLinkByEmail,
   passwordLinkNobody,
   passwordLinkNote,
@@ -199,6 +201,31 @@ if (process.argv[2] === "wallet-relay-attach") {
   await database.close();
   process.stderr.write("Stored. The wallet reaches the relay again within a minute.\n");
   process.exit(0);
+}
+
+// `main.ts agent-mail-back-to-relay` (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-16): undoes a move to a
+// domain of this server's own, once its two variables are gone: every agent's mailbox has its address at DougBot's mail
+// relay again. Refused while the domain is set, since the next start would move them right back.
+if (process.argv[2] === "agent-mail-back-to-relay") {
+  const config = loadConfig();
+  if (agentMailModeOf(config) !== "relay") {
+    process.stderr.write(
+      "Remove AGENT_MAIL_DOMAIN and AGENT_MAIL_SECRET, leave AGENT_MAIL_RELAY_URL on, restart the server and run this again. Nothing changed.\n",
+    );
+    process.exit(1);
+  }
+  const database = createDatabase({ url: config.DATABASE_URL, poolMax: 1 });
+  const domain = await agentMailRelayDomain(database.db, config.AGENT_MAIL_RELAY_URL);
+  const result = domain ? await moveAgentMailboxes(database.db, domain) : null;
+  await database.close();
+  if (!result) {
+    process.stderr.write("This server never had addresses at that mail relay. Nothing changed.\n");
+    process.exit(1);
+  }
+  for (const m of result.moved) process.stderr.write(`${m.from} -> ${m.to}\n`);
+  for (const f of result.failed) process.stderr.write(`Not moved: ${f.address} (${f.error})\n`);
+  process.stderr.write(`${result.moved.length} moved. Restart the server so the relay learns its addresses now.\n`);
+  process.exit(result.failed.length ? 1 : 0);
 }
 
 if (process.argv[2] === "telemetry") {

@@ -414,7 +414,7 @@ export interface AgentMailAdapter {
    * (false when the workspace held it already, as a request at the same moment may have made it).
    */
   claimAddress?(orgId: string, address: string): Promise<{ created: boolean }>;
-  /** Lets the address go at the relay, so it is free again everywhere. */
+  /** Lets the address go at the relay, so it is free again everywhere (`direct`: an address from before its domain). */
   releaseAddress?(address: string): Promise<void>;
   /** Takes what arrived at the relay into the mailboxes here; how many were taken and how many routines fired. */
   syncInbox?(): Promise<{ pulled: number; stored: number; fired: number; failed: number }>;

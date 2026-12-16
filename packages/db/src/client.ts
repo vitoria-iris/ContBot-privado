@@ -1807,6 +1807,8 @@ export const EXTRA_COLUMNS = [
      WHERE "via" = 'agentmail' AND "revoked_at" IS NULL`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "mail_accounts_agent_mailbox" ON "mail_accounts" ("agent_id")
      WHERE "via" = 'agentmail' AND "revoked_at" IS NULL`,
+  // The addresses a mailbox had before the server's mail domain changed (doug-0134 addendum 2026-12-16).
+  `ALTER TABLE "mail_accounts" ADD COLUMN IF NOT EXISTS "former_addresses" text[] DEFAULT '{}'::text[] NOT NULL`,
   // The workspace's own part of its agents' addresses (`rosa.<part>@…`, doug-0134 addendum 2026-12-06): one per
   // workspace, never another's, kept once chosen so the addresses don't move when the workspace is renamed.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "agent_mail_name" text`,

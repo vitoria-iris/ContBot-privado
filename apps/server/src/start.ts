@@ -112,6 +112,7 @@ import {
   loadDougTeamTexts,
   memoryBudget,
   meterComposio,
+  moveAgentMailboxes,
   moveIssueComments,
   noticeLendingComputers,
   pollDueMeetingSessions,
@@ -717,14 +718,51 @@ async function boot(
   // Agents' own mailboxes (docs/adr/doug-0134-agent-mailbox.md), with the email sender and file store modules left: at
   // this server's own domain, or at DougBot's mail relay where it has none (addendum 2026-12-11).
   const agentMailMode = agentMailModeOf(config);
+  // Registered on first use and asked only while some agent has a mailbox: a server that boots offline still starts,
+  // and the mailboxes come on once the relay answers.
+  const mailRelayCredentials = () => agentMailRelayCredentials(database.db, keyWrappers, config.AGENT_MAIL_RELAY_URL);
+  const relayedAgentMail = () =>
+    createRelayedAgentMailAdapter({
+      db: database.db,
+      blobs: adapters.platformBlobs,
+      client: createAgentMailRelayClient({
+        url: config.AGENT_MAIL_RELAY_URL,
+        credentials: mailRelayCredentials(),
+        publicUrl: config.PUBLIC_URL,
+        version: release,
+      }),
+    });
+  // With a domain of its own, a server that had its mailboxes at the relay moves them (addendum 2026-12-16) and still
+  // takes from there what is sent to the old addresses. One that never registered there is never made to.
+  let formerMailRelay: ReturnType<typeof relayedAgentMail> | null = null;
   if (config.AGENT_MAIL_DOMAIN && config.AGENT_MAIL_SECRET && adapters.mail) {
+    const relayApart =
+      agentMailModeOf({ ...config, AGENT_MAIL_DOMAIN: undefined, AGENT_MAIL_SECRET: undefined }) === "relay";
+    const registered =
+      relayApart &&
+      (await mailRelayCredentials()
+        .get()
+        .catch((error: unknown) => {
+          log.warn("mail relay: its identity couldn't be read, mail to old addresses waits there", {
+            error: String(error),
+          });
+          return null;
+        }));
+    formerMailRelay = registered ? relayedAgentMail() : null;
     adapters.mail.agentMail = createAgentMailAdapter({
       db: database.db,
       blobs: adapters.platformBlobs,
       email: adapters.email,
       domain: config.AGENT_MAIL_DOMAIN,
       secret: config.AGENT_MAIL_SECRET,
+      formerRelay: formerMailRelay,
     });
+    // Before anything serves or works: no run ever sees a mailbox at an address this server can't send from.
+    const { moved, failed } = await moveAgentMailboxes(database.db, config.AGENT_MAIL_DOMAIN).catch(
+      (error: unknown) => ({ moved: [], failed: [{ accountId: "", address: "", error: String(error) }] }),
+    );
+    if (moved.length) log.info("agents' mailboxes moved to this server's domain", { count: moved.length, moved });
+    if (failed.length) log.warn("agents' mailboxes not moved, tried again at the next start", { failed });
     log.info("agents' mailboxes", {
       mode: "direct",
       domain: config.AGENT_MAIL_DOMAIN,
@@ -734,18 +772,7 @@ async function boot(
   } else if (agentMailMode === "relay" && adapters.mail) {
     if (config.AGENT_MAIL_DOMAIN || config.AGENT_MAIL_SECRET)
       log.warn("AGENT_MAIL_DOMAIN and AGENT_MAIL_SECRET go together: agents' mailboxes use DougBot's mail relay", {});
-    // Registered on first use and asked only while some agent has a mailbox: a server that boots offline still starts,
-    // and the mailboxes come on once the relay answers.
-    adapters.mail.agentMail = createRelayedAgentMailAdapter({
-      db: database.db,
-      blobs: adapters.platformBlobs,
-      client: createAgentMailRelayClient({
-        url: config.AGENT_MAIL_RELAY_URL,
-        credentials: agentMailRelayCredentials(database.db, keyWrappers, config.AGENT_MAIL_RELAY_URL),
-        publicUrl: config.PUBLIC_URL,
-        version: release,
-      }),
-    });
+    adapters.mail.agentMail = relayedAgentMail();
     log.info("agents' mailboxes", { mode: "relay", relay: config.AGENT_MAIL_RELAY_URL });
   } else if (config.AGENT_MAIL_DOMAIN || config.AGENT_MAIL_SECRET) {
     log.warn("agents' mailboxes are off: AGENT_MAIL_DOMAIN and AGENT_MAIL_SECRET go together", {});
@@ -966,7 +993,8 @@ async function boot(
     voice: engine.voice,
     approvalDigest: { publicUrl: config.PUBLIC_URL, afterHours: config.APPROVAL_REMINDER_HOURS },
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
-    agentMailRelay: adapters.mail?.agentMail?.mode === "relay" ? adapters.mail.agentMail : null,
+    agentMailRelay: adapters.mail?.agentMail?.mode === "relay" ? adapters.mail.agentMail : formerMailRelay,
+    agentMailOwnDomain: adapters.mail?.agentMail?.mode === "direct" ? adapters.mail.agentMail.domain : null,
     agentMailRelayServe:
       adapters.mail?.agentMail?.mode === "direct" && agentMailRelayServing(config)
         ? { blobs: adapters.mail.agentMail.blobs }

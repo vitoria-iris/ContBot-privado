@@ -559,7 +559,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
       const original = recalled(account.id, str(input.message_id));
       if (!original) return null;
       if (verb === "reply") {
-        const r = replyRecipients(original, own, input.reply_all === true);
+        const r = replyRecipients(original, [...own, ...account.formerAddresses], input.reply_all === true);
         return {
           kind: "reply",
           from: askedFrom(input) ?? answerFrom(original),

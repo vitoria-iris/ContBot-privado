@@ -78,6 +78,16 @@ export function agentMailRelayCredentials(
   };
 }
 
+/** The domain of this server's addresses at the mail relay `url`, as it last said; null when it never registered there. */
+export async function agentMailRelayDomain(db: Database, url: string): Promise<string | null> {
+  const [row] = await db
+    .select({ domain: instanceAgentMailRelay.domain })
+    .from(instanceAgentMailRelay)
+    .where(and(eq(instanceAgentMailRelay.id, 1), eq(instanceAgentMailRelay.relayUrl, url)))
+    .limit(1);
+  return row?.domain || null;
+}
+
 /** The relay's info is asked again past this; until then the last answer stands. */
 const FRESH_MS = 10 * 60_000;
 /** After the relay didn't answer, it is asked again only past this (a view never waits on a dead relay twice). */
@@ -253,10 +263,15 @@ export function createRelayedAgentMailAdapter(deps: RelayedAgentMailDeps): Agent
       if (!(await ready()) || !info) return { released: [], claimed: [], conflicts: [] };
       const suffix = `@${info.domain}`;
       const rows = await db
-        .select({ orgId: mailAccounts.orgId, address: mailAccounts.address })
+        .select({ orgId: mailAccounts.orgId, address: mailAccounts.address, former: mailAccounts.formerAddresses })
         .from(mailAccounts)
         .where(and(eq(mailAccounts.via, AGENT_MAIL_VIA), isNull(mailAccounts.revokedAt)));
-      return client.reconcile(rows.filter((r) => r.address.endsWith(suffix)));
+      // Former addresses too (doug-0134 addendum 2026-12-16): left out, the relay would let them go with their mail.
+      return client.reconcile(
+        rows.flatMap((r) =>
+          [r.address, ...r.former].filter((a) => a.endsWith(suffix)).map((address) => ({ orgId: r.orgId, address })),
+        ),
+      );
     },
   };
 }
