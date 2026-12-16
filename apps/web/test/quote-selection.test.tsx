@@ -6,7 +6,7 @@ setupDom();
 import { INLINE, MENTION, parseMarkdown } from "@dougbot/ui/markdown";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setMenuLook } from "@/lib/context-menu";
-import { quoteSelection, withQuote } from "@/lib/quote-selection";
+import { onItsLine, quoteSelection, withQuote } from "@/lib/quote-selection";
 import { ADA_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -114,6 +114,22 @@ describe("the quote", () => {
     expect([...text.matchAll(MENTION)]).toHaveLength(0);
     expect(text.replaceAll("\u2060", "")).toBe("> @ada fala com @bruno e @todos: a@b.com");
     expect(text).toContain("a@b.com");
+  });
+
+  test("a mention stays on its line; a real break beside one stays too", () => {
+    const body = document.createElement("div");
+    body.innerHTML =
+      '<p>fala com <b style="display:inline-flex">@ada</b>, hoje</p><p>oi<br><b style="display:inline-flex">@ada</b><br>tchau</p><pre>x\n@ada\ndef</pre>';
+    document.body.append(body);
+    const range = document.createRange();
+    range.selectNodeContents(body);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    expect(onItsLine("fala com \n@ada\n, hoje\n\noi\n\n@ada\n\ntchau\n\nx\n@ada\ndef", selection)).toBe(
+      "fala com @ada, hoje\n\noi\n@ada\ntchau\n\nx\n@ada\ndef",
+    );
+    body.remove();
   });
 
   test("it goes after the draft", () => {

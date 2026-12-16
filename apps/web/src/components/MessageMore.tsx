@@ -20,6 +20,7 @@ import {
   selectedTextAt,
   tidy,
 } from "@/lib/context-menu";
+import { onItsLine } from "@/lib/quote-selection";
 import { useToast } from "@/lib/toast";
 import { useLiveVoiceActions } from "@/live-voice/LiveVoice";
 import { DOWN, ReactButton, reactionOf, UP, useMessageReactions } from "./Reactions";
@@ -171,6 +172,8 @@ export function useMessageMenu(
       run: () => setSaving(text),
     });
     if (selected) {
+      // Read now: the menu's click may let go of the selection.
+      const passage = onItsLine(selected, window.getSelection());
       const quote: MenuEntry[] = actions?.quoteReply
         ? [
             {
@@ -178,7 +181,7 @@ export function useMessageMenu(
               id: "quote",
               label: t("contextMenu.quote"),
               icon: "quote",
-              run: () => actions.quoteReply?.(message, selected),
+              run: () => actions.quoteReply?.(message, passage),
             },
           ]
         : [];

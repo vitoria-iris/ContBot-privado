@@ -30,3 +30,28 @@ export function quoteSelection(text: string): string {
 /** A draft with a quote after what it already holds, and an empty paragraph under it for the answer. */
 export const withQuote = (draft: string, quote: string) =>
   `${draft.trim() ? `${draft.trimEnd()}\n\n` : ""}${quote}\n\n`;
+
+/**
+ * The selection's `text` with what sits inside a line (a mention, a link's pill) back on that line: a browser reads
+ * a selection with a line break on each side of an inline box, where the screen has none.
+ */
+export function onItsLine(text: string, selection: Selection | null): string {
+  if (!selection?.rangeCount) return text;
+  const range = selection.getRangeAt(0);
+  const around = range.commonAncestorContainer;
+  if (!(around instanceof Element)) return text;
+  let out = text;
+  let from = 0;
+  for (const el of around.querySelectorAll<HTMLElement>("*")) {
+    if (!range.intersectsNode(el) || !/^inline-/.test(getComputedStyle(el).display)) continue;
+    const words = el.textContent?.trim();
+    if (!words) continue;
+    const at = out.indexOf(words, from);
+    if (at < 0) continue;
+    const before = out[at - 1] === "\n" ? at - 1 : at;
+    const end = at + words.length;
+    out = out.slice(0, before) + words + out.slice(out[end] === "\n" ? end + 1 : end);
+    from = before + words.length;
+  }
+  return out;
+}
