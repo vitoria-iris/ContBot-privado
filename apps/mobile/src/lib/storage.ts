@@ -83,6 +83,8 @@ export const STORED = {
   joinAsked: "join-asked",
   /** The app's sounds on this phone: "tactile" (default), "sky", "pixel" or "off" (lib/sounds.ts). */
   sounds: "sounds",
+  /** "off" when the person silenced new notifications on this phone; anything else is on (lib/sounds.ts). */
+  noticeSound: "sounds-notices",
   /** Pulling a conversation past its end opens its agent's or group's information: "off" turns it off (features/chat). */
   pullInfo: "pull-info",
   /** Offline-computer notices the person closed, by outage (JSON list; features/outages). */

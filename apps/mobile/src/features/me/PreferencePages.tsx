@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { Linking, StyleSheet, View } from "react-native";
 import { pushPermission, pushSupported, unregisterPush } from "@/lib/push";
 import { pushRefusal } from "@/lib/push-support";
-import { setSoundChoice, useSoundChoice } from "@/lib/sounds";
+import { setNoticeSound, setSoundChoice, useNoticeSound, useSoundChoice } from "@/lib/sounds";
 import { readValue, STORED } from "@/lib/storage";
 import { deviceLocale, readLocaleState, rememberLocale, setLocale } from "@/providers/i18n";
 import { useOrg } from "@/providers/org";
@@ -305,6 +305,7 @@ export function AgentStylePage() {
 export function SoundsPage() {
   const { t } = useTranslation();
   const sounds = useSoundChoice();
+  const notices = useNoticeSound();
   const label = useSoundLabel();
   return (
     <Page title={t("mobile.me.sounds")}>
@@ -316,6 +317,14 @@ export function SoundsPage() {
           toggle={sounds !== "off"}
           onPress={() => setSoundChoice(sounds === "off" ? "tactile" : "off")}
         />
+        {sounds !== "off" && (
+          <GroupedRow
+            label={t("noticePrefs.sound")}
+            hint={{ name: t("common.about", { label: t("noticePrefs.sound") }), text: t("noticePrefs.soundHelp") }}
+            toggle={notices}
+            onPress={() => setNoticeSound(!notices)}
+          />
+        )}
       </GroupedList>
       {sounds !== "off" && (
         <>

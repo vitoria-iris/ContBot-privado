@@ -25,3 +25,11 @@ Sounds could be recorded or generated as files, or computed. Generated sound eff
 - `expo-audio` is a native module, so the phone app needs a new build before the sounds play there.
 - Rendering costs a few milliseconds per sound on the web (once) and more on the phone (once per style, one sound per tick).
 - Push notifications on the phone keep the system sound. A custom push sound would need the files bundled into the app, which is left for later.
+
+## Addendum, 2026-12-16: new notifications can be silent
+
+- Settings › Notifications has "Sound for new notifications", on by default. Off, a notification that arrives plays nothing and still shows everywhere it did. Every other sound (a call ringing, a stopped run, a message sent) keeps playing.
+- It belongs to the device, beside the style (`noticeSound`, `setNoticeSound` in each app's `lib/sounds.ts`), and is read where a notification's sound is chosen, never in the player. With the sounds off altogether the switch reads off, is locked and says where to turn them on.
+- On the web the other open tabs follow a change of either choice at once (the `storage` event), since any of them may be the one that plays.
+- On the phone it is a row of Você › Sons, shown while the sounds are on.
+- The system's own sound for a browser, desktop or phone notification is not this one: it is set in the system.

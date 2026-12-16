@@ -19,6 +19,8 @@ const read = (): SoundChoice => {
   return saved === "off" || isSoundStyle(saved) ? saved : DEFAULT_SOUND_STYLE;
 };
 let choice: SoundChoice = read();
+const readNotices = () => storage.get(STORAGE_KEYS.noticeSound) !== "off";
+let notices = readNotices();
 
 export const soundChoice = () => choice;
 export const onSoundChoiceChange = (cb: () => void) => {
@@ -31,6 +33,24 @@ export function setSoundChoice(next: SoundChoice) {
   storage.set(STORAGE_KEYS.sounds, next);
   window.dispatchEvent(new Event(CHANGE_EVENT));
   play("mention");
+}
+
+/** Whether a new notification plays its sound here. With the sounds off altogether nothing plays, whatever this says. */
+export const noticeSound = () => notices;
+/** Saves it and, switched on, lets the person hear one. */
+export function setNoticeSound(on: boolean) {
+  notices = on;
+  storage.set(STORAGE_KEYS.noticeSound, on ? "on" : "off");
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  if (on) play("mention");
+}
+
+/** What another tab of this browser chose holds here at once: any of them may be the one that plays. */
+function followOtherTabs(e: StorageEvent) {
+  if (e.key !== null && e.key !== STORAGE_KEYS.sounds && e.key !== STORAGE_KEYS.noticeSound) return;
+  choice = read();
+  notices = readNotices();
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 let ctx: AudioContext | null = null;
@@ -117,6 +137,7 @@ export function notificationAudience(): { mine: boolean; background: boolean } {
 /** Once at start: the player for the shared code, and audio switched on by the person's first gesture. */
 export function installSounds() {
   setSoundPlayer(play);
+  window.addEventListener("storage", followOtherTabs);
   markActive();
   document.addEventListener("visibilitychange", markActive);
   window.addEventListener("focus", markActive);
