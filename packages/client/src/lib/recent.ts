@@ -1,5 +1,4 @@
 import type { Channel, DirectMessage } from "../api/types";
-import { hiddenDm } from "./audience";
 
 /**
  * The conversations to load as soon as the app opens: unread ones first, then
@@ -28,22 +27,19 @@ export function recentConversations(
 export const dmActivityAt = (d: Pick<DirectMessage, "lastMessage" | "openedAt">) =>
   d.lastMessage?.createdAt ?? d.openedAt ?? null;
 
-/** How long a DM nobody wrote in stays in the sidebar: no row can be closed, and every visit to a person opens one. */
-export const EMPTY_DM_SHOWN_MS = 24 * 3600_000;
-
 /**
- * The sidebar's "Mensagens diretas": latest activity first, DMs with agents hidden from me left out, and one with no
- * message only while it is new.
+ * The sidebar's people: every other member of the workspace, each once, with their DM when there is one (`dm`). Who
+ * something was said with first, the latest message on top; then everyone else by name. A DM opened with nothing said in
+ * it counts as none, so a click on a name doesn't move it. Someone who left is no member, so they are not here.
  */
-export const recentDms = <D extends Pick<DirectMessage, "with" | "lastMessage" | "openedAt">>(
-  dms: readonly D[],
-  hiddenAgents?: ReadonlySet<string>,
-  now = Date.now(),
-): D[] =>
-  dms
-    .filter(
-      (d) =>
-        !hiddenDm(d, hiddenAgents) &&
-        (d.lastMessage !== null || now - Date.parse(d.openedAt ?? "") < EMPTY_DM_SHOWN_MS),
-    )
-    .sort((a, b) => (dmActivityAt(b) ?? "").localeCompare(dmActivityAt(a) ?? ""));
+export function sidebarPeople<
+  M extends { userId: string; name: string },
+  D extends Pick<DirectMessage, "with" | "lastMessage">,
+>(members: readonly M[], dms: readonly D[], me: string): { member: M; dm: D | null }[] {
+  const dmOf = new Map(dms.filter((d) => d.with.type === "person").map((d) => [d.with.id, d]));
+  const at = (p: { dm: D | null }) => p.dm?.lastMessage?.createdAt ?? "";
+  return members
+    .filter((m) => m.userId !== me)
+    .map((member) => ({ member, dm: dmOf.get(member.userId) ?? null }))
+    .sort((a, b) => at(b).localeCompare(at(a)) || a.member.name.localeCompare(b.member.name));
+}

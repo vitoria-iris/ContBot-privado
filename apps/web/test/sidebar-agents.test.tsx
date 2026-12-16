@@ -449,8 +449,8 @@ describe("Fixar no topo", () => {
     const people = () =>
       [...section("Time").querySelectorAll('a[href*="/dm/person/"] .sidebar__item-label')].map((l) => l.textContent);
     await go(state);
-    // No conversation yet: a pin alone holds no row.
-    expect(people()).toEqual([]);
+    // Listed before any conversation, once.
+    expect(people()).toEqual(["João"]);
     cleanup();
     seedDm(state, { type: "person", id: "u-joao" }, { ago: 3 });
     await go(state);
