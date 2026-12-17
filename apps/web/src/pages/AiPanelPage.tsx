@@ -228,6 +228,7 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
   const selectAllId = useId();
 
   const [pickedAgentId, setPickedAgentId] = useState<string | null>(null);
+  const [computerId, setComputerId] = useState("all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [savingAgentId, setSavingAgentId] = useState<string | null>(null);
   const [batchRule, setBatchRule] = useState<string>(KEEP);
@@ -354,7 +355,14 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
               </Button>
             )}
             {mayConnect && connectAi && (
-              <Button size="sm" variant="primary" icon="plus" onClick={() => connectAi.open({})}>
+              <Button
+                size="sm"
+                variant="primary"
+                icon="plus"
+                onClick={() =>
+                  connectAi.open({ addAccount: { machineId: computerId === "all" ? undefined : computerId } })
+                }
+              >
                 {t("aiCockpit.connectAccount")}
               </Button>
             )}
@@ -382,7 +390,12 @@ export function AiPanelPage({ agentId, onDone }: { agentId?: string | undefined;
         <ErrorState onRetry={() => void cockpit.refetch()} />
       ) : (
         <>
-          <AccountSlotsCard data={cockpit.data} modelOptionsByKind={modelOptionsByKind} />
+          <AccountSlotsCard
+            data={cockpit.data}
+            modelOptionsByKind={modelOptionsByKind}
+            computerId={computerId}
+            onComputerChange={setComputerId}
+          />
 
           <Card padded aria-labelledby={matrixHeadingId}>
             <CardHeader

@@ -1,9 +1,15 @@
 import type { AiCockpit } from "@dougbot/client";
 import { breakableEmail } from "@dougbot/client/lib/ai-accounts";
-import { escalationLadderSteps, partitionAccountSlots, type SlottedAccount } from "@dougbot/client/lib/ai-cockpit";
+import {
+  canAssignAccount,
+  escalationLadderSteps,
+  partitionAccountSlots,
+  type SlottedAccount,
+} from "@dougbot/client/lib/ai-cockpit";
+import { namesText } from "@dougbot/client/lib/format";
 import { planName } from "@dougbot/client/lib/plans";
 import { Button, Card, CardHeader, PlanMeter, ProviderLogo, Select } from "@dougbot/ui";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type BrainModelChoiceList,
@@ -16,6 +22,7 @@ import {
 } from "@/components/ai/AccountSlots";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
 import { accountOwner, brandOf, planMeterText } from "@/lib/plan-usage";
+import { usePlanHold } from "./plan-hold";
 import "./account-slots.css";
 
 /**
@@ -27,9 +34,13 @@ import "./account-slots.css";
 export function AccountSlotsCard({
   data,
   modelOptionsByKind,
+  computerId = "all",
+  onComputerChange,
 }: {
   data: Pick<AiCockpit, "accounts" | "computers">;
   modelOptionsByKind?: BrainModelChoiceList;
+  computerId?: string;
+  onComputerChange: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
@@ -37,9 +48,11 @@ export function AccountSlotsCard({
   const mayConnect = useMayConnectAi();
   const { accounts, computers } = data;
   const slots = useAccountSlots(accounts);
+  const hold = usePlanHold();
 
-  const [computerId, setComputerId] = useState<string>("all");
-
+  const computer = computers.find((item) => item.machineId === computerId);
+  // The computer filtered on was disconnected: never another one in its place.
+  const missing = computerId !== "all" && !computer;
   const visible = computerId === "all" ? accounts : accounts.filter((a) => a.machineId === computerId);
   const partition = partitionAccountSlots(visible);
   const ladder = escalationLadderSteps(partition.queue);
@@ -50,7 +63,14 @@ export function AccountSlotsCard({
     const label = slotAccountName(t, account);
     const owner = accountOwner(t, account);
     const emailOrOwner = account.email ? breakableEmail(account.email) : owner;
-    const subParts = [brandOf(account), emailOrOwner, computers.length > 1 ? account.computer : null].filter(Boolean);
+    const subParts = [
+      brandOf(account),
+      emailOrOwner,
+      computers.length > 1 ? account.computer : null,
+      account.usedBy.length
+        ? t("aiCockpit.assignment.usedBy", { names: namesText(t, account.usedBy) })
+        : t("aiCockpit.assignment.unassigned"),
+    ].filter(Boolean);
 
     return (
       <li key={account.id} className="slots-item" data-account-id={account.id}>
@@ -71,6 +91,19 @@ export function AccountSlotsCard({
           </div>
         )}
 
+        {connectAi && !hold && canAssignAccount(account) && (
+          <div className="slots-acts">
+            <Button
+              size="sm"
+              disabled={slots.busy}
+              aria-label={t("aiCockpit.assignment.assignLabel", { label })}
+              onClick={() => connectAi.open({ addAccount: { machineId: account.machineId, assign: account } })}
+            >
+              {t("aiCockpit.assignment.assign")}
+            </Button>
+          </div>
+        )}
+
         <SlotControls slot={slot} slots={slots} modelOptionsByKind={modelOptionsByKind} recheck />
       </li>
     );
@@ -83,12 +116,13 @@ export function AccountSlotsCard({
         title={t("aiCockpit.slotsTitle")}
         action={
           <div className="slots-head-acts">
-            {computers.length > 1 && (
+            {(computers.length > 1 || missing) && (
               <Select
                 size="sm"
                 aria-label={t("aiCockpit.computerFilter")}
-                value={computerId}
-                onValueChange={setComputerId}
+                value={missing ? undefined : computerId}
+                placeholder={t("aiCockpit.assignment.chooseComputer")}
+                onValueChange={onComputerChange}
                 options={[
                   { value: "all", label: t("aiCockpit.allComputers") },
                   ...computers.map((c) => ({ value: c.machineId, label: c.name })),
@@ -96,7 +130,13 @@ export function AccountSlotsCard({
               />
             )}
             {mayConnect && connectAi && (
-              <Button size="sm" icon="plus" onClick={() => connectAi.open({})}>
+              <Button
+                size="sm"
+                icon="plus"
+                variant={partition.all.length ? "default" : "primary"}
+                disabled={missing}
+                onClick={() => connectAi.open({ addAccount: { machineId: computer?.machineId } })}
+              >
                 {t("aiCockpit.connectAccount")}
               </Button>
             )}
@@ -105,7 +145,13 @@ export function AccountSlotsCard({
       />
 
       {partition.all.length === 0 ? (
-        <p className="slots-empty">{t("aiCockpit.ladderEmpty")}</p>
+        <p className="slots-empty" role="status">
+          {missing
+            ? t("aiCockpit.assignment.missingComputer")
+            : computer
+              ? t("aiCockpit.assignment.emptyHere", { computer: computer.name })
+              : t("aiCockpit.ladderEmpty")}
+        </p>
       ) : (
         <ul className="slots-list">{partition.all.map(renderSlotRow)}</ul>
       )}

@@ -54,6 +54,11 @@ Two gaps showed up when ContBot's clients connected their plans:
    - Not taken from agentes.chat: its three permissions per account and its order of use (they would replace the
      Cockpit's rules), and moving an unchecked agent to its owner's next account first. A later sync may bring them
      in with their own decision.
+   - *Added 17 December 2026 (from DougBot's #665).* "Conectar conta" signs in on the computer the person chose, and
+     never on another one or with another one's account: with several computers and none filtered, it asks which. It
+     then offers the agents (`AccountAssignmentDialog`, none picked, "Agora não" leaves it for later). On the Cockpit
+     each account has "Atribuir", which opens that same step again. In Settings, **Agentes** stays the one list, as it
+     also takes agents off. Only an account for a single agent that nobody uses yet shows "Atribuir conta" there.
 4. **A Claude sign-in says when it was refused, and why.** *Added 14 December 2026.* The Claude sign-in itself was
    already in place: `claude auth login` (or `claude setup-token` where each agent is an OS user) in the account's own
    folder (700, files 600), and the code the person pastes sealed in their browser to the runner's one-use key
