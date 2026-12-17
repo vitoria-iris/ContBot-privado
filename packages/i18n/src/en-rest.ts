@@ -17092,6 +17092,9 @@ export const enRest = {
     },
     /** The Meetings hub (docs/adr/doug-0127-meetings-hub.md). */
     meetingHub: {
+      noSpeech: "No compatible transcription service. Check Settings › Voice.",
+      noLocalSpeech:
+        "Local-only mode requires a local transcription service. Set one up in Settings › Voice or allow external processing with the STT chain.",
       attendeeInvalid: "One of the guest emails isn't valid.",
       tooManyAttendees: "That's too many guests for one meeting.",
       calendarFailed: "The calendar didn't take that change. Try again in a moment.",
@@ -25015,6 +25018,12 @@ export const enRest = {
       transcript: "Open the full transcript in the Drive →",
       hideTranscript: "Hide the live transcript",
       showTranscript: "See the transcript (excerpts: {{n}})",
+      stt_failed: "Some audio could not be transcribed.",
+      stt_auth: "The transcription service denied access. Check the key and permissions.",
+      stt_busy: "The transcription service is busy or has reached a limit.",
+      stt_refused: "The transcription service rejected the audio.",
+      stt_unavailable: "No transcription service is available in this mode.",
+      stt_audio: "Could not retrieve audio from the bot.",
       gap: "Gap",
       participant: "Participant",
       reason: "Reason: {{reason}}",

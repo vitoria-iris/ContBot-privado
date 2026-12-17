@@ -246,6 +246,51 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     expect(bridge.cleanupCalls).toContain(session.id);
   });
 
+  test("local-only blocks a remote-only installation before joining until an explicit switch", async () => {
+    const { db, ws, bridge, deps } = await setup([
+      {
+        id: "elevenlabs",
+        model: "scribe_v2",
+        nanoUsdPerHour: 0,
+        minBilledSeconds: 0,
+        async file() {
+          throw new SpeechError("auth", "secret provider details");
+        },
+      },
+    ]);
+    await updateMeetingSettings(deps, ws.user.id, ws.org.id, { speechMode: "local_only" });
+    expect((await meetingSettingsView(deps, ws.user.id, ws.org.id)).speechAvailable).toBe(false);
+    const join = () =>
+      startMeetingSession(deps, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: "https://meet.google.com/abc-defg-hij",
+        channelId: ws.channel.id,
+        source: "ui",
+      });
+    await expect(join()).rejects.toMatchObject({ code: "meeting.no_local_speech" });
+    await updateMeetingSettings(deps, ws.user.id, ws.org.id, { speechMode: "chain" });
+    const { session } = await join();
+    bridge.pushEvent(session.id, {
+      kind: "audio_ready",
+      startMs: 0,
+      endMs: 5000,
+      durationMs: 5000,
+      contentType: "audio/webm",
+      speakers: [],
+      confidence: "low",
+      audio: new Uint8Array([1]),
+    });
+    await pollDueMeetingSessions(deps, "test-poller", { waitSec: 0 });
+    const view = await getMeetingSessionView(deps, ws.user.id, ws.org.id, session.id);
+    expect(view.recentSegments?.[0]?.text).toBe("stt_auth");
+    await leaveMeetingSession(deps, ws.user.id, ws.org.id, session.id);
+    await pollDueMeetingSessions(deps, "test-poller", { waitSec: 0 });
+    const told = JSON.stringify(await db.select().from(schema.messages));
+    expect(told).toContain("recusou a chave ou o acesso");
+    expect(told).not.toContain("secret provider details");
+  });
+
   test("local_only never leaks audio to paid external STT when local fails", async () => {
     let externalCalled = false;
     const failingLocal: SpeechEngine = {
@@ -290,7 +335,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     expect(externalCalled).toBe(false);
     const view = await getMeetingSessionView(deps, ws.user.id, ws.org.id, session.id);
     expect(view.recentSegments?.[0]?.kind).toBe("gap");
-    expect(view.recentSegments?.[0]?.text).toBe("stt_failed");
+    expect(view.recentSegments?.[0]?.text).toBe("stt_busy");
   });
 
   test("bootId change marks session interrupted (worker_lost) and stopOrgActiveMeetings stops calls", async () => {

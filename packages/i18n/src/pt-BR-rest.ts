@@ -17066,6 +17066,9 @@ export const ptBRRest = {
     },
     /** A central de Reuniões (docs/adr/doug-0127-meetings-hub.md). */
     meetingHub: {
+      noSpeech: "Nenhum serviço de transcrição compatível. Confira Configurações › Voz.",
+      noLocalSpeech:
+        "O modo “Somente local” exige um transcritor local. Configure um em Configurações › Voz ou permita o envio externo com “Cadeia STT”.",
       attendeeInvalid: "Um dos e-mails de convidados não é válido.",
       tooManyAttendees: "São convidados demais para uma reunião.",
       calendarFailed: "O calendário não aceitou essa mudança. Tente de novo daqui a pouco.",
@@ -24785,6 +24788,12 @@ export const ptBRRest = {
       transcript: "Abrir transcrição completa no Drive →",
       hideTranscript: "Ocultar transcrição ao vivo",
       showTranscript: "Ver transcrição (trechos: {{n}})",
+      stt_failed: "Não foi possível transcrever parte do áudio.",
+      stt_auth: "O serviço de transcrição negou acesso. Confira a chave e as permissões.",
+      stt_busy: "O serviço de transcrição está ocupado ou atingiu um limite.",
+      stt_refused: "O serviço de transcrição recusou o áudio.",
+      stt_unavailable: "Não há serviço de transcrição disponível neste modo.",
+      stt_audio: "Não foi possível obter o áudio do robô.",
       gap: "Lacuna",
       participant: "Participante",
       reason: "Motivo: {{reason}}",

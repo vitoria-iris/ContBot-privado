@@ -658,7 +658,6 @@ const PLAIN_LINE = new Set([
   "meeting.fixed_ip_unavailable",
   "meeting.hourly_limit",
   "meeting.no_agent",
-  "meeting.no_speech",
   "meeting.platform_off",
   "meeting.unavailable",
   "meeting.url_invalid",

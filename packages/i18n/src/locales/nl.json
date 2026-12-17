@@ -19449,6 +19449,8 @@
       "noModel": "Geen videomodel kan nu een foto animeren."
     },
     "meetingHub": {
+      "noSpeech": "Geen geschikte transcriptiedienst. Controleer Instellingen › Stem.",
+      "noLocalSpeech": "De lokale modus vereist een lokale dienst. Stel die in bij Instellingen › Stem of sta externe verwerking toe via de STT-keten.",
       "attendeeInvalid": "Een van de e-mailadressen van gasten is ongeldig.",
       "tooManyAttendees": "Dat zijn te veel gasten voor één vergadering.",
       "calendarFailed": "De agenda accepteerde die wijziging niet. Probeer het zo opnieuw.",
@@ -25954,6 +25956,12 @@
       "transcript": "Volledig transcript in de Drive openen →",
       "hideTranscript": "Live transcript verbergen",
       "showTranscript": "Transcript bekijken (fragmenten: {{n}})",
+      "stt_failed": "Een deel van de audio kon niet worden getranscribeerd.",
+      "stt_auth": "Toegang tot transcriptie geweigerd. Controleer de sleutel en machtigingen.",
+      "stt_busy": "Transcriptiedienst bezet of limiet bereikt.",
+      "stt_refused": "De transcriptiedienst heeft de audio geweigerd.",
+      "stt_unavailable": "Geen transcriptiedienst beschikbaar in deze modus.",
+      "stt_audio": "Kon de audio van de bot niet ophalen.",
       "gap": "Hiaat",
       "participant": "Deelnemer",
       "reason": "Reden: {{reason}}"

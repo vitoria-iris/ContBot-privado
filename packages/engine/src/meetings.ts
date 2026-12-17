@@ -348,14 +348,8 @@ export interface MeetingSessionView {
   recentSegments?: MeetingSegmentView[];
 }
 
-function defaultSpeechModeFor(chain: SpeechEngine[]): {
-  mode: MeetingSpeechMode;
-  localFirst: boolean;
-  available: boolean;
-} {
-  const eligible = chain.filter((e) => !ASYNC_POLLING_STT_PROVIDERS.has(e.id));
-  const localFirst = eligible[0]?.id === "local";
-  return { mode: localFirst ? "local_only" : "chain", localFirst, available: eligible.length > 0 };
+function meetingEngines(chain: SpeechEngine[], mode: MeetingSpeechMode): SpeechEngine[] {
+  return chain.filter((e) => !ASYNC_POLLING_STT_PROVIDERS.has(e.id) && (mode === "chain" || e.id === "local"));
 }
 
 function normalizePlatforms(raw: unknown): MeetingPlatformToggles {
@@ -428,16 +422,18 @@ async function readOrgMeetingSettings(deps: MeetingDeps, orgId: string) {
     .from(schema.organizationSettings)
     .where(eq(schema.organizationSettings.orgId, orgId));
   // The engines that answer for this workspace: its Doug Wallet's only while ready (docs/adr/doug-0135-doug-wallet.md §8.6).
-  const speechInfo = defaultSpeechModeFor(await speechEnginesFor(deps.speech?.chain() ?? [], orgId));
+  const eligible = meetingEngines(await speechEnginesFor(deps.speech?.chain() ?? [], orgId), "chain");
+  const localSpeechFirst = eligible[0]?.id === "local";
+  const defaultSpeechMode: MeetingSpeechMode = localSpeechFirst ? "local_only" : "chain";
   const speechMode: MeetingSpeechMode =
-    row?.meetingSpeech === "local_only" || row?.meetingSpeech === "chain" ? row.meetingSpeech : speechInfo.mode;
+    row?.meetingSpeech === "local_only" || row?.meetingSpeech === "chain" ? row.meetingSpeech : defaultSpeechMode;
   const fixedIpReady = Boolean(deps.fixedIpAvailable && row?.fixedIp && row.fixedIpStatus === "on");
   const egressMode: MeetingEgressMode = row?.meetingEgressMode === "fixed_ip" && fixedIpReady ? "fixed_ip" : "direct";
   return {
     speechMode,
-    defaultSpeechMode: speechInfo.mode,
-    speechAvailable: speechInfo.available,
-    localSpeechFirst: speechInfo.localFirst,
+    defaultSpeechMode,
+    speechAvailable: meetingEngines(eligible, speechMode).length > 0,
+    localSpeechFirst,
     egressMode,
     fixedIpAvailable: fixedIpReady,
     platforms: normalizePlatforms(row?.meetingPlatforms),
@@ -618,6 +614,12 @@ export async function startMeetingSession(
     throw new ValidationError(`Platform ${parsed.platform} is disabled in workspace settings.`, "meeting.platform_off");
   }
   if (!cfg.speechAvailable) {
+    if (cfg.speechMode === "local_only") {
+      throw new ValidationError(
+        "Local-only transcription requires a local engine. Configure one in Settings › Voice or explicitly allow external transcription by selecting the STT chain.",
+        "meeting.no_local_speech",
+      );
+    }
     throw new ValidationError("Configure a speech-to-text engine in Settings › Voice first.", "meeting.no_speech");
   }
 
@@ -904,12 +906,19 @@ export async function stopOrgActiveMeetings(
 
 // ─── Sequential Server-Side STT & Pull Loop ──────────────────────────────────
 
-function speechEnginesForMeeting(deps: MeetingDeps, mode: MeetingSpeechMode): SpeechEngine[] {
-  const all = (deps.speech?.chain() ?? []).filter((e) => !ASYNC_POLLING_STT_PROVIDERS.has(e.id));
-  if (mode === "local_only") {
-    return all.filter((e) => e.id === "local");
-  }
-  return all;
+const TRANSCRIPTION_GAPS = {
+  stt_failed: "A transcrição falhou. Confira o serviço em Configurações › Voz.",
+  stt_auth: "O serviço de transcrição recusou a chave ou o acesso. Confira as permissões em Configurações › Voz.",
+  stt_busy: "O serviço de transcrição estava ocupado ou sem cota disponível.",
+  stt_refused: "O serviço de transcrição recusou o áudio.",
+  stt_unavailable: "Nenhum serviço de transcrição estava disponível no modo escolhido.",
+  stt_audio: "Não foi possível obter o áudio do robô para transcrever.",
+};
+
+function transcriptionGap(code: string): string | undefined {
+  return Object.hasOwn(TRANSCRIPTION_GAPS, code)
+    ? TRANSCRIPTION_GAPS[code as keyof typeof TRANSCRIPTION_GAPS]
+    : undefined;
 }
 
 async function transcribeSequentially(
@@ -921,7 +930,8 @@ async function transcribeSequentially(
     terms: string[];
     orgId: string;
   },
-): Promise<{ text: string; provider: string; costNanoUsd: number } | null> {
+): Promise<{ text: string; provider: string; costNanoUsd: number } | keyof typeof TRANSCRIPTION_GAPS> {
+  let failure: keyof typeof TRANSCRIPTION_GAPS = "stt_unavailable";
   for (const engine of engines) {
     try {
       const res = await engine.file({
@@ -936,13 +946,11 @@ async function transcribeSequentially(
       const costNanoUsd = Math.round((billedSec / 3600) * engine.nanoUsdPerHour);
       return { text: res.text.trim(), provider: engine.id, costNanoUsd };
     } catch (error) {
-      // Auth/refused/busy on local_only: loop terminates with null -> recorded as gap, never external leak.
-      if (error instanceof SpeechError && error.reason === "refused" && engines.length === 1) {
-        return null;
-      }
+      // Keep only the category, never a provider response or credentials.
+      failure = error instanceof SpeechError ? `stt_${error.reason}` : "stt_failed";
     }
   }
-  return null;
+  return failure;
 }
 
 function formatMsTimestamp(ms: number): string {
@@ -981,7 +989,7 @@ export function buildMeetingTranscriptMarkdown(
   for (const seg of segments) {
     const stamp = formatMsTimestamp(seg.startMs);
     if (seg.kind === "gap") {
-      lines.push(`- **[#${seg.seq} · ${stamp}]** _[Lacuna na captura: ${seg.text}]_`);
+      lines.push(`- **[#${seg.seq} · ${stamp}]** _[Lacuna na captura: ${transcriptionGap(seg.text) ?? seg.text}]_`);
     } else if (seg.kind === "system") {
       lines.push(`- **[#${seg.seq} · ${stamp}]** _${seg.text}_`);
     } else {
@@ -1148,6 +1156,11 @@ async function finalizeMeetingSession(
       .set({ durationSeconds })
       .where(and(eq(schema.meetingUsage.orgId, session.orgId), eq(schema.meetingUsage.sessionId, session.id)));
 
+    const gapReason = segments
+      .slice()
+      .reverse()
+      .find((seg) => seg.kind === "gap" && transcriptionGap(seg.text));
+    const warning = gapReason ? ` Informe que houve falha na transcrição. ${transcriptionGap(gapReason.text)}` : "";
     const noticeText = shouldWriteMinutes
       ? buildMapReduceMinutesPrompt(updated, segments, transcriptArtifactId)
       : `A sessão do bot na reunião "${updated.title || updated.urlLabel}" encerrou sem transcrição (${finalState}${failureReason ? `: ${failureReason}` : ""}).${failureReason ? ` ${FAILURE_FACTS[failureReason] ?? ""}`.trimEnd() : ""} Informe em uma linha curta na conversa o motivo do encerramento.`;
@@ -1159,7 +1172,12 @@ async function finalizeMeetingSession(
       threadId: updated.threadId,
       hop: 0,
       stretchId: null,
-      notice: { kind: "wait_result", from: "Meeting Bot", text: noticeText, refs: { meetingSessionId: updated.id } },
+      notice: {
+        kind: "wait_result",
+        from: "Meeting Bot",
+        text: noticeText + warning,
+        refs: { meetingSessionId: updated.id },
+      },
       readOutside: true,
     });
     return { updatedRow: updated, delivered: noticeDelivery };
@@ -1277,7 +1295,10 @@ export async function pollOneMeetingSession(
     .limit(1);
   if (prevSeg) lastSpeechText = prevSeg.text;
 
-  const speechEngines = speechEnginesForMeeting(deps, (current.speechMode as MeetingSpeechMode) || "local_only");
+  const speechEngines = meetingEngines(
+    deps.speech?.chain() ?? [],
+    current.speechMode === "chain" ? "chain" : "local_only",
+  );
 
   for (const ev of feed.events) {
     if (ev.seq <= current.lastEventSeq) continue;
@@ -1406,7 +1427,7 @@ export async function pollOneMeetingSession(
       const confidence: MeetingSpeakerConfidence = ev.speakers.length > 1 ? "low" : ev.confidence;
       const terms = (Array.isArray(current.participants) ? current.participants : []).map((p) => p.name);
 
-      let transcribed: { text: string; provider: string; costNanoUsd: number } | null = null;
+      let transcribed: Awaited<ReturnType<typeof transcribeSequentially>>;
       try {
         const audio = await deps.bridge.fetchAudio(current.workerUrl!, current.id, ev.seq);
         transcribed = await transcribeSequentially(speechEngines, {
@@ -1417,10 +1438,10 @@ export async function pollOneMeetingSession(
           orgId: current.orgId,
         });
       } catch {
-        transcribed = null;
+        transcribed = "stt_audio";
       }
 
-      if (!transcribed) {
+      if (typeof transcribed === "string") {
         // Record gap rather than leaking to external provider in local_only mode
         const [gap] = await deps.db
           .insert(schema.meetingSegments)
@@ -1432,7 +1453,7 @@ export async function pollOneMeetingSession(
             kind: "gap",
             speakerName: speakerLabel,
             speakerConfidence: "low",
-            text: "stt_failed",
+            text: transcribed,
             startMs: ev.startMs,
             endMs: ev.endMs,
           })

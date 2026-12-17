@@ -19274,6 +19274,8 @@
       "noModel": "Şu anda hiçbir video modeli fotoğraf canlandıramıyor."
     },
     "meetingHub": {
+      "noSpeech": "Uyumlu yazıya dökme hizmeti yok. Ayarlar › Ses bölümünü kontrol edin.",
+      "noLocalSpeech": "Yerel mod için yerel hizmet gerekir. Ses ayarlarından kurun veya STT zinciriyle harici işlemeye izin verin.",
       "attendeeInvalid": "Konuk e-postalarından biri geçerli değil.",
       "tooManyAttendees": "Bir toplantı için çok fazla konuk var.",
       "calendarFailed": "Takvim bu değişikliği kabul etmedi. Biraz sonra tekrar deneyin.",
@@ -25717,6 +25719,12 @@
       "transcript": "Tam dökümü Drive’da açın →",
       "hideTranscript": "Canlı dökümü gizleyin",
       "showTranscript": "Dökümü görün (bölüm: {{n}})",
+      "stt_failed": "Sesin bir kısmı yazıya dökülemedi.",
+      "stt_auth": "Yazıya dökme erişimi reddedildi. Anahtarı ve izinleri kontrol edin.",
+      "stt_busy": "Yazıya dökme hizmeti meşgul veya sınıra ulaşıldı.",
+      "stt_refused": "Yazıya dökme hizmeti sesi reddetti.",
+      "stt_unavailable": "Bu modda yazıya dökme hizmeti yok.",
+      "stt_audio": "Botun sesi alınamadı.",
       "gap": "Boşluk",
       "participant": "Katılımcı",
       "reason": "Neden: {{reason}}"
