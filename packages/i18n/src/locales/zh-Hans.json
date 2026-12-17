@@ -1012,6 +1012,36 @@
       "rest": "其他会话",
       "edit": "编辑部门"
     },
+    "qg": {
+      "tree": "工作区文件夹",
+      "options": "{{name}} 的选项",
+      "newFolder": "新建文件夹",
+      "newWorkspaceFolder": "新建工作区文件夹",
+      "newSub": "新建子文件夹",
+      "newAgentHere": "在此新建智能体",
+      "newChannelHere": "在此新建频道",
+      "rename": "重命名",
+      "color": "颜色",
+      "moveTo": "移动到…",
+      "moveItemTo": "移动到文件夹",
+      "top": "文件夹之外",
+      "archive": "归档",
+      "name": "名称",
+      "placeholder": "设计、客户…",
+      "noColor": "无颜色",
+      "save": "保存",
+      "create": "创建",
+      "newTitle": "新建文件夹",
+      "newSubTitle": "在 {{name}} 中新建子文件夹",
+      "renameTitle": "重命名 {{name}}",
+      "colorTitle": "{{name}} 的颜色",
+      "archived": "{{name}} 已归档，其中的内容已上移一级。",
+      "failed": "无法更改文件夹：{{reason}}",
+      "count": "{{count}} 个对话",
+      "unread": "这里有未读消息",
+      "empty": "空",
+      "dropInto": "放入 {{name}}"
+    },
     "review": {
       "video": "视频",
       "design": "设计稿",
@@ -8065,7 +8095,16 @@
   },
   "contbotUpdate": {
     "building": "正在更新…",
+    "buildingPercent": "正在更新… {{percent}}%",
     "title": "DougBot 新版本：{{version}}"
+  },
+  "autoUpdate": {
+    "title": "自动更新",
+    "help": "DougBot 每天会在所选时间检查是否有新版本。如果有，它会等智能体完成当前步骤，然后自动更新。这适用于服务器以及连接到它的桌面应用。",
+    "switch": "每天更新",
+    "at": "时间",
+    "atHelp": "巴西利亚时间，即使电脑处于其他时区也一样。",
+    "failed": "无法保存时间，请重试。"
   },
   "serverUpdate": {
     "label": "更新",
@@ -10343,6 +10382,12 @@
   "aiCockpit": {
     "title": "AI 套餐与精细控制",
     "subtitle": "精确设置账号顺序、单账号用量上限，以及每个智能体在不同场景下的模型规则。",
+    "computerLogin": "在 VPS 上登录",
+    "pickComputer": "选择 VPS 电脑",
+    "hostComputer": "服务器 · {{name}}",
+    "loginHint": "账号会保留在所选电脑上，供在那里工作的智能体使用。",
+    "needComputer": "将 VPS 连接为工作区的电脑，并确认你可以在上面添加账号。",
+    "loginDone": "账号已在 {{name}} 上连接。",
     "connectAccount": "连接账号",
     "advancedDialog": "配置向导",
     "slotsTitle": "您的账号与备用队列",
@@ -10621,6 +10666,8 @@
             "devin": "使用 Devin 登录"
           },
           "opencodeFree": "OpenCode 的免费模型无需密钥。用 OpenCode 控制台的密钥还能使用付费模型。",
+          "browserFinish": "请在浏览器中完成登录",
+          "manualInstead": "想改为粘贴代码？",
           "cursorFinish": "在 Cursor 的页面上登录后，{{computer}} 上的登录会自动完成。",
           "grokFinish": "在 Grok 的页面上登录后，{{computer}} 上的登录会自动完成。",
           "devinStepTwo": "粘贴 Devin 页面显示的令牌",
@@ -25891,6 +25938,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "吉祥物",
+      "hint": "它的毛毡吉祥物，会出现在侧边栏、聊天和审批等所有位置。",
+      "form": "形态",
+      "color": "颜色",
+      "custom": "自定义颜色",
+      "customHint": "十六进制颜色，例如 #7b49d6。",
+      "default": "形态的颜色",
+      "preview": "预览",
+      "bodyHint": "对于彩虹，这里是身体的颜色。"
+    },
     "previous": "上一个",
     "next": "下一个",
     "onHead": "头部",
@@ -26852,6 +26910,9 @@
     "react": "回应",
     "reply": "回复",
     "quote": "引用所选内容",
+    "quoteComment": "评论这段内容",
+    "quoteAdd": "添加到消息",
+    "quoteRemove": "移除引用：{{text}}",
     "copy": "复制",
     "copyText": "复制文本",
     "textCopied": "文本已复制。",

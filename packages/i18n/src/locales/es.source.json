@@ -2648,6 +2648,90 @@
   "lab.sectors.edit": {
     "value": "Edit sectors"
   },
+  "lab.qg.tree": {
+    "value": "Workspace folders"
+  },
+  "lab.qg.options": {
+    "value": "Options for {{name}}"
+  },
+  "lab.qg.newFolder": {
+    "value": "New folder"
+  },
+  "lab.qg.newWorkspaceFolder": {
+    "value": "New workspace folder"
+  },
+  "lab.qg.newSub": {
+    "value": "New subfolder"
+  },
+  "lab.qg.newAgentHere": {
+    "value": "New agent here"
+  },
+  "lab.qg.newChannelHere": {
+    "value": "New channel here"
+  },
+  "lab.qg.rename": {
+    "value": "Rename"
+  },
+  "lab.qg.color": {
+    "value": "Color"
+  },
+  "lab.qg.moveTo": {
+    "value": "Move to…"
+  },
+  "lab.qg.moveItemTo": {
+    "value": "Move to folder"
+  },
+  "lab.qg.top": {
+    "value": "Outside the folders"
+  },
+  "lab.qg.archive": {
+    "value": "Archive"
+  },
+  "lab.qg.name": {
+    "value": "Name"
+  },
+  "lab.qg.placeholder": {
+    "value": "Design HQ, Clients…"
+  },
+  "lab.qg.noColor": {
+    "value": "No color"
+  },
+  "lab.qg.save": {
+    "value": "Save"
+  },
+  "lab.qg.create": {
+    "value": "Create"
+  },
+  "lab.qg.newTitle": {
+    "value": "New folder"
+  },
+  "lab.qg.newSubTitle": {
+    "value": "New subfolder in {{name}}"
+  },
+  "lab.qg.renameTitle": {
+    "value": "Rename {{name}}"
+  },
+  "lab.qg.colorTitle": {
+    "value": "Color of {{name}}"
+  },
+  "lab.qg.archived": {
+    "value": "{{name}} archived. What it held moved up one level."
+  },
+  "lab.qg.failed": {
+    "value": "Couldn't change the folders: {{reason}}"
+  },
+  "lab.qg.count": {
+    "value": "{{count}} conversations"
+  },
+  "lab.qg.unread": {
+    "value": "Unread messages here"
+  },
+  "lab.qg.empty": {
+    "value": "Empty"
+  },
+  "lab.qg.dropInto": {
+    "value": "Drop in {{name}}"
+  },
   "lab.review.video": {
     "value": "Video"
   },
@@ -20605,8 +20689,29 @@
   "contbotUpdate.building": {
     "value": "Updating…"
   },
+  "contbotUpdate.buildingPercent": {
+    "value": "Updating… {{percent}}%"
+  },
   "contbotUpdate.title": {
     "value": "New DougBot version: {{version}}"
+  },
+  "autoUpdate.title": {
+    "value": "Automatic update"
+  },
+  "autoUpdate.help": {
+    "value": "Every day at the chosen time, DougBot checks for a new version. If there is one, it waits for the agents to finish the step they are on and updates itself. It applies to the server and to the desktop apps connected to it."
+  },
+  "autoUpdate.switch": {
+    "value": "Update every day"
+  },
+  "autoUpdate.at": {
+    "value": "Time"
+  },
+  "autoUpdate.atHelp": {
+    "value": "Brasília time, even on a computer in another time zone."
+  },
+  "autoUpdate.failed": {
+    "value": "Couldn't save the time. Try again."
   },
   "serverUpdate.label": {
     "value": "Update"
@@ -26215,6 +26320,24 @@
   "aiCockpit.subtitle": {
     "value": "Exact account order, usage ceilings per account, and per-context rules for every agent."
   },
+  "aiCockpit.computerLogin": {
+    "value": "Sign in on VPS"
+  },
+  "aiCockpit.pickComputer": {
+    "value": "Choose the VPS computer"
+  },
+  "aiCockpit.hostComputer": {
+    "value": "Server · {{name}}"
+  },
+  "aiCockpit.loginHint": {
+    "value": "The account stays on the selected computer. Use it with agents running there."
+  },
+  "aiCockpit.needComputer": {
+    "value": "Connect the VPS as a workspace computer and check that you can add accounts there."
+  },
+  "aiCockpit.loginDone": {
+    "value": "Account connected on {{name}}."
+  },
   "aiCockpit.connectAccount": {
     "value": "Connect account"
   },
@@ -26903,6 +27026,12 @@
   },
   "agentPage.work.brain.add.opencodeFree": {
     "value": "No key needed for OpenCode's free models. A key from OpenCode's console adds its paid ones."
+  },
+  "agentPage.work.brain.add.browserFinish": {
+    "value": "Complete sign-in in your browser"
+  },
+  "agentPage.work.brain.add.manualInstead": {
+    "value": "Prefer to paste the code?"
   },
   "agentPage.work.brain.add.cursorFinish": {
     "value": "Sign in on Cursor's page, and the sign-in finishes on {{computer}} by itself."
@@ -64157,6 +64286,33 @@
   "voice.settings.invalid": {
     "value": "The saved key doesn't open on this server. Paste it again."
   },
+  "look.mascot.title": {
+    "value": "Mascot"
+  },
+  "look.mascot.hint": {
+    "value": "Its felt mascot, wherever it shows: the sidebar, the chat, approvals."
+  },
+  "look.mascot.form": {
+    "value": "Form"
+  },
+  "look.mascot.color": {
+    "value": "Color"
+  },
+  "look.mascot.custom": {
+    "value": "Custom color"
+  },
+  "look.mascot.customHint": {
+    "value": "A color in hex, like #7b49d6."
+  },
+  "look.mascot.default": {
+    "value": "Form's color"
+  },
+  "look.mascot.preview": {
+    "value": "Preview"
+  },
+  "look.mascot.bodyHint": {
+    "value": "On the rainbow, the color is its body's."
+  },
   "look.previous": {
     "value": "Previous"
   },
@@ -66729,6 +66885,15 @@
   },
   "contextMenu.quote": {
     "value": "Quote selection"
+  },
+  "contextMenu.quoteComment": {
+    "value": "Comment on this passage"
+  },
+  "contextMenu.quoteAdd": {
+    "value": "Add to the message"
+  },
+  "contextMenu.quoteRemove": {
+    "value": "Remove quote: {{text}}"
   },
   "contextMenu.copy": {
     "value": "Copy"

@@ -1037,6 +1037,36 @@
       "rest": "Weitere Unterhaltungen",
       "edit": "Bereiche bearbeiten"
     },
+    "qg": {
+      "tree": "Workspace-Ordner",
+      "options": "Optionen für {{name}}",
+      "newFolder": "Neuer Ordner",
+      "newWorkspaceFolder": "Neuer Workspace-Ordner",
+      "newSub": "Neuer Unterordner",
+      "newAgentHere": "Neuer Agent hier",
+      "newChannelHere": "Neuer Kanal hier",
+      "rename": "Umbenennen",
+      "color": "Farbe",
+      "moveTo": "Verschieben nach…",
+      "moveItemTo": "In Ordner verschieben",
+      "top": "Außerhalb der Ordner",
+      "archive": "Archivieren",
+      "name": "Name",
+      "placeholder": "Design, Kunden…",
+      "noColor": "Keine Farbe",
+      "save": "Speichern",
+      "create": "Erstellen",
+      "newTitle": "Neuer Ordner",
+      "newSubTitle": "Neuer Unterordner in {{name}}",
+      "renameTitle": "{{name}} umbenennen",
+      "colorTitle": "Farbe von {{name}}",
+      "archived": "{{name}} archiviert. Der Inhalt ist eine Ebene nach oben gerückt.",
+      "failed": "Die Ordner konnten nicht geändert werden: {{reason}}",
+      "count": "Unterhaltungen: {{count}}",
+      "unread": "Ungelesene Nachrichten hier",
+      "empty": "Leer",
+      "dropInto": "In {{name}} ablegen"
+    },
     "review": {
       "video": "Video",
       "design": "Entwurf",
@@ -8369,7 +8399,16 @@
   },
   "contbotUpdate": {
     "building": "Wird aktualisiert…",
+    "buildingPercent": "Wird aktualisiert… {{percent}} %",
     "title": "Neue DougBot-Version: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Automatisches Update",
+    "help": "Jeden Tag zur gewählten Uhrzeit prüft DougBot, ob es eine neue Version gibt. Wenn ja, wartet es, bis die Agenten ihren aktuellen Schritt beendet haben, und aktualisiert sich dann selbst. Das gilt für den Server und für die damit verbundenen Desktop-Apps.",
+    "switch": "Jeden Tag aktualisieren",
+    "at": "Uhrzeit",
+    "atHelp": "Uhrzeit in Brasília, auch auf einem Computer in einer anderen Zeitzone.",
+    "failed": "Die Uhrzeit konnte nicht gespeichert werden. Versuch es noch einmal."
   },
   "serverUpdate": {
     "label": "Aktualisieren",
@@ -10711,6 +10750,12 @@
   "aiCockpit": {
     "title": "KI-Pläne und Steuerung",
     "subtitle": "Genaue Kontoreihenfolge, Nutzungslimits je Konto und Kontextregeln für jeden Agenten.",
+    "computerLogin": "Auf dem VPS anmelden",
+    "pickComputer": "Wähle den VPS-Computer",
+    "hostComputer": "Server · {{name}}",
+    "loginHint": "Das Konto bleibt auf dem gewählten Computer. Nutze es mit Agenten, die dort arbeiten.",
+    "needComputer": "Verbinde den VPS als Computer des Workspace und prüfe, ob du dort Konten hinzufügen kannst.",
+    "loginDone": "Konto auf {{name}} verbunden.",
     "connectAccount": "Konto verbinden",
     "advancedDialog": "Einrichtungsassistent",
     "slotsTitle": "Ihre Konten und Reservewarteschlange",
@@ -10983,6 +11028,8 @@
             "devin": "Mit Devin anmelden"
           },
           "opencodeFree": "Die kostenlosen Modelle von OpenCode brauchen keinen Schlüssel. Ein Schlüssel aus der OpenCode-Konsole fügt die kostenpflichtigen hinzu.",
+          "browserFinish": "Schließe die Anmeldung in deinem Browser ab",
+          "manualInstead": "Möchtest du lieber den Code einfügen?",
           "cursorFinish": "Melde dich auf der Seite von Cursor an, dann schließt sich die Anmeldung auf {{computer}} von selbst ab.",
           "grokFinish": "Melde dich auf der Seite von Grok an, dann schließt sich die Anmeldung auf {{computer}} von selbst ab.",
           "devinStepTwo": "Füge den Token ein, den Devins Seite zeigt",
@@ -26473,6 +26520,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Maskottchen",
+      "hint": "Sein Filzmaskottchen, überall, wo es erscheint: in der Seitenleiste, im Chat, bei Genehmigungen.",
+      "form": "Form",
+      "color": "Farbe",
+      "custom": "Eigene Farbe",
+      "customHint": "Eine Farbe als Hexwert, zum Beispiel #7b49d6.",
+      "default": "Farbe der Form",
+      "preview": "Vorschau",
+      "bodyHint": "Beim Regenbogen ist es die Farbe des Körpers."
+    },
     "previous": "Zurück",
     "next": "Weiter",
     "onHead": "Auf dem Kopf",
@@ -27436,6 +27494,9 @@
     "react": "Reagieren",
     "reply": "Antworten",
     "quote": "Auswahl zitieren",
+    "quoteComment": "Diese Stelle kommentieren",
+    "quoteAdd": "Zur Nachricht hinzufügen",
+    "quoteRemove": "Zitat entfernen: {{text}}",
     "copy": "Kopieren",
     "copyText": "Text kopieren",
     "textCopied": "Text kopiert.",

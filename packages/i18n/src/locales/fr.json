@@ -1071,6 +1071,36 @@
       "rest": "Autres conversations",
       "edit": "Modifier les secteurs"
     },
+    "qg": {
+      "tree": "Dossiers de l'espace de travail",
+      "options": "Options de {{name}}",
+      "newFolder": "Nouveau dossier",
+      "newWorkspaceFolder": "Nouveau dossier de l'espace de travail",
+      "newSub": "Nouveau sous-dossier",
+      "newAgentHere": "Nouvel agent ici",
+      "newChannelHere": "Nouveau canal ici",
+      "rename": "Renommer",
+      "color": "Couleur",
+      "moveTo": "Déplacer vers…",
+      "moveItemTo": "Déplacer vers un dossier",
+      "top": "Hors des dossiers",
+      "archive": "Archiver",
+      "name": "Nom",
+      "placeholder": "Design, Clients…",
+      "noColor": "Aucune couleur",
+      "save": "Enregistrer",
+      "create": "Créer",
+      "newTitle": "Nouveau dossier",
+      "newSubTitle": "Nouveau sous-dossier dans {{name}}",
+      "renameTitle": "Renommer {{name}}",
+      "colorTitle": "Couleur de {{name}}",
+      "archived": "{{name}} est archivé. Son contenu est remonté d'un niveau.",
+      "failed": "Impossible de modifier les dossiers : {{reason}}",
+      "count": "Conversations : {{count}}",
+      "unread": "Messages non lus ici",
+      "empty": "Vide",
+      "dropInto": "Déposer dans {{name}}"
+    },
     "review": {
       "video": "Vidéo",
       "design": "Visuel",
@@ -8715,7 +8745,16 @@
   },
   "contbotUpdate": {
     "building": "Mise à jour…",
+    "buildingPercent": "Mise à jour… {{percent}} %",
     "title": "Nouvelle version de DougBot : {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Mise à jour automatique",
+    "help": "Chaque jour, à l'heure choisie, DougBot vérifie s'il existe une nouvelle version. Si c'est le cas, il attend que les agents terminent l'étape en cours, puis se met à jour tout seul. Cela vaut pour le serveur et pour les applications de bureau qui y sont connectées.",
+    "switch": "Mettre à jour chaque jour",
+    "at": "Heure",
+    "atHelp": "Heure de Brasilia, même sur un ordinateur réglé sur un autre fuseau horaire.",
+    "failed": "Impossible d'enregistrer l'heure. Réessayez."
   },
   "serverUpdate": {
     "label": "Mettre à jour",
@@ -11113,6 +11152,12 @@
   "aiCockpit": {
     "title": "Contrôle des forfaits IA",
     "subtitle": "Ordre exact des comptes, plafonds par compte et règles par contexte au même endroit.",
+    "computerLogin": "Se connecter sur le VPS",
+    "pickComputer": "Choisissez l'ordinateur du VPS",
+    "hostComputer": "Serveur · {{name}}",
+    "loginHint": "Le compte reste sur l'ordinateur choisi. Utilisez-le avec des agents qui y travaillent.",
+    "needComputer": "Connectez le VPS comme ordinateur de l'espace de travail et vérifiez que vous pouvez y ajouter des comptes.",
+    "loginDone": "Compte connecté sur {{name}}.",
     "connectAccount": "Connecter un compte",
     "advancedDialog": "Assistant",
     "slotsTitle": "Vos comptes et file de secours",
@@ -11401,6 +11446,8 @@
             "devin": "Se connecter avec Devin"
           },
           "opencodeFree": "Les modèles gratuits d'OpenCode ne demandent aucune clé. Une clé de la console OpenCode ajoute les modèles payants.",
+          "browserFinish": "Terminez la connexion dans votre navigateur",
+          "manualInstead": "Vous préférez coller le code ?",
           "cursorFinish": "Connectez-vous sur la page de Cursor, et la connexion se termine toute seule sur {{computer}}.",
           "grokFinish": "Connectez-vous sur la page de Grok, et la connexion se termine toute seule sur {{computer}}.",
           "devinStepTwo": "Colle le jeton affiché par la page de Devin",
@@ -27276,6 +27323,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Mascotte",
+      "hint": "Sa mascotte en feutre, partout où elle apparaît : la barre latérale, le chat, les approbations.",
+      "form": "Forme",
+      "color": "Couleur",
+      "custom": "Couleur personnalisée",
+      "customHint": "Une couleur en hexadécimal, comme #7b49d6.",
+      "default": "Couleur de la forme",
+      "preview": "Aperçu",
+      "bodyHint": "Sur l'arc-en-ciel, la couleur est celle du corps."
+    },
     "previous": "Précédent",
     "next": "Suivant",
     "onHead": "Sur la tête",
@@ -28262,6 +28320,9 @@
     "react": "Réagir",
     "reply": "Répondre",
     "quote": "Citer la sélection",
+    "quoteComment": "Commenter ce passage",
+    "quoteAdd": "Ajouter au message",
+    "quoteRemove": "Retirer la citation : {{text}}",
     "copy": "Copier",
     "copyText": "Copier le texte",
     "textCopied": "Texte copié.",

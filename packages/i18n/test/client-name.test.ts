@@ -10,7 +10,7 @@ describe("a client's name over this build's", () => {
 
   test("the build's own name until a client gives one", () => {
     expect(brandName()).toBe(BRAND_NAME);
-    expect(brandText("Welcome to agentes.chat")).toBe("Welcome to DougBot");
+    expect(brandText("Welcome to agentes.chat")).toBe(`Welcome to ${BRAND_NAME}`);
   });
 
   test("both the upstream name and the build's own read as the client's", () => {
@@ -107,7 +107,7 @@ describe("a client's name over this build's", () => {
 
   test("with no client, branding twice reads the same too", () => {
     const once = brandText("Welcome to agentes.chat");
-    expect(once).toBe("Welcome to DougBot");
+    expect(once).toBe(`Welcome to ${BRAND_NAME}`);
     expect(brandText(once)).toBe(once);
   });
 });

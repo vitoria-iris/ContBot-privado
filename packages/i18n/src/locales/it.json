@@ -1071,6 +1071,36 @@
       "rest": "Altre conversazioni",
       "edit": "Modifica settori"
     },
+    "qg": {
+      "tree": "Cartelle dello spazio di lavoro",
+      "options": "Opzioni per {{name}}",
+      "newFolder": "Nuova cartella",
+      "newWorkspaceFolder": "Nuova cartella dello spazio di lavoro",
+      "newSub": "Nuova sottocartella",
+      "newAgentHere": "Nuovo agente qui",
+      "newChannelHere": "Nuovo canale qui",
+      "rename": "Rinomina",
+      "color": "Colore",
+      "moveTo": "Sposta in…",
+      "moveItemTo": "Sposta nella cartella",
+      "top": "Fuori dalle cartelle",
+      "archive": "Archivia",
+      "name": "Nome",
+      "placeholder": "Design, Clienti…",
+      "noColor": "Nessun colore",
+      "save": "Salva",
+      "create": "Crea",
+      "newTitle": "Nuova cartella",
+      "newSubTitle": "Nuova sottocartella in {{name}}",
+      "renameTitle": "Rinomina {{name}}",
+      "colorTitle": "Colore di {{name}}",
+      "archived": "{{name}}: cartella archiviata. Il contenuto è salito di un livello.",
+      "failed": "Impossibile modificare le cartelle: {{reason}}",
+      "count": "Conversazioni: {{count}}",
+      "unread": "Messaggi non letti qui",
+      "empty": "Vuota",
+      "dropInto": "Rilascia in {{name}}"
+    },
     "review": {
       "video": "Video",
       "design": "Grafica",
@@ -8733,7 +8763,16 @@
   },
   "contbotUpdate": {
     "building": "Aggiornamento…",
+    "buildingPercent": "Aggiornamento… {{percent}}%",
     "title": "Nuova versione di DougBot: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Aggiornamento automatico",
+    "help": "Ogni giorno, all'ora scelta, DougBot controlla se c'è una nuova versione. Se c'è, aspetta che gli agenti finiscano il passaggio in corso e si aggiorna da solo. Vale per il server e per le app desktop collegate.",
+    "switch": "Aggiorna ogni giorno",
+    "at": "Ora",
+    "atHelp": "Ora di Brasilia, anche su un computer con un altro fuso orario.",
+    "failed": "Impossibile salvare l'ora. Riprova."
   },
   "serverUpdate": {
     "label": "Aggiorna",
@@ -11129,6 +11168,12 @@
   "aiCockpit": {
     "title": "Piani IA e controllo",
     "subtitle": "Ordine esatto degli account, tetti d'uso per account e regole per contesto per ogni agente.",
+    "computerLogin": "Accedi sulla VPS",
+    "pickComputer": "Scegli il computer della VPS",
+    "hostComputer": "Server · {{name}}",
+    "loginHint": "L'account resta sul computer scelto. Usalo con gli agenti che lavorano lì.",
+    "needComputer": "Collega la VPS come computer dello spazio di lavoro e verifica di poterci aggiungere account.",
+    "loginDone": "Account collegato su {{name}}.",
     "connectAccount": "Collega account",
     "advancedDialog": "Procedura guidata",
     "slotsTitle": "I tuoi account e la coda di riserva",
@@ -11417,6 +11462,8 @@
             "devin": "Accedi con Devin"
           },
           "opencodeFree": "I modelli gratuiti di OpenCode non richiedono chiavi. Una chiave dalla console di OpenCode aggiunge quelli a pagamento.",
+          "browserFinish": "Completa l'accesso nel browser",
+          "manualInstead": "Preferisci incollare il codice?",
           "cursorFinish": "Accedi sulla pagina di Cursor e l'accesso si completa da solo su {{computer}}.",
           "grokFinish": "Accedi sulla pagina di Grok e l'accesso si completa da solo su {{computer}}.",
           "devinStepTwo": "Incolla il token che mostra la pagina di Devin",
@@ -27287,6 +27334,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Mascotte",
+      "hint": "La sua mascotte di feltro, ovunque appaia: la barra laterale, la chat, le approvazioni.",
+      "form": "Forma",
+      "color": "Colore",
+      "custom": "Colore personalizzato",
+      "customHint": "Un colore in esadecimale, come #7b49d6.",
+      "default": "Colore della forma",
+      "preview": "Anteprima",
+      "bodyHint": "Sull'arcobaleno, il colore è quello del corpo."
+    },
     "previous": "Precedente",
     "next": "Successivo",
     "onHead": "In testa",
@@ -28271,6 +28329,9 @@
     "react": "Reagisci",
     "reply": "Rispondi",
     "quote": "Cita selezione",
+    "quoteComment": "Commenta questo passaggio",
+    "quoteAdd": "Aggiungi al messaggio",
+    "quoteRemove": "Rimuovi la citazione: {{text}}",
     "copy": "Copia",
     "copyText": "Copia testo",
     "textCopied": "Testo copiato.",
