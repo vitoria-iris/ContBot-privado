@@ -26574,8 +26574,11 @@ export const ptBRRest = {
     label: "Ações",
     react: "Reagir",
     reply: "Responder",
-    /** On words selected in a message: answers it with those words quoted in the box. */
+    /** On words selected in a message: quotes them in the conversation's box, with a comment, for the next message. */
     quote: "Citar trecho",
+    quoteComment: "Comentar este trecho",
+    quoteAdd: "Adicionar à mensagem",
+    quoteRemove: "Tirar citação: {{text}}",
     copy: "Copiar",
     copyText: "Copiar texto",
     textCopied: "Texto copiado.",

@@ -129,7 +129,7 @@ import { draftKeyOf } from "@dougbot/client/lib/composer-drafts";
 import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@dougbot/client/lib/consult-group";
 import { consultationsOf } from "@dougbot/client/lib/consultations";
 import { deviceWaitOf } from "@dougbot/client/lib/devices";
-import { clearDraft, draftJoins, onDraftFor, peekDraft, setDraftFor } from "@dougbot/client/lib/drafts";
+import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@dougbot/client/lib/drafts";
 import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
 import {
   errorCode,
@@ -315,6 +315,16 @@ import { LongDraftNotice } from "@/chat/LongDraftNotice";
 import { useConversationLook } from "@/chat/look";
 import { MessageBody } from "@/chat/MessageBody";
 import { useBrowserOffline } from "@/chat/offline";
+import {
+  type PendingQuote,
+  type QuoteAsk,
+  QuotePills,
+  QuotePopover,
+  quotedMessage,
+  usePendingQuotes,
+  useQuoteMarks,
+  withQuotes,
+} from "@/chat/PendingQuotes";
 import { OpenPickContext, PickedFiles } from "@/chat/PickedFiles";
 import { ownLanding, readingLanding } from "@/chat/reading";
 // Doug: the text a failed run copies.
@@ -486,7 +496,6 @@ import { composes, typingInField } from "@/lib/keys";
 import { lookOf } from "@/lib/look";
 import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
 import { reportPainted } from "@/lib/perf";
-import { quoteSelection, withQuote } from "@/lib/quote-selection";
 import { useToast } from "@/lib/toast";
 import { CallButton } from "@/live-voice/LiveVoice";
 import {
@@ -1148,6 +1157,11 @@ function ChannelView({
   const [panel, setPanel] = useThreadPanel(!thread);
   // "Responder" in a thread view: the next message from here answers this one (`meta.replyTo`).
   const [quote, setQuote] = useState<MessageType | null>(null);
+  // "Citar trecho": passages waiting in this conversation's box, sent with its next message, and the one being quoted.
+  const pending = usePendingQuotes(`${me.user.id}:${draftKeyOf(channel.id, thread?.id)}`);
+  const [quoteAsk, setQuoteAsk] = useState<QuoteAsk | null>(null);
+  useQuoteMarks(pending.quotes, quoteAsk);
+  const answering = quote ?? quotedMessage(pending.quotes);
   // Before the panel's Esc, whose close the bar holds back (`data-esc-layer`), and before the composer's, which stops
   // an agent: spent here, they see it taken.
   useEffect(() => {
@@ -2788,32 +2802,6 @@ function ChannelView({
     !chrome?.locked &&
     isMember &&
     channel.can?.post !== false;
-  // "Citar trecho": the quote after what the box holds, the cursor under it.
-  const addQuote = (text: string) => {
-    setDraft((now) => withQuote(now, text));
-    // Once the text is in the box and the menu that asked is gone.
-    requestAnimationFrame(() => {
-      if (composer.current) focusAtEnd(composer.current);
-    });
-  };
-  // A passage quoted in the channel, for this thread's box: taken when the thread opens, or at once when it is open.
-  const quoteKey = thread ? quoteKeyOf(thread.id) : null;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `addQuote` writes through refs
-  useEffect(() => {
-    if (!quoteKey || !takesDrop) return;
-    const take = () => {
-      const handed = peekDraft(quoteKey);
-      if (handed === undefined) return;
-      clearDraft(quoteKey);
-      addQuote(handed);
-    };
-    take();
-    return onDraftFor(quoteKey, take);
-  }, [quoteKey, takesDrop]);
-  // A thread closed before it could take one (archived, read only) doesn't show it another day.
-  useEffect(() => {
-    if (quoteKey) return () => clearDraft(quoteKey);
-  }, [quoteKey]);
   const onConversationDragOver = (e: DragEvent) => {
     const types = Array.from(e.dataTransfer?.types ?? []);
     if (!types.includes("Files") && !types.includes("text/uri-list")) return;
@@ -2872,28 +2860,32 @@ function ChannelView({
 
   // A key pasted in the message: nothing goes out until the person chooses (`KeyGuardDialog`).
   const [keyAsk, setKeyAsk] = useState<{ text: string; key: string; interrupt?: boolean } | null>(null);
-  const onSend = (text: string, opts?: { interrupt?: boolean; keyChecked?: boolean }) => {
+  const onSend = (typed: string, opts?: { interrupt?: boolean; keyChecked?: boolean }) => {
+    const quotes = pending.quotes;
+    const text = quotes.length > 0 ? withQuotes(quotes, typed) : typed;
     const hasAnnotatedShot = Boolean(pendingAnnotated?.screenshot);
     if (uploading || sendingAnnotated || hasFailedFiles || (!text && attached.length === 0 && !hasAnnotatedShot))
       return;
     const key = opts?.keyChecked ? null : looksLikeApiKey(text);
     if (key) {
-      setKeyAsk({ text, key, interrupt: opts?.interrupt });
+      setKeyAsk({ text: typed, key, interrupt: opts?.interrupt });
       return;
     }
-    if (attached.length === 0 && !pendingAnnotated && parseMissionCommand(text)) {
+    if (attached.length === 0 && quotes.length === 0 && !pendingAnnotated && parseMissionCommand(text)) {
       void runCommand(text);
       return;
     }
     if (missionReply && text) {
       const target = missionReply;
       setDraft("");
+      pending.set([]);
       setMissionReply(null);
       api.missions
         .message(org.id, target.missionId, text)
         .then((out) => toast.show(out.delivered ? t("missions.reply.sent") : t("missions.reply.queued")))
         .catch((error) => {
-          setDraft(text);
+          setDraft(typed);
+          pending.set(quotes);
           toast.show(errorText(t, error), "error");
         });
       return;
@@ -2906,8 +2898,9 @@ function ChannelView({
       toBottom(true);
       setDraft("");
       const allAttached = extraArtifact ? [...attached, extraArtifact] : attached;
-      const meta = localMeta(quote, quote ? dir.authorName(quote.author, quote.meta) : "", allAttached);
+      const meta = localMeta(answering, answering ? dir.authorName(answering.author, answering.meta) : "", allAttached);
       setQuote(null);
+      pending.set([]);
       // About what is selected in the file beside it (ADR 0199): the message carries it, then the quote goes.
       if (fileHere?.about) {
         meta.liveRef = {
@@ -3002,12 +2995,17 @@ function ChannelView({
           onRecording: () => sendTyping(undefined, "voice"),
           onTake: ({ blob, durationMs, peaks }) => {
             const typed = getDraft().trim();
-            const key = looksLikeApiKey(typed);
-            const text = key ? "" : typed;
+            const quotes = pending.quotes;
+            const words = withQuotes(quotes, typed);
+            const key = looksLikeApiKey(words);
+            const text = key ? "" : words;
             toBottom(true);
             setQuote(null);
             if (key) setKeyAsk({ text: typed, key });
-            else if (text) setDraft("");
+            else if (text) {
+              setDraft("");
+              pending.set([]);
+            }
             const sentFiles = files.filter((f) => f.status === "done" && f.ref);
             const uploading = setInterval(() => sendTyping(undefined, "voice", true), 1000);
             void sendVoice({
@@ -3015,15 +3013,18 @@ function ChannelView({
               durationMs,
               peaks,
               threadId: thread ? thread.id : null,
-              replyTo: quote?.id ?? null,
+              replyTo: answering?.id ?? null,
               language: i18n.language.split("-")[0] ?? null,
               text,
-              meta: localMeta(quote, quote ? dir.authorName(quote.author, quote.meta) : "", attached),
+              meta: localMeta(answering, answering ? dir.authorName(answering.author, answering.meta) : "", attached),
             })
               .then((went) => {
                 // Refused: what was typed and attached comes back to the box (thumbnails as icons: theirs are freed).
                 if (went) return;
-                if (text) setDraft((now) => joinDrafts(text, now));
+                if (text) {
+                  if (typed) setDraft((now) => joinDrafts(typed, now));
+                  if (quotes.length > 0) pending.set(quotes);
+                }
                 if (sentFiles.length > 0)
                   setFiles((now) => [...sentFiles.map((f) => ({ ...f, preview: undefined })), ...now]);
               })
@@ -3277,20 +3278,12 @@ function ChannelView({
           setSearchOpen(false);
           setPanel({ id: message.threadId ?? message.id, reply: true });
         },
-    quoteReply: (message, selected) => {
-      const text = quoteSelection(selected);
-      if (thread) {
-        latestActions.current.reply(message);
-        addQuote(text);
-        return;
-      }
-      if (profileKeeps()) return;
-      const id = message.threadId ?? message.id;
-      setDraftFor(quoteKeyOf(id), text);
-      // Already open: its box has the quote now, and opening it again would start the view over.
-      if (panel?.id === id) return;
-      setSearchOpen(false);
-      setPanel({ id, reply: true });
+    quoteReply: (message, text, range) => {
+      // Once the menu that asked is gone, which gives the selection back as it closes.
+      requestAnimationFrame(() => {
+        window.getSelection()?.removeAllRanges();
+        setQuoteAsk({ message, text, range });
+      });
     },
     openThread: (id, focus) => {
       if (profileKeeps()) return;
@@ -3334,7 +3327,7 @@ function ChannelView({
       letGo: () => now().letGo(),
       channelAgents,
       reply: replies ? (message) => now().reply(message) : undefined,
-      quoteReply: replies && takesDrop ? (message, selected) => now().quoteReply(message, selected) : undefined,
+      quoteReply: replies && takesDrop ? (message, text, range) => now().quoteReply(message, text, range) : undefined,
       // A thread view has no panel: its links go to the thread's page.
       openThread: inThread ? undefined : (id, focus) => now().openThread(id, focus),
       openConsultation: (id, group) => now().openConsultation(id, group),
@@ -3786,6 +3779,11 @@ function ChannelView({
                                   filesCount={files.length}
                                   onDraftAsFile={draftAsFile}
                                   sendTyping={(v) => sendTyping(v)}
+                                  quotes={pending.quotes}
+                                  onRemoveQuote={(id) => {
+                                    pending.remove(id);
+                                    composer.current?.focus();
+                                  }}
                                   quoteBar={
                                     quote ? (
                                       <QuoteBar
@@ -3841,7 +3839,10 @@ function ChannelView({
                                           ))
                                         : undefined,
                                     onFiles: chrome?.locked ? undefined : addFiles,
-                                    canSendEmpty: attached.length > 0 || Boolean(pendingAnnotated?.screenshot),
+                                    canSendEmpty:
+                                      attached.length > 0 ||
+                                      pending.quotes.length > 0 ||
+                                      Boolean(pendingAnnotated?.screenshot),
                                     format: formatLabels,
                                     emoji: {
                                       button: mediaTabs ? mediaTabs.button : t("channel.emoji"),
@@ -3912,6 +3913,17 @@ function ChannelView({
                                     },
                                   }}
                                 />
+                                {quoteAsk && (
+                                  <QuotePopover
+                                    ask={quoteAsk}
+                                    onAdd={(comment) => {
+                                      pending.add(quoteAsk, comment);
+                                      setQuoteAsk(null);
+                                      composer.current?.focus();
+                                    }}
+                                    onClose={() => setQuoteAsk(null)}
+                                  />
+                                )}
                                 {offer && (
                                   <AddToChannelOffer
                                     channelId={channel.id}
@@ -4226,6 +4238,8 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   filesCount,
   onDraftAsFile,
   sendTyping,
+  quotes,
+  onRemoveQuote,
   quoteBar,
   aboutBar,
   pageBar,
@@ -4249,6 +4263,9 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   filesCount: number;
   onDraftAsFile: () => void;
   sendTyping: (value: string) => void;
+  /** "Citar trecho": what waits to go with the next message. */
+  quotes: readonly PendingQuote[];
+  onRemoveQuote: (id: number) => void;
   quoteBar: ReactNode;
   aboutBar: ReactNode;
   pageBar: ReactNode;
@@ -4286,8 +4303,9 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   }, [draft, agentByHandle, agentById]);
   const pillAgents = dmAgent || dmPerson ? [] : draftAgents;
   const pills =
-    pillAgents.length > 0 || missionReply ? (
+    pillAgents.length > 0 || missionReply || quotes.length > 0 ? (
       <>
+        <QuotePills quotes={quotes} onRemove={onRemoveQuote} />
         {missionReply && (
           <span className="ac-composer__pill composer-reply">
             <Icon name="message" size={14} />
@@ -4329,7 +4347,8 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   ) : (
     (pageBar ?? undefined)
   );
-  const tooLong = tooLongToSend(draft);
+  const whole = quotes.length > 0 ? withQuotes(quotes, draft) : draft;
+  const tooLong = tooLongToSend(whole);
   return (
     <Composer
       {...composerProps}
@@ -4339,8 +4358,8 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
       notice={
         tooLong ? (
           <LongDraftNotice
-            length={draft.trim().length}
-            onAsFile={locked || filesCount >= MAX_ATTACHMENTS ? undefined : onDraftAsFile}
+            length={whole.trim().length}
+            onAsFile={locked || !draft.trim() || filesCount >= MAX_ATTACHMENTS ? undefined : onDraftAsFile}
           />
         ) : (
           failedNotice
@@ -4354,9 +4373,6 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
     />
   );
 });
-
-/** Where a passage quoted in a channel waits for its thread's box (`lib/drafts`). */
-const quoteKeyOf = (threadId: string) => `quote:${draftKeyOf("", threadId)}`;
 
 /** Initial rows mounted before idle window expansion; smaller on initial browser paint to curb LCP/TBT. */
 const INITIAL_WINDOW = 10;
