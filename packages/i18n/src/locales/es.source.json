@@ -47210,6 +47210,9 @@
   "errors.whatsapp.voiceUnavailable": {
     "value": "Voice isn't available right now. Try again in a moment."
   },
+  "errors.whatsapp.contactTaken": {
+    "value": "That contact is already marked as someone else."
+  },
   "errors.whatsapp.suggestionStale": {
     "value": "This suggestion was already sent or changed."
   },
@@ -47932,6 +47935,9 @@
   },
   "errors.machine.askSelf": {
     "value": "It's your computer: turn it on with the button."
+  },
+  "errors.machine.aiNeedsComputer": {
+    "value": "This AI needs a computer. Connect one and try again."
   },
   "errors.machine.adminAskSelf": {
     "value": "You can do this here yourself."

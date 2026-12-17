@@ -19561,6 +19561,7 @@
       "noPix": "Voeg eerst een Pix-sleutel toe in de instellingen van het nummer.",
       "shortcutTaken": "Een ander snel antwoord gebruikt deze snelkoppeling al.",
       "voiceUnavailable": "Spraak is nu niet beschikbaar. Probeer het zo meteen opnieuw.",
+      "contactTaken": "Dat contact is al gemarkeerd als iemand anders.",
       "suggestionStale": "Deze suggestie is al verstuurd of gewijzigd."
     },
     "agentMail": {
@@ -19861,6 +19862,7 @@
       "pausePast": "Kies een tijd in de toekomst.",
       "notOwner": "Alleen wie deze computer heeft gekoppeld zet de tools aan. Vraag het die persoon.",
       "askSelf": "Het is jouw computer: zet het aan met de knop.",
+      "aiNeedsComputer": "Deze AI heeft een verbonden computer nodig. Verbind er een en probeer het opnieuw.",
       "adminAskSelf": "Dat kun je hier zelf doen.",
       "accountMethodUnsupported": "Deze computer kan Claude nog niet op deze manier koppelen. Werk het DougBot-programma erop bij, of gebruik een API-sleutel.",
       "accountCliMissing": "{{program}} is nog niet geïnstalleerd op {{name}}. Installeer het daar om in te loggen.",

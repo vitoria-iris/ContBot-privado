@@ -17210,6 +17210,8 @@ export const enRest = {
       noPix: "Add a Pix key in the number's settings first.",
       shortcutTaken: "Another quick reply already uses this shortcut.",
       voiceUnavailable: "Voice isn't available right now. Try again in a moment.",
+      /** "Is this you?" accepted after a teammate marked the contact as another person. */
+      contactTaken: "That contact is already marked as someone else.",
       suggestionStale: "This suggestion was already sent or changed.",
     },
     /** An agent's own mailbox (docs/adr/doug-0134-agent-mailbox.md). */
@@ -17534,6 +17536,8 @@ export const enRest = {
       pausePast: "Choose a time in the future.",
       notOwner: "Only whoever connected this computer turns its tools on. Ask them.",
       askSelf: "It's your computer: turn it on with the button.",
+      /** Switching an agent, a routine or a WhatsApp number to an AI that runs on a computer, with none connected. */
+      aiNeedsComputer: "This AI needs a computer. Connect one and try again.",
       /** "Pedir a um admin" from someone who may do it themselves. */
       adminAskSelf: "You can do this here yourself.",
       accountMethodUnsupported:
