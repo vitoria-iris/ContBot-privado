@@ -1009,6 +1009,36 @@
       "rest": "Percakapan lain",
       "edit": "Ubah sektor"
     },
+    "qg": {
+      "tree": "Folder ruang kerja",
+      "options": "Opsi untuk {{name}}",
+      "newFolder": "Folder baru",
+      "newWorkspaceFolder": "Folder ruang kerja baru",
+      "newSub": "Subfolder baru",
+      "newAgentHere": "Agen baru di sini",
+      "newChannelHere": "Kanal baru di sini",
+      "rename": "Ganti nama",
+      "color": "Warna",
+      "moveTo": "Pindahkan ke…",
+      "moveItemTo": "Pindahkan ke folder",
+      "top": "Di luar folder",
+      "archive": "Arsipkan",
+      "name": "Nama",
+      "placeholder": "Desain, Klien…",
+      "noColor": "Tanpa warna",
+      "save": "Simpan",
+      "create": "Buat",
+      "newTitle": "Folder baru",
+      "newSubTitle": "Subfolder baru di {{name}}",
+      "renameTitle": "Ganti nama {{name}}",
+      "colorTitle": "Warna {{name}}",
+      "archived": "{{name}} diarsipkan. Isinya naik satu tingkat.",
+      "failed": "Folder tidak bisa diubah: {{reason}}",
+      "count": "{{count}} percakapan",
+      "unread": "Ada pesan belum dibaca di sini",
+      "empty": "Kosong",
+      "dropInto": "Lepaskan di {{name}}"
+    },
     "review": {
       "video": "Video",
       "design": "Desain",
@@ -8078,7 +8108,16 @@
   },
   "contbotUpdate": {
     "building": "Memperbarui…",
+    "buildingPercent": "Memperbarui… {{percent}}%",
     "title": "Versi DougBot baru: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Pembaruan otomatis",
+    "help": "Setiap hari pada waktu yang dipilih, DougBot memeriksa apakah ada versi baru. Jika ada, DougBot menunggu agen menyelesaikan langkah yang sedang dikerjakan, lalu memperbarui diri. Ini berlaku untuk server dan aplikasi desktop yang terhubung dengannya.",
+    "switch": "Perbarui setiap hari",
+    "at": "Waktu",
+    "atHelp": "Waktu Brasília, meskipun komputer berada di zona waktu lain.",
+    "failed": "Waktu tidak bisa disimpan. Coba lagi."
   },
   "serverUpdate": {
     "label": "Perbarui",
@@ -10358,6 +10397,12 @@
   "aiCockpit": {
     "title": "Paket AI dan kontrol",
     "subtitle": "Urutan akun yang tepat, batas pemakaian per akun, dan aturan per konteks untuk setiap agen.",
+    "computerLogin": "Masuk di VPS",
+    "pickComputer": "Pilih komputer VPS",
+    "hostComputer": "Server · {{name}}",
+    "loginHint": "Akun tetap berada di komputer yang dipilih. Gunakan dengan agen yang bekerja di sana.",
+    "needComputer": "Hubungkan VPS sebagai komputer ruang kerja dan pastikan kamu bisa menambahkan akun di sana.",
+    "loginDone": "Akun terhubung di {{name}}.",
     "connectAccount": "Hubungkan akun",
     "assignment": {
       "emptyHere": "Belum ada akun yang terhubung di {{computer}}.",
@@ -10654,6 +10699,8 @@
             "devin": "Masuk dengan Devin"
           },
           "opencodeFree": "Model gratis OpenCode tidak perlu kunci. Kunci dari konsol OpenCode menambahkan model berbayarnya.",
+          "browserFinish": "Selesaikan proses masuk di browser kamu",
+          "manualInstead": "Lebih suka menempelkan kode?",
           "cursorFinish": "Masuk di halaman Cursor, dan proses masuk selesai sendiri di {{computer}}.",
           "grokFinish": "Masuk di halaman Grok, dan proses masuk selesai sendiri di {{computer}}.",
           "devinStepTwo": "Tempel token yang ditampilkan halaman Devin",
@@ -25887,6 +25934,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Maskot",
+      "hint": "Maskot flanelnya, di mana pun muncul: sidebar, chat, persetujuan.",
+      "form": "Bentuk",
+      "color": "Warna",
+      "custom": "Warna khusus",
+      "customHint": "Warna dalam format hex, seperti #7b49d6.",
+      "default": "Warna bentuk",
+      "preview": "Pratinjau",
+      "bodyHint": "Pada pelangi, ini adalah warna tubuhnya."
+    },
     "previous": "Sebelumnya",
     "next": "Berikutnya",
     "onHead": "Di kepala",
@@ -26838,6 +26896,9 @@
     "react": "Beri reaksi",
     "reply": "Balas",
     "quote": "Kutip pilihan",
+    "quoteComment": "Komentari bagian ini",
+    "quoteAdd": "Tambahkan ke pesan",
+    "quoteRemove": "Hapus kutipan: {{text}}",
     "copy": "Salin",
     "copyText": "Salin teks",
     "textCopied": "Teks disalin.",

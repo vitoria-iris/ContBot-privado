@@ -1068,6 +1068,36 @@
       "rest": "Otras conversaciones",
       "edit": "Editar sectores"
     },
+    "qg": {
+      "tree": "Carpetas del espacio de trabajo",
+      "options": "Opciones de {{name}}",
+      "newFolder": "Nueva carpeta",
+      "newWorkspaceFolder": "Nueva carpeta del espacio de trabajo",
+      "newSub": "Nueva subcarpeta",
+      "newAgentHere": "Nuevo agente aquí",
+      "newChannelHere": "Nuevo canal aquí",
+      "rename": "Cambiar nombre",
+      "color": "Color",
+      "moveTo": "Mover a…",
+      "moveItemTo": "Mover a la carpeta",
+      "top": "Fuera de las carpetas",
+      "archive": "Archivar",
+      "name": "Nombre",
+      "placeholder": "Diseño, Clientes…",
+      "noColor": "Sin color",
+      "save": "Guardar",
+      "create": "Crear",
+      "newTitle": "Nueva carpeta",
+      "newSubTitle": "Nueva subcarpeta en {{name}}",
+      "renameTitle": "Cambiar el nombre de {{name}}",
+      "colorTitle": "Color de {{name}}",
+      "archived": "{{name}}: carpeta archivada. Lo que contenía subió un nivel.",
+      "failed": "No se pudieron cambiar las carpetas: {{reason}}",
+      "count": "Conversaciones: {{count}}",
+      "unread": "Hay mensajes sin leer aquí",
+      "empty": "Vacía",
+      "dropInto": "Soltar en {{name}}"
+    },
     "review": {
       "video": "Vídeo",
       "design": "Pieza",
@@ -8704,7 +8734,16 @@
   },
   "contbotUpdate": {
     "building": "Actualizando…",
+    "buildingPercent": "Actualizando… {{percent}}%",
     "title": "Nueva versión de DougBot: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Actualización automática",
+    "help": "Todos los días, a la hora elegida, DougBot comprueba si hay una versión nueva. Si la hay, espera a que los agentes terminen el paso en el que están y se actualiza solo. Se aplica al servidor y a las apps de escritorio conectadas a él.",
+    "switch": "Actualizar todos los días",
+    "at": "Hora",
+    "atHelp": "Hora de Brasilia, incluso en una computadora con otra zona horaria.",
+    "failed": "No se pudo guardar la hora. Inténtalo de nuevo."
   },
   "serverUpdate": {
     "label": "Actualizar",
@@ -11099,6 +11138,12 @@
   "aiCockpit": {
     "title": "Control de planes y modelos",
     "subtitle": "Orden exacto de cuentas, tope por cuenta y reglas por contexto en un solo lugar.",
+    "computerLogin": "Iniciar sesión en la VPS",
+    "pickComputer": "Elige la computadora de la VPS",
+    "hostComputer": "Servidor · {{name}}",
+    "loginHint": "La cuenta se queda en la computadora elegida. Úsala con agentes que trabajen en ella.",
+    "needComputer": "Conecta la VPS como computadora del espacio de trabajo y comprueba que puedes agregar cuentas en ella.",
+    "loginDone": "Cuenta conectada en {{name}}.",
     "connectAccount": "Conectar cuenta",
     "assignment": {
       "emptyHere": "No hay cuentas conectadas en {{computer}}.",
@@ -11409,6 +11454,8 @@
             "devin": "Iniciar sesión con Devin"
           },
           "opencodeFree": "Los modelos gratis de OpenCode no necesitan clave. Una clave de la consola de OpenCode suma los de pago.",
+          "browserFinish": "Termina de iniciar sesión en tu navegador",
+          "manualInstead": "¿Prefieres pegar el código?",
           "cursorFinish": "Inicia sesión en la página de Cursor y el inicio de sesión termina solo en {{computer}}.",
           "grokFinish": "Inicia sesión en la página de Grok y el inicio de sesión termina solo en {{computer}}.",
           "devinStepTwo": "Pega el token que muestra la página de Devin",
@@ -27212,6 +27259,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Mascota",
+      "hint": "Su mascota de fieltro, en todos los lugares donde aparece: la barra lateral, el chat, las aprobaciones.",
+      "form": "Forma",
+      "color": "Color",
+      "custom": "Color personalizado",
+      "customHint": "Un color en hexadecimal, como #7b49d6.",
+      "default": "Color de la forma",
+      "preview": "Vista previa",
+      "bodyHint": "En el arcoíris, el color es el del cuerpo."
+    },
     "previous": "Anterior",
     "next": "Siguiente",
     "onHead": "En la cabeza",
@@ -28186,6 +28244,9 @@
     "react": "Reaccionar",
     "reply": "Responder",
     "quote": "Citar selección",
+    "quoteComment": "Comentar este fragmento",
+    "quoteAdd": "Agregar al mensaje",
+    "quoteRemove": "Quitar la cita: {{text}}",
     "copy": "Copiar",
     "copyText": "Copiar texto",
     "textCopied": "Texto copiado.",

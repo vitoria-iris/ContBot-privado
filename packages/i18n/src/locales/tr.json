@@ -1037,6 +1037,36 @@
       "rest": "Diğer sohbetler",
       "edit": "Bölümleri düzenle"
     },
+    "qg": {
+      "tree": "Çalışma alanı klasörleri",
+      "options": "{{name}} seçenekleri",
+      "newFolder": "Yeni klasör",
+      "newWorkspaceFolder": "Yeni çalışma alanı klasörü",
+      "newSub": "Yeni alt klasör",
+      "newAgentHere": "Buraya yeni ajan",
+      "newChannelHere": "Buraya yeni kanal",
+      "rename": "Yeniden adlandır",
+      "color": "Renk",
+      "moveTo": "Taşı…",
+      "moveItemTo": "Klasöre taşı",
+      "top": "Klasörlerin dışında",
+      "archive": "Arşivle",
+      "name": "Ad",
+      "placeholder": "Tasarım, Müşteriler…",
+      "noColor": "Renk yok",
+      "save": "Kaydet",
+      "create": "Oluştur",
+      "newTitle": "Yeni klasör",
+      "newSubTitle": "Yeni alt klasör: {{name}}",
+      "renameTitle": "Yeniden adlandır: {{name}}",
+      "colorTitle": "Renk: {{name}}",
+      "archived": "{{name}} arşivlendi. İçindekiler bir üst düzeye taşındı.",
+      "failed": "Klasörler değiştirilemedi: {{reason}}",
+      "count": "{{count}} konuşma",
+      "unread": "Burada okunmamış mesajlar var",
+      "empty": "Boş",
+      "dropInto": "Buraya bırak: {{name}}"
+    },
     "review": {
       "video": "Video",
       "design": "Tasarım",
@@ -8342,7 +8372,16 @@
   },
   "contbotUpdate": {
     "building": "Güncelleniyor…",
+    "buildingPercent": "Güncelleniyor… %{{percent}}",
     "title": "Yeni DougBot sürümü: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Otomatik güncelleme",
+    "help": "DougBot her gün seçilen saatte yeni bir sürüm olup olmadığını kontrol eder. Varsa ajanların üzerinde çalıştıkları adımı bitirmesini bekler ve kendini günceller. Bu, sunucu ve ona bağlı masaüstü uygulamaları için geçerlidir.",
+    "switch": "Her gün güncelle",
+    "at": "Saat",
+    "atHelp": "Bilgisayar başka bir saat diliminde olsa bile Brasília saati geçerlidir.",
+    "failed": "Saat kaydedilemedi. Yeniden deneyin."
   },
   "serverUpdate": {
     "label": "Güncelle",
@@ -10682,6 +10721,12 @@
   "aiCockpit": {
     "title": "Yapay zekâ planları ve kontrol",
     "subtitle": "Kesin hesap sırası, hesap başına kullanım tavanı ve her ajan için bağlam kuralları.",
+    "computerLogin": "VPS'te giriş yap",
+    "pickComputer": "VPS bilgisayarını seçin",
+    "hostComputer": "Sunucu · {{name}}",
+    "loginHint": "Hesap, seçilen bilgisayarda kalır. Orada çalışan ajanlarla kullanın.",
+    "needComputer": "VPS'i çalışma alanı bilgisayarı olarak bağlayın ve oraya hesap ekleyebildiğinizi kontrol edin.",
+    "loginDone": "Hesap bağlandı: {{name}}.",
     "connectAccount": "Hesap bağla",
     "assignment": {
       "emptyHere": "{{computer}} üzerinde bağlı hesap yok.",
@@ -10985,6 +11030,8 @@
             "devin": "Devin ile giriş yap"
           },
           "opencodeFree": "OpenCode'un ücretsiz modelleri anahtar istemez. OpenCode konsolundan bir anahtar ücretli modelleri de ekler.",
+          "browserFinish": "Girişi tarayıcınızda tamamlayın",
+          "manualInstead": "Kodu yapıştırmayı mı tercih edersiniz?",
           "cursorFinish": "Cursor sayfasında giriş yapın, giriş {{computer}} üzerinde kendiliğinden tamamlanır.",
           "grokFinish": "Grok sayfasında giriş yapın, giriş {{computer}} üzerinde kendiliğinden tamamlanır.",
           "devinStepTwo": "Devin sayfasının gösterdiği belirteci yapıştırın",
@@ -26470,6 +26517,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Maskot",
+      "hint": "Göründüğü her yerdeki keçe maskotu: kenar çubuğu, sohbet, onaylar.",
+      "form": "Biçim",
+      "color": "Renk",
+      "custom": "Özel renk",
+      "customHint": "#7b49d6 gibi onaltılık bir renk.",
+      "default": "Biçimin rengi",
+      "preview": "Önizleme",
+      "bodyHint": "Gökkuşağında bu, gövdenin rengidir."
+    },
     "previous": "Önceki",
     "next": "Sonraki",
     "onHead": "Başta",
@@ -27431,6 +27489,9 @@
     "react": "Tepki ver",
     "reply": "Yanıtla",
     "quote": "Seçimi alıntıla",
+    "quoteComment": "Bu bölüme yorum yap",
+    "quoteAdd": "Mesaja ekle",
+    "quoteRemove": "Alıntıyı kaldır: {{text}}",
     "copy": "Kopyala",
     "copyText": "Metni kopyala",
     "textCopied": "Metin kopyalandı.",

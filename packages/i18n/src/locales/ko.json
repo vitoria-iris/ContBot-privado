@@ -1007,6 +1007,36 @@
       "rest": "다른 대화",
       "edit": "부서 편집"
     },
+    "qg": {
+      "tree": "워크스페이스 폴더",
+      "options": "{{name}} 옵션",
+      "newFolder": "새 폴더",
+      "newWorkspaceFolder": "새 워크스페이스 폴더",
+      "newSub": "새 하위 폴더",
+      "newAgentHere": "여기에 새 에이전트",
+      "newChannelHere": "여기에 새 채널",
+      "rename": "이름 변경",
+      "color": "색상",
+      "moveTo": "이동…",
+      "moveItemTo": "폴더로 이동",
+      "top": "폴더 밖",
+      "archive": "보관",
+      "name": "이름",
+      "placeholder": "디자인, 고객…",
+      "noColor": "색상 없음",
+      "save": "저장",
+      "create": "만들기",
+      "newTitle": "새 폴더",
+      "newSubTitle": "{{name}}에 새 하위 폴더",
+      "renameTitle": "{{name}} 이름 변경",
+      "colorTitle": "{{name}} 색상",
+      "archived": "{{name}} 폴더를 보관했어요. 안에 있던 항목은 한 단계 위로 옮겨졌어요.",
+      "failed": "폴더를 변경하지 못했어요: {{reason}}",
+      "count": "대화 {{count}}개",
+      "unread": "여기에 읽지 않은 메시지가 있어요",
+      "empty": "비어 있음",
+      "dropInto": "{{name}}에 놓기"
+    },
     "review": {
       "video": "영상",
       "design": "디자인",
@@ -8002,7 +8032,16 @@
   },
   "contbotUpdate": {
     "building": "업데이트 중…",
+    "buildingPercent": "업데이트 중… {{percent}}%",
     "title": "새 DougBot 버전: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "자동 업데이트",
+    "help": "매일 정한 시간에 DougBot이 새 버전이 있는지 확인해요. 새 버전이 있으면 에이전트가 진행 중인 단계를 마칠 때까지 기다린 뒤 스스로 업데이트해요. 서버와 서버에 연결된 데스크톱 앱에 적용돼요.",
+    "switch": "매일 업데이트",
+    "at": "시간",
+    "atHelp": "컴퓨터의 시간대가 달라도 브라질리아 시간을 기준으로 해요.",
+    "failed": "시간을 저장하지 못했어요. 다시 시도해 주세요."
   },
   "serverUpdate": {
     "label": "업데이트",
@@ -10278,6 +10317,12 @@
   "aiCockpit": {
     "title": "AI 플랜 및 제어",
     "subtitle": "정확한 계정 순서, 계정별 사용 상한, 에이전트 컨텍스트별 규칙을 한곳에서 제어하세요.",
+    "computerLogin": "VPS에서 로그인",
+    "pickComputer": "VPS 컴퓨터 선택",
+    "hostComputer": "서버 · {{name}}",
+    "loginHint": "계정은 선택한 컴퓨터에 남아요. 그 컴퓨터에서 일하는 에이전트와 함께 사용하세요.",
+    "needComputer": "VPS를 워크스페이스 컴퓨터로 연결하고 그곳에 계정을 추가할 수 있는지 확인하세요.",
+    "loginDone": "{{name}}에 계정을 연결했어요.",
     "connectAccount": "계정 연결",
     "assignment": {
       "emptyHere": "{{computer}}에 연결된 계정이 없습니다.",
@@ -10574,6 +10619,8 @@
             "devin": "Devin으로 로그인"
           },
           "opencodeFree": "OpenCode의 무료 모델은 키가 필요 없어요. OpenCode 콘솔의 키를 쓰면 유료 모델도 쓸 수 있어요.",
+          "browserFinish": "브라우저에서 로그인을 완료하세요",
+          "manualInstead": "코드를 직접 붙여넣을까요?",
           "cursorFinish": "Cursor 페이지에서 로그인하면 {{computer}}에서 로그인이 자동으로 완료돼요.",
           "grokFinish": "Grok 페이지에서 로그인하면 {{computer}}에서 로그인이 자동으로 완료돼요.",
           "devinStepTwo": "Devin 페이지에 표시된 토큰을 붙여 넣으세요",
@@ -25779,6 +25826,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "마스코트",
+      "hint": "사이드바, 채팅, 승인 등 표시되는 모든 곳에 나오는 펠트 마스코트예요.",
+      "form": "형태",
+      "color": "색상",
+      "custom": "사용자 지정 색상",
+      "customHint": "#7b49d6 같은 16진수 색상이에요.",
+      "default": "형태의 색상",
+      "preview": "미리보기",
+      "bodyHint": "무지개에서는 몸통의 색상이에요."
+    },
     "previous": "이전",
     "next": "다음",
     "onHead": "머리 위",
@@ -26730,6 +26788,9 @@
     "react": "반응 추가",
     "reply": "답장",
     "quote": "선택 부분 인용",
+    "quoteComment": "이 부분에 댓글 달기",
+    "quoteAdd": "메시지에 추가",
+    "quoteRemove": "인용 삭제: {{text}}",
     "copy": "복사",
     "copyText": "텍스트 복사",
     "textCopied": "텍스트를 복사했어요.",

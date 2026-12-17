@@ -1100,6 +1100,36 @@
       "rest": "Inne rozmowy",
       "edit": "Edytuj działy"
     },
+    "qg": {
+      "tree": "Foldery przestrzeni roboczej",
+      "options": "Opcje: {{name}}",
+      "newFolder": "Nowy folder",
+      "newWorkspaceFolder": "Nowy folder przestrzeni roboczej",
+      "newSub": "Nowy podfolder",
+      "newAgentHere": "Nowy agent tutaj",
+      "newChannelHere": "Nowy kanał tutaj",
+      "rename": "Zmień nazwę",
+      "color": "Kolor",
+      "moveTo": "Przenieś do…",
+      "moveItemTo": "Przenieś do folderu",
+      "top": "Poza folderami",
+      "archive": "Archiwizuj",
+      "name": "Nazwa",
+      "placeholder": "Projekty graficzne, Klienci…",
+      "noColor": "Bez koloru",
+      "save": "Zapisz",
+      "create": "Utwórz",
+      "newTitle": "Nowy folder",
+      "newSubTitle": "Nowy podfolder w: {{name}}",
+      "renameTitle": "Zmień nazwę: {{name}}",
+      "colorTitle": "Kolor: {{name}}",
+      "archived": "Zarchiwizowano folder {{name}}. Jego zawartość przeszła o poziom wyżej.",
+      "failed": "Nie udało się zmienić folderów: {{reason}}",
+      "count": "Rozmowy: {{count}}",
+      "unread": "Są tu nieprzeczytane wiadomości",
+      "empty": "Pusty",
+      "dropInto": "Upuść w: {{name}}"
+    },
     "review": {
       "video": "Wideo",
       "design": "Projekt",
@@ -9043,7 +9073,16 @@
   },
   "contbotUpdate": {
     "building": "Aktualizowanie…",
+    "buildingPercent": "Aktualizowanie… {{percent}}%",
     "title": "Nowa wersja DougBota: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Automatyczna aktualizacja",
+    "help": "Codziennie o wybranej godzinie DougBot sprawdza, czy jest nowa wersja. Jeśli jest, czeka, aż agenci skończą bieżący krok, i sam się aktualizuje. Dotyczy to serwera i połączonych z nim aplikacji na komputer.",
+    "switch": "Aktualizuj codziennie",
+    "at": "Godzina",
+    "atHelp": "Czas w Brasílii, nawet na komputerze w innej strefie czasowej.",
+    "failed": "Nie udało się zapisać godziny. Spróbuj ponownie."
   },
   "serverUpdate": {
     "label": "Aktualizuj",
@@ -11525,6 +11564,12 @@
   "aiCockpit": {
     "title": "Plany AI i kontrola",
     "subtitle": "Dokładna kolejność kont, limity użycia na konto oraz reguły kontekstu dla każdego agenta.",
+    "computerLogin": "Zaloguj się na VPS",
+    "pickComputer": "Wybierz komputer VPS",
+    "hostComputer": "Serwer · {{name}}",
+    "loginHint": "Konto zostaje na wybranym komputerze. Używaj go z agentami, którzy tam pracują.",
+    "needComputer": "Połącz VPS jako komputer przestrzeni roboczej i sprawdź, czy możesz dodawać na nim konta.",
+    "loginDone": "Konto połączone na: {{name}}.",
     "connectAccount": "Połącz konto",
     "assignment": {
       "emptyHere": "Na komputerze {{computer}} nie ma połączonych kont.",
@@ -11853,6 +11898,8 @@
             "devin": "Zaloguj się przez Devin"
           },
           "opencodeFree": "Darmowe modele OpenCode nie wymagają klucza. Klucz z konsoli OpenCode dodaje modele płatne.",
+          "browserFinish": "Dokończ logowanie w przeglądarce",
+          "manualInstead": "Wolisz wkleić kod?",
           "cursorFinish": "Zaloguj się na stronie Cursor, a logowanie na komputerze {{computer}} zakończy się samo.",
           "grokFinish": "Zaloguj się na stronie Grok, a logowanie na komputerze {{computer}} zakończy się samo.",
           "devinStepTwo": "Wklej token pokazany na stronie Devin",
@@ -28044,6 +28091,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Maskotka",
+      "hint": "Filcowa maskotka agenta wszędzie, gdzie się pojawia: na pasku bocznym, na czacie, przy zatwierdzeniach.",
+      "form": "Postać",
+      "color": "Kolor",
+      "custom": "Własny kolor",
+      "customHint": "Kolor w zapisie szesnastkowym, na przykład #7b49d6.",
+      "default": "Kolor postaci",
+      "preview": "Podgląd",
+      "bodyHint": "W przypadku tęczy to kolor tułowia."
+    },
     "previous": "Poprzedni",
     "next": "Następny",
     "onHead": "Na głowie",
@@ -29041,6 +29099,9 @@
     "react": "Zareaguj",
     "reply": "Odpowiedz",
     "quote": "Zacytuj zaznaczenie",
+    "quoteComment": "Skomentuj ten fragment",
+    "quoteAdd": "Dodaj do wiadomości",
+    "quoteRemove": "Usuń cytat: {{text}}",
     "copy": "Kopiuj",
     "copyText": "Kopiuj tekst",
     "textCopied": "Skopiowano tekst.",

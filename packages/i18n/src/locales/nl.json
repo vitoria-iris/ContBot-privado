@@ -1042,6 +1042,36 @@
       "rest": "Andere gesprekken",
       "edit": "Afdelingen bewerken"
     },
+    "qg": {
+      "tree": "Mappen van de werkruimte",
+      "options": "Opties voor {{name}}",
+      "newFolder": "Nieuwe map",
+      "newWorkspaceFolder": "Nieuwe map in de werkruimte",
+      "newSub": "Nieuwe submap",
+      "newAgentHere": "Nieuwe agent hier",
+      "newChannelHere": "Nieuw kanaal hier",
+      "rename": "Naam wijzigen",
+      "color": "Kleur",
+      "moveTo": "Verplaatsen naar…",
+      "moveItemTo": "Naar map verplaatsen",
+      "top": "Buiten de mappen",
+      "archive": "Archiveren",
+      "name": "Naam",
+      "placeholder": "Design, Klanten…",
+      "noColor": "Geen kleur",
+      "save": "Opslaan",
+      "create": "Maken",
+      "newTitle": "Nieuwe map",
+      "newSubTitle": "Nieuwe submap in {{name}}",
+      "renameTitle": "Naam van {{name}} wijzigen",
+      "colorTitle": "Kleur van {{name}}",
+      "archived": "{{name}} gearchiveerd. De inhoud is één niveau omhooggegaan.",
+      "failed": "De mappen konden niet worden gewijzigd: {{reason}}",
+      "count": "Gesprekken: {{count}}",
+      "unread": "Ongelezen berichten hier",
+      "empty": "Leeg",
+      "dropInto": "Neerzetten in {{name}}"
+    },
     "review": {
       "video": "Video",
       "design": "Ontwerp",
@@ -8426,7 +8456,16 @@
   },
   "contbotUpdate": {
     "building": "Bijwerken…",
+    "buildingPercent": "Bijwerken… {{percent}}%",
     "title": "Nieuwe DougBot-versie: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "Automatische update",
+    "help": "Elke dag op het gekozen tijdstip controleert DougBot of er een nieuwe versie is. Zo ja, dan wacht het tot de agents klaar zijn met hun huidige stap en werkt het zichzelf bij. Dit geldt voor de server en voor de desktopapps die ermee verbonden zijn.",
+    "switch": "Elke dag bijwerken",
+    "at": "Tijdstip",
+    "atHelp": "Tijd in Brasilia, ook op een computer in een andere tijdzone.",
+    "failed": "Het tijdstip kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "serverUpdate": {
     "label": "Bijwerken",
@@ -10776,6 +10815,12 @@
   "aiCockpit": {
     "title": "AI-plannen en controle",
     "subtitle": "Exacte accountvolgorde, verbruiksplafonds per account en contextregels per agent.",
+    "computerLogin": "Inloggen op de VPS",
+    "pickComputer": "Kies de VPS-computer",
+    "hostComputer": "Server · {{name}}",
+    "loginHint": "Het account blijft op de gekozen computer. Gebruik het met agents die daar werken.",
+    "needComputer": "Koppel de VPS als computer van de werkruimte en controleer of je er accounts kunt toevoegen.",
+    "loginDone": "Account gekoppeld op {{name}}.",
     "connectAccount": "Account koppelen",
     "assignment": {
       "emptyHere": "Er zijn geen accounts gekoppeld op {{computer}}.",
@@ -11090,6 +11135,8 @@
             "devin": "Inloggen met Devin"
           },
           "opencodeFree": "De gratis modellen van OpenCode hebben geen sleutel nodig. Een sleutel uit de OpenCode-console voegt de betaalde toe.",
+          "browserFinish": "Rond het inloggen af in je browser",
+          "manualInstead": "Liever de code plakken?",
           "cursorFinish": "Log in op de pagina van Cursor, dan rondt {{computer}} het inloggen vanzelf af.",
           "grokFinish": "Log in op de pagina van Grok, dan rondt {{computer}} het inloggen vanzelf af.",
           "devinStepTwo": "Plak de token die de pagina van Devin toont",
@@ -26707,6 +26754,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "Mascotte",
+      "hint": "De vilten mascotte van de agent, overal waar die te zien is: de zijbalk, de chat, goedkeuringen.",
+      "form": "Vorm",
+      "color": "Kleur",
+      "custom": "Eigen kleur",
+      "customHint": "Een kleur in hex, zoals #7b49d6.",
+      "default": "Kleur van de vorm",
+      "preview": "Voorbeeld",
+      "bodyHint": "Bij de regenboog is het de kleur van het lijf."
+    },
     "previous": "Vorige",
     "next": "Volgende",
     "onHead": "Op het hoofd",
@@ -27680,6 +27738,9 @@
     "react": "Reageren",
     "reply": "Beantwoorden",
     "quote": "Selectie citeren",
+    "quoteComment": "Reageren op dit fragment",
+    "quoteAdd": "Aan het bericht toevoegen",
+    "quoteRemove": "Citaat verwijderen: {{text}}",
     "copy": "Kopiëren",
     "copyText": "Tekst kopiëren",
     "textCopied": "Tekst gekopieerd.",

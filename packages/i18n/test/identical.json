@@ -813,7 +813,9 @@
       "liveVoice.settings.gemini",
       "mediaGen.videos",
       "look.material",
-      "runUsage.columns.total"
+      "runUsage.columns.total",
+      "lab.qg.color",
+      "look.mascot.color"
     ],
     "fr": [
       "aiAccounts.agentList.open",
@@ -2093,7 +2095,10 @@
       "mediaGen.viewerFormat",
       "look.material",
       "runUsage.agentLabel",
-      "runUsage.group.agent"
+      "runUsage.group.agent",
+      "lab.qg.name",
+      "look.mascot.form",
+      "aiCockpit.hostComputer"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -2605,7 +2610,8 @@
       "liveVoice.settings.gemini",
       "usageSummary.input",
       "usageSummary.output",
-      "runUsage.columns.output"
+      "runUsage.columns.output",
+      "aiCockpit.hostComputer"
     ],
     "nl": [
       "aiAccounts.agentList.open",
@@ -3419,7 +3425,8 @@
       "mediaGen.viewerModel",
       "runUsage.agentLabel",
       "runUsage.group.agent",
-      "runUsage.agents"
+      "runUsage.agents",
+      "aiCockpit.hostComputer"
     ],
     "ja": [
       "photo.studio.styles.animated",
@@ -4610,7 +4617,8 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
-      "runUsage.columns.total"
+      "runUsage.columns.total",
+      "aiCockpit.hostComputer"
     ],
     "tr": [
       "photo.studio.styles.animated",

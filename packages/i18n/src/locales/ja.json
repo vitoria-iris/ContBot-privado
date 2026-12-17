@@ -1007,6 +1007,36 @@
       "rest": "その他の会話",
       "edit": "部門を編集"
     },
+    "qg": {
+      "tree": "ワークスペースのフォルダ",
+      "options": "{{name}} のオプション",
+      "newFolder": "新しいフォルダ",
+      "newWorkspaceFolder": "ワークスペースに新しいフォルダ",
+      "newSub": "新しいサブフォルダ",
+      "newAgentHere": "ここに新しいエージェント",
+      "newChannelHere": "ここに新しいチャンネル",
+      "rename": "名前を変更",
+      "color": "色",
+      "moveTo": "移動…",
+      "moveItemTo": "フォルダへ移動",
+      "top": "フォルダの外",
+      "archive": "アーカイブ",
+      "name": "名前",
+      "placeholder": "デザイン、クライアント…",
+      "noColor": "色なし",
+      "save": "保存",
+      "create": "作成",
+      "newTitle": "新しいフォルダ",
+      "newSubTitle": "{{name}} に新しいサブフォルダ",
+      "renameTitle": "{{name}} の名前を変更",
+      "colorTitle": "{{name}} の色",
+      "archived": "{{name}} をアーカイブしました。中にあったものは 1 つ上の階層に移動しました。",
+      "failed": "フォルダを変更できませんでした: {{reason}}",
+      "count": "会話 {{count}} 件",
+      "unread": "ここに未読メッセージがあります",
+      "empty": "空",
+      "dropInto": "{{name}} にドロップ"
+    },
     "review": {
       "video": "動画",
       "design": "デザイン",
@@ -8007,7 +8037,16 @@
   },
   "contbotUpdate": {
     "building": "更新中…",
+    "buildingPercent": "更新中… {{percent}}%",
     "title": "DougBot の新しいバージョン: {{version}}"
+  },
+  "autoUpdate": {
+    "title": "自動更新",
+    "help": "毎日、選んだ時刻に DougBot が新しいバージョンを確認します。新しいバージョンがあれば、エージェントが作業中のステップを終えるのを待ってから自動で更新します。サーバーと、サーバーに接続しているデスクトップアプリが対象です。",
+    "switch": "毎日更新する",
+    "at": "時刻",
+    "atHelp": "別のタイムゾーンのコンピューターでも、ブラジリア時間です。",
+    "failed": "時刻を保存できませんでした。もう一度お試しください。"
   },
   "serverUpdate": {
     "label": "アップデート",
@@ -10283,6 +10322,12 @@
   "aiCockpit": {
     "title": "AIプランと精密制御",
     "subtitle": "アカウントの優先順位、使用上限、エージェントごとのコンテキスト別ルールを一括管理します。",
+    "computerLogin": "VPS でログイン",
+    "pickComputer": "VPS のコンピューターを選択",
+    "hostComputer": "サーバー · {{name}}",
+    "loginHint": "アカウントは選んだコンピューターに残ります。そこで動くエージェントで使えます。",
+    "needComputer": "VPS をワークスペースのコンピューターとして接続し、そこにアカウントを追加できるか確認してください。",
+    "loginDone": "{{name}} でアカウントを接続しました。",
     "connectAccount": "アカウントを接続",
     "assignment": {
       "emptyHere": "{{computer}} に接続されたアカウントはありません。",
@@ -10579,6 +10624,8 @@
             "devin": "Devinでログイン"
           },
           "opencodeFree": "OpenCodeの無料モデルにキーは不要です。OpenCodeのコンソールのキーで有料モデルも使えます。",
+          "browserFinish": "ブラウザでログインを完了してください",
+          "manualInstead": "コードを貼り付けますか？",
           "cursorFinish": "Cursorのページでログインすると、{{computer}}でのログインは自動で完了します。",
           "grokFinish": "Grokのページでログインすると、{{computer}}でのログインは自動で完了します。",
           "devinStepTwo": "Devinのページに表示されたトークンを貼り付けてください",
@@ -25787,6 +25834,17 @@
     }
   },
   "look": {
+    "mascot": {
+      "title": "マスコット",
+      "hint": "サイドバー、チャット、承認など、表示されるすべての場所で使うフェルトのマスコットです。",
+      "form": "形",
+      "color": "色",
+      "custom": "カスタムカラー",
+      "customHint": "#7b49d6 のような 16 進数の色です。",
+      "default": "形の色",
+      "preview": "プレビュー",
+      "bodyHint": "虹の場合は、体の色になります。"
+    },
     "previous": "前へ",
     "next": "次へ",
     "onHead": "頭につけるもの",
@@ -26738,6 +26796,9 @@
     "react": "リアクション",
     "reply": "返信",
     "quote": "選択部分を引用",
+    "quoteComment": "この部分にコメント",
+    "quoteAdd": "メッセージに追加",
+    "quoteRemove": "引用を削除: {{text}}",
     "copy": "コピー",
     "copyText": "テキストをコピー",
     "textCopied": "テキストをコピーしました。",
