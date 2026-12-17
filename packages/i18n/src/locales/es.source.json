@@ -46931,6 +46931,12 @@
   "errors.agentPicture.noModel": {
     "value": "No video model can animate a photo right now."
   },
+  "errors.meetingHub.noSpeech": {
+    "value": "No compatible transcription service. Check Settings › Voice."
+  },
+  "errors.meetingHub.noLocalSpeech": {
+    "value": "Local-only mode requires a local transcription service. Set one up in Settings › Voice or allow external processing with the STT chain."
+  },
   "errors.meetingHub.attendeeInvalid": {
     "value": "One of the guest emails isn't valid."
   },
@@ -62389,6 +62395,24 @@
   },
   "meetings.card.showTranscript": {
     "value": "See the transcript (excerpts: {{n}})"
+  },
+  "meetings.card.stt_failed": {
+    "value": "Some audio could not be transcribed."
+  },
+  "meetings.card.stt_auth": {
+    "value": "The transcription service denied access. Check the key and permissions."
+  },
+  "meetings.card.stt_busy": {
+    "value": "The transcription service is busy or has reached a limit."
+  },
+  "meetings.card.stt_refused": {
+    "value": "The transcription service rejected the audio."
+  },
+  "meetings.card.stt_unavailable": {
+    "value": "No transcription service is available in this mode."
+  },
+  "meetings.card.stt_audio": {
+    "value": "Could not retrieve audio from the bot."
   },
   "meetings.card.gap": {
     "value": "Gap"

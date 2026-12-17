@@ -500,6 +500,8 @@ const KNOWN = {
   // A switch for something the wallet doesn't pay for (docs/adr/doug-0135-doug-wallet.md §9).
   "wallet.unknown_service": "errors.wallet.unknownService",
   // The Meetings hub (docs/adr/doug-0127-meetings-hub.md): scheduling, calendars and the joining rule.
+  "meeting.no_speech": "errors.meetingHub.noSpeech",
+  "meeting.no_local_speech": "errors.meetingHub.noLocalSpeech",
   "meeting_hub.attendee_invalid": "errors.meetingHub.attendeeInvalid",
   "meeting_hub.too_many_attendees": "errors.meetingHub.tooManyAttendees",
   "meeting_hub.calendar_failed": "errors.meetingHub.calendarFailed",

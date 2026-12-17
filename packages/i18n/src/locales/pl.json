@@ -20566,6 +20566,8 @@
       "noModel": "Żaden model wideo nie może teraz ożywić zdjęcia."
     },
     "meetingHub": {
+      "noSpeech": "Brak zgodnej usługi transkrypcji. Sprawdź Ustawienia › Głos.",
+      "noLocalSpeech": "Tryb lokalny wymaga usługi lokalnej. Skonfiguruj ją w ustawieniach głosu lub zezwól na przetwarzanie zewnętrzne przez łańcuch STT.",
       "attendeeInvalid": "Jeden z adresów e-mail gości jest nieprawidłowy.",
       "tooManyAttendees": "To za dużo gości jak na jedno spotkanie.",
       "calendarFailed": "Kalendarz nie przyjął tej zmiany. Spróbuj ponownie za chwilę.",
@@ -27223,6 +27225,12 @@
       "transcript": "Otwórz pełny zapis w Drive →",
       "hideTranscript": "Ukryj zapis na żywo",
       "showTranscript": "Zobacz zapis (fragmenty: {{n}})",
+      "stt_failed": "Nie udało się zapisać części nagrania jako tekstu.",
+      "stt_auth": "Odmowa dostępu do transkrypcji. Sprawdź klucz i uprawnienia.",
+      "stt_busy": "Usługa transkrypcji jest zajęta lub osiągnięto limit.",
+      "stt_refused": "Usługa transkrypcji odrzuciła dźwięk.",
+      "stt_unavailable": "W tym trybie nie ma dostępnej usługi transkrypcji.",
+      "stt_audio": "Nie udało się pobrać dźwięku z bota.",
       "gap": "Luka",
       "participant": "Uczestnik",
       "reason": "Powód: {{reason}}"

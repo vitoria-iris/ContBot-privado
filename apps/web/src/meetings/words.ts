@@ -42,3 +42,10 @@ export function meetingFailureText(t: TFunction, reason: string): string {
   const known = FAILURES.find((f) => f === reason);
   return known ? t(`meetings.failure.${known}`) : t("meetings.card.reason", { reason });
 }
+
+const STT_GAPS = ["stt_failed", "stt_audio", "stt_auth", "stt_busy", "stt_refused", "stt_unavailable"] as const;
+
+export function transcriptionWarning(t: TFunction, code: string) {
+  const reason = STT_GAPS.find((value) => value === code);
+  return reason ? t(`meetings.card.${reason}`) : null;
+}

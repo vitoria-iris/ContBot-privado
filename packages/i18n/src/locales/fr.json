@@ -19972,6 +19972,8 @@
       "noModel": "Aucun modèle vidéo ne peut animer une photo pour le moment."
     },
     "meetingHub": {
+      "noSpeech": "Aucun service de transcription compatible. Vérifiez Paramètres › Voix.",
+      "noLocalSpeech": "Le mode local nécessite un service local. Configurez-le dans Paramètres › Voix ou autorisez le traitement externe via la chaîne STT.",
       "attendeeInvalid": "L’une des adresses e-mail des invités n’est pas valide.",
       "tooManyAttendees": "Il y a trop d’invités pour une seule réunion.",
       "calendarFailed": "Le calendrier n’a pas accepté ce changement. Réessayez dans un instant.",
@@ -26558,6 +26560,12 @@
       "transcript": "Ouvrir la transcription complète dans le Drive →",
       "hideTranscript": "Masquer la transcription en direct",
       "showTranscript": "Voir la transcription (extraits : {{n}})",
+      "stt_failed": "Une partie de l’audio n’a pas pu être transcrite.",
+      "stt_auth": "Accès à la transcription refusé. Vérifiez la clé et les autorisations.",
+      "stt_busy": "Service de transcription occupé ou limite atteinte.",
+      "stt_refused": "Le service de transcription a refusé l’audio.",
+      "stt_unavailable": "Aucun service de transcription disponible dans ce mode.",
+      "stt_audio": "Impossible de récupérer l’audio du robot.",
       "gap": "Lacune",
       "participant": "Intervenant",
       "reason": "Motif : {{reason}}"

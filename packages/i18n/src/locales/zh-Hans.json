@@ -18808,6 +18808,8 @@
       "noModel": "现在没有能让照片动起来的视频模型。"
     },
     "meetingHub": {
+      "noSpeech": "没有兼容的转写服务。请检查设置 › 语音。",
+      "noLocalSpeech": "仅本地模式需要本地转写服务。请在语音设置中配置本地服务，或通过 STT 链允许外部处理。",
       "attendeeInvalid": "有一个嘉宾邮箱无效。",
       "tooManyAttendees": "一场会议的嘉宾太多了。",
       "calendarFailed": "日历没有接受这项更改。请稍后再试。",
@@ -25237,6 +25239,12 @@
       "transcript": "在 Drive 中打开完整转写稿 →",
       "hideTranscript": "隐藏实时转写",
       "showTranscript": "查看转写（片段：{{n}}）",
+      "stt_failed": "部分音频未能转写。",
+      "stt_auth": "转写服务拒绝访问。请检查密钥和权限。",
+      "stt_busy": "转写服务繁忙或已达到限额。",
+      "stt_refused": "转写服务拒绝了音频。",
+      "stt_unavailable": "此模式下没有可用的转写服务。",
+      "stt_audio": "无法获取机器人的音频。",
       "gap": "缺口",
       "participant": "参与者",
       "reason": "原因：{{reason}}"

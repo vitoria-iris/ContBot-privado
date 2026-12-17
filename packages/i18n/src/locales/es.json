@@ -19900,6 +19900,8 @@
       "noModel": "Ningún modelo de video puede animar una foto ahora."
     },
     "meetingHub": {
+      "noSpeech": "No hay un servicio de transcripción compatible. Revisa Ajustes › Voz.",
+      "noLocalSpeech": "El modo local requiere un transcriptor local. Configúralo en Ajustes › Voz o permite el envío externo mediante la cadena STT.",
       "attendeeInvalid": "Uno de los correos de los invitados no es válido.",
       "tooManyAttendees": "Son demasiados invitados para una reunión.",
       "calendarFailed": "El calendario no aceptó ese cambio. Inténtalo de nuevo en un momento.",
@@ -26425,6 +26427,12 @@
       "transcript": "Abrir la transcripción completa en el Drive →",
       "hideTranscript": "Ocultar la transcripción en vivo",
       "showTranscript": "Ver la transcripción (fragmentos: {{n}})",
+      "stt_failed": "No se pudo transcribir parte del audio.",
+      "stt_auth": "El servicio de transcripción denegó el acceso. Revisa la clave y los permisos.",
+      "stt_busy": "El servicio de transcripción está ocupado o alcanzó un límite.",
+      "stt_refused": "El servicio de transcripción rechazó el audio.",
+      "stt_unavailable": "No hay servicio de transcripción en este modo.",
+      "stt_audio": "No se pudo obtener el audio del bot.",
       "gap": "Laguna",
       "participant": "Participante",
       "reason": "Motivo: {{reason}}"

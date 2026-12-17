@@ -7,7 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
-import { meetingFailureText, meetingStatusText } from "./words";
+import { meetingFailureText, meetingStatusText, transcriptionWarning } from "./words";
 
 /**
  * Live meeting card inside a conversation (`meta.meeting`, docs/adr/doug-0126-meeting-bot.md).
@@ -54,6 +54,10 @@ export function MeetingLiveCard({ card }: { card: MeetingCard }) {
   const platformLabel = card.meeting.platform === "microsoft_teams" ? "Microsoft Teams" : "Google Meet";
   const took = session && session.durationSeconds > 0 ? formatDuration(t, session.durationSeconds * 1000) : null;
   const segments = session?.recentSegments ?? [];
+  const warning = segments
+    .map((seg) => (seg.kind === "gap" ? transcriptionWarning(t, seg.text) : null))
+    .filter(Boolean)
+    .pop();
   const participants = session?.participants ?? [];
 
   return (
@@ -94,6 +98,7 @@ export function MeetingLiveCard({ card }: { card: MeetingCard }) {
         </small>
       )}
 
+      {warning && <div role="status">{warning}</div>}
       {session?.failureReason && (
         <small style={{ display: "block", marginTop: 6 }}>{meetingFailureText(t, session.failureReason)}</small>
       )}
@@ -119,7 +124,7 @@ export function MeetingLiveCard({ card }: { card: MeetingCard }) {
                     [{fmtTime(seg.startMs)}]{" "}
                     {seg.kind === "gap" ? t("meetings.card.gap") : seg.speakerName || t("meetings.card.participant")}
                   </b>{" "}
-                  {seg.text}
+                  {seg.kind === "gap" ? (transcriptionWarning(t, seg.text) ?? seg.text) : seg.text}
                 </li>
               ))}
             </ol>

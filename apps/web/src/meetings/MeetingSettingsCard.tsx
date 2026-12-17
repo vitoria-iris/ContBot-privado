@@ -86,6 +86,13 @@ export function MeetingSettingsCard() {
           </div>
         }
       />
+      {!settings.speechAvailable && (
+        <div role="status">
+          {settings.speechMode === "local_only"
+            ? t("errors.meetingHub.noLocalSpeech")
+            : t("errors.meetingHub.noSpeech")}
+        </div>
+      )}
       <List>
         <div
           className="ac-list__row"

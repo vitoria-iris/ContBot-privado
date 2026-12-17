@@ -19337,6 +19337,8 @@
       "noModel": "Gerade kann kein Videomodell ein Foto animieren."
     },
     "meetingHub": {
+      "noSpeech": "Kein passender Transkriptionsdienst. Prüfe Einstellungen › Sprache.",
+      "noLocalSpeech": "Der lokale Modus erfordert einen lokalen Dienst. Richte ihn in den Spracheinstellungen ein oder erlaube externe Verarbeitung über die STT-Kette.",
       "attendeeInvalid": "Eine der Gast-E-Mail-Adressen ist ungültig.",
       "tooManyAttendees": "Das sind zu viele Gäste für ein Meeting.",
       "calendarFailed": "Der Kalender hat diese Änderung nicht angenommen. Versuch es gleich noch einmal.",
@@ -25787,6 +25789,12 @@
       "transcript": "Vollständiges Transkript im Drive öffnen →",
       "hideTranscript": "Live-Transkript ausblenden",
       "showTranscript": "Transkript ansehen (Ausschnitte: {{n}})",
+      "stt_failed": "Ein Teil des Audios konnte nicht transkribiert werden.",
+      "stt_auth": "Transkriptionszugriff verweigert. Prüfe Schlüssel und Berechtigungen.",
+      "stt_busy": "Transkriptionsdienst ausgelastet oder Limit erreicht.",
+      "stt_refused": "Der Transkriptionsdienst hat das Audio abgelehnt.",
+      "stt_unavailable": "Kein Transkriptionsdienst für diesen Modus verfügbar.",
+      "stt_audio": "Audio des Bots konnte nicht abgerufen werden.",
       "gap": "Lücke",
       "participant": "Teilnehmende Person",
       "reason": "Grund: {{reason}}"

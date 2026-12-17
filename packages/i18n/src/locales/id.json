@@ -18794,6 +18794,8 @@
       "noModel": "Saat ini tidak ada model video yang bisa menghidupkan foto."
     },
     "meetingHub": {
+      "noSpeech": "Tidak ada layanan transkripsi yang sesuai. Periksa Pengaturan › Suara.",
+      "noLocalSpeech": "Mode lokal memerlukan layanan lokal. Atur di Pengaturan › Suara atau izinkan pemrosesan eksternal melalui rantai STT.",
       "attendeeInvalid": "Salah satu email tamu tidak valid.",
       "tooManyAttendees": "Terlalu banyak tamu untuk satu rapat.",
       "calendarFailed": "Kalender tidak menerima perubahan itu. Coba lagi sebentar lagi.",
@@ -25168,6 +25170,12 @@
       "transcript": "Buka transkrip lengkap di Drive →",
       "hideTranscript": "Sembunyikan transkrip langsung",
       "showTranscript": "Lihat transkrip (cuplikan: {{n}})",
+      "stt_failed": "Sebagian audio gagal ditranskripsikan.",
+      "stt_auth": "Akses transkripsi ditolak. Periksa kunci dan izin.",
+      "stt_busy": "Layanan transkripsi sibuk atau batas tercapai.",
+      "stt_refused": "Layanan transkripsi menolak audio.",
+      "stt_unavailable": "Tidak ada layanan transkripsi dalam mode ini.",
+      "stt_audio": "Audio dari bot tidak dapat diambil.",
       "gap": "Celah",
       "participant": "Peserta",
       "reason": "Alasan: {{reason}}"
