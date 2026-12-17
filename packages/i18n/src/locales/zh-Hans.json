@@ -18882,6 +18882,7 @@
       "noPix": "请先在号码设置中添加 Pix 密钥。",
       "shortcutTaken": "另一条快捷回复已使用此快捷方式。",
       "voiceUnavailable": "语音功能目前不可用。请稍后再试。",
+      "contactTaken": "该联系人已被标记为其他人。",
       "suggestionStale": "这条建议已经发送或已更改。"
     },
     "agentMail": {
@@ -19182,6 +19183,7 @@
       "pausePast": "请选择一个未来的时间。",
       "notOwner": "只有连接这台电脑的人能打开它的工具。请向那个人提出。",
       "askSelf": "这是你的电脑：用按钮打开它。",
+      "aiNeedsComputer": "这个 AI 需要一台已连接的电脑。请连接一台后再试。",
       "adminAskSelf": "你可以在这里自己完成。",
       "accountMethodUnsupported": "这台电脑暂时无法用这种方式连接 Claude。请更新电脑上的 DougBot 程序，或使用 API 密钥。",
       "accountCliMissing": "{{name}} 上还没有安装 {{program}}。请在那里安装后再登录。",

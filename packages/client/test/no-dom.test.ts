@@ -46,6 +46,9 @@ const FORBIDDEN: [RegExp, string][] = [
   [/from\s+["']@\//, "the web app's @/ alias"],
 ];
 
+/** A block's next step gives the client its types alone, gone when built: any other import of it is still refused. */
+const TYPES_ONLY = /import type \{[^}]*\} from "@dougbot\/ui\/blocks\/pipeline";/g;
+
 /** Comments may talk about the browser; code may not use it. */
 const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
@@ -54,7 +57,7 @@ describe("@dougbot/client stays platform-neutral", () => {
     const offenders: string[] = [];
     for (const f of files(SRC)) {
       if (PAGE_TEXT.has(relative(SRC, f))) continue;
-      const source = code(readFileSync(f, "utf8"));
+      const source = code(readFileSync(f, "utf8")).replace(TYPES_ONLY, "");
       for (const [re, what] of FORBIDDEN) {
         const m = re.exec(source);
         if (m) offenders.push(`${relative(SRC, f)}:${source.slice(0, m.index).split("\n").length} ${what}`);

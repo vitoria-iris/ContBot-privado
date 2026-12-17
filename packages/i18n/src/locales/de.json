@@ -19411,6 +19411,7 @@
       "noPix": "Füge zuerst einen Pix-Schlüssel in den Einstellungen der Nummer hinzu.",
       "shortcutTaken": "Eine andere Schnellantwort verwendet dieses Kürzel bereits.",
       "voiceUnavailable": "Die Sprachfunktion ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
+      "contactTaken": "Dieser Kontakt ist schon als jemand anderes markiert.",
       "suggestionStale": "Dieser Vorschlag wurde schon gesendet oder geändert."
     },
     "agentMail": {
@@ -19711,6 +19712,7 @@
       "pausePast": "Wähl eine Zeit in der Zukunft.",
       "notOwner": "Nur wer diesen Computer verbunden hat, schaltet seine Werkzeuge ein. Frag diese Person.",
       "askSelf": "Es ist dein Computer: schalte es mit dem Button ein.",
+      "aiNeedsComputer": "Diese KI braucht einen verbundenen Computer. Verbinde einen und versuch es noch einmal.",
       "adminAskSelf": "Das kannst du hier selbst tun.",
       "accountMethodUnsupported": "Dieser Computer kann Claude noch nicht auf diese Weise verbinden. Aktualisiere das DougBot-Programm darauf oder verwende einen API-Schlüssel.",
       "accountCliMissing": "{{program}} ist auf {{name}} noch nicht installiert. Installiere es dort, um dich anzumelden.",

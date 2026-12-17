@@ -18868,6 +18868,7 @@
       "noPix": "Tambahkan kunci Pix di pengaturan nomor terlebih dahulu.",
       "shortcutTaken": "Balasan cepat lain sudah menggunakan pintasan ini.",
       "voiceUnavailable": "Suara tidak tersedia saat ini. Coba lagi sebentar lagi.",
+      "contactTaken": "Kontak itu sudah ditandai sebagai orang lain.",
       "suggestionStale": "Saran ini sudah dikirim atau diubah."
     },
     "agentMail": {
@@ -19168,6 +19169,7 @@
       "pausePast": "Pilih waktu di masa depan.",
       "notOwner": "Hanya orang yang menghubungkan komputer ini yang menyalakan alatnya. Minta kepada orang itu.",
       "askSelf": "Ini komputermu: nyalakan dengan tombolnya.",
+      "aiNeedsComputer": "AI ini butuh komputer yang terhubung. Hubungkan satu lalu coba lagi.",
       "adminAskSelf": "Kamu bisa melakukannya sendiri di sini.",
       "accountMethodUnsupported": "Komputer ini belum bisa menghubungkan Claude dengan cara ini. Perbarui program DougBot di komputer ini, atau pakai kunci API.",
       "accountCliMissing": "{{program}} belum terpasang di {{name}}. Pasang di sana untuk masuk.",

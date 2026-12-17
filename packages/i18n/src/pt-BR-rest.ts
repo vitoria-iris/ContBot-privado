@@ -17143,6 +17143,8 @@ export const ptBRRest = {
       noPix: "Cadastre antes uma chave Pix nas configurações do número.",
       shortcutTaken: "Outra resposta rápida já usa este atalho.",
       voiceUnavailable: "A voz não está disponível agora. Tente de novo daqui a pouco.",
+      /** "Is this you?" accepted after a teammate marked the contact as another person. */
+      contactTaken: "Esse contato já está marcado como outra pessoa.",
       suggestionStale: "Esta sugestão já foi enviada ou mudou.",
     },
     /** An agent's own mailbox (docs/adr/doug-0134-agent-mailbox.md). */
@@ -17461,6 +17463,8 @@ export const ptBRRest = {
       pausePast: "Escolha um horário no futuro.",
       notOwner: "Só quem conectou este computador liga as ferramentas dele. Peça a essa pessoa.",
       askSelf: "O computador é seu: ligue com o botão.",
+      /** Switching an agent, a routine or a WhatsApp number to an AI that runs on a computer, with none connected. */
+      aiNeedsComputer: "Essa IA precisa de um computador conectado. Conecte um e tente de novo.",
       /** "Pedir a um admin" from someone who may do it themselves. */
       adminAskSelf: "Você mesmo pode fazer isso aqui.",
       accountMethodUnsupported:

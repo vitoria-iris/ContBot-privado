@@ -20062,6 +20062,7 @@
       "noPix": "Aggiungi prima una chiave Pix nelle impostazioni del numero.",
       "shortcutTaken": "Un'altra risposta rapida usa già questa scorciatoia.",
       "voiceUnavailable": "La voce non è disponibile in questo momento. Riprova tra poco.",
+      "contactTaken": "Questo contatto è già segnato come un'altra persona.",
       "suggestionStale": "Questo suggerimento è già stato inviato o modificato."
     },
     "agentMail": {
@@ -20362,6 +20363,7 @@
       "pausePast": "Scegli un orario nel futuro.",
       "notOwner": "Solo chi ha collegato questo computer attiva i suoi strumenti. Chiedi a questa persona.",
       "askSelf": "È il tuo computer: attivalo con il pulsante.",
+      "aiNeedsComputer": "Questa IA ha bisogno di un computer collegato. Collegane uno e riprova.",
       "adminAskSelf": "Puoi farlo tu stesso qui.",
       "accountMethodUnsupported": "Questo computer non può ancora collegare Claude in questo modo. Aggiorna il programma DougBot che ha installato, oppure usa una chiave API.",
       "accountCliMissing": "{{program}} non è ancora installato su {{name}}. Installalo lì per accedere.",

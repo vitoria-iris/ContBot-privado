@@ -19348,6 +19348,7 @@
       "noPix": "Önce numara ayarlarından bir Pix anahtarı ekleyin.",
       "shortcutTaken": "Başka bir hızlı yanıt bu kısayolu zaten kullanıyor.",
       "voiceUnavailable": "Ses şu anda kullanılamıyor. Birazdan tekrar deneyin.",
+      "contactTaken": "Bu kişi zaten başka biri olarak işaretlenmiş.",
       "suggestionStale": "Bu öneri zaten gönderildi veya değişti."
     },
     "agentMail": {
@@ -19648,6 +19649,7 @@
       "pausePast": "Gelecekte bir zaman seçin.",
       "notOwner": "Bu bilgisayarın araçlarını yalnızca onu bağlayan kişi açar. O kişiden isteyin.",
       "askSelf": "Bu sizin bilgisayarınız: düğmeyle açın.",
+      "aiNeedsComputer": "Bu yapay zekanın bağlı bir bilgisayara ihtiyacı var. Bir tane bağlayıp tekrar deneyin.",
       "adminAskSelf": "Bunu burada kendiniz yapabilirsiniz.",
       "accountMethodUnsupported": "Bu bilgisayar Claude'u henüz bu şekilde bağlayamıyor. Üzerindeki DougBot programını güncelleyin ya da bir API anahtarı kullanın.",
       "accountCliMissing": "{{program}} henüz {{name}} üzerinde kurulu değil. Giriş yapmak için oraya kurun.",

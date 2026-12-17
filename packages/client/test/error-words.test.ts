@@ -395,6 +395,7 @@ const PLAIN_LINE = new Set([
   "address_limit",
   "address_taken",
   "invalid_address",
+  "workspace_limit",
   "workspace_taken",
   "workspace_unclaimed",
   // Usage by run (ADR 0063 addendum 2026-12-11): the apps always send a period that runs forward.
@@ -569,6 +570,30 @@ const PLAIN_LINE = new Set([
   "account.invalid_kind",
   "account.invalid_label",
   "account.invalid_plan",
+  // An account's rules and an agent's reserve order are picked from the app's own lists and limits.
+  "account.invalid_policy",
+  "brain.invalid_chain",
+  // The AI panel changes the agents ticked on its own list.
+  "agent.invalid",
+  // Read by the agent in its own tools, which say what to fix (`edit_design`, `send_design_for_review`).
+  "design_edit.closed",
+  "design_edit.invalid",
+  "design_edit.no_page",
+  "design_edit.none",
+  "design_edit.refused",
+  "design_edit.too_many",
+  "video_review.design_check",
+  // A block's next step: its panel says any refusal in its own words (`failed` in both apps' `BlockPipeline.tsx`).
+  "pipeline.agent_required",
+  "pipeline.busy",
+  "pipeline.card_required",
+  "pipeline.client_required",
+  "pipeline.conflict",
+  "pipeline.files_required",
+  "pipeline.items_required",
+  "pipeline.list_taken",
+  "pipeline.not_applicable",
+  "pipeline.state_save_failed",
   // "Quem usa" offers only Todos and Só eu: another value is a client fault.
   "account.invalid_serves",
   // A workspace change's card offers Apply, Dismiss and Send on only to whom may (`mayApplyCard`).
