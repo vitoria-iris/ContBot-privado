@@ -173,7 +173,9 @@ export function useMessageMenu(
     });
     if (selected) {
       // Read now: the menu's click may let go of the selection.
-      const passage = onItsLine(selected, window.getSelection());
+      const selection = window.getSelection();
+      const passage = onItsLine(selected, selection);
+      const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
       const quote: MenuEntry[] = actions?.quoteReply
         ? [
             {
@@ -181,7 +183,7 @@ export function useMessageMenu(
               id: "quote",
               label: t("contextMenu.quote"),
               icon: "quote",
-              run: () => actions.quoteReply?.(message, passage),
+              run: () => actions.quoteReply?.(message, passage, range),
             },
           ]
         : [];

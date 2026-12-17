@@ -7875,6 +7875,8 @@ html:not([data-pointer]) .save-wiki__page:focus-visible {
    concentric with the pill's corner. */
 .composer-reply {
   padding-right: 7px;
+  /* The pill's own ground is the light composer's white. */
+  background: var(--plate);
 }
 .composer-reply__close {
   display: inline-grid;
@@ -7895,6 +7897,55 @@ html:not([data-pointer]) .save-wiki__page:focus-visible {
 html:not([data-pointer]) .composer-reply__close:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+/* "Citar trecho" (chat/PendingQuotes.tsx): the card over the selected words, and the words marked while the quote waits. */
+::highlight(pending-quote) {
+  background-color: rgba(255, 176, 32, 0.3);
+}
+.quote-card__at {
+  position: fixed;
+  pointer-events: none;
+}
+.ac-popover.quote-card {
+  width: 320px;
+  gap: var(--space-2);
+}
+.quote-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex: none;
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.quote-card__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.quote-card__row > textarea {
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  max-height: 120px;
+  padding: 6px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.quote-card__row > textarea::placeholder {
+  color: var(--faint);
 }
 /* "Respondendo a Ana" at the top of the composer card; its × or Esc drops it. */
 .composer-quote {
