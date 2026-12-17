@@ -33,10 +33,11 @@ export interface ChannelActions {
    */
   reply?: (message: MessageType) => void;
   /**
-   * "Citar trecho": the box "Responder" opens, with the words selected in the message quoted after what it holds and
-   * the cursor under them. Absent where this person can't write.
+   * "Citar trecho": a card over the words selected in the message takes a comment, then the quote waits in this
+   * conversation's own box, to go with the next message. `range`: where the words are. Absent where this person can't
+   * write.
    */
-  quoteReply?: (message: MessageType, selected: string) => void;
+  quoteReply?: (message: MessageType, selected: string, range: Range | null) => void;
   /**
    * A thread's line or link: the panel beside the channel (absent in a thread view: links go to its page). With
    * `focusMessageId`, it opens at that message (a pin).

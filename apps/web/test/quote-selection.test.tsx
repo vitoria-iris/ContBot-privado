@@ -6,11 +6,11 @@ setupDom();
 import { INLINE, MENTION, parseMarkdown } from "@dougbot/ui/markdown";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setMenuLook } from "@/lib/context-menu";
-import { onItsLine, quoteSelection, withQuote } from "@/lib/quote-selection";
+import { onItsLine, quoteSelection } from "@/lib/quote-selection";
 import { ADA_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
-// "Citar trecho": the words selected in a message go quoted into the box "Responder" opens.
+// "Citar trecho": the words selected in a message wait, with a comment, in the conversation's own box.
 
 afterEach(() => {
   const selection = window.getSelection();
@@ -53,12 +53,26 @@ const rightClick = async (row: HTMLElement, words: string) => {
   await settle(2);
   return screen().getByRole("menu", { name: "Ações" });
 };
-const quote = async (row: HTMLElement, words: string) => {
+const pick = async (row: HTMLElement, words: string) => {
   const menu = await rightClick(row, words);
   await act(async () => fireEvent.click(within(menu).getByRole("menuitem", { name: "Citar trecho" })));
-  await settle(8);
+  await settle(4);
   await frame();
 };
+const card = () => screen().getByRole("dialog", { name: "Citar trecho" });
+/** Picks "Citar trecho" and leaves the quote in the box, with what is said about it. */
+const quote = async (row: HTMLElement, words: string, comment = "") => {
+  await pick(row, words);
+  const field = within(card()).getByRole("textbox", { name: "Comentar este trecho" });
+  if (comment) await act(async () => fireEvent.change(field, { target: { value: comment } }));
+  await act(async () => fireEvent.keyDown(field, { key: "Enter" }));
+  await settle(4);
+};
+const channelBox = () => document.getElementById(`composer-${ENG_ID}`) as HTMLTextAreaElement;
+const pills = (root: ParentNode = document) =>
+  [...root.querySelectorAll(".composer-reply .ac-composer__pill-text")].map((p) => p.textContent);
+const sendNow = (root?: HTMLElement) =>
+  act(async () => fireEvent.click((root ? within(root) : screen()).getByRole("button", { name: "Enviar" })));
 const names = (menu: HTMLElement) =>
   within(menu)
     .getAllByRole("menuitem")
@@ -131,11 +145,6 @@ describe("the quote", () => {
     );
     body.remove();
   });
-
-  test("it goes after the draft", () => {
-    expect(withQuote("", "> a")).toBe("> a\n\n");
-    expect(withQuote("rascunho \n", "> a")).toBe("rascunho\n\n> a\n\n");
-  });
 });
 
 describe("the menu", () => {
@@ -189,73 +198,83 @@ describe("the menu", () => {
     await act(async () => (w.__agentesContextMenu as (t: string, id: string) => void)(String(asked?.token), "quote"));
     await settle(8);
     await frame();
-    expect(box().value).toBe("> devolvendo 401\n\n");
+    expect(card().textContent).toContain("devolvendo 401");
   });
 });
 
 describe("quoting", () => {
-  test("in a channel: the thread opens with the passage, the cursor under it, and it goes out quoted", async () => {
+  test("in a channel: it waits in the channel's box, no thread opens, and it goes with the next message", async () => {
+    const state = seeded();
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await settle(8);
+    await act(async () => fireEvent.change(channelBox(), { target: { value: "meu rascunho" } }));
+    await quote(rowIn(document, "m-1"), "devolvendo 401", "desde quando?");
+    expect(screen().queryByRole("dialog", { name: "Citar trecho" })).toBeNull();
+    expect(screen().queryByRole("complementary", { name: "Thread" })).toBeNull();
+    expect(pills()).toEqual(["desde quando?"]);
+    expect(channelBox().value).toBe("meu rascunho");
+    expect(document.activeElement).toBe(channelBox());
+    expect(posted(state)).toBeUndefined();
+    await sendNow();
+    await settle(8);
+    expect(posted(state)).toMatchObject({
+      body: "> devolvendo 401\n\ndesde quando?\n\nmeu rascunho",
+      replyTo: "m-1",
+    });
+    expect((posted(state) as { threadId?: string | null }).threadId ?? null).toBeNull();
+    expect(pills()).toEqual([]);
+  });
+
+  test("with no comment the passage goes alone; several wait together and × takes one out", async () => {
     const state = seeded();
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
     await settle(8);
     await quote(rowIn(document, "m-1"), "devolvendo 401");
-    const el = box();
-    expect(el.value).toBe("> devolvendo 401\n\n");
-    expect(document.activeElement).toBe(el);
-    expect(el.selectionStart).toBe(el.value.length);
-    await act(async () => fireEvent.change(el, { target: { value: `${el.value}desde quando?` } }));
-    await act(async () => fireEvent.click(within(panel()).getByRole("button", { name: "Enviar" })));
+    await quote(rowIn(document, "m-1"), "devolvendo", "outra");
+    expect(pills()).toEqual(["devolvendo 401", "outra"]);
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Tirar citação: outra" })));
+    await sendNow();
     await settle(8);
-    expect(posted(state)).toMatchObject({ body: "> devolvendo 401\n\ndesde quando?", threadId: "m-1" });
-    const shown = [...panel().querySelectorAll(".md--message blockquote")].at(-1);
-    expect(shown?.textContent).toBe("devolvendo 401");
+    expect(posted(state)).toMatchObject({ body: "> devolvendo 401" });
   });
 
-  test("with the thread already open and a draft in it: the draft stays, the quote goes after it, once", async () => {
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?thread=m-1&tm=t-1`, { api: createFakeApi(seeded()) });
-    await settle(10);
-    await act(async () => fireEvent.change(box(), { target: { value: "meu rascunho" } }));
-    const inChannel = [...document.querySelectorAll<HTMLElement>('[data-message-id="m-1"]')].find(
-      (el) => !panel().contains(el),
-    );
-    if (!inChannel) throw new Error("no message in the channel");
-    await quote(inChannel, "devolvendo 401");
-    expect(box().value).toBe("meu rascunho\n\n> devolvendo 401\n\n");
+  test("Esc quotes nothing", async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seeded()) });
+    await settle(8);
+    await pick(rowIn(document, "m-1"), "devolvendo 401");
+    await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" }));
+    await settle(4);
+    expect(screen().queryByRole("dialog", { name: "Citar trecho" })).toBeNull();
+    expect(pills()).toEqual([]);
   });
 
-  test("a draft left in a closed thread is there, with the quote after it", async () => {
-    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?thread=m-1`, { api: createFakeApi(seeded()) });
-    await settle(10);
-    await act(async () => fireEvent.change(box(), { target: { value: "de antes" } }));
-    await act(async () => fireEvent.click(within(panel()).getByRole("button", { name: "Fechar a thread" })));
-    await settle(6);
-    await quote(rowIn(document, "m-1"), "devolvendo 401");
-    expect(box().value).toBe("de antes\n\n> devolvendo 401\n\n");
-  });
-
-  test("in a thread, an agent's message: answers it as Responder does, and the quote can be taken out", async () => {
+  test("in a thread: it waits in the thread's box and answers the quoted message there", async () => {
     const state = seeded();
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}?thread=m-1`, { api: createFakeApi(state) });
     await settle(10);
-    await quote(rowIn(panel(), "t-1"), "expira em 15");
-    expect(panel().querySelector(".composer-quote")?.textContent).toContain("Respondendo a Ada");
-    expect(box().value).toBe("> expira em 15\n\n");
+    await quote(rowIn(panel(), "t-1"), "expira em 15", "por quê?");
+    expect(pills(panel())).toEqual(["por quê?"]);
+    expect(pills()).toHaveLength(1);
     expect(document.activeElement).toBe(box());
-    await act(async () => fireEvent.change(box(), { target: { value: "sem citar" } }));
-    await act(async () => fireEvent.click(within(panel()).getByRole("button", { name: "Enviar" })));
+    await sendNow(panel());
     await settle(8);
-    expect(posted(state)).toMatchObject({ body: "sem citar", threadId: "m-1", replyTo: "t-1" });
+    expect(posted(state)).toMatchObject({ body: "> expira em 15\n\npor quê?", threadId: "m-1", replyTo: "t-1" });
   });
 
-  test("in a DM with an agent", async () => {
+  test("in a DM with an agent, still there after leaving and coming back", async () => {
     const state = seedState();
     const dm = seedDm(state, { type: "agent", id: ADA_ID });
     const first = state.messages.find((m) => m.id === `m-${dm}`);
     if (!first) throw new Error("no message in the DM");
     const words = first.body.split(" ").slice(0, 2).join(" ");
-    await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api: createFakeApi(state) });
+    const api = createFakeApi(state);
+    await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api });
     await settle(12);
-    await quote(rowIn(document, first.id), words);
-    expect(box().value).toBe(`> ${words}\n\n`);
+    await quote(rowIn(document, first.id), words, "Teste");
+    expect(pills()).toEqual(["Teste"]);
+    cleanup();
+    await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api });
+    await settle(12);
+    expect(pills()).toEqual(["Teste"]);
   });
 });

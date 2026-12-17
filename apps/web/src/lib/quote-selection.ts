@@ -27,10 +27,6 @@ export function quoteSelection(text: string): string {
     .join("\n");
 }
 
-/** A draft with a quote after what it already holds, and an empty paragraph under it for the answer. */
-export const withQuote = (draft: string, quote: string) =>
-  `${draft.trim() ? `${draft.trimEnd()}\n\n` : ""}${quote}\n\n`;
-
 /**
  * The selection's `text` with what sits inside a line (a mention, a link's pill) back on that line: a browser reads
  * a selection with a line break on each side of an inline box, where the screen has none.

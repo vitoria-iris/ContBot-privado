@@ -26817,8 +26817,11 @@ export const enRest = {
     label: "Actions",
     react: "React",
     reply: "Reply",
-    /** On words selected in a message: answers it with those words quoted in the box. */
+    /** On words selected in a message: quotes them in the conversation's box, with a comment, for the next message. */
     quote: "Quote selection",
+    quoteComment: "Comment on this passage",
+    quoteAdd: "Add to the message",
+    quoteRemove: "Remove quote: {{text}}",
     copy: "Copy",
     copyText: "Copy text",
     textCopied: "Text copied.",
