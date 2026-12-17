@@ -9636,6 +9636,8 @@
       "email": "Napiszemy do ciebie, gdy komputer będzie gotowy. Możesz zamknąć tę stronę.",
       "ready": "Komputer jest gotowy.",
       "useKey": "Użyj teraz klucza API",
+      "useComputer": "Przenieś na {{computer}}",
+      "switchComputer": "Zmień komputer",
       "connecting": "Komputer tego serwera połączy się w ciągu minuty. Zalogujesz się tutaj, gdy tylko to nastąpi.",
       "computerLater": "Konta potrzebują komputera, a ta przestrzeń robocza jeszcze go nie ma. Możesz go dodać, gdy tylko otworzy się przestrzeń robocza.",
       "computerNow": "AI działa na twoim komputerze, a ta przestrzeń robocza jeszcze go nie ma. Połącz go teraz: gdy tylko się pojawi, ten krok przejdzie dalej sam."
@@ -11915,6 +11917,7 @@
         "sub": "Tam uruchamia programy i trzyma swoje pliki.",
         "sub_female": "Tam uruchamia programy i trzyma swoje pliki.",
         "online": "Włączony",
+        "paused": "Wstrzymany teraz",
         "offline": "Teraz offline",
         "browser": "Przeglądarka",
         "browserPending": "Przeglądarka (trzeba ją włączyć)",
@@ -17082,6 +17085,7 @@
     },
     "notAvailableNow": "Wybrane, ale teraz niedostępne.",
     "offline": "{{computer}} jest teraz offline.",
+    "paused": "{{computer}} jest teraz wstrzymany.",
     "modelLabel": "Model",
     "modelTag": {
       "cheap": "Ekonomiczny",
@@ -20945,6 +20949,7 @@
       "accountCliMissing": "{{program}} nie jest jeszcze zainstalowany na {{name}}. Zainstaluj go tam, aby się zalogować.",
       "offline": "{{name}} jest teraz offline. Spróbuj ponownie, gdy wróci.",
       "paused": "{{name}} jest wstrzymany: nic nowego na nim nie ruszy, dopóki nie zostanie wznowiony.",
+      "thisComputer": "Ten komputer",
       "timeout": "Komputer nie odpowiedział na czas. Spróbuj ponownie.",
       "mcpInvalid": "Tego serwera nie da się dodać w tej postaci. Sprawdź pola."
     },

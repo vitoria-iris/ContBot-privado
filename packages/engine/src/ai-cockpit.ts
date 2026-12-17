@@ -22,7 +22,7 @@ import type { BrainKind } from "./brains/types";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishAgentsChanged } from "./events";
 import type { MachineAccountView } from "./machine-accounts";
-import { machineOnline, publishMachineAgentsChanged } from "./machines";
+import { machineOnline, machinePause, publishMachineAgentsChanged } from "./machines";
 import { lackedModelsOf } from "./model-quota";
 import { can, requirePermission } from "./organizations";
 import { isRightHand } from "./right-hand";
@@ -153,7 +153,14 @@ export async function getAiCockpit(deps: { db: Database }, userId: string, orgId
       effectiveModel: brain === "model" ? null : (a.brainModel ?? defaultBrainModel(brain)),
       apiModel: a.model,
       credentialId: a.credentialId,
-      computer: machine ? { machineId: machine.id, name: machine.name, online: machineOnline(machine) } : null,
+      computer: machine
+        ? {
+            machineId: machine.id,
+            name: machine.name,
+            online: machineOnline(machine),
+            paused: machinePause(machine) !== null,
+          }
+        : null,
       options: brainOptions(machine),
       account: a.brainAccountId,
       accountPinned: a.brainAccountPinned,

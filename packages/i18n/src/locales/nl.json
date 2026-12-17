@@ -8973,6 +8973,8 @@
       "email": "We mailen je zodra de computer klaar is. Je kunt deze pagina sluiten.",
       "ready": "De computer is klaar.",
       "useKey": "Nu een API-sleutel gebruiken",
+      "useComputer": "Verplaats naar {{computer}}",
+      "switchComputer": "Computer wisselen",
       "connecting": "De computer van deze server maakt binnen een minuut verbinding. Je logt hier in zodra dat gebeurt.",
       "computerLater": "Accounts hebben een computer nodig, en deze werkruimte heeft er nog geen. Je kunt er een toevoegen zodra de werkruimte open is.",
       "computerNow": "De AI draait op een computer van jou, en deze werkruimte heeft er nog geen. Verbind er nu een: zodra hij verschijnt, gaat deze stap vanzelf verder."
@@ -11152,6 +11154,7 @@
         "sub": "Waar hij programma's draait en zijn bestanden bewaart.",
         "sub_female": "Waar zij programma's draait en haar bestanden bewaart.",
         "online": "Aan",
+        "paused": "Nu gepauzeerd",
         "offline": "Nu offline",
         "browser": "Browser",
         "browserPending": "Browser (moet aangezet worden)",
@@ -16098,6 +16101,7 @@
     },
     "notAvailableNow": "Gekozen, maar nu niet beschikbaar.",
     "offline": "{{computer}} is nu offline.",
+    "paused": "{{computer}} is nu gepauzeerd.",
     "modelLabel": "Model",
     "modelTag": {
       "cheap": "Goedkoop",
@@ -19828,6 +19832,7 @@
       "accountCliMissing": "{{program}} is nog niet geïnstalleerd op {{name}}. Installeer het daar om in te loggen.",
       "offline": "{{name}} is nu offline. Probeer het opnieuw zodra hij terug is.",
       "paused": "{{name}} is gepauzeerd: er start niets nieuws op tot hij wordt hervat.",
+      "thisComputer": "Deze computer",
       "timeout": "De computer antwoordde niet op tijd. Probeer het opnieuw.",
       "mcpInvalid": "Die server kan er zo niet in. Controleer de velden."
     },

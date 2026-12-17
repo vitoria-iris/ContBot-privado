@@ -8601,6 +8601,8 @@
       "email": "Kami akan mengirim email saat komputernya siap. Kamu boleh menutup halaman ini.",
       "ready": "Komputernya sudah siap.",
       "useKey": "Pakai kunci API sekarang",
+      "useComputer": "Pindah ke {{computer}}",
+      "switchComputer": "Ganti komputer",
       "connecting": "Komputer server ini terhubung dalam semenit. Kamu bisa masuk di sini begitu terhubung.",
       "computerLater": "Akun butuh komputer, dan ruang kerja ini belum punya. Kamu bisa menambahkannya begitu ruang kerja terbuka.",
       "computerNow": "AI berjalan di komputer milikmu, dan ruang kerja ini belum punya. Hubungkan satu sekarang: begitu muncul, langkah ini lanjut sendiri."
@@ -10715,6 +10717,7 @@
         "sub": "Tempatnya menjalankan program dan menyimpan file.",
         "sub_female": "Tempatnya menjalankan program dan menyimpan file.",
         "online": "Menyala",
+        "paused": "Sedang dijeda",
         "offline": "Sedang offline",
         "browser": "Browser",
         "browserPending": "Browser (perlu dinyalakan)",
@@ -15506,6 +15509,7 @@
     },
     "notAvailableNow": "Dipilih, tapi sedang tidak tersedia.",
     "offline": "{{computer}} sedang offline.",
+    "paused": "{{computer}} sedang dijeda sekarang.",
     "modelLabel": "Model",
     "modelTag": {
       "cheap": "Murah",
@@ -19173,6 +19177,7 @@
       "accountCliMissing": "{{program}} belum terpasang di {{name}}. Pasang di sana untuk masuk.",
       "offline": "{{name}} sedang offline. Coba lagi setelah ia kembali.",
       "paused": "{{name}} dijeda: tidak ada yang baru dimulai di sana sampai dilanjutkan.",
+      "thisComputer": "Komputer ini",
       "timeout": "Komputer tidak menjawab tepat waktu. Coba lagi.",
       "mcpInvalid": "Server itu tidak bisa ditambahkan seperti ini. Periksa kolomnya."
     },
