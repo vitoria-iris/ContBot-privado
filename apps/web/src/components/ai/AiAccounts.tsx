@@ -10,6 +10,7 @@ import {
   stuckAtLimit,
   unusedCopies,
 } from "@dougbot/client/lib/ai-accounts";
+import { canAssignAccount } from "@dougbot/client/lib/ai-cockpit";
 import { computerNameOf } from "@dougbot/client/lib/computer";
 import { joinNames } from "@dougbot/client/lib/format";
 import { isPlanId, planOf, signInProviderOf } from "@dougbot/client/lib/plans";
@@ -18,6 +19,7 @@ import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Setting
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
 import { AccountAgentsDialog } from "./AccountAgents";
@@ -43,6 +45,8 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
   const toast = useToast();
   const ai = useAiAccounts(org.id);
   const machines = useMachines(org.id);
+  const connectAi = useConnectAi();
+  const hold = usePlanHold();
   const [open, setOpen] = useState<Open | null>(null);
   const [busy, setBusy] = useState(false);
   const account = groupPlans(ai.data?.accounts ?? []).find((g) =>
@@ -57,6 +61,9 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
   };
   const machine = machines.data?.find((m) => m.id === a.machineId);
   const computer = computerNameOf(t, org.name, a.computer, isPersonal(org));
+  // A sign-in for one agent that none uses yet is given to one; every other account has its list, Agentes
+  // (docs/adr/doug-0175-ai-accounts-without-api-keys.md, decision 3), which also takes agents off it.
+  const oneAgent = a.shared === true ? undefined : logins.find(canAssignAccount);
 
   // Every login of the account goes; `copies`: only those that think for no agent, each a sign-in made again.
   const remove = async (gone: Row[], done: string) => {
@@ -121,9 +128,19 @@ export function AccountActions({ machineId, accountId }: { machineId: string; ac
         <SettingNote icon="repeat">{t("aiAccounts.page.copies", { count: copies.length })}</SettingNote>
       )}
       <div className="ac-acts ai-accounts__acts">
-        <Button variant="link" disabled={busy} onClick={() => setOpen({ type: "agents", account })}>
-          {t("aiAccounts.agentList.open")}
-        </Button>
+        {connectAi && !hold && oneAgent ? (
+          <Button
+            variant="link"
+            disabled={busy}
+            onClick={() => connectAi.open({ addAccount: { machineId: oneAgent.machineId, assign: oneAgent } })}
+          >
+            {t("aiCockpit.assignment.assignAccount")}
+          </Button>
+        ) : (
+          <Button variant="link" disabled={busy} onClick={() => setOpen({ type: "agents", account })}>
+            {t("aiAccounts.agentList.open")}
+          </Button>
+        )}
         {plan && a.status === "active" && (
           <Button variant="link" disabled={busy} onClick={() => setOpen({ type: "all", account })}>
             {t("aiAccounts.page.useAll")}

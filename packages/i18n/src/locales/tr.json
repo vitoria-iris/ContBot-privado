@@ -7328,7 +7328,7 @@
       "pickCrew_other": "Ekibinden {{count}} uzmanla gelir",
       "skip": "Atla",
       "aiTitle": "Planını bağla.",
-      "aiLead": "Bir kez giriş yap. Ajanların senin planını kullanır.",
+      "aiLead": "Aboneliğinizi kullanın, ücretsiz başlayın veya bir API anahtarı bağlayın.",
       "next": "İleri",
       "opening": "DougBot açılıyor…"
     },
@@ -8734,7 +8734,8 @@
       "getGit": "Git for Windows'u indir",
       "cantStart": "{{program}}, {{computer}} üzerinde var ama açılmıyor: {{message}}",
       "outdated": "Buradan kurmak için {{computer}} üzerindeki DougBot uygulamasını güncelleyin.",
-      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır."
+      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır.",
+      "serverCommand": "Bunu {{computer}} terminalinde çalıştırın. Linux'ta root olarak:"
     },
     "titleFor": "{{name}} için bir yapay zeka bağlayın",
     "have": {
@@ -8886,6 +8887,8 @@
       "email": "Bilgisayar hazır olduğunda size e-posta göndereceğiz. Bu sayfayı kapatabilirsiniz.",
       "ready": "Bilgisayar hazır.",
       "useKey": "Şimdi bir API anahtarı kullan",
+      "useComputer": "{{computer}} bilgisayarına taşı",
+      "switchComputer": "Bilgisayar değiştir",
       "connecting": "Bu sunucunun bilgisayarı bir dakika içinde bağlanır. Bağlanır bağlanmaz burada giriş yaparsınız.",
       "computerLater": "Hesapların bir bilgisayara ihtiyacı var ve bu çalışma alanında henüz yok. Çalışma alanı açılınca bir tane ekleyebilirsiniz.",
       "computerNow": "Yapay zekâ sizin bir bilgisayarınızda çalışır ve bu çalışma alanında henüz yok. Şimdi bir tane bağlayın: görünür görünmez bu adım kendiliğinden devam eder."
@@ -10680,6 +10683,37 @@
     "title": "Yapay zekâ planları ve kontrol",
     "subtitle": "Kesin hesap sırası, hesap başına kullanım tavanı ve her ajan için bağlam kuralları.",
     "connectAccount": "Hesap bağla",
+    "assignment": {
+      "emptyHere": "{{computer}} üzerinde bağlı hesap yok.",
+      "connectFirst": "Hesabınızda oturum açın. Sonra hangi ajanların hesabı kullanacağını seçin.",
+      "chooseComputer": "Bilgisayar seçin",
+      "missingComputer": "Seçtiğiniz bilgisayar artık kullanılamıyor. Listeyi yenileyin veya başka bir bilgisayar seçin.",
+      "workspaceKey": "API anahtarı belirli bir bilgisayara değil, çalışma alanına aittir.",
+      "connected": "Hesap bağlandı",
+      "assignAccount": "Hesap ata",
+      "assignLabel": "{{label}} hesabını ajanlara ata",
+      "assign": "Ata",
+      "assignOne": "Bu hesabı hangi ajan kullanacak?",
+      "assignMany": "Bu hesabı hangi ajanlar kullanacak?",
+      "pickAll": "Tümünü seç",
+      "clearAgents": "Seçimi temizle",
+      "searchAgents": "Ajan ara",
+      "noMatches": "Ajan bulunamadı. Başka bir ad deneyin.",
+      "noAgentsHere": "Bu bilgisayarda uygun başka ajan yok. Hesabı daha sonra atayabilirsiniz.",
+      "cannotAssign": "Ajanların bu hesabı kullanıp kullanamayacağını doğrulayamadık. Bağlantıyı ve hesap kurallarını kontrol edin.",
+      "assignLater": "Bunu daha sonra da yapabilirsiniz. Hesap bu bilgisayarda kayıtlı kalır.",
+      "replaceChat": "Bu hesap, seçilen ajanların sohbet için kullandığı yapay zekanın yerini alacak.",
+      "privatePlan": "API anahtarından bir plana geçtiğinizde ajan artık yalnızca size yanıt verir.",
+      "notNow": "Şimdi değil",
+      "assignLimit": "Hesabı aynı anda en fazla {{count}} ajana atayabilirsiniz.",
+      "assignCount_one": "{{count}} ajana ata",
+      "assignCount_other": "{{count}} ajana ata",
+      "assigned_one": "Hesap {{count}} ajana atandı.",
+      "assigned_other": "Hesap {{count}} ajana atandı.",
+      "assignFailed": "Hesap şu ajanlara atanamadı: {{names}}. Tekrar deneyin.",
+      "usedBy": "Kullananlar: {{names}}",
+      "unassigned": "Ajan yok"
+    },
     "advancedDialog": "Kurulum sihirbazı",
     "slotsTitle": "Hesaplarınız ve yedek kuyruğu",
     "computerFilter": "Bilgisayar",
@@ -10713,7 +10747,7 @@
     "ladderLabel": "Etkin geçiş zinciri",
     "ladderStep": "{{pos}} {{slot}} · {{label}}",
     "ladderEndStop": "Kuyruk sonu: sıfırlama bekleniyor",
-    "ladderEmpty": "Ana ve yedek yuvalarınızı oluşturmak için bir hesap bağlayın.",
+    "ladderEmpty": "İlk hesabınızı bağlayın. Daha sonra bir yedek hesap ekleyebilirsiniz.",
     "policySaved": "Hesap kuralları kaydedildi",
     "matrixTitle": "Ajan × Bağlam matrisi",
     "selectAll": "Düzenlenebilir tüm ajanları seç",
@@ -11046,6 +11080,7 @@
         "sub": "Programları çalıştırdığı ve dosyalarını tuttuğu yer.",
         "sub_female": "Programları çalıştırdığı ve dosyalarını tuttuğu yer.",
         "online": "Açık",
+        "paused": "Şu anda duraklatıldı",
         "offline": "Şu anda çevrimdışı",
         "browser": "Tarayıcı",
         "browserPending": "Tarayıcı (açılması gerekiyor)",
@@ -15924,6 +15959,7 @@
     },
     "notAvailableNow": "Seçildi ama şu anda kullanılamıyor.",
     "offline": "{{computer}} şu anda çevrimdışı.",
+    "paused": "{{computer}} şu anda duraklatılmış.",
     "modelLabel": "Model",
     "modelTag": {
       "cheap": "Ucuz",
@@ -19655,6 +19691,7 @@
       "accountCliMissing": "{{program}} henüz {{name}} üzerinde kurulu değil. Giriş yapmak için oraya kurun.",
       "offline": "{{name}} şu an çevrimdışı. Geri geldiğinde tekrar deneyin.",
       "paused": "{{name}} duraklatıldı: devam ettirilene kadar üzerinde yeni bir şey başlamaz.",
+      "thisComputer": "Bu bilgisayar",
       "timeout": "Bilgisayar zamanında yanıt vermedi. Tekrar deneyin.",
       "mcpInvalid": "Bu sunucu bu haliyle eklenemez. Alanlarını kontrol et."
     },
@@ -20635,11 +20672,31 @@
         "paused": "duraklatıldı",
         "offline": "çevrimdışı"
       },
-      "saved": "{{name}} artık {{computer}} kullanıyor."
+      "saved": "{{name}} artık {{computer}} kullanıyor.",
+      "rightHand": "{{name}} sabit bir bilgisayar kullanmaz. Başka ajanlar oluşturduğunuzda nerede çalışacaklarını seçebilirsiniz.",
+      "unavailable": "Bu bilgisayarı kullanabilecek ajanınız yok.",
+      "choose": "Ajanları seç",
+      "assign": "Ata",
+      "assignName": "{{name}} adlı ajanı {{computer}} bilgisayarına ata",
+      "move": "Taşı",
+      "confirm": "{{name}} adlı ajan {{computer}} bilgisayarına taşınsın mı?",
+      "moveHint": "Ajan artık {{computer}} bilgisayarını kullanmayacak. Diğer bilgisayarda yapay zekâ hesabınıza tekrar giriş yapmanız gerekebilir."
     },
     "about": "Bu bilgisayar hakkında",
     "how": "Bilgisayarlar nasıl çalışır",
-    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>."
+    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>.",
+    "batch": {
+      "everyone": "Tümü",
+      "unassigned": "Yalnızca bilgisayarı olmayanlar",
+      "destination": "{{computer}} için {{count}}",
+      "all": "Tümünü aynı bilgisayara ata",
+      "target": "Bilgisayar seç",
+      "summary": "{{computer}} bilgisayarını kullanacak ajanlar ({{count}}):",
+      "warning": "Bilgisayar değişince yapay zekâ hesabına tekrar giriş yapmak gerekebilir.",
+      "done": "Ajanlar {{computer}} bilgisayarına atandı.",
+      "failed": "Atanamadı: {{names}}.",
+      "changed": "Liste değişti. Kapatıp tekrar seçin."
+    }
   },
   "connect": {
     "title": "Bu bilgisayar bağlansın mı?",
@@ -28205,10 +28262,15 @@
       "text": "Zaten sahip olduğunuz bir aboneliği kullanın. Planınızda hiçbir şey değişmez.",
       "others": "Başka bir plan",
       "free": "Ücretsiz başlayın",
-      "freeText": "OpenCode'un ücretsiz modelleriyle",
+      "freeText": "OpenCode ücretsiz modelleri",
       "noPlan": "Abonelik yok",
       "without": "Yapay zeka olmadan ajanlar yanıt vermez.",
-      "later": "Şimdi değil"
+      "later": "Şimdi değil",
+      "subscription": "Mevcut aboneliğimi kullan",
+      "morePlans": "{{names}} ve {{count}} seçenek daha",
+      "computer": "Planlar ve OpenCode için bağlı bir bilgisayar gerekir.",
+      "keyNow": "Bilgisayar bağlamadan kullandıkça ödeyin.",
+      "keyText": "Sağlayıcıya kullandığınız kadar ödeyin."
     }
   },
   "cliMcps": {
@@ -28613,11 +28675,19 @@
     "worksOn": "{{name}} üzerinde çalışıyor",
     "linkedBadge": "başka bir çalışma alanından",
     "linksTitle": "Diğer çalışma alanlarındaki bilgisayarlarınız",
-    "linksHint": "Diğer çalışma alanlarınızdan birinde bağladığınız bir bilgisayarı buraya getirin, bu çalışma alanı onu ve durumunu görsün.",
-    "linksBring": "Buraya getir",
-    "linksRemove": "Buradan kaldır",
+    "linksHint": "İzleme yalnızca durumu gösterir. Bilgisayarı ajanlara atamak için bu çalışma alanında erişime izin verin.",
+    "linksBring": "Yalnızca izle",
+    "linksRemove": "İzlemeyi bırak",
     "linksFrom": "{{workspace}} alanından",
     "linksFailed": "Değiştirilemedi. Tekrar deneyin.",
-    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında."
+    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında.",
+    "use": "Ajanlarla kullan",
+    "suggest": "Hesabınızdaki bir bilgisayarı kullanın",
+    "more": "Tüm bilgisayarları gör ({{count}})",
+    "less": "Daha az göster",
+    "connect": "{{name}} bilgisayarını bağla",
+    "authorize": "{{org}} ajanlarının bu bilgisayarı kullanmasına izin verin. {{source}} bağlantısı devam eder.",
+    "open": "{{name}} bilgisayarında DougBot uygulamasını aynı hesapla açın. {{org}} çalışma alanını seçin ve bilgisayarın kullanımına izin verin.",
+    "here": "Bu bilgisayarı kullanıyorum"
   }
 }

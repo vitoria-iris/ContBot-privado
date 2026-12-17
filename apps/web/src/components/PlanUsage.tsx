@@ -168,8 +168,11 @@ export function PlanUsageCards() {
   // One Grok login per agent is what connecting the same account for every agent left behind (issue #319): the batch
   // removal takes them all at once, and only ever the viewer's own.
   const grokLogins = removableLogins(mine.data?.accounts ?? [], "grok");
+  // The computer filtered on is the one to sign in on; with several and none filtered, the dialog asks which.
+  const machineId = shown === "all" ? undefined : shown;
+  const connectRequest = machineId || (mine.data?.computers.length ?? 0) > 1 ? { addAccount: { machineId } } : {};
   const connect = connectAi && mayConnect && !hold && (
-    <Button size="sm" icon="plus" onClick={() => connectAi.open({})}>
+    <Button size="sm" icon="plus" onClick={() => connectAi.open(connectRequest)}>
       {t("aiAccounts.page.connect")}
     </Button>
   );
@@ -213,7 +216,7 @@ export function PlanUsageCards() {
           actions={
             connectAi &&
             mayConnect && (
-              <Button variant="primary" icon="plus" onClick={() => connectAi.open({})}>
+              <Button variant="primary" icon="plus" onClick={() => connectAi.open(connectRequest)}>
                 {t("aiAccounts.page.connect")}
               </Button>
             )

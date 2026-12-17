@@ -7355,7 +7355,7 @@
       "pickCrew_other": "Bringt {{count}} Spezialisten aus seinem Team mit",
       "skip": "Überspringen",
       "aiTitle": "Verbinde deinen Plan.",
-      "aiLead": "Einmal anmelden. Deine Agenten nutzen deinen Plan.",
+      "aiLead": "Nutze ein Abo, starte kostenlos oder verbinde einen API-Schlüssel.",
       "next": "Weiter",
       "opening": "DougBot wird geöffnet…"
     },
@@ -8761,7 +8761,8 @@
       "getGit": "Git for Windows herunterladen",
       "cantStart": "{{program}} ist auf {{computer}}, startet aber nicht: {{message}}",
       "outdated": "Aktualisiere die DougBot-App auf {{computer}}, um von hier zu installieren.",
-      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren."
+      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren.",
+      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:"
     },
     "titleFor": "Eine KI für {{name}} verbinden",
     "have": {
@@ -8914,6 +8915,8 @@
       "email": "Wir schreiben dir, sobald der Computer bereit ist. Du kannst diese Seite schließen.",
       "ready": "Der Computer ist bereit.",
       "useKey": "Jetzt einen API-Schlüssel nutzen",
+      "useComputer": "Zu {{computer}} wechseln",
+      "switchComputer": "Computer wechseln",
       "connecting": "Der Computer dieses Servers verbindet sich innerhalb einer Minute. Sobald er so weit ist, meldest du dich hier an.",
       "computerLater": "Konten brauchen einen Computer, und dieser Workspace hat noch keinen. Du kannst einen hinzufügen, sobald der Workspace offen ist.",
       "computerNow": "Die KI läuft auf einem Computer von dir, und dieser Workspace hat noch keinen. Verbinde jetzt einen: Sobald er da ist, geht dieser Schritt von selbst weiter."
@@ -10712,6 +10715,37 @@
     "title": "KI-Pläne und Steuerung",
     "subtitle": "Genaue Kontoreihenfolge, Nutzungslimits je Konto und Kontextregeln für jeden Agenten.",
     "connectAccount": "Konto verbinden",
+    "assignment": {
+      "emptyHere": "Auf {{computer}} ist kein Konto verbunden.",
+      "connectFirst": "Melden Sie sich zuerst an. Danach wählen Sie aus, welche Agenten das Konto verwenden.",
+      "chooseComputer": "Rechner auswählen",
+      "missingComputer": "Der gewählte Rechner ist nicht mehr verfügbar. Aktualisieren Sie die Liste oder wählen Sie einen anderen Rechner.",
+      "workspaceKey": "API-Schlüssel gehören zum Arbeitsbereich, nicht zu einem bestimmten Rechner.",
+      "connected": "Konto verbunden",
+      "assignAccount": "Konto zuweisen",
+      "assignLabel": "{{label}} Agenten zuweisen",
+      "assign": "Zuweisen",
+      "assignOne": "Welcher Agent soll dieses Konto verwenden?",
+      "assignMany": "Welche Agenten sollen dieses Konto verwenden?",
+      "pickAll": "Alle auswählen",
+      "clearAgents": "Auswahl aufheben",
+      "searchAgents": "Agenten suchen",
+      "noMatches": "Keine Agenten gefunden. Versuchen Sie einen anderen Namen.",
+      "noAgentsHere": "Auf diesem Rechner sind keine weiteren Agenten verfügbar. Sie können das Konto später zuweisen.",
+      "cannotAssign": "Es ließ sich nicht prüfen, ob Agenten dieses Konto verwenden können. Prüfen Sie die Verbindung und die Kontoregeln.",
+      "assignLater": "Sie können das auch später tun. Das Konto bleibt auf diesem Rechner gespeichert.",
+      "replaceChat": "Dieses Konto ersetzt die bisherige Chat-KI der ausgewählten Agenten.",
+      "privatePlan": "Beim Wechsel von einem API-Schlüssel zu einem Abo antwortet der Agent nur noch Ihnen.",
+      "notNow": "Jetzt nicht",
+      "assignLimit": "Sie können das Konto bis zu {{count}} Agenten gleichzeitig zuweisen.",
+      "assignCount_one": "{{count}} Agenten zuweisen",
+      "assignCount_other": "{{count}} Agenten zuweisen",
+      "assigned_one": "Konto wurde {{count}} Agenten zugewiesen.",
+      "assigned_other": "Konto wurde {{count}} Agenten zugewiesen.",
+      "assignFailed": "Das Konto konnte {{names}} nicht zugewiesen werden. Versuchen Sie es erneut.",
+      "usedBy": "Verwendet von {{names}}",
+      "unassigned": "Keine Agenten"
+    },
     "advancedDialog": "Einrichtungsassistent",
     "slotsTitle": "Ihre Konten und Reservewarteschlange",
     "computerFilter": "Rechner",
@@ -10745,7 +10779,7 @@
     "ladderLabel": "Aktive Eskalationskette",
     "ladderStep": "{{pos}} {{slot}} · {{label}}",
     "ladderEndStop": "Warteschlangenende: wartet auf Zurücksetzung",
-    "ladderEmpty": "Verbinden Sie ein Konto, um Haupt- und Reserveplätze anzulegen.",
+    "ladderEmpty": "Verbinden Sie Ihr erstes Konto. Ein Reservekonto können Sie später hinzufügen.",
     "policySaved": "Kontoregeln gespeichert",
     "matrixTitle": "Agenten- × Kontext-Matrix",
     "selectAll": "Alle bearbeitbaren Agenten auswählen",
@@ -11078,6 +11112,7 @@
         "sub": "Wo er Programme ausführt und seine Dateien ablegt.",
         "sub_female": "Wo sie Programme ausführt und ihre Dateien ablegt.",
         "online": "An",
+        "paused": "Gerade pausiert",
         "offline": "Gerade offline",
         "browser": "Browser",
         "browserPending": "Browser (muss eingeschaltet werden)",
@@ -15983,6 +16018,7 @@
     },
     "notAvailableNow": "Ausgewählt, aber gerade nicht verfügbar.",
     "offline": "{{computer}} ist gerade offline.",
+    "paused": "{{computer}} ist gerade pausiert.",
     "modelLabel": "Modell",
     "modelTag": {
       "cheap": "Günstig",
@@ -19718,6 +19754,7 @@
       "accountCliMissing": "{{program}} ist auf {{name}} noch nicht installiert. Installiere es dort, um dich anzumelden.",
       "offline": "{{name}} ist gerade offline. Versuch es noch einmal, sobald er wieder da ist.",
       "paused": "{{name}} ist pausiert: Darauf startet nichts Neues, bis er fortgesetzt wird.",
+      "thisComputer": "Dieser Computer",
       "timeout": "Der Computer hat nicht rechtzeitig geantwortet. Versuch es noch einmal.",
       "mcpInvalid": "Dieser Server lässt sich so nicht eintragen. Prüf seine Felder."
     },
@@ -20698,11 +20735,31 @@
         "paused": "pausiert",
         "offline": "offline"
       },
-      "saved": "{{name}} nutzt jetzt {{computer}}."
+      "saved": "{{name}} nutzt jetzt {{computer}}.",
+      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
+      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
+      "choose": "Agenten auswählen",
+      "assign": "Zuweisen",
+      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
+      "move": "Verschieben",
+      "confirm": "{{name}} zu {{computer}} verschieben?",
+      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden."
     },
     "about": "Über diesen Computer",
     "how": "So funktionieren Computer",
-    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>."
+    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>.",
+    "batch": {
+      "everyone": "Alle",
+      "unassigned": "Nur ohne Computer",
+      "destination": "{{count}} auf {{computer}}",
+      "all": "Alle einem Computer zuweisen",
+      "target": "Computer auswählen",
+      "summary": "Agenten, die künftig {{computer}} nutzen ({{count}}):",
+      "warning": "Bei einem Wechsel ist eventuell eine erneute Anmeldung beim KI-Konto nötig.",
+      "done": "Agenten wurden {{computer}} zugewiesen.",
+      "failed": "Zuweisung fehlgeschlagen: {{names}}.",
+      "changed": "Die Liste hat sich geändert. Schließe sie und wähle erneut."
+    }
   },
   "connect": {
     "title": "Diesen Computer verbinden?",
@@ -28277,10 +28334,15 @@
       "text": "Nutze ein Abo, das du schon hast. An deinem Abo ändert sich nichts.",
       "others": "Anderes Abo",
       "free": "Kostenlos starten",
-      "freeText": "Mit den kostenlosen Modellen von OpenCode",
+      "freeText": "Kostenlose Modelle von OpenCode",
       "noPlan": "Ohne Abo",
       "without": "Ohne KI antworten die Agenten nicht.",
-      "later": "Nicht jetzt"
+      "later": "Nicht jetzt",
+      "subscription": "Vorhandenes Abo nutzen",
+      "morePlans": "{{names}} und {{count}} weitere",
+      "computer": "Für Abos und OpenCode brauchst du einen verbundenen Computer.",
+      "keyNow": "Nach Nutzung zahlen, ohne einen Computer zu verbinden.",
+      "keyText": "Bezahle den Anbieter nach Verbrauch."
     }
   },
   "cliMcps": {
@@ -28685,11 +28747,19 @@
     "worksOn": "Arbeitet auf {{name}}",
     "linkedBadge": "aus einem anderen Workspace",
     "linksTitle": "Deine Computer in anderen Workspaces",
-    "linksHint": "Hol einen Computer, den du in einem anderen deiner Workspaces verbunden hast, damit dieser ihn und seinen Zustand sieht.",
-    "linksBring": "Hierher holen",
-    "linksRemove": "Von hier entfernen",
+    "linksHint": "Beim Beobachten siehst du nur den Status. Um den Computer Agenten zuzuweisen, erlaube den Zugriff in diesem Workspace.",
+    "linksBring": "Nur beobachten",
+    "linksRemove": "Nicht mehr beobachten",
     "linksFrom": "Aus {{workspace}}",
     "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
-    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
+    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace.",
+    "use": "Mit Agenten nutzen",
+    "suggest": "Einen Computer aus deinem Konto nutzen",
+    "more": "Alle Computer anzeigen ({{count}})",
+    "less": "Weniger anzeigen",
+    "connect": "{{name}} verbinden",
+    "authorize": "Erlaube den Agenten in {{org}}, diesen Computer zu nutzen. Er bleibt mit {{source}} verbunden.",
+    "open": "Öffne auf {{name}} die DougBot-App mit demselben Konto. Wähle {{org}} und erlaube die Nutzung dieses Computers.",
+    "here": "Ich bin an diesem Computer"
   }
 }

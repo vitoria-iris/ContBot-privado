@@ -1902,7 +1902,7 @@ describe("the compose file the setup drives", () => {
 });
 
 describe("what the agents need", () => {
-  const all: Requirement[] = ["browser", "desktop", "claude", "codex", "box"];
+  const all: Requirement[] = ["browser", "desktop", "claude", "codex", "opencode", "antigravity", "box"];
   test("--requirements: all, none, or a list in the order they're installed", () => {
     expect(parseRequirements("all")).toEqual(all);
     expect(parseRequirements("NONE")).toEqual([]);
@@ -1911,7 +1911,8 @@ describe("what the agents need", () => {
     expect(parseOptions(["--requirements", "claude"], {})).toMatchObject({ options: { requirements: ["claude"] } });
     expect(parseOptions([], { AGENTES_SETUP_REQUIREMENTS: "none" })).toMatchObject({ options: { requirements: [] } });
     expect(parseOptions(["--requirements", "x"], {})).toEqual({
-      error: "--requirements is all, none, or some of browser, desktop, claude, codex, box (comma-separated).",
+      error:
+        "--requirements is all, none, or some of browser, desktop, claude, codex, opencode, antigravity, box (comma-separated).",
     });
   });
 
@@ -1923,6 +1924,8 @@ describe("what the agents need", () => {
       ["desktop", false, false],
       ["claude", false, false],
       ["codex", false, false],
+      ["opencode", false, false],
+      ["antigravity", false, false],
       ["box", false, false],
     ]);
     expect(nothing[0]?.label).toStartWith("Chromium");
@@ -1934,7 +1937,7 @@ describe("what the agents need", () => {
       arch: "arm64",
       exists: has(["/snap/bin/chromium", "/usr/bin/Xtigervnc", "/usr/bin/xfce4-session", "/usr/local/bin/claude"]),
     });
-    expect(askableRequirements(some).map((c) => c.id)).toEqual(["codex", "box"]);
+    expect(askableRequirements(some).map((c) => c.id)).toEqual(["codex", "opencode", "antigravity", "box"]);
     // The box is its three tools together: bubblewrap and passt without nftables is no box.
     const partial = checkRequirements({
       mac: false,
@@ -1955,20 +1958,22 @@ describe("what the agents need", () => {
     expect(x64[0]).toMatchObject({ present: false, label: expect.stringMatching(/^Google Chrome/) });
     // System mode: only the coding CLIs are asked about (each agent is a user of its own there: no box).
     const system = checkRequirements({ mac: false, simple: false, arch: "x64", exists: has([]) });
-    expect(askableRequirements(system).map((c) => c.id)).toEqual(["claude", "codex"]);
+    expect(askableRequirements(system).map((c) => c.id)).toEqual(["claude", "codex", "opencode", "antigravity"]);
     // A Mac: only the coding CLIs, found in ~/.local/bin (where the installer puts them) or Homebrew's.
     const mac = checkRequirements({
       mac: true,
       simple: false,
       arch: "arm64",
       home: "/Users/ana",
-      exists: has(["/opt/homebrew/bin/codex"]),
+      exists: has(["/opt/homebrew/bin/codex", "/Users/ana/.local/bin/agy"]),
     });
     expect(mac.map((c) => [c.id, c.present])).toEqual([
       ["claude", false],
       ["codex", true],
+      ["opencode", false],
+      ["antigravity", true],
     ]);
-    expect(askableRequirements(mac).map((c) => c.id)).toEqual(["claude"]);
+    expect(askableRequirements(mac).map((c) => c.id)).toEqual(["claude", "opencode"]);
     const local = checkRequirements({
       mac: true,
       simple: false,

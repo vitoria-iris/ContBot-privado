@@ -6471,6 +6471,8 @@ export interface Machine {
    * (`…/cli-install`); `false` or absent: its app is too old, or it is the workspace's own computer.
    */
   cliInstall?: boolean;
+  /** Which of them it installs from the apps; absent from an older server (`cliOneClick` then goes by `cliInstall`). */
+  cliInstalls?: InstallableCli[];
   /**
    * The coding CLIs there that can't start (`claude`, `codex`…), each with its own last error line, or
    * `CLI_GIT_MISSING`; null or absent for people who don't manage it.
@@ -7672,6 +7674,7 @@ export interface BrainMachine {
   machineId: string;
   name: string;
   online: boolean;
+  paused?: boolean;
   options: BrainOption[];
 }
 
@@ -7757,7 +7760,7 @@ export interface AgentBrain {
   /** As stored; null = the brain's default. */
   model: string | null;
   effectiveModel: string | null;
-  computer: { machineId: string; name: string; online: boolean } | null;
+  computer: { machineId: string; name: string; online: boolean; paused?: boolean } | null;
   options: BrainOption[];
   /** Every computer the caller may give the agent, with what each offers ("Vai para o Mac mini"). */
   machines: BrainMachine[];
@@ -7937,6 +7940,7 @@ export interface AiComputer {
   machineId: string;
   name: string;
   online: boolean;
+  paused?: boolean;
   /** The viewer connected it. */
   mine: boolean;
   /** The viewer adds accounts there (they connected it, or nobody did), on a runner that knows accounts. */
@@ -8043,7 +8047,7 @@ export interface AiCockpitAgent {
   effectiveModel: string | null;
   apiModel: string;
   credentialId: string | null;
-  computer: { machineId: string; name: string; online: boolean } | null;
+  computer: { machineId: string; name: string; online: boolean; paused?: boolean } | null;
   options: BrainOption[];
   account: string | null;
   accountPinned: boolean;
@@ -10946,7 +10950,7 @@ export interface XcodeFix {
 }
 
 /** The coding CLIs a computer installs from the apps (`INSTALLABLE_CLIS`). */
-export type InstallableCli = "claude" | "codex";
+export type InstallableCli = "claude" | "codex" | "opencode" | "antigravity";
 
 /**
  * Where an install of a coding CLI stands (`…/cli-install`): `failed` with the installer's `message`, or a `cause`:

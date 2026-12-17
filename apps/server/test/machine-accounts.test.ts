@@ -513,3 +513,19 @@ test("only the initiator may relay a live Claude callback, sealed for that route
   expect((await api(route, init)).status).toBe(404);
   expect(runner.accountRequests("callback")).toHaveLength(2);
 });
+
+test("a paused computer refuses account-logins with 409 machine.paused and the computer's name in params", async () => {
+  const { api } = await workspace();
+  const mac = await pairComputer(t, api, { ...RUNNER, exec: true }, { name: "MacBook" });
+  const runner = fakeRunner();
+  await runner.hello(mac.token);
+  await t.db
+    .update(schema.machines)
+    .set({ paused: true, pausedUntil: null })
+    .where(eq(schema.machines.id, mac.machineId));
+  const res = await api(`/machines/${mac.machineId}/account-logins`, { json: { kind: "claude_code" } });
+  expect(res.status).toBe(409);
+  const body = (await res.json()) as { error: { code: string; params?: Record<string, unknown> } };
+  expect(body.error.code).toBe("machine.paused");
+  expect(body.error.params?.name).toBe("MacBook");
+});

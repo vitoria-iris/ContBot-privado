@@ -1,9 +1,28 @@
 /* Slots cirúrgicos e regras por conta (`docs/adr/doug-0171-surgical-plan-control.md`). */
 .slots-head-acts {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.slots-head-acts > .ac-select {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .ac-card__action:has(> .slots-head-acts > .ac-btn--primary),
+  .slots-head-acts:has(> .ac-btn--primary),
+  .slots-head-acts > .ac-btn--primary {
+    width: 100%;
+  }
+}
+
+.slots-empty,
+.slots-item,
+.slots-ladder__step {
+  overflow-wrap: anywhere;
 }
 
 .slots-list {

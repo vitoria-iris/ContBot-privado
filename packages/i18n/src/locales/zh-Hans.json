@@ -7089,7 +7089,7 @@
       "pickCrew_other": "带着团队的 {{count}} 位专员一起加入",
       "skip": "跳过",
       "aiTitle": "连接你的套餐。",
-      "aiLead": "只需登录一次，智能体就会使用你的套餐。",
+      "aiLead": "使用已有订阅、免费开始，或连接 API 密钥。",
       "next": "下一步",
       "opening": "正在打开 DougBot…"
     },
@@ -8437,7 +8437,8 @@
       "getGit": "下载 Git for Windows",
       "cantStart": "{{program}} 在 {{computer}} 上，但无法启动：{{message}}",
       "outdated": "更新 {{computer}} 上的 DougBot 应用，即可从这里安装。",
-      "asked": "请求已发送。{{name}} 会收到一个安装按钮。"
+      "asked": "请求已发送。{{name}} 会收到一个安装按钮。",
+      "serverCommand": "在 {{computer}} 的终端中运行此命令。在 Linux 上请以 root 身份运行："
     },
     "titleFor": "为 {{name}} 连接 AI",
     "titleFor_female": "为 {{name}} 连接 AI",
@@ -8588,6 +8589,8 @@
       "email": "电脑就绪后我们会发邮件通知你，你可以关闭此页面。",
       "ready": "电脑已就绪。",
       "useKey": "现在使用 API 密钥",
+      "useComputer": "移至 {{computer}}",
+      "switchComputer": "切换电脑",
       "connecting": "这台服务器的电脑会在一分钟内连接。连接后你就可以在这里登录。",
       "computerLater": "账号需要一台电脑，而这个工作区还没有。工作区打开后就可以添加一台。",
       "computerNow": "AI 在你自己的电脑上运行，而这个工作区还没有电脑。现在就连接一台：它一出现，这一步就会自动继续。"
@@ -10344,6 +10347,35 @@
     "title": "AI 套餐与精细控制",
     "subtitle": "精确设置账号顺序、单账号用量上限，以及每个智能体在不同场景下的模型规则。",
     "connectAccount": "连接账号",
+    "assignment": {
+      "emptyHere": "{{computer}} 上尚未连接任何账号。",
+      "connectFirst": "先登录账号，再选择使用此账号的智能体。",
+      "chooseComputer": "选择电脑",
+      "missingComputer": "所选电脑已不可用。请刷新列表或选择其他电脑。",
+      "workspaceKey": "API 密钥属于工作区，不属于特定电脑。",
+      "connected": "账号已连接",
+      "assignAccount": "分配账号",
+      "assignLabel": "将 {{label}} 分配给智能体",
+      "assign": "分配",
+      "assignOne": "哪个智能体将使用此账号？",
+      "assignMany": "哪些智能体将使用此账号？",
+      "pickAll": "全选",
+      "clearAgents": "清空选择",
+      "searchAgents": "搜索智能体",
+      "noMatches": "未找到智能体，请尝试其他名称。",
+      "noAgentsHere": "此电脑上没有其他可用的智能体。你可以稍后分配账号。",
+      "cannotAssign": "无法确认智能体能否使用此账号。请检查连接和账号规则。",
+      "assignLater": "你也可以稍后再分配。账号会保存在此电脑上。",
+      "replaceChat": "所选智能体的聊天 AI 将改用此账号。",
+      "privatePlan": "从 API 密钥切换到订阅方案后，智能体将只回复你。",
+      "notNow": "暂不分配",
+      "assignLimit": "每次最多可将账号分配给 {{count}} 个智能体。",
+      "assignCount_other": "分配给 {{count}} 个智能体",
+      "assigned_other": "已将账号分配给 {{count}} 个智能体。",
+      "assignFailed": "无法将账号分配给 {{names}}。请重试。",
+      "usedBy": "使用者：{{names}}",
+      "unassigned": "暂无智能体"
+    },
     "advancedDialog": "配置向导",
     "slotsTitle": "您的账号与备用队列",
     "computerFilter": "电脑",
@@ -10377,7 +10409,7 @@
     "ladderLabel": "当前切换链路",
     "ladderStep": "{{pos}} {{slot}} · {{label}}",
     "ladderEndStop": "队列终点: 等待额度重置",
-    "ladderEmpty": "连接一个账号以建立您的主账号和备用队列。",
+    "ladderEmpty": "连接你的第一个账号。稍后可以添加备用账号。",
     "policySaved": "账号规则已保存",
     "matrixTitle": "智能体 × 场景矩阵",
     "selectAll": "全选可编辑智能体",
@@ -10715,6 +10747,7 @@
         "sub": "他运行程序和存放文件的地方。",
         "sub_female": "她运行程序和存放文件的地方。",
         "online": "在线",
+        "paused": "当前已暂停",
         "offline": "当前离线",
         "browser": "浏览器",
         "browserPending": "浏览器（需要开启）",
@@ -15524,6 +15557,7 @@
     },
     "notAvailableNow": "已选择，但目前不可用。",
     "offline": "{{computer}} 当前离线。",
+    "paused": "{{computer}} 当前已暂停。",
     "modelLabel": "模型",
     "modelTag": {
       "cheap": "便宜",
@@ -19189,6 +19223,7 @@
       "accountCliMissing": "{{name}} 上还没有安装 {{program}}。请在那里安装后再登录。",
       "offline": "{{name}} 现在离线，等它恢复后再试。",
       "paused": "{{name}} 已暂停：恢复之前不会在上面开始新的工作。",
+      "thisComputer": "这台电脑",
       "timeout": "电脑没有及时响应，请重试。",
       "mcpInvalid": "这个服务器这样无法添加。请检查各项。"
     },
@@ -20164,11 +20199,31 @@
         "paused": "已暂停",
         "offline": "离线"
       },
-      "saved": "{{name}} 现在使用 {{computer}}。"
+      "saved": "{{name}} 现在使用 {{computer}}。",
+      "rightHand": "{{name}} 没有固定的电脑。创建其他智能体后，你可以选择它们在哪台电脑上工作。",
+      "unavailable": "你没有能使用这台电脑的智能体。",
+      "choose": "选择智能体",
+      "assign": "分配",
+      "assignName": "将 {{name}} 分配到 {{computer}}",
+      "move": "移至",
+      "confirm": "将 {{name}} 移至 {{computer}} 吗？",
+      "moveHint": "该智能体将不再使用 {{computer}}。你可能需要在另一台电脑上重新登录 AI 账号。"
     },
     "about": "关于这台电脑",
     "how": "电脑如何运作",
-    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。"
+    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。",
+    "batch": {
+      "everyone": "全部",
+      "unassigned": "仅未分配电脑的智能体",
+      "destination": "将 {{count}} 个分配到 {{computer}}",
+      "all": "将所有智能体分配到同一台电脑",
+      "target": "选择电脑",
+      "summary": "将使用 {{computer}} 的智能体（{{count}}）：",
+      "warning": "更换电脑后，可能需要重新登录 AI 账号。",
+      "done": "已将智能体分配到 {{computer}}。",
+      "failed": "无法分配：{{names}}。",
+      "changed": "列表已更改。请关闭后重新选择。"
+    }
   },
   "connect": {
     "title": "连接这台电脑？",
@@ -27689,10 +27744,15 @@
       "text": "用你已有的订阅即可，你的套餐不会有任何变化。",
       "others": "其他套餐",
       "free": "免费开始",
-      "freeText": "使用 OpenCode 的免费模型",
+      "freeText": "OpenCode 免费模型",
       "noPlan": "无需订阅",
       "without": "没有 AI，智能体不会回复。",
-      "later": "暂时不用"
+      "later": "暂时不用",
+      "subscription": "使用已有订阅",
+      "morePlans": "{{names}} 等，另有 {{count}} 种",
+      "computer": "使用订阅套餐和 OpenCode 需要连接电脑。",
+      "keyNow": "按用量付费，无需连接电脑。",
+      "keyText": "按用量向服务商付费。"
     }
   },
   "cliMcps": {
@@ -28097,11 +28157,19 @@
     "worksOn": "在 {{name}} 上工作",
     "linkedBadge": "来自另一个工作区",
     "linksTitle": "你在其他工作区的电脑",
-    "linksHint": "把你在其他工作区连接的电脑带到这里，这个工作区就能看到它和它的状态。",
-    "linksBring": "带到这里",
-    "linksRemove": "从这里移除",
+    "linksHint": "监控只能查看状态。要将电脑分配给智能体，请在此工作区授权访问。",
+    "linksBring": "仅查看状态",
+    "linksRemove": "停止监控",
     "linksFrom": "来自 {{workspace}}",
     "linksFailed": "无法更改。请再试一次。",
-    "sameWorkspace": "这台电脑已经在这个工作区里了。"
+    "sameWorkspace": "这台电脑已经在这个工作区里了。",
+    "use": "供智能体使用",
+    "suggest": "使用你账号中的电脑",
+    "more": "查看全部电脑（{{count}} 台）",
+    "less": "收起",
+    "connect": "连接 {{name}}",
+    "authorize": "允许 {{org}} 的智能体使用这台电脑。与 {{source}} 的连接会保留。",
+    "open": "在 {{name}} 上用同一账号打开 DougBot 应用，选择 {{org}}，然后允许使用这台电脑。",
+    "here": "我正在使用这台电脑"
   }
 }

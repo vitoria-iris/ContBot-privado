@@ -206,11 +206,11 @@ process.exitCode = await main(["--no-start"]);`;
     });
     // biome-ignore lint/suspicious/noControlCharactersInRegex: the terminal's escapes are what it leaves out
     const screen = () => raw.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replaceAll("\r", "");
-    // Claude Code and Codex may be installed on the machine running this: then they aren't asked about.
+    // The coding CLIs may be installed on the machine running this: then they aren't asked about.
     const asked = script.filter(
       ([question]) =>
         !/For the agents|Para os agentes/.test(question) ||
-        ["claude", "codex"].some(
+        ["claude", "codex", "opencode", "agy"].some(
           (name) => !existsSync(`/usr/local/bin/${name}`) && !existsSync(`/opt/homebrew/bin/${name}`),
         ),
     );
