@@ -439,7 +439,7 @@ describe("a personal workspace's sidebar", () => {
     const pill = nav().querySelector(".vd-wspill") as HTMLElement;
     expect(pill.querySelector(".vd-wspill__text b")?.textContent).toBe("ContoBot");
     expect(pill.querySelector(".vd-wspill__text small")?.textContent).toBe("Acme");
-    expect(pill.getAttribute("title")).toMatch(/ContBot · \d+ workspaces?/);
+    expect(pill.getAttribute("title")).toMatch(/ContoBot · \d+ workspaces?/);
     expect(nav().querySelector(".sidebar__search")).not.toBeNull();
     // Portal and Revisão show where the workspace has them; these three always.
     const places = [...nav().querySelectorAll(".sidebar__top .places__item")].map((a) => a.getAttribute("href"));
