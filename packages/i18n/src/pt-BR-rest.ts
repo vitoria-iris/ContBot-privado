@@ -7665,6 +7665,8 @@ export const ptBRRest = {
         brain_unavailable: "A IA do computador não conseguiu responder. Confira o computador e peça de novo.",
         empty_reply: "O modelo não respondeu nada.",
         model_refused: "O modelo se recusou a responder.",
+        reply_truncated:
+          "A resposta passou do limite de tamanho mesmo depois de 3 continuações e parou no meio de uma ação, que não foi feita.",
         agent_archived: "O agente foi arquivado.",
         provider_error: "O provedor do modelo deu erro: {{detail}}",
         /** Its 401, 402, 403 or 429: the provider's own words (`detail`) show only on hover. */
