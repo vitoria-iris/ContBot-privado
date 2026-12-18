@@ -629,7 +629,7 @@ export function RoutinesPage({
  * A widget's own routine (ADR 0135 §4): it redoes its widget in place, so its agent, schedule, instructions and
  * target change from the widget; here it can be paused, resumed, run, stopped or deleted.
  */
-const isWidgetRoutine = (r: Pick<Routine, "target">) => r.target.type === "widget";
+export const isWidgetRoutine = (r: Pick<Routine, "target">) => r.target.type === "widget";
 
 /**
  * The one-tap fix a paused routine offers me (`pausedFix`), for who changes it (`canManage`). "Take over the routine"
@@ -2599,7 +2599,7 @@ const isUtc = (z: string) => z === "UTC" || z === "Etc/UTC";
  * "Onde entrega": the target). A part starts from the routine and saves only what
  * changed in it; a routine still read in UTC (made before time zones) starts in my zone, with a hint to keep UTC.
  */
-function RoutineDialog({
+export function RoutineDialog({
   open,
   onClose,
   routine,

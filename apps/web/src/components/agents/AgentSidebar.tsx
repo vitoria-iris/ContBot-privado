@@ -59,6 +59,7 @@ import { useNow } from "@/hooks/useNow";
 import { agentLine, useAgentPresence } from "@/hooks/usePresence";
 import { useWindowActive } from "@/hooks/useWindowActive";
 import { useToast } from "@/lib/toast";
+import { isWidgetRoutine, RoutineDialog } from "@/pages/RoutinesPage";
 import { hasFired, routineTitle, useRoutineControls, useWhen } from "@/pages/routines-helpers";
 import { useStreams } from "@/realtime/context";
 import "./agent-sidebar.css";
@@ -472,18 +473,36 @@ function RoutinesSection({ agent }: { agent: Agent }) {
   );
 }
 
-/** Its name and when it runs; its switch is the routine's own, and read-only for who may not change it. */
+/**
+ * Its name and when it runs; its switch is the routine's own, and read-only for who may not change it. Who may change
+ * it edits it here, in the same form as on Rotinas (rule 26: a dialog opens in place); a widget's routine changes from
+ * its widget, as on Rotinas.
+ */
 function RoutineLine({ routine: r }: { routine: Routine }) {
   const { t } = useTranslation();
   const when = useWhen();
   const controls = useRoutineControls(r);
   const title = routineTitle(r);
+  const [editing, setEditing] = useState(false);
+  const edits = r.canManage && !isWidgetRoutine(r) && !hasFired(r);
   return (
     <li className="dm-side__row">
       <span className="dm-side__text">
         <b>{title}</b>
         <span>{when(r)}</span>
       </span>
+      {edits && (
+        <Button
+          size="sm"
+          variant="ghost"
+          iconOnly
+          icon="edit"
+          aria-label={t("routines.editName", { name: title })}
+          title={t("routines.edit")}
+          onClick={() => setEditing(true)}
+        />
+      )}
+      {editing && <RoutineDialog open routine={r} onClose={() => setEditing(false)} />}
       {!hasFired(r) && (
         <Switch
           checked={r.active}
