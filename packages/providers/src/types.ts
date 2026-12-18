@@ -207,6 +207,11 @@ export interface StreamOptions {
    * and caches by it gets it (OpenCode's `x-opencode-session`). Absent: each call is its own.
    */
   session?: string;
+  /**
+   * OpenRouter's region the call must be served in (docs/adr/doug-0198-ai-route-privacy.md): `eu` or `us`, the
+   * regional address; absent: the global one. Only OpenRouter reads it, and a call it can't send that way fails.
+   */
+  region?: "eu" | "us";
   /** Called with each text fragment as it is generated. */
   onDelta(text: string): void;
   /**

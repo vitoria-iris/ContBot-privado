@@ -1299,6 +1299,8 @@
       "valueSee": "보기",
       "brand": "브랜드",
       "brandSub": "색상, 말투, 가이드",
+      "privacy": "개인정보",
+      "privacySub": "AI 호출이 가는 곳과 판단 모델이 읽는 것",
       "brandEmpty": "아직 브랜드가 없어요. Doug가 대화에서 물어봐요.",
       "brandTone": "말투",
       "brandSite": "사이트",
@@ -4269,6 +4271,7 @@
       "connectors": "연결된 앱",
       "skills": "스킬",
       "storage": "저장 공간",
+      "privacy": "개인정보",
       "computers": "컴퓨터",
       "devices": "기기",
       "usage": "AI와 사용량",
@@ -4315,6 +4318,7 @@
       "connectors": "팀용이나 나만을 위해 연결하는 서비스와 MCP 서버예요.",
       "skills": "에이전트가 필요할 때 여는 Markdown 지침이에요.",
       "storage": "워크스페이스의 파일이 저장되는 곳이에요.",
+      "privacy": "워크스페이스의 AI 호출이 처리되는 곳과 판단 모델이 읽는 것.",
       "usage": "워크스페이스의 AI 계정과, 각 사람과 각 에이전트가 쓰는 양.",
       "audit": "에이전트가 대화 밖에서 한 일과 사람들이 바꾼 것이에요.",
       "import": "다른 앱이나 워크스페이스에서 에이전트를 가져오거나 이 곳을 옮겨요.",
@@ -8413,8 +8417,8 @@
       "getGit": "Git for Windows 다운로드",
       "cantStart": "{{program}}이(가) {{computer}}에 있지만 실행되지 않습니다: {{message}}",
       "outdated": "여기서 설치하려면 {{computer}}의 DougBot 앱을 업데이트하세요.",
-      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다.",
-      "serverCommand": "{{computer}}의 터미널에서 이 명령을 실행하세요. Linux에서는 root로 실행하세요:"
+      "serverCommand": "{{computer}}의 터미널에서 이 명령을 실행하세요. Linux에서는 root로 실행하세요:",
+      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다."
     },
     "titleFor": "{{name}}의 AI 연결",
     "have": {
@@ -8700,6 +8704,21 @@
     "missing": "{{workspace}}에 도달하지 못함: {{what}}.",
     "failed": "변경할 수 없습니다. 다시 시도하세요.",
     "craftOnly": "별도 사업: 일하는 방식만 오갑니다."
+  },
+  "aiPrivacy": {
+    "routeTitle": "AI 경로",
+    "routeHelp": "이 워크스페이스가 OpenRouter를 통해 하는 모든 AI 호출에 적용됩니다. 에이전트, 라우터, 판단 모델의 호출도 포함됩니다. 선택한 경로를 따를 수 없는 호출은 하지 않습니다. 지역 안에 모델을 제공하는 업체가 없으면 호출은 지역을 벗어나지 않고 실패합니다.",
+    "anywhere": "어디서나",
+    "anywhereHelp": "OpenRouter의 전역 주소가 위치와 상관없이 제공 업체를 고릅니다. 지금까지와 같습니다.",
+    "europe": "유럽",
+    "europeHelp": "유럽연합, 영국, 스위스의 제공 업체만 처리합니다. 판단 모델은 아무것도 읽지 않습니다.",
+    "usa": "미국",
+    "usaHelp": "미국의 제공 업체만 처리합니다.",
+    "decision": "판단 모델이 대화를 읽습니다",
+    "decisionHelp": "판단 모델은 누가 답할지 고르고 빠른 확인을 하는 보조 AI입니다. 끄면 이 워크스페이스에서 아무것도 받지 않고, 워크스페이스의 AI가 대신 판단합니다.",
+    "decisionEurope": "유럽 경로에서는 판단 모델이 꺼집니다. 아무것도 읽지 않습니다.",
+    "adminsOnly": "소유자와 관리자만 바꿀 수 있습니다.",
+    "failed": "개인정보 설정을 저장하지 못했습니다. 다시 시도하세요."
   },
   "instinct": {
     "title": "인스팅트 모드",
@@ -20118,28 +20137,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "에이전트별 사용 컴퓨터",
-      "empty": "아직 에이전트가 없어요.",
-      "pick": "{{name}}의 컴퓨터",
-      "state": {
-        "online": "온라인",
-        "paused": "일시 중지됨",
-        "offline": "오프라인"
-      },
-      "saved": "이제 {{name}}은(는) {{computer}}을(를) 사용해요.",
-      "rightHand": "{{name}} 전용 컴퓨터는 없어요. 다른 에이전트를 만들면 작업할 컴퓨터를 선택할 수 있어요.",
-      "unavailable": "이 컴퓨터를 사용할 수 있는 에이전트가 없어요.",
-      "choose": "에이전트 선택",
-      "assign": "배정",
-      "assignName": "{{name}} 에이전트를 {{computer}}에 배정",
-      "move": "이동",
-      "confirm": "{{name}} 에이전트를 {{computer}}로 옮길까요?",
-      "moveHint": "이 에이전트는 더 이상 {{computer}}에서 작업하지 않아요. 다른 컴퓨터에서 AI 계정에 다시 로그인해야 할 수도 있어요."
-    },
-    "about": "이 컴퓨터에 대해 알아보기",
-    "how": "컴퓨터 작동 방식",
-    "hostMissing": "이 서버도 에이전트의 컴퓨터가 될 수 있어요. <guide>방법 보기</guide>",
     "batch": {
       "everyone": "전체",
       "unassigned": "컴퓨터 미지정만",
@@ -20151,7 +20148,29 @@
       "done": "{{computer}} 기기에 배정했어요.",
       "failed": "배정하지 못했어요: {{names}}.",
       "changed": "목록이 변경됐어요. 닫고 다시 선택하세요."
-    }
+    },
+    "agents": {
+      "title": "에이전트별 사용 컴퓨터",
+      "empty": "아직 에이전트가 없어요.",
+      "rightHand": "{{name}} 전용 컴퓨터는 없어요. 다른 에이전트를 만들면 작업할 컴퓨터를 선택할 수 있어요.",
+      "unavailable": "이 컴퓨터를 사용할 수 있는 에이전트가 없어요.",
+      "choose": "에이전트 선택",
+      "assign": "배정",
+      "assignName": "{{name}} 에이전트를 {{computer}}에 배정",
+      "move": "이동",
+      "confirm": "{{name}} 에이전트를 {{computer}}로 옮길까요?",
+      "moveHint": "이 에이전트는 더 이상 {{computer}}에서 작업하지 않아요. 다른 컴퓨터에서 AI 계정에 다시 로그인해야 할 수도 있어요.",
+      "pick": "{{name}}의 컴퓨터",
+      "state": {
+        "online": "온라인",
+        "paused": "일시 중지됨",
+        "offline": "오프라인"
+      },
+      "saved": "이제 {{name}}은(는) {{computer}}을(를) 사용해요."
+    },
+    "about": "이 컴퓨터에 대해 알아보기",
+    "how": "컴퓨터 작동 방식",
+    "hostMissing": "이 서버도 에이전트의 컴퓨터가 될 수 있어요. <guide>방법 보기</guide>"
   },
   "connect": {
     "title": "이 컴퓨터를 연결할까요?",
@@ -27613,16 +27632,16 @@
       "title": "팀이 생각할 수 있게 AI를 연결하세요",
       "text": "이미 쓰고 있는 구독을 사용하세요. 요금제는 아무것도 바뀌지 않아요.",
       "others": "다른 요금제",
-      "free": "무료로 시작",
-      "freeText": "OpenCode 무료 모델",
-      "noPlan": "구독 없이",
-      "without": "AI가 없으면 에이전트가 답하지 않아요.",
-      "later": "나중에",
       "subscription": "기존 구독 사용",
       "morePlans": "{{names}} 외 {{count}}개",
       "computer": "플랜과 OpenCode를 쓰려면 연결된 컴퓨터가 필요해요.",
       "keyNow": "컴퓨터를 연결하지 않고 사용한 만큼 결제해요.",
-      "keyText": "사용한 만큼 제공업체에 결제해요."
+      "keyText": "사용한 만큼 제공업체에 결제해요.",
+      "free": "무료로 시작",
+      "freeText": "OpenCode 무료 모델",
+      "noPlan": "구독 없이",
+      "without": "AI가 없으면 에이전트가 답하지 않아요.",
+      "later": "나중에"
     }
   },
   "cliMcps": {
@@ -28030,9 +28049,6 @@
     "linksHint": "모니터링하면 상태만 보여요. 에이전트에 컴퓨터를 배정하려면 이 워크스페이스에서 접근을 허용하세요.",
     "linksBring": "상태만 보기",
     "linksRemove": "모니터링 중지",
-    "linksFrom": "{{workspace}}에서",
-    "linksFailed": "바꾸지 못했어요. 다시 시도해 주세요.",
-    "sameWorkspace": "이 컴퓨터는 이미 이 워크스페이스에 있어요.",
     "use": "에이전트와 사용",
     "suggest": "계정에 등록된 컴퓨터 사용",
     "more": "모든 컴퓨터 보기({{count}}대)",
@@ -28040,6 +28056,9 @@
     "connect": "{{name}} 연결",
     "authorize": "{{org}}의 에이전트가 이 컴퓨터를 사용하도록 허용하세요. {{source}} 연결은 유지돼요.",
     "open": "{{name}}에서 같은 계정으로 DougBot 앱을 여세요. {{org}}를 선택하고 이 컴퓨터 사용을 허용하세요.",
-    "here": "지금 이 컴퓨터를 쓰고 있어요"
+    "here": "지금 이 컴퓨터를 쓰고 있어요",
+    "linksFrom": "{{workspace}}에서",
+    "linksFailed": "바꾸지 못했어요. 다시 시도해 주세요.",
+    "sameWorkspace": "이 컴퓨터는 이미 이 워크스페이스에 있어요."
   }
 }

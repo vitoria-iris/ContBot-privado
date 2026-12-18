@@ -4861,6 +4861,24 @@ export const enRest = {
     failed: "Couldn't change it. Try again.",
     craftOnly: "Separate operation: only the craft goes back and forth.",
   },
+  aiPrivacy: {
+    routeTitle: "AI route",
+    routeHelp:
+      "Applies to every AI call this workspace makes through OpenRouter: the agents', the router's and the decision model's. A call that can't follow the chosen route is not made: if no provider in the region serves a model, the call fails instead of leaving the region.",
+    anywhere: "Anywhere",
+    anywhereHelp: "OpenRouter's global address picks the provider, wherever it is. As it always was.",
+    europe: "Europe",
+    europeHelp:
+      "Served only by providers in the European Union, the UK or Switzerland. The decision model reads nothing.",
+    usa: "USA",
+    usaHelp: "Served only by providers in the United States.",
+    decision: "The decision model reads the conversations",
+    decisionHelp:
+      "The decision model is the auxiliary AI that picks who answers and makes quick checks. Off, it receives nothing from this workspace and the workspace's own AI decides in its place.",
+    decisionEurope: "With the Europe route the decision model is off: it reads nothing.",
+    adminsOnly: "Only owners and administrators change it.",
+    failed: "Couldn't save the privacy settings. Try again.",
+  },
   instinct: {
     title: "Instinct mode",
     help: "The agents solve instead of asking leave: they settle what can be undone themselves, do it with what they have, and come back once in the day to a question you left open. Spending money, sending in your name, deleting and publishing still ask.",
@@ -19361,6 +19379,7 @@ export const enRest = {
       connectors: "Connected apps",
       skills: "Skills",
       storage: "Storage",
+      privacy: "Privacy",
       computers: "Computers",
       devices: "Devices",
       usage: "AI and usage",
@@ -19406,6 +19425,7 @@ export const enRest = {
       connectors: "Apps and services, connected for the team or just for you.",
       skills: "Ways of doing things that agents open when they need them.",
       storage: "Where the workspace's files live.",
+      privacy: "Where the workspace's AI calls are served, and what the decision model reads.",
       usage: "The workspace's AIs, and how much each person and agent uses.",
       audit: "What agents did outside the conversation and what people changed.",
       import: "Bring agents from another app or workspace, or take this one along.",

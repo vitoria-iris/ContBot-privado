@@ -148,6 +148,8 @@ import type {
   AiCockpitBatchInput,
   AiCockpitBatchResult,
   AiLimit,
+  AiPrivacy,
+  AiRoute,
   AiStatus,
   ApiRule,
   AppConsent,
@@ -1332,6 +1334,10 @@ export interface ApiClient {
     ): Promise<{ level: ApprovalsLevel; ownAgents: number }>;
     /** The workspace default busy-message mode (docs/adr/doug-0091-steer-like-lab.md). */
     setBusyMessageMode(orgId: string, input: { mode: BusyMessageMode }): Promise<{ mode: BusyMessageMode }>;
+    /** Where the workspace's AI calls go and what the decision model reads (docs/adr/doug-0198-ai-route-privacy.md). */
+    aiPrivacy(orgId: string): Promise<AiPrivacy>;
+    /** Owners and administrators: changes the route or the decision model's switch. */
+    setAiPrivacy(orgId: string, input: { route?: AiRoute; decisionModelReads?: boolean }): Promise<AiPrivacy>;
     /** Whether the workspace is in instinct mode (docs/adr/doug-0080-instinct-mode.md). */
     instinct(orgId: string): Promise<InstinctMode>;
     /** Owners and administrators: turns instinct mode on or off. */

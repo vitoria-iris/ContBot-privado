@@ -372,6 +372,9 @@ async function jevPicks(key: JevKeySource | undefined, orgId: string): Promise<b
   if (!key) return false;
   if (typeof key === "string") return true;
   if (!("view" in key)) return (await key.key()) !== null;
+  // A workspace that keeps Jev out, or routes where its key can't go (docs/adr/doug-0198-ai-route-privacy.md).
+  const allowed = key.forOrg?.(orgId).allowed;
+  if (allowed && !(await allowed())) return false;
   const view = await (key as JevKey).view();
   if (view.source !== null) return view.state === "ok";
   return key.forOrg ? (await key.forOrg(orgId).way()) !== null : false;

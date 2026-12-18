@@ -86,6 +86,7 @@ export const keys = {
   agentTwins: (orgId: string, agentId: string) => ["org", orgId, "agent-twins", agentId] as const,
   separateOperation: (orgId: string) => ["org", orgId, "separate-operation"] as const,
   instinct: (orgId: string) => ["org", orgId, "instinct"] as const,
+  aiPrivacy: (orgId: string) => ["org", orgId, "ai-privacy"] as const,
   xReplies: (orgId: string) => ["org", orgId, "x-replies"] as const,
   commonInstructions: (orgId: string) => ["org", orgId, "common-instructions"] as const,
   memoryReview: (orgId: string) => ["org", orgId, "memory-review"] as const,

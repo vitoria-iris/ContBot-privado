@@ -37,6 +37,7 @@ import {
   type ToolSpec,
 } from "@dougbot/providers";
 import { type Agent, getAgent } from "./agents";
+import { openRouterRegionOf } from "./ai-privacy";
 import { caches } from "./cache";
 import { clearCredentialRefusal, decryptCredential, markCredentialRefused, usableCredentialRow } from "./credentials";
 import { loadEndpointModels } from "./endpoints";
@@ -360,6 +361,15 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     const p = deps.providers[provider];
     if (!p) throw new MissingCredentialError(`No provider registered for ${provider}`);
     return p;
+  };
+
+  /**
+   * The workspace's AI route (docs/adr/doug-0198-ai-route-privacy.md), passed to every provider call: OpenRouter serves
+   * it at the regional address, or refuses a call that can't go that way. The others never read it.
+   */
+  const routeOf = async (orgId: string) => {
+    const region = await openRouterRegionOf(db, orgId);
+    return region ? { region } : {};
   };
 
   type Key = {
@@ -1078,6 +1088,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
             organization: key.organization,
             project: key.project,
             endpoint: key.endpoint,
+            ...(await routeOf(agent.orgId)),
             ...(call.session ? { session: call.session } : {}),
             onDelta: (text) => {
               heard();
@@ -1301,7 +1312,11 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const request = keyCheckRequest(input.provider, AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
       if (!request) return { state: "unchecked" };
       try {
-        const result = await provider.stream(request, { ...input.key, onDelta: () => {} });
+        const result = await provider.stream(request, {
+          ...input.key,
+          ...(await routeOf(input.orgId)),
+          onDelta: () => {},
+        });
         return {
           state: "ok",
           record: async (credentialId) => {
@@ -1387,6 +1402,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           apiKey: key.apiKey,
           workspaceId: key.workspaceId,
           endpoint: key.endpoint,
+          ...(await routeOf(call.orgId)),
           onDelta: () => {},
         });
       } catch (error) {
@@ -1487,6 +1503,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           organization: key.organization,
           project: key.project,
           endpoint: key.endpoint,
+          ...(await routeOf(call.orgId)),
           onDelta: () => {},
         });
       } catch (error) {
