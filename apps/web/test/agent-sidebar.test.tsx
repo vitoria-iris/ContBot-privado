@@ -12,7 +12,7 @@ import {
   pictureRefreshMs,
 } from "@dougbot/client";
 import { pictureWhen } from "@dougbot/client/lib/agent-computer";
-import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { DM_SIDE_NARROW_QUERY, DM_SIDE_WIDE_QUERY } from "@/hooks/useMembersColumn";
 import { STORAGE_KEYS } from "@/lib/storage";
 import {
@@ -475,6 +475,10 @@ describe("what the viewer sees", () => {
     const switches = within(rows).getAllByRole("switch") as HTMLButtonElement[];
     expect(switches.map((s) => s.disabled)).toEqual([false, true, false]);
     expect(within(rows).getByRole("link", { name: "Ver todas" }).getAttribute("href")).toContain("/routines");
+    // Edited in place by who may change it: no pencil on the read-only one.
+    expect(within(rows).queryByRole("button", { name: "Editar Faltas" })).toBeNull();
+    fireEvent.click(within(rows).getByRole("button", { name: "Editar Bom dia" }));
+    await waitFor(() => expect(within(document.body).getByRole("dialog")).toBeTruthy());
   });
 
   test("como pensa and the recent tasks: model, owner, this month; the agent's latest tasks", async () => {
