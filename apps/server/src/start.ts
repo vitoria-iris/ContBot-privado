@@ -168,6 +168,7 @@ import { buildEngine } from "./engine";
 import { startFirecrawlLocal } from "./firecrawl-local";
 import { startFreezeWatch } from "./freeze-watch";
 import { FILE_UPLOAD_PATH, MACHINE_UPLOAD_PATH, PORTAL_SEND_PATH, SERVER_BODY_BYTES } from "./http/body-limit";
+import { settleForwardedHeaders } from "./http/client-ip";
 import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
@@ -1178,6 +1179,13 @@ async function boot(
         // A conversation's file streams in up to 2 GB; each route still caps its own body (`apiBodyLimit`).
         maxRequestBodySize: SERVER_BODY_BYTES,
         fetch: (req, srv) => {
+          // Before anything reads it: who the client is, as the connection says unless a proxy opened it.
+          settleForwardedHeaders(
+            req.headers,
+            srv.requestIP(req)?.address,
+            config.TRUSTED_PROXIES,
+            config.TRUSTED_PROXIES_STRICT === "on",
+          );
           // A conversation's file of up to 2 GB or a portal send streaming a large video can outlast the idle limit.
           const pathname = new URL(req.url).pathname;
           if (req.method === "POST" && (FILE_UPLOAD_PATH.test(pathname) || PORTAL_SEND_PATH.test(pathname))) {

@@ -196,6 +196,7 @@ export const RESET_ERASES = [
   "browser_profile_grants",
   "browser_profiles",
   "budget_reservations",
+  "usage_cap_holds",
   "calendar_attendees",
   "calendar_events",
   "calendar_proposals",
