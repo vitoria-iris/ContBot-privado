@@ -18,6 +18,7 @@ import {
   type MenuEntry,
   QUICK_REACTIONS,
   selectedTextAt,
+  selectionMenuHandlers,
   tidy,
 } from "@/lib/context-menu";
 import { onItsLine } from "@/lib/quote-selection";
@@ -99,7 +100,8 @@ export function PersonMessageActions({
 /**
  * A message's menu (lib/context-menu.ts), one list for its right click and its "…" (`more`): reactions with every
  * emoji, Responder, Copiar texto, Copiar link, Fixar mensagem, Salvar na wiki. With text selected in it, the
- * selection's own menu (Copiar, Responder, Citar trecho; Salvar na wiki saves the selection). `touch` is the same menu for a tap on
+ * selection's own menu (Copiar, Responder, Citar trecho; Salvar na wiki saves the selection), which also opens by
+ * itself when the mouse lets go of a selection (`onPointerDown`, `onPointerUp`). `touch` is the same menu for a tap on
  * touch, where it stands in for the bar. An agent's reply (`feedback`) has Ajudou, Não ajudou and Corrigir resposta in
  * it, on every screen: the bar keeps one way to react. `dialog` goes with the message. Fixar needs `post` (the server's rule) and a conversation that isn't
  * read only.
@@ -329,6 +331,8 @@ export function useMessageMenu(
     ];
   };
   const onContextMenu = contextMenuHandler((e) => entries(selectedTextAt(e.target)));
+  // Text selected with the mouse opens the same menu by itself: no right click to quote, copy or answer a passage.
+  const { onPointerDown, onPointerUp } = selectionMenuHandlers(entries);
   const more = tidy(entries(""));
   // A tap on touch opens the same menu the bar's "…" does.
   const touch = more;
@@ -386,5 +390,5 @@ export function useMessageMenu(
       )}
     </>
   );
-  return { onContextMenu, touch, more, dialog };
+  return { onContextMenu, onPointerDown, onPointerUp, touch, more, dialog };
 }
