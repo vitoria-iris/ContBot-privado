@@ -2245,6 +2245,12 @@ export const envVars = {
       "Off by default. Lets workspace members save HTML pages and HTML Live Blocks as installable Mini-Apps, run workspace starter apps, and call server-gated state/connector RPCs (docs/adr/doug-0133-mini-apps.md). Turn on only where you want installable Mini-Apps available.",
     section: "Operator",
   },
+  HOME_WIDGETS: {
+    schema: z.stringbool().default(false),
+    description:
+      "Off by default. Turns on Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): the private home widgets, their agent tools, state sync, questions, actions and runtime token routes. The only launch switch; when on, every member of every workspace sees it.",
+    section: "Operator",
+  },
   MACHINE_PROVISIONING: {
     schema: z.enum(["off", "external", "server"]).default("off"),
     description:
