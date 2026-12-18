@@ -38,6 +38,7 @@ import type {
   AgentMailboxInput,
   AgentSetup,
   AiCockpitBatchInput,
+  AiRoute,
   AppConsentDecision,
   Approval,
   ApprovalCoverInput,
@@ -472,6 +473,21 @@ export function useCarry(orgId: string) {
 export function useAgentTwins(orgId: string, agentId: string) {
   const api = useApi();
   return useQuery({ queryKey: keys.agentTwins(orgId, agentId), queryFn: () => api.carry.twins(orgId, agentId) });
+}
+
+/** Where this workspace's AI calls go and what the decision model reads (docs/adr/doug-0198-ai-route-privacy.md). */
+export function useAiPrivacy(orgId: string, enabled = true) {
+  const api = useApi();
+  return useQuery({ queryKey: keys.aiPrivacy(orgId), queryFn: () => api.orgs.aiPrivacy(orgId), enabled });
+}
+
+export function useSetAiPrivacy(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { route?: AiRoute; decisionModelReads?: boolean }) => api.orgs.setAiPrivacy(orgId, input),
+    onSuccess: (view) => qc.setQueryData(keys.aiPrivacy(orgId), view),
+  });
 }
 
 /** Whether this workspace is in instinct mode (docs/adr/doug-0080-instinct-mode.md). */

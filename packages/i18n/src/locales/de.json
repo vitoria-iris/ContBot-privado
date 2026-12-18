@@ -1342,6 +1342,8 @@
       "valueSee": "Ansehen",
       "brand": "Marke",
       "brandSub": "Farben, Tonfall und Leitfaden",
+      "privacy": "Datenschutz",
+      "privacySub": "Wohin KI-Aufrufe gehen und was das Entscheidungsmodell liest",
       "brandEmpty": "Noch keine Marke. Doug fragt in eurem Gespräch danach.",
       "brandTone": "Tonfall",
       "brandSite": "Website",
@@ -4509,6 +4511,7 @@
       "connectors": "Verbundene Apps",
       "skills": "Skills",
       "storage": "Speicher",
+      "privacy": "Datenschutz",
       "computers": "Computer",
       "devices": "Geräte",
       "usage": "KI und Verbrauch",
@@ -4555,6 +4558,7 @@
       "connectors": "Dienste und MCP-Server, verbunden für das Team oder nur für dich.",
       "skills": "Markdown-Anweisungen, die Agenten öffnen, wenn sie sie brauchen.",
       "storage": "Wo die Dateien des Workspace liegen.",
+      "privacy": "Wo die KI-Aufrufe des Workspace bedient werden und was das Entscheidungsmodell liest.",
       "usage": "Die KI-Konten des Workspace und wie viel jede Person und jeder Agent nutzt.",
       "audit": "Was Agenten außerhalb der Unterhaltung taten und was Personen änderten.",
       "import": "Hol Agenten aus einer anderen App oder einem anderen Workspace, oder nimm diesen mit.",
@@ -8800,8 +8804,8 @@
       "getGit": "Git for Windows herunterladen",
       "cantStart": "{{program}} ist auf {{computer}}, startet aber nicht: {{message}}",
       "outdated": "Aktualisiere die DougBot-App auf {{computer}}, um von hier zu installieren.",
-      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren.",
-      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:"
+      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:",
+      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren."
     },
     "titleFor": "Eine KI für {{name}} verbinden",
     "have": {
@@ -9093,6 +9097,21 @@
     "missing": "Nicht in {{workspace}} angekommen: {{what}}.",
     "failed": "Konnte nicht geändert werden. Versuch es noch einmal.",
     "craftOnly": "Getrennter Betrieb: Nur das Handwerk geht hin und her."
+  },
+  "aiPrivacy": {
+    "routeTitle": "KI-Route",
+    "routeHelp": "Gilt für jeden KI-Aufruf, den dieser Workspace über OpenRouter macht: die der Agenten, des Routers und des Entscheidungsmodells. Ein Aufruf, der der gewählten Route nicht folgen kann, wird nicht gemacht: Bedient kein Anbieter in der Region ein Modell, schlägt der Aufruf fehl, statt die Region zu verlassen.",
+    "anywhere": "Überall",
+    "anywhereHelp": "Die globale Adresse von OpenRouter wählt den Anbieter, wo immer er ist. Wie bisher.",
+    "europe": "Europa",
+    "europeHelp": "Nur von Anbietern in der Europäischen Union, im Vereinigten Königreich oder in der Schweiz bedient. Das Entscheidungsmodell liest nichts.",
+    "usa": "USA",
+    "usaHelp": "Nur von Anbietern in den Vereinigten Staaten bedient.",
+    "decision": "Das Entscheidungsmodell liest die Unterhaltungen",
+    "decisionHelp": "Das Entscheidungsmodell ist die Hilfs-KI, die wählt, wer antwortet, und schnelle Prüfungen macht. Ausgeschaltet erhält es nichts aus diesem Workspace, und die eigene KI des Workspace entscheidet an seiner Stelle.",
+    "decisionEurope": "Mit der Route Europa ist das Entscheidungsmodell aus: Es liest nichts.",
+    "adminsOnly": "Nur Eigentümer und Administratoren können das ändern.",
+    "failed": "Datenschutz konnte nicht gespeichert werden. Versuch es noch einmal."
   },
   "instinct": {
     "title": "Instinkt-Modus",
@@ -20775,28 +20794,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Welchen Computer jeder Agent nutzt",
-      "empty": "Noch keine Agenten.",
-      "pick": "Computer von {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "pausiert",
-        "offline": "offline"
-      },
-      "saved": "{{name}} nutzt jetzt {{computer}}.",
-      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
-      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
-      "choose": "Agenten auswählen",
-      "assign": "Zuweisen",
-      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
-      "move": "Verschieben",
-      "confirm": "{{name}} zu {{computer}} verschieben?",
-      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden."
-    },
-    "about": "Über diesen Computer",
-    "how": "So funktionieren Computer",
-    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>.",
     "batch": {
       "everyone": "Alle",
       "unassigned": "Nur ohne Computer",
@@ -20808,7 +20805,29 @@
       "done": "Agenten wurden {{computer}} zugewiesen.",
       "failed": "Zuweisung fehlgeschlagen: {{names}}.",
       "changed": "Die Liste hat sich geändert. Schließe sie und wähle erneut."
-    }
+    },
+    "agents": {
+      "title": "Welchen Computer jeder Agent nutzt",
+      "empty": "Noch keine Agenten.",
+      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
+      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
+      "choose": "Agenten auswählen",
+      "assign": "Zuweisen",
+      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
+      "move": "Verschieben",
+      "confirm": "{{name}} zu {{computer}} verschieben?",
+      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden.",
+      "pick": "Computer von {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "pausiert",
+        "offline": "offline"
+      },
+      "saved": "{{name}} nutzt jetzt {{computer}}."
+    },
+    "about": "Über diesen Computer",
+    "how": "So funktionieren Computer",
+    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>."
   },
   "connect": {
     "title": "Diesen Computer verbinden?",
@@ -28396,16 +28415,16 @@
       "title": "Verbinde eine KI, damit dein Team denken kann",
       "text": "Nutze ein Abo, das du schon hast. An deinem Abo ändert sich nichts.",
       "others": "Anderes Abo",
-      "free": "Kostenlos starten",
-      "freeText": "Kostenlose Modelle von OpenCode",
-      "noPlan": "Ohne Abo",
-      "without": "Ohne KI antworten die Agenten nicht.",
-      "later": "Nicht jetzt",
       "subscription": "Vorhandenes Abo nutzen",
       "morePlans": "{{names}} und {{count}} weitere",
       "computer": "Für Abos und OpenCode brauchst du einen verbundenen Computer.",
       "keyNow": "Nach Nutzung zahlen, ohne einen Computer zu verbinden.",
-      "keyText": "Bezahle den Anbieter nach Verbrauch."
+      "keyText": "Bezahle den Anbieter nach Verbrauch.",
+      "free": "Kostenlos starten",
+      "freeText": "Kostenlose Modelle von OpenCode",
+      "noPlan": "Ohne Abo",
+      "without": "Ohne KI antworten die Agenten nicht.",
+      "later": "Nicht jetzt"
     }
   },
   "cliMcps": {
@@ -28813,9 +28832,6 @@
     "linksHint": "Beim Beobachten siehst du nur den Status. Um den Computer Agenten zuzuweisen, erlaube den Zugriff in diesem Workspace.",
     "linksBring": "Nur beobachten",
     "linksRemove": "Nicht mehr beobachten",
-    "linksFrom": "Aus {{workspace}}",
-    "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
-    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace.",
     "use": "Mit Agenten nutzen",
     "suggest": "Einen Computer aus deinem Konto nutzen",
     "more": "Alle Computer anzeigen ({{count}})",
@@ -28823,6 +28839,9 @@
     "connect": "{{name}} verbinden",
     "authorize": "Erlaube den Agenten in {{org}}, diesen Computer zu nutzen. Er bleibt mit {{source}} verbunden.",
     "open": "Öffne auf {{name}} die DougBot-App mit demselben Konto. Wähle {{org}} und erlaube die Nutzung dieses Computers.",
-    "here": "Ich bin an diesem Computer"
+    "here": "Ich bin an diesem Computer",
+    "linksFrom": "Aus {{workspace}}",
+    "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
+    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
   }
 }

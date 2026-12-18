@@ -11,6 +11,7 @@ export type SettingsSection =
   | "approvals"
   | "apps"
   | "general"
+  | "privacy"
   | "members"
   | "invites"
   | "roles"
@@ -44,6 +45,7 @@ export const SETTINGS_SECTION_IDS: readonly SettingsSection[] = [
   "apps",
   "support",
   "general",
+  "privacy",
   "media",
   "voice",
   "members",

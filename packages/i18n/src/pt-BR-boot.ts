@@ -1405,6 +1405,8 @@ export const ptBRBoot = {
       valueSee: "Ver",
       brand: "Marca",
       brandSub: "Cores, tom de voz e guia",
+      privacy: "Privacidade",
+      privacySub: "Para onde vão as chamadas de IA e o que o modelo de decisão lê",
       brandEmpty: "A marca ainda não foi dita. O Doug pergunta por ela na conversa de vocês.",
       brandTone: "Tom de voz",
       brandSite: "Site",
