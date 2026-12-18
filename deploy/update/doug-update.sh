@@ -7,7 +7,9 @@
 # daily update at the hour set in the app) and this script, run every minute by a systemd timer, picks it up. Once
 # an hour it also looks at the branch on GitHub and tells the app what is new there. One update: the new commit
 # built into a new image, a database backup, the server told to stop at a stopping point (ADR doug-0005: no agent's
-# turn cut in half), the container swapped, and the old image back if the new one doesn't come up healthy in 3 minutes.
+# turn cut in half), the container swapped, and the old image back if the new one doesn't come up healthy in 3 minutes, with the backup
+# restored first when the new one had migrated the database (a version refuses a database a newer one migrated;
+# docs/adr/doug-0077-self-host-updates.md).
 #
 #   sudo sh deploy/update/doug-update.sh install   # in the checkout, with .env: build, start, and the timer
 #   sudo sh deploy/update/doug-update.sh now       # update right away, whatever the app says
@@ -26,8 +28,15 @@ LOG="$DIR/update.log"
 HEALTH_WAIT=180        # seconds for the new container to become healthy
 STOP_WAIT=$((15 * 60)) # seconds for the agents to reach a stopping point
 LOOK_EVERY=3600        # seconds between looks at the branch on GitHub
-KEEP_BACKUPS=7
 UNIT=doug-update
+
+# A setting of this folder's .env, without its quotes; empty when it isn't there.
+setting() { sed -n "s/^$1=//p" "$DIR/.env" 2>/dev/null | tail -n1 | tr -d "\"'\r"; }
+# How many backups stay (at least the one just made), and whether one is restored when a version that migrated isn't
+# healthy: the same settings as the compose file's updater.
+KEEP_BACKUPS=$(setting AUTO_UPDATE_KEEP_DUMPS)
+case $KEEP_BACKUPS in '' | *[!0-9]* | 0*) KEEP_BACKUPS=7 ;; esac
+RESTORE=$(setting AUTO_UPDATE_RESTORE)
 
 say() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >>"$LOG"; }
 compose() { (cd "$DIR" && docker compose "$@"); }
@@ -65,6 +74,51 @@ commit_of() { # the DOUG_COMMIT an image carries
   docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null |
     sed -n 's/^DOUG_COMMIT=//p' | head -n1
 }
+# The database's own names (POSTGRES_USER, POSTGRES_DB), which an older install chose differently.
+in_db() { compose exec -T postgres sh -c "$1"; }
+# How many migrations the database has applied; empty when it can't be read.
+applied() {
+  in_db 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAqc "select count(*) from drizzle.__drizzle_migrations"' 2>/dev/null </dev/null |
+    tr -d '[:space:]'
+}
+
+# The whole database as the running version left it. Only a whole dump is kept, readable by its owner alone: it holds
+# every message.
+backup() {
+  DUMP=
+  # A database outside this compose file (DATABASE_URL in .env and no postgres service) is backed up where it runs.
+  services=$(compose config --services 2>/dev/null)
+  if [ -n "$services" ] && ! printf '%s\n' "$services" | grep -qx postgres; then
+    say "no postgres service here: updating without a backup, back the database up where it runs"
+    return 0
+  fi
+  mkdir -p "$DIR/backups"
+  DUMP="$DIR/backups/contbot-$(date -u +%Y%m%d-%H%M%S)-before-$(printf %.12s "${TO:-new}").dump"
+  if ! (umask 077 && in_db 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$DUMP.part" 2>>"$LOG" </dev/null) || [ ! -s "$DUMP.part" ]; then
+    rm -f "$DUMP.part"
+    return 1
+  fi
+  mv "$DUMP.part" "$DUMP"
+  ls -1t "$DIR"/backups/contbot-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+}
+
+# The backup restored into a database of its own, which then takes the app's database's name in one transaction: the
+# one the new version migrated stays beside it, renamed, with what was written since. A restore that fails leaves the
+# app's database as it was.
+restore() {
+  compose stop "$SERVICE" >>"$LOG" 2>&1
+  stamp=$(date -u +%Y%m%d%H%M%S)
+  # shellcheck disable=SC2016 # expanded in the postgres container, where the dump comes in on stdin
+  aside=$(in_db 'set -e; u=$POSTGRES_USER; db=$POSTGRES_DB; aside=${db}_rolled_back_'"$stamp"'
+    dropdb -U "$u" --if-exists "${db}_restoring"; createdb -U "$u" "${db}_restoring"
+    pg_restore -U "$u" -d "${db}_restoring" --exit-on-error
+    psql -U "$u" -d postgres -v ON_ERROR_STOP=1 -q -o /dev/null \
+      -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '\''$db'\'' and pid <> pg_backend_pid()" \
+      -c "alter database \"$db\" rename to \"$aside\"; alter database \"${db}_restoring\" rename to \"$db\""
+    printf %s "$aside"' <"$DUMP" 2>>"$LOG") || return 1
+  say "restored the database from $DUMP; the one ${TO:-the new version} migrated stays as $aside (dropdb it once nothing in it is missed)"
+}
+
 health() { docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$1" 2>/dev/null; }
 
 # A commit's first line as a JSON string's inside: backslashes, quotes and control characters out of the way.
@@ -132,14 +186,11 @@ update() {
     status failed "$FROM" "$TO"; return 1
   fi
 
-  mkdir -p "$DIR/backups"
-  DUMP="$DIR/backups/contbot-$(date -u +%Y%m%d-%H%M)-before-$(printf %.12s "$TO").dump"
-  # The database's own names (POSTGRES_USER, POSTGRES_DB), which an older install chose differently.
-  if ! compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$DUMP" 2>>"$LOG"; then
-    rm -f "$DUMP"; say "backup failed: not updating"; docker tag contbot-previous:latest "$IMAGE"
+  if ! backup; then
+    say "backup failed: not updating"; docker tag contbot-previous:latest "$IMAGE"
     status failed "$FROM" "$TO"; return 1
   fi
-  ls -1t "$DIR"/backups/contbot-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+  BEFORE=$(applied)
 
   # A stopping point: a server that knows it (its /api/health has `restart`) finishes each run's current step.
   if in_app "bun -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(t=>console.log(t))\"" 2>/dev/null | grep -q '"restart"'; then
@@ -169,6 +220,17 @@ update() {
 
   # Back to the image that worked: the tag points at it again, so `up` takes it without building.
   say "the new image didn't come up healthy in ${HEALTH_WAIT}s: back to ${FROM:-the previous one}"
+  # The server migrates as it boots: unless it added none, the old image would refuse this database.
+  if [ -n "$DUMP" ] && { [ -z "$BEFORE" ] || [ "$BEFORE" != "$(applied)" ]; }; then
+    if [ "$RESTORE" = off ] || ! restore; then
+      # The new version fits the database: unhealthy serves more than stopped.
+      compose start "$SERVICE" >>"$LOG" 2>&1
+      say "the database was migrated and $DUMP wasn't restored: staying on ${TO:-the new version}, which the old one can't follow. By hand: docker compose stop $SERVICE, restore $DUMP (SELF_HOSTING.md, Backups and restore), docker tag contbot-previous:latest $IMAGE, docker compose up -d $SERVICE"
+      sleep 20
+      F=$(folder) && status failed "$FROM" "$TO"
+      return 1
+    fi
+  fi
   docker tag contbot-previous:latest "$IMAGE"
   compose up -d "$SERVICE" >>"$LOG" 2>&1
   sleep 20

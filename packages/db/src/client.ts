@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
@@ -86,7 +87,71 @@ export async function migrateInSteps(db: unknown, folder: string, upTo?: number)
     await dialect.migrate(all.slice(0, end), alone(end - 1) ? outside : session, { migrationsFolder: folder });
   }
   // This fork's own columns and tables, outside Drizzle's journal so the project's migrations keep their numbers.
-  if (upTo === undefined) for (const statement of EXTRA_COLUMNS) await session.execute(sql.raw(statement));
+  if (upTo === undefined) await applyExtraSchema(db as Database, all.map((m) => m.hash).join());
+}
+
+/** An extra statement that puts stored rows right, not the schema: see `applyExtraSchema`. */
+const REPAIRS_ROWS = /^\s*(?:update|with)\b/i;
+/** How long a statement of the extra schema waits for its table's lock before letting the queue behind it through. */
+const EXTRA_LOCK_TIMEOUT_MS = 5_000;
+
+/**
+ * Applies `statements` (docs/adr/doug-0203-boot-schema-guard.md). Each one can run twice, and a boot used to run them
+ * all: hundreds of ALTERs, each asking for a lock that waits for every reader of its table while every new reader waits
+ * for it. Now the schema's statements run only when they, or the journal's migrations under them, changed since this
+ * database last took them (their hash in `drizzle.__extra_schema`). The ones that repair rows run at every boot: the
+ * version before keeps writing while this one migrates.
+ *
+ * A statement that can't have its lock in `lockTimeoutMs` gives way and asks again a moment later, for as long as it
+ * takes: giving up would fail the boot over a dump that is still running.
+ */
+export async function applyExtraSchema(
+  db: Database,
+  journal = "",
+  {
+    statements = EXTRA_COLUMNS,
+    lockTimeoutMs = EXTRA_LOCK_TIMEOUT_MS,
+  }: { statements?: readonly string[]; lockTimeoutMs?: number } = {},
+) {
+  const hash = createHash("sha256")
+    .update(JSON.stringify([journal, statements]))
+    .digest("hex");
+  await db.execute(sql`create schema if not exists drizzle`);
+  await db.execute(sql`create table if not exists drizzle.__extra_schema
+    (id int primary key default 1 check (id = 1), hash text not null, applied_at timestamptz not null default now())`);
+  const [applied] = rowsOf<{ hash: string }>(await db.execute(sql`select hash from drizzle.__extra_schema`));
+  if (applied?.hash === hash) {
+    for (const statement of statements) if (REPAIRS_ROWS.test(statement)) await db.execute(sql.raw(statement));
+    return;
+  }
+  // Nothing recorded while they run: after a failure halfway, this version and the one before both start over.
+  await db.execute(sql`delete from drizzle.__extra_schema`);
+  for (const statement of statements) {
+    for (let tries = 1; ; tries++) {
+      try {
+        // A transaction each, so the timeout ends with it and no lock is held while the next table's is waited for.
+        await db.transaction(async (tx) => {
+          await tx.execute(sql.raw(`set local lock_timeout = ${Math.round(lockTimeoutMs)}`));
+          await tx.execute(sql.raw(statement));
+        });
+        break;
+      } catch (error) {
+        if (!lockNotAvailable(error)) throw error;
+        if (tries % 10 === 1)
+          console.warn(
+            `migrations: waiting for another session's lock (a dump, a long query) to run: ${statement.trim().slice(0, 120)}`,
+          );
+        await Bun.sleep(Math.min(250 * tries, lockTimeoutMs));
+      }
+    }
+  }
+  await db.execute(sql`insert into drizzle.__extra_schema (hash) values (${hash})`);
+}
+
+/** Postgres's `lock_not_available`, also inside Drizzle's own error. */
+function lockNotAvailable(error: unknown): boolean {
+  for (let e = error; e instanceof Error; e = e.cause) if ((e as { code?: unknown }).code === "55P03") return true;
+  return false;
 }
 
 /**
@@ -2307,6 +2372,17 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "team_incidents_org_run_idx" ON "team_incidents" ("org_id", "run_id")`,
   // Daily/monthly usage caps in USD or tokens per workspace and per agent (docs/adr/doug-0134-usage-caps.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "usage_caps" jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  // What the model calls in flight may still use of those caps (docs/adr/doug-0134-usage-caps.md, addendum 2026-12-18).
+  `CREATE TABLE IF NOT EXISTS "usage_cap_holds" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE cascade,
+    "agent_id" uuid,
+    "nano_usd" bigint NOT NULL,
+    "tokens" bigint NOT NULL,
+    "expires_at" timestamp with time zone NOT NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS "usage_cap_holds_org_id_expires_at_index" ON "usage_cap_holds" USING btree ("org_id", "expires_at")`,
   // Workspace guardrails and governance: the kill switch, domain and recipient policies, mandatory approvals and DLP
   // (docs/adr/doug-0136-guardrails-and-governance.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "guardrails" jsonb NOT NULL DEFAULT '{}'::jsonb`,
@@ -2798,6 +2874,145 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "phone_calls_relay_active_index" ON "phone_calls" ("created_at") WHERE "relay_event_seq" IS NOT NULL AND "ended_at" IS NULL`,
   `CREATE INDEX IF NOT EXISTS "person_phones_verify_relay_index" ON "person_phones" ("user_id") WHERE "verify_relay_id" IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_created_index" ON "agent_runs" ("org_id", "channel_id", "created_at")`,
+  // Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): private home widgets, versions, state, installs, requests.
+  `CREATE TABLE IF NOT EXISTS "home_widgets" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "owner_user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "agent_id" uuid,
+    "title" text NOT NULL,
+    "prompt" text NOT NULL DEFAULT '',
+    "spec" jsonb NOT NULL,
+    "spec_rev" integer NOT NULL DEFAULT 1,
+    "manifest" jsonb NOT NULL DEFAULT '{"uses":[],"ai":false,"actions":[]}'::jsonb,
+    "data" jsonb NOT NULL DEFAULT '{}'::jsonb,
+    "summary" text NOT NULL DEFAULT '',
+    "sources" text[] NOT NULL DEFAULT '{}'::text[],
+    "status" text NOT NULL DEFAULT 'ok',
+    "failure_code" text,
+    "failure_detail" text,
+    "schedule" text NOT NULL DEFAULT 'manual',
+    "alert_enabled" boolean NOT NULL DEFAULT false,
+    "alert_condition" text NOT NULL DEFAULT '',
+    "alert_user_id" text,
+    "permission" text NOT NULL DEFAULT 'none',
+    "permission_rev" integer NOT NULL DEFAULT 0,
+    "permission_hash" text,
+    "permission_at" timestamp with time zone,
+    "pending_spec" jsonb,
+    "pending_manifest" jsonb,
+    "pending_prompt" text,
+    "pending_note" text,
+    "example" boolean NOT NULL DEFAULT false,
+    "created_by_user_id" text REFERENCES "users"("id") ON DELETE SET NULL,
+    "created_by_run_id" uuid,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "updated_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS "home_widgets_org_owner_idx" ON "home_widgets" ("org_id", "owner_user_id", "created_at")`,
+  `CREATE INDEX IF NOT EXISTS "home_widgets_org_updated_idx" ON "home_widgets" ("org_id", "updated_at")`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_versions" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "rev" integer NOT NULL,
+    "spec" jsonb NOT NULL,
+    "prompt" text NOT NULL DEFAULT '',
+    "manifest" jsonb NOT NULL DEFAULT '{"uses":[],"ai":false,"actions":[]}'::jsonb,
+    "note" text NOT NULL DEFAULT '',
+    "created_by_user_id" text,
+    "created_by_run_id" uuid,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    PRIMARY KEY ("org_id", "widget_id", "rev")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_versions_widget_idx" ON "home_widget_versions" ("widget_id", "rev")`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_updates" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "status" text NOT NULL DEFAULT 'ok',
+    "summary" text NOT NULL DEFAULT '',
+    "data" jsonb NOT NULL DEFAULT '{}'::jsonb,
+    "alert" jsonb,
+    "failure_code" text,
+    "cost_nano_usd" bigint NOT NULL DEFAULT 0,
+    "tokens" integer NOT NULL DEFAULT 0,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_updates_widget_idx" ON "home_widget_updates" ("widget_id", "created_at")`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_state" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid PRIMARY KEY NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "values" jsonb NOT NULL DEFAULT '{}'::jsonb,
+    "state_rev" bigint NOT NULL DEFAULT 0,
+    "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "updated_by_install_id" uuid
+  )`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_state_ops" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "actor_key" text NOT NULL,
+    "op_id" text NOT NULL,
+    "ops" jsonb NOT NULL DEFAULT '[]'::jsonb,
+    "received_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "home_widget_state_ops_unique" ON "home_widget_state_ops" ("org_id", "widget_id", "actor_key", "op_id")`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_state_ops_widget_idx" ON "home_widget_state_ops" ("org_id", "widget_id", "received_at")`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_installs" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "device_id" text NOT NULL,
+    "platform" text NOT NULL DEFAULT 'web',
+    "app_version" text,
+    "os_version" text,
+    "size_pref" text,
+    "theme_pref" text,
+    "token_hash" text NOT NULL,
+    "token_hint" text NOT NULL DEFAULT '',
+    "permission_rev" integer NOT NULL DEFAULT 0,
+    "last_seen_at" timestamp with time zone,
+    "last_snapshot_at" timestamp with time zone,
+    "removed_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "paused_at" timestamp with time zone,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "home_widget_installs_token_hash" ON "home_widget_installs" ("token_hash")`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_installs_org_token_idx" ON "home_widget_installs" ("org_id", "token_hash")`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_installs_widget_idx" ON "home_widget_installs" ("org_id", "widget_id")`,
+  `ALTER TABLE "home_widget_installs" ADD COLUMN IF NOT EXISTS "paused_at" timestamp with time zone`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_requests" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "install_id" uuid REFERENCES "home_widget_installs"("id") ON DELETE SET NULL,
+    "user_id" text,
+    "kind" text NOT NULL DEFAULT 'ask',
+    "action_key" text,
+    "question_hash" text,
+    "request_hash" text,
+    "status" text NOT NULL DEFAULT 'done',
+    "answer" text,
+    "answer_expires_at" timestamp with time zone,
+    "cost_nano_usd" bigint NOT NULL DEFAULT 0,
+    "tokens" integer NOT NULL DEFAULT 0,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS "home_widget_requests_widget_idx" ON "home_widget_requests" ("org_id", "widget_id", "kind", "created_at")`,
+  `CREATE TABLE IF NOT EXISTS "home_widget_routines" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "widget_id" uuid PRIMARY KEY NOT NULL REFERENCES "home_widgets"("id") ON DELETE CASCADE,
+    "schedule" text NOT NULL DEFAULT 'hour',
+    "next_run_at" timestamp with time zone,
+    "paused_reason" text,
+    "last_run_at" timestamp with time zone,
+    "last_status" text,
+    "last_failure_code" text,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    "updated_at" timestamp with time zone NOT NULL DEFAULT now()
+  )`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

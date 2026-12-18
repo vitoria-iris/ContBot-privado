@@ -529,6 +529,10 @@ export function accountRoutes(deps: AppDeps) {
               description:
                 "Installable Mini-Apps are turned on for this server (`LOCAL_APPS`, docs/adr/doug-0133-mini-apps.md): the apps show Mini-apps and Save as app. Off by default.",
             }),
+            homeWidgets: z.boolean().openapi({
+              description:
+                "Douggy Widgets are turned on for this server (`HOME_WIDGETS`, docs/adr/doug-0191-douggy-widgets.md): the apps show Widgets and its routes answer. Off by default.",
+            }),
             billingUrl: z.string().nullable().openapi({
               description:
                 "The billing service (BILLING_URL, ADR 0079): owners and admins open a workspace's plan and billing there through `POST …/billing-link`. Null: no billing.",
@@ -603,6 +607,7 @@ export function accountRoutes(deps: AppDeps) {
           wallet: (deps.adapters.zimMedia?.known?.() ?? true) ? (deps.adapters.zimMedia?.mode ?? null) : null,
           walletUnreached: deps.adapters.zimMedia?.known?.() === false,
           localApps: config.LOCAL_APPS,
+          homeWidgets: config.HOME_WIDGETS,
           cloud: isAgentesCloud(config.PUBLIC_URL),
           sourceDownload: deps.sourceDownload ?? null,
           landingPage: landingPageOn(config),

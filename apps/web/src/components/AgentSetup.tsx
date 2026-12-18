@@ -21,6 +21,7 @@ import {
   asksAt,
   type Level,
   type LevelState,
+  leavesGmailOut,
   levelOf,
   resourcesOf,
 } from "@dougbot/client/lib/access-levels";
@@ -794,7 +795,14 @@ function AppsDialog({
                   key={r.id}
                   icon={<ResourceIcon resource={r} items={items} name={name} />}
                   name={name}
-                  {...(personal ? { hint: t("connectors.personal.worksWhenAsked") } : {})}
+                  {...(personal || leavesGmailOut(r)
+                    ? {
+                        hint: [
+                          ...(personal ? [t("connectors.personal.worksWhenAsked")] : []),
+                          ...(leavesGmailOut(r) ? [t("connectors.googleGmailAccess.hint")] : []),
+                        ].join(" "),
+                      }
+                    : {})}
                   asks={asksAt(r, level(r)).map((x) => toolLabel(t, r, x))}
                   levels={r.levels}
                   value={level(r)}

@@ -42,7 +42,7 @@ import {
 import { conductPolicy, FOLLOW_THROUGH } from "./conduct-policy";
 import { consultationOrigin, flushReadyHandOffsForPersonTurn, type HandOff, handOffsFrom } from "./consultations";
 import type { SkillLearningMode } from "./context/memory-review";
-import { type PromptSkillEntry, skillsPromptBlock } from "./context/skill-rules";
+import { OTHER_SKILLS_RULE, type PromptSkillEntry, skillsPromptBlock } from "./context/skill-rules";
 import { teamMemoryForPrompt } from "./context/tools";
 import { inSessionSql, sessionWindowAt } from "./conversation-sessions";
 import { widgetRunContext } from "./dashboards/refresh-context";
@@ -442,6 +442,12 @@ export interface ContextBlock extends SystemBlock {
    * conversation of the agent and the cached prefix is shared. The model brain reads it where it is.
    */
   conversation?: boolean;
+  /**
+   * The model brain's own layout of this block (docs/adr/0050-stable-prompt-prefix.md): `system` stays in its system ("" leaves the block out), and
+   * `notes`, what the trigger's words matched in it, is read with the turn's notes after the trigger (`turnNotes`), so
+   * the cached prefix doesn't move with every request. Computer brains read `text`, as before.
+   */
+  apiSplit?: { system: string; notes: string };
 }
 
 export const isConversationBlock = (block: SystemBlock) => (block as ContextBlock).conversation === true;
@@ -571,10 +577,16 @@ export function turnNotes(
 ): { system: SystemBlock[]; notes?: { at: number; text: string }; messages?: ModelMessage[] } {
   const system = blocks as readonly ContextBlock[];
   const notes = system.filter(isComputerTurnBlock);
-  if (at === undefined || notes.length === 0) return { system: [...system] };
+  const split = system.filter((b) => b.apiSplit && !isComputerTurnBlock(b));
+  if (at === undefined || notes.length + split.length === 0) return { system: [...system] };
   const level = (text: string) => text.replace(/^# /, "## ");
   const fixed = notes.filter((b) => !b.found);
-  const ordered = [...fixed.filter((b) => b.now), ...fixed.filter((b) => !b.now), ...notes.filter((b) => b.found)];
+  const ordered = [
+    ...fixed.filter((b) => b.now),
+    ...fixed.filter((b) => !b.now),
+    ...notes.filter((b) => b.found),
+    ...split.flatMap((b) => (b.apiSplit?.notes ? [{ text: b.apiSplit.notes }] : [])),
+  ];
   const current = unmarkCurrent(messages[at]);
   const baseSections = [
     "# This turn",
@@ -586,7 +598,13 @@ export function turnNotes(
   const contextChars = baseSections.reduce((n, s) => n + s.length, 0) + messagesTextChars(messages);
   const repeated = requestText ? repeatedRequestBlock(requestText, contextChars, messages.length) : null;
   return {
-    system: system.map((b) => (isComputerTurnBlock(b) ? { ...b, after: true } : b)),
+    system: system.map((b) =>
+      isComputerTurnBlock(b)
+        ? { ...b, after: true }
+        : b.apiSplit
+          ? { ...b, text: b.apiSplit.system, ...(b.apiSplit.system ? {} : { after: true }) }
+          : b,
+    ),
     notes: {
       at,
       text: [...baseSections, ...(repeated ? [repeated] : [])].join("\n\n"),
@@ -724,6 +742,19 @@ export interface RunContext {
  * it, and `load_skill` returns the whole skill (ADR 0137 addendum 2026-11-16).
  */
 export const SKILL_BLURB_MAX = 200;
+
+/**
+ * The model brain's note on the skills this request's words matched, read after the trigger: the same lines and
+ * rule as `# Available skills`, under a heading of its own.
+ */
+export function matchedSkillsNote(skills: readonly PromptSkillEntry[], blurb: (description: string) => string): string {
+  if (skills.length === 0) return "";
+  return [
+    "# Skills for this request",
+    ...skills.map((s) => `- ${s.name}: ${blurb(s.description)}`),
+    OTHER_SKILLS_RULE,
+  ].join("\n");
+}
 
 /** A skill's description cut at a word near `SKILL_BLURB_MAX`, on one line. */
 export function skillBlurb(description: string): string {
@@ -1388,6 +1419,13 @@ export async function buildRunContext(
     options.toolsAvailable && !options.routine && !run.background
       ? await whatsappDirectionLine(db, run.orgId, agent.id).catch(() => null)
       : null;
+  // The agent's own skills and the built-in knowledge its workspace's trade calls for (the same on every request), and
+  // what this request's words added to them.
+  const ownSkills: PromptSkillEntry[] = options.defaultKnowledge
+    ? withMatchingDefaultKnowledge(options.skills ?? [], "", [org.context, agent.role].filter(Boolean).join("\n"))
+    : promptSkills;
+  const ownNames = new Set(ownSkills.map((s) => s.name));
+  const matchedSkills = promptSkills.filter((s) => !ownNames.has(s.name));
   // Most stable first, so prompt-cache prefixes are shared: the rules are the same for every agent with the same
   // tools, the organization's block for every agent of the organization (a breakpoint after it, token-trim B5),
   // the agent's block per agent.
@@ -1480,6 +1518,16 @@ export async function buildRunContext(
       ? [
           {
             text: skillsPromptBlock(promptSkills, skillBlurb),
+            // What the request's words matched (built-in knowledge) changes per trigger: the model brain reads it after
+            // the trigger, its own skills staying in the cached system.
+            ...(matchedSkills.length > 0
+              ? {
+                  apiSplit: {
+                    system: skillsPromptBlock(ownSkills, skillBlurb),
+                    notes: matchedSkillsNote(matchedSkills, skillBlurb),
+                  },
+                }
+              : {}),
           },
         ]
       : []),
@@ -1688,8 +1736,10 @@ export async function buildRunContext(
       : []),
   ];
   // Breakpoints: after the organization's block (shared by its agents), and after the last block that changes only
-  // with settings (the agent's, what it can do, its team, its skills); what follows changes from run to run.
-  const settled = system[2 + [capabilities, team, promptSkills.length].filter(Boolean).length];
+  // with settings (the agent's, what it can do, its team, its own skills); what follows changes from run to run. The
+  // skills the request matched are read after the trigger by the model brain (`apiSplit`): without skills of its own
+  // its skills block isn't in its system, and the breakpoint stays on the block before.
+  const settled = system[2 + [capabilities, team, ownSkills.length].filter(Boolean).length];
   if (settled) settled.cache = true;
   const systemChars = system.reduce((n, b) => n + b.text.length, 0);
 
@@ -2000,7 +2050,7 @@ async function routineContext(
       : "Nothing of this routine is open on Início now.",
     `When it speaks: ${
       speaks
-        ? `${brief.report === "always" ? "every run" : "this run"}. Call hand_off once, even when nothing changed, with \`message\` (when nothing changed, say so in a line) and the \`alerts\` as they are now. If you end without it, your final record is handed to you in ${place} instead, to tell the people from.`
+        ? `${brief.report === "always" ? "every run" : "this run"}. Call hand_off once, even when nothing changed, with \`message\` (when nothing changed, say so in a line and set nothing_new in the report, with its headline, so nobody is notified) and the \`alerts\` as they are now. If you end without it, your final record is handed to you in ${place} instead, to tell the people from.`
         : "only when what needs a person changed: call hand_off once with the new `alerts` list. When its instructions ask for a message every time (a greeting, a digest, a reminder), give `message` too. Otherwise just finish: nothing is posted and what is open stays open. What is open already, or what you reported before (your last record), is not news."
     }`,
     `What hand_off's message posts: as-is, as your own message in ${place}. Write the message itself, to the people, in their language: what its instructions ask them to be told (the greeting, the digest, the reminder, or what you found, why it matters and what you recommend or already did). Never talk about this routine or its runs (that it ran, that it is the first run, that there is nothing earlier to compare with) and never bring in matters from other conversations its instructions don't ask for. Set wake_me only when what you found needs you to act or decide in ${place} (its instructions say so, or there is work you can only do there): then your message is a note to yourself there, and you tell the people when you wake.`,

@@ -430,7 +430,8 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "look.material",
-      "runUsage.columns.total"
+      "runUsage.columns.total",
+      "widgets.tab"
     ],
     "es": [
       "photo.studio.styles.animated",
@@ -815,7 +816,8 @@
       "look.material",
       "runUsage.columns.total",
       "lab.qg.color",
-      "look.mascot.color"
+      "look.mascot.color",
+      "widgets.tab"
     ],
     "fr": [
       "aiAccounts.agentList.open",
@@ -1476,7 +1478,8 @@
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.columns.total",
-      "runUsage.steps.images"
+      "runUsage.steps.images",
+      "widgets.tab"
     ],
     "de": [
       "photo.studio.styles.animated",
@@ -2098,7 +2101,8 @@
       "runUsage.group.agent",
       "lab.qg.name",
       "look.mascot.form",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "widgets.tab"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -3426,7 +3430,8 @@
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.agents",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "widgets.tab"
     ],
     "ja": [
       "photo.studio.styles.animated",

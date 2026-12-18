@@ -19,6 +19,7 @@ import {
 } from "../connectors/connections";
 import { COMPOSIO_ANY_ACTION, COMPOSIO_EXECUTOR, customScope, isCustom } from "../connectors/custom";
 import { connectOverHttp, type McpConnect, type McpSession } from "../connectors/mcp";
+import { oauthCovers } from "../connectors/native/oauth-scopes";
 import { NATIVE_SERVICES } from "../connectors/native/services";
 import { type NativeCall, NativeError } from "../connectors/native/types";
 import type { ResolveHost } from "../net-guard";
@@ -171,13 +172,7 @@ function matchConnection(connections: ConnectorConnection[], ref: string): Conne
   );
 }
 
-function hasRequiredOAuthScope(connection: ConnectorConnection, required?: readonly string[]): boolean {
-  if (!required || required.length === 0 || connection.oauthScopes === null) return true;
-  const granted = new Set(connection.oauthScopes.split(/[\s,]+/).filter(Boolean));
-  return required.some((s) => granted.has(s));
-}
-
-async function classifyToolForRpc(
+export async function classifyToolForRpc(
   db: Database,
   connection: ConnectorConnection,
   toolName: string,
@@ -473,7 +468,7 @@ export async function runLocalAppRpc(
       const nativeTool = def?.native ? NATIVE_SERVICES[connection.connector]?.tools[toolName] : undefined;
 
       if (nativeTool) {
-        if (!hasRequiredOAuthScope(connection, nativeTool.requiredOAuthScopes)) {
+        if (!oauthCovers(connection, nativeTool.requiredOAuthScopes)) {
           result = err("forbidden", `${connection.label} is missing the required permission scope for ${toolName}`);
         } else {
           try {
