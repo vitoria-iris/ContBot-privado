@@ -1,19 +1,35 @@
-import { and, type Executor, eq, gt, rowsOf, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, gt, isNull, rowsOf, schema, sql } from "@dougbot/db";
 import { UUID } from "./authority";
 import { cutText } from "./format";
 
-const { agentQuestions, browserHandoffs, channels, messages, secretRequests } = schema;
+const { agentQuestions, approvals, browserHandoffs, channels, messages, secretRequests } = schema;
 
-/** A request for a person an agent made and nobody answered yet: help on one of its screens, a secret, a question. */
-export interface OpenRequest {
+/** What `openRequestsOf` lists and `withdraw_request` takes back. */
+export type AskedKind = "browser" | "desktop" | "secret" | "question";
+/** Those and the agent's approval cards, read only for "# Your open requests". */
+export type OpenRequestKind = AskedKind | "approval";
+
+/**
+ * A request for a person an agent made and nobody answered yet: help on one of its screens, a secret, a question, or
+ * (only in `openRequestsWithApprovalsOf`) an approval card.
+ */
+export interface OpenRequest<K extends OpenRequestKind = AskedKind> {
   id: string;
-  kind: "browser" | "desktop" | "secret" | "question";
+  kind: K;
   /** What it asked, in its words. */
   what: string;
   runId: string | null;
   channelName: string;
   channelKind: string;
   createdAt: Date;
+  /** Where it was asked: this conversation, but for approvals, which may come from any; null when masked. */
+  channelId: string | null;
+  /**
+   * An approval from another conversation that is a DM or a channel not open to the whole workspace (private or
+   * isolated): its title and channel came back empty from the database, and the line says only "in a private
+   * conversation". Always false for the rest, asked here.
+   */
+  privateChannel: boolean;
 }
 
 /**
@@ -23,12 +39,18 @@ export interface OpenRequest {
  */
 function openRequestQueries(db: Executor, orgId: string, agentId: string, channelId: string) {
   const now = new Date();
-  const place = { channelName: channels.name, channelKind: channels.kind };
+  const place = {
+    channelName: channels.name,
+    channelKind: sql<string>`${channels.kind}::text`.as("channel_kind"),
+    channelId: sql<string | null>`${channels.id}`.as("channel_id"),
+    // Asked in this conversation: never masked, the people here see it.
+    privateChannel: sql<boolean>`false`.as("private_channel"),
+  };
   return {
     handoffs: db
       .select({
         id: browserHandoffs.id,
-        kind: sql<OpenRequest["kind"]>`${browserHandoffs.screen}::text`.as("kind"),
+        kind: sql<OpenRequestKind>`${browserHandoffs.screen}::text`.as("kind"),
         what: sql<string>`${browserHandoffs.instructions}`.as("what"),
         runId: sql<string | null>`${browserHandoffs.runId}`.as("run_id"),
         createdAt: browserHandoffs.createdAt,
@@ -50,7 +72,7 @@ function openRequestQueries(db: Executor, orgId: string, agentId: string, channe
     secrets: db
       .select({
         id: secretRequests.id,
-        kind: sql<OpenRequest["kind"]>`'secret'`.as("kind"),
+        kind: sql<OpenRequestKind>`'secret'`.as("kind"),
         what: sql<string>`${secretRequests.name} || ': ' || ${secretRequests.purpose}`.as("what"),
         runId: sql<string | null>`${secretRequests.runId}`.as("run_id"),
         createdAt: secretRequests.createdAt,
@@ -70,7 +92,7 @@ function openRequestQueries(db: Executor, orgId: string, agentId: string, channe
     questions: db
       .select({
         id: agentQuestions.id,
-        kind: sql<OpenRequest["kind"]>`'question'`.as("kind"),
+        kind: sql<OpenRequestKind>`'question'`.as("kind"),
         what: sql<string>`${agentQuestions.text}`.as("what"),
         runId: sql<string | null>`${agentQuestions.runId}`.as("run_id"),
         createdAt: agentQuestions.createdAt,
@@ -90,6 +112,50 @@ function openRequestQueries(db: Executor, orgId: string, agentId: string, channe
   };
 }
 
+/** How many of its approval cards the agent reads, newest first. */
+export const OPEN_APPROVALS_LIMIT = 8;
+
+/**
+ * The agent's own approval cards still waiting on a decision, from any conversation of the workspace: pending and not
+ * expired (decided, canceled and expired ones have another status or a past `expires_at`), the newest
+ * `OPEN_APPROVALS_LIMIT`. The agent reads them so it doesn't ask again for an action already waiting on a person; it
+ * can't withdraw them (`withdraw_request` reads `openRequestsOf`, which leaves them out), and nothing about deciding
+ * them changes.
+ */
+function openApprovalsQuery(db: Executor, orgId: string, agentId: string, channelId: string) {
+  // A DM, a private channel or an isolated one, other than this conversation: the people here may not see it, so
+  // neither its name nor the card's title leaves the database; the agent reads only that one waits there.
+  const masked = sql`(${channels.id} <> ${channelId} and (${channels.kind} = 'dm' or ${channels.visibility} <> 'public' or ${channels.isolated}))`;
+  const ranked = db
+    .select({
+      id: approvals.id,
+      kind: sql<OpenRequestKind>`'approval'`.as("kind"),
+      what: sql<string>`case when ${masked} then '' else ${approvals.title} end`.as("what"),
+      runId: sql<string | null>`${approvals.runId}`.as("run_id"),
+      // Named apart: a derived table needs unique column names (`approvals.id` and `channels.id`, its `kind` and ours).
+      createdAt: sql<Date>`${approvals.createdAt}`.mapWith(approvals.createdAt).as("created_at"),
+      channelName: sql<string>`case when ${masked} then '' else ${channels.name} end`.as("channel_name"),
+      channelKind: sql<string>`case when ${masked} then 'private' else ${channels.kind}::text end`.as("channel_kind"),
+      channelId: sql<string | null>`case when ${masked} then null else ${channels.id} end`.as("channel_id"),
+      privateChannel: sql<boolean>`${masked}`.as("private_channel"),
+    })
+    .from(approvals)
+    .innerJoin(channels, and(eq(channels.orgId, approvals.orgId), eq(channels.id, approvals.channelId)))
+    .where(
+      and(
+        eq(approvals.orgId, orgId),
+        eq(approvals.agentId, agentId),
+        eq(approvals.status, "pending"),
+        gt(approvals.expiresAt, new Date()),
+        isNull(channels.deletedAt),
+      ),
+    )
+    .orderBy(desc(approvals.createdAt), desc(approvals.id))
+    .limit(OPEN_APPROVALS_LIMIT)
+    .as("open_approvals");
+  return db.select().from(ranked);
+}
+
 /** Whether the agent has any open request in this conversation: one query, asked on every tool listing. */
 export async function hasOpenRequest(db: Executor, orgId: string, agentId: string, channelId: string) {
   const q = openRequestQueries(db, orgId, agentId, channelId);
@@ -106,22 +172,52 @@ export async function openRequestsOf(
   agentId: string,
   channelId: string,
 ): Promise<OpenRequest[]> {
-  // One statement: it is read before the model call on every turn with tools (packages/engine/test/budget-queries).
+  // One statement: `withdraw_request` and the parked asks read it (packages/engine/test/budget-queries).
   const q = openRequestQueries(db, orgId, agentId, channelId);
-  const rows = await q.handoffs.unionAll(q.secrets).unionAll(q.questions);
+  // Never an approval: those come only through `openRequestsWithApprovalsOf`.
+  const rows = (await q.handoffs.unionAll(q.secrets).unionAll(q.questions)) as OpenRequest[];
   return rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 }
 
-const KIND_TEXT: Record<OpenRequest["kind"], string> = {
+/**
+ * The open requests in this conversation (`openRequestsOf`, oldest first), then the agent's approval cards from the
+ * whole workspace (`openApprovalsQuery`, newest first): what "# Your open requests" reads. One statement, like
+ * `openRequestsOf`: it is read before the model call on every turn with tools.
+ */
+export async function openRequestsWithApprovalsOf(
+  db: Executor,
+  orgId: string,
+  agentId: string,
+  channelId: string,
+): Promise<OpenRequest<OpenRequestKind>[]> {
+  const q = openRequestQueries(db, orgId, agentId, channelId);
+  const rows: OpenRequest<OpenRequestKind>[] = await q.handoffs
+    .unionAll(q.secrets)
+    .unionAll(q.questions)
+    .unionAll(openApprovalsQuery(db, orgId, agentId, channelId));
+  const oldestFirst = (a: { createdAt: Date }, b: { createdAt: Date }) => a.createdAt.getTime() - b.createdAt.getTime();
+  const asked = rows.filter((r) => r.kind !== "approval").sort(oldestFirst);
+  const cards = rows.filter((r) => r.kind === "approval").sort((a, b) => oldestFirst(b, a));
+  return [...asked, ...cards];
+}
+
+const KIND_TEXT: Record<OpenRequestKind, string> = {
   browser: "help in your browser",
   desktop: "help on your desktop",
   secret: "a secret",
   question: "a question",
+  approval: "an approval card",
 };
 
-/** One request as the agent reads it: id, what, where. */
-export const openRequestLine = (r: OpenRequest) =>
-  `- ${r.id}: ${KIND_TEXT[r.kind]}, "${cutText(r.what, 200)}", ${r.channelKind === "dm" ? "in a DM" : `in #${r.channelName}`}`;
+/** One request as the agent reads it: id, what, where; a masked approval only that it waits in a private conversation. */
+export const openRequestLine = (r: OpenRequest<OpenRequestKind>) =>
+  r.privateChannel
+    ? `- ${r.id}: ${KIND_TEXT[r.kind]}, in a private conversation`
+    : `- ${r.id}: ${KIND_TEXT[r.kind]}, "${cutText(r.what, 200)}", ${r.channelKind === "dm" ? "in a DM" : `in #${r.channelName}`}`;
+
+/** What the agent reads of its approval cards: people decide them, `withdraw_request` never takes one back. */
+export const APPROVALS_RULE =
+  "People decide these cards, and you can't withdraw them: don't ask again for an action already waiting on one, and don't repeat what a card in another conversation asks.";
 
 export const WITHDRAW_REQUEST_TOOL = "withdraw_request";
 
@@ -129,13 +225,22 @@ export const WITHDRAW_RULE =
   "When the person picks another way, the need goes away, or you got what you needed another way, withdraw the request at once with `withdraw_request`: people stop waiting on it.";
 
 /** "# Your open requests", read every turn; null with none. */
-export function openRequestsBlock(rows: OpenRequest[]): string | null {
+export function openRequestsBlock(rows: OpenRequest<OpenRequestKind>[]): string | null {
   if (rows.length === 0) return null;
+  const asked = rows.filter((r) => r.kind !== "approval");
+  const cards = rows.filter((r) => r.kind === "approval");
   return [
     "# Your open requests",
-    "What you asked people for and nobody answered yet:",
-    ...rows.map(openRequestLine),
-    WITHDRAW_RULE,
+    ...(asked.length > 0
+      ? ["What you asked people for and nobody answered yet:", ...asked.map(openRequestLine), WITHDRAW_RULE]
+      : []),
+    ...(cards.length > 0
+      ? [
+          `Your approval cards still waiting on a decision, from any conversation (the newest ${OPEN_APPROVALS_LIMIT}, newest first):`,
+          ...cards.map(openRequestLine),
+          APPROVALS_RULE,
+        ]
+      : []),
   ].join("\n");
 }
 
