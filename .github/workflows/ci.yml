@@ -611,7 +611,9 @@ jobs:
           docker compose run -d --name s3 --entrypoint sh backup -c \
             'mkdir -p /tmp/s3/backups && exec rclone serve s3 --auth-key ci-key,ci-secret --addr :8080 /tmp/s3'
           docker compose run --rm backup now
-          name=$(docker compose run --rm -T backup list | awk '{print $NF}')
+          # A backup also lists the files archive and separate WhatsApp databases.
+          name=$(docker compose run --rm -T backup list | awk '$NF ~ /^agentes-[0-9]+-[0-9]+\.dump$/ {print $NF}')
+          test -n "$name"
           docker compose run --rm -T backup fetch "$name" > ci.dump
           docker compose exec -T postgres createdb -U dougbot restored
           docker compose exec -T postgres pg_restore -U dougbot -d restored --exit-on-error < ci.dump
