@@ -3,6 +3,7 @@ import { MachineRequestError } from "@dougbot/engine";
 import type { ModuleContext } from "@dougbot/modules";
 import { createApp } from "../src/app";
 import { workerHealth } from "../src/routes/health";
+import { idlePace } from "../src/workers";
 import { createTestServer } from "./harness";
 
 test("health reports database state", async () => {
@@ -162,4 +163,23 @@ test("the API explorer is served off production only; the OpenAPI document stays
   expect((await prod.app.request("/api/reference")).status).toBe(404);
   expect((await prod.app.request("/api/openapi.json")).status).toBe(200);
   await prod.close();
+});
+
+test("idlePace: a look that finds nothing waits twice as long each time, up to its limit, and is quick again after", () => {
+  const pace = idlePace(2_000, 8_000);
+  let now = 0;
+  const waits: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    pace.looked(true, now);
+    const from = now;
+    while (!pace.due(now)) now += 2_000;
+    waits.push(now - from);
+  }
+  expect(waits).toEqual([4_000, 8_000, 8_000, 8_000]);
+  pace.looked(false, now);
+  expect(pace.due(now)).toBe(true);
+  // A job with no slower pace of its own never skips a turn.
+  const steady = idlePace(1_000, 1_000);
+  steady.looked(true, 0);
+  expect(steady.due(0)).toBe(true);
 });
