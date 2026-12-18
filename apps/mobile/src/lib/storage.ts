@@ -120,6 +120,10 @@ export const STORED = {
   talk: "talk",
   /** The agents the system's pickers offer, per workspace opened on this phone (JSON list; features/shortcuts). */
   talkAgents: "talk-agents",
+  /** Local app lock settings: enabled, biometrics, auto-lock timeout and app-switcher privacy (JSON; features/app-lock). */
+  appLock: "app-lock",
+  /** Salted PBKDF2 hash and lockout state for the optional in-app PIN (JSON; features/app-lock). */
+  appLockPin: "app-lock-pin",
 } as const;
 
 /** Per-device preferences kept even after signing out of an account. */

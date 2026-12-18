@@ -5594,26 +5594,64 @@
     ]
   },
   "mobile-base": {
-    "pt-BR": ["push.ask.minutes", "auth.where.cloud"],
-    "es": ["push.ask.minutes", "auth.where.cloud"],
-    "fr": ["a11y.agent", "a11y.agentPlain", "push.ask.minutes", "auth.where.cloud"],
-    "de": ["a11y.agentPlain", "auth.connect.on", "auth.server.line", "auth.where.cloud"],
-    "it": ["auth.connect.on", "auth.server.line", "push.ask.minutes", "auth.where.cloud"],
+    "pt-BR": ["push.ask.minutes", "auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"],
+    "es": ["push.ask.minutes", "auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"],
+    "fr": [
+      "a11y.agent",
+      "a11y.agentPlain",
+      "push.ask.minutes",
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId"
+    ],
+    "de": [
+      "a11y.agentPlain",
+      "auth.connect.on",
+      "auth.server.line",
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId"
+    ],
+    "it": [
+      "auth.connect.on",
+      "auth.server.line",
+      "push.ask.minutes",
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId",
+      "appLock.settings.privacySection"
+    ],
     "nl": [
       "a11y.agent",
       "a11y.agentPlain",
       "auth.connect.on",
       "auth.server.line",
       "push.ask.minutes",
-      "auth.where.cloud"
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId",
+      "appLock.settings.privacySection"
     ],
-    "ja": ["auth.server.placeholder", "auth.where.cloud"],
-    "ko": ["auth.server.placeholder", "auth.where.cloud"],
+    "ja": ["auth.server.placeholder", "auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"],
+    "ko": ["auth.server.placeholder", "auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"],
     "zh-Hans": ["auth.server.placeholder", "auth.where.cloud"],
-    "id": ["auth.connect.on", "auth.server.line", "auth.where.cloud"],
-    "pl": ["a11y.agent", "a11y.agentPlain", "push.ask.minutes", "auth.where.cloud"],
-    "ru": ["auth.server.placeholder", "auth.where.cloud"],
-    "tr": ["auth.where.cloud"]
+    "id": [
+      "auth.connect.on",
+      "auth.server.line",
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId"
+    ],
+    "pl": [
+      "a11y.agent",
+      "a11y.agentPlain",
+      "push.ask.minutes",
+      "auth.where.cloud",
+      "appLock.biometric.faceId",
+      "appLock.biometric.touchId"
+    ],
+    "ru": ["auth.server.placeholder", "auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"],
+    "tr": ["auth.where.cloud", "appLock.biometric.faceId", "appLock.biometric.touchId"]
   },
   "mobile-features": {
     "pt-BR": [
