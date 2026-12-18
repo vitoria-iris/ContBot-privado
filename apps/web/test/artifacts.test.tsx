@@ -16,6 +16,7 @@ import {
 import { PAGE_CSP } from "@dougbot/client/lib/isolated-page";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/ArtifactViewer";
+import { SAVE_GAP_MS } from "@/components/artifacts/fileSaver";
 import { HTML_SANDBOX, HtmlFrame, withShim } from "@/components/artifacts/HtmlFrame";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import { Markdown, parseMarkdown } from "@/lib/markdown";
@@ -766,6 +767,8 @@ describe("Drive", () => {
     await settle(2);
     expect(copied[0]?.split("\n")).toHaveLength(2);
     await click(within(bar()).getByRole("button", { name: "Baixar" }));
+    // One after the other, `SAVE_GAP_MS` apart: a browser drops downloads fired at once.
+    await act(() => new Promise((r) => setTimeout(r, SAVE_GAP_MS + 50)));
     await settle(4);
     expect(saved.map((s) => s.name).sort()).toEqual(["organograma-do-time.mmd", "pedidos-mais-comuns-nos-reviews.csv"]);
 
