@@ -79,7 +79,7 @@ import { missionBrief } from "./mission-brief";
 import { handoffGuidance, noticeForOthers, noticeText } from "./notices";
 import { openRoutineAlerts } from "./notification-producers";
 import { onceRecipientOf } from "./once-tasks";
-import { openRequestsBlock, openRequestsOf } from "./open-requests";
+import { openRequestsBlock, openRequestsWithApprovalsOf } from "./open-requests";
 import { fromBrowserLine, pageRefLine } from "./page-ref";
 import { alongsideHere } from "./parallel-work";
 import { parkedOnBlock } from "./parked-asks";
@@ -924,11 +924,12 @@ export async function buildRunContext(
   const alongside = otherRuns
     ? otherRuns.then((o) => (o && o.runs.length > 0 ? alongsideHere(db, run, o.runs).catch(() => null) : null))
     : null;
-  // What it asked people for and still stands, so it can take back what it no longer needs (`withdraw_request`).
-  // This conversation's only, and like the hand-offs not for a routine's task nor between agents.
+  // What it asked people for and still stands, so it can take back what it no longer needs (`withdraw_request`), and
+  // its approval cards still waiting anywhere in the workspace, so it doesn't ask the same action again (private ones
+  // masked). The requests are this conversation's only; neither is read for a routine's task nor between agents.
   const openRequests =
     options.toolsAvailable && !options.routine && !run.background && !isAgentOnlyDm(channel)
-      ? openRequestsOf(db, run.orgId, agent.id, run.channelId).then(openRequestsBlock, () => null)
+      ? openRequestsWithApprovalsOf(db, run.orgId, agent.id, run.channelId).then(openRequestsBlock, () => null)
       : null;
   // What other agents already asked the person behind this message (ADR 0172), so it doesn't pile a question on
   // theirs. Read where it could ask one, as its own open requests are.
