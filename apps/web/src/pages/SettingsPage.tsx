@@ -82,6 +82,7 @@ import { AboutSection } from "@/components/AboutSettings";
 import { AccessMatrixSection } from "@/components/AccessLevels";
 import { AccountSection } from "@/components/AccountSettings";
 import { AiAppsSection } from "@/components/AiApps";
+import { AiPrivacySection } from "@/components/AiPrivacySection";
 import { ApprovalsSection } from "@/components/ApprovalCover";
 import { WorkspaceApprovalsRow } from "@/components/ApprovalsLevelDialog";
 import { AppsDownloadSection } from "@/components/AppsDownload";
@@ -344,6 +345,7 @@ function Settings({
       {current === "apps" && <AiAppsSection />}
       {current === "support" && <SupportSection />}
       {current === "general" && <GeneralSection />}
+      {current === "privacy" && <AiPrivacySection />}
       {current === "members" && <MembersPage embedded />}
       {current === "invites" && <InvitesPage />}
       {current === "roles" && <RolesSection roleId={role} tab={tab} create={create} />}

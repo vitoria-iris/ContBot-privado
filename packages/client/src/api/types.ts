@@ -3195,6 +3195,18 @@ export interface AgentTwins {
  * A separate operation (ADR doug-0035): the copies of this workspace's agents elsewhere carry only their craft, both
  * ways; facts, decisions, notes, clients and connections stay in each company.
  */
+/** Where a workspace's AI calls through OpenRouter are served (docs/adr/doug-0198-ai-route-privacy.md). */
+export type AiRoute = "anywhere" | "europe" | "usa";
+
+/** The workspace's AI route and whether the decision model reads it (docs/adr/doug-0198-ai-route-privacy.md). */
+export interface AiPrivacy {
+  route: AiRoute;
+  /** Whether the decision model (the auxiliary AI that routes and judges) reads the workspace; never with `europe`. */
+  decisionModelReads: boolean;
+  /** Whether the person may change it (owners and administrators). */
+  canEdit: boolean;
+}
+
 /** Instinct mode (docs/adr/doug-0080-instinct-mode.md): the agents solve instead of asking leave. */
 export interface InstinctMode {
   on: boolean;

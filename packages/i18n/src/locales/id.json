@@ -1301,6 +1301,8 @@
       "valueSee": "Lihat",
       "brand": "Merek",
       "brandSub": "Warna, nada bicara, dan panduan",
+      "privacy": "Privasi",
+      "privacySub": "Ke mana panggilan AI pergi dan apa yang dibaca model keputusan",
       "brandEmpty": "Belum ada merek. Doug menanyakannya di percakapan kalian.",
       "brandTone": "Nada bicara",
       "brandSite": "Situs",
@@ -4297,6 +4299,7 @@
       "connectors": "Aplikasi terhubung",
       "skills": "Skill",
       "storage": "Penyimpanan",
+      "privacy": "Privasi",
       "computers": "Komputer",
       "devices": "Perangkat",
       "usage": "AI dan pemakaian",
@@ -4343,6 +4346,7 @@
       "connectors": "Layanan dan server MCP, dihubungkan untuk tim atau hanya untukmu.",
       "skills": "Instruksi Markdown yang dibuka agen saat dibutuhkan.",
       "storage": "Tempat file ruang kerja disimpan.",
+      "privacy": "Di mana panggilan AI workspace dilayani dan apa yang dibaca model keputusan.",
       "usage": "Akun AI ruang kerja, dan berapa banyak yang dipakai tiap orang dan tiap agen.",
       "audit": "Apa yang dilakukan agen di luar percakapan dan apa yang diubah orang.",
       "import": "Bawa agen dari aplikasi atau ruang kerja lain, atau bawa yang ini.",
@@ -8489,8 +8493,8 @@
       "getGit": "Unduh Git for Windows",
       "cantStart": "{{program}} ada di {{computer}}, tetapi tidak mau berjalan: {{message}}",
       "outdated": "Perbarui aplikasi DougBot di {{computer}} untuk memasang dari sini.",
-      "asked": "Permintaan terkirim. {{name}} mendapat tombol untuk memasangnya.",
-      "serverCommand": "Jalankan ini di terminal {{computer}}. Di Linux, sebagai root:"
+      "serverCommand": "Jalankan ini di terminal {{computer}}. Di Linux, sebagai root:",
+      "asked": "Permintaan terkirim. {{name}} mendapat tombol untuk memasangnya."
     },
     "titleFor": "Hubungkan AI untuk {{name}}",
     "titleFor_female": "Hubungkan AI untuk {{name}}",
@@ -8779,6 +8783,21 @@
     "missing": "Tidak sampai ke {{workspace}}: {{what}}.",
     "failed": "Tidak bisa diubah. Coba lagi.",
     "craftOnly": "Operasi terpisah: hanya keahlian yang bolak-balik."
+  },
+  "aiPrivacy": {
+    "routeTitle": "Rute AI",
+    "routeHelp": "Berlaku untuk setiap panggilan AI yang dibuat workspace ini lewat OpenRouter: milik agen, router, dan model keputusan. Panggilan yang tidak bisa mengikuti rute yang dipilih tidak dibuat: jika tidak ada penyedia di wilayah itu yang melayani sebuah model, panggilan gagal alih-alih keluar dari wilayah.",
+    "anywhere": "Di mana saja",
+    "anywhereHelp": "Alamat global OpenRouter memilih penyedia, di mana pun berada. Seperti sebelumnya.",
+    "europe": "Eropa",
+    "europeHelp": "Hanya dilayani penyedia di Uni Eropa, Inggris, atau Swiss. Model keputusan tidak membaca apa pun.",
+    "usa": "AS",
+    "usaHelp": "Hanya dilayani penyedia di Amerika Serikat.",
+    "decision": "Model keputusan membaca percakapan",
+    "decisionHelp": "Model keputusan adalah AI pembantu yang memilih siapa yang menjawab dan melakukan pemeriksaan cepat. Jika dimatikan, ia tidak menerima apa pun dari workspace ini dan AI milik workspace yang memutuskan sebagai gantinya.",
+    "decisionEurope": "Dengan rute Eropa, model keputusan mati: ia tidak membaca apa pun.",
+    "adminsOnly": "Hanya pemilik dan administrator yang bisa mengubahnya.",
+    "failed": "Gagal menyimpan pengaturan privasi. Coba lagi."
   },
   "instinct": {
     "title": "Mode Insting",
@@ -20225,28 +20244,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Komputer yang dipakai tiap agen",
-      "empty": "Belum ada agen.",
-      "pick": "Komputer {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "dijeda",
-        "offline": "offline"
-      },
-      "saved": "{{name}} sekarang memakai {{computer}}.",
-      "rightHand": "{{name}} tidak punya komputer tetap. Saat membuat agen lain, kamu bisa memilih tempatnya bekerja.",
-      "unavailable": "Tidak ada agenmu yang bisa menggunakan komputer ini.",
-      "choose": "Pilih agen",
-      "assign": "Tugaskan",
-      "assignName": "Tugaskan {{name}} ke {{computer}}",
-      "move": "Pindahkan",
-      "confirm": "Pindahkan {{name}} ke {{computer}}?",
-      "moveHint": "Agen tidak akan lagi memakai {{computer}}. Kamu mungkin perlu masuk lagi ke akun AI di komputer lain."
-    },
-    "about": "Tentang komputer ini",
-    "how": "Cara kerja komputer",
-    "hostMissing": "Server ini juga bisa jadi komputer agenmu: <guide>begini caranya</guide>.",
     "batch": {
       "everyone": "Semua",
       "unassigned": "Hanya yang tanpa komputer",
@@ -20258,7 +20255,29 @@
       "done": "Agen ditetapkan ke {{computer}}.",
       "failed": "Gagal menetapkan: {{names}}.",
       "changed": "Daftar berubah. Tutup dan pilih lagi."
-    }
+    },
+    "agents": {
+      "title": "Komputer yang dipakai tiap agen",
+      "empty": "Belum ada agen.",
+      "rightHand": "{{name}} tidak punya komputer tetap. Saat membuat agen lain, kamu bisa memilih tempatnya bekerja.",
+      "unavailable": "Tidak ada agenmu yang bisa menggunakan komputer ini.",
+      "choose": "Pilih agen",
+      "assign": "Tugaskan",
+      "assignName": "Tugaskan {{name}} ke {{computer}}",
+      "move": "Pindahkan",
+      "confirm": "Pindahkan {{name}} ke {{computer}}?",
+      "moveHint": "Agen tidak akan lagi memakai {{computer}}. Kamu mungkin perlu masuk lagi ke akun AI di komputer lain.",
+      "pick": "Komputer {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "dijeda",
+        "offline": "offline"
+      },
+      "saved": "{{name}} sekarang memakai {{computer}}."
+    },
+    "about": "Tentang komputer ini",
+    "how": "Cara kerja komputer",
+    "hostMissing": "Server ini juga bisa jadi komputer agenmu: <guide>begini caranya</guide>."
   },
   "connect": {
     "title": "Hubungkan komputer ini?",
@@ -27723,16 +27742,16 @@
       "title": "Hubungkan AI supaya timmu bisa berpikir",
       "text": "Pakai langganan yang sudah kamu punya. Tidak ada yang berubah di paketmu.",
       "others": "Paket lain",
-      "free": "Mulai gratis",
-      "freeText": "Model gratis dari OpenCode",
-      "noPlan": "Tanpa langganan",
-      "without": "Tanpa AI, agen tidak menjawab.",
-      "later": "Nanti saja",
       "subscription": "Gunakan langganan yang sudah ada",
       "morePlans": "{{names}} dan {{count}} lainnya",
       "computer": "Paket dan OpenCode memerlukan komputer yang terhubung.",
       "keyNow": "Bayar sesuai pemakaian tanpa menghubungkan komputer.",
-      "keyText": "Bayar penyedia sesuai pemakaian."
+      "keyText": "Bayar penyedia sesuai pemakaian.",
+      "free": "Mulai gratis",
+      "freeText": "Model gratis dari OpenCode",
+      "noPlan": "Tanpa langganan",
+      "without": "Tanpa AI, agen tidak menjawab.",
+      "later": "Nanti saja"
     }
   },
   "cliMcps": {
@@ -28140,9 +28159,6 @@
     "linksHint": "Pemantauan hanya menampilkan status. Untuk menugaskan agen ke komputer, izinkan akses di ruang kerja ini.",
     "linksBring": "Pantau saja",
     "linksRemove": "Berhenti memantau",
-    "linksFrom": "Dari {{workspace}}",
-    "linksFailed": "Tidak bisa diubah. Coba lagi.",
-    "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini.",
     "use": "Gunakan dengan agen",
     "suggest": "Gunakan komputer dari akunmu",
     "more": "Lihat semua komputer ({{count}})",
@@ -28150,6 +28166,9 @@
     "connect": "Hubungkan {{name}}",
     "authorize": "Izinkan agen di {{org}} memakai komputer ini. Koneksi ke {{source}} tetap aktif.",
     "open": "Di {{name}}, buka aplikasi DougBot dengan akun yang sama. Pilih {{org}} dan izinkan penggunaan komputer ini.",
-    "here": "Saya memakai komputer ini"
+    "here": "Saya memakai komputer ini",
+    "linksFrom": "Dari {{workspace}}",
+    "linksFailed": "Tidak bisa diubah. Coba lagi.",
+    "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini."
   }
 }
