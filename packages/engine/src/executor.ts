@@ -115,6 +115,7 @@ import {
   planPreTurnCompaction,
   saveBrainSessionBudget,
 } from "./brains/compaction";
+import type { CutReply } from "./brains/cut-reply";
 import {
   adaptMessagesForProvider,
   effectiveFallbackMode,
@@ -8382,6 +8383,8 @@ async function executeRunInner(
           thinking: result.thinking,
           turn,
           ...(narration ? { narration: cutText(narration, 4000) } : {}),
+          // Taken up again after the output limit cut it, and whether it is still incomplete (doug-0208).
+          ...(result.cut ? { cut: result.cut } : {}),
         }),
       ]);
       if (counted[0]) run = counted[0];
@@ -8395,6 +8398,12 @@ async function executeRunInner(
       if (!shuttingDown() && aborted()) {
         await saveTranscript(db, transcript);
         return stopCanceled("");
+      }
+      // Cut by the output limit inside a tool call, after every continuation, with nothing written: the call is never
+      // run on a half-written input, and the run ends saying why (docs/adr/doug-0208-cut-replies.md).
+      if (result.cut?.droppedCall && !textOf(result.content).trim() && result.toolCalls.length === 0) {
+        await saveTranscript(db, transcript);
+        return fail("reply_truncated");
       }
       const toolUses = result.toolCalls;
       if (result.stopReason === "tool_use" && toolUses.length > 0 && toolScope) {
@@ -9553,6 +9562,8 @@ interface BrainStep {
   imagesLeftOut?: true;
   /** How the computer started the turn (`done.timings`). */
   timings?: BrainTurnTimings;
+  /** The output limit cut the reply: what taking it up again came to (docs/adr/doug-0208-cut-replies.md). */
+  cut?: CutReply;
 }
 
 /**
@@ -9725,6 +9736,7 @@ async function thinkOnce(
       usage: r.usage,
       thinking: r.thinking,
       ...(r.imagesLeftOut ? { imagesLeftOut: r.imagesLeftOut } : {}),
+      ...(brain.cut ? { cut: brain.cut } : {}),
       executedCount,
     };
   }

@@ -7767,6 +7767,8 @@ export const enRest = {
         brain_unavailable: "The AI on its computer couldn't answer. Check the computer and ask again.",
         empty_reply: "The model returned nothing.",
         model_refused: "The model refused to answer.",
+        reply_truncated:
+          "The reply went past the length limit even after 3 continuations and stopped in the middle of an action, which wasn't done.",
         agent_archived: "The agent was archived.",
         provider_error: "The model provider returned an error: {{detail}}",
         /** Its 401, 402, 403 or 429: the provider's own words (`detail`) show only on hover. */
