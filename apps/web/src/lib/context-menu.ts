@@ -1,5 +1,5 @@
 import type { IconName } from "@dougbot/ui";
-import type { MouseEvent } from "react";
+import type { MouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { matchesNow, TOUCH } from "@/hooks/useMatchMedia";
 import { inDesktopApp } from "./desktop-env";
 import { STORAGE_KEYS, storage } from "./storage";
@@ -168,6 +168,7 @@ let pendingOpen: {
   raw: MenuEntry[];
   target?: EventTarget | null;
   opener?: HTMLElement | null;
+  ours: boolean;
 } | null = null;
 const demandListeners = new Set<() => void>();
 let seq = 0;
@@ -196,7 +197,7 @@ export function setMenuHost(host: ((menu: OpenMenu | null) => void) | null) {
     const queued = pendingOpen;
     if (queued) {
       pendingOpen = null;
-      openContextMenu(queued.x, queued.y, queued.raw, queued.target, queued.opener);
+      openContextMenu(queued.x, queued.y, queued.raw, queued.target, queued.opener, queued.ours);
     }
   } else delete w.__agentesContextMenu;
 }
@@ -221,6 +222,8 @@ export function openContextMenu(
   raw: MenuEntry[],
   target?: EventTarget | null,
   opener?: HTMLElement | null,
+  /** Always our menu: one that opens by itself (a selection's) never pops the system's under the pointer. */
+  ours = false,
 ) {
   const report = reporter;
   // Read now: choosing an entry may drop the selection.
@@ -242,7 +245,7 @@ export function openContextMenu(
   );
   if (!entries.length) return;
   const invoke = tauriInvoke();
-  if (look === "system" && invoke) {
+  if (look === "system" && invoke && !ours) {
     const { items, runs } = toSystem(entries);
     systemToken = ++seq;
     systemRuns = runs;
@@ -253,7 +256,7 @@ export function openContextMenu(
     return;
   }
   if (!show && lazyHostReady) {
-    pendingOpen = { x, y, raw, target, opener };
+    pendingOpen = { x, y, raw, target, opener, ours };
     for (const listener of demandListeners) listener();
     return;
   }
@@ -281,6 +284,54 @@ export function contextMenuHandler(build: (e: MouseEvent) => MenuEntry[]) {
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, entries, e.target);
   };
+}
+
+/** The selection as it stands, to tell whether a press changed it. */
+function selectionNow(): Range | null {
+  const selection = window.getSelection();
+  return selection && !selection.isCollapsed && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+}
+
+const sameRange = (a: Range | null, b: Range | null) =>
+  !!a &&
+  !!b &&
+  a.compareBoundaryPoints(Range.START_TO_START, b) === 0 &&
+  a.compareBoundaryPoints(Range.END_TO_END, b) === 0;
+
+/**
+ * `onPointerDown`/`onPointerUp` for something whose menu has a selection's entries (a message): when a mouse drag, a
+ * double or a triple click leaves new text selected inside it, the menu opens by itself under the line where the
+ * pointer let go, as a right click there would open it. A press that left the selection as it was (a click on the
+ * row's empty space) opens nothing. Never on touch (the system's own handles), on a button or in a field.
+ */
+export function selectionMenuHandlers(build: (selected: string) => MenuEntry[]) {
+  let before: Range | null = null;
+  const pressable = (target: EventTarget) =>
+    target instanceof Element &&
+    Boolean(target.closest("button, [role='button'], input, textarea, select, [contenteditable]"));
+  const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    before = e.button === 0 ? selectionNow() : null;
+  };
+  const onPointerUp = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || e.pointerType === "touch" || matchesNow(TOUCH) || !contextMenusOn()) return;
+    if (pressable(e.target)) return;
+    const box = e.currentTarget;
+    const { clientX: x, clientY: y, target } = e;
+    const was = before;
+    // After this event: the browser settles the selection (a click that lets one go collapses it) once it ends.
+    window.setTimeout(() => {
+      const selection = window.getSelection();
+      const now = selectionNow();
+      if (!selection || !now || sameRange(now, was)) return;
+      // All of it in here: a drag that started in another message is no one's selection.
+      if (!box.contains(selection.anchorNode) || !box.contains(selection.focusNode)) return;
+      const selected = selection.toString().trim();
+      if (!selected) return;
+      const entries = build(selected);
+      if (entries.length) openContextMenu(x, y, entries, target, null, true);
+    }, 0);
+  };
+  return { onPointerDown, onPointerUp };
 }
 
 /** Copies `text` and says so (the toast's words come from the caller). */
