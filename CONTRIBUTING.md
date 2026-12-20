@@ -1,11 +1,12 @@
-# Contributing to DougBot
+# Contributing to ContoBot
 
-Thanks for your interest. This document covers running the code, the checks a pull request must
+Thanks for your interest in ContoBot, a fork of [DougBot](https://github.com/DougBotAPP/dougbot) (see
+[NOTICE](NOTICE)). This document covers running the code, the checks a pull request must
 pass, the conventions that matter, and how contributions are licensed.
 
 ## Where things happen
 
-- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/DougBotAPP/dougbot/issues) (please use the issue forms).
+- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/vitoria-iris/ContBot-privado/issues) (please use the issue forms).
 - **How a pull request gets in:** [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - **Security problems:** never a public issue. See [SECURITY.md](SECURITY.md).
 
@@ -16,7 +17,7 @@ You need [Bun](https://bun.sh) (the version in `packageManager` in `package.json
 
 ```sh
 bun install
-cp .env.example .env   # set DATABASE_URL and AGENTES_SECRET (openssl rand -base64 48)
+cp .env.example .env   # set DATABASE_URL and CONTBOT_SECRET (openssl rand -base64 48)
 bun run dev
 ```
 
@@ -89,7 +90,7 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
 
 ## Licensing of your contribution
 
-- DougBot is AGPL-3.0-only ([LICENSE](LICENSE)). A package published under MIT says so in
+- ContoBot is AGPL-3.0-only ([LICENSE](LICENSE)). A package published under MIT says so in
   its own LICENSE, and contributions to it are MIT: today that is the setup CLI, `packages/setup`
   (`@dougbot/setup`).
 - Sign off every commit (`git commit -s`): the `Signed-off-by` line says you have the right to send that code under
