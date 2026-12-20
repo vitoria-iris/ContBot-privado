@@ -12679,6 +12679,45 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   list-style: none;
   color: var(--ink2);
 }
+/* Archiving an agent: who takes each group of its outstanding work (doug-0209). */
+.agp-archive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.agp-archive p,
+.agp-archive__state {
+  margin: 0;
+}
+.agp-archive__state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.agp-archive__state.ac-iconline {
+  flex-direction: row;
+  gap: var(--space-2);
+}
+.agp-archive__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.agp-archive__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agp-archive__muted {
+  color: var(--muted);
+}
+.agp-archive__missing {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+}
 /* The save bar and its list of changes */
 .agp-savebar {
   position: sticky;

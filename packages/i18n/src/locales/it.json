@@ -12064,10 +12064,61 @@
       "help": "Esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
       "title": "Archiviare {{name}}?",
       "title_female": "Archiviare {{name}}?",
-      "text": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
-      "text_female": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
+      "text": "{{name}} esce dall'elenco degli agenti. Conversazioni, memoria e cronologia restano conservate.",
       "done": "{{name}} è stato archiviato.",
-      "done_female": "{{name}} è stata archiviata."
+      "done_female": "{{name}} è stata archiviata.",
+      "deps": {
+        "loading": "Controllo di cosa lascia {{name}}…",
+        "failed": "Impossibile vedere cosa lascia {{name}}. Non è stato archiviato nulla.",
+        "retry": "Riprova",
+        "none": "Niente resta senza responsabile: nessuna routine, attività aperta, canale che guida o approvazione aperta.",
+        "intro": "Scegli chi prende ogni parte prima di archiviare.",
+        "choose": "Scegli chi lo prende o lascialo senza responsabile.",
+        "missing": "Resta da decidere: {{groups}}.",
+        "more_one": "+{{count}} altri",
+        "more_many": "+{{count}} altri",
+        "more_other": "+{{count}} altri",
+        "untitled": "Senza titolo",
+        "agents": "Agenti",
+        "people": "Persone",
+        "cancelApprovals": "Annulla le approvazioni aperte",
+        "groups": {
+          "routines": "routine",
+          "tasks": "attività",
+          "channels": "canali",
+          "approvals": "approvazioni"
+        },
+        "count": {
+          "routines_one": "Routine · {{count}}",
+          "routines_many": "Routine · {{count}}",
+          "routines_other": "Routine · {{count}}",
+          "tasks_one": "Attività aperte · {{count}}",
+          "tasks_many": "Attività aperte · {{count}}",
+          "tasks_other": "Attività aperte · {{count}}",
+          "channels_one": "Canali che guida · {{count}}",
+          "channels_many": "Canali che guida · {{count}}",
+          "channels_other": "Canali che guida · {{count}}",
+          "approvals_one": "Approvazioni aperte · {{count}}",
+          "approvals_many": "Approvazioni aperte · {{count}}",
+          "approvals_other": "Approvazioni aperte · {{count}}"
+        },
+        "who": {
+          "routines": "Chi prende le routine?",
+          "tasks": "Chi prende le attività?",
+          "channels": "Chi prende i canali?",
+          "approvals": "Cosa fare con le approvazioni?"
+        },
+        "leave": {
+          "routines": "Metti in pausa, senza responsabile",
+          "tasks": "Lascia senza responsabile",
+          "channels": "Lascia senza agente alla guida"
+        },
+        "role": {
+          "lead": "guida",
+          "browser": "navigatore",
+          "both": "guida e navigatore"
+        }
+      }
     },
     "delete": {
       "action": "Elimina {{name}}",
@@ -20529,6 +20580,9 @@
     "agent": {
       "ownerOrAdmin": "Solo il responsabile dell'agente o un admin può farlo.",
       "detailsHidden": "Solo chi parla con {{agentName}} vede come funziona.",
+      "dependenciesRequired": "Scegli chi prende il lavoro dell'agente prima di archiviare.",
+      "dependenciesChanged": "Il lavoro dell'agente è cambiato. Ricontrollalo prima di archiviare.",
+      "invalidReplacement": "Scegli un altro agente attivo.",
       "brainNotAllowed": "Solo un amministratore o il responsabile dell'agente sceglie la sua IA.",
       "undoForbidden": "Solo la persona per cui l'agente ha lavorato, il suo responsabile o un admin può annullarlo.",
       "undoSkillsAdmins": "Solo chi può modificare l'agente può annullare o ripetere una modifica alle sue skill."

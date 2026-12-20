@@ -11561,8 +11561,55 @@
       "button": "Arşivle",
       "help": "Ajan listesinden ve kanallardan çıkar, rutinler durur. Sohbetler, bellek ve geçmiş korunur.",
       "title": "{{name}} arşivlensin mi?",
-      "text": "{{name}} ajan listesinden ve kanallardan çıkar, rutinler durur. Sohbetler, bellek ve geçmiş korunur.",
-      "done": "{{name}} arşivlendi."
+      "text": "{{name}} ajan listesinden çıkar. Konuşmalar, hafıza ve geçmiş saklanır.",
+      "done": "{{name}} arşivlendi.",
+      "deps": {
+        "loading": "{{name}} adlı ajanın bıraktıkları kontrol ediliyor…",
+        "failed": "{{name}} adlı ajanın bıraktıkları kontrol edilemedi. Hiçbir şey arşivlenmedi.",
+        "retry": "Tekrar dene",
+        "none": "Sahipsiz kalan bir şey yok: rutin, açık görev, yönettiği kanal veya açık onay yok.",
+        "intro": "Arşivlemeden önce her bölümü kimin üstleneceğini seç.",
+        "choose": "Kimin üstleneceğini seç ya da sahipsiz bırak.",
+        "missing": "Karar verilmesi gerekenler: {{groups}}.",
+        "more_one": "+{{count}} tane daha",
+        "more_other": "+{{count}} tane daha",
+        "untitled": "Başlıksız",
+        "agents": "Ajanlar",
+        "people": "Kişiler",
+        "cancelApprovals": "Açık onayları iptal et",
+        "groups": {
+          "routines": "rutinler",
+          "tasks": "görevler",
+          "channels": "kanallar",
+          "approvals": "onaylar"
+        },
+        "count": {
+          "routines_one": "Rutinler · {{count}}",
+          "routines_other": "Rutinler · {{count}}",
+          "tasks_one": "Açık görevler · {{count}}",
+          "tasks_other": "Açık görevler · {{count}}",
+          "channels_one": "Yönettiği kanallar · {{count}}",
+          "channels_other": "Yönettiği kanallar · {{count}}",
+          "approvals_one": "Açık onaylar · {{count}}",
+          "approvals_other": "Açık onaylar · {{count}}"
+        },
+        "who": {
+          "routines": "Rutinleri kim üstlenir?",
+          "tasks": "Görevleri kim üstlenir?",
+          "channels": "Kanalları kim üstlenir?",
+          "approvals": "Onaylara ne olsun?"
+        },
+        "leave": {
+          "routines": "Duraklat, sahipsiz",
+          "tasks": "Sahipsiz bırak",
+          "channels": "Yöneten ajan olmadan bırak"
+        },
+        "role": {
+          "lead": "yönetir",
+          "browser": "tarayıcı",
+          "both": "yönetir ve tarayıcı"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} ajanını sil",
@@ -19812,6 +19859,9 @@
     "agent": {
       "ownerOrAdmin": "Bunu yalnızca ajanın sahibi veya bir yönetici yapabilir.",
       "detailsHidden": "Nasıl çalıştığını yalnızca {{agentName}} ile konuşanlar görür.",
+      "dependenciesRequired": "Arşivlemeden önce ajanın işini kimin üstleneceğini seç.",
+      "dependenciesChanged": "Ajanın işi değişti. Arşivlemeden önce tekrar kontrol et.",
+      "invalidReplacement": "Başka bir etkin ajan seç.",
       "brainNotAllowed": "Ajanın yapay zekâsını yalnızca bir yönetici veya ajanın sahibi seçebilir.",
       "undoForbidden": "Bunu yalnızca ajanın çalıştığı kişi, sahibi veya bir yönetici geri alabilir.",
       "undoSkillsAdmins": "Becerilerindeki bir değişikliği yalnızca ajanı düzenleyebilenler geri alabilir veya yineleyebilir."
