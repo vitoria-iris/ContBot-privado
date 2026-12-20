@@ -1,6 +1,6 @@
-# DougBot como serviço: um cliente por stack
+# ContoBot como serviço: um cliente por stack
 
-Cada empresa cliente roda numa stack Docker só dela: o servidor do DougBot, um Postgres só dela e uma
+Cada empresa cliente roda numa stack Docker só dela: o servidor do ContoBot, um Postgres só dela e uma
 rede só dela, com os dados numa pasta só (`dados/`). Um proxy no host (Caddy) dá a cada cliente o seu
 endereço, `<slug>.dougbot.app`, com TLS automático. Tudo se faz com um comando, o `doug-cliente`.
 

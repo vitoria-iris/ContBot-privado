@@ -10,7 +10,7 @@ import { PULSE_ENV } from "./audio";
  * Security & policy invariants:
  * - Explicit own flag list that NEVER includes `AutomationControlled` (zero disguise).
  * - Forces WebRTC non-proxied UDP disabled in both flags and Chrome `Preferences`.
- * - Optionally attaches the static 1 FPS DougBot logo `.y4m` virtual camera file.
+ * - Optionally attaches the static 1 FPS ContoBot logo `.y4m` virtual camera file.
  * - Handles COOP/COEP renderer swaps (Microsoft Teams v2) by re-attaching CDP automatically.
  * - Strictly enforces per-platform allowed navigation hosts (no `file:`, `data:`, `chrome:`, popups, or downloads).
  */

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# doug-cliente: sobe, lista, para, inicia e remove os clientes do DougBot numa máquina
+# doug-cliente: sobe, lista, para, inicia e remove os clientes do ContoBot numa máquina
 # (uma stack Docker isolada por cliente, atrás de um Caddy só). Passo a passo: deploy/swas/README.md.
 #
 #   doug-cliente novo <codigo> <slug> "<nome>" [--imagem <tag>] [--reusar-codigo]
@@ -477,7 +477,7 @@ $2.$DOMINIO {
 	handle_errors 502 503 504 {
 		header Cache-Control no-store
 		header Content-Type "text/plain; charset=utf-8"
-		respond "O DougBot já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
+		respond "O ContoBot já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
 	}
 }
 EOT

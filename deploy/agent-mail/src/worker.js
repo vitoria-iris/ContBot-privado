@@ -1,7 +1,7 @@
 /**
- * DougBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
+ * ContoBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
  *
- * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the DougBot server
+ * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the ContoBot server
  * as one signed request: `POST {DOUGBOT_URL}/api/webhooks/agent-mail`, the raw message as the body. The server keeps
  * it, and wakes the agent whose address it is. This Worker keeps nothing but a message the server couldn't take yet
  * (in the `PENDING` R2 bucket, tried again every few minutes for three days).
@@ -125,6 +125,6 @@ export default {
 
   /** Only says it runs: nothing is read here. */
   async fetch() {
-    return new Response("DougBot agent mail\n", { headers: { "content-type": "text/plain" } });
+    return new Response("ContoBot agent mail\n", { headers: { "content-type": "text/plain" } });
   },
 };

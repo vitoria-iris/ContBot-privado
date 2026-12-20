@@ -1,4 +1,4 @@
-# DougBot on Coolify
+# ContoBot on Coolify
 
 The app and Postgres with pgvector, as one Coolify resource, with the services every Docker
 install runs: the WhatsApp gateway (`whatsapp`, its databases made by `whatsapp-db`) and the
@@ -139,7 +139,7 @@ resets and budget alerts; without them those emails go to the container log inst
 for this instance's source, AGPL-3.0 §13 — set it if you run a modified version), `S3_*` (files
 in a bucket instead of the volume), `LOG_LEVEL`.
 
-Two defaults send data to the project that makes DougBot, the upstream DougBot builds on:
+Two defaults send data to the original project (DougBot, which ContoBot is a fork of), not to ContoBot:
 
 - `TELEMETRY=on` posts one anonymous usage report a day to `https://painel.dougbot.app/v1/report`
   (counts, sizes, tokens used; never messages, files, names or sites).

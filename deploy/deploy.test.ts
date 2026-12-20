@@ -161,13 +161,13 @@ esac
     expect(wait).toBeGreaterThan(startPeriod);
   });
 
-  test("an image that went without the Doug team deploys, and the last lines say why", () => {
+  test("an image that went without the ContoBot team deploys, and the last lines say why", () => {
     const at = server(commits.first, `${cloud.join("\n")}\n`);
-    writeFileSync(join(at.state, "team"), "WARNING: doug team: this image goes WITHOUT the Doug team: no texts\n");
+    writeFileSync(join(at.state, "team"), "WARNING: doug team: this image goes WITHOUT the ContoBot team: no texts\n");
     const { code, out } = at.deploy([commits.second]);
     expect(code).toBe(0);
     expect(out.trim().split("\n").at(-1)).toBe(
-      "deploy: WARNING: doug team: this image goes WITHOUT the Doug team: no texts",
+      "deploy: WARNING: doug team: this image goes WITHOUT the ContoBot team: no texts",
     );
   });
 

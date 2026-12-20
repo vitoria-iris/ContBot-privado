@@ -132,7 +132,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(buf.audioBytesBuffered).toBe(0);
   });
 
-  test("generates static 1 FPS DougBot logo .y4m virtual camera file", async () => {
+  test("generates static 1 FPS ContoBot logo .y4m virtual camera file", async () => {
     const ppm = renderDougBotCameraPpm();
     expect(ppm.byteLength).toBeGreaterThan(640 * 360 * 3);
     const dir = mkdtempSync(join(tmpdir(), "doug-logo-"));
@@ -201,7 +201,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(clicked).toEqual(["toggle-mute", "toggle-video"]);
   });
 
-  test("E2E CI fixture: Chrome + Xvfb + real RTCPeerConnection + DougBot logo camera + meeting-egress", async () => {
+  test("E2E CI fixture: Chrome + Xvfb + real RTCPeerConnection + ContoBot logo camera + meeting-egress", async () => {
     // Runs automatically when google-chrome & Xvfb exist on the host (skips gracefully in minimal containers)
     const hasChrome =
       (await Bun.spawn(["which", "google-chrome"], { stdout: "ignore", stderr: "ignore" }).exited) === 0;
@@ -271,7 +271,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
       body: JSON.stringify({ mode: "direct", proxyUser: "u", proxyPass: "p", ttlSec: 300 }),
     });
 
-    // 1) Production policy: zero UDP leaks + 640x360 DougBot logo camera + webdriver=false
+    // 1) Production policy: zero UDP leaks + 640x360 ContoBot logo camera + webdriver=false
     const prodBrowser = await launchMeetingBrowser({
       proxyUrl: `http://127.0.0.1:${egress.proxyPort}`,
       proxyUser: "u",

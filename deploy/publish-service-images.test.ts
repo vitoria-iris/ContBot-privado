@@ -67,7 +67,7 @@ function machine(fails = "", hangs = "") {
 }
 
 describe("deploy/publish-service-images.sh", () => {
-  test("with no names it publishes backup, speech, the meeting bot's two and the WhatsApp gateway as DougBot's, for both platforms", () => {
+  test("with no names it publishes backup, speech, the meeting bot's two and the WhatsApp gateway as ContoBot's, for both platforms", () => {
     const m = machine();
     const { code, builds, out } = m.run("publish-service-images.sh");
     expect(code).toBe(0);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up agents' mailboxes for a DougBot server (docs/adr/doug-0134-agent-mailbox.md): publishes the Cloudflare
+# Sets up agents' mailboxes for a ContoBot server (docs/adr/doug-0134-agent-mailbox.md): publishes the Cloudflare
 # Email Worker in this folder, makes its bucket for messages the server couldn't take yet, gives it the shared secret,
 # turns Email Routing on for the domain and points its catch-all at the Worker. Then prints the two lines the server's
 # .env needs.
@@ -102,7 +102,7 @@ if [ -n "$goes" ] && [ "$goes" != "worker:$name" ] && [ "$force" != 1 ]; then
   die "the zone's catch-all already goes to $goes; run again with --force to send it to the Worker"
 fi
 cf PUT "/zones/$zone_id/email/routing/rules/catch_all" \
-  "{\"enabled\":true,\"name\":\"DougBot agents\",\"matchers\":[{\"type\":\"all\"}],\"actions\":[{\"type\":\"worker\",\"value\":[\"$name\"]}]}" >/dev/null
+  "{\"enabled\":true,\"name\":\"ContoBot agents\",\"matchers\":[{\"type\":\"all\"}],\"actions\":[{\"type\":\"worker\",\"value\":[\"$name\"]}]}" >/dev/null
 
 echo "5/5 Checking the server"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$server/api/webhooks/agent-mail" -H 'content-type: message/rfc822' --data 'x' || true)"
@@ -114,7 +114,7 @@ esac
 
 cat <<EOF
 
-Done. Add to the DougBot server's .env and restart it:
+Done. Add to the ContoBot server's .env and restart it:
 
 AGENT_MAIL_DOMAIN=$domain
 AGENT_MAIL_SECRET=$([ "$secret_given" = 1 ] && echo "(the AGENT_MAIL_SECRET you passed)" || echo "$secret")
