@@ -536,6 +536,7 @@ import { carriesCredential, cliErrorWords, maskCredentials, maskCredentialsExcep
 import { noteToolHunt, TOOL_HUNT_NOTE, type ToolHuntState } from "./tool-hunt";
 import { chooseToolGroups, keptToolGroups, recentForJudge, type ToolGroupChoice } from "./tool-loading";
 import {
+  directoryRole,
   EVERY_TOOL,
   isCore,
   isStableTool,
@@ -546,10 +547,12 @@ import {
   ON_DEMAND_USE,
   presentTools,
   reachesTeammates,
+  resolveDirectoryTool,
   toolGroupKey,
   turnMeans,
 } from "./tools/directory";
 import { type Approval, type InvokeResult, isSensitive, resultSize, type ToolGateway } from "./tools/gateway";
+import { toolKind } from "./tools/run-policy";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
 import {
@@ -8515,10 +8518,11 @@ async function executeRunInner(
         // Its line on the way (`say_now`, ADR 0207) goes out before the work it announces, whatever order it wrote them in.
         const saidBefore = transcript.saidNow?.length ?? 0;
         const callingAt = transcript.messages.length - 1;
-        for (const use of [...toolUses.filter((u) => isSayNow(u.name)), ...toolUses.filter((u) => !isSayNow(u.name))]) {
-          // Canceled during a tool, or the server is shutting down: the rest never run.
-          if (signal.aborted) break;
-          const outcome = await invokeWithChip(toolScope, use);
+        const orderedUses = [
+          ...toolUses.filter((u) => isSayNow(u.name)),
+          ...toolUses.filter((u) => !isSayNow(u.name)),
+        ];
+        const handleToolOutcome = async (use: (typeof orderedUses)[number], outcome: InvokeResult) => {
           // The shutdown aborted it while it ran: its error may hide work it already did.
           const cutShort = shuttingDown();
           await absorbToolOutcome(use, outcome);
@@ -8555,6 +8559,31 @@ async function executeRunInner(
               },
             });
           }
+        };
+        for (let useIndex = 0; useIndex < orderedUses.length; ) {
+          const use = orderedUses[useIndex] as (typeof orderedUses)[number];
+          // Canceled during a tool, or the server is shutting down: the rest never run.
+          if (signal.aborted) break;
+          // Independent reads run side by side; writes and the rest keep the model's order and sequential path.
+          if (!isParallelReadCall(turnTools, use)) {
+            const outcome = await invokeWithChip(toolScope, use);
+            await handleToolOutcome(use, outcome);
+            useIndex++;
+            continue;
+          }
+          const batch: (typeof orderedUses)[number][] = [];
+          while (useIndex < orderedUses.length) {
+            const next = orderedUses[useIndex] as (typeof orderedUses)[number];
+            if (isSayNow(next.name) || !isParallelReadCall(turnTools, next)) break;
+            batch.push(next);
+            useIndex++;
+          }
+          const outcomes = await mapWithConcurrency(batch, MAX_PARALLEL_READ_CALLS, (call) =>
+            invokeWithChip(toolScope, call),
+          );
+          // Absorb in the order the model wrote the calls so cards, sources and memory updates keep their order.
+          for (let i = 0; i < batch.length; i++)
+            await handleToolOutcome(batch[i] as (typeof orderedUses)[number], outcomes[i] as InvokeResult);
         }
         takeStepWords(run.id);
         heardSaidNow(transcript, saidBefore, callingAt);
@@ -9144,6 +9173,7 @@ async function executeRunInner(
         state,
         kind: betweenAgents ? "agents_dm" : "conversation",
         openRequest,
+        smallTalk: Boolean(judgeHere) && !betweenAgents && (await smallTalkKnown.catch(() => false)),
         namedTools: pure ? [] : namedTools,
         localPaths: pure ? [] : localPaths,
         executed: work,
@@ -10178,6 +10208,54 @@ function postAgentMessage(
     meta,
     ...(createdAt ? { createdAt } : {}),
   });
+}
+
+/** Most read-only tool calls of one model turn run at once (each call is independent I/O). */
+export const MAX_PARALLEL_READ_CALLS = 6;
+
+/**
+ * Whether a tool call only reads. Read calls in one assistant turn have no order between them, so their network and
+ * database waits can overlap; writes, approvals, questions, waits and directory calls whose target is unknown stay
+ * on the sequential path. `find_tools` is a local read; `use_tool` is only parallel when its named target is a read.
+ */
+export function isParallelReadCall(
+  turnTools: readonly ToolDefinition[],
+  use: { name: string; input: unknown },
+): boolean {
+  const listed = turnTools.find((t) => t.name === use.name);
+  if (!listed || isSensitive(listed)) return false;
+  const role = directoryRole(listed);
+  if (role) {
+    if (role.kind === "find") return true;
+    const input = use.input as Record<string, unknown> | undefined;
+    const named = [input?.tool, input?.name, input?.tool_name].find(
+      (v): v is string => typeof v === "string" && v.trim() !== "",
+    );
+    if (!named) return false;
+    const target = resolveDirectoryTool(role, named);
+    return Boolean(target && !isSensitive(target) && toolKind(target).kind === "read");
+  }
+  return toolKind(listed).kind === "read";
+}
+
+/** Runs `fn` over `items` with at most `limit` in flight, returning results in the original order. */
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(Math.max(1, limit), items.length) }, async () => {
+      for (;;) {
+        const index = next++;
+        if (index >= items.length) return;
+        results[index] = await fn(items[index] as T, index);
+      }
+    }),
+  );
+  return results;
 }
 
 /** Model text this long is read as the answer: what it writes before a tool call ("I need the inbox id") is shorter. */
