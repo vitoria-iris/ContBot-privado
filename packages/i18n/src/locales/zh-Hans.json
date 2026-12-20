@@ -11224,10 +11224,51 @@
       "help": "从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
       "title": "归档 {{name}}？",
       "title_female": "归档 {{name}}？",
-      "text": "{{name}} 会从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
-      "text_female": "{{name}} 会从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
+      "text": "{{name}}将离开智能体列表。对话、记忆和历史记录都会保留。",
       "done": "{{name}} 已归档。",
-      "done_female": "{{name}} 已归档。"
+      "done_female": "{{name}} 已归档。",
+      "deps": {
+        "loading": "正在查看{{name}}留下的工作…",
+        "failed": "无法查看{{name}}留下的工作。未归档任何内容。",
+        "retry": "重试",
+        "none": "没有无人负责的工作：没有例行任务、未完成的任务、负责的频道或待处理的审批。",
+        "intro": "归档前请选择由谁接手每一部分。",
+        "choose": "选择由谁接手，或让它保持无人负责。",
+        "missing": "尚未决定：{{groups}}。",
+        "more_other": "还有{{count}}项",
+        "untitled": "无标题",
+        "agents": "智能体",
+        "people": "成员",
+        "cancelApprovals": "取消待处理的审批",
+        "groups": {
+          "routines": "例行任务",
+          "tasks": "任务",
+          "channels": "频道",
+          "approvals": "审批"
+        },
+        "count": {
+          "routines_other": "例行任务 · {{count}}",
+          "tasks_other": "未完成的任务 · {{count}}",
+          "channels_other": "负责的频道 · {{count}}",
+          "approvals_other": "待处理的审批 · {{count}}"
+        },
+        "who": {
+          "routines": "谁接手例行任务？",
+          "tasks": "谁接手任务？",
+          "channels": "谁接手频道？",
+          "approvals": "审批如何处理？"
+        },
+        "leave": {
+          "routines": "暂停，无人负责",
+          "tasks": "保持无人负责",
+          "channels": "不设负责的智能体"
+        },
+        "role": {
+          "lead": "负责",
+          "browser": "浏览器",
+          "both": "负责和浏览器"
+        }
+      }
     },
     "delete": {
       "action": "删除 {{name}}",
@@ -19343,6 +19384,9 @@
     "agent": {
       "ownerOrAdmin": "只有智能体负责人或管理员可以执行此操作。",
       "detailsHidden": "只有与 {{agentName}} 对话的人可以看到它的工作方式。",
+      "dependenciesRequired": "归档前请选择由谁接手该智能体的工作。",
+      "dependenciesChanged": "该智能体的工作已变化。归档前请重新查看。",
+      "invalidReplacement": "请选择另一个启用中的智能体。",
       "brainNotAllowed": "只有管理员或智能体负责人可以选择它的 AI。",
       "undoForbidden": "只有智能体为其工作的人、智能体负责人或管理员可以撤销此操作。",
       "undoSkillsAdmins": "只有能编辑该智能体的人能撤销或重做对其技能的更改。"

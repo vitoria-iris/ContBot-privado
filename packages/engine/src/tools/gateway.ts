@@ -768,7 +768,13 @@ export function createToolGateway(deps: {
     // Sources are independent reads: all run at once, and the merge below keeps their order.
     const [agent, lists] = await Promise.all([
       getAgentCached(ctx.db, ctx.orgId, ctx.agentId),
-      Promise.all(deps.sources.map((source) => source.tools(ctx))),
+      Promise.all(
+        deps.sources.map((source) =>
+          source.loadPart && ctx.loads
+            ? ctx.loads.read(source.loadPart, () => source.tools(ctx), [])
+            : source.tools(ctx),
+        ),
+      ),
     ]);
     const rightHand = isRightHand(agent);
     for (const list of lists) {

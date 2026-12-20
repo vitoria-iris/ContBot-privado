@@ -12483,10 +12483,66 @@
       "help": "Znika z listy agentów i z kanałów, a rutyny się zatrzymują. Rozmowy, pamięć i historia zostają.",
       "title": "Zarchiwizować agenta {{name}}?",
       "title_female": "Zarchiwizować agentkę {{name}}?",
-      "text": "{{name}} znika z listy agentów i z kanałów, a rutyny się zatrzymują. Rozmowy, pamięć i historia zostają.",
-      "text_female": "{{name}} znika z listy agentów i z kanałów, a rutyny się zatrzymują. Rozmowy, pamięć i historia zostają.",
+      "text": "{{name}} znika z listy agentów. Rozmowy, pamięć i historia zostają zachowane.",
       "done": "{{name}} został zarchiwizowany.",
-      "done_female": "{{name}} została zarchiwizowana."
+      "done_female": "{{name}} została zarchiwizowana.",
+      "deps": {
+        "loading": "Sprawdzanie, co zostawia {{name}}…",
+        "failed": "Nie udało się sprawdzić, co zostawia {{name}}. Nic nie zostało zarchiwizowane.",
+        "retry": "Spróbuj ponownie",
+        "none": "Nic nie zostaje bez właściciela: brak rutyn, otwartych zadań, prowadzonych kanałów i otwartych zatwierdzeń.",
+        "intro": "Przed archiwizacją wybierz, kto przejmie każdą część.",
+        "choose": "Wybierz, kto to przejmie, albo zostaw bez właściciela.",
+        "missing": "Do decyzji: {{groups}}.",
+        "more_one": "+{{count}} więcej",
+        "more_few": "+{{count}} więcej",
+        "more_many": "+{{count}} więcej",
+        "more_other": "+{{count}} więcej",
+        "untitled": "Bez tytułu",
+        "agents": "Agenci",
+        "people": "Osoby",
+        "cancelApprovals": "Anuluj otwarte zatwierdzenia",
+        "groups": {
+          "routines": "rutyny",
+          "tasks": "zadania",
+          "channels": "kanały",
+          "approvals": "zatwierdzenia"
+        },
+        "count": {
+          "routines_one": "Rutyny · {{count}}",
+          "routines_few": "Rutyny · {{count}}",
+          "routines_many": "Rutyny · {{count}}",
+          "routines_other": "Rutyny · {{count}}",
+          "tasks_one": "Otwarte zadania · {{count}}",
+          "tasks_few": "Otwarte zadania · {{count}}",
+          "tasks_many": "Otwarte zadania · {{count}}",
+          "tasks_other": "Otwarte zadania · {{count}}",
+          "channels_one": "Prowadzone kanały · {{count}}",
+          "channels_few": "Prowadzone kanały · {{count}}",
+          "channels_many": "Prowadzone kanały · {{count}}",
+          "channels_other": "Prowadzone kanały · {{count}}",
+          "approvals_one": "Otwarte zatwierdzenia · {{count}}",
+          "approvals_few": "Otwarte zatwierdzenia · {{count}}",
+          "approvals_many": "Otwarte zatwierdzenia · {{count}}",
+          "approvals_other": "Otwarte zatwierdzenia · {{count}}"
+        },
+        "who": {
+          "routines": "Kto przejmie rutyny?",
+          "tasks": "Kto przejmie zadania?",
+          "channels": "Kto przejmie kanały?",
+          "approvals": "Co zrobić z zatwierdzeniami?"
+        },
+        "leave": {
+          "routines": "Wstrzymaj, bez właściciela",
+          "tasks": "Zostaw bez właściciela",
+          "channels": "Zostaw bez prowadzącego agenta"
+        },
+        "role": {
+          "lead": "prowadzi",
+          "browser": "przeglądarka",
+          "both": "prowadzi i przeglądarka"
+        }
+      }
     },
     "delete": {
       "action": "Usuń agenta {{name}}",
@@ -21110,6 +21166,9 @@
     "agent": {
       "ownerOrAdmin": "Może to zrobić tylko właściciel agenta albo administrator.",
       "detailsHidden": "Tylko osoby rozmawiające z {{agentName}} widzą, jak to działa.",
+      "dependenciesRequired": "Przed archiwizacją wybierz, kto przejmie pracę agenta.",
+      "dependenciesChanged": "Praca agenta się zmieniła. Sprawdź ją ponownie przed archiwizacją.",
+      "invalidReplacement": "Wybierz innego aktywnego agenta.",
       "brainNotAllowed": "Tylko administrator lub właściciel agenta wybiera jego AI.",
       "undoForbidden": "Cofnąć to może tylko osoba, dla której agent pracował, jego właściciel albo administrator.",
       "undoSkillsAdmins": "Cofnąć lub ponowić zmianę umiejętności agenta może tylko ktoś, kto może go edytować."

@@ -11131,8 +11131,50 @@
       "button": "보관",
       "help": "에이전트 목록과 채널에서 빠지고 루틴이 멈춰요. 대화, 메모리, 기록은 유지돼요.",
       "title": "{{name}}을(를) 보관할까요?",
-      "text": "{{name}}은(는) 에이전트 목록과 채널에서 빠지고 루틴이 멈춰요. 대화, 메모리, 기록은 유지돼요.",
-      "done": "{{name}}을(를) 보관했어요."
+      "text": "{{name}}은(는) 에이전트 목록에서 빠집니다. 대화, 메모리, 기록은 보관됩니다.",
+      "done": "{{name}}을(를) 보관했어요.",
+      "deps": {
+        "loading": "{{name}}이(가) 남기는 일을 확인하는 중…",
+        "failed": "{{name}}이(가) 남기는 일을 확인하지 못했습니다. 아무것도 보관되지 않았습니다.",
+        "retry": "다시 시도",
+        "none": "담당자 없이 남는 것이 없습니다: 루틴, 열린 작업, 이끄는 채널, 열린 승인이 없습니다.",
+        "intro": "보관하기 전에 각 부분을 누가 맡을지 선택하세요.",
+        "choose": "맡을 사람을 선택하거나 담당자 없이 두세요.",
+        "missing": "결정할 항목: {{groups}}.",
+        "more_other": "+{{count}}개 더",
+        "untitled": "제목 없음",
+        "agents": "에이전트",
+        "people": "사람",
+        "cancelApprovals": "열린 승인 취소",
+        "groups": {
+          "routines": "루틴",
+          "tasks": "작업",
+          "channels": "채널",
+          "approvals": "승인"
+        },
+        "count": {
+          "routines_other": "루틴 · {{count}}",
+          "tasks_other": "열린 작업 · {{count}}",
+          "channels_other": "이끄는 채널 · {{count}}",
+          "approvals_other": "열린 승인 · {{count}}"
+        },
+        "who": {
+          "routines": "루틴을 누가 맡나요?",
+          "tasks": "작업을 누가 맡나요?",
+          "channels": "채널을 누가 맡나요?",
+          "approvals": "승인은 어떻게 할까요?"
+        },
+        "leave": {
+          "routines": "일시 중지, 담당자 없음",
+          "tasks": "담당자 없이 두기",
+          "channels": "담당 에이전트 없이 두기"
+        },
+        "role": {
+          "lead": "이끔",
+          "browser": "브라우저",
+          "both": "이끔 및 브라우저"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} 삭제",
@@ -19224,6 +19266,9 @@
     "agent": {
       "ownerOrAdmin": "에이전트 소유자나 관리자만 할 수 있어요.",
       "detailsHidden": "{{agentName}}에게 말할 수 있는 사람만 작동 방식을 볼 수 있어요.",
+      "dependenciesRequired": "보관하기 전에 에이전트의 일을 누가 맡을지 선택하세요.",
+      "dependenciesChanged": "에이전트의 일이 바뀌었습니다. 보관하기 전에 다시 확인하세요.",
+      "invalidReplacement": "다른 활성 에이전트를 선택하세요.",
       "brainNotAllowed": "관리자나 에이전트 소유자만 에이전트의 AI를 선택할 수 있어요.",
       "undoForbidden": "에이전트가 도와준 사람, 에이전트 소유자 또는 관리자만 되돌릴 수 있어요.",
       "undoSkillsAdmins": "스킬 변경은 에이전트를 편집할 수 있는 사람만 되돌리거나 다시 할 수 있어요."

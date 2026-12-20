@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, type IconName, Text } from "@/ui";
 import { useColors } from "../shared/hooks";
@@ -6,7 +7,7 @@ import { useColors } from "../shared/hooks";
  * The server's own word under a reply (a page that hid instructions, material it was made without): one quiet line, its
  * mark in the warning colour, its words wrapped whole. The web's `ReplyNoteLine`.
  */
-export function ReplyNoteLine({ icon, line }: { icon: IconName; line: string }) {
+export function ReplyNoteLine({ icon, line }: { icon: IconName; line: ReactNode }) {
   const c = useColors();
   return (
     <View style={styles.line}>

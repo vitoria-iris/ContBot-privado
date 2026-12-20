@@ -11211,8 +11211,50 @@
       "button": "Arsipkan",
       "help": "Keluar dari daftar agen dan kanal, dan rutinitas berhenti. Percakapan, memori, dan riwayat tetap disimpan.",
       "title": "Arsipkan {{name}}?",
-      "text": "{{name}} keluar dari daftar agen dan kanal, dan rutinitas berhenti. Percakapan, memori, dan riwayat tetap disimpan.",
-      "done": "{{name}} sudah diarsipkan."
+      "text": "{{name}} keluar dari daftar agen. Percakapan, memori, dan riwayat tetap disimpan.",
+      "done": "{{name}} sudah diarsipkan.",
+      "deps": {
+        "loading": "Memeriksa apa yang ditinggalkan {{name}}…",
+        "failed": "Tidak bisa memeriksa apa yang ditinggalkan {{name}}. Tidak ada yang diarsipkan.",
+        "retry": "Coba lagi",
+        "none": "Tidak ada yang tertinggal tanpa pemilik: tidak ada rutinitas, tugas terbuka, kanal yang dipimpin, atau persetujuan terbuka.",
+        "intro": "Pilih siapa yang mengambil alih setiap bagian sebelum mengarsipkan.",
+        "choose": "Pilih siapa yang mengambil alih atau biarkan tanpa pemilik.",
+        "missing": "Belum diputuskan: {{groups}}.",
+        "more_other": "+{{count}} lainnya",
+        "untitled": "Tanpa judul",
+        "agents": "Agen",
+        "people": "Orang",
+        "cancelApprovals": "Batalkan persetujuan terbuka",
+        "groups": {
+          "routines": "rutinitas",
+          "tasks": "tugas",
+          "channels": "kanal",
+          "approvals": "persetujuan"
+        },
+        "count": {
+          "routines_other": "Rutinitas · {{count}}",
+          "tasks_other": "Tugas terbuka · {{count}}",
+          "channels_other": "Kanal yang dipimpin · {{count}}",
+          "approvals_other": "Persetujuan terbuka · {{count}}"
+        },
+        "who": {
+          "routines": "Siapa yang mengambil alih rutinitas?",
+          "tasks": "Siapa yang mengambil alih tugas?",
+          "channels": "Siapa yang mengambil alih kanal?",
+          "approvals": "Apa yang dilakukan dengan persetujuan?"
+        },
+        "leave": {
+          "routines": "Jeda, tanpa pemilik",
+          "tasks": "Biarkan tanpa pemilik",
+          "channels": "Biarkan tanpa agen yang memimpin"
+        },
+        "role": {
+          "lead": "memimpin",
+          "browser": "peramban",
+          "both": "memimpin dan peramban"
+        }
+      }
     },
     "delete": {
       "action": "Hapus {{name}}",
@@ -19329,6 +19371,9 @@
     "agent": {
       "ownerOrAdmin": "Hanya pemilik agen atau Admin yang bisa melakukan ini.",
       "detailsHidden": "Hanya orang yang berbicara dengan {{agentName}} yang bisa melihat cara kerjanya.",
+      "dependenciesRequired": "Pilih siapa yang mengambil alih pekerjaan agen sebelum mengarsipkan.",
+      "dependenciesChanged": "Pekerjaan agen berubah. Periksa lagi sebelum mengarsipkan.",
+      "invalidReplacement": "Pilih agen aktif lain.",
       "brainNotAllowed": "Hanya admin atau pemilik agen yang bisa memilih AI-nya.",
       "undoForbidden": "Hanya orang yang dibantu agen, pemiliknya, atau Admin yang bisa membatalkan ini.",
       "undoSkillsAdmins": "Hanya yang bisa mengedit agen yang bisa membatalkan atau mengulang perubahan pada skill-nya."

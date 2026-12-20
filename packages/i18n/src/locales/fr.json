@@ -12046,10 +12046,61 @@
       "help": "Quitte la liste des agents et les canaux, et les routines s'arrêtent. Les conversations, la mémoire et l'historique sont conservés.",
       "title": "Archiver {{name}} ?",
       "title_female": "Archiver {{name}} ?",
-      "text": "{{name}} quitte la liste des agents et les canaux, et les routines s'arrêtent. Les conversations, la mémoire et l'historique sont conservés.",
-      "text_female": "{{name}} quitte la liste des agents et les canaux, et les routines s'arrêtent. Les conversations, la mémoire et l'historique sont conservés.",
+      "text": "{{name}} quitte la liste des agents. Les conversations, la mémoire et l'historique sont conservés.",
       "done": "{{name}} a été archivé.",
-      "done_female": "{{name}} a été archivée."
+      "done_female": "{{name}} a été archivée.",
+      "deps": {
+        "loading": "Vérification de ce que {{name}} laisse derrière…",
+        "failed": "Impossible de voir ce que {{name}} laisse derrière. Rien n'a été archivé.",
+        "retry": "Réessayer",
+        "none": "Rien ne reste sans responsable : aucune routine, tâche ouverte, canal qu'il dirige ni approbation ouverte.",
+        "intro": "Choisissez qui reprend chaque partie avant d'archiver.",
+        "choose": "Choisissez qui le reprend ou laissez-le sans responsable.",
+        "missing": "Reste à décider : {{groups}}.",
+        "more_one": "+{{count}} autre(s)",
+        "more_many": "+{{count}} autre(s)",
+        "more_other": "+{{count}} autre(s)",
+        "untitled": "Sans titre",
+        "agents": "Agents",
+        "people": "Personnes",
+        "cancelApprovals": "Annuler les approbations ouvertes",
+        "groups": {
+          "routines": "tâches répétées",
+          "tasks": "tâches",
+          "channels": "canaux",
+          "approvals": "approbations"
+        },
+        "count": {
+          "routines_one": "Tâches répétées · {{count}}",
+          "routines_many": "Tâches répétées · {{count}}",
+          "routines_other": "Tâches répétées · {{count}}",
+          "tasks_one": "Tâches ouvertes · {{count}}",
+          "tasks_many": "Tâches ouvertes · {{count}}",
+          "tasks_other": "Tâches ouvertes · {{count}}",
+          "channels_one": "Canaux qu'il dirige · {{count}}",
+          "channels_many": "Canaux qu'il dirige · {{count}}",
+          "channels_other": "Canaux qu'il dirige · {{count}}",
+          "approvals_one": "Approbations ouvertes · {{count}}",
+          "approvals_many": "Approbations ouvertes · {{count}}",
+          "approvals_other": "Approbations ouvertes · {{count}}"
+        },
+        "who": {
+          "routines": "Qui reprend les tâches répétées ?",
+          "tasks": "Qui reprend les tâches ?",
+          "channels": "Qui reprend les canaux ?",
+          "approvals": "Que faire des approbations ?"
+        },
+        "leave": {
+          "routines": "Mettre en pause, sans responsable",
+          "tasks": "Laisser sans responsable",
+          "channels": "Laisser sans agent responsable"
+        },
+        "role": {
+          "lead": "dirige",
+          "browser": "navigateur",
+          "both": "dirige et navigateur"
+        }
+      }
     },
     "delete": {
       "action": "Supprimer {{name}}",
@@ -20513,6 +20564,9 @@
     "agent": {
       "ownerOrAdmin": "Seuls le responsable de l'agent ou un admin peuvent faire cela.",
       "detailsHidden": "Seules les personnes qui parlent à {{agentName}} voient comment cela fonctionne.",
+      "dependenciesRequired": "Choisissez qui reprend le travail de l'agent avant d'archiver.",
+      "dependenciesChanged": "Le travail de l'agent a changé. Vérifiez à nouveau avant d'archiver.",
+      "invalidReplacement": "Choisissez un autre agent actif.",
       "brainNotAllowed": "Seul un administrateur ou le responsable de l'agent choisit son IA.",
       "undoForbidden": "Seuls la personne pour qui l'agent a travaillé, son responsable ou un admin peuvent annuler cela.",
       "undoSkillsAdmins": "Seules les personnes qui peuvent modifier l'agent peuvent annuler ou rétablir une modification de ses compétences."
