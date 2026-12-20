@@ -1,37 +1,24 @@
-import { ApiError, keys, useAgents, usePeople } from "@dougbot/client";
+import { useAgents, usePeople } from "@dougbot/client";
 import {
   type AgentArchiveDependencies,
+  ARCHIVE_GROUPS,
   type ArchiveChoice,
-  type ArchiveChoices,
-  type ArchiveDependencyItem,
   type ArchiveGroup,
-  archivePlanOf,
-  missingArchiveDecisions,
+  type ArchiveItem,
+  archiveChannelRole,
+  archiveChoiceValue,
+  archiveItemLabel,
+  archiveOptions,
   pendingArchiveGroups,
-  refusedArchiveGroups,
 } from "@dougbot/client/lib/agent-archive";
 import { errorText } from "@dougbot/client/lib/errors";
 import { agentGrammar } from "@dougbot/client/lib/grammar";
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  Field,
-  Locked,
-  Select,
-  type SelectOption,
-  Spinner,
-} from "@dougbot/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAgentArchive } from "@dougbot/client/lib/use-agent-archive";
+import { Avatar, Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Spinner } from "@dougbot/ui";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useApi } from "@/api/context";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
-
-/** How many items a group names before "+N". */
-const SHOWN = 5;
 
 /**
  * Archiving an agent (docs/adr/doug-0209-archive-agent-dependencies.md): what would be left without it, in four groups
@@ -49,52 +36,19 @@ export function ArchiveAgentDialog({
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const api = useApi();
-  const qc = useQueryClient();
-  const [choices, setChoices] = useState<ArchiveChoices>({});
-  const [tried, setTried] = useState(false);
   const g = agentGrammar(agent?.name ?? "");
-  const deps = useQuery({
-    queryKey: ["agent-archive-dependencies", org.id, agent?.id],
-    queryFn: () => api.agents.archiveDependencies(org.id, agent?.id ?? ""),
-    enabled: agent !== null,
-    staleTime: 0,
-    gcTime: 0,
-    retry: false,
-  });
-  const archive = useMutation({
-    mutationFn: (data: AgentArchiveDependencies) => {
-      const plan = archivePlanOf(data, choices);
-      if (!plan) throw new Error("undecided");
-      return api.agents.archiveWith(org.id, agent?.id ?? "", plan);
-    },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: keys.agents(org.id) });
-      close();
+  const { deps, data, choices, choose, blocked, error, submit, disabled, pending, reset } = useAgentArchive(
+    org.id,
+    agent?.id ?? null,
+    () => {
+      onClose();
       onArchived();
     },
-    // The list changed meanwhile: read it again, the choices made stay where their group still is.
-    onError: (e) => {
-      if (e instanceof ApiError && e.code === "agent.dependencies_changed") void deps.refetch();
-    },
-  });
+  );
   const close = () => {
-    setChoices({});
-    setTried(false);
-    archive.reset();
+    if (pending) return;
+    reset();
     onClose();
-  };
-  const data = deps.data;
-  const missing = data ? missingArchiveDecisions(data, choices) : [];
-  const refused =
-    archive.error instanceof ApiError && archive.error.code === "agent.dependencies_required"
-      ? refusedArchiveGroups(archive.error.params)
-      : [];
-  const blocked = tried ? [...new Set([...missing, ...refused])] : refused;
-  const submit = () => {
-    setTried(true);
-    if (!data || missing.length > 0 || archive.isPending) return;
-    archive.mutate(data);
   };
   return (
     <Dialog
@@ -111,7 +65,7 @@ export function ArchiveAgentDialog({
           submit();
         }}
       >
-        <Locked when={archive.isPending}>
+        <Locked when={pending}>
           <DialogBody>
             {deps.isPending ? (
               <p className="agp-archive__state ac-iconline" role="status">
@@ -123,20 +77,30 @@ export function ArchiveAgentDialog({
                 <p>{t("agentPage.archive.deps.failed", g)}</p>
                 <p className="agp-archive__muted">{errorText(t, deps.error)}</p>
               </div>
-            ) : data && pendingArchiveGroups(data).length === 0 ? (
-              <p className="agp-archive__state">{t("agentPage.archive.deps.none", g)}</p>
             ) : data ? (
               <div className="agp-archive">
-                <p>{t("agentPage.archive.deps.intro", g)}</p>
-                {pendingArchiveGroups(data).map((group) => (
+                <p>
+                  {pendingArchiveGroups(data).length
+                    ? t("agentPage.archive.deps.intro", g)
+                    : t("agentPage.archive.deps.none", g)}
+                </p>
+                {ARCHIVE_GROUPS.map((group) => (
                   <GroupChoice
                     key={group}
                     group={group}
                     agentId={agent?.id ?? ""}
                     data={data}
                     choice={choices[group]}
-                    error={blocked.includes(group) ? t("agentPage.archive.deps.choose") : undefined}
-                    onChoose={(c) => setChoices((now) => ({ ...now, [group]: c }))}
+                    error={
+                      blocked.includes(group)
+                        ? t(
+                            group === "approvals"
+                              ? "agentPage.archive.deps.who.approvals"
+                              : "agentPage.archive.deps.choose",
+                          )
+                        : undefined
+                    }
+                    onChoose={(c) => choose(group, c)}
                   />
                 ))}
                 {blocked.length > 0 && (
@@ -148,15 +112,15 @@ export function ArchiveAgentDialog({
                 )}
               </div>
             ) : null}
-            {archive.error && refused.length === 0 && (
+            {error && (
               <p className="agp-archive__missing" role="alert">
-                {errorText(t, archive.error)}
+                {errorText(t, error)}
               </p>
             )}
           </DialogBody>
         </Locked>
         <DialogFooter>
-          <Button type="button" onClick={close}>
+          <Button type="button" onClick={close} disabled={pending}>
             {t("common.cancel")}
           </Button>
           {deps.isError ? (
@@ -164,13 +128,7 @@ export function ArchiveAgentDialog({
               {t("agentPage.archive.deps.retry")}
             </Button>
           ) : (
-            <Button
-              type="submit"
-              variant="danger"
-              icon="archive"
-              disabled={!data || archive.isPending}
-              loading={archive.isPending}
-            >
+            <Button type="submit" variant="danger" icon="archive" disabled={disabled} loading={pending}>
               {t("agentPage.archive.button")}
             </Button>
           )}
@@ -179,9 +137,6 @@ export function ArchiveAgentDialog({
     </Dialog>
   );
 }
-
-const NONE = "none";
-const CANCEL = "cancel";
 
 /** One group: its count, the items it names (links) and who takes it. */
 function GroupChoice({
@@ -203,113 +158,78 @@ function GroupChoice({
   const { org } = useOrg();
   const agents = useAgents(org.id).data ?? [];
   const people = usePeople(org.id).data ?? [];
-  const items: ArchiveDependencyItem[] = data[group];
-  const others = agents.filter((a) => a.id !== agentId);
-  const options: SelectOption[] = [];
-  if (group === "approvals") {
-    options.push({ value: CANCEL, label: t("agentPage.archive.deps.cancelApprovals") });
-  } else {
-    const transfers = group !== "routines" || data.canTransferRoutines;
-    if (transfers) {
-      for (const a of others)
-        options.push({ value: `agent:${a.id}`, label: a.name, group: t("agentPage.archive.deps.agents") });
-      if (group === "tasks")
-        for (const p of people)
-          options.push({ value: `person:${p.userId}`, label: p.name, group: t("agentPage.archive.deps.people") });
-    }
-    options.push({ value: NONE, label: t(`agentPage.archive.deps.leave.${group}`) });
-  }
-  const value =
-    choice === undefined
-      ? undefined
-      : choice.kind === "none"
-        ? NONE
-        : choice.kind === "cancel"
-          ? CANCEL
-          : `${choice.kind}:${choice.id}`;
-  const choose = (v: string) => {
-    if (v === NONE) onChoose({ kind: "none" });
-    else if (v === CANCEL) onChoose({ kind: "cancel" });
-    else {
-      const [kind, id] = v.split(":") as ["agent" | "person", string];
-      onChoose({ kind, id });
-    }
-  };
+  const items = data[group];
+  const label = t(`agentPage.archive.deps.count.${group}`, { count: items.length });
+  if (!items.length) return <p className="agp-archive__muted">{label}</p>;
+  const options = archiveOptions(t, data, group, agentId, agents, people).map((option) => ({
+    ...option,
+    leading:
+      option.choice.kind === "agent" ? (
+        <AgentAvatar agentId={option.choice.id} size="sm" name={option.label} />
+      ) : option.choice.kind === "person" ? (
+        <Avatar kind="person" name={option.label} size="sm" imageUrl={option.image ?? null} />
+      ) : null,
+  }));
   const named = items.filter((i) => i.id !== null);
   const hidden = items.length - named.length;
-  const shown = named.slice(0, SHOWN);
-  const more = named.length - shown.length + hidden;
   return (
     <section className="agp-archive__group" aria-label={t(`agentPage.archive.deps.groups.${group}`)}>
-      <Field
-        label={t(`agentPage.archive.deps.count.${group}`, { count: items.length })}
-        id={`agp-archive-${group}`}
-        error={error}
-      >
+      <Field label={label} id={`agp-archive-${group}`} error={error}>
         <Select
           id={`agp-archive-${group}`}
-          value={value}
-          onValueChange={choose}
+          value={choice ? archiveChoiceValue(choice) : ""}
+          onValueChange={(v) => {
+            const option = options.find((o) => o.value === v);
+            if (option) onChoose(option.choice);
+          }}
           options={options}
           placeholder={t(`agentPage.archive.deps.who.${group}`)}
         />
       </Field>
       <ul className="agp-archive__items">
-        {shown.map((item) => (
+        {named.map((item) => (
           <li key={item.id}>
-            <ItemLink group={group} item={item} data={data} />
+            <ItemLink item={item} />
           </li>
         ))}
-        {more > 0 && <li className="agp-archive__muted">{t("agentPage.archive.deps.more", { count: more })}</li>}
+        {hidden > 0 && <li className="agp-archive__muted">{t("agentPage.archive.deps.more", { count: hidden })}</li>}
       </ul>
     </section>
   );
 }
 
-/** Where an item opens: its routine, task, channel or approval in the app. */
-function ItemLink({
-  group,
-  item,
-  data,
-}: {
-  group: ArchiveGroup;
-  item: ArchiveDependencyItem;
-  data: AgentArchiveDependencies;
-}) {
+/** Inspecting an item in a new tab keeps the decisions in the open dialog. */
+function ItemLink({ item }: { item: ArchiveItem }) {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const id = item.id ?? "";
-  const title = item.title || t("agentPage.archive.deps.untitled");
-  if (group === "routines")
+  const id = item.id;
+  if (!id) return null;
+  const title = archiveItemLabel(t, item);
+  const link = { className: "ac-link", target: "_blank", rel: "noopener noreferrer" };
+  if ("scheduled" in item)
     return (
-      <Link className="ac-link" to="/org/$orgId/routines" params={{ orgId: org.id }} search={{ open: id }}>
+      <Link {...link} to="/org/$orgId/approvals" params={{ orgId: org.id }} search={{ open: id }}>
         {title}
       </Link>
     );
-  if (group === "approvals")
-    return (
-      <Link className="ac-link" to="/org/$orgId/approvals" params={{ orgId: org.id }} search={{ open: id }}>
-        {title}
-      </Link>
-    );
-  if (group === "channels") {
-    const room = data.channels.find((c) => c.id === id);
-    const role = room?.lead && room.browser ? "both" : room?.browser ? "browser" : "lead";
+  if ("lead" in item)
     return (
       <>
-        <Link className="ac-link" to="/org/$orgId/c/$channelId" params={{ orgId: org.id, channelId: id }}>
-          #{title}
+        <Link {...link} to="/org/$orgId/c/$channelId" params={{ orgId: org.id, channelId: id }}>
+          {title}
         </Link>{" "}
-        <span className="agp-archive__muted">{t(`agentPage.archive.deps.role.${role}`)}</span>
+        <span className="agp-archive__muted">{archiveChannelRole(t, item)}</span>
       </>
     );
-  }
-  const task = data.tasks.find((x) => x.id === id);
-  return task?.number != null ? (
-    <Link className="ac-link" to="/org/$orgId/issues/$number" params={{ orgId: org.id, number: String(task.number) }}>
-      #{task.number} {title}
+  if ("number" in item)
+    return (
+      <Link {...link} to="/org/$orgId/issues/$number" params={{ orgId: org.id, number: String(item.number) }}>
+        {title}
+      </Link>
+    );
+  return (
+    <Link {...link} to="/org/$orgId/routines" params={{ orgId: org.id }} search={{ open: id }}>
+      {title}
     </Link>
-  ) : (
-    <span>{title}</span>
   );
 }

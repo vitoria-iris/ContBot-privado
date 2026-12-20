@@ -55,12 +55,13 @@ export function useRemoveAgent(agentId: string, name: string, onRemoved: () => v
   const chooseRemove = useCallback(() => {
     if (removing) return;
     const g = agentGrammar(name);
-    const run = (action: () => Promise<unknown>, doneKey: "agentPage.archive.done" | "agentPage.delete.done") => {
+    const purge = () => {
       setRemoving(true);
-      void action()
+      void api.agents
+        .purge(orgId, agentId)
         .then(() => {
           void qc.invalidateQueries({ queryKey: keys.agents(orgId) });
-          toast({ title: t(doneKey, g), icon: "check" });
+          toast({ title: t("agentPage.delete.done", g), icon: "check" });
           onRemoved();
         })
         .catch(failed)
@@ -69,15 +70,7 @@ export function useRemoveAgent(agentId: string, name: string, onRemoved: () => v
     showActionSheet(t("agentPage.settings.danger"), [
       {
         label: t("agentPage.archive.action", g),
-        onPress: () =>
-          Alert.alert(t("agentPage.archive.title", g), t("agentPage.archive.text", g), [
-            { text: t("common.cancel"), style: "cancel" },
-            {
-              text: t("agentPage.archive.button"),
-              style: "destructive",
-              onPress: () => run(() => api.agents.archive(orgId, agentId), "agentPage.archive.done"),
-            },
-          ]),
+        onPress: () => router.push({ pathname: "/agent-archive/[id]", params: { id: agentId } }),
       },
       {
         label: t("agentPage.delete.action", g),
@@ -91,7 +84,7 @@ export function useRemoveAgent(agentId: string, name: string, onRemoved: () => v
               {
                 text: t("agentPage.delete.button"),
                 style: "destructive",
-                onPress: () => run(() => api.agents.purge(orgId, agentId), "agentPage.delete.done"),
+                onPress: purge,
               },
             ],
           ),

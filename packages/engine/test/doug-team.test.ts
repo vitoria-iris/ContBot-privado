@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { and, countQueries, eq, inArray, isNull, schema, sql } from "@dougbot/db";
 import { DOUG_TEAM_DIR, GENERATED, renderDougTeamFiles } from "../scripts/doug-team-build";
 import {
+  agentArchiveDependencies,
   archiveAgent,
   BRAND_SKILL,
   BUSINESSES,
@@ -763,7 +764,10 @@ describe("made once, and made again", () => {
     await expect(useDougTeam(deps(), f.owner.id, f.org.id, {})).rejects.toMatchObject({ code: "doug_team.made" });
     // Archive the team's one agent: nothing of it is left, so a new team may be made.
     const rosa = (await agentsByHandle()).get("rosa");
-    await archiveAgent(f.db, f.owner.id, f.org.id, rosa?.id ?? "");
+    const { revision } = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, rosa?.id ?? "");
+    await archiveAgent(f.db, f.owner.id, f.org.id, rosa?.id ?? "", f.pubsub, false, {
+      plan: { revision, routines: null, channels: null },
+    });
     const again = await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["sony"] });
     expect(again.state).toBe("created");
     expect(again.messageId).not.toBe(first.messageId);
@@ -784,7 +788,10 @@ describe("made once, and made again", () => {
     // Archive the team's one agent: nothing of it is left, so a new team may be made. The right hand is never
     // archived, so its routines of the first team would still be there.
     const rosa = (await agentsByHandle()).get("rosa");
-    await archiveAgent(f.db, f.owner.id, f.org.id, rosa?.id ?? "");
+    const { revision } = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, rosa?.id ?? "");
+    await archiveAgent(f.db, f.owner.id, f.org.id, rosa?.id ?? "", f.pubsub, false, {
+      plan: { revision, routines: null, channels: null },
+    });
     const again = await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["doug", "sony"] });
     expect(again.state).toBe("created");
     // One routine per name on the right hand: the first team's are gone (a repeat of the same name replaced them).

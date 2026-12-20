@@ -12706,6 +12706,7 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   gap: var(--space-2);
 }
 .agp-archive__items {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);

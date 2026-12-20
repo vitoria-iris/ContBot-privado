@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { and, EXTRA_COLUMNS, eq, schema, sql } from "@dougbot/db";
 import {
+  agentArchiveDependencies,
   archiveAgent,
   askAgentToImplement,
   assigneesOfIssue,
@@ -212,7 +213,8 @@ describe("several assignees on a task (ADR 0188)", () => {
     expect(await of(one.id)).toEqual([a(f.agent.id), p(caio.id)]);
     expect(await of(two.id)).toEqual([]);
 
-    await archiveAgent(f.db, f.owner.id, f.org.id, f.agent.id, f.pubsub);
+    const { revision } = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, f.agent.id);
+    await archiveAgent(f.db, f.owner.id, f.org.id, f.agent.id, f.pubsub, false, { plan: { revision, tasks: null } });
     expect(await of(one.id)).toEqual([p(caio.id)]);
   });
 

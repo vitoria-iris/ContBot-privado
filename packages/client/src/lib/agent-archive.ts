@@ -1,3 +1,6 @@
+import type { TFunction } from "i18next";
+import type { Agent, Member } from "../api/types";
+
 /**
  * Archiving an agent with its outstanding work decided (docs/adr/doug-0209-archive-agent-dependencies.md): what the
  * server lists, the choice a person makes per group and the plan sent back. Pure, for every app.
@@ -44,18 +47,23 @@ export type ArchiveChoices = Partial<Record<ArchiveGroup, ArchiveChoice>>;
 export const pendingArchiveGroups = (deps: AgentArchiveDependencies): ArchiveGroup[] =>
   ARCHIVE_GROUPS.filter((g) => deps[g].length > 0);
 
-/** Whether a choice is one the group takes: routines and channels go to an agent, tasks to anyone, approvals end. */
-function fits(group: ArchiveGroup, choice: ArchiveChoice | undefined): boolean {
+function canTransfer(deps: AgentArchiveDependencies, group: ArchiveGroup) {
+  // Changing ownership requires access to every item in the group.
+  return (group !== "routines" || deps.canTransferRoutines) && deps[group].every((item) => item.id !== null);
+}
+
+function fits(deps: AgentArchiveDependencies, group: ArchiveGroup, choice: ArchiveChoice | undefined): boolean {
   if (!choice) return false;
   if (group === "approvals") return choice.kind === "cancel";
-  if (choice.kind === "cancel") return false;
+  if (choice.kind === "none") return true;
+  if (choice.kind === "cancel" || !canTransfer(deps, group)) return false;
   if (choice.kind === "person") return group === "tasks";
   return true;
 }
 
 /** The groups still without a decision: archiving waits for none. */
 export const missingArchiveDecisions = (deps: AgentArchiveDependencies, choices: ArchiveChoices): ArchiveGroup[] =>
-  pendingArchiveGroups(deps).filter((g) => !fits(g, choices[g]));
+  pendingArchiveGroups(deps).filter((g) => !fits(deps, g, choices[g]));
 
 /** The plan for `POST …/archive`, or null while a group is undecided. */
 export function archivePlanOf(deps: AgentArchiveDependencies, choices: ArchiveChoices): AgentArchivePlan | null {
@@ -77,3 +85,66 @@ export const refusedArchiveGroups = (params: Record<string, unknown> | undefined
   const named = Array.isArray(params?.groups) ? params.groups : [];
   return ARCHIVE_GROUPS.filter((g) => named.includes(g));
 };
+
+export const archiveChoiceValue = (choice: ArchiveChoice) =>
+  "id" in choice ? `${choice.kind}:${choice.id}` : choice.kind;
+
+interface ArchiveOption {
+  choice: ArchiveChoice;
+  label: string;
+  group?: string;
+  image?: string | null;
+}
+
+/** The same destinations in the browser and on the phone, including the explicit way to leave each group. */
+export function archiveOptions(
+  t: TFunction,
+  deps: AgentArchiveDependencies,
+  group: ArchiveGroup,
+  agentId: string,
+  agents: readonly Agent[],
+  people: Iterable<Member>,
+) {
+  const options: ArchiveOption[] = [];
+  if (group === "approvals") {
+    options.push({ choice: { kind: "cancel" }, label: t("agentPage.archive.deps.cancelApprovals") });
+  } else {
+    if (canTransfer(deps, group)) {
+      for (const agent of agents) {
+        if (agent.id === agentId || agent.listed === false) continue;
+        if (group === "routines" && (agent.canManageRoutines === false || agent.canTalk === false)) continue;
+        options.push({
+          choice: { kind: "agent", id: agent.id },
+          label: agent.name,
+          group: t("agentPage.archive.deps.agents"),
+        });
+      }
+      if (group === "tasks") {
+        for (const person of people) {
+          options.push({
+            choice: { kind: "person", id: person.userId },
+            label: person.name,
+            image: person.avatarUrl ?? person.image,
+            group: t("agentPage.archive.deps.people"),
+          });
+        }
+      }
+    }
+    options.push({ choice: { kind: "none" }, label: t(`agentPage.archive.deps.leave.${group}`) });
+  }
+  return options.map((option) => ({ ...option, value: archiveChoiceValue(option.choice) }));
+}
+
+export type ArchiveItem = AgentArchiveDependencies[ArchiveGroup][number];
+
+export function archiveItemLabel(t: TFunction, item: ArchiveItem) {
+  const title = item.title || t("agentPage.archive.deps.untitled");
+  if ("number" in item && item.number !== null) return `#${item.number} ${title}`;
+  if ("lead" in item) return `#${title}`;
+  return title;
+}
+
+export function archiveChannelRole(t: TFunction, item: AgentArchiveDependencies["channels"][number]) {
+  const role = item.lead && item.browser ? "both" : item.browser ? "browser" : "lead";
+  return t(`agentPage.archive.deps.role.${role}`);
+}

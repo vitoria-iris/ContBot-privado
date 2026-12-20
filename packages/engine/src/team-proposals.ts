@@ -878,12 +878,13 @@ export async function undoTeam(deps: TeamDeps, userId: string, orgId: string, me
       .select({ id: agents.id })
       .from(agents)
       .where(and(eq(agents.orgId, orgId), inArray(agents.id, made.agentIds), isNull(agents.archivedAt)));
-    for (const a of live) await archiveAgent(tx, userId, orgId, a.id, events.pubsub, mine);
+    // Undo the channels from this card first. Work outside the card still blocks the whole undo.
     for (const id of made.channelIds) {
       await archiveChannel(tx, userId, orgId, id, events).catch((e) => {
         if (!(e instanceof NotFoundError)) throw e;
       });
     }
+    for (const a of live) await archiveAgent(tx, userId, orgId, a.id, events.pubsub, mine);
     // The Doug team's mark goes with it: the right hand's role, the brand step it asked for (docs/adr/doug-0030-time-doug.md).
     // A card that added agents to a team made before (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06)
     // takes back only its own: the team stays while any of its agents does.
