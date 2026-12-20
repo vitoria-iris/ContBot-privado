@@ -44,7 +44,14 @@ import {
   textOf,
   withoutModelNames,
 } from "@contobot/providers";
-import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@contobot/providers/plans";
+import {
+  autoPlanModel,
+  droppedPlanModel,
+  ownLimitsModel,
+  planModel,
+  planOf,
+  STAND_IN_ORDER_MAX,
+} from "@contobot/providers/plans";
 import { type AnswerCard, answerRefs, shownWhileWriting, withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { PLAN_NOTICE, PLAN_PAUSE } from "@contobot/ui/plan-state";
 import { pendingConnectors } from "./access";
@@ -152,6 +159,7 @@ import {
   noteProviderFailure,
   noteUnlocked,
   offRefusal,
+  planLimitOf,
   providerFailureHeld,
   recordRunBrain,
   refusalScope,
@@ -1118,6 +1126,7 @@ export interface Transcript {
     plan?: string;
     /** A plan wait's model (null: the brain's default): a turn through on another model doesn't wake it. */
     model?: string | null;
+    ceiling?: BrainUnavailability["ceiling"];
     /** A plan wait on one model's refusal (`refusalScope`): a fresh reading of the account doesn't wake it. */
     scope?: ModelScope;
     /** With `scope`: "Automático" picked that model, so nothing said of the wait names it. */
@@ -4697,6 +4706,8 @@ async function executeRunInner(
   const underTheLine = (usage: PlanUsage | null) => longWorkHasRoom(planReading(usage, plan.model ?? null, false));
   /** Accounts this claim thought with or was refused on: each at most once (a park with a timer separates claims). */
   const triedThisClaim = new Set<string>();
+  const blockedReserves = new Map<string, string | null | undefined>();
+  let moveReason: "ceiling" | "limit" | "near" | "extra" | "provider" | undefined;
   /**
    * Moves the run to the next eligible account in the workspace's / owner's order (ADR 0041 §6, ADR doug-0003,
    * ADR doug-0094), in a fresh session there. Supports cross-brain failover in `use_order` when `allowCrossBrain`
@@ -4708,6 +4719,7 @@ async function executeRunInner(
     options: {
       cut?: true;
       allowCrossBrain?: boolean;
+      localCeiling?: boolean;
       quiet?: boolean;
       /** When the refusal that moves the run says its account resets: kept for that account (`notePlanLimit`). */
       resetsAt?: string;
@@ -4737,7 +4749,10 @@ async function executeRunInner(
     triedThisClaim.add(home.id);
     const tried = [...triedThisClaim];
     const person = isRightHand(agent) ? await rightHandPerson(db, agent, run) : null;
+    blockedReserves.clear();
+    const failoverOrigin = await runOriginOf(db, run);
     let next = await nextAccountPlan(deps, await planAgent(), plan, tried, {
+      origin: failoverOrigin,
       ...(room ? { room } : {}),
       forPerson: person,
       own,
@@ -4747,7 +4762,7 @@ async function executeRunInner(
     const failoverChain = readAgentBrainChain(agent.brainChain);
     const agentPinned = agent.brainAccountPinned || failoverChain?.mode === "pinned";
     if (!next.plan && machineId && plan.session && !plan.missionId && !agentPinned) {
-      if (cause === "limit" || cause === "usage_limit") {
+      if ((cause === "limit" || cause === "usage_limit") && !options.localCeiling) {
         notePlanLimit(machineId, fromKind, options.resetsAt, Date.now(), home.id, plan.model);
       }
       const { standsInFor, ...mine } = home;
@@ -4761,6 +4776,7 @@ async function executeRunInner(
         ownAccount,
         Date.now(),
         plan.model,
+        { origin: failoverOrigin, agentId: agent.id },
       ).catch(() => undefined);
       if (
         sameBrainStandIn &&
@@ -4778,9 +4794,8 @@ async function executeRunInner(
         };
       } else {
         // Walk `chainStandIn` excluding already-tried or unavailable candidates.
-        const failoverOrigin = await runOriginOf(db, run).catch(() => "chat" as const);
         const chainExclude = new Set(triedSet);
-        for (let attempt = 0; attempt < 8; attempt++) {
+        for (let attempt = 0; attempt < STAND_IN_ORDER_MAX; attempt++) {
           const candidate = await chainStandIn(
             db,
             run.orgId,
@@ -4791,7 +4806,12 @@ async function executeRunInner(
             isRightHand(agent) ? { person } : undefined,
             chainExclude,
             plan.model,
-            { origin: failoverOrigin, agentId: agent.id, chain: failoverChain },
+            {
+              origin: failoverOrigin,
+              agentId: agent.id,
+              chain: failoverChain,
+              ...(options.allowCrossBrain ? { onLimited: (id, model) => blockedReserves.set(id, model) } : {}),
+            },
           ).catch(() => undefined);
           if (!candidate) break;
           chainExclude.add(candidate.account.id);
@@ -4859,6 +4879,15 @@ async function executeRunInner(
       });
     }
     plan = next.plan;
+    moveReason = options.localCeiling
+      ? "ceiling"
+      : cause === "line"
+        ? "near"
+        : cause === "extra"
+          ? "extra"
+          : cause === "limit" || cause === "usage_limit"
+            ? "limit"
+            : "provider";
     if (plan.kind !== fromKind) {
       brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript);
       if (plan.kind !== "claude_code") onDemandForOtherBrain(t);
@@ -4904,15 +4933,33 @@ async function executeRunInner(
     if (say) {
       t.accountMoveSaid = true;
       const ownerId = (await planAgent()).ownerUserId;
-      const [from] = await db
-        .select({ createdBy: machineAccounts.createdBy, name: users.name })
+      const accounts = await db
+        .select({
+          id: machineAccounts.id,
+          plan: machineAccounts.plan,
+          createdBy: machineAccounts.createdBy,
+          name: users.name,
+        })
         .from(machineAccounts)
         .leftJoin(users, eq(users.id, machineAccounts.createdBy))
-        .where(and(eq(machineAccounts.id, home.id), eq(machineAccounts.orgId, run.orgId)));
-      const fromName = from?.name && from.createdBy !== ownerId ? `${home.label} (${from.name})` : home.label;
-      const toName = next.lenderName ? `${to.label} (${next.lenderName})` : to.label;
-      const [code, why] =
-        cause === "line"
+        .where(and(inArray(machineAccounts.id, [home.id, to.id]), eq(machineAccounts.orgId, run.orgId)));
+      const from = accounts.find((row) => row.id === home.id);
+      // Disambiguate identically named ChatGPT logins without putting private workspace names in the chat.
+      const display = (account: { id: string; label: string }, lender?: string | null) => {
+        const tier = accounts.find((row) => row.id === account.id)?.plan;
+        const suffix =
+          tier &&
+          /^(plus|team|business|pro|max|enterprise)$/i.test(tier) &&
+          !account.label.toLowerCase().includes(tier.toLowerCase())
+            ? ` · ${tier.charAt(0).toUpperCase()}${tier.slice(1)}`
+            : "";
+        return `${account.label}${suffix}${lender ? ` (${lender})` : ""}`;
+      };
+      const fromName = display(home, from?.createdBy !== ownerId ? from?.name : null);
+      const toName = display(to, next.lenderName);
+      const [code, why] = options.localCeiling
+        ? (["plan_account_moved_ceiling", "reached the cap set in DougBot"] as const)
+        : cause === "line"
           ? (["plan_account_moved_line", "is near its limit"] as const)
           : cause === "extra"
             ? (["plan_account_moved_extra", "would go into paid extra usage"] as const)
@@ -5255,7 +5302,7 @@ async function executeRunInner(
    * (`wakeKeys`). Only the account that cut a turn may finish it (`stays`): that run waits for that account alone.
    */
   const waitForLimit = async (
-    u: { message: string; resetsAt?: string; scope?: ModelScope },
+    u: Pick<BrainUnavailability, "message" | "resetsAt" | "scope" | "ceiling">,
     next: NextAccount | null,
     stays: boolean,
   ) => {
@@ -5274,15 +5321,25 @@ async function executeRunInner(
                 ...(ownId ? [ownId] : []),
                 ...(t.accountMove?.tried ?? []),
                 ...triedThisClaim,
+                ...blockedReserves.keys(),
                 ...failoverAccountIds(t.failoverTried, machineId),
                 current.id,
               ],
               Date.now(),
-              { [current.id]: plan.model },
+              { ...Object.fromEntries(blockedReserves), [current.id]: plan.model },
             ).catch(() => [] as AccountReturn[])
           ).map((r) =>
-            // The account that just refused is at its limit whatever its stored reading says, until its refusal's time.
-            r.accountId === current.id ? { ...r, limited: true, resetsAt: u.resetsAt ?? r.resetsAt } : r,
+            // A refusal cannot shorten another blocking window on the same account.
+            r.accountId === current.id
+              ? {
+                  ...r,
+                  limited: true,
+                  resetsAt:
+                    u.resetsAt && (!r.resetsAt || Date.parse(u.resetsAt) > Date.parse(r.resetsAt))
+                      ? u.resetsAt
+                      : r.resetsAt,
+                }
+              : r,
           )
         : [];
     const own = ring.find((r) => r.accountId === ownId && ownId !== current?.id) ?? null;
@@ -5291,14 +5348,24 @@ async function executeRunInner(
     if (leave) await leaveMovedAccount();
     const first = firstReturn(ring);
     const now = Date.now();
-    const resetsAt = [u.resetsAt, next && !next.plan ? next.resetsAt : undefined, first?.resetsAt ?? undefined]
+    const currentReset = ring.find((r) => r.accountId === current?.id)?.resetsAt ?? u.resetsAt;
+    const resetsAt = [currentReset, next && !next.plan ? next.resetsAt : undefined, first?.resetsAt ?? undefined]
       .filter((at): at is string => typeof at === "string" && Date.parse(at) > now)
       .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
     // Its own account has room again (it reset while the run was on another): back to it at the next look, quietly.
     const ownBack = leave && own !== null && !own.limited;
+    const ceiling =
+      first && first.resetsAt === resetsAt && first.accountId !== current?.id
+        ? first.ceiling
+        : resetsAt === currentReset
+          ? u.ceiling
+          : undefined;
     await waitForUsage({
       code: "plan_limit",
       message: u.message,
+      ...(ceiling ? { ceiling } : {}),
+      // The alert cache belongs to the refusing account. A different reserve's earlier time is for the job alone.
+      ...(u.ceiling ? { localCap: true } : { providerReset: currentReset ?? null }),
       ...(resetsAt && !ownBack ? { resetsAt } : {}),
       ...(u.scope ? { scope: u.scope } : {}),
       ...(chain > 1 ? { chain } : {}),
@@ -5371,6 +5438,7 @@ async function executeRunInner(
     const next = moveCause
       ? await moveToNextAccount(moveCause, (await longNow()) ? underTheLine : undefined, {
           allowCrossBrain: true,
+          localCeiling: !!u.ceiling,
           ...(u.resetsAt ? { resetsAt: u.resetsAt } : {}),
         })
       : null;
@@ -6237,7 +6305,13 @@ async function executeRunInner(
     const chosen = ownLimitsModel(account.provider, plan.model) ? plan.model : undefined;
     const limitValue = chosen ?? (account.provider === "zen" ? stored?.answered : undefined);
     const ownModel = ownLimitsModel(account.provider, limitValue);
-    if (!ownModel) return error.resetsAt ? { resetsAt: error.resetsAt } : {};
+    if (!ownModel) {
+      // Nothing says which model it was: the whole key waits.
+      const until = planLimitOf(machineId, plan.kind, account.id, stored, Date.now(), plan.model)?.until;
+      if (until && (!error.resetsAt || until > Date.parse(error.resetsAt)))
+        return { resetsAt: new Date(until).toISOString() };
+      return error.resetsAt ? { resetsAt: error.resetsAt } : {};
+    }
     const found = refusalScope(account.provider, limitValue, error.message, stored);
     const resetsAt = error.resetsAt ?? (found.scope === "account" ? undefined : found.resetsAt);
     if (found.scope === "account") {
@@ -6308,6 +6382,9 @@ async function executeRunInner(
    * wait). A turn cut mid-work (`interruptedTurn.cause: plan_limit`) is sent again in the same session.
    */
   const waitForUsage = async (u: {
+    ceiling?: BrainUnavailability["ceiling"];
+    localCap?: boolean;
+    providerReset?: string | null;
     code: "plan_limit" | "budget" | "usage_pause";
     message: string;
     resetsAt?: string;
@@ -6384,7 +6461,7 @@ async function executeRunInner(
           ? Date.parse(u.resetsAt)
           : Number.NaN;
     // The account's windows say nothing about when a model's own limit resets.
-    if (!budget && !scope && !(at > now) && machineId) {
+    if (!budget && !scope && !u.ceiling && !(at > now) && machineId) {
       const stored = await storedPlanUsage(
         db,
         run.orgId,
@@ -6434,6 +6511,7 @@ async function executeRunInner(
     // The plan the note names is the one whose time it gives: the account that resets first, else this one.
     const first = u.returnsFirst && u.returnsFirst.resetsAt === resetsAt ? u.returnsFirst : undefined;
     const name = first ? planName(first.kind, first.provider) : planName(plan.kind, plan.account?.provider);
+    const ceiling = u.ceiling;
     // A routine's run waits quietly (Rotinas says so); any other says it once per wait.
     const firstPark = t.brainNotice !== u.code;
     const say = !(run.background || viaRoutine !== null || u.soon || handOver) && firstPark;
@@ -6492,29 +6570,39 @@ async function executeRunInner(
                         `plan_model_${picked ? "auto_" : ""}limit_wait${known ? "" : "_unknown"}`,
                         `${its} hit its own limit on ${name}. The plan's other models keep working: change ${agent.name}'s model or wait ${known ? "until it resets" : "for it to reset"}.`,
                       ]
-                    : u.chain
+                    : ceiling
                       ? [
-                          known ? "plan_limit_all_wait" : "plan_limit_all_wait_unknown",
-                          `All ${u.chain} ${name} accounts hit their limit. I'll answer ${known ? "when the first one resets" : "as soon as one resets"}.`,
+                          known ? "plan_ceiling_wait" : "plan_ceiling_wait_unknown",
+                          `The ${name} account reached the ${ceiling.percent}% usage cap set in DougBot. I'll retry when usage drops below the cap.`,
                         ]
-                      : cut
+                      : u.chain
                         ? [
-                            known ? "plan_limit_cut" : "plan_limit_cut_unknown",
-                            `I stopped at the ${name} plan's limit. I'll pick up where I left off ${known ? "when" : "as soon as"} it resets.`,
+                            known ? "plan_limit_all_wait" : "plan_limit_all_wait_unknown",
+                            `All ${u.chain} accounts are at their limits. I'll try again when one is available.`,
                           ]
-                        : [
-                            known ? "plan_limit_wait" : "plan_limit_wait_unknown",
-                            known
-                              ? `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`
-                              : `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
-                          ];
+                        : cut
+                          ? [
+                              known ? "plan_limit_cut" : "plan_limit_cut_unknown",
+                              `I stopped at the ${name} plan's limit. I'll pick up where I left off ${known ? "when" : "as soon as"} it resets.`,
+                            ]
+                          : [
+                              known ? "plan_limit_wait" : "plan_limit_wait_unknown",
+                              known
+                                ? `The ${name} plan hit its limit. I'll answer when it resets. If it's freed sooner on ${name}, I'll notice and answer right away.`
+                                : `The ${name} plan hit its limit. I'll answer as soon as it resets.`,
+                            ];
           const m = await post(
             tx,
             workThread(),
             text,
             // `usageWait.resetsAt`: the apps say when in the reader's zone; `runId`: "Don't run it" cancels it.
             {
-              ...bodyCode(code, { plan: name, ...modelWords, ...(u.chain ? { accounts: String(u.chain) } : {}) }),
+              ...bodyCode(code, {
+                plan: name,
+                ...modelWords,
+                ...(ceiling ? { percent: String(ceiling.percent), window: ceiling.window } : {}),
+                ...(u.chain ? { accounts: String(u.chain) } : {}),
+              }),
               usageWait: { code: u.code, runId: run.id, forUserId, ...(resetsAt ? { resetsAt } : {}) },
             },
             undefined,
@@ -6550,6 +6638,7 @@ async function executeRunInner(
       since: wait.since,
       ...(resetsAt ? { resetsAt } : {}),
       ...(budget ? {} : { plan: name, model: plan.model ?? null }),
+      ...(ceiling ? { ceiling } : {}),
       ...(scope ? { scope } : {}),
       ...(scope && autoBrain ? { auto: true as const } : {}),
       ...(steady ? { steady: true as const } : {}),
@@ -6607,14 +6696,14 @@ async function executeRunInner(
     await widgetRunWaitChanged({ db, pubsub: deps.pubsub }, run).catch(() => {});
     // The account's own limit with nothing to stand in: its owner sees the alert to change the AI or add a backup
     // (ADR doug-0003, addendum 2026-11-27). Never a model's own limit (another model goes on) nor a pause.
-    if (u.code === "plan_limit" && !scope && !handOver && plan.account && machineId) {
+    if (u.code === "plan_limit" && !u.localCap && !scope && !handOver && plan.account && machineId) {
       await noteAiLimit(
         { db, pubsub: deps.pubsub },
         {
           orgId: run.orgId,
           accountId: plan.account.standsInFor?.id ?? plan.account.id,
           agentId: agent.id,
-          resetsAt: resetsAt ?? null,
+          resetsAt: u.providerReset === undefined ? (resetsAt ?? null) : u.providerReset,
         },
       ).catch(() => {});
     }
@@ -7340,6 +7429,16 @@ async function executeRunInner(
         }
       }
       let turnPlan = plan;
+      // Capture the route before a successful turn clears its interruption and wait.
+      const route =
+        moveReason ??
+        (transcript.interruptedTurn?.cause === "restart"
+          ? "restart"
+          : transcript.usageWait || transcript.interruptedTurn?.cause === "plan_limit"
+            ? "afterWait"
+            : turnPlan.account?.standsInFor && computerTurns === 0
+              ? "reserve"
+              : undefined);
       const turnExecutedBefore = transcript.executedCalls ?? 0;
       const messagesBeforeTurn = transcript.messages.length;
       let planEmittedInTurn = false;
@@ -8592,6 +8691,15 @@ async function executeRunInner(
           .returning(),
         addRunStep(db, run, "model_call", {
           model: result.model,
+          ...(turnPlan.kind !== "model"
+            ? {
+                provider:
+                  turnPlan.kind === "antigravity" ? "Antigravity" : planName(turnPlan.kind, turnPlan.account?.provider),
+                accountId: turnPlan.account?.id,
+                resumed: turnPlan.session?.resume,
+              }
+            : {}),
+          ...(route ? { route } : {}),
           ...(ranItself > 0 ? { executed: ranItself } : {}),
           ...(toolSearches > 0 ? { toolSearches } : {}),
           stopReason: result.stopReason,
@@ -8625,6 +8733,7 @@ async function executeRunInner(
             : {}),
         }),
       ]);
+      moveReason = undefined;
       if (counted[0]) run = counted[0];
       // A computer brain's call through the bridge paused the run during the turn: it waits now.
       if (turnPlan.kind !== "model" && (run.status === "waiting_approval" || run.status === "waiting_input")) {
