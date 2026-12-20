@@ -1,5 +1,5 @@
 /**
- * What the side panel and the DougBot site say to each other (docs/adr/doug-0078-browser-extension.md,
+ * What the side panel and the ContoBot site say to each other (docs/adr/doug-0078-browser-extension.md,
  * docs/adr/doug-0087-browser-annotation-mode.md), and the checks on both ends. Pure: no `chrome.*`, so it is tested
  * as it is.
  *

@@ -1,6 +1,6 @@
 /*
  * The extension's own screens (docs/adr/doug-0078-browser-extension.md): connect, sign in, and the bar over the app.
- * DougBot's identity tokens (`tokens.css`, copied from packages/ui at build) and its faces (Inter for words, Manrope for
+ * ContoBot's identity tokens (`tokens.css`, copied from packages/ui at build) and its faces (Inter for words, Manrope for
  * titles, packed in the extension: Manifest V3 loads nothing from outside), in both themes; the kit's numbers: 40 px
  * controls (30% radius), a label 4 from its field, fields 16 apart, 16 from the panel's sides.
  */
@@ -31,7 +31,7 @@
   font-weight: 200 800;
   src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
 }
-/* The glass of the app (docs/adr/doug-0055-redesign-vidro.md, vidro.css), its dark values: the panel is DougBot's own
+/* The glass of the app (docs/adr/doug-0055-redesign-vidro.md, vidro.css), its dark values: the panel is ContoBot's own
  * look in the person's theme, laid out as a chat app's (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09). */
 :root {
   color-scheme: dark;
@@ -371,7 +371,7 @@ select:focus-visible {
   outline-offset: 2px;
   border-radius: 6px;
 }
-/* An agent's face: its photo, the Doug's mark, else its initial on its color. */
+/* An agent's face: its photo, the right hand's mark, else its initial on its color. */
 .face {
   --face: #5f6670;
   display: inline-flex;
@@ -1491,7 +1491,7 @@ button.icon-btn:hover {
   color: var(--vd-ink-2);
 }
 
-/* Connecting: the Doug floats and its glow breathes, three dots after the words; still under reduced motion. */
+/* Connecting: the logo floats and its glow breathes, three dots after the words; still under reduced motion. */
 .connecting {
   flex: 1;
   display: flex;
@@ -1610,7 +1610,7 @@ button.icon-btn:hover {
   margin-left: auto;
   color: var(--vd-ink-3);
 }
-/* The Doug's mark beside "Doug Automático": its app icon, square in the logo's box. */
+/* The product's mark beside "ContoBot Automático": its app icon, square in the logo's box. */
 .logo--doug {
   border-radius: 4px;
 }

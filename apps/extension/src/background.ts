@@ -57,7 +57,7 @@ import {
 import { cleanXReply, X_ORIGINS, X_REPLY_KEY, X_SCRIPT_ID, type XReply, xReplyBody, xReplyPage } from "./x-replies";
 
 /**
- * DougBot Chrome extension service worker:
+ * ContoBot Chrome extension service worker:
  * - Coordinates persistent debugger attachments (`debugger-hub`), agent tab lifecycle (`tab-cleanup`),
  *   smart tab grouping (`grouping`), optional dedicated agent window (`agent-window`), toolbar badges &
  *   user notices (`notices`), and live status/diagnostics (`STATUS_PORT`).
@@ -514,7 +514,7 @@ chrome.runtime.onConnect.addListener((port) => {
   }
 });
 
-// ── Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md) ─────────────────────────────────────────────────
+// ── Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md) ─────────────────────────────────────────────────
 
 /** The script on x.com runs only while the person allows the extension there (asked once, in the panel). */
 async function syncXScript() {
@@ -596,7 +596,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   if (!raw || typeof raw !== "object") return;
   const msg = raw as Record<string, unknown>;
 
-  // A reply on X that mentions DougBot, from the script on x.com (only there).
+  // A reply on X that mentions ContoBot, from the script on x.com (only there).
   if (msg.__dougbotXReply === 1) {
     const tabId = sender.tab?.id;
     const at = sender.tab?.url ?? sender.url ?? "";

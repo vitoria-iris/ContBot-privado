@@ -267,7 +267,7 @@ export function createAgents(deps: Deps) {
   const workingStatus = (name: string) => ({
     mode: "working" as const,
     agentName: name,
-    // The notch says the name in bold, then only what it does: "Doug ● is using your tabs."
+    // The notch says the name in bold, then only what it does: "ContoBot ● is using your tabs."
     statusText: t("agentOnTabs"),
     stopText: t("agentStop"),
   });
@@ -278,7 +278,7 @@ export function createAgents(deps: Deps) {
     if (tabId !== undefined) {
       void workerRpc("page-status", { tabId, payload: workingStatus(name) }).catch(() => undefined);
     }
-    // One short line on a glass pill: "Doug is working in auto mode", the name in bold, the two icons beside it.
+    // One short line on a glass pill: "ContoBot is working in auto mode", the name in bold, the two icons beside it.
     rest("working", () => {
       const words = t(mode === "approve" ? "agentWorkingApprove" : "agentWorkingAuto", name);
       return words.startsWith(name)
@@ -438,7 +438,7 @@ export function createAgents(deps: Deps) {
     const tabId = deps.tabId();
     if (tabId === undefined || !(await chrome.tabs.get(tabId).catch(() => null))) {
       throw Object.assign(
-        new Error("The tab of the person's DougBot panel is gone: ask them to open the panel again."),
+        new Error("The tab of the person's ContoBot panel is gone: ask them to open the panel again."),
         {
           code: "no_tab" as const,
         },

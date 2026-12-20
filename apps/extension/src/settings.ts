@@ -159,16 +159,16 @@ export type ToPanelPort =
   | { type: "approval-decision"; tabId: number; approved: boolean };
 
 /** Formats a shared or per-agent tab group title with optional live tab count. */
-/** The tab group's name on the tab strip: "Doug", as one word the eye finds; per agent, that agent's name. */
+/** The tab group's name on the tab strip: "ContoBot", as one word the eye finds; per agent, that agent's name. */
 export function formatGroupTitle(mode: AgentGrouping, agentName: string | null, _tabCount: number): string {
   if (mode === "agent" && agentName) return agentName;
-  return "Doug";
+  return "ContoBot";
 }
 
 /** Formats a plain-text diagnostics report safe to paste into a bug report (no cookies, tokens, or page content). */
 export function formatDiagnosticsReport(snapshot: WorkerSnapshot, events: DiagnosticEvent[]): string {
   const lines = [
-    `DougBot Extension v${snapshot.version}`,
+    `ContoBot Extension v${snapshot.version}`,
     `Extension ID: ${snapshot.extensionId}`,
     `Server: ${snapshot.server ?? "(not configured)"}`,
     `Connection: ${snapshot.connection}`,

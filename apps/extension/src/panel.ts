@@ -59,7 +59,7 @@ const linkId = crypto.randomUUID();
 const colorKey = () => (tabId !== undefined ? `tab-${tabId}` : linkId);
 const PREFS_KEY = "panelPrefs";
 /**
- * Who drives the tab (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09): "Doug Automático" (the navigator
+ * Who drives the tab (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09): "ContoBot Automático" (the navigator
  * with Jev, the default) or `agent`, a model picked in the AI menu that drives with its own steps.
  */
 const DRIVER_KEY = "tabDriver";
@@ -138,7 +138,7 @@ async function signedIn(origin: string): Promise<boolean | "offline"> {
 
 const host = (url: string) => new URL(url).host;
 
-/** While the panel reaches the server and opens the conversation: the Doug breathing, and where it is going. */
+/** While the panel reaches the server and opens the conversation: the logo breathing, and where it is going. */
 function connecting(server: string): HTMLElement {
   return el(
     "div",
@@ -239,7 +239,7 @@ async function savePrefs(next: Prefs) {
   await chrome.storage.local.set({ [PREFS_KEY]: next });
 }
 
-/** The agent a panel talks to first: the one picked last in this workspace, else the Doug, else the first. */
+/** The agent a panel talks to first: the one picked last in this workspace, else the right hand, else the first. */
 function firstAgent(list: Agent[], picked: string | undefined): Agent | undefined {
   return (
     list.find((a) => a.id === picked) ??
@@ -291,7 +291,7 @@ function photoOf(a: Agent): string | null {
 }
 
 /**
- * An agent with no photo is its DougBot, drawn as the app draws it (`BotFace`): the avatar kit's still face, its form
+ * An agent with no photo is drawn as the app draws it (`BotFace`): the avatar kit's still face, its form
  * from its trade or the look picked for it. Kept per agent and theme.
  */
 const botPictures = new Map<string, string>();
@@ -314,7 +314,7 @@ function botPicture(a: Agent): string {
   return url;
 }
 
-/** An agent's face: its photo, the Doug's own mark, else its DougBot. */
+/** An agent's face: its photo, the right hand's own mark, else its bot. */
 function face(a: Agent, size: "s" | "m" | "l"): HTMLElement {
   const initial = (a.name.trim()[0] ?? "?").toUpperCase();
   const node = el("span", { className: `face face--${size}`, ariaHidden: "true" });
@@ -764,8 +764,8 @@ async function drawModelPick() {
     ...(words.effort ? [el("span", { className: "model-pick__effort" }, words.effort)] : []),
   );
   const label = words.effort ? `${words.model} · ${words.effort}` : words.model;
-  // "Doug Automático" is the person's own choice; a model is the agent's, changed by who the server says
-  // (`canEdit` of `GET …/brain`), the Doug's AI for an admin too.
+  // "ContoBot Automático" is the person's own choice; a model is the agent's, changed by who the server says
+  // (`canEdit` of `GET …/brain`), the right hand's AI for an admin too.
   const mayChange = brain.canEdit === true;
   button.append(icon("down", 12));
   button.disabled = false;
@@ -857,7 +857,7 @@ function logo(id: string | null | undefined): Node {
   return svg;
 }
 
-/** The Doug's own mark, for "Doug Automático". */
+/** The product's own mark, for "ContoBot Automático". */
 function dougMark(): HTMLElement {
   const img = el("img", {
     className: "logo logo--doug",
@@ -886,7 +886,7 @@ const MAKER_NAMES: Record<string, string> = {
 const makerName = (id: string) => MAKER_NAMES[id.toLowerCase()] ?? id.charAt(0).toUpperCase() + id.slice(1);
 
 /**
- * The AI menu: "Doug Automático" first (the navigator with Jev drives the tab), then a search, then the models by
+ * The AI menu: "ContoBot Automático" first (the navigator with Jev drives the tab), then a search, then the models by
  * maker: each AI the agent may think with (its computer's brains, then the workspace's API models), any of which
  * drives with the agent's own steps. Models only for who may change the agent's AI.
  */
@@ -2026,7 +2026,7 @@ function nameTask(body: string, url: string | null = null, qa = false) {
 
 /** The session's name on its tab's group: the work it does, else the agent's. */
 function sessionName(): string {
-  return state.title || state.task || agent?.name || "Doug";
+  return state.title || state.task || agent?.name || "ContoBot";
 }
 
 /** The tab group's name says whether its agent works, as the session's row does. */
@@ -2523,13 +2523,13 @@ chrome.runtime.onMessage.addListener((raw, sender) => {
   }
 });
 
-// ── Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md) ──────────────────────────────────────────────
+// ── Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md) ──────────────────────────────────────────────
 
 const isX = (url: string) => /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url);
 
 /**
  * On x.com, in a workspace with the X agent and before the person allowed it: one bar that asks to see their replies
- * that mention DougBot there. Allowed, the script on x.com starts on this tab at once and on every X tab from then on.
+ * that mention ContoBot there. Allowed, the script on x.com starts on this tab at once and on every X tab from then on.
  */
 async function drawXOffer() {
   const bar = ui.xBar;

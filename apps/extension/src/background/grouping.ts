@@ -10,8 +10,8 @@ import {
 import { recordEvent } from "./diagnostics";
 
 /**
- * Manages Chrome tab groups owned by DougBot agents:
- * - Configurable mode: `shared` ("DougBot · N"), `agent` ("DougBot · <Nome>"), or `none`.
+ * Manages Chrome tab groups owned by ContoBot agents:
+ * - Configurable mode: `shared` ("ContoBot · N"), `agent` ("ContoBot · <Nome>"), or `none`.
  * - Keeps agent groups right after pinned tabs at the start of the tab strip.
  * - Auto-collapses agent groups when the user focuses another tab (unless `collapseMode === "off"`
  *   or a tab in the group is waiting for user approval).
@@ -19,7 +19,7 @@ import { recordEvent } from "./diagnostics";
  */
 
 const STORAGE_KEY = "dougbotAgentGroups";
-/** The brand's green, so the tabs an agent holds read as DougBot's at a glance. */
+/** The brand's green, so the tabs an agent holds read as ContoBot's at a glance. */
 const GROUP_COLOR = "green";
 /** The person's own tabs an agent moved into its group, put back loose when it lets them go. */
 const LENT_KEY = "dougbotLentGrouped";
@@ -127,7 +127,7 @@ async function refreshSharedTitle(groupId: number) {
 }
 
 /**
- * Places `tabId` into the appropriate DougBot tab group according to user settings.
+ * Places `tabId` into the appropriate ContoBot tab group according to user settings.
  * Returns the assigned groupId or `TAB_GROUP_ID_NONE` when grouping is `"none"`.
  */
 export async function groupAgentTab(
@@ -259,7 +259,7 @@ const SESSION_COLORS = ["green", "blue", "pink", "purple", "cyan", "orange", "ye
 export type SessionColor = (typeof SESSION_COLORS)[number];
 const SESSION_KEY = "dougbotSessionColors";
 
-/** A session's colour, kept for its panel's life: the first one no other open panel or DougBot group in the window shows. */
+/** A session's colour, kept for its panel's life: the first one no other open panel or ContoBot group in the window shows. */
 export function sessionColor(key: string, windowId: number): Promise<SessionColor> {
   return colorQueue(() => pickSessionColor(key, windowId));
 }
@@ -319,7 +319,7 @@ async function groupSessionTab(tabId: number, windowId: number, session: { key: 
   const color = await sessionColor(session.key, windowId);
   const tab = await chrome.tabs.get(tabId).catch(() => undefined);
   let groupId = tab?.groupId;
-  // A group the session shares with other tabs (the shared "Doug" one) is not its own: it gets one.
+  // A group the session shares with other tabs (the shared "ContoBot" one) is not its own: it gets one.
   const alone =
     groupId !== undefined &&
     groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE &&
@@ -346,7 +346,7 @@ export async function renameSessionGroup(tabId: number, session: { key: string; 
 }
 
 /**
- * A tab of the person's that an agent starts using goes into the DougBot group of its window, so the tab strip shows
+ * A tab of the person's that an agent starts using goes into the ContoBot group of its window, so the tab strip shows
  * which tabs the agent holds; with a panel's session, a group of that session's own (`groupSessionTab`). A tab already
  * in one of the person's own groups stays where they put it.
  */
@@ -380,7 +380,7 @@ export async function groupLentTab(
   });
 }
 
-/** Puts the person's tabs back out of the DougBot group once the agent lets them go (one tab, or all of them). */
+/** Puts the person's tabs back out of the ContoBot group once the agent lets them go (one tab, or all of them). */
 export function ungroupLentTabs(tabId?: number): Promise<void> {
   return lentQueue(() => ungroupLent(tabId));
 }
