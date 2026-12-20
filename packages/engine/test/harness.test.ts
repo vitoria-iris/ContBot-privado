@@ -48,7 +48,13 @@ describe("the profile follows the model's family", () => {
   });
 
   test("GPT ids and Codex models pick the GPT profile", () => {
-    for (const model of ["gpt-6.2-sol", "gpt-6-luna", "commandcode:gpt-6.1-sol", "openai/gpt-6.3-astra", "gpt-6.1-codex"])
+    for (const model of [
+      "gpt-6.2-sol",
+      "gpt-6-luna",
+      "commandcode:gpt-6.1-sol",
+      "openai/gpt-6.3-astra",
+      "gpt-6.1-codex",
+    ])
       expect(harnessFor({ model }).profile.id, model).toBe("gpt");
   });
 
@@ -59,7 +65,7 @@ describe("the profile follows the model's family", () => {
     expect(harnessFor({ model: null, brain: "model" }).profile).toBe(DEFAULT_HARNESS);
     expect(harnessBlock(DEFAULT_HARNESS)).toBeNull();
     expect(
-      selfCheck({ profile: DEFAULT_HARNESS, state: undefined, reply: "TODO " + "word ".repeat(900), calls: 9 }),
+      selfCheck({ profile: DEFAULT_HARNESS, state: undefined, reply: `TODO ${"word ".repeat(900)}`, calls: 9 }),
     ).toBeNull();
   });
 
@@ -177,7 +183,9 @@ describe("the self-check", () => {
   test("once per run: the budget of passes is the profile's", () => {
     const state = { profile: "claude", model: "claude-opus-5-5", asked: 1 };
     expect(selfCheck({ profile: CLAUDE_HARNESS, state, reply: "x TODO", calls: 5 })).toBeNull();
-    expect(selfCheck({ profile: CLAUDE_HARNESS, state: { ...state, asked: 0 }, reply: "x TODO", calls: 5 })).not.toBeNull();
+    expect(
+      selfCheck({ profile: CLAUDE_HARNESS, state: { ...state, asked: 0 }, reply: "x TODO", calls: 5 }),
+    ).not.toBeNull();
   });
 
   test("an empty draft is never checked, and the record keeps a hash, not the words", () => {
@@ -277,7 +285,9 @@ describe("a run checks its reply before it delivers", () => {
     f = await setup({
       reply: (_request, call) => ({ chunks: [call === 1 ? "Total: TODO" : "Total: 42"] }),
     });
-    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev total?" });
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev total?",
+    });
     await drainOutbox(f.db, f.handlers);
     expect(f.provider.calls).toHaveLength(2);
     const second = JSON.stringify(f.provider.calls[1]?.request.messages);
@@ -287,7 +297,9 @@ describe("a run checks its reply before it delivers", () => {
     const [run] = await f.db.select().from(schema.agentRuns);
     expect(run?.status).toBe("done");
     const steps = await stepsOf(run?.id ?? "");
-    expect(steps.find((s) => s.harnessCheck && (s.harnessCheck as { asked?: boolean }).asked)?.harnessCheck).toMatchObject({
+    expect(
+      steps.find((s) => s.harnessCheck && (s.harnessCheck as { asked?: boolean }).asked)?.harnessCheck,
+    ).toMatchObject({
       asked: true,
       profile: "claude",
       findings: ["placeholder"],
@@ -312,7 +324,9 @@ describe("a run checks its reply before it delivers", () => {
     f = await setup({
       reply: (_request, call) => ({ chunks: [call === 1 ? "Total: TODO" : ""] }),
     });
-    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev total?" });
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev total?",
+    });
     await drainOutbox(f.db, f.handlers);
     expect(await agentWords()).toEqual(["Total: TODO"]);
     const [run] = await f.db.select().from(schema.agentRuns);
@@ -321,7 +335,9 @@ describe("a run checks its reply before it delivers", () => {
 
   test("it asks once a run: a second draft with the same blank is not held again", async () => {
     f = await setup({ reply: () => ({ chunks: ["Total: TODO"] }) });
-    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev total?" });
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev total?",
+    });
     await drainOutbox(f.db, f.handlers);
     expect(f.provider.calls).toHaveLength(2);
     expect((await agentWords()).at(-1)).toBe("Total: TODO");

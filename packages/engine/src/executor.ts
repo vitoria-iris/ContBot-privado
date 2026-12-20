@@ -325,12 +325,12 @@ import {
   noteSpentFreeModel,
 } from "./free-model-rotation";
 import { type FrozenPrompt, freezePrompt, withFrozenPrompt } from "./frozen-prompt";
-import { checkOutcome, draftHash, type HarnessState, harnessFor, selfCheck, syncHarness } from "./harness";
 import type { ModelGateway } from "./gateway";
 import { type CodeSetup, codeStart } from "./git/machine";
 import { agentRepositoryList, repositoriesPrompt } from "./git/repos";
 import { checkGuardrailPause } from "./guardrails";
 import { askVerdict, handOffHolds, repeatedAsk, saysNeedsNothing } from "./hand-off";
+import { checkOutcome, draftHash, type HarnessState, harnessFor, selfCheck, syncHarness } from "./harness";
 import { hiddenInReport, mergeHiddenHosts } from "./hidden-instructions";
 import { buildReplacementHandoff, classifyHandoffReason, type HandoffReason } from "./history/handoff";
 import { houseThinker } from "./house-ai";

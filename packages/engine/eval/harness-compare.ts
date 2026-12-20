@@ -71,7 +71,8 @@ export function summarize(report: ArmReport): ArmSummary {
   };
 }
 
-const change = (a: number | null, b: number | null): number | null => (a === null || b === null || b === 0 ? null : (a - b) / b);
+const change = (a: number | null, b: number | null): number | null =>
+  a === null || b === null || b === 0 ? null : (a - b) / b;
 
 const rate = (pass: number, total: number) => `${pass}/${total}`;
 
@@ -94,7 +95,9 @@ export function compareArms(on: ArmReport, off: ArmReport): HarnessComparison {
     .flatMap(([id, t]) => {
       const o = offCases.get(id);
       if (!o) return [];
-      return t.pass / t.total === o.pass / o.total ? [] : [{ id, on: rate(t.pass, t.total), off: rate(o.pass, o.total) }];
+      return t.pass / t.total === o.pass / o.total
+        ? []
+        : [{ id, on: rate(t.pass, t.total), off: rate(o.pass, o.total) }];
     })
     .sort((x, y) => x.id.localeCompare(y.id));
   // Two proportions of n runs each differ by chance by about two standard errors of their difference (worst case p = ½).

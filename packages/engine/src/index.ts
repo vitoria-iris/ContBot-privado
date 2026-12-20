@@ -139,7 +139,6 @@ export * from "./composio-relay";
 export * from "./composio-relay-client";
 export * from "./computer-queue";
 export * from "./conduct-policy";
-export * from "./harness";
 export * from "./connection-check";
 export * from "./connection-requests";
 export * from "./connector-triggers";
@@ -366,6 +365,7 @@ export {
   shouldScanToolForDlp,
 } from "./guardrails-dlp";
 export * from "./hand-off";
+export * from "./harness";
 export * from "./history/handoff";
 export * from "./history/queries";
 export * from "./history/tools";
