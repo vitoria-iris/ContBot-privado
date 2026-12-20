@@ -11905,7 +11905,9 @@ html:not([data-pointer]) .agp-cell:focus-visible {
   color: var(--faint);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+}
+.agp-lock > .ac-icon {
+  flex: none;
 }
 .agp-readonly {
   gap: 10px;

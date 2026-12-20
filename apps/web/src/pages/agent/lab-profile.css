@@ -205,8 +205,8 @@ html:not([data-pointer]) .lab-prof__row:focus-visible {
   min-width: 0;
 }
 
-/* On the narrowest phones a long value goes under its label, both from the same edge. */
-@media (max-width: 360px) {
+/* On phones (up to the widest, 430 px) a long value goes under its label, both from the same edge. */
+@media (max-width: 430px) {
   .lab-prof__row {
     flex-wrap: wrap;
   }
