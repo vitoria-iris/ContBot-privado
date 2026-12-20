@@ -50,7 +50,7 @@ describe("the native folders", () => {
     try {
       const server = join(dir, "server");
       mkdirSync(server);
-      expect(shipDougTexts(server, join(dir, "none.enc"))).toMatch(/^no Doug team/);
+      expect(shipDougTexts(server, join(dir, "none.enc"))).toMatch(/^no ContoBot team/);
       const plain = join(dir, "plain.enc");
       writeFileSync(plain, JSON.stringify({ agents: {}, skills: {} }));
       expect(() => shipDougTexts(server, plain)).toThrow(/not a sealed/);

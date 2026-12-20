@@ -1,5 +1,5 @@
 /**
- * Takes the Doug team's sealed texts out of the published image, for a build without Docker (the desktop app's own
+ * Takes the ContoBot team's sealed texts out of the published image, for a build without Docker (the desktop app's own
  * server and the native packages, docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-06):
  *
  *   bun scripts/doug-texts-from-image.ts [--image ghcr.io/dougbotapp/dougbot:latest] [--out .doug-texts/texts.enc]
@@ -115,7 +115,7 @@ if (import.meta.main) {
   const out = resolve(values.out ?? join(ROOT, ".doug-texts/texts.enc"));
   const bytes = await sealedTextsOf(image);
   if (!bytes) {
-    console.error(`${image} carries no sealed Doug team texts (${IN_LAYER})`);
+    console.error(`${image} carries no sealed ContoBot team texts (${IN_LAYER})`);
     process.exit(1);
   }
   if (!isSealedBundle(bytes)) {
@@ -124,5 +124,5 @@ if (import.meta.main) {
   }
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, bytes, { mode: 0o600 });
-  console.log(`${out}: the sealed Doug team texts of ${image} (${bytes.length} bytes)`);
+  console.log(`${out}: the sealed ContoBot team texts of ${image} (${bytes.length} bytes)`);
 }

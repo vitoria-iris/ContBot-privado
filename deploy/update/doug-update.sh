@@ -1,8 +1,8 @@
 #!/bin/sh
-# ContBot's updater for a docker-compose install built from its own Git checkout
+# ContoBot's updater for a docker-compose install built from its own Git checkout
 # (docs/adr/doug-0063-update-from-the-app.md, and docs/adr/doug-0174-contbot-daily-update.md for this fork).
 #
-# ContBot publishes no image: the server runs an image built on this machine from the checkout this script lives in.
+# ContoBot publishes no image: the server runs an image built on this machine from the checkout this script lives in.
 # The server can't replace its own container, so it leaves a request in its files volume (the owner's button, or the
 # daily update at the hour set in the app) and this script, run every minute by a systemd timer, picks it up. Once
 # an hour it also looks at the branch on GitHub and tells the app what is new there. One update: the new commit
