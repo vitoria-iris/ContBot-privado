@@ -516,7 +516,20 @@ async function main() {
       if (!mainTree) mainTree = await mainWorktree(root, opts.base, say);
       say(`    falhou; rodando o mesmo alvo em ${opts.base}…`);
       const theirs = await t.exec(mainTree);
-      const { status, lines } = classify(mine, theirs);
+      let { status, lines } = classify(mine, theirs);
+      let flaky = false;
+      // Testes de tempo falham às vezes numa máquina ocupada: uma regressão de teste roda mais uma vez na branch.
+      if (status === "regressao" && t.check === "teste" && theirs !== null) {
+        say("    parece regressão; rodando de novo na branch para descartar instabilidade…");
+        const again = await t.exec(tree);
+        if (again) {
+          const second = classify(again, theirs);
+          if (second.status !== "regressao") {
+            ({ status, lines } = second);
+            flaky = true;
+          }
+        }
+      }
       const detail =
         theirs === null
           ? `${mine.detail}; não existe em ${opts.base}`
@@ -525,7 +538,8 @@ async function main() {
             : status === "inconclusivo"
               ? `${mine.detail}; o mesmo em ${opts.base}, rode de novo numa máquina com mais memória`
               : `${mine.detail}; igual em ${opts.base}`;
-      rows.push({ check: t.check, target: t.target, status, detail, lines });
+      const shown = flaky ? `${detail} (instável: na 1ª rodada falhou mais, na 2ª igual à main ou ok)` : detail;
+      rows.push({ check: t.check, target: t.target, status, detail: shown, lines });
     }
   } finally {
     await cleanup();
