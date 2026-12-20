@@ -473,6 +473,7 @@ import {
   WorkingStack,
 } from "@/components/WorkingLine";
 import { requestHeaderSearch } from "@/hooks/header-search-context";
+import { useAskApp } from "@/hooks/useAskApp";
 import { useChannelSearch } from "@/hooks/useChannelSearch";
 import { readDraftAttachments, useComposerDraft, writeDraftAttachments } from "@/hooks/useComposerDraft";
 import { useDictation } from "@/hooks/useDictation";
@@ -1469,6 +1470,7 @@ function ChannelView({
       .map((a) => a.id);
 
   const toast = useToast();
+  const askApp = useAskApp();
   const qc = useQueryClient();
   const post = usePostMessage(org.id, channel.id, {
     me: { id: me.user.id },
@@ -3039,7 +3041,7 @@ function ChannelView({
               if (desktopPlatform() === "mac")
                 toast.show(t("voice.blockedMac"), "error", {
                   label: t("voice.openMacSettings"),
-                  run: () => void thisMac.openMicrophoneSettings().catch(() => {}),
+                  run: () => askApp(() => thisMac.openMicrophoneSettings()),
                 });
               else toast.show(t("voice.blockedWeb"), "error");
             } else {
