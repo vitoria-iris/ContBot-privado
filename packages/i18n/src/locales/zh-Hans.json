@@ -13872,6 +13872,27 @@
     "widgetLine": "{{agent}} · 更新它的小组件，不发消息",
     "widgetChip": "仪表盘小组件",
     "widgetFixed": "显示什么、何时更新、由谁负责，都在它的小组件里修改。",
+    "script": {
+      "title": "已保存的脚本",
+      "offer": "最近两次运行完全相同。",
+      "offerHint": "智能体编写脚本，并证明它能重现上一次运行。之后的运行才不再消耗 AI。",
+      "prove": "验证并启用",
+      "enabled": "正在使用版本 {{version}}，不消耗 AI。验证于 {{date}}。",
+      "disabled": "版本 {{version}} 已停用。例行工作按提示词运行。",
+      "reads": "检查：{{reads}}",
+      "reportsHint": "全部一致时发布同样的消息。一旦有变化，例行工作立即改回提示词。",
+      "silentHint": "全部一致时保持安静。一旦有变化，例行工作立即改回提示词。",
+      "disable": "改回提示词",
+      "proved": "脚本已验证并启用。",
+      "off": "例行工作已改回提示词。",
+      "run": "由脚本 v{{version}} 运行",
+      "fallback": {
+        "changed": "脚本 v{{version}}：例行工作或智能体已更改，改用提示词运行",
+        "unavailable": "脚本 v{{version}}：此处不允许，改用提示词运行",
+        "failed": "脚本 v{{version}}：一次读取失败，改用提示词运行",
+        "diverged": "脚本 v{{version}}：数据已变化，改用提示词运行"
+      }
+    },
     "target": {
       "dm": "我与智能体的私信",
       "artifact": "Drive 中的文档",
@@ -19219,6 +19240,7 @@
       "actionsNeedApprover": "只有智能体负责人或批准其操作的人可以让例行工作自行执行。",
       "editorOnly": "只有例行工作的创建者、智能体负责人、能编辑该智能体的人或管理员可以修改它。",
       "widgetFixed": "这项例行工作负责保持小组件最新。请从小组件修改。",
+      "scriptUnproved": "无法用最近两次运行验证脚本。例行工作继续按提示词运行。再有两次相同的运行后请重试。",
       "modelUnavailable": "此工作区尚未为该 API 模型配置密钥。",
       "invalidKey": "请在此工作区中为该模型选择一个有效的 API 密钥。",
       "onceInPast": "这个时间已经过去了。重新开启前请选择新的时间。"

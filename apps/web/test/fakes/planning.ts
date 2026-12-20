@@ -1085,6 +1085,27 @@ export function createMockPlanning(
         if (r.state === "usage_paused") Object.assign(r, { state: "running", usagePause: null });
         return clone(r);
       },
+      script: async (orgId, id, change) => {
+        record("routines.script", id, change);
+        const r = await findRoutine(orgId, id);
+        const latest = r.script?.latest ?? null;
+        r.script = {
+          offer: null,
+          latest:
+            change.action === "disable"
+              ? latest && { ...latest, enabled: false }
+              : {
+                  version: (latest?.version ?? 0) + 1,
+                  enabled: true,
+                  provedAt: ctx.now().toISOString(),
+                  reads: ["list_boards", "list_events"],
+                  reports: true,
+                  sourceRunId: "run-source",
+                  testRunId: change.testRunId,
+                },
+        };
+        return clone(r);
+      },
       runs: async (orgId, id) => {
         await findRoutine(orgId, id);
         return clone((await store(orgId)).runs.get(id) ?? []);

@@ -14795,6 +14795,27 @@
     "widgetLine": "{{agent}} · actualiza su widget, sin mensaje",
     "widgetChip": "Widget de panel",
     "widgetFixed": "Lo que muestra, cuándo se actualiza y quién lo cuida se cambian desde su widget.",
+    "script": {
+      "title": "Script guardado",
+      "offer": "Las dos últimas ejecuciones fueron iguales.",
+      "offerHint": "El agente escribe un script y prueba que repite la última ejecución. Solo entonces las siguientes se ejecutan sin gastar IA.",
+      "prove": "Probar y activar",
+      "enabled": "Versión {{version}} en uso, sin gastar IA. Probada el {{date}}.",
+      "disabled": "Versión {{version}} desactivada. La rutina se ejecuta con su prompt.",
+      "reads": "Comprueba: {{reads}}",
+      "reportsHint": "Si todo coincide, publica el mismo aviso. Si algo cambia, la rutina vuelve a su prompt al momento.",
+      "silentHint": "Si todo coincide, guarda silencio. Si algo cambia, la rutina vuelve a su prompt al momento.",
+      "disable": "Volver al prompt",
+      "proved": "Script probado y activado.",
+      "off": "La rutina volvió a su prompt.",
+      "run": "Se ejecutó con el script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: cambió la rutina o el agente, se ejecutó con el prompt",
+        "unavailable": "Script v{{version}}: no se permite aquí, se ejecutó con el prompt",
+        "failed": "Script v{{version}}: falló una lectura, se ejecutó con el prompt",
+        "diverged": "Script v{{version}}: cambiaron los datos, se ejecutó con el prompt"
+      }
+    },
     "target": {
       "dm": "Mi MD con el agente",
       "artifact": "Un documento en Drive",
@@ -20326,6 +20347,7 @@
       "actionsNeedApprover": "Solo el dueño del agente o quien aprueba sus acciones puede dejar que una rutina actúe por su cuenta.",
       "editorOnly": "Solo quien creó la rutina, el dueño del agente, quien puede editar el agente o un admin puede cambiarla.",
       "widgetFixed": "Esta rutina mantiene un widget actualizado. Cámbiala desde su widget.",
+      "scriptUnproved": "No se pudo probar el script con las dos últimas ejecuciones. La rutina sigue con su prompt. Inténtalo de nuevo tras dos ejecuciones iguales más.",
       "modelUnavailable": "Ese modelo de API aún no tiene una clave configurada en este espacio de trabajo.",
       "invalidKey": "Elige una clave de API válida para ese modelo en este espacio de trabajo.",
       "onceInPast": "Esa hora ya pasó. Elige una nueva antes de volver a activarla."

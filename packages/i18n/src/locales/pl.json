@@ -15343,6 +15343,27 @@
     "widgetLine": "{{agent}} · aktualizuje swój widżet, bez wiadomości",
     "widgetChip": "Widżet dashboardu",
     "widgetFixed": "To, co pokazuje, kiedy się aktualizuje i kto się nim zajmuje, zmieniasz w jego widżecie.",
+    "script": {
+      "title": "Zapisany skrypt",
+      "offer": "Dwa ostatnie uruchomienia były identyczne.",
+      "offerHint": "Agent pisze skrypt i udowadnia, że powtarza on ostatnie uruchomienie. Dopiero wtedy kolejne działają bez zużywania AI.",
+      "prove": "Udowodnij i włącz",
+      "enabled": "Wersja {{version}} w użyciu, bez zużywania AI. Udowodniona {{date}}.",
+      "disabled": "Wersja {{version}} wyłączona. Rutyna działa według promptu.",
+      "reads": "Sprawdza: {{reads}}",
+      "reportsHint": "Jeśli wszystko się zgadza, publikuje tę samą wiadomość. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
+      "silentHint": "Jeśli wszystko się zgadza, milczy. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
+      "disable": "Wróć do promptu",
+      "proved": "Skrypt udowodniony i włączony.",
+      "off": "Rutyna wróciła do promptu.",
+      "run": "Uruchomiono ze skryptu v{{version}}",
+      "fallback": {
+        "changed": "Skrypt v{{version}}: zmieniła się rutyna lub agent, uruchomiono z promptu",
+        "unavailable": "Skrypt v{{version}}: tutaj niedozwolony, uruchomiono z promptu",
+        "failed": "Skrypt v{{version}}: odczyt się nie powiódł, uruchomiono z promptu",
+        "diverged": "Skrypt v{{version}}: dane się zmieniły, uruchomiono z promptu"
+      }
+    },
     "target": {
       "dm": "Moja wiadomość bezpośrednia z agentem",
       "artifact": "Dokument na Drive",
@@ -20998,6 +21019,7 @@
       "actionsNeedApprover": "Tylko właściciel agenta albo osoba zatwierdzająca jego działania może pozwolić rutynie działać samodzielnie.",
       "editorOnly": "Zmienić rutynę może tylko osoba, która ją utworzyła, właściciel agenta, ktoś, kto może edytować agenta, albo administrator.",
       "widgetFixed": "Ta rutyna aktualizuje widżet. Zmień ją z poziomu widżetu.",
+      "scriptUnproved": "Nie udało się udowodnić skryptu na podstawie dwóch ostatnich uruchomień. Rutyna nadal działa według promptu. Spróbuj ponownie po dwóch kolejnych identycznych uruchomieniach.",
       "modelUnavailable": "Ten model API nie ma jeszcze skonfigurowanego klucza w tej przestrzeni roboczej.",
       "invalidKey": "Wybierz ważny klucz API dla tego modelu w tej przestrzeni roboczej.",
       "onceInPast": "Ta godzina już minęła. Wybierz nową, zanim włączysz je ponownie."

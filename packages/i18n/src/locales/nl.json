@@ -14417,6 +14417,27 @@
     "widgetLine": "{{agent}} · werkt zijn widget bij, zonder bericht",
     "widgetChip": "Dashboardwidget",
     "widgetFixed": "Wat hij toont, wanneer hij bijwerkt en wie ervoor zorgt, pas je aan in zijn widget.",
+    "script": {
+      "title": "Opgeslagen script",
+      "offer": "De laatste twee uitvoeringen waren identiek.",
+      "offerHint": "De agent schrijft een script en bewijst dat het de laatste uitvoering herhaalt. Pas dan draaien de volgende zonder AI te verbruiken.",
+      "prove": "Bewijzen en inschakelen",
+      "enabled": "Versie {{version}} in gebruik, zonder AI te verbruiken. Bewezen op {{date}}.",
+      "disabled": "Versie {{version}} uitgeschakeld. De routine draait vanuit de prompt.",
+      "reads": "Controleert: {{reads}}",
+      "reportsHint": "Klopt alles, dan plaatst het hetzelfde bericht. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "silentHint": "Klopt alles, dan blijft het stil. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "disable": "Terug naar de prompt",
+      "proved": "Script bewezen en ingeschakeld.",
+      "off": "De routine draait weer vanuit de prompt.",
+      "run": "Uitgevoerd door script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: de routine of agent is gewijzigd, uitgevoerd vanuit de prompt",
+        "unavailable": "Script v{{version}}: hier niet toegestaan, uitgevoerd vanuit de prompt",
+        "failed": "Script v{{version}}: een leesactie mislukte, uitgevoerd vanuit de prompt",
+        "diverged": "Script v{{version}}: de gegevens zijn gewijzigd, uitgevoerd vanuit de prompt"
+      }
+    },
     "target": {
       "dm": "Mijn DM met de agent",
       "artifact": "Een document in de Drive",
@@ -19867,6 +19888,7 @@
       "actionsNeedApprover": "Alleen de eigenaar van de agent of wie zijn acties goedkeurt, kan een routine zelfstandig laten handelen.",
       "editorOnly": "Alleen wie de routine maakte, de eigenaar van de agent, wie de agent mag bewerken of een beheerder kan hem wijzigen.",
       "widgetFixed": "Deze routine houdt een widget bij. Wijzig hem via de widget.",
+      "scriptUnproved": "Het script kon niet worden bewezen met de laatste twee uitvoeringen. De routine blijft vanuit de prompt draaien. Probeer het opnieuw na nog twee identieke uitvoeringen.",
       "modelUnavailable": "Voor dat API-model is nog geen sleutel ingesteld in deze werkruimte.",
       "invalidKey": "Kies een geldige API-sleutel voor dat model in deze werkruimte.",
       "onceInPast": "Dat tijdstip is voorbij. Kies een nieuw tijdstip voordat je hem weer aanzet."

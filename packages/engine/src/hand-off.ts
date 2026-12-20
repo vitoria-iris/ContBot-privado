@@ -1352,7 +1352,8 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
           isError: true,
         };
       }
-      const held = await holdUntried(deps, ctx, text || alertsDetail(alerts));
+      // The script may only repeat a message already delivered and proved with these exact observations.
+      const held = ctx.routineReportVersion ? null : await holdUntried(deps, ctx, text || alertsDetail(alerts));
       if (held) return { content: held, data: { held: true } };
       // Searched outside the transaction below: the provider may take seconds, and the run's row stays locked there.
       let gif: GifMedia | null = null;
@@ -1373,6 +1374,23 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
         if (run.status !== "running") return { refused: `Nothing was delivered: ${BLOCKED.stopped}. Finish now.` };
         const brief = await routineBriefOfRun(tx, run);
         if (!brief) return { refused: `Nothing was delivered: ${BLOCKED.handoff_blocked}. Finish now.` };
+        if (ctx.routineReportVersion) {
+          const s = schema.routineScripts;
+          const [active] = await tx
+            .select({ id: s.id })
+            .from(s)
+            .where(
+              and(
+                eq(s.orgId, run.orgId),
+                eq(s.routineId, brief.routineId),
+                eq(s.version, ctx.routineReportVersion),
+                isNull(s.disabledAt),
+                sql`${s.program}->>'message' = ${text}`,
+              ),
+            )
+            .for("share");
+          if (!active) return { refused: "The routine script is no longer active." };
+        }
         const [already] = await tx
           .select({ id: routineRuns.id })
           .from(routineRuns)

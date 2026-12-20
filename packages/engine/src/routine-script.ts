@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, inArray, ne, schema, sql } from "@dougbot/db";
 import { sha256 } from "./crypto";
 import type { RoutineBrief } from "./routine-brief";
 import { redactCredentials } from "./tool-detail";
@@ -67,7 +67,10 @@ export function routineReadKey(tool: ToolDefinition): string | null {
 }
 
 /** Only scheduled work has a fixed input. A webhook, a ronda or a widget brings its own task each time. */
-export function scriptKey(r: typeof schema.routines.$inferSelect, brief: RoutineBrief): string {
+export function scriptKey(
+  r: typeof schema.routines.$inferSelect,
+  brief: Pick<RoutineBrief, "deliverTo" | "aiUserId">,
+): string {
   return sha256(
     canonicalJson([
       r.id,
@@ -129,10 +132,10 @@ export interface RoutineScript {
   reuses: number;
 }
 
-type Step = Pick<typeof agentRunSteps.$inferSelect, "kind" | "data">;
+export type ScriptStep = Pick<typeof agentRunSteps.$inferSelect, "kind" | "data">;
 
 /** Stop at the first decision or side effect. Never turn its consequences into unconditional reads. */
-export function readPrefix(trail: Step[], at?: Date): ScriptRead[] {
+export function readPrefix(trail: ScriptStep[], at?: Date): ScriptRead[] {
   const steps: ScriptRead[] = [];
   const seen = new Set<string>();
   for (const [i, step] of trail.entries()) {
@@ -165,25 +168,30 @@ export function readPrefix(trail: Step[], at?: Date): ScriptRead[] {
   return steps;
 }
 
-/** Save a small declarative script with the completed run. No returned data or executable text is copied. */
-export async function learnScript(
-  ctx: ToolContext,
-  key: string,
-  dueAt: string,
-  reuses: number,
-): Promise<RoutineScript | undefined> {
-  const trail = await ctx.db
+export const TRAIL_LIMIT = 2 * (MAX_READS + 4);
+
+export function scriptTrail(db: Executor, orgId: string, runId: string) {
+  return db
     .select({ kind: agentRunSteps.kind, data: agentRunSteps.data })
     .from(agentRunSteps)
     .where(
       and(
-        eq(agentRunSteps.orgId, ctx.orgId),
-        eq(agentRunSteps.runId, ctx.runId),
+        eq(agentRunSteps.orgId, orgId),
+        eq(agentRunSteps.runId, runId),
         inArray(agentRunSteps.kind, ["tool_call", "tool_result", "approval"]),
       ),
     )
     .orderBy(agentRunSteps.seq)
-    .limit(2 * (MAX_READS + 4));
+    .limit(TRAIL_LIMIT);
+}
+
+/** Save a small declarative script with the completed run. No returned data or executable text is copied. */
+export function learnScript(
+  trail: ScriptStep[],
+  key: string,
+  dueAt: string,
+  reuses: number,
+): RoutineScript | undefined {
   const steps = readPrefix(trail, new Date(dueAt));
   return steps.length ? { key, steps, reuses } : undefined;
 }

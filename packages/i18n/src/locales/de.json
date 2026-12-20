@@ -14320,6 +14320,27 @@
     "widgetLine": "{{agent}} · aktualisiert sein Widget, ohne Nachricht",
     "widgetChip": "Dashboard-Widget",
     "widgetFixed": "Was es zeigt, wann es sich aktualisiert und wer sich darum kümmert, änderst du in seinem Widget.",
+    "script": {
+      "title": "Gespeichertes Skript",
+      "offer": "Die letzten beiden Ausführungen waren identisch.",
+      "offerHint": "Der Agent schreibt ein Skript und weist nach, dass es die letzte Ausführung wiederholt. Erst dann laufen die nächsten ohne KI-Verbrauch.",
+      "prove": "Nachweisen und aktivieren",
+      "enabled": "Version {{version}} aktiv, ohne KI-Verbrauch. Nachgewiesen am {{date}}.",
+      "disabled": "Version {{version}} deaktiviert. Die Routine läuft über ihren Prompt.",
+      "reads": "Prüft: {{reads}}",
+      "reportsHint": "Stimmt alles überein, postet es dieselbe Nachricht. Ändert sich etwas, kehrt die Routine sofort zum Prompt zurück.",
+      "silentHint": "Stimmt alles überein, bleibt es still. Ändert sich etwas, kehrt die Routine sofort zum Prompt zurück.",
+      "disable": "Zurück zum Prompt",
+      "proved": "Skript nachgewiesen und aktiviert.",
+      "off": "Die Routine läuft wieder über ihren Prompt.",
+      "run": "Lief über Skript v{{version}}",
+      "fallback": {
+        "changed": "Skript v{{version}}: Routine oder Agent geändert, lief über den Prompt",
+        "unavailable": "Skript v{{version}}: hier nicht erlaubt, lief über den Prompt",
+        "failed": "Skript v{{version}}: ein Lesevorgang schlug fehl, lief über den Prompt",
+        "diverged": "Skript v{{version}}: die Daten haben sich geändert, lief über den Prompt"
+      }
+    },
     "target": {
       "dm": "Meine Direktnachricht mit dem Agenten",
       "artifact": "Ein Dokument im Drive",
@@ -19756,6 +19777,7 @@
       "actionsNeedApprover": "Nur der Inhaber des Agenten oder wer seine Aktionen genehmigt, kann eine Routine selbstständig handeln lassen.",
       "editorOnly": "Nur wer die Routine erstellt hat, der Inhaber des Agenten, wer den Agenten bearbeiten darf, oder ein Admin kann sie ändern.",
       "widgetFixed": "Diese Routine hält ein Widget aktuell. Ändere sie über das Widget.",
+      "scriptUnproved": "Das Skript ließ sich mit den letzten beiden Ausführungen nicht nachweisen. Die Routine läuft weiter über ihren Prompt. Versuche es nach zwei weiteren identischen Ausführungen erneut.",
       "modelUnavailable": "Dieses API-Modell hat in diesem Workspace noch keinen eingerichteten Schlüssel.",
       "invalidKey": "Wähle einen gültigen API-Schlüssel für dieses Modell in diesem Workspace.",
       "onceInPast": "Dieser Zeitpunkt ist vorbei. Wähle eine neue Zeit, bevor du sie wieder einschaltest."

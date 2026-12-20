@@ -10,6 +10,7 @@ import type {
   RoutinePatch,
   RoutineReport,
   RoutineRun,
+  RoutineScriptAction,
   RoutineTarget,
   RoutineTargetInput,
 } from "@dougbot/client";
@@ -89,6 +90,8 @@ import {
   timezoneName,
 } from "@dougbot/client/lib/routines";
 import { shownNamesIn } from "@dougbot/client/lib/shown-name";
+import { catalogLabel } from "@dougbot/client/lib/tool-labels";
+import { toolLabel } from "@dougbot/client/lib/work";
 import {
   Button,
   CheckboxPill,
@@ -1528,6 +1531,11 @@ function RoutineDetails({ routine: r, now, onClose }: { routine: Routine; now: D
               </DetailsSection>
             )}
             {r.canSeeDetails && <VaultKeys routine={r} />}
+            {r.script && (
+              <DetailsSection title={t("routines.script.title")}>
+                <RoutineScript routine={r} />
+              </DetailsSection>
+            )}
             <DetailsSection title={t("routines.panel.nexts")}>
               {mailTrouble(r) && (
                 <Chip icon="alert" tone="waiting">
@@ -2277,10 +2285,93 @@ function RunItem({ run: x, routine: r }: { run: RoutineRun; routine: Routine }) 
             <FoldedBody body={words} />
           </div>
         )}
+        {x.script && (
+          <p className="small muted">
+            {x.script.fallback
+              ? t(`routines.script.fallback.${x.script.fallback}`, { version: x.script.version })
+              : t("routines.script.run", { version: x.script.version })}
+          </p>
+        )}
         <RunChatLink run={x} />
       </div>
       <time dateTime={x.at}>{whenAt(t, i18n.language, x.at)}</time>
     </li>
+  );
+}
+
+/**
+ * The routine's proved script (docs/adr/doug-0215-proven-routine-scripts.md): the offer after two identical runs, the
+ * version in use with what it checks, and the way back to the prompt. Proving happens on the server; nobody types code.
+ */
+function RoutineScript({ routine: r }: { routine: Routine }) {
+  const { t, i18n } = useTranslation();
+  const { org } = useOrg();
+  const toast = useToast();
+  const action = useRoutineAction(org.id);
+  const { latest, offer } = r.script ?? {};
+  const about = t("common.about", { label: t("routines.script.title") });
+  const send = (change: RoutineScriptAction, done: string) =>
+    action.mutate(
+      { type: "script", id: r.id, change },
+      {
+        onSuccess: () => toast.show(done),
+        onError: (error) => toast.show(errorText(t, error), "error"),
+      },
+    );
+  if (latest?.enabled) {
+    const reads = latest.reads.map((name) => catalogLabel(t, name) ?? toolLabel(name)).join(", ");
+    return (
+      <>
+        <p className="small">
+          {t("routines.script.enabled", {
+            version: latest.version,
+            date: formatShortDate(i18n.language, latest.provedAt),
+          })}
+        </p>
+        <p className="small muted">
+          <HintLine
+            name={about}
+            hint={t(latest.reports ? "routines.script.reportsHint" : "routines.script.silentHint")}
+          >
+            {t("routines.script.reads", { reads })}
+          </HintLine>
+        </p>
+        {r.canManage && (
+          <div className="ac-acts">
+            <Button
+              size="sm"
+              disabled={action.isPending}
+              onClick={() => send({ action: "disable", version: latest.version }, t("routines.script.off"))}
+            >
+              {t("routines.script.disable")}
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      {latest && <p className="small muted">{t("routines.script.disabled", { version: latest.version })}</p>}
+      {offer && r.canManage && (
+        <>
+          <p className="small">
+            <HintLine name={about} hint={t("routines.script.offerHint")}>
+              {t("routines.script.offer")}
+            </HintLine>
+          </p>
+          <div className="ac-acts">
+            <Button
+              size="sm"
+              disabled={action.isPending}
+              onClick={() => send({ action: "promote", testRunId: offer }, t("routines.script.proved"))}
+            >
+              {t("routines.script.prove")}
+            </Button>
+          </div>
+        </>
+      )}
+    </>
   );
 }
 

@@ -13872,6 +13872,27 @@
     "widgetLine": "{{agent}} · memperbarui widget-nya, tanpa pesan",
     "widgetChip": "Widget dasbor",
     "widgetFixed": "Apa yang ditampilkan, kapan diperbarui, dan siapa yang mengurusnya diubah dari widget-nya.",
+    "script": {
+      "title": "Skrip tersimpan",
+      "offer": "Dua eksekusi terakhir sama persis.",
+      "offerHint": "Agen menulis skrip dan membuktikan bahwa skrip itu mengulang eksekusi terakhir. Baru setelah itu eksekusi berikutnya berjalan tanpa memakai AI.",
+      "prove": "Buktikan dan aktifkan",
+      "enabled": "Versi {{version}} dipakai, tanpa memakai AI. Dibuktikan pada {{date}}.",
+      "disabled": "Versi {{version}} dinonaktifkan. Rutinitas berjalan dari prompt-nya.",
+      "reads": "Memeriksa: {{reads}}",
+      "reportsHint": "Jika semuanya cocok, skrip memposting pesan yang sama. Jika ada yang berubah, rutinitas langsung kembali ke prompt-nya.",
+      "silentHint": "Jika semuanya cocok, skrip tetap diam. Jika ada yang berubah, rutinitas langsung kembali ke prompt-nya.",
+      "disable": "Kembali ke prompt",
+      "proved": "Skrip dibuktikan dan diaktifkan.",
+      "off": "Rutinitas kembali ke prompt-nya.",
+      "run": "Dijalankan oleh skrip v{{version}}",
+      "fallback": {
+        "changed": "Skrip v{{version}}: rutinitas atau agen berubah, dijalankan dari prompt",
+        "unavailable": "Skrip v{{version}}: tidak diizinkan di sini, dijalankan dari prompt",
+        "failed": "Skrip v{{version}}: pembacaan gagal, dijalankan dari prompt",
+        "diverged": "Skrip v{{version}}: data berubah, dijalankan dari prompt"
+      }
+    },
     "target": {
       "dm": "DM-ku dengan agen",
       "artifact": "Dokumen di Drive",
@@ -19206,6 +19227,7 @@
       "actionsNeedApprover": "Hanya pemilik agen atau orang yang menyetujui tindakannya yang bisa membiarkan rutinitas bertindak sendiri.",
       "editorOnly": "Hanya pembuat rutinitas, pemilik agen, yang bisa mengedit agen, atau Admin yang bisa mengubahnya.",
       "widgetFixed": "Rutinitas ini menjaga widget tetap terbaru. Ubah dari widget-nya.",
+      "scriptUnproved": "Skrip tidak dapat dibuktikan dengan dua eksekusi terakhir. Rutinitas tetap berjalan dari prompt-nya. Coba lagi setelah dua eksekusi lagi yang sama.",
       "modelUnavailable": "Model API tersebut belum memiliki kunci yang diatur di ruang kerja ini.",
       "invalidKey": "Pilih kunci API yang valid untuk model tersebut di ruang kerja ini.",
       "onceInPast": "Waktu itu sudah lewat. Pilih waktu baru sebelum menyalakannya lagi."

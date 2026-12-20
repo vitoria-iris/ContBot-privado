@@ -14848,6 +14848,27 @@
     "widgetLine": "{{agent}} · met à jour son widget, sans message",
     "widgetChip": "Widget de tableau de bord",
     "widgetFixed": "Ce qu'il affiche, quand il se met à jour et qui s'en occupe se modifient depuis son widget.",
+    "script": {
+      "title": "Script enregistré",
+      "offer": "Les deux dernières exécutions étaient identiques.",
+      "offerHint": "L'agent écrit un script et prouve qu'il reproduit la dernière exécution. Alors seulement, les suivantes se font sans consommer d'IA.",
+      "prove": "Prouver et activer",
+      "enabled": "Version {{version}} utilisée, sans consommer d'IA. Prouvée le {{date}}.",
+      "disabled": "Version {{version}} désactivée. La routine suit son prompt.",
+      "reads": "Vérifie : {{reads}}",
+      "reportsHint": "Si tout correspond, il publie le même message. Si quelque chose change, la routine revient aussitôt à son prompt.",
+      "silentHint": "Si tout correspond, il reste silencieux. Si quelque chose change, la routine revient aussitôt à son prompt.",
+      "disable": "Revenir au prompt",
+      "proved": "Script prouvé et activé.",
+      "off": "La routine suit de nouveau son prompt.",
+      "run": "Exécutée par le script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}} : la routine ou l'agent a changé, exécutée par le prompt",
+        "unavailable": "Script v{{version}} : non autorisé ici, exécutée par le prompt",
+        "failed": "Script v{{version}} : une lecture a échoué, exécutée par le prompt",
+        "diverged": "Script v{{version}} : les données ont changé, exécutée par le prompt"
+      }
+    },
     "target": {
       "dm": "Mon message direct avec l'agent",
       "artifact": "Un document dans le Drive",
@@ -20397,6 +20418,7 @@
       "actionsNeedApprover": "Seuls le responsable de l'agent ou une personne qui approuve ses actions peuvent laisser une routine agir seule.",
       "editorOnly": "Seuls la personne qui a créé la routine, le responsable de l'agent, les personnes qui peuvent modifier l'agent ou un admin peuvent la modifier.",
       "widgetFixed": "Cette routine tient un widget à jour. Modifiez-la depuis son widget.",
+      "scriptUnproved": "Le script n'a pas pu être prouvé avec les deux dernières exécutions. La routine continue avec son prompt. Réessayez après deux autres exécutions identiques.",
       "modelUnavailable": "Ce modèle API n'a pas encore de clé configurée dans cet espace de travail.",
       "invalidKey": "Choisissez une clé API valide pour ce modèle dans cet espace de travail.",
       "onceInPast": "Cette heure est passée. Choisissez-en une nouvelle avant de la réactiver."

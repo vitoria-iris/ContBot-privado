@@ -44,6 +44,7 @@ import {
   schedulesOf,
   sendRoutineHookTest,
   setRoutineBrain,
+  setRoutineScript,
   stopRoutineRun,
   takeOverRoutine,
   updateMcpEventSubscription,
@@ -201,7 +202,13 @@ const RoutineRun = z
       .max(1)
       .optional()
       .openapi({ description: "Recent runs only: cost (tokens on a plan) as a share of the priciest recent run." }),
-    brain: z.string().nullable().openapi({ description: "The brain that ran it: `model`, `claude_code` or `codex`." }),
+    brain: z.string().nullable().openapi({ description: "The brain that ran it, or `script` for a proved run." }),
+    script: z
+      .object({
+        version: z.number().int(),
+        fallback: z.enum(["changed", "unavailable", "failed", "diverged"]).optional(),
+      })
+      .optional(),
     link: z
       .object({ channelId: z.uuid(), threadId: z.uuid().nullable(), messageId: z.uuid() })
       .nullable()
@@ -379,6 +386,22 @@ const Routine = z
       .optional()
       .openapi({ description: "A widget's own routine (ADR 0135 §4): the widget it redoes, which opens it." }),
     lastRun: RoutineRun.nullable(),
+    script: z
+      .object({
+        offer: z.uuid().nullable(),
+        latest: z
+          .object({
+            version: z.number().int(),
+            enabled: z.boolean(),
+            provedAt: z.string(),
+            reads: z.array(z.string()),
+            reports: z.boolean(),
+            sourceRunId: z.uuid(),
+            testRunId: z.uuid(),
+          })
+          .nullable(),
+      })
+      .optional(),
     recentRuns: z.array(RoutineRun).openapi({ description: "The last runs, newest first (at most 14)." }),
     usage: z
       .object({
@@ -923,6 +946,31 @@ export function routineRoutes(deps: AppDeps) {
       const { name } = c.req.valid("json");
       const copy = await duplicateRoutine(routines, actor, orgId, routineId, { name });
       return c.json(copy, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/routines/{routineId}/script",
+      tags,
+      security,
+      summary: "Prove and enable a routine script or return to its prompt",
+      request: {
+        params: RoutineParams,
+        body: body(
+          z.discriminatedUnion("action", [
+            z.strictObject({ action: z.literal("promote"), testRunId: z.uuid() }),
+            z.strictObject({ action: z.literal("disable"), version: z.number().int().positive() }),
+          ]),
+        ),
+      },
+      responses: { 200: json(Routine), ...errors },
+    }),
+    async (c) => {
+      const { orgId, routineId } = c.req.valid("param");
+      const saved = await setRoutineScript(routines, c.get("user").id, orgId, routineId, c.req.valid("json"));
+      return c.json(saved, 200);
     },
   );
 

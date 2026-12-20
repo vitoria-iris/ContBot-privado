@@ -5744,7 +5744,21 @@ export type RoutinePausedReason =
   | "audience"
   | "failing";
 
+export type RoutineScriptAction = { action: "promote"; testRunId: string } | { action: "disable"; version: number };
+
 export interface Routine {
+  script?: {
+    offer: string | null;
+    latest: {
+      version: number;
+      enabled: boolean;
+      provedAt: string;
+      reads: string[];
+      reports: boolean;
+      sourceRunId: string;
+      testRunId: string;
+    } | null;
+  };
   id: string;
   name: string;
   agentId: string;
@@ -5853,6 +5867,7 @@ export type RoutineRunStatus =
   | "skipped";
 
 export interface RoutineRun {
+  script?: { version: number; fallback?: "changed" | "unavailable" | "failed" | "diverged" };
   id: string;
   at: string;
   status: RoutineRunStatus;

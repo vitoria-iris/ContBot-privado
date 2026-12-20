@@ -14264,6 +14264,27 @@
     "widgetLine": "{{agent}} · widget'ını günceller, mesaj göndermez",
     "widgetChip": "Pano widget'ı",
     "widgetFixed": "Ne gösterdiği, ne zaman güncellendiği ve kimin ilgilendiği widget'ından değiştirilir.",
+    "script": {
+      "title": "Kayıtlı betik",
+      "offer": "Son iki çalıştırma aynıydı.",
+      "offerHint": "Ajan bir betik yazar ve son çalıştırmayı tekrarladığını kanıtlar. Sonrakiler ancak o zaman yapay zekâ harcamadan çalışır.",
+      "prove": "Kanıtla ve aç",
+      "enabled": "Sürüm {{version}} kullanımda, yapay zekâ harcamıyor. {{date}} tarihinde kanıtlandı.",
+      "disabled": "Sürüm {{version}} kapalı. Rutin kendi isteminden çalışıyor.",
+      "reads": "Denetler: {{reads}}",
+      "reportsHint": "Her şey eşleşirse aynı notu paylaşır. Bir şey değişirse rutin hemen istemine döner.",
+      "silentHint": "Her şey eşleşirse sessiz kalır. Bir şey değişirse rutin hemen istemine döner.",
+      "disable": "İsteme dön",
+      "proved": "Betik kanıtlandı ve açıldı.",
+      "off": "Rutin istemine döndü.",
+      "run": "Betik v{{version}} ile çalıştı",
+      "fallback": {
+        "changed": "Betik v{{version}}: rutin veya ajan değişti, istemden çalıştı",
+        "unavailable": "Betik v{{version}}: burada izin yok, istemden çalıştı",
+        "failed": "Betik v{{version}}: bir okuma başarısız oldu, istemden çalıştı",
+        "diverged": "Betik v{{version}}: veriler değişti, istemden çalıştı"
+      }
+    },
     "target": {
       "dm": "Ajanla doğrudan mesajım",
       "artifact": "Drive'da bir belge",
@@ -19693,6 +19714,7 @@
       "actionsNeedApprover": "Bir rutinin kendi başına hareket etmesine yalnızca ajanın sahibi veya eylemlerini onaylayan kişi izin verebilir.",
       "editorOnly": "Rutini yalnızca oluşturan kişi, ajanın sahibi, ajanı düzenleyebilen biri veya bir yönetici değiştirebilir.",
       "widgetFixed": "Bu rutin bir widget'ı güncel tutar. Widget'ından değiştirin.",
+      "scriptUnproved": "Betik son iki çalıştırmayla kanıtlanamadı. Rutin isteminden çalışmaya devam ediyor. Aynı olan iki çalıştırmadan sonra yeniden deneyin.",
       "modelUnavailable": "Bu çalışma alanında o API modeli için henüz bir anahtar yapılandırılmadı.",
       "invalidKey": "Bu çalışma alanında o model için geçerli bir API anahtarı seçin.",
       "onceInPast": "O saat geçti. Yeniden açmadan önce yeni bir saat seçin."

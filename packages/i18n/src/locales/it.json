@@ -14870,6 +14870,27 @@
     "widgetLine": "{{agent}} · aggiorna il suo widget, senza messaggi",
     "widgetChip": "Widget della dashboard",
     "widgetFixed": "Cosa mostra, quando si aggiorna e chi se ne occupa si cambiano dal suo widget.",
+    "script": {
+      "title": "Script salvato",
+      "offer": "Le ultime due esecuzioni sono state identiche.",
+      "offerHint": "L'agente scrive uno script e prova che ripete l'ultima esecuzione. Solo allora le successive girano senza consumare IA.",
+      "prove": "Prova e attiva",
+      "enabled": "Versione {{version}} in uso, senza consumare IA. Provata il {{date}}.",
+      "disabled": "Versione {{version}} disattivata. La routine segue il suo prompt.",
+      "reads": "Controlla: {{reads}}",
+      "reportsHint": "Se tutto coincide, pubblica lo stesso avviso. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "silentHint": "Se tutto coincide, resta in silenzio. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "disable": "Torna al prompt",
+      "proved": "Script provato e attivato.",
+      "off": "La routine è tornata al suo prompt.",
+      "run": "Eseguita dallo script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: la routine o l'agente è cambiato, eseguita dal prompt",
+        "unavailable": "Script v{{version}}: non consentito qui, eseguita dal prompt",
+        "failed": "Script v{{version}}: una lettura non è riuscita, eseguita dal prompt",
+        "diverged": "Script v{{version}}: i dati sono cambiati, eseguita dal prompt"
+      }
+    },
     "target": {
       "dm": "Il mio messaggio diretto con l'agente",
       "artifact": "Un documento nel Drive",
@@ -20413,6 +20434,7 @@
       "actionsNeedApprover": "Solo il responsabile dell'agente o chi approva le sue azioni può lasciare che una routine agisca da sola.",
       "editorOnly": "Solo chi ha creato la routine, il responsabile dell'agente, chi può modificare l'agente o un admin può modificarla.",
       "widgetFixed": "Questa routine tiene aggiornato un widget. Modificala dal suo widget.",
+      "scriptUnproved": "Non è stato possibile provare lo script con le ultime due esecuzioni. La routine continua con il suo prompt. Riprova dopo altre due esecuzioni identiche.",
       "modelUnavailable": "Quel modello API non ha ancora una chiave configurata in questo spazio di lavoro.",
       "invalidKey": "Scegli una chiave API valida per quel modello in questo spazio di lavoro.",
       "onceInPast": "Quell'ora è passata. Scegline una nuova prima di riattivarla."
