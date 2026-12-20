@@ -2798,6 +2798,19 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "phone_calls_relay_active_index" ON "phone_calls" ("created_at") WHERE "relay_event_seq" IS NOT NULL AND "ended_at" IS NULL`,
   `CREATE INDEX IF NOT EXISTS "person_phones_verify_relay_index" ON "person_phones" ("user_id") WHERE "verify_relay_id" IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_created_index" ON "agent_runs" ("org_id", "channel_id", "created_at")`,
+  // Frozen prompt sections per agent and conversation (docs/adr/0050-stable-prompt-prefix.md, `schema/context.ts`).
+  `CREATE TABLE IF NOT EXISTS "prompt_snapshots" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "agent_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "thread_root_id" uuid NOT NULL,
+    "epoch" text NOT NULL,
+    "sections" jsonb NOT NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "prompt_snapshots_org_id_agent_id_channel_id_thread_root_id_pk" PRIMARY KEY ("org_id", "agent_id", "channel_id", "thread_root_id"),
+    CONSTRAINT "prompt_snapshots_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE,
+    CONSTRAINT "prompt_snapshots_channel_fk" FOREIGN KEY ("org_id", "channel_id") REFERENCES "channels"("org_id", "id") ON DELETE CASCADE
+  )`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

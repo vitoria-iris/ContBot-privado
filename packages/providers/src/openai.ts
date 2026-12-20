@@ -57,6 +57,7 @@ export function createOpenAIProvider(
 
   return {
     id: "openai",
+    supportsPromptCache: true,
     async stream(input, { apiKey, organization, project, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
       const partial: PartialUsage = {

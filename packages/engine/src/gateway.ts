@@ -972,6 +972,16 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       return (await navigatorSource(orgId)) !== null;
     },
 
+    /**
+     * Whether prompt prefixes sent to this model can be cached by the provider: its adapter opts in
+     * (`ModelProvider.supportsPromptCache`). Unknown models, unregistered providers and adapters without the opt-in
+     * (generic endpoints, intermediaries, the fake) fall back to false.
+     */
+    supportsPromptCache(model: string): boolean {
+      const provider = modelProvider(model);
+      return provider !== undefined && deps.providers[provider]?.supportsPromptCache === true;
+    },
+
     async hasModelCredential(agent: Pick<Agent, "orgId" | "model" | "credentialId">): Promise<boolean> {
       const provider = modelProvider(agent.model);
       if (!provider || !deps.providers[provider]) return false;

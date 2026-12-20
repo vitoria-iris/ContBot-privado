@@ -214,6 +214,8 @@ export const RESET_ERASES = [
   "context_items",
   "context_proposals",
   "context_usage",
+  // Frozen prompt sections (docs/adr/0050-stable-prompt-prefix.md): about agents and conversations it erases.
+  "prompt_snapshots",
   // Reports of messages the reset erases (docs/adr/doug-0120-report-and-block.md).
   "content_reports",
   "dashboard_widget_updates",

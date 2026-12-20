@@ -73,6 +73,15 @@ const RunUsage = z
     hidden: z.boolean().openapi({ description: "The reader sees only its agent, its time and its numbers." }),
     toolCalls: z.number().int(),
     usage: UsageSummary,
+    cacheHitRate: z
+      .number()
+      .min(0)
+      .max(1)
+      .nullable()
+      .openapi({
+        description:
+          "Prompt tokens read from the provider's cache over all prompt tokens (`cacheRead / (input + cacheRead + cacheWrite)`), 0–1; null without prompt tokens.",
+      }),
   })
   .openapi("RunUsage");
 
@@ -331,6 +340,15 @@ export function usageSummaryRoutes(deps: AppDeps) {
                   outputTokens: z.number().int(),
                   cacheReadTokens: z.number().int(),
                   cacheWriteTokens: z.number().int(),
+                  cacheHitRate: z
+                    .number()
+                    .min(0)
+                    .max(1)
+                    .nullable()
+                    .openapi({
+                      description:
+                        "Prompt tokens read from the provider's cache over all prompt tokens (`cacheRead / (input + cacheRead + cacheWrite)`), 0–1; null without prompt tokens.",
+                    }),
                 }),
               ),
               tools: z.array(

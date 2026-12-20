@@ -4,6 +4,7 @@ import { managesAgentSql } from "./audience";
 import { seesRunSql } from "./computer-queue";
 import { NotFoundError, ValidationError } from "./errors";
 import { can, getMembership } from "./organizations";
+import { promptCacheOf } from "./prompt-cache-usage";
 import { channelReaderSql, taskSeenSql } from "./task-access";
 import { canViewCost } from "./usage";
 import { EMPTY_USAGE, type UsageSummary, usageForRuns } from "./usage-summary";
@@ -47,6 +48,8 @@ export interface RunUsageRow {
   hidden: boolean;
   toolCalls: number;
   usage: UsageSummary;
+  /** Prompt tokens read from the provider's cache over all prompt tokens, 0–1; null without prompt tokens. */
+  cacheHitRate: number | null;
 }
 
 export interface RunUsageList {
@@ -170,6 +173,7 @@ export async function runsUsage(
   const runs = kept.map((r): RunUsageRow => {
     const sees = truthy(r.sees);
     const taskSeen = truthy(r.task_seen);
+    const u = usage.get(r.id) ?? EMPTY_USAGE;
     return {
       runId: r.id,
       agentId: r.agent_id,
@@ -188,7 +192,10 @@ export async function runsUsage(
           : null,
       hidden: !sees && !taskSeen,
       toolCalls: Number(r.tool_calls) || 0,
-      usage: usage.get(r.id) ?? EMPTY_USAGE,
+      usage: u,
+      cacheHitRate: promptCacheOf([
+        { input: u.inputTokens, cacheRead: u.cacheReadTokens, cacheWrite: u.cacheWriteTokens },
+      ]).cacheHitRate,
     };
   });
   return { from: filter.from.toISOString(), to: filter.to.toISOString(), truncated, money: reader.money, runs };
@@ -203,6 +210,8 @@ export interface RunModelCall {
   outputTokens: number;
   cacheReadTokens: number;
   cacheWriteTokens: number;
+  /** Prompt tokens read from the provider's cache over all prompt tokens, 0–1; null without prompt tokens. */
+  cacheHitRate: number | null;
 }
 
 /** One tool of a run, all its calls together. */
@@ -258,14 +267,20 @@ export async function runUsageDetail(
       // A turn cut by a person or a restart records no usage: its tokens are in the run's total all the same.
       if (data.inputTokens === undefined && data.outputTokens === undefined) continue;
       if (calls.length >= RUN_STEPS_MAX) continue;
+      const inputTokens = n(data.inputTokens);
+      const outputTokens = n(data.outputTokens);
+      const cacheReadTokens = n(data.cacheReadTokens);
+      const cacheWriteTokens = n(data.cacheWriteTokens);
       calls.push({
         at: iso(s.created_at) as string,
         turn: typeof data.turn === "number" ? data.turn : null,
         model: typeof data.model === "string" ? data.model : null,
-        inputTokens: n(data.inputTokens),
-        outputTokens: n(data.outputTokens),
-        cacheReadTokens: n(data.cacheReadTokens),
-        cacheWriteTokens: n(data.cacheWriteTokens),
+        inputTokens,
+        outputTokens,
+        cacheReadTokens,
+        cacheWriteTokens,
+        cacheHitRate: promptCacheOf([{ input: inputTokens, cacheRead: cacheReadTokens, cacheWrite: cacheWriteTokens }])
+          .cacheHitRate,
       });
     } else if (s.kind === "tool_call" && name) {
       toolOf(name).calls += 1;
@@ -304,6 +319,7 @@ export function runsUsageCsv(list: RunUsageList): string {
     "cache_read_tokens",
     "cache_write_tokens",
     "total_tokens",
+    "cache_hit_rate",
     ...(list.money ? ["cost_usd", "cost_estimated"] : []),
   ];
   const lines = list.runs.map((r) => {
@@ -329,6 +345,7 @@ export function runsUsageCsv(list: RunUsageList): string {
       r.usage.cacheReadTokens,
       r.usage.cacheWriteTokens,
       r.usage.tokens,
+      r.cacheHitRate ?? "",
       ...(list.money ? [r.usage.costUsd ?? "", r.usage.estimated ? "yes" : "no"] : []),
     ]
       .map(csvCell)

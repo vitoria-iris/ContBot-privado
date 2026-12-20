@@ -3,6 +3,7 @@ import {
   cheapModelOf,
   contextWindowOf,
   costNanoUsd,
+  createModelProviders,
   isKnownModel,
   listedModels,
   MODEL_CATALOG,
@@ -325,6 +326,27 @@ describe("fake provider", () => {
     await expect(
       fake.stream({ model: "m", system: "", messages: [], maxTokens: 1 }, { apiKey: "", onDelta: () => {} }),
     ).rejects.toThrow("boom");
+  });
+});
+
+describe("prompt cache support", () => {
+  test("only native adapters and Anthropic-compatible endpoints that cache opt in; generic, intermediaries and fake don't", () => {
+    const adapters = createModelProviders();
+    expect(Object.fromEntries(PROVIDER_IDS.map((id) => [id, adapters[id]?.supportsPromptCache === true]))).toEqual({
+      anthropic: true,
+      openai: true,
+      gemini: true,
+      deepseek: true,
+      moonshot: true,
+      zai: true,
+      minimax: true,
+      openrouter: false,
+      commandcode: false,
+      opendesign: false,
+      inception: false,
+      custom: false,
+    });
+    expect(createFakeProvider().supportsPromptCache).toBeUndefined();
   });
 });
 
