@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "DougBot"
+    "message": "ContoBot"
   },
   "description": {
     "message": "Converse com os agentes da sua equipe no painel lateral do Chrome, sobre a página em que você está."
   },
   "actionTitle": {
-    "message": "Abrir o DougBot ao lado desta página"
+    "message": "Abrir o ContoBot ao lado desta página"
   },
   "setupTitle": {
     "message": "Conectar ao DougBot"

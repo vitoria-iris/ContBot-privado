@@ -140,17 +140,17 @@ t_intro() {
   printf '%s\\n' "$T_B" >&"$T_FD"
 }
 
-# The logo. The mark: the Doug's head on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-4 are its
-# greens (deep to light), w its eyes and . nothing. Beside it, "DougBot" in pixels as term.ts's wordLines draws it,
-# "Bot" muted. Two rows of pixels make one line of ▀▄█.
+# The logo. The mark: the ContoBot rainbow on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-3 are its
+# arches (coral, yellow, teal, lavender), w its eyes and . nothing. Beside it, "ContoBot" in pixels as term.ts's
+# wordLines draws it, "Bot" muted. Two rows of pixels make one line of ▀▄█.
 t_logo() {
   printf '\\n' >&"$T_FD"
-  set -- .....4343... ....434343.. '▄▄▄▄                    ' '▄▄▄▄         ▄' \\
-    .....434343. ....3232323. '█   █  ▄▄▄  ▄   ▄  ▄▄▄▄ ' '█   █  ▄▄▄  ▄█▄▄' \\
-    ..232323232. .1212121212. '█   █ █   █ █   █ █   █ ' '█▀▀▀▄ █   █  █' \\
-    .21ww21ww21. .12ww12ww12. '█   █ █   █ █   █ █   █ ' '█   █ █   █  █' \\
-    .10ww10ww10. .0101010101. '▀▀▀▀   ▀▀▀   ▀▀▀▀  ▀▀▀█ ' '▀▀▀▀   ▀▀▀    ▀▀' \\
-    .0000000000. ...000000... '                   ▀▀▀' ''
+  set -- ............ .....00..... ' ▄▄▄               ▄         ' '▄▄▄▄         ▄' \\
+    ..00000000.. .0001111000. '█   ▀  ▄▄▄  ▄▄▄▄  ▄█▄▄  ▄▄▄  ' '█   █  ▄▄▄  ▄█▄▄' \\
+    .0111221110. 001222222100 '█     █   █ █   █  █   █   █ ' '█▀▀▀▄ █   █  █' \\
+    011233332110 011233332110 '█   ▄ █   █ █   █  █   █   █ ' '█   █ █   █  █' \\
+    01123ww32110 011233332110 ' ▀▀▀   ▀▀▀  ▀   ▀   ▀▀  ▀▀▀  ' '▀▀▀▀   ▀▀▀    ▀▀' \\
+    0.12333321.0 ............ '' ''
   while [ $# -ge 4 ]; do
     t_top=$1 t_bot=$2 t_doug=$3 t_botw=$4
     shift 4
@@ -204,19 +204,20 @@ t_tone() {
   case $T_DEPTH in
     24)
       case $2 in
-        0) t_n='62;120;0' ;; 1) t_n='100;180;0' ;; 2) t_n='132;228;7' ;; 3) t_n='156;250;5' ;;
-        4) t_n='197;255;82' ;; *) t_n='10;10;10' ;;
+        0) t_n='244;128;110' ;; 1) t_n='245;192;71' ;; 2) t_n='79;191;168' ;; 3 | 4) t_n='142;143;224' ;;
+        *) t_n='11;36;38' ;;
       esac
       t_n="$1;2;$t_n"
       ;;
     256)
-      case $2 in 0) t_n=64 ;; 1) t_n=70 ;; 2) t_n=112 ;; 3) t_n=118 ;; 4) t_n=155 ;; *) t_n=16 ;; esac
+      case $2 in 0) t_n=209 ;; 1) t_n=221 ;; 2) t_n=79 ;; 3 | 4) t_n=104 ;; *) t_n=16 ;; esac
       t_n="$1;5;$t_n"
       ;;
     *)
-      # Green for the deep tones, bright green for the light ones, black for the eyes.
+      # Bright red, bright yellow, cyan, bright blue for the rainbow arches, black for the eyes.
       case $1$2 in
-        380 | 381) t_n=32 ;; 38w) t_n=30 ;; 38?) t_n=92 ;; 480 | 481) t_n=42 ;; 48w) t_n=40 ;; *) t_n=102 ;;
+        380) t_n=91 ;; 381) t_n=93 ;; 382) t_n=36 ;; 383 | 384) t_n=94 ;; 38w) t_n=30 ;;
+        480) t_n=101 ;; 481) t_n=103 ;; 482) t_n=46 ;; 483 | 484) t_n=104 ;; *) t_n=40 ;;
       esac
       ;;
   esac
