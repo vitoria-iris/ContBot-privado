@@ -273,6 +273,8 @@ export async function setup(
     toolsOnDemand?: boolean;
     /** Turn-end and question conduct judges (`CONDUCT_JUDGES`, docs/adr/doug-0098-agent-communication-policy.md). */
     conductJudges?: boolean;
+    /** The work harness per model family (`harness.ts`); on unless false. */
+    harness?: boolean;
     /** The agent's browser started ahead when a run's judge chose it (ADR 0040 §11). */
     warmBrowser?: RunExecutorDeps["warmBrowser"];
     /** What the server can connect: `find_tools` names the connectors an agent lacks. None: it names none. */
@@ -479,6 +481,7 @@ export async function setup(
     sandbox: sandboxDeps,
     toolsOnDemand: options.toolsOnDemand ?? false,
     ...(options.conductJudges !== undefined ? { conductJudges: options.conductJudges } : {}),
+    ...(options.harness !== undefined ? { harness: options.harness } : {}),
     ...(options.warmBrowser ? { warmBrowser: options.warmBrowser } : {}),
     ...(options.gifs ? { gifs: options.gifs } : {}),
     ...(options.quietMs ? { quietMs: options.quietMs } : {}),

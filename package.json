@@ -42,6 +42,7 @@
     "composio:check": "bun --env-file=.env apps/server/scripts/composio-check.ts",
     "eval:memory": "bun --env-file=.env packages/engine/eval/memory.ts",
     "eval:behavior": "bun --env-file=.env packages/engine/eval/behavior.ts",
+    "eval:harness": "bun --env-file=.env packages/engine/eval/harness-ab.ts",
     "eval:resilience": "bun --env-file=.env packages/engine/eval/resilience.ts",
     "eval:mentions": "bun --env-file=.env packages/engine/eval/mention-handoff.ts",
     "eval:catchup": "bun --env-file=.env packages/engine/eval/catch-up.ts",

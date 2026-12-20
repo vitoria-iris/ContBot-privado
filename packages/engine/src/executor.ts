@@ -325,6 +325,7 @@ import {
   noteSpentFreeModel,
 } from "./free-model-rotation";
 import { type FrozenPrompt, freezePrompt, withFrozenPrompt } from "./frozen-prompt";
+import { checkOutcome, draftHash, type HarnessState, harnessFor, selfCheck, syncHarness } from "./harness";
 import type { ModelGateway } from "./gateway";
 import { type CodeSetup, codeStart } from "./git/machine";
 import { agentRepositoryList, repositoriesPrompt } from "./git/repos";
@@ -732,6 +733,11 @@ export interface EngineDeps {
    */
   quickAck?: boolean;
   /**
+   * The work harness of the model a run thinks with (docs/adr/doug-0199-harness-per-model-family.md): on unless `false`.
+   * Off is the control arm of `eval/harness-ab.ts`: every model reads the one prompt, and no reply is self-checked.
+   */
+  harness?: boolean;
+  /**
    * Opt-in status-line judges (`agent_status` and `status_fits`, ADR 0084, docs/adr/doug-0098-agent-communication-policy.md):
    * off by default (`STATUS_JUDGE=off`), leaving deterministic `STICKY` status candidates, `followWork` and `set_status`.
    */
@@ -857,6 +863,8 @@ export interface Transcript {
   prefix?: PrefixHashes;
   /** The conversation's frozen prompt, as this run's model calls send it (ADR 0050, `frozen-prompt.ts`). */
   frozenPrompt?: FrozenPrompt;
+  /** The model family's harness this run reads and the self-check's state (`harness.ts`); never the reply itself. */
+  harness?: HarnessState;
   /** Assistant text before this index was already posted to the chat (or was history, or a reply held unposted). */
   postedUpTo: number;
   /** Chat messages this run posted so far. */
@@ -6896,6 +6904,24 @@ async function executeRunInner(
       )
     : null;
   try {
+    // The harness of the model this run thinks with (docs/adr/doug-0199-harness-per-model-family.md): in the prompt
+    // before it is frozen or pre-warmed, and again at every turn, since a stand-in or a failover may change the family.
+    const applyHarness = () => {
+      const model = plan.kind === "model" ? thinker.model : plan.model;
+      const chosen = syncHarness(transcript, { model, brain: plan.kind, enabled: deps.harness !== false });
+      if (!chosen) return;
+      later(() =>
+        addRunStep(db, run, "context", {
+          harness: {
+            profile: chosen.profile.id,
+            by: chosen.by,
+            verify: chosen.profile.verify.level,
+            model: model ?? null,
+          },
+        }),
+      );
+    };
+    applyHarness();
     // The prompt prefix this conversation already sent is sent again, what changed since in one update (ADR 0050).
     // Where nothing is cached, and for a greeting on a model that isn't the thread's, the prompt goes whole as built.
     if (
@@ -6981,6 +7007,7 @@ async function executeRunInner(
       // A restart announced ahead (ADR doug-0005): between two turns is where the run stops, checkpointed, for the
       // next instance; `isCanceled` throws the handback.
       yieldForRestart(run.id);
+      applyHarness();
       if (await isCanceled()) return stopCanceled("");
       closing = false;
       // At the cap the inbox stays as it is: a message never gets marked read and then lost (the run's end
@@ -9353,6 +9380,46 @@ async function executeRunInner(
       // A card holds one short question: a longer reply is posted whole, and the person's answer wakes it all the same.
       if (decision.outcome === "ask_card" && (text || judged).length > QUESTION_MAX_CHARS)
         decision = { outcome: "done", rule: "ask_long", verdict: decision.verdict };
+      // The harness's self-check (docs/adr/doug-0199-harness-per-model-family.md): the reply that follows a check is read
+      // for whether the agent changed it, and a reply about to end the run is held once for the model family's check.
+      if (t.harness?.draft && !t.harness.resolved) {
+        const { revised } = checkOutcome(t.harness, fresh || text);
+        t.harness.resolved = true;
+        later(() => addRunStep(db, run, "context", { harnessCheck: { done: true, revised } }));
+      }
+      if (
+        decision.outcome === "done" &&
+        deps.harness !== false &&
+        !pure &&
+        !betweenAgents &&
+        !silent &&
+        !capped &&
+        !plan.missionId &&
+        t.stuck?.endAt === undefined &&
+        !t.wrapUpNoted &&
+        fresh
+      ) {
+        const checked = selfCheck({
+          profile: harnessFor({ model: plan.kind === "model" ? thinker.model : plan.model, brain: plan.kind }).profile,
+          state: t.harness,
+          reply: fresh,
+          calls: work,
+        });
+        if (checked && t.harness) {
+          t.harness = { ...t.harness, asked: t.harness.asked + 1, draft: draftHash(fresh), resolved: false };
+          later(() =>
+            addRunStep(db, run, "context", {
+              harnessCheck: { asked: true, profile: t.harness?.profile, findings: checked.findings, calls: work },
+            }),
+          );
+          // Held like a give-up judged untried: nobody has seen it, it goes out as it is if the agent adds nothing.
+          t.held = text;
+          appendUserText(t, checked.nudge);
+          if (plan.kind !== "model") nextPrompt = checked.nudge;
+          await saveTranscript(db, t);
+          continue;
+        }
+      }
       turnEnd = decision;
       // From the model's answer to the turn's decision (its judgments included): where a run's end waits shows apart.
       prof.mark(`turn_end#${run.turns}`);
