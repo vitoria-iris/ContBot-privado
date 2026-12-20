@@ -14,6 +14,15 @@ There is one version of the app: `origin/main`, what production runs. A session 
 4. Screenshots and previews come from that worktree, never from a server another checkout started.
 5. The same holds for the subagents and delegates a session starts: give them its worktree.
 
+## No GitHub CI in this fork: the local gate
+
+GitHub Actions is off in this fork to save cost: no workflow runs on a pull request, and none is to be turned back on or edited (`.github/workflows` stays as the upstream has it). Where this file or `CONTRIBUTING.md` says "CI runs" or "CI type-checks", read the local gate:
+
+- Run `bun run verificar` (`scripts/verificar-pr.ts`) in the branch's worktree before opening or updating a pull request, and again on `main` after its merge. `bun scripts/verificar-pr.ts --repo <worktree>` checks another worktree.
+- It compares the branch with `origin/main` (merge-base) and runs only what the branch touched: typecheck of the changed packages and their dependents, one at a time; Biome on the changed files; `check:boundaries`; `i18n:missing` per language when the branch touches strings; the changed test files and the ones that import a changed file, one file at a time. Never the whole suite.
+- Each failure runs again on `origin/main` in a clean temporary worktree and reads as a regression (the branch only, or more errors than `main`) or as already failing on `main`. Failures that `main` already has are not fixed in the branch. A check that dies on both sides (memory, the 5-minute limit) reads as inconclusive.
+- It exits 1 only on a regression. `--markdown` prints the result for the pull request: it goes in the pull request's body.
+
 ## Stack
 
 Bun + Hono + Drizzle on the server, Vite + React + TanStack on the web, Bun's native WebSocket, Better Auth (ADR 0011). PostgreSQL is the only required dependency (ADR 0005).
