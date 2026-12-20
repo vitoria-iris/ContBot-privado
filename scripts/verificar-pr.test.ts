@@ -7,6 +7,7 @@ import {
   affectedTests,
   biomeErrors,
   classify,
+  comparesWithParent,
   failedTests,
   markdownReport,
   newKeys,
@@ -73,6 +74,12 @@ describe("comparação com a main", () => {
   test("falha sem erros listados dos dois lados: já falhava", () => {
     expect(classify({ failed: true, keys: [] }, { failed: true, keys: [] }).status).toBe("ja-falhava");
   });
+});
+
+test("na main logo depois de um merge, compara com o commit de antes; com --base, respeita a escolha", () => {
+  expect(comparesWithParent({ head: "abc", mergeBase: "abc", baseGiven: false })).toBe(true);
+  expect(comparesWithParent({ head: "abc", mergeBase: "abc", baseGiven: true })).toBe(false);
+  expect(comparesWithParent({ head: "abc", mergeBase: "def", baseGiven: false })).toBe(false);
 });
 
 describe("o que a mudança afeta", () => {
