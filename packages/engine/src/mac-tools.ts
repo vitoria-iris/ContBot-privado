@@ -492,6 +492,7 @@ export function createMacToolSource(deps: MacToolDeps): ToolSource {
 
   return {
     name: "mac",
+    loadPart: "computer",
     async tools(ctx) {
       if (!hub) return [];
       const keys = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);

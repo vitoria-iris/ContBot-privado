@@ -2396,6 +2396,7 @@ export function createBrowserToolSource(
 
   return {
     name: "browser",
+    loadPart: "computer",
     readPage,
     /**
      * The agent's own browser on its computer for another tool's plan (the Doug's `web_task`,

@@ -83,6 +83,7 @@ import { openRequestsBlock, openRequestsWithApprovalsOf } from "./open-requests"
 import { fromBrowserLine, pageRefLine } from "./page-ref";
 import { alongsideHere } from "./parallel-work";
 import { parkedOnBlock } from "./parked-asks";
+import { PartLoads } from "./part-loads";
 import { portalCardContextBlock } from "./portal-card-links";
 import { qaModeLine } from "./qa-mode";
 import { isQuickAck } from "./quick-ack";
@@ -748,6 +749,7 @@ export async function buildRunContext(
   agent: Agent,
   options: {
     maxMessages: number;
+    loads?: PartLoads;
     toolsAvailable?: boolean;
     askUser?: boolean;
     /** The built-in `react` tool is available: acknowledge with an emoji instead of a reply. */
@@ -813,6 +815,7 @@ export async function buildRunContext(
     workspaceComputer?: WorkspaceComputer;
   },
 ): Promise<RunContext> {
+  const loads = options.loads ?? new PartLoads();
   // Independent lookups go out together (the database may be remote); org,
   // channel and members come from the per-process cache when enabled.
   const scope = and(eq(messages.orgId, run.orgId), eq(messages.channelId, run.channelId), isNull(messages.deletedAt));
@@ -843,10 +846,10 @@ export async function buildRunContext(
     // A personal workspace (ADR 0159): the rules and the workspace's block speak of one person and their agents.
     workspaceMode(db, run.orgId),
     // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
-    agent.skipCommonInstructions ? Promise.resolve("") : commonInstructionsForOrg(db, run.orgId).catch(() => ""),
-    groupInstructionsForAgent(db, run.orgId, agent.groupId).catch(() => null),
+    agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
+    loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
     // What people asked every agent to keep (ADR 0167): with the org's context, in the cached prompt.
-    teamMemoryForPrompt(db, run.orgId).catch(() => ""),
+    loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), ""),
     // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
     instinctModeOf(db, run.orgId).catch(() => false),
     // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
@@ -871,15 +874,18 @@ export async function buildRunContext(
     triggerMessageId: run.triggerMessageId,
   }).catch(() => "");
   // Its connected computer's folders (ADR 0036 §8): the absolute paths it may use there, when the machine reports them.
-  const machineAccess = agent.machineId
-    ? machineAccessOf(db, run.orgId, agent.id, agent.machineId).catch(() => null)
+  const machineId = agent.machineId;
+  const machineAccess = machineId
+    ? loads.read("computer", () => machineAccessOf(db, run.orgId, agent.id, machineId), null)
     : null;
+  const hub = options.machines;
+  const computer = machineId && hub ? loads.read("computer", () => hub.status(machineId), undefined) : undefined;
   // What that computer handles, when it was measured (docs/adr/doug-0076-computer-calibration.md).
   const machineCalibration =
     machineAccess && agent.machineId
-      ? machineAccess
-          .then((a) => (a && agent.machineId ? calibrationText(db, run.orgId, agent.machineId, a.name) : null))
-          .catch(() => null)
+      ? machineAccess.then((a) =>
+          a && machineId ? loads.read("computer", () => calibrationText(db, run.orgId, machineId, a.name), null) : null,
+        )
       : null;
   // The secrets people already gave it (names only), so it uses them instead of asking again. In a mission's
   // thread its tools act on the mission's computer (ADR 0029): that one's secrets, none when it has no computer.
@@ -1372,17 +1378,21 @@ export async function buildRunContext(
   // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md).
   // Built-in knowledge the conversation's recent words call for, after the agent's own skills
   // (docs/adr/doug-0162-default-agent-knowledge.md).
+  const status = await computer;
+  if (status === null) loads.report("computer", "missing");
+  else if (status && !status.online && !status.standby && !status.paused) loads.report("computer", "offline");
+  const instructions = await loads.read("instructions", async () => agentInstructions(agent).trim(), "");
   const promptSkills: PromptSkillEntry[] = options.defaultKnowledge
     ? withMatchingDefaultKnowledge(
         options.skills ?? [],
-        [trigger.body, ...history.slice(-6).map((m) => m.body), routine?.block, issueBrief, agentInstructions(agent)]
+        [trigger.body, ...history.slice(-6).map((m) => m.body), routine?.block, issueBrief, instructions]
           .filter(Boolean)
           .join("\n"),
         // The trade of the workspace and of the agent's role (doug-0167).
         [org.context, agent.role].filter(Boolean).join("\n"),
       )
     : (options.skills ?? []);
-  const houseAway = await houseAwayBlock(db, { id: agent.id, orgId: run.orgId, houseTemplate: agent.houseTemplate });
+  const houseAway = await houseAwayBlock(db, agent, loads);
   // An agent that answers a WhatsApp number takes directions for it in any chat (docs/adr/doug-0004, addendum
   // 2026-12-09): saved into the number's instructions with its tool.
   const whatsappDirections =
@@ -1455,9 +1465,7 @@ export async function buildRunContext(
         : [
             `You are ${agent.name} (@${agent.handle})${agent.role ? `, ${agent.role}` : ""}, ${personal ? "one of this person's AI agents" : "an AI agent of this organization"}.`,
             // A Doug template's text is read here, never stored on the agent (docs/adr/doug-0063-protected-house-material.md).
-            agentInstructions(agent).trim()
-              ? `# Your instructions\n${demoteEmbeddedH1(agentInstructions(agent).trim())}`
-              : "",
+            instructions ? `# Your instructions\n${demoteEmbeddedH1(instructions)}` : "",
             // What it is for and when its work is done (docs/adr/doug-0162-agent-goal.md).
             agentGoalBlock(agentGoalOf(agent.goal)),
             houseMaterialHere ? HOUSE_SECRECY : INSTRUCTIONS_PRIVATE,

@@ -392,6 +392,7 @@ import { openRequestNudge, openRequestsOf, WITHDRAW_REQUEST_TOOL } from "./open-
 import { enqueue, PermanentJobError } from "./outbox";
 import { type OutsideMemo, personWords, runReadOutside } from "./outside";
 import { hiddenInPageRef } from "./page-ref";
+import { type LoadIssue, PartLoads } from "./part-loads";
 import { assertPersonUnderLimit } from "./person-usage";
 import { createProfiler, type StageTiming } from "./profile";
 import { createProgressLine, progressWords } from "./progress-line";
@@ -811,6 +812,8 @@ export type RunExecutorDeps = EngineDeps;
  */
 export interface Transcript {
   system: SystemBlock[];
+  /** The optional reads that failed when this message's context was assembled, including across waits. */
+  loadIssues?: LoadIssue[];
   messages: ModelMessage[];
   /** Tools on demand (ADR 0043): the tool groups this run listed up front; absent = every tool. */
   toolGroups?: string[];
@@ -2437,6 +2440,7 @@ async function executeRunInner(
         }
       : {};
   const needsContext = !run.transcript;
+  const loads = new PartLoads(transcript?.loadIssues);
   /** What the run's policy refused of the tools the agent's scopes grant: who is behind it held them back. */
   const heldBack: string[] = [];
   // Where the workspace lets cheap API models run as OpenCode on the agent's computer, one that can moves there now
@@ -2487,7 +2491,10 @@ async function executeRunInner(
       return rows;
     }),
     deps.tools
-      ? prof.time("tools", () => deps.tools?.granted(ctx, heldBack) ?? Promise.resolve([]))
+      ? prof.time(
+          "tools",
+          () => deps.tools?.granted(needsContext ? { ...ctx, loads } : ctx, heldBack) ?? Promise.resolve([]),
+        )
       : Promise.resolve([]),
   ]);
   const reviewSettings = await memoryReviewSettingsOf(db, run.orgId).catch(() => ({
@@ -3006,7 +3013,15 @@ async function executeRunInner(
       await publishChannelEvent(deps.pubsub, { type: "agent.thinking", ...where, ...bg });
     }
     // Without the house's material (doug-0136): the server's own mark, since the model may not say it.
-    const withoutHouse = note ? {} : await houseAwayMark(tx, agent, run.channelId, threadId);
+    const withoutHouse = note
+      ? {}
+      : await houseAwayMark(
+          tx,
+          agent,
+          run.channelId,
+          threadId,
+          loads.issues.some((i) => i.reason === "missing" && (i.part === "instructions" || i.part === "skills")),
+        );
     const m = await postAgentMessage(
       tx,
       run,
@@ -3017,6 +3032,8 @@ async function executeRunInner(
         ...runMeta,
         ...tagged,
         ...withoutHouse,
+        // A successful read clears earlier notices. Server notes and acknowledgements say nothing about loading.
+        ...(!note ? { loadIssues: loads.issues } : {}),
         ...(readOutside && !note ? { readOutside: true } : {}),
         work,
         ...(teamChecks.length > 0 ? { teamChecks } : {}),
@@ -3109,13 +3126,17 @@ async function executeRunInner(
       await prof.time("judging_tools", () => judging);
     const pending: { label: string; reason: string }[] = deps.tools
       ? await prof.time("pending_connectors", () =>
-          pendingConnectors(db, run.orgId, new Set(granted.map((t) => t.name)), run.agentId).catch(() => []),
+          loads.read(
+            "apps",
+            () => pendingConnectors(db, run.orgId, new Set(granted.map((t) => t.name)), run.agentId),
+            [],
+          ),
         )
       : [];
     // Skills: only names and descriptions here; the body loads with `load_skill` (progressive disclosure).
     const hasLoadSkill = tools.some((t) => t.name === "load_skill");
     const skillList = hasLoadSkill
-      ? await prof.time("skills", () => enabledSkills(db, run.orgId, agent.id, run.id))
+      ? await prof.time("skills", () => loads.read("skills", () => enabledSkills(db, run.orgId, agent.id, run.id), []))
       : [];
     // Someone outside reads what a run an app's message started replies (ADR 0252): nothing of memory or the wiki
     // comes in by itself, found by their words; each read of them asks a person. A person's message roots in them.
@@ -3182,6 +3203,7 @@ async function executeRunInner(
     const [context, memory, wikiPages, rules] = await Promise.all([
       prof.time("context", () =>
         buildRunContext(db, run, agent, {
+          loads,
           maxMessages: deps.contextMessages,
           toolsAvailable: tools.length > 0,
           askUser: tools.some((t) => t.name === ASK_USER_TOOL),
@@ -3239,24 +3261,29 @@ async function executeRunInner(
       ),
       contextDeps && !appRun
         ? // A person's own message already names who is behind the run: no read for it.
-          (trigger?.authorUserId ? Promise.resolve(trigger.authorUserId) : personBehind().catch(() => null))
-            .then((personId) =>
+          (trigger?.authorUserId ? Promise.resolve(trigger.authorUserId) : personBehind().catch(() => null)).then(
+            (personId) =>
               prof.time("memory", () =>
-                retrieveForRun(contextDeps, {
-                  orgId: run.orgId,
-                  agentId: agent.id,
-                  channelId: run.channelId,
-                  text: trigger?.body ?? "",
-                  known: agent.instructions,
-                  // A person's own preferences come in for the runs they are behind (ADR 0120).
-                  personIds: personId ? [personId] : [],
-                  runId: run.id,
-                  withOwn: !reviewActive && memoryArmOf(run.id) === "with",
-                  reviewActive,
-                }),
+                loads.read(
+                  "memory",
+                  () =>
+                    retrieveForRun(contextDeps, {
+                      loads,
+                      orgId: run.orgId,
+                      agentId: agent.id,
+                      channelId: run.channelId,
+                      text: trigger?.body ?? "",
+                      known: agent.instructions,
+                      // A person's own preferences come in for the runs they are behind (ADR 0120).
+                      personIds: personId ? [personId] : [],
+                      runId: run.id,
+                      withOwn: !reviewActive && memoryArmOf(run.id) === "with",
+                      reviewActive,
+                    }),
+                  { text: "", itemIds: [], matchedIds: [] },
+                ),
               ),
-            )
-            .catch(() => ({ text: "", itemIds: [] as string[], matchedIds: [] as string[] }))
+          )
         : Promise.resolve({ text: "", itemIds: [] as string[], matchedIds: [] as string[] }),
       // A routine's instructions name what it checks; the wiki stays one `read_wiki_page` away.
       readsWiki
@@ -3279,12 +3306,13 @@ async function executeRunInner(
             )
             .catch(() => ({ text: "", pageIds: [] as string[], held: false }))
         : Promise.resolve({ text: "", pageIds: [] as string[], held: false }),
-      prof.time("rules", () => rulesForRun(db, run, agent)).catch(() => ({ text: "", itemIds: [] as string[] })),
+      prof.time("rules", () => loads.read("memory", () => rulesForRun(db, run, agent), { text: "", itemIds: [] })),
     ]);
     await prof.time("judging", async () => judging);
     const issueId = context.issueId;
     if (issueId) later(() => linkRunToIssue({ db, pubsub: deps.pubsub }, run, issueId));
     const system: ContextBlock[] = [...context.system];
+    if (loads.issues.length) system.unshift({ turn: true, text: loads.guidance() });
     if (contextDeps && context.stats.truncated) {
       // Long thread: the summary stands in for what didn't fit. One already written is read as it is and rewritten
       // beside the run (what it misses is the newest messages, which the run reads whole); only a thread's first
@@ -3411,6 +3439,7 @@ async function executeRunInner(
     if (renamed) system.push({ turn: true, found: true, text: renamed });
     const stats = {
       ...context.stats,
+      ...(loads.issues.length ? { loadIssues: loads.issues } : {}),
       model: agent.model,
       tools: tools.map((t) => t.name),
       ...(toolChoice ? { toolGroups: toolChoice } : {}),
@@ -3434,6 +3463,7 @@ async function executeRunInner(
         ? hiddenInPageRef(triggerMessage.meta)
         : hiddenInReport(triggerMessage?.meta);
     transcript = {
+      loadIssues: loads.issues,
       // What doesn't change during the run first (prompt cache), the per-turn blocks last.
       ...(planStandIn ? { planStandIn } : {}),
       // A page sent with the message that called it, or read by the routine whose report woke it, that hid
@@ -7346,6 +7376,7 @@ async function executeRunInner(
               : "default";
         // The agent as a CLI session (docs/adr/doug-0068-agent-as-cli-session.md §3): its session's own system text,
         // what changed since at the top of the turn.
+        const beforeCli = loads.issues.length;
         sessionTurn = await cliSessionTurn(
           db,
           agent.cliSession === true && turnPlan.kind !== "model",
@@ -7369,12 +7400,13 @@ async function executeRunInner(
                 }
               : {}),
           }),
+          loads,
         );
         // Where the weight is (cli-session/weight.ts): the sizes of what this session's turn sends, its first turn.
         const cliWeight = sessionTurn.weight;
         if (cliWeight && computerTurns === 0) later(() => addRunStep(db, run, "context", { cliSystem: cliWeight }));
         if (!sessionTurn.bound && turnPlan.kind === "claude_code" && !isRightHand(agent)) {
-          const dbSkills = await jobSkills(db, run.orgId, agent.id);
+          const dbSkills = await loads.read("skills", () => jobSkills(db, run.orgId, agent.id), []);
           // Built-in knowledge as skill folders, where the agent may load skills (doug-0162).
           const skills = turnTools.some((t) => t.name === "load_skill")
             ? [
@@ -7386,6 +7418,13 @@ async function executeRunInner(
               ]
             : dbSkills;
           if (skills.length > 0) sessionTurn = { ...sessionTurn, turn: { ...sessionTurn.turn, skills } };
+        }
+        if (loads.issues.length > beforeCli) {
+          const turn = sessionTurn.turn;
+          sessionTurn.turn = {
+            ...turn,
+            thisTurn: [turn.thisTurn, loads.guidance(beforeCli)].filter(Boolean).join("\n\n"),
+          };
         }
         if (builtHandoff && handoffReason) {
           const payload = { reason: handoffReason, ...builtHandoff.stats };

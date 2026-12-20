@@ -5269,6 +5269,21 @@ export const enRest = {
     screenshot: "Screenshot",
     showAll: "Show all",
   },
+  partLoads: {
+    lead: "Couldn’t load",
+    retry: "I’ll try again on the next message.",
+    instructions: "instructions",
+    memory: "memory",
+    skills: "skills",
+    apps: "apps",
+    computer: "computer",
+    unavailable: "read error",
+    timeout: "timed out",
+    access: "access denied",
+    reconnect: "sign in again",
+    offline: "offline",
+    missing: "unavailable",
+  },
   hiddenInstructions: {
     /**
      * Under an agent's reply whose run read web pages that hid instructions aimed at AI agents. {{sites}} is one site

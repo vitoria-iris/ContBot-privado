@@ -82,6 +82,7 @@ export function createNativeConnectorToolSource(
   const http = deps.http ?? fetch;
   return {
     name: "native-connectors",
+    loadPart: "apps",
     async tools(ctx) {
       const all = await activeConnections(ctx.db, ctx.orgId);
       const run = await usableConnections(

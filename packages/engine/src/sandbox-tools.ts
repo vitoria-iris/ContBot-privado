@@ -2049,6 +2049,7 @@ export function createSandboxToolSource(
 
   return {
     name: "sandbox",
+    loadPart: "computer",
     async tools(ctx) {
       // Agents without the grant: the gateway hides these anyway; skip the settings lookup.
       const keys = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);

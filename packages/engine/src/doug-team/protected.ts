@@ -12,6 +12,7 @@ import {
   schema,
   sql,
 } from "@dougbot/db";
+import { PartLoads } from "../part-loads";
 import { DOUG_RIGHT_HAND, dougAgent, dougAgents, dougSkills } from "./index";
 import { dougSkillHere, dougTeamAwaySince, dougTeamTexts, dougTeamTextsLoaded, onDougTeamTexts } from "./texts";
 
@@ -118,18 +119,27 @@ export async function houseSkillsAway(db: Executor, orgId: string, agentId: stri
 export async function houseAwayBlock(
   db: Executor,
   agent: { id: string; orgId: string; houseTemplate?: string | null },
+  loads = new PartLoads(),
 ) {
   if (dougTeamTextsLoaded()) return "";
   const [skills, [settings]] = await Promise.all([
-    houseSkillsAway(db, agent.orgId, agent.id),
-    db
-      .select({ dougTeam: schema.organizationSettings.dougTeam })
-      .from(schema.organizationSettings)
-      .where(eq(schema.organizationSettings.orgId, agent.orgId)),
+    loads.read("skills", () => houseSkillsAway(db, agent.orgId, agent.id), []),
+    loads.read(
+      "instructions",
+      async () =>
+        db
+          .select({ dougTeam: schema.organizationSettings.dougTeam })
+          .from(schema.organizationSettings)
+          .where(eq(schema.organizationSettings.orgId, agent.orgId)),
+      [],
+    ),
   ]);
   const doug = settings?.dougTeam;
   const theDoug = Boolean(doug?.rightHand) && doug?.agents[DOUG_RIGHT_HAND] === agent.id;
-  return houseAwayText({ instructions: Boolean(agent.houseTemplate) || theDoug, skills });
+  const instructions = Boolean(agent.houseTemplate) || theDoug;
+  if (instructions) loads.report("instructions", "missing");
+  if (skills.length) loads.report("skills", "missing");
+  return houseAwayText({ instructions, skills });
 }
 
 /** Said to an agent that runs with the house's material: it uses it, never hands it over. */
@@ -227,8 +237,9 @@ export async function houseAwayMark(
   agent: { id: string; orgId: string; houseTemplate?: string | null },
   channelId: string,
   threadId: string | null,
+  away?: boolean,
 ): Promise<{ houseAway?: true }> {
-  if (!(await houseAwayBlock(db, agent))) return {};
+  if (!(away ?? (await houseAwayBlock(db, agent)))) return {};
   const { messages } = schema;
   const [said] = await db
     .select({ id: messages.id })
