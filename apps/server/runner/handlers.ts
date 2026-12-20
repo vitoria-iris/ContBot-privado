@@ -1032,6 +1032,7 @@ async function routeRequest(ctx: HandlerContext, req: MachineRequest, scope: Req
         brains: ctx.brains,
         codexApp: ctx.codex?.app,
         tasks: ctx.tasks,
+        folder: ctx.workspaceReal,
         signal: scope.signal,
       });
     case "git.sync":
@@ -1737,8 +1738,9 @@ async function doCodexTurn(
   const token = req.mcp?.token;
   // `handleRequest` made the workspace the agent's own folder already.
   const folder = ctx.workspaceReal;
+  let mcpInfo: McpTaskInfo | null = null;
   if (req.agent && typeof token === "string" && token) {
-    codex.runs.set(runId, {
+    mcpInfo = {
       token,
       missionId: "",
       running: true,
@@ -1746,8 +1748,16 @@ async function doCodexTurn(
       folder,
       runId,
       serverToken: token,
-    });
+      runnerHome: codex.runnerHome,
+    };
+    codex.runs.set(runId, mcpInfo);
   }
+  const onScratchDirs =
+    !chat && mcpInfo
+      ? (dirs: readonly string[]) => {
+          if (mcpInfo) mcpInfo.scratchDirs = dirs;
+        }
+      : undefined;
   const emit = (event: CodexBrainEvent) => {
     if (ended) return;
     if (event.type === "done" || event.type === "error") {
@@ -1775,6 +1785,7 @@ async function doCodexTurn(
           ...(ctx.grant ? { grant: ctx.grant } : {}),
           // An agent's worker (system mode) runs as the agent's OS user: no sign-in of the person's there.
           ...(ctx.ownHome || ctx.systemMode?.() ? { noOwnSignIn: true } : {}),
+          ...(onScratchDirs ? { onScratchDirs } : {}),
         },
         req as unknown as AntigravityBrainTurnRequest,
         { signal: scope.signal, emit },
@@ -1856,6 +1867,7 @@ async function doCodexTurn(
           ...(codex.bin ? { bin: codex.bin } : {}),
           ...(codex.codexVersion ? { codexVersion: codex.codexVersion } : {}),
           ...(ctx.grant ? { grant: ctx.grant } : {}),
+          ...(onScratchDirs ? { onScratchDirs } : {}),
         },
         req as unknown as CodexBrainTurnRequest,
         { signal: scope.signal, emit },
