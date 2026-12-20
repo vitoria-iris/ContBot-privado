@@ -470,6 +470,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
 
   return {
     name: "apps",
+    loadPart: "computer",
     async tools(ctx) {
       if (!enabled || !hub) return [];
       const granted = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);

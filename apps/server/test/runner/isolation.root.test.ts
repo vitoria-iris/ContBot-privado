@@ -847,7 +847,11 @@ describe.if(ROOT)("the agents' isolation on this computer, as root", () => {
       const builds = [A, B].map((u) => {
         const dir = path.join(systemLauncher(u).home, "app");
         mkdirSync(path.join(dir, "src/main/kotlin"), { recursive: true });
-        writeFileSync(path.join(dir, "settings.gradle.kts"), 'rootProject.name = "app"\n');
+        // The Kotlin plugin needs its BOM during plugin resolution, before the project's repositories apply.
+        writeFileSync(
+          path.join(dir, "settings.gradle.kts"),
+          'pluginManagement { repositories { mavenCentral() } }\nrootProject.name = "app"\n',
+        );
         writeFileSync(
           path.join(dir, "build.gradle.kts"),
           `plugins { kotlin("jvm") version "${kotlin}" }\nrepositories { mavenCentral() }\n`,

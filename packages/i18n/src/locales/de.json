@@ -1342,6 +1342,8 @@
       "valueSee": "Ansehen",
       "brand": "Marke",
       "brandSub": "Farben, Tonfall und Leitfaden",
+      "privacy": "Datenschutz",
+      "privacySub": "Wohin KI-Aufrufe gehen und was das Entscheidungsmodell liest",
       "brandEmpty": "Noch keine Marke. Doug fragt in eurem Gespräch danach.",
       "brandTone": "Tonfall",
       "brandSite": "Website",
@@ -4509,6 +4511,7 @@
       "connectors": "Verbundene Apps",
       "skills": "Skills",
       "storage": "Speicher",
+      "privacy": "Datenschutz",
       "computers": "Computer",
       "devices": "Geräte",
       "usage": "KI und Verbrauch",
@@ -4555,6 +4558,7 @@
       "connectors": "Dienste und MCP-Server, verbunden für das Team oder nur für dich.",
       "skills": "Markdown-Anweisungen, die Agenten öffnen, wenn sie sie brauchen.",
       "storage": "Wo die Dateien des Workspace liegen.",
+      "privacy": "Wo die KI-Aufrufe des Workspace bedient werden und was das Entscheidungsmodell liest.",
       "usage": "Die KI-Konten des Workspace und wie viel jede Person und jeder Agent nutzt.",
       "audit": "Was Agenten außerhalb der Unterhaltung taten und was Personen änderten.",
       "import": "Hol Agenten aus einer anderen App oder einem anderen Workspace, oder nimm diesen mit.",
@@ -8800,8 +8804,8 @@
       "getGit": "Git for Windows herunterladen",
       "cantStart": "{{program}} ist auf {{computer}}, startet aber nicht: {{message}}",
       "outdated": "Aktualisiere die DougBot-App auf {{computer}}, um von hier zu installieren.",
-      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren.",
-      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:"
+      "serverCommand": "Führe das im Terminal von {{computer}} aus. Unter Linux als root:",
+      "asked": "Anfrage gesendet. {{name}} bekommt einen Button zum Installieren."
     },
     "titleFor": "Eine KI für {{name}} verbinden",
     "have": {
@@ -9093,6 +9097,21 @@
     "missing": "Nicht in {{workspace}} angekommen: {{what}}.",
     "failed": "Konnte nicht geändert werden. Versuch es noch einmal.",
     "craftOnly": "Getrennter Betrieb: Nur das Handwerk geht hin und her."
+  },
+  "aiPrivacy": {
+    "routeTitle": "KI-Route",
+    "routeHelp": "Gilt für jeden KI-Aufruf, den dieser Workspace über OpenRouter macht: die der Agenten, des Routers und des Entscheidungsmodells. Ein Aufruf, der der gewählten Route nicht folgen kann, wird nicht gemacht: Bedient kein Anbieter in der Region ein Modell, schlägt der Aufruf fehl, statt die Region zu verlassen.",
+    "anywhere": "Überall",
+    "anywhereHelp": "Die globale Adresse von OpenRouter wählt den Anbieter, wo immer er ist. Wie bisher.",
+    "europe": "Europa",
+    "europeHelp": "Nur von Anbietern in der Europäischen Union, im Vereinigten Königreich oder in der Schweiz bedient. Das Entscheidungsmodell liest nichts.",
+    "usa": "USA",
+    "usaHelp": "Nur von Anbietern in den Vereinigten Staaten bedient.",
+    "decision": "Das Entscheidungsmodell liest die Unterhaltungen",
+    "decisionHelp": "Das Entscheidungsmodell ist die Hilfs-KI, die wählt, wer antwortet, und schnelle Prüfungen macht. Ausgeschaltet erhält es nichts aus diesem Workspace, und die eigene KI des Workspace entscheidet an seiner Stelle.",
+    "decisionEurope": "Mit der Route Europa ist das Entscheidungsmodell aus: Es liest nichts.",
+    "adminsOnly": "Nur Eigentümer und Administratoren können das ändern.",
+    "failed": "Datenschutz konnte nicht gespeichert werden. Versuch es noch einmal."
   },
   "instinct": {
     "title": "Instinkt-Modus",
@@ -11491,6 +11510,7 @@
         "brain_unavailable": "Die KI auf seinem Computer konnte nicht antworten. Prüfe den Computer und frag noch einmal.",
         "empty_reply": "Das Modell hat nichts zurückgegeben.",
         "model_refused": "Das Modell hat die Antwort verweigert.",
+        "reply_truncated": "Auch nach 3 Fortsetzungen war die Antwort zu lang und brach mitten in einer Aktion ab. Die Aktion wurde nicht ausgeführt.",
         "agent_archived": "Der Agent wurde archiviert.",
         "provider_error": "Der Modellanbieter hat einen Fehler gemeldet: {{detail}}",
         "provider_account": "Der Anbieter hat den Schlüssel abgelehnt: Er ist vielleicht ungültig, ohne Guthaben oder über dem Kontingent.",
@@ -11574,8 +11594,55 @@
       "button": "Archivieren",
       "help": "Verschwindet aus der Agentenliste und den Kanälen, und Routinen stoppen. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
       "title": "{{name}} archivieren?",
-      "text": "{{name}} verschwindet aus der Agentenliste und den Kanälen, und Routinen stoppen. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
-      "done": "{{name}} wurde archiviert."
+      "text": "{{name}} verlässt die Agentenliste. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
+      "done": "{{name}} wurde archiviert.",
+      "deps": {
+        "loading": "Prüfe, was {{name}} hinterlässt…",
+        "failed": "Konnte nicht prüfen, was {{name}} hinterlässt. Nichts wurde archiviert.",
+        "retry": "Erneut versuchen",
+        "none": "Nichts bleibt ohne Verantwortliche: keine Routinen, offenen Aufgaben, geleiteten Kanäle oder offenen Freigaben.",
+        "intro": "Wähle vor dem Archivieren, wer jeden Teil übernimmt.",
+        "choose": "Wähle, wer es übernimmt, oder lass es ohne Verantwortliche.",
+        "missing": "Noch zu entscheiden: {{groups}}.",
+        "more_one": "+{{count}} weitere",
+        "more_other": "+{{count}} weitere",
+        "untitled": "Ohne Titel",
+        "agents": "Agenten",
+        "people": "Personen",
+        "cancelApprovals": "Offene Freigaben abbrechen",
+        "groups": {
+          "routines": "Routinen",
+          "tasks": "Aufgaben",
+          "channels": "Kanäle",
+          "approvals": "Freigaben"
+        },
+        "count": {
+          "routines_one": "Routinen · {{count}}",
+          "routines_other": "Routinen · {{count}}",
+          "tasks_one": "Offene Aufgaben · {{count}}",
+          "tasks_other": "Offene Aufgaben · {{count}}",
+          "channels_one": "Geleitete Kanäle · {{count}}",
+          "channels_other": "Geleitete Kanäle · {{count}}",
+          "approvals_one": "Offene Freigaben · {{count}}",
+          "approvals_other": "Offene Freigaben · {{count}}"
+        },
+        "who": {
+          "routines": "Wer übernimmt die Routinen?",
+          "tasks": "Wer übernimmt die Aufgaben?",
+          "channels": "Wer übernimmt die Kanäle?",
+          "approvals": "Was passiert mit den Freigaben?"
+        },
+        "leave": {
+          "routines": "Pausieren, ohne Verantwortliche",
+          "tasks": "Ohne Verantwortliche lassen",
+          "channels": "Ohne leitenden Agenten lassen"
+        },
+        "role": {
+          "lead": "leitet",
+          "browser": "Browser",
+          "both": "leitet und Browser"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} löschen",
@@ -19856,6 +19923,9 @@
     "agent": {
       "ownerOrAdmin": "Nur der Inhaber des Agenten oder ein Admin kann das tun.",
       "detailsHidden": "Nur wer mit {{agentName}} spricht, sieht, wie es funktioniert.",
+      "dependenciesRequired": "Wähle vor dem Archivieren, wer die Arbeit des Agenten übernimmt.",
+      "dependenciesChanged": "Die Arbeit des Agenten hat sich geändert. Prüfe sie vor dem Archivieren erneut.",
+      "invalidReplacement": "Wähle einen anderen aktiven Agenten.",
       "brainNotAllowed": "Nur ein Admin oder der Inhaber des Agenten wählt seine KI.",
       "undoForbidden": "Nur die Person, für die der Agent gearbeitet hat, sein Inhaber oder ein Admin kann das rückgängig machen.",
       "undoSkillsAdmins": "Nur wer den Agenten bearbeiten darf, kann eine Änderung an seinen Skills rückgängig machen oder wiederholen."
@@ -20775,28 +20845,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Welchen Computer jeder Agent nutzt",
-      "empty": "Noch keine Agenten.",
-      "pick": "Computer von {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "pausiert",
-        "offline": "offline"
-      },
-      "saved": "{{name}} nutzt jetzt {{computer}}.",
-      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
-      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
-      "choose": "Agenten auswählen",
-      "assign": "Zuweisen",
-      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
-      "move": "Verschieben",
-      "confirm": "{{name}} zu {{computer}} verschieben?",
-      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden."
-    },
-    "about": "Über diesen Computer",
-    "how": "So funktionieren Computer",
-    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>.",
     "batch": {
       "everyone": "Alle",
       "unassigned": "Nur ohne Computer",
@@ -20808,7 +20856,29 @@
       "done": "Agenten wurden {{computer}} zugewiesen.",
       "failed": "Zuweisung fehlgeschlagen: {{names}}.",
       "changed": "Die Liste hat sich geändert. Schließe sie und wähle erneut."
-    }
+    },
+    "agents": {
+      "title": "Welchen Computer jeder Agent nutzt",
+      "empty": "Noch keine Agenten.",
+      "rightHand": "{{name}} hat keinen festen Computer. Für neue Agenten kannst du wählen, wo sie arbeiten.",
+      "unavailable": "Keiner deiner Agenten kann diesen Computer nutzen.",
+      "choose": "Agenten auswählen",
+      "assign": "Zuweisen",
+      "assignName": "{{name}} dem Computer {{computer}} zuweisen",
+      "move": "Verschieben",
+      "confirm": "{{name}} zu {{computer}} verschieben?",
+      "moveHint": "Der Agent nutzt {{computer}} dann nicht mehr. Auf dem anderen Computer musst du dich eventuell erneut bei deinem KI-Konto anmelden.",
+      "pick": "Computer von {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "pausiert",
+        "offline": "offline"
+      },
+      "saved": "{{name}} nutzt jetzt {{computer}}."
+    },
+    "about": "Über diesen Computer",
+    "how": "So funktionieren Computer",
+    "hostMissing": "Dieser Server kann auch der Computer deiner Agenten sein: <guide>so geht's</guide>."
   },
   "connect": {
     "title": "Diesen Computer verbinden?",
@@ -27155,6 +27225,9 @@
         "withdrawingRequest": "Eine Anfrage zurückgezogen",
         "releasingAgent": "Einen wartenden Agenten freigegeben",
         "schedulingAction": "Eine Aktion für später vorbereitet",
+        "readingWidgets": "Widgets geprüft",
+        "creatingWidget": "Widget erstellt",
+        "updatingWidget": "Widget aktualisiert",
         "updatingDashboard": "An einem Dashboard gearbeitet",
         "testingOnPhone": "Auf einem Handy getestet",
         "waitingForDevice": "Auf ein Gerät gewartet",
@@ -27171,6 +27244,8 @@
         "cancelingMeeting": "Meeting abgesagt",
         "searchingMeetings": "Frühere Meetings durchsucht",
         "retryingThread": "Unterhaltung erneut versucht",
+        "analyzingReferenceVideo": "Referenzvideo analysiert",
+        "checkingVideoEdit": "Videoschnitt geprüft",
         "showingVideoStyles": "Videostile gezeigt",
         "findingSounds": "Nach Sounds gesucht",
         "settingTimeline": "Die Zeitleiste des Schnitts hinzugefügt",
@@ -27300,6 +27375,9 @@
       "withdrawingRequest": "Zurückziehen einer Anfrage",
       "releasingAgent": "Freigeben eines wartenden Agenten",
       "schedulingAction": "Vorbereiten einer Aktion für später",
+      "readingWidgets": "prüft die Widgets",
+      "creatingWidget": "erstellt ein Widget",
+      "updatingWidget": "aktualisiert ein Widget",
       "updatingDashboard": "Arbeiten an einem Dashboard",
       "testingOnPhone": "Testen auf einem Handy",
       "waitingForDevice": "Warten auf ein Gerät",
@@ -27316,6 +27394,8 @@
       "cancelingMeeting": "Absagen eines Meetings",
       "searchingMeetings": "Durchsuchen früherer Meetings",
       "retryingThread": "Erneuter Versuch der Unterhaltung",
+      "analyzingReferenceVideo": "analysiert das Referenzvideo",
+      "checkingVideoEdit": "prüft den Videoschnitt",
       "showingVideoStyles": "zeigt Videostile",
       "findingSounds": "sucht nach Sounds",
       "settingTimeline": "fügt die Zeitleiste des Schnitts hinzu",
@@ -27606,6 +27686,7 @@
     "restoreOrder": "Standardreihenfolge wiederherstellen"
   },
   "widgets": {
+    "tab": "Widgets",
     "kinds": {
       "auto": "Automatisch",
       "kpi": "Zahl",
@@ -28396,16 +28477,16 @@
       "title": "Verbinde eine KI, damit dein Team denken kann",
       "text": "Nutze ein Abo, das du schon hast. An deinem Abo ändert sich nichts.",
       "others": "Anderes Abo",
-      "free": "Kostenlos starten",
-      "freeText": "Kostenlose Modelle von OpenCode",
-      "noPlan": "Ohne Abo",
-      "without": "Ohne KI antworten die Agenten nicht.",
-      "later": "Nicht jetzt",
       "subscription": "Vorhandenes Abo nutzen",
       "morePlans": "{{names}} und {{count}} weitere",
       "computer": "Für Abos und OpenCode brauchst du einen verbundenen Computer.",
       "keyNow": "Nach Nutzung zahlen, ohne einen Computer zu verbinden.",
-      "keyText": "Bezahle den Anbieter nach Verbrauch."
+      "keyText": "Bezahle den Anbieter nach Verbrauch.",
+      "free": "Kostenlos starten",
+      "freeText": "Kostenlose Modelle von OpenCode",
+      "noPlan": "Ohne Abo",
+      "without": "Ohne KI antworten die Agenten nicht.",
+      "later": "Nicht jetzt"
     }
   },
   "cliMcps": {
@@ -28813,9 +28894,6 @@
     "linksHint": "Beim Beobachten siehst du nur den Status. Um den Computer Agenten zuzuweisen, erlaube den Zugriff in diesem Workspace.",
     "linksBring": "Nur beobachten",
     "linksRemove": "Nicht mehr beobachten",
-    "linksFrom": "Aus {{workspace}}",
-    "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
-    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace.",
     "use": "Mit Agenten nutzen",
     "suggest": "Einen Computer aus deinem Konto nutzen",
     "more": "Alle Computer anzeigen ({{count}})",
@@ -28823,6 +28901,9 @@
     "connect": "{{name}} verbinden",
     "authorize": "Erlaube den Agenten in {{org}}, diesen Computer zu nutzen. Er bleibt mit {{source}} verbunden.",
     "open": "Öffne auf {{name}} die DougBot-App mit demselben Konto. Wähle {{org}} und erlaube die Nutzung dieses Computers.",
-    "here": "Ich bin an diesem Computer"
+    "here": "Ich bin an diesem Computer",
+    "linksFrom": "Aus {{workspace}}",
+    "linksFailed": "Konnte nicht geändert werden. Versuch es noch einmal.",
+    "sameWorkspace": "Dieser Computer gehört schon zu diesem Workspace."
   }
 }

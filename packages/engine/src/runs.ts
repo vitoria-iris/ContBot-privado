@@ -383,6 +383,8 @@ export function runErrorDetail(error: string | null | undefined): {
     "too_many_tool_calls",
     "empty_reply",
     "model_refused",
+    // Cut by the output limit inside a tool call, after every continuation (docs/adr/doug-0208-cut-replies.md).
+    "reply_truncated",
     "agent_archived",
     NO_AI,
     PERSON_LIMIT,

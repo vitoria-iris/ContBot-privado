@@ -1347,6 +1347,8 @@
       "valueSee": "Bekijken",
       "brand": "Merk",
       "brandSub": "Kleuren, tone of voice en gids",
+      "privacy": "Privacy",
+      "privacySub": "Waar AI-aanroepen heen gaan en wat het beslismodel leest",
       "brandEmpty": "Nog geen merk. Doug vraagt ernaar in jullie gesprek.",
       "brandTone": "Toon",
       "brandSite": "Website",
@@ -4522,6 +4524,7 @@
       "connectors": "Gekoppelde apps",
       "skills": "Skills",
       "storage": "Opslag",
+      "privacy": "Privacy",
       "computers": "Computers",
       "devices": "Apparaten",
       "usage": "AI en gebruik",
@@ -4568,6 +4571,7 @@
       "connectors": "Diensten en MCP-servers, gekoppeld voor het team of alleen voor jou.",
       "skills": "Markdown-instructies die agents openen als ze ze nodig hebben.",
       "storage": "Waar de bestanden van de werkruimte staan.",
+      "privacy": "Waar de AI-aanroepen van de workspace worden afgehandeld en wat het beslismodel leest.",
       "usage": "De AI-accounts van de werkruimte, en hoeveel elke persoon en elke agent gebruikt.",
       "audit": "Wat agents buiten het gesprek deden en wat mensen veranderden.",
       "import": "Haal agents uit een andere app of werkruimte, of neem deze mee.",
@@ -8857,8 +8861,8 @@
       "getGit": "Git for Windows downloaden",
       "cantStart": "{{program}} staat op {{computer}}, maar start niet: {{message}}",
       "outdated": "Werk de DougBot-app op {{computer}} bij om hiervandaan te installeren.",
-      "asked": "Verzoek verstuurd. {{name}} krijgt een knop om het te installeren.",
-      "serverCommand": "Voer dit uit in de terminal van {{computer}}. Op Linux als root:"
+      "serverCommand": "Voer dit uit in de terminal van {{computer}}. Op Linux als root:",
+      "asked": "Verzoek verstuurd. {{name}} krijgt een knop om het te installeren."
     },
     "titleFor": "Een AI koppelen voor {{name}}",
     "titleFor_female": "Een AI koppelen voor {{name}}",
@@ -9153,6 +9157,21 @@
     "missing": "Niet aangekomen in {{workspace}}: {{what}}.",
     "failed": "Kon niet worden gewijzigd. Probeer het opnieuw.",
     "craftOnly": "Aparte onderneming: alleen het vakmanschap gaat heen en weer."
+  },
+  "aiPrivacy": {
+    "routeTitle": "AI-route",
+    "routeHelp": "Geldt voor elke AI-aanroep die deze workspace via OpenRouter doet: die van de agents, de router en het beslismodel. Een aanroep die de gekozen route niet kan volgen, wordt niet gedaan: als geen aanbieder in de regio een model aanbiedt, mislukt de aanroep in plaats van de regio te verlaten.",
+    "anywhere": "Overal",
+    "anywhereHelp": "Het wereldwijde adres van OpenRouter kiest de aanbieder, waar die ook is. Zoals het altijd was.",
+    "europe": "Europa",
+    "europeHelp": "Alleen afgehandeld door aanbieders in de Europese Unie, het Verenigd Koninkrijk of Zwitserland. Het beslismodel leest niets.",
+    "usa": "VS",
+    "usaHelp": "Alleen afgehandeld door aanbieders in de Verenigde Staten.",
+    "decision": "Het beslismodel leest de gesprekken",
+    "decisionHelp": "Het beslismodel is de hulp-AI die kiest wie antwoordt en snelle controles doet. Uit krijgt het niets van deze workspace en beslist de eigen AI van de workspace in zijn plaats.",
+    "decisionEurope": "Met de route Europa staat het beslismodel uit: het leest niets.",
+    "adminsOnly": "Alleen eigenaren en beheerders kunnen dit wijzigen.",
+    "failed": "Kon de privacy niet opslaan. Probeer het opnieuw."
   },
   "instinct": {
     "title": "Instinctmodus",
@@ -11576,6 +11595,7 @@
         "brain_unavailable": "De AI op zijn computer kon niet antwoorden. Controleer de computer en vraag het opnieuw.",
         "empty_reply": "Het model gaf niets terug.",
         "model_refused": "Het model weigerde te antwoorden.",
+        "reply_truncated": "Ook na 3 vervolgen was het antwoord te lang en werd het midden in een actie afgebroken. De actie is niet uitgevoerd.",
         "agent_archived": "De agent is gearchiveerd.",
         "provider_error": "De modelaanbieder gaf een fout: {{detail}}",
         "provider_account": "De aanbieder heeft de sleutel geweigerd: die is misschien ongeldig, zonder tegoed of over het quotum.",
@@ -11661,10 +11681,56 @@
       "help": "Verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "title": "{{name}} archiveren?",
       "title_female": "{{name}} archiveren?",
-      "text": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
-      "text_female": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
+      "text": "{{name}} verlaat de lijst met agenten. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "done": "{{name}} is gearchiveerd.",
-      "done_female": "{{name}} is gearchiveerd."
+      "done_female": "{{name}} is gearchiveerd.",
+      "deps": {
+        "loading": "Bekijken wat {{name}} achterlaat…",
+        "failed": "Kon niet bekijken wat {{name}} achterlaat. Er is niets gearchiveerd.",
+        "retry": "Opnieuw proberen",
+        "none": "Niets blijft zonder eigenaar: geen routines, open taken, kanalen die hij leidt of open goedkeuringen.",
+        "intro": "Kies voor het archiveren wie elk deel overneemt.",
+        "choose": "Kies wie het overneemt of laat het zonder eigenaar.",
+        "missing": "Nog te beslissen: {{groups}}.",
+        "more_one": "+{{count}} meer",
+        "more_other": "+{{count}} meer",
+        "untitled": "Zonder titel",
+        "agents": "Agenten",
+        "people": "Mensen",
+        "cancelApprovals": "Open goedkeuringen annuleren",
+        "groups": {
+          "routines": "routinetaken",
+          "tasks": "taken",
+          "channels": "kanalen",
+          "approvals": "goedkeuringen"
+        },
+        "count": {
+          "routines_one": "Routinetaken · {{count}}",
+          "routines_other": "Routinetaken · {{count}}",
+          "tasks_one": "Open taken · {{count}}",
+          "tasks_other": "Open taken · {{count}}",
+          "channels_one": "Kanalen die hij leidt · {{count}}",
+          "channels_other": "Kanalen die hij leidt · {{count}}",
+          "approvals_one": "Open goedkeuringen · {{count}}",
+          "approvals_other": "Open goedkeuringen · {{count}}"
+        },
+        "who": {
+          "routines": "Wie neemt de routinetaken over?",
+          "tasks": "Wie neemt de taken over?",
+          "channels": "Wie neemt de kanalen over?",
+          "approvals": "Wat gebeurt er met de goedkeuringen?"
+        },
+        "leave": {
+          "routines": "Pauzeren, zonder eigenaar",
+          "tasks": "Zonder eigenaar laten",
+          "channels": "Zonder leidende agent laten"
+        },
+        "role": {
+          "lead": "leidt",
+          "browser": "browseragent",
+          "both": "leidt en browseragent"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} verwijderen",
@@ -19968,6 +20034,9 @@
     "agent": {
       "ownerOrAdmin": "Alleen de eigenaar van de agent of een beheerder kan dit doen.",
       "detailsHidden": "Alleen wie met {{agentName}} praat, ziet hoe het werkt.",
+      "dependenciesRequired": "Kies voor het archiveren wie het werk van de agent overneemt.",
+      "dependenciesChanged": "Het werk van de agent is veranderd. Bekijk het opnieuw voor het archiveren.",
+      "invalidReplacement": "Kies een andere actieve agent.",
       "brainNotAllowed": "Alleen een beheerder of de eigenaar van de agent kiest zijn AI.",
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen."
@@ -20887,28 +20956,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Welke computer elke agent gebruikt",
-      "empty": "Nog geen agents.",
-      "pick": "Computer van {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "gepauzeerd",
-        "offline": "offline"
-      },
-      "saved": "{{name}} gebruikt nu {{computer}}.",
-      "rightHand": "{{name}} heeft geen vaste computer. Als je andere agents maakt, kun je kiezen waar ze werken.",
-      "unavailable": "Geen van je agents kan deze computer gebruiken.",
-      "choose": "Agents kiezen",
-      "assign": "Toewijzen",
-      "assignName": "{{name}} aan {{computer}} toewijzen",
-      "move": "Verplaatsen",
-      "confirm": "{{name}} naar {{computer}} verplaatsen?",
-      "moveHint": "De agent gebruikt {{computer}} niet meer. Misschien moet je op de andere computer opnieuw inloggen op je AI-account."
-    },
-    "about": "Over deze computer",
-    "how": "Zo werken computers",
-    "hostMissing": "Deze server kan ook de computer van je agents zijn: <guide>zo werkt het</guide>.",
     "batch": {
       "everyone": "Alle",
       "unassigned": "Alleen zonder computer",
@@ -20920,7 +20967,29 @@
       "done": "Agenten toegewezen aan {{computer}}.",
       "failed": "Toewijzen mislukt: {{names}}.",
       "changed": "De lijst is gewijzigd. Sluit en kies opnieuw."
-    }
+    },
+    "agents": {
+      "title": "Welke computer elke agent gebruikt",
+      "empty": "Nog geen agents.",
+      "rightHand": "{{name}} heeft geen vaste computer. Als je andere agents maakt, kun je kiezen waar ze werken.",
+      "unavailable": "Geen van je agents kan deze computer gebruiken.",
+      "choose": "Agents kiezen",
+      "assign": "Toewijzen",
+      "assignName": "{{name}} aan {{computer}} toewijzen",
+      "move": "Verplaatsen",
+      "confirm": "{{name}} naar {{computer}} verplaatsen?",
+      "moveHint": "De agent gebruikt {{computer}} niet meer. Misschien moet je op de andere computer opnieuw inloggen op je AI-account.",
+      "pick": "Computer van {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "gepauzeerd",
+        "offline": "offline"
+      },
+      "saved": "{{name}} gebruikt nu {{computer}}."
+    },
+    "about": "Over deze computer",
+    "how": "Zo werken computers",
+    "hostMissing": "Deze server kan ook de computer van je agents zijn: <guide>zo werkt het</guide>."
   },
   "connect": {
     "title": "Deze computer koppelen?",
@@ -27331,6 +27400,9 @@
         "withdrawingRequest": "Een verzoek ingetrokken",
         "releasingAgent": "Een wachtende agent vrijgegeven",
         "schedulingAction": "Een actie voor later voorbereid",
+        "readingWidgets": "Widgets bekeken",
+        "creatingWidget": "Een widget gemaakt",
+        "updatingWidget": "Een widget bijgewerkt",
         "updatingDashboard": "Aan een dashboard gewerkt",
         "testingOnPhone": "Op een telefoon getest",
         "waitingForDevice": "Op een apparaat gewacht",
@@ -27347,6 +27419,8 @@
         "cancelingMeeting": "Een vergadering geannuleerd",
         "searchingMeetings": "In eerdere vergaderingen gezocht",
         "retryingThread": "Het gesprek opnieuw geprobeerd",
+        "analyzingReferenceVideo": "Referentievideo geanalyseerd",
+        "checkingVideoEdit": "Videomontage gecontroleerd",
         "showingVideoStyles": "Videostijlen getoond",
         "findingSounds": "Naar geluiden gezocht",
         "settingTimeline": "De tijdlijn van de montage toegevoegd",
@@ -27476,6 +27550,9 @@
       "withdrawingRequest": "een verzoek aan het intrekken",
       "releasingAgent": "een wachtende agent aan het vrijgeven",
       "schedulingAction": "een actie voor later aan het voorbereiden",
+      "readingWidgets": "bekijkt de widgets",
+      "creatingWidget": "maakt een widget",
+      "updatingWidget": "werkt een widget bij",
       "updatingDashboard": "aan een dashboard aan het werken",
       "testingOnPhone": "op een telefoon aan het testen",
       "waitingForDevice": "op een apparaat aan het wachten",
@@ -27492,6 +27569,8 @@
       "cancelingMeeting": "een vergadering aan het annuleren",
       "searchingMeetings": "in eerdere vergaderingen aan het zoeken",
       "retryingThread": "het gesprek opnieuw aan het proberen",
+      "analyzingReferenceVideo": "analyseert de referentievideo",
+      "checkingVideoEdit": "controleert de videomontage",
       "showingVideoStyles": "videostijlen aan het tonen",
       "findingSounds": "naar geluiden aan het zoeken",
       "settingTimeline": "de tijdlijn van de montage aan het toevoegen",
@@ -27783,6 +27862,7 @@
     "restoreOrder": "Standaardvolgorde herstellen"
   },
   "widgets": {
+    "tab": "Widgets",
     "kinds": {
       "auto": "Automatisch",
       "kpi": "Getal",
@@ -28579,16 +28659,16 @@
       "title": "Koppel een AI zodat je team kan denken",
       "text": "Gebruik een abonnement dat je al hebt. Aan je abonnement verandert niets.",
       "others": "Ander abonnement",
-      "free": "Gratis beginnen",
-      "freeText": "Gratis modellen van OpenCode",
-      "noPlan": "Zonder abonnement",
-      "without": "Zonder AI antwoorden de agents niet.",
-      "later": "Niet nu",
       "subscription": "Mijn huidige abonnement gebruiken",
       "morePlans": "{{names}} en nog {{count}} andere",
       "computer": "Voor abonnementen en OpenCode is een gekoppelde computer nodig.",
       "keyNow": "Betaal per gebruik, zonder een computer te koppelen.",
-      "keyText": "Betaal de aanbieder voor wat je gebruikt."
+      "keyText": "Betaal de aanbieder voor wat je gebruikt.",
+      "free": "Gratis beginnen",
+      "freeText": "Gratis modellen van OpenCode",
+      "noPlan": "Zonder abonnement",
+      "without": "Zonder AI antwoorden de agents niet.",
+      "later": "Niet nu"
     }
   },
   "cliMcps": {
@@ -28996,9 +29076,6 @@
     "linksHint": "Als je een computer volgt, zie je alleen de status. Geef in deze werkruimte toegang om de computer aan agents toe te wijzen.",
     "linksBring": "Alleen volgen",
     "linksRemove": "Niet meer volgen",
-    "linksFrom": "Uit {{workspace}}",
-    "linksFailed": "Kon het niet wijzigen. Probeer het opnieuw.",
-    "sameWorkspace": "Deze computer hoort al bij deze werkruimte.",
     "use": "Met agents gebruiken",
     "suggest": "Een computer uit je account gebruiken",
     "more": "Alle computers tonen ({{count}})",
@@ -29006,6 +29083,9 @@
     "connect": "{{name}} koppelen",
     "authorize": "Geef agents in {{org}} toestemming om deze computer te gebruiken. De verbinding met {{source}} blijft actief.",
     "open": "Open de DougBot-app op {{name}} met hetzelfde account. Kies {{org}} en sta het gebruik van deze computer toe.",
-    "here": "Ik gebruik deze computer"
+    "here": "Ik gebruik deze computer",
+    "linksFrom": "Uit {{workspace}}",
+    "linksFailed": "Kon het niet wijzigen. Probeer het opnieuw.",
+    "sameWorkspace": "Deze computer hoort al bij deze werkruimte."
   }
 }

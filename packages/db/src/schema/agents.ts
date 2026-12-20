@@ -772,6 +772,19 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   instinctMode: boolean().notNull().default(true),
   /**
+   * Where the workspace's OpenRouter calls are served (docs/adr/doug-0198-ai-route-privacy.md): `anywhere` (OpenRouter's
+   * global address, as before), `europe` (`eu.openrouter.ai`) or `usa` (`us.openrouter.ai`). Every OpenRouter call of
+   * the workspace, its decision model's included, goes that way or not at all. A column of this instance's own
+   * (`EXTRA_COLUMNS`).
+   */
+  aiRoute: text().$type<"anywhere" | "europe" | "usa">().notNull().default("anywhere"),
+  /**
+   * Whether the decision model (Jev, the installation's auxiliary model that routes and judges) may read the
+   * workspace's conversations. Off: it is never called for the workspace, and its own AI decides instead. Always off
+   * with `ai_route` `europe` (docs/adr/doug-0198-ai-route-privacy.md). A column of this instance's own (`EXTRA_COLUMNS`).
+   */
+  decisionModelReads: boolean().notNull().default(true),
+  /**
    * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
    * DougBot's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
    * (`EXTRA_COLUMNS`).

@@ -58,6 +58,8 @@ export interface FakeCall {
   workspaceId?: string;
   endpoint?: Endpoint;
   session?: string;
+  /** OpenRouter's region the gateway asked for (docs/adr/doug-0198-ai-route-privacy.md). */
+  region?: "eu" | "us";
 }
 
 /**
@@ -74,13 +76,14 @@ export function createFakeProvider(reply?: (request: ModelRequest, call: number)
     id: "anthropic",
     calls,
     countCalls,
-    async stream(request, { apiKey, workspaceId, endpoint, session, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(request, { apiKey, workspaceId, endpoint, session, region, onDelta, onOutput }): Promise<ModelResult> {
       calls.push({
         request: structuredClone({ ...request, signal: undefined }),
         apiKey,
         workspaceId,
         ...(endpoint ? { endpoint } : {}),
         ...(session ? { session } : {}),
+        ...(region ? { region } : {}),
       });
       const scripted = reply?.(request, calls.length);
       if (scripted instanceof Error) throw scripted;

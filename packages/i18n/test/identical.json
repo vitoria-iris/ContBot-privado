@@ -430,7 +430,8 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "look.material",
-      "runUsage.columns.total"
+      "runUsage.columns.total",
+      "widgets.tab"
     ],
     "es": [
       "photo.studio.styles.animated",
@@ -815,9 +816,11 @@
       "look.material",
       "runUsage.columns.total",
       "lab.qg.color",
-      "look.mascot.color"
+      "look.mascot.color",
+      "widgets.tab"
     ],
     "fr": [
+      "agentPage.archive.deps.agents",
       "aiAccounts.agentList.open",
       "photo.studio.style",
       "photo.studio.styles.animated",
@@ -1476,7 +1479,9 @@
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.columns.total",
-      "runUsage.steps.images"
+      "runUsage.steps.images",
+      "aiPrivacy.europe",
+      "widgets.tab"
     ],
     "de": [
       "photo.studio.styles.animated",
@@ -2098,7 +2103,9 @@
       "runUsage.group.agent",
       "lab.qg.name",
       "look.mascot.form",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "aiPrivacy.usa",
+      "widgets.tab"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -2611,7 +2618,10 @@
       "usageSummary.input",
       "usageSummary.output",
       "runUsage.columns.output",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "places.settings.privacy",
+      "settings.section.privacy",
+      "aiPrivacy.usa"
     ],
     "nl": [
       "aiAccounts.agentList.open",
@@ -3426,7 +3436,10 @@
       "runUsage.agentLabel",
       "runUsage.group.agent",
       "runUsage.agents",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "places.settings.privacy",
+      "settings.section.privacy",
+      "widgets.tab"
     ],
     "ja": [
       "photo.studio.styles.animated",
@@ -5339,7 +5352,8 @@
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
       "runUsage.agentLabel",
-      "runUsage.group.agent"
+      "runUsage.group.agent",
+      "aiPrivacy.usa"
     ],
     "ru": [
       "photo.studio.styles.animated",

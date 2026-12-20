@@ -867,5 +867,5 @@ export function createSkillToolSource(
       },
     },
   ];
-  return { name: "skills", tools: async () => tools };
+  return { name: "skills", loadPart: "skills", tools: async () => tools };
 }

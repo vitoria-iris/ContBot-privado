@@ -418,6 +418,9 @@ const PLAIN_LINE = new Set([
   "workspace_limit",
   "workspace_taken",
   "workspace_unclaimed",
+  // An agent's access saved over a newer tree: the access dialog reads the tree again and makes the change once more
+  // (`saveAccessChange`); the wiki's editor has its own line for it.
+  "version_conflict",
   // Usage by run (ADR 0063 addendum 2026-12-11): the apps always send a period that runs forward.
   "usage.period_backwards",
   // Integration apps (ADR 0251): refusals of the app's own public API and `/mcp`, read by a program, never by the

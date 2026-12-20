@@ -13,6 +13,7 @@ import { registerCommands } from "./commands";
 import { logLine } from "./cover";
 import * as deepLink from "./deep-link";
 import { COMPAT_ARG, warmDetails } from "./graphics";
+import * as homeWidgets from "./home-widgets";
 import { type BootResult, hooks } from "./hooks";
 import * as hostSync from "./host-sync";
 import { installIpc } from "./ipc";
@@ -71,6 +72,8 @@ export function bootEarly(): BootResult {
  * server's workspaces, for the site's menu and Preferences.
  */
 export async function bootLate(): Promise<void> {
+  // Desktop widget surfaces saved as active come back with their cached state; their sync follows in the background.
+  homeWidgets.restoreHomeWidgets();
   const login = refreshLoginItem().catch(() => {});
   await runners.startAll().catch((error: unknown) => {
     process.stderr.write(`DougBot: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
@@ -90,6 +93,9 @@ export async function bootLate(): Promise<void> {
   linkTimer.unref();
   // After an update from GitHub's main: says it was updated, once (github-update-notice.ts).
   void import("./github-update-notice").then((m) => m.announceGithubUpdate()).catch(() => {});
+  // The hidden `.contbot-update-*` folders earlier updates left in Applications (github-update.ts), each a whole old
+  // bundle: swept at start, keeping the fresh ones a helper may still be switching.
+  void import("./github-update").then((m) => m.sweepStaleStages()).catch(() => {});
   // The daily update at the owner's hour, on Brasília's clock (docs/adr/doug-0174-contbot-daily-update.md).
   void Promise.all([import("./daily-update"), import("./github-update")])
     .then(([daily, updater]) =>
@@ -122,6 +128,7 @@ function wireApp(): void {
     logLine(msg);
   });
   installIpc(ipcMain, bootInfo, (label, width, height) => hooks.resizePage(label, width, height));
+  homeWidgets.installHomeWidgetIpc();
   registerCommands();
   installShell();
   // A link opened while the app runs (a Mac), or carried by a second launch (Windows, Linux).

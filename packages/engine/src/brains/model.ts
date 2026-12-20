@@ -4,6 +4,16 @@ import type { Agent } from "../agents";
 import { turnNotes } from "../context";
 import { cutOldToolSteps } from "../context-budget";
 import type { GatewayResult, ModelGateway } from "../gateway";
+import { type PrefixHashes, prefixHashes } from "../prompt-prefix";
+import {
+  type CutReply,
+  continuationMessages,
+  continuationRoom,
+  joinedContent,
+  MAX_CONTINUATIONS,
+  seamedDeltas,
+  seamOf,
+} from "./cut-reply";
 import type { Brain, BrainEvent, BrainIO, BrainTurn } from "./types";
 
 /**
@@ -30,6 +40,8 @@ export interface ModelBrainOptions {
   conversation(): ModelConversation;
   /** The agent's conversation, the same on each of its calls (`StreamOptions.session`). */
   session?: string;
+  /** How long Claude's API keeps the prompt up to the conversation (`promptCacheTtl`); absent: 5 minutes. */
+  cacheTtl?: "1h";
 }
 
 /**
@@ -53,8 +65,12 @@ export interface ModelBrainOptions {
  */
 export class ModelBrain implements Brain {
   readonly kind = "model" as const;
-  /** The gateway result of the last completed `run()`. */
+  /** The gateway result of the last completed `run()`: one result for a reply taken up again after a cut. */
   last: GatewayResult | null = null;
+  /** The last `run()`'s reply was cut by the output limit: what its continuations came to. Null: it wasn't. */
+  cut: CutReply | null = null;
+  /** The prompt-cache prefix the last `run()` sent, segment by segment (`prompt-prefix.ts`). */
+  prefix: PrefixHashes | null = null;
 
   constructor(private readonly options: ModelBrainOptions) {}
 
@@ -81,14 +97,15 @@ export class ModelBrain implements Brain {
       agent,
       runId: turn.runId,
       personId: turn.personId ?? null,
+      personWaiting: turn.personWaiting ?? false,
       system: laid.system,
       messages: laid.messages ?? messages,
       ...(laid.notes ? { notes: laid.notes } : {}),
       tools: specs.length > 0 ? specs : undefined,
       // The agent's effort, or "Automático"'s; the API takes low, medium and high.
       ...(turn.effort ? { effort: apiEffort(turn.effort) } : {}),
-      // The prompt up to the conversation stays cached for an hour: a message after a pause reads it.
-      cacheTtl: "1h" as const,
+      // An hour in a conversation, so a message after a pause reads it (`promptCacheTtl`).
+      ...(this.options.cacheTtl ? { cacheTtl: this.options.cacheTtl } : {}),
       ...(this.options.session ? { session: this.options.session } : {}),
     };
   }
@@ -105,29 +122,94 @@ export class ModelBrain implements Brain {
   private async *turn(turn: BrainTurn, io: BrainIO): AsyncGenerator<BrainEvent> {
     const { gateway, maxOutputTokens } = this.options;
     this.last = null;
-    const deltas = eventQueue<BrainEvent>();
-    const call = gateway
-      .stream({
-        ...this.request(turn),
-        maxTokens: maxOutputTokens,
-        onDelta: (text) => deltas.push({ type: "text_delta", text }),
-        signal: io.signal,
-        ...(io.firstOutputMs ? { firstOutputMs: io.firstOutputMs } : {}),
-      })
-      .then(
-        (result) => {
-          deltas.end();
-          return result;
-        },
-        (error: unknown) => {
-          deltas.fail(error);
-          throw error;
-        },
-      );
-    // The failure reaches the consumer through the queue (after the deltas streamed before it).
-    call.catch(() => {});
-    yield* deltas.drain();
-    const result = await call;
+    this.cut = null;
+    const request = this.request(turn);
+    this.prefix = prefixHashes({ ...request, model: this.options.agent.model });
+    /** The words of the reply so far, across its calls. */
+    let written = "";
+    let last: GatewayResult | null = null;
+    const usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+    let longWrites = 0;
+    let cost = 0;
+    let thinking: GatewayResult["thinking"];
+    let imagesLeftOut = false;
+    let failed = false;
+    let calls = 0;
+    // A reply the output limit cut is asked for again, with more room, from where it stopped
+    // (docs/adr/doug-0208-cut-replies.md): a reply that ends on its own makes one call, as always.
+    for (let n = 0; n <= MAX_CONTINUATIONS; n++) {
+      const deltas = eventQueue<BrainEvent>();
+      const before = written;
+      const seam = n === 0 ? null : seamedDeltas(before, (text) => deltas.push({ type: "text_delta", text }));
+      const call = gateway
+        .stream({
+          ...request,
+          ...(n === 0 ? {} : { messages: continuationMessages(request.messages, before) }),
+          maxTokens: continuationRoom(maxOutputTokens, n),
+          onDelta: (text) => (seam ? seam.push(text) : deltas.push({ type: "text_delta", text })),
+          signal: io.signal,
+          ...(io.firstOutputMs ? { firstOutputMs: io.firstOutputMs } : {}),
+        })
+        .then(
+          (result) => {
+            seam?.end();
+            deltas.end();
+            return result;
+          },
+          (error: unknown) => {
+            deltas.fail(error);
+            throw error;
+          },
+        );
+      // The failure reaches the consumer through the queue (after the deltas streamed before it).
+      call.catch(() => {});
+      let result: GatewayResult;
+      try {
+        yield* deltas.drain();
+        result = await call;
+      } catch (error) {
+        // The first call's failure, or a stop, is the turn's, as before. A continuation that fails leaves the reply
+        // where the last cut left it: incomplete, never lost.
+        if (n === 0 || io.signal?.aborted) throw error;
+        failed = true;
+        break;
+      }
+      last = result;
+      calls++;
+      usage.inputTokens += result.usage.inputTokens;
+      usage.outputTokens += result.usage.outputTokens;
+      usage.cacheReadTokens += result.usage.cacheReadTokens;
+      usage.cacheWriteTokens += result.usage.cacheWriteTokens;
+      longWrites += result.usage.cacheWriteLongTokens ?? 0;
+      cost += result.costNanoUsd;
+      thinking ??= result.thinking;
+      if (result.imagesLeftOut) imagesLeftOut = true;
+      written = n === 0 ? result.text : before + result.text.slice(seamOf(before, result.text));
+      if (result.stopReason !== "max_tokens" || io.signal?.aborted || n === MAX_CONTINUATIONS) break;
+    }
+    if (!last) throw new Error("the model brain ended a turn without a call");
+    let result: GatewayResult = last;
+    // Still cut after its last call (or a continuation failed after a cut): the reply is incomplete.
+    const cutAgain = last.stopReason === "max_tokens";
+    if (calls > 1 || cutAgain) {
+      const lastCall = [...last.content].reverse().find((b) => b.type === "tool_use");
+      const droppedCall = cutAgain && lastCall?.type === "tool_use" ? lastCall.name : undefined;
+      this.cut = {
+        continuations: calls - 1,
+        incomplete: cutAgain,
+        ...(droppedCall ? { droppedCall } : {}),
+        ...(failed ? { failed: true as const } : {}),
+      };
+      result = {
+        ...last,
+        text: written,
+        content: joinedContent(last.content, written, cutAgain),
+        usage: { ...usage, ...(longWrites ? { cacheWriteLongTokens: longWrites } : {}) },
+        costNanoUsd: cost,
+        ...(thinking ? { thinking } : {}),
+        ...(imagesLeftOut ? { imagesLeftOut: true as const } : {}),
+      };
+    }
     this.last = result;
     yield {
       type: "usage",

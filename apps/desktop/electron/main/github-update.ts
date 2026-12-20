@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -142,6 +143,55 @@ const enter = (step: BuildStep) => {
 };
 
 /**
+ * The shell that swaps the bundles once this app exits, so the switch happens on one filesystem with nothing of this
+ * process still open: the installed app is moved into the staging folder (`$3`), the new one takes its place (`$4`),
+ * and if the new one doesn't open the old one comes back. The staging folder (`$5`) is removed after either ending:
+ * it holds the previous app, so leaving it behind left a hidden `.contbot-update-*` (and a whole old bundle) in
+ * Applications at every update. The arguments are `$1` this process, `$2` the installed app.
+ */
+export function switchScript(): string {
+  return `while kill -0 "$1" 2>/dev/null; do sleep 1; done
+mv "$2" "$3" || exit 1
+if mv "$4" "$2"; then
+  if open "$2"; then rm -rf "$5"; exit 0; fi
+  mv "$2" "$4" || exit 1
+fi
+mv "$3" "$2" || exit 1
+rm -rf "$5"
+open "$2"`;
+}
+
+/** How old a leftover staging folder must be before it is swept: a live update's helper may still need a fresh one. */
+export const STALE_STAGE_MS = 60_000;
+
+/**
+ * Removes the staging folders earlier updates left in Applications (an app that crashed or was quit mid-update, and
+ * every update before `switchScript` cleaned up after itself). Fresh ones are kept: a helper still switching bundles
+ * may need its own. Never throws: a folder that isn't ours or is busy waits for the next start.
+ */
+export async function sweepStaleStages(now: number = Date.now(), dir: string = "/Applications"): Promise<string[]> {
+  const swept: string[] = [];
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return swept;
+  }
+  for (const name of names) {
+    if (!name.startsWith(".contbot-update-")) continue;
+    const path = join(dir, name);
+    try {
+      if (now - statSync(path).mtimeMs < STALE_STAGE_MS) continue;
+      await rm(path, { recursive: true, force: true });
+      swept.push(path);
+    } catch {
+      // Not ours to remove, or in use: the next start tries again.
+    }
+  }
+  return swept;
+}
+
+/**
  * The update from GitHub's main. `unattended`: the daily update at the owner's hour (daily-update.ts,
  * docs/adr/doug-0174-contbot-daily-update.md): nothing is asked, and what would be a dialog is a notification.
  */
@@ -250,15 +300,9 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     scratch = undefined;
     const previous = join(stage, "Anterior.app");
     // Wait for this exact process to exit before switching bundles on the same filesystem.
-    const script = `while kill -0 "$1" 2>/dev/null; do sleep 1; done
-  mv "$2" "$3" || exit 1
-  if mv "$4" "$2"; then
-    open "$2" && exit 0
-    mv "$2" "$4" || exit 1
-  fi
-  mv "$3" "$2" && open "$2"`;
+    const script = switchScript();
     failure = "Não foi possível preparar a reinicialização.";
-    const helper = spawn("/bin/sh", ["-c", script, "contbot", String(process.pid), installed, previous, next], {
+    const helper = spawn("/bin/sh", ["-c", script, "contbot", String(process.pid), installed, previous, next, stage], {
       detached: true,
       stdio: "ignore",
       env,
