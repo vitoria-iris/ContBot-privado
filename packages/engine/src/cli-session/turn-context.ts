@@ -188,9 +188,7 @@ export async function cliSessionTurn<T extends TurnText>(
   const canLoadSkill = turn.tools?.some((t) => t.name === "load_skill") === true;
   const dbSlugs = new Set(dbSkills.map((s) => s.slug.toLowerCase()));
   const standing = standingWordsOf(turn.system);
-  const skills = canLoadSkill
-    ? [...dbSkills, ...defaultKnowledgeCliSkills(dbSlugs, [standing, turn.trigger].filter(Boolean).join("\n"))]
-    : dbSkills;
+  const skills = canLoadSkill ? [...dbSkills, ...defaultKnowledgeCliSkills(dbSlugs, standing)] : dbSkills;
   const matchedKnowledge = canLoadSkill
     ? matchingDefaultKnowledge([turn.trigger, head].filter(Boolean).join("\n"), standing).filter(
         (k) => !dbSlugs.has(k.slug),

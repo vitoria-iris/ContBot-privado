@@ -5995,23 +5995,27 @@ async function executeRunInner(
     };
     t.lastBrainError = { code: "machine_offline", reason, at: now };
     const nextAttempt = attempts + 1;
+    const status = await deps.machines?.status(machineId).catch(() => null);
+    const seen = status?.lastSeenAt ? Date.parse(status.lastSeenAt) : 0;
+    const away = status ? !status.online && now - seen >= TASK_OFFLINE_GRACE_MS : false;
+    const says = away && !run.background && !prevRec?.dropNoticed;
     t.workRecovery = {
       attempts: nextAttempt,
       machineId,
       since: prevRec?.since ?? now,
       reason,
-      dropNoticed: prevRec?.dropNoticed ?? false,
-      needsResumeNotice: true,
+      dropNoticed: says || (prevRec?.dropNoticed ?? false),
+      // "I'm back" only answers a notice that said it was gone.
+      needsResumeNotice: says || (prevRec?.needsResumeNotice ?? false),
       ...(prevRec?.resumeNoticed ? { resumeNoticed: true } : {}),
       lastAttemptAt: now,
     };
     const waitId = Bun.randomUUIDv7();
     t.waitingForBrain = { kind: from, machineId, code: "machine_dropped", waitId };
 
-    // Post the honest drop notice ONCE in the origin conversation (ADR doug-0101).
+    // The drop notice, once, in the origin conversation (ADR doug-0101).
     let dropNote: Message | null = null;
-    if (!run.background && !t.workRecovery.dropNoticed) {
-      t.workRecovery.dropNoticed = true;
+    if (says) {
       dropNote = await db.transaction(async (tx) => {
         const m = await post(
           tx,
@@ -7462,10 +7466,7 @@ async function executeRunInner(
           const skills = turnTools.some((t) => t.name === "load_skill")
             ? [
                 ...dbSkills,
-                ...defaultKnowledgeCliSkills(
-                  new Set(dbSkills.map((s) => s.slug)),
-                  [standingWordsOf(sessionTurn.turn.system), prompt].filter(Boolean).join("\n"),
-                ),
+                ...defaultKnowledgeCliSkills(new Set(dbSkills.map((s) => s.slug)), standingWordsOf(sessionTurn.turn.system)),
               ]
             : dbSkills;
           if (skills.length > 0) sessionTurn = { ...sessionTurn, turn: { ...sessionTurn.turn, skills } };
