@@ -4,8 +4,7 @@
  * identity's rule: the green is his). Then the Doug of the agent browser's start page, whole, as SVG. render.sh
  * bundles this file and reads what icons.html leaves as its text, a `<name> <base64>` line each.
  */
-import DougBot from "../../../packages/ui/src/brand/dougbot-avatar.js";
-import { dougFavicon } from "../../../packages/ui/src/brand/dougbot-files";
+import { CONTBOT_MARK, iconSvg, SHIPPED_ICON } from "../../../apps/mobile/src/brand/doug-icons.js";
 import { extraIcons } from "../../../packages/ui/src/icons/extra";
 import type { IconShape } from "../../../packages/ui/src/icons/types";
 
@@ -46,7 +45,7 @@ const tile = (icon: IconShape[]) =>
   `<g transform="translate(7 7) scale(.9)" fill="none" stroke="#ededed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${shapes(icon)}</g></svg>`;
 
 const ICONS: [name: string, svg: string][] = [
-  ["desktop-mark", dougFavicon()],
+  ["desktop-mark", iconSvg(SHIPPED_ICON, "favicon")],
   ["desktop-browser", tile(extraIcons.globe)],
   ["desktop-files", tile(FOLDER)],
   ["desktop-terminal", tile(PROMPT)],
@@ -66,9 +65,7 @@ async function png(svg: string): Promise<string> {
 async function main() {
   const lines: string[] = [];
   for (const [name, svg] of ICONS) lines.push(`${name} ${await png(svg)}`);
-  // From 60 px the Doug is whole, his head with room in its piece (the identity's §2); no light on the floor on a
-  // light ground.
-  const whole = DougBot.avatar({ bot: "doug", perto: false, brilho: false, id: "dbs", titulo: "DougBot" });
+  const whole = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContoBot"><title>ContoBot</title>${CONTBOT_MARK}</svg>`;
   lines.push(`start-doug ${btoa(whole)}`);
   document.body.textContent =`\n${lines.join("\n")}\n`;
 }

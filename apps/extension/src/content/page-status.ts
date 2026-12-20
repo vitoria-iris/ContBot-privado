@@ -375,7 +375,7 @@ type PageStatusPayload =
 
   /** The notch's top line: the mark, DougBot, a breathing dot and what is happening, then one control. */
   /** The mark, a bold name (the agent's while it works, else DougBot), the dot and the words. */
-  function topRow(status: string, control?: HTMLElement, name = "DougBot") {
+  function topRow(status: string, control?: HTMLElement, name = "ContoBot") {
     const row = document.createElement("div");
     row.className = "row";
     const brand = document.createElement("span");
@@ -406,7 +406,7 @@ type PageStatusPayload =
     if (up) {
       const words = up.querySelector(".status");
       if (words && words.textContent !== statusText) words.textContent = statusText;
-      up.setAttribute("aria-label", `DougBot · ${agentName}`);
+      up.setAttribute("aria-label", `ContoBot · ${agentName}`);
       return;
     }
     currentMode = "working";
@@ -416,7 +416,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "status");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `ContoBot · ${agentName}`);
     notch.appendChild(
       topRow(
         statusText,
@@ -435,7 +435,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "dialog");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `ContoBot · ${agentName}`);
     const ask = document.createElement("p");
     ask.className = "ask";
     ask.textContent = label;
