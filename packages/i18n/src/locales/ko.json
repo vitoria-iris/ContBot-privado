@@ -1299,6 +1299,8 @@
       "valueSee": "보기",
       "brand": "브랜드",
       "brandSub": "색상, 말투, 가이드",
+      "privacy": "개인정보",
+      "privacySub": "AI 호출이 가는 곳과 판단 모델이 읽는 것",
       "brandEmpty": "아직 브랜드가 없어요. Doug가 대화에서 물어봐요.",
       "brandTone": "말투",
       "brandSite": "사이트",
@@ -4269,6 +4271,7 @@
       "connectors": "연결된 앱",
       "skills": "스킬",
       "storage": "저장 공간",
+      "privacy": "개인정보",
       "computers": "컴퓨터",
       "devices": "기기",
       "usage": "AI와 사용량",
@@ -4315,6 +4318,7 @@
       "connectors": "팀용이나 나만을 위해 연결하는 서비스와 MCP 서버예요.",
       "skills": "에이전트가 필요할 때 여는 Markdown 지침이에요.",
       "storage": "워크스페이스의 파일이 저장되는 곳이에요.",
+      "privacy": "워크스페이스의 AI 호출이 처리되는 곳과 판단 모델이 읽는 것.",
       "usage": "워크스페이스의 AI 계정과, 각 사람과 각 에이전트가 쓰는 양.",
       "audit": "에이전트가 대화 밖에서 한 일과 사람들이 바꾼 것이에요.",
       "import": "다른 앱이나 워크스페이스에서 에이전트를 가져오거나 이 곳을 옮겨요.",
@@ -8413,8 +8417,8 @@
       "getGit": "Git for Windows 다운로드",
       "cantStart": "{{program}}이(가) {{computer}}에 있지만 실행되지 않습니다: {{message}}",
       "outdated": "여기서 설치하려면 {{computer}}의 DougBot 앱을 업데이트하세요.",
-      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다.",
-      "serverCommand": "{{computer}}의 터미널에서 이 명령을 실행하세요. Linux에서는 root로 실행하세요:"
+      "serverCommand": "{{computer}}의 터미널에서 이 명령을 실행하세요. Linux에서는 root로 실행하세요:",
+      "asked": "요청을 보냈습니다. {{name}} 님이 설치 버튼을 받습니다."
     },
     "titleFor": "{{name}}의 AI 연결",
     "have": {
@@ -8700,6 +8704,21 @@
     "missing": "{{workspace}}에 도달하지 못함: {{what}}.",
     "failed": "변경할 수 없습니다. 다시 시도하세요.",
     "craftOnly": "별도 사업: 일하는 방식만 오갑니다."
+  },
+  "aiPrivacy": {
+    "routeTitle": "AI 경로",
+    "routeHelp": "이 워크스페이스가 OpenRouter를 통해 하는 모든 AI 호출에 적용됩니다. 에이전트, 라우터, 판단 모델의 호출도 포함됩니다. 선택한 경로를 따를 수 없는 호출은 하지 않습니다. 지역 안에 모델을 제공하는 업체가 없으면 호출은 지역을 벗어나지 않고 실패합니다.",
+    "anywhere": "어디서나",
+    "anywhereHelp": "OpenRouter의 전역 주소가 위치와 상관없이 제공 업체를 고릅니다. 지금까지와 같습니다.",
+    "europe": "유럽",
+    "europeHelp": "유럽연합, 영국, 스위스의 제공 업체만 처리합니다. 판단 모델은 아무것도 읽지 않습니다.",
+    "usa": "미국",
+    "usaHelp": "미국의 제공 업체만 처리합니다.",
+    "decision": "판단 모델이 대화를 읽습니다",
+    "decisionHelp": "판단 모델은 누가 답할지 고르고 빠른 확인을 하는 보조 AI입니다. 끄면 이 워크스페이스에서 아무것도 받지 않고, 워크스페이스의 AI가 대신 판단합니다.",
+    "decisionEurope": "유럽 경로에서는 판단 모델이 꺼집니다. 아무것도 읽지 않습니다.",
+    "adminsOnly": "소유자와 관리자만 바꿀 수 있습니다.",
+    "failed": "개인정보 설정을 저장하지 못했습니다. 다시 시도하세요."
   },
   "instinct": {
     "title": "인스팅트 모드",
@@ -11029,6 +11048,7 @@
         "brain_unavailable": "컴퓨터의 AI가 응답하지 못했어요. 컴퓨터를 확인하고 다시 요청해 주세요.",
         "empty_reply": "모델이 아무것도 반환하지 않았어요.",
         "model_refused": "모델이 답변을 거부했어요.",
+        "reply_truncated": "3번 이어서 생성한 후에도 답변이 길이 제한을 초과해 작업 도중에 끊겼습니다. 작업은 실행되지 않았습니다.",
         "agent_archived": "에이전트가 보관됐어요.",
         "provider_error": "모델 제공업체에서 오류가 발생했어요: {{detail}}",
         "provider_account": "제공업체가 키를 거부했어요: 유효하지 않거나 크레딧 또는 할당량이 부족할 수 있어요.",
@@ -11112,8 +11132,50 @@
       "button": "보관",
       "help": "에이전트 목록과 채널에서 빠지고 루틴이 멈춰요. 대화, 메모리, 기록은 유지돼요.",
       "title": "{{name}}을(를) 보관할까요?",
-      "text": "{{name}}은(는) 에이전트 목록과 채널에서 빠지고 루틴이 멈춰요. 대화, 메모리, 기록은 유지돼요.",
-      "done": "{{name}}을(를) 보관했어요."
+      "text": "{{name}}은(는) 에이전트 목록에서 빠집니다. 대화, 메모리, 기록은 보관됩니다.",
+      "done": "{{name}}을(를) 보관했어요.",
+      "deps": {
+        "loading": "{{name}}이(가) 남기는 일을 확인하는 중…",
+        "failed": "{{name}}이(가) 남기는 일을 확인하지 못했습니다. 아무것도 보관되지 않았습니다.",
+        "retry": "다시 시도",
+        "none": "담당자 없이 남는 것이 없습니다: 루틴, 열린 작업, 이끄는 채널, 열린 승인이 없습니다.",
+        "intro": "보관하기 전에 각 부분을 누가 맡을지 선택하세요.",
+        "choose": "맡을 사람을 선택하거나 담당자 없이 두세요.",
+        "missing": "결정할 항목: {{groups}}.",
+        "more_other": "+{{count}}개 더",
+        "untitled": "제목 없음",
+        "agents": "에이전트",
+        "people": "사람",
+        "cancelApprovals": "열린 승인 취소",
+        "groups": {
+          "routines": "루틴",
+          "tasks": "작업",
+          "channels": "채널",
+          "approvals": "승인"
+        },
+        "count": {
+          "routines_other": "루틴 · {{count}}",
+          "tasks_other": "열린 작업 · {{count}}",
+          "channels_other": "이끄는 채널 · {{count}}",
+          "approvals_other": "열린 승인 · {{count}}"
+        },
+        "who": {
+          "routines": "루틴을 누가 맡나요?",
+          "tasks": "작업을 누가 맡나요?",
+          "channels": "채널을 누가 맡나요?",
+          "approvals": "승인은 어떻게 할까요?"
+        },
+        "leave": {
+          "routines": "일시 중지, 담당자 없음",
+          "tasks": "담당자 없이 두기",
+          "channels": "담당 에이전트 없이 두기"
+        },
+        "role": {
+          "lead": "이끔",
+          "browser": "브라우저",
+          "both": "이끔 및 브라우저"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} 삭제",
@@ -13707,6 +13769,27 @@
     "widgetLine": "{{agent}} · 위젯을 업데이트해요, 메시지 없이",
     "widgetChip": "대시보드 위젯",
     "widgetFixed": "무엇을 보여 줄지, 언제 업데이트할지, 누가 맡을지는 위젯에서 바꿔요.",
+    "script": {
+      "title": "저장된 스크립트",
+      "offer": "최근 두 번의 실행이 똑같았어요.",
+      "offerHint": "에이전트가 스크립트를 쓰고 마지막 실행을 그대로 재현하는지 증명해요. 그다음 실행부터 AI를 쓰지 않아요.",
+      "prove": "증명하고 켜기",
+      "enabled": "버전 {{version}} 사용 중, AI를 쓰지 않아요. {{date}}에 증명됨.",
+      "disabled": "버전 {{version}} 꺼짐. 루틴은 프롬프트로 실행돼요.",
+      "reads": "확인 항목: {{reads}}",
+      "reportsHint": "모두 일치하면 같은 알림을 올려요. 무언가 바뀌면 루틴이 바로 프롬프트로 돌아가요.",
+      "silentHint": "모두 일치하면 아무것도 올리지 않아요. 무언가 바뀌면 루틴이 바로 프롬프트로 돌아가요.",
+      "disable": "프롬프트로 돌아가기",
+      "proved": "스크립트를 증명하고 켰어요.",
+      "off": "루틴이 프롬프트로 돌아갔어요.",
+      "run": "스크립트 v{{version}}(으)로 실행",
+      "fallback": {
+        "changed": "스크립트 v{{version}}: 루틴이나 에이전트가 바뀌어 프롬프트로 실행",
+        "unavailable": "스크립트 v{{version}}: 여기서 허용되지 않아 프롬프트로 실행",
+        "failed": "스크립트 v{{version}}: 읽기에 실패해 프롬프트로 실행",
+        "diverged": "스크립트 v{{version}}: 데이터가 바뀌어 프롬프트로 실행"
+      }
+    },
     "target": {
       "dm": "에이전트와 나의 DM",
       "artifact": "Drive의 문서",
@@ -19039,6 +19122,7 @@
       "actionsNeedApprover": "에이전트 소유자나 그 작업을 승인하는 사람만 루틴이 스스로 실행하게 할 수 있어요.",
       "editorOnly": "루틴을 만든 사람, 에이전트 소유자, 에이전트를 편집할 수 있는 사람 또는 관리자만 바꿀 수 있어요.",
       "widgetFixed": "이 루틴은 위젯을 최신으로 유지해요. 위젯에서 바꾸세요.",
+      "scriptUnproved": "최근 두 번의 실행으로 스크립트를 증명하지 못했어요. 루틴은 계속 프롬프트로 실행돼요. 똑같은 실행이 두 번 더 있은 뒤 다시 시도하세요.",
       "modelUnavailable": "그 API 모델의 키가 아직 이 워크스페이스에 설정되어 있지 않아요.",
       "invalidKey": "이 워크스페이스에서 그 모델에 사용할 유효한 API 키를 선택해 주세요.",
       "onceInPast": "그 시간은 지났어요. 다시 켜기 전에 새 시간을 선택하세요."
@@ -19205,6 +19289,9 @@
     "agent": {
       "ownerOrAdmin": "에이전트 소유자나 관리자만 할 수 있어요.",
       "detailsHidden": "{{agentName}}에게 말할 수 있는 사람만 작동 방식을 볼 수 있어요.",
+      "dependenciesRequired": "보관하기 전에 에이전트의 일을 누가 맡을지 선택하세요.",
+      "dependenciesChanged": "에이전트의 일이 바뀌었습니다. 보관하기 전에 다시 확인하세요.",
+      "invalidReplacement": "다른 활성 에이전트를 선택하세요.",
       "brainNotAllowed": "관리자나 에이전트 소유자만 에이전트의 AI를 선택할 수 있어요.",
       "undoForbidden": "에이전트가 도와준 사람, 에이전트 소유자 또는 관리자만 되돌릴 수 있어요.",
       "undoSkillsAdmins": "스킬 변경은 에이전트를 편집할 수 있는 사람만 되돌리거나 다시 할 수 있어요."
@@ -19388,7 +19475,8 @@
       "outageTitle": "이 {{device}}의 연결이 {{ago}} 끊겼어요",
       "toolsOff": "이 {{device}}에서 꺼져 있어요. 앱의 환경설정에 있는 도구에서 켜세요.",
       "noReport": "이 {{device}}가 아직 허용 항목을 알려 주지 않았어요. 앱을 업데이트하세요.",
-      "update": "앱 업데이트"
+      "update": "앱 업데이트",
+      "outdated": "여기서 열려면 이 {{device}}의 DougBot 앱을 업데이트하세요."
     },
     "host": {
       "label": "이 서버의 컴퓨터",
@@ -20118,28 +20206,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "에이전트별 사용 컴퓨터",
-      "empty": "아직 에이전트가 없어요.",
-      "pick": "{{name}}의 컴퓨터",
-      "state": {
-        "online": "온라인",
-        "paused": "일시 중지됨",
-        "offline": "오프라인"
-      },
-      "saved": "이제 {{name}}은(는) {{computer}}을(를) 사용해요.",
-      "rightHand": "{{name}} 전용 컴퓨터는 없어요. 다른 에이전트를 만들면 작업할 컴퓨터를 선택할 수 있어요.",
-      "unavailable": "이 컴퓨터를 사용할 수 있는 에이전트가 없어요.",
-      "choose": "에이전트 선택",
-      "assign": "배정",
-      "assignName": "{{name}} 에이전트를 {{computer}}에 배정",
-      "move": "이동",
-      "confirm": "{{name}} 에이전트를 {{computer}}로 옮길까요?",
-      "moveHint": "이 에이전트는 더 이상 {{computer}}에서 작업하지 않아요. 다른 컴퓨터에서 AI 계정에 다시 로그인해야 할 수도 있어요."
-    },
-    "about": "이 컴퓨터에 대해 알아보기",
-    "how": "컴퓨터 작동 방식",
-    "hostMissing": "이 서버도 에이전트의 컴퓨터가 될 수 있어요. <guide>방법 보기</guide>",
     "batch": {
       "everyone": "전체",
       "unassigned": "컴퓨터 미지정만",
@@ -20151,7 +20217,29 @@
       "done": "{{computer}} 기기에 배정했어요.",
       "failed": "배정하지 못했어요: {{names}}.",
       "changed": "목록이 변경됐어요. 닫고 다시 선택하세요."
-    }
+    },
+    "agents": {
+      "title": "에이전트별 사용 컴퓨터",
+      "empty": "아직 에이전트가 없어요.",
+      "rightHand": "{{name}} 전용 컴퓨터는 없어요. 다른 에이전트를 만들면 작업할 컴퓨터를 선택할 수 있어요.",
+      "unavailable": "이 컴퓨터를 사용할 수 있는 에이전트가 없어요.",
+      "choose": "에이전트 선택",
+      "assign": "배정",
+      "assignName": "{{name}} 에이전트를 {{computer}}에 배정",
+      "move": "이동",
+      "confirm": "{{name}} 에이전트를 {{computer}}로 옮길까요?",
+      "moveHint": "이 에이전트는 더 이상 {{computer}}에서 작업하지 않아요. 다른 컴퓨터에서 AI 계정에 다시 로그인해야 할 수도 있어요.",
+      "pick": "{{name}}의 컴퓨터",
+      "state": {
+        "online": "온라인",
+        "paused": "일시 중지됨",
+        "offline": "오프라인"
+      },
+      "saved": "이제 {{name}}은(는) {{computer}}을(를) 사용해요."
+    },
+    "about": "이 컴퓨터에 대해 알아보기",
+    "how": "컴퓨터 작동 방식",
+    "hostMissing": "이 서버도 에이전트의 컴퓨터가 될 수 있어요. <guide>방법 보기</guide>"
   },
   "connect": {
     "title": "이 컴퓨터를 연결할까요?",
@@ -26386,6 +26474,9 @@
         "withdrawingRequest": "요청을 철회했어요",
         "releasingAgent": "기다리던 에이전트를 풀어 줬어요",
         "schedulingAction": "나중에 할 작업을 준비했어요",
+        "readingWidgets": "위젯을 확인함",
+        "creatingWidget": "위젯을 만듦",
+        "updatingWidget": "위젯을 업데이트함",
         "updatingDashboard": "대시보드에서 작업했어요",
         "testingOnPhone": "휴대폰에서 테스트했어요",
         "waitingForDevice": "기기를 기다렸어요",
@@ -26402,6 +26493,8 @@
         "cancelingMeeting": "회의를 취소했어요",
         "searchingMeetings": "지난 회의를 검색했어요",
         "retryingThread": "대화를 다시 시도했어요",
+        "analyzingReferenceVideo": "참고 영상 분석 완료",
+        "checkingVideoEdit": "영상 편집 확인 완료",
         "showingVideoStyles": "영상 스타일을 보여줬어요",
         "findingSounds": "사운드를 찾았어요",
         "settingTimeline": "편집 타임라인을 추가했어요",
@@ -26531,6 +26624,9 @@
       "withdrawingRequest": "요청을 철회하는 중",
       "releasingAgent": "기다리던 에이전트를 풀어 주는 중",
       "schedulingAction": "나중에 할 작업을 준비하는 중",
+      "readingWidgets": "위젯 확인 중",
+      "creatingWidget": "위젯 만드는 중",
+      "updatingWidget": "위젯 업데이트 중",
       "updatingDashboard": "대시보드에서 작업하는 중",
       "testingOnPhone": "휴대폰에서 테스트하는 중",
       "waitingForDevice": "기기를 기다리는 중",
@@ -26547,6 +26643,8 @@
       "cancelingMeeting": "회의를 취소하는 중",
       "searchingMeetings": "지난 회의를 검색하는 중",
       "retryingThread": "대화를 다시 시도하는 중",
+      "analyzingReferenceVideo": "참고 영상 분석 중",
+      "checkingVideoEdit": "영상 편집 확인 중",
       "showingVideoStyles": "영상 스타일 보여주는 중",
       "findingSounds": "사운드 찾는 중",
       "settingTimeline": "편집 타임라인 추가 중",
@@ -26833,6 +26931,7 @@
     "restoreOrder": "기본 순서로 되돌리기"
   },
   "widgets": {
+    "tab": "위젯",
     "kinds": {
       "auto": "자동",
       "kpi": "숫자",
@@ -27613,16 +27712,16 @@
       "title": "팀이 생각할 수 있게 AI를 연결하세요",
       "text": "이미 쓰고 있는 구독을 사용하세요. 요금제는 아무것도 바뀌지 않아요.",
       "others": "다른 요금제",
-      "free": "무료로 시작",
-      "freeText": "OpenCode 무료 모델",
-      "noPlan": "구독 없이",
-      "without": "AI가 없으면 에이전트가 답하지 않아요.",
-      "later": "나중에",
       "subscription": "기존 구독 사용",
       "morePlans": "{{names}} 외 {{count}}개",
       "computer": "플랜과 OpenCode를 쓰려면 연결된 컴퓨터가 필요해요.",
       "keyNow": "컴퓨터를 연결하지 않고 사용한 만큼 결제해요.",
-      "keyText": "사용한 만큼 제공업체에 결제해요."
+      "keyText": "사용한 만큼 제공업체에 결제해요.",
+      "free": "무료로 시작",
+      "freeText": "OpenCode 무료 모델",
+      "noPlan": "구독 없이",
+      "without": "AI가 없으면 에이전트가 답하지 않아요.",
+      "later": "나중에"
     }
   },
   "cliMcps": {
@@ -28030,9 +28129,6 @@
     "linksHint": "모니터링하면 상태만 보여요. 에이전트에 컴퓨터를 배정하려면 이 워크스페이스에서 접근을 허용하세요.",
     "linksBring": "상태만 보기",
     "linksRemove": "모니터링 중지",
-    "linksFrom": "{{workspace}}에서",
-    "linksFailed": "바꾸지 못했어요. 다시 시도해 주세요.",
-    "sameWorkspace": "이 컴퓨터는 이미 이 워크스페이스에 있어요.",
     "use": "에이전트와 사용",
     "suggest": "계정에 등록된 컴퓨터 사용",
     "more": "모든 컴퓨터 보기({{count}}대)",
@@ -28040,6 +28136,9 @@
     "connect": "{{name}} 연결",
     "authorize": "{{org}}의 에이전트가 이 컴퓨터를 사용하도록 허용하세요. {{source}} 연결은 유지돼요.",
     "open": "{{name}}에서 같은 계정으로 DougBot 앱을 여세요. {{org}}를 선택하고 이 컴퓨터 사용을 허용하세요.",
-    "here": "지금 이 컴퓨터를 쓰고 있어요"
+    "here": "지금 이 컴퓨터를 쓰고 있어요",
+    "linksFrom": "{{workspace}}에서",
+    "linksFailed": "바꾸지 못했어요. 다시 시도해 주세요.",
+    "sameWorkspace": "이 컴퓨터는 이미 이 워크스페이스에 있어요."
   }
 }

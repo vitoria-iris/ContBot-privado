@@ -1342,6 +1342,8 @@
       "valueSee": "Gör",
       "brand": "Marka",
       "brandSub": "Renkler, ses tonu ve rehber",
+      "privacy": "Gizlilik",
+      "privacySub": "Yapay zekâ çağrılarının nereye gittiği ve karar modelinin ne okuduğu",
       "brandEmpty": "Henüz marka yok. Doug bunu sizin konuşmanızda soruyor.",
       "brandTone": "Ses tonu",
       "brandSite": "Web sitesi",
@@ -4486,6 +4488,7 @@
       "connectors": "Bağlı uygulamalar",
       "skills": "Beceriler",
       "storage": "Depolama",
+      "privacy": "Gizlilik",
       "computers": "Bilgisayarlar",
       "devices": "Cihazlar",
       "usage": "Yapay zeka ve kullanım",
@@ -4532,6 +4535,7 @@
       "connectors": "Ekip için ya da yalnızca senin için bağlanan hizmetler ve MCP sunucuları.",
       "skills": "Ajanların ihtiyaç duyduklarında açtıkları Markdown talimatları.",
       "storage": "Çalışma alanının dosyalarının durduğu yer.",
+      "privacy": "Çalışma alanının yapay zekâ çağrılarının nerede karşılandığı ve karar modelinin ne okuduğu.",
       "usage": "Çalışma alanının yapay zeka hesapları ve her kişinin ve her ajanın ne kadar kullandığı.",
       "audit": "Ajanların konuşma dışında yaptıkları ve kişilerin değiştirdikleri.",
       "import": "Başka bir uygulamadan veya çalışma alanından ajan getirin ya da bunu taşıyın.",
@@ -8773,8 +8777,8 @@
       "getGit": "Git for Windows'u indir",
       "cantStart": "{{program}}, {{computer}} üzerinde var ama açılmıyor: {{message}}",
       "outdated": "Buradan kurmak için {{computer}} üzerindeki DougBot uygulamasını güncelleyin.",
-      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır.",
-      "serverCommand": "Bunu {{computer}} terminalinde çalıştırın. Linux'ta root olarak:"
+      "serverCommand": "Bunu {{computer}} terminalinde çalıştırın. Linux'ta root olarak:",
+      "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır."
     },
     "titleFor": "{{name}} için bir yapay zeka bağlayın",
     "have": {
@@ -9065,6 +9069,21 @@
     "missing": "{{workspace}} alanına ulaşmadı: {{what}}.",
     "failed": "Değiştirilemedi. Tekrar dene.",
     "craftOnly": "Ayrı işletme: yalnızca zanaat gidip gelir."
+  },
+  "aiPrivacy": {
+    "routeTitle": "Yapay zekâ rotası",
+    "routeHelp": "Bu çalışma alanının OpenRouter üzerinden yaptığı her yapay zekâ çağrısı için geçerlidir: ajanlarınki, yönlendiricininki ve karar modelininki. Seçilen rotayı izleyemeyen bir çağrı yapılmaz: bölgedeki hiçbir sağlayıcı bir modeli sunmuyorsa çağrı bölgenin dışına çıkmak yerine başarısız olur.",
+    "anywhere": "Her yerde",
+    "anywhereHelp": "OpenRouter'ın genel adresi, nerede olursa olsun sağlayıcıyı seçer. Her zaman olduğu gibi.",
+    "europe": "Avrupa",
+    "europeHelp": "Yalnızca Avrupa Birliği, Birleşik Krallık veya İsviçre'deki sağlayıcılar karşılar. Karar modeli hiçbir şey okumaz.",
+    "usa": "ABD",
+    "usaHelp": "Yalnızca Amerika Birleşik Devletleri'ndeki sağlayıcılar karşılar.",
+    "decision": "Karar modeli konuşmaları okur",
+    "decisionHelp": "Karar modeli, kimin yanıtlayacağını seçen ve hızlı kontroller yapan yardımcı yapay zekâdır. Kapalıyken bu çalışma alanından hiçbir şey almaz ve onun yerine çalışma alanının kendi yapay zekâsı karar verir.",
+    "decisionEurope": "Avrupa rotasında karar modeli kapalıdır: hiçbir şey okumaz.",
+    "adminsOnly": "Bunu yalnızca sahipler ve yöneticiler değiştirebilir.",
+    "failed": "Gizlilik ayarları kaydedilemedi. Tekrar deneyin."
   },
   "instinct": {
     "title": "İçgüdü modu",
@@ -11459,6 +11478,7 @@
         "brain_unavailable": "Bilgisayarındaki yapay zeka yanıt veremedi. Bilgisayarı kontrol edip yeniden isteyin.",
         "empty_reply": "Model hiçbir şey döndürmedi.",
         "model_refused": "Model yanıt vermeyi reddetti.",
+        "reply_truncated": "Yanıt 3 kez devam ettirildikten sonra bile uzunluk sınırını aştı ve bir işlemin ortasında kesildi. İşlem gerçekleştirilmedi.",
         "agent_archived": "Ajan arşivlendi.",
         "provider_error": "Model sağlayıcısı bir hata döndürdü: {{detail}}",
         "provider_account": "Sağlayıcı anahtarı reddetti: geçersiz olabilir, kredisi veya kotası bitmiş olabilir.",
@@ -11542,8 +11562,55 @@
       "button": "Arşivle",
       "help": "Ajan listesinden ve kanallardan çıkar, rutinler durur. Sohbetler, bellek ve geçmiş korunur.",
       "title": "{{name}} arşivlensin mi?",
-      "text": "{{name}} ajan listesinden ve kanallardan çıkar, rutinler durur. Sohbetler, bellek ve geçmiş korunur.",
-      "done": "{{name}} arşivlendi."
+      "text": "{{name}} ajan listesinden çıkar. Konuşmalar, hafıza ve geçmiş saklanır.",
+      "done": "{{name}} arşivlendi.",
+      "deps": {
+        "loading": "{{name}} adlı ajanın bıraktıkları kontrol ediliyor…",
+        "failed": "{{name}} adlı ajanın bıraktıkları kontrol edilemedi. Hiçbir şey arşivlenmedi.",
+        "retry": "Tekrar dene",
+        "none": "Sahipsiz kalan bir şey yok: rutin, açık görev, yönettiği kanal veya açık onay yok.",
+        "intro": "Arşivlemeden önce her bölümü kimin üstleneceğini seç.",
+        "choose": "Kimin üstleneceğini seç ya da sahipsiz bırak.",
+        "missing": "Karar verilmesi gerekenler: {{groups}}.",
+        "more_one": "+{{count}} tane daha",
+        "more_other": "+{{count}} tane daha",
+        "untitled": "Başlıksız",
+        "agents": "Ajanlar",
+        "people": "Kişiler",
+        "cancelApprovals": "Açık onayları iptal et",
+        "groups": {
+          "routines": "rutinler",
+          "tasks": "görevler",
+          "channels": "kanallar",
+          "approvals": "onaylar"
+        },
+        "count": {
+          "routines_one": "Rutinler · {{count}}",
+          "routines_other": "Rutinler · {{count}}",
+          "tasks_one": "Açık görevler · {{count}}",
+          "tasks_other": "Açık görevler · {{count}}",
+          "channels_one": "Yönettiği kanallar · {{count}}",
+          "channels_other": "Yönettiği kanallar · {{count}}",
+          "approvals_one": "Açık onaylar · {{count}}",
+          "approvals_other": "Açık onaylar · {{count}}"
+        },
+        "who": {
+          "routines": "Rutinleri kim üstlenir?",
+          "tasks": "Görevleri kim üstlenir?",
+          "channels": "Kanalları kim üstlenir?",
+          "approvals": "Onaylara ne olsun?"
+        },
+        "leave": {
+          "routines": "Duraklat, sahipsiz",
+          "tasks": "Sahipsiz bırak",
+          "channels": "Yöneten ajan olmadan bırak"
+        },
+        "role": {
+          "lead": "yönetir",
+          "browser": "tarayıcı",
+          "both": "yönetir ve tarayıcı"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} ajanını sil",
@@ -14197,6 +14264,27 @@
     "widgetLine": "{{agent}} · widget'ını günceller, mesaj göndermez",
     "widgetChip": "Pano widget'ı",
     "widgetFixed": "Ne gösterdiği, ne zaman güncellendiği ve kimin ilgilendiği widget'ından değiştirilir.",
+    "script": {
+      "title": "Kayıtlı betik",
+      "offer": "Son iki çalıştırma aynıydı.",
+      "offerHint": "Ajan bir betik yazar ve son çalıştırmayı tekrarladığını kanıtlar. Sonrakiler ancak o zaman yapay zekâ harcamadan çalışır.",
+      "prove": "Kanıtla ve aç",
+      "enabled": "Sürüm {{version}} kullanımda, yapay zekâ harcamıyor. {{date}} tarihinde kanıtlandı.",
+      "disabled": "Sürüm {{version}} kapalı. Rutin kendi isteminden çalışıyor.",
+      "reads": "Denetler: {{reads}}",
+      "reportsHint": "Her şey eşleşirse aynı notu paylaşır. Bir şey değişirse rutin hemen istemine döner.",
+      "silentHint": "Her şey eşleşirse sessiz kalır. Bir şey değişirse rutin hemen istemine döner.",
+      "disable": "İsteme dön",
+      "proved": "Betik kanıtlandı ve açıldı.",
+      "off": "Rutin istemine döndü.",
+      "run": "Betik v{{version}} ile çalıştı",
+      "fallback": {
+        "changed": "Betik v{{version}}: rutin veya ajan değişti, istemden çalıştı",
+        "unavailable": "Betik v{{version}}: burada izin yok, istemden çalıştı",
+        "failed": "Betik v{{version}}: bir okuma başarısız oldu, istemden çalıştı",
+        "diverged": "Betik v{{version}}: veriler değişti, istemden çalıştı"
+      }
+    },
     "target": {
       "dm": "Ajanla doğrudan mesajım",
       "artifact": "Drive'da bir belge",
@@ -19626,6 +19714,7 @@
       "actionsNeedApprover": "Bir rutinin kendi başına hareket etmesine yalnızca ajanın sahibi veya eylemlerini onaylayan kişi izin verebilir.",
       "editorOnly": "Rutini yalnızca oluşturan kişi, ajanın sahibi, ajanı düzenleyebilen biri veya bir yönetici değiştirebilir.",
       "widgetFixed": "Bu rutin bir widget'ı güncel tutar. Widget'ından değiştirin.",
+      "scriptUnproved": "Betik son iki çalıştırmayla kanıtlanamadı. Rutin isteminden çalışmaya devam ediyor. Aynı olan iki çalıştırmadan sonra yeniden deneyin.",
       "modelUnavailable": "Bu çalışma alanında o API modeli için henüz bir anahtar yapılandırılmadı.",
       "invalidKey": "Bu çalışma alanında o model için geçerli bir API anahtarı seçin.",
       "onceInPast": "O saat geçti. Yeniden açmadan önce yeni bir saat seçin."
@@ -19793,6 +19882,9 @@
     "agent": {
       "ownerOrAdmin": "Bunu yalnızca ajanın sahibi veya bir yönetici yapabilir.",
       "detailsHidden": "Nasıl çalıştığını yalnızca {{agentName}} ile konuşanlar görür.",
+      "dependenciesRequired": "Arşivlemeden önce ajanın işini kimin üstleneceğini seç.",
+      "dependenciesChanged": "Ajanın işi değişti. Arşivlemeden önce tekrar kontrol et.",
+      "invalidReplacement": "Başka bir etkin ajan seç.",
       "brainNotAllowed": "Ajanın yapay zekâsını yalnızca bir yönetici veya ajanın sahibi seçebilir.",
       "undoForbidden": "Bunu yalnızca ajanın çalıştığı kişi, sahibi veya bir yönetici geri alabilir.",
       "undoSkillsAdmins": "Becerilerindeki bir değişikliği yalnızca ajanı düzenleyebilenler geri alabilir veya yineleyebilir."
@@ -19976,7 +20068,8 @@
       "outageTitle": "Bu {{device}} bağlantısını kaybetti ({{ago}})",
       "toolsOff": "Bu {{device}} üzerinde kapalı. Uygulamanın Tercihler bölümünde, Araçlar altında açın.",
       "noReport": "Bu {{device}} neye izin verdiğini henüz bildirmedi. Uygulamayı güncelleyin.",
-      "update": "Uygulamayı güncelle"
+      "update": "Uygulamayı güncelle",
+      "outdated": "Buradan açmak için bu {{device}} üzerindeki DougBot uygulamasını güncelleyin."
     },
     "host": {
       "label": "Bu sunucunun bilgisayarı",
@@ -20712,28 +20805,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Her ajanın kullandığı bilgisayar",
-      "empty": "Henüz ajan yok.",
-      "pick": "Bilgisayar: {{name}}",
-      "state": {
-        "online": "çevrimiçi",
-        "paused": "duraklatıldı",
-        "offline": "çevrimdışı"
-      },
-      "saved": "{{name}} artık {{computer}} kullanıyor.",
-      "rightHand": "{{name}} sabit bir bilgisayar kullanmaz. Başka ajanlar oluşturduğunuzda nerede çalışacaklarını seçebilirsiniz.",
-      "unavailable": "Bu bilgisayarı kullanabilecek ajanınız yok.",
-      "choose": "Ajanları seç",
-      "assign": "Ata",
-      "assignName": "{{name}} adlı ajanı {{computer}} bilgisayarına ata",
-      "move": "Taşı",
-      "confirm": "{{name}} adlı ajan {{computer}} bilgisayarına taşınsın mı?",
-      "moveHint": "Ajan artık {{computer}} bilgisayarını kullanmayacak. Diğer bilgisayarda yapay zekâ hesabınıza tekrar giriş yapmanız gerekebilir."
-    },
-    "about": "Bu bilgisayar hakkında",
-    "how": "Bilgisayarlar nasıl çalışır",
-    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>.",
     "batch": {
       "everyone": "Tümü",
       "unassigned": "Yalnızca bilgisayarı olmayanlar",
@@ -20745,7 +20816,29 @@
       "done": "Ajanlar {{computer}} bilgisayarına atandı.",
       "failed": "Atanamadı: {{names}}.",
       "changed": "Liste değişti. Kapatıp tekrar seçin."
-    }
+    },
+    "agents": {
+      "title": "Her ajanın kullandığı bilgisayar",
+      "empty": "Henüz ajan yok.",
+      "rightHand": "{{name}} sabit bir bilgisayar kullanmaz. Başka ajanlar oluşturduğunuzda nerede çalışacaklarını seçebilirsiniz.",
+      "unavailable": "Bu bilgisayarı kullanabilecek ajanınız yok.",
+      "choose": "Ajanları seç",
+      "assign": "Ata",
+      "assignName": "{{name}} adlı ajanı {{computer}} bilgisayarına ata",
+      "move": "Taşı",
+      "confirm": "{{name}} adlı ajan {{computer}} bilgisayarına taşınsın mı?",
+      "moveHint": "Ajan artık {{computer}} bilgisayarını kullanmayacak. Diğer bilgisayarda yapay zekâ hesabınıza tekrar giriş yapmanız gerekebilir.",
+      "pick": "Bilgisayar: {{name}}",
+      "state": {
+        "online": "çevrimiçi",
+        "paused": "duraklatıldı",
+        "offline": "çevrimdışı"
+      },
+      "saved": "{{name}} artık {{computer}} kullanıyor."
+    },
+    "about": "Bu bilgisayar hakkında",
+    "how": "Bilgisayarlar nasıl çalışır",
+    "hostMissing": "Bu sunucu da ajanlarınızın bilgisayarı olabilir: <guide>nasıl yapılır</guide>."
   },
   "connect": {
     "title": "Bu bilgisayar bağlansın mı?",
@@ -27083,6 +27176,9 @@
         "withdrawingRequest": "Bir isteği geri çekti",
         "releasingAgent": "Bekleyen bir ajanı serbest bıraktı",
         "schedulingAction": "Sonrası için bir işlem hazırladı",
+        "readingWidgets": "Widget'ları inceledi",
+        "creatingWidget": "Bir widget oluşturdu",
+        "updatingWidget": "Bir widget güncelledi",
         "updatingDashboard": "Bir pano üzerinde çalıştı",
         "testingOnPhone": "Telefonda test etti",
         "waitingForDevice": "Bir cihazı bekledi",
@@ -27099,6 +27195,8 @@
         "cancelingMeeting": "Toplantıyı iptal etti",
         "searchingMeetings": "Geçmiş toplantılarda arama yaptı",
         "retryingThread": "Konuşmayı yeniden denedi",
+        "analyzingReferenceVideo": "Referans videoyu analiz etti",
+        "checkingVideoEdit": "Video kurgusunu kontrol etti",
         "showingVideoStyles": "Video stillerini gösterdi",
         "findingSounds": "Ses aradı",
         "settingTimeline": "Kurgunun zaman çizelgesini ekledi",
@@ -27228,6 +27326,9 @@
       "withdrawingRequest": "bir isteği geri çekiyor",
       "releasingAgent": "bekleyen bir ajanı serbest bırakıyor",
       "schedulingAction": "sonrası için bir işlem hazırlıyor",
+      "readingWidgets": "widget'ları inceliyor",
+      "creatingWidget": "bir widget oluşturuyor",
+      "updatingWidget": "bir widget güncelliyor",
       "updatingDashboard": "bir pano üzerinde çalışıyor",
       "testingOnPhone": "telefonda test ediyor",
       "waitingForDevice": "bir cihazı bekliyor",
@@ -27244,6 +27345,8 @@
       "cancelingMeeting": "toplantıyı iptal ediyor",
       "searchingMeetings": "geçmiş toplantılarda arıyor",
       "retryingThread": "konuşmayı yeniden deniyor",
+      "analyzingReferenceVideo": "referans videoyu analiz ediyor",
+      "checkingVideoEdit": "video kurgusunu kontrol ediyor",
       "showingVideoStyles": "video stilleri gösteriliyor",
       "findingSounds": "ses aranıyor",
       "settingTimeline": "kurgunun zaman çizelgesi ekleniyor",
@@ -27534,6 +27637,7 @@
     "restoreOrder": "Varsayılan sırayı geri yükle"
   },
   "widgets": {
+    "tab": "Widget'lar",
     "kinds": {
       "auto": "Otomatik",
       "kpi": "Sayı",
@@ -28324,16 +28428,16 @@
       "title": "Ekibiniz düşünebilsin diye bir yapay zeka bağlayın",
       "text": "Zaten sahip olduğunuz bir aboneliği kullanın. Planınızda hiçbir şey değişmez.",
       "others": "Başka bir plan",
-      "free": "Ücretsiz başlayın",
-      "freeText": "OpenCode ücretsiz modelleri",
-      "noPlan": "Abonelik yok",
-      "without": "Yapay zeka olmadan ajanlar yanıt vermez.",
-      "later": "Şimdi değil",
       "subscription": "Mevcut aboneliğimi kullan",
       "morePlans": "{{names}} ve {{count}} seçenek daha",
       "computer": "Planlar ve OpenCode için bağlı bir bilgisayar gerekir.",
       "keyNow": "Bilgisayar bağlamadan kullandıkça ödeyin.",
-      "keyText": "Sağlayıcıya kullandığınız kadar ödeyin."
+      "keyText": "Sağlayıcıya kullandığınız kadar ödeyin.",
+      "free": "Ücretsiz başlayın",
+      "freeText": "OpenCode ücretsiz modelleri",
+      "noPlan": "Abonelik yok",
+      "without": "Yapay zeka olmadan ajanlar yanıt vermez.",
+      "later": "Şimdi değil"
     }
   },
   "cliMcps": {
@@ -28741,9 +28845,6 @@
     "linksHint": "İzleme yalnızca durumu gösterir. Bilgisayarı ajanlara atamak için bu çalışma alanında erişime izin verin.",
     "linksBring": "Yalnızca izle",
     "linksRemove": "İzlemeyi bırak",
-    "linksFrom": "{{workspace}} alanından",
-    "linksFailed": "Değiştirilemedi. Tekrar deneyin.",
-    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında.",
     "use": "Ajanlarla kullan",
     "suggest": "Hesabınızdaki bir bilgisayarı kullanın",
     "more": "Tüm bilgisayarları gör ({{count}})",
@@ -28751,6 +28852,9 @@
     "connect": "{{name}} bilgisayarını bağla",
     "authorize": "{{org}} ajanlarının bu bilgisayarı kullanmasına izin verin. {{source}} bağlantısı devam eder.",
     "open": "{{name}} bilgisayarında DougBot uygulamasını aynı hesapla açın. {{org}} çalışma alanını seçin ve bilgisayarın kullanımına izin verin.",
-    "here": "Bu bilgisayarı kullanıyorum"
+    "here": "Bu bilgisayarı kullanıyorum",
+    "linksFrom": "{{workspace}} alanından",
+    "linksFailed": "Değiştirilemedi. Tekrar deneyin.",
+    "sameWorkspace": "Bu bilgisayar zaten bu çalışma alanında."
   }
 }

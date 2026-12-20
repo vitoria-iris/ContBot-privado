@@ -12679,6 +12679,45 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   list-style: none;
   color: var(--ink2);
 }
+/* Archiving an agent: who takes each group of its outstanding work (doug-0209). */
+.agp-archive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.agp-archive p,
+.agp-archive__state {
+  margin: 0;
+}
+.agp-archive__state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.agp-archive__state.ac-iconline {
+  flex-direction: row;
+  gap: var(--space-2);
+}
+.agp-archive__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.agp-archive__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agp-archive__muted {
+  color: var(--muted);
+}
+.agp-archive__missing {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+}
 /* The save bar and its list of changes */
 .agp-savebar {
   position: sticky;
@@ -13174,17 +13213,6 @@ html:not([data-pointer]) button.agp-roletag:focus-visible .agp-roletag__pen {
 .agp-look__row .newag__swatch {
   width: 28px;
   height: 28px;
-}
-/* Room around the agent: it never touches the tile's top, the name sits clear of it. */
-.newag__car .newag__opt {
-  /* Long names ("Chapéu de festa") stay on one line: the tile grows instead of wrapping. */
-  width: auto;
-  min-width: 80px;
-  height: 92px;
-  padding: 12px 10px 9px;
-  white-space: nowrap;
-  gap: 8px;
-  font-size: 11.5px;
 }
 /* Phones: the tile above its card, both on the left edge, the card as wide as the page (sized to its words, a long
    role or name ran past the edge); the role's field takes the rest of its line (wrapping under the @ when that is

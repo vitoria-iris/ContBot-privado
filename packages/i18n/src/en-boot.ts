@@ -1416,6 +1416,8 @@ export const enBoot = {
       valueSee: "See",
       brand: "Brand",
       brandSub: "Colors, tone of voice and guide",
+      privacy: "Privacy",
+      privacySub: "Where AI calls go and what the decision model reads",
       brandEmpty: "No brand yet. The Doug asks for it in your conversation with it.",
       brandTone: "Tone of voice",
       brandSite: "Site",

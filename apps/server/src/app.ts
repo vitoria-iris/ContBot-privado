@@ -34,6 +34,7 @@ import { agentMailRoutes } from "./routes/app/agent-mail";
 import { agentPictureRoutes } from "./routes/app/agent-pictures";
 import { agentRoutes } from "./routes/app/agents";
 import { aiGovernanceRoutes } from "./routes/app/ai-governance";
+import { aiPrivacyRoutes } from "./routes/app/ai-privacy";
 import { answerRoutes } from "./routes/app/answers";
 import { approvalRoutes } from "./routes/app/approvals";
 import { appRoutes } from "./routes/app/apps";
@@ -67,6 +68,7 @@ import { fixedIpRoutes } from "./routes/app/fixed-ip";
 import { gifKeyRoutes } from "./routes/app/gif-key";
 import { gifRoutes } from "./routes/app/gifs";
 import { governanceRoutes } from "./routes/app/governance";
+import { homeWidgetRoutes } from "./routes/app/home-widgets";
 import { houseAiRoutes } from "./routes/app/house-ai";
 import { instinctRoutes } from "./routes/app/instinct";
 import { integrationAppRoutes } from "./routes/app/integration-apps";
@@ -135,6 +137,7 @@ import { registerGitProxy } from "./routes/git";
 import { githubAppRoutes, registerGitHubAppWebhook } from "./routes/github-app";
 import { betterAuthGoogle, googleRelayRoutes } from "./routes/google-relay";
 import { registerHealth } from "./routes/health";
+import { homeWidgetRuntimeRoutes } from "./routes/home-widgets-runtime";
 import { registerInstance, registerServerLatest } from "./routes/instance";
 import { registerIntegrationApi } from "./routes/integration-api";
 import { jevRelayRoutes } from "./routes/jev-relay";
@@ -265,7 +268,7 @@ export function createApp(options: AppOptions) {
 
   if (options.services) {
     const { auth, config, db } = options.services;
-    const handleAuth = authHandler(auth, db);
+    const handleAuth = authHandler(auth, db, config.TRUSTED_PROXIES);
     const serverError = signInPageUrl(config.PUBLIC_URL, { error: "server_error" });
     api.on(["GET", "POST"], "/auth/*", async (c) => {
       const res = await handleAuth(c.req.raw);
@@ -360,6 +363,8 @@ export function createApp(options: AppOptions) {
     api.route("/app", crmRoutes(deps));
     api.route("/app", marketplaceRoutes(deps));
     api.route("/app", localAppRoutes(deps));
+    api.route("/app", homeWidgetRoutes(deps));
+    api.route("/home-widgets/v1", homeWidgetRuntimeRoutes(deps));
     api.route("/app", dashboardRoutes(deps));
     api.route("/app", telemetryRoutes(deps));
     api.route("/app", serverUpdateRoutes(deps, { fetch: deps.extras?.updateFetch }));
@@ -382,6 +387,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", walletRoutes(deps));
     api.route("/app", fixedIpRoutes(deps));
     api.route("/app", instinctRoutes(deps));
+    api.route("/app", aiPrivacyRoutes(deps));
     api.route("/app", xRepliesRoutes(deps));
     api.route("/app", agentMailRoutes(deps));
     api.route("/app", commonInstructionsRoutes(deps));

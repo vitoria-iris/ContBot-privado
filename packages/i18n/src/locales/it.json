@@ -1384,6 +1384,8 @@
       "valueSee": "Vedi",
       "brand": "Marchio",
       "brandSub": "Colori, tono di voce e guida",
+      "privacy": "Privacy",
+      "privacySub": "Dove vanno le chiamate all'IA e cosa legge il modello decisionale",
       "brandEmpty": "Ancora nessun marchio. Doug lo chiede nella vostra conversazione.",
       "brandTone": "Tono di voce",
       "brandSite": "Sito",
@@ -4705,6 +4707,7 @@
       "connectors": "App collegate",
       "skills": "Skill",
       "storage": "Archiviazione",
+      "privacy": "Privacy",
       "computers": "Computer",
       "devices": "Dispositivi",
       "usage": "IA e consumi",
@@ -4751,6 +4754,7 @@
       "connectors": "Servizi e server MCP, collegati per il team o solo per te.",
       "skills": "Istruzioni in Markdown che gli agenti aprono quando ne hanno bisogno.",
       "storage": "Dove si trovano i file dello spazio di lavoro.",
+      "privacy": "Dove vengono servite le chiamate all'IA del workspace e cosa legge il modello decisionale.",
       "usage": "Gli account IA dello spazio di lavoro, e quanto usa ogni persona e ogni agente.",
       "audit": "Cosa hanno fatto gli agenti fuori dalla conversazione e cosa ha cambiato la gente.",
       "import": "Porta agenti da un'altra app o spazio di lavoro, o porta questo altrove.",
@@ -9184,8 +9188,8 @@
       "getGit": "Scarica Git for Windows",
       "cantStart": "{{program}} è su {{computer}}, ma non si avvia: {{message}}",
       "outdated": "Aggiorna l'app DougBot su {{computer}} per installare da qui.",
-      "asked": "Richiesta inviata. {{name}} riceve un pulsante per installarlo.",
-      "serverCommand": "Esegui questo nel terminale di {{computer}}. Su Linux, come root:"
+      "serverCommand": "Esegui questo nel terminale di {{computer}}. Su Linux, come root:",
+      "asked": "Richiesta inviata. {{name}} riceve un pulsante per installarlo."
     },
     "titleFor": "Collega un'IA per {{name}}",
     "titleFor_female": "Collega un'IA per {{name}}",
@@ -9485,6 +9489,21 @@
     "missing": "Non è arrivato a {{workspace}}: {{what}}.",
     "failed": "Non è stato possibile cambiarlo. Riprova.",
     "craftOnly": "Attività separata: solo il mestiere va e viene."
+  },
+  "aiPrivacy": {
+    "routeTitle": "Percorso dell'IA",
+    "routeHelp": "Vale per ogni chiamata all'IA che questo workspace fa tramite OpenRouter: quelle degli agenti, del router e del modello decisionale. Una chiamata che non può seguire il percorso scelto non viene fatta: se nessun fornitore della regione serve un modello, la chiamata fallisce invece di uscire dalla regione.",
+    "anywhere": "Ovunque",
+    "anywhereHelp": "L'indirizzo globale di OpenRouter sceglie il fornitore, ovunque sia. Come è sempre stato.",
+    "europe": "Europa",
+    "europeHelp": "Servita solo da fornitori nell'Unione europea, nel Regno Unito o in Svizzera. Il modello decisionale non legge nulla.",
+    "usa": "USA",
+    "usaHelp": "Servita solo da fornitori negli Stati Uniti.",
+    "decision": "Il modello decisionale legge le conversazioni",
+    "decisionHelp": "Il modello decisionale è l'IA ausiliaria che sceglie chi risponde e fa controlli rapidi. Spento, non riceve nulla da questo workspace e decide al suo posto l'IA del workspace.",
+    "decisionEurope": "Con il percorso Europa il modello decisionale è spento: non legge nulla.",
+    "adminsOnly": "Solo i proprietari e gli amministratori possono cambiarlo.",
+    "failed": "Impossibile salvare la privacy. Riprova."
   },
   "instinct": {
     "title": "Modalità Istinto",
@@ -11960,6 +11979,7 @@
         "brain_unavailable": "L'IA del suo computer non è riuscita a rispondere. Controlla il computer e chiedi di nuovo.",
         "empty_reply": "Il modello non ha restituito nulla.",
         "model_refused": "Il modello si è rifiutato di rispondere.",
+        "reply_truncated": "Anche dopo 3 continuazioni, la risposta ha superato la lunghezza massima e si è interrotta a metà di un’azione. L’azione non è stata eseguita.",
         "agent_archived": "L'agente è stato archiviato.",
         "provider_error": "Il provider del modello ha restituito un errore: {{detail}}",
         "provider_account": "Il provider ha rifiutato la chiave: potrebbe non essere valida, senza credito o oltre la quota.",
@@ -12045,10 +12065,61 @@
       "help": "Esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
       "title": "Archiviare {{name}}?",
       "title_female": "Archiviare {{name}}?",
-      "text": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
-      "text_female": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
+      "text": "{{name}} esce dall'elenco degli agenti. Conversazioni, memoria e cronologia restano conservate.",
       "done": "{{name}} è stato archiviato.",
-      "done_female": "{{name}} è stata archiviata."
+      "done_female": "{{name}} è stata archiviata.",
+      "deps": {
+        "loading": "Controllo di cosa lascia {{name}}…",
+        "failed": "Impossibile vedere cosa lascia {{name}}. Non è stato archiviato nulla.",
+        "retry": "Riprova",
+        "none": "Niente resta senza responsabile: nessuna routine, attività aperta, canale che guida o approvazione aperta.",
+        "intro": "Scegli chi prende ogni parte prima di archiviare.",
+        "choose": "Scegli chi lo prende o lascialo senza responsabile.",
+        "missing": "Resta da decidere: {{groups}}.",
+        "more_one": "+{{count}} altri",
+        "more_many": "+{{count}} altri",
+        "more_other": "+{{count}} altri",
+        "untitled": "Senza titolo",
+        "agents": "Agenti",
+        "people": "Persone",
+        "cancelApprovals": "Annulla le approvazioni aperte",
+        "groups": {
+          "routines": "routine",
+          "tasks": "attività",
+          "channels": "canali",
+          "approvals": "approvazioni"
+        },
+        "count": {
+          "routines_one": "Routine · {{count}}",
+          "routines_many": "Routine · {{count}}",
+          "routines_other": "Routine · {{count}}",
+          "tasks_one": "Attività aperte · {{count}}",
+          "tasks_many": "Attività aperte · {{count}}",
+          "tasks_other": "Attività aperte · {{count}}",
+          "channels_one": "Canali che guida · {{count}}",
+          "channels_many": "Canali che guida · {{count}}",
+          "channels_other": "Canali che guida · {{count}}",
+          "approvals_one": "Approvazioni aperte · {{count}}",
+          "approvals_many": "Approvazioni aperte · {{count}}",
+          "approvals_other": "Approvazioni aperte · {{count}}"
+        },
+        "who": {
+          "routines": "Chi prende le routine?",
+          "tasks": "Chi prende le attività?",
+          "channels": "Chi prende i canali?",
+          "approvals": "Cosa fare con le approvazioni?"
+        },
+        "leave": {
+          "routines": "Metti in pausa, senza responsabile",
+          "tasks": "Lascia senza responsabile",
+          "channels": "Lascia senza agente alla guida"
+        },
+        "role": {
+          "lead": "guida",
+          "browser": "navigatore",
+          "both": "guida e navigatore"
+        }
+      }
     },
     "delete": {
       "action": "Elimina {{name}}",
@@ -14799,6 +14870,27 @@
     "widgetLine": "{{agent}} · aggiorna il suo widget, senza messaggi",
     "widgetChip": "Widget della dashboard",
     "widgetFixed": "Cosa mostra, quando si aggiorna e chi se ne occupa si cambiano dal suo widget.",
+    "script": {
+      "title": "Script salvato",
+      "offer": "Le ultime due esecuzioni sono state identiche.",
+      "offerHint": "L'agente scrive uno script e prova che ripete l'ultima esecuzione. Solo allora le successive girano senza consumare IA.",
+      "prove": "Prova e attiva",
+      "enabled": "Versione {{version}} in uso, senza consumare IA. Provata il {{date}}.",
+      "disabled": "Versione {{version}} disattivata. La routine segue il suo prompt.",
+      "reads": "Controlla: {{reads}}",
+      "reportsHint": "Se tutto coincide, pubblica lo stesso avviso. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "silentHint": "Se tutto coincide, resta in silenzio. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "disable": "Torna al prompt",
+      "proved": "Script provato e attivato.",
+      "off": "La routine è tornata al suo prompt.",
+      "run": "Eseguita dallo script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: la routine o l'agente è cambiato, eseguita dal prompt",
+        "unavailable": "Script v{{version}}: non consentito qui, eseguita dal prompt",
+        "failed": "Script v{{version}}: una lettura non è riuscita, eseguita dal prompt",
+        "diverged": "Script v{{version}}: i dati sono cambiati, eseguita dal prompt"
+      }
+    },
     "target": {
       "dm": "Il mio messaggio diretto con l'agente",
       "artifact": "Un documento nel Drive",
@@ -20342,6 +20434,7 @@
       "actionsNeedApprover": "Solo il responsabile dell'agente o chi approva le sue azioni può lasciare che una routine agisca da sola.",
       "editorOnly": "Solo chi ha creato la routine, il responsabile dell'agente, chi può modificare l'agente o un admin può modificarla.",
       "widgetFixed": "Questa routine tiene aggiornato un widget. Modificala dal suo widget.",
+      "scriptUnproved": "Non è stato possibile provare lo script con le ultime due esecuzioni. La routine continua con il suo prompt. Riprova dopo altre due esecuzioni identiche.",
       "modelUnavailable": "Quel modello API non ha ancora una chiave configurata in questo spazio di lavoro.",
       "invalidKey": "Scegli una chiave API valida per quel modello in questo spazio di lavoro.",
       "onceInPast": "Quell'ora è passata. Scegline una nuova prima di riattivarla."
@@ -20510,6 +20603,9 @@
     "agent": {
       "ownerOrAdmin": "Solo il responsabile dell'agente o un admin può farlo.",
       "detailsHidden": "Solo chi parla con {{agentName}} vede come funziona.",
+      "dependenciesRequired": "Scegli chi prende il lavoro dell'agente prima di archiviare.",
+      "dependenciesChanged": "Il lavoro dell'agente è cambiato. Ricontrollalo prima di archiviare.",
+      "invalidReplacement": "Scegli un altro agente attivo.",
       "brainNotAllowed": "Solo un amministratore o il responsabile dell'agente sceglie la sua IA.",
       "undoForbidden": "Solo la persona per cui l'agente ha lavorato, il suo responsabile o un admin può annullarlo.",
       "undoSkillsAdmins": "Solo chi può modificare l'agente può annullare o ripetere una modifica alle sue skill."
@@ -20693,7 +20789,8 @@
       "outageTitle": "Questo {{device}} ha perso la connessione {{ago}}",
       "toolsOff": "Disattivato su questo {{device}}. Attivalo nelle Preferenze dell'app, in Strumenti.",
       "noReport": "Questo {{device}} non ha ancora comunicato cosa consente. Aggiorna l'app.",
-      "update": "Aggiorna l'app"
+      "update": "Aggiorna l'app",
+      "outdated": "Aggiorna l'app DougBot su questo {{device}} per aprirlo da qui."
     },
     "host": {
       "label": "Il computer di questo server",
@@ -21433,28 +21530,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Quale computer usa ogni agente",
-      "empty": "Ancora nessun agente.",
-      "pick": "Computer di {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "in pausa",
-        "offline": "offline"
-      },
-      "saved": "Ora {{name}} usa {{computer}}.",
-      "rightHand": "{{name}} non ha un computer fisso. Quando crei altri agenti puoi scegliere dove lavorano.",
-      "unavailable": "Nessuno dei tuoi agenti può usare questo computer.",
-      "choose": "Scegli agenti",
-      "assign": "Assegna",
-      "assignName": "Assegna {{name}} a {{computer}}",
-      "move": "Sposta",
-      "confirm": "Spostare {{name}} su {{computer}}?",
-      "moveHint": "L’agente non userà più {{computer}}. Potresti dover accedere di nuovo al tuo account di IA sull’altro computer."
-    },
-    "about": "Informazioni su questo computer",
-    "how": "Come funzionano i computer",
-    "hostMissing": "Anche questo server può essere il computer dei tuoi agenti: <guide>ecco come</guide>.",
     "batch": {
       "everyone": "Tutti",
       "unassigned": "Solo senza computer",
@@ -21466,7 +21541,29 @@
       "done": "Agenti assegnati a {{computer}}.",
       "failed": "Assegnazione non riuscita: {{names}}.",
       "changed": "La lista è cambiata. Chiudi e scegli di nuovo."
-    }
+    },
+    "agents": {
+      "title": "Quale computer usa ogni agente",
+      "empty": "Ancora nessun agente.",
+      "rightHand": "{{name}} non ha un computer fisso. Quando crei altri agenti puoi scegliere dove lavorano.",
+      "unavailable": "Nessuno dei tuoi agenti può usare questo computer.",
+      "choose": "Scegli agenti",
+      "assign": "Assegna",
+      "assignName": "Assegna {{name}} a {{computer}}",
+      "move": "Sposta",
+      "confirm": "Spostare {{name}} su {{computer}}?",
+      "moveHint": "L’agente non userà più {{computer}}. Potresti dover accedere di nuovo al tuo account di IA sull’altro computer.",
+      "pick": "Computer di {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "in pausa",
+        "offline": "offline"
+      },
+      "saved": "Ora {{name}} usa {{computer}}."
+    },
+    "about": "Informazioni su questo computer",
+    "how": "Come funzionano i computer",
+    "hostMissing": "Anche questo server può essere il computer dei tuoi agenti: <guide>ecco come</guide>."
   },
   "connect": {
     "title": "Collegare questo computer?",
@@ -27987,6 +28084,9 @@
         "withdrawingRequest": "Ha ritirato una richiesta",
         "releasingAgent": "Ha liberato un agente in attesa",
         "schedulingAction": "Ha preparato un'azione per dopo",
+        "readingWidgets": "Ha consultato i widget",
+        "creatingWidget": "Ha creato un widget",
+        "updatingWidget": "Ha aggiornato un widget",
         "updatingDashboard": "Ha lavorato su una dashboard",
         "testingOnPhone": "Ha testato su un telefono",
         "waitingForDevice": "Ha atteso un dispositivo",
@@ -28003,6 +28103,8 @@
         "cancelingMeeting": "Ha annullato una riunione",
         "searchingMeetings": "Ha cercato nelle riunioni passate",
         "retryingThread": "Ha riprovato la conversazione",
+        "analyzingReferenceVideo": "Ha analizzato il video di riferimento",
+        "checkingVideoEdit": "Ha verificato il montaggio video",
         "showingVideoStyles": "Ha mostrato stili video",
         "findingSounds": "Ha cercato suoni",
         "settingTimeline": "Ha aggiunto la timeline del montaggio",
@@ -28132,6 +28234,9 @@
       "withdrawingRequest": "ritirando una richiesta",
       "releasingAgent": "liberando un agente in attesa",
       "schedulingAction": "preparando un'azione per dopo",
+      "readingWidgets": "sta consultando i widget",
+      "creatingWidget": "sta creando un widget",
+      "updatingWidget": "sta aggiornando un widget",
       "updatingDashboard": "lavorando su una dashboard",
       "testingOnPhone": "testando su un telefono",
       "waitingForDevice": "aspettando un dispositivo",
@@ -28148,6 +28253,8 @@
       "cancelingMeeting": "annullando una riunione",
       "searchingMeetings": "cercando nelle riunioni passate",
       "retryingThread": "riprovando la conversazione",
+      "analyzingReferenceVideo": "sta analizzando il video di riferimento",
+      "checkingVideoEdit": "sta verificando il montaggio video",
       "showingVideoStyles": "mostrando stili video",
       "findingSounds": "cercando suoni",
       "settingTimeline": "aggiungendo la timeline del montaggio",
@@ -28443,6 +28550,7 @@
     "restoreOrder": "Ripristina ordine predefinito"
   },
   "widgets": {
+    "tab": "Widget",
     "kinds": {
       "auto": "Automatico",
       "kpi": "Numero",
@@ -29249,16 +29357,16 @@
       "title": "Collega un'IA per far ragionare il tuo team",
       "text": "Usa un abbonamento che hai già. Nel tuo piano non cambia nulla.",
       "others": "Un altro piano",
-      "free": "Inizia gratis",
-      "freeText": "Modelli gratuiti di OpenCode",
-      "noPlan": "Senza abbonamento",
-      "without": "Senza un'IA, gli agenti non rispondono.",
-      "later": "Non ora",
       "subscription": "Usa un abbonamento esistente",
       "morePlans": "{{names}} e altri {{count}}",
       "computer": "I piani e OpenCode richiedono un computer connesso.",
       "keyNow": "Paga a consumo senza collegare un computer.",
-      "keyText": "Paga il fornitore in base all’uso."
+      "keyText": "Paga il fornitore in base all’uso.",
+      "free": "Inizia gratis",
+      "freeText": "Modelli gratuiti di OpenCode",
+      "noPlan": "Senza abbonamento",
+      "without": "Senza un'IA, gli agenti non rispondono.",
+      "later": "Non ora"
     }
   },
   "cliMcps": {
@@ -29666,9 +29774,6 @@
     "linksHint": "Il monitoraggio mostra solo lo stato. Per assegnare un computer agli agenti, autorizza l’accesso in questo spazio di lavoro.",
     "linksBring": "Solo monitoraggio",
     "linksRemove": "Interrompi monitoraggio",
-    "linksFrom": "Da {{workspace}}",
-    "linksFailed": "Non è stato possibile cambiarlo. Riprova.",
-    "sameWorkspace": "Questo computer è già in questo spazio di lavoro.",
     "use": "Usa con gli agenti",
     "suggest": "Usa un computer del tuo account",
     "more": "Mostra tutti i computer ({{count}})",
@@ -29676,6 +29781,9 @@
     "connect": "Collega {{name}}",
     "authorize": "Consenti agli agenti di {{org}} di usare questo computer. Resterà collegato a {{source}}.",
     "open": "Su {{name}}, apri l’app DougBot con lo stesso account. Seleziona {{org}} e consenti l’uso di questo computer.",
-    "here": "Sono su questo computer"
+    "here": "Sono su questo computer",
+    "linksFrom": "Da {{workspace}}",
+    "linksFailed": "Non è stato possibile cambiarlo. Riprova.",
+    "sameWorkspace": "Questo computer è già in questo spazio di lavoro."
   }
 }

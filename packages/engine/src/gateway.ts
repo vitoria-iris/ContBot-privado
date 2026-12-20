@@ -37,6 +37,7 @@ import {
   type ToolSpec,
 } from "@dougbot/providers";
 import { type Agent, getAgent } from "./agents";
+import { openRouterRegionOf } from "./ai-privacy";
 import { caches } from "./cache";
 import { clearCredentialRefusal, decryptCredential, markCredentialRefused, usableCredentialRow } from "./credentials";
 import { loadEndpointModels } from "./endpoints";
@@ -48,6 +49,7 @@ import { addPersonSpend, assertPersonUnderLimit, personSpendAdded } from "./pers
 import { assertCanWork, standingRefusal } from "./standing";
 import { maskValues, redactCredentials } from "./tool-detail";
 import { budgetPercent, monthStartUtc, withEffectiveBudget } from "./usage";
+import { holdUsageCap, releasingHolds } from "./usage-cap-holds";
 import { assertUsageCapAllowed, recordUsageCapActivity, type UsageCapLog } from "./usage-caps";
 
 const {
@@ -61,6 +63,8 @@ const {
 } = schema;
 
 export interface ModelGatewayDeps {
+  /** How long a call waits for others in flight near a usage cap (tests); absent: `USAGE_CAP_HOLD_WAIT_MS`. */
+  capHoldWaitMs?: number;
   db: Database;
   /** Current wrapper first, then legacy ones (rotation). */
   keyWrappers: KeyWrapper[];
@@ -171,7 +175,10 @@ export interface GatewayCall {
    * limit before the call. Absent or null: nobody's (an agent's own work).
    */
   personId?: string | null;
-  /** Whether a human is waiting for this call (`stops: "unattended"` skips blocking). */
+  /**
+   * Whether a human is waiting for this call (`stops: "unattended"` skips blocking). Said on a run's call, the call also
+   * holds what it may use of the caps while it is in flight (`holdUsageCap`).
+   */
   personWaiting?: boolean;
   /** Check usage caps even when `runId` is present (executor gates before turn 0 instead). */
   checkUsageCap?: boolean;
@@ -360,6 +367,15 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     const p = deps.providers[provider];
     if (!p) throw new MissingCredentialError(`No provider registered for ${provider}`);
     return p;
+  };
+
+  /**
+   * The workspace's AI route (docs/adr/doug-0198-ai-route-privacy.md), passed to every provider call: OpenRouter serves
+   * it at the regional address, or refuses a call that can't go that way. The others never read it.
+   */
+  const routeOf = async (orgId: string) => {
+    const region = await openRouterRegionOf(db, orgId);
+    return region ? { region } : {};
   };
 
   type Key = {
@@ -667,6 +683,31 @@ export function createModelGateway(deps: ModelGatewayDeps) {
    * this month, under a row lock. Returns the reservation and the output cap
    * that fits. Throws BudgetExceededError when nothing useful fits.
    */
+  /** The usage caps checked, and this call's worst case held until it ends (`keep`). */
+  function holdCaps(
+    orgId: string,
+    agentId: string | null,
+    request: ModelRequest,
+    longCache: boolean,
+    personWaiting: boolean,
+    enforce = true,
+  ) {
+    const promptTokens = Math.ceil(promptChars(request) / 3);
+    return holdUsageCap(db, orgId, {
+      agentId,
+      personWaiting,
+      enforce,
+      estimate: {
+        nanoUsd: maxCostNanoUsd(request.model, promptTokens, request.maxTokens, longCache),
+        tokens: promptTokens + request.maxTokens,
+      },
+      now,
+      log: deps.log,
+      signal: request.signal,
+      waitMs: deps.capHoldWaitMs,
+    });
+  }
+
   async function reserve(
     agent: Agent,
     model: string,
@@ -972,6 +1013,16 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       return (await navigatorSource(orgId)) !== null;
     },
 
+    /**
+     * Whether prompt prefixes sent to this model can be cached by the provider: its adapter opts in
+     * (`ModelProvider.supportsPromptCache`). Unknown models, unregistered providers and adapters without the opt-in
+     * (generic endpoints, intermediaries, the fake) fall back to false.
+     */
+    supportsPromptCache(model: string): boolean {
+      const provider = modelProvider(model);
+      return provider !== undefined && deps.providers[provider]?.supportsPromptCache === true;
+    },
+
     async hasModelCredential(agent: Pick<Agent, "orgId" | "model" | "credentialId">): Promise<boolean> {
       const provider = modelProvider(agent.model);
       if (!provider || !deps.providers[provider]) return false;
@@ -996,7 +1047,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     },
 
     /** An agent's model call (runs). Streams deltas through `onDelta`. */
-    async stream(call: GatewayCall): Promise<GatewayResult> {
+    stream: releasingHolds(async (keep, call: GatewayCall): Promise<GatewayResult> => {
       await assertCanWork(db, call.orgId, call.agentId);
       const row =
         call.agent && call.agent.id === call.agentId && call.agent.orgId === call.orgId
@@ -1041,13 +1092,10 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       // one step each (as a plan's can, ADR 0141); a reservation like the agent's would close it.
       const personId = call.personId ?? null;
       if (personId) await assertPersonUnderLimit(db, agent.orgId, personId, now());
-      if (!call.runId || call.checkUsageCap) {
-        await assertUsageCapAllowed(db, agent.orgId, {
-          agentId: agent.id,
-          personWaiting: call.personWaiting ?? false,
-          now: now(),
-          log: deps.log,
-        });
+      const enforceCaps = !call.runId || call.checkUsageCap === true;
+      // A prompt only being cached (`prewarm`, no output) holds nothing: the turn that follows does.
+      if (enforceCaps || (call.personWaiting !== undefined && call.maxTokens > 0)) {
+        keep(await holdCaps(agent.orgId, agent.id, request, longCache, call.personWaiting ?? false, enforceCaps));
       }
       const { reservation, maxTokens } = await reserve(
         agent,
@@ -1078,6 +1126,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
             organization: key.organization,
             project: key.project,
             endpoint: key.endpoint,
+            ...(await routeOf(agent.orgId)),
             ...(call.session ? { session: call.session } : {}),
             onDelta: (text) => {
               heard();
@@ -1166,7 +1215,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         costNanoUsd: record.cost,
         maxTokens,
       };
-    },
+    }),
 
     /**
      * Usage of a non-model service called for an org (e.g. the Jev router):
@@ -1301,7 +1350,11 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const request = keyCheckRequest(input.provider, AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
       if (!request) return { state: "unchecked" };
       try {
-        const result = await provider.stream(request, { ...input.key, onDelta: () => {} });
+        const result = await provider.stream(request, {
+          ...input.key,
+          ...(await routeOf(input.orgId)),
+          onDelta: () => {},
+        });
         return {
           state: "ok",
           record: async (credentialId) => {
@@ -1349,14 +1402,8 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     },
 
     /** A call for the organization (router, summaries). Not streamed to anyone; no agent budget. */
-    async complete(call: OrgCall): Promise<GatewayResult> {
+    complete: releasingHolds(async (keep, call: OrgCall): Promise<GatewayResult> => {
       await assertCanWork(db, call.orgId);
-      await assertUsageCapAllowed(db, call.orgId, {
-        agentId: call.agentId ?? null,
-        personWaiting: true,
-        now: now(),
-        log: deps.log,
-      });
       const providerId = modelProvider(call.model);
       if (!providerId) throw new ValidationError(`Model ${call.model} is not in the catalog`);
       const provider = providerFor(providerId);
@@ -1372,6 +1419,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         effort: call.effort,
         signal: call.signal,
       };
+      keep(await holdCaps(call.orgId, call.agentId ?? null, request, false, true));
       const base = {
         orgId: call.orgId,
         agentId: call.agentId ?? null,
@@ -1387,6 +1435,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           apiKey: key.apiKey,
           workspaceId: key.workspaceId,
           endpoint: key.endpoint,
+          ...(await routeOf(call.orgId)),
           onDelta: () => {},
         });
       } catch (error) {
@@ -1408,14 +1457,14 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       });
       await recordUsageCapActivity(db, call.orgId, call.agentId ?? null, { now: now(), log: deps.log });
       return { ...result, usageRecordId: record.id, costNanoUsd: record.cost, maxTokens: request.maxTokens };
-    },
+    }),
 
     /**
      * A tool-less background call billed to an agent's monthly budget (docs/adr/doug-0096-memory-reviewer.md):
      * checks `assertCanWork`, reserves and settles against `agent_budget_periods`, records `usage_records` with
      * `org_id` and `agent_id`, and never passes tools.
      */
-    async completeForAgent(call: AgentCompleteCall): Promise<GatewayResult> {
+    completeForAgent: releasingHolds(async (keep, call: AgentCompleteCall): Promise<GatewayResult> => {
       await assertCanWork(db, call.orgId, call.agentId);
       const row =
         call.agent && call.agent.id === call.agentId && call.agent.orgId === call.orgId
@@ -1449,12 +1498,6 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         }
       }
       const info = await infoFor(call.orgId, call.model);
-      await assertUsageCapAllowed(db, call.orgId, {
-        agentId: effectiveAgent.id,
-        personWaiting: call.personWaiting ?? false,
-        now: now(),
-        log: deps.log,
-      });
       const request: ModelRequest = {
         model: call.model,
         system: call.system,
@@ -1464,6 +1507,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         ...(call.outputSchema ? { outputSchema: call.outputSchema } : {}),
         signal: call.signal,
       };
+      keep(await holdCaps(call.orgId, effectiveAgent.id, request, false, call.personWaiting ?? false));
       const promptTokens = Math.ceil(promptChars(request) / 3);
       const { reservation, maxTokens } = await reserve(
         effectiveAgent,
@@ -1487,6 +1531,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           organization: key.organization,
           project: key.project,
           endpoint: key.endpoint,
+          ...(await routeOf(call.orgId)),
           onDelta: () => {},
         });
       } catch (error) {
@@ -1534,7 +1579,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       await checkThresholds(effectiveAgent, spent, record.cost);
       await recordUsageCapActivity(db, call.orgId, effectiveAgent.id, { now: now(), log: deps.log });
       return { ...result, usageRecordId: record.id, costNanoUsd: record.cost, maxTokens: request.maxTokens };
-    },
+    }),
   };
 }
 

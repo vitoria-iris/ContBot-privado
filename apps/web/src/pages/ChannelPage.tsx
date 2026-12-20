@@ -178,6 +178,7 @@ import { aiStateOf, noAiCardOf } from "@dougbot/client/lib/no-ai";
 import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@dougbot/client/lib/notices";
 import { brainUnavailableOf, isOfflineNotice } from "@dougbot/client/lib/outages";
 import { pageRefOf } from "@dougbot/client/lib/page-ref";
+import { activeLoadNotes, LoadNotesContext } from "@dougbot/client/lib/part-loads";
 import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@dougbot/client/lib/permissions";
 import { modelStandInText } from "@dougbot/client/lib/plan-usage";
 import { calmProofOf, proofOf } from "@dougbot/client/lib/proof";
@@ -418,6 +419,7 @@ import { useNewAgent } from "@/components/new-agent/NewAgentDialog";
 import { OpensAgent } from "@/components/OpensAgent";
 import { useOrg } from "@/components/org-context";
 import { PageBar, PageRefLine } from "@/components/PageBits";
+import { PartLoadLine } from "@/components/PartLoadLine";
 import { AuthorStatus } from "@/components/Presence";
 import { ChannelPhoto } from "@/components/ProfilePhotoView";
 import { ProfileTrigger } from "@/components/ProfileTrigger";
@@ -471,6 +473,7 @@ import {
   WorkingStack,
 } from "@/components/WorkingLine";
 import { requestHeaderSearch } from "@/hooks/header-search-context";
+import { useAskApp } from "@/hooks/useAskApp";
 import { useChannelSearch } from "@/hooks/useChannelSearch";
 import { readDraftAttachments, useComposerDraft, writeDraftAttachments } from "@/hooks/useComposerDraft";
 import { useDictation } from "@/hooks/useDictation";
@@ -1467,6 +1470,7 @@ function ChannelView({
       .map((a) => a.id);
 
   const toast = useToast();
+  const askApp = useAskApp();
   const qc = useQueryClient();
   const post = usePostMessage(org.id, channel.id, {
     me: { id: me.user.id },
@@ -3037,7 +3041,7 @@ function ChannelView({
               if (desktopPlatform() === "mac")
                 toast.show(t("voice.blockedMac"), "error", {
                   label: t("voice.openMacSettings"),
-                  run: () => void thisMac.openMicrophoneSettings().catch(() => {}),
+                  run: () => askApp(() => thisMac.openMicrophoneSettings()),
                 });
               else toast.show(t("voice.blockedWeb"), "error");
             } else {
@@ -4701,6 +4705,7 @@ const Timeline = memo(function Timeline({
       shownMessages.some((m) => s.receipts[m.id]?.agents.some(([, phase]) => phase === "queued")),
   );
   // The agent's options nobody answered yet: only they show "Usar a 1ª" and "Mudar algo" (PickedFiles).
+  const loadNotes = useMemo(() => activeLoadNotes(shownMessages), [shownMessages]);
   const openPick = useMemo(() => openPickOf(shownMessages), [shownMessages]);
   // One stop, one pill: a stopped task's notice goes into its reply's pill while that reply (or its block) is here.
   const stops = useMemo(() => stopsOf(shownMessages, slots), [shownMessages, slots]);
@@ -4835,16 +4840,18 @@ const Timeline = memo(function Timeline({
               aria-hidden="true"
             />
           )}
-          {rows.map((row) => (
-            <ErrorBoundary
-              key={row.key}
-              resetKey={row.props.message}
-              onError={() => markUnshown(row.key)}
-              fallback={unshownLine}
-            >
-              {row}
-            </ErrorBoundary>
-          ))}
+          <LoadNotesContext.Provider value={loadNotes}>
+            {rows.map((row) => (
+              <ErrorBoundary
+                key={row.key}
+                resetKey={row.props.message}
+                onError={() => markUnshown(row.key)}
+                fallback={unshownLine}
+              >
+                {row}
+              </ErrorBoundary>
+            ))}
+          </LoadNotesContext.Provider>
         </StopsProvider>
       </ConsultGroupsProvider>
     </OpenPickContext.Provider>
@@ -6672,6 +6679,8 @@ const TimelineRow = memo(function TimelineRow({
         onMouseEnter={feedback ? () => setActive(true) : undefined}
         onFocus={feedback ? () => setActive(true) : undefined}
         onContextMenu={live || readOnly ? undefined : menu.onContextMenu}
+        onPointerDown={live || readOnly ? undefined : menu.onPointerDown}
+        onPointerUp={live || readOnly ? undefined : menu.onPointerUp}
         avatar={
           m.author.type === "app" ? (
             <AppMark color={app?.color ?? "graphite"} name={name} />
@@ -7058,7 +7067,15 @@ const TimelineRow = memo(function TimelineRow({
               {m.author.type === "agent" && !m.local && (calm || look !== "card") && <ProofLine message={m} />}
               {/* Never folded away with the work: a warning the people read with the reply (ADR 0117, addendum). */}
               {m.author.type === "agent" && !m.local && <HiddenInstructionsLine message={m} />}
-              {m.author.type === "agent" && !m.local && <HouseAwayLine message={m} />}
+              {m.author.type === "agent" && !m.local ? (
+                Array.isArray(m.meta?.loadIssues) ? (
+                  m.meta.loadIssues.length ? (
+                    <PartLoadLine message={m} />
+                  ) : null
+                ) : (
+                  <HouseAwayLine message={m} />
+                )
+              ) : null}
               {/* Its tools after its words and what it changed: the same place live, kept and saved. */}
               {keptShown && keptSteps && seenLive && look !== "none" ? (
                 <Suspense fallback={null}>

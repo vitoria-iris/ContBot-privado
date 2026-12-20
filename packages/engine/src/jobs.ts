@@ -231,6 +231,8 @@ export interface JobDeps extends RunExecutorDeps {
   accountEmails?: DeletionDeps["emails"];
   /** Revokes an account's Apple sign-in at its deletion (job `account.delete`); absent/null = Apple sign-in off. */
   appleRevoke?: Parameters<typeof purgeAccount>[0]["appleRevoke"];
+  /** AGENTES_SECRET: opens the sign-in tokens sealed at rest that `appleRevoke` revokes (job `account.delete`). */
+  accountTokenSecret?: string;
   /** Who has the app open: pushes not waiting on them hold a little (ADR 0071 §7); absent = never held. */
   presence?: Presence | null;
   /** This server's address, sent with phone pushes (`PushDeps.server`, ADR 0154). */
@@ -372,6 +374,9 @@ async function jevPicks(key: JevKeySource | undefined, orgId: string): Promise<b
   if (!key) return false;
   if (typeof key === "string") return true;
   if (!("view" in key)) return (await key.key()) !== null;
+  // A workspace that keeps Jev out, or routes where its key can't go (docs/adr/doug-0198-ai-route-privacy.md).
+  const allowed = key.forOrg?.(orgId).allowed;
+  if (allowed && !(await allowed())) return false;
   const view = await (key as JevKey).view();
   if (view.source !== null) return view.state === "ok";
   return key.forOrg ? (await key.forOrg(orgId).way()) !== null : false;
@@ -1259,6 +1264,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
           hub: deps.sandbox?.machines?.hub,
           emails: deps.accountEmails,
           appleRevoke: deps.appleRevoke,
+          secret: deps.accountTokenSecret ?? "",
         },
         String(job.payload.userId),
       );

@@ -1304,6 +1304,8 @@
       "valueSee": "查看",
       "brand": "品牌",
       "brandSub": "颜色、语气和指南",
+      "privacy": "隐私",
+      "privacySub": "AI 调用去往何处，以及决策模型读取什么",
       "brandEmpty": "还没有品牌。Doug 会在你们的对话里问。",
       "brandTone": "语气",
       "brandSite": "网站",
@@ -4288,6 +4290,7 @@
       "connectors": "已连接的应用",
       "skills": "技能",
       "storage": "存储",
+      "privacy": "隐私",
       "computers": "电脑",
       "devices": "设备",
       "usage": "AI 和用量",
@@ -4334,6 +4337,7 @@
       "connectors": "为团队或只为你连接的服务和 MCP 服务器。",
       "skills": "智能体在需要时打开的 Markdown 指令。",
       "storage": "工作区文件的存放位置。",
+      "privacy": "工作区的 AI 调用在哪里处理，以及决策模型读取什么。",
       "usage": "工作区的 AI 账号,以及每个人和每个智能体的用量。",
       "audit": "智能体在对话之外做了什么，以及人们改了什么。",
       "import": "从其他应用或工作区导入智能体，或把这个带走。",
@@ -8476,8 +8480,8 @@
       "getGit": "下载 Git for Windows",
       "cantStart": "{{program}} 在 {{computer}} 上，但无法启动：{{message}}",
       "outdated": "更新 {{computer}} 上的 DougBot 应用，即可从这里安装。",
-      "asked": "请求已发送。{{name}} 会收到一个安装按钮。",
-      "serverCommand": "在 {{computer}} 的终端中运行此命令。在 Linux 上请以 root 身份运行："
+      "serverCommand": "在 {{computer}} 的终端中运行此命令。在 Linux 上请以 root 身份运行：",
+      "asked": "请求已发送。{{name}} 会收到一个安装按钮。"
     },
     "titleFor": "为 {{name}} 连接 AI",
     "titleFor_female": "为 {{name}} 连接 AI",
@@ -8766,6 +8770,21 @@
     "missing": "未同步到 {{workspace}}：{{what}}。",
     "failed": "无法更改。请重试。",
     "craftOnly": "独立业务：只有做事的方法来回流动。"
+  },
+  "aiPrivacy": {
+    "routeTitle": "AI 路线",
+    "routeHelp": "适用于此工作区通过 OpenRouter 进行的所有 AI 调用：包括智能体、路由器和决策模型的调用。无法遵循所选路线的调用不会发出：如果该地区没有提供商支持某个模型，调用会失败，而不会离开该地区。",
+    "anywhere": "任意地点",
+    "anywhereHelp": "由 OpenRouter 的全球地址选择提供商，无论其位于何处。和以前一样。",
+    "europe": "欧洲",
+    "europeHelp": "仅由欧盟、英国或瑞士的提供商处理。决策模型不读取任何内容。",
+    "usa": "美国",
+    "usaHelp": "仅由美国的提供商处理。",
+    "decision": "决策模型读取对话",
+    "decisionHelp": "决策模型是选择由谁回答并进行快速检查的辅助 AI。关闭后，它不会从此工作区收到任何内容，由工作区自己的 AI 代为决定。",
+    "decisionEurope": "选择欧洲路线时，决策模型处于关闭状态：它不读取任何内容。",
+    "adminsOnly": "只有所有者和管理员可以更改此设置。",
+    "failed": "无法保存隐私设置。请重试。"
   },
   "instinct": {
     "title": "直觉模式",
@@ -11120,6 +11139,7 @@
         "brain_unavailable": "其电脑上的 AI 无法回答。请检查电脑后再试一次。",
         "empty_reply": "模型没有返回任何内容。",
         "model_refused": "模型拒绝回答。",
+        "reply_truncated": "续写 3 次后，回复仍超出长度限制，在操作中途被截断。该操作未执行。",
         "agent_archived": "该智能体已归档。",
         "provider_error": "模型服务商返回了错误：{{detail}}",
         "provider_account": "服务商拒绝了这个密钥：它可能无效、没有余额或超出配额。",
@@ -11205,10 +11225,51 @@
       "help": "从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
       "title": "归档 {{name}}？",
       "title_female": "归档 {{name}}？",
-      "text": "{{name}} 会从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
-      "text_female": "{{name}} 会从智能体列表和频道中移除，例行工作会停止。对话、记忆和历史记录都会保留。",
+      "text": "{{name}}将离开智能体列表。对话、记忆和历史记录都会保留。",
       "done": "{{name}} 已归档。",
-      "done_female": "{{name}} 已归档。"
+      "done_female": "{{name}} 已归档。",
+      "deps": {
+        "loading": "正在查看{{name}}留下的工作…",
+        "failed": "无法查看{{name}}留下的工作。未归档任何内容。",
+        "retry": "重试",
+        "none": "没有无人负责的工作：没有例行任务、未完成的任务、负责的频道或待处理的审批。",
+        "intro": "归档前请选择由谁接手每一部分。",
+        "choose": "选择由谁接手，或让它保持无人负责。",
+        "missing": "尚未决定：{{groups}}。",
+        "more_other": "还有{{count}}项",
+        "untitled": "无标题",
+        "agents": "智能体",
+        "people": "成员",
+        "cancelApprovals": "取消待处理的审批",
+        "groups": {
+          "routines": "例行任务",
+          "tasks": "任务",
+          "channels": "频道",
+          "approvals": "审批"
+        },
+        "count": {
+          "routines_other": "例行任务 · {{count}}",
+          "tasks_other": "未完成的任务 · {{count}}",
+          "channels_other": "负责的频道 · {{count}}",
+          "approvals_other": "待处理的审批 · {{count}}"
+        },
+        "who": {
+          "routines": "谁接手例行任务？",
+          "tasks": "谁接手任务？",
+          "channels": "谁接手频道？",
+          "approvals": "审批如何处理？"
+        },
+        "leave": {
+          "routines": "暂停，无人负责",
+          "tasks": "保持无人负责",
+          "channels": "不设负责的智能体"
+        },
+        "role": {
+          "lead": "负责",
+          "browser": "浏览器",
+          "both": "负责和浏览器"
+        }
+      }
     },
     "delete": {
       "action": "删除 {{name}}",
@@ -13811,6 +13872,27 @@
     "widgetLine": "{{agent}} · 更新它的小组件，不发消息",
     "widgetChip": "仪表盘小组件",
     "widgetFixed": "显示什么、何时更新、由谁负责，都在它的小组件里修改。",
+    "script": {
+      "title": "已保存的脚本",
+      "offer": "最近两次运行完全相同。",
+      "offerHint": "智能体编写脚本，并证明它能重现上一次运行。之后的运行才不再消耗 AI。",
+      "prove": "验证并启用",
+      "enabled": "正在使用版本 {{version}}，不消耗 AI。验证于 {{date}}。",
+      "disabled": "版本 {{version}} 已停用。例行工作按提示词运行。",
+      "reads": "检查：{{reads}}",
+      "reportsHint": "全部一致时发布同样的消息。一旦有变化，例行工作立即改回提示词。",
+      "silentHint": "全部一致时保持安静。一旦有变化，例行工作立即改回提示词。",
+      "disable": "改回提示词",
+      "proved": "脚本已验证并启用。",
+      "off": "例行工作已改回提示词。",
+      "run": "由脚本 v{{version}} 运行",
+      "fallback": {
+        "changed": "脚本 v{{version}}：例行工作或智能体已更改，改用提示词运行",
+        "unavailable": "脚本 v{{version}}：此处不允许，改用提示词运行",
+        "failed": "脚本 v{{version}}：一次读取失败，改用提示词运行",
+        "diverged": "脚本 v{{version}}：数据已变化，改用提示词运行"
+      }
+    },
     "target": {
       "dm": "我与智能体的私信",
       "artifact": "Drive 中的文档",
@@ -19158,6 +19240,7 @@
       "actionsNeedApprover": "只有智能体负责人或批准其操作的人可以让例行工作自行执行。",
       "editorOnly": "只有例行工作的创建者、智能体负责人、能编辑该智能体的人或管理员可以修改它。",
       "widgetFixed": "这项例行工作负责保持小组件最新。请从小组件修改。",
+      "scriptUnproved": "无法用最近两次运行验证脚本。例行工作继续按提示词运行。再有两次相同的运行后请重试。",
       "modelUnavailable": "此工作区尚未为该 API 模型配置密钥。",
       "invalidKey": "请在此工作区中为该模型选择一个有效的 API 密钥。",
       "onceInPast": "这个时间已经过去了。重新开启前请选择新的时间。"
@@ -19324,6 +19407,9 @@
     "agent": {
       "ownerOrAdmin": "只有智能体负责人或管理员可以执行此操作。",
       "detailsHidden": "只有与 {{agentName}} 对话的人可以看到它的工作方式。",
+      "dependenciesRequired": "归档前请选择由谁接手该智能体的工作。",
+      "dependenciesChanged": "该智能体的工作已变化。归档前请重新查看。",
+      "invalidReplacement": "请选择另一个启用中的智能体。",
       "brainNotAllowed": "只有管理员或智能体负责人可以选择它的 AI。",
       "undoForbidden": "只有智能体为其工作的人、智能体负责人或管理员可以撤销此操作。",
       "undoSkillsAdmins": "只有能编辑该智能体的人能撤销或重做对其技能的更改。"
@@ -19507,7 +19593,8 @@
       "outageTitle": "这台{{device}}在{{ago}}断开了连接",
       "toolsOff": "这台{{device}}上已关闭。请在应用的偏好设置的“工具”中开启。",
       "noReport": "这台{{device}}还没有报告它允许的内容。请更新应用。",
-      "update": "更新应用"
+      "update": "更新应用",
+      "outdated": "请更新这台{{device}}上的 DougBot 应用，才能从这里打开。"
     },
     "host": {
       "label": "此服务器所在的电脑",
@@ -20239,28 +20326,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "每个智能体使用哪台电脑",
-      "empty": "还没有智能体。",
-      "pick": "{{name}} 的电脑",
-      "state": {
-        "online": "在线",
-        "paused": "已暂停",
-        "offline": "离线"
-      },
-      "saved": "{{name}} 现在使用 {{computer}}。",
-      "rightHand": "{{name}} 没有固定的电脑。创建其他智能体后，你可以选择它们在哪台电脑上工作。",
-      "unavailable": "你没有能使用这台电脑的智能体。",
-      "choose": "选择智能体",
-      "assign": "分配",
-      "assignName": "将 {{name}} 分配到 {{computer}}",
-      "move": "移至",
-      "confirm": "将 {{name}} 移至 {{computer}} 吗？",
-      "moveHint": "该智能体将不再使用 {{computer}}。你可能需要在另一台电脑上重新登录 AI 账号。"
-    },
-    "about": "关于这台电脑",
-    "how": "电脑如何运作",
-    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。",
     "batch": {
       "everyone": "全部",
       "unassigned": "仅未分配电脑的智能体",
@@ -20272,7 +20337,29 @@
       "done": "已将智能体分配到 {{computer}}。",
       "failed": "无法分配：{{names}}。",
       "changed": "列表已更改。请关闭后重新选择。"
-    }
+    },
+    "agents": {
+      "title": "每个智能体使用哪台电脑",
+      "empty": "还没有智能体。",
+      "rightHand": "{{name}} 没有固定的电脑。创建其他智能体后，你可以选择它们在哪台电脑上工作。",
+      "unavailable": "你没有能使用这台电脑的智能体。",
+      "choose": "选择智能体",
+      "assign": "分配",
+      "assignName": "将 {{name}} 分配到 {{computer}}",
+      "move": "移至",
+      "confirm": "将 {{name}} 移至 {{computer}} 吗？",
+      "moveHint": "该智能体将不再使用 {{computer}}。你可能需要在另一台电脑上重新登录 AI 账号。",
+      "pick": "{{name}} 的电脑",
+      "state": {
+        "online": "在线",
+        "paused": "已暂停",
+        "offline": "离线"
+      },
+      "saved": "{{name}} 现在使用 {{computer}}。"
+    },
+    "about": "关于这台电脑",
+    "how": "电脑如何运作",
+    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。"
   },
   "connect": {
     "title": "连接这台电脑？",
@@ -26572,6 +26659,9 @@
         "withdrawingRequest": "撤回了一项请求",
         "releasingAgent": "放行了一个等待中的智能体",
         "schedulingAction": "准备了一个稍后执行的操作",
+        "readingWidgets": "已查看小组件",
+        "creatingWidget": "已创建小组件",
+        "updatingWidget": "已更新小组件",
         "updatingDashboard": "处理了一个仪表盘",
         "testingOnPhone": "在手机上测试了",
         "waitingForDevice": "等待了设备",
@@ -26588,6 +26678,8 @@
         "cancelingMeeting": "取消了会议",
         "searchingMeetings": "搜索了过往会议",
         "retryingThread": "重试了对话",
+        "analyzingReferenceVideo": "已分析参考视频",
+        "checkingVideoEdit": "已检查视频剪辑",
         "showingVideoStyles": "展示了视频风格",
         "findingSounds": "查找了音效",
         "settingTimeline": "添加了剪辑时间线",
@@ -26717,6 +26809,9 @@
       "withdrawingRequest": "撤回请求",
       "releasingAgent": "放行等待中的智能体",
       "schedulingAction": "准备稍后执行的操作",
+      "readingWidgets": "正在查看小组件",
+      "creatingWidget": "正在创建小组件",
+      "updatingWidget": "正在更新小组件",
       "updatingDashboard": "处理仪表盘",
       "testingOnPhone": "在手机上测试",
       "waitingForDevice": "等待设备",
@@ -26733,6 +26828,8 @@
       "cancelingMeeting": "正在取消会议",
       "searchingMeetings": "正在搜索过往会议",
       "retryingThread": "重试对话",
+      "analyzingReferenceVideo": "正在分析参考视频",
+      "checkingVideoEdit": "正在检查视频剪辑",
       "showingVideoStyles": "展示视频风格",
       "findingSounds": "查找音效",
       "settingTimeline": "添加剪辑时间线",
@@ -27020,6 +27117,7 @@
     "restoreOrder": "恢复默认顺序"
   },
   "widgets": {
+    "tab": "小组件",
     "kinds": {
       "auto": "自动",
       "kpi": "数字",
@@ -27806,16 +27904,16 @@
       "title": "连接一个 AI，让你的团队开始思考",
       "text": "用你已有的订阅即可，你的套餐不会有任何变化。",
       "others": "其他套餐",
-      "free": "免费开始",
-      "freeText": "OpenCode 免费模型",
-      "noPlan": "无需订阅",
-      "without": "没有 AI，智能体不会回复。",
-      "later": "暂时不用",
       "subscription": "使用已有订阅",
       "morePlans": "{{names}} 等，另有 {{count}} 种",
       "computer": "使用订阅套餐和 OpenCode 需要连接电脑。",
       "keyNow": "按用量付费，无需连接电脑。",
-      "keyText": "按用量向服务商付费。"
+      "keyText": "按用量向服务商付费。",
+      "free": "免费开始",
+      "freeText": "OpenCode 免费模型",
+      "noPlan": "无需订阅",
+      "without": "没有 AI，智能体不会回复。",
+      "later": "暂时不用"
     }
   },
   "cliMcps": {
@@ -28223,9 +28321,6 @@
     "linksHint": "监控只能查看状态。要将电脑分配给智能体，请在此工作区授权访问。",
     "linksBring": "仅查看状态",
     "linksRemove": "停止监控",
-    "linksFrom": "来自 {{workspace}}",
-    "linksFailed": "无法更改。请再试一次。",
-    "sameWorkspace": "这台电脑已经在这个工作区里了。",
     "use": "供智能体使用",
     "suggest": "使用你账号中的电脑",
     "more": "查看全部电脑（{{count}} 台）",
@@ -28233,6 +28328,9 @@
     "connect": "连接 {{name}}",
     "authorize": "允许 {{org}} 的智能体使用这台电脑。与 {{source}} 的连接会保留。",
     "open": "在 {{name}} 上用同一账号打开 DougBot 应用，选择 {{org}}，然后允许使用这台电脑。",
-    "here": "我正在使用这台电脑"
+    "here": "我正在使用这台电脑",
+    "linksFrom": "来自 {{workspace}}",
+    "linksFailed": "无法更改。请再试一次。",
+    "sameWorkspace": "这台电脑已经在这个工作区里了。"
   }
 }

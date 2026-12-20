@@ -309,6 +309,37 @@ export const routines = pgTable(
   (t) => [index().on(t.orgId), index().on(t.active, t.nextRunAt)],
 );
 
+/** Each successful proof creates a version. Disabling one leaves its evidence intact (ADR doug-0215). */
+export const routineScripts = pgTable(
+  "routine_scripts",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    routineId: uuid()
+      .notNull()
+      .references(() => routines.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    program: jsonb().$type<Record<string, unknown>>().notNull(),
+    proof: jsonb()
+      .$type<{
+        sourceRunId: string;
+        testRunId: string;
+        expected: string;
+        actual: string;
+        reads: string[];
+        reports: boolean;
+      }>()
+      .notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    disabledAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [unique().on(t.orgId, t.routineId, t.version)],
+);
+
 /** One firing of a routine; `(routine_id, at)` is unique, so a slot never fires twice. */
 export const routineRuns = pgTable(
   "routine_runs",
@@ -337,6 +368,19 @@ export const routineRuns = pgTable(
     code: text(),
     /** The brain that ran it (`model`, `claude_code` or `codex`). */
     brain: text(),
+    /** A prompt observation or the saved version attempted for this firing. Never a tool result. */
+    script: jsonb().$type<
+      | {
+          sample: {
+            key: string;
+            profile: string;
+            digest: string;
+            deliverTo: { channelId: string; threadId: string | null };
+            aiUserId: string | null;
+          };
+        }
+      | { version: number; fallback?: "changed" | "unavailable" | "failed" | "diverged" }
+    >(),
     event: jsonb().$type<Record<string, unknown>>(),
     /** An event's identity (a delivery or issue id): the same event never fires the routine twice. */
     dedupeKey: text(),

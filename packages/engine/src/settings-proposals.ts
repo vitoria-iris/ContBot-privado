@@ -282,7 +282,8 @@ async function setValue(
       return void (await updateAgent(db, actorId, orgId, agentId, { ownerUserId: value as string | null }, { pubsub }));
     case "archive":
       return value
-        ? archiveAgent(db, actorId, orgId, agentId, pubsub)
+        ? // Outstanding work refuses it: who takes it is decided on the agent's page (doug-0208).
+          archiveAgent(db, actorId, orgId, agentId, pubsub, false, {})
         : unarchiveAgent(db, actorId, orgId, agentId, { pubsub });
     // Deleting stops its work and closes its missions outside the decision's transaction (`decideProposal`).
     case "delete":

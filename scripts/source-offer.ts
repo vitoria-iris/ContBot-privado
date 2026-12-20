@@ -48,6 +48,7 @@ export const INCLUDED = [
   "SECURITY.md",
   "SELF_HOSTING.md",
   "SUPPORT.md",
+  "THIRD_PARTY.md",
   "TRADEMARKS.md",
   "apps",
   "biome.json",
@@ -160,6 +161,7 @@ export const KNOWN_FIXTURES = new Set([
   "6d6f4cba8ce207fe",
   "81d226820cde74d7",
   "84f779eff6ae79ca",
+  "73f36f1e3f079a67", // the made-up sk-ant-oat01- token the Claude sign-in code check refuses (machines-lib test)
   "8841c2397d5af201", // the made-up ghp_ token of the local-apps masking test
   "97f768523f3c86bb", // the made-up sk-ant- key of the marketplace sync test
   "b8fc5f6fe63537cd",

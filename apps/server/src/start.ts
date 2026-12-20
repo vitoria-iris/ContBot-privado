@@ -51,6 +51,7 @@ import {
   type WalletRelayClient,
   type WebPushSender,
 } from "@dougbot/adapters";
+import { cgroupMemoryHeld, cpuBudget } from "@dougbot/adapters/host-stats";
 import {
   agentMailModeOf,
   agentMailRelayServing,
@@ -170,6 +171,7 @@ import { buildEngine } from "./engine";
 import { startFirecrawlLocal } from "./firecrawl-local";
 import { startFreezeWatch } from "./freeze-watch";
 import { FILE_UPLOAD_PATH, MACHINE_UPLOAD_PATH, PORTAL_SEND_PATH, SERVER_BODY_BYTES } from "./http/body-limit";
+import { settleForwardedHeaders } from "./http/client-ip";
 import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
@@ -188,6 +190,7 @@ import { walletRelayVoiceSockets } from "./routes/wallet-relay/voice";
 import { startServerBrowser } from "./server-browser";
 import { startServerUpdateCheck } from "./server-update-check";
 import { startTelemetry } from "./telemetry";
+import { prepareTempDir } from "./temp-dir";
 import { releaseOf, version } from "./version";
 import { startWorkers } from "./workers";
 
@@ -422,6 +425,13 @@ async function boot(
   const client = customized.client;
   if (customized.module) modules = [...modules, customized.module];
   log.info("starting DougBot", { version: release, edition, config: redactConfig(config) });
+  // TMPDIR on the files' disk (docker-compose.yml): its folder, before anything writes a temp file there.
+  const temp = await prepareTempDir(config.FILES_DIR).catch((error: unknown) => {
+    log.warn("temp folder not ready: files written to it will fail", { error: String(error) });
+    return null;
+  });
+  if (temp?.removed.length)
+    log.info("temp files left by a stopped process removed", { dir: temp.dir, removed: temp.removed.length });
   log.info(
     "error reports",
     config.SENTRY_DSN
@@ -751,6 +761,12 @@ async function boot(
         credentials: agentMailRelayCredentials(database.db, keyWrappers, config.AGENT_MAIL_RELAY_URL),
         publicUrl: config.PUBLIC_URL,
         version: release,
+        // The addresses claimed so far stay under the old identity at the relay until its operator moves them.
+        onRegistered: (identity, previous) =>
+          log.warn("mail relay: registered again, the relay refused this server's identity twice", {
+            instanceId: identity.instanceId,
+            previousInstanceId: previous?.instanceId ?? null,
+          }),
       }),
     });
     log.info("agents' mailboxes", { mode: "relay", relay: config.AGENT_MAIL_RELAY_URL });
@@ -919,8 +935,10 @@ async function boot(
   // runs reach computers through the process that holds their socket (`machine_rpc`).
   const worker = config.SERVER_ROLE === "worker";
   const slots = { quick: config.OUTBOX_QUICK_SLOTS, long: config.OUTBOX_MAX_IN_FLIGHT - config.OUTBOX_QUICK_SLOTS };
+  const limitBytes = process.constrainedMemory() || totalmem();
+  const containerLimit = limitBytes < totalmem();
   const memoryBytes = memoryBudget({
-    limitBytes: process.constrainedMemory() || totalmem(),
+    limitBytes,
     rssBytes: process.memoryUsage().rss,
     freeBytes: freemem(),
   });
@@ -932,10 +950,17 @@ async function boot(
     ...(database.client && {
       limits: laneLimits(
         slots,
-        { memoryBytes, rssBytes: process.memoryUsage().rss, dbConnections: config.DATABASE_POOL_MAX },
+        {
+          memoryBytes,
+          rssBytes: process.memoryUsage().rss,
+          dbConnections: config.DATABASE_POOL_MAX,
+          cpus: cpuBudget(),
+        },
         config.OUTBOX_MAX_IN_FLIGHT_CEILING,
       ),
       memoryBytes,
+      // With a limit of the container's own, the browsers and ffmpeg beside this process count against it too.
+      ...(containerLimit && { memoryHeld: cgroupMemoryHeld }),
     }),
   };
   log.info("job slots", { start: slots, upTo: outbox.limits ?? "fixed", memoryBytes, role: config.SERVER_ROLE });
@@ -991,6 +1016,7 @@ async function boot(
     holdLong: () => restartHold?.held() ?? false,
     builtInDatabase: !database.client,
     companyRequestsRetentionDays: config.COMPANY_REQUESTS_RETENTION_DAYS,
+    retention: { outboxDays: config.OUTBOX_RETENTION_DAYS, runStepsDays: config.AGENT_RUN_STEPS_RETENTION_DAYS },
     carry: carryDepsOf({
       db: database.db,
       config,
@@ -1179,6 +1205,13 @@ async function boot(
         // A conversation's file streams in up to 2 GB; each route still caps its own body (`apiBodyLimit`).
         maxRequestBodySize: SERVER_BODY_BYTES,
         fetch: (req, srv) => {
+          // Before anything reads it: who the client is, as the connection says unless a proxy opened it.
+          settleForwardedHeaders(
+            req.headers,
+            srv.requestIP(req)?.address,
+            config.TRUSTED_PROXIES,
+            config.TRUSTED_PROXIES_STRICT === "on",
+          );
           // A conversation's file of up to 2 GB or a portal send streaming a large video can outlast the idle limit.
           const pathname = new URL(req.url).pathname;
           if (req.method === "POST" && (FILE_UPLOAD_PATH.test(pathname) || PORTAL_SEND_PATH.test(pathname))) {

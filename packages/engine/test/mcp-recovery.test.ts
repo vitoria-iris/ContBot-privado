@@ -9,6 +9,7 @@ import {
   createConnectorToolSource,
   createToolGateway,
   EMPTY_RETRY_MS,
+  grantScopes,
   type McpConnect,
   mcpSessionOver,
   postPersonMessage,
@@ -16,6 +17,7 @@ import {
   type ToolDefinition,
 } from "../src";
 import { type McpFailureKind, mcpFailure, recalls } from "../src/connectors/mcp-recovery";
+import { PartLoads } from "../src/part-loads";
 import { type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -179,6 +181,27 @@ test("an answer that arrived and couldn't be read says nothing of the connection
 });
 
 describe("listing a server's tools mid-turn", () => {
+  test("the next message retries a failed listing immediately, even inside its negative cache window", async () => {
+    const server = httpMcp();
+    const { source, ctx, id } = await connected(server);
+    server.state.broken["tools/list"] = "refused";
+    const unavailable = new PartLoads();
+    // An app outside this agent's grants does not raise a notice (connecting granted it: take that back first).
+    await f.db.delete(schema.agentScopes).where(eq(schema.agentScopes.connectionId, id));
+    expect(await source.tools({ ...ctx, loads: unavailable })).toEqual([]);
+    expect(unavailable.issues).toEqual([]);
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: id, scope: "connector:*" }]);
+    expect(await source.tools({ ...ctx, loads: unavailable })).toEqual([]);
+    expect(unavailable.issues).toMatchObject([{ part: "apps", reason: "unavailable" }]);
+    const calls = server.state.asked["tools/list"];
+    server.state.broken["tools/list"] = undefined;
+    expect(await source.tools(ctx)).toEqual([]);
+    expect(server.state.asked["tools/list"]).toBe(calls);
+    const retry = new PartLoads();
+    expect(names(await source.tools({ ...ctx, loads: retry }))).toEqual(BOTH);
+    expect(retry.issues).toEqual([]);
+  });
+
   for (const fault of ["reset", "refused", "no-session", "503", "empty"] as const) {
     test(`a listing that meets "${fault}" once is asked again at once and answers in the same turn`, async () => {
       const server = httpMcp();

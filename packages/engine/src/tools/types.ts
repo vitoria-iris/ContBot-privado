@@ -1,6 +1,7 @@
 import type { Database, schema } from "@dougbot/db";
 import type { ToolImage } from "@dougbot/providers";
 import type { OutcomeKind } from "../context/outcomes";
+import type { AgentPart, PartLoads } from "../part-loads";
 import type { JsonSchema } from "./json-schema";
 
 type ApprovalRow = typeof schema.approvals.$inferSelect;
@@ -26,6 +27,8 @@ export type AheadOutcome = { ok: true; approval: ApprovalRow; scheduled?: string
 
 /** Who is calling a tool: always an agent inside a run. */
 export interface ToolContext {
+  /** Present only when the executor lists tools for a new message. Never on an invocation. */
+  loads?: PartLoads;
   db: Database;
   orgId: string;
   agentId: string;
@@ -57,6 +60,8 @@ export interface ToolContext {
   background?: boolean;
   /** A server-initiated read must still resolve to this same read and proceed without asking. */
   routineRead?: string;
+  /** The server is delivering the exact plain message proved for this routine version. */
+  routineReportVersion?: number;
   /**
    * The call runs because a person approved it (`executeApproved`): the computer runs its command even
    * when its command policy would hold it. Never set from a call's input.
@@ -278,6 +283,8 @@ export interface ToolReload {
 /** Supplies tools for a run. The gateway filters them by the agent's scopes. */
 export interface ToolSource {
   readonly name: string;
+  /** An optional part of the initial context. Its peers can still be used if listing it fails. */
+  readonly loadPart?: AgentPart;
   tools(ctx: ToolContext): Promise<ToolDefinition[]>;
   /**
    * A call named none of the run's tools, by one of `names`: a source that may be missing it for now (a connection

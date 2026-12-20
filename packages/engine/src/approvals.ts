@@ -32,6 +32,7 @@ import { ACCESS_COLUMNS, managesAgent, managesAgentSql, managesRoutinesOf, REACH
 import { recordAudit } from "./audit";
 import { actingFor, byHand } from "./audit-chain";
 import { approvalCardVia } from "./card-via";
+import { readableChannelIds } from "./channels";
 import { CONNECTOR_CATALOG } from "./connectors/catalog";
 import { toolPrefixOfConnection } from "./connectors/connections";
 import { isCustom } from "./connectors/custom";
@@ -791,6 +792,35 @@ export async function deciderName(db: Executor, byUserId: string, forUserId: str
 }
 
 /**
+ * What a resumed run reads about who decided what it waited on (an approval, a question, a secret), and whom its reply
+ * is for. Someone who reads the conversation where the reply lands is answered there, not whoever asked before. Someone
+ * who can't read it is only named. That happens when an owner or an admin decides from Approvals or a connected app on
+ * a card in another person's DM with the agent. The reply stays for whoever asked there, who is the one reading it.
+ * `deciders`: by user id, each name as the run reads it (`deciderName`).
+ */
+export async function decidedByLine(
+  db: Executor,
+  orgId: string,
+  channelId: string,
+  deciders: ReadonlyMap<string, string>,
+) {
+  if (deciders.size === 0) return null;
+  const here = new Set<string>();
+  const away = new Set<string>();
+  for (const [userId, name] of deciders) {
+    ((await readableChannelIds(db, orgId, userId, [channelId])).has(channelId) ? here : away).add(name);
+  }
+  const hereWho = [...here].join(" and ");
+  const awayWho = [...away].join(" and ");
+  const forHere = `Decided by ${hereWho}. Your reply is for ${hereWho}: address them, not whoever asked you before.`;
+  if (away.size === 0) return forHere;
+  if (here.size === 0) {
+    return `Decided by ${awayWho}, who can't read this conversation: don't address them. Your reply is still for whoever asked you here: say who decided, in the third person.`;
+  }
+  return `${forHere} ${awayWho} also decided but can't read this conversation: name them in the third person, never address them.`;
+}
+
+/**
  * The agents changed owner: their approvals still waiting, or approved ahead and not run, are decided against the new
  * owner from now on (`ownerUserId`, which `decides` and `approverIds` read), and the inbox follows: the old owner's
  * items go, the new owner's come. A `request_approval` that asked the owner (no one named) says the new names.
@@ -851,13 +881,18 @@ export async function cancelMailboxApprovals(tx: Executor, orgId: string, userId
     .where(and(eq(connectorConnections.orgId, orgId), eq(connectorConnections.ownerUserId, userId)));
   const theirs = [...mailboxes, ...connections].map((r) => r.id);
   if (theirs.length === 0) return [];
+  return cancelOpenApprovals(tx, orgId, actorId, inArray(approvals.connectionId, theirs));
+}
+
+/** Outstanding actions belong to the run that asked. Withdrawing them never grants another agent its authority. */
+export async function cancelOpenApprovals(tx: Executor, orgId: string, actorId: string, where: SQL) {
   const rows = await tx
     .update(approvals)
     .set({ status: "canceled", decidedByUserId: actorId, decidedAt: new Date() })
     .where(
       and(
         eq(approvals.orgId, orgId),
-        inArray(approvals.connectionId, theirs),
+        where,
         isNull(approvals.executedAt),
         inArray(approvals.status, ["pending", "approved"]),
       ),
@@ -1592,6 +1627,9 @@ const personalSeenBy = (db: Database, orgId: string, actorId: string) =>
     ),
   );
 
+export const approvalVisibleSql = (db: Database, orgId: string, actorId: string, membership: Membership) =>
+  and(can(membership, "approve_actions") ? undefined : seenBy(db, orgId, actorId), personalSeenBy(db, orgId, actorId));
+
 /**
  * Approvals a person can see: admins see all; others see those of agents they
  * own and those in channels they belong to. Each carries `canDecide`.
@@ -1611,7 +1649,6 @@ export async function listApprovals(
 ): Promise<ApprovalView[]> {
   if (options.ids?.length === 0) return [];
   const membership = await requirePermission(db, actorId, orgId, "read");
-  const admin = can(membership, "approve_actions");
   const rows = await db
     .select()
     .from(approvals)
@@ -1626,8 +1663,7 @@ export async function listApprovals(
         options.agentId ? eq(approvals.agentId, options.agentId) : undefined,
         options.messageId ? eq(approvals.messageId, options.messageId) : undefined,
         options.ids ? inArray(approvals.id, options.ids) : undefined,
-        admin ? undefined : seenBy(db, orgId, actorId),
-        personalSeenBy(db, orgId, actorId),
+        approvalVisibleSql(db, orgId, actorId, membership),
       ),
     )
     .orderBy(desc(approvals.createdAt))

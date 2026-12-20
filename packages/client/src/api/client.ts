@@ -15,6 +15,7 @@ import type {
 import type { CrmApi } from "../crm/api";
 import type { DashboardsApi } from "../dashboards/api";
 import type { KanbanApi } from "../kanban/api";
+import type { AgentArchiveDependencies, AgentArchivePlan } from "../lib/agent-archive";
 import type { AiGovernanceApi } from "../lib/ai-governance-types";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { OnboardingStepId } from "../lib/onboarding";
@@ -148,6 +149,8 @@ import type {
   AiCockpitBatchInput,
   AiCockpitBatchResult,
   AiLimit,
+  AiPrivacy,
+  AiRoute,
   AiStatus,
   ApiRule,
   AppConsent,
@@ -480,6 +483,7 @@ import type {
   RoutineInput,
   RoutinePatch,
   RoutineRun,
+  RoutineScriptAction,
   RowHolders,
   RuleInfo,
   Run,
@@ -1332,6 +1336,10 @@ export interface ApiClient {
     ): Promise<{ level: ApprovalsLevel; ownAgents: number }>;
     /** The workspace default busy-message mode (docs/adr/doug-0091-steer-like-lab.md). */
     setBusyMessageMode(orgId: string, input: { mode: BusyMessageMode }): Promise<{ mode: BusyMessageMode }>;
+    /** Where the workspace's AI calls go and what the decision model reads (docs/adr/doug-0198-ai-route-privacy.md). */
+    aiPrivacy(orgId: string): Promise<AiPrivacy>;
+    /** Owners and administrators: changes the route or the decision model's switch. */
+    setAiPrivacy(orgId: string, input: { route?: AiRoute; decisionModelReads?: boolean }): Promise<AiPrivacy>;
     /** Whether the workspace is in instinct mode (docs/adr/doug-0080-instinct-mode.md). */
     instinct(orgId: string): Promise<InstinctMode>;
     /** Owners and administrators: turns instinct mode on or off. */
@@ -1608,7 +1616,12 @@ export interface ApiClient {
     closeSetup(orgId: string, agentId: string): Promise<Agent>;
     /** The mailboxes saving `audience` would take from it (others gave them), taking nothing: ask before widening. */
     mailLoss(orgId: string, agentId: string, audience: AgentAudience): Promise<ForeignMailbox[]>;
+    /** Archives it: refused with `agent.dependencies_required` while it has outstanding work (doug-0209). */
     archive(orgId: string, agentId: string): Promise<void>;
+    /** What would be left without it: routines, open tasks, channels it leads, open approvals (doug-0209). */
+    archiveDependencies(orgId: string, agentId: string): Promise<AgentArchiveDependencies>;
+    /** Archives it with who takes each group of its outstanding work. */
+    archiveWith(orgId: string, agentId: string, plan: AgentArchivePlan): Promise<void>;
     /** An archived agent back in the team (who manages agents); never a deleted one. */
     unarchive(orgId: string, agentId: string): Promise<void>;
     /** Deletes it for good (ADR 0082): owners and admins, archived or not. */
@@ -2818,6 +2831,7 @@ export interface ApiClient {
     takeOver(orgId: string, id: string): Promise<Routine>;
     /** Continuar agora on a run paused near its plan's or budget's limit (`usagePause`): it goes on now. */
     continueUsage(orgId: string, id: string): Promise<Routine>;
+    script(orgId: string, id: string, change: RoutineScriptAction): Promise<Routine>;
     runs(orgId: string, id: string): Promise<RoutineRun[]>;
     /** A phrase → rule, its description, cron and next 5 runs. */
     parseRule(orgId: string, phrase: string, timezone?: string): Promise<RuleInfo>;

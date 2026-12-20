@@ -385,6 +385,8 @@ export interface FakeState {
   /** Whether the workspace is a separate operation (ADR doug-0035); absent: off, the owner may change it. */
   separateOperation?: SeparateOperation;
   instinct?: { on: boolean; canEdit: boolean; purchaseLimitCents?: number | null };
+  /** The workspace's AI route and decision model switch (docs/adr/doug-0198-ai-route-privacy.md); absent: as before. */
+  aiPrivacy?: { route: "anywhere" | "europe" | "usa"; decisionModelReads: boolean; canEdit: boolean };
   xReplies?: { agent: { id: string; name: string; handle: string } | null; handles: string[]; canSetUp: boolean };
   commonInstructions?: { instructions: string; canEdit: boolean };
   memoryReview?: { interval: 0 | 10 | 20 | 40; skillLearning: "automatic" | "ask" | "off"; canEdit: boolean };
@@ -455,6 +457,8 @@ export interface FakeState {
     openedAt?: string;
   }[];
   calls: { method: string; args: unknown[] }[];
+  /** What archiving an agent would leave (doug-0209); an error fails the read. None by default. */
+  archiveDependencies?: import("@dougbot/client/lib/agent-archive").AgentArchiveDependencies | ApiError;
   context?: string;
   defaultCredentialId?: string | null;
   /** The workspace default agent budget (US$); 50 when unset. */
@@ -2628,6 +2632,17 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         // Money: admins only, like the backend.
         ...(seesCost() ? { defaultAgentBudgetUsd: state.defaultAgentBudgetUsd ?? 50 } : {}),
       }),
+      aiPrivacy: async () =>
+        structuredClone(state.aiPrivacy ?? { route: "anywhere", decisionModelReads: true, canEdit: true }),
+      setAiPrivacy: async (orgId, input) => {
+        log("orgs.setAiPrivacy", orgId, input);
+        const now = state.aiPrivacy ?? { route: "anywhere" as const, decisionModelReads: true, canEdit: true };
+        const route = input.route ?? now.route;
+        // As the server: Europe keeps the decision model off.
+        const reads = route === "europe" ? false : (input.decisionModelReads ?? now.decisionModelReads);
+        state.aiPrivacy = { ...now, route, decisionModelReads: reads };
+        return structuredClone(state.aiPrivacy);
+      },
       instinct: async () =>
         structuredClone({ purchaseLimitCents: null, ...(state.instinct ?? { on: true, canEdit: true }) }),
       setInstinct: async (orgId, input) => {
@@ -3714,6 +3729,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return state.mailLoss?.[agentId] ?? [];
       },
       archive: async (orgId, agentId) => log("agents.archive", orgId, agentId),
+      archiveDependencies: async () => {
+        const deps = state.archiveDependencies;
+        if (deps instanceof ApiError) throw deps;
+        return (
+          deps ?? { revision: "r", routines: [], tasks: [], channels: [], approvals: [], canTransferRoutines: true }
+        );
+      },
+      archiveWith: async (orgId, agentId, plan) => log("agents.archive", orgId, agentId, plan),
       unarchive: async (orgId, agentId) => {
         log("agents.unarchive", orgId, agentId);
         state.former = (state.former ?? []).filter((a) => a.id !== agentId || a.deleted);

@@ -8,7 +8,6 @@ import { CLOUD_SERVER } from "@dougbot/client/lib/server";
 
 /** Where the app's own updates come from, whichever server it opens. */
 export const SITE_URL = CLOUD_SERVER;
-export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 
 /** The release's target for Rust's OS name (`std::env::consts::OS`), as the updater names it too. */
 export function targetParam(os: string): string {
@@ -122,8 +121,6 @@ export function noteLines(notes: string | undefined): string[] {
  * Preferences › Updates › "Install updates by itself, at night": unset, on for everyone, with the server here or one
  * elsewhere (docs/adr/doug-0077-self-host-updates.md), so the app keeps up as the servers do.
  */
-export const AUTO_UPDATE_PREF = "autoUpdate";
-
 export const autoUpdateOn = (pref: boolean | null) => pref ?? true;
 
 /** The night's install window, local time: from 03:00 until 05:00. */

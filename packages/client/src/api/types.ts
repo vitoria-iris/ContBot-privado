@@ -445,6 +445,8 @@ export interface AuthConfig {
   walletUnreached?: boolean;
   /** Installable Mini-Apps are turned on for this server (`LOCAL_APPS`, ADR doug-0133); absent or false: off. */
   localApps?: boolean;
+  /** Douggy Widgets are turned on for this server (`HOME_WIDGETS`, docs/adr/doug-0191-douggy-widgets.md). */
+  homeWidgets?: boolean;
   /**
    * The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests
    * (the companies that asked for DougBot on `/empresas`) is theirs. Absent on agents's own servers and from an older.
@@ -3195,6 +3197,18 @@ export interface AgentTwins {
  * A separate operation (ADR doug-0035): the copies of this workspace's agents elsewhere carry only their craft, both
  * ways; facts, decisions, notes, clients and connections stay in each company.
  */
+/** Where a workspace's AI calls through OpenRouter are served (docs/adr/doug-0198-ai-route-privacy.md). */
+export type AiRoute = "anywhere" | "europe" | "usa";
+
+/** The workspace's AI route and whether the decision model reads it (docs/adr/doug-0198-ai-route-privacy.md). */
+export interface AiPrivacy {
+  route: AiRoute;
+  /** Whether the decision model (the auxiliary AI that routes and judges) reads the workspace; never with `europe`. */
+  decisionModelReads: boolean;
+  /** Whether the person may change it (owners and administrators). */
+  canEdit: boolean;
+}
+
 /** Instinct mode (docs/adr/doug-0080-instinct-mode.md): the agents solve instead of asking leave. */
 export interface InstinctMode {
   on: boolean;
@@ -5730,7 +5744,21 @@ export type RoutinePausedReason =
   | "audience"
   | "failing";
 
+export type RoutineScriptAction = { action: "promote"; testRunId: string } | { action: "disable"; version: number };
+
 export interface Routine {
+  script?: {
+    offer: string | null;
+    latest: {
+      version: number;
+      enabled: boolean;
+      provedAt: string;
+      reads: string[];
+      reports: boolean;
+      sourceRunId: string;
+      testRunId: string;
+    } | null;
+  };
   id: string;
   name: string;
   agentId: string;
@@ -5839,6 +5867,7 @@ export type RoutineRunStatus =
   | "skipped";
 
 export interface RoutineRun {
+  script?: { version: number; fallback?: "changed" | "unavailable" | "failed" | "diverged" };
   id: string;
   at: string;
   status: RoutineRunStatus;
@@ -6062,6 +6091,8 @@ export interface AccessScope {
 
 /** `GET …/agents/{id}/access`: built-ins, then connectors with their scopes and tools. */
 export interface AgentAccess {
+  /** What the agent held when this was read; a save made from it sends it back. Absent from an older server. */
+  version?: string;
   /** "Todas as ferramentas (atuais e futuras)". */
   all: boolean;
   builtins: AccessScope[];
@@ -6092,6 +6123,8 @@ export interface AccessInput {
   connectors: Record<string, boolean>;
   scopes: { connectionId: string | null; scope: string }[];
   tools: { allow: ToolRef[]; deny: ToolRef[] };
+  /** The tree this was made from: 409 `version_conflict` when the access changed since (`saveAccessChange` asks again). */
+  version?: string;
 }
 
 // ── Skills (apps/server/src/routes/app/skills.ts) ────────────────────────────
@@ -9730,6 +9763,8 @@ export interface RunUsage {
   hidden: boolean;
   toolCalls: number;
   usage: UsageSummary;
+  /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+  cacheHitRate?: number | null;
 }
 
 export interface RunUsageList {
@@ -9753,6 +9788,8 @@ export interface RunUsageDetail {
     outputTokens: number;
     cacheReadTokens: number;
     cacheWriteTokens: number;
+    /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+    cacheHitRate?: number | null;
   }[];
   tools: { name: string; calls: number; errors: number; images: number; resultChars: number }[];
 }

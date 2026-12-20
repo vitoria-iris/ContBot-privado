@@ -196,6 +196,7 @@ export const RESET_ERASES = [
   "browser_profile_grants",
   "browser_profiles",
   "budget_reservations",
+  "usage_cap_holds",
   "calendar_attendees",
   "calendar_events",
   "calendar_proposals",
@@ -214,6 +215,8 @@ export const RESET_ERASES = [
   "context_items",
   "context_proposals",
   "context_usage",
+  // Frozen prompt sections (docs/adr/0050-stable-prompt-prefix.md): about agents and conversations it erases.
+  "prompt_snapshots",
   // Reports of messages the reset erases (docs/adr/doug-0120-report-and-block.md).
   "content_reports",
   "dashboard_widget_updates",
@@ -273,6 +276,7 @@ export const RESET_ERASES = [
   "routine_hook_calls",
   "routine_hooks",
   "routine_runs",
+  "routine_scripts",
   "routines",
   "routing_decisions",
   "run_tool_tokens",
@@ -356,6 +360,15 @@ export const RESET_ERASES = [
   "local_app_versions",
   "local_app_removed_starters",
   "local_apps",
+  // Home widgets (docs/adr/doug-0191-douggy-widgets.md): children before the widget, state and answers go too.
+  "home_widget_requests",
+  "home_widget_updates",
+  "home_widget_versions",
+  "home_widget_installs",
+  "home_widget_routines",
+  "home_widget_state_ops",
+  "home_widget_state",
+  "home_widgets",
 ] as const;
 
 /**

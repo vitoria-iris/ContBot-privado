@@ -38,6 +38,7 @@ import type { ReplyRef } from "../messages";
 import { quietNoticeSql } from "../notices";
 import { can, getMembership } from "../organizations";
 import { personWords, runReadOutsideById, UNASKED_DESTINATION, unaskedDestination } from "../outside";
+import type { PartLoads } from "../part-loads";
 import {
   personBehindCall,
   relayedRefusal,
@@ -1143,7 +1144,11 @@ export function createContextToolSource(deps: ContextDeps): ToolSource {
     },
   ];
   // A personal workspace (ADR 0159): the same memory, about one person and their life rather than a company.
-  return { name: "context", tools: async (ctx) => inWorkspaceWords(ctx.db, ctx.orgId, tools, personalWords(tools)) };
+  return {
+    name: "context",
+    loadPart: "memory",
+    tools: async (ctx) => inWorkspaceWords(ctx.db, ctx.orgId, tools, personalWords(tools)),
+  };
 }
 
 /**
@@ -1791,6 +1796,7 @@ async function withLinked(db: Database, base: SQL | undefined, hits: ContextItem
 export async function retrieveForRun(
   deps: ContextDeps,
   input: {
+    loads?: PartLoads;
     orgId: string;
     agentId: string;
     channelId: string;
@@ -1915,14 +1921,18 @@ export async function retrieveForRun(
   ]);
   let searched: ContextItem[] = [];
   if (input.text.trim()) {
-    const hits = await searchVisible(deps, {
-      orgId: input.orgId,
-      text: memoryQueryOf(input.text),
-      visibleChannelIds: allowed,
-      kinds: ["context_item"],
-      limit: 15,
-      match: "any",
-    }).catch(() => []);
+    const search = () =>
+      searchVisible(deps, {
+        orgId: input.orgId,
+        text: memoryQueryOf(input.text),
+        visibleChannelIds: allowed,
+        kinds: ["context_item"],
+        limit: 15,
+        match: "any",
+      });
+    const hits = input.loads
+      ? await input.loads.read("memory", search, [], input.loads.timeoutMs / 2)
+      : await search().catch(() => []);
     const rank = new Map(hits.map((h, i) => [h.sourceId, i]));
     searched = (
       await getContextItems(

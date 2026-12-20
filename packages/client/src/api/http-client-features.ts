@@ -12,6 +12,7 @@ import type {
 import { createCrmApi } from "../crm/api";
 import { createDashboardsApi } from "../dashboards/api";
 import { createKanbanApi } from "../kanban/api";
+import type { AgentArchiveDependencies } from "../lib/agent-archive";
 import type {
   AccessReviewDetail,
   AccessReviewItem,
@@ -113,6 +114,7 @@ import type {
   AiCockpit,
   AiCockpitBatchResult,
   AiLimit,
+  AiPrivacy,
   AppConsent,
   Approval,
   ApprovalCovers,
@@ -602,6 +604,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
           method: "PUT",
           json: input,
         }),
+      aiPrivacy: (orgId) => request<AiPrivacy>(`${org(orgId)}/ai-privacy`),
+      setAiPrivacy: (orgId, input) => request<AiPrivacy>(`${org(orgId)}/ai-privacy`, { method: "PUT", json: input }),
       instinct: (orgId) => request<InstinctMode>(`${org(orgId)}/instinct`),
       setInstinct: (orgId, input) => request<InstinctMode>(`${org(orgId)}/instinct`, { method: "PUT", json: input }),
       xReplies: (orgId) => request<XReplies>(`${org(orgId)}/x-replies`),
@@ -825,6 +829,10 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
           })
         ).mailboxes,
       archive: (orgId, agentId) => request<void>(`${org(orgId)}/agents/${enc(agentId)}`, { method: "DELETE" }),
+      archiveDependencies: (orgId, agentId) =>
+        request<AgentArchiveDependencies>(`${org(orgId)}/agents/${enc(agentId)}/archive-dependencies`),
+      archiveWith: (orgId, agentId, plan) =>
+        request<void>(`${org(orgId)}/agents/${enc(agentId)}/archive`, { json: plan }),
       unarchive: (orgId, agentId) => request<void>(`${org(orgId)}/agents/${enc(agentId)}/unarchive`, { json: {} }),
       purge: (orgId, agentId) =>
         request<void>(`${org(orgId)}/agents/${enc(agentId)}`, { method: "DELETE", query: { purge: "true" } }),
@@ -2874,6 +2882,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       stop: (orgId, id) => request<Routine>(`${org(orgId)}/routines/${enc(id)}/stop`, { json: {} }),
       takeOver: (orgId, id) => request<Routine>(`${org(orgId)}/routines/${enc(id)}/take-over`, { json: {} }),
       continueUsage: (orgId, id) => request<Routine>(`${org(orgId)}/routines/${enc(id)}/continue`, { json: {} }),
+      script: (orgId, id, change) => request<Routine>(`${org(orgId)}/routines/${enc(id)}/script`, { json: change }),
       runs: async (orgId, id) => (await request<{ runs: RoutineRun[] }>(`${org(orgId)}/routines/${enc(id)}/runs`)).runs,
       parseRule: (orgId, phrase, timezone) =>
         request<RuleInfo>(`${org(orgId)}/routines/parse-rule`, { json: { phrase, ...(timezone ? { timezone } : {}) } }),

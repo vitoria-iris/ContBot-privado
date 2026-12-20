@@ -117,3 +117,13 @@ price shown before anything runs, and brakes on what an agent spends alone.
    opens shows at once. With reduced motion it fades in.
 5. **The phone keeps light motion** (docs/adr/doug-0147): the same frame, Doug and passes, drawn as still Skia
    pictures moved by transforms on the UI thread (`useLoop`), with no frame clock or shader.
+
+## Addendum (2026-12-18): an approved picture keeps its frame
+
+1. **What an approved call made goes on the reply.** A run that resumed on an approval put only a connected app's view
+   on its next reply: a generated picture was saved, yet the reply showed it as a chip of its proof ("Imagem: All
+   three…"), with no picture, model or price. The executor now takes everything the approved call returned, as it does
+   for a call nobody was asked about.
+2. **A picture ready after its run ended** (a message read halfway closed the turn) is posted in a message of its own,
+   as a video is, instead of staying only in the Drive.
+3. **A step smaller.** The frame is up to 384 wide and 400 high on the web, 320 and 400 on the phone.

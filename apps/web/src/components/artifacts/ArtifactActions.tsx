@@ -14,7 +14,7 @@ import { goToTarget } from "@/components/NotificationOpen";
 import { useOrg } from "@/components/org-context";
 import type { MenuEntry } from "@/lib/context-menu";
 import { useToast } from "@/lib/toast";
-import { fileSaver } from "./fileSaver";
+import { fileSaver, saveSpaced } from "./fileSaver";
 import { useFileShare } from "./ShareDialog";
 
 type Target = Pick<Artifact, "id" | "title">;
@@ -114,7 +114,7 @@ export function useDeleteArtifact(onDeleted?: (ids: string[]) => void) {
 }
 
 export type DownloadFormat = "pdf" | "docx" | "csv" | "xlsx" | "pptx" | "md";
-type Downloadable = Pick<Artifact, "id" | "kind" | "title">;
+type Downloadable = Pick<Artifact, "id" | "kind" | "title"> & { version?: number };
 
 /**
  * Baixar: the original (uploads as they were sent; the rest as stored: .md,
@@ -126,6 +126,7 @@ export function useArtifactDownload() {
   const { t } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
+  const toast = useToast();
   const original = async (a: Downloadable, version?: number, content?: ArtifactContent) => {
     // A live file's version holds its document: what it downloads as is written by the server (ADR 0198).
     if (isLiveFileKind(a.kind)) {
@@ -147,6 +148,23 @@ export function useArtifactDownload() {
       api.artifacts.fileUrl(org.id, a.id, { version, format }),
       fileName(a.title, content ?? { kind: a.kind }).replace(/\.[a-z0-9]+$/i, `.${format}`),
     );
+  };
+  /**
+   * Several originals from one click (the Drive's selection), one by one and spaced apart: a browser drops downloads
+   * fired at once. One that fails doesn't hold back the rest; they are said together.
+   */
+  const saveMany = async (files: readonly Downloadable[]) => {
+    // A live file as it is now: its versions are checkpoints behind it (ADR 0196 §7).
+    const versionOf = (a: Downloadable) => (isLiveFileKind(a.kind) ? undefined : a.version);
+    let failed: unknown = null;
+    await saveSpaced(files, async (a) => {
+      try {
+        await original(a, versionOf(a));
+      } catch (err) {
+        failed = err;
+      }
+    });
+    if (failed) toast.show(errorText(t, failed), "error");
   };
   /** What a kind can be saved as ("Original" for all but tables, whose original is the CSV). */
   const formats = (kind: ArtifactKind): { key: string; format?: DownloadFormat; icon: IconName; label: string }[] => [
@@ -179,7 +197,7 @@ export function useArtifactDownload() {
       ? [{ key: "original", icon: "download" as const, label: t("artifacts.formatOriginal") }]
       : []),
   ];
-  return { save, formats };
+  return { save, saveMany, formats };
 }
 
 /**

@@ -70,11 +70,20 @@ import {
 } from "./mail/watches";
 import { getOrgSettings } from "./management";
 import { getMessage, insertMessageWithRuns, messageView, replyExcerpt } from "./messages";
-import { resolveRoutinePaused } from "./notification-producers";
+import { notifyRoutineFailed, resolveRoutinePaused } from "./notification-producers";
 import { deliverOnceExact, type OnceDelivery, type OnceRecipient } from "./once-tasks";
 import { can, getMembership, requirePermission } from "./organizations";
 import { PermanentJobError } from "./outbox";
 import { maySql } from "./permissions";
+import {
+  latestScripts,
+  proofRuns,
+  proveScript,
+  type ScriptAttempt,
+  scriptOffer,
+  scriptView,
+  unproved,
+} from "./proven-script";
 import { isRightHand } from "./right-hand";
 import { rondaGate, rondaModelOf } from "./ronda";
 import { isRondaTarget } from "./ronda-changes";
@@ -111,7 +120,13 @@ import {
 import { afterRoutineRunEnded, endRoutineRun } from "./routine-ledger";
 import { startRoutineRun } from "./routine-room";
 import { scriptKey } from "./routine-script";
-import { pauseRoutine, personCanPost, type RoutinePausedReason, retireSpentOnce } from "./routine-state";
+import {
+  pauseRoutine,
+  personCanPost,
+  ROUTINE_CATCH_UP_MS,
+  type RoutinePausedReason,
+  retireSpentOnce,
+} from "./routine-state";
 import {
   cronToRule,
   describeRule,
@@ -327,6 +342,7 @@ export type RoutineRunStatus =
   | "skipped";
 
 export interface RoutineRunView {
+  script?: ScriptAttempt;
   id: string;
   at: string;
   status: RoutineRunStatus;
@@ -367,6 +383,7 @@ export type RoutineState =
   | "needs_webhook";
 
 export interface RoutineView {
+  script?: ReturnType<typeof scriptView>;
   id: string;
   name: string;
   agentId: string;
@@ -784,6 +801,7 @@ function runView(run: RunRow, details: RunDetails, detailed: boolean): RoutineRu
     id: run.id,
     at: run.at.toISOString(),
     status,
+    ...(detailed && run.script && "version" in run.script ? { script: run.script } : {}),
     // Waiting for its computer, not for a person: the app says which.
     code: cause
       ? cause.errorCode.replace(/^run\./, "")
@@ -967,75 +985,81 @@ async function views(
     where n <= ${RECENT_RUNS}`);
   const recentRunIds = rowsOf<{ id: string }>(recentIds).map((r) => r.id);
   const recentRows = await lookup(recentRunIds, () =>
-    db.select().from(routineRuns).where(inArray(routineRuns.id, recentRunIds)).orderBy(desc(routineRuns.createdAt)),
+    db
+      .select()
+      .from(routineRuns)
+      .where(inArray(routineRuns.id, recentRunIds))
+      .orderBy(desc(routineRuns.createdAt), desc(routineRuns.id)),
   );
   const recent = new Map<string, RunRow[]>();
   for (const r of recentRows) recent.set(r.routineId, [...(recent.get(r.routineId) ?? []), r]);
   const inWeek = and(eq(routineRuns.orgId, orgId), inArray(routineRuns.routineId, ids), gte(routineRuns.at, since));
   const webhookOf = (r: RoutineRow) => (r.triggerType === "event" ? EVENT_WEBHOOK[r.event as RoutineEvent] : undefined);
   const wantedHooks = [...new Set(rows.flatMap((r) => webhookOf(r) ?? []))];
-  const [details, rights, watches, hookKeys, weekRows, usageRows, agentRows, hookRows, ahead] = await Promise.all([
-    runDetails(db, orgId, recentRows),
-    viewerRights(db, orgId, rows, viewerId),
-    watchesOf(
-      db,
-      rows.filter((r) => r.event === "email.received").map((r) => r.id),
-    ),
-    routineHookKeys(
-      db,
-      rows.filter((r) => r.event === WEBHOOK_EVENT).map((r) => r.id),
-    ),
-    db
-      .select({
-        routineId: routineRuns.routineId,
-        status: routineRuns.status,
-        runs: sql<number>`count(*)::int`,
-        started: sql<number>`count(${routineRuns.agentRunId})::int`,
-      })
-      .from(routineRuns)
-      .where(inWeek)
-      .groupBy(routineRuns.routineId, routineRuns.status),
-    // Every usage row of a week of runs: the list's heaviest read, asked again on each run event by every open app.
-    // A minute-old sum is fine for "this week".
-    (caches.routineWeekUsage as TtlCache<RoutineWeekUsage[]>).getOrLoad(
-      `${orgId}:${[...ids].sort().join(",")}`,
-      async () =>
-        db
-          .select({
-            routineId: routineRuns.routineId,
-            tokens: sql<string>`coalesce(sum(${TOKENS}), 0)`,
-            cost: sql<string>`coalesce(sum(${usageRecords.costNanoUsd}), 0)`,
-            plan: sql<boolean>`coalesce(bool_or(${usageRecords.billedTo} = 'plan'), false)`,
-            api: sql<boolean>`coalesce(bool_or(${usageRecords.billedTo} <> 'plan'), false)`,
-          })
-          .from(routineRuns)
-          .innerJoin(usageRecords, eq(usageRecords.runId, routineRuns.agentRunId))
-          .where(inWeek)
-          .groupBy(routineRuns.routineId),
-    ),
-    db
-      .select({
-        id: agents.id,
-        brain: agents.brain,
-        machineId: agents.machineId,
-      })
-      .from(agents)
-      .where(and(eq(agents.orgId, orgId), inArray(agents.id, [...new Set(rows.map((r) => r.agentId))]))),
-    lookup(wantedHooks, () =>
+  const [details, rights, watches, hookKeys, weekRows, usageRows, agentRows, hookRows, ahead, scripts] =
+    await Promise.all([
+      runDetails(db, orgId, recentRows),
+      viewerRights(db, orgId, rows, viewerId),
+      watchesOf(
+        db,
+        rows.filter((r) => r.event === "email.received").map((r) => r.id),
+      ),
+      routineHookKeys(
+        db,
+        rows.filter((r) => r.event === WEBHOOK_EVENT).map((r) => r.id),
+      ),
       db
-        .selectDistinct({ provider: webhookEndpoints.provider })
-        .from(webhookEndpoints)
-        .where(
-          and(
-            eq(webhookEndpoints.orgId, orgId),
-            isNull(webhookEndpoints.revokedAt),
-            isNotNull(webhookEndpoints.lastDeliveryAt),
-            inArray(webhookEndpoints.provider, wantedHooks),
+        .select({
+          routineId: routineRuns.routineId,
+          status: routineRuns.status,
+          runs: sql<number>`count(*)::int`,
+          started: sql<number>`count(${routineRuns.agentRunId})::int`,
+        })
+        .from(routineRuns)
+        .where(inWeek)
+        .groupBy(routineRuns.routineId, routineRuns.status),
+      // Every usage row of a week of runs: the list's heaviest read, asked again on each run event by every open app.
+      // A minute-old sum is fine for "this week".
+      (caches.routineWeekUsage as TtlCache<RoutineWeekUsage[]>).getOrLoad(
+        `${orgId}:${[...ids].sort().join(",")}`,
+        async () =>
+          db
+            .select({
+              routineId: routineRuns.routineId,
+              tokens: sql<string>`coalesce(sum(${TOKENS}), 0)`,
+              cost: sql<string>`coalesce(sum(${usageRecords.costNanoUsd}), 0)`,
+              plan: sql<boolean>`coalesce(bool_or(${usageRecords.billedTo} = 'plan'), false)`,
+              api: sql<boolean>`coalesce(bool_or(${usageRecords.billedTo} <> 'plan'), false)`,
+            })
+            .from(routineRuns)
+            .innerJoin(usageRecords, eq(usageRecords.runId, routineRuns.agentRunId))
+            .where(inWeek)
+            .groupBy(routineRuns.routineId),
+      ),
+      db
+        .select({
+          id: agents.id,
+          brain: agents.brain,
+          machineId: agents.machineId,
+        })
+        .from(agents)
+        .where(and(eq(agents.orgId, orgId), inArray(agents.id, [...new Set(rows.map((r) => r.agentId))]))),
+      lookup(wantedHooks, () =>
+        db
+          .selectDistinct({ provider: webhookEndpoints.provider })
+          .from(webhookEndpoints)
+          .where(
+            and(
+              eq(webhookEndpoints.orgId, orgId),
+              isNull(webhookEndpoints.revokedAt),
+              isNotNull(webhookEndpoints.lastDeliveryAt),
+              inArray(webhookEndpoints.provider, wantedHooks),
+            ),
           ),
-        ),
-    ),
-    routinesAhead(db, orgId, ids, viewerId, now),
-  ]);
+      ),
+      routinesAhead(db, orgId, ids, viewerId, now),
+      model ? null : latestScripts(db, orgId, ids),
+    ]);
   const hooked = new Set(hookRows.map((h) => h.provider));
   const routineAccountIds = [...new Set(rows.flatMap((r) => routineBrainOf(r.brain)?.account ?? []))];
   const routineAccountRows = await lookup(routineAccountIds, () =>
@@ -1102,6 +1126,11 @@ async function views(
   return rows.map((r): RoutineView => {
     const right = rights.get(r.id) as ViewerRights;
     const lastRuns = recent.get(r.id) ?? [];
+    const offer =
+      right.manages && lastRuns.slice(0, 2).every((x) => details.agentRuns.get(x.agentRunId ?? "")?.status === "done")
+        ? scriptOffer(r, lastRuns)
+        : null;
+    const script = scripts && right.reads ? scriptView(scripts.get(r.id), offer) : null;
     const runs = recentViews(lastRuns, details, right.reads);
     // Its runs in progress: queued or being started (held emails are left out above), or whose agent run
     // still works or waits. A run that already handed off is not at work: its report is out and the turn
@@ -1234,6 +1263,7 @@ async function views(
       health: { ...health, total: health.ok + health.silent + health.failed + health.skipped + health.missed },
       canSeeDetails: right.reads,
       canManage: right.manages,
+      ...(script ? { script } : {}),
       createdByUserId: r.createdByUserId,
       lastRun: runs[0] ?? null,
       recentRuns: runs,
@@ -1842,6 +1872,72 @@ export async function managedWebhookRoutine(db: Database, actorId: string, orgId
   const refusal = source && (await connectorRefusal(db, { orgId, createdByUserId: actorId }, source.connectionId));
   if (refusal) throw refusal;
   return routine;
+}
+
+export type RoutineScriptAction = { action: "promote"; testRunId: string } | { action: "disable"; version: number };
+
+/** A manager chooses a firing, never code. Only a matching proof can create a new version. */
+export async function setRoutineScript(
+  deps: RoutineDeps,
+  actorId: string,
+  orgId: string,
+  id: string,
+  change: RoutineScriptAction,
+) {
+  const { db } = deps;
+  const routine = await loadRoutine(db, orgId, id);
+  await requireRoutineEditor(db, actorId, orgId, routine);
+  const latest = (await latestScripts(db, orgId, [id])).get(id);
+  let proof: Awaited<ReturnType<typeof proveScript>> | undefined;
+  if (change.action === "promote") {
+    if (!deps.context || (latest && !latest.disabledAt)) throw unproved();
+    const agent = await getAgent(db, orgId, routine.agentId);
+    if (
+      !agent ||
+      agent.archivedAt ||
+      (await checkGuardrailPause(db, orgId, { agentId: agent.id, personWaiting: true }))
+    )
+      throw unproved();
+    proof = await proveScript(deps.context, routine, agent, change.testRunId).catch(() => {
+      throw unproved();
+    });
+    await requireRoutineEditor(db, actorId, orgId, routine);
+  }
+  // No lock across a model call. Recheck the observed slots and version under the routine lock.
+  await db.transaction(async (tx) => {
+    const [locked] = await tx
+      .select()
+      .from(routines)
+      .where(and(eq(routines.orgId, orgId), eq(routines.id, id), isNull(routines.deletedAt)))
+      .for("update");
+    const current = (await latestScripts(tx, orgId, [id])).get(id);
+    if (!locked || current?.id !== latest?.id || locked.agentId !== routine.agentId) throw unproved();
+    const table = schema.routineScripts;
+    let version: number;
+    if (change.action === "disable") {
+      if (!current || current.disabledAt || current.version !== change.version) throw unproved();
+      version = current.version;
+      await tx
+        .update(table)
+        .set({ disabledAt: new Date() })
+        .where(and(eq(table.orgId, orgId), eq(table.id, current.id)));
+    } else {
+      if (!proof || (current && !current.disabledAt)) throw unproved();
+      const { source } = await proofRuns(tx, locked, change.testRunId);
+      if (source.id !== proof.proof.sourceRunId) throw unproved();
+      version = (current?.version ?? 0) + 1;
+      await tx.insert(table).values({ orgId, routineId: id, version, ...proof });
+    }
+    await recordAudit(tx, {
+      orgId,
+      ...actingFor(actorId),
+      action: change.action === "promote" ? "routine.script_promoted" : "routine.script_disabled",
+      target: { type: "routine", id },
+      details: { version, ...(proof ? { testRunId: proof.proof.testRunId } : {}) },
+    });
+  });
+  await publishListChanged(deps.pubsub, orgId, "routines");
+  return getRoutineView(db, actorId, orgId, id, deps.hooks);
 }
 
 export interface RoutinePatch {
@@ -2554,15 +2650,43 @@ const fireSpread = sql`case
  */
 const firesAt = sql`${routines.nextRunAt} + ((hashtext(${routines.id}::text) & 2147483647) % ${fireSpread}) * interval '1 second'`;
 
+/** The latest slot of a scheduled routine still worth running at `now` (`ROUTINE_CATCH_UP_MS`), if it has one. */
+function latestSlotInTime(r: RoutineRow, now: Date): Date | null {
+  if (r.triggerType !== "schedule") return null;
+  let latest: Date | null = null;
+  let at = nextRoutineTime(r, new Date(now.getTime() - ROUTINE_CATCH_UP_MS));
+  while (at && at <= now) {
+    latest = at;
+    at = nextRoutineTime(r, at);
+  }
+  return latest;
+}
+
+const tooLate = (slot: Date, now: Date) => now.getTime() - slot.getTime() > ROUTINE_CATCH_UP_MS;
+
+/** A one-off that missed its time never runs: the person who scheduled it hears so, and what was approved for it ends. */
+async function onceMissed(deps: RoutineDeps, run: Pick<RunRow, "id" | "orgId" | "routineId">) {
+  await cancelRoutineAhead(deps, run.orgId, run.routineId, null).catch(() => {});
+  await notifyRoutineFailed(deps, {
+    orgId: run.orgId,
+    routineId: run.routineId,
+    streakKey: run.id,
+    reason: "stale",
+  }).catch(() => {});
+}
+
 /**
  * Worker tick: fires every scheduled routine whose slot has come (`firesAt`). Each
  * routine is taken with `FOR UPDATE SKIP LOCKED` and a transaction-level
  * advisory lock, and `(routine_id, at)` is unique, so two replicas never
  * fire the same slot. The next slot is computed from now: a routine that
  * missed several slots while the server was down runs once, not in a burst.
+ * A slot more than 12 hours old doesn't run: it is recorded `missed` (`stale`), as one that waited that long for its
+ * computer (`missStaleRoutineRun`, ADR 0053 §6.4), and the routine's latest slot inside those 12 hours runs instead.
  */
 export async function fireDueRoutines(deps: RoutineDeps, now = new Date()) {
-  return deps.db.transaction(async (tx) => {
+  const missed: { run: RunRow; once: boolean }[] = [];
+  const count = await deps.db.transaction(async (tx) => {
     const due = await tx
       .select()
       .from(routines)
@@ -2587,9 +2711,29 @@ export async function fireDueRoutines(deps: RoutineDeps, now = new Date()) {
       const slot = r.nextRunAt as Date;
       const next = r.triggerType === "schedule" ? nextRoutineTime(r, now) : null;
       await tx.update(routines).set({ nextRunAt: next, updatedAt: now }).where(eq(routines.id, r.id));
+      const late = tooLate(slot, now);
+      const at = late ? latestSlotInTime(r, now) : slot;
+      if (late) {
+        const [gone] = await tx
+          .insert(routineRuns)
+          .values({
+            orgId: r.orgId,
+            routineId: r.id,
+            at: slot,
+            trigger: "schedule",
+            status: "missed",
+            code: "stale",
+            finishedAt: now,
+          })
+          .onConflictDoNothing()
+          .returning();
+        // With a newer slot about to run, nothing follows the old one's end.
+        if (gone && !at) missed.push({ run: gone, once: r.triggerType === "once" });
+      }
+      if (!at) continue;
       const [run] = await tx
         .insert(routineRuns)
-        .values({ orgId: r.orgId, routineId: r.id, at: slot, trigger: "schedule" })
+        .values({ orgId: r.orgId, routineId: r.id, at, trigger: "schedule" })
         .onConflictDoNothing()
         .returning();
       if (!run) continue;
@@ -2598,6 +2742,18 @@ export async function fireDueRoutines(deps: RoutineDeps, now = new Date()) {
     }
     return fired;
   });
+  for (const { run, once } of missed) {
+    await afterRoutineRunEnded(deps, {
+      orgId: run.orgId,
+      routineId: run.routineId,
+      routineRunId: run.id,
+      status: "missed",
+      code: "stale",
+      event: null,
+    });
+    if (once) await onceMissed(deps, run);
+  }
+  return count;
 }
 
 /**
@@ -2706,6 +2862,13 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   if (!routine || routine.deletedAt) return skip("deleted");
   // A widget's change request is a person's ask too: it runs while a person keeps that routine paused (ADR 0135 §6).
   if (!routine.active && run.trigger !== "manual" && !isWidgetChangeRun(run)) return skip("paused");
+  // Its job waited out the outage instead of its slot: as late as a slot found late (`fireDueRoutines`).
+  if (run.trigger === "schedule" && tooLate(run.at, new Date())) {
+    const ref = { orgId: run.orgId, routineId: run.routineId, routineRunId: run.id };
+    await endRoutineRun(deps, ref, { status: "missed", code: "stale" });
+    if (routine.triggerType === "once") await onceMissed(deps, run);
+    return;
+  }
   // Its workspace is on hold or suspended, or its agent held: the slot passes, the routine keeps its
   // schedule (`standing.ts`).
   const refusal = await standingRefusal(db, run.orgId, routine.agentId);

@@ -112,7 +112,7 @@ const REPORT_PROPERTY = {
       maxLength: REPORT_LINE,
       description: "What you need and can't reach (an access, a file), in one sentence.",
     },
-    nothing_new: { type: "boolean", description: "Nothing changed since the last report." },
+    nothing_new: { type: "boolean", description: "Nothing changed since the last report: notifies nobody." },
     headline: {
       type: "string",
       maxLength: REPORT_LINE,
@@ -1263,7 +1263,7 @@ function alertsNote(alerts: RoutineAlert[] | undefined, filed: { raised: number;
 }
 
 /**
- * A run that handed off only alerts (doug-0165): reported, with them as its summary, and nothing posted. Null when
+ * A run that handed off only alerts (doug-0165), or a wake with nothing new: reported, with them as its summary, and nothing posted. Null when
  * the run was no longer open.
  */
 async function reportRoutineRunQuietly(tx: Executor, brief: RoutineBrief, orgId: string, summary: string) {
@@ -1352,7 +1352,8 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
           isError: true,
         };
       }
-      const held = await holdUntried(deps, ctx, text || alertsDetail(alerts));
+      // The script may only repeat a message already delivered and proved with these exact observations.
+      const held = ctx.routineReportVersion ? null : await holdUntried(deps, ctx, text || alertsDetail(alerts));
       if (held) return { content: held, data: { held: true } };
       // Searched outside the transaction below: the provider may take seconds, and the run's row stays locked there.
       let gif: GifMedia | null = null;
@@ -1373,6 +1374,23 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
         if (run.status !== "running") return { refused: `Nothing was delivered: ${BLOCKED.stopped}. Finish now.` };
         const brief = await routineBriefOfRun(tx, run);
         if (!brief) return { refused: `Nothing was delivered: ${BLOCKED.handoff_blocked}. Finish now.` };
+        if (ctx.routineReportVersion) {
+          const s = schema.routineScripts;
+          const [active] = await tx
+            .select({ id: s.id })
+            .from(s)
+            .where(
+              and(
+                eq(s.orgId, run.orgId),
+                eq(s.routineId, brief.routineId),
+                eq(s.version, ctx.routineReportVersion),
+                isNull(s.disabledAt),
+                sql`${s.program}->>'message' = ${text}`,
+              ),
+            )
+            .for("share");
+          if (!active) return { refused: "The routine script is no longer active." };
+        }
         const [already] = await tx
           .select({ id: routineRuns.id })
           .from(routineRuns)
@@ -1397,6 +1415,12 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
           return { quiet: true as const, routineId: brief.routineId };
         }
         const report = routineReportParts(input.report);
+        // A routine that speaks only with news, waking the agent to say there is none: kept as the run's record.
+        if (input.wake_me === true && report?.nothingNew && brief.report !== "always" && brief.trigger !== "manual") {
+          const settled = await reportRoutineRunQuietly(tx, brief, run.orgId, text);
+          if (!settled) return { refused: `Nothing was delivered: ${BLOCKED.stopped}. Finish now.` };
+          return { quiet: true as const, routineId: brief.routineId, routineRunId: brief.routineRunId };
+        }
         const delivered = await deliverRoutineReport(tx, {
           run,
           brief,

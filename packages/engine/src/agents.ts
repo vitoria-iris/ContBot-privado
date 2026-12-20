@@ -23,6 +23,7 @@ import {
 } from "@dougbot/providers";
 import { geminiVoiceFor, houseVoiceFor, isLiveVoice, LIVE_VOICES, liveVoiceFor } from "@dougbot/providers/live-voice";
 import { isIdHandle } from "@dougbot/ui/names";
+import type { AgentArchivePlan } from "./agent-archive";
 import { cleanNeverAskReason, requireNeverAskReason } from "./ai-governance/never-ask";
 import { type AgentAppearance, type AppearanceInput, mascotFor, setAgentAppearance } from "./appearance";
 import { dropAgentRules } from "./approval-rules";
@@ -989,7 +990,28 @@ export async function archiveAgent(
   pubsub?: PubSub,
   /** The caller already checked who may (the right hand's Desfazer, ADR 0139: the person it created it for). */
   checked = false,
+  /**
+   * A person archiving it from the app (docs/adr/doug-0209-archive-agent-dependencies.md): its routines, tasks,
+   * channels and open approvals each need a decision, carried out in the archive's own transaction.
+   */
+  review?: { plan?: AgentArchivePlan },
 ) {
+  if (review) {
+    return db.transaction(async (tx) => {
+      const { membership } = await requireAgentManager(tx, actorId, orgId, agentId);
+      await refuseRightHand(tx, orgId, agentId, "archived");
+      const [row] = await tx
+        .select({ id: agents.id })
+        .from(agents)
+        .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)))
+        .for("update");
+      if (!row) throw new NotFoundError("Agent not found");
+      // Loaded here: the archive's dependencies load routines, issues and channels, which load agents.
+      const { resolveAgentDependencies } = await import("./agent-archive");
+      await resolveAgentDependencies(tx, actorId, orgId, agentId, membership, pubsub, review.plan);
+      await archiveAgent(tx, actorId, orgId, agentId, pubsub, true);
+    });
+  }
   if (!checked) await requireAgentManager(db, actorId, orgId, agentId);
   await refuseRightHand(db, orgId, agentId, "archived");
   const [gone] = await db

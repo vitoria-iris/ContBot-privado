@@ -36,6 +36,8 @@ export interface MailSummary {
   id: string;
   threadId?: string;
   folder?: string;
+  /** Every folder the message is in, where one message can be in several (Gmail labels); absent = just `folder`. */
+  folders?: string[];
   from: MailAddress | null;
   to: MailAddress[];
   cc: MailAddress[];
@@ -122,6 +124,11 @@ export interface OutgoingMail {
   forwardOf?: string;
   /** Files that go with a new message, a reply or a draft (a forward carries its original's). */
   attachments?: OutgoingAttachment[];
+  /**
+   * The same message asked again (a retry after a timeout) carries the same key, so a sender that takes one (an agent's
+   * own mailbox: MillionSend, DougBot's mail relay) sends it once. Absent: a fresh key each time.
+   */
+  idempotencyKey?: string;
 }
 
 export interface MailProvider {
@@ -312,6 +319,8 @@ export interface ComposioClient {
     connectedAccountId: string;
     userId: string;
     query: string | null;
+    /** The watched folder's id (`INBOX`, a Gmail label id, `ALL`); Outlook's trigger ignores it. */
+    folder: string;
   }): Promise<{ triggerId: string }>;
   deleteTrigger(triggerId: string): Promise<void>;
   /**

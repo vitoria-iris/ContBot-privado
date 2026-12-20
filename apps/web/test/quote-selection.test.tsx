@@ -202,6 +202,68 @@ describe("the menu", () => {
   });
 });
 
+describe("the menu when a selection is let go", () => {
+  /** A mouse press in the row, the words selected while it is down, then let go. */
+  const drag = async (row: HTMLElement, words: string | null) => {
+    await act(async () => fireEvent.pointerDown(row, { button: 0, pointerType: "mouse" }));
+    const at = words ? select(row, words) : row;
+    await act(async () => fireEvent.pointerUp(at, { button: 0, pointerType: "mouse", clientX: 40, clientY: 60 }));
+    await settle(2);
+    await frame();
+  };
+  const menu = () => screen().queryByRole("menu", { name: "Ações" });
+
+  test("opens by itself with the selection's entries, and Citar trecho quotes from it", async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seeded()) });
+    await settle(8);
+    await drag(rowIn(document, "m-1"), "devolvendo 401");
+    const open = menu();
+    if (!open) throw new Error("no menu");
+    expect(names(open)).toEqual(["Copiar", "Responder", "Citar trecho", "Copiar link da mensagem", "Salvar na wiki"]);
+    await act(async () => fireEvent.click(within(open).getByRole("menuitem", { name: "Citar trecho" })));
+    await settle(4);
+    await frame();
+    expect(card().textContent).toContain("devolvendo 401");
+  });
+
+  test("a press that leaves the selection as it was, or selects nothing, opens nothing", async () => {
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seeded()) });
+    await settle(8);
+    const row = rowIn(document, "m-1");
+    await drag(row, null);
+    expect(menu()).toBeNull();
+    select(row, "devolvendo 401");
+    await drag(row, null);
+    expect(menu()).toBeNull();
+  });
+
+  test("never by touch, and never the system's menu", async () => {
+    const drawn: unknown[] = [];
+    const w = window as unknown as Record<string, unknown>;
+    w.__agentesDesktop = { version: "0.6.0" };
+    w.__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, args: unknown) => {
+        if (cmd === "context_menu") drawn.push(args);
+        return cmd === "this_mac" ? { orgs: [] } : {};
+      },
+    };
+    setMenuLook("system");
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seeded()) });
+    await settle(8);
+    const row = rowIn(document, "m-1");
+    await act(async () => fireEvent.pointerDown(row, { button: 0, pointerType: "touch" }));
+    const at = select(row, "devolvendo 401");
+    await act(async () => fireEvent.pointerUp(at, { button: 0, pointerType: "touch" }));
+    await settle(2);
+    await frame();
+    expect(menu()).toBeNull();
+    window.getSelection()?.removeAllRanges();
+    await drag(row, "devolvendo 401");
+    expect(menu()).not.toBeNull();
+    expect(drawn).toEqual([]);
+  });
+});
+
 describe("quoting", () => {
   test("in a channel: it waits in the channel's box, no thread opens, and it goes with the next message", async () => {
     const state = seeded();

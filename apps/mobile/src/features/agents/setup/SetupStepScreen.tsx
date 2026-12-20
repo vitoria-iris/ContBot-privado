@@ -20,6 +20,7 @@ import {
   asksAt,
   type Level,
   type LevelState,
+  leavesGmailOut,
   levelOf,
   nextLevel,
   resourcesOf,
@@ -358,6 +359,7 @@ function AppsStep({ agent }: { agent: Agent }) {
         </GroupedList>
       ) : null}
       {ordered.length > 0 ? <GroupedFooter>{t("mobile.settings.access.how")}</GroupedFooter> : null}
+      {ordered.some(leavesGmailOut) ? <GroupedFooter>{t("connectors.googleGmailAccess.hint")}</GroupedFooter> : null}
       <GroupedList>
         <GroupedRow
           icon="plus"

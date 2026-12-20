@@ -327,3 +327,20 @@ From a QA report (issue #414) of a person's reminders made from the chat (`sched
    person confirms them on one approval card and nothing is cancelled before. A second single cancel in the same run
    is refused and points to `ids` (`remindersCancelledBy`, from the `routine.cancelled` audit rows that now carry the
    run). An agent whose approvals are set to never ask (ADR 0173) asks for nothing, as for every other call.
+
+## Addendum 2026-12-18: a slot found late, and a run with nothing to say
+
+1. **One catch-up window (§6.4).** Only a run waiting for its computer was `missed` after 12 hours. A slot the server
+   itself slept through fired whenever it came back, so a "resumo das 8h" could go out days later. A scheduled slot more
+   than 12 hours old (`ROUTINE_CATCH_UP_MS`) is now recorded `missed` (`stale`) and doesn't run, whether the tick finds
+   it (`fireDueRoutines`) or its job waited out the outage (`fireClaimedRun`). The routine's latest slot inside those 12
+   hours, if it has one, runs instead, so a daily routine on a server down for three days still runs today's. A one-off
+   has no other slot: it ends, and its creator is told it missed its time.
+2. **Nothing new rings nobody (§7).** A report with `nothing_new` is posted, and so is what the agent tells people from
+   it, but neither notifies anyone except a person it mentions. With `wake_me`, a routine that reports only news keeps
+   it as the run's record and wakes no run. A text delivered for a run that never called `hand_off` (`auto_report`) has
+   no such mark, so it notifies as before; the routine's brief asks the agent to hand off with the mark instead.
+3. **Other endings with nothing to say.** What reports on an agent's own run (`SELF_REPORT_NOTICES`) and was left unread
+   starts no run (`handOn`). Background work whose run passed closes without a "Concluído" line (`endWork`). Help in the
+   browser that nobody gave, or any wait of a run a person stopped, is written for the agent and starts no run once that
+   run is over (`resumeRunWithResult`).

@@ -7,6 +7,7 @@ import {
   matchingDefaultKnowledge,
   standingWordsOf,
 } from "../default-knowledge";
+import { PartLoads } from "../part-loads";
 import { type AgentCliSession, bindingOfSession, countTurn } from "./bindings";
 import { DELIVERY_RULE, essentialMemory, jobSkills, leanSystem } from "./lean";
 import { queueReviewIfDue } from "./review";
@@ -153,6 +154,7 @@ export async function cliSessionTurn<T extends TurnText>(
   db: Executor,
   on: boolean,
   turn: T,
+  loads = new PartLoads(),
 ): Promise<CliSessionTurn<T>> {
   const none: CliSessionTurn<T> = { turn, bound: false, ended: async () => {}, failed: async () => {} };
   const session = turn.session;
@@ -161,8 +163,12 @@ export async function cliSessionTurn<T extends TurnText>(
   if (!binding) return none;
   // Lean (§12): the agent's instructions and essential memory first, the product's mechanics as room allows.
   const [memory, dbSkills] = await Promise.all([
-    essentialMemory(db, { orgId: turn.orgId, agentId: turn.agentId, channelId: turn.channelId }),
-    jobSkills(db, turn.orgId, turn.agentId),
+    loads.read(
+      "memory",
+      () => essentialMemory(db, { orgId: turn.orgId, agentId: turn.agentId, channelId: turn.channelId }),
+      null,
+    ),
+    loads.read("skills", () => jobSkills(db, turn.orgId, turn.agentId), []),
   ]);
   const lean = leanSystem([turn.system, memory, DELIVERY_RULE].filter(Boolean).join("\n\n"));
   const plan = planTurnContext(binding.delivered, lean.text, session.resume);
@@ -182,9 +188,7 @@ export async function cliSessionTurn<T extends TurnText>(
   const canLoadSkill = turn.tools?.some((t) => t.name === "load_skill") === true;
   const dbSlugs = new Set(dbSkills.map((s) => s.slug.toLowerCase()));
   const standing = standingWordsOf(turn.system);
-  const skills = canLoadSkill
-    ? [...dbSkills, ...defaultKnowledgeCliSkills(dbSlugs, [standing, turn.trigger].filter(Boolean).join("\n"))]
-    : dbSkills;
+  const skills = canLoadSkill ? [...dbSkills, ...defaultKnowledgeCliSkills(dbSlugs, standing)] : dbSkills;
   const matchedKnowledge = canLoadSkill
     ? matchingDefaultKnowledge([turn.trigger, head].filter(Boolean).join("\n"), standing).filter(
         (k) => !dbSlugs.has(k.slug),

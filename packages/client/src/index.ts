@@ -60,6 +60,19 @@ export * from "./wallet/logic";
 export * from "./wallet/queries";
 export * from "./wallet/types";
 export * from "./whatsapp/hooks";
+export {
+  applyLocalChatPreviews,
+  dismissLocalWhatsAppSend,
+  enqueueWhatsAppChatSend,
+  invalidateWhatsAppChatSend,
+  isLocalWhatsAppMessage,
+  isWhatsAppChatsListQueryKey,
+  markWhatsAppFetchStart,
+  mergeWhatsAppMessagesData,
+  reconcileWhatsAppPage0,
+  retryLocalWhatsAppSend,
+  whatsappMessageKey,
+} from "./whatsapp/send-store";
 export * from "./whatsapp/types";
 export * from "./workspace-folders";
 

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { KeyWrapper } from "@dougbot/adapters";
 import { and, type Database, type Executor, eq, gte, ne, schema, sql } from "@dougbot/db";
+import { type AiPrivacySource, aiPrivacySource, type OpenRouterRegion, regionOfRoute } from "./ai-privacy";
 import { type AuditEntry, auditEveryOrg } from "./audit";
 import { openSecret, type SealedSecret, sealSecret } from "./crypto";
 import { ConflictError, ValidationError } from "./errors";
@@ -47,6 +48,11 @@ export const openRouterJevModel = (model: string) =>
   model === "jev-latest" || model === "jev-preview" ? "~typesafe/jev-latest" : `typesafe/${model}`;
 
 const OPENROUTER_URL = "https://openrouter.ai";
+/** OpenRouter's in-region addresses (docs/adr/doug-0198-ai-route-privacy.md), for Jev's calls too. */
+const OPENROUTER_REGION_URLS: Record<OpenRouterRegion, string> = {
+  eu: "https://eu.openrouter.ai",
+  us: "https://us.openrouter.ai",
+};
 /** OpenRouter's attribution: the product, never a self-hosted server's own address (as for its models, ADR 0087 §5). */
 const OPENROUTER_HEADERS = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
 
@@ -130,6 +136,11 @@ export interface JevWay {
 export interface JevOrgSource {
   /** Whether a call now would likely go: read from memory, never waits (a stale answer is asked again behind it). */
   usable(): boolean;
+  /**
+   * Whether the workspace lets Jev read it at all (docs/adr/doug-0198-ai-route-privacy.md): its decision model switch
+   * on, and a route Jev's key can follow. Absent: always.
+   */
+  allowed?(): Promise<boolean>;
   /** The way a call goes now; null when none (no key, the wallet empty, off or unserved, or skipped for now). */
   way(): Promise<JevWay | null>;
 }
@@ -232,6 +243,11 @@ export interface JevCall {
   baseURL?: string;
   /** Where a relay key calls (`JevKey.relayUrl`). */
   relayUrl?: string | null;
+  /**
+   * The workspace's OpenRouter region (docs/adr/doug-0198-ai-route-privacy.md): an OpenRouter key calls the regional
+   * address, and any other key isn't called at all.
+   */
+  region?: OpenRouterRegion;
 }
 
 /**
@@ -243,8 +259,10 @@ async function systemOne(apiKey: string, call: JevCall) {
   const via = jevViaOf(apiKey);
   const openRouter = via === "openrouter";
   if (via === "relay" && !call.relayUrl) return { state: "invalid" as const, status: 0, body: null };
+  // A routed workspace's call goes only to OpenRouter's regional address: never through TypeSafe or a relay.
+  if (call.region && !openRouter) return { state: null, status: 0, body: null };
   const url = openRouter
-    ? `${OPENROUTER_URL}/api/alpha/decisions`
+    ? `${call.region ? OPENROUTER_REGION_URLS[call.region] : OPENROUTER_URL}/api/alpha/decisions`
     : via === "relay"
       ? `${call.relayUrl}/api/jev-relay/v1/systemone`
       : `${(call.baseURL ?? "https://api.typesafe.ai").replace(/\/$/, "")}/v1/systemone`;
@@ -358,9 +376,15 @@ export function createJevKey(deps: {
   wallet?: DougWallet | null;
   /** A `direct` server: whether the workspace used up its platform AI this month (`platformCapReached`). */
   platformCap?: (orgId: string) => Promise<boolean>;
+  /**
+   * Each workspace's route and decision model switch (docs/adr/doug-0198-ai-route-privacy.md); by default read from
+   * `organization_settings`.
+   */
+  privacy?: AiPrivacySource;
   now?: () => number;
 }): JevKey {
   const now = deps.now ?? Date.now;
+  const privacy = deps.privacy ?? aiPrivacySource(deps.db);
   const env = deps.envKey?.trim() || null;
   // An env key that can't be sent reads as not accepted, and nothing calls with it.
   const envKey = env && KEY_SHAPE.test(env) ? env : null;
@@ -518,9 +542,15 @@ export function createJevKey(deps: {
   const directWallet = wallet?.mode === "direct" ? wallet : null;
 
   /** The installation's key or week: as before the wallet, `billedTo` the platform unless `wallet` says otherwise. */
-  const keyWay = (apiKey: string, orgId: string, billedTo: JevWay["billedTo"]): JevWay => ({
+  const keyWay = (
+    apiKey: string,
+    orgId: string,
+    billedTo: JevWay["billedTo"],
+    region: OpenRouterRegion | undefined,
+  ): JevWay => ({
     billedTo,
-    call: (call) => callJev({ key: async () => apiKey, report, usable: () => true, relayUrl }, call),
+    call: (call) =>
+      callJev({ key: async () => apiKey, report, usable: () => true, relayUrl }, region ? { ...call, region } : call),
     async paid(costNanoUsd) {
       if (billedTo !== "wallet" || !directWallet?.charges) return;
       await directWallet.charges
@@ -573,8 +603,27 @@ export function createJevKey(deps: {
     };
   };
 
+  /**
+   * Whether the workspace's privacy lets a call go with this key (docs/adr/doug-0198-ai-route-privacy.md): its decision
+   * model switch on, and with a route only an OpenRouter key, which calls the regional address. The wallet relay and
+   * TypeSafe can't promise a region.
+   */
+  const privacyAllows = (p: { route: Parameters<typeof regionOfRoute>[0]; decisionModelReads: boolean }) => {
+    if (!p.decisionModelReads) return false;
+    if (!regionOfRoute(p.route)) return true;
+    const own = current();
+    return own !== null && jevViaOf(own) === "openrouter";
+  };
+
   const forOrg = (orgId: string): JevOrgSource => ({
+    async allowed() {
+      await refresh();
+      return privacyAllows(await privacy.of(orgId));
+    },
     usable() {
+      const known = privacy.known(orgId);
+      if (!known) privacy.of(orgId).catch(() => {});
+      else if (!privacyAllows(known)) return false;
       if (current() !== null) return now() >= skipUntil;
       if (!wallet || walletSkipped(orgId)) return false;
       const memo = memoOf(orgId);
@@ -583,14 +632,19 @@ export function createJevKey(deps: {
     },
     async way() {
       await refresh();
+      // The workspace's privacy first: nothing of it reaches Jev unless it lets it (docs/adr/doug-0198-ai-route-privacy.md).
+      const settings = await privacy.of(orgId);
+      if (!privacyAllows(settings)) return null;
+      const region = regionOfRoute(settings.route);
       const own = current();
       if (own) {
         if (now() < skipUntil) return null;
         // A `direct` server past the workspace's platform cap: the wallet pays its Jev instead of turning it off.
         if (directWallet && deps.platformCap && (await deps.platformCap(orgId).catch(() => false))) {
-          if (!walletSkipped(orgId) && (await walletReady(orgId)) === "ready") return keyWay(own, orgId, "wallet");
+          if (!walletSkipped(orgId) && (await walletReady(orgId)) === "ready")
+            return keyWay(own, orgId, "wallet", region);
         }
-        return keyWay(own, orgId, "platform");
+        return keyWay(own, orgId, "platform", region);
       }
       if (!wallet || walletSkipped(orgId) || (await walletReady(orgId)) !== "ready") return null;
       return wallet.mode === "relay" ? relayWay(orgId) : null;
