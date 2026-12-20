@@ -11593,8 +11593,55 @@
       "button": "Archivieren",
       "help": "Verschwindet aus der Agentenliste und den Kanälen, und Routinen stoppen. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
       "title": "{{name}} archivieren?",
-      "text": "{{name}} verschwindet aus der Agentenliste und den Kanälen, und Routinen stoppen. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
-      "done": "{{name}} wurde archiviert."
+      "text": "{{name}} verlässt die Agentenliste. Unterhaltungen, Gedächtnis und Verlauf bleiben erhalten.",
+      "done": "{{name}} wurde archiviert.",
+      "deps": {
+        "loading": "Prüfe, was {{name}} hinterlässt…",
+        "failed": "Konnte nicht prüfen, was {{name}} hinterlässt. Nichts wurde archiviert.",
+        "retry": "Erneut versuchen",
+        "none": "Nichts bleibt ohne Verantwortliche: keine Routinen, offenen Aufgaben, geleiteten Kanäle oder offenen Freigaben.",
+        "intro": "Wähle vor dem Archivieren, wer jeden Teil übernimmt.",
+        "choose": "Wähle, wer es übernimmt, oder lass es ohne Verantwortliche.",
+        "missing": "Noch zu entscheiden: {{groups}}.",
+        "more_one": "+{{count}} weitere",
+        "more_other": "+{{count}} weitere",
+        "untitled": "Ohne Titel",
+        "agents": "Agenten",
+        "people": "Personen",
+        "cancelApprovals": "Offene Freigaben abbrechen",
+        "groups": {
+          "routines": "Routinen",
+          "tasks": "Aufgaben",
+          "channels": "Kanäle",
+          "approvals": "Freigaben"
+        },
+        "count": {
+          "routines_one": "Routinen · {{count}}",
+          "routines_other": "Routinen · {{count}}",
+          "tasks_one": "Offene Aufgaben · {{count}}",
+          "tasks_other": "Offene Aufgaben · {{count}}",
+          "channels_one": "Geleitete Kanäle · {{count}}",
+          "channels_other": "Geleitete Kanäle · {{count}}",
+          "approvals_one": "Offene Freigaben · {{count}}",
+          "approvals_other": "Offene Freigaben · {{count}}"
+        },
+        "who": {
+          "routines": "Wer übernimmt die Routinen?",
+          "tasks": "Wer übernimmt die Aufgaben?",
+          "channels": "Wer übernimmt die Kanäle?",
+          "approvals": "Was passiert mit den Freigaben?"
+        },
+        "leave": {
+          "routines": "Pausieren, ohne Verantwortliche",
+          "tasks": "Ohne Verantwortliche lassen",
+          "channels": "Ohne leitenden Agenten lassen"
+        },
+        "role": {
+          "lead": "leitet",
+          "browser": "Browser",
+          "both": "leitet und Browser"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} löschen",
@@ -19875,6 +19922,9 @@
     "agent": {
       "ownerOrAdmin": "Nur der Inhaber des Agenten oder ein Admin kann das tun.",
       "detailsHidden": "Nur wer mit {{agentName}} spricht, sieht, wie es funktioniert.",
+      "dependenciesRequired": "Wähle vor dem Archivieren, wer die Arbeit des Agenten übernimmt.",
+      "dependenciesChanged": "Die Arbeit des Agenten hat sich geändert. Prüfe sie vor dem Archivieren erneut.",
+      "invalidReplacement": "Wähle einen anderen aktiven Agenten.",
       "brainNotAllowed": "Nur ein Admin oder der Inhaber des Agenten wählt seine KI.",
       "undoForbidden": "Nur die Person, für die der Agent gearbeitet hat, sein Inhaber oder ein Admin kann das rückgängig machen.",
       "undoSkillsAdmins": "Nur wer den Agenten bearbeiten darf, kann eine Änderung an seinen Skills rückgängig machen oder wiederholen."

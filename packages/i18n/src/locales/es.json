@@ -12004,8 +12004,60 @@
       "button": "Archivar",
       "help": "Sale de la lista de agentes y de los grupos, y las rutinas se detienen. Se conservan las conversaciones, la memoria y el historial.",
       "title": "¿Archivar a {{name}}?",
-      "text": "{{name}} sale de la lista de agentes y de los grupos, y las rutinas se detienen. Se conservan las conversaciones, la memoria y el historial.",
-      "done": "{{name}} fue archivado."
+      "text": "{{name}} sale de la lista de agentes. Se conservan las conversaciones, la memoria y el historial.",
+      "done": "{{name}} fue archivado.",
+      "deps": {
+        "loading": "Viendo lo que deja {{name}}…",
+        "failed": "No se pudo ver lo que deja {{name}}. No se archivó nada.",
+        "retry": "Intentar de nuevo",
+        "none": "Nada queda sin dueño: sin rutinas, tareas abiertas, grupos que lidera ni aprobaciones abiertas.",
+        "intro": "Elige quién asume cada parte antes de archivar.",
+        "choose": "Elige quién lo asume o déjalo sin dueño.",
+        "missing": "Falta decidir: {{groups}}.",
+        "more_one": "+{{count}} más",
+        "more_many": "+{{count}} más",
+        "more_other": "+{{count}} más",
+        "untitled": "Sin título",
+        "agents": "Agentes",
+        "people": "Personas",
+        "cancelApprovals": "Cancelar las aprobaciones abiertas",
+        "groups": {
+          "routines": "rutinas",
+          "tasks": "tareas",
+          "channels": "grupos",
+          "approvals": "aprobaciones"
+        },
+        "count": {
+          "routines_one": "Rutinas · {{count}}",
+          "routines_many": "Rutinas · {{count}}",
+          "routines_other": "Rutinas · {{count}}",
+          "tasks_one": "Tareas abiertas · {{count}}",
+          "tasks_many": "Tareas abiertas · {{count}}",
+          "tasks_other": "Tareas abiertas · {{count}}",
+          "channels_one": "Grupos que lidera · {{count}}",
+          "channels_many": "Grupos que lidera · {{count}}",
+          "channels_other": "Grupos que lidera · {{count}}",
+          "approvals_one": "Aprobaciones abiertas · {{count}}",
+          "approvals_many": "Aprobaciones abiertas · {{count}}",
+          "approvals_other": "Aprobaciones abiertas · {{count}}"
+        },
+        "who": {
+          "routines": "¿Quién asume las rutinas?",
+          "tasks": "¿Quién asume las tareas?",
+          "channels": "¿Quién asume los grupos?",
+          "approvals": "¿Qué hacer con las aprobaciones?"
+        },
+        "leave": {
+          "routines": "Pausar, sin dueño",
+          "tasks": "Dejar sin dueño",
+          "channels": "Dejar sin agente al mando"
+        },
+        "role": {
+          "lead": "lidera",
+          "browser": "navegador",
+          "both": "lidera y navegador"
+        }
+      }
     },
     "delete": {
       "action": "Eliminar a {{name}}",
@@ -20441,6 +20493,9 @@
     "agent": {
       "ownerOrAdmin": "Solo el dueño del agente o un admin puede hacer esto.",
       "detailsHidden": "Solo quien habla con {{agentName}} ve cómo funciona.",
+      "dependenciesRequired": "Elige quién asume el trabajo del agente antes de archivar.",
+      "dependenciesChanged": "El trabajo del agente cambió. Revísalo de nuevo antes de archivar.",
+      "invalidReplacement": "Elige otro agente activo.",
       "brainNotAllowed": "Solo un administrador o el dueño del agente elige su IA.",
       "undoForbidden": "Solo la persona para quien trabajó el agente, su dueño o un admin puede deshacer esto.",
       "undoSkillsAdmins": "Solo quien puede editar el agente puede deshacer o rehacer un cambio en sus habilidades."

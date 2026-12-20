@@ -57,7 +57,7 @@ import {
   TabPanel,
   Tabs,
 } from "@dougbot/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -66,6 +66,7 @@ import { useApi } from "@/api/context";
 import { resourceName, useConnectedById, useSetLevels } from "@/components/AccessLevels";
 import { audienceValid } from "@/components/AgentAudience";
 import { DEFAULT_KEY, keyOptions, NO_OWNER, usd } from "@/components/AgentFields";
+import { ArchiveAgentDialog } from "@/components/ArchiveAgentDialog";
 import { DeleteAgentDialog } from "@/components/DeleteAgentDialog";
 import { LoadingPage } from "@/components/Loading";
 import { useMarketplaceWords } from "@/components/marketplace/words";
@@ -817,26 +818,23 @@ function AgentProfile({
     dirtyRef.current = false;
     void navigate({ to: "/org/$orgId", params: { orgId: org.id } });
   };
-  const archive = useMutation({
-    mutationFn: () => api.agents.archive(org.id, agent.id),
-    onSuccess: () => {
-      setArchiving(false);
-      // Desfazer runs after this page closed: the call's own promise, never a mutation's callbacks.
-      toast.show(t("agentPage.archive.done", g), "success", {
-        label: t("agentPage.undo"),
-        run: () =>
-          void api.agents
-            .unarchive(org.id, agent.id)
-            .then(async () => {
-              await qc.invalidateQueries({ queryKey: keys.agents(org.id) });
-              await navigate({ to: "/org/$orgId/agents/$agentId", params: { orgId: org.id, agentId: agent.id } });
-            })
-            .catch((e: unknown) => toast.show(errorText(t, e), "error")),
-      });
-      void qc.invalidateQueries({ queryKey: keys.agents(org.id) });
-      leave();
-    },
-  });
+  /** After the dependencies dialog archived it (doug-0209): Desfazer brings it back, its moved work stays moved. */
+  const archived = () => {
+    setArchiving(false);
+    // Desfazer runs after this page closed: the call's own promise, never a mutation's callbacks.
+    toast.show(t("agentPage.archive.done", g), "success", {
+      label: t("agentPage.undo"),
+      run: () =>
+        void api.agents
+          .unarchive(org.id, agent.id)
+          .then(async () => {
+            await qc.invalidateQueries({ queryKey: keys.agents(org.id) });
+            await navigate({ to: "/org/$orgId/agents/$agentId", params: { orgId: org.id, agentId: agent.id } });
+          })
+          .catch((e: unknown) => toast.show(errorText(t, e), "error")),
+    });
+    leave();
+  };
 
   /* ---------- Tabs ---------- */
 
@@ -1161,21 +1159,7 @@ function AgentProfile({
         </DialogFooter>
       </Dialog>
 
-      <Dialog
-        open={archiving}
-        onOpenChange={setArchiving}
-        title={t("agentPage.archive.title", g)}
-        description={t("agentPage.archive.text", g)}
-        closeLabel={t("common.close")}
-        width={440}
-      >
-        <DialogFooter>
-          <Button onClick={() => setArchiving(false)}>{t("common.cancel")}</Button>
-          <Button variant="danger" icon="archive" loading={archive.isPending} onClick={() => archive.mutate()}>
-            {t("agentPage.archive.button")}
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      <ArchiveAgentDialog agent={archiving ? agent : null} onClose={() => setArchiving(false)} onArchived={archived} />
 
       <DeleteAgentDialog agent={deleting ? agent : null} onClose={() => setDeleting(false)} onDeleted={leave} />
       {asks.dialog}

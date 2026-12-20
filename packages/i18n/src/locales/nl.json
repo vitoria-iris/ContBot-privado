@@ -11680,10 +11680,56 @@
       "help": "Verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "title": "{{name}} archiveren?",
       "title_female": "{{name}} archiveren?",
-      "text": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
-      "text_female": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
+      "text": "{{name}} verlaat de lijst met agenten. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "done": "{{name}} is gearchiveerd.",
-      "done_female": "{{name}} is gearchiveerd."
+      "done_female": "{{name}} is gearchiveerd.",
+      "deps": {
+        "loading": "Bekijken wat {{name}} achterlaat…",
+        "failed": "Kon niet bekijken wat {{name}} achterlaat. Er is niets gearchiveerd.",
+        "retry": "Opnieuw proberen",
+        "none": "Niets blijft zonder eigenaar: geen routines, open taken, kanalen die hij leidt of open goedkeuringen.",
+        "intro": "Kies voor het archiveren wie elk deel overneemt.",
+        "choose": "Kies wie het overneemt of laat het zonder eigenaar.",
+        "missing": "Nog te beslissen: {{groups}}.",
+        "more_one": "+{{count}} meer",
+        "more_other": "+{{count}} meer",
+        "untitled": "Zonder titel",
+        "agents": "Agenten",
+        "people": "Mensen",
+        "cancelApprovals": "Open goedkeuringen annuleren",
+        "groups": {
+          "routines": "routinetaken",
+          "tasks": "taken",
+          "channels": "kanalen",
+          "approvals": "goedkeuringen"
+        },
+        "count": {
+          "routines_one": "Routinetaken · {{count}}",
+          "routines_other": "Routinetaken · {{count}}",
+          "tasks_one": "Open taken · {{count}}",
+          "tasks_other": "Open taken · {{count}}",
+          "channels_one": "Kanalen die hij leidt · {{count}}",
+          "channels_other": "Kanalen die hij leidt · {{count}}",
+          "approvals_one": "Open goedkeuringen · {{count}}",
+          "approvals_other": "Open goedkeuringen · {{count}}"
+        },
+        "who": {
+          "routines": "Wie neemt de routinetaken over?",
+          "tasks": "Wie neemt de taken over?",
+          "channels": "Wie neemt de kanalen over?",
+          "approvals": "Wat gebeurt er met de goedkeuringen?"
+        },
+        "leave": {
+          "routines": "Pauzeren, zonder eigenaar",
+          "tasks": "Zonder eigenaar laten",
+          "channels": "Zonder leidende agent laten"
+        },
+        "role": {
+          "lead": "leidt",
+          "browser": "browseragent",
+          "both": "leidt en browseragent"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} verwijderen",
@@ -19987,6 +20033,9 @@
     "agent": {
       "ownerOrAdmin": "Alleen de eigenaar van de agent of een beheerder kan dit doen.",
       "detailsHidden": "Alleen wie met {{agentName}} praat, ziet hoe het werkt.",
+      "dependenciesRequired": "Kies voor het archiveren wie het werk van de agent overneemt.",
+      "dependenciesChanged": "Het werk van de agent is veranderd. Bekijk het opnieuw voor het archiveren.",
+      "invalidReplacement": "Kies een andere actieve agent.",
       "brainNotAllowed": "Alleen een beheerder of de eigenaar van de agent kiest zijn AI.",
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen."

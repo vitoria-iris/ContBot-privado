@@ -457,6 +457,8 @@ export interface FakeState {
     openedAt?: string;
   }[];
   calls: { method: string; args: unknown[] }[];
+  /** What archiving an agent would leave (doug-0209); an error fails the read. None by default. */
+  archiveDependencies?: import("@dougbot/client/lib/agent-archive").AgentArchiveDependencies | ApiError;
   context?: string;
   defaultCredentialId?: string | null;
   /** The workspace default agent budget (US$); 50 when unset. */
@@ -3727,6 +3729,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return state.mailLoss?.[agentId] ?? [];
       },
       archive: async (orgId, agentId) => log("agents.archive", orgId, agentId),
+      archiveDependencies: async () => {
+        const deps = state.archiveDependencies;
+        if (deps instanceof ApiError) throw deps;
+        return (
+          deps ?? { revision: "r", routines: [], tasks: [], channels: [], approvals: [], canTransferRoutines: true }
+        );
+      },
+      archiveWith: async (orgId, agentId, plan) => log("agents.archive", orgId, agentId, plan),
       unarchive: async (orgId, agentId) => {
         log("agents.unarchive", orgId, agentId);
         state.former = (state.former ?? []).filter((a) => a.id !== agentId || a.deleted);

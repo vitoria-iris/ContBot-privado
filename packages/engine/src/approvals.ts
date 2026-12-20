@@ -851,13 +851,18 @@ export async function cancelMailboxApprovals(tx: Executor, orgId: string, userId
     .where(and(eq(connectorConnections.orgId, orgId), eq(connectorConnections.ownerUserId, userId)));
   const theirs = [...mailboxes, ...connections].map((r) => r.id);
   if (theirs.length === 0) return [];
+  return cancelOpenApprovals(tx, orgId, actorId, inArray(approvals.connectionId, theirs));
+}
+
+/** Outstanding actions belong to the run that asked. Withdrawing them never grants another agent its authority. */
+export async function cancelOpenApprovals(tx: Executor, orgId: string, actorId: string, where: SQL) {
   const rows = await tx
     .update(approvals)
     .set({ status: "canceled", decidedByUserId: actorId, decidedAt: new Date() })
     .where(
       and(
         eq(approvals.orgId, orgId),
-        inArray(approvals.connectionId, theirs),
+        where,
         isNull(approvals.executedAt),
         inArray(approvals.status, ["pending", "approved"]),
       ),
@@ -1592,6 +1597,9 @@ const personalSeenBy = (db: Database, orgId: string, actorId: string) =>
     ),
   );
 
+export const approvalVisibleSql = (db: Database, orgId: string, actorId: string, membership: Membership) =>
+  and(can(membership, "approve_actions") ? undefined : seenBy(db, orgId, actorId), personalSeenBy(db, orgId, actorId));
+
 /**
  * Approvals a person can see: admins see all; others see those of agents they
  * own and those in channels they belong to. Each carries `canDecide`.
@@ -1611,7 +1619,6 @@ export async function listApprovals(
 ): Promise<ApprovalView[]> {
   if (options.ids?.length === 0) return [];
   const membership = await requirePermission(db, actorId, orgId, "read");
-  const admin = can(membership, "approve_actions");
   const rows = await db
     .select()
     .from(approvals)
@@ -1626,8 +1633,7 @@ export async function listApprovals(
         options.agentId ? eq(approvals.agentId, options.agentId) : undefined,
         options.messageId ? eq(approvals.messageId, options.messageId) : undefined,
         options.ids ? inArray(approvals.id, options.ids) : undefined,
-        admin ? undefined : seenBy(db, orgId, actorId),
-        personalSeenBy(db, orgId, actorId),
+        approvalVisibleSql(db, orgId, actorId, membership),
       ),
     )
     .orderBy(desc(approvals.createdAt))

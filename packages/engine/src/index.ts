@@ -16,6 +16,7 @@ export {
 export * from "./admin-asks";
 export * from "./admin-commands";
 export * from "./agent-actions";
+export * from "./agent-archive";
 export * from "./agent-audit";
 export * from "./agent-deletion";
 export * from "./agent-for-you";

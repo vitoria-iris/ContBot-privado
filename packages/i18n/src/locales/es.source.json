@@ -28519,10 +28519,115 @@
     "value": "Archive {{name}}?"
   },
   "agentPage.archive.text": {
-    "value": "{{name}} leaves the agent list and the channels, and routines stop. Conversations, memory and history are kept."
+    "value": "{{name}} leaves the agent list. Conversations, memory and history are kept."
   },
   "agentPage.archive.done": {
     "value": "{{name}} was archived."
+  },
+  "agentPage.archive.deps.loading": {
+    "value": "Checking what {{name}} leaves behind…"
+  },
+  "agentPage.archive.deps.failed": {
+    "value": "Couldn't check what {{name}} leaves behind. Nothing was archived."
+  },
+  "agentPage.archive.deps.retry": {
+    "value": "Try again"
+  },
+  "agentPage.archive.deps.none": {
+    "value": "Nothing is left without an owner: no routines, open tasks, groups it leads or open approvals."
+  },
+  "agentPage.archive.deps.intro": {
+    "value": "Choose who takes each part before archiving."
+  },
+  "agentPage.archive.deps.choose": {
+    "value": "Choose who takes it or leave it without an owner."
+  },
+  "agentPage.archive.deps.missing": {
+    "value": "Still to decide: {{groups}}."
+  },
+  "agentPage.archive.deps.more": {
+    "value": {
+      "one": "+{{count}} more",
+      "other": "+{{count}} more"
+    }
+  },
+  "agentPage.archive.deps.untitled": {
+    "value": "Untitled"
+  },
+  "agentPage.archive.deps.agents": {
+    "value": "Agents"
+  },
+  "agentPage.archive.deps.people": {
+    "value": "People"
+  },
+  "agentPage.archive.deps.cancelApprovals": {
+    "value": "Cancel the open approvals"
+  },
+  "agentPage.archive.deps.groups.routines": {
+    "value": "routines"
+  },
+  "agentPage.archive.deps.groups.tasks": {
+    "value": "tasks"
+  },
+  "agentPage.archive.deps.groups.channels": {
+    "value": "groups"
+  },
+  "agentPage.archive.deps.groups.approvals": {
+    "value": "approvals"
+  },
+  "agentPage.archive.deps.count.routines": {
+    "value": {
+      "one": "Routines · {{count}}",
+      "other": "Routines · {{count}}"
+    }
+  },
+  "agentPage.archive.deps.count.tasks": {
+    "value": {
+      "one": "Open tasks · {{count}}",
+      "other": "Open tasks · {{count}}"
+    }
+  },
+  "agentPage.archive.deps.count.channels": {
+    "value": {
+      "one": "Groups it leads · {{count}}",
+      "other": "Groups it leads · {{count}}"
+    }
+  },
+  "agentPage.archive.deps.count.approvals": {
+    "value": {
+      "one": "Open approvals · {{count}}",
+      "other": "Open approvals · {{count}}"
+    }
+  },
+  "agentPage.archive.deps.who.routines": {
+    "value": "Who takes the routines?"
+  },
+  "agentPage.archive.deps.who.tasks": {
+    "value": "Who takes the tasks?"
+  },
+  "agentPage.archive.deps.who.channels": {
+    "value": "Who takes the groups?"
+  },
+  "agentPage.archive.deps.who.approvals": {
+    "value": "What happens to the approvals?"
+  },
+  "agentPage.archive.deps.leave.routines": {
+    "value": "Pause, no owner"
+  },
+  "agentPage.archive.deps.leave.tasks": {
+    "value": "Leave without an owner"
+  },
+  "agentPage.archive.deps.leave.channels": {
+    "value": "Leave with no agent in charge"
+  },
+  "agentPage.archive.deps.role.lead": {
+    "value": "leads"
+  },
+  "agentPage.archive.deps.role.browser": {
+    "value": "browser"
+  },
+  "agentPage.archive.deps.role.both": {
+    "value": "leads and browser"
   },
   "agentPage.delete.action": {
     "value": "Delete {{name}}"
@@ -48253,6 +48358,15 @@
   },
   "errors.agent.detailsHidden": {
     "value": "Only who talks to {{agentName}} sees how it works."
+  },
+  "errors.agent.dependenciesRequired": {
+    "value": "Choose who takes the agent's work before archiving."
+  },
+  "errors.agent.dependenciesChanged": {
+    "value": "The agent's work changed. Check it again before archiving."
+  },
+  "errors.agent.invalidReplacement": {
+    "value": "Choose another active agent."
   },
   "errors.agent.brainNotAllowed": {
     "value": "Only an admin or the agent's owner chooses its AI."
