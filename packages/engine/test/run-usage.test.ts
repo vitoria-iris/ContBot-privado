@@ -176,9 +176,7 @@ describe("usage run by run", () => {
       "run_id,started_at,finished_at,seconds,agent,handle,status,conversation,task_number,task,models,model_calls,tool_calls,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,total_tokens,cache_hit_rate,cost_usd,cost_estimated",
     );
     expect(line).toContain(",120,Dev,dev,done,general,");
-    expect(line).toContain(
-      `,'=SUM(A1),claude-sonnet-5-5,1,0,100,20,3000,40,3160,${3000 / 3140},`,
-    );
+    expect(line).toContain(`,'=SUM(A1),claude-sonnet-5-5,1,0,100,20,3000,40,3160,${3000 / 3140},`);
     const member = await addMember(f.db, f.org.id, "member", "bia");
     await f.db
       .insert(schema.channelMembers)
@@ -194,7 +192,9 @@ describe("usage run by run", () => {
     await used(r, f.agent.id, { input: 0, output: 500 });
     const [row] = (await runsUsage(f.db, f.owner.id, f.org.id, window())).runs;
     expect(row?.cacheHitRate).toBeNull();
-    const [, line] = runsUsageCsv(await runsUsage(f.db, f.owner.id, f.org.id, window())).trim().split("\r\n");
+    const [, line] = runsUsageCsv(await runsUsage(f.db, f.owner.id, f.org.id, window()))
+      .trim()
+      .split("\r\n");
     expect(line).toContain(",0,500,0,0,500,,0.001,no");
   });
 

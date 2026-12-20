@@ -1,6 +1,6 @@
 # 0050. A stable prompt prefix per conversation: frozen sections, updates as messages, an anchored history
 
-- Status: Accepted in part (see "What is in place"); frozen sections and `prompt_snapshots` were not built
+- Status: Accepted in part (see "What is in place" and the addendum of 2026-12-20)
 - Date: 2026-10-21
 - Revises: prompt assembly in `buildRunContext` (`packages/engine/src/context.ts`) and the extras added in `executor.ts`
 - Related: ADR 0043 (tools and context on demand), ADR 0051 (compaction)
@@ -58,4 +58,18 @@ Order: frozen sections (cache breakpoint after `where`) → history from the anc
 - **One model while its cache is warm**: under "Automático" a thread keeps its model while that model's cache still holds the conversation, unless the difference is clear: two tiers apart, or one tier up the judge is sure of (`stickyChoice` in `auto-model.ts`). A short direct answer keeps its own fast lane: its prompt is another one, it waits for nothing, and neither it nor a greeting becomes the thread's model.
 - **How long Claude's API keeps the prompt** (`PROMPT_CACHE_TTL`, `promptCacheTtl`): an hour in conversations, 5 minutes in background runs, whose calls follow one another.
 - **Laid out for each provider** (`packages/providers/src`): breakpoints after the system's cached blocks and after the history, on Claude, on GPT-5.6 and later (whose system goes in a first `developer` message, since `instructions` are never cached there) and on the OpenRouter models that cache only where told; the conversation's id for OpenAI's earlier models and OpenRouter's routing; a call on its own doesn't pay to write what nothing reads again. `allowed_tools` isn't sent: a run's tool list only grows, the stable tools first.
-- **Not built**: `prompt_snapshots`, epochs and the `# Update` message. The measurement above says whether they are worth their table.
+- **Not built here**: `prompt_snapshots`, epochs and the `# Update` message (see the addendum).
+
+## Addendum (2026-12-20): frozen sections between runs, on the API
+
+`prompt_snapshots`, the epoch and `# Update` are built for agents whose model is called through the API (`packages/engine/src/prompt-snapshots.ts`, `frozen-prompt.ts`), where the adapter says its provider caches prefixes (`ModelProvider.supportsPromptCache`). Elsewhere, and in background runs, the prompt goes whole as before.
+
+- **Key**: organization, agent, channel and thread (the channel itself where the agent answers in it).
+- **Epoch**: the layout's version, the model, its credential and the person behind the run. What an agent is told of its team, accesses and place follows that person, so one person's snapshot is never read in another's run.
+- **Rebuilt, with the prompt sent whole**: no row, another epoch, a section whose text doesn't match its sha256, 24 hours, a change in the rules, the organization, the instructions or the summary, or a difference over 2,000 characters. A failed read or write does the same.
+- **`# Update`** is read with the turn's notes, after the message (`turnNotes`), not before it: that is where everything that changes per turn already goes, and it keeps the history's end in the cache.
+- **Memory and wiki are not frozen.** They are found for each message and read after it; frozen, they would move the prefix on every run. Their sections stay empty.
+- **History**: a thread longer than the limit reads up to 12 older messages more, so that its start can stay at an anchor (`anchorHistory`); it never reads fewer than before. Moving the anchor by compaction at 60 messages is not built.
+- **On the run**: what it sends is kept on its transcript (`frozenPrompt`), so a run that resumes sends the same bytes. Another brain that takes the run over reads the live blocks.
+- **Measure**: the `model_call` step has `cacheHitRate`, `epoch`, `prefixReused` and `prefix_changed`; the run's usage has `cacheHitRate`. It is the tokens read from the cache over the whole prompt (fresh, read and written), since fresh input alone leaves the cache out.
+- **Not built**: the update for resumed Claude Code and Codex sessions, and "Already told".

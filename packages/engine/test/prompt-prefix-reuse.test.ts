@@ -1,13 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { and, eq, schema } from "@dougbot/db";
 import { laidOut, type ModelRequest, systemText } from "@dougbot/providers";
-import {
-  drainOutbox,
-  openDm,
-  postPersonMessage,
-  runUsageDetail,
-  updateChannel,
-} from "../src";
+import { drainOutbox, openDm, postPersonMessage, runUsageDetail } from "../src";
 import { PROMPT_SECTIONS } from "../src/prompt-snapshots";
 import { type Fixture, setup } from "./fixtures";
 
@@ -84,10 +78,10 @@ function measuredReplies(texts: string[]) {
   return { reply, state };
 }
 
+/** Both read a request already laid out (`laidOut`). */
 function requestText(request: ModelRequest): string {
-  const sent = laidOut(request);
-  const parts = typeof sent.system === "string" ? [sent.system] : sent.system.map((block) => block.text);
-  for (const message of sent.messages) {
+  const parts = typeof request.system === "string" ? [request.system] : request.system.map((block) => block.text);
+  for (const message of request.messages) {
     if (typeof message.content === "string") parts.push(message.content);
     else {
       for (const block of message.content) {
@@ -99,9 +93,8 @@ function requestText(request: ModelRequest): string {
 }
 
 function updateBlock(request: ModelRequest): string | null {
-  const sent = laidOut(request);
-  const texts = typeof sent.system === "string" ? [sent.system] : sent.system.map((block) => block.text);
-  for (const message of sent.messages) {
+  const texts = typeof request.system === "string" ? [request.system] : request.system.map((block) => block.text);
+  for (const message of request.messages) {
     if (typeof message.content === "string") texts.push(message.content);
     else {
       for (const block of message.content) {
@@ -125,6 +118,11 @@ function count(text: string, needle: string): number {
 
 async function postDm(dmId: string, body: string) {
   return postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, dmId, { body });
+}
+
+/** A DM has no topic field of its own in the apps: written straight to the row, as what changes "# Where you are". */
+async function setTopic(channelId: string, topic: string) {
+  await f.db.update(schema.channels).set({ topic }).where(eq(schema.channels.id, channelId));
 }
 
 async function snapshotRows(channelId: string): Promise<SnapshotRow[]> {
@@ -175,7 +173,7 @@ test("first run freezes sections; the next reuses the prefix byte for byte and s
   Object.assign(f.provider, { supportsPromptCache: true });
 
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Assunto antigo" });
+  await setTopic(dm.id, "Assunto antigo");
   const firstBody = `Detalhes iniciais da conversa. ${"Contexto estável para o prefixo. ".repeat(40)}`;
   const firstMessage = await postDm(dm.id, firstBody);
   await drainOutbox(f.db, f.handlers);
@@ -206,7 +204,7 @@ test("first run freezes sections; the next reuses the prefix byte for byte and s
   expect(firstStep.cacheHitRate).toBe(0);
 
   const newTopic = "Prioridade nova";
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: newTopic });
+  await setTopic(dm.id, newTopic);
   const secondBody = "E agora?";
   const secondMessage = await postDm(dm.id, secondBody);
   await drainOutbox(f.db, f.handlers);
@@ -222,8 +220,8 @@ test("first run freezes sections; the next reuses the prefix byte for byte and s
 
   const firstMessageText = JSON.stringify(firstRequest.messages[0]?.content);
   const secondMessageText = JSON.stringify(secondRequest.messages[0]?.content);
-  expect(secondMessageText).toContain(JSON.stringify(firstBody));
-  expect(firstMessageText).toContain(JSON.stringify(firstBody));
+  expect(secondMessageText).toContain(firstBody.trim());
+  expect(firstMessageText).toContain(firstBody.trim());
   const allSecond = requestText(secondRequest);
   expect(allSecond).toContain("primeira resposta");
   expect(allSecond).toContain(secondBody);
@@ -236,8 +234,9 @@ test("first run freezes sections; the next reuses the prefix byte for byte and s
   expect(update!).toContain(newTopic);
   expect(count(allSecond, "# Update")).toBe(1);
   expect(count(allSecond, newTopic)).toBe(1);
-  expect(count(allSecond, "Assunto antigo")).toBe(1);
-  expect(count(allSecond, "# Where you are")).toBe(1);
+  // The frozen section, and its line taken back in the update.
+  expect(count(allSecond, "Assunto antigo")).toBe(2);
+  expect(count(secondSystem, "# Where you are")).toBe(1);
 
   const rowsAfter = await snapshotRows(dm.id);
   expect(rowsAfter).toHaveLength(1);
@@ -269,13 +268,13 @@ test("a provider without prompt-cache support writes no snapshot and keeps the n
   expect(f.provider.supportsPromptCache).toBeUndefined();
 
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Assunto inicial" });
+  await setTopic(dm.id, "Assunto inicial");
   const first = await postDm(dm.id, "Primeira pergunta");
   await drainOutbox(f.db, f.handlers);
   expect(f.provider.calls).toHaveLength(1);
   expect(await snapshotRows(dm.id)).toHaveLength(0);
 
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Assunto novo" });
+  await setTopic(dm.id, "Assunto novo");
   const second = await postDm(dm.id, "Segunda pergunta");
   await drainOutbox(f.db, f.handlers);
   expect(f.provider.calls).toHaveLength(2);
@@ -283,7 +282,9 @@ test("a provider without prompt-cache support writes no snapshot and keeps the n
   expect(f.provider.calls.length).toBe(2);
 
   const secondRequest = laidOut(f.provider.calls[1]!.request);
-  expect(systemText(secondRequest.system)).toContain("Assunto novo");
+  // Read with the turn's notes, as before.
+  expect(requestText(secondRequest)).toContain("Assunto novo");
+  expect(systemText(secondRequest.system)).not.toContain("# Where you are");
   expect(requestText(secondRequest)).not.toContain("# Update");
   expect(requestText(laidOut(f.provider.calls[0]!.request))).not.toContain("# Update");
 
@@ -296,9 +297,7 @@ test("a provider without prompt-cache support writes no snapshot and keeps the n
     .select({ body: schema.messages.body })
     .from(schema.messages)
     .where(and(eq(schema.messages.orgId, f.org.id), eq(schema.messages.channelId, dm.id)));
-  expect(replies.map((m) => m.body)).toEqual(
-    expect.arrayContaining(["resposta normal 1", "resposta normal 2"]),
-  );
+  expect(replies.map((m) => m.body)).toEqual(expect.arrayContaining(["resposta normal 1", "resposta normal 2"]));
 });
 
 test("a changed stored epoch rebuilds the snapshot with fresh sections and no # Update", async () => {
@@ -306,12 +305,12 @@ test("a changed stored epoch rebuilds the snapshot with fresh sections and no # 
   Object.assign(f.provider, { supportsPromptCache: true });
 
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Tópico inicial" });
+  await setTopic(dm.id, "Tópico inicial");
   await postDm(dm.id, "Aquece");
   await drainOutbox(f.db, f.handlers);
   const before = (await snapshotRows(dm.id))[0]!;
 
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Tópico reconstruído" });
+  await setTopic(dm.id, "Tópico reconstruído");
   await f.db
     .update(schema.promptSnapshots)
     .set({ epoch: "epoch-antigo" })
@@ -350,7 +349,7 @@ test("a corrupted snapshot row is discarded and rebuilt with fresh sections and 
   Object.assign(f.provider, { supportsPromptCache: true });
 
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Tópico válido" });
+  await setTopic(dm.id, "Tópico válido");
   await postDm(dm.id, "Aquece");
   await drainOutbox(f.db, f.handlers);
   const before = (await snapshotRows(dm.id))[0]!;
@@ -370,7 +369,7 @@ test("a corrupted snapshot row is discarded and rebuilt with fresh sections and 
       ),
     );
 
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Tópico após corrupção" });
+  await setTopic(dm.id, "Tópico após corrupção");
   const second = await postDm(dm.id, "Depois da corrupção");
   await drainOutbox(f.db, f.handlers);
 
@@ -401,13 +400,13 @@ test("a mutable change too large for an update falls back to fresh content witho
   Object.assign(f.provider, { supportsPromptCache: true });
 
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: "Pequeno" });
+  await setTopic(dm.id, "Pequeno");
   await postDm(dm.id, "Aquece");
   await drainOutbox(f.db, f.handlers);
   const before = (await snapshotRows(dm.id))[0]!;
 
   const longTopic = `Tópico longo ${"detalhe ".repeat(400)}`;
-  await updateChannel(f.db, f.owner.id, f.org.id, dm.id, { topic: longTopic });
+  await setTopic(dm.id, longTopic);
   const second = await postDm(dm.id, "Depois do tópico longo");
   await drainOutbox(f.db, f.handlers);
 

@@ -223,9 +223,7 @@ export async function promptSnapshot(db: Database, input: PromptSnapshotInput): 
   const createdAt = parseDate(row?.created_at);
   const sameEpoch = row !== null && typeof row.epoch === "string" && row.epoch === input.epoch;
   const fresh =
-    createdAt !== null &&
-    createdAt.getTime() <= now.getTime() &&
-    now.getTime() - createdAt.getTime() < SNAPSHOT_TTL_MS;
+    createdAt !== null && createdAt.getTime() <= now.getTime() && now.getTime() - createdAt.getTime() < SNAPSHOT_TTL_MS;
 
   if (!sameEpoch || !fresh || changed.some((key) => REBUILD_SECTIONS.has(key))) {
     await saveSnapshot(db, input, currentStored, now);

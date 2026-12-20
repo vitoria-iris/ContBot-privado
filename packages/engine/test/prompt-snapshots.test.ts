@@ -157,7 +157,10 @@ test("memory and wiki additions travel as updates, but removing any line rebuild
   expect(wikiFallback).toEqual({ sections: removedWikiDuplicate, reused: false, changed: ["memory", "wiki"] });
   expect((await readRow(base.threadRootId))?.sections).toEqual(storedSectionsOf(removedWikiDuplicate));
 
-  const wikiAdd = await promptSnapshot(db, { ...base, sections: makeSections({ memory: "a\nb\nc", wiki: "w1\nw2\nw3" }) });
+  const wikiAdd = await promptSnapshot(db, {
+    ...base,
+    sections: makeSections({ memory: "a\nb\nc", wiki: "w1\nw2\nw3" }),
+  });
   expect(wikiAdd.reused).toBe(true);
   expect(wikiAdd.changed).toEqual(["wiki"]);
   expect(wikiAdd.update).toBe("# Update\n\n## wiki\n+ w3");

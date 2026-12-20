@@ -85,6 +85,7 @@ import { alongsideHere } from "./parallel-work";
 import { parkedOnBlock } from "./parked-asks";
 import { PartLoads } from "./part-loads";
 import { portalCardContextBlock } from "./portal-card-links";
+import type { PromptSection } from "./prompt-snapshots";
 import { qaModeLine } from "./qa-mode";
 import { isQuickAck } from "./quick-ack";
 import { reachNote, reachOf } from "./reach";
@@ -449,6 +450,12 @@ export interface ContextBlock extends SystemBlock {
    * the cached prefix doesn't move with every request. Computer brains read `text`, as before.
    */
   apiSplit?: { system: string; notes: string };
+  /**
+   * Which frozen section of the conversation's prompt snapshot this block is (docs/adr/0050-stable-prompt-prefix.md,
+   * `frozen-prompt.ts`). `perMessage`: the part of its text that follows the message being answered, never frozen.
+   */
+  section?: PromptSection;
+  perMessage?: string;
 }
 
 export const isConversationBlock = (block: SystemBlock) => (block as ContextBlock).conversation === true;
@@ -780,6 +787,11 @@ export async function buildRunContext(
   agent: Agent,
   options: {
     maxMessages: number;
+    /**
+     * Where the prompt prefix is kept between runs (ADR 0050): a thread longer than `maxMessages` reads up to
+     * `HISTORY_ANCHOR_WINDOW` older messages more, so its start stays at an anchor instead of moving on every message.
+     */
+    anchorHistory?: boolean;
     loads?: PartLoads;
     toolsAvailable?: boolean;
     askUser?: boolean;
@@ -950,6 +962,7 @@ export async function buildRunContext(
   // What was here when it was asked: a trigger placed before its post (`PLACE_KEPT_MS`) has what people sent before it
   // was posted after it.
   const upToTrigger = postedBySql(messages, trigger);
+  const threadLimit = options.maxMessages + (options.anchorHistory ? HISTORY_ANCHOR_WINDOW : 0);
   const rootIsTrigger = run.threadRootId === trigger.id;
   // Asked in the main timeline: the run answers there, not in a thread, unless its channel or turn replies in threads (ADR 0214 / 0261).
   const flat = rootIsTrigger && !run.replyInThread;
@@ -1006,7 +1019,7 @@ export async function buildRunContext(
           .from(messages)
           .where(and(scope, eq(messages.threadId, run.threadRootId), upToTrigger))
           .orderBy(desc(messages.createdAt), desc(messages.id))
-          .limit(options.maxMessages),
+          .limit(threadLimit),
     background
       ? Promise.resolve([] as Message[])
       : range
@@ -1061,6 +1074,10 @@ export async function buildRunContext(
   // The thread comes first; earlier channel messages (or the range) fill what's left.
   // A range longer than that loses its oldest messages (the thread summary, when the
   // thread itself is long, covers the thread, not the range).
+  const threadCut = thread.length >= threadLimit;
+  // Newest first here: the oldest are at the end. Never fewer than `maxMessages` are left.
+  if (options.anchorHistory && threadCut)
+    thread.splice(thread.length - historyStart([...thread].reverse().map((m) => m.id)));
   const fetched = before.length;
   before.splice(Math.max(0, options.maxMessages - thread.length - 1));
   // Older messages were left out: start at an anchor, so the history's start (and its cached prefix) stays the same
@@ -1333,6 +1350,14 @@ export async function buildRunContext(
         .filter(Boolean)
         .join("\n\n")
     : "";
+  // Follows the message being answered, so it is never part of the frozen "# Where you are" (ADR 0050).
+  const routedHere =
+    (alsoAnswering.length > 0
+      ? `\n${alsoAnswering.join(", ")} also got this message and ${alsoAnswering.length > 1 ? "are" : "is"} answering right now, each for their own part. Answer only yours; don't speak for them, mention them or say what they will answer.`
+      : "") +
+    (referenced.length > 0
+      ? `\n${referenced.join(", ")} ${referenced.length > 1 ? "are" : "is"} only mentioned in this message as part of what you are asked: no request went to ${referenced.length > 1 ? "them" : "it"}.`
+      : "");
   const memberList = members
     .map((m) =>
       m.agentHandle
@@ -1469,8 +1494,10 @@ export async function buildRunContext(
       ]
         .filter(Boolean)
         .join("\n\n"),
+      section: "how_you_work",
     },
     {
+      section: "org",
       text: [
         personal
           ? `You work in "${org.name}" on ${BRAND_NAME}, a personal workspace: one person, and maybe their family, with the AI agents that help them with their life and work. The app shows its channels to them as group conversations.`
@@ -1488,6 +1515,7 @@ export async function buildRunContext(
       cache: true,
     },
     {
+      section: "instructions",
       text: rightHand
         ? // A right hand that was an agent of the team before (ADR 0137 addendum, DougBot: the team's own agent made the
           // right hand keeps what it was told): its own instructions follow the product's block, never replace it.
@@ -1519,13 +1547,14 @@ export async function buildRunContext(
             .filter(Boolean)
             .join("\n\n"),
     },
-    ...(capabilities ? [{ text: capabilities }] : []),
+    ...(capabilities ? [{ section: "capabilities" as const, text: capabilities }] : []),
     ...(activeMeetingLine ? [{ conversation: true, text: `# Live meeting\n${activeMeetingLine}` }] : []),
     // Follows the requester (whose part of the team it names).
-    ...(team ? [{ conversation: true, text: team }] : []),
+    ...(team ? [{ section: "team" as const, conversation: true, text: team }] : []),
     ...(promptSkills.length > 0
       ? [
           {
+            section: "skills" as const,
             text: skillsPromptBlock(promptSkills, skillBlurb),
             // What the request's words matched (built-in knowledge) changes per trigger: the model brain reads it after
             // the trigger, its own skills staying in the cached system.
@@ -1658,6 +1687,8 @@ export async function buildRunContext(
     ...(answersForEveryone(run, trigger) ? [{ turn: true, text: WHY_ANSWER_FOR_EVERYONE }] : []),
     {
       turn: true,
+      section: "where",
+      ...(routedHere ? { perMessage: routedHere } : {}),
       text: routine
         ? routine.whereYouAre
         : agentsDm
@@ -1683,15 +1714,7 @@ export async function buildRunContext(
                 otherAgents
                   ? `\nOther agents here and what they can do: ${otherAgents}.\n- Never answer for another agent or guess its permissions: say what this list shows, or ask it yourself with your tools when you need its answer (never by @mention); what comes back reaches you here by itself.\n- Never relay to another agent what the person asked that agent directly: it got the message and answers it itself.\n- Never restate or confirm another agent's answer: add only what is new, linking its message, and tell an agent whose answer is wrong privately, not here.`
                   : ""
-              }${
-                alsoAnswering.length > 0
-                  ? `\n${alsoAnswering.join(", ")} also got this message and ${alsoAnswering.length > 1 ? "are" : "is"} answering right now, each for their own part. Answer only yours; don't speak for them, mention them or say what they will answer.`
-                  : ""
-              }${
-                referenced.length > 0
-                  ? `\n${referenced.join(", ")} ${referenced.length > 1 ? "are" : "is"} only mentioned in this message as part of what you are asked: no request went to ${referenced.length > 1 ? "them" : "it"}.`
-                  : ""
-              }${channel.kind === "channel" && channel.isolated ? `\n${ISOLATED_MEMORY_RULE}` : ""}${
+              }${routedHere}${channel.kind === "channel" && channel.isolated ? `\n${ISOLATED_MEMORY_RULE}` : ""}${
                 channel.kind === "channel"
                   ? await channelBrowserRuleLine(db, run.orgId, run.channelId, agent.id).then((line) =>
                       line ? `\n${line}` : "",
@@ -1766,7 +1789,7 @@ export async function buildRunContext(
       historyMessages: history.length,
       threadMessages: thread.length,
       systemChars,
-      truncated: thread.length >= options.maxMessages,
+      truncated: threadCut,
       // The thread is oldest first here (reversed above), the part a thread summary stands in for.
       firstShownAt: thread[0]?.createdAt ?? null,
       lastShownAt: thread.at(-1)?.createdAt ?? null,

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { envPlatformCredentials, noPlatformCredentials } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
-import { costNanoUsd, maxCostNanoUsd, type ModelProvider, ProviderError, promptChars } from "@dougbot/providers";
+import { costNanoUsd, type ModelProvider, maxCostNanoUsd, ProviderError, promptChars } from "@dougbot/providers";
 import {
   agentBudgetState,
   agentSpendThisMonth,
