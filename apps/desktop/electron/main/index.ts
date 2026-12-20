@@ -76,7 +76,7 @@ export async function bootLate(): Promise<void> {
   homeWidgets.restoreHomeWidgets();
   const login = refreshLoginItem().catch(() => {});
   await runners.startAll().catch((error: unknown) => {
-    process.stderr.write(`DougBot: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(`ContoBot: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
   });
   hostSync.start();
   workspaces.start();
@@ -113,18 +113,18 @@ function wireApp(): void {
   setAppVersion(app.getVersion());
   process.on("uncaughtException", (error) => {
     const msg = error instanceof Error ? (error.stack ?? error.message) : String(error);
-    process.stderr.write(`DougBot: uncaughtException: ${msg}\n`);
+    process.stderr.write(`ContoBot: uncaughtException: ${msg}\n`);
     logLine(`uncaughtException: ${msg}`);
   });
   process.on("unhandledRejection", (reason) => {
     const msg = reason instanceof Error ? (reason.stack ?? reason.message) : String(reason);
-    process.stderr.write(`DougBot: unhandledRejection: ${msg}\n`);
+    process.stderr.write(`ContoBot: unhandledRejection: ${msg}\n`);
     logLine(`unhandledRejection: ${msg}`);
   });
   app.on("child-process-gone", (_event, details) => {
     if (details.reason === "clean-exit") return;
     const msg = `child-process-gone: ${details.type} ${details.reason} (exit ${details.exitCode})`;
-    process.stderr.write(`DougBot: ${msg}\n`);
+    process.stderr.write(`ContoBot: ${msg}\n`);
     logLine(msg);
   });
   installIpc(ipcMain, bootInfo, (label, width, height) => hooks.resizePage(label, width, height));
@@ -166,7 +166,7 @@ void app
     void Promise.resolve(hooks.ready(started))
       .catch((error: unknown) => {
         process.stderr.write(
-          `DougBot: opening the windows: ${error instanceof Error ? error.message : String(error)}\n`,
+          `ContoBot: opening the windows: ${error instanceof Error ? error.message : String(error)}\n`,
         );
       })
       .then(() => deepLink.markReady(deepLink.urlsIn(process.argv)));
@@ -183,7 +183,7 @@ void app
   })
   .catch((error: unknown) => {
     process.stderr.write(
-      `DougBot: starting: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+      `ContoBot: starting: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
     );
   });
 

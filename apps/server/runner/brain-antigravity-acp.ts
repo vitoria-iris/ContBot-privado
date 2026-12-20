@@ -11,6 +11,7 @@ import {
   agyDenied,
   agyDeniedNudge,
   agyEffort,
+  agySessionScratchDirs,
   agyVerifyMessage,
   antigravityAnswerError,
   antigravityProblem,
@@ -572,6 +573,7 @@ export async function runAntigravityAcpTurn(t: AgyAcpSetup): Promise<"fallback" 
     }
     const sessionId = s.sessionId;
     if (sessionId && !s.stopping) {
+      opts.onScratchDirs?.(agySessionScratchDirs(input.account.home, sessionId));
       const pickFallback = (avail: string[]) => avail.find((id) => /^gemini-/i.test(id)) ?? avail[0];
       if (input.model) {
         const setOk = await setup(conn.request("session/set_model", { sessionId, modelId: input.model })).then(

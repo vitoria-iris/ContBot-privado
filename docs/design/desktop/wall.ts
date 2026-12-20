@@ -2,6 +2,7 @@
  * The agents' desktop wallpaper, drawn by the DougBot identity's own code (`dougbot-avatar.js`): the stage, the
  * team behind the glass counter and the signature on it. render.sh bundles this file and screenshots wall.html.
  */
+import { CONTBOT_MARK } from "../../../apps/mobile/src/brand/doug-icons.js";
 import DougBot, { type DougBotNome } from "../../../packages/ui/src/brand/dougbot-avatar.js";
 
 /** The glass counter's top edge: the dock (y 844–893) and the signature sit on it, the team stands behind it. */
@@ -39,7 +40,10 @@ function team(): HTMLElement {
     el.style.height = `${size}px`;
     // Behind the glass by the same depth, whatever its size.
     el.style.marginBottom = `${-Math.round(size * UNDER)}px`;
-    el.innerHTML = DougBot.avatar({ bot, tamanho: size, perto: false, id: `w${bot}` });
+    el.innerHTML =
+      bot === "doug"
+        ? `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`
+        : DougBot.avatar({ bot, tamanho: size, perto: false, id: `w${bot}` });
     row.append(el);
   }
   row.style.bottom = `${900 - COUNTER - BEHIND}px`;
@@ -52,7 +56,7 @@ function signature(): HTMLElement {
   el.style.setProperty("--t", `${SIGNATURE.size}px`);
   el.style.left = `${SIGNATURE.left}px`;
   el.style.top = `${SIGNATURE.middle}px`;
-  el.innerHTML = `<span class="av">${DougBot.avatar({ bot: "doug", perto: true, brilho: false, id: "ws" })}</span><span><b>Doug</b>Bot</span>`;
+  el.innerHTML = `<span class="av"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg></span><span><b>Conto</b>Bot</span>`;
   return el;
 }
 

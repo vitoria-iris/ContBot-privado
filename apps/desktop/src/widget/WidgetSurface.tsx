@@ -126,7 +126,7 @@ export function WidgetSurface() {
   useEffect(() => {
     if (!state) return;
     switchTheme(state.theme);
-    document.title = state.title || "Douggy Widget";
+    document.title = state.title || "ContoBot Widget";
   }, [state]);
 
   useEffect(() => {
@@ -224,7 +224,7 @@ export function WidgetSurface() {
             <Icon name="spin" className="spin" />
           </span>
           <b>Carregando widget…</b>
-          <p>Sincronizando com sua conta DougBot.</p>
+          <p>Sincronizando com sua conta ContoBot.</p>
         </div>
       </Shell>
     );
@@ -291,7 +291,7 @@ export function WidgetSurface() {
       </div>
       <button type="button" className="manage__item" disabled={busy !== null} onClick={() => void manage("edit")}>
         <Icon name="pencil" />
-        Editar no DougBot
+        Editar no ContoBot
       </button>
       {state.active ? (
         <button type="button" className="manage__item" disabled={busy !== null} onClick={() => void manage("pause")}>
@@ -394,7 +394,7 @@ export function WidgetSurface() {
           <Icon name="lock" />
         </span>
         <b>{reconnect ? "Reconecte este widget" : "Sessão expirada"}</b>
-        <p>{state.error ?? "Entre novamente no DougBot para sincronizar seus widgets."}</p>
+        <p>{state.error ?? "Entre novamente no ContoBot para sincronizar seus widgets."}</p>
         <button
           type="button"
           className="wz-btn wz-btn--cta"
@@ -402,7 +402,7 @@ export function WidgetSurface() {
           onClick={() => void manage(reconnect ? "resolve" : "signIn")}
         >
           <Icon name="shield" size={16} />
-          {reconnect ? "Abrir no DougBot" : "Entrar novamente"}
+          {reconnect ? "Abrir no ContoBot" : "Entrar novamente"}
         </button>
       </div>
     );
@@ -417,7 +417,7 @@ export function WidgetSurface() {
         <b>{loading ? "Carregando widget…" : bad ? "Não foi possível carregar" : "Sem conexão"}</b>
         <p>
           {loading
-            ? "Sincronizando com sua conta DougBot."
+            ? "Sincronizando com sua conta ContoBot."
             : (state.error ?? (offline ? "Mostrando o último salvo quando houver." : "Tente de novo em instantes."))}
         </p>
         {!loading ? (

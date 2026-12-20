@@ -386,7 +386,7 @@ describe("desktop widget surfaces", () => {
     expect(state.snapshot).toBeNull();
     expect(state.state).toEqual({});
     expect(state.queueCount).toBe(0);
-    expect(state.error).toBe("Sessão expirada · Entre novamente no DougBot");
+    expect(state.error).toBe("Sessão expirada · Entre novamente no ContoBot");
     expect(new WidgetStore().get(ORG, WIDGET)?.snapshot).toBeNull();
 
     // Deleted elsewhere: the runtime snapshot answers 404, closing the surface and forgetting the local entry.

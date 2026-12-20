@@ -1,4 +1,4 @@
-// DougBot service worker: notifications in this browser (Web Push, ADR 0071), nothing else.
+// ContoBot service worker: notifications in this browser (Web Push, ADR 0071), nothing else.
 // It has no fetch handler and caches nothing, so the app loads exactly as it does without it. The page
 // registers it only when the person turns notifications on (apps/web/src/lib/web-push.ts).
 

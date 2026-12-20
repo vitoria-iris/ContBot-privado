@@ -224,7 +224,7 @@ function emitState(homeId: string, running: boolean, removed: boolean): void {
   emit(STATE_EVENT, { homeId, running, removed });
 }
 
-const log = (text: string) => process.stderr.write(`DougBot: ${text}\n`);
+const log = (text: string) => process.stderr.write(`ContoBot: ${text}\n`);
 
 export class Runners {
   private readonly map = new Map<string, Runner>();
