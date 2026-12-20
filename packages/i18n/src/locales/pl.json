@@ -1431,6 +1431,8 @@
       "valueSee": "Zobacz",
       "brand": "Marka",
       "brandSub": "Kolory, ton głosu i przewodnik",
+      "privacy": "Prywatność",
+      "privacySub": "Dokąd trafiają wywołania AI i co czyta model decyzyjny",
       "brandEmpty": "Marki jeszcze nie ma. Doug zapyta o nią w waszej rozmowie.",
       "brandTone": "Ton głosu",
       "brandSite": "Strona",
@@ -4923,6 +4925,7 @@
       "connectors": "Połączone aplikacje",
       "skills": "Umiejętności",
       "storage": "Miejsce na dane",
+      "privacy": "Prywatność",
       "computers": "Komputery",
       "devices": "Urządzenia",
       "usage": "AI i zużycie",
@@ -4969,6 +4972,7 @@
       "connectors": "Usługi i serwery MCP, podłączone dla zespołu albo tylko dla ciebie.",
       "skills": "Instrukcje w Markdown, które agenci otwierają, gdy ich potrzebują.",
       "storage": "Gdzie są przechowywane pliki przestrzeni roboczej.",
+      "privacy": "Gdzie obsługiwane są wywołania AI workspace'u i co czyta model decyzyjny.",
       "usage": "Konta AI przestrzeni roboczej oraz ile zużywa każda osoba i każdy agent.",
       "audit": "Co agenci zrobili poza rozmową i co zmienili ludzie.",
       "import": "Przenieś agentów z innej aplikacji lub przestrzeni albo zabierz tę.",
@@ -9516,8 +9520,8 @@
       "getGit": "Pobierz Git for Windows",
       "cantStart": "{{program}} jest na {{computer}}, ale się nie uruchamia: {{message}}",
       "outdated": "Zaktualizuj aplikację DougBot na {{computer}}, żeby instalować stąd.",
-      "asked": "Prośba wysłana. {{name}} dostanie przycisk do instalacji.",
-      "serverCommand": "Uruchom to w terminalu na {{computer}}. Na Linuksie jako root:"
+      "serverCommand": "Uruchom to w terminalu na {{computer}}. Na Linuksie jako root:",
+      "asked": "Prośba wysłana. {{name}} dostanie przycisk do instalacji."
     },
     "titleFor": "Połącz AI dla: {{name}}",
     "have": {
@@ -9819,6 +9823,21 @@
     "missing": "Nie dotarło do {{workspace}}: {{what}}.",
     "failed": "Nie udało się zmienić. Spróbuj ponownie.",
     "craftOnly": "Odrębna działalność: w obie strony przechodzi tylko warsztat."
+  },
+  "aiPrivacy": {
+    "routeTitle": "Trasa AI",
+    "routeHelp": "Dotyczy każdego wywołania AI, które ten workspace wykonuje przez OpenRouter: agentów, routera i modelu decyzyjnego. Wywołanie, które nie może podążać wybraną trasą, nie jest wykonywane: jeśli żaden dostawca w regionie nie obsługuje modelu, wywołanie kończy się błędem zamiast opuścić region.",
+    "anywhere": "Gdziekolwiek",
+    "anywhereHelp": "Globalny adres OpenRouter wybiera dostawcę, gdziekolwiek jest. Tak jak dotąd.",
+    "europe": "Europa",
+    "europeHelp": "Obsługiwane tylko przez dostawców w Unii Europejskiej, Wielkiej Brytanii lub Szwajcarii. Model decyzyjny nic nie czyta.",
+    "usa": "USA",
+    "usaHelp": "Obsługiwane tylko przez dostawców w Stanach Zjednoczonych.",
+    "decision": "Model decyzyjny czyta rozmowy",
+    "decisionHelp": "Model decyzyjny to pomocnicza AI, która wybiera, kto odpowiada, i robi szybkie sprawdzenia. Wyłączony nie dostaje nic z tego workspace'u, a decyduje za niego własna AI workspace'u.",
+    "decisionEurope": "Przy trasie Europa model decyzyjny jest wyłączony: nic nie czyta.",
+    "adminsOnly": "Tylko właściciele i administratorzy mogą to zmienić.",
+    "failed": "Nie udało się zapisać prywatności. Spróbuj ponownie."
   },
   "instinct": {
     "title": "Tryb instynktu",
@@ -12379,6 +12398,7 @@
         "brain_unavailable": "AI na jego komputerze nie mogło odpowiedzieć. Sprawdź komputer i poproś jeszcze raz.",
         "empty_reply": "Model nic nie zwrócił.",
         "model_refused": "Model odmówił odpowiedzi.",
+        "reply_truncated": "Nawet po 3 wznowieniach odpowiedź przekroczyła limit długości i urwała się w trakcie czynności. Czynność nie została wykonana.",
         "agent_archived": "Agent został zarchiwizowany.",
         "provider_error": "Dostawca modelu zwrócił błąd: {{detail}}",
         "provider_account": "Dostawca odrzucił klucz: może być nieprawidłowy, bez środków albo ponad limit.",
@@ -22018,28 +22038,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "Którego komputera używa każdy agent",
-      "empty": "Nie ma jeszcze agentów.",
-      "pick": "Komputer dla: {{name}}",
-      "state": {
-        "online": "online",
-        "paused": "wstrzymany",
-        "offline": "offline"
-      },
-      "saved": "{{name}} używa teraz: {{computer}}.",
-      "rightHand": "{{name}} nie ma stałego komputera. Gdy utworzysz innych agentów, możesz wybrać, gdzie będą pracować.",
-      "unavailable": "Nie masz agentów, którzy mogą korzystać z tego komputera.",
-      "choose": "Wybierz agentów",
-      "assign": "Przypisz",
-      "assignName": "Przypisz agenta {{name}} do komputera {{computer}}",
-      "move": "Przenieś",
-      "confirm": "Przenieść agenta {{name}} na komputer {{computer}}?",
-      "moveHint": "Agent przestanie korzystać z komputera {{computer}}. Na drugim komputerze może być konieczne ponowne zalogowanie na konto AI."
-    },
-    "about": "O tym komputerze",
-    "how": "Jak działają komputery",
-    "hostMissing": "Ten serwer też może być komputerem twoich agentów: <guide>zobacz jak</guide>.",
     "batch": {
       "everyone": "Wszyscy",
       "unassigned": "Tylko bez komputera",
@@ -22051,7 +22049,29 @@
       "done": "Przypisano agentów do komputera {{computer}}.",
       "failed": "Nie udało się przypisać: {{names}}.",
       "changed": "Lista się zmieniła. Zamknij i wybierz ponownie."
-    }
+    },
+    "agents": {
+      "title": "Którego komputera używa każdy agent",
+      "empty": "Nie ma jeszcze agentów.",
+      "rightHand": "{{name}} nie ma stałego komputera. Gdy utworzysz innych agentów, możesz wybrać, gdzie będą pracować.",
+      "unavailable": "Nie masz agentów, którzy mogą korzystać z tego komputera.",
+      "choose": "Wybierz agentów",
+      "assign": "Przypisz",
+      "assignName": "Przypisz agenta {{name}} do komputera {{computer}}",
+      "move": "Przenieś",
+      "confirm": "Przenieść agenta {{name}} na komputer {{computer}}?",
+      "moveHint": "Agent przestanie korzystać z komputera {{computer}}. Na drugim komputerze może być konieczne ponowne zalogowanie na konto AI.",
+      "pick": "Komputer dla: {{name}}",
+      "state": {
+        "online": "online",
+        "paused": "wstrzymany",
+        "offline": "offline"
+      },
+      "saved": "{{name}} używa teraz: {{computer}}."
+    },
+    "about": "O tym komputerze",
+    "how": "Jak działają komputery",
+    "hostMissing": "Ten serwer też może być komputerem twoich agentów: <guide>zobacz jak</guide>."
   },
   "connect": {
     "title": "Podłączyć ten komputer?",
@@ -29969,16 +29989,16 @@
       "title": "Połącz AI, żeby Twój zespół mógł myśleć",
       "text": "Użyj subskrypcji, którą już masz. W Twoim planie nic się nie zmienia.",
       "others": "Inny plan",
-      "free": "Zacznij za darmo",
-      "freeText": "Bezpłatne modele OpenCode",
-      "noPlan": "Bez subskrypcji",
-      "without": "Bez AI agenci nie odpowiadają.",
-      "later": "Nie teraz",
       "subscription": "Użyj obecnej subskrypcji",
       "morePlans": "{{names}} i {{count}} innych",
       "computer": "Plany i OpenCode wymagają podłączonego komputera.",
       "keyNow": "Płać za użycie bez podłączania komputera.",
-      "keyText": "Płać dostawcy za wykorzystane zasoby."
+      "keyText": "Płać dostawcy za wykorzystane zasoby.",
+      "free": "Zacznij za darmo",
+      "freeText": "Bezpłatne modele OpenCode",
+      "noPlan": "Bez subskrypcji",
+      "without": "Bez AI agenci nie odpowiadają.",
+      "later": "Nie teraz"
     }
   },
   "cliMcps": {
@@ -30386,9 +30406,6 @@
     "linksHint": "Monitorowanie pokazuje tylko stan. Aby przypisać komputer agentom, zezwól na dostęp w tej przestrzeni roboczej.",
     "linksBring": "Tylko monitoruj",
     "linksRemove": "Przestań monitorować",
-    "linksFrom": "Z {{workspace}}",
-    "linksFailed": "Nie udało się zmienić. Spróbuj ponownie.",
-    "sameWorkspace": "Ten komputer jest już w tej przestrzeni roboczej.",
     "use": "Użyj z agentami",
     "suggest": "Użyj komputera ze swojego konta",
     "more": "Pokaż wszystkie komputery ({{count}})",
@@ -30396,6 +30413,9 @@
     "connect": "Podłącz {{name}}",
     "authorize": "Pozwól agentom w {{org}} korzystać z tego komputera. Połączenie z {{source}} pozostanie aktywne.",
     "open": "Na komputerze {{name}} otwórz aplikację DougBot na tym samym koncie. Wybierz {{org}} i zezwól na korzystanie z komputera.",
-    "here": "Korzystam z tego komputera"
+    "here": "Korzystam z tego komputera",
+    "linksFrom": "Z {{workspace}}",
+    "linksFailed": "Nie udało się zmienić. Spróbuj ponownie.",
+    "sameWorkspace": "Ten komputer jest już w tej przestrzeni roboczej."
   }
 }

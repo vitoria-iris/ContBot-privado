@@ -1304,6 +1304,8 @@
       "valueSee": "查看",
       "brand": "品牌",
       "brandSub": "颜色、语气和指南",
+      "privacy": "隐私",
+      "privacySub": "AI 调用去往何处，以及决策模型读取什么",
       "brandEmpty": "还没有品牌。Doug 会在你们的对话里问。",
       "brandTone": "语气",
       "brandSite": "网站",
@@ -4288,6 +4290,7 @@
       "connectors": "已连接的应用",
       "skills": "技能",
       "storage": "存储",
+      "privacy": "隐私",
       "computers": "电脑",
       "devices": "设备",
       "usage": "AI 和用量",
@@ -4334,6 +4337,7 @@
       "connectors": "为团队或只为你连接的服务和 MCP 服务器。",
       "skills": "智能体在需要时打开的 Markdown 指令。",
       "storage": "工作区文件的存放位置。",
+      "privacy": "工作区的 AI 调用在哪里处理，以及决策模型读取什么。",
       "usage": "工作区的 AI 账号,以及每个人和每个智能体的用量。",
       "audit": "智能体在对话之外做了什么，以及人们改了什么。",
       "import": "从其他应用或工作区导入智能体，或把这个带走。",
@@ -8476,8 +8480,8 @@
       "getGit": "下载 Git for Windows",
       "cantStart": "{{program}} 在 {{computer}} 上，但无法启动：{{message}}",
       "outdated": "更新 {{computer}} 上的 DougBot 应用，即可从这里安装。",
-      "asked": "请求已发送。{{name}} 会收到一个安装按钮。",
-      "serverCommand": "在 {{computer}} 的终端中运行此命令。在 Linux 上请以 root 身份运行："
+      "serverCommand": "在 {{computer}} 的终端中运行此命令。在 Linux 上请以 root 身份运行：",
+      "asked": "请求已发送。{{name}} 会收到一个安装按钮。"
     },
     "titleFor": "为 {{name}} 连接 AI",
     "titleFor_female": "为 {{name}} 连接 AI",
@@ -8766,6 +8770,21 @@
     "missing": "未同步到 {{workspace}}：{{what}}。",
     "failed": "无法更改。请重试。",
     "craftOnly": "独立业务：只有做事的方法来回流动。"
+  },
+  "aiPrivacy": {
+    "routeTitle": "AI 路线",
+    "routeHelp": "适用于此工作区通过 OpenRouter 进行的所有 AI 调用：包括智能体、路由器和决策模型的调用。无法遵循所选路线的调用不会发出：如果该地区没有提供商支持某个模型，调用会失败，而不会离开该地区。",
+    "anywhere": "任意地点",
+    "anywhereHelp": "由 OpenRouter 的全球地址选择提供商，无论其位于何处。和以前一样。",
+    "europe": "欧洲",
+    "europeHelp": "仅由欧盟、英国或瑞士的提供商处理。决策模型不读取任何内容。",
+    "usa": "美国",
+    "usaHelp": "仅由美国的提供商处理。",
+    "decision": "决策模型读取对话",
+    "decisionHelp": "决策模型是选择由谁回答并进行快速检查的辅助 AI。关闭后，它不会从此工作区收到任何内容，由工作区自己的 AI 代为决定。",
+    "decisionEurope": "选择欧洲路线时，决策模型处于关闭状态：它不读取任何内容。",
+    "adminsOnly": "只有所有者和管理员可以更改此设置。",
+    "failed": "无法保存隐私设置。请重试。"
   },
   "instinct": {
     "title": "直觉模式",
@@ -11120,6 +11139,7 @@
         "brain_unavailable": "其电脑上的 AI 无法回答。请检查电脑后再试一次。",
         "empty_reply": "模型没有返回任何内容。",
         "model_refused": "模型拒绝回答。",
+        "reply_truncated": "续写 3 次后，回复仍超出长度限制，在操作中途被截断。该操作未执行。",
         "agent_archived": "该智能体已归档。",
         "provider_error": "模型服务商返回了错误：{{detail}}",
         "provider_account": "服务商拒绝了这个密钥：它可能无效、没有余额或超出配额。",
@@ -20239,28 +20259,6 @@
     }
   },
   "computers": {
-    "agents": {
-      "title": "每个智能体使用哪台电脑",
-      "empty": "还没有智能体。",
-      "pick": "{{name}} 的电脑",
-      "state": {
-        "online": "在线",
-        "paused": "已暂停",
-        "offline": "离线"
-      },
-      "saved": "{{name}} 现在使用 {{computer}}。",
-      "rightHand": "{{name}} 没有固定的电脑。创建其他智能体后，你可以选择它们在哪台电脑上工作。",
-      "unavailable": "你没有能使用这台电脑的智能体。",
-      "choose": "选择智能体",
-      "assign": "分配",
-      "assignName": "将 {{name}} 分配到 {{computer}}",
-      "move": "移至",
-      "confirm": "将 {{name}} 移至 {{computer}} 吗？",
-      "moveHint": "该智能体将不再使用 {{computer}}。你可能需要在另一台电脑上重新登录 AI 账号。"
-    },
-    "about": "关于这台电脑",
-    "how": "电脑如何运作",
-    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。",
     "batch": {
       "everyone": "全部",
       "unassigned": "仅未分配电脑的智能体",
@@ -20272,7 +20270,29 @@
       "done": "已将智能体分配到 {{computer}}。",
       "failed": "无法分配：{{names}}。",
       "changed": "列表已更改。请关闭后重新选择。"
-    }
+    },
+    "agents": {
+      "title": "每个智能体使用哪台电脑",
+      "empty": "还没有智能体。",
+      "rightHand": "{{name}} 没有固定的电脑。创建其他智能体后，你可以选择它们在哪台电脑上工作。",
+      "unavailable": "你没有能使用这台电脑的智能体。",
+      "choose": "选择智能体",
+      "assign": "分配",
+      "assignName": "将 {{name}} 分配到 {{computer}}",
+      "move": "移至",
+      "confirm": "将 {{name}} 移至 {{computer}} 吗？",
+      "moveHint": "该智能体将不再使用 {{computer}}。你可能需要在另一台电脑上重新登录 AI 账号。",
+      "pick": "{{name}} 的电脑",
+      "state": {
+        "online": "在线",
+        "paused": "已暂停",
+        "offline": "离线"
+      },
+      "saved": "{{name}} 现在使用 {{computer}}。"
+    },
+    "about": "关于这台电脑",
+    "how": "电脑如何运作",
+    "hostMissing": "这台服务器也可以作为智能体的电脑：<guide>查看方法</guide>。"
   },
   "connect": {
     "title": "连接这台电脑？",
@@ -27817,16 +27837,16 @@
       "title": "连接一个 AI，让你的团队开始思考",
       "text": "用你已有的订阅即可，你的套餐不会有任何变化。",
       "others": "其他套餐",
-      "free": "免费开始",
-      "freeText": "OpenCode 免费模型",
-      "noPlan": "无需订阅",
-      "without": "没有 AI，智能体不会回复。",
-      "later": "暂时不用",
       "subscription": "使用已有订阅",
       "morePlans": "{{names}} 等，另有 {{count}} 种",
       "computer": "使用订阅套餐和 OpenCode 需要连接电脑。",
       "keyNow": "按用量付费，无需连接电脑。",
-      "keyText": "按用量向服务商付费。"
+      "keyText": "按用量向服务商付费。",
+      "free": "免费开始",
+      "freeText": "OpenCode 免费模型",
+      "noPlan": "无需订阅",
+      "without": "没有 AI，智能体不会回复。",
+      "later": "暂时不用"
     }
   },
   "cliMcps": {
@@ -28234,9 +28254,6 @@
     "linksHint": "监控只能查看状态。要将电脑分配给智能体，请在此工作区授权访问。",
     "linksBring": "仅查看状态",
     "linksRemove": "停止监控",
-    "linksFrom": "来自 {{workspace}}",
-    "linksFailed": "无法更改。请再试一次。",
-    "sameWorkspace": "这台电脑已经在这个工作区里了。",
     "use": "供智能体使用",
     "suggest": "使用你账号中的电脑",
     "more": "查看全部电脑（{{count}} 台）",
@@ -28244,6 +28261,9 @@
     "connect": "连接 {{name}}",
     "authorize": "允许 {{org}} 的智能体使用这台电脑。与 {{source}} 的连接会保留。",
     "open": "在 {{name}} 上用同一账号打开 DougBot 应用，选择 {{org}}，然后允许使用这台电脑。",
-    "here": "我正在使用这台电脑"
+    "here": "我正在使用这台电脑",
+    "linksFrom": "来自 {{workspace}}",
+    "linksFailed": "无法更改。请再试一次。",
+    "sameWorkspace": "这台电脑已经在这个工作区里了。"
   }
 }

@@ -64,6 +64,8 @@ export const SIMPLE_SETTINGS_PARTS: Readonly<Record<string, string>> = {
   voice: "usage",
   portal: "connectors",
   approvals: "start",
+  // Privacidade (docs/adr/doug-0198-ai-route-privacy.md): a row of Geral, with the company's own settings.
+  privacy: "start",
   invites: "members",
   roles: "members",
   apps: "connectors",

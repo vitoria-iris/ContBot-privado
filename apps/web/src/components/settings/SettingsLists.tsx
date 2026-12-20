@@ -1,5 +1,6 @@
 import {
   routinesQuery,
+  useAiPrivacy,
   useBrand,
   useConnections,
   useCredentials,
@@ -264,6 +265,7 @@ function GeneralRows() {
   const configures = can(org, "configure");
   const settings = useSettings(org.id);
   const notices = useNoticePrefs(org.id);
+  const privacy = useAiPrivacy(org.id, configures);
   const [brandOpen, setBrandOpen] = useState(false);
   const level = settings.data ? (settings.data.approvalsLevel ?? "risky") : null;
   const noticesOn = notices.data ? notices.data.categories.some((c) => c.on) : null;
@@ -292,6 +294,13 @@ function GeneralRows() {
               sub: t("places.settings.brandSub"),
               value: t("places.settings.valueSee"),
               onClick: () => setBrandOpen(true),
+            },
+            {
+              id: "privacy",
+              section: "privacy",
+              title: t("places.settings.privacy"),
+              sub: t("places.settings.privacySub"),
+              value: privacy.data ? t(`aiPrivacy.${privacy.data.route}`) : undefined,
             },
           ]}
         />

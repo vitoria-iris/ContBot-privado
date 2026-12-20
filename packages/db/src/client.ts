@@ -2874,6 +2874,10 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "phone_calls_relay_active_index" ON "phone_calls" ("created_at") WHERE "relay_event_seq" IS NOT NULL AND "ended_at" IS NULL`,
   `CREATE INDEX IF NOT EXISTS "person_phones_verify_relay_index" ON "person_phones" ("user_id") WHERE "verify_relay_id" IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_created_index" ON "agent_runs" ("org_id", "channel_id", "created_at")`,
+  // Where a workspace's OpenRouter calls are served and whether its decision model reads it
+  // (docs/adr/doug-0198-ai-route-privacy.md): `anywhere` and on, as before, until its owners choose.
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "ai_route" text NOT NULL DEFAULT 'anywhere'`,
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "decision_model_reads" boolean NOT NULL DEFAULT true`,
   // Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): private home widgets, versions, state, installs, requests.
   `CREATE TABLE IF NOT EXISTS "home_widgets" (
     "id" uuid PRIMARY KEY NOT NULL,

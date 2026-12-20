@@ -3425,6 +3425,12 @@
   "places.settings.brandSub": {
     "value": "Colors, tone of voice and guide"
   },
+  "places.settings.privacy": {
+    "value": "Privacy"
+  },
+  "places.settings.privacySub": {
+    "value": "Where AI calls go and what the decision model reads"
+  },
   "places.settings.brandEmpty": {
     "value": "No brand yet. The Doug asks for it in your conversation with it."
   },
@@ -11407,6 +11413,9 @@
   "settings.section.storage": {
     "value": "Storage"
   },
+  "settings.section.privacy": {
+    "value": "Privacy"
+  },
   "settings.section.computers": {
     "value": "Computers"
   },
@@ -11526,6 +11535,9 @@
   },
   "settings.sectionText.storage": {
     "value": "Where the workspace's files live."
+  },
+  "settings.sectionText.privacy": {
+    "value": "Where the workspace's AI calls are served, and what the decision model reads."
   },
   "settings.sectionText.usage": {
     "value": "The workspace's AI accounts, and how much each person and agent uses."
@@ -21655,6 +21667,9 @@
   "connectAi.cli.outdated": {
     "value": "Update the agentes.chat app on {{computer}} to install from here."
   },
+  "connectAi.cli.serverCommand": {
+    "value": "Run this in {{computer}}'s terminal. On Linux, as root:"
+  },
   "connectAi.cli.asked": {
     "value": "Request sent. {{name}} gets a button to install it."
   },
@@ -22308,6 +22323,45 @@
   },
   "agentTwins.craftOnly": {
     "value": "Separate operation: only the craft goes back and forth."
+  },
+  "aiPrivacy.routeTitle": {
+    "value": "AI route"
+  },
+  "aiPrivacy.routeHelp": {
+    "value": "Applies to every AI call this workspace makes through OpenRouter: the agents', the router's and the decision model's. A call that can't follow the chosen route is not made: if no provider in the region serves a model, the call fails instead of leaving the region."
+  },
+  "aiPrivacy.anywhere": {
+    "value": "Anywhere"
+  },
+  "aiPrivacy.anywhereHelp": {
+    "value": "OpenRouter's global address picks the provider, wherever it is. As it always was."
+  },
+  "aiPrivacy.europe": {
+    "value": "Europe"
+  },
+  "aiPrivacy.europeHelp": {
+    "value": "Served only by providers in the European Union, the UK or Switzerland. The decision model reads nothing."
+  },
+  "aiPrivacy.usa": {
+    "value": "USA"
+  },
+  "aiPrivacy.usaHelp": {
+    "value": "Served only by providers in the United States."
+  },
+  "aiPrivacy.decision": {
+    "value": "The decision model reads the conversations"
+  },
+  "aiPrivacy.decisionHelp": {
+    "value": "The decision model is the auxiliary AI that picks who answers and makes quick checks. Off, it receives nothing from this workspace and the workspace's own AI decides in its place."
+  },
+  "aiPrivacy.decisionEurope": {
+    "value": "With the Europe route the decision model is off: it reads nothing."
+  },
+  "aiPrivacy.adminsOnly": {
+    "value": "Only owners and administrators change it."
+  },
+  "aiPrivacy.failed": {
+    "value": "Couldn't save the privacy settings. Try again."
   },
   "instinct.title": {
     "value": "Instinct mode"
@@ -28239,6 +28293,9 @@
   },
   "agentPage.activity.errors.model_refused": {
     "value": "The model refused to answer."
+  },
+  "agentPage.activity.errors.reply_truncated": {
+    "value": "The reply went past the length limit even after 3 continuations and stopped in the middle of an action, which wasn't done."
   },
   "agentPage.activity.errors.agent_archived": {
     "value": "The agent was archived."
@@ -69914,8 +69971,5 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
-  },
-  "connectAi.cli.serverCommand": {
-    "value": "Run this in {{computer}}'s terminal. On Linux, as root:"
   }
 }

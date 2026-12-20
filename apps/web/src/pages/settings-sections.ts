@@ -64,6 +64,9 @@ export const SETTINGS_SECTIONS: {
   // The workspace's sections are for who runs it: a member keeps only their own (above) and what they use themselves
   // (the people, where a member who may not invite suggests someone (ADR 0090), connectors, computers, AI accounts).
   { id: "general", icon: "settings", allowed: (o) => can(o, "configure") },
+  // Privacidade (docs/adr/doug-0198-ai-route-privacy.md): where the workspace's AI calls go and what the decision model
+  // reads, for who configures the workspace.
+  { id: "privacy", icon: "shield", allowed: (o) => can(o, "configure") },
   // GIFs and stickers in chat (ADR 0091): who configures the workspace.
   { id: "media", icon: "sticker", allowed: (o) => can(o, "configure") },
   // Voice messages (ADR 0100): who configures the workspace, on a self-hosted server only. agentes.chat Cloud runs its

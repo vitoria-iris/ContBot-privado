@@ -1479,6 +1479,7 @@
       "runUsage.group.agent",
       "runUsage.columns.total",
       "runUsage.steps.images",
+      "aiPrivacy.europe",
       "widgets.tab"
     ],
     "de": [
@@ -2102,6 +2103,7 @@
       "lab.qg.name",
       "look.mascot.form",
       "aiCockpit.hostComputer",
+      "aiPrivacy.usa",
       "widgets.tab"
     ],
     "it": [
@@ -2615,7 +2617,10 @@
       "usageSummary.input",
       "usageSummary.output",
       "runUsage.columns.output",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "places.settings.privacy",
+      "settings.section.privacy",
+      "aiPrivacy.usa"
     ],
     "nl": [
       "aiAccounts.agentList.open",
@@ -3431,6 +3436,8 @@
       "runUsage.group.agent",
       "runUsage.agents",
       "aiCockpit.hostComputer",
+      "places.settings.privacy",
+      "settings.section.privacy",
       "widgets.tab"
     ],
     "ja": [
@@ -5344,7 +5351,8 @@
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
       "runUsage.agentLabel",
-      "runUsage.group.agent"
+      "runUsage.group.agent",
+      "aiPrivacy.usa"
     ],
     "ru": [
       "photo.studio.styles.animated",

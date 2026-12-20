@@ -39,6 +39,7 @@ export * from "./ai-cockpit";
 export * from "./ai-governance";
 export * from "./ai-intent";
 export * from "./ai-limits";
+export * from "./ai-privacy";
 export * from "./ai-status";
 export * from "./answer-cards";
 export * from "./answer-pictures";

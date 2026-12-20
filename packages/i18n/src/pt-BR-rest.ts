@@ -4777,6 +4777,24 @@ export const ptBRRest = {
     failed: "Não deu para mudar. Tente de novo.",
     craftOnly: "Operação separada: só o ofício vai e vem.",
   },
+  aiPrivacy: {
+    routeTitle: "Rota da IA",
+    routeHelp:
+      "Vale para todas as chamadas de IA que este workspace faz pelo OpenRouter: as dos agentes, as do roteador e as do modelo de decisão. Uma chamada que não pode seguir a rota escolhida não é feita: se nenhum provedor da região atende um modelo, a chamada falha em vez de sair da região.",
+    anywhere: "Qualquer lugar",
+    anywhereHelp: "O endereço global do OpenRouter escolhe o provedor, onde ele estiver. Como sempre foi.",
+    europe: "Europa",
+    europeHelp:
+      "Atendida só por provedores na União Europeia, no Reino Unido ou na Suíça. O modelo de decisão não lê nada.",
+    usa: "EUA",
+    usaHelp: "Atendida só por provedores nos Estados Unidos.",
+    decision: "O modelo de decisão lê as conversas",
+    decisionHelp:
+      "O modelo de decisão é a IA auxiliar que escolhe quem responde e faz verificações rápidas. Desligado, ele não recebe nada deste workspace e a própria IA do workspace decide no lugar dele.",
+    decisionEurope: "Com a rota Europa o modelo de decisão fica desligado: ele não lê nada.",
+    adminsOnly: "Só donos e administradores mudam isso.",
+    failed: "Não deu para salvar a privacidade. Tente de novo.",
+  },
   instinct: {
     title: "Modo Instinto",
     help: "Os agentes resolvem em vez de pedir licença: decidem sozinhos o que dá para desfazer, fazem com o que têm e voltam uma vez no dia a uma pergunta que você deixou aberta. Gastar dinheiro, enviar em seu nome, apagar e publicar continuam pedindo autorização.",
@@ -7665,6 +7683,8 @@ export const ptBRRest = {
         brain_unavailable: "A IA do computador não conseguiu responder. Confira o computador e peça de novo.",
         empty_reply: "O modelo não respondeu nada.",
         model_refused: "O modelo se recusou a responder.",
+        reply_truncated:
+          "A resposta passou do limite de tamanho mesmo depois de 3 continuações e parou no meio de uma ação, que não foi feita.",
         agent_archived: "O agente foi arquivado.",
         provider_error: "O provedor do modelo deu erro: {{detail}}",
         /** Its 401, 402, 403 or 429: the provider's own words (`detail`) show only on hover. */
@@ -19257,6 +19277,7 @@ export const ptBRRest = {
       connectors: "Apps conectados",
       skills: "Habilidades",
       storage: "Armazenamento",
+      privacy: "Privacidade",
       computers: "Computadores",
       devices: "Dispositivos",
       usage: "IA e uso",
@@ -19297,6 +19318,7 @@ export const ptBRRest = {
       connectors: "Apps e serviços conectados para a equipe ou só para você.",
       skills: "Jeitos de fazer que os agentes abrem quando precisam.",
       storage: "Onde ficam os arquivos do workspace.",
+      privacy: "Onde as chamadas de IA do workspace são atendidas e o que o modelo de decisão lê.",
       usage: "As IAs do workspace, e quanto cada pessoa e agente usa.",
       audit: "O que os agentes fizeram fora da conversa e o que as pessoas mudaram.",
       import: "Traga agentes de outro app ou workspace, e leve este para onde quiser.",

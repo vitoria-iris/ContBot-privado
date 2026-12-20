@@ -6672,6 +6672,8 @@ const TimelineRow = memo(function TimelineRow({
         onMouseEnter={feedback ? () => setActive(true) : undefined}
         onFocus={feedback ? () => setActive(true) : undefined}
         onContextMenu={live || readOnly ? undefined : menu.onContextMenu}
+        onPointerDown={live || readOnly ? undefined : menu.onPointerDown}
+        onPointerUp={live || readOnly ? undefined : menu.onPointerUp}
         avatar={
           m.author.type === "app" ? (
             <AppMark color={app?.color ?? "graphite"} name={name} />

@@ -35,6 +35,19 @@ import {
  */
 export const OPENROUTER_API = "https://openrouter.ai/api/v1";
 
+/**
+ * OpenRouter's in-region addresses (docs/adr/doug-0198-ai-route-privacy.md): a request sent there is decrypted and
+ * served only inside the region, or refused when no provider there serves the model. Key, models and body stay the same.
+ */
+export const OPENROUTER_REGIONS = {
+  eu: "https://eu.openrouter.ai/api/v1",
+  us: "https://us.openrouter.ai/api/v1",
+} as const;
+
+/** The address of an OpenRouter call in a region (undefined: the global one). */
+export const openRouterApiFor = (region?: keyof typeof OPENROUTER_REGIONS) =>
+  region ? OPENROUTER_REGIONS[region] : OPENROUTER_API;
+
 /** OpenRouter's app attribution: the product's name and site, never a self-hosted server's own address. */
 const ATTRIBUTION = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
 
@@ -649,8 +662,16 @@ export function createOpenRouterProvider(
   const compatible = options.compatible;
   return {
     id: compatible?.id ?? "openrouter",
-    async stream(input, { apiKey, endpoint, session, onDelta, onOutput }): Promise<ModelResult> {
+    async stream(input, { apiKey, endpoint, region, session, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
+      // A workspace's route (docs/adr/doug-0198-ai-route-privacy.md): OpenRouter's own calls go to the regional
+      // address. A relay can't promise where it calls from, so a routed call through one is never made.
+      if (region && !compatible && endpoint?.style === "openai")
+        throw new ProviderError(
+          `This workspace's AI route keeps OpenRouter calls in the ${region.toUpperCase()}: a relayed call can't follow it`,
+          false,
+          403,
+        );
       // OpenRouter's calls on a key that names its own address: DougBot's wallet relay serving the navigator
       // (docs/adr/doug-0135-doug-wallet.md §8.5), which answers in OpenRouter's own shape, its cost included.
       const relayed = !compatible && endpoint?.style === "openai" ? endpoint.baseURL : undefined;
@@ -676,7 +697,7 @@ export function createOpenRouterProvider(
       try {
         const client = new OpenAI({
           apiKey,
-          baseURL: keyBase ?? compatible?.baseURL ?? relayed ?? OPENROUTER_API,
+          baseURL: keyBase ?? compatible?.baseURL ?? relayed ?? openRouterApiFor(region),
           ...(compatible ? {} : { defaultHeaders: ATTRIBUTION }),
           maxRetries: options.maxRetries ?? 2,
           fetch: options.fetch,

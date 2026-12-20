@@ -34,6 +34,7 @@ import { agentMailRoutes } from "./routes/app/agent-mail";
 import { agentPictureRoutes } from "./routes/app/agent-pictures";
 import { agentRoutes } from "./routes/app/agents";
 import { aiGovernanceRoutes } from "./routes/app/ai-governance";
+import { aiPrivacyRoutes } from "./routes/app/ai-privacy";
 import { answerRoutes } from "./routes/app/answers";
 import { approvalRoutes } from "./routes/app/approvals";
 import { appRoutes } from "./routes/app/apps";
@@ -386,6 +387,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", walletRoutes(deps));
     api.route("/app", fixedIpRoutes(deps));
     api.route("/app", instinctRoutes(deps));
+    api.route("/app", aiPrivacyRoutes(deps));
     api.route("/app", xRepliesRoutes(deps));
     api.route("/app", agentMailRoutes(deps));
     api.route("/app", commonInstructionsRoutes(deps));
