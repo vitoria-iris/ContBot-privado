@@ -1,6 +1,8 @@
-# DougBot: the app and Postgres with pgvector. To set it up, in an empty directory:
-#   curl -fsSL https://dougbot.app/install | sh
-# By hand, and everything else: SELF_HOSTING.md.
+# ContoBot: the app and Postgres with pgvector. To set it up, in the checkout, with a .env made as .github/README.md says:
+#   sudo sh deploy/update/doug-update.sh install
+# (`curl https://dougbot.app/install | sh` installs the original project, not ContoBot.) By hand, and everything else:
+# SELF_HOSTING.md. The app's service, the database's user and name (`dougbot`) and the `DOUGBOT_*` variables keep that
+# name on purpose: an install made before the rename, its updater and its saved data look for them.
 #
 # How people reach it, by COMPOSE_PROFILES in .env:
 #   tailscale  private HTTPS on your tailnet at https://<TS_HOSTNAME>.<tailnet>.ts.net, no domain and no
@@ -8,7 +10,7 @@
 #   https      a public DOMAIN with a Let's Encrypt certificate (Caddy), on ports 80 and 443
 #   neither    http://localhost:3000 on this machine only (the setup's default)
 #
-# ContBot on Easypanel uses Deploy. This Compose file has no automatic updater.
+# ContoBot on Easypanel uses Deploy. This Compose file has no automatic updater.
 # Every service's log stays under 30 MB (3 files of 10 MB): Docker's json-file driver keeps it whole otherwise, and the
 # containers that are rarely recreated (Postgres, WhatsApp) would grow it for as long as they run.
 x-logging: &logging
@@ -94,7 +96,7 @@ services:
 
   dougbot:
     logging: *logging
-    # ContBot publishes no image: this one is built here from the checkout, by `deploy/update/doug-update.sh install`
+    # ContoBot publishes no image: this one is built here from the checkout, by `deploy/update/doug-update.sh install`
     # and again by its updates (docs/adr/doug-0174-contbot-daily-update.md).
     image: "${DOUGBOT_IMAGE:-contbot:local}"
     pull_policy: never
@@ -113,7 +115,7 @@ services:
       WHATSAPP_GATEWAY_URL: "${WHATSAPP_GATEWAY_URL:-http://whatsapp:8080}"
       WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${POSTGRES_PASSWORD}}"
       WHATSAPP_HOOK_URL: "${WHATSAPP_HOOK_URL:-http://dougbot:3000}"
-      # The meeting bot below and the image's own page reader, on in every install as on DougBot's own servers
+      # The meeting bot below and the image's own page reader, on in every install as on the original project's own servers
       # (docs/adr/doug-0126-meeting-bot.md and docs/adr/doug-0113-firecrawl-local.md, addenda 2026-12-10).
       MEETING_BRIDGE_URL: "${MEETING_BRIDGE_URL:-http://meeting-egress:8090}"
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${POSTGRES_PASSWORD}}"
@@ -186,7 +188,7 @@ services:
     logging: *logging
     # Search's vectors on this machine (ADR 0167), so a request finds a memory written in another language or other
     # words: Hugging Face's text-embeddings-inference on the CPU, with EMBEDDING_MODEL (Qwen3-Embedding-0.6B, as on
-    # DougBot's own servers, by default). On with embeddings in COMPOSE_PROFILES, EMBEDDINGS_PROVIDER=openai and
+    # the original project's own servers, by default). On with embeddings in COMPOSE_PROFILES, EMBEDDINGS_PROVIDER=openai and
     # EMBEDDINGS_URL=http://embeddings:8080/v1: SELF_HOSTING.md, Search across languages. Its first start downloads
     # the model from Hugging Face into its volume, so its network reaches the internet. Nothing waits for it: while it
     # starts, or if it is down, search goes on with words alone.
@@ -258,7 +260,7 @@ services:
     # WhatsApp Web session and posts its events to the app, which stores the conversations. On in every install,
     # with nothing to set (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-10): the app's service points
     # at it below. No port is published: only the app reaches it, its own admin page included.
-    # DougBot's image, built from deploy/whatsapp (addendum 2026-12-07); WHATSAPP_GATEWAY_IMAGE names another.
+    # The original project's image, built from deploy/whatsapp (addendum 2026-12-07); WHATSAPP_GATEWAY_IMAGE names another.
     image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}"
     environment:
       SERVER_PORT: "8080"
@@ -276,7 +278,7 @@ services:
       # After a restart every number comes back by itself, without a new QR code.
       CONNECT_ON_STARTUP: "true"
       # What a phone lists under "Linked devices".
-      OS_NAME: "${WHATSAPP_DEVICE_NAME:-DougBot}"
+      OS_NAME: "${WHATSAPP_DEVICE_NAME:-ContoBot}"
       CLIENT_NAME: evolution
       LOGTYPE: console
       WADEBUG: INFO
