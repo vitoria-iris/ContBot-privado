@@ -365,6 +365,7 @@ export {
   shouldScanToolForDlp,
 } from "./guardrails-dlp";
 export * from "./hand-off";
+export * from "./harness";
 export * from "./history/handoff";
 export * from "./history/queries";
 export * from "./history/tools";

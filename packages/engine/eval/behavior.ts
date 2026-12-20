@@ -10,6 +10,10 @@
  *
  *   bun run eval:behavior [--only id,id] [--model claude-sonnet-5-5] [--judge jev|llm] [--judge-model claude-haiku-5-5]
  *                         [--no-judge] [--max-turns 12] [--concurrency 5] [--tools-on-demand] [--repeat 3] [--lang en]
+ *                         [--harness on|off]
+ *
+ * `--harness off` is the control arm of the work harness per model family (`src/harness.ts`): every model reads the
+ * one prompt and no reply is self-checked. `bun run eval:harness` runs both arms and compares them.
  *
  * `--repeat N` runs every case N times; a case passes when most of its runs pass, and each check is reported
  * by its own majority (a model and a judge both vary from run to run: one run alone can't tell a regression
@@ -56,6 +60,13 @@ const agreement = { same: 0, total: 0 };
 const maxToolTurns = Number(arg("max-turns") ?? 12);
 const concurrency = Math.max(1, Number(arg("concurrency") ?? process.env.EVAL_CONCURRENCY ?? 5));
 const repeat = Math.max(1, Math.floor(Number(arg("repeat") ?? 1)));
+/** The work harness per model family (docs/adr/doug-0199-harness-per-model-family.md): on, or off for the control arm. */
+const harnessArg = arg("harness") ?? "on";
+if (harnessArg !== "on" && harnessArg !== "off") {
+  console.error("--harness is on or off");
+  process.exit(1);
+}
+const harness = harnessArg === "on";
 /** The people's lines of cases that give them per language (default: each case's first). */
 const lang = arg("lang");
 
@@ -74,7 +85,7 @@ const local = await load("behavior-cases.local.json");
 const cases = [...(await load("behavior-cases.json")), ...local].filter((c) => !only || only.includes(c.id));
 const judgeLabel = !useJudge ? "off" : gradeWithJev ? "jev" : judgeModel;
 console.log(
-  `${cases.length} cases (${local.length} local)${repeat > 1 ? ` × ${repeat} runs` : ""}${lang ? ` · lines in ${lang}` : ""} · agent model ${agentModel ?? "per case"} · judge ${judgeLabel} · addressees ${jevKey ? "jev" : "llm"} · max ${maxToolTurns} turns · ${concurrency} at a time`,
+  `${cases.length} cases (${local.length} local)${repeat > 1 ? ` × ${repeat} runs` : ""}${lang ? ` · lines in ${lang}` : ""} · agent model ${agentModel ?? "per case"} · judge ${judgeLabel} · addressees ${jevKey ? "jev" : "llm"} · harness ${harnessArg} · max ${maxToolTurns} turns · ${concurrency} at a time`,
 );
 if (!jevKey)
   console.log(
@@ -143,6 +154,7 @@ async function evalCase(c: BehaviorCase, attempt: number): Promise<CaseReport> {
       jevKey,
       toolsOnDemand,
       lang,
+      harness,
     });
     nano += run.costNanoUsd;
     checks = [...deterministicChecks(c.expect, run), ...(run.stepChecks ?? [])];
@@ -303,6 +315,7 @@ writeFileSync(
       maxToolTurns,
       concurrency,
       toolsOnDemand,
+      harness,
       repeat,
       tokens,
       sayNow,

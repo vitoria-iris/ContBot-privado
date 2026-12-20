@@ -333,6 +333,8 @@ export interface RunOptions {
   lang?: string;
   /** Tests: the judge for how agents work together, instead of Jev or the cheap model. */
   judge?: Judge;
+  /** The work harness per model family (`src/harness.ts`): on unless false. `eval/harness-ab.ts` runs both arms. */
+  harness?: boolean;
 }
 
 /** The judgments of agents working together that a case where they do asks of production's judge. */
@@ -525,6 +527,7 @@ export async function runCase(c: BehaviorCase, options: RunOptions): Promise<Cas
       context,
       search,
       toolsOnDemand: options.toolsOnDemand ?? false,
+      ...(options.harness !== undefined ? { harness: options.harness } : {}),
     });
     // Other agents' runs (an `ask_agent` question, a mention) are recorded, never executed, unless they run; a held
     // agent's wait until a step lets them go.
