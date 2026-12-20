@@ -87,6 +87,7 @@ import {
   createGoalToolSource,
   createHandOffToolSource,
   createHistoryToolSource,
+  createHomeWidgetToolSource,
   createInterruptAgentToolSource,
   createIssueToolSource,
   createJevJudge,
@@ -1093,6 +1094,7 @@ export function buildEngine(o: EngineOptions) {
       createIssueToolSource(artifacts),
       // Dashboards and widgets (ADR 0135 §10): boards for the person, and a widget run's only voice (`update_widget`).
       createDashboardToolSource({ db, pubsub: adapters.pubsub, context, ai: { gateway, machines: machineHub } }),
+      ...(config.HOME_WIDGETS ? [createHomeWidgetToolSource({ db, pubsub: adapters.pubsub })] : []),
       createKanbanToolSource({ pubsub: adapters.pubsub }),
       createCrmToolSource({ pubsub: adapters.pubsub }),
       createSkillToolSource({
@@ -1647,6 +1649,7 @@ export function buildEngine(o: EngineOptions) {
     feedbackFetch: o.http,
     accountEmails: adapters.email.delivers ? { publicUrl: config.PUBLIC_URL, support: config.SUPPORT_EMAIL } : null,
     appleRevoke: o.appleRevoke ?? appleTokenRevoker(config),
+    accountTokenSecret: config.AGENTES_SECRET,
     voice,
     videoReviews,
     // The agent answering a WhatsApp number, with its own brain: its API model, or its plan on its computer.
@@ -1729,6 +1732,7 @@ export function buildEngine(o: EngineOptions) {
     releaseRunPhones: (run) => releaseRunPhones({ db, hub: machineHub }, run),
     maxOutputTokens: config.AGENT_MAX_OUTPUT_TOKENS,
     contextMessages: config.AGENT_CONTEXT_MESSAGES,
+    promptCacheTtl: config.PROMPT_CACHE_TTL,
     blockSpec: (orgId, artifactId, version) => blockSpecAt(artifacts, orgId, artifactId, version),
     maxHops: config.AGENT_MAX_HOPS,
     onTiming: o.onTiming,

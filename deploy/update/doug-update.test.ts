@@ -7,6 +7,8 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,14 +33,21 @@ if [ "$1" = compose ]; then shift
     exec)
       shift; [ "$1" = -T ] && shift; svc=$1; shift
       if [ "$svc" = postgres ]; then
-        case "$*" in *'-U "$POSTGRES_USER" -d "$POSTGRES_DB"'*) echo DUMP; exit 0 ;; esac
+        case "$*" in
+          *pg_restore*) cat > "$S/restored"; [ -f "$S/restore_fails" ] && exit 1; echo contbot_rolled_back_1; exit 0 ;;
+          *'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'*__drizzle_migrations*) cat "$S/migrations"; exit 0 ;;
+          *'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"'*) [ -f "$S/dump_empty" ] || echo DUMP; exit 0 ;;
+        esac
         exit 1
       fi
       [ -f "$S/down" ] && exit 1
       shift 2; FILES_DIR="$FILES" sh -c "$1"; exit $? ;;
     ps) echo c1 ;;
     kill) touch "$S/signalled" ;;
-    up) cp "$S/tagged" "$S/running" ;;
+    up)
+      cp "$S/tagged" "$S/running"
+      # The server migrates as it boots: a new build applies what $S/migrates holds.
+      if [ -f "$S/migrates" ] && [ "$(cat "$S/running")" != sha256:first ]; then cp "$S/migrates" "$S/migrations"; fi ;;
   esac
   exit 0
 fi
@@ -130,6 +139,7 @@ beforeEach(() => {
   writeFileSync(join(state, "tagged"), "sha256:first\n");
   writeFileSync(join(state, "commit-sha256_first"), `${first}\n`);
   writeFileSync(join(state, "calls"), "");
+  writeFileSync(join(state, "migrations"), "7\n");
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
@@ -207,4 +217,78 @@ test("a new image that doesn't come up healthy: back to the old one, failed", ()
   expect(readFileSync(join(state, "running"), "utf8").trim()).toBe("sha256:first");
   expect(JSON.parse(read("status")).state).toBe("failed");
   expect(calls()).toContain("tag contbot-previous:latest contbot:local");
+});
+
+const backups = () => (existsSync(join(dir, "backups")) ? readdirSync(join(dir, "backups")).sort() : []);
+const log = () => readFileSync(join(dir, "update.log"), "utf8");
+
+test("a new build that migrated and isn't healthy: the backup is restored before the old one comes back", () => {
+  push("Sick and migrated");
+  writeFileSync(join(state, "sick"), "");
+  writeFileSync(join(state, "migrates"), "8\n");
+  ask();
+  expect(run("run").exitCode).toBe(0);
+  const order = ["compose stop dougbot", "pg_restore", "tag contbot-previous:latest contbot:local"].map((c) =>
+    calls().indexOf(c),
+  );
+  expect(order.every((at) => at >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  expect(readFileSync(join(state, "restored"), "utf8")).toBe("DUMP\n");
+  expect(readFileSync(join(state, "running"), "utf8").trim()).toBe("sha256:first");
+  expect(JSON.parse(read("status")).state).toBe("failed");
+  expect(log()).toContain("stays as contbot_rolled_back_1");
+});
+
+test("a new build that migrated nothing goes back without a restore", () => {
+  push("Sick");
+  writeFileSync(join(state, "sick"), "");
+  ask();
+  run("run");
+  expect(calls()).not.toContain("pg_restore");
+  expect(calls()).not.toContain("compose stop");
+});
+
+for (const [name, setup] of [
+  ["a restore that fails", () => writeFileSync(join(state, "restore_fails"), "")],
+  ["AUTO_UPDATE_RESTORE=off in .env", () => writeFileSync(join(dir, ".env"), 'AUTO_UPDATE_RESTORE="off"\n')],
+] as const) {
+  test(`${name}: the app stays up on the version its database is of, and the log says what to do`, () => {
+    const next = push("Sick and migrated");
+    writeFileSync(join(state, "sick"), "");
+    writeFileSync(join(state, "migrates"), "8\n");
+    setup();
+    ask();
+    run("run");
+    expect(calls()).toContain("compose start dougbot");
+    expect(calls()).not.toContain("tag contbot-previous:latest contbot:local");
+    expect(readFileSync(join(state, "running"), "utf8").trim()).toBe(`sha256:built-${next}`);
+    expect(JSON.parse(read("status")).state).toBe("failed");
+    expect(log()).toContain("Backups and restore");
+  });
+}
+
+test("a backup is its owner's alone, the last 7 stay unless .env says, and an empty one stops the update", () => {
+  mkdirSync(join(dir, "backups"));
+  for (let i = 1; i <= 8; i++) writeFileSync(join(dir, "backups", `contbot-2026010${i}-000000-before-x.dump`), "");
+  push("New");
+  ask();
+  run("run");
+  expect(backups()).toHaveLength(7);
+  const made = backups().find((f) => !f.startsWith("contbot-2026010"));
+  expect(made).toBeDefined();
+  expect(statSync(join(dir, "backups", made as string)).mode & 0o077).toBe(0);
+  writeFileSync(join(dir, ".env"), "AUTO_UPDATE_KEEP_DUMPS=2\n");
+  push("Newer");
+  ask();
+  run("run");
+  expect(backups()).toHaveLength(2);
+
+  writeFileSync(join(state, "dump_empty"), "");
+  writeFileSync(join(state, "calls"), "");
+  push("Newest");
+  ask();
+  run("run");
+  expect(JSON.parse(read("status")).state).toBe("failed");
+  expect(calls()).not.toContain("compose up");
+  expect(log()).toContain("backup failed: not updating");
 });

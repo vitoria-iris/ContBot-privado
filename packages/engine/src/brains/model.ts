@@ -4,6 +4,7 @@ import type { Agent } from "../agents";
 import { turnNotes } from "../context";
 import { cutOldToolSteps } from "../context-budget";
 import type { GatewayResult, ModelGateway } from "../gateway";
+import { type PrefixHashes, prefixHashes } from "../prompt-prefix";
 import {
   type CutReply,
   continuationMessages,
@@ -39,6 +40,8 @@ export interface ModelBrainOptions {
   conversation(): ModelConversation;
   /** The agent's conversation, the same on each of its calls (`StreamOptions.session`). */
   session?: string;
+  /** How long Claude's API keeps the prompt up to the conversation (`promptCacheTtl`); absent: 5 minutes. */
+  cacheTtl?: "1h";
 }
 
 /**
@@ -66,6 +69,8 @@ export class ModelBrain implements Brain {
   last: GatewayResult | null = null;
   /** The last `run()`'s reply was cut by the output limit: what its continuations came to. Null: it wasn't. */
   cut: CutReply | null = null;
+  /** The prompt-cache prefix the last `run()` sent, segment by segment (`prompt-prefix.ts`). */
+  prefix: PrefixHashes | null = null;
 
   constructor(private readonly options: ModelBrainOptions) {}
 
@@ -92,14 +97,15 @@ export class ModelBrain implements Brain {
       agent,
       runId: turn.runId,
       personId: turn.personId ?? null,
+      personWaiting: turn.personWaiting ?? false,
       system: laid.system,
       messages: laid.messages ?? messages,
       ...(laid.notes ? { notes: laid.notes } : {}),
       tools: specs.length > 0 ? specs : undefined,
       // The agent's effort, or "Automático"'s; the API takes low, medium and high.
       ...(turn.effort ? { effort: apiEffort(turn.effort) } : {}),
-      // The prompt up to the conversation stays cached for an hour: a message after a pause reads it.
-      cacheTtl: "1h" as const,
+      // An hour in a conversation, so a message after a pause reads it (`promptCacheTtl`).
+      ...(this.options.cacheTtl ? { cacheTtl: this.options.cacheTtl } : {}),
       ...(this.options.session ? { session: this.options.session } : {}),
     };
   }
@@ -118,6 +124,7 @@ export class ModelBrain implements Brain {
     this.last = null;
     this.cut = null;
     const request = this.request(turn);
+    this.prefix = prefixHashes({ ...request, model: this.options.agent.model });
     /** The words of the reply so far, across its calls. */
     let written = "";
     let last: GatewayResult | null = null;

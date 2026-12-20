@@ -4,7 +4,7 @@ import { setupDom } from "@dougbot/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { ADA_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
+import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
@@ -25,7 +25,9 @@ const outside = () => {
 
 describe("an agent seen from outside its audience", () => {
   test("its page is the public card: who answers for it, who it answers, where it works, a way to ask", async () => {
-    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api: createFakeApi(outside()) });
+    const state = outside();
+    seedDm(state, { type: "agent", id: ADA_ID });
+    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api: createFakeApi(state) });
     await settle(8);
     expect(screen().queryByRole("tablist")).toBeNull();
     expect(screen().getByRole("heading", { level: 1, name: "Ada" })).toBeTruthy();
@@ -33,6 +35,19 @@ describe("an agent seen from outside its audience", () => {
     expect(document.body.textContent).toContain("João");
     const ask = screen().getByRole("link", { name: "Pedir acesso" });
     expect(ask.getAttribute("href")).toBe(`/org/${ORG_ID}/dm/person/u-joao`);
+    const main = document.querySelector("main") as HTMLElement;
+    expect(Array.from(main.querySelectorAll('[aria-labelledby="pub-where"] .ac-chip'), (c) => c.textContent)).toEqual([
+      "eng",
+    ]);
+  });
+
+  test("a direct conversation alone does not count as a group on the public card", async () => {
+    const state = outside();
+    state.channelMembers[ENG_ID] = [];
+    seedDm(state, { type: "agent", id: ADA_ID });
+    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api: createFakeApi(state) });
+    await settle(8);
+    expect(screen().getByText("Nenhum grupo: chame por @ada ou mensagem direta.")).toBeTruthy();
   });
 
   test("Equipe's map card leaves out what it does and opens its public card, which offers to ask for access", async () => {
