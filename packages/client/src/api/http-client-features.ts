@@ -435,6 +435,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
     system: {
       setTelemetry: (enabled) => request<ServerTelemetry>("/api/app/telemetry", { method: "PUT", json: { enabled } }),
       requestServerUpdate: () => request<ServerUpdate>("/api/app/server-update", { method: "POST", json: {} }),
+      repairServerDatabase: () => request<ServerUpdate>("/api/app/server-update/repair", { method: "POST", json: {} }),
       setAutoUpdate: (input) => request<AutoUpdate>("/api/app/auto-update", { method: "PUT", json: input }),
       sendFeedback: (input) => request<void>("/api/app/feedback", { json: input }),
       bugReportDesk: () => nullOn(404, () => request<BugReportDesk>("/api/app/bug-reports")),

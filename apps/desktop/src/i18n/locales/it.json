@@ -135,6 +135,12 @@
     "resume": "Riprendi gli agenti",
     "stopUse": "Impedisci a {{agent}} di usare questo computer",
     "anAgent": "un agente",
+    "computerUse": {
+      "title": "{{agent}} sta usando questo computer",
+      "screen": "Sullo schermo",
+      "browser": "In un browser",
+      "stopped": "{{agent}} ha smesso di usare questo computer"
+    },
     "apps": {
       "title": "{{agent}} sta usando {{app}}",
       "detail": "Mouse e tastiera restano tuoi",
@@ -195,13 +201,7 @@
     "quitTitle": "Uscire da DougBot?",
     "quitBody": "Gli agenti non possono usare questo {{device}} mentre l'app è chiusa. Quello che è già in corso finisce e invia il risultato quando la riapri.",
     "quitHereBody": "DougBot si ferma su questo {{device}}: nessuno può usarlo, qui, sul tuo telefono o su quelli dei colleghi, finché non riapri l'app.",
-    "quitConfirm": "Esci",
-    "computerUse": {
-      "title": "{{agent}} sta usando questo computer",
-      "screen": "Sullo schermo",
-      "browser": "In un browser",
-      "stopped": "{{agent}} ha smesso di usare questo computer"
-    }
+    "quitConfirm": "Esci"
   },
   "first": {
     "addTitle": "Aggiungi uno spazio di lavoro",
@@ -977,6 +977,15 @@
     "migrating": "Aggiornamento di DougBot su questo {{device}}. Può volerci un minuto.",
     "stopped": "DougBot si è fermato su questo {{device}}",
     "failing": "DougBot non si avvia su questo {{device}}",
+    "reasons": {
+      "timed_out": "Non ha risposto entro 3 minuti.",
+      "port_taken": "La sua porta è occupata da un altro programma.",
+      "locked": "Un altro server DougBot sta usando la sua cartella.",
+      "database": "Il suo database non ha superato il controllo di integrità. Non è stato modificato nulla.",
+      "repair_failed": "La riparazione del database non è terminata. Il database è rimasto com'era."
+    },
+    "logsAt": "Registri: {{path}}",
+    "repair": "Ripara il database",
     "otherBuild": "La cartella di DougBot su questo {{device}} contiene il database di un'altra app",
     "choose": "Scegli cosa fare",
     "tailnetOff": "Connetti Tailscale su questo {{device}} per aprire DougBot.",

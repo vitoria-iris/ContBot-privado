@@ -132,8 +132,12 @@ const STOPS_WINDOW_MS = 600_000;
 /** The page's own lines and the server's (and the setup's timeline), kept for "Copy details". */
 const STDERR_LINES = 60;
 
-/** Exit codes of `agentes-server` (`EXIT` in its native entry). `OTHER_BUILD`: another build (agentes.chat, a fork) migrated the database. */
-const EXIT = { LOCKED: 3, UPGRADE: 4, PORT: 5, OTHER_BUILD: 6 } as const;
+/**
+ * Exit codes of `agentes-server` (`EXIT` in its native entry). `OTHER_BUILD`: another build (agentes.chat, a fork)
+ * migrated the database. `INTEGRITY`: the database failed the read of its critical tables a start makes, and `REPAIR`:
+ * "Reparar banco" didn't finish, the database is as it was (docs/adr/doug-0216-database-integrity-and-repair.md).
+ */
+const EXIT = { LOCKED: 3, UPGRADE: 4, PORT: 5, OTHER_BUILD: 6, INTEGRITY: 7, REPAIR: 8 } as const;
 
 /** What Windows itself needs in a program's environment; a Mac and Linux have none of them. */
 const WINDOWS_ENV = [
@@ -303,9 +307,9 @@ export function launchRun(launch: Launch, args: readonly string[], waitMs: numbe
 const stopPipes = new Map<number, NodeJS.WritableStream>();
 
 /** Starts the server. Rejects when the program can't start. */
-function launchSpawn(launch: Launch): Promise<ChildProcess> {
+function launchSpawn(launch: Launch, command: readonly string[] = []): Promise<ChildProcess> {
   const windows = isWindows();
-  const child = spawn(launch.bun, launchArgs(launch, windows ? ["--until-stdin-ends"] : []), {
+  const child = spawn(launch.bun, launchArgs(launch, [...command, ...(windows ? ["--until-stdin-ends"] : [])]), {
     env: launchEnv(),
     stdio: [windows ? "pipe" : "ignore", "ignore", "pipe"],
     windowsHide: true,
@@ -501,6 +505,7 @@ export type Next =
   | { kind: "newPort" }
   | { kind: "goBack"; to: string }
   | { kind: "otherBuild" }
+  | { kind: "database"; repairFailed: boolean }
   | { kind: "giveUp" };
 
 /**
@@ -518,6 +523,9 @@ export function nextAfter(
   if (!answered && code === EXIT.UPGRADE) return { kind: "upgrade", from: updateFrom };
   // No version of this build opens a database another one migrated: no more tries and no going back, the person chooses.
   if (!answered && code === EXIT.OTHER_BUILD) return { kind: "otherBuild" };
+  // A database that fails its check doesn't mend by starting again: no more tries, and "Reparar banco" is offered.
+  if (!answered && code === EXIT.INTEGRITY) return { kind: "database", repairFailed: false };
+  if (!answered && code === EXIT.REPAIR) return { kind: "database", repairFailed: true };
   if (!answered && failed >= MAX_FAILED_STARTS) {
     // A port or a folder another program holds says nothing about the version: going back wouldn't help.
     return updateFrom !== null && code !== EXIT.PORT && code !== EXIT.LOCKED
@@ -591,6 +599,25 @@ export interface LastServerExit {
   at: string;
 }
 
+/**
+ * The one word the cover gives for why the server here isn't starting (a fixed list, never the server's own text);
+ * null when the last exit says nothing a person can act on.
+ */
+export function failureReason(
+  last: LastServerExit | null,
+): "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | null {
+  switch (last?.reason) {
+    case "timed_out":
+    case "port_taken":
+    case "locked":
+    case "database":
+    case "repair_failed":
+      return last.reason;
+    default:
+      return null;
+  }
+}
+
 /** Classifies a server exit into a short safe reason word for diagnostics. */
 export function exitReason(onPurpose: boolean, timedOut: boolean, code: number | null, next: Next): string {
   if (onPurpose) return "stopped";
@@ -599,6 +626,8 @@ export function exitReason(onPurpose: boolean, timedOut: boolean, code: number |
   if (code === EXIT.LOCKED) return "locked";
   if (code === EXIT.UPGRADE) return "upgrade";
   if (code === EXIT.OTHER_BUILD) return "other_build";
+  if (code === EXIT.INTEGRITY) return "database";
+  if (code === EXIT.REPAIR) return "repair_failed";
   if (next.kind === "goBack") return "rolled_back";
   if (next.kind === "giveUp") return "failed";
   if (next.kind === "restart") return "restarted";
@@ -651,6 +680,8 @@ interface Inner {
   erased: string | null;
   /** Another build (agentes.chat, a fork) migrated the folder's database: the welcome window asks what to do with it. */
   otherBuild: boolean;
+  /** The database failed its integrity check (`broken`), or "Reparar banco" didn't finish (`repair_failed`). */
+  database: "broken" | "repair_failed" | null;
   /** Where "Start with a new database" put the other build's database. */
   keptDb: string | null;
   /** The running server went away (crash, restart or backup) and open windows should recover once it answers again. */
@@ -684,6 +715,7 @@ const fresh = (): Inner => ({
   nightlyTried: null,
   erased: null,
   otherBuild: false,
+  database: null,
   keptDb: null,
   hadInterruption: false,
   lastExit: null,
@@ -1014,6 +1046,9 @@ export function status(welcome: boolean): LocalServerStatus {
     eraseTo: kind === "app" && !welcome ? erasedFolder(dirname(f.path), today(), taken) : null,
     erased: kind === "none" ? inner.erased : null,
     otherBuild: inner.otherBuild,
+    database: inner.database,
+    reason: failureReason(inner.lastExit),
+    logs: f.log(),
     keptDb: inner.keptDb,
   };
 }
@@ -1033,7 +1068,10 @@ function setPhase(next: Phase): void {
  * tries ran out), since nobody can use it meanwhile.
  */
 function failedToStart(): void {
+  // Said once: a start that fails again while it already says so adds nothing to the screen or the notifications.
+  const saying = inner.phase === "failing";
   setPhase("failing");
+  if (saying) return;
   notify("hereFailing", "hereFailingBody", null);
   // A page of it already on screen gets the cover back, with Try again and Copy details.
   hooks.coverOverServerHere();
@@ -1063,6 +1101,7 @@ export function start(): void {
   inner.launching = true;
   inner.onPurpose = false;
   inner.failed = 0;
+  inner.database = null;
   void (async () => {
     try {
       await startNow();
@@ -1119,11 +1158,11 @@ async function portHere(f: Folder): Promise<number> {
   return movePort(f, port);
 }
 
-async function spawnServer(next: Phase): Promise<void> {
+async function spawnServer(next: Phase, command: readonly string[] = []): Promise<void> {
   const launch = launchOf();
   if (!launch) throw new Error("the server's files aren't in place");
   const port = await portHere(launch.folder);
-  const child = await launchSpawn(launch);
+  const child = await launchSpawn(launch, command);
   inner.generation += 1;
   inner.pid = child.pid ?? null;
   inner.answered = false;
@@ -1171,6 +1210,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
         inner.answered = true;
         inner.failed = 0;
         inner.otherBuild = false;
+        inner.database = null;
         const recovered = inner.hadInterruption;
         inner.hadInterruption = false;
         setUpdateFrom(null);
@@ -1211,7 +1251,9 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
     inner.restarts += 1;
   }
   // Starting again by itself is never "stopped": nobody has to start it.
-  if (next.kind !== "nothing" && next.kind !== "giveUp" && next.kind !== "otherBuild") inner.phase = "restarting";
+  if (next.kind !== "nothing" && next.kind !== "giveUp" && next.kind !== "otherBuild" && next.kind !== "database") {
+    inner.phase = "restarting";
+  }
   if (answered) {
     // Its host homes pause until it answers again (the next sync starts them).
     void runners.rescan();
@@ -1290,6 +1332,18 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
     }
     case "otherBuild":
       await otherBuildFound();
+      break;
+    case "database":
+      inner.database = next.repairFailed ? "repair_failed" : "broken";
+      inner.failed = 0;
+      // Its previous copy would read the same database: never back to it.
+      setUpdateFrom(null);
+      note(
+        next.repairFailed
+          ? "the database repair didn't finish: the database is as it was, and the backup stays in backups/"
+          : "the database failed its integrity check: Reparar banco makes a backup file and rebuilds it",
+      );
+      failedToStart();
       break;
     case "giveUp":
       failedToStart();
@@ -2311,6 +2365,36 @@ export function startFromWindow(): void {
   inner.backTo = null;
   saveHere(inner.here);
   start();
+}
+
+/**
+ * "Reparar banco": only after a start that failed on the database. The server's own `db repair` backs the database up
+ * to a file, rebuilds it from that file, checks the copy and swaps it in only then, so it starts like any other start
+ * and a failure leaves the database as it was (`EXIT.REPAIR`).
+ */
+export function repairFromWindow(): void {
+  if (installed(folder()) !== "app") throw "not set up here";
+  if (erasingFlag) throw "erasing";
+  if (inner.database === null) throw "not broken";
+  if (inner.pid !== null || inner.launching) return;
+  inner.here.run = true;
+  delete inner.here.hold;
+  inner.failed = 0;
+  inner.backTo = null;
+  saveHere(inner.here);
+  inner.launching = true;
+  inner.onPurpose = false;
+  void (async () => {
+    try {
+      await spawnServer("starting", ["db", "repair"]);
+    } catch (error) {
+      note(`repair: ${errorText(error)}`);
+      inner.lastExit = { code: null, signal: null, reason: "start_failed", at: new Date().toISOString() };
+      failedToStart();
+    } finally {
+      inner.launching = false;
+    }
+  })();
 }
 
 /**

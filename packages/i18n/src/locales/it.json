@@ -8790,7 +8790,12 @@
     "updating": "Aggiornamento in corso. DougBot torna tra qualche minuto.",
     "done": "DougBot è aggiornato.",
     "failed": "L'aggiornamento non è partito, e il server è tornato alla versione precedente.",
-    "setup": "Per aggiornare da qui, esegui questo una volta nella cartella di DougBot sul server:"
+    "setup": "Per aggiornare da qui, esegui questo una volta nella cartella di DougBot sul server:",
+    "held": "L'aggiornamento è in attesa: il database non ha superato il controllo di integrità. Non è stato modificato nulla.",
+    "repair": "Ripara il database",
+    "repairWhat": "Salva un backup in un file, ricostruisce il database da quel backup e riavvia. Il database attuale resta accanto, con un altro nome, e non viene cancellato nulla.",
+    "repairing": "Riparazione del database in corso. DougBot torna tra qualche minuto.",
+    "repairFailed": "La riparazione non è terminata e il database è rimasto com'era. Il backup e il registro (update.log) restano nella cartella di DougBot sul server."
   },
   "agentGroups": {
     "group": "Reparto",
@@ -14870,27 +14875,6 @@
     "widgetLine": "{{agent}} · aggiorna il suo widget, senza messaggi",
     "widgetChip": "Widget della dashboard",
     "widgetFixed": "Cosa mostra, quando si aggiorna e chi se ne occupa si cambiano dal suo widget.",
-    "script": {
-      "title": "Script salvato",
-      "offer": "Le ultime due esecuzioni sono state identiche.",
-      "offerHint": "L'agente scrive uno script e prova che ripete l'ultima esecuzione. Solo allora le successive girano senza consumare IA.",
-      "prove": "Prova e attiva",
-      "enabled": "Versione {{version}} in uso, senza consumare IA. Provata il {{date}}.",
-      "disabled": "Versione {{version}} disattivata. La routine segue il suo prompt.",
-      "reads": "Controlla: {{reads}}",
-      "reportsHint": "Se tutto coincide, pubblica lo stesso avviso. Se qualcosa cambia, la routine torna subito al suo prompt.",
-      "silentHint": "Se tutto coincide, resta in silenzio. Se qualcosa cambia, la routine torna subito al suo prompt.",
-      "disable": "Torna al prompt",
-      "proved": "Script provato e attivato.",
-      "off": "La routine è tornata al suo prompt.",
-      "run": "Eseguita dallo script v{{version}}",
-      "fallback": {
-        "changed": "Script v{{version}}: la routine o l'agente è cambiato, eseguita dal prompt",
-        "unavailable": "Script v{{version}}: non consentito qui, eseguita dal prompt",
-        "failed": "Script v{{version}}: una lettura non è riuscita, eseguita dal prompt",
-        "diverged": "Script v{{version}}: i dati sono cambiati, eseguita dal prompt"
-      }
-    },
     "target": {
       "dm": "Il mio messaggio diretto con l'agente",
       "artifact": "Un documento nel Drive",
@@ -15045,6 +15029,27 @@
       "hintShort": "Ogni esecuzione fa queste azioni senza chiedere.",
       "noneShort": "Chiede l’approvazione di una persona solo prima di eliminare, inviare o pagare.",
       "remove": "Torna a chiedere prima di: {{action}}"
+    },
+    "script": {
+      "title": "Script salvato",
+      "offer": "Le ultime due esecuzioni sono state identiche.",
+      "offerHint": "L'agente scrive uno script e prova che ripete l'ultima esecuzione. Solo allora le successive girano senza consumare IA.",
+      "prove": "Prova e attiva",
+      "enabled": "Versione {{version}} in uso, senza consumare IA. Provata il {{date}}.",
+      "disabled": "Versione {{version}} disattivata. La routine segue il suo prompt.",
+      "reads": "Controlla: {{reads}}",
+      "reportsHint": "Se tutto coincide, pubblica lo stesso avviso. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "silentHint": "Se tutto coincide, resta in silenzio. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "disable": "Torna al prompt",
+      "proved": "Script provato e attivato.",
+      "off": "La routine è tornata al suo prompt.",
+      "run": "Eseguita dallo script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: la routine o l'agente è cambiato, eseguita dal prompt",
+        "unavailable": "Script v{{version}}: non consentito qui, eseguita dal prompt",
+        "failed": "Script v{{version}}: una lettura non è riuscita, eseguita dal prompt",
+        "diverged": "Script v{{version}}: i dati sono cambiati, eseguita dal prompt"
+      }
     },
     "vaultKeys": {
       "title": "Chiavi del Vault che usa",

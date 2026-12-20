@@ -6,6 +6,8 @@ import {
   githubRepoOf,
   parseImage,
   publishedCommit,
+  repairOffered,
+  requestDatabaseRepair,
   requestServerUpdate,
   resetServerUpdateCache,
   type ServerUpdateDeps,
@@ -169,5 +171,58 @@ describe("asking for the update", () => {
     const nextDay = new Date(done.getTime() + 25 * 60 * 60_000);
     await beat(nextDay);
     expect((await serverUpdateView(deps({ now: () => nextDay }))).state).toBe("idle");
+  });
+});
+
+describe("a database that failed its integrity check (Reparar banco)", () => {
+  const status = (state: string, extra: Record<string, unknown> = {}, when = at) =>
+    writeFile(
+      join(dir, UPDATE_FOLDER, "status"),
+      JSON.stringify({ state, at: when.toISOString(), from: OLD, to: NEW, ...extra }),
+    );
+
+  test("the updater's hold shows as held for the database, and the repair is offered", async () => {
+    await beat();
+    await status("held", { reason: "database" });
+    const view = await serverUpdateView(deps());
+    expect(view).toMatchObject({ state: "held", reason: "database", available: true });
+    expect(repairOffered(view)).toBe(true);
+  });
+
+  test("a healthy server is never offered a repair, and asking leaves nothing for the updater", async () => {
+    await beat();
+    await status("failed"); // an update that failed for another reason
+    expect(repairOffered(await serverUpdateView(deps()))).toBe(false);
+    const view = await requestDatabaseRepair(deps());
+    expect(view.state).toBe("failed");
+    await expect(readFile(join(dir, UPDATE_FOLDER, "repair"), "utf8")).rejects.toThrow();
+  });
+
+  test("asked: one request is left for the updater, and the card says it is repairing until the updater answers", async () => {
+    await beat();
+    await status("held", { reason: "database" }, new Date(at.getTime() - 60_000));
+    const view = await requestDatabaseRepair(deps());
+    expect(view).toMatchObject({ state: "repairing", reason: "database" });
+    expect(JSON.parse(await readFile(join(dir, UPDATE_FOLDER, "repair"), "utf8"))).toEqual({ at: at.toISOString() });
+    // Not offered again meanwhile.
+    expect(repairOffered(view)).toBe(false);
+  });
+
+  test("the updater's own words after the repair: repairing, then done or failed for the database", async () => {
+    await beat();
+    await status("repairing", { reason: "database" });
+    expect(await serverUpdateView(deps())).toMatchObject({ state: "repairing", reason: "database" });
+    await status("failed", { reason: "database" });
+    const failed = await serverUpdateView(deps());
+    expect(failed).toMatchObject({ state: "failed", reason: "database" });
+    expect(repairOffered(failed)).toBe(true);
+    await status("done", { reason: "database" });
+    expect(repairOffered(await serverUpdateView(deps()))).toBe(false);
+  });
+
+  test("no updater, no repair", async () => {
+    await mkdir(join(dir, UPDATE_FOLDER), { recursive: true });
+    await status("held", { reason: "database" });
+    expect(repairOffered(await serverUpdateView(deps()))).toBe(false);
   });
 });

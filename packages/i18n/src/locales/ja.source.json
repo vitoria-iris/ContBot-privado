@@ -20761,6 +20761,21 @@
   "serverUpdate.setup": {
     "value": "To update from here, run this once in DougBot's folder on the server:"
   },
+  "serverUpdate.held": {
+    "value": "The update is on hold: the database didn't pass the integrity check. Nothing was changed."
+  },
+  "serverUpdate.repair": {
+    "value": "Repair database"
+  },
+  "serverUpdate.repairWhat": {
+    "value": "It saves a backup to a file, rebuilds the database from that backup and restarts. The current database stays beside it, renamed, and nothing is deleted."
+  },
+  "serverUpdate.repairing": {
+    "value": "Repairing the database. DougBot is back in a few minutes."
+  },
+  "serverUpdate.repairFailed": {
+    "value": "The repair didn't finish and the database is as it was. The backup and the log (update.log) stay in DougBot's folder on the server."
+  },
   "agentGroups.group": {
     "value": "Department"
   },
@@ -34809,57 +34824,6 @@
   "routines.widgetFixed": {
     "value": "What it shows, when it updates and who looks after it change from its widget."
   },
-  "routines.script.title": {
-    "value": "Saved script"
-  },
-  "routines.script.offer": {
-    "value": "The last two runs were identical."
-  },
-  "routines.script.offerHint": {
-    "value": "The agent writes a script and proves it repeats the last run. Only then do the next ones run without spending AI."
-  },
-  "routines.script.prove": {
-    "value": "Prove and turn on"
-  },
-  "routines.script.enabled": {
-    "value": "Version {{version}} in use, without spending AI. Proved on {{date}}."
-  },
-  "routines.script.disabled": {
-    "value": "Version {{version}} turned off. The task runs from its prompt."
-  },
-  "routines.script.reads": {
-    "value": "Checks: {{reads}}"
-  },
-  "routines.script.reportsHint": {
-    "value": "If everything matches, it posts the same note. If anything changes, the task goes back to its prompt at once."
-  },
-  "routines.script.silentHint": {
-    "value": "If everything matches, it stays quiet. If anything changes, the task goes back to its prompt at once."
-  },
-  "routines.script.disable": {
-    "value": "Back to the prompt"
-  },
-  "routines.script.proved": {
-    "value": "Script proved and turned on."
-  },
-  "routines.script.off": {
-    "value": "The task is back on its prompt."
-  },
-  "routines.script.run": {
-    "value": "Ran from script v{{version}}"
-  },
-  "routines.script.fallback.changed": {
-    "value": "Script v{{version}}: the task or agent changed, ran from the prompt"
-  },
-  "routines.script.fallback.unavailable": {
-    "value": "Script v{{version}}: not allowed here, ran from the prompt"
-  },
-  "routines.script.fallback.failed": {
-    "value": "Script v{{version}}: a read failed, ran from the prompt"
-  },
-  "routines.script.fallback.diverged": {
-    "value": "Script v{{version}}: the data changed, ran from the prompt"
-  },
   "routines.target.dm": {
     "value": "My DM with the agent"
   },
@@ -35231,6 +35195,57 @@
   },
   "routines.ownActions.remove": {
     "value": "Ask again before: {{action}}"
+  },
+  "routines.script.title": {
+    "value": "Saved script"
+  },
+  "routines.script.offer": {
+    "value": "The last two runs were identical."
+  },
+  "routines.script.offerHint": {
+    "value": "The agent writes a script and proves it repeats the last run. Only then do the next ones run without spending AI."
+  },
+  "routines.script.prove": {
+    "value": "Prove and turn on"
+  },
+  "routines.script.enabled": {
+    "value": "Version {{version}} in use, without spending AI. Proved on {{date}}."
+  },
+  "routines.script.disabled": {
+    "value": "Version {{version}} turned off. The task runs from its prompt."
+  },
+  "routines.script.reads": {
+    "value": "Checks: {{reads}}"
+  },
+  "routines.script.reportsHint": {
+    "value": "If everything matches, it posts the same note. If anything changes, the task goes back to its prompt at once."
+  },
+  "routines.script.silentHint": {
+    "value": "If everything matches, it stays quiet. If anything changes, the task goes back to its prompt at once."
+  },
+  "routines.script.disable": {
+    "value": "Back to the prompt"
+  },
+  "routines.script.proved": {
+    "value": "Script proved and turned on."
+  },
+  "routines.script.off": {
+    "value": "The task is back on its prompt."
+  },
+  "routines.script.run": {
+    "value": "Ran from script v{{version}}"
+  },
+  "routines.script.fallback.changed": {
+    "value": "Script v{{version}}: the task or agent changed, ran from the prompt"
+  },
+  "routines.script.fallback.unavailable": {
+    "value": "Script v{{version}}: not allowed here, ran from the prompt"
+  },
+  "routines.script.fallback.failed": {
+    "value": "Script v{{version}}: a read failed, ran from the prompt"
+  },
+  "routines.script.fallback.diverged": {
+    "value": "Script v{{version}}: the data changed, ran from the prompt"
   },
   "routines.vaultKeys.title": {
     "value": "Vault keys it uses"

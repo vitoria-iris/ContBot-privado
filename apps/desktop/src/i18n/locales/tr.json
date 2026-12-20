@@ -133,6 +133,12 @@
     "resume": "Ajanları sürdür",
     "stopUse": "{{agent}} için bu bilgisayarın kullanımını durdur",
     "anAgent": "bir ajan",
+    "computerUse": {
+      "title": "{{agent}} bu bilgisayarı kullanıyor",
+      "screen": "Ekranda",
+      "browser": "Tarayıcıda",
+      "stopped": "{{agent}} bu bilgisayarı kullanmayı bıraktı"
+    },
     "apps": {
       "title": "{{agent}}, {{app}} uygulamasını kullanıyor",
       "detail": "Fare ve klavye sizde kalır",
@@ -192,13 +198,7 @@
     "quitTitle": "DougBot'ten çıkılsın mı?",
     "quitBody": "Uygulama kapalıyken ajanlar bu {{device}} üzerinde çalışamaz. Zaten çalışanlar biter ve uygulamayı yeniden açtığınızda sonucu gönderir.",
     "quitHereBody": "DougBot bu {{device}} üzerinde durur: uygulamayı yeniden açana kadar ne burada, ne telefonunuzda ne de ekip arkadaşlarınızın cihazlarında kimse onu kullanamaz.",
-    "quitConfirm": "Çık",
-    "computerUse": {
-      "title": "{{agent}} bu bilgisayarı kullanıyor",
-      "screen": "Ekranda",
-      "browser": "Tarayıcıda",
-      "stopped": "{{agent}} bu bilgisayarı kullanmayı bıraktı"
-    }
+    "quitConfirm": "Çık"
   },
   "first": {
     "addTitle": "Çalışma alanı ekle",
@@ -971,6 +971,15 @@
     "migrating": "DougBot bu {{device}} üzerinde güncelleniyor. Bu bir dakika sürebilir.",
     "stopped": "DougBot bu {{device}} üzerinde durdu",
     "failing": "DougBot bu {{device}} üzerinde başlamıyor",
+    "reasons": {
+      "timed_out": "3 dakika içinde yanıt vermedi.",
+      "port_taken": "Bağlantı noktası başka bir program tarafından kullanılıyor.",
+      "locked": "Başka bir DougBot sunucusu klasörünü kullanıyor.",
+      "database": "Veritabanı bütünlük denetimini geçemedi. Hiçbir şey değiştirilmedi.",
+      "repair_failed": "Veritabanı onarımı tamamlanmadı. Veritabanı eskisi gibi duruyor."
+    },
+    "logsAt": "Günlükler: {{path}}",
+    "repair": "Veritabanını onar",
     "otherBuild": "Bu {{device}} üzerindeki DougBot klasöründe başka bir uygulamanın veritabanı var",
     "choose": "Ne yapılacağını seç",
     "tailnetOff": "DougBot'i açmak için bu {{device}} üzerinde Tailscale'i bağlayın.",

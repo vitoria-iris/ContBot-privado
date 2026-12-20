@@ -65,15 +65,32 @@ export function howToAlert(t: (key: HowToKey) => string, howTo: UpdateHowTo) {
 /** Whether the machine's updater is live and can trigger (or is tracking) a one-click server update. */
 export function canOneClickServerUpdate(update: ServerUpdate | null | undefined): boolean {
   if (!update?.updater) return false;
+  // Held for the database: the update waits for "Reparar banco", never goes on over it.
+  if (update.state === "held" || update.state === "repairing") return false;
   return update.available || update.state === "requested" || update.state === "updating" || update.state === "failed";
+}
+
+/** The updater found the database failing its integrity check: "Reparar banco" is the way on (and only then). */
+export function databaseRepairOffered(update: ServerUpdate | null | undefined): boolean {
+  return Boolean(
+    update?.updater && update.reason === "database" && (update.state === "held" || update.state === "failed"),
+  );
 }
 
 /** Whether a server update has been requested or is currently running. */
 export function isServerUpdateBusy(update: ServerUpdate | null | undefined): boolean {
-  return update?.state === "requested" || update?.state === "updating";
+  return update?.state === "requested" || update?.state === "updating" || update?.state === "repairing";
 }
 
-export type ServerUpdatePhase = "idle" | "requested" | "updating" | "reconnecting" | "done" | "failed";
+export type ServerUpdatePhase =
+  | "idle"
+  | "requested"
+  | "updating"
+  | "reconnecting"
+  | "done"
+  | "failed"
+  | "held"
+  | "repairing";
 
 /**
  * Live UI phase for an in-app server update across polling, container restart disconnects (`reconnecting`) and
@@ -97,6 +114,8 @@ export function resolveServerUpdatePhase(input: {
   if (requestPending) return "requested";
   if (requestError && !watching) return "failed";
   if (watching && pollError) return "reconnecting";
+  if (update?.state === "held") return "held";
+  if (update?.state === "repairing") return "repairing";
   if (update?.state === "failed") return "failed";
   if (watching) {
     if (update?.state === "done") return "done";

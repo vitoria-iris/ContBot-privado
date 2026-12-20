@@ -63,9 +63,11 @@ import {
 } from "@dougbot/config";
 import {
   asc,
+  checkDatabaseIntegrity,
   createDatabase,
   type Database,
   type DatabaseHandle,
+  DatabaseIntegrityError,
   ensureMessagePartitions,
   MigrationMismatchError,
   schema,
@@ -341,7 +343,7 @@ export async function startServer(options: StartOptions) {
     );
     return started;
   } catch (error) {
-    log.error("startup failed", { error, unhandled: true });
+    if (!(error instanceof DatabaseIntegrityError)) log.error("startup failed", { error, unhandled: true });
     await log.flush(EXIT_FLUSH_MS);
     throw error;
   }
@@ -493,7 +495,12 @@ async function boot(
     }
   }
   const database = createDatabase({ url: config.DATABASE_URL, poolMax: config.DATABASE_POOL_MAX });
-  await prepareDatabase(database, log, config.RUN_MIGRATIONS_ON_BOOT);
+  try {
+    await prepareDatabase(database, log, config.RUN_MIGRATIONS_ON_BOOT);
+  } catch (error) {
+    await database.close().catch(() => {});
+    throw error;
+  }
   // Best effort: a replica that boots before the migrations ran (RUN_MIGRATIONS_ON_BOOT=false) still starts.
   await retireHostTokens(database.db, config.HOST_COMPUTER_TOKEN).then(
     (retired) =>
@@ -1370,6 +1377,19 @@ export const EXIT_OTHER_BUILD = 6;
  * `EXIT_OTHER_BUILD` when another build migrated it.
  */
 export async function prepareDatabase(database: DatabaseHandle, log: Logger, migrate = true) {
+  const check = async (allowFresh: boolean) => {
+    try {
+      const result = await checkDatabaseIntegrity(database.db, allowFresh);
+      log.info("database integrity check", { result });
+      return result;
+    } catch (error) {
+      log.error("database integrity check failed", {
+        error: error instanceof DatabaseIntegrityError ? error.cause : error,
+      });
+      throw error;
+    }
+  };
+  const before = await check(migrate);
   if (migrate) {
     log.info("applying database migrations");
     try {
@@ -1387,6 +1407,7 @@ export async function prepareDatabase(database: DatabaseHandle, log: Logger, mig
       throw error;
     }
   }
+  if (before === "fresh") await check(false);
   await ensureMessagePartitions(database.db);
   // The Doug team's material out of rows made before it was kept by reference (docs/adr/doug-0063-protected-house-material.md).
   const protectedNow = await protectHouseMaterial(database.db);

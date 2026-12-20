@@ -1081,6 +1081,18 @@ export const desktopEn = {
     migrating: "Updating DougBot on this {{device}}. This can take a minute.",
     stopped: "DougBot stopped on this {{device}}",
     failing: "DougBot isn't starting on this {{device}}",
+    /** Why it isn't starting, from the server's last exit: one of these, never the server's own text. */
+    reasons: {
+      timed_out: "It didn't answer in 3 minutes.",
+      port_taken: "Its port is taken by another program.",
+      locked: "Another DougBot server is using its folder.",
+      database: "Its database didn't pass the integrity check. Nothing was changed.",
+      repair_failed: "The database repair didn't finish. The database is as it was.",
+    },
+    /** Where the server's log file is: {{path}}. */
+    logsAt: "Logs: {{path}}",
+    /** Rebuilds the database from a backup file the app makes first; the current database is kept. */
+    repair: "Repair database",
     otherBuild: "Another app's database is in DougBot's folder on this {{device}}",
     choose: "Choose what to do",
     tailnetOff: "Connect Tailscale on this {{device}} to open DougBot.",

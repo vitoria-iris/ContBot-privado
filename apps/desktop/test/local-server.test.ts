@@ -219,6 +219,12 @@ describe("what the popover, the cover and Preferences say", () => {
     expect(coverHere({ ...running, phase: "stopped" }, LOCAL, false)).toBe("stopped");
     expect(coverHere({ ...running, phase: "failing" }, LOCAL, false)).toBe("failing");
     expect(coverHere({ ...running, phase: "failing", otherBuild: true }, LOCAL, false)).toBe("otherBuild");
+    expect(coverHere({ ...running, phase: "failing", database: "broken" }, LOCAL, false)).toBe("database");
+    expect(coverHere({ ...running, phase: "failing", database: "repair_failed" }, LOCAL, false)).toBe("database");
+    // Another build's database says its own thing first.
+    expect(coverHere({ ...running, phase: "failing", otherBuild: true, database: "broken" }, LOCAL, false)).toBe(
+      "otherBuild",
+    );
     expect(coverHere(running, LOCAL, true)).toBeNull();
     expect(coverHere(reached, TAILNET, false)).toBe("tailnetOff");
     expect(coverHere(reached, TAILNET, true)).toBeNull();

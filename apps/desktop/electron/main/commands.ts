@@ -252,6 +252,7 @@ export function registerCommands(): void {
     ["welcome"],
   );
   register("local_server_start", () => local.startFromWindow(), any);
+  register("local_server_repair", () => local.repairFromWindow(), ["main-cover"]);
   register(
     "local_server_stop",
     (args) => {

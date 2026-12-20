@@ -9100,7 +9100,12 @@
     "updating": "Trwa aktualizacja. DougBot wróci za kilka minut.",
     "done": "DougBot jest aktualny.",
     "failed": "Aktualizacja się nie uruchomiła, a serwer wrócił do poprzedniej wersji.",
-    "setup": "Aby aktualizować stąd, uruchom to raz w folderze DougBota na serwerze:"
+    "setup": "Aby aktualizować stąd, uruchom to raz w folderze DougBota na serwerze:",
+    "held": "Aktualizacja jest wstrzymana: baza danych nie przeszła kontroli integralności. Nic nie zostało zmienione.",
+    "repair": "Napraw bazę danych",
+    "repairWhat": "Zapisuje kopię zapasową do pliku, odbudowuje z niej bazę danych i uruchamia ponownie. Obecna baza zostaje obok pod inną nazwą, a nic nie jest usuwane.",
+    "repairing": "Naprawianie bazy danych. DougBot wróci za kilka minut.",
+    "repairFailed": "Naprawa nie została ukończona, a baza danych pozostała taka, jak była. Kopia zapasowa i dziennik (update.log) zostają w folderze DougBot na serwerze."
   },
   "agentGroups": {
     "group": "Dział",
@@ -15343,27 +15348,6 @@
     "widgetLine": "{{agent}} · aktualizuje swój widżet, bez wiadomości",
     "widgetChip": "Widżet dashboardu",
     "widgetFixed": "To, co pokazuje, kiedy się aktualizuje i kto się nim zajmuje, zmieniasz w jego widżecie.",
-    "script": {
-      "title": "Zapisany skrypt",
-      "offer": "Dwa ostatnie uruchomienia były identyczne.",
-      "offerHint": "Agent pisze skrypt i udowadnia, że powtarza on ostatnie uruchomienie. Dopiero wtedy kolejne działają bez zużywania AI.",
-      "prove": "Udowodnij i włącz",
-      "enabled": "Wersja {{version}} w użyciu, bez zużywania AI. Udowodniona {{date}}.",
-      "disabled": "Wersja {{version}} wyłączona. Rutyna działa według promptu.",
-      "reads": "Sprawdza: {{reads}}",
-      "reportsHint": "Jeśli wszystko się zgadza, publikuje tę samą wiadomość. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
-      "silentHint": "Jeśli wszystko się zgadza, milczy. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
-      "disable": "Wróć do promptu",
-      "proved": "Skrypt udowodniony i włączony.",
-      "off": "Rutyna wróciła do promptu.",
-      "run": "Uruchomiono ze skryptu v{{version}}",
-      "fallback": {
-        "changed": "Skrypt v{{version}}: zmieniła się rutyna lub agent, uruchomiono z promptu",
-        "unavailable": "Skrypt v{{version}}: tutaj niedozwolony, uruchomiono z promptu",
-        "failed": "Skrypt v{{version}}: odczyt się nie powiódł, uruchomiono z promptu",
-        "diverged": "Skrypt v{{version}}: dane się zmieniły, uruchomiono z promptu"
-      }
-    },
     "target": {
       "dm": "Moja wiadomość bezpośrednia z agentem",
       "artifact": "Dokument na Drive",
@@ -15523,6 +15507,27 @@
       "hintShort": "Każde uruchomienie robi to bez pytania.",
       "noneShort": "Prosi osobę o zgodę tylko przed usuwaniem, wysyłaniem lub płaceniem.",
       "remove": "Znowu pytaj przed: {{action}}"
+    },
+    "script": {
+      "title": "Zapisany skrypt",
+      "offer": "Dwa ostatnie uruchomienia były identyczne.",
+      "offerHint": "Agent pisze skrypt i udowadnia, że powtarza on ostatnie uruchomienie. Dopiero wtedy kolejne działają bez zużywania AI.",
+      "prove": "Udowodnij i włącz",
+      "enabled": "Wersja {{version}} w użyciu, bez zużywania AI. Udowodniona {{date}}.",
+      "disabled": "Wersja {{version}} wyłączona. Rutyna działa według promptu.",
+      "reads": "Sprawdza: {{reads}}",
+      "reportsHint": "Jeśli wszystko się zgadza, publikuje tę samą wiadomość. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
+      "silentHint": "Jeśli wszystko się zgadza, milczy. Jeśli coś się zmieni, rutyna od razu wraca do promptu.",
+      "disable": "Wróć do promptu",
+      "proved": "Skrypt udowodniony i włączony.",
+      "off": "Rutyna wróciła do promptu.",
+      "run": "Uruchomiono ze skryptu v{{version}}",
+      "fallback": {
+        "changed": "Skrypt v{{version}}: zmieniła się rutyna lub agent, uruchomiono z promptu",
+        "unavailable": "Skrypt v{{version}}: tutaj niedozwolony, uruchomiono z promptu",
+        "failed": "Skrypt v{{version}}: odczyt się nie powiódł, uruchomiono z promptu",
+        "diverged": "Skrypt v{{version}}: dane się zmieniły, uruchomiono z promptu"
+      }
     },
     "vaultKeys": {
       "title": "Klucze z Vault, których używa",

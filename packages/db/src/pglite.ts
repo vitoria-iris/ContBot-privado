@@ -109,7 +109,7 @@ const heldLocks = new Set<SQLite>();
  * The file sits beside the folder, never in it: Postgres opens every file of its folder when it recovers, and
  * closing any descriptor of a file drops this process's lock on it.
  */
-function lockFolder(folder: string): () => void {
+export function lockPgliteFolder(folder: string): () => void {
   const lock = new SQLite(folderLockFile(folder), { create: true });
   try {
     // Nothing is ever written: a journal on disk would only be a file a crash leaves behind.
@@ -276,7 +276,7 @@ export function openPglite(folder: string): { pg: PGlite; ready: Promise<void> }
   const found = folderVersion(folder);
   if (found && found.pgMajor !== PG_MAJOR) throw new PgMajorMismatchError(folder, found.pgMajor);
   mkdirSync(folder, { recursive: true, mode: 0o700 });
-  const unlock = lockFolder(folder);
+  const unlock = lockPgliteFolder(folder);
   try {
     const pg = new FolderPGlite(folder, unlock);
     return { pg, ready: pg.waitReady.then(() => recordFolder(folder)) };

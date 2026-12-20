@@ -135,6 +135,12 @@
     "resume": "Relancer les agents",
     "stopUse": "Empêcher {{agent}} d'utiliser cet ordinateur",
     "anAgent": "un agent",
+    "computerUse": {
+      "title": "{{agent}} utilise cet ordinateur",
+      "screen": "Sur l'écran",
+      "browser": "Dans un navigateur",
+      "stopped": "{{agent}} n'utilise plus cet ordinateur"
+    },
     "apps": {
       "title": "{{agent}} utilise {{app}}",
       "detail": "Votre souris et votre clavier restent à vous",
@@ -195,13 +201,7 @@
     "quitTitle": "Quitter DougBot ?",
     "quitBody": "Les agents ne peuvent pas utiliser ce {{device}} quand l'app est fermée. Ce qui tourne déjà se termine et envoie le résultat quand vous la rouvrez.",
     "quitHereBody": "DougBot s'arrête sur ce {{device}} : personne ne peut l'utiliser, ici, sur votre téléphone ou celui de vos collègues, tant que vous ne rouvrez pas l'app.",
-    "quitConfirm": "Quitter",
-    "computerUse": {
-      "title": "{{agent}} utilise cet ordinateur",
-      "screen": "Sur l'écran",
-      "browser": "Dans un navigateur",
-      "stopped": "{{agent}} n'utilise plus cet ordinateur"
-    }
+    "quitConfirm": "Quitter"
   },
   "first": {
     "addTitle": "Ajouter un espace de travail",
@@ -977,6 +977,15 @@
     "migrating": "Mise à jour d'DougBot sur ce {{device}}. Ça peut prendre une minute.",
     "stopped": "DougBot s'est arrêté sur ce {{device}}",
     "failing": "DougBot ne démarre pas sur ce {{device}}",
+    "reasons": {
+      "timed_out": "Il n'a pas répondu en 3 minutes.",
+      "port_taken": "Son port est utilisé par un autre programme.",
+      "locked": "Un autre serveur DougBot utilise son dossier.",
+      "database": "Sa base de données n'a pas réussi la vérification d'intégrité. Rien n'a été modifié.",
+      "repair_failed": "La réparation de la base de données n'a pas abouti. La base est restée telle qu'elle était."
+    },
+    "logsAt": "Journaux : {{path}}",
+    "repair": "Réparer la base de données",
     "otherBuild": "Le dossier de DougBot sur ce {{device}} contient la base de données d’une autre app",
     "choose": "Choisir quoi faire",
     "tailnetOff": "Connectez Tailscale sur ce {{device}} pour ouvrir DougBot.",

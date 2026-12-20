@@ -137,6 +137,12 @@
     "resume": "Wznów agentów",
     "stopUse": "Zatrzymaj korzystanie z tego komputera przez {{agent}}",
     "anAgent": "agent",
+    "computerUse": {
+      "title": "{{agent}} korzysta z tego komputera",
+      "screen": "Na ekranie",
+      "browser": "W przeglądarce",
+      "stopped": "{{agent}} nie korzysta już z tego komputera"
+    },
     "apps": {
       "title": "{{agent}} używa aplikacji {{app}}",
       "detail": "Mysz i klawiatura zostają Twoje",
@@ -198,13 +204,7 @@
     "quitTitle": "Zakończyć DougBot?",
     "quitBody": "Agenci nie mogą korzystać z tego urządzenia ({{device}}), gdy aplikacja jest zamknięta. To, co już działa, skończy się i wyśle wynik, gdy znowu ją otworzysz.",
     "quitHereBody": "DougBot zatrzymuje się na tym urządzeniu ({{device}}): nikt nie może z niego korzystać, ani tutaj, ani z twojego telefonu, ani z telefonów zespołu, dopóki znowu nie otworzysz aplikacji.",
-    "quitConfirm": "Zakończ",
-    "computerUse": {
-      "title": "{{agent}} korzysta z tego komputera",
-      "screen": "Na ekranie",
-      "browser": "W przeglądarce",
-      "stopped": "{{agent}} nie korzysta już z tego komputera"
-    }
+    "quitConfirm": "Zakończ"
   },
   "first": {
     "addTitle": "Dodaj przestrzeń roboczą",
@@ -983,6 +983,15 @@
     "migrating": "Aktualizowanie DougBot na tym urządzeniu ({{device}}). To może potrwać minutę.",
     "stopped": "DougBot zatrzymany na tym urządzeniu ({{device}})",
     "failing": "DougBot nie uruchamia się na tym urządzeniu ({{device}})",
+    "reasons": {
+      "timed_out": "Nie odpowiedział w ciągu 3 minut.",
+      "port_taken": "Jego port jest zajęty przez inny program.",
+      "locked": "Inny serwer DougBot używa jego folderu.",
+      "database": "Jego baza danych nie przeszła kontroli integralności. Nic nie zostało zmienione.",
+      "repair_failed": "Naprawa bazy danych nie została ukończona. Baza danych pozostała taka, jak była."
+    },
+    "logsAt": "Logi: {{path}}",
+    "repair": "Napraw bazę danych",
     "otherBuild": "W folderze DougBota na tym urządzeniu ({{device}}) jest baza danych innej aplikacji",
     "choose": "Wybierz, co zrobić",
     "tailnetOff": "Połącz Tailscale na tym urządzeniu ({{device}}), żeby otworzyć DougBot.",
