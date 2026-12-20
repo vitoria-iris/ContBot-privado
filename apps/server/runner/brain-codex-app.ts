@@ -26,8 +26,10 @@ import {
   codexContextOverride,
   codexEffort,
   codexFileChangeCall,
+  codexHomeOf,
   codexProblem,
   codexSandbox,
+  codexSessionScratchDirs,
   codexThreadKey,
   shellScript,
 } from "./brain-codex";
@@ -1286,6 +1288,7 @@ export class CodexAppServers implements CodexAppRunner {
         folder: live.bridge.folder ?? input.cwd,
         runId: input.runId,
         serverToken: input.mcp.token,
+        ...(opts.runnerHome ? { runnerHome: opts.runnerHome } : {}),
         ...(opts.redact ? { redact: opts.redact } : {}),
       });
     }
@@ -1295,6 +1298,10 @@ export class CodexAppServers implements CodexAppRunner {
         live.tools = input.mcp.tools ? new Set(input.mcp.tools.split(" ")) : null;
         const opened = await this.openThread(live, input, opts);
         if (opened !== true) return opened;
+      }
+      if (!input.chat && live.threadId && live.bridge) {
+        const active = this.opts.runs.get(live.id);
+        if (active) active.scratchDirs = codexSessionScratchDirs(codexHomeOf(input.account), live.threadId);
       }
       return await this.runOnThread(live, input, opts);
     } finally {
