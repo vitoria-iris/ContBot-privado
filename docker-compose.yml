@@ -57,7 +57,7 @@ services:
 
   backup:
     logging: *logging
-    # A backup a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible bucket: the app's database, the WhatsApp
+    # A backup a day (or every BACKUP_INTERVAL_HOURS, or at the times of BACKUP_HOURS) to an S3-compatible bucket: the app's database, the WhatsApp
     # gateway's, the files volume and, with BACKUP_SECRET=on and an age key, the master secret. The restore
     # (restore.sh in the same image): SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
     # S3_BACKUP_BUCKET with the S3_* credentials in .env.
@@ -79,6 +79,9 @@ services:
       S3_BACKUP_BUCKET: "${S3_BACKUP_BUCKET:-}"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-}"
       BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-}"
+      BACKUP_HOURS: "${BACKUP_HOURS:-}"
+      # `pitr` also asks the database to ship its WAL, and says so when it doesn't (deploy/backup/pitr.compose.yml).
+      BACKUP_MODE: "${BACKUP_MODE:-dump}"
       BACKUP_AGE_RECIPIENT: "${BACKUP_AGE_RECIPIENT:-}"
     volumes:
       - files:/data/files:ro
