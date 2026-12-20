@@ -47,3 +47,14 @@ The owner wants the update inside the app, working the same whatever hosts it, a
 - Every installation updates itself once a day unless its owner turns it off. The stopping point, the backup and the
   way back keep that safe. Agents may still wait up to 15 minutes for the swap.
 - The Easypanel deploy webhook of an earlier draft is gone: the app doesn't lean on one hosting panel.
+
+## Addendum, 20 December 2026
+
+The Mac menu and the daily check read the installed revision directly from the app and compare it with
+`vitoria-iris/ContoBot` on GitHub. Previously even reading the installed revision required a development checkout
+in one of two folders. A missing folder produced the same message as a GitHub access failure.
+
+When the revisions differ, the app keeps the full commit history in a bare Git repository (`github-update.git`
+under its own data folder). A filtered fetch gets file contents on demand. This preserves the ancestry check and
+build count without downloading every historical file. The build uses a temporary archive of the exact revision
+offered. A developer can move or remove a working copy without affecting updates.

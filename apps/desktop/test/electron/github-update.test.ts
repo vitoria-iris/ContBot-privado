@@ -1,18 +1,103 @@
 import { expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { provideApi } from "../../electron/main/api";
 import {
   BUILD_STEPS,
   buildPercent,
+  checkMain,
   compatibleMain,
+  githubUpdate,
+  githubUpdateBusy,
   STALE_STAGE_MS,
   sweepStaleStages,
   switchScript,
 } from "../../electron/main/github-update";
 import { APP_ID, SERVER_FOLDER } from "../../electron/main/paths";
 import { buildNumber, contbotVersion, readableVersion, versionParts } from "../../electron/shared/contbot-version";
+
+/** A Git server on disk. A file URL exercises the same filtered fetch as GitHub, with no network. */
+function mainFixture(root: string) {
+  const repo = join(root, "remote");
+  const cache = join(root, "Application Support", "github-update.git");
+  const desktop = join(repo, "apps/desktop");
+  const git = (...args: string[]) => execFileSync("/usr/bin/git", args, { cwd: repo, encoding: "utf8" }).trim();
+  mkdirSync(join(desktop, "electron/main"), { recursive: true });
+  mkdirSync(join(desktop, "scripts"));
+  git("init", "-q", "-b", "main");
+  git("config", "uploadpack.allowFilter", "true");
+  const commit = (title: string) => {
+    git("add", ".");
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--no-gpg-sign", "-qm", title);
+    return git("rev-parse", "HEAD");
+  };
+  const config = join(desktop, "electron-builder.yml");
+  writeFileSync(config, "appId: app.contbot.desktop\nproductName: ContBot\npublish: null\n");
+  writeFileSync(join(desktop, "electron/main/paths.ts"), 'export const SERVER_FOLDER = "contbot";');
+  writeFileSync(join(desktop, "scripts/package-mac-local.ts"), "// build");
+  writeFileSync(join(desktop, "package.json"), JSON.stringify({ version: "0.8.26" }));
+  const current = commit("Installed");
+  const file = join(repo, "change.txt");
+  writeFileSync(file, "first");
+  const next = commit("First change");
+  return { cache, url: pathToFileURL(repo).href, current, next, file, config, commit };
+}
+
+test("the Mac needs no checkout and builds the exact main it offered, even after another check", async () => {
+  const root = mkdtempSync(join(tmpdir(), "contobot-main-"));
+  try {
+    const { cache, url, current, next, file, commit } = mainFixture(root);
+    expect(await checkMain(next, cache, url)).toBeNull();
+    expect(existsSync(cache)).toBe(false);
+    const offered = await checkMain(current, cache, url);
+    expect(offered).toMatchObject({ sha: next, build: 2, version: "0.8.26.2", changes: "First change" });
+    writeFileSync(file, "second");
+    const newer = commit("Second change");
+    expect(await checkMain(next, cache, url)).toMatchObject({ sha: newer, build: 3, changes: "Second change" });
+    const tar = join(root, "main.tar");
+    await offered?.archive(tar);
+    expect(execFileSync("/usr/bin/tar", ["-xOf", tar, "change.txt"], { encoding: "utf8" })).toBe("first");
+    expect(readFileSync(file, "utf8")).toBe("second");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the updater distinguishes a local folder failure, an unreachable remote and unsafe replacements", async () => {
+  const root = mkdtempSync(join(tmpdir(), "contobot-check-"));
+  try {
+    const { cache, url, current, file, config, commit } = mainFixture(root);
+    await expect(checkMain(current, file, url)).rejects.toThrow("pasta da atualização");
+    await expect(checkMain(current, cache, pathToFileURL(join(root, "missing")).href)).rejects.toThrow("consultar");
+    await expect(checkMain("f".repeat(40), cache, url)).rejects.toThrow("mais recente");
+    writeFileSync(config, "productName: Other\n");
+    commit("Wrong app");
+    await expect(checkMain(current, cache, url)).rejects.toThrow("compatível");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a build without a revision reports the installed version problem before asking GitHub", async () => {
+  const dialogs: unknown[] = [];
+  provideApi({ app: {}, dialog: { showMessageBox: (options: unknown) => dialogs.push(options) } } as never);
+  try {
+    expect(await githubUpdate()).toBe(false);
+    expect(dialogs).toEqual([
+      {
+        message: "Atualização interrompida",
+        detail: "Não foi possível identificar a versão instalada do ContoBot.",
+        buttons: ["OK"],
+      },
+    ]);
+    expect(githubUpdateBusy()).toBe(false);
+  } finally {
+    provideApi(null);
+  }
+});
 
 test("only a main with ContBot identity, storage and publishing disabled can replace the app", () => {
   const read = (file: string) => readFileSync(join(import.meta.dir, "../..", file), "utf8");

@@ -31,7 +31,7 @@ export function buildNumber(output: string): number | null {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
-/** Where the local clone the GitHub update builds from may be, under the home folder; the first git checkout wins. */
+/** Older source folders where a manual package-mac-local build can look up a missing build number. */
 export const CLONE_FOLDERS: readonly (readonly string[])[] = [
   ["orca", "ContBot"],
   ["t3code", "ContBot"],
