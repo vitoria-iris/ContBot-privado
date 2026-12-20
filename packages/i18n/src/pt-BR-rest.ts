@@ -10581,6 +10581,28 @@ export const ptBRRest = {
       noneShort: "Só pede autorização antes de apagar, enviar ou pagar.",
       remove: "Voltar a pedir antes de: {{action}}",
     },
+    /** A proved script in place of the prompt (docs/adr/doug-0209-proven-routine-scripts.md). */
+    script: {
+      title: "Script guardado",
+      offer:
+        "As duas últimas execuções fizeram exatamente o mesmo trabalho. O agente pode escrever um script, provar que ele reproduz a última execução e usá-lo nas próximas sem gastar IA.",
+      prove: "Provar e ativar",
+      enabled: "Versão {{version}} em uso, provada em {{date}}. Roda sem IA e volta ao prompt se algo mudar.",
+      disabled: "Versão {{version}} desativada. A tarefa roda pelo prompt.",
+      reads: "Confere: {{reads}}",
+      reportsLine: "Posta o mesmo aviso quando tudo confere.",
+      silentLine: "Fica em silêncio quando tudo confere.",
+      disable: "Voltar ao prompt",
+      proved: "Script provado e ativado.",
+      off: "A tarefa voltou ao prompt.",
+      run: "Script v{{version}}",
+      fallback: {
+        changed: "Script v{{version}}: a tarefa ou o agente mudou, rodou pelo prompt",
+        unavailable: "Script v{{version}}: ambiente não permitiu, rodou pelo prompt",
+        failed: "Script v{{version}}: uma leitura falhou, rodou pelo prompt",
+        diverged: "Script v{{version}}: os dados mudaram, rodou pelo prompt",
+      },
+    },
     /** Vault keys a routine's commands may use without asking (`vault:NAME` own actions, ADR 0144 §2). */
     vaultKeys: {
       title: "Chaves do Vault que usa",
@@ -17414,6 +17436,8 @@ export const ptBRRest = {
       editorOnly:
         "Só quem criou a tarefa que se repete, o dono do agente, quem pode editar o agente ou um admin pode mudá-la.",
       widgetFixed: "Esta tarefa que se repete mantém um widget atualizado. Mude pelo widget.",
+      scriptUnproved:
+        "Não deu para provar o script com as duas últimas execuções. A tarefa segue pelo prompt; tente de novo depois de mais duas execuções iguais.",
       modelUnavailable: "Esse modelo de API ainda não tem chave configurada neste espaço.",
       invalidKey: "Escolha uma chave de API válida para esse modelo neste espaço.",
       onceInPast: "Esse horário já passou. Escolha um novo antes de ligar de novo.",

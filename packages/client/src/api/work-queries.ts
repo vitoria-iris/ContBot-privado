@@ -26,6 +26,7 @@ import type {
   RoutineHook,
   RoutineInput,
   RoutinePatch,
+  RoutineScriptAction,
   TaskQueueMove,
   TeamAgenda,
   WebhookProvider,
@@ -569,6 +570,7 @@ export function useRoutineAction(orgId: string) {
         | { type: "stop"; id: string }
         /** Continuar agora on a run paused near its plan's or budget's limit. */
         | { type: "continueUsage"; id: string }
+        | { type: "script"; id: string; change: RoutineScriptAction }
         | { type: "update"; id: string; patch: RoutinePatch }
         | { type: "delete"; id: string }
         | { type: "duplicate"; id: string; name?: string }
@@ -584,6 +586,7 @@ export function useRoutineAction(orgId: string) {
       if (action.type === "active") return api.routines.setActive(orgId, action.id, action.active);
       if (action.type === "stop") return api.routines.stop(orgId, action.id);
       if (action.type === "continueUsage") return api.routines.continueUsage(orgId, action.id);
+      if (action.type === "script") return api.routines.script(orgId, action.id, action.change);
       if (action.type === "takeOver") {
         await api.routines.takeOver(orgId, action.id);
         return api.routines.setActive(orgId, action.id, true);
@@ -596,7 +599,13 @@ export function useRoutineAction(orgId: string) {
     },
     // A routine just made or changed is in the list at once, before it comes back: its page reads it from there.
     onSuccess: (saved, action) => {
-      if (action.type !== "create" && action.type !== "update" && action.type !== "duplicate") return;
+      if (
+        action.type !== "create" &&
+        action.type !== "update" &&
+        action.type !== "duplicate" &&
+        action.type !== "script"
+      )
+        return;
       const routine = saved as Routine;
       qc.setQueryData<Routine[]>(keys.routines(orgId), (list) =>
         list?.some((r) => r.id === routine.id)

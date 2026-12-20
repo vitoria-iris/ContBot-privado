@@ -300,6 +300,7 @@ const KNOWN = {
   "routine.act_take_over": "errors.routine.actTakeOver",
   "routine.actions_need_approver": "errors.routine.actionsNeedApprover",
   "routine.editor_only": "errors.routine.editorOnly",
+  "routine.script_unproved": "errors.routine.scriptUnproved",
   "routine.widget_fixed": "errors.routine.widgetFixed",
   "routine.agent_not_in_channel": "errors.routine.agentNotInChannel",
   "routine.webhook_paused": "errors.routine.webhookPaused",

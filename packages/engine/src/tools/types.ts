@@ -57,6 +57,8 @@ export interface ToolContext {
   background?: boolean;
   /** A server-initiated read must still resolve to this same read and proceed without asking. */
   routineRead?: string;
+  /** The server is delivering the exact plain message proved for this routine version. */
+  routineReportVersion?: number;
   /**
    * The call runs because a person approved it (`executeApproved`): the computer runs its command even
    * when its command policy would hold it. Never set from a call's input.

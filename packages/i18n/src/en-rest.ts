@@ -10611,6 +10611,29 @@ export const enRest = {
       /** Screen reader name of the button that takes one action out of the routine's list. */
       remove: "Ask again before: {{action}}",
     },
+    /** A proved script in place of the prompt (docs/adr/doug-0209-proven-routine-scripts.md). */
+    script: {
+      title: "Saved script",
+      offer:
+        "The last two runs did exactly the same work. The agent can write a script, prove it reproduces the last run and use it next time without spending AI.",
+      prove: "Prove and turn on",
+      enabled:
+        "Version {{version}} in use, proved on {{date}}. Runs without AI and goes back to the prompt if anything changes.",
+      disabled: "Version {{version}} turned off. The task runs from its prompt.",
+      reads: "Checks: {{reads}}",
+      reportsLine: "Posts the same note when everything matches.",
+      silentLine: "Stays quiet when everything matches.",
+      disable: "Back to the prompt",
+      proved: "Script proved and turned on.",
+      off: "The task is back on its prompt.",
+      run: "Script v{{version}}",
+      fallback: {
+        changed: "Script v{{version}}: the task or agent changed, ran from the prompt",
+        unavailable: "Script v{{version}}: not allowed here, ran from the prompt",
+        failed: "Script v{{version}}: a read failed, ran from the prompt",
+        diverged: "Script v{{version}}: the data changed, ran from the prompt",
+      },
+    },
     vaultKeys: {
       title: "Keys it uses from Passwords and access",
       hint: "Only in this recurring task, only in its commands.",
@@ -17443,6 +17466,8 @@ export const enRest = {
       editorOnly:
         "Only who created the recurring task, the agent's owner, whoever can edit the agent or an admin can change it.",
       widgetFixed: "This recurring task keeps a widget up to date. Change it from its widget.",
+      scriptUnproved:
+        "The script couldn't be proved with the last two runs. The task keeps running from its prompt; try again after two more identical runs.",
       modelUnavailable: "That API model does not have a key configured in this workspace yet.",
       invalidKey: "Choose a valid API key for that model in this workspace.",
       onceInPast: "That time has passed. Pick a new time before turning it back on.",

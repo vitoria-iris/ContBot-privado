@@ -395,6 +395,7 @@ import { hiddenInPageRef } from "./page-ref";
 import { assertPersonUnderLimit } from "./person-usage";
 import { createProfiler, type StageTiming } from "./profile";
 import { createProgressLine, progressWords } from "./progress-line";
+import { observePrompt } from "./proven-script";
 import { ASK_USER_TOOL, QUESTION_MAX_CHARS, questionResult } from "./questions";
 import {
   acceptedProposal,
@@ -434,7 +435,15 @@ import { runOriginOf, withRoutineBrain } from "./routine-brain";
 import { routineBriefOf } from "./routine-brief";
 import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
-import { learnScript, type RoutineScript, runScript, SCRIPT_STALE_MS, SCRIPT_TITLE, scriptFor } from "./routine-script";
+import {
+  learnScript,
+  type RoutineScript,
+  runScript,
+  SCRIPT_STALE_MS,
+  SCRIPT_TITLE,
+  scriptFor,
+  scriptTrail,
+} from "./routine-script";
 import { type RunGoal, SET_GOAL_TOOL } from "./run-goal";
 import {
   personAmong,
@@ -448,6 +457,7 @@ import {
 } from "./run-inbox";
 import { keepRunPlan } from "./run-plan";
 import { type ProofMark, proofLines, runProof } from "./run-proof";
+import { tryProvenScript } from "./run-proven-script";
 import { deliverNoticeToRun } from "./run-resume";
 import { issueRunToolToken, revokeRunToolTokens } from "./run-tool-tokens";
 import {
@@ -2456,6 +2466,31 @@ async function executeRunInner(
   const planned = asRoutine && planStandIn ? onApiPlanStandIn(asRoutine, planStandIn) : asRoutine;
   // A retry on another model or account (`retryRun`): that choice thinks for this run only.
   const agent = withRetryChoice(planned, transcript?.retryWith);
+  const completeBackground = async (text: string, t?: Transcript) => {
+    await closeRoutine({ status: "done", text });
+    const done = await transitionRun(db, run.id, "running", "done", {
+      error: null,
+      ...(t ? { transcript: storedTranscript(t) } : {}),
+    });
+    if (!done) throw new PermanentJobError("run changed state while executing");
+    await publishChannelEvent(deps.pubsub, event("done"));
+    await finished("done");
+    await redispatchPending("done");
+  };
+  // Run after standing, pause and cap checks, before memory embeddings, tool selection, status and model judges.
+  const backgroundTrigger =
+    run.background && needsContext ? (topTrigger ?? (await getMessage(db, run.orgId, run.triggerMessageId))) : null;
+  const earlyBrief = routineBriefOf(backgroundTrigger?.meta);
+  let scriptFallback = false;
+  if (earlyBrief?.scriptKey && agent && !agent.archivedAt && run.turns === 0 && !signal.aborted) {
+    const attempt = await tryProvenScript(ctx, agent, earlyBrief, deps.tools);
+    if (signal.aborted && isShutdown(signal.reason)) throw new RunInterruptedError();
+    if (attempt && "record" in attempt && attempt.record !== undefined) {
+      finishedTriggerMeta = backgroundTrigger?.meta;
+      return completeBackground(attempt.record);
+    }
+    scriptFallback = Boolean(attempt);
+  }
   // Claude Code defers our tools itself (its ToolSearch): a new run lists every tool the agent has, the same in every
   // run, instead of the groups a judge picks, so its cached prefix holds across runs and sessions (ADR 0043).
   if (needsContext && deps.toolsOnDemand && agent && brainOf(agent.brain) === "claude_code") {
@@ -2469,8 +2504,8 @@ async function executeRunInner(
   const [triggerRows, granted] = await Promise.all([
     (!needsContext
       ? Promise.resolve([])
-      : topTrigger
-        ? Promise.resolve([topTrigger])
+      : topTrigger || backgroundTrigger
+        ? Promise.resolve([topTrigger ?? (backgroundTrigger as Message)])
         : db
             .select()
             .from(schema.messages)
@@ -4490,23 +4525,14 @@ async function executeRunInner(
   const finishBackground = async (text: string) => {
     await deferred;
     const t = transcript as Transcript;
-    if (scriptBrief?.scriptKey && t.executedCalls && t.routineScriptRun?.complete !== false) {
-      t.routineScript = await learnScript(
-        ctx,
-        scriptBrief.scriptKey,
-        scriptBrief.dueAt,
-        t.routineScriptRun?.reuses ?? 0,
-      ).catch(() => undefined);
+    if (scriptBrief?.scriptKey && !scriptFallback && t.executedCalls && t.routineScriptRun?.complete !== false) {
+      const trail = await scriptTrail(db, ctx.orgId, ctx.runId).catch(() => []);
+      t.routineScript = learnScript(trail, scriptBrief.scriptKey, scriptBrief.dueAt, t.routineScriptRun?.reuses ?? 0);
+      if (t.routineScript && !t.interruptedTurn && !t.steeredBy)
+        await observePrompt(ctx, agent, scriptBrief, trail, text).catch(() => {});
     }
-    await closeRoutineRun({ db, pubsub: deps.pubsub }, run, { status: "done", text }).catch((error) =>
-      addRunStep(db, run, "error", { reason: "background_finish", message: String(error) }),
-    );
     t.postedUpTo = t.messages.length;
-    const done = await transitionRun(db, run.id, "running", "done", { error: null, transcript: storedTranscript(t) });
-    if (!done) throw new PermanentJobError("run changed state while executing");
-    await publishChannelEvent(deps.pubsub, event("done"));
-    await finished("done");
-    await redispatchPending("done");
+    await completeBackground(text, t);
   };
 
   /** What this run already ran, as a dropped turn's resume names it: a fresh session must not repeat it. */
@@ -7039,6 +7065,7 @@ async function executeRunInner(
       }
       if (
         scriptBrief?.scriptKey &&
+        !scriptFallback &&
         toolScope &&
         (run.turns === 0 || aged) &&
         !transcript.executedCalls &&

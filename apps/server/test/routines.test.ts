@@ -38,6 +38,11 @@ test("routines API: parse, create, run now, history, pause", async () => {
   expect(created.status).toBe(201);
   const routine = (await created.json()) as { id: string; active: boolean; nextRunAt: string };
   expect(routine.active).toBe(true);
+  const script = `/routines/${routine.id}/script`;
+  expect((await api(script, { json: { action: "promote", testRunId: routine.id, program: "arbitrary" } })).status).toBe(
+    400,
+  );
+  expect((await api(script, { json: { action: "promote", testRunId: routine.id } })).status).toBe(409);
   await api(`/routines/${routine.id}/run`, { json: {} });
   await t.drain();
   const runs = (await (await api(`/routines/${routine.id}/runs`)).json()) as { runs: { status: string }[] };

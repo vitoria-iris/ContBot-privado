@@ -130,6 +130,15 @@ ON CONFLICT DO NOTHING`;
 
 /** Idempotent: a database that has them already is left as it is. */
 export const EXTRA_COLUMNS = [
+  // Proven routine scripts (ADR doug-0209). Version numbers belong to the routine.
+  `ALTER TABLE "routine_runs" ADD COLUMN IF NOT EXISTS "script" jsonb`,
+  `CREATE TABLE IF NOT EXISTS "routine_scripts" (
+    "id" uuid PRIMARY KEY, "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "routine_id" uuid NOT NULL REFERENCES "routines"("id") ON DELETE CASCADE,
+    "version" integer NOT NULL, "program" jsonb NOT NULL, "proof" jsonb NOT NULL,
+    "created_at" timestamptz NOT NULL DEFAULT now(), "disabled_at" timestamptz,
+    UNIQUE ("org_id", "routine_id", "version")
+  )`,
   // A voice take from the DougBot panel keeps where it was said: its tab and session (docs/adr/doug-0079-person-browser.md,
   // addendum 2026-12-11), passed to its message once its words are read.
   `ALTER TABLE "voice_clips" ADD COLUMN IF NOT EXISTS "browser" jsonb`,
