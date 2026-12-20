@@ -134,7 +134,7 @@ describe("o que a mudança afeta", () => {
   });
 });
 
-test("markdown: aprovado, testes ok numa linha só e falhas antigas listadas", () => {
+test("markdown: aprovado, o que passou numa linha por checagem e falhas antigas na tabela", () => {
   const md = markdownReport({
     branch: "b",
     head: "abc",
@@ -155,7 +155,9 @@ test("markdown: aprovado, testes ok numa linha só e falhas antigas listadas", (
     ],
   });
   expect(md).toContain("**APROVADO (nenhuma regressão).** 2 ok, 1 já falhavam na main, 0 regressões.");
-  expect(md).toContain("| teste | 1 arquivos | ok | todos passaram |");
-  expect(md).toContain("- teste `b.test.ts`: 1 falharam");
+  expect(md).toContain("| typecheck | `packages/engine` | ok |  |");
+  expect(md).toContain("| teste | 1 arquivos | ok | |");
+  expect(md).toContain("| teste | `b.test.ts` | já falhava na main | 1 falharam |");
+  expect(md).toContain("O que já falhava na main não foi corrigido aqui.");
   expect(md).not.toContain("### Regressões");
 });

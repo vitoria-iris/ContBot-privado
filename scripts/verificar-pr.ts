@@ -560,6 +560,7 @@ async function main() {
     rows,
     logs: existsSync(logs) ? logs : null,
   };
+  if (report.logs) writeFileSync(join(report.logs, "relatorio.json"), `${JSON.stringify(report, null, 2)}\n`);
   console.log(textReport(report));
   if (opts.markdown !== null) {
     const md = markdownReport(report);
@@ -739,13 +740,19 @@ export function markdownReport(r: Report): string {
   );
   out.push("", `**${verdict(c)}.** ${summaryLine(c)}.`, "");
   out.push("| Checagem | Alvo | Resultado | Detalhe |", "| --- | --- | --- | --- |");
-  // Os testes que passaram viram uma linha só, para a tabela caber no PR.
-  const passedTests = r.rows.filter((x) => x.check === "teste" && x.status === "ok");
-  for (const row of r.rows) {
-    if (row.check === "teste" && row.status === "ok") continue;
-    out.push(`| ${row.check} | \`${cell(row.target)}\` | ${WORDS[row.status]} | ${cell(row.detail)} |`);
+  // O que passou vira uma linha por checagem, e só o que falhou aparece alvo por alvo, para a tabela caber no PR.
+  for (const check of [...new Set(r.rows.map((x) => x.check))]) {
+    const rows = r.rows.filter((x) => x.check === check);
+    const ok = rows.filter((x) => x.status === "ok");
+    if (ok.length === 1 && rows.length === 1) {
+      out.push(`| ${check} | \`${cell(ok[0]?.target ?? "")}\` | ok | ${cell(ok[0]?.detail ?? "")} |`);
+    } else if (ok.length > 0) {
+      out.push(`| ${check} | ${ok.length} ${check === "teste" ? "arquivos" : "alvos"} | ok | |`);
+    }
+    for (const row of rows.filter((x) => x.status !== "ok")) {
+      out.push(`| ${check} | \`${cell(row.target)}\` | ${WORDS[row.status]} | ${cell(row.detail)} |`);
+    }
   }
-  if (passedTests.length > 0) out.push(`| teste | ${passedTests.length} arquivos | ok | todos passaram |`);
   if (r.testsRun < r.testsTotal)
     out.push("", `Rodaram ${r.testsRun} de ${r.testsTotal} arquivos de teste afetados (--max-testes).`);
   if (r.hubs.length > 0) {
@@ -764,17 +771,13 @@ export function markdownReport(r: Report): string {
       out.push("```", "</details>");
     }
   }
-  const unsure = r.rows.filter((x) => x.status === "inconclusivo");
-  if (unsure.length > 0) {
-    out.push("", "### Inconclusivas (não terminaram nem na branch nem na main)", "");
-    for (const row of unsure) out.push(`- ${row.check} \`${row.target}\`: ${row.detail}`);
+  if (r.rows.some((x) => x.status === "ja-falhava")) {
+    out.push("", "O que já falhava na main não foi corrigido aqui.");
   }
-  const old = r.rows.filter((x) => x.status === "ja-falhava");
-  if (old.length > 0) {
-    out.push("", "### Já falhavam na main (não corrigidas aqui)", "");
-    for (const row of old) out.push(`- ${row.check} \`${row.target}\`: ${row.detail}`);
-  }
-  out.push("", "_CI do GitHub desligado por custo: este é o resultado do gate local (`bun run verificar`), rodado fora do GitHub._");
+  out.push(
+    "",
+    "_CI do GitHub desligado por custo: este é o resultado do gate local (`bun run verificar`), rodado fora do GitHub._",
+  );
   return out.join("\n");
 }
 
