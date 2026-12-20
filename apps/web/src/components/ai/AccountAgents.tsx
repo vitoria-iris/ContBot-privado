@@ -1,8 +1,8 @@
-import type { AccountReleaseResult } from "@dougbot/client";
-import { keys, useAiAccounts, useAiStatus, useApi, useMachines } from "@dougbot/client";
-import { type AccountAgentLock, accountAgentRows, accountTitle, groupPlans } from "@dougbot/client/lib/ai-accounts";
-import { agentAi, aiStateOf } from "@dougbot/client/lib/no-ai";
-import { Button, Checkbox, Dialog, DialogBody, DialogFooter, DialogSearchList, SettingNote } from "@dougbot/ui";
+import type { AccountReleaseResult } from "@contobot/client";
+import { keys, useAiAccounts, useAiStatus, useApi, useMachines } from "@contobot/client";
+import { type AccountAgentLock, accountAgentRows, accountTitle, groupPlans } from "@contobot/client/lib/ai-accounts";
+import { agentAi, aiStateOf } from "@contobot/client/lib/no-ai";
+import { Button, Checkbox, Dialog, DialogBody, DialogFooter, DialogSearchList, SettingNote } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

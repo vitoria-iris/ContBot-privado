@@ -21,8 +21,8 @@ import type {
   KanbanListAggregation,
   KanbanStageKind,
   KanbanViewDef,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import { clone, mockId } from "./context";
 
 export interface FakeKanban {

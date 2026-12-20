@@ -1,4 +1,4 @@
-import { useMediaOverview } from "@dougbot/client";
+import { useMediaOverview } from "@contobot/client";
 import {
   DOUG_SHUT_ROW,
   ditherPass,
@@ -19,7 +19,7 @@ import {
   REVEAL_PASSES,
   REVEAL_TOTAL_MS,
   waitProgress,
-} from "@dougbot/ui/gen-reveal";
+} from "@contobot/ui/gen-reveal";
 import {
   AlphaType,
   Canvas,

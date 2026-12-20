@@ -1,6 +1,6 @@
-import type { PlanUsage, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, or, rowsOf, schema, sql } from "@dougbot/db";
-import { ownPoolModel, planState } from "@dougbot/ui/plan-state";
+import type { PlanUsage, PubSub } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNull, or, rowsOf, schema, sql } from "@contobot/db";
+import { ownPoolModel, planState } from "@contobot/ui/plan-state";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import {

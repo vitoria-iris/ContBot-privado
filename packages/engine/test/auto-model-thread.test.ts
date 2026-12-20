@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { AUTO_MODEL } from "@dougbot/providers";
+import { asc, eq, schema } from "@contobot/db";
+import { AUTO_MODEL } from "@contobot/providers";
 import { chooseAutoModel, createJobHandlers, drainOutbox, type Judge, postPersonMessage, updateAgent } from "../src";
 import * as autoModel from "../src/auto-model";
 import { type Fixture, setup } from "./fixtures";

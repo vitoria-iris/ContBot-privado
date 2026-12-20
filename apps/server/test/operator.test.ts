@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { desc, eq, schema, sql } from "@dougbot/db";
+import { orgTopic } from "@contobot/adapters";
+import { testConfig } from "@contobot/config";
+import { desc, eq, schema, sql } from "@contobot/db";
 import {
   countComposio,
   countToolCall,
@@ -9,7 +9,7 @@ import {
   purgeWorkspace,
   setRestrictionNotices,
   wantMachine,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp, type OperatorDeps, serveOperatorApi } from "../src/operator/app";
 import { type Browser, browser, createTestServer, deletionCode, seedOrg, signUp, type TestServer } from "./harness";

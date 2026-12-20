@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { compileBlock, copyStudioWords, parseBlockSpec, viewBlock } from "@dougbot/ui/blocks/spec";
+import { compileBlock, copyStudioWords, parseBlockSpec, viewBlock } from "@contobot/ui/blocks/spec";
 
 const mobileWords = { locale: "pt-BR", thousand: "mil" };
 const ROOT = join(import.meta.dir, "../..");

@@ -23,7 +23,7 @@ import type {
   StorageStep,
   StorageTestResult,
   StorageUsage,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { clone } from "./context";
 
 const STEPS: StorageStep[] = ["write", "read", "list", "delete"];

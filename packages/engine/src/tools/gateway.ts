@@ -6,9 +6,9 @@ import {
   type MergeDone,
   PERMISSION_TOOL,
   type PubSub,
-} from "@dougbot/adapters";
-import { startInFlight } from "@dougbot/adapters/in-flight";
-import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { startInFlight } from "@contobot/adapters/in-flight";
+import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import { ADMIN_TOOL } from "../admin-commands";
 import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubject } from "../agent-audit";
 import { getAgentCached } from "../agents";

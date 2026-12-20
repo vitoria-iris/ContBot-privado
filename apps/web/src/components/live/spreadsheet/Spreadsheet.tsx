@@ -1,6 +1,6 @@
-import { nextFrame } from "@dougbot/client";
-import { useLiveDocVersion, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
+import { nextFrame } from "@contobot/client";
+import { useLiveDocVersion, useLivePeers } from "@contobot/client/live";
+import { LOCAL } from "@contobot/live";
 import {
   addSheet,
   type BorderPreset,
@@ -50,8 +50,8 @@ import {
   sortRange,
   uniqueSheetName,
   unmergeRange,
-} from "@dougbot/live/spreadsheet";
-import { Button, Dialog, DialogFooter, isApple, modKey, useDarkTheme } from "@dougbot/ui";
+} from "@contobot/live/spreadsheet";
+import { Button, Dialog, DialogFooter, isApple, modKey, useDarkTheme } from "@contobot/ui";
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -111,7 +111,7 @@ import "./sheet.css";
 
 /**
  * The spreadsheet editor (ADR 0196): the toolbar, the formula bar, the grid and the sheet tabs, over a live document
- * everyone in the file edits at once. Every change goes through `@dougbot/live`'s edits with the `LOCAL` origin
+ * everyone in the file edits at once. Every change goes through `@contobot/live`'s edits with the `LOCAL` origin
  * (what the person's undo takes back), values come from the room's engine computing in the person's language, and
  * the person's selection and typing go out as their presence while everyone else's comes in and is drawn.
  */

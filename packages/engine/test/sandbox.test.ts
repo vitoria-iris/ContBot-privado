@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@dougbot/adapters";
-import { ASK_AGAIN, approvalMessage, DELETE_BRANCHES_POINTER, SECRET_MESSAGE } from "@dougbot/adapters/command-policy";
-import { eq, schema } from "@dougbot/db";
+import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@contobot/adapters";
+import { ASK_AGAIN, approvalMessage, DELETE_BRANCHES_POINTER, SECRET_MESSAGE } from "@contobot/adapters/command-policy";
+import { eq, schema } from "@contobot/db";
 import {
   createAgent,
   createOrganization,

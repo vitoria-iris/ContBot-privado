@@ -1,4 +1,4 @@
-import { mixHex } from "@dougbot/ui/agent/engine";
+import { mixHex } from "@contobot/ui/agent/engine";
 import { Canvas, type CanvasRef, Fill, Shader } from "@shopify/react-native-skia";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";

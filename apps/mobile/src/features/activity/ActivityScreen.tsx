@@ -15,19 +15,19 @@ import {
   useNotifications,
   useProposals,
   useRoutines,
-} from "@dougbot/client";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalDoing } from "@dougbot/client/lib/approval-words";
-import { errorText, restrictionLine } from "@dougbot/client/lib/errors";
-import { upperFirst } from "@dougbot/client/lib/format";
-import { mediaWord } from "@dougbot/client/lib/media";
-import { latestText } from "@dougbot/client/lib/message-body";
-import { canClearAll, canReadAll, teamWatchOf } from "@dougbot/client/lib/notifications";
-import { usageLimitLine } from "@dougbot/client/lib/person-usage";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { isOpen, proposalWhy } from "@dougbot/client/lib/proposals";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { usageCapNoticeLine } from "@dougbot/client/lib/usage-caps";
+} from "@contobot/client";
+import { approvalOriginWords } from "@contobot/client/lib/approval-origin";
+import { approvalDoing } from "@contobot/client/lib/approval-words";
+import { errorText, restrictionLine } from "@contobot/client/lib/errors";
+import { upperFirst } from "@contobot/client/lib/format";
+import { mediaWord } from "@contobot/client/lib/media";
+import { latestText } from "@contobot/client/lib/message-body";
+import { canClearAll, canReadAll, teamWatchOf } from "@contobot/client/lib/notifications";
+import { usageLimitLine } from "@contobot/client/lib/person-usage";
+import { portalClientName } from "@contobot/client/lib/portal";
+import { isOpen, proposalWhy } from "@contobot/client/lib/proposals";
+import { labShape } from "@contobot/client/lib/simple-mode";
+import { usageCapNoticeLine } from "@contobot/client/lib/usage-caps";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import type { TFunction } from "i18next";

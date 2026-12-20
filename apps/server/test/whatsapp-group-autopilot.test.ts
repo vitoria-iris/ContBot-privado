@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
+import { createFakeWhatsAppGateway } from "@contobot/adapters";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** A WhatsApp group's autopilot over HTTP (docs/adr/doug-0161-whatsapp-group-autopilot.md). */

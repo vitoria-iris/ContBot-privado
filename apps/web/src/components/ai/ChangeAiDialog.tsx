@@ -1,5 +1,13 @@
-import type { Agent, AgentBrain, AiComputer } from "@dougbot/client";
-import { keys, useAgentBrain, useAiAccounts, useApi, useCredentials, useModels, usePlatformKey } from "@dougbot/client";
+import type { Agent, AgentBrain, AiComputer } from "@contobot/client";
+import {
+  keys,
+  useAgentBrain,
+  useAiAccounts,
+  useApi,
+  useCredentials,
+  useModels,
+  usePlatformKey,
+} from "@contobot/client";
 import {
   agentModelChip,
   type Intent,
@@ -10,21 +18,21 @@ import {
   limitedHere,
   movesAccount,
   pricesInReais,
-} from "@dougbot/client/lib/ai-panel";
-import { managesAgent } from "@dougbot/client/lib/audience";
+} from "@contobot/client/lib/ai-panel";
+import { managesAgent } from "@contobot/client/lib/audience";
 import {
   mayChangeAi,
   modelPickerSave,
   modelPickerUndo,
   ownSignedOut,
   type PickerBefore,
-} from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import type { PlanChoice } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { modelChoices } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client/lib/brain-picker";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import type { PlanChoice } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { planMeterText } from "@contobot/client/lib/plan-usage";
+import { modelChoices } from "@contobot/client/lib/providers";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   Button,
   Dialog,
@@ -36,7 +44,7 @@ import {
   PlanMeter,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

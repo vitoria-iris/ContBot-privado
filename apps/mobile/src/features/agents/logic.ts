@@ -7,12 +7,12 @@ import type {
   Memory,
   OrgSummary,
   Routine,
-} from "@dougbot/client";
-import { asksAt, levelOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { formatMonth, formatPercent, formatUsd } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import type { ExactAi } from "@dougbot/client/lib/simple-mode";
-import type { WorkItem } from "@dougbot/client/lib/working";
+} from "@contobot/client";
+import { asksAt, levelOf, resourcesOf } from "@contobot/client/lib/access-levels";
+import { formatMonth, formatPercent, formatUsd } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import type { ExactAi } from "@contobot/client/lib/simple-mode";
+import type { WorkItem } from "@contobot/client/lib/working";
 import type { TFunction } from "i18next";
 import { daysAgo, previewOf } from "../shared/logic";
 
@@ -21,7 +21,7 @@ import { daysAgo, previewOf } from "../shared/logic";
  * Início, and what an agent's profile shows about its month.
  */
 
-export { type WorkItem, workByAgent, workingNow } from "@dougbot/client/lib/working";
+export { type WorkItem, workByAgent, workingNow } from "@contobot/client/lib/working";
 
 /** Agents with something in progress. */
 export const busyAgents = (work: WorkItem[]) => new Set(work.map((w) => w.agentId));

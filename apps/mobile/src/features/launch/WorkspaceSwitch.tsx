@@ -1,4 +1,4 @@
-import { switchFrame, WALK } from "@dougbot/ui/motion/doug-walk";
+import { switchFrame, WALK } from "@contobot/ui/motion/doug-walk";
 import { Canvas, Fill, ImageShader, Shader, type SkImage } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

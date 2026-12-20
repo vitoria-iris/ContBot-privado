@@ -1,14 +1,14 @@
-import type { Agent, Approval, ConnectorDef } from "@dougbot/client";
-import { useCatalog, useCustomServers, useDecideApproval, useDecideApprovals } from "@dougbot/client";
-import { APPROVAL_REASON_MAX, approveAllScope } from "@dougbot/client/lib/approval-card";
-import { useApprovalDraftsState } from "@dougbot/client/lib/approval-draft";
-import { approvalAction, approvalRisk } from "@dougbot/client/lib/approval-kind";
-import { CODE_APPROVAL_TOOLS } from "@dougbot/client/lib/approval-lead";
-import { approvalCode, approvalReadsOnly, approvalValues } from "@dougbot/client/lib/approval-words";
-import { fromServer, itemName } from "@dougbot/client/lib/connected";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
+import type { Agent, Approval, ConnectorDef } from "@contobot/client";
+import { useCatalog, useCustomServers, useDecideApproval, useDecideApprovals } from "@contobot/client";
+import { APPROVAL_REASON_MAX, approveAllScope } from "@contobot/client/lib/approval-card";
+import { useApprovalDraftsState } from "@contobot/client/lib/approval-draft";
+import { approvalAction, approvalRisk } from "@contobot/client/lib/approval-kind";
+import { CODE_APPROVAL_TOOLS } from "@contobot/client/lib/approval-lead";
+import { approvalCode, approvalReadsOnly, approvalValues } from "@contobot/client/lib/approval-words";
+import { fromServer, itemName } from "@contobot/client/lib/connected";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { connectorName } from "@contobot/client/lib/scopes";
+import { simpleScreens } from "@contobot/client/lib/simple-mode";
 import {
   Button,
   Chip,
@@ -26,7 +26,7 @@ import {
   type SlideToApproveTone,
   Textarea,
   Tip,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import type { ReactElement, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";

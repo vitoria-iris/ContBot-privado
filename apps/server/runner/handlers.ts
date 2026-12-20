@@ -5,7 +5,7 @@
 import type { Dirent } from "node:fs";
 import { lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ASK_AGAIN, inBrowserProfile } from "@dougbot/adapters/command-policy";
+import { ASK_AGAIN, inBrowserProfile } from "@contobot/adapters/command-policy";
 import {
   type AccountKind,
   type AgentScope,
@@ -28,8 +28,8 @@ import {
   type RunnerTools,
   STEER_LIMITS,
   T3_CODE_LIMITS,
-} from "@dougbot/adapters/machine-protocol";
-import { redactSecrets } from "@dougbot/adapters/secret-box";
+} from "@contobot/adapters/machine-protocol";
+import { redactSecrets } from "@contobot/adapters/secret-box";
 import { realFoldersFor } from "./access";
 import type { AccountBrains } from "./account-brains";
 import type { AccountFolders, AccountGrant, AccountManager, RefusalSeen } from "./accounts";

@@ -4,7 +4,7 @@ import {
   type PubSub,
   TASK_OUTPUT_PROTOCOL,
   TASKS_PROTOCOL,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   asc,
@@ -18,7 +18,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { getAgent, getAgentCached } from "./agents";
 import type { ArtifactDeps } from "./artifacts";
 import { audienceSql, managesAgent, managesAgentSql } from "./audience";

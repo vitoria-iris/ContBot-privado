@@ -7,11 +7,11 @@ import {
   useConnections,
   useCustomServers,
   useMembers,
-} from "@dougbot/client";
-import { type AccessResource, type Level, saveLevels } from "@dougbot/client/lib/access-levels";
-import { type ConnectedItem, connectedItems, itemName } from "@dougbot/client/lib/connected";
-import { isSolo, othersHere } from "@dougbot/client/lib/personal-view";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { type AccessResource, type Level, saveLevels } from "@contobot/client/lib/access-levels";
+import { type ConnectedItem, connectedItems, itemName } from "@contobot/client/lib/connected";
+import { isSolo, othersHere } from "@contobot/client/lib/personal-view";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useEffect, useMemo, useState } from "react";

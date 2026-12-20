@@ -1,6 +1,6 @@
-import type { SearchHit } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { searchHitText } from "@dougbot/client/lib/message-body";
+import type { SearchHit } from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { searchHitText } from "@contobot/client/lib/message-body";
 import {
   formatSearch,
   groupHitsByPlace,
@@ -8,8 +8,8 @@ import {
   SEARCH_SORTS,
   type SearchSort,
   searchTerms,
-} from "@dougbot/client/lib/search-filters";
-import { Button, DougSearch, EmptyState, List, PageHeader, Select, TabPanel, Tabs } from "@dougbot/ui";
+} from "@contobot/client/lib/search-filters";
+import { Button, DougSearch, EmptyState, List, PageHeader, Select, TabPanel, Tabs } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

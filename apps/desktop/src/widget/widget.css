@@ -1,8 +1,8 @@
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/martian-mono/index.css";
-@import "@dougbot/ui/dougbot-tokens.css";
-@import "@dougbot/ui/lab-tokens.css";
-@import "@dougbot/ui/home-widgets.css";
+@import "@contobot/ui/contobot-tokens.css";
+@import "@contobot/ui/lab-tokens.css";
+@import "@contobot/ui/home-widgets.css";
 
 :root,
 [data-theme] {

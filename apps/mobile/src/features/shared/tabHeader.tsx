@@ -1,4 +1,4 @@
-import { useMe } from "@dougbot/client";
+import { useMe } from "@contobot/client";
 import type { HeaderAction } from "@/ui";
 import { useDirectory, useMeId } from "./hooks";
 import { usePersonPhoto } from "./photo";

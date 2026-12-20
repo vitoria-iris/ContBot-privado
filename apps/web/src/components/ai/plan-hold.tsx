@@ -1,9 +1,9 @@
-import { useAuthConfig, useComputerSetup } from "@dougbot/client";
-import type { BillingHold } from "@dougbot/client/lib/billing";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { planHoldOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { SettingNote } from "@dougbot/ui";
+import { useAuthConfig, useComputerSetup } from "@contobot/client";
+import type { BillingHold } from "@contobot/client/lib/billing";
+import { computerEdition } from "@contobot/client/lib/computer";
+import { planHoldOf } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { SettingNote } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { useOrg } from "@/components/org-context";

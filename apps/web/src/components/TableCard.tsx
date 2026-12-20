@@ -1,7 +1,7 @@
-import { reviewLinksIn } from "@dougbot/client";
-import { linkPill } from "@dougbot/client/lib/link-pills";
-import { plainInline, type TableAlign } from "@dougbot/client/lib/markdown";
-import { parseFileLink, parseMessageLink } from "@dougbot/client/lib/message-links";
+import { reviewLinksIn } from "@contobot/client";
+import { linkPill } from "@contobot/client/lib/link-pills";
+import { plainInline, type TableAlign } from "@contobot/client/lib/markdown";
+import { parseFileLink, parseMessageLink } from "@contobot/client/lib/message-links";
 import {
   linkSite,
   TABLE_PREVIEW_ROWS,
@@ -10,8 +10,8 @@ import {
   tableColumnKinds,
   tablePreviewed,
   tableTsv,
-} from "@dougbot/client/lib/table";
-import { Button, cx, Dialog, DialogBody, Icon, useScrollSides } from "@dougbot/ui";
+} from "@contobot/client/lib/table";
+import { Button, cx, Dialog, DialogBody, Icon, useScrollSides } from "@contobot/ui";
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SiteIcon } from "@/components/browser/SiteIcon";

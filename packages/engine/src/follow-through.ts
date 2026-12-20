@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -12,7 +12,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { announceAgentStatus } from "./agent-status";
 import { agentsOnlyIn } from "./agent-work";
 import { managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";

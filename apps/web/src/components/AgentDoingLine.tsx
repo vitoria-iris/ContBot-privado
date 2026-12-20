@@ -1,9 +1,9 @@
-import { agentStateOfRun, useApi, useChannels } from "@dougbot/client";
-import { workLine } from "@dougbot/client/lib/agent-work";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { layWords } from "@dougbot/client/lib/lay-words";
-import { agentStatusText } from "@dougbot/client/lib/presence";
-import { cx } from "@dougbot/ui";
+import { agentStateOfRun, useApi, useChannels } from "@contobot/client";
+import { workLine } from "@contobot/client/lib/agent-work";
+import { lowerFirst } from "@contobot/client/lib/format";
+import { layWords } from "@contobot/client/lib/lay-words";
+import { agentStatusText } from "@contobot/client/lib/presence";
+import { cx } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { runStepWords } from "@/chat/run-step";

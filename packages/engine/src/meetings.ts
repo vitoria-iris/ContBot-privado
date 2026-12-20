@@ -16,9 +16,9 @@ import {
   type SpeechEngine,
   SpeechError,
   speechEnginesFor,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/adapters";
+import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { getAgent } from "./agents";
 import { type ArtifactDeps, createArtifact } from "./artifacts";
 import { recordAudit } from "./audit";

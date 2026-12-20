@@ -1,4 +1,4 @@
-import type { Artifact, ArtifactFilters, ArtifactKind } from "@dougbot/client";
+import type { Artifact, ArtifactFilters, ArtifactKind } from "@contobot/client";
 import {
   isLiveFileKind,
   keys as queryKeys,
@@ -7,8 +7,8 @@ import {
   useChannels,
   useDriveFolders,
   useDriveOrganize,
-} from "@dougbot/client";
-import { ARTIFACT_KINDS, KIND_ICON } from "@dougbot/client/lib/artifacts";
+} from "@contobot/client";
+import { ARTIFACT_KINDS, KIND_ICON } from "@contobot/client/lib/artifacts";
 import {
   DRIVE_GROUPS,
   DRIVE_SORTS,
@@ -22,12 +22,12 @@ import {
   onlyItsConversation,
   PRIVATE_SECTION,
   rangeOf,
-} from "@dougbot/client/lib/drive";
-import { folderChain, folderPathOf, foldersIn } from "@dougbot/client/lib/drive-folders";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+} from "@contobot/client/lib/drive";
+import { folderChain, folderPathOf, foldersIn } from "@contobot/client/lib/drive-folders";
+import { errorText } from "@contobot/client/lib/errors";
+import { joinNames } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { labShape } from "@contobot/client/lib/simple-mode";
 import {
   Button,
   Checkbox,
@@ -47,7 +47,7 @@ import {
   Segmented,
   Toolbar,
   useMatchMedia,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type DragEvent, type MouseEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";

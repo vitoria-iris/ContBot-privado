@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { Gif, GifProvider } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
+import type { Gif, GifProvider } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
 import {
   addChannelMember,
   createAgent,

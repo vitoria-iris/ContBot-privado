@@ -1,8 +1,8 @@
-import type { UsageQueue, UsageQueueClosedRow } from "@dougbot/client";
-import { useCancelUsageQueue, useUsageQueue } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { UsageQueue, UsageQueueClosedRow } from "@contobot/client";
+import { useCancelUsageQueue, useUsageQueue } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   usageQueueChain,
   usageQueueMeta,
@@ -15,8 +15,8 @@ import {
   usageQueueWhere,
   usageQueueWho,
   usageWaitingText,
-} from "@dougbot/client/lib/usage-queue";
-import { Button, Chip, Dialog, DialogBody, DialogFooter, InfoHint, Segmented, useNow } from "@dougbot/ui";
+} from "@contobot/client/lib/usage-queue";
+import { Button, Chip, Dialog, DialogBody, DialogFooter, InfoHint, Segmented, useNow } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

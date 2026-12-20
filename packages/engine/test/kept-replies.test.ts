@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { systemText, textOf } from "@dougbot/providers";
+import { schema } from "@contobot/db";
+import { systemText, textOf } from "@contobot/providers";
 import { closeWorlds, type World, world } from "./autonomy/harness";
 import { assertInvariants } from "./autonomy/invariants";
 

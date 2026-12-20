@@ -7,9 +7,9 @@ import {
   PushError,
   type PushMessage,
   type PushSender,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import { createLocalKeyWrapper, sha256 } from "../src/crypto";
 import { ValidationError } from "../src/errors";
 import {

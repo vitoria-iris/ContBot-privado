@@ -1,9 +1,9 @@
-import type { Agent, Message } from "@dougbot/client";
-import { keys } from "@dougbot/client";
-import { APP_BRANDS } from "@dougbot/client/lib/apps";
-import { seesDetails } from "@dougbot/client/lib/audience";
-import { pairItemOf } from "@dougbot/client/lib/consult-group";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { Agent, Message } from "@contobot/client";
+import { keys } from "@contobot/client";
+import { APP_BRANDS } from "@contobot/client/lib/apps";
+import { seesDetails } from "@contobot/client/lib/audience";
+import { pairItemOf } from "@contobot/client/lib/consult-group";
+import { formatTime } from "@contobot/client/lib/format";
 import {
   consultationOfNotice,
   type NoticeView,
@@ -13,12 +13,12 @@ import {
   stopLine,
   stoppedNoticeOf,
   stopperOf,
-} from "@dougbot/client/lib/notices";
-import { type RoutineReply, routineReportOf } from "@dougbot/client/lib/routines";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import type { AppVia } from "@dougbot/client/lib/via";
-import { stopsMovedOn } from "@dougbot/client/lib/work";
-import { cx, EventPill, EventPillAction, EventPillMore, Icon, type IconName, PixelStop } from "@dougbot/ui";
+} from "@contobot/client/lib/notices";
+import { type RoutineReply, routineReportOf } from "@contobot/client/lib/routines";
+import { calmChat } from "@contobot/client/lib/simple-mode";
+import type { AppVia } from "@contobot/client/lib/via";
+import { stopsMovedOn } from "@contobot/client/lib/work";
+import { cx, EventPill, EventPillAction, EventPillMore, Icon, type IconName, PixelStop } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, lazy, type ReactNode, Suspense, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,7 +31,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
 import "./chat-notices.css";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("@contobot/ui").then((m) => ({ default: m.ProviderLogo })));
 const LazyConsultPairRow = lazy(() => import("@/components/ConsultGroup").then((m) => ({ default: m.ConsultPairRow })));
 const LazyRoutineReportCard = lazy(() =>
   import("@/components/RoutineReportCard").then((m) => ({ default: m.RoutineReportCard })),
@@ -397,7 +397,7 @@ function AnswerGitHub({ messageId }: { messageId: string }) {
           .answerGitHub(org.id, messageId)
           .catch(
             (error: unknown) =>
-              void import("@dougbot/client/lib/errors").then((m) => toast.show(m.errorText(t, error), "error")),
+              void import("@contobot/client/lib/errors").then((m) => toast.show(m.errorText(t, error), "error")),
           )
           .finally(() => setBusy(false));
       }}

@@ -1,8 +1,8 @@
-import type { DeviceAudience } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+import type { DeviceAudience } from "@contobot/client";
+import { useRoles } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { firstName } from "@contobot/client/lib/format";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet } from "react-native";

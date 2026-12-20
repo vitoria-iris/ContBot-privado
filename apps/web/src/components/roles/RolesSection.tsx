@@ -1,8 +1,8 @@
-import type { OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { useChangeRole, usePeople, useReorderRoles, useRoles } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can, type RolePermission } from "@dougbot/client/lib/permissions";
+import type { OrgRole, OrgRoles, Person } from "@contobot/client";
+import { useChangeRole, usePeople, useReorderRoles, useRoles } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { joinNames } from "@contobot/client/lib/format";
+import { can, type RolePermission } from "@contobot/client/lib/permissions";
 import {
   everyoneOf,
   isEveryone,
@@ -18,7 +18,7 @@ import {
   roleName,
   roleTabs,
   sortRoles,
-} from "@dougbot/client/lib/roles";
+} from "@contobot/client/lib/roles";
 import {
   Alert,
   Avatar,
@@ -45,7 +45,7 @@ import {
   Tabs,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type KeyboardEvent, type DragEvent as ReactDragEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInviteDialog } from "@/components/invite/InviteDialog";

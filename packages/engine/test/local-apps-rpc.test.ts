@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";

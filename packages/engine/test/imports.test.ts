@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, inArray, schema } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { and, eq, inArray, schema } from "@contobot/db";
+import { runMigration } from "@contobot/db/testing";
 import {
   addChannelMember,
   applyImport,

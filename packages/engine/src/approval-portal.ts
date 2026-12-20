@@ -18,8 +18,8 @@ import {
   type PubSub,
   takesNewVersion,
   type VideoCopies,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@contobot/db";
 import {
   getPortalClient,
   listPortalClients,

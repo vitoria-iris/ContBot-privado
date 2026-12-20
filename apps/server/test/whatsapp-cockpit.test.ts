@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@dougbot/engine";
+import { createFakeWhatsAppGateway } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@contobot/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** The WhatsApp tab over HTTP: Meta's numbers, replies by rule, what people keep and send beside a conversation. */

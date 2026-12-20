@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { DOUGBOT_STORE_EXTENSION_ID } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
-import { VOICE_MAX_BYTES } from "@dougbot/engine";
+import { DOUGBOT_STORE_EXTENSION_ID } from "@contobot/config";
+import { eq, schema } from "@contobot/db";
+import { VOICE_MAX_BYTES } from "@contobot/engine";
 import { type Browser, browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /** Voice messages over HTTP (ADR 0100): sending, playing, expiry, the switch and the owner's provider. */

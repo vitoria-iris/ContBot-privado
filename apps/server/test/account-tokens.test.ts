@@ -3,8 +3,8 @@
  * app's own fields, over the app's own table; rows written in plain text before that keep reading.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { ACCOUNT_TOKEN_FIELDS, appleSignInTokens, openAccountToken, sealAccountToken } from "@dougbot/engine";
+import { eq, schema } from "@contobot/db";
+import { ACCOUNT_TOKEN_FIELDS, appleSignInTokens, openAccountToken, sealAccountToken } from "@contobot/engine";
 import { createTestServer, type TestServer } from "./harness";
 
 const TOKENS = { accessToken: "ya29.access", refreshToken: "1//refresh", idToken: "eyJh.eyJz.sig" };

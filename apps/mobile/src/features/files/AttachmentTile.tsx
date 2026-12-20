@@ -1,7 +1,7 @@
-import type { ArtifactContent, ArtifactDetail } from "@dougbot/client";
-import { documentStart, parseDelimited, patchCounts } from "@dougbot/client/lib/artifacts";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@dougbot/client/lib/preview-wait";
+import type { ArtifactContent, ArtifactDetail } from "@contobot/client";
+import { documentStart, parseDelimited, patchCounts } from "@contobot/client/lib/artifacts";
+import { formatBytes } from "@contobot/client/lib/files";
+import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@contobot/client/lib/preview-wait";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import type { TFunction } from "i18next";

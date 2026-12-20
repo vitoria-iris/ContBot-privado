@@ -1,4 +1,4 @@
-import { isMascotShape, type MascotShape } from "@dougbot/tokens/look";
+import { isMascotShape, type MascotShape } from "@contobot/tokens/look";
 import {
   AGENT_EYES,
   AGENT_FIGURES,

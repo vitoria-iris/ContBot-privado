@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { keys, type StoragePlatform } from "@dougbot/client";
+import { keys, type StoragePlatform } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, type FakeState, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { createMockStorage } from "./fakes/storage";

@@ -1,8 +1,8 @@
-import type { AgentEditors } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { AccessDialog, type AccessSubject, Avatar, Icon, RoleMark } from "@dougbot/ui";
+import type { AgentEditors } from "@contobot/client";
+import { useRoles } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { AccessDialog, type AccessSubject, Avatar, Icon, RoleMark } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

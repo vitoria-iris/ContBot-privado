@@ -10,11 +10,11 @@ import {
   noPlatformCredentials,
   type PlatformCredentials,
   type RealtimeEvent,
-} from "@dougbot/adapters";
-import { and, arrayContains, type Database, eq, schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { PROVIDER_IDS } from "@dougbot/providers";
-import { createFakeEmbeddings, createFakeProvider, type FakeProvider } from "@dougbot/providers/testing";
+} from "@contobot/adapters";
+import { and, arrayContains, type Database, eq, schema, sql } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
+import { PROVIDER_IDS } from "@contobot/providers";
+import { createFakeEmbeddings, createFakeProvider, type FakeProvider } from "@contobot/providers/testing";
 import {
   type AgentRun,
   type ArtifactDeps,

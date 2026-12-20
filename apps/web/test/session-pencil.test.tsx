@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ConversationSession, Message } from "@dougbot/client";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
+import type { ConversationSession, Message } from "@contobot/client";
+import { sessionFresh } from "@contobot/client/lib/session-fresh";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

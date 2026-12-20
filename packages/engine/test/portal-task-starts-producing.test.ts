@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createFakeApprovalPortal } from "@dougbot/adapters";
-import { asc, eq, schema, sql } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { createFakeApprovalPortal } from "@contobot/adapters";
+import { asc, eq, schema, sql } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import type { ToolSource } from "../src";
 import {
   askAgentToImplement,

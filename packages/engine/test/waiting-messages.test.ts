@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { type ModelRequest, ProviderError, textOf } from "@dougbot/providers";
+import { and, eq, schema } from "@contobot/db";
+import { type ModelRequest, ProviderError, textOf } from "@contobot/providers";
 import {
   clearProviderFailures,
   createJobHandlers,

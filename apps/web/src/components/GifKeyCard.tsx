@@ -1,6 +1,6 @@
-import type { GifKey } from "@dougbot/client";
-import { useGifKey, useRemoveGifKey, useSaveGifKey } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { GifKey } from "@contobot/client";
+import { useGifKey, useRemoveGifKey, useSaveGifKey } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import {
   Button,
   Card,
@@ -16,7 +16,7 @@ import {
   List,
   Locked,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type Ref, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

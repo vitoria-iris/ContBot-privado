@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client";
-import { EmptyState, PageHeader } from "@dougbot/ui";
+import { useAuthConfig } from "@contobot/client";
+import { EmptyState, PageHeader } from "@contobot/ui";
 import { LoadingCards } from "@/components/Loading";
 import { LocalAppsSection } from "@/components/local-apps/LocalAppsSection";
 import { useLocalAppsWords } from "@/components/local-apps/words";

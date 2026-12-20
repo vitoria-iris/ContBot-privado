@@ -1,5 +1,5 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { DougMark } from "@dougbot/ui";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { DougMark } from "@contobot/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

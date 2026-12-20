@@ -1,10 +1,10 @@
-import type { AppNotification } from "@dougbot/client";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { firstName } from "@dougbot/client/lib/format";
-import { noticeLine } from "@dougbot/client/lib/island";
-import { mediaWord } from "@dougbot/client/lib/media";
-import { openTarget, targetPath } from "@dougbot/client/lib/notifications";
-import { clipWhole } from "@dougbot/ui/clip";
+import type { AppNotification } from "@contobot/client";
+import { deviceNoticeOf } from "@contobot/client/lib/devices";
+import { firstName } from "@contobot/client/lib/format";
+import { noticeLine } from "@contobot/client/lib/island";
+import { mediaWord } from "@contobot/client/lib/media";
+import { openTarget, targetPath } from "@contobot/client/lib/notifications";
+import { clipWhole } from "@contobot/ui/clip";
 import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useRef } from "react";

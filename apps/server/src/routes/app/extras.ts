@@ -1,4 +1,4 @@
-import type { PushSender, ZimMediaTransport } from "@dougbot/adapters";
+import type { PushSender, ZimMediaTransport } from "@contobot/adapters";
 import type {
   ArtifactDeps,
   BrowserLive,
@@ -27,7 +27,7 @@ import type {
   VoiceDeps,
   WalletViewDeps,
   WhatsAppAgentDeps,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { GoogleSignIn } from "../google-relay";
 import type { WalletRelayServiceDeps } from "../wallet-relay/kit";
 

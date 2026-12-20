@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, jest, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { READY } from "@dougbot/ui/motion/doug-scenes";
+import { READY } from "@contobot/ui/motion/doug-scenes";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { DougMomentScene } from "@/components/DougOverlayScenes";
 import {

@@ -1,4 +1,4 @@
-import { BotFace, type DougBotNome } from "@dougbot/ui";
+import { BotFace, type DougBotNome } from "@contobot/ui";
 import { type CSSProperties, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useScrollFrame } from "./motion";

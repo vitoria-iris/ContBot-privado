@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client";
-import { planOfferOf } from "@dougbot/client/lib/billing";
+import { useAuthConfig } from "@contobot/client";
+import { planOfferOf } from "@contobot/client/lib/billing";
 import { useQuery } from "@tanstack/react-query";
 
 /** How long the plan list may take: past it the onboarding names no plan rather than wait. */

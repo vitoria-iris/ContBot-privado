@@ -1,6 +1,6 @@
-import { useSeparateOperation, useSetSeparateOperation } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Field, InfoHint, SettingNote, Switch, Textarea } from "@dougbot/ui";
+import { useSeparateOperation, useSetSeparateOperation } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, Field, InfoHint, SettingNote, Switch, Textarea } from "@contobot/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

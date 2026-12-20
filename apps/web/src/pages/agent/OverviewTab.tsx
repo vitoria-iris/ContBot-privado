@@ -1,9 +1,9 @@
-import { useAgentDetail, useChannels, useProposals, useRuns } from "@dougbot/client";
-import { whenAt } from "@dougbot/client/lib/format";
-import { pendingOnAgent, proposalTitle } from "@dougbot/client/lib/proposals";
-import { excerpt } from "@dougbot/client/lib/text";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Card, Icon } from "@dougbot/ui";
+import { useAgentDetail, useChannels, useProposals, useRuns } from "@contobot/client";
+import { whenAt } from "@contobot/client/lib/format";
+import { pendingOnAgent, proposalTitle } from "@contobot/client/lib/proposals";
+import { excerpt } from "@contobot/client/lib/text";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Button, Card, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentSetupCard } from "@/components/AgentSetup";

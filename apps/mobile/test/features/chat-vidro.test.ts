@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ConversationSession } from "@dougbot/client";
-import type { ToolItem, ToolLine } from "@dougbot/client/lib/work";
+import type { ConversationSession } from "@contobot/client";
+import type { ToolItem, ToolLine } from "@contobot/client/lib/work";
 import { bubbleGlass } from "../../src/features/chat/bubble-glass";
 import { liveVoiceReady } from "../../src/features/chat/live-voice";
 import {

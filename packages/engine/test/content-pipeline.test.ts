@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { createMemoryBlobStore } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { BlockPart, BlockSpec } from "@dougbot/ui/blocks/spec";
+import { createMemoryBlobStore } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import type { BlockPart, BlockSpec } from "@contobot/ui/blocks/spec";
 import {
   addChannelMember,
   approveBlockPipeline,

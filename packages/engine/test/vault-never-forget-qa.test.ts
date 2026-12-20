@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { generateSecretKeyPair, sealSecret, secretAad } from "@dougbot/adapters";
-import { and, eq, inArray, isNotNull, schema } from "@dougbot/db";
+import { generateSecretKeyPair, sealSecret, secretAad } from "@contobot/adapters";
+import { and, eq, inArray, isNotNull, schema } from "@contobot/db";
 import {
   addChannelMember,
   createAgent,

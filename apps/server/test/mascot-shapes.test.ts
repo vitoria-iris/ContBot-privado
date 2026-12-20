@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES } from "@dougbot/tokens/look";
+import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES } from "@contobot/tokens/look";
 import { AgentAppearance } from "../src/routes/app/schemas";
 
 test("the API takes every mascot the pickers offer, and no other", () => {

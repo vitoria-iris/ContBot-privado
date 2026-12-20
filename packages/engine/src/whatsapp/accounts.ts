@@ -10,8 +10,8 @@ import {
   type VoiceOut,
   type WhatsAppGateway,
   type WhatsAppMediaTools,
-} from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, asc, type Database, eq, inArray, schema, sql } from "@contobot/db";
 import { openSecret, sealSecret } from "../crypto";
 import { NotFoundError, ValidationError } from "../errors";
 import { publishUserEvent } from "../events";

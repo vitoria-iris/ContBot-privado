@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeApprovalPortal, createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { ALL_TOOLS, FIELD_ALIASES, grantScopes } from "@dougbot/engine";
+import { createFakeApprovalPortal, createFakeWhatsAppGateway } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { ALL_TOOLS, FIELD_ALIASES, grantScopes } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer | undefined;

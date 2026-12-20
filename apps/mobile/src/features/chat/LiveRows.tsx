@@ -1,4 +1,4 @@
-import { elapsedClock, type LiveRun, type TypingWho, usesBrowser, type WorkView } from "@dougbot/client";
+import { elapsedClock, type LiveRun, type TypingWho, usesBrowser, type WorkView } from "@contobot/client";
 import {
   type ActivityEntry,
   activitySentence,
@@ -14,11 +14,11 @@ import {
   listNames,
   peopleGroups,
   someoneTypes,
-} from "@dougbot/client/lib/activity";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { barStep } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/activity";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { calmChat, simpleScreens } from "@contobot/client/lib/simple-mode";
+import { barStep } from "@contobot/client/lib/work";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

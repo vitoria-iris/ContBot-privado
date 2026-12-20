@@ -1,4 +1,4 @@
-import type { IconName } from "@dougbot/ui";
+import type { IconName } from "@contobot/ui";
 import type { MouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { matchesNow, TOUCH } from "@/hooks/useMatchMedia";
 import { inDesktopApp } from "./desktop-env";

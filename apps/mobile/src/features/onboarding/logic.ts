@@ -1,7 +1,7 @@
-import type { DougTeamTemplate, DougTemplateMember, TeamTemplate, WorkspaceMode } from "@dougbot/client";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { platformZoneName } from "@dougbot/client/lib/routines";
-import { webmailOf } from "@dougbot/client/lib/text";
+import type { DougTeamTemplate, DougTemplateMember, TeamTemplate, WorkspaceMode } from "@contobot/client";
+import { knownErrorText } from "@contobot/client/lib/errors";
+import { platformZoneName } from "@contobot/client/lib/routines";
+import { webmailOf } from "@contobot/client/lib/text";
 import type { TFunction } from "i18next";
 
 /**

@@ -9,12 +9,12 @@ import {
   useTasksUnread,
   useWhatsApp,
   useWhatsAppChats,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ToolTile, toolTilesHere } from "@dougbot/client/lib/places";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { whatsappShown } from "@dougbot/client/lib/whatsapp-shown";
-import { Icon, type IconName, PageHeader } from "@dougbot/ui";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { type ToolTile, toolTilesHere } from "@contobot/client/lib/places";
+import { badgeCount } from "@contobot/client/lib/unread";
+import { whatsappShown } from "@contobot/client/lib/whatsapp-shown";
+import { Icon, type IconName, PageHeader } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,7 +58,7 @@ const TILE_TO: Record<ToolsGridId, string> = {
   computer: "/org/$orgId/settings/devices",
 } as Record<ToolsGridId, string>;
 
-/** After the primary tools, under "Mais": the remaining tools from `@dougbot/client`. */
+/** After the primary tools, under "Mais": the remaining tools from `@contobot/client`. */
 const MORE = new Set<ToolTile>([
   "kanban",
   "wiki",
@@ -75,7 +75,7 @@ const MOCK_NAMES = new Set<ToolTile>(["routines", "drive", "calendar", "team"]);
 /** How often the tiles' live lines ask again while the page is open (the task manager's own pace is 3 s). */
 const LIVE_MS = 30_000;
 
-/** Computes the primary and secondary tool grids from `@dougbot/client`'s `toolTilesHere` plus workspace access tools. */
+/** Computes the primary and secondary tool grids from `@contobot/client`'s `toolTilesHere` plus workspace access tools. */
 export function toolsPageTiles(
   hidden: readonly string[],
   have: { media: boolean; whatsapp: boolean; member: boolean; localApps?: boolean },

@@ -15,9 +15,9 @@ import {
   shiftDays,
   uses12h,
   yToMinutes,
-} from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
-import { Icon, Skeleton } from "@dougbot/ui";
+} from "@contobot/client/lib/calendar";
+import { toYmd } from "@contobot/client/lib/format";
+import { Icon, Skeleton } from "@contobot/ui";
 import {
   type CSSProperties,
   type ReactNode,

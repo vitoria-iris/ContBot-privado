@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { openMcpStreams } from "@dougbot/engine";
+import { eq, schema } from "@contobot/db";
+import { openMcpStreams } from "@contobot/engine";
 import { connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

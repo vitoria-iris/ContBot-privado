@@ -1,4 +1,4 @@
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import {
   ARTIFACT_LIMITS,
   ARTIFACT_PAGE_MAX,
@@ -53,7 +53,7 @@ import {
   ValidationError,
   votePoll,
   withPersonFacts,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { rangedResponse } from "../../http/byte-range";
@@ -139,7 +139,7 @@ const FileContent = z
     description: "An uploaded file as is: metadata only; the bytes come from the download link.",
   });
 
-/** A live file's preview (`@dougbot/live`'s, typed there): what the apps draw on its card. */
+/** A live file's preview (`@contobot/live`'s, typed there): what the apps draw on its card. */
 function livePreview(what: string) {
   return z.any().openapi({ type: "object", description: `What its card draws: ${what}.` });
 }

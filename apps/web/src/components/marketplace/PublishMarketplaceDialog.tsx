@@ -11,9 +11,9 @@ import {
   usePublishMarketplaceSkill,
   useSendMarketplaceToFeed,
   useSkills,
-} from "@dougbot/client";
-import { seesDetails } from "@dougbot/client/lib/audience";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client";
+import { seesDetails } from "@contobot/client/lib/audience";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   Alert,
   Button,
@@ -31,7 +31,7 @@ import {
   TabPanel,
   Tabs,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

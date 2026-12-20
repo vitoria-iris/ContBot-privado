@@ -1,5 +1,5 @@
-import { useDesktopLatest } from "@dougbot/client";
-import { Button, Icon } from "@dougbot/ui";
+import { useDesktopLatest } from "@contobot/client";
+import { Button, Icon } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isNewerVersion, oldMacApp } from "@/lib/desktop";

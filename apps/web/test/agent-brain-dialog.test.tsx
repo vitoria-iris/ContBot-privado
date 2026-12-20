@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { AgentBrain, AiComputer, Machine, MachineAccount } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AgentBrain, AiComputer, Machine, MachineAccount } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

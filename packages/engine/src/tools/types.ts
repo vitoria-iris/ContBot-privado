@@ -1,5 +1,5 @@
-import type { Database, schema } from "@dougbot/db";
-import type { ToolImage } from "@dougbot/providers";
+import type { Database, schema } from "@contobot/db";
+import type { ToolImage } from "@contobot/providers";
 import type { OutcomeKind } from "../context/outcomes";
 import type { AgentPart, PartLoads } from "../part-loads";
 import type { JsonSchema } from "./json-schema";

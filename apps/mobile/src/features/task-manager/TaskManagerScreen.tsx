@@ -5,10 +5,10 @@ import {
   type ManagedTask,
   type PendingReturn,
   useCancelFollowUp,
-} from "@dougbot/client";
-import { returnClock, returnWhen } from "@dougbot/client/lib/agent-work";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatLineTime } from "@dougbot/client/lib/format";
+} from "@contobot/client";
+import { returnClock, returnWhen } from "@contobot/client/lib/agent-work";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatLineTime } from "@contobot/client/lib/format";
 import {
   agentSummary,
   causeWords,
@@ -24,7 +24,7 @@ import {
   taskTime,
   taskTitle,
   type WaitCause,
-} from "@dougbot/client/lib/task-manager";
+} from "@contobot/client/lib/task-manager";
 import { memo, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from "react-native";

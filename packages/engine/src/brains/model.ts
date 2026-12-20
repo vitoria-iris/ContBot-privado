@@ -1,5 +1,5 @@
-import type { BrainEffort } from "@dougbot/adapters";
-import { type ModelMessage, modelProvider, type SystemBlock, type ToolSpec } from "@dougbot/providers";
+import type { BrainEffort } from "@contobot/adapters";
+import { type ModelMessage, modelProvider, type SystemBlock, type ToolSpec } from "@contobot/providers";
 import type { Agent } from "../agents";
 import { turnNotes } from "../context";
 import { cutOldToolSteps } from "../context-budget";

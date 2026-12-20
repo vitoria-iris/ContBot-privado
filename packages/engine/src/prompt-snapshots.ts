@@ -1,4 +1,4 @@
-import { type Database, rowsOf, sql } from "@dougbot/db";
+import { type Database, rowsOf, sql } from "@contobot/db";
 import { sha256 } from "./crypto";
 
 /** The frozen prompt sections, in the fixed order they are sent (docs/adr/0050-stable-prompt-prefix.md). */

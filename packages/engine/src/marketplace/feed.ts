@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import type { schema } from "@dougbot/db";
+import type { schema } from "@contobot/db";
 import { looksLikeSecret } from "../context/items";
 import { sha256 } from "../crypto";
 import { ValidationError } from "../errors";

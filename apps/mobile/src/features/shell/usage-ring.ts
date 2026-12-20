@@ -1,6 +1,6 @@
-import type { PlanAccountUsage } from "@dougbot/client";
-import { brandOf } from "@dougbot/client/lib/plan-usage";
-import { type PlanLevel, planLevel, planState, planWindows } from "@dougbot/ui/plan-state";
+import type { PlanAccountUsage } from "@contobot/client";
+import { brandOf } from "@contobot/client/lib/plan-usage";
+import { type PlanLevel, planLevel, planState, planWindows } from "@contobot/ui/plan-state";
 import type { Scheme } from "@/ui/palette";
 import { tightestAccount } from "../usage/sheet-logic";
 

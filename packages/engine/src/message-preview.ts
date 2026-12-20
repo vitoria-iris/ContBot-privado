@@ -1,8 +1,8 @@
-import { serverText } from "@dougbot/i18n";
-import { formatList } from "@dougbot/i18n/format";
-import { withoutAnswerDirectives } from "@dougbot/ui/answer/cards";
-import { clipWhole } from "@dougbot/ui/clip";
-import { type MessageFile, messageFileOf } from "@dougbot/ui/message-file";
+import { serverText } from "@contobot/i18n";
+import { formatList } from "@contobot/i18n/format";
+import { withoutAnswerDirectives } from "@contobot/ui/answer/cards";
+import { clipWhole } from "@contobot/ui/clip";
+import { type MessageFile, messageFileOf } from "@contobot/ui/message-file";
 import { hiddenHostsOf } from "./hidden-instructions";
 import { appAuthorOf } from "./integrations/author";
 import { type MessageMedia, mediaOf } from "./media";

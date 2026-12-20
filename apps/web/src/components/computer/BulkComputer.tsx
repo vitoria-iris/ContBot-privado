@@ -1,7 +1,7 @@
-import { useAssignComputerBatch } from "@dougbot/client";
-import { batchStillValid, type ComputerBatch } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind, computerState, machineTitle } from "@dougbot/client/lib/machines";
+import { useAssignComputerBatch } from "@contobot/client";
+import { batchStillValid, type ComputerBatch } from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { computerKind, computerState, machineTitle } from "@contobot/client/lib/machines";
 import {
   Button,
   Checkbox,
@@ -14,7 +14,7 @@ import {
   Radio,
   RadioGroup,
   Select,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

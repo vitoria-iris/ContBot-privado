@@ -1,4 +1,4 @@
-import { ACCOUNT_KINDS } from "@dougbot/client/lib/account-kinds";
+import { ACCOUNT_KINDS } from "@contobot/client/lib/account-kinds";
 import { createFileRoute } from "@tanstack/react-router";
 import { ConnectingPage } from "@/pages/ConnectingPage";
 

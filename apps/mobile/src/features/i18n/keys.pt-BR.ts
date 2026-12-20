@@ -1,4 +1,4 @@
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
+import type { LocaleStrings } from "@contobot/i18n/plurals";
 import { boardPtBR } from "./vidro/board";
 import { chatPtBR } from "./vidro/chat";
 import { homePtBR } from "./vidro/home";

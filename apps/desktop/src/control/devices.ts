@@ -3,10 +3,10 @@
  * (the server's devices API through the main window's session, `Host.siteFetch`), and the iPhone setup's checklist,
  * from what the runner reports (`iphone.setup`, and the phones in its status). Pure, so the tests read it as is.
  */
-import type { RunnerPhone } from "@dougbot/adapters/machine-protocol";
-import type { ControlIphoneSetup } from "@dougbot/adapters/runner-control";
-import type { ComputerDevice, DevicesList } from "@dougbot/client";
-import { createHttpApi } from "@dougbot/client/api/http-client";
+import type { RunnerPhone } from "@contobot/adapters/machine-protocol";
+import type { ControlIphoneSetup } from "@contobot/adapters/runner-control";
+import type { ComputerDevice, DevicesList } from "@contobot/client";
+import { createHttpApi } from "@contobot/client/api/http-client";
 import type { Host } from "../host/types";
 import { homeServer } from "./server";
 import type { Home } from "./store";

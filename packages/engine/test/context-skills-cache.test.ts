@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { laidOut, type ModelRequest } from "@dougbot/providers";
+import { asc, eq, schema } from "@contobot/db";
+import { laidOut, type ModelRequest } from "@contobot/providers";
 import { type ContextBlock, drainOutbox, postPersonMessage, thisTurnText, turnNotes } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

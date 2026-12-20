@@ -8,8 +8,8 @@ import {
   type Machine,
   type MachineCalibration,
   useMachineCalibration,
-} from "@dougbot/client";
-import { Alert, Button, Card, CardHeader, Chip, codeAndBold, Field, Meter, Segmented, Select } from "@dougbot/ui";
+} from "@contobot/client";
+import { Alert, Button, Card, CardHeader, Chip, codeAndBold, Field, Meter, Segmented, Select } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org-context";

@@ -1,6 +1,6 @@
-import { brandTree } from "@dougbot/i18n/brand";
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
-import { deepMerge } from "@dougbot/i18n/tree";
+import { brandTree } from "@contobot/i18n/brand";
+import type { LocaleStrings } from "@contobot/i18n/plurals";
+import { deepMerge } from "@contobot/i18n/tree";
 import type { Platform } from "../control/platform";
 import { type DesktopTranslations, desktopEn } from "./keys.en";
 import { desktopPtBR } from "./keys.pt-BR";

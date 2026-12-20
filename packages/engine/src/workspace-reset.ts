@@ -1,5 +1,5 @@
-import type { BlobStoreResolver } from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, lte, notInArray, rowsOf, schema, sql } from "@dougbot/db";
+import type { BlobStoreResolver } from "@contobot/adapters";
+import { and, type Database, eq, isNotNull, isNull, lte, notInArray, rowsOf, schema, sql } from "@contobot/db";
 import { type AgentDeletionDeps, eraseAgent } from "./agent-deletion";
 import { unlinkTwin } from "./agent-twins";
 import { recordAudit } from "./audit";

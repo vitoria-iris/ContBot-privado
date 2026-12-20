@@ -1,11 +1,11 @@
-import { useYouTubeVideo } from "@dougbot/client";
+import { useYouTubeVideo } from "@contobot/client";
 import {
   type YouTubeLink,
   youtubeLinksIn,
   youtubePictureUrl,
   youtubeTime,
   youtubeWatchUrl,
-} from "@dougbot/client/lib/youtube";
+} from "@contobot/client/lib/youtube";
 import { Image } from "expo-image";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

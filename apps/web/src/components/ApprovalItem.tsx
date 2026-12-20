@@ -1,6 +1,6 @@
-import type { Agent, Approval, Member } from "@dougbot/client";
-import { useCancelApproval, useDecideApproval, useDecideApprovals } from "@dougbot/client";
-import { useApprovalDraftsState } from "@dougbot/client/lib/approval-draft";
+import type { Agent, Approval, Member } from "@contobot/client";
+import { useCancelApproval, useDecideApproval, useDecideApprovals } from "@contobot/client";
+import { useApprovalDraftsState } from "@contobot/client/lib/approval-draft";
 import {
   type ApprovalAction,
   aheadPhase,
@@ -8,16 +8,16 @@ import {
   approvalRisk,
   approvalTraits,
   approveAlwaysOffered,
-} from "@dougbot/client/lib/approval-kind";
+} from "@contobot/client/lib/approval-kind";
 import {
   alwaysRoutineName,
   approveAlwaysHint,
   approveAlwaysLabel,
   decisionOutcome,
-} from "@dougbot/client/lib/approval-words";
-import { nextLabel, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, cx, Icon, Tip } from "@dougbot/ui";
+} from "@contobot/client/lib/approval-words";
+import { nextLabel, whenAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { Button, cx, Icon, Tip } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useContext } from "react";
@@ -36,7 +36,7 @@ export {
   approvalReadsOnly,
   approvalTitle,
   approvalValues,
-} from "@dougbot/client/lib/approval-words";
+} from "@contobot/client/lib/approval-words";
 export { type ApprovalAction, approvalAction, approvalRisk, approvalTraits };
 
 /** "Aprovado por você · agora" / "Recusado por João · ontem 18:02" / "Expirou · ontem". */

@@ -1,4 +1,4 @@
-import { createFakeDatabaseDriver, type DatabaseError, type DatabaseTarget } from "@dougbot/adapters";
+import { createFakeDatabaseDriver, type DatabaseError, type DatabaseTarget } from "@contobot/adapters";
 import { PGlite } from "@electric-sql/pglite";
 import {
   createDatabaseConnection,

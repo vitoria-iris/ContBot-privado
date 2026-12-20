@@ -1,5 +1,5 @@
-import type { ApiClient, MessageCard } from "@dougbot/client";
-import { messagePath } from "@dougbot/client/lib/message-links";
+import type { ApiClient, MessageCard } from "@contobot/client";
+import { messagePath } from "@contobot/client/lib/message-links";
 import { isClientSlug, isPortalId } from "../portal/model";
 import { isSafeId } from "../shared/logic";
 import { chatHref, notificationHref } from "./logic";

@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@dougbot/ui";
+import { Icon, type IconName } from "@contobot/ui";
 import type { ReactNode } from "react";
 import "./reply-note-line.css";
 

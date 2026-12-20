@@ -1,7 +1,7 @@
-import { useCatalog } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { hiddenRepoOf } from "@dougbot/client/lib/skills";
-import { Alert, Button } from "@dougbot/ui";
+import { useCatalog } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { hiddenRepoOf } from "@contobot/client/lib/skills";
+import { Alert, Button } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { failedOffline } from "@/chat/offline";

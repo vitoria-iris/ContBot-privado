@@ -1,4 +1,4 @@
-import type { Actor, Issue, IssueActivity, IssuePatch, IssuePriority } from "@dougbot/client";
+import type { Actor, Issue, IssueActivity, IssuePatch, IssuePriority } from "@contobot/client";
 import {
   ApiError,
   keys,
@@ -7,18 +7,18 @@ import {
   useIssueAction,
   useIssueActivity,
   useIssueColumns,
-} from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { relativeTime, whenAt } from "@dougbot/client/lib/format";
-import { githubLinkLabel, isGithubLink } from "@dougbot/client/lib/github-link";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { webUrl } from "@dougbot/client/lib/guards";
-import { NO_PROJECT } from "@dougbot/client/lib/issue-projects";
-import { issueEventText } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { devModeOn } from "@dougbot/client/lib/simple-mode";
-import { foldSteps, shownSteps } from "@dougbot/client/lib/work";
+} from "@contobot/client";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { relativeTime, whenAt } from "@contobot/client/lib/format";
+import { githubLinkLabel, isGithubLink } from "@contobot/client/lib/github-link";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { webUrl } from "@contobot/client/lib/guards";
+import { NO_PROJECT } from "@contobot/client/lib/issue-projects";
+import { issueEventText } from "@contobot/client/lib/issues";
+import { can } from "@contobot/client/lib/permissions";
+import { portalClientName } from "@contobot/client/lib/portal";
+import { devModeOn } from "@contobot/client/lib/simple-mode";
+import { foldSteps, shownSteps } from "@contobot/client/lib/work";
 import {
   Alert,
   Button,
@@ -47,7 +47,7 @@ import {
   Tabs,
   useAutoGrow,
   WorkSweep,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";

@@ -1,5 +1,5 @@
-import { type NoticeCategory, useNoticePrefs, useSetNoticePref } from "@dougbot/client";
-import { Button, Card, CardHeader, Chip, Icon, type IconName, InfoHint, Switch } from "@dougbot/ui";
+import { type NoticeCategory, useNoticePrefs, useSetNoticePref } from "@contobot/client";
+import { Button, Card, CardHeader, Chip, Icon, type IconName, InfoHint, Switch } from "@contobot/ui";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadingLine } from "@/components/Loading";

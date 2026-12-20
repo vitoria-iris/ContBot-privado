@@ -1,4 +1,4 @@
-import { getMembership } from "@dougbot/engine";
+import { getMembership } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { shareRequestSession } from "../../auth";
 import { apiError } from "../../http/errors";

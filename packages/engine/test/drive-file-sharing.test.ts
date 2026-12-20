@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DRIVE_FILES_SHARED, eq, schema, sql } from "@dougbot/db";
+import { DRIVE_FILES_SHARED, eq, schema, sql } from "@contobot/db";
 import {
   type ArtifactActor,
   addChannelMember,

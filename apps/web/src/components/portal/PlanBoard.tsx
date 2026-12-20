@@ -1,12 +1,12 @@
-import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan, PortalWeek } from "@dougbot/client";
+import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan, PortalWeek } from "@contobot/client";
 import {
   useMovePortalCard,
   useMovePortalCardAcross,
   usePortalLists,
   usePortalTasks,
   useSavePortalCard,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
 import {
   PORTAL_NO_LIST,
   portalCardApprovalReadiness,
@@ -20,8 +20,8 @@ import {
   portalReadyToSend,
   portalTaskWork,
   portalWhen,
-} from "@dougbot/client/lib/portal";
-import { outsideWeek, weekMoveFor } from "@dougbot/client/lib/portal-week";
+} from "@contobot/client/lib/portal";
+import { outsideWeek, weekMoveFor } from "@contobot/client/lib/portal-week";
 import {
   Button,
   Chip,
@@ -34,7 +34,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Fragment, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

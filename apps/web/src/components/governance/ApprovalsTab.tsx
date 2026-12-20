@@ -6,12 +6,12 @@ import {
   useOrgApprovalRules,
   useRemoveOrgApprovalRule,
   useSetAgentPause,
-} from "@dougbot/client";
-import { approvalRuleServer, approvalRuleWords } from "@dougbot/client/lib/approval-words";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Card, CardHeader, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Input } from "@dougbot/ui";
+} from "@contobot/client";
+import { approvalRuleServer, approvalRuleWords } from "@contobot/client/lib/approval-words";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, Card, CardHeader, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Input } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

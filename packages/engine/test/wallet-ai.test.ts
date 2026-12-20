@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { parseOpenRouterModels, setOpenRouterModels } from "@dougbot/providers";
+import { noPlatformCredentials } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { parseOpenRouterModels, setOpenRouterModels } from "@contobot/providers";
 import fixture from "../../providers/test/fixtures/openrouter-models.json";
 import { createCredential, createModelGateway, MissingCredentialError } from "../src";
 import {

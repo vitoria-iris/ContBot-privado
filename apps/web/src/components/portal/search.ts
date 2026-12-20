@@ -1,4 +1,4 @@
-import { PORTAL_CARD_ID, PORTAL_FOCI, type PortalFocus } from "@dougbot/client/lib/portal-keys";
+import { PORTAL_CARD_ID, PORTAL_FOCI, type PortalFocus } from "@contobot/client/lib/portal-keys";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useCallback } from "react";
 

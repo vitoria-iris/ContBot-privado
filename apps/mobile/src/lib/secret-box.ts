@@ -1,4 +1,4 @@
-import type { SecretBox } from "@dougbot/client";
+import type { SecretBox } from "@contobot/client";
 import { getRandomBytes } from "expo-crypto";
 import { sealSecretWith } from "./secret-seal";
 

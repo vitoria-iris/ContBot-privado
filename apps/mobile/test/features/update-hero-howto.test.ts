@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { ServerUpdate, ServerUpdateNotice } from "@dougbot/client";
-import { howToAlert } from "@dougbot/client/lib/server-outdated";
-import { type en, ptBR } from "@dougbot/i18n";
+import type { ServerUpdate, ServerUpdateNotice } from "@contobot/client";
+import { howToAlert } from "@contobot/client/lib/server-outdated";
+import { type en, ptBR } from "@contobot/i18n";
 import { resolveUpdateHero } from "../../src/features/chats/update-hero";
 
 // The server is behind and the daily check hasn't said so yet (`GET /me` without `updateAvailable`), with no updater

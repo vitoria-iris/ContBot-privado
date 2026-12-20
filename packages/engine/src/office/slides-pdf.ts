@@ -9,7 +9,7 @@ import {
   type TextLook,
   textLook,
   themeOf,
-} from "@dougbot/live";
+} from "@contobot/live";
 import { brandFonts, embedFont, escapePdfString, HELVETICA, HELVETICA_BOLD } from "../pdf";
 import type { TrueTypeFont } from "../ttf";
 import { type ChartMark, chartMarks } from "./chart-draw";

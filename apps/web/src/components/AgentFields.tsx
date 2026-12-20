@@ -1,7 +1,7 @@
-import type { Credential, Member } from "@dougbot/client";
-import { apiPickOptions, type BrainPickOption, brainPickText } from "@dougbot/client/lib/brain-picker";
-import { keyLine, keySource, type ModelChoice } from "@dougbot/client/lib/providers";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import type { Credential, Member } from "@contobot/client";
+import { apiPickOptions, type BrainPickOption, brainPickText } from "@contobot/client/lib/brain-picker";
+import { keyLine, keySource, type ModelChoice } from "@contobot/client/lib/providers";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   AffixInput,
   type AgenteParaBot,
@@ -27,7 +27,7 @@ import {
   SearchSelect,
   Select,
   type SelectOption,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import {
   type CSSProperties,

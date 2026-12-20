@@ -1,4 +1,4 @@
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@contobot/db";
 import type { Agent } from "./agents";
 import { sha256 } from "./crypto";
 import { checkedProgram, evaluateProgram, type ScriptAttempt, scriptProfile } from "./proven-script";

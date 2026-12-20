@@ -1,9 +1,9 @@
-import type { WikiFolderAudience, WikiPage } from "@dougbot/client";
-import { useRoles, useSetWikiFolderAudience, useWikiAction, useWikiFolderAudience } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { wikiAudienceOf } from "@dougbot/client/lib/who-sees";
+import type { WikiFolderAudience, WikiPage } from "@contobot/client";
+import { useRoles, useSetWikiFolderAudience, useWikiAction, useWikiFolderAudience } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { wikiAudienceOf } from "@contobot/client/lib/who-sees";
 import {
   OPEN_WIKI_ACCESS,
   type WikiAccess,
@@ -14,8 +14,8 @@ import {
   wikiAccessOf,
   wikiBaseLevels,
   wikiRowCap,
-} from "@dougbot/client/lib/wiki";
-import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Button, Icon, RoleMark } from "@dougbot/ui";
+} from "@contobot/client/lib/wiki";
+import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Button, Icon, RoleMark } from "@contobot/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

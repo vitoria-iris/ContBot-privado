@@ -1,4 +1,4 @@
-import { domWindow } from "@dougbot/ui/testing/dom";
+import { domWindow } from "@contobot/ui/testing/dom";
 
 const SCRIPT = 'script[src^="https://challenges.cloudflare.com/"]';
 

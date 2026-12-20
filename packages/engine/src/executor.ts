@@ -7,7 +7,7 @@ import {
   type ProviderFailureCause,
   type PubSub,
   saysDiskFull,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   count,
@@ -25,7 +25,7 @@ import {
   queryTrace,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import {
   type ContentBlock,
   ensureOpenRouterModels,
@@ -43,10 +43,10 @@ import {
   type ToolImage,
   textOf,
   withoutModelNames,
-} from "@dougbot/providers";
-import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@dougbot/providers/plans";
-import { type AnswerCard, answerRefs, shownWhileWriting, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
-import { PLAN_NOTICE, PLAN_PAUSE } from "@dougbot/ui/plan-state";
+} from "@contobot/providers";
+import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@contobot/providers/plans";
+import { type AnswerCard, answerRefs, shownWhileWriting, withoutStrayDirectives } from "@contobot/ui/answer/cards";
+import { PLAN_NOTICE, PLAN_PAUSE } from "@contobot/ui/plan-state";
 import { pendingConnectors } from "./access";
 import { readAgentBrainChain } from "./account-policy";
 import { linkRunActions, publishMessageActions } from "./agent-actions";

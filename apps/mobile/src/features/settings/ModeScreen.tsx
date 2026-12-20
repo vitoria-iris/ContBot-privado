@@ -1,7 +1,7 @@
-import { keys, type Me, useUpdateSettings, type WorkspaceMode } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { modeSwitchLines } from "@dougbot/client/lib/personal-view";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { keys, type Me, useUpdateSettings, type WorkspaceMode } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { modeSwitchLines } from "@contobot/client/lib/personal-view";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

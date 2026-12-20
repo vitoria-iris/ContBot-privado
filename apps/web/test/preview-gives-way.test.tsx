@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, jest, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { GROUP_MARK } from "@dougbot/client/lib/group-faces";
-import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@dougbot/client/lib/preview-wait";
+import { GROUP_MARK } from "@contobot/client/lib/group-faces";
+import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@contobot/client/lib/preview-wait";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { ATLAS_ID, createFakeApi, ENG_ID, GENERAL_ID, ORG_ID, seedState, withChatPrefs } from "./fake-api";

@@ -1,4 +1,4 @@
-import type { Machine, ScopeGrant } from "@dougbot/client";
+import type { Machine, ScopeGrant } from "@contobot/client";
 import {
   BROWSER_TOOL_SCOPE,
   isOpenHandoff,
@@ -16,12 +16,12 @@ import {
   useMachinePause,
   useMachines,
   useReduceMachineAccess,
-} from "@dougbot/client";
-import { computerName, setupView } from "@dougbot/client/lib/computer";
-import { offlineCauseText } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt, firstName, formatTime, joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { computerName, setupView } from "@contobot/client/lib/computer";
+import { offlineCauseText } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt, firstName, formatTime, joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   allowedFolders,
   allowsInApp,
@@ -47,12 +47,12 @@ import {
   sharedFolderOf,
   toolOnCommand,
   toolOneClick,
-} from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { SHARED_SEAT, screenId } from "@dougbot/client/lib/seat";
-import { helpUrl } from "@dougbot/client/lib/server";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { countryFlagSvg } from "@dougbot/ui/brand/flags";
+} from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { SHARED_SEAT, screenId } from "@contobot/client/lib/seat";
+import { helpUrl } from "@contobot/client/lib/server";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { countryFlagSvg } from "@contobot/ui/brand/flags";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

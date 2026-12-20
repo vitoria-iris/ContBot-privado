@@ -22603,7 +22603,7 @@
   },
   "gallery": {
     "title": "Galerie de composants",
-    "subtitle": "Développement uniquement : les composants de @dougbot/ui."
+    "subtitle": "Développement uniquement : les composants de @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { callTab, TabLinkError, tabLinkOf } from "@dougbot/engine";
+import { userTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { callTab, TabLinkError, tabLinkOf } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

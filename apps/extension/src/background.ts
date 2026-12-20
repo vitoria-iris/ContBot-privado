@@ -247,19 +247,19 @@ async function pushPageStatus(
 ) {
   if (payload.mode === "clear") {
     activeStatusTabs.delete(tabId);
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, ...payload }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __contobotPageStatus: 1, ...payload }).catch(() => undefined);
     return;
   }
   activeStatusTabs.add(tabId);
   const delivered = await chrome.tabs
-    .sendMessage(tabId, { __dougbotPageStatus: 1, ...payload })
+    .sendMessage(tabId, { __contobotPageStatus: 1, ...payload })
     .then(() => true)
     .catch(() => false);
   if (!delivered) {
     await chrome.scripting
       .executeScript({ target: { tabId }, files: ["page-status.js"], world: "ISOLATED" })
       .catch(() => undefined);
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, ...payload }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __contobotPageStatus: 1, ...payload }).catch(() => undefined);
   }
 }
 
@@ -294,7 +294,7 @@ async function clearAllPageStatus() {
   const tabs = Array.from(activeStatusTabs);
   activeStatusTabs.clear();
   for (const tabId of tabs) {
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, mode: "clear" }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __contobotPageStatus: 1, mode: "clear" }).catch(() => undefined);
   }
 }
 
@@ -597,7 +597,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   const msg = raw as Record<string, unknown>;
 
   // A reply on X that mentions DougBot, from the script on x.com (only there).
-  if (msg.__dougbotXReply === 1) {
+  if (msg.__contobotXReply === 1) {
     const tabId = sender.tab?.id;
     const at = sender.tab?.url ?? sender.url ?? "";
     if (tabId === undefined || !/^https:\/\/(x|twitter)\.com\//.test(at)) return;
@@ -611,7 +611,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   }
 
   // Approval click coming from the in-page top-layer status card (only trusted clicks reach here).
-  if (msg.__dougbotPageStatusReply === 1) {
+  if (msg.__contobotPageStatusReply === 1) {
     const tabId = sender.tab?.id;
     if (tabId === undefined) return;
     // Parar on the notch: only from a tab that shows it now.
@@ -632,7 +632,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   if (sender.id && sender.id !== chrome.runtime.id) return;
   if (sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return;
 
-  if (msg.__dougbotWorkerRpc !== 1) return;
+  if (msg.__contobotWorkerRpc !== 1) return;
 
   const op = msg.op;
   const handle = async (): Promise<unknown> => {

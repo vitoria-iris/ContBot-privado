@@ -11,7 +11,7 @@ import {
   pgliteUrl,
   restorePglite,
   syncFolder,
-} from "@dougbot/db";
+} from "@contobot/db";
 
 /**
  * "Reparar banco" for the built-in database (docs/adr/doug-0259-database-integrity-and-repair.md): a dump and restore

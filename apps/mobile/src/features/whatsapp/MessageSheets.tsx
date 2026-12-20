@@ -1,4 +1,4 @@
-import { isLocalWhatsAppMessage, useWhatsAppChats, type WhatsAppMessage, whatsappPhotoUrl } from "@dougbot/client";
+import { isLocalWhatsAppMessage, useWhatsAppChats, type WhatsAppMessage, whatsappPhotoUrl } from "@contobot/client";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
 import { GROUPED_ROW, Sheet } from "@/ui";

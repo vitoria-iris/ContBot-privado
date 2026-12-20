@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { FeedbackInput } from "@dougbot/client";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import type { FeedbackInput } from "@contobot/client";
+import { domWindow, setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

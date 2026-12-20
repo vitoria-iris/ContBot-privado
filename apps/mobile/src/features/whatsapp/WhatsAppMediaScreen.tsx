@@ -1,6 +1,6 @@
-import { useWhatsAppMessages, type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@dougbot/client";
-import { formatClock } from "@dougbot/client/lib/format";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
+import { useWhatsAppMessages, type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@contobot/client";
+import { formatClock } from "@contobot/client/lib/format";
+import { mediaKindOf } from "@contobot/client/lib/whatsapp-media-kind";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { memo, useEffect, useMemo, useRef, useState } from "react";

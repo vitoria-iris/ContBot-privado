@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Artifact } from "@dougbot/client";
-import { closeAllLiveRooms, LiveRoom, liveSocketUrl, useLiveRoom } from "@dougbot/client/live";
-import type { FakeLiveServer } from "@dougbot/client/live/testing";
-import { addShape, canvasPreview, initLiveDoc, readShapes, type ShapeView } from "@dougbot/live";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import type { ApiClient, Artifact } from "@contobot/client";
+import { closeAllLiveRooms, LiveRoom, liveSocketUrl, useLiveRoom } from "@contobot/client/live";
+import type { FakeLiveServer } from "@contobot/client/live/testing";
+import { addShape, canvasPreview, initLiveDoc, readShapes, type ShapeView } from "@contobot/live";
+import type { Peer, PeerUser } from "@contobot/live/awareness";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import * as Y from "yjs";
 import { Canvas, CanvasMini } from "@/components/live/canvas";

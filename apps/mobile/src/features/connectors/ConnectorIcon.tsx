@@ -1,5 +1,5 @@
-import type { ConnectorDef } from "@dougbot/client";
-import { type AgentPresetColor, gradientOf, mixHex } from "@dougbot/ui/agent/engine";
+import type { ConnectorDef } from "@contobot/client";
+import { type AgentPresetColor, gradientOf, mixHex } from "@contobot/ui/agent/engine";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";

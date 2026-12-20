@@ -1,10 +1,10 @@
-import type { Agent, Message } from "@dougbot/client";
-import { useAiAccounts } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { mayPickModel } from "@dougbot/client/lib/brain-picker";
-import { modelStandInKey } from "@dougbot/client/lib/plan-usage";
-import { planOf } from "@dougbot/client/lib/plans";
-import { EventPill, EventPillAction, Icon } from "@dougbot/ui";
+import type { Agent, Message } from "@contobot/client";
+import { useAiAccounts } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { mayPickModel } from "@contobot/client/lib/brain-picker";
+import { modelStandInKey } from "@contobot/client/lib/plan-usage";
+import { planOf } from "@contobot/client/lib/plans";
+import { EventPill, EventPillAction, Icon } from "@contobot/ui";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

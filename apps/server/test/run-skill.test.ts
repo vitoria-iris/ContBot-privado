@@ -1,6 +1,6 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { addRunStep, insertMessage } from "@dougbot/engine";
+import { schema } from "@contobot/db";
+import { addRunStep, insertMessage } from "@contobot/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 setDefaultTimeout(30_000);

@@ -1,5 +1,5 @@
-import type { MailAdapters } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
+import type { MailAdapters } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
 import { ValidationError } from "../errors";
 import { isRightHandId } from "../right-hand";
 import { hasScope } from "../tools/scopes";

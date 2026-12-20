@@ -1,4 +1,4 @@
-import { keys, useAgentAccess, useApi, useCustomServerAction, useDisconnect, useGitHubApp } from "@dougbot/client";
+import { keys, useAgentAccess, useApi, useCustomServerAction, useDisconnect, useGitHubApp } from "@contobot/client";
 import {
   type Level,
   type LevelState,
@@ -6,10 +6,10 @@ import {
   levelOf,
   resourcesOf,
   saveLevels,
-} from "@dougbot/client/lib/access-levels";
-import { canEditAudience, managesAgent } from "@dougbot/client/lib/audience";
-import type { ConnectedItem } from "@dougbot/client/lib/connected";
-import { githubDisconnectNote } from "@dougbot/client/lib/github-app";
+} from "@contobot/client/lib/access-levels";
+import { canEditAudience, managesAgent } from "@contobot/client/lib/audience";
+import type { ConnectedItem } from "@contobot/client/lib/connected";
+import { githubDisconnectNote } from "@contobot/client/lib/github-app";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

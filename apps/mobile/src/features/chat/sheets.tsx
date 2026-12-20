@@ -23,14 +23,14 @@ import {
   useThreadInfo,
   useThreadMutation,
   useToggleReaction,
-} from "@dougbot/client";
-import { textOrMedia } from "@dougbot/client/lib/media";
-import { messagePath } from "@dougbot/client/lib/message-links";
-import { summaryParts } from "@dougbot/client/lib/missions";
-import { canReport } from "@dougbot/client/lib/safety";
-import { listedText } from "@dougbot/client/lib/voice";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { chartBlocksOf } from "@dougbot/ui/widgets/spec";
+} from "@contobot/client";
+import { textOrMedia } from "@contobot/client/lib/media";
+import { messagePath } from "@contobot/client/lib/message-links";
+import { summaryParts } from "@contobot/client/lib/missions";
+import { canReport } from "@contobot/client/lib/safety";
+import { listedText } from "@contobot/client/lib/voice";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { chartBlocksOf } from "@contobot/ui/widgets/spec";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";

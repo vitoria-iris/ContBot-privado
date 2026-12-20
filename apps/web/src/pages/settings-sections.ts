@@ -1,13 +1,13 @@
-import type { AuthConfig, OrgSummary } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
-import { canOpenGovernance } from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
-import { personalSettingsShort } from "@dougbot/client/lib/personal-view";
-import { SETTINGS_PARTS, type SettingsParts, settingsEntry } from "@dougbot/client/lib/settings-nav";
-import { DEV_SETTINGS, SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { supportContactOf } from "@dougbot/client/lib/support";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import type { IconName } from "@dougbot/ui";
+import type { AuthConfig, OrgSummary } from "@contobot/client";
+import { showsAbout } from "@contobot/client/lib/about";
+import { canOpenGovernance } from "@contobot/client/lib/governance";
+import { can } from "@contobot/client/lib/permissions";
+import { personalSettingsShort } from "@contobot/client/lib/personal-view";
+import { SETTINGS_PARTS, type SettingsParts, settingsEntry } from "@contobot/client/lib/settings-nav";
+import { DEV_SETTINGS, SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS, showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { supportContactOf } from "@contobot/client/lib/support";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import type { IconName } from "@contobot/ui";
 
 import {
   isSettingsSection,

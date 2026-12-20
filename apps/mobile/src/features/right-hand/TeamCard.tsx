@@ -13,11 +13,11 @@ import {
   usePostMessage,
   useTeamCard,
   useTeamTemplates,
-} from "@dougbot/client";
-import { teamProposalOf } from "@dougbot/client/lib/action-cards";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand, RIGHT_HAND_DEFAULT } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client";
+import { teamProposalOf } from "@contobot/client/lib/action-cards";
+import { joinNames } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand, RIGHT_HAND_DEFAULT } from "@contobot/client/lib/right-hand";
 import {
   answerAfter,
   answerPicks,
@@ -34,9 +34,9 @@ import {
   teamRoutines,
   teamStatus,
   teamUndoable,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { WAVE_SECONDS } from "@dougbot/ui/agent/stickers";
+} from "@contobot/client/lib/team-plan";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { WAVE_SECONDS } from "@contobot/ui/agent/stickers";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

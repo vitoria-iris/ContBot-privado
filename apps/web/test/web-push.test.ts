@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ApiClient, AppNotification } from "@dougbot/client";
+import type { ApiClient, AppNotification } from "@contobot/client";
 import type { AuthClient } from "../src/auth/client";
 import {
   base64UrlToBytes,

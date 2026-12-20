@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { canvasPage, setupDom } from "@dougbot/ui/testing";
+import { PIXEL_ART } from "@contobot/ui";
+import { canvasPage, setupDom } from "@contobot/ui/testing";
 
 setupDom();
 

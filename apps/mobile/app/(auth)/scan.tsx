@@ -1,5 +1,5 @@
-import { checkServer, needsHttps, parseConnectLink, serverHost } from "@dougbot/client/lib/server";
-import { skyHourOf, workspaceInk } from "@dougbot/ui/sky/workspace";
+import { checkServer, needsHttps, parseConnectLink, serverHost } from "@contobot/client/lib/server";
+import { skyHourOf, workspaceInk } from "@contobot/ui/sky/workspace";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

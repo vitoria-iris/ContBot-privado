@@ -1,4 +1,4 @@
-import { type CardMailRow, cardMailKey } from "@dougbot/client/lib/action-cards";
+import { type CardMailRow, cardMailKey } from "@contobot/client/lib/action-cards";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { ACT_LINE, Button, LineIcon, Text, useToast } from "@/ui";

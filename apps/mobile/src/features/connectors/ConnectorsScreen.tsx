@@ -5,8 +5,8 @@ import {
   useConnections,
   useCustomServers,
   useMailAccounts,
-} from "@dougbot/client";
-import { composioOffText, composioUsageText, nearComposioLimit } from "@dougbot/client/lib/composio";
+} from "@contobot/client";
+import { composioOffText, composioUsageText, nearComposioLimit } from "@contobot/client/lib/composio";
 import {
   type ConnectedItem,
   connectedItems,
@@ -14,12 +14,12 @@ import {
   isMcpItem,
   itemName,
   personalAllowed,
-} from "@dougbot/client/lib/connected";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { choiceOf, MAIL_BRANDS } from "@dougbot/client/lib/mail";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorDescription, connectorName } from "@dougbot/client/lib/scopes";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/connected";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { choiceOf, MAIL_BRANDS } from "@contobot/client/lib/mail";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorDescription, connectorName } from "@contobot/client/lib/scopes";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useLocalSearchParams } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

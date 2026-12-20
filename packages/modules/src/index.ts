@@ -1,7 +1,7 @@
-import type { Adapters } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import type { ModelProvider } from "@dougbot/providers";
+import type { Adapters } from "@contobot/adapters";
+import type { Config } from "@contobot/config";
+import type { Database } from "@contobot/db";
+import type { ModelProvider } from "@contobot/providers";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 
 export {
@@ -58,7 +58,7 @@ export interface AdapterOverrides extends Partial<Adapters> {
  * private may run in this process (ADR 0002 §5, ADR 0180).
  *
  * Rule enforced by `bun run check:boundaries`: nothing under `apps/` or
- * `packages/` may import `@dougbot/cloud` or `@dougbot/ee`.
+ * `packages/` may import `@contobot/cloud` or `@contobot/ee`.
  */
 export interface DougBotModule {
   /** Stable identifier, e.g. `cloud-billing`. Shown in logs and `/api/health`. */

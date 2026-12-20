@@ -1,6 +1,6 @@
-import { useNotificationCount, useOverview, useSidebarItems, useWaitingOnMe } from "@dougbot/client";
-import { inSidebarList, sidebarPlace } from "@dougbot/client/lib/sidebar-items";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { useNotificationCount, useOverview, useSidebarItems, useWaitingOnMe } from "@contobot/client";
+import { inSidebarList, sidebarPlace } from "@contobot/client/lib/sidebar-items";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useOrg } from "@/components/org-context";
 
 /**

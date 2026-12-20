@@ -1,5 +1,5 @@
-import { useRequestServerUpdate } from "@dougbot/client";
-import { howToAlert } from "@dougbot/client/lib/server-outdated";
+import { useRequestServerUpdate } from "@contobot/client";
+import { howToAlert } from "@contobot/client/lib/server-outdated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

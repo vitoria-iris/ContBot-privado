@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { LegalFacts } from "@dougbot/client";
+import type { LegalFacts } from "@contobot/client";
 import { cleanup, fireEvent } from "@testing-library/react";
 import { fillLegal, legalText, stripDraftBanner } from "@/legal/text";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

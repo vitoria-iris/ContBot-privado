@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Me, OrgSummary } from "@dougbot/client";
+import type { Me, OrgSummary } from "@contobot/client";
 import { workspacesBeyond } from "../src/features/me/logic";
 import {
   orderedServers,

@@ -9,8 +9,8 @@ import {
   type ErrorReporter,
   type MachineRequest,
   SECRET_ACTIVATE_PROTOCOL,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   ARTIFACT_LIMITS,
   absorbToolData,

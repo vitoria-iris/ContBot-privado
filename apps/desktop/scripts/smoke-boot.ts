@@ -203,7 +203,7 @@ console.log("first run: Welcome and the popover");
       const appPages = found.filter((p) => p.url === APP_PAGE);
       const labeled: Array<{ page: Target; label: string }> = [];
       for (const page of appPages) {
-        const label = String(await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window"));
+        const label = String(await evaluate(page, "window.__contobotElectron && window.__contobotElectron.window"));
         labeled.push({ page, label });
       }
       const labels = labeled.map((item) => item.label);
@@ -224,7 +224,7 @@ console.log("first run: Welcome and the popover");
         check(body !== null, "the page rendered its React tree");
         const nativeChecks = (await evaluate(
           first,
-          "Promise.all([window.__dougbotElectron.invoke('app_info'), window.__dougbotElectron.invoke('screen_access'), window.__dougbotElectron.invoke('accessibility_access'), window.__dougbotElectron.invoke('disk_access'), window.__dougbotElectron.invoke('notch_set', { on: true }).then(() => 'ok'), window.__dougbotElectron.invoke('notch_set', { on: false }).then(() => 'ok')])",
+          "Promise.all([window.__contobotElectron.invoke('app_info'), window.__contobotElectron.invoke('screen_access'), window.__contobotElectron.invoke('accessibility_access'), window.__contobotElectron.invoke('disk_access'), window.__contobotElectron.invoke('notch_set', { on: true }).then(() => 'ok'), window.__contobotElectron.invoke('notch_set', { on: false }).then(() => 'ok')])",
         )) as [
           { version?: string; os?: string; details?: string } | undefined,
           unknown,
@@ -261,7 +261,7 @@ console.log("first run: Welcome and the popover");
         check(other === "refused" || other === 403, "another host of the scheme is refused", other);
         const forbidden = await evaluate(
           first,
-          "window.__dougbotElectron.invoke('shell_exec', {}).then(() => 'allowed', (e) => String(e && e.message || e))",
+          "window.__contobotElectron.invoke('shell_exec', {}).then(() => 'allowed', (e) => String(e && e.message || e))",
         );
         check(forbidden === "forbidden_command", "a command no window lists is refused by the preload", forbidden);
       }
@@ -357,7 +357,7 @@ console.log("a server chosen: the main window, its cover and its six calls");
       if (cover) {
         const coverCalls = await evaluate(
           cover,
-          "Promise.all([window.__dougbotCover.invoke('cover_server'), window.__dougbotCover.invoke('quit_app').then(() => 'allowed', (e) => String(e && e.message || e))])",
+          "Promise.all([window.__contobotCover.invoke('cover_server'), window.__contobotCover.invoke('quit_app').then(() => 'allowed', (e) => String(e && e.message || e))])",
         );
         check(
           JSON.stringify(coverCalls) === JSON.stringify([origin, "forbidden_command"]),

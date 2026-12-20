@@ -1,4 +1,4 @@
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+import type { McpAppInfo } from "@contobot/ui/mcp-apps";
 import {
   ARTIFACT_KINDS,
   type ArtifactActor,

@@ -5,16 +5,16 @@ import {
   handoffScreen,
   screenSteps,
   useBrowserHandoffActions,
-} from "@dougbot/client";
-import { cantShow, cantShowLine, liveSubLine } from "@dougbot/client/lib/agent-computer";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
-import { clockAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { computerKind, isPaused } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { cantShow, cantShowLine, liveSubLine } from "@contobot/client/lib/agent-computer";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { computerName, READY_FLASH_MS, WORKSPACE_COMPUTER_KIND } from "@contobot/client/lib/computer";
+import { clockAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { computerKind, isPaused } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { useSeat } from "@contobot/client/lib/seat-context";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useNavigation } from "expo-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

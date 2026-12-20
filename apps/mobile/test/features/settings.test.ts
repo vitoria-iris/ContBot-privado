@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AuthConfig, ComputerSetup, Machine, StorageConfig } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
+import type { AuthConfig, ComputerSetup, Machine, StorageConfig } from "@contobot/client";
+import { showsAbout } from "@contobot/client/lib/about";
 import {
   agentComputerPick,
   batchStillValid,
@@ -10,10 +10,10 @@ import {
   NO_COMPUTER,
   type SetupView,
   setupView,
-} from "@dougbot/client/lib/computer";
-import { proofToSend } from "@dougbot/client/lib/deletion";
-import { changedByText, changesSinceLink, skillPendingViews, skillUpdateWords } from "@dougbot/client/lib/skills";
-import { storageUsageLine } from "@dougbot/client/lib/storage";
+} from "@contobot/client/lib/computer";
+import { proofToSend } from "@contobot/client/lib/deletion";
+import { changedByText, changesSinceLink, skillPendingViews, skillUpdateWords } from "@contobot/client/lib/skills";
+import { storageUsageLine } from "@contobot/client/lib/storage";
 import {
   areaValues,
   exportFileName,

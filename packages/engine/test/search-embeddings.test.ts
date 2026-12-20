@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { ErrorReporter } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { type EmbeddingProvider, ProviderError } from "@dougbot/providers";
-import { createFakeEmbeddings } from "@dougbot/providers/testing";
+import type { ErrorReporter } from "@contobot/adapters";
+import { and, eq, schema, sql } from "@contobot/db";
+import { type EmbeddingProvider, ProviderError } from "@contobot/providers";
+import { createFakeEmbeddings } from "@contobot/providers/testing";
 import {
   drainOutbox,
   EMBED_FAILURES_REPORTED,

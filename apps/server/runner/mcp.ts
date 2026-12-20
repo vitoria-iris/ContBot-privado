@@ -29,7 +29,7 @@ import {
   SECRET_BASH_DENY_RULES,
   SECRET_READ_DENY_RULES,
   unaskedMessage,
-} from "@dougbot/adapters/command-policy";
+} from "@contobot/adapters/command-policy";
 import {
   isSafeRule,
   MCP_ARGS_MAX_CHARS,
@@ -42,7 +42,7 @@ import {
   PERMISSION_WAIT_MS,
   type RunnerFrame,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { commandApproval, lonePush, pushesOwnBranches, pushThroughProxy } from "./command-gate";
 import { RUNNER_VERSION } from "./errors";
 import { type LocalSpawn, serveLocal } from "./local-mcp";
@@ -1752,7 +1752,7 @@ const readOnlyShell = () => READ_ONLY_COMMANDS.flatMap((c) => [`Bash(${c})`, `Ba
 const gitC = (rules: string[]) =>
   rules.flatMap((r) => (r.startsWith("Bash(git ") ? [r, r.replace("Bash(git ", "Bash(git -C * ")] : [r]));
 
-/** The deny list (`MISSION_DENY_RULES` in @dougbot/adapters/command-policy, shared with the server). */
+/** The deny list (`MISSION_DENY_RULES` in @contobot/adapters/command-policy, shared with the server). */
 export const DENY_RULES = MISSION_DENY_RULES;
 
 /**

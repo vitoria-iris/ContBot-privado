@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { createGeminiProvider, type ModelRequest, PROVIDER_IDS, ProviderError } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { noPlatformCredentials } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { createGeminiProvider, type ModelRequest, PROVIDER_IDS, ProviderError } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
 import {
   agentStatuses,
   apiFailureKey,

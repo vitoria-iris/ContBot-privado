@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, keys, type OrgStanding, type Role } from "@dougbot/client";
+import { ApiError, keys, type OrgStanding, type Role } from "@contobot/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
@@ -252,7 +252,7 @@ describe("a billing hold (ADR 0079): its own words, and its fix for whoever runs
   });
 });
 
-const CONTEST = "Para contestar, escreva para legal@dougbot.app.";
+const CONTEST = "Para contestar, escreva para contato@contobot.com.br.";
 
 describe("on DougBot Cloud: what it is, the Terms section and how to contest it", () => {
   test("the automatic hold reads the review line, an operator's reason how to contest it, a silent hold neither", async () => {

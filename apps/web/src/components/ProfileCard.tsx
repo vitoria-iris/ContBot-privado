@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, DmTarget } from "@dougbot/client";
+import type { Agent, AgentAudience, DmTarget } from "@contobot/client";
 import {
   agentWorkingIn,
   useAgentDetail,
@@ -11,8 +11,8 @@ import {
   useSetMemberRoles,
   useSettings,
   useUpdateAgent,
-} from "@dougbot/client";
-import { type WorkPlaceNames, workDetail } from "@dougbot/client/lib/agent-work";
+} from "@contobot/client";
+import { type WorkPlaceNames, workDetail } from "@contobot/client/lib/agent-work";
 import {
   audienceLines,
   audienceNotice,
@@ -23,18 +23,18 @@ import {
   canTalk,
   modeOf,
   seesDetails,
-} from "@dougbot/client/lib/audience";
-import { brainLine, engineOfBrain } from "@dougbot/client/lib/brain";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockHour, formatMonthYear, formatPercent, relativeTime, shortModel } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { agentFaceWord, agentWhyKey, isOutOfOffice, statusEndNote } from "@dougbot/client/lib/presence";
-import { apiModelName, autoMakerOf } from "@dougbot/client/lib/providers";
-import { isRightHand, tellsNameStory } from "@dougbot/client/lib/right-hand";
-import { rolesOf } from "@dougbot/client/lib/roles";
-import { timezoneName } from "@dougbot/client/lib/routines";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/audience";
+import { brainLine, engineOfBrain } from "@contobot/client/lib/brain";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockHour, formatMonthYear, formatPercent, relativeTime, shortModel } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { agentFaceWord, agentWhyKey, isOutOfOffice, statusEndNote } from "@contobot/client/lib/presence";
+import { apiModelName, autoMakerOf } from "@contobot/client/lib/providers";
+import { isRightHand, tellsNameStory } from "@contobot/client/lib/right-hand";
+import { rolesOf } from "@contobot/client/lib/roles";
+import { timezoneName } from "@contobot/client/lib/routines";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
@@ -48,7 +48,7 @@ import {
   ProviderLogo,
   RoleMark,
   Token,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useRef, useState } from "react";

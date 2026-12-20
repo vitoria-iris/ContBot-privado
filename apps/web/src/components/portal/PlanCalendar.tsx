@@ -1,12 +1,12 @@
-import type { PortalItem, PortalPlan } from "@dougbot/client";
-import { capitalize } from "@dougbot/client/lib/format";
+import type { PortalItem, PortalPlan } from "@contobot/client";
+import { capitalize } from "@contobot/client/lib/format";
 import {
   type PortalCalendarBy,
   type PortalCalendarEntry,
   portalCalendar,
   portalMonthName,
-} from "@dougbot/client/lib/portal";
-import { Button, monthGrid, Segmented, ymd } from "@dougbot/ui";
+} from "@contobot/client/lib/portal";
+import { Button, monthGrid, Segmented, ymd } from "@contobot/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stageName } from "./stage";

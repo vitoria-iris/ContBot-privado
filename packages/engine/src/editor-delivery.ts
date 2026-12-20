@@ -9,8 +9,8 @@ import {
   type PortalItem,
   type PortalJob,
   type PortalType,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import { cleanupFailedSend, portalColumnOf } from "./approval-portal";
 import { storedFileOfArtifact } from "./artifacts";
 import { afterApproveOf, type DesignDelivery } from "./design-delivery";

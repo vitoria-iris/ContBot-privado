@@ -1,4 +1,4 @@
-import { consentErrorParam } from "@dougbot/client/lib/apps";
+import { consentErrorParam } from "@contobot/client/lib/apps";
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUser } from "@/app/guards";
 import { AuthorizePage } from "@/pages/AuthorizePage";

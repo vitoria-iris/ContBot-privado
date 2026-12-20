@@ -35,7 +35,7 @@ export interface MachinePlanUsage {
   limited?: boolean;
   source: "turn" | "probe";
   at: string;
-  /** The models at a limit of their own, by model id (`PlanModelLimit` in `@dougbot/adapters`). */
+  /** The models at a limit of their own, by model id (`PlanModelLimit` in `@contobot/adapters`). */
   models?: Record<string, { at: string; until?: string; region?: true; off?: true; inactive?: true }>;
   /** The model that last answered with the account's key (`PlanUsage.answered`). */
   answered?: string;

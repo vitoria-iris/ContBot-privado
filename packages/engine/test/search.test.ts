@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createPostgresSearchResolver } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { createPostgresSearchResolver } from "@contobot/adapters";
+import { schema } from "@contobot/db";
 import {
   agentVisibleChannels,
   archiveThread,

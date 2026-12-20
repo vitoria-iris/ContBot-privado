@@ -1,4 +1,4 @@
-import type { AiRouting, Credential, JevKey } from "@dougbot/client";
+import type { AiRouting, Credential, JevKey } from "@contobot/client";
 import {
   useAiStatus,
   useCheckJevKey,
@@ -9,13 +9,13 @@ import {
   useSaveJevKey,
   useStartJevTrial,
   useStopJevTrial,
-} from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatDecimal, formatFullDate, formatUsd } from "@dougbot/client/lib/format";
-import { courtesyDaysLeft } from "@dougbot/client/lib/jev-courtesy";
-import { can } from "@dougbot/client/lib/permissions";
-import { keyLooksValid } from "@dougbot/client/lib/providers";
-import { routingLineOf } from "@dougbot/client/lib/routing";
+} from "@contobot/client";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatDecimal, formatFullDate, formatUsd } from "@contobot/client/lib/format";
+import { courtesyDaysLeft } from "@contobot/client/lib/jev-courtesy";
+import { can } from "@contobot/client/lib/permissions";
+import { keyLooksValid } from "@contobot/client/lib/providers";
+import { routingLineOf } from "@contobot/client/lib/routing";
 import {
   Button,
   Card,
@@ -34,7 +34,7 @@ import {
   OptionList,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useRouterState } from "@tanstack/react-router";
 import { Fragment, type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

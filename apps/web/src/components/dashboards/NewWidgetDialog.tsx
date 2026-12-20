@@ -1,4 +1,4 @@
-import type { Agent, PinnableBlock, Widget, WidgetFormat, WidgetSchedule, WidgetSize } from "@dougbot/client";
+import type { Agent, PinnableBlock, Widget, WidgetFormat, WidgetSchedule, WidgetSize } from "@contobot/client";
 import {
   useAgents,
   useAiStatusSince,
@@ -17,11 +17,11 @@ import {
   widgetStepWords,
   widgetWaiting,
   widgetWaitText,
-} from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { taskClock } from "@dougbot/client/lib/task-manager";
+} from "@contobot/client";
+import { canTalk } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { joinNames, relativeTime } from "@contobot/client/lib/format";
+import { taskClock } from "@contobot/client/lib/task-manager";
 import {
   BuildingDither,
   Button,
@@ -41,14 +41,14 @@ import {
   WidgetBody,
   WidgetGlyph,
   widgetTileVars,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import {
   sizeToLayout,
   WIDGET_FORMATS,
   WIDGET_SCHEDULES,
   WIDGET_SIZES,
   type WidgetSpec,
-} from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui/widgets/spec";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

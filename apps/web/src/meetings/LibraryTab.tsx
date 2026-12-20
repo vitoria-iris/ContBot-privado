@@ -1,7 +1,7 @@
-import type { MeetingLibraryItem, MeetingSessionItem } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, EmptyState, Icon, SearchField, Segmented, Skeleton, Toolbar } from "@dougbot/ui";
+import type { MeetingLibraryItem, MeetingSessionItem } from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Chip, EmptyState, Icon, SearchField, Segmented, Skeleton, Toolbar } from "@contobot/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";

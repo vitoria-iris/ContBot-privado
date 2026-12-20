@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { StorageError } from "@dougbot/adapters";
+import { StorageError } from "@contobot/adapters";
 import { createFileArtifact, messageCards } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

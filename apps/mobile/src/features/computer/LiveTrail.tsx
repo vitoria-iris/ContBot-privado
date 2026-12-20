@@ -5,10 +5,10 @@ import {
   browserTrailPages,
   type ScreenKind,
   type ScreenStep,
-} from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { formatDuration } from "@dougbot/client/lib/work";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+} from "@contobot/client";
+import { lowerFirst } from "@contobot/client/lib/format";
+import { formatDuration } from "@contobot/client/lib/work";
+import type { AgentColorName } from "@contobot/ui/agent/engine";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

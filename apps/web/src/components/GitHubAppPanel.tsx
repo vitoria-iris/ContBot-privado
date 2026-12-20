@@ -1,4 +1,4 @@
-import type { GitHubAppInstallation } from "@dougbot/client";
+import type { GitHubAppInstallation } from "@contobot/client";
 import {
   useConnections,
   useGitHubApp,
@@ -6,16 +6,16 @@ import {
   useRemoveGitHubApp,
   useRemoveGitHubAppSettings,
   useStartGitHubAppManifest,
-} from "@dougbot/client";
-import { GITHUB_APP_AUTH } from "@dougbot/client/lib/connected";
+} from "@contobot/client";
+import { GITHUB_APP_AUTH } from "@contobot/client/lib/connected";
 import {
   githubAppPanel,
   installationReach,
   missingEventsText,
   removedText,
   removeInstallationText,
-} from "@dougbot/client/lib/github-app";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/github-app";
+import { can } from "@contobot/client/lib/permissions";
 import {
   Button,
   Card,
@@ -28,7 +28,7 @@ import {
   InfoHint,
   List,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KEY_STATE_CHIP } from "@/components/GifKeyCard";

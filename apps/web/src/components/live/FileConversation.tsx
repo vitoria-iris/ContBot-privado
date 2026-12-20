@@ -1,9 +1,9 @@
-import type { Agent, Artifact, LiveKind } from "@dougbot/client";
-import { keys, useFileUnread, useThreadMessages } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { Button, CountBadge, CountChip, cx } from "@dougbot/ui";
+import type { Agent, Artifact, LiveKind } from "@contobot/client";
+import { keys, useFileUnread, useThreadMessages } from "@contobot/client";
+import { mayAsk } from "@contobot/client/lib/audience";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { badgeCount } from "@contobot/client/lib/unread";
+import { Button, CountBadge, CountChip, cx } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, lazy, type PointerEvent, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

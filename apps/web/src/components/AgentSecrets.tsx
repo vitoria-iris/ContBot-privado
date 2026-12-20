@@ -1,8 +1,8 @@
-import type { Agent, AgentSecret } from "@dougbot/client";
-import { keys } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { siteHost } from "@dougbot/client/lib/secret-requests";
-import { Button } from "@dougbot/ui";
+import type { Agent, AgentSecret } from "@contobot/client";
+import { keys } from "@contobot/client";
+import { formatTime } from "@contobot/client/lib/format";
+import { siteHost } from "@contobot/client/lib/secret-requests";
+import { Button } from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

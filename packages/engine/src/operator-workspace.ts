@@ -1,5 +1,5 @@
-import { isObject } from "@dougbot/adapters";
-import { and, count, type Database, desc, eq, gt, gte, inArray, isNull, lt, type SQL, schema, sql } from "@dougbot/db";
+import { isObject } from "@contobot/adapters";
+import { and, count, type Database, desc, eq, gt, gte, inArray, isNull, lt, type SQL, schema, sql } from "@contobot/db";
 import { AUDIENCE_MODES } from "./audience";
 import { connectorKeyOf } from "./connector-usage";
 import { CUSTOM_PREFIX } from "./connectors/custom";

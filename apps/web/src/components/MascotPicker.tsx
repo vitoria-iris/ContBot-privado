@@ -7,7 +7,7 @@ import {
   Mascote,
   type MascotShape,
   mascotOf,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 

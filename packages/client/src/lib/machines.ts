@@ -407,7 +407,7 @@ export async function desktopCpu(): Promise<string | null> {
   }
 }
 
-/** Which portrait a computer gets; same names as `ComputerKind` in @dougbot/ui. */
+/** Which portrait a computer gets; same names as `ComputerKind` in @contobot/ui. */
 export type ComputerKind = "mac" | "windows" | "linux";
 export type ComputerState = "online" | "paused" | "offline";
 

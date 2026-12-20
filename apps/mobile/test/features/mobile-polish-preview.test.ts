@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { PlanAccountUsage, ServerUpdate, ServerUpdateNotice } from "@dougbot/client";
+import type { PlanAccountUsage, ServerUpdate, ServerUpdateNotice } from "@contobot/client";
 import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import { unreadTopicsLine } from "../../src/features/chat/title-room";
 import type { LabRow } from "../../src/features/chats/lab-list";

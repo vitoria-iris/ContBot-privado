@@ -1,5 +1,5 @@
-import { CLOUD_SERVER, isLoopback, isTailnet, normalizeServer, serverHost } from "@dougbot/client/lib/server";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { CLOUD_SERVER, isLoopback, isTailnet, normalizeServer, serverHost } from "@contobot/client/lib/server";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { Home } from "./store";
 
 /** The servers this app opens (Rust keeps them in `servers.json`, `servers_get`). */

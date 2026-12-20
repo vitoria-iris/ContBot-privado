@@ -1,4 +1,4 @@
-import type { KanbanBoard, KanbanCard, KanbanLabel, KanbanList } from "@dougbot/client";
+import type { KanbanBoard, KanbanCard, KanbanLabel, KanbanList } from "@contobot/client";
 import {
   checklistCount,
   dueState,
@@ -12,8 +12,8 @@ import {
   useUpdateKanbanBoard,
   useUpdateKanbanCard,
   useUpdateKanbanList,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
 import { type ComponentRef, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

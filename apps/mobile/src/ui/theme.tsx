@@ -1,4 +1,4 @@
-import { durations, motion as motionCurves, type ShadowLayer, radius as tokenRadii } from "@dougbot/tokens";
+import { durations, motion as motionCurves, type ShadowLayer, radius as tokenRadii } from "@contobot/tokens";
 import * as SystemUI from "expo-system-ui";
 import {
   createContext,
@@ -42,7 +42,7 @@ const radii = {
 } as const;
 
 /**
- * The theme for React Native, from `@dougbot/tokens` (tokens.css is the source of truth), with the light
+ * The theme for React Native, from `@contobot/tokens` (tokens.css is the source of truth), with the light
  * theme made native like iOS (`palette.ts`). Rules (design system): neutral cards, chips with icons (never
  * colored dots), the brand blue only for agent identity, amber only for what waits on you, names in ink,
  * the mono font only for code; counts in the system font (Doto only for a rare hero number).

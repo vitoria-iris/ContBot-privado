@@ -1,7 +1,7 @@
-import type { SidebarPins } from "@dougbot/client";
-import { keys, useAgentGroups, useChannels, useDms, useSetSidebarView, useSidebarView } from "@dougbot/client";
-import { hiddenAgentIds } from "@dougbot/client/lib/audience";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { SidebarPins } from "@contobot/client";
+import { keys, useAgentGroups, useChannels, useDms, useSetSidebarView, useSidebarView } from "@contobot/client";
+import { hiddenAgentIds } from "@contobot/client/lib/audience";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   dayOnePins,
   movePin,
@@ -16,7 +16,7 @@ import {
   SIDEBAR_VIEW_DEFAULT,
   togglePin,
   unpinKey,
-} from "@dougbot/client/lib/sidebar-view";
+} from "@contobot/client/lib/sidebar-view";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

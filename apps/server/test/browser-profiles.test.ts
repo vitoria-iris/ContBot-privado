@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { BROWSER_PROFILE_PROTOCOL, type MachineRequest } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { MachineRequestError } from "@dougbot/engine";
+import { BROWSER_PROFILE_PROTOCOL, type MachineRequest } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { MachineRequestError } from "@contobot/engine";
 import { parseBrowserClientFrame } from "../src/realtime/browser";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 

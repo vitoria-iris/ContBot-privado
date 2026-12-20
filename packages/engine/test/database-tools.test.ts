@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeDatabaseDriver, DatabaseError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeDatabaseDriver, DatabaseError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   createDatabaseConnection,
   DATABASES_SQL,

@@ -1,4 +1,4 @@
-import { useApi } from "@dougbot/client";
+import { useApi } from "@contobot/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

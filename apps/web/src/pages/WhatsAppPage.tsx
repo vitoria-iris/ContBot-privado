@@ -29,12 +29,12 @@ import {
   whatsappMessageKey,
   whatsappPhotoUrl,
   whatsappThumbUrl,
-} from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { clockAt, dayLabel, formatTime } from "@dougbot/client/lib/format";
-import { linkParts } from "@dougbot/client/lib/text-links";
-import { documentAsMedia, mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
-import { whatsappSender } from "@dougbot/client/lib/whatsapp-runs";
+} from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { clockAt, dayLabel, formatTime } from "@contobot/client/lib/format";
+import { linkParts } from "@contobot/client/lib/text-links";
+import { documentAsMedia, mediaKindOf } from "@contobot/client/lib/whatsapp-media-kind";
+import { whatsappSender } from "@contobot/client/lib/whatsapp-runs";
 import {
   Avatar,
   Button,
@@ -60,7 +60,7 @@ import {
   Spinner,
   SwapLabel,
   type VoiceNotice,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type DragEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsAppCrmPanel } from "@/components/kanban/WhatsAppCrmPanel";

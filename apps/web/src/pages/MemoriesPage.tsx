@@ -1,10 +1,10 @@
-import type { Memory } from "@dougbot/client";
-import { useOrgMemories } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { findMemories, memorySky, SKY_FACE, SKY_NARROW, skyMemories } from "@dougbot/client/lib/memory-sky";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Icon, PageHeader } from "@dougbot/ui";
+import type { Memory } from "@contobot/client";
+import { useOrgMemories } from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { findMemories, memorySky, SKY_FACE, SKY_NARROW, skyMemories } from "@contobot/client/lib/memory-sky";
+import { memoryLine } from "@contobot/client/lib/proposals";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { Icon, PageHeader } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

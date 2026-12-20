@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ControlBrowser, ControlJob, ControlStatus } from "@dougbot/adapters/runner-control";
+import type { ControlBrowser, ControlJob, ControlStatus } from "@contobot/adapters/runner-control";
 import {
   BROWSER_BUSY_MS,
   DONE_MIN_MS,

@@ -1,5 +1,5 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@contobot/db";
 import {
   buildRunContext,
   offerOpenedSessions,

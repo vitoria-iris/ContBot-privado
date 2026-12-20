@@ -1,6 +1,6 @@
-import { authErrorText } from "@dougbot/client/lib/errors";
-import { isEmail, nameIsPassword, passwordState } from "@dougbot/client/lib/text";
-import { Button, DougMark, Icon, Input, Locked } from "@dougbot/ui";
+import { authErrorText } from "@contobot/client/lib/errors";
+import { isEmail, nameIsPassword, passwordState } from "@contobot/client/lib/text";
+import { Button, DougMark, Icon, Input, Locked } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useRef, useState } from "react";

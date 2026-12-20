@@ -1,5 +1,5 @@
-import type { Agent } from "@dougbot/client";
-import { keys, useRoutines } from "@dougbot/client";
+import type { Agent } from "@contobot/client";
+import { keys, useRoutines } from "@contobot/client";
 import {
   type ConnectRoutine,
   connectRoutineAgents,
@@ -11,10 +11,10 @@ import {
   connectRule,
   suggestedAgent,
   todayYmd,
-} from "@dougbot/client/lib/connect-routines";
-import { capitalize } from "@dougbot/client/lib/format";
-import { browserTimezone } from "@dougbot/client/lib/routines";
-import { Icon, Select, Skeleton, SkeletonGroup, Switch } from "@dougbot/ui";
+} from "@contobot/client/lib/connect-routines";
+import { capitalize } from "@contobot/client/lib/format";
+import { browserTimezone } from "@contobot/client/lib/routines";
+import { Icon, Select, Skeleton, SkeletonGroup, Switch } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import { labShape } from "@dougbot/client/boot";
+import { labShape } from "@contobot/client/boot";
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Main } from "@/components/Main";

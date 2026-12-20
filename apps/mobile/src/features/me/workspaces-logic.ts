@@ -1,6 +1,6 @@
-import type { OrgSummary } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import type { OrgSummary } from "@contobot/client";
+import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 
 /** A server's workspaces in Workspaces (ADR 0154), or one of its accounts' (ADR 0183), each with its unread count. */
 export interface ServerWorkspaces {

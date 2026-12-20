@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appDocsUrl } from "@dougbot/i18n/docs";
+import { appDocsUrl } from "@contobot/i18n/docs";
 
 /**
  * The owner's update button (docs/adr/doug-0063-update-from-the-app.md). The server can't replace its own container,

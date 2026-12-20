@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { createFakeApprovalPortal, type PortalItem } from "@contobot/adapters";
+import { and, eq, rowsOf, schema, sql } from "@contobot/db";
 import {
   announcePortalStages,
   assigneesOfIssue,

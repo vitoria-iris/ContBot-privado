@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { MediaApi } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { ptBR } from "@dougbot/i18n";
+import type { MediaApi } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { ptBR } from "@contobot/i18n";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

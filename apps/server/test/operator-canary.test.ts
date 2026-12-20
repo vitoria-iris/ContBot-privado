@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Database, eq, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
+import { type Database, eq, rowsOf, schema, sql, tracingLogger } from "@contobot/db";
 import {
   addRunStep,
   allowAuditPurge,
@@ -8,7 +8,7 @@ import {
   enableOperatorEvents,
   grantScopes,
   type ToolSource,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { addShape, readShapes } from "@dougbot/live/canvas";
-import { fakeImagePng } from "@dougbot/providers/testing";
+import { eq, schema } from "@contobot/db";
+import { addShape, readShapes } from "@contobot/live/canvas";
+import { fakeImagePng } from "@contobot/providers/testing";
 import type * as Y from "yjs";
 import {
   createFileArtifact,

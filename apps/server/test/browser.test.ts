@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { BROWSER_VIEW, decodeBrowserFrame, type MachineRequest } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { BROWSER_SCOPE, grantScopes, MachineRequestError, RIGHT_HAND } from "@dougbot/engine";
+import { BROWSER_VIEW, decodeBrowserFrame, type MachineRequest } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { BROWSER_SCOPE, grantScopes, MachineRequestError, RIGHT_HAND } from "@contobot/engine";
 import {
   createViewerPacer,
   FRAME_RENEW_MS,

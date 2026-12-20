@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createApiKeyConnection, createArtifact, STARTER_APPS } from "@dougbot/engine";
+import { createApiKeyConnection, createArtifact, STARTER_APPS } from "@contobot/engine";
 import { fakeGithubMcp } from "../../../packages/engine/test/fake-mcp";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 

@@ -1,4 +1,4 @@
-import type { DougArt } from "@dougbot/ui/motion/doug-face";
+import type { DougArt } from "@contobot/ui/motion/doug-face";
 import { iconParts } from "@/brand/doug-icons.js";
 
 const parts = iconParts();

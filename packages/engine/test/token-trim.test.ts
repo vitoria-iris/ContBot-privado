@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, typingTopic } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import { createAnthropicProvider, type ModelMessage, type ModelRequest, systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION, typingTopic } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
+import { createAnthropicProvider, type ModelMessage, type ModelRequest, systemText } from "@contobot/providers";
 import {
   addChannelMember,
   type BrainTurn,

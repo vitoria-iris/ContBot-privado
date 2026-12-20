@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import {
   CONVERSATION_SESSION_CAP,
   conversationResumes,

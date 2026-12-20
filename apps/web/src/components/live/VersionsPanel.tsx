@@ -1,7 +1,7 @@
-import type { Artifact, ArtifactVersion } from "@dougbot/client";
-import { useArtifactVersions } from "@dougbot/client";
-import { dayLabel, formatTime } from "@dougbot/client/lib/format";
-import type { LiveRoom } from "@dougbot/client/live";
+import type { Artifact, ArtifactVersion } from "@contobot/client";
+import { useArtifactVersions } from "@contobot/client";
+import { dayLabel, formatTime } from "@contobot/client/lib/format";
+import type { LiveRoom } from "@contobot/client/live";
 import {
   Button,
   cx,
@@ -13,7 +13,7 @@ import {
   Input,
   SkeletonGroup,
   SkeletonRow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthorName } from "@/components/artifacts/ArtifactViewer";

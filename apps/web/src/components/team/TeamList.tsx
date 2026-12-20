@@ -1,9 +1,9 @@
-import type { AgentGroup, Team, TeamAgent } from "@dougbot/client";
-import { useApprovals, useRoles } from "@dougbot/client";
-import { agentSections } from "@dougbot/client/lib/agent-groups";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { filterTeam, sortTeam, type TeamFilter, type TeamSort } from "@dougbot/client/lib/team-views";
+import type { AgentGroup, Team, TeamAgent } from "@contobot/client";
+import { useApprovals, useRoles } from "@contobot/client";
+import { agentSections } from "@contobot/client/lib/agent-groups";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { filterTeam, sortTeam, type TeamFilter, type TeamSort } from "@contobot/client/lib/team-views";
 import {
   Button,
   Card,
@@ -16,7 +16,7 @@ import {
   TabPanel,
   Tabs,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

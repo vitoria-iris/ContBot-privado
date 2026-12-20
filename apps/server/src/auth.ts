@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes, sign as signWithKey } from "node:crypto";
 import { expo } from "@better-auth/expo";
-import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@dougbot/adapters";
-import { jwtClaims, nameIsPassword } from "@dougbot/client/lib/text";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, ne, schema } from "@dougbot/db";
+import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@contobot/adapters";
+import { jwtClaims, nameIsPassword } from "@contobot/client/lib/text";
+import type { Config } from "@contobot/config";
+import { and, type Database, eq, ne, schema } from "@contobot/db";
 import {
   ACCOUNT_TOKEN_FIELDS,
   accountBlock,
@@ -53,8 +53,8 @@ import {
   useEarlyAccess,
   ValidationError,
   type WorkspacePolicy,
-} from "@dougbot/engine";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/engine";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -83,7 +83,7 @@ import { phoneBrowserSignIn, phoneFlowStarted } from "./phone-browser-sign-in";
  * Sign-in for people, built on Better Auth (ADR 0006):
  * Better Auth owns users, sessions, passwords and social sign-in; DougBot
  * owns organizations, memberships, roles and invitations
- * (`@dougbot/engine` organizations). Agents are not users.
+ * (`@contobot/engine` organizations). Agents are not users.
  * See docs/adr/0006-auth-and-tenancy.md.
  *
  * Mounted at `/api/auth/*`. The web app is served from the same origin, so
@@ -1374,10 +1374,10 @@ const phoneSignIn = {
 /** The phone app's URL scheme (deep links back from social sign-in). */
 export const APP_SCHEME = "dougbot://";
 /**
- * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `dougbot://` is its first, and
- * `agenteschat://` stays trusted for backwards compatibility with older mobile builds.
+ * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `contobot://` and `contbot://` are the
+ * new ContoBot schemes; `dougbot://` and `agenteschat://` stay trusted for backwards compatibility with published builds.
  */
-export const APP_SCHEMES = [APP_SCHEME, "agenteschat://"];
+export const APP_SCHEMES = ["contobot://", "contbot://", APP_SCHEME, "agenteschat://"];
 export const APPLE_ORIGIN = "https://appleid.apple.com";
 /** Apple accepts a client secret valid for at most 6 months; we sign one per boot for 150 days. */
 const APPLE_SECRET_TTL_S = 150 * 24 * 3600;

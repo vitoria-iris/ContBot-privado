@@ -13,8 +13,8 @@ import { actingFor } from "./audit-chain";
  * requiring no external store or separate state file.
  */
 
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, isNull, schema, sql } from "@contobot/db";
 import { z } from "zod";
 import { getAgent } from "./agents";
 import { recordAudit } from "./audit";

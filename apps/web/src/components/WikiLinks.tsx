@@ -1,9 +1,9 @@
-import type { WikiPageSummary } from "@dougbot/client";
-import { useWikiPage, useWikiTree } from "@dougbot/client";
-import { readsAsPageTitle } from "@dougbot/client/lib/markdown";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { resolveWikiLink, splitSection } from "@dougbot/client/lib/wiki";
-import { movesByKeys, Popover, useHoverCard } from "@dougbot/ui";
+import type { WikiPageSummary } from "@contobot/client";
+import { useWikiPage, useWikiTree } from "@contobot/client";
+import { readsAsPageTitle } from "@contobot/client/lib/markdown";
+import { labShape } from "@contobot/client/lib/simple-mode";
+import { resolveWikiLink, splitSection } from "@contobot/client/lib/wiki";
+import { movesByKeys, Popover, useHoverCard } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

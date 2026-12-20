@@ -6,10 +6,15 @@
  * its banners. This window also owns the tray icon's state, answers the site's questions about this computer
  * and raises the notifications for folder requests (it lives, hidden, for as long as the app runs).
  */
-import type { ComputerUseAgent } from "@dougbot/adapters/machine-protocol";
-import type { ControlAccessRequest, ControlAppUse, ControlBrowser, ControlJob } from "@dougbot/adapters/runner-control";
-import { joinNames } from "@dougbot/client/lib/format";
-import { Button, Icon, Kbd, normalizeAppearance, Segmented } from "@dougbot/ui";
+import type { ComputerUseAgent } from "@contobot/adapters/machine-protocol";
+import type {
+  ControlAccessRequest,
+  ControlAppUse,
+  ControlBrowser,
+  ControlJob,
+} from "@contobot/adapters/runner-control";
+import { joinNames } from "@contobot/client/lib/format";
+import { Button, Icon, Kbd, normalizeAppearance, Segmented } from "@contobot/ui";
 import {
   type CSSProperties,
   Fragment,

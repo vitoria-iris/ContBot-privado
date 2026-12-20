@@ -1,6 +1,6 @@
-import { type TeamAgent, useAgentGroups, useChannels, useMembers, useTeam } from "@dougbot/client";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { type TeamAgent, useAgentGroups, useChannels, useMembers, useTeam } from "@contobot/client";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
 import {
   type ChartNode,
   chartByPerson,
@@ -8,8 +8,8 @@ import {
   noSectorsCopy,
   sectorSupervisor,
   supervisorOf,
-} from "@dougbot/client/lib/team-views";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/team-views";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";

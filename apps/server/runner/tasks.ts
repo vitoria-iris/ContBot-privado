@@ -19,7 +19,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ASK_AGAIN, MISSION_DENY_RULES, PUSH_ASK_RULES } from "@dougbot/adapters/command-policy";
+import { ASK_AGAIN, MISSION_DENY_RULES, PUSH_ASK_RULES } from "@contobot/adapters/command-policy";
 import {
   type AccountKind,
   type AgentScope,
@@ -37,8 +37,8 @@ import {
   type TaskDone,
   type TaskExecutor,
   type TaskStart,
-} from "@dougbot/adapters/machine-protocol";
-import { claudeCodeModel, planForTurn, planOf } from "@dougbot/providers/plans";
+} from "@contobot/adapters/machine-protocol";
+import { claudeCodeModel, planForTurn, planOf } from "@contobot/providers/plans";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,

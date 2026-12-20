@@ -1,4 +1,4 @@
-import { cleanOutside, replaceDisguised } from "@dougbot/adapters";
+import { cleanOutside, replaceDisguised } from "@contobot/adapters";
 import { cutText } from "./format";
 
 export { cleanOutside };

@@ -1,5 +1,5 @@
-import type { Actor, Message, ThreadInfo, ThreadStartMeta } from "@dougbot/client";
-import { repliesUnder, runsInChannel, useChannelThreads } from "@dougbot/client";
+import type { Actor, Message, ThreadInfo, ThreadStartMeta } from "@contobot/client";
+import { repliesUnder, runsInChannel, useChannelThreads } from "@contobot/client";
 import {
   returnClock,
   type ThreadWorkState,
@@ -8,10 +8,10 @@ import {
   threadWorkWord,
   WORK_TICK_MS,
   workTime,
-} from "@dougbot/client/lib/agent-work";
-import { formatTime, joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { threadMessageCount, threadTitle } from "@dougbot/client/lib/threads";
-import { AvatarStack, Button, CountBadge, Icon, Popover } from "@dougbot/ui";
+} from "@contobot/client/lib/agent-work";
+import { formatTime, joinNames, relativeTime } from "@contobot/client/lib/format";
+import { threadMessageCount, threadTitle } from "@contobot/client/lib/threads";
+import { AvatarStack, Button, CountBadge, Icon, Popover } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";

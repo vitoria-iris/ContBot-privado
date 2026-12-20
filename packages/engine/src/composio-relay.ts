@@ -7,8 +7,8 @@ import {
   type ComposioWebhookEvent,
   type KeyWrapper,
   type RateLimiter,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, isNull, lte, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, desc, eq, gte, isNull, lte, or, schema, sql } from "@contobot/db";
 import { forgetComposioAccount } from "./connectors/composio";
 import { MCP_PRESETS } from "./connectors/presets";
 import { openSecret, randomToken, type SealedSecret, safeEqual, sealSecret, sha256 } from "./crypto";

@@ -14,7 +14,7 @@ import {
   parseAccess,
   parsePause,
   type TurnContext,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { realFoldersFor } from "./access";
 import { type AccountGrant, agentAccountHome, agentAccountsDir, grantOf, lentAccounts } from "./accounts";
 import { dropAgySignIns } from "./agy-home";

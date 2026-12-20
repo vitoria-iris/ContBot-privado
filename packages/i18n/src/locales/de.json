@@ -21945,7 +21945,7 @@
   },
   "gallery": {
     "title": "Komponentengalerie",
-    "subtitle": "Nur für die Entwicklung: die Komponenten von @dougbot/ui."
+    "subtitle": "Nur für die Entwicklung: die Komponenten von @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

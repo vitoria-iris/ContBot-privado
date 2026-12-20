@@ -26,9 +26,9 @@ import {
   whatsappFileUrl,
   whatsappMessageKey,
   whatsappPhotoUrl,
-} from "@dougbot/client";
-import { formatClock } from "@dougbot/client/lib/format";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
+} from "@contobot/client";
+import { formatClock } from "@contobot/client/lib/format";
+import { mediaKindOf } from "@contobot/client/lib/whatsapp-media-kind";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";

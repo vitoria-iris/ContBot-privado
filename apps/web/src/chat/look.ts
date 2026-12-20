@@ -1,6 +1,6 @@
-import { chatLookOf, facesShown } from "@dougbot/client/lib/chat-look";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { type AgentColor, agentGradient, MessageLookContext } from "@dougbot/ui/boot";
+import { chatLookOf, facesShown } from "@contobot/client/lib/chat-look";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { type AgentColor, agentGradient, MessageLookContext } from "@contobot/ui/boot";
 import { useContext, useMemo } from "react";
 import { useOrg } from "@/components/org-context";
 

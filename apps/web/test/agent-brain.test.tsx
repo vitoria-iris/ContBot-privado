@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { Agent, AgentBrain, BrowserUnavailableReason, Machine, MachineAccount } from "@dougbot/client";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { Agent, AgentBrain, BrowserUnavailableReason, Machine, MachineAccount } from "@contobot/client";
+import { PIXEL_ART } from "@contobot/ui";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

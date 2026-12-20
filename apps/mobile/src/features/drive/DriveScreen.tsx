@@ -1,6 +1,6 @@
-import { type Artifact, type ArtifactAuthor, type ArtifactFilters, useApi, useArtifacts } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+import { type Artifact, type ArtifactAuthor, type ArtifactFilters, useApi, useArtifacts } from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, Text as RNText, ScrollView, StyleSheet, TextInput, View } from "react-native";

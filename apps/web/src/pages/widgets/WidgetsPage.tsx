@@ -1,4 +1,4 @@
-import { useAuthConfig } from "@dougbot/client";
+import { useAuthConfig } from "@contobot/client";
 import {
   Button,
   DOUG_LOGO_URL,
@@ -9,7 +9,7 @@ import {
   PageHeader,
   Segmented,
   switchTheme,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadingCards } from "@/components/Loading";

@@ -1,8 +1,8 @@
-import type { Issue, IssueActivity } from "@dougbot/client";
-import { useArtifact, useIssueAction } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { whenAt } from "@dougbot/client/lib/format";
-import { Button, EmptyState, Icon, Segmented, Spinner } from "@dougbot/ui";
+import type { Issue, IssueActivity } from "@contobot/client";
+import { useArtifact, useIssueAction } from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { whenAt } from "@contobot/client/lib/format";
+import { Button, EmptyState, Icon, Segmented, Spinner } from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

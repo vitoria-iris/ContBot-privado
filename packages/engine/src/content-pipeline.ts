@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ApprovalPortal, PortalCard, PortalList, PubSub, VideoCopies } from "@dougbot/adapters";
-import { and, desc, eq, gte, isNull, ne, or, schema, sql } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard, PortalList, PubSub, VideoCopies } from "@contobot/adapters";
+import { and, desc, eq, gte, isNull, ne, or, schema, sql } from "@contobot/db";
 import {
   type BlockSpec,
   buildPipelineSteps,
@@ -21,7 +21,7 @@ import {
   parseBlockSpec,
   pipelineWords,
   readPipelineState,
-} from "@dougbot/ui/blocks/spec";
+} from "@contobot/ui/blocks/spec";
 import { PORTAL_SEND_FILES, personPortalReader, portalAuthorOf, sendForApproval } from "./approval-portal";
 import { portalClientNaming } from "./approval-portal-clients";
 import { withoutFinance } from "./approval-portal-private";

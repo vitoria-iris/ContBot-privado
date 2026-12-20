@@ -8,10 +8,10 @@ import {
   useSkills,
   useStorage,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
+} from "@contobot/client";
+import { computerEdition } from "@contobot/client/lib/computer";
+import { can } from "@contobot/client/lib/permissions";
+import { settingsSectionNameKey } from "@contobot/client/lib/personal-view";
 import { Fragment, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";

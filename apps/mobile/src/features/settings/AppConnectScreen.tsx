@@ -1,7 +1,7 @@
-import { useApps } from "@dougbot/client";
-import { APP_CLIENT_GROUPS, APP_CLIENTS, type AppClient, type GuideStep } from "@dougbot/client/lib/app-clients";
-import { newlyConnected } from "@dougbot/client/lib/apps";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
+import { useApps } from "@contobot/client";
+import { APP_CLIENT_GROUPS, APP_CLIENTS, type AppClient, type GuideStep } from "@contobot/client/lib/app-clients";
+import { newlyConnected } from "@contobot/client/lib/apps";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
 import { useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

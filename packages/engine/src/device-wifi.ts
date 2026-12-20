@@ -10,8 +10,8 @@ import {
   XCODE_FIX_STATES,
   type XcodeFix,
   type XcodeFixKind,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { mayManageDevice, publishDevicesChanged } from "./devices";

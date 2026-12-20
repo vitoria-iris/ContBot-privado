@@ -1,8 +1,8 @@
-import { isWaitingHandoff, useBrowserHandoffMutations } from "@dougbot/client";
-import { entryButton, entryLine, entryState } from "@dougbot/client/lib/agent-computer";
-import { computerName } from "@dougbot/client/lib/computer";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Icon } from "@dougbot/ui";
+import { isWaitingHandoff, useBrowserHandoffMutations } from "@contobot/client";
+import { entryButton, entryLine, entryState } from "@contobot/client/lib/agent-computer";
+import { computerName } from "@contobot/client/lib/computer";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, Icon } from "@contobot/ui";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { stepText } from "@/components/browser/held-takeover";

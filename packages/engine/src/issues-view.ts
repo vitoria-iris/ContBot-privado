@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { and, type Database, eq, schema } from "@contobot/db";
 import { requirePermission } from "./organizations";
 
 const { organizationMembers } = schema;

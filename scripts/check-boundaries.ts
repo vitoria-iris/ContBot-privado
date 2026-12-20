@@ -2,9 +2,9 @@
  * Rules for the public repository, run in CI via `bun run check:boundaries`:
  *
  * - The edition boundary (docs/adr/0002-editions-and-modules.md): open-source code under apps/ and
- *   packages/ must never import a Cloud-only package (`@dougbot/cloud`) or an `@dougbot/ee` module.
+ *   packages/ must never import a Cloud-only package (`@contobot/cloud`) or an `@contobot/ee` module.
  * - A client's folder (clients/<code>/, ADR doug-0032) extends only through the module API: its `client.ts` may
- *   import `@dougbot/modules` and the public packages named in CLIENT_PACKAGES, and nothing else -- never the
+ *   import `@contobot/modules` and the public packages named in CLIENT_PACKAGES, and nothing else -- never the
  *   engine's internals, another client's folder or a private package -- so it can add through `DougBotModule` and
  *   never change what the product does for every server.
  * - No private files: nothing under PRIVATE_PATHS may be tracked here.
@@ -40,11 +40,11 @@ export function isPrivate(path: string): boolean {
  * package, another client's folder -- is refused: a folder adds through `DougBotModule`, never by reaching inside.
  */
 export const CLIENT_PACKAGES = [
-  "@dougbot/modules",
-  "@dougbot/adapters",
-  "@dougbot/config",
-  "@dougbot/db",
-  "@dougbot/providers",
+  "@contobot/modules",
+  "@contobot/adapters",
+  "@contobot/config",
+  "@contobot/db",
+  "@contobot/providers",
   "@hono/zod-openapi",
   "zod",
 ] as const;
@@ -224,7 +224,7 @@ export function internalNotes(text: string, privateWords = PRIVATE_WORDS): strin
 
 if (import.meta.main) {
   const forbidden =
-    /(from\s+|import\s*\(\s*|require\s*\(\s*)["'](@dougbot\/(cloud|ee)(\/[^"']*)?|(\.\.\/)+(cloud|ee)(\/[^"']*)?)["']/;
+    /(from\s+|import\s*\(\s*|require\s*\(\s*)["'](@(contobot|dougbot)\/(cloud|ee)(\/[^"']*)?|(\.\.\/)+(cloud|ee)(\/[^"']*)?)["']/;
   const violations: string[] = [];
 
   for (const dir of ["apps", "packages"]) {
@@ -240,7 +240,7 @@ if (import.meta.main) {
   for (const pkgFile of ["apps", "packages"].flatMap((d) => [...new Glob(`${d}/*/package.json`).scanSync()])) {
     const pkg = await Bun.file(pkgFile).json();
     const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
-    for (const name of ["@dougbot/cloud", "@dougbot/ee"]) {
+    for (const name of ["@contobot/cloud", "@contobot/ee", "@dougbot/cloud", "@dougbot/ee"]) {
       if (name in deps) violations.push(`${pkgFile}: depends on ${name}`);
     }
   }

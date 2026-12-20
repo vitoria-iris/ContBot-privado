@@ -10,12 +10,12 @@ import {
   useMachines,
   useMe,
   useMembers,
-} from "@dougbot/client";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { formerById } from "@dougbot/client/lib/directory";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockHour } from "@dougbot/client/lib/format";
-import { namesComputers } from "@dougbot/client/lib/machines";
+} from "@contobot/client";
+import { computerEdition } from "@contobot/client/lib/computer";
+import { formerById } from "@contobot/client/lib/directory";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockHour } from "@contobot/client/lib/format";
+import { namesComputers } from "@contobot/client/lib/machines";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

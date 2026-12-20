@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AudienceMode, SetupStep } from "@dougbot/client";
+import type { Agent, AgentAudience, AudienceMode, SetupStep } from "@contobot/client";
 import {
   keys,
   useAgentAccess,
@@ -14,7 +14,7 @@ import {
   useUpdateAgent,
   useUpdateSettings,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   type AccessResource,
   asksAt,
@@ -24,27 +24,27 @@ import {
   levelOf,
   nextLevel,
   resourcesOf,
-} from "@dougbot/client/lib/access-levels";
-import { channelsAfter, sameAudience } from "@dougbot/client/lib/agent-edit";
-import { audienceOf, audiencePatch, managesAgent } from "@dougbot/client/lib/audience";
-import { firstName } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { addsAgentsTo } from "@dougbot/client/lib/permissions";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { planOf } from "@dougbot/client/lib/plans";
-import { AUTO } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { firstRunAppList, setupRole, suggestedChannels, suggestedLevels } from "@dougbot/client/lib/setup-checklist";
+} from "@contobot/client/lib/access-levels";
+import { channelsAfter, sameAudience } from "@contobot/client/lib/agent-edit";
+import { audienceOf, audiencePatch, managesAgent } from "@contobot/client/lib/audience";
+import { firstName } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { addsAgentsTo } from "@contobot/client/lib/permissions";
+import { rolePicksInSight } from "@contobot/client/lib/personal-view";
+import { planOf } from "@contobot/client/lib/plans";
+import { AUTO } from "@contobot/client/lib/providers";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { connectorName } from "@contobot/client/lib/scopes";
+import { firstRunAppList, setupRole, suggestedChannels, suggestedLevels } from "@contobot/client/lib/setup-checklist";
 import {
   aboutYouContext,
   LIFE_AREAS,
   type LifeArea,
   lifeAreaTemplate,
   readAboutYou,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/team-plan";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

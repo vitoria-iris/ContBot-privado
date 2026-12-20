@@ -1,8 +1,8 @@
-import { useComputerSetup, useMachines, useSetComputerTarget } from "@dougbot/client";
-import { agentComputerPick, computerEdition, setupView } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { machineTitle } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
+import { useComputerSetup, useMachines, useSetComputerTarget } from "@contobot/client";
+import { agentComputerPick, computerEdition, setupView } from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { machineTitle } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { useToast } from "@/ui";

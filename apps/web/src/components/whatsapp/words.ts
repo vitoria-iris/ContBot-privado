@@ -1,4 +1,4 @@
-import { brandWords } from "@dougbot/i18n/brand";
+import { brandWords } from "@contobot/i18n/brand";
 import { useTranslation } from "react-i18next";
 
 /**

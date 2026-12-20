@@ -1,9 +1,9 @@
-import { ApiError, type Approval, useApproval, useChannels, useDecideApproval } from "@dougbot/client";
-import { editableOf } from "@dougbot/client/lib/approval-draft";
-import { aheadPhase } from "@dougbot/client/lib/approval-kind";
-import { approvalLeadRest } from "@dougbot/client/lib/approval-lead";
-import { aheadEndLine, alwaysRoutineName, approvalWaitsFor } from "@dougbot/client/lib/approval-words";
-import { nextLabel } from "@dougbot/client/lib/format";
+import { ApiError, type Approval, useApproval, useChannels, useDecideApproval } from "@contobot/client";
+import { editableOf } from "@contobot/client/lib/approval-draft";
+import { aheadPhase } from "@contobot/client/lib/approval-kind";
+import { approvalLeadRest } from "@contobot/client/lib/approval-lead";
+import { aheadEndLine, alwaysRoutineName, approvalWaitsFor } from "@contobot/client/lib/approval-words";
+import { nextLabel } from "@contobot/client/lib/format";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

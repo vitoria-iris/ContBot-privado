@@ -4,7 +4,7 @@
  * Menu paths and button names stay in the vendor's English, as its docs write them.
  */
 
-import type { en } from "@dougbot/i18n/en";
+import type { en } from "@contobot/i18n/en";
 import type { TFunction } from "i18next";
 
 type Dialog = (typeof en)["apps"]["dialog"];

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { homeWidgetTemplate } from "@dougbot/ui/home-widgets";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { homeWidgetTemplate } from "@contobot/ui/home-widgets";
+import { setupDom } from "@contobot/ui/testing/dom";
 import { mountWidgets, type WidgetsController } from "../src/pages/widgets/app.js";
 
 setupDom();
@@ -680,7 +680,7 @@ test("desktop bridge: add from chat, manage from page/list, live notify and forg
   try {
     go("#/widgets");
     window.dispatchEvent(
-      new MessageEvent("message", { data: { __dougbotDesktop: true, type: "home-widgets-changed" } }),
+      new MessageEvent("message", { data: { __contobotDesktop: true, type: "home-widgets-changed" } }),
     );
     await flushUntil(
       () =>

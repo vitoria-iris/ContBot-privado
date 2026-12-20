@@ -1,5 +1,5 @@
-import type { WorkView } from "@dougbot/client";
-import type { WorkTone } from "@dougbot/client/lib/long-work";
+import type { WorkView } from "@contobot/client";
+import type { WorkTone } from "@contobot/client/lib/long-work";
 import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";

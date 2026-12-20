@@ -1,8 +1,8 @@
-import { useAgentGroups, useCommonInstructions, useSetCommonInstructions, useUpdateAgent } from "@dougbot/client";
-import { groupOf } from "@dougbot/client/lib/agent-groups";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { useAgentGroups, useCommonInstructions, useSetCommonInstructions, useUpdateAgent } from "@contobot/client";
+import { groupOf } from "@contobot/client/lib/agent-groups";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import { usePreventRemove } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

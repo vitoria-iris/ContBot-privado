@@ -14,7 +14,7 @@ import {
   parseRunnerFrame,
   parseServerFrame,
   type RunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { agySessionScratchDirs } from "../../runner/brain-antigravity";
 import { codexSessionScratchDirs } from "../../runner/brain-codex";
 import {

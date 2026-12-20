@@ -1,4 +1,4 @@
-import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@dougbot/adapters";
+import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -16,12 +16,12 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { mentionsEveryone } from "@dougbot/i18n/everyone";
-import { withoutStrayDirectives } from "@dougbot/ui/answer/cards";
-import { CHANNEL_REF } from "@dougbot/ui/channel-refs";
-import { clipWhole } from "@dougbot/ui/clip";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@contobot/db";
+import { mentionsEveryone } from "@contobot/i18n/everyone";
+import { withoutStrayDirectives } from "@contobot/ui/answer/cards";
+import { CHANNEL_REF } from "@contobot/ui/channel-refs";
+import { clipWhole } from "@contobot/ui/clip";
+import { plainLine } from "@contobot/ui/markdown";
 import { type AgentActionView, actionsFor } from "./agent-actions";
 import { currentHandles } from "./agents";
 import { withDeletedArtifacts } from "./artifacts";

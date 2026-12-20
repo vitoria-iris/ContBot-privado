@@ -1,5 +1,5 @@
-import type { LiveSession } from "@dougbot/client";
-import type { HostLeg } from "@dougbot/client/lib/live-host";
+import type { LiveSession } from "@contobot/client";
+import type { HostLeg } from "@contobot/client/lib/live-host";
 import { MediaStream, type MediaStreamTrack, RTCPeerConnection, type RTCRtpSender } from "react-native-webrtc";
 
 type RTCDataChannel = ReturnType<RTCPeerConnection["createDataChannel"]>;

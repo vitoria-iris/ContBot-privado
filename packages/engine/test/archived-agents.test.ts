@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { MACHINE_PROTOCOL_VERSION } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { systemText } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
 import {
   addChannelMember,
   archiveAgent,

@@ -1,4 +1,4 @@
-import { PERMISSION_TOOL, type PubSub } from "@dougbot/adapters";
+import { PERMISSION_TOOL, type PubSub } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -15,8 +15,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { plainLine, plainLines } from "@dougbot/ui/markdown";
+} from "@contobot/db";
+import { plainLine, plainLines } from "@contobot/ui/markdown";
 import { getAgent } from "./agents";
 import { audienceError, canTalkTo, speakerFor } from "./audience";
 import { recordAudit } from "./audit";

@@ -6,7 +6,7 @@ import {
   messagesQuery,
   prefetchDmRoute,
   readBoot,
-} from "@dougbot/client";
+} from "@contobot/client";
 import type { QueryClient } from "@tanstack/react-query";
 
 /** Warms channel queries lazily so the route definition stays out of the initial entry bundle. */

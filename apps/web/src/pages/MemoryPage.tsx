@@ -1,11 +1,11 @@
-import type { Agent, Memory, MemoryKind } from "@dougbot/client";
-import { useMemory, useMemoryAction, useProposals } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { daysBetween, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { Agent, Memory, MemoryKind } from "@contobot/client";
+import { useMemory, useMemoryAction, useProposals } from "@contobot/client";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { daysBetween, relativeTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { memoryLine } from "@contobot/client/lib/proposals";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   Chip,
@@ -23,7 +23,7 @@ import {
   Tabs,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useRef, useState } from "react";

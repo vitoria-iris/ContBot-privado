@@ -6,7 +6,7 @@
 const OPEN_MESSAGE = "agentes.push.open";
 const ICON = "/email/doug-mark-2.png";
 const BADGE = "/push-badge.png";
-const ASSETS_CACHE = "dougbot-assets-v1";
+const ASSETS_CACHE = "contobot-assets-v1";
 const IMMUTABLE_ASSET = /^\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|css|woff2|woff|svg|png|webp)$/;
 
 // A new version takes over at once and clears superseded asset caches.
@@ -19,7 +19,9 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k.startsWith("dougbot-assets-") && k !== ASSETS_CACHE).map((k) => caches.delete(k)),
+          keys
+            .filter((k) => (k.startsWith("contobot-assets-") || k.startsWith("dougbot-assets-")) && k !== ASSETS_CACHE)
+            .map((k) => caches.delete(k)),
         ),
       )
       .catch(() => {})

@@ -1,6 +1,6 @@
-import { highlightedPack, packBonus, useMediaTopup, useMediaTopupStatus, type WalletView } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { cx, Icon } from "@dougbot/ui";
+import { highlightedPack, packBonus, useMediaTopup, useMediaTopupStatus, type WalletView } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { cx, Icon } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { forwardRef, useEffect, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,9 +1,9 @@
-import { LOCKED_BRAIN_PROTOCOL } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import { appLocale } from "@dougbot/i18n/locale";
-import { AUTO_MODEL } from "@dougbot/providers";
-import { MASCOT_DEFAULT_COLORS } from "@dougbot/tokens/look";
+import { LOCKED_BRAIN_PROTOCOL } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@contobot/db";
+import { serverText } from "@contobot/i18n";
+import { appLocale } from "@contobot/i18n/locale";
+import { AUTO_MODEL } from "@contobot/providers";
+import { MASCOT_DEFAULT_COLORS } from "@contobot/tokens/look";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
@@ -601,7 +601,7 @@ async function keyLabel(db: Executor, agent: Pick<Agent, "orgId" | "credentialId
       ),
     )
     .limit(1);
-  const { PROVIDERS, isKnownProvider } = await import("@dougbot/providers");
+  const { PROVIDERS, isKnownProvider } = await import("@contobot/providers");
   return key?.label ?? (isKnownProvider(provider) ? PROVIDERS[provider].label : "Claude");
 }
 

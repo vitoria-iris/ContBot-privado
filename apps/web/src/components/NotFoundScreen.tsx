@@ -1,5 +1,5 @@
-import { brandName, subscribeBrand } from "@dougbot/i18n/brand";
-import { Button } from "@dougbot/ui/boot";
+import { brandName, subscribeBrand } from "@contobot/i18n/brand";
+import { Button } from "@contobot/ui/boot";
 import { Link } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

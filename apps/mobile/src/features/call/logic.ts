@@ -1,7 +1,7 @@
-import type { Agent, LiveVoiceRoom, OrgSummary } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import type { Who } from "@dougbot/client/lib/live-host";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { Agent, LiveVoiceRoom, OrgSummary } from "@contobot/client";
+import { mayAsk } from "@contobot/client/lib/audience";
+import type { Who } from "@contobot/client/lib/live-host";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 
 /** Pure rules of a call on the phone (docs/adr/doug-0006-live-voice.md, the phone app), kept apart to be tested. */
 

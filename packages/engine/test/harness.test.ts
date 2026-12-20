@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
+import { asc, eq, schema } from "@contobot/db";
 import {
   CLAUDE_HARNESS,
   checkOutcome,

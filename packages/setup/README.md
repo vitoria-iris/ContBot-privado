@@ -1,4 +1,4 @@
-# @dougbot/setup
+# @contobot/setup
 
 The self-host setup for [DougBot](https://github.com/DougBotAPP/dougbot), the open-source
 workspace for people and AI agents. One command takes you to a running instance: by default on this

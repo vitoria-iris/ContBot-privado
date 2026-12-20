@@ -4,8 +4,8 @@ import {
   useVideoReview,
   type VideoReviewNote,
   type VideoReviewSummary,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useState } from "react";

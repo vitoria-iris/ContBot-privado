@@ -1,5 +1,5 @@
-import type { InlinePart } from "@dougbot/adapters";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import type { InlinePart } from "@contobot/adapters";
+import type { AppLocale } from "@contobot/i18n/locale";
 import {
   botDoAgente,
   CORES_LIVRES,
@@ -7,10 +7,10 @@ import {
   type DougBotOpcoes,
   FORMAS_LIVRES,
   OLHOS_LIVRES,
-} from "@dougbot/ui/brand/dougbot-time";
-import { initialsOf } from "@dougbot/ui/names";
+} from "@contobot/ui/brand/dougbot-time";
+import { initialsOf } from "@contobot/ui/names";
 
-/** The recipient's language: every language of the app (`@dougbot/i18n/locale`). */
+/** The recipient's language: every language of the app (`@contobot/i18n/locale`). */
 export type EmailLocale = AppLocale;
 
 /**
@@ -311,7 +311,7 @@ const PB = `font-family:${SANS};mso-line-height-rule:at-least`;
 const LIFT =
   "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(63,102,0,.22),0 1px 2px rgba(10,10,10,.14),0 8px 18px -8px rgba(63,102,0,.55)";
 
-const cidOf = (file: string) => `${file.replace(/\.png$/, "")}@dougbot.app`;
+const cidOf = (file: string) => `${file.replace(/\.png$/, "")}@contobot.com.br`;
 
 /** The pictures one email shows: linked, or attached (only those its HTML names). */
 function pictures(art: EmailArt) {

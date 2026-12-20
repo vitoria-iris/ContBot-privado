@@ -1,12 +1,12 @@
 {
-  "name": "@dougbot/desktop",
+  "name": "@contobot/desktop",
   "version": "0.8.26",
   "private": true,
   "description": "ContoBot, um espaço para pessoas e agentes de IA trabalharem juntos.",
   "homepage": "https://github.com/vitoria-iris/ContBot-privado",
   "author": {
-    "name": "DougBot",
-    "email": "ping@dougbot.app"
+    "name": "ContoBot",
+    "email": "contato@contobot.com.br"
   },
   "type": "module",
   "main": "./out/main/start.js",
@@ -30,10 +30,10 @@
     "koffi": "3.3.5"
   },
   "devDependencies": {
-    "@dougbot/adapters": "workspace:*",
-    "@dougbot/client": "workspace:*",
-    "@dougbot/i18n": "workspace:*",
-    "@dougbot/ui": "workspace:*",
+    "@contobot/adapters": "workspace:*",
+    "@contobot/client": "workspace:*",
+    "@contobot/i18n": "workspace:*",
+    "@contobot/ui": "workspace:*",
     "@electron/fuses": "1.8.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",

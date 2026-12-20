@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, fakePortalOf, ORG_ID, seedState } from "./fake-api";
 import { type FakePortal, portalItem } from "./fakes/portal";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { COMPANY_MAX_EMAILS_PER_ADDRESS_DAY, companyEmailLimitKey } from "@dougbot/engine";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { COMPANY_MAX_EMAILS_PER_ADDRESS_DAY, companyEmailLimitKey } from "@contobot/engine";
 import {
   browser,
   createTestServer,

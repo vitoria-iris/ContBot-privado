@@ -1,6 +1,6 @@
-import type { Me } from "@dougbot/client";
-import { otherWorkspaces } from "@dougbot/client/lib/deletion";
-import { Button, LogoMark } from "@dougbot/ui";
+import type { Me } from "@contobot/client";
+import { otherWorkspaces } from "@contobot/client/lib/deletion";
+import { Button, LogoMark } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

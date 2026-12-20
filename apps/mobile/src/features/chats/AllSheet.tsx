@@ -1,6 +1,6 @@
-import { useIssues, useOverview, useVideoReviews, useWhatsApp, useWhatsAppChats } from "@dougbot/client";
-import { marketplaceWords } from "@dougbot/client/lib/marketplace-words";
-import { can } from "@dougbot/client/lib/permissions";
+import { useIssues, useOverview, useVideoReviews, useWhatsApp, useWhatsAppChats } from "@contobot/client";
+import { marketplaceWords } from "@contobot/client/lib/marketplace-words";
+import { can } from "@contobot/client/lib/permissions";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";

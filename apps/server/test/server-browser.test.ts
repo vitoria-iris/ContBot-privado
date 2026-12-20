@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { connect } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createFakeUpstreamProxy } from "@dougbot/adapters";
+import { createFakeUpstreamProxy } from "@contobot/adapters";
 import {
   agentBrowserEnv,
   createServerBrowser,
@@ -181,7 +181,7 @@ test("the driver runs only the screen layer's commands, with this server's envir
 });
 
 test("the image ships the agent-browser release the runner pins, checked by its hash", async () => {
-  const { AGENT_BROWSER_SHA256, AGENT_BROWSER_VERSION } = await import("@dougbot/adapters");
+  const { AGENT_BROWSER_SHA256, AGENT_BROWSER_VERSION } = await import("@contobot/adapters");
   const dockerfile = await Bun.file(path.join(import.meta.dir, "../../../Dockerfile")).text();
   expect(dockerfile).toContain(`/releases/download/v${AGENT_BROWSER_VERSION}/agent-browser-`);
   expect(dockerfile).toContain(`target=linux-x64; sha=${AGENT_BROWSER_SHA256["linux-x64"]}`);

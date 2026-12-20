@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createPostgresBlobStore } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { createPostgresBlobStore } from "@contobot/adapters";
+import { schema } from "@contobot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {

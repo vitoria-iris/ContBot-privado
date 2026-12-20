@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type PubSub, userTopic } from "@dougbot/adapters";
-import { and, type Database, eq, schema } from "@dougbot/db";
-import { type ModelRequest, ProviderError, systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
-import { WIDGET_SCHEDULE_CRON, type WidgetSpec } from "@dougbot/ui/widgets/spec";
+import { type PubSub, userTopic } from "@contobot/adapters";
+import { and, type Database, eq, schema } from "@contobot/db";
+import { type ModelRequest, ProviderError, systemText } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
+import { WIDGET_SCHEDULE_CRON, type WidgetSpec } from "@contobot/ui/widgets/spec";
 import {
   applyWidgetUpdate,
   askWidgetChange,

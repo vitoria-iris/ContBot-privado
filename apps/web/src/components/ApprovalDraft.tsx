@@ -1,4 +1,4 @@
-import { type Approval, useApprovalsDeciding } from "@dougbot/client";
+import { type Approval, useApprovalsDeciding } from "@contobot/client";
 import {
   approvalDrafts,
   type DraftEntry,
@@ -10,9 +10,9 @@ import {
   editableOf,
   isDraftAddress,
   useApprovalDraft,
-} from "@dougbot/client/lib/approval-draft";
-import { approvalLetter, approvalLetterTo, draftContext } from "@dougbot/client/lib/approval-words";
-import { Button, Field, FormStack, Icon, Input, Locked, Select, Textarea } from "@dougbot/ui";
+} from "@contobot/client/lib/approval-draft";
+import { approvalLetter, approvalLetterTo, draftContext } from "@contobot/client/lib/approval-words";
+import { Button, Field, FormStack, Icon, Input, Locked, Select, Textarea } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

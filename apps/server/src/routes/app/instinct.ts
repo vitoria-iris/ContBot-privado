@@ -1,4 +1,4 @@
-import { getInstinctMode, PURCHASE_LIMIT_MAX_CENTS, setInstinctMode } from "@dougbot/engine";
+import { getInstinctMode, PURCHASE_LIMIT_MAX_CENTS, setInstinctMode } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -1,4 +1,4 @@
-import { chargeRelayHouseAi, HOUSE_AI_MODEL, isUuid, relayWalletKey } from "@dougbot/engine";
+import { chargeRelayHouseAi, HOUSE_AI_MODEL, isUuid, relayWalletKey } from "@contobot/engine";
 import {
   contextWindowOf,
   costNanoUsd,
@@ -7,7 +7,7 @@ import {
   PROVIDERS,
   type ProviderInfo,
   usdToNanoUsd,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import type { Context, MiddlewareHandler } from "hono";
 import { relayError, type WalletRelayDeps, type WalletRelayEnv, type WalletRelayHints, walletRelayRouter } from "./kit";
 
@@ -366,7 +366,7 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
         "content-type": "application/json",
         accept: "text/event-stream",
         authorization: `Bearer ${providerKey}`,
-        ...(mercury ? {} : { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" }),
+        ...(mercury ? {} : { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" }),
       },
       body,
     );

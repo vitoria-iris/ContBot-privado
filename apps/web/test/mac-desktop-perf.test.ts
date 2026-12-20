@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 import { QueryClient } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 
 setupDom();
 
-import { type ApiClient, keys, pickSnapshotQueries, prefetchDmRoute } from "@dougbot/client";
-import { Avatar, BotVivo, installLiquidGlass } from "@dougbot/ui";
+import { type ApiClient, keys, pickSnapshotQueries, prefetchDmRoute } from "@contobot/client";
+import { Avatar, BotVivo, installLiquidGlass } from "@contobot/ui";
 import { SETTLE_CAP_MS, SETTLE_QUIET_MS } from "@/lib/desktop";
 import { mermaidRunsApart } from "@/lib/mermaid";
 import { ALIVE_MAX, GLASS_ALIVE, MAC_ALIVE_MAX, MAC_GLASS_ALIVE } from "../../../packages/ui/src/components/bot-budget";
@@ -214,7 +214,7 @@ describe("Mac desktop web performance regressions", () => {
     }
     expect(overlayBody).not.toContain(".ni-wrap");
 
-    const dougCss = readFileSync(path.join(ROOT, "packages/ui/src/styles/doug.css"), "utf8");
+    const dougCss = readFileSync(path.join(ROOT, "packages/ui/src/styles/contobot.css"), "utf8");
     const dbBolhaBlocks = [...dougCss.matchAll(/@keyframes\s+db-bolha\s*\{[\s\S]*?\n\}/g)].map((m) => m[0]);
     expect(dbBolhaBlocks).toHaveLength(1);
     expect(dbBolhaBlocks[0]).not.toContain("background-size");
@@ -227,7 +227,7 @@ describe("Mac desktop web performance regressions", () => {
     expect(sw).toContain('self.addEventListener("push"');
     expect(sw).toContain('self.addEventListener("notificationclick"');
     expect(sw).toContain('self.addEventListener("fetch"');
-    expect(sw).toContain("dougbot-assets-v1");
+    expect(sw).toContain("contobot-assets-v1");
     expect(sw).toContain("IMMUTABLE_ASSET");
   });
 

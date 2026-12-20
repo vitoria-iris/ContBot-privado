@@ -6,11 +6,11 @@
  * is left, its pace and when it renews; an AI that tells no windows says so) and Doug Wallet's credits where the
  * server has the wallet (the Mídia credits on a server from before it); a click opens Configurações › Uso. Nothing shows while nothing is connected.
  */
-import type { Credential, PlanUsage } from "@dougbot/client";
-import { useAiAccounts, useCredentials, useMediaOverview, useWallet } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { providerLabel } from "@dougbot/client/lib/providers";
-import { Icon, type PlanLevel, Popover, planState, planWindows, useHoverCard } from "@dougbot/ui";
+import type { Credential, PlanUsage } from "@contobot/client";
+import { useAiAccounts, useCredentials, useMediaOverview, useWallet } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { providerLabel } from "@contobot/client/lib/providers";
+import { Icon, type PlanLevel, Popover, planState, planWindows, useHoverCard } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";

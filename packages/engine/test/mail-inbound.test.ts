@@ -5,8 +5,8 @@ import {
   fakeMailAuthError,
   MailError,
   type MailSummary,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   completeComposioConnect,
   createRoutine,

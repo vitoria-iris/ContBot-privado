@@ -1,9 +1,9 @@
-import type { ArtifactFileContent, OfficePreview as OfficePreviewData } from "@dougbot/client";
-import { ApiError, isLiveFileKind, useOfficePreview, useOpenAs } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { type OfficePreviewKind, previewKind } from "@dougbot/client/lib/files";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, cx, EmptyState, Icon, type IconName, Skeleton, SkeletonGroup } from "@dougbot/ui";
+import type { ArtifactFileContent, OfficePreview as OfficePreviewData } from "@contobot/client";
+import { ApiError, isLiveFileKind, useOfficePreview, useOpenAs } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { type OfficePreviewKind, previewKind } from "@contobot/client/lib/files";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, cx, EmptyState, Icon, type IconName, Skeleton, SkeletonGroup } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

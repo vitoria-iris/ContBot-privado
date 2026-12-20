@@ -1,8 +1,8 @@
-import { type Agent, keys, useApi, useUpdateAgent } from "@dougbot/client";
-import { editsAgent, managesAgent } from "@dougbot/client/lib/audience";
-import { AGENT_HANDLE, cleanHandle, handleProblemText, takenHandles } from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { type Agent, keys, useApi, useUpdateAgent } from "@contobot/client";
+import { editsAgent, managesAgent } from "@contobot/client/lib/audience";
+import { AGENT_HANDLE, cleanHandle, handleProblemText, takenHandles } from "@contobot/client/lib/new-agent";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   MASCOT_DEFAULT_COLORS,
   MASCOT_NAMES,
@@ -10,8 +10,8 @@ import {
   MASCOT_SHAPES,
   type MascotShape,
   mascotOf,
-} from "@dougbot/tokens/look";
-import { isHexColor, rgbOf } from "@dougbot/ui/agent/engine";
+} from "@contobot/tokens/look";
+import { isHexColor, rgbOf } from "@contobot/ui/agent/engine";
 import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { usePreventRemove } from "expo-router";

@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pointerInView, pointerShare, CURSOR_TAG_BELOW as TAG_BELOW } from "@dougbot/client";
-import { opaque } from "@dougbot/ui/sky/math";
+import { pointerInView, pointerShare, CURSOR_TAG_BELOW as TAG_BELOW } from "@contobot/client";
+import { opaque } from "@contobot/ui/sky/math";
 import { pointerStep, watchView } from "../../src/features/computer/agent-pointer";
 import {
   DOCK_CAPSULE_HEIGHT,

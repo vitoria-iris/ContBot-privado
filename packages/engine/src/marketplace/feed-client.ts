@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, type Database, eq, isNotNull, lt, notInArray, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, eq, isNotNull, lt, notInArray, schema, sql } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { can, requirePermission } from "../organizations";

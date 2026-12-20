@@ -1,12 +1,12 @@
-import type { PortalCard, PortalCardFile, PortalType } from "@dougbot/client";
-import { useSavePortalCard } from "@dougbot/client";
+import type { PortalCard, PortalCardFile, PortalType } from "@contobot/client";
+import { useSavePortalCard } from "@contobot/client";
 import {
   PORTAL_TYPES,
   portalClientName,
   portalDayOf,
   portalErrorText,
   portalWithResponsible,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import {
   Button,
   DatePicker,
@@ -18,7 +18,7 @@ import {
   Locked,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { actorFromKey, NO_ACTOR, useActors } from "@/components/actors";

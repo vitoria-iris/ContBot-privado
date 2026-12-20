@@ -1,6 +1,6 @@
-import { invitationQuery, keys, useApi } from "@dougbot/client";
-import { ANSWER_POLL_MS } from "@dougbot/client/lib/join-requests";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { invitationQuery, keys, useApi } from "@contobot/client";
+import { ANSWER_POLL_MS } from "@contobot/client/lib/join-requests";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef, useState } from "react";

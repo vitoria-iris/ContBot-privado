@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { channelTopic, userTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   calendarRange,
   confirmCalendarProposal,

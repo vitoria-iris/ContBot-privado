@@ -1,12 +1,12 @@
-import type { Level } from "@dougbot/client/lib/access-levels";
-import { ROLE_DEFAULTS, ROLE_IDS, type RoleId } from "@dougbot/client/lib/new-agent";
-import type { AgentFullLook, IconName } from "@dougbot/ui";
+import type { Level } from "@contobot/client/lib/access-levels";
+import { ROLE_DEFAULTS, ROLE_IDS, type RoleId } from "@contobot/client/lib/new-agent";
+import type { AgentFullLook, IconName } from "@contobot/ui";
 
-export * from "@dougbot/client/lib/new-agent";
+export * from "@contobot/client/lib/new-agent";
 
 /**
  * "Criar agente" in steps: each role's icon on the web (what it starts with is shared:
- * `@dougbot/client/lib/new-agent`).
+ * `@contobot/client/lib/new-agent`).
  */
 
 export interface RolePreset {

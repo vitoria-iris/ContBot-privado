@@ -1,6 +1,6 @@
-import type { VaultAccess, VaultScope } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+import type { VaultAccess, VaultScope } from "@contobot/client";
+import { useRoles } from "@contobot/client";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
 import {
   AccessDialog,
   type AccessSubject,
@@ -14,7 +14,7 @@ import {
   type IconName,
   Locked,
   RoleMark,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

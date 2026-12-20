@@ -10,17 +10,17 @@ import {
   useLeaveChannel,
   useMuteChannel,
   useRoster,
-} from "@dougbot/client";
-import { WORK_TICK_MS, workLine, workLineText } from "@dougbot/client/lib/agent-work";
-import { listsAgent, opensDetails } from "@dougbot/client/lib/audience";
-import { agentComputer } from "@dougbot/client/lib/channel-machines";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { isConnected, sheetGroups } from "@dougbot/client/lib/member-groups";
-import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@dougbot/client/lib/permissions";
-import { agentMemberLine, agentStatusShort, agentWhyKey, isAgentOff, liveLine } from "@dougbot/client/lib/presence";
-import { picksForMe, replyAloneKey } from "@dougbot/client/lib/routing";
+} from "@contobot/client";
+import { WORK_TICK_MS, workLine, workLineText } from "@contobot/client/lib/agent-work";
+import { listsAgent, opensDetails } from "@contobot/client/lib/audience";
+import { agentComputer } from "@contobot/client/lib/channel-machines";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { useHeldWhile } from "@contobot/client/lib/hold";
+import { isConnected, sheetGroups } from "@contobot/client/lib/member-groups";
+import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@contobot/client/lib/permissions";
+import { agentMemberLine, agentStatusShort, agentWhyKey, isAgentOff, liveLine } from "@contobot/client/lib/presence";
+import { picksForMe, replyAloneKey } from "@contobot/client/lib/routing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, useState } from "react";

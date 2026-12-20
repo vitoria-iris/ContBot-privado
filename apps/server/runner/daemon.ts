@@ -1,7 +1,7 @@
 import { mkdirSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { GROK_ACCOUNT_HOMES } from "@dougbot/adapters/command-policy";
+import { GROK_ACCOUNT_HOMES } from "@contobot/adapters/command-policy";
 import {
   cgroupCounters,
   diskFigures,
@@ -10,7 +10,7 @@ import {
   machineSize,
   sampleLoad,
   TrafficWindow,
-} from "@dougbot/adapters/host-stats";
+} from "@contobot/adapters/host-stats";
 import {
   type AccountKind,
   type AgentScope,
@@ -33,8 +33,8 @@ import {
   type RunnerPause,
   type RunnerToolchains,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import { redactCommon } from "@dougbot/adapters/redact";
+} from "@contobot/adapters/machine-protocol";
+import { redactCommon } from "@contobot/adapters/redact";
 import {
   type ActivityEntry,
   type ActivitySaid,
@@ -46,7 +46,7 @@ import {
   type ControlJob,
   type ControlReplies,
   type ControlStatus,
-} from "@dougbot/adapters/runner-control";
+} from "@contobot/adapters/runner-control";
 import {
   AccessRequests,
   addFolder,

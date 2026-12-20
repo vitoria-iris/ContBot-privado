@@ -1,5 +1,5 @@
-import { firstWords, ROUTE_LIMITS, speechEnginesFor } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { firstWords, ROUTE_LIMITS, speechEnginesFor } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import { type Agent, getAgent } from "../agents";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { requirePermission } from "../organizations";

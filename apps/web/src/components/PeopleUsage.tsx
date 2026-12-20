@@ -6,7 +6,7 @@ import type {
   PersonLimits,
   PersonUsage,
   UsagePlace,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   keys,
   useApi,
@@ -17,8 +17,8 @@ import {
   useRefuseMoreUsage,
   useRoles,
   useSetPersonLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import {
   capitalize,
   formatDecimal,
@@ -27,8 +27,8 @@ import {
   formatShortDate,
   formatUsd,
   relativeTime,
-} from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import {
   chipCounts,
   filterPeople,
@@ -41,9 +41,9 @@ import {
   USAGE_PERIODS,
   type UsagePeriodKind,
   usagePeriod,
-} from "@dougbot/client/lib/person-usage";
-import { rolePicksInSight, settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { parseAmount } from "@dougbot/client/lib/text";
+} from "@contobot/client/lib/person-usage";
+import { rolePicksInSight, settingsSectionNameKey } from "@contobot/client/lib/personal-view";
+import { parseAmount } from "@contobot/client/lib/text";
 import {
   AvatarStack,
   agentGradient,
@@ -71,7 +71,7 @@ import {
   Toolbar,
   UsageDays,
   UsageSwatch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";

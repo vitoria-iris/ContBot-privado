@@ -66,7 +66,7 @@ describe("the glass's rules in every stylesheet", () => {
   test("a menu keeps the kit's 4 around its rows: no padding of its own outside the kit and the glass", () => {
     const OWNERS = [
       "packages/ui/src/styles/components.css",
-      "packages/ui/src/styles/doug.css",
+      "packages/ui/src/styles/contobot.css",
       "packages/ui/src/styles/vidro.css",
     ];
     const found = sheets.flatMap(({ path, css }) =>
@@ -153,7 +153,7 @@ describe("the glass's rules in every stylesheet", () => {
   });
 
   test("the body's text asks for no tabular figures: Inter's take the hyphen, and 'E-mail' read 'E - mail'", () => {
-    const doug = sheets.find((s) => s.path.endsWith("styles/doug.css"))?.css ?? "";
+    const doug = sheets.find((s) => s.path.endsWith("styles/contobot.css"))?.css ?? "";
     const body = rulesOf(doug).find(({ selector }) => selector === "html:root body");
     expect(body?.body).toMatch(/font-feature-settings\s*:/);
     expect(body?.body).not.toContain("tnum");

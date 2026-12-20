@@ -1,6 +1,6 @@
-import type { DeviceAccount } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import type { DeviceAccount } from "@contobot/client";
+import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 
 /**
  * The workspace menu's "Your workspaces" by server and by account. In the desktop app (ADR 0154): this server's

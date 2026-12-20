@@ -61,7 +61,7 @@ main() {
       ;;
   esac
   PLAN=0 YES=0 DIR='' DIR_FLAG='' OUT=1 COMPUTER='' prev=''
-  GITHUB_LOGIN=${DOUGBOT_GITHUB:-}
+  GITHUB_LOGIN=${CONTOBOT_GITHUB:-${DOUGBOT_GITHUB:-}}
   n=$#
   while [ "$n" -gt 0 ]; do
     arg=$1
@@ -254,7 +254,7 @@ main() {
 
   SETUP=''
   # AGENTES_INSTALL_SETUP: its name before DougBot's, still read.
-  LOCAL_SETUP=${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}
+  LOCAL_SETUP=${CONTOBOT_INSTALL_SETUP:-${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}}
   if [ -n "$LOCAL_SETUP" ]; then
     case $LOCAL_SETUP in /*) ;; *) LOCAL_SETUP=$PWD/$LOCAL_SETUP ;; esac
     [ -f "$LOCAL_SETUP" ] ||
@@ -303,7 +303,7 @@ main() {
 # reads it (LC_ALL, LC_MESSAGES, LANG): English for a locale of another language, Portuguese for a Portuguese one and
 # for one that names none (unset, C, POSIX). The setup chooses the same way (packages/setup/src/lang.ts).
 choose_language() {
-  LANG_ASKED=${LANG_FLAG:-${DOUGBOT_SETUP_LANG:-${DOUGBOT_LANG:-}}}
+  LANG_ASKED=${LANG_FLAG:-${CONTOBOT_SETUP_LANG:-${DOUGBOT_SETUP_LANG:-${CONTOBOT_LANG:-${DOUGBOT_LANG:-}}}}}
   case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
     '' | C | C.* | POSIX | POSIX.* | [Pp][Tt]*) SAY=pt ;;
     *) SAY=en ;;
@@ -869,7 +869,7 @@ as_root() {
   while IFS= read -r line; do
     name=${line#export }
     name=${name#declare -x }
-    case $name in DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
+    case $name in CONTOBOT_SETUP_*=* | CONTOBOT_INSTALL_SETUP=* | DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
   done <<NAMES
 $(export -p)
 NAMES

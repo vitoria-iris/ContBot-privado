@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -14,8 +14,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { type AppLocale, appLocale } from "@dougbot/i18n/locale";
+} from "@contobot/db";
+import { type AppLocale, appLocale } from "@contobot/i18n/locale";
 import { z } from "zod";
 import { randomToken, sha256 } from "./crypto";
 import { decodeCursor, encodeCursor } from "./cursor";

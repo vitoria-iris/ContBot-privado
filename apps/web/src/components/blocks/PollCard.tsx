@@ -1,7 +1,7 @@
-import type { Poll } from "@dougbot/client";
-import { useArtifact, usePoll, useVote } from "@dougbot/client";
-import { pollAnswered, pollIsOpen, pollTally, pollToggle } from "@dougbot/client/lib/blocks";
-import { AvatarStack, Icon, Spinner } from "@dougbot/ui";
+import type { Poll } from "@contobot/client";
+import { useArtifact, usePoll, useVote } from "@contobot/client";
+import { pollAnswered, pollIsOpen, pollTally, pollToggle } from "@contobot/client/lib/blocks";
+import { AvatarStack, Icon, Spinner } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { PersonAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

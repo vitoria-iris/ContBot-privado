@@ -2,7 +2,7 @@
  * Mobile live bot state store (docs/adr/doug-0083-bot-alive.md).
  *
  * Bridges active channel `StreamsState` (`apps/mobile/src/features/chat/live.ts`) to every mounted `AgentFace` on the
- * phone using `@dougbot/client`'s `botStateIn` and `createFinishTracker` (4000 ms `terminou` celebration hop).
+ * phone using `@contobot/client`'s `botStateIn` and `createFinishTracker` (4000 ms `terminou` celebration hop).
  *
  * `useAgentLiveBotState` returns a single primitive string via `useSyncExternalStore`, so a run update for one agent
  * never triggers re-renders on any other agent's face in a 200-row conversation list or chat timeline.
@@ -13,7 +13,7 @@ import {
   createFinishTracker,
   type RunBotState,
   type StreamsState,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { useSyncExternalStore } from "react";
 
 const channelStreams = new Map<string, StreamsState>();

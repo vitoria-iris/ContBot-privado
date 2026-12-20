@@ -17,7 +17,7 @@ import {
   type MachineReplies,
   type RunnerDesktopInfo,
   type RunnerDesktopUseInfo,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   HELPER_ENV,
   HELPER_TEXT_MAX,

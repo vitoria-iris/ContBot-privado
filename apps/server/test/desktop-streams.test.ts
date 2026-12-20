@@ -7,9 +7,9 @@ import {
   type RunnerAccess,
   type RunnerInfo,
   STREAM_CLOSE,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { BROWSER_SCOPE, DESKTOP_SCOPE, grantScopes } from "@dougbot/engine";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { BROWSER_SCOPE, DESKTOP_SCOPE, grantScopes } from "@contobot/engine";
 import { connectUrl } from "../runner/config";
 import { RunnerConnection } from "../runner/connection";
 import type { DesktopSessions } from "../runner/desktop-session";

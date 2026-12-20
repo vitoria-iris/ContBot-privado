@@ -7,7 +7,7 @@ import type {
   SkillSkipped,
   SkillSourceUpdate,
   SkillVia,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   keys,
   useAgents,
@@ -22,11 +22,11 @@ import {
   useSkills,
   useSkillUsage,
   useSyncMarketplaceSkill,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@dougbot/client/lib/files";
-import { formatPercent, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@contobot/client/lib/files";
+import { formatPercent, relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import {
   changedByText,
   changesSinceLink,
@@ -53,9 +53,9 @@ import {
   skillUpdateWords,
   skillViaText,
   skippedSkillText,
-} from "@dougbot/client/lib/skills";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { diffLines } from "@dougbot/ui/diff";
+} from "@contobot/client/lib/skills";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { diffLines } from "@contobot/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";

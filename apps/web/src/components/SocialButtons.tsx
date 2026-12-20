@@ -1,5 +1,5 @@
-import { type SignInProvider, useAuthConfig } from "@dougbot/client/boot";
-import { Button, Chip } from "@dougbot/ui/boot";
+import { type SignInProvider, useAuthConfig } from "@contobot/client/boot";
+import { Button, Chip } from "@contobot/ui/boot";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";

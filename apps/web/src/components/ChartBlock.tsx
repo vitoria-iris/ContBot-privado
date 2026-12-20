@@ -1,4 +1,4 @@
-import { type ChartSpec, chartShares, chartTable, formatChartValue, parseChart } from "@dougbot/client/lib/chart";
+import { type ChartSpec, chartShares, chartTable, formatChartValue, parseChart } from "@contobot/client/lib/chart";
 import {
   Button,
   Dialog,
@@ -9,8 +9,8 @@ import {
   paintLineArea,
   useElementWidth,
   widgetTones,
-} from "@dougbot/ui";
-import type { AgentColor } from "@dougbot/ui/boot";
+} from "@contobot/ui";
+import type { AgentColor } from "@contobot/ui/boot";
 import {
   barCells,
   CHART_CELL,
@@ -20,8 +20,8 @@ import {
   linePoints,
   ringCells,
   smoothPath,
-} from "@dougbot/ui/sky/chart";
-import { chartBlockToWidgetSpec } from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui/sky/chart";
+import { chartBlockToWidgetSpec } from "@contobot/ui/widgets/spec";
 import {
   type CSSProperties,
   createContext,

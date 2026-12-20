@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { Button, Icon, Popover } from "@dougbot/ui";
+import type { Message } from "@contobot/client";
+import { Button, Icon, Popover } from "@contobot/ui";
 import { useCallback, useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";

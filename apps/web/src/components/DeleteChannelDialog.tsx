@@ -1,8 +1,8 @@
-import type { Channel } from "@dougbot/client";
-import { useDeleteChannel } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { matchesName } from "@dougbot/client/lib/text";
-import { AffixInput, Button, Dialog, DialogBody, DialogFooter, Field, Icon, Locked } from "@dougbot/ui";
+import type { Channel } from "@contobot/client";
+import { useDeleteChannel } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { matchesName } from "@contobot/client/lib/text";
+import { AffixInput, Button, Dialog, DialogBody, DialogFooter, Field, Icon, Locked } from "@contobot/ui";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

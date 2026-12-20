@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
+import { createFakeApprovalPortal, type PortalItem } from "@contobot/adapters";
 import { cancelPortalTask, portalTaskOf, syncPortalTasks } from "../src";
 import { listFor, weekOfName } from "../src/portal-card-keep";
 import { type Fixture, setup } from "./fixtures";

@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/client",
+  "name": "@contobot/client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -23,11 +23,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dougbot/i18n": "workspace:*",
-    "@dougbot/live": "workspace:*",
-    "@dougbot/providers": "workspace:*",
-    "@dougbot/tokens": "workspace:*",
-    "@dougbot/ui": "workspace:*",
+    "@contobot/i18n": "workspace:*",
+    "@contobot/live": "workspace:*",
+    "@contobot/providers": "workspace:*",
+    "@contobot/tokens": "workspace:*",
+    "@contobot/ui": "workspace:*",
     "lib0": "0.2.120",
     "y-protocols": "1.0.7",
     "yaml": "^2.9.1",

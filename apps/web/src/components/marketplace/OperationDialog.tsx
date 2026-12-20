@@ -1,6 +1,6 @@
-import type { MarketplaceOperationView } from "@dougbot/client";
-import { useCatalog, useInstallMarketplaceOperation } from "@dougbot/client";
-import { handleExample } from "@dougbot/client/lib/marketplace-view";
+import type { MarketplaceOperationView } from "@contobot/client";
+import { useCatalog, useInstallMarketplaceOperation } from "@contobot/client";
+import { handleExample } from "@contobot/client/lib/marketplace-view";
 import {
   Alert,
   Button,
@@ -14,7 +14,7 @@ import {
   GroupHeading,
   Input,
   List,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

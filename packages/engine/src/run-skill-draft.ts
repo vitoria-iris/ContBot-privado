@@ -4,7 +4,7 @@
  * licensed under the Apache License, Version 2.0.
  */
 
-import { PERMISSION_TOOL } from "@dougbot/adapters";
+import { PERMISSION_TOOL } from "@contobot/adapters";
 import { ValidationError } from "./errors";
 import { promptAnswer, promptPoll, redactCredentials, scrubSignIns } from "./tool-detail";
 

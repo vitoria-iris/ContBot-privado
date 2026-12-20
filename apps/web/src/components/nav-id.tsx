@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui/boot";
+import { Button } from "@contobot/ui/boot";
 import { createContext, type TouchEvent, useCallback, useContext, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { en, ptBR } from "@dougbot/i18n";
-import { nextOccurrences } from "@dougbot/ui/recurrence";
+import { en, ptBR } from "@contobot/i18n";
+import { nextOccurrences } from "@contobot/ui/recurrence";
 import type { TFunction } from "i18next";
 import type { ConnectorDef } from "../src/api/types";
 import type { ConnectedItem } from "../src/lib/connected";

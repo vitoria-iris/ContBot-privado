@@ -1,5 +1,5 @@
-import type { BrowserHandoff, BrowserStep, ScreenKind } from "@dougbot/client";
-import { HELD_STALE_MS, isHeldTakeover, useAgentBrowserHandoff } from "@dougbot/client";
+import type { BrowserHandoff, BrowserStep, ScreenKind } from "@contobot/client";
+import { HELD_STALE_MS, isHeldTakeover, useAgentBrowserHandoff } from "@contobot/client";
 import type { TFunction } from "i18next";
 import { useOrg } from "@/components/org-context";
 import { useStreams } from "@/realtime/context";

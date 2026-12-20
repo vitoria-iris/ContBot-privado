@@ -1,5 +1,5 @@
-import { useBoot, usePrefetchRecent, useSendWaiting } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useBoot, usePrefetchRecent, useSendWaiting } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { type ErrorBoundaryProps, Stack } from "expo-router";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";

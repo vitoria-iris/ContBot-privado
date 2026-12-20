@@ -8,10 +8,10 @@ import {
   runsInChannel,
   useApi,
   workingSinceOf,
-} from "@dougbot/client";
-import { artifactRefs } from "@dougbot/client/lib/artifacts";
-import { formatDuration, stepPhrase, toolItemsLive, toolPhrase, waitStep } from "@dougbot/client/lib/work";
-import { Icon } from "@dougbot/ui";
+} from "@contobot/client";
+import { artifactRefs } from "@contobot/client/lib/artifacts";
+import { formatDuration, stepPhrase, toolItemsLive, toolPhrase, waitStep } from "@contobot/client/lib/work";
+import { Icon } from "@contobot/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

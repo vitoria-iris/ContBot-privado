@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { contrastRatio } from "@dougbot/ui/sky/math";
+import { contrastRatio } from "@contobot/ui/sky/math";
 
 const ROOT = join(import.meta.dir, "../../..");
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
@@ -37,7 +37,7 @@ describe("the phone's browser", () => {
       /\.ac-tabbar__indicator \{[^}]*background: var\(--cb-primaria-suave\);[^}]*var\(--cb-primaria\)/,
     );
     expect(vidro).toMatch(/\.ac-tabbar__item\[aria-current="page"\] \{[^}]*color: var\(--cb-primaria-forte\);/);
-    const tokens = read("packages/ui/src/styles/dougbot-tokens.css");
+    const tokens = read("packages/ui/src/styles/contobot-tokens.css");
     for (const theme of ["light", "dark"]) {
       const block = tokens.split(`[data-theme="${theme}"] {`)[1]?.split("}")[0] ?? "";
       const primary = (tone: string) => block.split(`--cb-primaria-${tone}: `)[1]?.split(";")[0] ?? "";

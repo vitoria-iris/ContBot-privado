@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AgentSetupStep, AudienceMode } from "@dougbot/client";
+import type { Agent, AgentAudience, AgentSetupStep, AudienceMode } from "@contobot/client";
 import {
   keys,
   useAgentAccess,
@@ -15,7 +15,7 @@ import {
   useRoles,
   useUpdateAgent,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   type AccessResource,
   asksAt,
@@ -24,8 +24,8 @@ import {
   leavesGmailOut,
   levelOf,
   resourcesOf,
-} from "@dougbot/client/lib/access-levels";
-import { channelsAfter, sameAudience } from "@dougbot/client/lib/agent-edit";
+} from "@contobot/client/lib/access-levels";
+import { channelsAfter, sameAudience } from "@contobot/client/lib/agent-edit";
 import {
   audienceModeKey,
   audienceModeTextKey,
@@ -33,19 +33,19 @@ import {
   audiencePatch,
   editsAgent,
   managesAgent,
-} from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime, NAMES_SHOWN, namesText, roleInSentence } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { planOf } from "@dougbot/client/lib/plans";
-import { AUTO, modelChoices } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { connectorName } from "@dougbot/client/lib/scopes";
+} from "@contobot/client/lib/audience";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatTime, NAMES_SHOWN, namesText, roleInSentence } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { addsAgentsTo, can } from "@contobot/client/lib/permissions";
+import { rolePicksInSight } from "@contobot/client/lib/personal-view";
+import { planOf } from "@contobot/client/lib/plans";
+import { AUTO, modelChoices } from "@contobot/client/lib/providers";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { connectorName } from "@contobot/client/lib/scopes";
 import {
   askedLine,
   nextStep,
@@ -55,8 +55,8 @@ import {
   setupRow,
   setupSteps,
   suggestedChannels,
-} from "@dougbot/client/lib/setup-checklist";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/setup-checklist";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   AffixInput,
   Avatar,
@@ -76,7 +76,7 @@ import {
   Textarea,
   Token,
   TokenList,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";

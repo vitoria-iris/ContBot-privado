@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -11,7 +11,7 @@ import type {
   WhatsAppChatDetails,
   WhatsAppMessage,
   WhatsAppQuickReply,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fillQuickReply, parsePixAmount, quickReplyFor } from "@/components/whatsapp/composer-rules";
 import { ADA_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";

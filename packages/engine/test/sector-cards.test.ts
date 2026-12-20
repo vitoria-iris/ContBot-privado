@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   agendaDay,
   createBlockToolSource,

@@ -1,6 +1,6 @@
-import { useImportVaultKeys, useVault, type VaultAccess, type VaultScope } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { plainInline } from "@dougbot/client/lib/markdown";
+import { useImportVaultKeys, useVault, type VaultAccess, type VaultScope } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { plainInline } from "@contobot/client/lib/markdown";
 import {
   ENV_MAX_BYTES,
   ENV_MAX_KEYS,
@@ -10,7 +10,7 @@ import {
   envReview,
   parseEnvFile,
   savedKeyNames,
-} from "@dougbot/client/lib/vault";
+} from "@contobot/client/lib/vault";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useState } from "react";

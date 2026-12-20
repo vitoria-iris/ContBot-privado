@@ -1,4 +1,4 @@
-import { useApi } from "@dougbot/client";
+import { useApi } from "@contobot/client";
 import type { ImageSource } from "expo-image";
 import { useMemo } from "react";
 import { appHeaders, lastCookie } from "@/lib/auth";

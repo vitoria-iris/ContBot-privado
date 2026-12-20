@@ -1,10 +1,11 @@
 {
-  "name": "@dougbot/setup",
+  "name": "@contobot/setup",
   "version": "0.1.1",
   "description": "Sets up a self-hosted DougBot with Docker: on this machine only, on your Tailscale network with private HTTPS, or on a public domain.",
   "license": "MIT",
   "type": "module",
   "bin": {
+    "contobot-setup": "dist/index.js",
     "agentes-setup": "dist/index.js"
   },
   "files": [

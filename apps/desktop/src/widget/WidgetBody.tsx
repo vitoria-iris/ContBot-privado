@@ -5,7 +5,7 @@ import type {
   HomeWidgetLayoutNode,
   HomeWidgetSpec,
   StateFieldDef,
-} from "@dougbot/ui/home-widgets";
+} from "@contobot/ui/home-widgets";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
   WidgetActionResponse,

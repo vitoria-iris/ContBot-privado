@@ -1,9 +1,9 @@
-import { type MessagePin, usePinMessage, usePins } from "@dougbot/client";
-import { clockAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { pinPreview, pinsIn } from "@dougbot/client/lib/pins";
-import { appAuthor } from "@dougbot/client/lib/via";
-import { AppMark, Button, CountChip, Icon, Popover } from "@dougbot/ui";
+import { type MessagePin, usePinMessage, usePins } from "@contobot/client";
+import { clockAt } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { pinPreview, pinsIn } from "@contobot/client/lib/pins";
+import { appAuthor } from "@contobot/client/lib/via";
+import { AppMark, Button, CountChip, Icon, Popover } from "@contobot/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

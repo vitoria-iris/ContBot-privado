@@ -1,9 +1,9 @@
-import { type Agent, type Me, type OrgSummary, useAccountMachines, useComputerSetup } from "@dougbot/client";
-import { canChooseAgentComputer } from "@dougbot/client/lib/computer";
-import { type AiChoice, planLabel, planMark } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Button, Icon, ProviderLogo } from "@dougbot/ui";
+import { type Agent, type Me, type OrgSummary, useAccountMachines, useComputerSetup } from "@contobot/client";
+import { canChooseAgentComputer } from "@contobot/client/lib/computer";
+import { type AiChoice, planLabel, planMark } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { Button, Icon, ProviderLogo } from "@contobot/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePlanGates } from "@/components/ai/ConnectAiSteps";

@@ -5,8 +5,8 @@ import type {
   LineWidgetSpec,
   ListWidgetSpec,
   TextWidgetSpec,
-} from "@dougbot/client";
-import { widgetCardStatus } from "@dougbot/client";
+} from "@contobot/client";
+import { widgetCardStatus } from "@contobot/client";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";

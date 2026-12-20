@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -9,7 +9,7 @@ import {
   useCreateLiveFile,
   useLivePresence,
   useSaveLiveVersion,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   closeAllLiveRooms,
   liveRoomsOpen,
@@ -17,8 +17,8 @@ import {
   useLivePeers,
   useLiveRoom,
   useLiveSelector,
-} from "@dougbot/client/live";
-import { readShapes } from "@dougbot/live";
+} from "@contobot/client/live";
+import { readShapes } from "@contobot/live";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type * as Y from "yjs";

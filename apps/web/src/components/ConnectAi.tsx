@@ -1,7 +1,7 @@
-import { stepPermissions } from "@dougbot/client/lib/home";
-import { mayConnectAi } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { stepPermissions } from "@contobot/client/lib/home";
+import { mayConnectAi } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 

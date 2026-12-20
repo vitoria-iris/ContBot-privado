@@ -380,7 +380,7 @@ describe("Switch and Vidro visual rules", () => {
     const read = (path: string) => Bun.file(new URL(path, import.meta.url).pathname).text();
     const [components, doug, vidro] = await Promise.all([
       read("../src/styles/components.css"),
-      read("../src/styles/doug.css"),
+      read("../src/styles/contobot.css"),
       read("../src/styles/vidro.css"),
     ]);
     expect(components).toMatch(

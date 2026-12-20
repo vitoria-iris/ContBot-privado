@@ -6,8 +6,8 @@
  */
 
 import { createHash } from "node:crypto";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
-import { modelInfo } from "@dougbot/providers";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
+import { modelInfo } from "@contobot/providers";
 import { auditRowsShown } from "../agent-audit";
 import { ACCESS_COLUMNS, listsAgentTo } from "../audience";
 import { NotFoundError } from "../errors";
