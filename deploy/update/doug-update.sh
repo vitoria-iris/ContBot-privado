@@ -13,8 +13,15 @@
 #
 #   sudo sh deploy/update/doug-update.sh install   # in the checkout, with .env: build, start, and the timer
 #   sudo sh deploy/update/doug-update.sh now       # update right away, whatever the app says
+#   sudo sh deploy/update/doug-update.sh repair    # rebuild a database that fails its check, from a backup file
 #   sh deploy/update/doug-update.sh run            # one pass (what the timer runs)
 #   sudo sh deploy/update/doug-update.sh uninstall
+#
+# Before it builds anything an update reads every critical table (`integrity_sql`, the same read the server makes as it
+# boots); a database that fails is never updated over: the update is held and the app offers "Reparar banco"
+# (docs/adr/doug-0216-database-integrity-and-repair.md). The repair backs the database up to a file, rebuilds it from
+# that file into a new database, checks the copy, and only then swaps the names; the old database stays beside it,
+# renamed. Nothing is dropped.
 #
 # It writes nothing but its own folder in the files volume, `backups/`, `update.log` and two dot files here; the
 # checkout's own files and branch are never changed (each build is made from a `git archive` of the commit).
@@ -65,8 +72,10 @@ put() { # put <file> <json>: written whole through stdin, then moved in place, s
   printf '%s' "$2" | in_app "mkdir -p '$F' && cat > '$F/$1.tmp' && mv '$F/$1.tmp' '$F/$1'" >/dev/null 2>&1
 }
 
-status() { # status <state> [from] [to]
-  put status "{\"state\":\"$1\",\"at\":\"$(now_iso)\",\"from\":\"${2:-}\",\"to\":\"${3:-}\"}"
+status() { # status <state> [from] [to] [reason]
+  reason=
+  [ -z "${4:-}" ] || reason=",\"reason\":\"$4\""
+  put status "{\"state\":\"$1\",\"at\":\"$(now_iso)\",\"from\":\"${2:-}\",\"to\":\"${3:-}\"$reason}"
 }
 
 container() { compose ps -q "$SERVICE" 2>/dev/null | head -n1; }
@@ -80,6 +89,34 @@ in_db() { compose exec -T postgres sh -c "$1"; }
 applied() {
   in_db 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAqc "select count(*) from drizzle.__drizzle_migrations"' 2>/dev/null </dev/null |
     tr -d '[:space:]'
+}
+
+# What the server reads of its database as it boots (packages/db/src/integrity.ts, which a test holds equal to this):
+# the migration history and every critical table, a row at most each, no customer data returned.
+integrity_sql() {
+  cat <<'SQL'
+DO $integrity$
+BEGIN
+  PERFORM hash, created_at FROM drizzle.__drizzle_migrations LIMIT 1;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Empty migration history'; END IF;
+  PERFORM id, email FROM public.users LIMIT 1;
+  PERFORM id, name FROM public.organizations LIMIT 1;
+  PERFORM id, org_id FROM public.agents LIMIT 1;
+  PERFORM id, org_id FROM public.channels LIMIT 1;
+  PERFORM id, channel_id, created_at FROM public.messages LIMIT 1;
+  PERFORM id, status FROM public.outbox LIMIT 1;
+END
+$integrity$;
+SQL
+}
+
+# Whether the app's database (or <name>, a database of the same server) answers and passes the read above. A database
+# outside this compose file is read where it runs: nothing to check here.
+integrity_ok() {
+  services=$(compose config --services 2>/dev/null)
+  if [ -n "$services" ] && ! printf '%s\n' "$services" | grep -qx postgres; then return 0; fi
+  # shellcheck disable=SC2016 # expanded in the postgres container
+  integrity_sql | in_db 'psql -U "$POSTGRES_USER" -d "'"${1:-\$POSTGRES_DB}"'" -v ON_ERROR_STOP=1 -q -o /dev/null -f -' >>"$LOG" 2>&1
 }
 
 # The whole database as the running version left it. Only a whole dump is kept, readable by its owner alone: it holds
@@ -178,6 +215,13 @@ update() {
   if [ "$TO" = "$FROM" ]; then
     say "already at $TO"; status done "$FROM" "$TO"; look; return 0
   fi
+  # A database that fails its check is never updated over: the update is held until it is repaired.
+  if ! integrity_ok; then
+    say "the database failed its integrity check: update held, nothing changed. The app offers Reparar banco; by hand: sudo sh $DIR/deploy/update/doug-update.sh repair"
+    status held "$FROM" "$TO" database
+    return 1
+  fi
+  say "database integrity check passed"
   status updating "$FROM" "$TO"
 
   docker tag "$OLD_ID" contbot-previous:latest
@@ -238,11 +282,86 @@ update() {
   return 1
 }
 
+# Reparar banco: a database that fails its check, rebuilt from a backup file of itself.
+#  1. the backup, a whole dump in a file of its own (repair-*.dump, never one the rotation prunes), read back with
+#     `pg_restore --list` so a dump nothing can restore stops here;
+#  2. the app stopped, the dump restored into a new database, which has to pass the same check as any start;
+#  3. only then the names swap in one transaction. The old database stays, renamed (_before_repair_<stamp>), and a
+#     failure at any step leaves it where it was. A repair can't make up rows the damage took: a copy that is still
+#     missing a table fails step 2 and nothing is replaced.
+repair() {
+  C=$(container)
+  [ -n "$C" ] || { say "no $SERVICE container: run this script's install first"; return 1; }
+  FROM=$(commit_of "$(docker inspect --format '{{.Image}}' "$C" 2>/dev/null)")
+  say "database repair asked"
+  services=$(compose config --services 2>/dev/null)
+  if [ -n "$services" ] && ! printf '%s\n' "$services" | grep -qx postgres; then
+    say "no postgres service here: repair the database where it runs"; status failed "$FROM" "" database; return 1
+  fi
+  status repairing "$FROM" "" database
+  mkdir -p "$DIR/backups"
+  stamp=$(date -u +%Y%m%d%H%M%S)
+  REPAIR_DUMP="$DIR/backups/repair-$stamp.dump"
+  if ! (umask 077 && in_db 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$REPAIR_DUMP.part" 2>>"$LOG" </dev/null) ||
+    [ ! -s "$REPAIR_DUMP.part" ] || ! in_db 'pg_restore --list >/dev/null' <"$REPAIR_DUMP.part" >>"$LOG" 2>&1; then
+    # Kept for whoever looks: a partial dump is no backup, but nothing about it is deleted.
+    say "the repair's backup couldn't be made or read back: nothing changed ($REPAIR_DUMP.part)"
+    status failed "$FROM" "" database; return 1
+  fi
+  mv "$REPAIR_DUMP.part" "$REPAIR_DUMP"
+  say "repair backup: $REPAIR_DUMP"
+
+  compose stop "$SERVICE" >>"$LOG" 2>&1
+  new=$(in_db 'printf %s "${POSTGRES_DB}_repairing_'"$stamp"'"')
+  # shellcheck disable=SC2016 # expanded in the postgres container, where the dump comes in on stdin
+  if ! in_db 'set -e; u=$POSTGRES_USER; createdb -U "$u" "'"$new"'"; pg_restore -U "$u" -d "'"$new"'" --exit-on-error' <"$REPAIR_DUMP" >>"$LOG" 2>&1 ||
+    ! integrity_ok "$new"; then
+    say "the rebuilt copy ($new) didn't restore or didn't pass the integrity check: the original database is as it was, the copy and $REPAIR_DUMP stay for a look"
+    compose up -d "$SERVICE" >>"$LOG" 2>&1
+    status failed "$FROM" "" database; return 1
+  fi
+  aside=$(in_db 'set -e; db=$POSTGRES_DB; aside=${db}_before_repair_'"$stamp"'
+    psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -q -o /dev/null \
+      -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '\''$db'\'' and pid <> pg_backend_pid()" \
+      -c "alter database \"$db\" rename to \"$aside\"; alter database \"'"$new"'\" rename to \"$db\""
+    printf %s "$aside"' 2>>"$LOG") || {
+    say "swapping the databases failed: the original is as it was ($REPAIR_DUMP and $new stay)"
+    compose up -d "$SERVICE" >>"$LOG" 2>&1
+    status failed "$FROM" "" database; return 1
+  }
+  say "repaired from $REPAIR_DUMP; the database before the repair stays as $aside (dropdb it once nothing in it is missed)"
+
+  compose up -d "$SERVICE" >>"$LOG" 2>&1
+  waited=0
+  while [ "$waited" -lt "$HEALTH_WAIT" ]; do
+    [ "$(health "$(container)")" = "healthy" ] && break
+    sleep 5; waited=$((waited + 5))
+  done
+  if [ "$(health "$(container)")" = "healthy" ]; then
+    F=$(folder) && status done "$FROM" "" database
+    return 0
+  fi
+  # Not healthy on the rebuilt database: the names swap back, the rebuilt one stays beside it.
+  say "the app didn't come up healthy on the rebuilt database in ${HEALTH_WAIT}s: putting $aside back"
+  compose stop "$SERVICE" >>"$LOG" 2>&1
+  # shellcheck disable=SC2016 # expanded in the postgres container
+  in_db 'set -e; db=$POSTGRES_DB
+    psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 -q -o /dev/null \
+      -c "select pg_terminate_backend(pid) from pg_stat_activity where datname = '\''$db'\'' and pid <> pg_backend_pid()" \
+      -c "alter database \"$db\" rename to \"${db}_repaired_'"$stamp"'\"; alter database \"'"$aside"'\" rename to \"$db\""' >>"$LOG" 2>&1
+  compose up -d "$SERVICE" >>"$LOG" 2>&1
+  sleep 20
+  F=$(folder) && status failed "$FROM" "" database
+  return 1
+}
+
 run() {
   F=$(folder) || exit 0 # the server isn't up: nothing to answer yet
   put agent "{\"at\":\"$(now_iso)\",\"source\":\"git\",\"branch\":\"$BRANCH\"}"
   request=$(in_app "cat '$F/request' 2>/dev/null; rm -f '$F/request'" 2>/dev/null)
-  if [ -n "$request" ]; then update; elif look_due; then look; fi
+  repairs=$(in_app "cat '$F/repair' 2>/dev/null; rm -f '$F/repair'" 2>/dev/null)
+  # Reparar banco first: an update waits behind a database that needs it.
+  if [ -n "$repairs" ]; then repair; elif [ -n "$request" ]; then update; elif look_due; then look; fi
   return 0
 }
 
@@ -294,11 +413,12 @@ SERVICE=$(app_service)
 case "${1:-run}" in
   run) lock; run ;;
   now) lock; F=$(folder) || { echo "The server isn't running." >&2; exit 1; }; update ;;
+  repair) lock; F=$(folder) || F=; repair ;;
   install) install_units ;;
   uninstall)
     systemctl disable --now $UNIT.timer 2>/dev/null
     rm -f /etc/systemd/system/$UNIT.service /etc/systemd/system/$UNIT.timer
     systemctl daemon-reload
     echo "Updater off." ;;
-  *) echo "usage: $0 [run|now|install|uninstall]" >&2; exit 2 ;;
+  *) echo "usage: $0 [run|now|repair|install|uninstall]" >&2; exit 2 ;;
 esac

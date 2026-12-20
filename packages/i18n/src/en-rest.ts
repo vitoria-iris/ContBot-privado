@@ -4108,6 +4108,13 @@ export const enRest = {
     done: "DougBot is up to date.",
     failed: "The update didn't come up, and the server went back to the previous version.",
     setup: "To update from here, run this once in DougBot's folder on the server:",
+    held: "The update is on hold: the database didn't pass the integrity check. Nothing was changed.",
+    repair: "Repair database",
+    repairWhat:
+      "It saves a backup to a file, rebuilds the database from that backup and restarts. The current database stays beside it, renamed, and nothing is deleted.",
+    repairing: "Repairing the database. DougBot is back in a few minutes.",
+    repairFailed:
+      "The repair didn't finish and the database is as it was. The backup and the log (update.log) stay in DougBot's folder on the server.",
   },
   agentGroups: {
     group: "Department",

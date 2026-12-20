@@ -2513,6 +2513,27 @@
   "cover.failing": {
     "value": "DougBot isn't starting on this {{device}}"
   },
+  "cover.reasons.timed_out": {
+    "value": "It didn't answer in 3 minutes."
+  },
+  "cover.reasons.port_taken": {
+    "value": "Its port is taken by another program."
+  },
+  "cover.reasons.locked": {
+    "value": "Another DougBot server is using its folder."
+  },
+  "cover.reasons.database": {
+    "value": "Its database didn't pass the integrity check. Nothing was changed."
+  },
+  "cover.reasons.repair_failed": {
+    "value": "The database repair didn't finish. The database is as it was."
+  },
+  "cover.logsAt": {
+    "value": "Logs: {{path}}"
+  },
+  "cover.repair": {
+    "value": "Repair database"
+  },
   "cover.otherBuild": {
     "value": "Another app's database is in DougBot's folder on this {{device}}"
   },

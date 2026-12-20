@@ -124,3 +124,24 @@ test("the daily update: on at 10:00 by default, read by everyone, changed only b
   expect(changed.status).toBe(200);
   expect(await read(other)).toMatchObject({ on: true, at: "07:30", canEdit: false });
 });
+
+test("Reparar banco: only the owner, only while the updater holds an update for the database", async () => {
+  const { owner, other } = await server();
+  const now = new Date().toISOString();
+  await mkdir(join(dir, UPDATE_FOLDER), { recursive: true });
+  await writeFile(join(dir, UPDATE_FOLDER, "agent"), JSON.stringify({ at: now, source: "git", branch: "main" }));
+  const repair = (as: typeof owner) => as("/api/app/server-update/repair", { method: "POST", json: {} });
+
+  expect((await repair(other)).status).toBe(404);
+  // A healthy database: nothing is asked of the updater.
+  expect(await (await repair(owner)).json()).toMatchObject({ state: "idle", reason: null });
+  expect(await Bun.file(join(dir, UPDATE_FOLDER, "repair")).exists()).toBe(false);
+
+  await writeFile(
+    join(dir, UPDATE_FOLDER, "status"),
+    JSON.stringify({ state: "held", reason: "database", at: new Date(Date.now() - 1000).toISOString() }),
+  );
+  expect(await (await owner("/api/app/server-update")).json()).toMatchObject({ state: "held", reason: "database" });
+  expect(await (await repair(owner)).json()).toMatchObject({ state: "repairing", reason: "database" });
+  expect(await Bun.file(join(dir, UPDATE_FOLDER, "repair")).exists()).toBe(true);
+});

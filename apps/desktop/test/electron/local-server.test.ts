@@ -488,6 +488,94 @@ describe("a database another build migrated", () => {
   });
 });
 
+describe("a database that fails its integrity check", () => {
+  test("the supervisor stops at once, never back to a previous copy, and says the exit's reason", () => {
+    expect(ls.nextAfter(false, 7, false, 1, null)).toEqual({ kind: "database", repairFailed: false });
+    expect(ls.nextAfter(false, 7, false, 1, "0.6.0")).toEqual({ kind: "database", repairFailed: false });
+    expect(ls.nextAfter(false, 7, false, ls.MAX_FAILED_STARTS, "0.6.0")).toEqual({
+      kind: "database",
+      repairFailed: false,
+    });
+    expect(ls.nextAfter(false, 8, false, 1, null)).toEqual({ kind: "database", repairFailed: true });
+    // Stopped on purpose, or after it answered: as any other exit.
+    expect(ls.nextAfter(true, 7, false, 1, null)).toEqual({ kind: "nothing" });
+    expect(ls.nextAfter(false, 7, true, 0, null)).toEqual({ kind: "restart", delayMs: 1000 });
+    const next = (code: number) => ls.nextAfter(false, code, false, 1, null);
+    expect(ls.exitReason(false, false, 7, next(7))).toBe("database");
+    expect(ls.exitReason(false, false, 8, next(8))).toBe("repair_failed");
+  });
+
+  test("the cover's reason is one of a fixed list, never the server's own words", () => {
+    const at = "2026-12-20T10:00:00.000Z";
+    for (const reason of ["timed_out", "port_taken", "locked", "database", "repair_failed"] as const) {
+      expect(ls.failureReason({ code: 1, signal: null, reason, at })).toBe(reason);
+    }
+    expect(ls.failureReason({ code: 1, signal: null, reason: "Error: /home/ana/secret.sql", at })).toBeNull();
+    expect(ls.failureReason({ code: 1, signal: null, reason: "restarted", at })).toBeNull();
+    expect(ls.failureReason(null)).toBeNull();
+  });
+
+  /** The app's own server here, whose server program records its arguments and exits 7 (or 8 when asked to repair). */
+  async function brokenHere(): Promise<{ dir: f.Folder; calls: string }> {
+    const resources = join(root, "resources");
+    for (const part of ["server", "web", "bin"]) mkdirSync(join(resources, part), { recursive: true });
+    writeFileSync(join(resources, "server", "native.js"), "");
+    writeFileSync(join(resources, "web", "index.html"), "");
+    const calls = join(root, "calls.txt");
+    writeFileSync(
+      join(resources, "bin", "agentes-runner"),
+      `#!/bin/sh\necho "$*" >> "${calls}"\ncase "$*" in *"db repair"*) exit 8 ;; esac\nexit 7\n`,
+      { mode: 0o755 },
+    );
+    configurePaths({ home: root, platform: "linux", env: { XDG_CONFIG_HOME: join(root, "config") }, resources });
+    const dir = folder();
+    await f.prepare(dir, true, async () => 4392);
+    mkdirSync(dir.db());
+    writeFileSync(join(dir.db(), "PG_VERSION"), "17");
+    ls.startFromWindow();
+    const deadline = Date.now() + 10_000;
+    while (ls.status(false).database === null && Date.now() < deadline) await Bun.sleep(50);
+    return { dir, calls };
+  }
+
+  test("one start, one report: failing with its reason and where the logs are, and the database untouched", async () => {
+    if (process.platform === "win32") return;
+    const { dir, calls } = await brokenHere();
+    const status = ls.status(false);
+    expect([status.database, status.phase, status.reason]).toEqual(["broken", "failing", "database"]);
+    expect(status.logs).toBe(dir.log());
+    // One start, not three, and a failure says so once.
+    expect(readFileSync(calls, "utf8").trim().split("\n")).toHaveLength(1);
+    expect(ls.notes().filter((l) => l === "agentes-server exited with 7")).toHaveLength(1);
+    expect(readFileSync(join(dir.db(), "PG_VERSION"), "utf8")).toBe("17");
+  });
+
+  test("Reparar banco runs the server's own repair; a repair that fails leaves the database as it was and says so", async () => {
+    if (process.platform === "win32") return;
+    const { dir, calls } = await brokenHere();
+    ls.repairFromWindow();
+    const deadline = Date.now() + 10_000;
+    while (ls.status(false).database !== "repair_failed" && Date.now() < deadline) await Bun.sleep(50);
+    const status = ls.status(false);
+    expect([status.database, status.phase, status.reason]).toEqual(["repair_failed", "failing", "repair_failed"]);
+    const lines = readFileSync(calls, "utf8").trim().split("\n");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain("db repair");
+    expect(lines[1]).toContain(`--data ${dir.path}`);
+    expect(readFileSync(join(dir.db(), "PG_VERSION"), "utf8")).toBe("17");
+    // Try again is the plain start: it fails on the database the same way, with nothing lost.
+    ls.startFromWindow();
+    const again = Date.now() + 10_000;
+    while (ls.status(false).database !== "broken" && Date.now() < again) await Bun.sleep(50);
+    expect(ls.status(false).database).toBe("broken");
+  });
+
+  test("Reparar banco is refused when the start didn't fail on the database", () => {
+    configurePaths({ home: root, platform: "linux", env: {}, resources: null });
+    expect(() => ls.repairFromWindow()).toThrow();
+  });
+});
+
 describe("what the windows ask", () => {
   test("the setup's name and email come together or not at all", () => {
     const ok = (name: string | null, email: string | null) =>

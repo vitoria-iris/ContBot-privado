@@ -131,6 +131,12 @@
     "resume": "에이전트 재개",
     "stopUse": "{{agent}}의 이 컴퓨터 사용 중지",
     "anAgent": "에이전트",
+    "computerUse": {
+      "title": "{{agent}}이(가) 이 컴퓨터를 사용 중",
+      "screen": "화면에서",
+      "browser": "브라우저에서",
+      "stopped": "{{agent}}이(가) 이 컴퓨터 사용을 멈췄습니다"
+    },
     "apps": {
       "title": "{{agent}}이(가) {{app}} 사용 중",
       "detail": "마우스와 키보드는 그대로 쓸 수 있어요",
@@ -189,13 +195,7 @@
     "quitTitle": "DougBot을 종료할까요?",
     "quitBody": "앱이 닫혀 있는 동안 에이전트는 이 {{device}}을(를) 사용할 수 없어요. 이미 실행 중인 작업은 끝까지 진행되고, 앱을 다시 열면 결과를 보내요.",
     "quitHereBody": "이 {{device}}에서 DougBot이 멈춰요. 앱을 다시 열 때까지 여기서도, 내 휴대폰이나 팀원의 휴대폰에서도 아무도 쓸 수 없어요.",
-    "quitConfirm": "종료",
-    "computerUse": {
-      "title": "{{agent}}이(가) 이 컴퓨터를 사용 중",
-      "screen": "화면에서",
-      "browser": "브라우저에서",
-      "stopped": "{{agent}}이(가) 이 컴퓨터 사용을 멈췄습니다"
-    }
+    "quitConfirm": "종료"
   },
   "first": {
     "addTitle": "워크스페이스 추가",
@@ -965,6 +965,15 @@
     "migrating": "이 {{device}}에서 DougBot을 업데이트하는 중이에요. 1분 정도 걸릴 수 있어요.",
     "stopped": "이 {{device}}에서 DougBot이 중지됐어요",
     "failing": "이 {{device}}에서 DougBot이 시작되지 않아요",
+    "reasons": {
+      "timed_out": "3분 안에 응답하지 않았습니다.",
+      "port_taken": "포트를 다른 프로그램이 사용하고 있습니다.",
+      "locked": "다른 DougBot 서버가 해당 폴더를 사용하고 있습니다.",
+      "database": "데이터베이스가 무결성 검사를 통과하지 못했습니다. 아무것도 변경되지 않았습니다.",
+      "repair_failed": "데이터베이스 복구가 끝나지 않았습니다. 데이터베이스는 그대로입니다."
+    },
+    "logsAt": "로그: {{path}}",
+    "repair": "데이터베이스 복구",
     "otherBuild": "이 {{device}}의 DougBot 폴더에 다른 앱의 데이터베이스가 있어요",
     "choose": "어떻게 할지 고르기",
     "tailnetOff": "DougBot을 열려면 이 {{device}}에서 Tailscale을 연결하세요.",

@@ -912,6 +912,8 @@ export interface ApiClient {
     serverUpdate(): Promise<ServerUpdate | null>;
     /** Asks the machine's updater to install the newest image. */
     requestServerUpdate(): Promise<ServerUpdate>;
+    /** "Reparar banco": only while an update is held for the database (or a repair failed). */
+    repairServerDatabase(): Promise<ServerUpdate>;
     /** The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md); `null` from a server without it. */
     autoUpdate(): Promise<AutoUpdate | null>;
     /** Changes it: the installation's owner only. */

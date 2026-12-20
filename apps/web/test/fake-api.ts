@@ -1808,6 +1808,17 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.serverUpdate = { ...state.serverUpdate, state: "requested", since: new Date().toISOString() };
         return state.serverUpdate;
       },
+      repairServerDatabase: async () => {
+        log("system.repairServerDatabase");
+        if (!state.serverUpdate) throw new ApiError(404, "not_found", "Not found");
+        state.serverUpdate = {
+          ...state.serverUpdate,
+          state: "repairing",
+          reason: "database",
+          since: new Date().toISOString(),
+        };
+        return state.serverUpdate;
+      },
       sendFeedback: async (input) => {
         log("system.sendFeedback", input);
       },

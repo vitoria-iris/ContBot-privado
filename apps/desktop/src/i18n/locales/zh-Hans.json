@@ -131,6 +131,12 @@
     "resume": "恢复智能体",
     "stopUse": "停止 {{agent}} 使用这台电脑",
     "anAgent": "一个智能体",
+    "computerUse": {
+      "title": "{{agent}} 正在使用这台电脑",
+      "screen": "在屏幕上",
+      "browser": "在浏览器中",
+      "stopped": "{{agent}} 已停止使用这台电脑"
+    },
     "apps": {
       "title": "{{agent}} 正在使用 {{app}}",
       "detail": "鼠标和键盘仍归你使用",
@@ -189,13 +195,7 @@
     "quitTitle": "退出 DougBot？",
     "quitBody": "应用关闭期间，智能体无法使用这台 {{device}}。已在运行的工作会完成，并在你再次打开应用时发送结果。",
     "quitHereBody": "DougBot 将在这台 {{device}} 上停止运行：在你再次打开应用之前，任何人都无法使用它，无论是在这里、你的手机上还是队友的手机上。",
-    "quitConfirm": "退出",
-    "computerUse": {
-      "title": "{{agent}} 正在使用这台电脑",
-      "screen": "在屏幕上",
-      "browser": "在浏览器中",
-      "stopped": "{{agent}} 已停止使用这台电脑"
-    }
+    "quitConfirm": "退出"
   },
   "first": {
     "addTitle": "添加工作区",
@@ -965,6 +965,15 @@
     "migrating": "正在更新这台 {{device}} 上的 DougBot。可能需要一分钟。",
     "stopped": "DougBot 已在这台 {{device}} 上停止",
     "failing": "DougBot 无法在这台 {{device}} 上启动",
+    "reasons": {
+      "timed_out": "它在 3 分钟内没有响应。",
+      "port_taken": "它的端口被其他程序占用。",
+      "locked": "另一个 DougBot 服务器正在使用它的文件夹。",
+      "database": "它的数据库未通过完整性检查。没有做任何更改。",
+      "repair_failed": "数据库修复未完成。数据库保持原样。"
+    },
+    "logsAt": "日志：{{path}}",
+    "repair": "修复数据库",
     "otherBuild": "这台{{device}}上的 DougBot 文件夹里有另一个应用的数据库",
     "choose": "选择怎么做",
     "tailnetOff": "请在这台 {{device}} 上连接 Tailscale 以打开 DougBot。",

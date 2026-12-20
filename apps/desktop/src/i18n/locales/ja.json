@@ -131,6 +131,12 @@
     "resume": "エージェントを再開",
     "stopUse": "{{agent}} によるこのコンピューターの使用を止める",
     "anAgent": "エージェント",
+    "computerUse": {
+      "title": "{{agent}} がこのコンピューターを使用中",
+      "screen": "画面上",
+      "browser": "ブラウザーで",
+      "stopped": "{{agent}} はこのコンピューターの使用をやめました"
+    },
     "apps": {
       "title": "{{agent}}が{{app}}を使用中",
       "detail": "マウスとキーボードはそのまま使えます",
@@ -189,13 +195,7 @@
     "quitTitle": "DougBotを終了しますか？",
     "quitBody": "アプリを閉じている間、エージェントはこの{{device}}を使えません。すでに実行中のものは完了し、次にアプリを開いたときに結果を送ります。",
     "quitHereBody": "この{{device}}でDougBotが停止します。再びアプリを開くまで、ここでも、あなたやチームメイトのスマートフォンからも、誰も使えません。",
-    "quitConfirm": "終了",
-    "computerUse": {
-      "title": "{{agent}} がこのコンピューターを使用中",
-      "screen": "画面上",
-      "browser": "ブラウザーで",
-      "stopped": "{{agent}} はこのコンピューターの使用をやめました"
-    }
+    "quitConfirm": "終了"
   },
   "first": {
     "addTitle": "ワークスペースを追加",
@@ -965,6 +965,15 @@
     "migrating": "この{{device}}のDougBotを更新しています。1分ほどかかることがあります。",
     "stopped": "この{{device}}のDougBotが停止しました",
     "failing": "この{{device}}でDougBotが起動しません",
+    "reasons": {
+      "timed_out": "3 分以内に応答しませんでした。",
+      "port_taken": "ポートを別のプログラムが使用しています。",
+      "locked": "別の DougBot サーバーがそのフォルダーを使用しています。",
+      "database": "データベースが整合性チェックに通りませんでした。何も変更していません。",
+      "repair_failed": "データベースの修復が完了しませんでした。データベースは元のままです。"
+    },
+    "logsAt": "ログ: {{path}}",
+    "repair": "データベースを修復",
     "otherBuild": "この{{device}}のDougBotフォルダに別のアプリのデータベースがあります",
     "choose": "どうするか選ぶ",
     "tailnetOff": "DougBotを開くには、この{{device}}でTailscaleを接続してください。",

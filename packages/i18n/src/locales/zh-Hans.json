@@ -8122,7 +8122,12 @@
     "updating": "正在更新。DougBot 几分钟后回来。",
     "done": "DougBot 已是最新。",
     "failed": "更新没有启动，服务器已回到之前的版本。",
-    "setup": "要从这里更新，请在服务器上的 DougBot 文件夹中运行一次："
+    "setup": "要从这里更新，请在服务器上的 DougBot 文件夹中运行一次：",
+    "held": "更新已暂停：数据库未通过完整性检查。没有做任何更改。",
+    "repair": "修复数据库",
+    "repairWhat": "会先把备份保存到文件，再用该备份重建数据库并重启。当前的数据库会以另一个名称保留在旁边，不会删除任何内容。",
+    "repairing": "正在修复数据库。DougBot 几分钟后恢复。",
+    "repairFailed": "修复未完成，数据库保持原样。备份和日志（update.log）仍保留在服务器上的 DougBot 文件夹中。"
   },
   "agentGroups": {
     "group": "部门",
@@ -13872,27 +13877,6 @@
     "widgetLine": "{{agent}} · 更新它的小组件，不发消息",
     "widgetChip": "仪表盘小组件",
     "widgetFixed": "显示什么、何时更新、由谁负责，都在它的小组件里修改。",
-    "script": {
-      "title": "已保存的脚本",
-      "offer": "最近两次运行完全相同。",
-      "offerHint": "智能体编写脚本，并证明它能重现上一次运行。之后的运行才不再消耗 AI。",
-      "prove": "验证并启用",
-      "enabled": "正在使用版本 {{version}}，不消耗 AI。验证于 {{date}}。",
-      "disabled": "版本 {{version}} 已停用。例行工作按提示词运行。",
-      "reads": "检查：{{reads}}",
-      "reportsHint": "全部一致时发布同样的消息。一旦有变化，例行工作立即改回提示词。",
-      "silentHint": "全部一致时保持安静。一旦有变化，例行工作立即改回提示词。",
-      "disable": "改回提示词",
-      "proved": "脚本已验证并启用。",
-      "off": "例行工作已改回提示词。",
-      "run": "由脚本 v{{version}} 运行",
-      "fallback": {
-        "changed": "脚本 v{{version}}：例行工作或智能体已更改，改用提示词运行",
-        "unavailable": "脚本 v{{version}}：此处不允许，改用提示词运行",
-        "failed": "脚本 v{{version}}：一次读取失败，改用提示词运行",
-        "diverged": "脚本 v{{version}}：数据已变化，改用提示词运行"
-      }
-    },
     "target": {
       "dm": "我与智能体的私信",
       "artifact": "Drive 中的文档",
@@ -14037,6 +14021,27 @@
       "hintShort": "每次运行都会直接执行这些操作，无需询问。",
       "noneShort": "只在删除、发送或付款前请人审批。",
       "remove": "之前再次询问：{{action}}"
+    },
+    "script": {
+      "title": "已保存的脚本",
+      "offer": "最近两次运行完全相同。",
+      "offerHint": "智能体编写脚本，并证明它能重现上一次运行。之后的运行才不再消耗 AI。",
+      "prove": "验证并启用",
+      "enabled": "正在使用版本 {{version}}，不消耗 AI。验证于 {{date}}。",
+      "disabled": "版本 {{version}} 已停用。例行工作按提示词运行。",
+      "reads": "检查：{{reads}}",
+      "reportsHint": "全部一致时发布同样的消息。一旦有变化，例行工作立即改回提示词。",
+      "silentHint": "全部一致时保持安静。一旦有变化，例行工作立即改回提示词。",
+      "disable": "改回提示词",
+      "proved": "脚本已验证并启用。",
+      "off": "例行工作已改回提示词。",
+      "run": "由脚本 v{{version}} 运行",
+      "fallback": {
+        "changed": "脚本 v{{version}}：例行工作或智能体已更改，改用提示词运行",
+        "unavailable": "脚本 v{{version}}：此处不允许，改用提示词运行",
+        "failed": "脚本 v{{version}}：一次读取失败，改用提示词运行",
+        "diverged": "脚本 v{{version}}：数据已变化，改用提示词运行"
+      }
     },
     "vaultKeys": {
       "title": "使用的 Vault 密钥",
