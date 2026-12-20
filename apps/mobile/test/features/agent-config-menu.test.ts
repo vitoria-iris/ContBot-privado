@@ -121,8 +121,8 @@ describe("agent profile grouped menu and sub-screens", () => {
     expect(profile).not.toContain("apps={apps}");
     expect(profile).not.toContain("how={how}");
     expect(elsewhere).toContain('pathname: "/agent-archive/[id]"');
-    expect(elsewhere).not.toContain("api.agents.archive(");
-    expect(elsewhere).toContain("api.agents.purge(orgId, agentId)");
+    expect(elsewhere).not.toMatch(/api\.agents\s*\.archive\(/);
+    expect(elsewhere).toMatch(/api\.agents\s*\.purge\(orgId, agentId\)/);
   });
 
   test("the archive screen uses the shared decisions and opens each dependency in the app", () => {
