@@ -113,12 +113,21 @@ describe("o que a mudança afeta", () => {
       writeFileSync(join(root, "packages/engine/test/uses.test.ts"), 'import { x } from "../src/gateway";');
       writeFileSync(join(root, "packages/engine/test/other.test.ts"), 'import { y } from "../src/gateway-two";');
       writeFileSync(join(root, "packages/engine/test/novo.test.ts"), "");
-      expect(affectedTests(root, ["packages/engine/src/gateway.ts", "packages/engine/test/novo.test.ts"])).toEqual([
-        "packages/engine/test/gateway-caps.test.ts",
-        "packages/engine/test/gateway.test.ts",
-        "packages/engine/test/novo.test.ts",
-        "packages/engine/test/uses.test.ts",
-      ]);
+      expect(affectedTests(root, ["packages/engine/src/gateway.ts", "packages/engine/test/novo.test.ts"])).toEqual({
+        tests: [
+          "packages/engine/test/gateway-caps.test.ts",
+          "packages/engine/test/gateway.test.ts",
+          "packages/engine/test/novo.test.ts",
+          "packages/engine/test/uses.test.ts",
+        ],
+        hubs: [],
+      });
+      // Importado por mais testes que o limite: não expande, volta como hub.
+      writeFileSync(join(root, "packages/engine/test/uses-2.test.ts"), 'import { x } from "../src/gateway.ts";');
+      expect(affectedTests(root, ["packages/engine/src/gateway.ts"], 1)).toEqual({
+        tests: ["packages/engine/test/gateway-caps.test.ts", "packages/engine/test/gateway.test.ts"],
+        hubs: [["packages/engine/src/gateway.ts", 2]],
+      });
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -137,6 +146,7 @@ test("markdown: aprovado, testes ok numa linha só e falhas antigas listadas", (
     pkgSummary: [],
     testsRun: 2,
     testsTotal: 2,
+    hubs: [],
     logs: null,
     rows: [
       { check: "typecheck", target: "packages/engine", status: "ok", detail: "", lines: [] },

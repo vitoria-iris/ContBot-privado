@@ -13,12 +13,13 @@
  * aqui, e a suíte inteira nunca roda.
  *
  * Uso: bun run verificar [--repo <worktree>] [--base origin/main] [--markdown [arquivo]] [--max-testes N]
- *                        [--sem-fetch] [--manter-logs]
+ *                        [--todos-testes] [--sem-fetch] [--manter-logs]
+ * --todos-testes inclui os testes de quem importa um arquivo muito usado (um `index.ts`, as fixtures comuns).
  * Sai com 1 só quando há regressão; 2 quando o próprio gate não pôde rodar.
  */
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join, normalize } from "node:path";
 import { $ } from "bun";
 
 export type Status = "ok" | "ja-falhava" | "regressao" | "inconclusivo";
@@ -49,6 +50,8 @@ export interface Outcome {
 
 const TYPECHECK_SECONDS = 300;
 const TEST_SECONDS = 300;
+/** Acima de quantos testes importadores um arquivo alterado deixa de puxar os testes dele (ver `affectedTests`). */
+const HUB_LIMIT = 30;
 const LINT_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".jsonc", ".css"]);
 
 /** Onde ficam os textos de cada idioma: uma mudança aqui faz o gate rodar `i18n:missing` (scripts/i18n.ts). */
@@ -206,13 +209,40 @@ function testFilesUnder(root: string, dir: string): string[] {
   return files.sort();
 }
 
+/** Os caminhos que um import relativo pode ser: o arquivo com cada extensão, ou o `index` da pasta. */
+function candidatesOf(base: string): string[] {
+  const exts = [".ts", ".tsx", ".js", ".jsx", ".mjs"];
+  const noExt = base.replace(/\.(m?js|jsx?|tsx?)$/, "");
+  return [base, ...exts.map((e) => noExt + e), ...exts.map((e) => `${noExt}/index${e}`)];
+}
+
+/** Os imports relativos de um arquivo, já como caminhos do repositório. */
+export function relativeImports(file: string, text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(
+    /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\bmock\.module\(\s*)["'](\.{1,2}\/[^"']+)["']/g,
+  )) {
+    const spec = m[1];
+    if (spec) out.push(normalize(join(dirname(file), spec)));
+  }
+  return out;
+}
+
 /**
- * Os testes de uma mudança: cada arquivo de teste alterado e, para cada arquivo de código alterado, os testes do mesmo
- * pacote (ou da mesma pasta de topo, como `scripts/` e `deploy/`) que o importam pelo nome ou que levam o nome dele.
+ * Os testes de uma mudança: cada arquivo de teste alterado e os testes do mesmo pacote (ou da mesma pasta de topo,
+ * como `scripts/` e `deploy/`) que importam um arquivo alterado por caminho relativo, ou que levam o nome dele
+ * (`gateway.ts` → `gateway.test.ts`, `gateway-caps.test.ts`). Imports pelo nome do pacote (`@dougbot/engine`) não
+ * contam: levariam a suíte inteira. Um arquivo importado por mais de `hubLimit` testes (um `index.ts` que reexporta
+ * tudo, as fixtures comuns) não expande: volta em `hubs`, com quantos testes o importam, e o typecheck cobre a mudança.
  */
-export function affectedTests(root: string, changed: string[]): string[] {
+export function affectedTests(
+  root: string,
+  changed: string[],
+  hubLimit = HUB_LIMIT,
+): { tests: string[]; hubs: [string, number][] } {
   const tests = new Set<string>();
-  const cache = new Map<string, { file: string; text: string }[]>();
+  const hubs: [string, number][] = [];
+  const scopes = new Map<string, string[]>();
   for (const f of changed) {
     if (isTestFile(f)) {
       if (existsSync(join(root, f))) tests.add(f);
@@ -221,26 +251,26 @@ export function affectedTests(root: string, changed: string[]): string[] {
     if (!/\.(ts|tsx|js|jsx|mjs)$/.test(f)) continue;
     const scope = packageOf(f) ?? f.split("/")[0] ?? "";
     if (!scope || scope === f) continue;
-    if (!cache.has(scope)) {
-      cache.set(
-        scope,
-        testFilesUnder(root, scope).map((file) => ({ file, text: readFileSync(join(root, file), "utf8") })),
-      );
-    }
-    let stem = basename(f, extname(f));
-    if (stem === "index") stem = basename(dirname(f));
-    const imports = new RegExp(
-      `from\\s+["'][^"']*/${escapeRe(stem)}(\\.[jt]sx?)?["']|import\\(["'][^"']*/${escapeRe(stem)}["']`,
-    );
-    for (const t of cache.get(scope) ?? []) {
-      const name = basename(t.file).replace(/\.test\.[jt]sx?$/, "");
-      if (name === stem || name.startsWith(`${stem}-`) || imports.test(t.text)) tests.add(t.file);
+    const list = scopes.get(scope) ?? [];
+    list.push(f);
+    scopes.set(scope, list);
+  }
+  for (const [scope, files] of scopes) {
+    const all = testFilesUnder(root, scope).map((t) => ({
+      t,
+      name: basename(t).replace(/\.test\.[jt]sx?$/, ""),
+      imports: new Set(relativeImports(t, readFileSync(join(root, t), "utf8"))),
+    }));
+    for (const f of files) {
+      const stem = basename(f, extname(f));
+      for (const x of all) if (stem !== "index" && (x.name === stem || x.name.startsWith(`${stem}-`))) tests.add(x.t);
+      const users = all.filter((x) => [...x.imports].some((i) => candidatesOf(i).includes(f)));
+      if (hubLimit > 0 && users.length > hubLimit) hubs.push([f, users.length]);
+      else for (const x of users) tests.add(x.t);
     }
   }
-  return [...tests].sort();
+  return { tests: [...tests].sort(), hubs: hubs.sort((a, b) => b[1] - a[1]) };
 }
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // ---------------------------------------------------------------------------------------------------------------
 // Execução.
@@ -272,6 +302,7 @@ function parseArgs(argv: string[]) {
     base: "origin/main",
     markdown: null as string | null,
     maxTests: 0,
+    allTests: false,
     fetch: true,
     keepLogs: false,
   };
@@ -286,6 +317,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--base") opts.base = next();
     else if (a === "--markdown") opts.markdown = argv[i + 1] && !argv[i + 1]?.startsWith("--") ? next() : "-";
     else if (a === "--max-testes") opts.maxTests = Number(next());
+    else if (a === "--todos-testes") opts.allTests = true;
     else if (a === "--sem-fetch") opts.fetch = false;
     else if (a === "--manter-logs") opts.keepLogs = true;
     else if (a === "-h" || a === "--help") {
@@ -338,7 +370,8 @@ async function main() {
   if (rootPkg >= 0 && (await onlyScriptsChanged(root, mergeBase))) touched.splice(rootPkg, 1);
   const packages = affectedPackages(touched, graph);
   const lintFiles = changed.filter((f) => LINT_EXTENSIONS.has(extname(f)));
-  let tests = affectedTests(root, [...changed, ...deleted]);
+  const found = affectedTests(root, [...changed, ...deleted], opts.allTests ? 0 : HUB_LIMIT);
+  let tests = found.tests;
   const totalTests = tests.length;
   if (opts.maxTests > 0 && tests.length > opts.maxTests) tests = tests.slice(0, opts.maxTests);
   const i18n = [...changed, ...deleted].some((f) => I18N_PATHS.some((p) => f.startsWith(p)));
@@ -509,6 +542,7 @@ async function main() {
     pkgSummary,
     testsRun: tests.length,
     testsTotal: totalTests,
+    hubs: found.hubs,
     rows,
     logs: existsSync(logs) ? logs : null,
   };
@@ -617,6 +651,7 @@ interface Report {
   pkgSummary: [string, number][];
   testsRun: number;
   testsTotal: number;
+  hubs: [string, number][];
   rows: Row[];
   logs: string | null;
 }
@@ -637,6 +672,9 @@ function counts(rows: Row[]) {
   };
 }
 
+const hubText = (hubs: [string, number][], name: (f: string) => string) =>
+  hubs.map(([f, n]) => `${name(f)} (${n} testes)`).join(", ");
+
 function summaryLine(c: ReturnType<typeof counts>): string {
   const parts = [`${c.ok} ok`, `${c.old} já falhavam na main`, `${c.bad} regressões`];
   if (c.unsure > 0) parts.push(`${c.unsure} inconclusivas`);
@@ -656,6 +694,8 @@ export function textReport(r: Report): string {
   lines.push(`Alterados: ${r.changed} arquivos, apagados: ${r.deleted}`);
   lines.push(`Por pacote: ${r.pkgSummary.map(([p, n]) => `${p} ${n}`).join(", ")}`);
   if (r.testsRun < r.testsTotal) lines.push(`Testes: ${r.testsRun} de ${r.testsTotal} arquivos (--max-testes)`);
+  if (r.hubs.length > 0)
+    lines.push(`Sem os testes de quem importa (--todos-testes para incluir): ${hubText(r.hubs, (f) => f)}`);
   const w = Math.max(10, ...r.rows.map((x) => x.target.length));
   for (const check of [...new Set(r.rows.map((x) => x.check))]) {
     lines.push("", check);
@@ -694,6 +734,13 @@ export function markdownReport(r: Report): string {
   if (passedTests.length > 0) out.push(`| teste | ${passedTests.length} arquivos | ok | todos passaram |`);
   if (r.testsRun < r.testsTotal)
     out.push("", `Rodaram ${r.testsRun} de ${r.testsTotal} arquivos de teste afetados (--max-testes).`);
+  if (r.hubs.length > 0) {
+    out.push(
+      "",
+      `Arquivos alterados que muitos testes importam, cobertos pelo typecheck e sem os testes de quem os importa ` +
+        `(\`--todos-testes\` para incluir): ${hubText(r.hubs, (f) => `\`${f}\``)}.`,
+    );
+  }
   const bad = r.rows.filter((x) => x.status === "regressao");
   if (bad.length > 0) {
     out.push("", "### Regressões", "");
