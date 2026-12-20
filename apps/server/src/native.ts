@@ -24,11 +24,12 @@ import { loadConfig } from "@dougbot/config";
 import {
   createDatabase,
   DatabaseInUseError,
+  DatabaseIntegrityError,
+  MigrationMismatchError,
   dumpPglite,
   folderLockFile,
   folderVersion,
   isEmptyFolder,
-  openPglite,
   PG_MAJOR,
   PGLITE_VERSION,
   PgMajorMismatchError,
@@ -51,11 +52,12 @@ import {
   userServiceStatus,
 } from "../runner/service";
 import { createLogger } from "./logger";
+import { checkNativeDatabase, recoverNativeRepair, repairNativeDatabase } from "./native-repair";
 import { EXIT_OTHER_BUILD, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
 import { version } from "./version";
 
-export const EXIT = { ok: 0, error: 1, locked: 3, upgrade: 4, port: 5, otherBuild: EXIT_OTHER_BUILD } as const;
+export const EXIT = { ok: 0, error: 1, locked: 3, upgrade: 4, port: 5, otherBuild: EXIT_OTHER_BUILD, integrity: 7, repair: 8 } as const;
 /** The ports a new folder may take, first free one first; not 3000, which the Docker install and dev tools use. */
 export const NATIVE_PORTS = { first: 4310, last: 4329 } as const;
 const LOCK_FILE = "server.lock";
@@ -82,7 +84,10 @@ Usage:
       Puts a dump into a folder with no database yet, or with one this version can't open (an
       upgrade: that one moves to backups/).
   agentes-server db check [--data <folder>]
-      Opens the database and prints what wrote it.
+      Checks the critical tables and migration history and prints what wrote the database.
+  agentes-server db repair [--data <folder>]
+      With the server stopped, rebuilds from a new SQL backup and starts the server.
+      The original database and every repair attempt stay in backups/repair-*/.
   agentes-server telemetry [--data <folder>]
       Prints the next anonymous usage report, exactly, and sends nothing. TELEMETRY=off in the
       folder's .env turns the report off.
@@ -95,7 +100,8 @@ Usage:
 
 Exit codes: 0 stopped, 1 an error, 3 another agentes-server uses the folder, 4 the database needs
 an upgrade (db dump with the previous version, then db restore with this one), 5 the port is taken,
-6 another build (such as agentes.chat) migrated the database, so this one never opens it.`;
+6 another build (such as agentes.chat) migrated the database, so this one never opens it,
+7 database integrity check failed, 8 repair failed.`;
 
 /** What a data folder holds. */
 export function nativeFiles(dir: string) {
@@ -255,6 +261,7 @@ function lockFolder(dir: string): LockResult {
   const lock = acquireLock(dir, "server", { file: LOCK_FILE });
   if (!lock.ok) return lock;
   process.once("exit", lock.release);
+  recoverNativeRepair(nativeFiles(dir));
   const { db } = nativeFiles(dir);
   const { complete } = restoreFolders(db);
   if (!existsSync(db) && existsSync(complete)) renameSync(complete, db);
@@ -308,7 +315,7 @@ function stopWhenStdinEnds(): { up: () => void } {
 }
 
 /** `agentes-server [--data <dir>]`: runs until SIGTERM or SIGINT (`startServer` drains and exits). */
-async function run(dir: string, untilStdinEnds = false): Promise<number> {
+async function run(dir: string, untilStdinEnds = false, repair = false): Promise<number> {
   const stdin = untilStdinEnds ? stopWhenStdinEnds() : null;
   const files = nativeFiles(dir);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -321,8 +328,20 @@ async function run(dir: string, untilStdinEnds = false): Promise<number> {
     return fail(EXIT.port, `Port ${port} is taken on this computer. Set another PORT in ${files.env}.`);
   }
   try {
+    const commit = repair ? await repairNativeDatabase(files) : undefined;
     await startServer({ edition: "selfhost", ownHostsOnly: true });
+    commit?.();
   } catch (error) {
+    if (repair) {
+      // If a late boot error still holds the engine, the next start rolls back under the lock.
+      try {
+        recoverNativeRepair(files);
+      } catch (rollback) {
+        console.error("Repair rollback pending", rollback);
+      }
+      return fail(EXIT.repair, `Database repair failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (error instanceof DatabaseIntegrityError) return EXIT.integrity;
     if (error instanceof PgMajorMismatchError) return fail(EXIT.upgrade, error.message);
     if (error instanceof DatabaseInUseError) return fail(EXIT.locked, error.message);
     if ((error as { code?: string }).code === "EADDRINUSE") return fail(EXIT.port, `Port ${port} is taken.`);
@@ -422,12 +441,13 @@ async function check(dir: string): Promise<number> {
     console.log(JSON.stringify({ ok: false, pgMajor: found.pgMajor, pglite: found.pglite }));
     return EXIT.upgrade;
   }
-  const { pg, ready } = openPglite(db);
   try {
-    await ready;
-    await pg.query("select 1");
-  } finally {
-    await pg.close();
+    await checkNativeDatabase(db);
+  } catch (error) {
+    if (error instanceof DatabaseInUseError) throw error;
+    const code = error instanceof MigrationMismatchError ? (error.kind === "other_build" ? EXIT.otherBuild : EXIT.error) : EXIT.integrity;
+    console.log(JSON.stringify({ ok: false, error: code === EXIT.integrity ? "integrity" : "migration" }));
+    return fail(code, String(error));
   }
   console.log(JSON.stringify({ ok: true, pgMajor: PG_MAJOR, pglite: PGLITE_VERSION }));
   return EXIT.ok;
@@ -490,7 +510,7 @@ export function serviceDefinition(dir: string, manager: "systemd" | "launchd"): 
 }
 
 /** Exit codes after which a service isn't started again. */
-const FINAL_EXITS: number[] = [EXIT.upgrade, EXIT.otherBuild];
+const FINAL_EXITS: number[] = [EXIT.upgrade, EXIT.otherBuild, EXIT.integrity, EXIT.repair];
 /** Set in the service's environment: which system starts it. */
 const SERVICE_ENV = "AGENTES_SERVER_SERVICE";
 
@@ -553,6 +573,8 @@ async function runCommand(argv: string[]): Promise<number> {
         return await run(dir, values["until-stdin-ends"] === true);
       case "migrate":
         return await migrate(dir);
+      case "db repair":
+        return await run(dir, values["until-stdin-ends"] === true, true);
       case "db dump":
         return await dump(dir, values.out);
       case "db restore":

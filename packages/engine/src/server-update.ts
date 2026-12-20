@@ -11,7 +11,11 @@ import { appDocsUrl } from "@dougbot/i18n/docs";
  *
  * - `agent`: the updater's heartbeat, `{ at, source? }`, rewritten every minute while it runs;
  * - `request`: written here when the owner asks, `{ at, to }`, removed by the updater when it starts;
- * - `status`: written by the updater, `{ state: "updating" | "done" | "failed", at, from?, to? }`;
+ * - `status`: written by the updater, `{ state: "updating" | "done" | "failed" | "held" | "repairing", at, from?, to?,
+ *   reason? }`. `held`: the database failed its integrity check, so the update waited (`reason: "database"`);
+ *   `repairing`/`failed` with that reason: "Reparar banco" under way or not finished
+ *   (docs/adr/doug-0216-database-integrity-and-repair.md);
+ * - `repair`: written here when the owner asks for "Reparar banco", `{ at }`, removed by the updater when it starts;
  * - `source`: ContBot's updater (`source: "git"` in `agent`) builds from its Git checkout instead of pulling an image,
  *   and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contbot-daily-update.md).
  */
@@ -73,7 +77,10 @@ export function updateHowTo(input: {
   };
 }
 
-export type UpdateState = "idle" | "requested" | "updating" | "done" | "failed";
+export type UpdateState = "idle" | "requested" | "updating" | "done" | "failed" | "held" | "repairing";
+
+/** Why the updater held or stopped: its database failed the integrity check it makes before every update. */
+export type UpdateReason = "database";
 
 export type ServerUpdateView = {
   /** This server's commit, null when the image doesn't say. */
@@ -89,6 +96,8 @@ export type ServerUpdateView = {
   /** The machine's updater answered within `UPDATER_STALE_MS`: the button works. */
   updater: boolean;
   state: UpdateState;
+  /** Why `held`, `repairing` or `failed`, when the updater said: `database` offers "Reparar banco". */
+  reason: UpdateReason | null;
   /** When the state last changed (ISO), null in `idle`. */
   since: string | null;
   /** How to update by hand, for where the button can't (no updater on the machine). */
@@ -253,11 +262,13 @@ const timeOf = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.pars
 export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUpdateView> {
   const now = (deps.now?.() ?? new Date()).getTime();
   const fetcher = deps.fetch ?? fetch;
-  const [agent, request, status, source] = deps.filesDir
+  const [agent, request, status, source, repair] = deps.filesDir
     ? await Promise.all(
-        ["agent", "request", "status", "source"].map((f) => readJson(join(deps.filesDir as string, UPDATE_FOLDER, f))),
+        ["agent", "request", "status", "source", "repair"].map((f) =>
+          readJson(join(deps.filesDir as string, UPDATE_FOLDER, f)),
+        ),
       )
-    : [null, null, null, null];
+    : [null, null, null, null, null];
   const current = deps.commit ?? null;
   let latest: string | null;
   let behind: number | null = null;
@@ -280,24 +291,38 @@ export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUp
 
   let updater = false;
   let state: UpdateState = "idle";
+  let reason: UpdateReason | null = null;
   let since: string | null = null;
   if (deps.filesDir) {
     const beat = timeOf(agent?.at);
     updater = beat !== null && now - beat < UPDATER_STALE_MS;
     const statusAt = timeOf(status?.at);
     const requestAt = timeOf(request?.at);
-    if (requestAt !== null && (statusAt === null || requestAt > statusAt)) {
+    const repairAt = timeOf(repair?.at);
+    if (repairAt !== null && (statusAt === null || repairAt > statusAt)) {
+      // "Reparar banco" asked, not picked up yet: it comes before an update waiting behind it.
+      state = "repairing";
+      reason = "database";
+      since = new Date(repairAt).toISOString();
+    } else if (requestAt !== null && (statusAt === null || requestAt > statusAt)) {
       state = "requested";
       since = new Date(requestAt).toISOString();
-    } else if (statusAt !== null && ["updating", "done", "failed"].includes(String(status?.state))) {
+    } else if (
+      statusAt !== null &&
+      ["updating", "done", "failed", "held", "repairing"].includes(String(status?.state))
+    ) {
       state = status?.state as UpdateState;
+      reason = status?.reason === "database" ? "database" : null;
       since = new Date(statusAt).toISOString();
       // A finished update reads as idle the day after, and a done one at once when this server is the new image.
-      if (state !== "updating" && now - statusAt > 24 * 60 * 60_000) state = "idle";
+      if (state !== "updating" && now - statusAt > 24 * 60 * 60_000) {
+        state = "idle";
+        reason = null;
+      }
     }
   }
   const howTo = updateHowTo({ image: deps.pinnedImage });
-  return { current, latest, available, behind, changes, updater, state, since, howTo };
+  return { current, latest, available, behind, changes, updater, state, reason, since, howTo };
 }
 
 /** The owner asked: leave the request where the updater looks. Refused without `FILES_DIR` or anything newer. */
@@ -312,5 +337,26 @@ export async function requestServerUpdate(deps: ServerUpdateDeps): Promise<Serve
   const tmp = join(dir, `request.${process.pid}.tmp`);
   await writeFile(tmp, JSON.stringify({ at: now.toISOString(), to: view.latest }));
   await rename(tmp, join(dir, "request"));
+  return serverUpdateView(deps);
+}
+
+/** Whether "Reparar banco" is offered: the updater found the database failing its check, and none is under way. */
+export const repairOffered = (view: Pick<ServerUpdateView, "updater" | "state" | "reason">) =>
+  view.updater && view.reason === "database" && (view.state === "held" || view.state === "failed");
+
+/**
+ * The owner asked for "Reparar banco": leave the request where the updater looks (it backs the database up to a file,
+ * rebuilds it, checks the copy, swaps, restarts). Refused unless the updater held an update for its database or a
+ * repair failed: a healthy database is never rebuilt from the app.
+ */
+export async function requestDatabaseRepair(deps: ServerUpdateDeps): Promise<ServerUpdateView> {
+  const view = await serverUpdateView(deps);
+  if (!deps.filesDir || !repairOffered(view)) return view;
+  const dir = join(deps.filesDir, UPDATE_FOLDER);
+  await mkdir(dir, { recursive: true });
+  const now = deps.now?.() ?? new Date();
+  const tmp = join(dir, `repair.${process.pid}.tmp`);
+  await writeFile(tmp, JSON.stringify({ at: now.toISOString() }));
+  await rename(tmp, join(dir, "repair"));
   return serverUpdateView(deps);
 }

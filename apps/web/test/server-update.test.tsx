@@ -186,3 +186,16 @@ test("while the app builds its update, the button says how far it is", async () 
     delete w.__TAURI_INTERNALS__;
   }
 });
+
+test("an update held for the database offers Reparar banco, not Atualizar agora, and asks for the repair once", async () => {
+  const state = seedState();
+  state.serverUpdate = available({ state: "held", reason: "database" });
+  await go(state);
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContoBot" }));
+  const dialog = screen().getByRole("dialog", { name: "Atualizar ContoBot" });
+  expect(within(dialog).getByText(/conferência de integridade/)).toBeTruthy();
+  expect(within(dialog).queryByRole("button", { name: "Atualizar agora" })).toBeNull();
+  await click(within(dialog).getByRole("button", { name: "Reparar banco" }));
+  expect(state.calls.filter((c) => c.method === "system.repairServerDatabase")).toHaveLength(1);
+  expect(state.serverUpdate?.state).toBe("repairing");
+});

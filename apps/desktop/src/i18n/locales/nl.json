@@ -133,6 +133,12 @@
     "resume": "De agents hervatten",
     "stopUse": "Gebruik van deze computer door {{agent}} stoppen",
     "anAgent": "een agent",
+    "computerUse": {
+      "title": "{{agent}} gebruikt deze computer",
+      "screen": "Op het scherm",
+      "browser": "In de browser",
+      "stopped": "{{agent}} gebruikt deze computer niet meer"
+    },
     "apps": {
       "title": "{{agent}} gebruikt {{app}}",
       "detail": "Je muis en toetsenbord blijven van jou",
@@ -192,13 +198,7 @@
     "quitTitle": "DougBot afsluiten?",
     "quitBody": "Agents kunnen deze {{device}} niet gebruiken terwijl de app gesloten is. Wat al draait, wordt afgemaakt en stuurt het resultaat zodra je de app weer opent.",
     "quitHereBody": "DougBot stopt op deze {{device}}: niemand kan het gebruiken, hier, op je telefoon of die van je teamgenoten, tot je de app weer opent.",
-    "quitConfirm": "Afsluiten",
-    "computerUse": {
-      "title": "{{agent}} gebruikt deze computer",
-      "screen": "Op het scherm",
-      "browser": "In de browser",
-      "stopped": "{{agent}} gebruikt deze computer niet meer"
-    }
+    "quitConfirm": "Afsluiten"
   },
   "first": {
     "addTitle": "Een werkruimte toevoegen",
@@ -971,6 +971,15 @@
     "migrating": "DougBot wordt bijgewerkt op deze {{device}}. Dit kan een minuutje duren.",
     "stopped": "DougBot is gestopt op deze {{device}}",
     "failing": "DougBot start niet op deze {{device}}",
+    "reasons": {
+      "timed_out": "Hij reageerde niet binnen 3 minuten.",
+      "port_taken": "Zijn poort wordt door een ander programma gebruikt.",
+      "locked": "Een andere DougBot-server gebruikt zijn map.",
+      "database": "Zijn database heeft de integriteitscontrole niet doorstaan. Er is niets gewijzigd.",
+      "repair_failed": "Het herstel van de database is niet voltooid. De database is zoals hij was."
+    },
+    "logsAt": "Logboeken: {{path}}",
+    "repair": "Database herstellen",
     "otherBuild": "De map van DougBot op deze {{device}} bevat de database van een andere app",
     "choose": "Kiezen wat er gebeurt",
     "tailnetOff": "Verbind Tailscale op deze {{device}} om DougBot te openen.",

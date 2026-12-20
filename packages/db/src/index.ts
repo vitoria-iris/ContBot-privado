@@ -30,6 +30,7 @@ export {
 } from "drizzle-orm";
 export * from "./autovacuum";
 export * from "./client";
+export * from "./integrity";
 export * from "./migration-guard";
 export * from "./pglite";
 export * as schema from "./schema";

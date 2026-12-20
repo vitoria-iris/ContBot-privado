@@ -6,6 +6,7 @@ import {
   isAgentesCloud,
   NotFoundError,
   pinnedOwner,
+  requestDatabaseRepair,
   requestServerUpdate,
   type ServerUpdateDeps,
   serverUpdateView,
@@ -27,7 +28,11 @@ const ServerUpdate = z
     updater: z
       .boolean()
       .openapi({ description: "The machine's updater (`deploy/update/doug-update.sh`) answered in the last minutes." }),
-    state: z.enum(["idle", "requested", "updating", "done", "failed"]),
+    state: z.enum(["idle", "requested", "updating", "done", "failed", "held", "repairing"]),
+    reason: z.literal("database").nullable().openapi({
+      description:
+        "Why the update is `held`, or a repair is `repairing` or `failed`: the database failed the integrity check the updater makes before every update.",
+    }),
     since: z.string().nullable().openapi({ description: "When the state last changed." }),
     howTo: z
       .object({
@@ -83,6 +88,7 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
   const { db, config } = deps;
   const app = createAppRouter(deps);
   app.use("/server-update", requireSession(deps.auth));
+  app.use("/server-update/*", requireSession(deps.auth));
 
   app.use("/auto-update", requireSession(deps.auth));
   const requireOwner = async (userId: string) => {
@@ -121,6 +127,23 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     async (c) => {
       await requireOwner(c.get("user").id);
       return c.json(await requestServerUpdate(updateDeps()), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/server-update/repair",
+      tags,
+      summary: "Ask the machine's updater to repair a database that failed its integrity check (Reparar banco)",
+      description:
+        "Only while an update is held for the database (or a repair failed). The updater backs the database up to a file, rebuilds it from that file into a new database, checks the copy and only then swaps the names; the old database stays beside it, renamed. Nothing happens for a healthy database.",
+      security,
+      responses: { 200: json(ServerUpdate), 401: errors[401], 404: errors[404] },
+    }),
+    async (c) => {
+      await requireOwner(c.get("user").id);
+      return c.json(await requestDatabaseRepair(updateDeps()), 200);
     },
   );
 

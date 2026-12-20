@@ -54,7 +54,12 @@ export interface ServerUpdate {
   changes: string[];
   /** The machine's updater answered in the last minutes: the button works. */
   updater: boolean;
-  state: "idle" | "requested" | "updating" | "done" | "failed";
+  state: "idle" | "requested" | "updating" | "done" | "failed" | "held" | "repairing";
+  /**
+   * Why `held`, `repairing` or `failed`, when the updater said: `database`, the integrity check it makes before every
+   * update failed, which offers "Reparar banco" (docs/adr/doug-0216-database-integrity-and-repair.md).
+   */
+  reason?: "database" | null;
   /** When the state last changed. */
   since: string | null;
   /** How to update by hand; absent from a server built before it said so. */

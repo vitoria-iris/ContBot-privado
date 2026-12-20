@@ -343,8 +343,35 @@ function showHere(
       [words.choose, () => void invoke("show_window", { name: "welcome" }).catch(() => {})],
       [words.copy, copyDiagnostics],
     ]);
+  } else if (state === "database") {
+    // The start failed on the database: what happened once, where the logs are, and the way on.
+    const repair = () => void invoke("local_server_repair").catch(() => {});
+    say(
+      [
+        `${fill(words.failing)}.`,
+        status.database === "repair_failed" ? words.reasons.repair_failed : words.reasons.database,
+        status.logs ? fillIn(words.logsAt, { path: status.logs }) : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    buttons([
+      [words.repair, repair],
+      [words.retry, start],
+      [words.copy, copyDiagnostics],
+    ]);
   } else if (state === "failing") {
-    say(fill(words.failing));
+    // The reason once (a fixed word of the server's exit, never its own text), where its logs are, and Try again.
+    const reason = status.reason ? words.reasons[status.reason] : "";
+    say(
+      [
+        `${fill(words.failing)}.`,
+        reason ? fill(reason) : "",
+        status.logs ? fillIn(words.logsAt, { path: status.logs }) : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
     buttons([
       [words.retry, start],
       [words.copy, copyDiagnostics],
@@ -378,7 +405,12 @@ async function check() {
     const state = coverHere(here, server, answered);
     if (state) {
       hereWaiting = true;
-      unreachable = state === "stopped" || state === "failing" || state === "otherBuild" || state === "tailnetOff";
+      unreachable =
+        state === "stopped" ||
+        state === "failing" ||
+        state === "database" ||
+        state === "otherBuild" ||
+        state === "tailnetOff";
       const [tailnet, other, strings] = await Promise.all([
         state === "tailnetOff" ? invoke<Tailnet>("tailscale_status").catch(() => null) : Promise.resolve(null),
         state === "stopped" ? otherServer(here) : Promise.resolve(null),

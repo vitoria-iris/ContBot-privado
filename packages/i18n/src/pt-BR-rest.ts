@@ -4043,6 +4043,13 @@ export const ptBRRest = {
     done: "DougBot atualizado.",
     failed: "A atualização não subiu, e o servidor voltou para a versão anterior.",
     setup: "Para atualizar por aqui, rode uma vez na pasta do DougBot no servidor:",
+    held: "A atualização está retida: o banco de dados não passou na conferência de integridade. Nada foi alterado.",
+    repair: "Reparar banco",
+    repairWhat:
+      "Salva um backup em arquivo, reconstrói o banco a partir dele e reinicia. O banco atual fica guardado ao lado, com outro nome, e nada é apagado.",
+    repairing: "Reparando o banco. O DougBot volta em alguns minutos.",
+    repairFailed:
+      "O reparo não terminou e o banco continua como estava. O backup e o registro (update.log) ficam na pasta do DougBot no servidor.",
   },
   agentGroups: {
     group: "Setor",

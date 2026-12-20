@@ -58,6 +58,12 @@ export interface LocalServerStatus {
    * asks whether DougBot starts with a new database or the other app keeps this one.
    */
   otherBuild: boolean;
+  /** The start failed on the database: it didn't pass its integrity check, or "Reparar banco" didn't finish. */
+  database: "broken" | "repair_failed" | null;
+  /** Why it isn't starting, when the last exit says (a fixed word, never the server's own text). */
+  reason: "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | null;
+  /** The server's log file: where to look. */
+  logs: string;
   /** Where "Start DougBot with a new database" kept the other build's database. */
   keptDb: string | null;
 }
@@ -162,6 +168,9 @@ export const NO_SERVER: LocalServerStatus = {
   eraseTo: null,
   erased: null,
   otherBuild: false,
+  database: null,
+  reason: null,
+  logs: "",
   keptDb: null,
 };
 
@@ -326,12 +335,12 @@ export function coverHere(
   status: LocalServerStatus,
   current: string | null,
   reachable: boolean,
-): "starting" | "migrating" | "stopped" | "otherBuild" | "failing" | "tailnetOff" | null {
+): "starting" | "migrating" | "stopped" | "otherBuild" | "database" | "failing" | "tailnetOff" | null {
   if (!isHereServer(status, current)) return null;
   // Starting again by itself: the same wait as a start, never "stopped".
   if (status.phase === "starting" || status.phase === "restarting") return "starting";
   if (status.phase === "updating") return "migrating";
-  if (status.phase === "failing") return status.otherBuild ? "otherBuild" : "failing";
+  if (status.phase === "failing") return status.otherBuild ? "otherBuild" : status.database ? "database" : "failing";
   if (status.phase !== "running") return "stopped";
   return status.reach && current === status.publicUrl && !reachable ? "tailnetOff" : null;
 }

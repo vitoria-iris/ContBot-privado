@@ -4,6 +4,7 @@ import {
   keys,
   type ServerUpdate,
   type ServerUpdateNotice,
+  useRepairServerDatabase,
   useRequestServerUpdate,
   useServerUpdate,
 } from "@dougbot/client";
@@ -11,6 +12,7 @@ import { errorText } from "@dougbot/client/lib/errors";
 import { CLOUD_SERVER, originOf } from "@dougbot/client/lib/server";
 import {
   canOneClickServerUpdate,
+  databaseRepairOffered,
   isServerUpdateBusy,
   latestLabel,
   resolveServerUpdatePhase,
@@ -40,7 +42,15 @@ const short = (commit: string | null) => (commit ? commit.slice(0, 7) : "");
 
 /** The button shows while there is something to install or an update to follow. */
 export const updateShown = (u: ServerUpdate | null | undefined): u is ServerUpdate =>
-  Boolean(u && (u.available || u.state === "requested" || u.state === "updating" || u.state === "failed"));
+  Boolean(
+    u &&
+      (u.available ||
+        u.state === "requested" ||
+        u.state === "updating" ||
+        u.state === "failed" ||
+        u.state === "held" ||
+        u.state === "repairing"),
+  );
 
 interface ServerUpdateFlowState {
   watching: boolean;
@@ -122,6 +132,7 @@ export function useServerUpdateFlow(options: { reload?: () => void } = {}) {
   const connection = useRealtimeConnection();
   const query = useServerUpdate();
   const ask = useRequestServerUpdate();
+  const repair = useRepairServerDatabase();
   const flow = useSyncExternalStore(serverUpdateFlow.subscribe, serverUpdateFlow.get, serverUpdateFlow.get);
   const reload = options.reload ?? defaultReload;
 
@@ -183,7 +194,7 @@ export function useServerUpdateFlow(options: { reload?: () => void } = {}) {
     });
   };
 
-  const busy = phase === "requested" || phase === "updating" || phase === "reconnecting";
+  const busy = phase === "requested" || phase === "updating" || phase === "reconnecting" || phase === "repairing";
   const canOneClick = canOneClickServerUpdate(update);
 
   return {
@@ -194,6 +205,7 @@ export function useServerUpdateFlow(options: { reload?: () => void } = {}) {
     completed: flow.completed,
     dismissCompleted: () => serverUpdateFlow.dismissCompleted(),
     ask,
+    repair,
     trigger,
     reload,
   };
@@ -300,7 +312,11 @@ export function ServerUpdateDialog({
         ? t("serverUpdate.updating")
         : phase === "reconnecting"
           ? t("channel.serverReconnecting")
-          : null;
+          : phase === "repairing"
+            ? t("serverUpdate.repairing")
+            : null;
+  const repairOffered = databaseRepairOffered(currentUpdate);
+  const databaseFailed = currentUpdate.reason === "database";
   return (
     <Dialog
       open={open}
@@ -323,8 +339,13 @@ export function ServerUpdateDialog({
             {t("serverUpdate.done")}
           </Alert>
         )}
-        {phase === "failed" && !flow.ask.error && <Alert>{t("serverUpdate.failed")}</Alert>}
+        {phase === "held" && <Alert>{t("serverUpdate.held")}</Alert>}
+        {phase === "failed" && !flow.ask.error && (
+          <Alert>{databaseFailed ? t("serverUpdate.repairFailed") : t("serverUpdate.failed")}</Alert>
+        )}
+        {repairOffered && <p>{t("serverUpdate.repairWhat")}</p>}
         {flow.ask.error && <Alert>{errorText(t, flow.ask.error)}</Alert>}
+        {flow.repair.error && <Alert>{errorText(t, flow.repair.error)}</Alert>}
         {notes.length > 0 && phase !== "done" && (
           <section className="server-update__changes">
             <GroupHeading title={t("serverUpdate.changes")} level={3} />
@@ -354,12 +375,25 @@ export function ServerUpdateDialog({
           <Button type="button" variant="primary" icon="refresh" onClick={reload}>
             {t("common.reload")}
           </Button>
+        ) : repairOffered ? (
+          <Button
+            type="button"
+            variant="primary"
+            icon="refresh"
+            disabled={flow.repair.isPending}
+            loading={flow.repair.isPending}
+            onClick={() => flow.repair.mutate()}
+          >
+            {t("serverUpdate.repair")}
+          </Button>
         ) : (
           <Button
             type="button"
             variant="primary"
             icon="update"
-            disabled={!currentUpdate.updater || !currentUpdate.available || busy || flow.ask.isPending}
+            disabled={
+              !currentUpdate.updater || !currentUpdate.available || busy || phase === "held" || flow.ask.isPending
+            }
             loading={busy || flow.ask.isPending}
             onClick={flow.trigger}
           >

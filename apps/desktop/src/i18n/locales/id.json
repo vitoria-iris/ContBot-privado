@@ -131,6 +131,12 @@
     "resume": "Lanjutkan agen",
     "stopUse": "Hentikan {{agent}} menggunakan komputer ini",
     "anAgent": "seorang agen",
+    "computerUse": {
+      "title": "{{agent}} sedang menggunakan komputer ini",
+      "screen": "Di layar",
+      "browser": "Di browser",
+      "stopped": "{{agent}} berhenti menggunakan komputer ini"
+    },
     "apps": {
       "title": "{{agent}} sedang menggunakan {{app}}",
       "detail": "Mouse dan keyboard tetap milik Anda",
@@ -189,13 +195,7 @@
     "quitTitle": "Keluar dari DougBot?",
     "quitBody": "Agen tidak bisa memakai {{device}} ini selama aplikasi tertutup. Yang sudah berjalan akan selesai dan mengirim hasilnya saat kamu membukanya lagi.",
     "quitHereBody": "DougBot berhenti di {{device}} ini: tidak ada yang bisa memakainya, di sini, di ponselmu, atau di ponsel rekan timmu, sampai kamu membuka aplikasinya lagi.",
-    "quitConfirm": "Keluar",
-    "computerUse": {
-      "title": "{{agent}} sedang menggunakan komputer ini",
-      "screen": "Di layar",
-      "browser": "Di browser",
-      "stopped": "{{agent}} berhenti menggunakan komputer ini"
-    }
+    "quitConfirm": "Keluar"
   },
   "first": {
     "addTitle": "Tambah ruang kerja",
@@ -965,6 +965,15 @@
     "migrating": "Memperbarui DougBot di {{device}} ini. Ini bisa memakan waktu semenit.",
     "stopped": "DougBot berhenti di {{device}} ini",
     "failing": "DougBot gagal dimulai di {{device}} ini",
+    "reasons": {
+      "timed_out": "Tidak menjawab dalam 3 menit.",
+      "port_taken": "Porta-nya dipakai program lain.",
+      "locked": "Server DougBot lain sedang memakai foldernya.",
+      "database": "Basis datanya tidak lolos pemeriksaan integritas. Tidak ada yang diubah.",
+      "repair_failed": "Perbaikan basis data tidak selesai. Basis data tetap seperti semula."
+    },
+    "logsAt": "Log: {{path}}",
+    "repair": "Perbaiki basis data",
     "otherBuild": "Folder DougBot di {{device}} ini berisi basis data aplikasi lain",
     "choose": "Pilih yang harus dilakukan",
     "tailnetOff": "Hubungkan Tailscale di {{device}} ini untuk membuka DougBot.",

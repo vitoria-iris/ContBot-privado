@@ -8483,7 +8483,12 @@
     "updating": "Bezig met bijwerken. DougBot is over een paar minuten terug.",
     "done": "DougBot is bijgewerkt.",
     "failed": "De update kwam niet op, en de server is teruggegaan naar de vorige versie.",
-    "setup": "Om hier bij te werken, voer dit één keer uit in de map van DougBot op de server:"
+    "setup": "Om hier bij te werken, voer dit één keer uit in de map van DougBot op de server:",
+    "held": "De update staat in de wacht: de database heeft de integriteitscontrole niet doorstaan. Er is niets gewijzigd.",
+    "repair": "Database herstellen",
+    "repairWhat": "Het slaat een back-up op in een bestand, bouwt de database opnieuw op uit die back-up en start opnieuw. De huidige database blijft ernaast bewaard onder een andere naam en er wordt niets verwijderd.",
+    "repairing": "De database wordt hersteld. DougBot is over een paar minuten terug.",
+    "repairFailed": "Het herstel is niet voltooid en de database is zoals hij was. De back-up en het logboek (update.log) blijven in de DougBot-map op de server."
   },
   "agentGroups": {
     "group": "Afdeling",
@@ -14417,27 +14422,6 @@
     "widgetLine": "{{agent}} · werkt zijn widget bij, zonder bericht",
     "widgetChip": "Dashboardwidget",
     "widgetFixed": "Wat hij toont, wanneer hij bijwerkt en wie ervoor zorgt, pas je aan in zijn widget.",
-    "script": {
-      "title": "Opgeslagen script",
-      "offer": "De laatste twee uitvoeringen waren identiek.",
-      "offerHint": "De agent schrijft een script en bewijst dat het de laatste uitvoering herhaalt. Pas dan draaien de volgende zonder AI te verbruiken.",
-      "prove": "Bewijzen en inschakelen",
-      "enabled": "Versie {{version}} in gebruik, zonder AI te verbruiken. Bewezen op {{date}}.",
-      "disabled": "Versie {{version}} uitgeschakeld. De routine draait vanuit de prompt.",
-      "reads": "Controleert: {{reads}}",
-      "reportsHint": "Klopt alles, dan plaatst het hetzelfde bericht. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
-      "silentHint": "Klopt alles, dan blijft het stil. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
-      "disable": "Terug naar de prompt",
-      "proved": "Script bewezen en ingeschakeld.",
-      "off": "De routine draait weer vanuit de prompt.",
-      "run": "Uitgevoerd door script v{{version}}",
-      "fallback": {
-        "changed": "Script v{{version}}: de routine of agent is gewijzigd, uitgevoerd vanuit de prompt",
-        "unavailable": "Script v{{version}}: hier niet toegestaan, uitgevoerd vanuit de prompt",
-        "failed": "Script v{{version}}: een leesactie mislukte, uitgevoerd vanuit de prompt",
-        "diverged": "Script v{{version}}: de gegevens zijn gewijzigd, uitgevoerd vanuit de prompt"
-      }
-    },
     "target": {
       "dm": "Mijn DM met de agent",
       "artifact": "Een document in de Drive",
@@ -14587,6 +14571,27 @@
       "hintShort": "Elke run doet dit zonder te vragen.",
       "noneShort": "Ze vraagt alleen voor verwijderen, versturen of betalen eerst een persoon om goedkeuring.",
       "remove": "Weer vragen vóór: {{action}}"
+    },
+    "script": {
+      "title": "Opgeslagen script",
+      "offer": "De laatste twee uitvoeringen waren identiek.",
+      "offerHint": "De agent schrijft een script en bewijst dat het de laatste uitvoering herhaalt. Pas dan draaien de volgende zonder AI te verbruiken.",
+      "prove": "Bewijzen en inschakelen",
+      "enabled": "Versie {{version}} in gebruik, zonder AI te verbruiken. Bewezen op {{date}}.",
+      "disabled": "Versie {{version}} uitgeschakeld. De routine draait vanuit de prompt.",
+      "reads": "Controleert: {{reads}}",
+      "reportsHint": "Klopt alles, dan plaatst het hetzelfde bericht. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "silentHint": "Klopt alles, dan blijft het stil. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "disable": "Terug naar de prompt",
+      "proved": "Script bewezen en ingeschakeld.",
+      "off": "De routine draait weer vanuit de prompt.",
+      "run": "Uitgevoerd door script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: de routine of agent is gewijzigd, uitgevoerd vanuit de prompt",
+        "unavailable": "Script v{{version}}: hier niet toegestaan, uitgevoerd vanuit de prompt",
+        "failed": "Script v{{version}}: een leesactie mislukte, uitgevoerd vanuit de prompt",
+        "diverged": "Script v{{version}}: de gegevens zijn gewijzigd, uitgevoerd vanuit de prompt"
+      }
     },
     "vaultKeys": {
       "title": "Vault-sleutels die ze gebruikt",

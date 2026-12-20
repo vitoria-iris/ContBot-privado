@@ -8399,7 +8399,12 @@
     "updating": "Güncelleniyor. DougBot birkaç dakika içinde döner.",
     "done": "DougBot güncel.",
     "failed": "Güncelleme açılmadı ve sunucu önceki sürüme döndü.",
-    "setup": "Buradan güncellemek için sunucudaki DougBot klasöründe bunu bir kez çalıştırın:"
+    "setup": "Buradan güncellemek için sunucudaki DougBot klasöründe bunu bir kez çalıştırın:",
+    "held": "Güncelleme beklemeye alındı: veritabanı bütünlük denetimini geçemedi. Hiçbir şey değiştirilmedi.",
+    "repair": "Veritabanını onar",
+    "repairWhat": "Yedeği bir dosyaya kaydeder, veritabanını bu yedekten yeniden oluşturur ve yeniden başlatır. Mevcut veritabanı başka bir adla yanında saklanır ve hiçbir şey silinmez.",
+    "repairing": "Veritabanı onarılıyor. DougBot birkaç dakika içinde geri gelir.",
+    "repairFailed": "Onarım tamamlanmadı ve veritabanı eskisi gibi duruyor. Yedek ve günlük (update.log) sunucudaki DougBot klasöründe kalır."
   },
   "agentGroups": {
     "group": "Departman",
@@ -14264,27 +14269,6 @@
     "widgetLine": "{{agent}} · widget'ını günceller, mesaj göndermez",
     "widgetChip": "Pano widget'ı",
     "widgetFixed": "Ne gösterdiği, ne zaman güncellendiği ve kimin ilgilendiği widget'ından değiştirilir.",
-    "script": {
-      "title": "Kayıtlı betik",
-      "offer": "Son iki çalıştırma aynıydı.",
-      "offerHint": "Ajan bir betik yazar ve son çalıştırmayı tekrarladığını kanıtlar. Sonrakiler ancak o zaman yapay zekâ harcamadan çalışır.",
-      "prove": "Kanıtla ve aç",
-      "enabled": "Sürüm {{version}} kullanımda, yapay zekâ harcamıyor. {{date}} tarihinde kanıtlandı.",
-      "disabled": "Sürüm {{version}} kapalı. Rutin kendi isteminden çalışıyor.",
-      "reads": "Denetler: {{reads}}",
-      "reportsHint": "Her şey eşleşirse aynı notu paylaşır. Bir şey değişirse rutin hemen istemine döner.",
-      "silentHint": "Her şey eşleşirse sessiz kalır. Bir şey değişirse rutin hemen istemine döner.",
-      "disable": "İsteme dön",
-      "proved": "Betik kanıtlandı ve açıldı.",
-      "off": "Rutin istemine döndü.",
-      "run": "Betik v{{version}} ile çalıştı",
-      "fallback": {
-        "changed": "Betik v{{version}}: rutin veya ajan değişti, istemden çalıştı",
-        "unavailable": "Betik v{{version}}: burada izin yok, istemden çalıştı",
-        "failed": "Betik v{{version}}: bir okuma başarısız oldu, istemden çalıştı",
-        "diverged": "Betik v{{version}}: veriler değişti, istemden çalıştı"
-      }
-    },
     "target": {
       "dm": "Ajanla doğrudan mesajım",
       "artifact": "Drive'da bir belge",
@@ -14434,6 +14418,27 @@
       "hintShort": "Her çalıştırma bunları sormadan yapar.",
       "noneShort": "Yalnızca silme, gönderme veya ödemeden önce bir kişinin onayını ister.",
       "remove": "Şundan önce yine sor: {{action}}"
+    },
+    "script": {
+      "title": "Kayıtlı betik",
+      "offer": "Son iki çalıştırma aynıydı.",
+      "offerHint": "Ajan bir betik yazar ve son çalıştırmayı tekrarladığını kanıtlar. Sonrakiler ancak o zaman yapay zekâ harcamadan çalışır.",
+      "prove": "Kanıtla ve aç",
+      "enabled": "Sürüm {{version}} kullanımda, yapay zekâ harcamıyor. {{date}} tarihinde kanıtlandı.",
+      "disabled": "Sürüm {{version}} kapalı. Rutin kendi isteminden çalışıyor.",
+      "reads": "Denetler: {{reads}}",
+      "reportsHint": "Her şey eşleşirse aynı notu paylaşır. Bir şey değişirse rutin hemen istemine döner.",
+      "silentHint": "Her şey eşleşirse sessiz kalır. Bir şey değişirse rutin hemen istemine döner.",
+      "disable": "İsteme dön",
+      "proved": "Betik kanıtlandı ve açıldı.",
+      "off": "Rutin istemine döndü.",
+      "run": "Betik v{{version}} ile çalıştı",
+      "fallback": {
+        "changed": "Betik v{{version}}: rutin veya ajan değişti, istemden çalıştı",
+        "unavailable": "Betik v{{version}}: burada izin yok, istemden çalıştı",
+        "failed": "Betik v{{version}}: bir okuma başarısız oldu, istemden çalıştı",
+        "diverged": "Betik v{{version}}: veriler değişti, istemden çalıştı"
+      }
     },
     "vaultKeys": {
       "title": "Kullandığı Vault anahtarları",

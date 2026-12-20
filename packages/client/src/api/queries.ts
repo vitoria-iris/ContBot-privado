@@ -306,6 +306,16 @@ export function useRequestServerUpdate() {
   });
 }
 
+/** "Reparar banco" (docs/adr/doug-0216-database-integrity-and-repair.md): asks the updater to rebuild the database. */
+export function useRepairServerDatabase() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.system.repairServerDatabase(),
+    onSuccess: (update) => qc.setQueryData(keys.serverUpdate, update),
+  });
+}
+
 /** The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md). */
 export const useAutoUpdate = () => {
   const api = useApi();

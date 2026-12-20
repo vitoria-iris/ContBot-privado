@@ -1,10 +1,10 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { buildNumber, CLONE_FOLDERS, versionLabel } from "../shared/contbot-version";
+import { buildNumber, readableVersion, versionLabel } from "../shared/contbot-version";
 import { api } from "./api";
 import {
   cachedUpdate,
@@ -16,10 +16,11 @@ import {
 } from "./github-update-notice";
 import { backupFromWindow, folder } from "./local-server";
 import { systemNotify } from "./notify";
+import { appDataDir } from "./paths";
 import { stopChildrenBeforeUpdate } from "./updater";
 
 const run = promisify(execFile);
-const remote = "https://github.com/vitoria-iris/ContBot-privado.git";
+const remote = "https://github.com/vitoria-iris/ContoBot.git";
 const installed = "/Applications/ContBot.app";
 const env = {
   ...process.env,
@@ -36,30 +37,92 @@ export function compatibleMain(config: string, paths: string): boolean {
   );
 }
 
-/** The local clone the update fetches into and builds from: the first of these that is a git checkout. */
-function cloneFolder(): string {
-  const clones = CLONE_FOLDERS.map((parts) => join(homedir(), ...parts));
-  return clones.find((dir) => existsSync(join(dir, ".git"))) ?? (clones[0] as string);
-}
-
 /** A newer version on GitHub's main that this app could update to, as people read it: "0.8.26.13570". */
 export interface MainUpdate {
   version: string;
 }
 
 let looking: Promise<MainUpdate | null> | null = null;
+const revision = /^[a-f0-9]{40}$/;
+const command = async (file: string, args: string[], cwd?: string, timeout = 1_800_000) =>
+  (await run(file, args, { cwd, env, timeout, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
 
 /** The revision this app runs (`ContBotRevision` in its Info.plist); throws in a development run. */
 async function runningRevision(): Promise<string> {
   const info = join(process.resourcesPath, "..", "Info.plist");
-  return (await run("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info], { env })).stdout.trim();
+  const current = await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
+  if (!revision.test(current)) throw new Error();
+  return current;
+}
+
+class MainCheckError extends Error {}
+
+/**
+ * A Mac with only the app installed has no development checkout. Keep the history needed to check ancestry and
+ * count builds in the app's own bare repository. Git downloads file contents only as we read them or make the
+ * archive. Pin the fetch and the archive to the same main, even if it moves while the dialog is open.
+ */
+export async function checkMain(current: string, cache: string, url = remote) {
+  let failure = "Não foi possível consultar a main no GitHub. Confira a conexão e tente de novo.";
+  try {
+    const ref = await command("/usr/bin/git", ["ls-remote", "--exit-code", url, "refs/heads/main"], undefined, 120_000);
+    const sha = ref.split("\t")[0] ?? "";
+    if (!revision.test(sha)) throw new Error();
+    if (sha === current) return null;
+
+    failure = "Não foi possível preparar a pasta da atualização. Confira o espaço livre e as permissões no Mac.";
+    mkdirSync(cache, { recursive: true, mode: 0o700 });
+    const git = (...args: string[]) => command("/usr/bin/git", ["--git-dir=.", ...args], cache, 120_000);
+    if (!existsSync(join(cache, "HEAD"))) await git("init", "--bare");
+    failure = "Não foi possível baixar a atualização do GitHub. Tente de novo.";
+    await git(
+      "fetch",
+      "--no-write-fetch-head",
+      "--no-tags",
+      "--filter=blob:none",
+      url,
+      `+${sha}:refs/remotes/origin/main`,
+    );
+    const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
+    const config = await read("electron-builder.yml");
+    const paths = await read("electron/main/paths.ts");
+    await read("scripts/package-mac-local.ts");
+    const pkg = JSON.parse(await read("package.json")) as { version?: unknown };
+    failure = "A main ainda não contém uma versão compatível do ContoBot. Seu app foi mantido.";
+    if (!compatibleMain(config, paths) || typeof pkg.version !== "string") throw new Error();
+    failure = "Não foi possível confirmar que a main é mais recente que a versão instalada. Seu app foi mantido.";
+    await git("merge-base", "--is-ancestor", current, sha);
+    const build = buildNumber(await git("rev-list", "--count", sha));
+    if (build === null) throw new Error();
+    const changes = await git("log", "--no-merges", "-6", "--format=%s", `${current}..${sha}`);
+    const archive = (file: string) =>
+      command("/usr/bin/git", ["--git-dir=.", "archive", "--format=tar", `--output=${file}`, sha], cache);
+    return { sha, version: versionLabel(pkg.version, build), build, changes, archive };
+  } catch (error) {
+    const { code, stderr } = error as { code?: string; stderr?: string };
+    if (code === "ENOENT" || /xcode-select|xcrun/i.test(stderr ?? "")) {
+      failure = "O Git está indisponível. Instale as ferramentas de linha de comando da Apple neste Mac.";
+    } else if (/authentication failed|could not read username|repository not found/i.test(stderr ?? "")) {
+      failure = "O Git não conseguiu acessar o repositório do ContoBot. Confira seu acesso ao GitHub.";
+    }
+    throw new MainCheckError(failure);
+  }
+}
+
+// The menu and a scheduled check can reach an empty cache at the same time.
+let checking: ReturnType<typeof checkMain> | null = null;
+function latestMain(current: string) {
+  checking ??= checkMain(current, join(appDataDir(), "github-update.git")).finally(() => {
+    checking = null;
+  });
+  return checking;
 }
 
 /**
  * Whether GitHub's main has a version this app could update to (the sidebar's notice): newer than the one running,
  * after it on main and a ContBot build, the same checks the update makes before asking. GitHub is asked at most once a
  * day (`LOOK_EVERY_MS`, kept across restarts); the sidebar's asks between are answered from that look. Null when there
- * is none, and when GitHub, the clone or a development run can't tell: the notice only shows what is sure.
+ * is none, and when GitHub or a development run can't tell: the notice only shows what is sure.
  */
 export async function availableMainUpdate(now: number = Date.now(), fresh = false): Promise<MainUpdate | null> {
   // The daily update (daily-update.ts) looks again: a day-old look could miss what reached main since.
@@ -75,20 +138,8 @@ export async function availableMainUpdate(now: number = Date.now(), fresh = fals
     if (cached !== undefined) return cached;
     let update: MainUpdate | null = null;
     try {
-      const cwd = cloneFolder();
-      const git = async (...args: string[]) =>
-        (await run("/usr/bin/git", args, { cwd, env, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
-      const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
-      if (/^[a-f0-9]{40}$/.test(sha) && /^[a-f0-9]{40}$/.test(current) && sha !== current) {
-        await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
-        const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
-        if (compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) {
-          await git("merge-base", "--is-ancestor", current, sha);
-          const pkg = JSON.parse(await read("package.json")) as { version?: unknown };
-          const build = buildNumber(await git("rev-list", "--count", sha));
-          if (typeof pkg.version === "string" && build !== null) update = { version: versionLabel(pkg.version, build) };
-        }
-      }
+      const next = await latestMain(current);
+      if (next) update = { version: next.version };
     } catch {
       // No answer is no notice.
     }
@@ -204,50 +255,24 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     if (unattended) await systemNotify(message, detail ?? "");
     else await dialog.showMessageBox({ message, detail, buttons: ["OK"] });
   };
-  const cwd = cloneFolder();
   let scratch: string | undefined;
   let stage: string | undefined;
   let ticker: ReturnType<typeof setInterval> | undefined;
-  let failure = "Confira a conexão e o acesso ao GitHub privado.";
-  const command = async (file: string, args: string[], dir = cwd) =>
-    (await run(file, args, { cwd: dir, env, timeout: 1800000, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
-  const git = (...args: string[]) => command("/usr/bin/git", args);
+  let failure = "Não foi possível identificar a versão instalada do ContoBot.";
   try {
-    const info = join(process.resourcesPath, "..", "Info.plist");
-    const current = await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
-    const sha = (await git("ls-remote", "--exit-code", remote, "refs/heads/main")).split("\t")[0] ?? "";
-    if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(current)) throw new Error();
-    await git("fetch", "--no-write-fetch-head", "--no-tags", remote, sha);
-    // "0.8.26.13566": the app's version at that revision and its commit count on main.
-    const builds = new Map<string, number>();
-    const buildOf = async (rev: string) => {
-      const build = buildNumber(await git("rev-list", "--count", rev));
-      if (build === null) throw new Error();
-      builds.set(rev, build);
-      return build;
-    };
-    const labelOf = async (rev: string) => {
-      const pkg = JSON.parse(await git("show", `${rev}:apps/desktop/package.json`)) as { version?: unknown };
-      if (typeof pkg.version !== "string") throw new Error();
-      return versionLabel(pkg.version, await buildOf(rev));
-    };
-    if (current === sha) {
+    const current = await runningRevision();
+    const from = readableVersion(app.getVersion());
+    const source = await latestMain(current);
+    if (!source) {
       saveLook({ at: Date.now(), running: current, update: null });
-      if (!unattended) await inform(`Seu ContoBot já está atualizado (versão ${await labelOf(current)}).`);
+      if (!unattended) await inform(`Seu ContoBot já está atualizado (versão ${from}).`);
       return true;
     }
-    const read = (name: string) => git("show", `${sha}:apps/desktop/${name}`);
-    failure = "A main ainda não contém uma versão compatível do ContoBot. Seu app foi mantido.";
-    if (!compatibleMain(await read("electron-builder.yml"), await read("electron/main/paths.ts"))) throw new Error();
-    await git("show", `${sha}:apps/desktop/scripts/package-mac-local.ts`);
-    await git("merge-base", "--is-ancestor", current, sha);
+    const { sha, changes, version: to, build } = source;
     if (process.execPath !== `${installed}/Contents/MacOS/ContBot`) {
       await inform("Mova o ContoBot para Aplicativos e abra-o de lá para atualizar.");
       return false;
     }
-    const changes = await git("log", "--no-merges", "-6", "--format=%s", `${current}..${sha}`);
-    const from = await labelOf(current);
-    const to = await labelOf(sha);
     if (!unattended) {
       const answer = await dialog.showMessageBox({
         message: "Atualizar o ContoBot pela main do GitHub?",
@@ -265,19 +290,18 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       "Montando a atualização do ContoBot",
       `Versão ${to}. Leva alguns minutos: deixe o ContoBot aberto, ele fecha e reabre sozinho quando terminar.`,
     );
-    failure = "Não foi possível montar a atualização. Verifique o Bun, o Node e o espaço livre no Mac.";
-    // A disposable snapshot under the ignored build output. Never switch or pull the user's branch.
+    failure = "Não foi possível preparar os arquivos da atualização. Confira a conexão e o espaço livre no Mac.";
     enter("snapshot");
-    mkdirSync(join(cwd, "apps/desktop/release"), { recursive: true });
-    scratch = mkdtempSync(join(cwd, "apps/desktop/release/update-"));
-    await git("archive", "--format=tar", `--output=${join(scratch, "main.tar")}`, sha);
+    scratch = mkdtempSync(join(tmpdir(), "contobot-update-"));
+    await source.archive(join(scratch, "main.tar"));
     await command("/usr/bin/tar", ["-xf", "main.tar"], scratch);
+    failure = "Não foi possível montar a atualização. Verifique o Bun, o Node e o espaço livre no Mac.";
     enter("install");
     await command("bun", ["--no-env-file", "install", "--frozen-lockfile"], scratch);
     enter("package");
     await command(
       "bun",
-      ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha, "--build", String(builds.get(sha))],
+      ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha, "--build", String(build)],
       join(scratch, "apps/desktop"),
     );
     const built = join(scratch, "apps/desktop/release/mac-arm64/ContBot.app");
@@ -318,8 +342,8 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     await stopChildrenBeforeUpdate();
     app.exit(0);
     return true;
-  } catch {
-    await inform("Atualização interrompida", failure);
+  } catch (error) {
+    await inform("Atualização interrompida", error instanceof MainCheckError ? error.message : failure);
     return false;
   } finally {
     busy = false;
