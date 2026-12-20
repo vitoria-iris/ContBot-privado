@@ -80,20 +80,33 @@ test("Uso › Por execução: each run's tokens by kind, its CSV and its steps; 
   type Runs = {
     money: boolean;
     truncated: boolean;
-    runs: { runId: string; hidden: boolean; usage: { inputTokens: number; outputTokens: number } }[];
+    runs: {
+      runId: string;
+      hidden: boolean;
+      cacheHitRate: number | null;
+      usage: { inputTokens: number; outputTokens: number };
+    }[];
   };
   const list = (await (await w.owner(`/usage/runs?${q}`)).json()) as Runs;
   expect(list.money).toBe(true);
   expect(list.runs).toHaveLength(1);
   expect(list.runs[0]?.usage).toMatchObject({ inputTokens: 100, outputTokens: 10 });
+  expect(list.runs[0]?.cacheHitRate).toBe(0);
 
   const csv = await w.owner(`/usage/runs/export?${q}`);
   expect(csv.headers.get("content-type")).toContain("text/csv");
-  expect((await csv.text()).split("\n")[0]).toStartWith("run_id,started_at,finished_at");
+  const csvHead = (await csv.text()).split("\n")[0];
+  expect(csvHead).toStartWith("run_id,started_at,finished_at");
+  expect(csvHead).toContain(",total_tokens,cache_hit_rate,");
 
   const runId = list.runs[0]?.runId as string;
-  const detail = (await (await w.owner(`/usage/runs/${runId}`)).json()) as { run: { runId: string }; calls: unknown[] };
+  const detail = (await (await w.owner(`/usage/runs/${runId}`)).json()) as {
+    run: { runId: string; cacheHitRate: number | null };
+    calls: { cacheHitRate: number | null }[];
+  };
   expect(detail.run.runId).toBe(runId);
+  expect(detail.run.cacheHitRate).toBe(0);
+  expect(detail.calls[0]?.cacheHitRate).toBe(0);
   expect((await w.owner("/usage/runs/00000000-0000-0000-0000-000000000000")).status).toBe(404);
 
   // A member reads the channel too: the run, without money.

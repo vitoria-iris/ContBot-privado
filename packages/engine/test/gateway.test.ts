@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { envPlatformCredentials, noPlatformCredentials } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
-import { costNanoUsd, maxCostNanoUsd, ProviderError, promptChars } from "@dougbot/providers";
+import { costNanoUsd, type ModelProvider, maxCostNanoUsd, ProviderError, promptChars } from "@dougbot/providers";
 import {
   agentBudgetState,
   agentSpendThisMonth,
@@ -56,6 +56,23 @@ test("decrypts the org credential, streams, and records tokens and cost with org
     costNanoUsd: expected,
   });
   expect(await agentSpendThisMonth(f.db, f.org.id, f.agent.id)).toBe(expected);
+});
+
+test("prompt cache support is opt-in per provider and falls back to false", async () => {
+  f = await setup();
+  expect(f.gateway.supportsPromptCache("claude-sonnet-5-5")).toBe(false);
+
+  const optedIn: ModelProvider = { ...f.provider, supportsPromptCache: true };
+  const gateway = createModelGateway({
+    db: f.db,
+    keyWrappers: [f.keyWrapper],
+    providers: { anthropic: optedIn, openai: f.provider },
+    platformCredentials: noPlatformCredentials,
+  });
+  expect(gateway.supportsPromptCache("claude-sonnet-5-5")).toBe(true);
+  for (const model of ["gpt-6-luna", "gemini-3.5-flash-lite", "custom:my-model", "not-a-model"]) {
+    expect(gateway.supportsPromptCache(model)).toBe(false);
+  }
 });
 
 test("budget is checked BEFORE the call: an exhausted agent never reaches the provider", async () => {

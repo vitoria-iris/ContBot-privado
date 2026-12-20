@@ -99,6 +99,7 @@ export function createAnthropicProvider(
 
   return {
     id,
+    supportsPromptCache: true,
     async stream(input, { apiKey, workspaceId, endpoint, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
       // A key that names its own address (a workspace endpoint, or DougBot's wallet relay serving a house key,

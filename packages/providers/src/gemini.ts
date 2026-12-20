@@ -111,6 +111,7 @@ export function createGeminiProvider(
   const http = options.fetch ?? fetch;
   return {
     id: "gemini",
+    supportsPromptCache: true,
     async stream(input, { apiKey, session, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
       const partial: PartialUsage = {

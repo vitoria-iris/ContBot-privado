@@ -9748,6 +9748,8 @@ export interface RunUsage {
   hidden: boolean;
   toolCalls: number;
   usage: UsageSummary;
+  /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+  cacheHitRate?: number | null;
 }
 
 export interface RunUsageList {
@@ -9771,6 +9773,8 @@ export interface RunUsageDetail {
     outputTokens: number;
     cacheReadTokens: number;
     cacheWriteTokens: number;
+    /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+    cacheHitRate?: number | null;
   }[];
   tools: { name: string; calls: number; errors: number; images: number; resultChars: number }[];
 }

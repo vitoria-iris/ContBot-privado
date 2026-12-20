@@ -240,6 +240,11 @@ export interface Endpoint {
 
 export interface ModelProvider {
   readonly id: string;
+  /**
+   * The adapter caches prompt prefixes itself (`cacheReadTokens`/`cacheWriteTokens` in its usage). Explicit opt-in:
+   * absent means no (generic endpoints, intermediaries, the fake).
+   */
+  readonly supportsPromptCache?: boolean;
   stream(request: ModelRequest, options: StreamOptions): Promise<ModelResult>;
   /** Exact input-token count of a request (provider API). Optional: callers fall back to an estimate. */
   countTokens?(

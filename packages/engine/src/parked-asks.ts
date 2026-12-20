@@ -361,6 +361,7 @@ async function closeAside(deps: ParkedDeps, run: AgentRun, r: Release): Promise<
     repo: t.repo,
     toolGroups: t.toolGroups,
     notesAt: t.notesAt,
+    frozenPrompt: t.frozenPrompt,
     passListed: t.passListed,
     autoModel: t.autoModel,
     promptKey: t.promptKey,

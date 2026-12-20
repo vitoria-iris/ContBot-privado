@@ -3017,6 +3017,19 @@ export const EXTRA_COLUMNS = [
     "created_at" timestamp with time zone NOT NULL DEFAULT now(),
     "updated_at" timestamp with time zone NOT NULL DEFAULT now()
   )`,
+  // Frozen prompt sections per agent and conversation (docs/adr/0050-stable-prompt-prefix.md, `schema/context.ts`).
+  `CREATE TABLE IF NOT EXISTS "prompt_snapshots" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "agent_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "thread_root_id" uuid NOT NULL,
+    "epoch" text NOT NULL,
+    "sections" jsonb NOT NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "prompt_snapshots_org_id_agent_id_channel_id_thread_root_id_pk" PRIMARY KEY ("org_id", "agent_id", "channel_id", "thread_root_id"),
+    CONSTRAINT "prompt_snapshots_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE,
+    CONSTRAINT "prompt_snapshots_channel_fk" FOREIGN KEY ("org_id", "channel_id") REFERENCES "channels"("org_id", "id") ON DELETE CASCADE
+  )`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */
