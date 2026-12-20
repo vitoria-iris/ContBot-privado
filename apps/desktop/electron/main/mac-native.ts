@@ -39,7 +39,7 @@ export interface Notch {
 }
 
 const log = (what: string, error: unknown) => {
-  process.stderr.write(`DougBot: ${what}: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(`ContoBot: ${what}: ${error instanceof Error ? error.message : String(error)}\n`);
 };
 
 interface Runtime {

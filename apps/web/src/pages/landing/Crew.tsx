@@ -8,7 +8,7 @@ const CREW: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "
 const BOTS = Object.fromEntries(CREW.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
 /** The names stay the identity's own in every language. */
 const NAMES: Record<DougBotNome, string> = {
-  doug: "Doug",
+  doug: "ContoBot",
   rosa: "Rosa",
   sony: "Sony",
   mark: "Mark",

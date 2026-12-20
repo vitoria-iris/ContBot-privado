@@ -673,7 +673,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
             (r) => r.querySelector(".dk-crow__title")?.textContent === "System details",
           ) as HTMLElement;
           const line =
-            "DougBot 0.6.0 · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage";
+            "ContoBot 0.6.0 · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage";
           expect(row.querySelector("small")?.textContent).toBe(line);
           await act(async () => (row.querySelector("button") as HTMLButtonElement).click());
           await until(() => copied.length > 0);
@@ -685,7 +685,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
         <Updates update={update} />,
         (el) => rows(el).some((r) => r.title === "System details"),
         (el) => {
-          expect(row(el, "System details")?.line).toBe("DougBot 0.6.0 · macOS 15.5");
+          expect(row(el, "System details")?.line).toBe("ContoBot 0.6.0 · macOS 15.5");
         },
       );
     } finally {
