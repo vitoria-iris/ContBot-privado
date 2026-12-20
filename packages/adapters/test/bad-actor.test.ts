@@ -466,7 +466,6 @@ describe("runs outside a mission: only obvious harm is refused", () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 
-
   test("a refusal says why, a way out, and that the rest of the work goes on", () => {
     for (const [command] of BAD) {
       const reason = badActorReason("Bash", { command }, scope) as string;

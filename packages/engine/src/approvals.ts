@@ -32,6 +32,7 @@ import { ACCESS_COLUMNS, managesAgent, managesAgentSql, managesRoutinesOf, REACH
 import { recordAudit } from "./audit";
 import { actingFor, byHand } from "./audit-chain";
 import { approvalCardVia } from "./card-via";
+import { readableChannelIds } from "./channels";
 import { CONNECTOR_CATALOG } from "./connectors/catalog";
 import { toolPrefixOfConnection } from "./connectors/connections";
 import { isCustom } from "./connectors/custom";
@@ -788,6 +789,35 @@ export async function deciderName(db: Executor, byUserId: string, forUserId: str
     forUserId ? namesOf(db, [forUserId]).then((n) => n[0]) : undefined,
   ]);
   return covered ? `${by} (covering ${covered})` : by;
+}
+
+/**
+ * What a resumed run reads about who decided what it waited on (an approval, a question, a secret), and whom its reply
+ * is for. Someone who reads the conversation where the reply lands is answered there, not whoever asked before. Someone
+ * who can't read it is only named. That happens when an owner or an admin decides from Approvals or a connected app on
+ * a card in another person's DM with the agent. The reply stays for whoever asked there, who is the one reading it.
+ * `deciders`: by user id, each name as the run reads it (`deciderName`).
+ */
+export async function decidedByLine(
+  db: Executor,
+  orgId: string,
+  channelId: string,
+  deciders: ReadonlyMap<string, string>,
+) {
+  if (deciders.size === 0) return null;
+  const here = new Set<string>();
+  const away = new Set<string>();
+  for (const [userId, name] of deciders) {
+    ((await readableChannelIds(db, orgId, userId, [channelId])).has(channelId) ? here : away).add(name);
+  }
+  const hereWho = [...here].join(" and ");
+  const awayWho = [...away].join(" and ");
+  const forHere = `Decided by ${hereWho}. Your reply is for ${hereWho}: address them, not whoever asked you before.`;
+  if (away.size === 0) return forHere;
+  if (here.size === 0) {
+    return `Decided by ${awayWho}, who can't read this conversation: don't address them. Your reply is still for whoever asked you here: say who decided, in the third person.`;
+  }
+  return `${forHere} ${awayWho} also decided but can't read this conversation: name them in the third person, never address them.`;
 }
 
 /**

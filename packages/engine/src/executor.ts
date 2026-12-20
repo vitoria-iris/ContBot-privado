@@ -59,7 +59,7 @@ import { clearAiLimit, noteAiLimit } from "./ai-limits";
 import { type AgentAi, agentAiState, noAiReasonOf, ownNotSignedIn } from "./ai-status";
 import { answerMeta, runAnswerCards } from "./answer-cards";
 import { markNotRun, notRunAfter, notRunText } from "./approval-order";
-import { deciderName, publishApproval } from "./approvals";
+import { decidedByLine, deciderName, publishApproval } from "./approvals";
 import { asRunWork } from "./audit-chain";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
 import { AUTO_CONTINUE_MAX, lastToolsSucceeded, mayContinueAlone, triggerRequester } from "./auto-continue";
@@ -3692,8 +3692,14 @@ async function executeRunInner(
     const decided: string[] = [];
     /** A person decided one of them (an approval, a question, a secret), not another agent's answer: ADR 0089. */
     let byPerson = false;
-    /** Who decided, by name: not always the person who asked the agent, and its reply is for them. */
-    const deciders = new Set<string>();
+    /**
+     * Who decided, by user id, each with their name as the run reads it: not always the person who asked the agent
+     * (`decidedByLine` says whom its reply is for).
+     */
+    const deciders = new Map<string, string>();
+    const addDecider = (userId: string, name: string) => {
+      if (!deciders.has(userId)) deciders.set(userId, name);
+    };
     /** Its requests withdrawn because their need was met here (`parked-asks.ts`): what each call reads instead. */
     const moot = transcript.mootRequests ?? {};
     /** Calls nobody decided: withdrawn as moot. Only those leave it free to stay quiet. */
@@ -3706,7 +3712,7 @@ async function executeRunInner(
         if (request?.status === "delivered" || request?.status === "declined") {
           byPerson = true;
           // Only the person it was asked of can deliver or decline it.
-          deciders.add(await deciderName(db, request.requestedForUserId, null));
+          addDecider(request.requestedForUserId, await deciderName(db, request.requestedForUserId, null));
         }
         const savedVault =
           request?.status === "delivered" && !request.removedAt
@@ -3728,7 +3734,8 @@ async function executeRunInner(
         const [question] = await db.select().from(agentQuestions).where(eq(agentQuestions.id, call.questionId));
         if (question?.status === "answered" || question?.status === "dismissed") {
           byPerson = true;
-          if (question.answeredByUserId) deciders.add(await deciderName(db, question.answeredByUserId, null));
+          if (question.answeredByUserId)
+            addDecider(question.answeredByUserId, await deciderName(db, question.answeredByUserId, null));
         }
         result =
           question?.status === "canceled" && mootText
@@ -3747,9 +3754,9 @@ async function executeRunInner(
         const decider = approval?.decidedByUserId
           ? await deciderName(db, approval.decidedByUserId, approval.decidedForUserId ?? null)
           : undefined;
-        if (decider) {
+        if (decider && approval?.decidedByUserId) {
           byPerson = true;
-          deciders.add(decider);
+          addDecider(approval.decidedByUserId, decider);
         }
         // Approved before a request its run asked ahead of it on its card was refused or expired: it doesn't run.
         const before = approval?.status === "approved" && !approval.executedAt ? await notRunAfter(db, approval) : null;
@@ -3795,11 +3802,12 @@ async function executeRunInner(
     if (bridgedLines.length > 0) {
       resumeText = `What a person decided on your waiting call${bridgedLines.length > 1 ? "s" : ""}:\n${bridgedLines.join("\n")}`;
     }
-    if (deciders.size > 0) {
-      const who = [...deciders].join(" and ");
-      const line = `Decided by ${who}. Your reply is for ${who}: address them, not whoever asked you before.`;
-      resumeText = resumeText ? `${resumeText}\n\n${line}` : line;
-    }
+    // Where its reply lands: its conversation, or where a routine's background run reports (ADR 0053 §4), whose room
+    // nobody reads.
+    const replyChannelId =
+      (run.background && routineBriefOf(triggerMessage?.meta)?.deliverTo.channelId) || run.channelId;
+    const decidedLine = await decidedByLine(db, run.orgId, replyChannelId, deciders);
+    if (decidedLine) resumeText = resumeText ? `${resumeText}\n\n${decidedLine}` : decidedLine;
     if (meanwhile) resumeText = resumeText ? `${resumeText}\n\n${meanwhile}` : meanwhile;
     if (resumeText) appendUserText(transcript, resumeText);
     // Someone decided or answered what it waited on: it answers them now, it can't pass anymore. Not when all it waited
@@ -7467,7 +7475,10 @@ async function executeRunInner(
           const skills = turnTools.some((t) => t.name === "load_skill")
             ? [
                 ...dbSkills,
-                ...defaultKnowledgeCliSkills(new Set(dbSkills.map((s) => s.slug)), standingWordsOf(sessionTurn.turn.system)),
+                ...defaultKnowledgeCliSkills(
+                  new Set(dbSkills.map((s) => s.slug)),
+                  standingWordsOf(sessionTurn.turn.system),
+                ),
               ]
             : dbSkills;
           if (skills.length > 0) sessionTurn = { ...sessionTurn, turn: { ...sessionTurn.turn, skills } };
@@ -8521,10 +8532,7 @@ async function executeRunInner(
         // Its line on the way (`say_now`, ADR 0207) goes out before the work it announces, whatever order it wrote them in.
         const saidBefore = transcript.saidNow?.length ?? 0;
         const callingAt = transcript.messages.length - 1;
-        const orderedUses = [
-          ...toolUses.filter((u) => isSayNow(u.name)),
-          ...toolUses.filter((u) => !isSayNow(u.name)),
-        ];
+        const orderedUses = [...toolUses.filter((u) => isSayNow(u.name)), ...toolUses.filter((u) => !isSayNow(u.name))];
         const handleToolOutcome = async (use: (typeof orderedUses)[number], outcome: InvokeResult) => {
           // The shutdown aborted it while it ran: its error may hide work it already did.
           const cutShort = shuttingDown();
