@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig } from "@dougbot/config";
+import { brandText } from "../../../packages/i18n/src/brand";
 import { en } from "../../../packages/i18n/src/en";
 import { HELP, INSTALL_PAGE } from "../../../packages/i18n/src/help";
 import { ptBR } from "../../../packages/i18n/src/pt-BR";
@@ -89,7 +90,7 @@ interface RunOptions {
   real?: boolean;
   /** Shell commands run just before the installer, in its terminal. */
   before?: string;
-  /** Docker not signed in to DougBot's registry yet. */
+  /** Docker not signed in to ContoBot's registry yet. */
   signedOut?: boolean;
 }
 
@@ -98,7 +99,7 @@ async function plan(machine: Machine, args: string[] = [], o: RunOptions = {}) {
   const home = tempDir("home");
   const log = join(bin, "calls.log");
   writeFileSync(log, "");
-  // Docker already signed in to DougBot's registry (install.sh, registry_login): no question either way now the image is public.
+  // Docker already signed in to ContoBot's registry (install.sh, registry_login): no question either way now the image is public.
   if (!o.signedOut) {
     mkdirSync(join(home, ".docker"));
     writeFileSync(join(home, ".docker", "config.json"), '{"auths":{"ghcr.io":{}}}');
@@ -329,7 +330,7 @@ describe("the setup reads the agents' computer the way the runner writes it", ()
 
   test("the usage statistics question says what the web app's switch says, in each language", () => {
     const asked = (words: { label: string; help: string }) =>
-      `${words.label}: ${words.help.charAt(0).toLowerCase()}${words.help.slice(1)}`;
+      brandText(`${words.label}: ${words.help.charAt(0).toLowerCase()}${words.help.slice(1)}`);
     expect(TELEMETRY_TEXT.join(" ")).toBe(asked(en.settings.telemetry));
     expect(TEXTS.pt.telemetry.text.join(" ")).toBe(asked(ptBR.settings.telemetry));
   });
@@ -462,7 +463,7 @@ describe("install.sh", () => {
     const screen = plain(root.out);
     expect(screen).toContain("▀");
     expect(screen).toContain(
-      "┌   DougBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64, as root\n◇  A terminal: the setup asks its questions there\n",
+      "┌   ContoBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64, as root\n◇  A terminal: the setup asks its questions there\n",
     );
     expect(screen).toContain("│\n└  Nothing ran. For the setup's own plan, run its command above with --dry-run.\n");
 
@@ -478,7 +479,7 @@ describe("install.sh", () => {
     // Its plan draws the logo and the frame, then stops where the root run would start.
     const planned = plain((await plan(user, ["--yes"], { tty: true })).out);
     expect(planned).toContain("▀");
-    expect(planned).toContain("┌   DougBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64\n");
+    expect(planned).toContain("┌   ContoBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64\n");
     expect(planned).toEndWith(
       `●  Docker needs root here: running this installer again as root\n│  $ sudo sh ${SCRIPT} --yes --lang en\n│\n└  With --plan it stops here. As root, --plan shows the rest.\n`,
     );
@@ -531,7 +532,7 @@ describe("install.sh", () => {
   );
 
   test("hands over to the setup it ships with, on a Bun at least the repository's", () => {
-    // DougBot: the setup is the one the installer's own server serves, built into its image (Dockerfile).
+    // ContoBot: the setup is the one the installer's own server serves, built into its image (Dockerfile).
     expect(text).toContain('fetch "$INSTALL_URL/setup.js" "$SETUP"');
     const root = JSON.parse(readFileSync(join(import.meta.dir, "../../../package.json"), "utf8"));
     const repo = (root.packageManager as string).replace(/^bun@/, "").split(".").map(Number);
@@ -585,7 +586,7 @@ describe("install.sh", () => {
     // --plan runs nothing again, so it starts as any plan does, then says where it stops.
     expect(file.out).toBe(
       [
-        "DougBot install plan (--plan: nothing runs)",
+        "ContoBot install plan (--plan: nothing runs)",
         "◇  Linux on x64",
         "◇  No terminal: the setup takes its defaults and the options given",
         "●  Docker needs root here: running this installer again as root",
@@ -665,7 +666,7 @@ describe("install.sh", () => {
     const why = "Making this machine your agents' computer (--computer yes) needs root";
     expect((await plan(user, ["--computer", "yes", "--network", "local"])).out).toBe(
       [
-        "DougBot install plan (--plan: nothing runs)",
+        "ContoBot install plan (--plan: nothing runs)",
         "◇  Linux on x64",
         "◇  No terminal: the setup takes its defaults and the options given",
         `●  ${why}: running this installer again as root`,
@@ -730,9 +731,9 @@ describe("install.sh", () => {
   test("a Mac without Docker, or with it stopped, is told what to install or start; --native isn't there yet", async () => {
     const none = await plan(mac, [], { real: true });
     expect(none.code).toBe(1);
-    expect(none.err).toContain("This installer runs DougBot on Docker, and this Mac doesn't have it.");
+    expect(none.err).toContain("This installer runs ContoBot on Docker, and this Mac doesn't have it.");
     expect(none.err).toContain("Docker Desktop, OrbStack or Colima");
-    expect(none.err).toContain("Run DougBot on this Mac");
+    expect(none.err).toContain("Run ContoBot on this Mac");
     expect(none.out).not.toContain("Bun");
     expect(none.changes).toEqual([]);
 
@@ -749,7 +750,7 @@ describe("install.sh", () => {
     for (const machine of [mac, linuxRoot]) {
       const native = await plan(machine, ["--native"]);
       expect(native.code).toBe(1);
-      expect(native.err).toContain("can't run DougBot without Docker yet (--native)");
+      expect(native.err).toContain("can't run ContoBot without Docker yet (--native)");
       expect(native.calls).toEqual([]);
     }
   });
@@ -815,7 +816,7 @@ describe("install.sh", () => {
     ];
     for (const [env, args] of cases) {
       const run = await plan(machine, args, { env });
-      const said = run.out.includes("DougBot plano de instalação") ? "pt" : "en";
+      const said = run.out.includes("ContoBot plano de instalação") ? "pt" : "en";
       expect({ env, args, said }).toEqual({ env, args, said: detectLang(args, env) });
       expect(run.out).toContain(said === "pt" ? "Nada foi executado." : "Nothing ran.");
       // --lang goes on to the setup, which knows it.
@@ -918,7 +919,7 @@ describe("install.sh", () => {
       ],
       [await plan({ os: "FreeBSD", arch: "amd64", uid: 0 }, [], { env: pt }), ["é instalado em macOS ou Linux"]],
       [await plan({ ...linuxRoot, musl: true }, [], { env: pt }), ["usa musl"]],
-      [await plan(linuxRoot, ["--native"], { env: pt }), ["ainda não roda o DougBot sem Docker"]],
+      [await plan(linuxRoot, ["--native"], { env: pt }), ["ainda não roda o ContoBot sem Docker"]],
       [await plan(linuxRoot, ["--dir"], { env: pt }), ["--dir precisa de uma pasta"]],
       [await plan(linuxRoot, ["--github"], { env: pt }), ["--github precisa do seu usuário"]],
       [
@@ -943,7 +944,7 @@ describe("install.sh", () => {
     for (const [run, said] of runs) {
       const out = `${run.out}${run.err}`;
       for (const words of said) expect(out).toContain(words);
-      if (!out.startsWith("Instalador do DougBot"))
+      if (!out.startsWith("Instalador do ContoBot"))
         expect(
           prose(out)
             .split("\n")
@@ -956,7 +957,7 @@ describe("install.sh", () => {
     const pt = { LANG: "pt_BR.UTF-8" };
     const machine = { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" };
     const run = await plan(machine, [], { tty: true, env: pt });
-    expect(plain(run.out)).toContain("┌   DougBot  plano de instalação (--plan: nada é executado)\n");
+    expect(plain(run.out)).toContain("┌   ContoBot  plano de instalação (--plan: nada é executado)\n");
     expect(plain(run.out)).toContain("◇  Há um terminal: as perguntas aparecem aqui\n");
   });
 
@@ -1090,7 +1091,7 @@ describe("install.sh", () => {
     expect(piped.out).toContain("/.runtime/setup.js --email skip </dev/null");
   });
 
-  test("DougBot's public image: no sign-in asked; --github still signs Docker in, the token never printed", async () => {
+  test("ContoBot's public image: no sign-in asked; --github still signs Docker in, the token never printed", async () => {
     const machine = { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" };
     const given = await plan(machine, ["--github", "ana:ghp_secret"], { signedOut: true });
     expect(given.code).toBe(0);

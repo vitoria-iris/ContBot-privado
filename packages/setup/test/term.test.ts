@@ -581,5 +581,6 @@ test("every depth draws the same layout", () => {
     return screen();
   });
   // Only the badge differs: its own background takes a space on each side.
-  for (const shape of shapes) expect(shape.replace("┌   ContoBot  setup", "┌  ContoBot setup")).toBe(shapes[3] as string);
+  for (const shape of shapes)
+    expect(shape.replace("┌   ContoBot  setup", "┌  ContoBot setup")).toBe(shapes[3] as string);
 });
