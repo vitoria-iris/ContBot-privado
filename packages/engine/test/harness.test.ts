@@ -204,7 +204,7 @@ const systemOf = (request: { system: unknown }) => JSON.stringify(request.system
 
 describe("a run reads the harness of its model", () => {
   test("a Claude agent reads the Claude block, once, in the system prompt, and the run records it", async () => {
-    f = await setup({ reply: () => ({ chunks: ["Pronto."] }) });
+    f = await setup({ harness: true, reply: () => ({ chunks: ["Pronto."] }) });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev oi" });
     await drainOutbox(f.db, f.handlers);
     const system = systemOf(f.provider.calls[0]?.request ?? { system: "" });
@@ -223,7 +223,7 @@ describe("a run reads the harness of its model", () => {
   });
 
   test("a GPT agent reads the GPT block, not the Claude one", async () => {
-    f = await setup({ reply: () => ({ chunks: ["Pronto."] }) });
+    f = await setup({ harness: true, reply: () => ({ chunks: ["Pronto."] }) });
     await createCredential(f.db, f.keyWrapper, f.owner.id, f.org.id, {
       provider: "openai",
       label: "openai",
@@ -240,7 +240,7 @@ describe("a run reads the harness of its model", () => {
   });
 
   test("a model with no profile reads the prompt it always read", async () => {
-    f = await setup({ reply: () => ({ chunks: ["Pronto."] }) });
+    f = await setup({ harness: true, reply: () => ({ chunks: ["Pronto."] }) });
     await createCredential(f.db, f.keyWrapper, f.owner.id, f.org.id, {
       provider: "deepseek",
       label: "ds",
@@ -283,6 +283,7 @@ describe("a run checks its reply before it delivers", () => {
 
   test("a draft with a blank is held, the agent is asked once, and its corrected reply is the one posted", async () => {
     f = await setup({
+      harness: true,
       reply: (_request, call) => ({ chunks: [call === 1 ? "Total: TODO" : "Total: 42"] }),
     });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
@@ -313,7 +314,7 @@ describe("a run checks its reply before it delivers", () => {
   });
 
   test("a clean reply with no work behind it goes straight out: no extra call", async () => {
-    f = await setup({ reply: () => ({ chunks: ["Tudo certo."] }) });
+    f = await setup({ harness: true, reply: () => ({ chunks: ["Tudo certo."] }) });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, { body: "@dev oi" });
     await drainOutbox(f.db, f.handlers);
     expect(f.provider.calls).toHaveLength(1);
@@ -322,6 +323,7 @@ describe("a run checks its reply before it delivers", () => {
 
   test("when the agent adds nothing after the check, its draft is posted as it was", async () => {
     f = await setup({
+      harness: true,
       reply: (_request, call) => ({ chunks: [call === 1 ? "Total: TODO" : ""] }),
     });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
@@ -334,7 +336,7 @@ describe("a run checks its reply before it delivers", () => {
   });
 
   test("it asks once a run: a second draft with the same blank is not held again", async () => {
-    f = await setup({ reply: () => ({ chunks: ["Total: TODO"] }) });
+    f = await setup({ harness: true, reply: () => ({ chunks: ["Total: TODO"] }) });
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
       body: "@dev total?",
     });

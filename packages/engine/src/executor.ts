@@ -330,7 +330,15 @@ import { type CodeSetup, codeStart } from "./git/machine";
 import { agentRepositoryList, repositoriesPrompt } from "./git/repos";
 import { checkGuardrailPause } from "./guardrails";
 import { askVerdict, handOffHolds, repeatedAsk, saysNeedsNothing } from "./hand-off";
-import { checkOutcome, draftHash, type HarnessState, harnessFor, selfCheck, syncHarness } from "./harness";
+import {
+  checkOutcome,
+  DEFAULT_HARNESS,
+  draftHash,
+  type HarnessState,
+  harnessFor,
+  selfCheck,
+  syncHarness,
+} from "./harness";
 import { hiddenInReport, mergeHiddenHosts } from "./hidden-instructions";
 import { buildReplacementHandoff, classifyHandoffReason, type HandoffReason } from "./history/handoff";
 import { houseThinker } from "./house-ai";
@@ -6908,8 +6916,14 @@ async function executeRunInner(
     // before it is frozen or pre-warmed, and again at every turn, since a stand-in or a failover may change the family.
     const applyHarness = () => {
       const model = plan.kind === "model" ? thinker.model : plan.model;
+      const before = transcript.harness?.profile;
       const chosen = syncHarness(transcript, { model, brain: plan.kind, enabled: deps.harness !== false });
-      if (!chosen) return;
+      // A run on the default profile, which adds nothing, leaves no step; one that leaves a family's does.
+      if (
+        !chosen ||
+        (chosen.profile.id === DEFAULT_HARNESS.id && (before === undefined || before === DEFAULT_HARNESS.id))
+      )
+        return;
       later(() =>
         addRunStep(db, run, "context", {
           harness: {
