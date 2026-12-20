@@ -2262,7 +2262,10 @@ Cloudflare R2 or another S3-compatible store, and deletes backups older than `BA
 the WhatsApp gateway's databases (`agentes-<stamp>.evogo_auth.dump`, …), and the `files` volume (`agentes-<stamp>.files.tar.gz`; `BACKUP_FILES=off` leaves
 it out, and with files in an S3 bucket it is empty). With an age key (below) and `BACKUP_SECRET=on`, the
 master secret goes too, encrypted (`agentes-<stamp>.secret.age`); never without the key. To lose less than a day if the server is lost, dump more often:
-`BACKUP_INTERVAL_HOURS=6` dumps at 03:00, 09:00, 15:00 and 21:00 UTC, and `1` every hour. Each dump is
+`BACKUP_INTERVAL_HOURS=6` dumps at 03:00, 09:00, 15:00 and 21:00 UTC, and `1` every hour. Or pick the times yourself
+with `BACKUP_HOURS`, a list of UTC times of day: `BACKUP_HOURS=3,15` dumps at 03:00 and 15:00, `BACKUP_HOURS=02:30,14:30,22:00`
+at those times. It wins over `BACKUP_INTERVAL_HOURS`; a list with something that isn't a time (`25`, `3pm`) is
+refused in the log and the schedule goes on as it was. With neither set, it is still one dump a day at 03:00 UTC. Each dump is
 the whole database, so with hourly dumps a shorter `BACKUP_RETENTION_DAYS` keeps the bucket small. While
 a dump runs, an upgrade's migration that changes a table waits for it to end, and the app's requests to
 that table wait behind the migration: once a dump takes minutes, upgrade between dumps.
@@ -2380,6 +2383,93 @@ On Tailscale, the new server needs a key of its own: its login stays in the old 
 (its **⋯** menu, **Remove**) so the new one gets the same name, then run the setup in the restored
 directory instead of the last `docker compose up -d`. It asks for an auth key (or takes
 `--tailscale-key`) and writes `PUBLIC_URL` again if the name changed.
+
+**Continuous backup and restore to a moment (optional).** A dump brings the database back as it was at the dump. With
+`BACKUP_MODE=pitr` the database also ships its write-ahead log (WAL) to the bucket as it writes, with
+[WAL-G](https://github.com/wal-g/wal-g), and a base backup is taken at the times of `BACKUP_HOURS`: a restore can then
+stop at any moment inside what the bucket holds, say five minutes before someone dropped a table, and the most a lost
+server takes with it is about `BACKUP_PITR_ARCHIVE_TIMEOUT` seconds (300 by default) of writes. The daily dumps go on
+exactly as they are, the same bucket and the same retention; the WAL and the base backups are under the bucket's
+`wal-g/` folder (`BACKUP_PITR_PREFIX`), which the dumps' cleanup never lists. Without `BACKUP_MODE`, or with
+`BACKUP_MODE=dump`, nothing here applies and nothing changes.
+
+It needs the backup bucket above and the checkout's `deploy/backup/` folder, because Postgres then runs from an image
+built there (the same Postgres, with WAL-G added; the data directory is the same one). In `.env`:
+
+```sh
+BACKUP_MODE=pitr
+COMPOSE_FILE=docker-compose.yml:deploy/backup/pitr.compose.yml
+COMPOSE_PROFILES=...,backup
+# Optional: the times of the dumps and of the base backups, UTC (03:00 by default); BACKUP_BASE_HOURS sets the
+# base backups' alone, since they weigh more than the WAL.
+BACKUP_HOURS=3,15
+```
+
+Then `docker compose up -d`. It builds the image (which downloads WAL-G, checked against its checksum) and
+**restarts Postgres** once, so archiving starts: do it between dumps and base backups, as for an upgrade. Check it:
+
+```sh
+docker compose run --rm backup-pitr status   # base backups, what is running, the span a restore can reach
+docker compose logs backup               # each dump now also says "WAL archiving is on, last segment shipped at ..."
+```
+
+The first base backup is taken at start, then at each time of `BACKUP_HOURS`. `BACKUP_RETENTION_DAYS` (14 by default)
+sets how many stay: that many days of base backups at the schedule's pace, and one more, with the WAL they need.
+Two base backups never run at once: a lock on a volume the service and every `docker compose run` of it share, so a
+scheduled one and one you start by hand, or two by hand, can't overlap; the one that finds it held says who holds it
+and exits with 75 (`status` shows it too), and the lock goes when its process does, whatever ended it. `docker compose
+run --rm backup-pitr base` takes one right away, for example before a risky change.
+
+If `BACKUP_AGE_RECIPIENT` is set, the dumps leave encrypted, so the WAL must too, and compose refuses to start until
+`BACKUP_PITR_KEY` holds a key of 32 bytes in hex (`openssl rand -hex 32`). Keep that key apart from the server like the
+age private key: WAL and base backups without it can't be read, by you either. Without `BACKUP_AGE_RECIPIENT` the WAL
+and base backups are compressed but not encrypted, so keep the bucket private.
+
+**Restore to a moment.** Nothing is deleted or overwritten: the restore goes into a new volume, a server is opened on it
+for you to look, and only then, if you choose, it replaces the live one, which is kept.
+
+```sh
+# 1. What can be reached, from the oldest base backup to the last WAL segment shipped.
+docker compose run --rm backup-pitr status
+# 2. The moment, in UTC unless it says a zone ('2026-12-20 14:30:00-03' is read in that zone). The live database
+#    keeps running and isn't touched.
+docker compose run --rm backup-pitr restore --to '2026-12-20 17:30:00'
+#    --latest takes every segment in the bucket instead of stopping at a moment.
+# 3. Open it, on its own server that doesn't archive, and look: it is the database as it was at that moment.
+docker compose --profile restore up -d --wait postgres-restored
+docker compose exec postgres-restored psql -U dougbot dougbot
+```
+
+The restore folder must be new and empty: a second `restore` into the same volume is refused rather than written over
+it. When you are done with a restored copy, `docker compose --profile restore rm -sf postgres-restored` and
+`docker volume rm <project>_pgdata-restored` (`docker volume ls` shows the name) free it, or `--dir` names another
+folder of the volume. The log's `Archive '00000002.history' does not exist` lines while it opens are normal.
+
+If it is the moment you wanted, **replace the live database** with it (the app stopped, so nothing writes in between).
+The old data directory is moved aside inside its volume, not deleted: delete it yourself once you are sure.
+
+```sh
+docker compose stop dougbot whatsapp backup-pitr postgres-restored postgres
+docker compose run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+  --entrypoint sh -v pgdata:/live backup-pitr -c 'set -e
+    old=/live/18/docker.before-restore-$(date -u +%Y%m%d-%H%M%S)
+    mv /live/18/docker "$old" && cp -a /restore/data /live/18/docker && echo "the old data is kept at $old"'
+docker compose up -d --wait postgres
+docker compose run --rm backup-pitr base    # the new history needs a base backup of its own
+docker compose up -d
+```
+
+A restore to a moment brings back the whole Postgres of the compose file at that moment: the app's database and the
+WhatsApp gateway's two, which live on the same server. It doesn't bring the files volume or `DOUGBOT_SECRET`: those
+come from a dump's backup (Restore from the bucket, above). On a new server, bring the compose file, the `.env` (with
+`BACKUP_MODE`, `COMPOSE_FILE` and the bucket's settings) and the same checkout, run the same `restore`, and replace the
+live database as above. If the old server is still running, give the new one another `BACKUP_PITR_PREFIX` once it is
+up, so the two never write into one history.
+
+What to know before relying on it: WAL-G reads the data directory through a read-only mount of Postgres's volume, so
+the service and Postgres must run on one machine. The image is built from the checkout and isn't rebuilt by a `git
+pull`: after one that touches `deploy/backup/Dockerfile.pitr`, run `docker compose build postgres backup-pitr` and
+`docker compose up -d`.
 
 </details>
 
