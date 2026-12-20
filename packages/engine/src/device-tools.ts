@@ -457,6 +457,7 @@ export function createDeviceToolSource(deps: DeviceToolDeps): ToolSource {
 
   return {
     name: "devices",
+    loadPart: "computer",
     async tools(ctx) {
       const agent = await getAgentCached(ctx.db, ctx.orgId, ctx.agentId);
       const { phones, others } = rosterFacts(await deviceRoster(ctx.db, ctx.orgId), agent?.machineId ?? null);

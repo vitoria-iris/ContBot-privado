@@ -2300,7 +2300,7 @@ function RunItem({ run: x, routine: r }: { run: RoutineRun; routine: Routine }) 
 }
 
 /**
- * The routine's proved script (docs/adr/doug-0209-proven-routine-scripts.md): the offer after two identical runs, the
+ * The routine's proved script (docs/adr/doug-0215-proven-routine-scripts.md): the offer after two identical runs, the
  * version in use with what it checks, and the way back to the prompt. Proving happens on the server; nobody types code.
  */
 function RoutineScript({ routine: r }: { routine: Routine }) {
@@ -2308,14 +2308,13 @@ function RoutineScript({ routine: r }: { routine: Routine }) {
   const { org } = useOrg();
   const toast = useToast();
   const action = useRoutineAction(org.id);
-  const script = r.script;
-  if (!script) return null;
-  const latest = script.latest;
+  const { latest, offer } = r.script ?? {};
+  const about = t("common.about", { label: t("routines.script.title") });
   const send = (change: RoutineScriptAction, done: string) =>
     action.mutate(
       { type: "script", id: r.id, change },
       {
-        onSuccess: () => toast.show(t(done)),
+        onSuccess: () => toast.show(done),
         onError: (error) => toast.show(errorText(t, error), "error"),
       },
     );
@@ -2329,16 +2328,20 @@ function RoutineScript({ routine: r }: { routine: Routine }) {
             date: formatShortDate(i18n.language, latest.provedAt),
           })}
         </p>
-        <p className="small muted">{t("routines.script.reads", { reads })}</p>
         <p className="small muted">
-          {t(latest.reports ? "routines.script.reportsLine" : "routines.script.silentLine")}
+          <HintLine
+            name={about}
+            hint={t(latest.reports ? "routines.script.reportsHint" : "routines.script.silentHint")}
+          >
+            {t("routines.script.reads", { reads })}
+          </HintLine>
         </p>
         {r.canManage && (
           <div className="ac-acts">
             <Button
               size="sm"
               disabled={action.isPending}
-              onClick={() => send({ action: "disable", version: latest.version }, "routines.script.off")}
+              onClick={() => send({ action: "disable", version: latest.version }, t("routines.script.off"))}
             >
               {t("routines.script.disable")}
             </Button>
@@ -2350,15 +2353,18 @@ function RoutineScript({ routine: r }: { routine: Routine }) {
   return (
     <>
       {latest && <p className="small muted">{t("routines.script.disabled", { version: latest.version })}</p>}
-      {script.offer && r.canManage && (
+      {offer && r.canManage && (
         <>
-          <p className="small">{t("routines.script.offer")}</p>
+          <p className="small">
+            <HintLine name={about} hint={t("routines.script.offerHint")}>
+              {t("routines.script.offer")}
+            </HintLine>
+          </p>
           <div className="ac-acts">
             <Button
               size="sm"
-              variant="primary"
               disabled={action.isPending}
-              onClick={() => send({ action: "promote", testRunId: script.offer ?? "" }, "routines.script.proved")}
+              onClick={() => send({ action: "promote", testRunId: offer }, t("routines.script.proved"))}
             >
               {t("routines.script.prove")}
             </Button>

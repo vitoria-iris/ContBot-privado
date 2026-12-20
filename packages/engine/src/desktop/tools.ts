@@ -717,6 +717,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
 
   return {
     name: "desktop",
+    loadPart: "computer",
     async tools(ctx) {
       if (!hub) return [];
       // Most agents have no desktop: the cached grants decide before any lookup. Without them (its own, or

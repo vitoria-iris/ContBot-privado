@@ -309,7 +309,7 @@ export const routines = pgTable(
   (t) => [index().on(t.orgId), index().on(t.active, t.nextRunAt)],
 );
 
-/** Each successful proof creates a version. Disabling one leaves its evidence intact (ADR doug-0209). */
+/** Each successful proof creates a version. Disabling one leaves its evidence intact (ADR doug-0215). */
 export const routineScripts = pgTable(
   "routine_scripts",
   {

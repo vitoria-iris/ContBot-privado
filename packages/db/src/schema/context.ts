@@ -21,6 +21,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { users } from "./auth";
+import { channels } from "./chat";
 import { organizations } from "./tenancy";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
@@ -388,6 +389,31 @@ export const threadReflections = pgTable(
     lastAt: timestamp({ withTimezone: true }),
   },
   (t) => [index().on(t.orgId)],
+);
+
+/**
+ * Frozen prompt sections of an agent's runs in a conversation (docs/adr/0050-stable-prompt-prefix.md): the prefix
+ * stays byte for byte until the conversation's epoch changes. Cache, not truth.
+ */
+export const promptSnapshots = pgTable(
+  "prompt_snapshots",
+  {
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    agentId: uuid().notNull(),
+    channelId: uuid().notNull(),
+    /** The thread's root message; the channel itself when the conversation is flat. */
+    threadRootId: uuid().notNull(),
+    epoch: text().notNull(),
+    sections: jsonb().$type<Record<string, { text: string; sha256: string }>>().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orgId, t.agentId, t.channelId, t.threadRootId] }),
+    foreignKey({ columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade"),
+    foreignKey({ columns: [t.orgId, t.channelId], foreignColumns: [channels.orgId, channels.id] }).onDelete("cascade"),
+  ],
 );
 
 /** A silent notice held until an active run in the conversation finishes (docs/adr/doug-0096-memory-reviewer.md). */

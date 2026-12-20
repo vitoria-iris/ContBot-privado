@@ -11595,6 +11595,7 @@
         "brain_unavailable": "De AI op zijn computer kon niet antwoorden. Controleer de computer en vraag het opnieuw.",
         "empty_reply": "Het model gaf niets terug.",
         "model_refused": "Het model weigerde te antwoorden.",
+        "reply_truncated": "Ook na 3 vervolgen was het antwoord te lang en werd het midden in een actie afgebroken. De actie is niet uitgevoerd.",
         "agent_archived": "De agent is gearchiveerd.",
         "provider_error": "De modelaanbieder gaf een fout: {{detail}}",
         "provider_account": "De aanbieder heeft de sleutel geweigerd: die is misschien ongeldig, zonder tegoed of over het quotum.",
@@ -11680,10 +11681,56 @@
       "help": "Verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "title": "{{name}} archiveren?",
       "title_female": "{{name}} archiveren?",
-      "text": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
-      "text_female": "{{name}} verdwijnt uit de lijst met agents en uit de kanalen, en routines stoppen. Gesprekken, geheugen en geschiedenis blijven bewaard.",
+      "text": "{{name}} verlaat de lijst met agenten. Gesprekken, geheugen en geschiedenis blijven bewaard.",
       "done": "{{name}} is gearchiveerd.",
-      "done_female": "{{name}} is gearchiveerd."
+      "done_female": "{{name}} is gearchiveerd.",
+      "deps": {
+        "loading": "Bekijken wat {{name}} achterlaat…",
+        "failed": "Kon niet bekijken wat {{name}} achterlaat. Er is niets gearchiveerd.",
+        "retry": "Opnieuw proberen",
+        "none": "Niets blijft zonder eigenaar: geen routines, open taken, kanalen die hij leidt of open goedkeuringen.",
+        "intro": "Kies voor het archiveren wie elk deel overneemt.",
+        "choose": "Kies wie het overneemt of laat het zonder eigenaar.",
+        "missing": "Nog te beslissen: {{groups}}.",
+        "more_one": "+{{count}} meer",
+        "more_other": "+{{count}} meer",
+        "untitled": "Zonder titel",
+        "agents": "Agenten",
+        "people": "Mensen",
+        "cancelApprovals": "Open goedkeuringen annuleren",
+        "groups": {
+          "routines": "routinetaken",
+          "tasks": "taken",
+          "channels": "kanalen",
+          "approvals": "goedkeuringen"
+        },
+        "count": {
+          "routines_one": "Routinetaken · {{count}}",
+          "routines_other": "Routinetaken · {{count}}",
+          "tasks_one": "Open taken · {{count}}",
+          "tasks_other": "Open taken · {{count}}",
+          "channels_one": "Kanalen die hij leidt · {{count}}",
+          "channels_other": "Kanalen die hij leidt · {{count}}",
+          "approvals_one": "Open goedkeuringen · {{count}}",
+          "approvals_other": "Open goedkeuringen · {{count}}"
+        },
+        "who": {
+          "routines": "Wie neemt de routinetaken over?",
+          "tasks": "Wie neemt de taken over?",
+          "channels": "Wie neemt de kanalen over?",
+          "approvals": "Wat gebeurt er met de goedkeuringen?"
+        },
+        "leave": {
+          "routines": "Pauzeren, zonder eigenaar",
+          "tasks": "Zonder eigenaar laten",
+          "channels": "Zonder leidende agent laten"
+        },
+        "role": {
+          "lead": "leidt",
+          "browser": "browseragent",
+          "both": "leidt en browseragent"
+        }
+      }
     },
     "delete": {
       "action": "{{name}} verwijderen",
@@ -14370,6 +14417,27 @@
     "widgetLine": "{{agent}} · werkt zijn widget bij, zonder bericht",
     "widgetChip": "Dashboardwidget",
     "widgetFixed": "Wat hij toont, wanneer hij bijwerkt en wie ervoor zorgt, pas je aan in zijn widget.",
+    "script": {
+      "title": "Opgeslagen script",
+      "offer": "De laatste twee uitvoeringen waren identiek.",
+      "offerHint": "De agent schrijft een script en bewijst dat het de laatste uitvoering herhaalt. Pas dan draaien de volgende zonder AI te verbruiken.",
+      "prove": "Bewijzen en inschakelen",
+      "enabled": "Versie {{version}} in gebruik, zonder AI te verbruiken. Bewezen op {{date}}.",
+      "disabled": "Versie {{version}} uitgeschakeld. De routine draait vanuit de prompt.",
+      "reads": "Controleert: {{reads}}",
+      "reportsHint": "Klopt alles, dan plaatst het hetzelfde bericht. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "silentHint": "Klopt alles, dan blijft het stil. Verandert er iets, dan gaat de routine meteen terug naar de prompt.",
+      "disable": "Terug naar de prompt",
+      "proved": "Script bewezen en ingeschakeld.",
+      "off": "De routine draait weer vanuit de prompt.",
+      "run": "Uitgevoerd door script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: de routine of agent is gewijzigd, uitgevoerd vanuit de prompt",
+        "unavailable": "Script v{{version}}: hier niet toegestaan, uitgevoerd vanuit de prompt",
+        "failed": "Script v{{version}}: een leesactie mislukte, uitgevoerd vanuit de prompt",
+        "diverged": "Script v{{version}}: de gegevens zijn gewijzigd, uitgevoerd vanuit de prompt"
+      }
+    },
     "target": {
       "dm": "Mijn DM met de agent",
       "artifact": "Een document in de Drive",
@@ -19820,6 +19888,7 @@
       "actionsNeedApprover": "Alleen de eigenaar van de agent of wie zijn acties goedkeurt, kan een routine zelfstandig laten handelen.",
       "editorOnly": "Alleen wie de routine maakte, de eigenaar van de agent, wie de agent mag bewerken of een beheerder kan hem wijzigen.",
       "widgetFixed": "Deze routine houdt een widget bij. Wijzig hem via de widget.",
+      "scriptUnproved": "Het script kon niet worden bewezen met de laatste twee uitvoeringen. De routine blijft vanuit de prompt draaien. Probeer het opnieuw na nog twee identieke uitvoeringen.",
       "modelUnavailable": "Voor dat API-model is nog geen sleutel ingesteld in deze werkruimte.",
       "invalidKey": "Kies een geldige API-sleutel voor dat model in deze werkruimte.",
       "onceInPast": "Dat tijdstip is voorbij. Kies een nieuw tijdstip voordat je hem weer aanzet."
@@ -19987,6 +20056,9 @@
     "agent": {
       "ownerOrAdmin": "Alleen de eigenaar van de agent of een beheerder kan dit doen.",
       "detailsHidden": "Alleen wie met {{agentName}} praat, ziet hoe het werkt.",
+      "dependenciesRequired": "Kies voor het archiveren wie het werk van de agent overneemt.",
+      "dependenciesChanged": "Het werk van de agent is veranderd. Bekijk het opnieuw voor het archiveren.",
+      "invalidReplacement": "Kies een andere actieve agent.",
       "brainNotAllowed": "Alleen een beheerder of de eigenaar van de agent kiest zijn AI.",
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen."
@@ -27350,6 +27422,9 @@
         "withdrawingRequest": "Een verzoek ingetrokken",
         "releasingAgent": "Een wachtende agent vrijgegeven",
         "schedulingAction": "Een actie voor later voorbereid",
+        "readingWidgets": "Widgets bekeken",
+        "creatingWidget": "Een widget gemaakt",
+        "updatingWidget": "Een widget bijgewerkt",
         "updatingDashboard": "Aan een dashboard gewerkt",
         "testingOnPhone": "Op een telefoon getest",
         "waitingForDevice": "Op een apparaat gewacht",
@@ -27366,6 +27441,8 @@
         "cancelingMeeting": "Een vergadering geannuleerd",
         "searchingMeetings": "In eerdere vergaderingen gezocht",
         "retryingThread": "Het gesprek opnieuw geprobeerd",
+        "analyzingReferenceVideo": "Referentievideo geanalyseerd",
+        "checkingVideoEdit": "Videomontage gecontroleerd",
         "showingVideoStyles": "Videostijlen getoond",
         "findingSounds": "Naar geluiden gezocht",
         "settingTimeline": "De tijdlijn van de montage toegevoegd",
@@ -27495,6 +27572,9 @@
       "withdrawingRequest": "een verzoek aan het intrekken",
       "releasingAgent": "een wachtende agent aan het vrijgeven",
       "schedulingAction": "een actie voor later aan het voorbereiden",
+      "readingWidgets": "bekijkt de widgets",
+      "creatingWidget": "maakt een widget",
+      "updatingWidget": "werkt een widget bij",
       "updatingDashboard": "aan een dashboard aan het werken",
       "testingOnPhone": "op een telefoon aan het testen",
       "waitingForDevice": "op een apparaat aan het wachten",
@@ -27511,6 +27591,8 @@
       "cancelingMeeting": "een vergadering aan het annuleren",
       "searchingMeetings": "in eerdere vergaderingen aan het zoeken",
       "retryingThread": "het gesprek opnieuw aan het proberen",
+      "analyzingReferenceVideo": "analyseert de referentievideo",
+      "checkingVideoEdit": "controleert de videomontage",
       "showingVideoStyles": "videostijlen aan het tonen",
       "findingSounds": "naar geluiden aan het zoeken",
       "settingTimeline": "de tijdlijn van de montage aan het toevoegen",
@@ -27802,6 +27884,7 @@
     "restoreOrder": "Standaardvolgorde herstellen"
   },
   "widgets": {
+    "tab": "Widgets",
     "kinds": {
       "auto": "Automatisch",
       "kpi": "Getal",

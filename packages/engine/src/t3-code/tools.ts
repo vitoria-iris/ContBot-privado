@@ -850,6 +850,7 @@ export function createT3CodeToolSource(deps: T3CodeToolSourceDeps): ToolSource {
 
   return {
     name: "t3_code",
+    loadPart: "computer",
     async tools(ctx) {
       if (!hub) return [];
       const agent = await getAgentCached(ctx.db, ctx.orgId, ctx.agentId);

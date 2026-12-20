@@ -11921,6 +11921,7 @@
         "brain_unavailable": "La IA de su computadora no pudo responder. Revisa la computadora y vuelve a pedirlo.",
         "empty_reply": "El modelo no devolvió nada.",
         "model_refused": "El modelo se negó a responder.",
+        "reply_truncated": "Incluso después de 3 continuaciones, la respuesta superó el límite de longitud y se cortó en mitad de una acción. La acción no se realizó.",
         "agent_archived": "El agente fue archivado.",
         "provider_error": "El proveedor del modelo devolvió un error: {{detail}}",
         "provider_account": "El proveedor rechazó la clave: puede ser inválida o no tener crédito o cuota.",
@@ -12004,8 +12005,60 @@
       "button": "Archivar",
       "help": "Sale de la lista de agentes y de los grupos, y las rutinas se detienen. Se conservan las conversaciones, la memoria y el historial.",
       "title": "¿Archivar a {{name}}?",
-      "text": "{{name}} sale de la lista de agentes y de los grupos, y las rutinas se detienen. Se conservan las conversaciones, la memoria y el historial.",
-      "done": "{{name}} fue archivado."
+      "text": "{{name}} sale de la lista de agentes. Se conservan las conversaciones, la memoria y el historial.",
+      "done": "{{name}} fue archivado.",
+      "deps": {
+        "loading": "Viendo lo que deja {{name}}…",
+        "failed": "No se pudo ver lo que deja {{name}}. No se archivó nada.",
+        "retry": "Intentar de nuevo",
+        "none": "Nada queda sin dueño: sin rutinas, tareas abiertas, grupos que lidera ni aprobaciones abiertas.",
+        "intro": "Elige quién asume cada parte antes de archivar.",
+        "choose": "Elige quién lo asume o déjalo sin dueño.",
+        "missing": "Falta decidir: {{groups}}.",
+        "more_one": "+{{count}} más",
+        "more_many": "+{{count}} más",
+        "more_other": "+{{count}} más",
+        "untitled": "Sin título",
+        "agents": "Agentes",
+        "people": "Personas",
+        "cancelApprovals": "Cancelar las aprobaciones abiertas",
+        "groups": {
+          "routines": "rutinas",
+          "tasks": "tareas",
+          "channels": "grupos",
+          "approvals": "aprobaciones"
+        },
+        "count": {
+          "routines_one": "Rutinas · {{count}}",
+          "routines_many": "Rutinas · {{count}}",
+          "routines_other": "Rutinas · {{count}}",
+          "tasks_one": "Tareas abiertas · {{count}}",
+          "tasks_many": "Tareas abiertas · {{count}}",
+          "tasks_other": "Tareas abiertas · {{count}}",
+          "channels_one": "Grupos que lidera · {{count}}",
+          "channels_many": "Grupos que lidera · {{count}}",
+          "channels_other": "Grupos que lidera · {{count}}",
+          "approvals_one": "Aprobaciones abiertas · {{count}}",
+          "approvals_many": "Aprobaciones abiertas · {{count}}",
+          "approvals_other": "Aprobaciones abiertas · {{count}}"
+        },
+        "who": {
+          "routines": "¿Quién asume las rutinas?",
+          "tasks": "¿Quién asume las tareas?",
+          "channels": "¿Quién asume los grupos?",
+          "approvals": "¿Qué hacer con las aprobaciones?"
+        },
+        "leave": {
+          "routines": "Pausar, sin dueño",
+          "tasks": "Dejar sin dueño",
+          "channels": "Dejar sin agente al mando"
+        },
+        "role": {
+          "lead": "lidera",
+          "browser": "navegador",
+          "both": "lidera y navegador"
+        }
+      }
     },
     "delete": {
       "action": "Eliminar a {{name}}",
@@ -14742,6 +14795,27 @@
     "widgetLine": "{{agent}} · actualiza su widget, sin mensaje",
     "widgetChip": "Widget de panel",
     "widgetFixed": "Lo que muestra, cuándo se actualiza y quién lo cuida se cambian desde su widget.",
+    "script": {
+      "title": "Script guardado",
+      "offer": "Las dos últimas ejecuciones fueron iguales.",
+      "offerHint": "El agente escribe un script y prueba que repite la última ejecución. Solo entonces las siguientes se ejecutan sin gastar IA.",
+      "prove": "Probar y activar",
+      "enabled": "Versión {{version}} en uso, sin gastar IA. Probada el {{date}}.",
+      "disabled": "Versión {{version}} desactivada. La rutina se ejecuta con su prompt.",
+      "reads": "Comprueba: {{reads}}",
+      "reportsHint": "Si todo coincide, publica el mismo aviso. Si algo cambia, la rutina vuelve a su prompt al momento.",
+      "silentHint": "Si todo coincide, guarda silencio. Si algo cambia, la rutina vuelve a su prompt al momento.",
+      "disable": "Volver al prompt",
+      "proved": "Script probado y activado.",
+      "off": "La rutina volvió a su prompt.",
+      "run": "Se ejecutó con el script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: cambió la rutina o el agente, se ejecutó con el prompt",
+        "unavailable": "Script v{{version}}: no se permite aquí, se ejecutó con el prompt",
+        "failed": "Script v{{version}}: falló una lectura, se ejecutó con el prompt",
+        "diverged": "Script v{{version}}: cambiaron los datos, se ejecutó con el prompt"
+      }
+    },
     "target": {
       "dm": "Mi MD con el agente",
       "artifact": "Un documento en Drive",
@@ -20273,6 +20347,7 @@
       "actionsNeedApprover": "Solo el dueño del agente o quien aprueba sus acciones puede dejar que una rutina actúe por su cuenta.",
       "editorOnly": "Solo quien creó la rutina, el dueño del agente, quien puede editar el agente o un admin puede cambiarla.",
       "widgetFixed": "Esta rutina mantiene un widget actualizado. Cámbiala desde su widget.",
+      "scriptUnproved": "No se pudo probar el script con las dos últimas ejecuciones. La rutina sigue con su prompt. Inténtalo de nuevo tras dos ejecuciones iguales más.",
       "modelUnavailable": "Ese modelo de API aún no tiene una clave configurada en este espacio de trabajo.",
       "invalidKey": "Elige una clave de API válida para ese modelo en este espacio de trabajo.",
       "onceInPast": "Esa hora ya pasó. Elige una nueva antes de volver a activarla."
@@ -20441,6 +20516,9 @@
     "agent": {
       "ownerOrAdmin": "Solo el dueño del agente o un admin puede hacer esto.",
       "detailsHidden": "Solo quien habla con {{agentName}} ve cómo funciona.",
+      "dependenciesRequired": "Elige quién asume el trabajo del agente antes de archivar.",
+      "dependenciesChanged": "El trabajo del agente cambió. Revísalo de nuevo antes de archivar.",
+      "invalidReplacement": "Elige otro agente activo.",
       "brainNotAllowed": "Solo un administrador o el dueño del agente elige su IA.",
       "undoForbidden": "Solo la persona para quien trabajó el agente, su dueño o un admin puede deshacer esto.",
       "undoSkillsAdmins": "Solo quien puede editar el agente puede deshacer o rehacer un cambio en sus habilidades."
@@ -27853,6 +27931,9 @@
         "withdrawingRequest": "Retiró un pedido",
         "releasingAgent": "Liberó a un agente que esperaba",
         "schedulingAction": "Preparó una acción para después",
+        "readingWidgets": "Consultó los widgets",
+        "creatingWidget": "Creó un widget",
+        "updatingWidget": "Actualizó un widget",
         "updatingDashboard": "Trabajó en un panel",
         "testingOnPhone": "Probó en un teléfono",
         "waitingForDevice": "Esperó un dispositivo",
@@ -27869,6 +27950,8 @@
         "cancelingMeeting": "Canceló una reunión",
         "searchingMeetings": "Buscó en reuniones pasadas",
         "retryingThread": "Reintentó la conversación",
+        "analyzingReferenceVideo": "Analizó el vídeo de referencia",
+        "checkingVideoEdit": "Revisó la edición del vídeo",
         "showingVideoStyles": "Mostró estilos de video",
         "findingSounds": "Buscó sonidos",
         "settingTimeline": "Agregó la línea de tiempo de la edición",
@@ -27998,6 +28081,9 @@
       "withdrawingRequest": "retirando un pedido",
       "releasingAgent": "liberando a un agente que esperaba",
       "schedulingAction": "preparando una acción para después",
+      "readingWidgets": "consultando los widgets",
+      "creatingWidget": "creando un widget",
+      "updatingWidget": "actualizando un widget",
       "updatingDashboard": "trabajando en un panel",
       "testingOnPhone": "probando en un teléfono",
       "waitingForDevice": "esperando un dispositivo",
@@ -28014,6 +28100,8 @@
       "cancelingMeeting": "cancelando una reunión",
       "searchingMeetings": "buscando en reuniones pasadas",
       "retryingThread": "reintentando la conversación",
+      "analyzingReferenceVideo": "analizando el vídeo de referencia",
+      "checkingVideoEdit": "revisando la edición del vídeo",
       "showingVideoStyles": "mostrando estilos de video",
       "findingSounds": "buscando sonidos",
       "settingTimeline": "agregando la línea de tiempo de la edición",
@@ -28308,6 +28396,7 @@
     "restoreOrder": "Restaurar el orden predeterminado"
   },
   "widgets": {
+    "tab": "Widgets",
     "kinds": {
       "auto": "Automático",
       "kpi": "Número",

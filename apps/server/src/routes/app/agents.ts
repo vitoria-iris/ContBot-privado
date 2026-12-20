@@ -4,6 +4,7 @@ import {
   type AgentBrainSummary,
   type Agent as AgentRow,
   adjustTeamAgent,
+  agentArchiveDependencies,
   agentBrainLines,
   agentBudgetsThisMonth,
   agentPhotoFile,
@@ -2564,7 +2565,82 @@ export function agentRoutes(deps: AppDeps) {
         await deleteAgent({ db, pubsub: adapters.pubsub, hub, mail: adapters.mail }, actor, orgId, agentId);
         return c.body(null, 204);
       }
-      await archiveAgent(db, actor, orgId, agentId, adapters.pubsub);
+      // With outstanding work this refuses (`agent.dependencies_required`): the app reviews it through `…/archive`.
+      await archiveAgent(db, actor, orgId, agentId, adapters.pubsub, false, {});
+      await publishMachineAgentsChanged(adapters.pubsub, orgId);
+      return c.body(null, 204);
+    },
+  );
+
+  // ── Archiving with its outstanding work decided (docs/adr/doug-0209-archive-agent-dependencies.md) ─────────────
+  const DependencyItem = z.object({
+    id: z.uuid().nullable().openapi({ description: "Null when the caller can't open it: counted, never named." }),
+    title: z.string().nullable(),
+  });
+  const ArchiveDependencies = z.object({
+    revision: z.string().openapi({ description: "Sent back with the decisions; a change in between refuses them." }),
+    routines: z.array(DependencyItem),
+    tasks: z.array(DependencyItem.extend({ number: z.number().int().nullable() })),
+    channels: z.array(DependencyItem.extend({ lead: z.boolean(), browser: z.boolean() })),
+    approvals: z.array(DependencyItem.extend({ scheduled: z.boolean() })),
+    canTransferRoutines: z.boolean(),
+  });
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/agents/{agentId}/archive-dependencies",
+      tags,
+      security,
+      summary: "What would be left without the agent: its routines, open tasks, channels it leads and open approvals",
+      request: { params: AgentParams },
+      responses: {
+        200: { description: "Its dependencies", content: { "application/json": { schema: ArchiveDependencies } } },
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, agentId } = c.req.valid("param");
+      return c.json(await agentArchiveDependencies(db, c.get("user").id, orgId, agentId), 200);
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/agents/{agentId}/archive",
+      tags,
+      security,
+      summary: "Archive an agent, saying who takes each group of its outstanding work",
+      description:
+        "Every group the dependencies list must be decided: an agent id (routines, channels), an assignee (tasks), or null to leave it without one; open approvals are canceled. A group left out refuses with `agent.dependencies_required` and the groups missing; a different `revision` with `agent.dependencies_changed`. All of it happens in the archive's transaction.",
+      request: {
+        params: AgentParams,
+        body: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: z.object({
+                revision: z.string(),
+                routines: z.uuid().nullable().optional(),
+                tasks: z
+                  .discriminatedUnion("type", [
+                    z.object({ type: z.literal("agent"), id: z.uuid() }),
+                    z.object({ type: z.literal("person"), id: z.string().min(1) }),
+                  ])
+                  .nullable()
+                  .optional(),
+                channels: z.uuid().nullable().optional(),
+                approvals: z.literal("cancel").optional(),
+              }),
+            },
+          },
+        },
+      },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, agentId } = c.req.valid("param");
+      const plan = c.req.valid("json");
+      await archiveAgent(db, c.get("user").id, orgId, agentId, adapters.pubsub, false, { plan });
       await publishMachineAgentsChanged(adapters.pubsub, orgId);
       return c.body(null, 204);
     },

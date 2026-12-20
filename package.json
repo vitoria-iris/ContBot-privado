@@ -22,6 +22,7 @@
     "check:invariants": "bun scripts/verify-invariants.ts",
     "sync:unavailable": "bun scripts/unavailable-page.ts",
     "ci:local": "bash scripts/ci-local.sh",
+    "verificar": "bun scripts/verificar-pr.ts",
     "mobile:check": "bash apps/mobile/scripts/build-gate.sh",
     "mobile:harness": "bash apps/mobile/harness/up.sh",
     "db:generate": "cd packages/db && bunx drizzle-kit generate --name",

@@ -11053,6 +11053,7 @@
         "brain_unavailable": "コンピューターのAIが応答できませんでした。コンピューターを確認して、もう一度頼んでください。",
         "empty_reply": "モデルから何も返ってきませんでした。",
         "model_refused": "モデルが回答を拒否しました。",
+        "reply_truncated": "3回続きを生成しても回答が長さの上限を超え、操作の途中で途切れました。操作は実行されていません。",
         "agent_archived": "エージェントがアーカイブされました。",
         "provider_error": "モデルプロバイダーがエラーを返しました: {{detail}}",
         "provider_account": "プロバイダーがキーを拒否しました。無効か、クレジットや割り当てが足りない可能性があります。",
@@ -11136,8 +11137,50 @@
       "button": "アーカイブ",
       "help": "エージェント一覧とチャンネルから外れ、ルーティンは停止します。会話、メモリ、履歴は残ります。",
       "title": "{{name}}をアーカイブしますか？",
-      "text": "{{name}}はエージェント一覧とチャンネルから外れ、ルーティンは停止します。会話、メモリ、履歴は残ります。",
-      "done": "{{name}}をアーカイブしました。"
+      "text": "{{name}}はエージェント一覧から外れます。会話、メモリ、履歴は保存されます。",
+      "done": "{{name}}をアーカイブしました。",
+      "deps": {
+        "loading": "{{name}}が残すものを確認中…",
+        "failed": "{{name}}が残すものを確認できませんでした。何もアーカイブされていません。",
+        "retry": "もう一度試す",
+        "none": "担当者のいないものはありません：ルーティン、未完了のタスク、担当チャンネル、未処理の承認はありません。",
+        "intro": "アーカイブする前に、それぞれを誰が引き継ぐか選んでください。",
+        "choose": "引き継ぐ人を選ぶか、担当者なしのままにしてください。",
+        "missing": "未決定：{{groups}}。",
+        "more_other": "他{{count}}件",
+        "untitled": "無題",
+        "agents": "エージェント",
+        "people": "メンバー",
+        "cancelApprovals": "未処理の承認をキャンセル",
+        "groups": {
+          "routines": "ルーティン",
+          "tasks": "タスク",
+          "channels": "チャンネル",
+          "approvals": "承認"
+        },
+        "count": {
+          "routines_other": "ルーティン · {{count}}",
+          "tasks_other": "未完了のタスク · {{count}}",
+          "channels_other": "担当チャンネル · {{count}}",
+          "approvals_other": "未処理の承認 · {{count}}"
+        },
+        "who": {
+          "routines": "ルーティンを誰が引き継ぎますか？",
+          "tasks": "タスクを誰が引き継ぎますか？",
+          "channels": "チャンネルを誰が引き継ぎますか？",
+          "approvals": "承認をどうしますか？"
+        },
+        "leave": {
+          "routines": "一時停止、担当者なし",
+          "tasks": "担当者なしのままにする",
+          "channels": "担当エージェントなしにする"
+        },
+        "role": {
+          "lead": "担当",
+          "browser": "ブラウザ",
+          "both": "担当とブラウザ"
+        }
+      }
     },
     "delete": {
       "action": "{{name}}を削除",
@@ -13732,6 +13775,27 @@
     "widgetLine": "{{agent}} · ウィジェットを更新（メッセージなし）",
     "widgetChip": "ダッシュボードのウィジェット",
     "widgetFixed": "表示内容、更新のタイミング、担当者はウィジェットから変更します。",
+    "script": {
+      "title": "保存済みスクリプト",
+      "offer": "直近2回の実行は同じ内容でした。",
+      "offerHint": "エージェントがスクリプトを書き、前回の実行を再現できることを証明します。その後の実行だけがAIを使わずに動きます。",
+      "prove": "証明して有効にする",
+      "enabled": "バージョン{{version}}を使用中。AIは使いません。{{date}}に証明済み。",
+      "disabled": "バージョン{{version}}は無効です。ルーティンはプロンプトで実行されます。",
+      "reads": "確認する内容: {{reads}}",
+      "reportsHint": "すべて一致すれば同じお知らせを投稿します。何か変わると、ルーティンはすぐにプロンプトに戻ります。",
+      "silentHint": "すべて一致すれば何も投稿しません。何か変わると、ルーティンはすぐにプロンプトに戻ります。",
+      "disable": "プロンプトに戻す",
+      "proved": "スクリプトを証明して有効にしました。",
+      "off": "ルーティンはプロンプトに戻りました。",
+      "run": "スクリプトv{{version}}で実行",
+      "fallback": {
+        "changed": "スクリプトv{{version}}: ルーティンかエージェントが変わったため、プロンプトで実行",
+        "unavailable": "スクリプトv{{version}}: ここでは許可されていないため、プロンプトで実行",
+        "failed": "スクリプトv{{version}}: 読み取りに失敗したため、プロンプトで実行",
+        "diverged": "スクリプトv{{version}}: データが変わったため、プロンプトで実行"
+      }
+    },
     "target": {
       "dm": "エージェントとの自分のDM",
       "artifact": "Driveのドキュメント",
@@ -19064,6 +19128,7 @@
       "actionsNeedApprover": "ルーティンに自動で実行させられるのは、エージェントのオーナーか、そのアクションを承認する人だけです。",
       "editorOnly": "変更できるのは、ルーティンを作成した人、エージェントのオーナー、エージェントを編集できる人、または管理者だけです。",
       "widgetFixed": "このルーティンはウィジェットを最新に保っています。ウィジェットから変更してください。",
+      "scriptUnproved": "直近2回の実行ではスクリプトを証明できませんでした。ルーティンは引き続きプロンプトで実行されます。同じ内容の実行があと2回続いたら、もう一度お試しください。",
       "modelUnavailable": "そのAPIモデルには、このワークスペースでまだキーが設定されていません。",
       "invalidKey": "このワークスペースで、そのモデル用の有効なAPIキーを選んでください。",
       "onceInPast": "その時刻は過ぎています。もう一度オンにする前に新しい時刻を選んでください。"
@@ -19230,6 +19295,9 @@
     "agent": {
       "ownerOrAdmin": "これができるのは、エージェントのオーナーか管理者だけです。",
       "detailsHidden": "仕組みを見られるのは、{{agentName}} と話す人だけです。",
+      "dependenciesRequired": "アーカイブする前に、エージェントの仕事を誰が引き継ぐか選んでください。",
+      "dependenciesChanged": "エージェントの仕事が変わりました。アーカイブする前にもう一度確認してください。",
+      "invalidReplacement": "別の有効なエージェントを選んでください。",
       "brainNotAllowed": "エージェントのAIを選べるのは、管理者かエージェントのオーナーだけです。",
       "undoForbidden": "元に戻せるのは、エージェントが作業した相手、そのオーナー、または管理者だけです。",
       "undoSkillsAdmins": "スキルの変更を元に戻したりやり直したりできるのは、エージェントを編集できる人だけです。"
@@ -26413,6 +26481,9 @@
         "withdrawingRequest": "リクエストを取り下げました",
         "releasingAgent": "待機中のエージェントを解放しました",
         "schedulingAction": "後で行う操作を準備しました",
+        "readingWidgets": "ウィジェットを確認しました",
+        "creatingWidget": "ウィジェットを作成しました",
+        "updatingWidget": "ウィジェットを更新しました",
         "updatingDashboard": "ダッシュボードで作業しました",
         "testingOnPhone": "スマートフォンでテストしました",
         "waitingForDevice": "デバイスを待ちました",
@@ -26429,6 +26500,8 @@
         "cancelingMeeting": "会議をキャンセルしました",
         "searchingMeetings": "過去の会議を検索しました",
         "retryingThread": "会話を再試行しました",
+        "analyzingReferenceVideo": "参考動画を分析しました",
+        "checkingVideoEdit": "動画の編集内容を確認しました",
         "showingVideoStyles": "動画のスタイルを表示しました",
         "findingSounds": "効果音や曲を探しました",
         "settingTimeline": "編集のタイムラインを追加しました",
@@ -26558,6 +26631,9 @@
       "withdrawingRequest": "リクエストを取り下げ中",
       "releasingAgent": "待機中のエージェントを解放中",
       "schedulingAction": "後で行う操作を準備中",
+      "readingWidgets": "ウィジェットを確認中",
+      "creatingWidget": "ウィジェットを作成中",
+      "updatingWidget": "ウィジェットを更新中",
       "updatingDashboard": "ダッシュボードで作業中",
       "testingOnPhone": "スマートフォンでテスト中",
       "waitingForDevice": "デバイスを待機中",
@@ -26574,6 +26650,8 @@
       "cancelingMeeting": "会議をキャンセル中",
       "searchingMeetings": "過去の会議を検索中",
       "retryingThread": "会話を再試行中",
+      "analyzingReferenceVideo": "参考動画を分析中",
+      "checkingVideoEdit": "動画の編集内容を確認中",
       "showingVideoStyles": "動画のスタイルを表示中",
       "findingSounds": "効果音や曲を探し中",
       "settingTimeline": "編集のタイムラインを追加中",
@@ -26860,6 +26938,7 @@
     "restoreOrder": "デフォルトの順番に戻す"
   },
   "widgets": {
+    "tab": "ウィジェット",
     "kinds": {
       "auto": "自動",
       "kpi": "数値",

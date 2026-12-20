@@ -5269,6 +5269,21 @@ export const enRest = {
     screenshot: "Screenshot",
     showAll: "Show all",
   },
+  partLoads: {
+    lead: "Couldn’t load",
+    retry: "I’ll try again on the next message.",
+    instructions: "instructions",
+    memory: "memory",
+    skills: "skills",
+    apps: "apps",
+    computer: "computer",
+    unavailable: "read error",
+    timeout: "timed out",
+    access: "access denied",
+    reconnect: "sign in again",
+    offline: "offline",
+    missing: "unavailable",
+  },
   hiddenInstructions: {
     /**
      * Under an agent's reply whose run read web pages that hid instructions aimed at AI agents. {{sites}} is one site
@@ -7867,8 +7882,46 @@ export const enRest = {
       button: "Archive",
       help: "Leaves the agent list and the groups, and recurring tasks stop. Conversations, memory and history are kept.",
       title: "Archive {{name}}?",
-      text: "{{name}} leaves the agent list and the groups, and recurring tasks stop. Conversations, memory and history are kept.",
+      text: "{{name}} leaves the agent list. Conversations, memory and history are kept.",
       done: "{{name}} was archived.",
+      deps: {
+        loading: "Checking what {{name}} leaves behind…",
+        failed: "Couldn't check what {{name}} leaves behind. Nothing was archived.",
+        retry: "Try again",
+        none: "Nothing is left without an owner: no routines, open tasks, groups it leads or open approvals.",
+        intro: "Choose who takes each part before archiving.",
+        choose: "Choose who takes it or leave it without an owner.",
+        missing: "Still to decide: {{groups}}.",
+        more_one: "+{{count}} more",
+        more_other: "+{{count}} more",
+        untitled: "Untitled",
+        agents: "Agents",
+        people: "People",
+        cancelApprovals: "Cancel the open approvals",
+        groups: { routines: "routines", tasks: "tasks", channels: "groups", approvals: "approvals" },
+        count: {
+          routines_one: "Routines · {{count}}",
+          routines_other: "Routines · {{count}}",
+          tasks_one: "Open tasks · {{count}}",
+          tasks_other: "Open tasks · {{count}}",
+          channels_one: "Groups it leads · {{count}}",
+          channels_other: "Groups it leads · {{count}}",
+          approvals_one: "Open approvals · {{count}}",
+          approvals_other: "Open approvals · {{count}}",
+        },
+        who: {
+          routines: "Who takes the routines?",
+          tasks: "Who takes the tasks?",
+          channels: "Who takes the groups?",
+          approvals: "What happens to the approvals?",
+        },
+        leave: {
+          routines: "Pause, no owner",
+          tasks: "Leave without an owner",
+          channels: "Leave with no agent in charge",
+        },
+        role: { lead: "leads", browser: "browser", both: "leads and browser" },
+      },
     },
     delete: {
       action: "Delete {{name}}",
@@ -10611,22 +10664,24 @@ export const enRest = {
       /** Screen reader name of the button that takes one action out of the routine's list. */
       remove: "Ask again before: {{action}}",
     },
-    /** A proved script in place of the prompt (docs/adr/doug-0209-proven-routine-scripts.md). */
+    /** A proved script in place of the prompt (docs/adr/doug-0215-proven-routine-scripts.md). */
     script: {
       title: "Saved script",
-      offer:
-        "The last two runs did exactly the same work. The agent can write a script, prove it reproduces the last run and use it next time without spending AI.",
+      offer: "The last two runs were identical.",
+      offerHint:
+        "The agent writes a script and proves it repeats the last run. Only then do the next ones run without spending AI.",
       prove: "Prove and turn on",
-      enabled:
-        "Version {{version}} in use, proved on {{date}}. Runs without AI and goes back to the prompt if anything changes.",
+      enabled: "Version {{version}} in use, without spending AI. Proved on {{date}}.",
       disabled: "Version {{version}} turned off. The task runs from its prompt.",
       reads: "Checks: {{reads}}",
-      reportsLine: "Posts the same note when everything matches.",
-      silentLine: "Stays quiet when everything matches.",
+      reportsHint:
+        "If everything matches, it posts the same note. If anything changes, the task goes back to its prompt at once.",
+      silentHint:
+        "If everything matches, it stays quiet. If anything changes, the task goes back to its prompt at once.",
       disable: "Back to the prompt",
       proved: "Script proved and turned on.",
       off: "The task is back on its prompt.",
-      run: "Script v{{version}}",
+      run: "Ran from script v{{version}}",
       fallback: {
         changed: "Script v{{version}}: the task or agent changed, ran from the prompt",
         unavailable: "Script v{{version}}: not allowed here, ran from the prompt",
@@ -17467,7 +17522,7 @@ export const enRest = {
         "Only who created the recurring task, the agent's owner, whoever can edit the agent or an admin can change it.",
       widgetFixed: "This recurring task keeps a widget up to date. Change it from its widget.",
       scriptUnproved:
-        "The script couldn't be proved with the last two runs. The task keeps running from its prompt; try again after two more identical runs.",
+        "The script couldn't be proved with the last two runs. The task keeps running from its prompt. Try again after two more identical runs.",
       modelUnavailable: "That API model does not have a key configured in this workspace yet.",
       invalidKey: "Choose a valid API key for that model in this workspace.",
       onceInPast: "That time has passed. Pick a new time before turning it back on.",
@@ -17649,6 +17704,9 @@ export const enRest = {
     agent: {
       ownerOrAdmin: "Only the agent's owner or an admin can do this.",
       detailsHidden: "Only who talks to {{agentName}} sees how it works.",
+      dependenciesRequired: "Choose who takes the agent's work before archiving.",
+      dependenciesChanged: "The agent's work changed. Check it again before archiving.",
+      invalidReplacement: "Choose another active agent.",
       /** Someone who isn't an admin nor the agent's owner tried to choose its AI (`brain.not_allowed`). */
       brainNotAllowed: "Only an admin or the agent's owner chooses its AI.",
       undoForbidden: "Only the person the agent worked for, its owner or an admin can undo this.",
@@ -26455,6 +26513,9 @@ export const enRest = {
         withdrawingRequest: "Withdrew a request",
         releasingAgent: "Released a waiting agent",
         schedulingAction: "Prepared an action for later",
+        readingWidgets: "Reviewed widgets",
+        creatingWidget: "Created a widget",
+        updatingWidget: "Updated a widget",
         updatingDashboard: "Worked on a dashboard",
         testingOnPhone: "Tested on a phone",
         waitingForDevice: "Waited for a device",
@@ -26471,6 +26532,8 @@ export const enRest = {
         cancelingMeeting: "Canceled a meeting",
         searchingMeetings: "Searched past meetings",
         retryingThread: "Tried the conversation again",
+        analyzingReferenceVideo: "Analyzed the reference video",
+        checkingVideoEdit: "Checked the video edit",
         showingVideoStyles: "Showed video styles",
         findingSounds: "Looked for sounds",
         settingTimeline: "Added the edit's timeline",
@@ -26601,6 +26664,9 @@ export const enRest = {
       withdrawingRequest: "withdrawing a request",
       releasingAgent: "releasing a waiting agent",
       schedulingAction: "preparing an action for later",
+      readingWidgets: "reviewing widgets",
+      creatingWidget: "creating a widget",
+      updatingWidget: "updating a widget",
       updatingDashboard: "working on a dashboard",
       testingOnPhone: "testing on a phone",
       waitingForDevice: "waiting for a device",
@@ -26617,6 +26683,8 @@ export const enRest = {
       cancelingMeeting: "canceling a meeting",
       searchingMeetings: "searching past meetings",
       retryingThread: "trying the conversation again",
+      analyzingReferenceVideo: "analyzing the reference video",
+      checkingVideoEdit: "checking the video edit",
       showingVideoStyles: "showing video styles",
       findingSounds: "looking for sounds",
       settingTimeline: "adding the edit's timeline",
@@ -26977,6 +27045,7 @@ export const enRest = {
     restoreOrder: "Restore default order",
   },
   widgets: {
+    tab: "Widgets",
     kinds: {
       auto: "Auto",
       kpi: "Number",

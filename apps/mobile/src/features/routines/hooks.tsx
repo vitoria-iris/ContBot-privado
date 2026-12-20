@@ -1,5 +1,6 @@
 import {
   type Routine,
+  type RoutineScriptAction,
   type RoutineTarget,
   useChannels,
   useDms,
@@ -243,6 +244,15 @@ export function useRoutineControls(r: Routine) {
         {
           onSuccess: (saved) =>
             (saved as Routine).state !== "usage_paused" && say(t("routines.usagePause.continuedToast")),
+          onError: failed,
+        },
+      ),
+    /** Prove and turn on the routine's script, or go back to its prompt (docs/adr/doug-0215-proven-routine-scripts.md). */
+    script: (change: RoutineScriptAction) =>
+      action.mutate(
+        { type: "script", id: r.id, change },
+        {
+          onSuccess: () => say(t(change.action === "promote" ? "routines.script.proved" : "routines.script.off")),
           onError: failed,
         },
       ),

@@ -1,4 +1,4 @@
-# doug-0209 — A routine that repeats the same work becomes a proved script
+# doug-0215 — A routine that repeats the same work becomes a proved script
 
 Accepted 2026-12-20. Extends [doug-0197](doug-0197-routine-scripts.md) and [0053](0053-routines-unattended-work.md).
 

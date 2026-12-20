@@ -11979,6 +11979,7 @@
         "brain_unavailable": "L'IA del suo computer non è riuscita a rispondere. Controlla il computer e chiedi di nuovo.",
         "empty_reply": "Il modello non ha restituito nulla.",
         "model_refused": "Il modello si è rifiutato di rispondere.",
+        "reply_truncated": "Anche dopo 3 continuazioni, la risposta ha superato la lunghezza massima e si è interrotta a metà di un’azione. L’azione non è stata eseguita.",
         "agent_archived": "L'agente è stato archiviato.",
         "provider_error": "Il provider del modello ha restituito un errore: {{detail}}",
         "provider_account": "Il provider ha rifiutato la chiave: potrebbe non essere valida, senza credito o oltre la quota.",
@@ -12064,10 +12065,61 @@
       "help": "Esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
       "title": "Archiviare {{name}}?",
       "title_female": "Archiviare {{name}}?",
-      "text": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
-      "text_female": "{{name}} esce dall'elenco degli agenti e dai canali, e le routine si fermano. Conversazioni, memoria e cronologia restano.",
+      "text": "{{name}} esce dall'elenco degli agenti. Conversazioni, memoria e cronologia restano conservate.",
       "done": "{{name}} è stato archiviato.",
-      "done_female": "{{name}} è stata archiviata."
+      "done_female": "{{name}} è stata archiviata.",
+      "deps": {
+        "loading": "Controllo di cosa lascia {{name}}…",
+        "failed": "Impossibile vedere cosa lascia {{name}}. Non è stato archiviato nulla.",
+        "retry": "Riprova",
+        "none": "Niente resta senza responsabile: nessuna routine, attività aperta, canale che guida o approvazione aperta.",
+        "intro": "Scegli chi prende ogni parte prima di archiviare.",
+        "choose": "Scegli chi lo prende o lascialo senza responsabile.",
+        "missing": "Resta da decidere: {{groups}}.",
+        "more_one": "+{{count}} altri",
+        "more_many": "+{{count}} altri",
+        "more_other": "+{{count}} altri",
+        "untitled": "Senza titolo",
+        "agents": "Agenti",
+        "people": "Persone",
+        "cancelApprovals": "Annulla le approvazioni aperte",
+        "groups": {
+          "routines": "routine",
+          "tasks": "attività",
+          "channels": "canali",
+          "approvals": "approvazioni"
+        },
+        "count": {
+          "routines_one": "Routine · {{count}}",
+          "routines_many": "Routine · {{count}}",
+          "routines_other": "Routine · {{count}}",
+          "tasks_one": "Attività aperte · {{count}}",
+          "tasks_many": "Attività aperte · {{count}}",
+          "tasks_other": "Attività aperte · {{count}}",
+          "channels_one": "Canali che guida · {{count}}",
+          "channels_many": "Canali che guida · {{count}}",
+          "channels_other": "Canali che guida · {{count}}",
+          "approvals_one": "Approvazioni aperte · {{count}}",
+          "approvals_many": "Approvazioni aperte · {{count}}",
+          "approvals_other": "Approvazioni aperte · {{count}}"
+        },
+        "who": {
+          "routines": "Chi prende le routine?",
+          "tasks": "Chi prende le attività?",
+          "channels": "Chi prende i canali?",
+          "approvals": "Cosa fare con le approvazioni?"
+        },
+        "leave": {
+          "routines": "Metti in pausa, senza responsabile",
+          "tasks": "Lascia senza responsabile",
+          "channels": "Lascia senza agente alla guida"
+        },
+        "role": {
+          "lead": "guida",
+          "browser": "navigatore",
+          "both": "guida e navigatore"
+        }
+      }
     },
     "delete": {
       "action": "Elimina {{name}}",
@@ -14818,6 +14870,27 @@
     "widgetLine": "{{agent}} · aggiorna il suo widget, senza messaggi",
     "widgetChip": "Widget della dashboard",
     "widgetFixed": "Cosa mostra, quando si aggiorna e chi se ne occupa si cambiano dal suo widget.",
+    "script": {
+      "title": "Script salvato",
+      "offer": "Le ultime due esecuzioni sono state identiche.",
+      "offerHint": "L'agente scrive uno script e prova che ripete l'ultima esecuzione. Solo allora le successive girano senza consumare IA.",
+      "prove": "Prova e attiva",
+      "enabled": "Versione {{version}} in uso, senza consumare IA. Provata il {{date}}.",
+      "disabled": "Versione {{version}} disattivata. La routine segue il suo prompt.",
+      "reads": "Controlla: {{reads}}",
+      "reportsHint": "Se tutto coincide, pubblica lo stesso avviso. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "silentHint": "Se tutto coincide, resta in silenzio. Se qualcosa cambia, la routine torna subito al suo prompt.",
+      "disable": "Torna al prompt",
+      "proved": "Script provato e attivato.",
+      "off": "La routine è tornata al suo prompt.",
+      "run": "Eseguita dallo script v{{version}}",
+      "fallback": {
+        "changed": "Script v{{version}}: la routine o l'agente è cambiato, eseguita dal prompt",
+        "unavailable": "Script v{{version}}: non consentito qui, eseguita dal prompt",
+        "failed": "Script v{{version}}: una lettura non è riuscita, eseguita dal prompt",
+        "diverged": "Script v{{version}}: i dati sono cambiati, eseguita dal prompt"
+      }
+    },
     "target": {
       "dm": "Il mio messaggio diretto con l'agente",
       "artifact": "Un documento nel Drive",
@@ -20361,6 +20434,7 @@
       "actionsNeedApprover": "Solo il responsabile dell'agente o chi approva le sue azioni può lasciare che una routine agisca da sola.",
       "editorOnly": "Solo chi ha creato la routine, il responsabile dell'agente, chi può modificare l'agente o un admin può modificarla.",
       "widgetFixed": "Questa routine tiene aggiornato un widget. Modificala dal suo widget.",
+      "scriptUnproved": "Non è stato possibile provare lo script con le ultime due esecuzioni. La routine continua con il suo prompt. Riprova dopo altre due esecuzioni identiche.",
       "modelUnavailable": "Quel modello API non ha ancora una chiave configurata in questo spazio di lavoro.",
       "invalidKey": "Scegli una chiave API valida per quel modello in questo spazio di lavoro.",
       "onceInPast": "Quell'ora è passata. Scegline una nuova prima di riattivarla."
@@ -20529,6 +20603,9 @@
     "agent": {
       "ownerOrAdmin": "Solo il responsabile dell'agente o un admin può farlo.",
       "detailsHidden": "Solo chi parla con {{agentName}} vede come funziona.",
+      "dependenciesRequired": "Scegli chi prende il lavoro dell'agente prima di archiviare.",
+      "dependenciesChanged": "Il lavoro dell'agente è cambiato. Ricontrollalo prima di archiviare.",
+      "invalidReplacement": "Scegli un altro agente attivo.",
       "brainNotAllowed": "Solo un amministratore o il responsabile dell'agente sceglie la sua IA.",
       "undoForbidden": "Solo la persona per cui l'agente ha lavorato, il suo responsabile o un admin può annullarlo.",
       "undoSkillsAdmins": "Solo chi può modificare l'agente può annullare o ripetere una modifica alle sue skill."
@@ -28006,6 +28083,9 @@
         "withdrawingRequest": "Ha ritirato una richiesta",
         "releasingAgent": "Ha liberato un agente in attesa",
         "schedulingAction": "Ha preparato un'azione per dopo",
+        "readingWidgets": "Ha consultato i widget",
+        "creatingWidget": "Ha creato un widget",
+        "updatingWidget": "Ha aggiornato un widget",
         "updatingDashboard": "Ha lavorato su una dashboard",
         "testingOnPhone": "Ha testato su un telefono",
         "waitingForDevice": "Ha atteso un dispositivo",
@@ -28022,6 +28102,8 @@
         "cancelingMeeting": "Ha annullato una riunione",
         "searchingMeetings": "Ha cercato nelle riunioni passate",
         "retryingThread": "Ha riprovato la conversazione",
+        "analyzingReferenceVideo": "Ha analizzato il video di riferimento",
+        "checkingVideoEdit": "Ha verificato il montaggio video",
         "showingVideoStyles": "Ha mostrato stili video",
         "findingSounds": "Ha cercato suoni",
         "settingTimeline": "Ha aggiunto la timeline del montaggio",
@@ -28151,6 +28233,9 @@
       "withdrawingRequest": "ritirando una richiesta",
       "releasingAgent": "liberando un agente in attesa",
       "schedulingAction": "preparando un'azione per dopo",
+      "readingWidgets": "sta consultando i widget",
+      "creatingWidget": "sta creando un widget",
+      "updatingWidget": "sta aggiornando un widget",
       "updatingDashboard": "lavorando su una dashboard",
       "testingOnPhone": "testando su un telefono",
       "waitingForDevice": "aspettando un dispositivo",
@@ -28167,6 +28252,8 @@
       "cancelingMeeting": "annullando una riunione",
       "searchingMeetings": "cercando nelle riunioni passate",
       "retryingThread": "riprovando la conversazione",
+      "analyzingReferenceVideo": "sta analizzando il video di riferimento",
+      "checkingVideoEdit": "sta verificando il montaggio video",
       "showingVideoStyles": "mostrando stili video",
       "findingSounds": "cercando suoni",
       "settingTimeline": "aggiungendo la timeline del montaggio",
@@ -28462,6 +28549,7 @@
     "restoreOrder": "Ripristina ordine predefinito"
   },
   "widgets": {
+    "tab": "Widget",
     "kinds": {
       "auto": "Automatico",
       "kpi": "Numero",

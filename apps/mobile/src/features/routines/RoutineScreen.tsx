@@ -4,6 +4,7 @@ import {
   type RoutineAhead,
   type RoutineBrainInput,
   type RoutineRun,
+  type RoutineScriptAction,
   useModels,
   useRoutineBrain,
   useRoutineRuns,
@@ -13,7 +14,7 @@ import {
 } from "@dougbot/client";
 import { ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
 import { modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { formatTokensShort, formatUsd, whenAt } from "@dougbot/client/lib/format";
+import { formatShortDate, formatTokensShort, formatUsd, whenAt } from "@dougbot/client/lib/format";
 import { agentGrammar } from "@dougbot/client/lib/grammar";
 import { planLabel } from "@dougbot/client/lib/no-ai";
 import { can } from "@dougbot/client/lib/permissions";
@@ -37,6 +38,8 @@ import {
   whereItRuns,
 } from "@dougbot/client/lib/routine-view";
 import { routineBrainSummary } from "@dougbot/client/lib/routines";
+import { catalogLabel } from "@dougbot/client/lib/tool-labels";
+import { toolLabel } from "@dougbot/client/lib/work";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -524,6 +527,8 @@ function Details({ routine: r, refetch }: { routine: Routine; refetch: () => Pro
             </Section>
           ) : null}
 
+          {r.script ? <ScriptSection routine={r} controls={controls} /> : null}
+
           <Section title={t("routines.panel.where")}>
             <GroupedRow
               icon={targetIcon(r.target)}
@@ -613,6 +618,73 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <GroupedHeader>{title}</GroupedHeader>
       <GroupedList>{children}</GroupedList>
     </>
+  );
+}
+
+/** The proved script in use, its way back to the prompt, or the offer to prove one (the web's "Script guardado"). */
+function ScriptSection({
+  routine: r,
+  controls,
+}: {
+  routine: Routine;
+  controls: ReturnType<typeof useRoutineControls>;
+}) {
+  const { t, i18n } = useTranslation();
+  const { latest, offer } = r.script ?? {};
+  const about = t("common.about", { label: t("routines.script.title") });
+  const button = (label: string, change: RoutineScriptAction) =>
+    r.canManage ? (
+      <Button
+        size="sm"
+        variant="secondary"
+        label={label}
+        disabled={controls.action.isPending}
+        onPress={() => controls.script(change)}
+      />
+    ) : null;
+  return (
+    <Section title={t("routines.script.title")}>
+      <Block>
+        {latest?.enabled ? (
+          <>
+            <Text variant="body">
+              {t("routines.script.enabled", {
+                version: latest.version,
+                date: formatShortDate(i18n.language, latest.provedAt),
+              })}
+            </Text>
+            <InfoHint
+              name={about}
+              text={t(latest.reports ? "routines.script.reportsHint" : "routines.script.silentHint")}
+              variant="footnote"
+            >
+              <Text variant="footnote" tone="muted">
+                {t("routines.script.reads", {
+                  reads: latest.reads.map((name) => catalogLabel(t, name) ?? toolLabel(name)).join(", "),
+                })}
+              </Text>
+            </InfoHint>
+            {button(t("routines.script.disable"), { action: "disable", version: latest.version })}
+          </>
+        ) : (
+          <>
+            {latest ? (
+              <Text variant="footnote" tone="muted">
+                {t("routines.script.disabled", { version: latest.version })}
+              </Text>
+            ) : null}
+            {offer ? (
+              <>
+                <InfoHint name={about} text={t("routines.script.offerHint")} variant="footnote">
+                  <Text variant="footnote">{t("routines.script.offer")}</Text>
+                </InfoHint>
+                {button(t("routines.script.prove"), { action: "promote", testRunId: offer })}
+              </>
+            ) : null}
+          </>
+        )}
+      </Block>
+    </Section>
   );
 }
 
@@ -952,6 +1024,13 @@ function RunItem({ run: x, routine: r, last }: { run: RoutineRun; routine: Routi
             {outcome}
           </Text>
         </Pressable>
+        {x.script ? (
+          <Text variant="footnote" tone="muted">
+            {x.script.fallback
+              ? t(`routines.script.fallback.${x.script.fallback}`, { version: x.script.version })
+              : t("routines.script.run", { version: x.script.version })}
+          </Text>
+        ) : null}
         {words ? <FoldedBody body={words} muted /> : null}
         {link && !approval ? (
           // Nothing added above: that is where its words' "Mostrar mais" is.

@@ -15,6 +15,7 @@ import type {
 import type { CrmApi } from "../crm/api";
 import type { DashboardsApi } from "../dashboards/api";
 import type { KanbanApi } from "../kanban/api";
+import type { AgentArchiveDependencies, AgentArchivePlan } from "../lib/agent-archive";
 import type { AiGovernanceApi } from "../lib/ai-governance-types";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { OnboardingStepId } from "../lib/onboarding";
@@ -1615,7 +1616,12 @@ export interface ApiClient {
     closeSetup(orgId: string, agentId: string): Promise<Agent>;
     /** The mailboxes saving `audience` would take from it (others gave them), taking nothing: ask before widening. */
     mailLoss(orgId: string, agentId: string, audience: AgentAudience): Promise<ForeignMailbox[]>;
+    /** Archives it: refused with `agent.dependencies_required` while it has outstanding work (doug-0209). */
     archive(orgId: string, agentId: string): Promise<void>;
+    /** What would be left without it: routines, open tasks, channels it leads, open approvals (doug-0209). */
+    archiveDependencies(orgId: string, agentId: string): Promise<AgentArchiveDependencies>;
+    /** Archives it with who takes each group of its outstanding work. */
+    archiveWith(orgId: string, agentId: string, plan: AgentArchivePlan): Promise<void>;
     /** An archived agent back in the team (who manages agents); never a deleted one. */
     unarchive(orgId: string, agentId: string): Promise<void>;
     /** Deletes it for good (ADR 0082): owners and admins, archived or not. */

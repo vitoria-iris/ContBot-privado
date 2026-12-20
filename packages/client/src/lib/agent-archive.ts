@@ -1,0 +1,79 @@
+/**
+ * Archiving an agent with its outstanding work decided (docs/adr/doug-0209-archive-agent-dependencies.md): what the
+ * server lists, the choice a person makes per group and the plan sent back. Pure, for every app.
+ */
+
+/** An item the caller can't open comes counted, with no id or title. */
+export interface ArchiveDependencyItem {
+  id: string | null;
+  title: string | null;
+}
+
+export interface AgentArchiveDependencies {
+  revision: string;
+  routines: ArchiveDependencyItem[];
+  tasks: (ArchiveDependencyItem & { number: number | null })[];
+  channels: (ArchiveDependencyItem & { lead: boolean; browser: boolean })[];
+  approvals: (ArchiveDependencyItem & { scheduled: boolean })[];
+  /** False when a routine can only be paused by this person (made by someone else, or a widget's). */
+  canTransferRoutines: boolean;
+}
+
+export type ArchiveGroup = "routines" | "tasks" | "channels" | "approvals";
+export const ARCHIVE_GROUPS: readonly ArchiveGroup[] = ["routines", "tasks", "channels", "approvals"];
+
+/** What the server takes: a group left out is undecided, null leaves it without anyone on purpose. */
+export interface AgentArchivePlan {
+  revision: string;
+  routines?: string | null;
+  tasks?: { type: "agent" | "person"; id: string } | null;
+  channels?: string | null;
+  approvals?: "cancel";
+}
+
+/** One group's decision on the screen: nobody chosen yet, nobody on purpose, or who takes it. */
+export type ArchiveChoice =
+  | { kind: "none" }
+  | { kind: "agent"; id: string }
+  | { kind: "person"; id: string }
+  | { kind: "cancel" };
+
+export type ArchiveChoices = Partial<Record<ArchiveGroup, ArchiveChoice>>;
+
+/** The groups with something in them, in the screen's order. */
+export const pendingArchiveGroups = (deps: AgentArchiveDependencies): ArchiveGroup[] =>
+  ARCHIVE_GROUPS.filter((g) => deps[g].length > 0);
+
+/** Whether a choice is one the group takes: routines and channels go to an agent, tasks to anyone, approvals end. */
+function fits(group: ArchiveGroup, choice: ArchiveChoice | undefined): boolean {
+  if (!choice) return false;
+  if (group === "approvals") return choice.kind === "cancel";
+  if (choice.kind === "cancel") return false;
+  if (choice.kind === "person") return group === "tasks";
+  return true;
+}
+
+/** The groups still without a decision: archiving waits for none. */
+export const missingArchiveDecisions = (deps: AgentArchiveDependencies, choices: ArchiveChoices): ArchiveGroup[] =>
+  pendingArchiveGroups(deps).filter((g) => !fits(g, choices[g]));
+
+/** The plan for `POST …/archive`, or null while a group is undecided. */
+export function archivePlanOf(deps: AgentArchiveDependencies, choices: ArchiveChoices): AgentArchivePlan | null {
+  if (missingArchiveDecisions(deps, choices).length > 0) return null;
+  const plan: AgentArchivePlan = { revision: deps.revision };
+  const agentOrNone = (c: ArchiveChoice | undefined) => (c?.kind === "agent" ? c.id : null);
+  for (const g of pendingArchiveGroups(deps)) {
+    const c = choices[g];
+    if (g === "routines") plan.routines = agentOrNone(c);
+    else if (g === "channels") plan.channels = agentOrNone(c);
+    else if (g === "approvals") plan.approvals = "cancel";
+    else plan.tasks = c?.kind === "agent" || c?.kind === "person" ? { type: c.kind, id: c.id } : null;
+  }
+  return plan;
+}
+
+/** The groups a server refusal (`agent.dependencies_required`) names, in the screen's order. */
+export const refusedArchiveGroups = (params: Record<string, unknown> | undefined): ArchiveGroup[] => {
+  const named = Array.isArray(params?.groups) ? params.groups : [];
+  return ARCHIVE_GROUPS.filter((g) => named.includes(g));
+};

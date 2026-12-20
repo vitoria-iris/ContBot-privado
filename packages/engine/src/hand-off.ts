@@ -112,7 +112,7 @@ const REPORT_PROPERTY = {
       maxLength: REPORT_LINE,
       description: "What you need and can't reach (an access, a file), in one sentence.",
     },
-    nothing_new: { type: "boolean", description: "Nothing changed since the last report." },
+    nothing_new: { type: "boolean", description: "Nothing changed since the last report: notifies nobody." },
     headline: {
       type: "string",
       maxLength: REPORT_LINE,
@@ -1263,7 +1263,7 @@ function alertsNote(alerts: RoutineAlert[] | undefined, filed: { raised: number;
 }
 
 /**
- * A run that handed off only alerts (doug-0165): reported, with them as its summary, and nothing posted. Null when
+ * A run that handed off only alerts (doug-0165), or a wake with nothing new: reported, with them as its summary, and nothing posted. Null when
  * the run was no longer open.
  */
 async function reportRoutineRunQuietly(tx: Executor, brief: RoutineBrief, orgId: string, summary: string) {
@@ -1415,6 +1415,12 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
           return { quiet: true as const, routineId: brief.routineId };
         }
         const report = routineReportParts(input.report);
+        // A routine that speaks only with news, waking the agent to say there is none: kept as the run's record.
+        if (input.wake_me === true && report?.nothingNew && brief.report !== "always" && brief.trigger !== "manual") {
+          const settled = await reportRoutineRunQuietly(tx, brief, run.orgId, text);
+          if (!settled) return { refused: `Nothing was delivered: ${BLOCKED.stopped}. Finish now.` };
+          return { quiet: true as const, routineId: brief.routineId, routineRunId: brief.routineRunId };
+        }
         const delivered = await deliverRoutineReport(tx, {
           run,
           brief,

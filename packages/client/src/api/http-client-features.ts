@@ -12,6 +12,7 @@ import type {
 import { createCrmApi } from "../crm/api";
 import { createDashboardsApi } from "../dashboards/api";
 import { createKanbanApi } from "../kanban/api";
+import type { AgentArchiveDependencies } from "../lib/agent-archive";
 import type {
   AccessReviewDetail,
   AccessReviewItem,
@@ -828,6 +829,10 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
           })
         ).mailboxes,
       archive: (orgId, agentId) => request<void>(`${org(orgId)}/agents/${enc(agentId)}`, { method: "DELETE" }),
+      archiveDependencies: (orgId, agentId) =>
+        request<AgentArchiveDependencies>(`${org(orgId)}/agents/${enc(agentId)}/archive-dependencies`),
+      archiveWith: (orgId, agentId, plan) =>
+        request<void>(`${org(orgId)}/agents/${enc(agentId)}/archive`, { json: plan }),
       unarchive: (orgId, agentId) => request<void>(`${org(orgId)}/agents/${enc(agentId)}/unarchive`, { json: {} }),
       purge: (orgId, agentId) =>
         request<void>(`${org(orgId)}/agents/${enc(agentId)}`, { method: "DELETE", query: { purge: "true" } }),

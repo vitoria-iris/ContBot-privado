@@ -11128,6 +11128,7 @@
         "brain_unavailable": "AI di komputernya tidak bisa menjawab. Periksa komputernya lalu minta lagi.",
         "empty_reply": "Model tidak mengembalikan apa pun.",
         "model_refused": "Model menolak menjawab.",
+        "reply_truncated": "Setelah dilanjutkan 3 kali, jawaban masih melebihi batas panjang dan terputus di tengah tindakan. Tindakan tersebut tidak dijalankan.",
         "agent_archived": "Agen sudah diarsipkan.",
         "provider_error": "Penyedia model mengembalikan error: {{detail}}",
         "provider_account": "Penyedia menolak kuncinya: mungkin tidak valid, kehabisan kredit, atau melewati kuota.",
@@ -11211,8 +11212,50 @@
       "button": "Arsipkan",
       "help": "Keluar dari daftar agen dan kanal, dan rutinitas berhenti. Percakapan, memori, dan riwayat tetap disimpan.",
       "title": "Arsipkan {{name}}?",
-      "text": "{{name}} keluar dari daftar agen dan kanal, dan rutinitas berhenti. Percakapan, memori, dan riwayat tetap disimpan.",
-      "done": "{{name}} sudah diarsipkan."
+      "text": "{{name}} keluar dari daftar agen. Percakapan, memori, dan riwayat tetap disimpan.",
+      "done": "{{name}} sudah diarsipkan.",
+      "deps": {
+        "loading": "Memeriksa apa yang ditinggalkan {{name}}…",
+        "failed": "Tidak bisa memeriksa apa yang ditinggalkan {{name}}. Tidak ada yang diarsipkan.",
+        "retry": "Coba lagi",
+        "none": "Tidak ada yang tertinggal tanpa pemilik: tidak ada rutinitas, tugas terbuka, kanal yang dipimpin, atau persetujuan terbuka.",
+        "intro": "Pilih siapa yang mengambil alih setiap bagian sebelum mengarsipkan.",
+        "choose": "Pilih siapa yang mengambil alih atau biarkan tanpa pemilik.",
+        "missing": "Belum diputuskan: {{groups}}.",
+        "more_other": "+{{count}} lainnya",
+        "untitled": "Tanpa judul",
+        "agents": "Agen",
+        "people": "Orang",
+        "cancelApprovals": "Batalkan persetujuan terbuka",
+        "groups": {
+          "routines": "rutinitas",
+          "tasks": "tugas",
+          "channels": "kanal",
+          "approvals": "persetujuan"
+        },
+        "count": {
+          "routines_other": "Rutinitas · {{count}}",
+          "tasks_other": "Tugas terbuka · {{count}}",
+          "channels_other": "Kanal yang dipimpin · {{count}}",
+          "approvals_other": "Persetujuan terbuka · {{count}}"
+        },
+        "who": {
+          "routines": "Siapa yang mengambil alih rutinitas?",
+          "tasks": "Siapa yang mengambil alih tugas?",
+          "channels": "Siapa yang mengambil alih kanal?",
+          "approvals": "Apa yang dilakukan dengan persetujuan?"
+        },
+        "leave": {
+          "routines": "Jeda, tanpa pemilik",
+          "tasks": "Biarkan tanpa pemilik",
+          "channels": "Biarkan tanpa agen yang memimpin"
+        },
+        "role": {
+          "lead": "memimpin",
+          "browser": "peramban",
+          "both": "memimpin dan peramban"
+        }
+      }
     },
     "delete": {
       "action": "Hapus {{name}}",
@@ -13829,6 +13872,27 @@
     "widgetLine": "{{agent}} · memperbarui widget-nya, tanpa pesan",
     "widgetChip": "Widget dasbor",
     "widgetFixed": "Apa yang ditampilkan, kapan diperbarui, dan siapa yang mengurusnya diubah dari widget-nya.",
+    "script": {
+      "title": "Skrip tersimpan",
+      "offer": "Dua eksekusi terakhir sama persis.",
+      "offerHint": "Agen menulis skrip dan membuktikan bahwa skrip itu mengulang eksekusi terakhir. Baru setelah itu eksekusi berikutnya berjalan tanpa memakai AI.",
+      "prove": "Buktikan dan aktifkan",
+      "enabled": "Versi {{version}} dipakai, tanpa memakai AI. Dibuktikan pada {{date}}.",
+      "disabled": "Versi {{version}} dinonaktifkan. Rutinitas berjalan dari prompt-nya.",
+      "reads": "Memeriksa: {{reads}}",
+      "reportsHint": "Jika semuanya cocok, skrip memposting pesan yang sama. Jika ada yang berubah, rutinitas langsung kembali ke prompt-nya.",
+      "silentHint": "Jika semuanya cocok, skrip tetap diam. Jika ada yang berubah, rutinitas langsung kembali ke prompt-nya.",
+      "disable": "Kembali ke prompt",
+      "proved": "Skrip dibuktikan dan diaktifkan.",
+      "off": "Rutinitas kembali ke prompt-nya.",
+      "run": "Dijalankan oleh skrip v{{version}}",
+      "fallback": {
+        "changed": "Skrip v{{version}}: rutinitas atau agen berubah, dijalankan dari prompt",
+        "unavailable": "Skrip v{{version}}: tidak diizinkan di sini, dijalankan dari prompt",
+        "failed": "Skrip v{{version}}: pembacaan gagal, dijalankan dari prompt",
+        "diverged": "Skrip v{{version}}: data berubah, dijalankan dari prompt"
+      }
+    },
     "target": {
       "dm": "DM-ku dengan agen",
       "artifact": "Dokumen di Drive",
@@ -19163,6 +19227,7 @@
       "actionsNeedApprover": "Hanya pemilik agen atau orang yang menyetujui tindakannya yang bisa membiarkan rutinitas bertindak sendiri.",
       "editorOnly": "Hanya pembuat rutinitas, pemilik agen, yang bisa mengedit agen, atau Admin yang bisa mengubahnya.",
       "widgetFixed": "Rutinitas ini menjaga widget tetap terbaru. Ubah dari widget-nya.",
+      "scriptUnproved": "Skrip tidak dapat dibuktikan dengan dua eksekusi terakhir. Rutinitas tetap berjalan dari prompt-nya. Coba lagi setelah dua eksekusi lagi yang sama.",
       "modelUnavailable": "Model API tersebut belum memiliki kunci yang diatur di ruang kerja ini.",
       "invalidKey": "Pilih kunci API yang valid untuk model tersebut di ruang kerja ini.",
       "onceInPast": "Waktu itu sudah lewat. Pilih waktu baru sebelum menyalakannya lagi."
@@ -19329,6 +19394,9 @@
     "agent": {
       "ownerOrAdmin": "Hanya pemilik agen atau Admin yang bisa melakukan ini.",
       "detailsHidden": "Hanya orang yang berbicara dengan {{agentName}} yang bisa melihat cara kerjanya.",
+      "dependenciesRequired": "Pilih siapa yang mengambil alih pekerjaan agen sebelum mengarsipkan.",
+      "dependenciesChanged": "Pekerjaan agen berubah. Periksa lagi sebelum mengarsipkan.",
+      "invalidReplacement": "Pilih agen aktif lain.",
       "brainNotAllowed": "Hanya admin atau pemilik agen yang bisa memilih AI-nya.",
       "undoForbidden": "Hanya orang yang dibantu agen, pemiliknya, atau Admin yang bisa membatalkan ini.",
       "undoSkillsAdmins": "Hanya yang bisa mengedit agen yang bisa membatalkan atau mengulang perubahan pada skill-nya."
@@ -26513,6 +26581,9 @@
         "withdrawingRequest": "Menarik permintaan",
         "releasingAgent": "Melepaskan agen yang sedang menunggu",
         "schedulingAction": "Menyiapkan tindakan untuk nanti",
+        "readingWidgets": "Memeriksa widget",
+        "creatingWidget": "Membuat widget",
+        "updatingWidget": "Memperbarui widget",
         "updatingDashboard": "Mengerjakan dasbor",
         "testingOnPhone": "Menguji di ponsel",
         "waitingForDevice": "Menunggu perangkat",
@@ -26529,6 +26600,8 @@
         "cancelingMeeting": "Membatalkan rapat",
         "searchingMeetings": "Mencari di rapat sebelumnya",
         "retryingThread": "Mencoba ulang percakapan",
+        "analyzingReferenceVideo": "Menganalisis video referensi",
+        "checkingVideoEdit": "Memeriksa hasil penyuntingan video",
         "showingVideoStyles": "Menampilkan gaya video",
         "findingSounds": "Mencari suara",
         "settingTimeline": "Menambahkan linimasa editan",
@@ -26658,6 +26731,9 @@
       "withdrawingRequest": "menarik permintaan",
       "releasingAgent": "melepaskan agen yang sedang menunggu",
       "schedulingAction": "menyiapkan tindakan untuk nanti",
+      "readingWidgets": "sedang memeriksa widget",
+      "creatingWidget": "sedang membuat widget",
+      "updatingWidget": "sedang memperbarui widget",
       "updatingDashboard": "mengerjakan dasbor",
       "testingOnPhone": "menguji di ponsel",
       "waitingForDevice": "menunggu perangkat",
@@ -26674,6 +26750,8 @@
       "cancelingMeeting": "membatalkan rapat",
       "searchingMeetings": "mencari di rapat sebelumnya",
       "retryingThread": "mencoba ulang percakapan",
+      "analyzingReferenceVideo": "sedang menganalisis video referensi",
+      "checkingVideoEdit": "sedang memeriksa hasil penyuntingan video",
       "showingVideoStyles": "menampilkan gaya video",
       "findingSounds": "mencari suara",
       "settingTimeline": "menambahkan linimasa editan",
@@ -26960,6 +27038,7 @@
     "restoreOrder": "Kembalikan urutan bawaan"
   },
   "widgets": {
+    "tab": "Widget",
     "kinds": {
       "auto": "Otomatis",
       "kpi": "Angka",

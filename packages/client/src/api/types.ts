@@ -445,6 +445,8 @@ export interface AuthConfig {
   walletUnreached?: boolean;
   /** Installable Mini-Apps are turned on for this server (`LOCAL_APPS`, ADR doug-0133); absent or false: off. */
   localApps?: boolean;
+  /** Douggy Widgets are turned on for this server (`HOME_WIDGETS`, docs/adr/doug-0191-douggy-widgets.md). */
+  homeWidgets?: boolean;
   /**
    * The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests
    * (the companies that asked for DougBot on `/empresas`) is theirs. Absent on agents's own servers and from an older.
@@ -6089,6 +6091,8 @@ export interface AccessScope {
 
 /** `GET …/agents/{id}/access`: built-ins, then connectors with their scopes and tools. */
 export interface AgentAccess {
+  /** What the agent held when this was read; a save made from it sends it back. Absent from an older server. */
+  version?: string;
   /** "Todas as ferramentas (atuais e futuras)". */
   all: boolean;
   builtins: AccessScope[];
@@ -6119,6 +6123,8 @@ export interface AccessInput {
   connectors: Record<string, boolean>;
   scopes: { connectionId: string | null; scope: string }[];
   tools: { allow: ToolRef[]; deny: ToolRef[] };
+  /** The tree this was made from: 409 `version_conflict` when the access changed since (`saveAccessChange` asks again). */
+  version?: string;
 }
 
 // ── Skills (apps/server/src/routes/app/skills.ts) ────────────────────────────
@@ -9757,6 +9763,8 @@ export interface RunUsage {
   hidden: boolean;
   toolCalls: number;
   usage: UsageSummary;
+  /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+  cacheHitRate?: number | null;
 }
 
 export interface RunUsageList {
@@ -9780,6 +9788,8 @@ export interface RunUsageDetail {
     outputTokens: number;
     cacheReadTokens: number;
     cacheWriteTokens: number;
+    /** Prompt cache share, 0–1; null without prompt tokens. Absent from an older server. */
+    cacheHitRate?: number | null;
   }[];
   tools: { name: string; calls: number; errors: number; images: number; resultChars: number }[];
 }
