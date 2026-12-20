@@ -59,7 +59,7 @@ import { clearAiLimit, noteAiLimit } from "./ai-limits";
 import { type AgentAi, agentAiState, noAiReasonOf, ownNotSignedIn } from "./ai-status";
 import { answerMeta, runAnswerCards } from "./answer-cards";
 import { markNotRun, notRunAfter, notRunText } from "./approval-order";
-import { deciderName, publishApproval } from "./approvals";
+import { decidedByLine, deciderName, publishApproval } from "./approvals";
 import { asRunWork } from "./audit-chain";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
 import { AUTO_CONTINUE_MAX, lastToolsSucceeded, mayContinueAlone, triggerRequester } from "./auto-continue";
@@ -539,6 +539,7 @@ import { carriesCredential, cliErrorWords, maskCredentials, maskCredentialsExcep
 import { noteToolHunt, TOOL_HUNT_NOTE, type ToolHuntState } from "./tool-hunt";
 import { chooseToolGroups, keptToolGroups, recentForJudge, type ToolGroupChoice } from "./tool-loading";
 import {
+  directoryRole,
   EVERY_TOOL,
   isCore,
   isStableTool,
@@ -549,10 +550,12 @@ import {
   ON_DEMAND_USE,
   presentTools,
   reachesTeammates,
+  resolveDirectoryTool,
   toolGroupKey,
   turnMeans,
 } from "./tools/directory";
 import { type Approval, type InvokeResult, isSensitive, resultSize, type ToolGateway } from "./tools/gateway";
+import { toolKind } from "./tools/run-policy";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
 import {
@@ -3699,8 +3702,14 @@ async function executeRunInner(
     const decided: string[] = [];
     /** A person decided one of them (an approval, a question, a secret), not another agent's answer: ADR 0089. */
     let byPerson = false;
-    /** Who decided, by name: not always the person who asked the agent, and its reply is for them. */
-    const deciders = new Set<string>();
+    /**
+     * Who decided, by user id, each with their name as the run reads it: not always the person who asked the agent
+     * (`decidedByLine` says whom its reply is for).
+     */
+    const deciders = new Map<string, string>();
+    const addDecider = (userId: string, name: string) => {
+      if (!deciders.has(userId)) deciders.set(userId, name);
+    };
     /** Its requests withdrawn because their need was met here (`parked-asks.ts`): what each call reads instead. */
     const moot = transcript.mootRequests ?? {};
     /** Calls nobody decided: withdrawn as moot. Only those leave it free to stay quiet. */
@@ -3713,7 +3722,7 @@ async function executeRunInner(
         if (request?.status === "delivered" || request?.status === "declined") {
           byPerson = true;
           // Only the person it was asked of can deliver or decline it.
-          deciders.add(await deciderName(db, request.requestedForUserId, null));
+          addDecider(request.requestedForUserId, await deciderName(db, request.requestedForUserId, null));
         }
         const savedVault =
           request?.status === "delivered" && !request.removedAt
@@ -3735,7 +3744,8 @@ async function executeRunInner(
         const [question] = await db.select().from(agentQuestions).where(eq(agentQuestions.id, call.questionId));
         if (question?.status === "answered" || question?.status === "dismissed") {
           byPerson = true;
-          if (question.answeredByUserId) deciders.add(await deciderName(db, question.answeredByUserId, null));
+          if (question.answeredByUserId)
+            addDecider(question.answeredByUserId, await deciderName(db, question.answeredByUserId, null));
         }
         result =
           question?.status === "canceled" && mootText
@@ -3754,9 +3764,9 @@ async function executeRunInner(
         const decider = approval?.decidedByUserId
           ? await deciderName(db, approval.decidedByUserId, approval.decidedForUserId ?? null)
           : undefined;
-        if (decider) {
+        if (decider && approval?.decidedByUserId) {
           byPerson = true;
-          deciders.add(decider);
+          addDecider(approval.decidedByUserId, decider);
         }
         // Approved before a request its run asked ahead of it on its card was refused or expired: it doesn't run.
         const before = approval?.status === "approved" && !approval.executedAt ? await notRunAfter(db, approval) : null;
@@ -3767,8 +3777,10 @@ async function executeRunInner(
         } else if (approval?.status === "approved" && deps.tools) {
           const output = await deps.tools.executeApproved(ctx, approval);
           result = { content: output.content, isError: output.isError === true };
-          // A connected app's view of the approved call goes on the run's next reply, as any call's does.
-          if (output.data?.mcpApp) absorbToolData(transcript, { mcpApp: output.data.mcpApp });
+          // What the approved call made (a generated picture in its frame, a file, a connected app's view) goes on the
+          // run's next reply, as any call's does.
+          const update = absorbToolData(transcript, output.data);
+          if (update) await publishChannelEvent(deps.pubsub, { type: "memory.updated", ...where, update });
           // The approvals screen shows it ran (and what came back).
           const [ran] = await db.select().from(approvals).where(eq(approvals.id, approval.id));
           if (ran) await publishApproval({ db, pubsub: deps.pubsub }, ran, "approval.decided").catch(() => {});
@@ -3800,11 +3812,12 @@ async function executeRunInner(
     if (bridgedLines.length > 0) {
       resumeText = `What a person decided on your waiting call${bridgedLines.length > 1 ? "s" : ""}:\n${bridgedLines.join("\n")}`;
     }
-    if (deciders.size > 0) {
-      const who = [...deciders].join(" and ");
-      const line = `Decided by ${who}. Your reply is for ${who}: address them, not whoever asked you before.`;
-      resumeText = resumeText ? `${resumeText}\n\n${line}` : line;
-    }
+    // Where its reply lands: its conversation, or where a routine's background run reports (ADR 0053 §4), whose room
+    // nobody reads.
+    const replyChannelId =
+      (run.background && routineBriefOf(triggerMessage?.meta)?.deliverTo.channelId) || run.channelId;
+    const decidedLine = await decidedByLine(db, run.orgId, replyChannelId, deciders);
+    if (decidedLine) resumeText = resumeText ? `${resumeText}\n\n${decidedLine}` : decidedLine;
     if (meanwhile) resumeText = resumeText ? `${resumeText}\n\n${meanwhile}` : meanwhile;
     if (resumeText) appendUserText(transcript, resumeText);
     // Someone decided or answered what it waited on: it answers them now, it can't pass anymore. Not when all it waited
@@ -5443,7 +5456,8 @@ async function executeRunInner(
       const line = rightHandNoAiReason(u.code, ownModel ? u.scope : undefined);
       // What the plan's CLI or its computer said is kept in the run and reported, as any agent's CLI failure is, and the
       // line names what the CLI said. Otherwise a CLI that can't start there fails every turn with nothing saying why.
-      if (line === "cli_failed" || line === "computer_failed") {
+      // So is the tool of its own a CLI was stopped at (`plan_tools`): the line can't name it, and nothing else would.
+      if (line === "cli_failed" || line === "computer_failed" || line === "plan_tools") {
         await addRunStep(db, run, "error", { reason: "brain_unavailable", code: u.code, message: u.message });
         options.failed?.(new BrainFailure(u.code, u.message, true));
       }
@@ -6000,23 +6014,27 @@ async function executeRunInner(
     };
     t.lastBrainError = { code: "machine_offline", reason, at: now };
     const nextAttempt = attempts + 1;
+    const status = await deps.machines?.status(machineId).catch(() => null);
+    const seen = status?.lastSeenAt ? Date.parse(status.lastSeenAt) : 0;
+    const away = status ? !status.online && now - seen >= TASK_OFFLINE_GRACE_MS : false;
+    const says = away && !run.background && !prevRec?.dropNoticed;
     t.workRecovery = {
       attempts: nextAttempt,
       machineId,
       since: prevRec?.since ?? now,
       reason,
-      dropNoticed: prevRec?.dropNoticed ?? false,
-      needsResumeNotice: true,
+      dropNoticed: says || (prevRec?.dropNoticed ?? false),
+      // "I'm back" only answers a notice that said it was gone.
+      needsResumeNotice: says || (prevRec?.needsResumeNotice ?? false),
       ...(prevRec?.resumeNoticed ? { resumeNoticed: true } : {}),
       lastAttemptAt: now,
     };
     const waitId = Bun.randomUUIDv7();
     t.waitingForBrain = { kind: from, machineId, code: "machine_dropped", waitId };
 
-    // Post the honest drop notice ONCE in the origin conversation (ADR doug-0101).
+    // The drop notice, once, in the origin conversation (ADR doug-0101).
     let dropNote: Message | null = null;
-    if (!run.background && !t.workRecovery.dropNoticed) {
-      t.workRecovery.dropNoticed = true;
+    if (says) {
       dropNote = await db.transaction(async (tx) => {
         const m = await post(
           tx,
@@ -6212,7 +6230,7 @@ async function executeRunInner(
    * `resolveBrain` picks now, the next account of the order (ADR doug-0003, addendum 2026-11-17). Once a run; false
    * when it picks the same brain again (the person's own choice), and then the DM says why as before.
    */
-  const useLockedStandIn = async (machineId: string): Promise<boolean> => {
+  const useLockedStandIn = async (machineId: string, breach: string): Promise<boolean> => {
     const t = transcript as Transcript;
     const from = plan.kind;
     const fromLabel = plan.account?.label ?? from;
@@ -6234,7 +6252,7 @@ async function executeRunInner(
     later(() =>
       addRunStep(db, run, "context", {
         accountStandIn: { from: fromLabel, to: next.account?.label ?? next.kind },
-        lockedStandIn: t.lockedStandIn,
+        lockedStandIn: { ...t.lockedStandIn, breach },
       }),
     );
     return true;
@@ -7496,7 +7514,7 @@ async function executeRunInner(
                 ...dbSkills,
                 ...defaultKnowledgeCliSkills(
                   new Set(dbSkills.map((s) => s.slug)),
-                  [standingWordsOf(sessionTurn.turn.system), prompt].filter(Boolean).join("\n"),
+                  standingWordsOf(sessionTurn.turn.system),
                 ),
               ]
             : dbSkills;
@@ -8103,7 +8121,8 @@ async function executeRunInner(
           // DM's line (`brainUnavailable`), whatever it did through the bridge before.
           const killed = isRightHand(agent) && error instanceof BrainFailure && error.code === "tools_not_locked";
           // Stopped before it did anything: the next account of the order, on a brain that locks, takes the turn.
-          if (killed && machineId && executed.length === 0 && (await useLockedStandIn(machineId))) continue;
+          if (killed && machineId && executed.length === 0 && (await useLockedStandIn(machineId, error.message)))
+            continue;
           const workedAfter = executed.length > 0 || (error instanceof BrainFailure && error.worked === true);
           if (workedAfter && !killed) {
             // Post-work failover for eligible provider failures (ADR doug-0094): carry structured work steps to the
@@ -8569,10 +8588,8 @@ async function executeRunInner(
         // Its line on the way (`say_now`, ADR 0207) goes out before the work it announces, whatever order it wrote them in.
         const saidBefore = transcript.saidNow?.length ?? 0;
         const callingAt = transcript.messages.length - 1;
-        for (const use of [...toolUses.filter((u) => isSayNow(u.name)), ...toolUses.filter((u) => !isSayNow(u.name))]) {
-          // Canceled during a tool, or the server is shutting down: the rest never run.
-          if (signal.aborted) break;
-          const outcome = await invokeWithChip(toolScope, use);
+        const orderedUses = [...toolUses.filter((u) => isSayNow(u.name)), ...toolUses.filter((u) => !isSayNow(u.name))];
+        const handleToolOutcome = async (use: (typeof orderedUses)[number], outcome: InvokeResult) => {
           // The shutdown aborted it while it ran: its error may hide work it already did.
           const cutShort = shuttingDown();
           await absorbToolOutcome(use, outcome);
@@ -8609,6 +8626,31 @@ async function executeRunInner(
               },
             });
           }
+        };
+        for (let useIndex = 0; useIndex < orderedUses.length; ) {
+          const use = orderedUses[useIndex] as (typeof orderedUses)[number];
+          // Canceled during a tool, or the server is shutting down: the rest never run.
+          if (signal.aborted) break;
+          // Independent reads run side by side; writes and the rest keep the model's order and sequential path.
+          if (!isParallelReadCall(turnTools, use)) {
+            const outcome = await invokeWithChip(toolScope, use);
+            await handleToolOutcome(use, outcome);
+            useIndex++;
+            continue;
+          }
+          const batch: (typeof orderedUses)[number][] = [];
+          while (useIndex < orderedUses.length) {
+            const next = orderedUses[useIndex] as (typeof orderedUses)[number];
+            if (isSayNow(next.name) || !isParallelReadCall(turnTools, next)) break;
+            batch.push(next);
+            useIndex++;
+          }
+          const outcomes = await mapWithConcurrency(batch, MAX_PARALLEL_READ_CALLS, (call) =>
+            invokeWithChip(toolScope, call),
+          );
+          // Absorb in the order the model wrote the calls so cards, sources and memory updates keep their order.
+          for (let i = 0; i < batch.length; i++)
+            await handleToolOutcome(batch[i] as (typeof orderedUses)[number], outcomes[i] as InvokeResult);
         }
         takeStepWords(run.id);
         heardSaidNow(transcript, saidBefore, callingAt);
@@ -9198,6 +9240,7 @@ async function executeRunInner(
         state,
         kind: betweenAgents ? "agents_dm" : "conversation",
         openRequest,
+        smallTalk: Boolean(judgeHere) && !betweenAgents && (await smallTalkKnown.catch(() => false)),
         namedTools: pure ? [] : namedTools,
         localPaths: pure ? [] : localPaths,
         executed: work,
@@ -10232,6 +10275,54 @@ function postAgentMessage(
     meta,
     ...(createdAt ? { createdAt } : {}),
   });
+}
+
+/** Most read-only tool calls of one model turn run at once (each call is independent I/O). */
+export const MAX_PARALLEL_READ_CALLS = 6;
+
+/**
+ * Whether a tool call only reads. Read calls in one assistant turn have no order between them, so their network and
+ * database waits can overlap; writes, approvals, questions, waits and directory calls whose target is unknown stay
+ * on the sequential path. `find_tools` is a local read; `use_tool` is only parallel when its named target is a read.
+ */
+export function isParallelReadCall(
+  turnTools: readonly ToolDefinition[],
+  use: { name: string; input: unknown },
+): boolean {
+  const listed = turnTools.find((t) => t.name === use.name);
+  if (!listed || isSensitive(listed)) return false;
+  const role = directoryRole(listed);
+  if (role) {
+    if (role.kind === "find") return true;
+    const input = use.input as Record<string, unknown> | undefined;
+    const named = [input?.tool, input?.name, input?.tool_name].find(
+      (v): v is string => typeof v === "string" && v.trim() !== "",
+    );
+    if (!named) return false;
+    const target = resolveDirectoryTool(role, named);
+    return Boolean(target && !isSensitive(target) && toolKind(target).kind === "read");
+  }
+  return toolKind(listed).kind === "read";
+}
+
+/** Runs `fn` over `items` with at most `limit` in flight, returning results in the original order. */
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(Math.max(1, limit), items.length) }, async () => {
+      for (;;) {
+        const index = next++;
+        if (index >= items.length) return;
+        results[index] = await fn(items[index] as T, index);
+      }
+    }),
+  );
+  return results;
 }
 
 /** Model text this long is read as the answer: what it writes before a tool call ("I need the inbox id") is shorter. */
