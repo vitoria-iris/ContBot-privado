@@ -606,6 +606,10 @@ describe("one item is worked once, noise waits for a digest, repeats stop (§4�
     expect(signatureOf("Relatório de vendas — 14h: https://dash.example.com")?.alert).toBe(false);
     expect(signatureOf("Novo erro https://sentry.example.com/issues/42/")?.alert).toBe(true);
     expect(signatureOf("TypeError: x is undefined")?.alert).toBe(true);
+    expect(signatureOf("Build travou no passo de testes")?.alert).toBe(true);
+    expect(signatureOf("O build destravou sozinho")?.alert).toBe(false);
+    expect(signatureOf("Unfreeze done: the release branch is open")?.alert).toBe(false);
+    expect(signatureOf("An exceptional week for signups")?.alert).toBe(false);
     for (let i = 0; i < LOOP_MAX + 2; i++) {
       const m = await alert(f.agent.id, `@ada Relatório de vendas — ${8 + i}h: https://dash.example.com`);
       expect((await brakeWakes({ db: f.db, judge: fakeJudge(0) }, m, [ada.id])).wake).toEqual([ada.id]);
