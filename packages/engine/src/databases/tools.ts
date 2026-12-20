@@ -460,6 +460,7 @@ export function createDatabaseToolSource(deps: DatabaseToolDeps): ToolSource {
 
   return {
     name: "databases",
+    loadPart: "apps",
     async tools(ctx) {
       if (!deps.databases) return [];
       const connections = await orgDbConnections(ctx.db, ctx.orgId);

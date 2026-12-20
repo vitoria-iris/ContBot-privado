@@ -20,9 +20,11 @@ import { githubItemOfCall, recordGitHubItem } from "../git/github-events";
 import { creditedMessage, runCoAuthors, signatureLine, signedBody } from "../git/signature";
 import type { Judge } from "../judge";
 import { assertPublicHttpsUrl, outboundFetch, type ResolveHost } from "../net-guard";
+import type { PartLoads } from "../part-loads";
 import { replyThreadOf } from "../runs";
 import { maskValues } from "../tool-detail";
 import { MAX_RESULT_CHARS } from "../tools/gateway";
+import { ALL_TOOLS, grantedScopeKeys, grantKey, holdsConnection } from "../tools/scopes";
 import type { ToolContext, ToolDefinition, ToolReload, ToolSource } from "../tools/types";
 import { CONNECTOR_CATALOG, type ConnectorTool, connectorScope, fillTitle } from "./catalog";
 import { sqlArgOf } from "./classify";
@@ -781,7 +783,7 @@ export function createConnectorToolSource(
    * (at most `listTimeoutMs`). A refresh that fails or comes back empty keeps the last list that long; with no tools
    * to serve, that answer is believed for a short while only (`believedFor`).
    */
-  async function serverTools(connection: ConnectorConnection): Promise<McpTool[]> {
+  async function serverTools(connection: ConnectorConnection, retryMiss: boolean): Promise<McpTool[]> {
     const key = listingKey(connection);
     const hit = cache.get(key);
     const now = Date.now();
@@ -789,11 +791,24 @@ export function createConnectorToolSource(
       if (now - hit.at >= LIST_TTL_MS) refreshTools(connection, key, { background: true }).catch(() => {});
       return hit.tools;
     }
-    if (hit && now - hit.at < hit.wait) {
+    // A new message retries a missing list. Calls inside a turn still share the negative cache.
+    if (!retryMiss && hit && now - hit.at < hit.wait) {
       if ("failed" in hit) throw hit.failed;
       return hit.tools;
     }
     return refreshTools(connection, key);
+  }
+
+  async function listingForRun(connection: ConnectorConnection, loads?: PartLoads) {
+    try {
+      const listed = await serverTools(connection, Boolean(loads));
+      if (!listed.length) loads?.report("apps", "missing");
+      return listed;
+    } catch (error) {
+      const { kind } = mcpFailure(error, "open");
+      loads?.report("apps", kind === "auth" ? "reconnect" : kind === "timeout" ? "timeout" : "unavailable");
+      return null;
+    }
   }
 
   /** One listing per connection at a time, however many ask. `forced`: a call asked for it (`reload`). */
@@ -1141,6 +1156,7 @@ export function createConnectorToolSource(
     connection: ConnectorConnection,
     run: Awaited<ReturnType<typeof usableConnections>>,
     rows: ConnectionToolRows,
+    loads?: PartLoads,
   ): Promise<ToolDefinition[]> {
     // A sign-in that stopped working (a Composio account too) has no tools until it is reconnected.
     if (connection.status === "needs_reconnect") return [];
@@ -1164,12 +1180,8 @@ export function createConnectorToolSource(
       }
     }
     const before = reclassified;
-    let listed: McpTool[];
-    try {
-      listed = await serverTools(connection);
-    } catch {
-      return [];
-    }
+    const listed = await listingForRun(connection, loads);
+    if (!listed) return [];
     // The listing found changed tools: their levels are the ones worked out from the new version.
     if (reclassified !== before) classified = await classifiedTools(deps.db, connection.id);
     // An action this server's catalog gained since the connection was made: its level is worked out, and it is in.
@@ -1361,6 +1373,7 @@ export function createConnectorToolSource(
 
   return {
     name: "connectors",
+    loadPart: "apps",
     async tools(ctx) {
       // Only the connections this run may use: the team's, and its person's own (ADR 0099 addendum).
       const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
@@ -1370,7 +1383,21 @@ export function createConnectorToolSource(
         run.connections.filter(isCustom).map((c) => c.id),
       );
       // Every connection lists at once; the result keeps the connections' order.
-      const lists = await Promise.all(run.connections.map((connection) => toolsOf(connection, run, rows)));
+      const loads = ctx.loads;
+      const keys = loads && run.connections.length ? await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId) : null;
+      const lists = await Promise.all(
+        run.connections.map((connection) => {
+          if (!loads || !keys) return toolsOf(connection, run, rows);
+          // An app the agent cannot use must not raise a notice, even if another agent's listing is down.
+          if (!keys.has(grantKey(null, ALL_TOOLS)) && !holdsConnection(keys, connection.id)) return [];
+          if (connection.status === "needs_reconnect") {
+            loads.report("apps", "reconnect");
+            return [];
+          }
+          // Leave room within the source deadline for the other connections' successful lists.
+          return loads.read("apps", () => toolsOf(connection, run, rows, loads), [], loads.timeoutMs * 0.8);
+        }),
+      );
       return lists.flat();
     },
     reload,
@@ -1457,20 +1484,17 @@ export function createConnectorToolSource(
     connection: ConnectorConnection,
     run: Awaited<ReturnType<typeof usableConnections>>,
     rows: ConnectionToolRows,
+    loads?: PartLoads,
   ): Promise<ToolDefinition[]> {
-    if (isCustom(connection)) return customToolsOf(connection, run, rows);
+    if (isCustom(connection)) return customToolsOf(connection, run, rows, loads);
     const out: ToolDefinition[] = [];
     const def = CONNECTOR_CATALOG[connection.connector];
     // A sign-in that stopped working has no tools until Reconectar. A connector of our own has no MCP server.
     if (!def || def.native || connection.status === "needs_reconnect") return out;
     const prefix = toolPrefixOfConnection(connection);
     const named = auditLabel(connection);
-    let listed: McpTool[];
-    try {
-      listed = await serverTools(connection);
-    } catch {
-      return out; // an unreachable server hides its tools for this turn
-    }
+    const listed = await listingForRun(connection, loads);
+    if (!listed) return out;
     const exposed = exposedToolNames(
       prefix,
       listed.map((t) => t.name),

@@ -940,6 +940,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
 
   return {
     name: "mail",
+    loadPart: "apps",
     async tools(ctx) {
       if (!deps.mail?.composio && !deps.mail?.imap) return [];
       const accounts = await orgMailAccounts(ctx.db, ctx.orgId);
