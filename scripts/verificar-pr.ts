@@ -774,7 +774,7 @@ export function markdownReport(r: Report): string {
     out.push("", "### Já falhavam na main (não corrigidas aqui)", "");
     for (const row of old) out.push(`- ${row.check} \`${row.target}\`: ${row.detail}`);
   }
-  out.push("", "_CI do GitHub desligado por custo: este é o resultado do gate local, rodado no servidor._");
+  out.push("", "_CI do GitHub desligado por custo: este é o resultado do gate local (`bun run verificar`), rodado fora do GitHub._");
   return out.join("\n");
 }
 
