@@ -10,9 +10,9 @@ import {
   useDesktopLatest,
   useMe,
   workingSinceOf,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatBytes } from "@contobot/client/lib/files";
 import {
   Alert,
   Button,
@@ -25,7 +25,7 @@ import {
   Logo,
   type VoiceNotice,
   type VoiceTake,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

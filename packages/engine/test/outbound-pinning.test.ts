@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { OutboundAddressError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { OutboundAddressError } from "@contobot/adapters";
+import { schema } from "@contobot/db";
 import {
   allowPrivateOutbound,
   type ConnectorDeps,

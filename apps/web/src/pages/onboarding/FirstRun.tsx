@@ -1,11 +1,11 @@
-import type { DougTeamTemplate, TeamTemplate } from "@dougbot/client";
+import type { DougTeamTemplate, TeamTemplate } from "@contobot/client";
 import {
   BUSINESS_TYPES,
   type BusinessType,
   dougLeadHere,
   dougPickHandles,
   dougPickList,
-} from "@dougbot/client/lib/team-plan";
+} from "@contobot/client/lib/team-plan";
 import {
   Avatar,
   Button,
@@ -16,7 +16,7 @@ import {
   type MascotShape,
   Spinner,
   type StickerMood,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

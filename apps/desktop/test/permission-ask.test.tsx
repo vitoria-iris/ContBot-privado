@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { PermissionNeed } from "@dougbot/adapters/machine-protocol";
+import type { PermissionNeed } from "@contobot/adapters/machine-protocol";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

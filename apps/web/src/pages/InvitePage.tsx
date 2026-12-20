@@ -1,9 +1,9 @@
-import type { AskToJoinResult, InvitationPreview } from "@dougbot/client";
-import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@dougbot/client";
-import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, joinNames } from "@dougbot/client/lib/format";
-import { INVITATION_MAIL_PARAM, signInPath } from "@dougbot/client/lib/guards";
-import { type HumanAction, type HumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+import type { AskToJoinResult, InvitationPreview } from "@contobot/client";
+import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@contobot/client";
+import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@contobot/client/lib/errors";
+import { formatShortDate, joinNames } from "@contobot/client/lib/format";
+import { INVITATION_MAIL_PARAM, signInPath } from "@contobot/client/lib/guards";
+import { type HumanAction, type HumanCheck, withHumanCheck } from "@contobot/client/lib/human-check";
 import {
   ANSWER_POLL_MS,
   askView,
@@ -12,9 +12,9 @@ import {
   JOIN_NOTE_MAX,
   sendsEmail,
   typedCode,
-} from "@dougbot/client/lib/join-requests";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { phoneOf } from "@dougbot/client/lib/machines";
+} from "@contobot/client/lib/join-requests";
+import { legalLinkFor } from "@contobot/client/lib/legal-links";
+import { phoneOf } from "@contobot/client/lib/machines";
 import {
   emailTypoFix,
   isEmail,
@@ -22,8 +22,8 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/text";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   cx,
@@ -36,7 +36,7 @@ import {
   overLimit,
   PixelSpinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";

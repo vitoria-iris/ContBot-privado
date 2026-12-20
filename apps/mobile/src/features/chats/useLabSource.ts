@@ -1,6 +1,6 @@
-import { canTalk } from "@dougbot/client/lib/audience";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { canTalk } from "@contobot/client/lib/audience";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useOrg } from "@/providers/org";
 import { useDirectory, useMeId } from "../shared/hooks";
 import { useConversations, useHiddenAgents } from "../shared/queries";

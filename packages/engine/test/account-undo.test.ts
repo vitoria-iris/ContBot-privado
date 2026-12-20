@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { orgTopic, type RealtimeEvent } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
+import { orgTopic, type RealtimeEvent } from "@contobot/adapters";
+import { eq, schema, sql } from "@contobot/db";
 import {
   ACCOUNT_DELETE_JOB,
   ACCOUNT_DELETION_DAYS,

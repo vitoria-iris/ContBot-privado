@@ -1,4 +1,4 @@
-import { and, asc, type Executor, eq, schema, sql } from "@dougbot/db";
+import { and, asc, type Executor, eq, schema, sql } from "@contobot/db";
 import { readableChannelIds } from "./channels";
 import { cutText } from "./format";
 import {

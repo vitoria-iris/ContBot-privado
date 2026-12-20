@@ -1,5 +1,5 @@
-import { createMemoryPubSub, type PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+import { createMemoryPubSub, type PubSub } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import { requireAgentManager } from "./agents";
 import { approvalVisibleSql, cancelOpenApprovals, publishApproval } from "./approvals";
 import { demoteChannelAgentPolicies } from "./channel-policies";

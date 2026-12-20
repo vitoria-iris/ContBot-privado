@@ -1,9 +1,9 @@
-import type { Agent, AgentMediaLevel, GifRating, OrgSettings } from "@dougbot/client";
-import { useAgents, useSettings, useUpdateAgent, useUpdateSettings } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { shownMediaSettings } from "@dougbot/client/lib/media";
-import { can } from "@dougbot/client/lib/permissions";
+import type { Agent, AgentMediaLevel, GifRating, OrgSettings } from "@contobot/client";
+import { useAgents, useSettings, useUpdateAgent, useUpdateSettings } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { shownMediaSettings } from "@contobot/client/lib/media";
+import { can } from "@contobot/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

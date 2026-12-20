@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ptBR } from "@dougbot/i18n";
+import { ptBR } from "@contobot/i18n";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

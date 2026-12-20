@@ -14,11 +14,11 @@ import {
   widgetCardStatus,
   widgetWaitFix,
   widgetWaiting,
-} from "@dougbot/client";
-import { upcomingAt, whenAt } from "@dougbot/client/lib/format";
-import { plainInline } from "@dougbot/client/lib/markdown";
-import { can } from "@dougbot/client/lib/permissions";
-import { WIDGET_LIMITS, WIDGET_SCHEDULES } from "@dougbot/ui/widgets/spec";
+} from "@contobot/client";
+import { upcomingAt, whenAt } from "@contobot/client/lib/format";
+import { plainInline } from "@contobot/client/lib/markdown";
+import { can } from "@contobot/client/lib/permissions";
+import { WIDGET_LIMITS, WIDGET_SCHEDULES } from "@contobot/ui/widgets/spec";
 import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

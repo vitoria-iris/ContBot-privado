@@ -1,9 +1,9 @@
-import type { Artifact, ArtifactKind } from "@dougbot/client";
-import { isLiveFileKind } from "@dougbot/client";
-import { KIND_ICON } from "@dougbot/client/lib/artifacts";
-import { fileIcon } from "@dougbot/client/lib/files";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { Checkbox, cx, Icon, type IconName } from "@dougbot/ui";
+import type { Artifact, ArtifactKind } from "@contobot/client";
+import { isLiveFileKind } from "@contobot/client";
+import { KIND_ICON } from "@contobot/client/lib/artifacts";
+import { fileIcon } from "@contobot/client/lib/files";
+import { relativeTime } from "@contobot/client/lib/format";
+import { Checkbox, cx, Icon, type IconName } from "@contobot/ui";
 import type { DragEvent, MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

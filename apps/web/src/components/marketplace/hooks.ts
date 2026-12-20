@@ -1,4 +1,4 @@
-import type { ImportMarketplaceBotResult } from "@dougbot/client";
+import type { ImportMarketplaceBotResult } from "@contobot/client";
 import { useNavigate } from "@tanstack/react-router";
 import { useOrg } from "@/components/org-context";
 import { lookOf } from "@/lib/look";

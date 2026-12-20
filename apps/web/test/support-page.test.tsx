@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -37,7 +37,7 @@ describe("/support", () => {
     await settle(3);
     expect(heading()).toBe("Support");
     const links = [...document.querySelectorAll<HTMLAnchorElement>(".legal__doc a")].map((a) => a.getAttribute("href"));
-    expect(links).toContain("mailto:legal@dougbot.app");
+    expect(links).toContain("mailto:contato@contobot.com.br");
     expect(links).toContain("/terms");
     expect(links).toContain("/privacy");
   });

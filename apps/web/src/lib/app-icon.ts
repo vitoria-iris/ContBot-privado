@@ -1,5 +1,5 @@
-import { type AppIconId, DEFAULT_APP_ICON, isAppIcon } from "@dougbot/client/lib/app-icons";
-import { normalizeAppearance } from "@dougbot/ui/agent/look";
+import { type AppIconId, DEFAULT_APP_ICON, isAppIcon } from "@contobot/client/lib/app-icons";
+import { normalizeAppearance } from "@contobot/ui/agent/look";
 import type { AgentIcon } from "./agent-app-icon";
 import { desktopPicksAppIcon, inDesktopApp, thisMac } from "./desktop-env";
 import { STORAGE_KEYS, storage } from "./storage";

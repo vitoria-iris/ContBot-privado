@@ -10,8 +10,8 @@ import {
   useTestDlp,
   useUpdateGuardrailPolicies,
   type WorkspaceGuardrailsConfig,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import {
   DLP_DETECTOR_IDS,
   DLP_MODES,
@@ -20,8 +20,8 @@ import {
   formatListLines,
   MANDATORY_APPROVAL_CATEGORIES,
   parseListLines,
-} from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/governance";
+import { can } from "@contobot/client/lib/permissions";
 import {
   Button,
   Card,
@@ -36,7 +36,7 @@ import {
   SettingRow,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommonInstructionsCard } from "@/components/CommonInstructionsCard";

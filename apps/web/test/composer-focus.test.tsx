@@ -1,9 +1,9 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
+import type { Message } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { narrowForDock } from "./dock-window";

@@ -1,5 +1,5 @@
-import type { OsPermission } from "@dougbot/adapters/machine-protocol";
-import type { ServerCheck } from "@dougbot/client/lib/server";
+import type { OsPermission } from "@contobot/adapters/machine-protocol";
+import type { ServerCheck } from "@contobot/client/lib/server";
 import type { HelloLine } from "../control/client";
 import type { Candidate } from "../control/first-run";
 import type {

@@ -12,10 +12,10 @@
  * every check holds, else 1, listing the checks that failed.
  */
 
-import { createMemoryBlobStore } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { pipelineWords } from "@dougbot/ui/blocks/pipeline";
-import type { BlockPart, BlockSpec } from "@dougbot/ui/blocks/spec";
+import { createMemoryBlobStore } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { pipelineWords } from "@contobot/ui/blocks/pipeline";
+import type { BlockPart, BlockSpec } from "@contobot/ui/blocks/spec";
 import {
   addChannelMember,
   approveBlockPipeline,

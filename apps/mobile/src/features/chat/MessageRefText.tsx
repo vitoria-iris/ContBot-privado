@@ -1,5 +1,5 @@
-import { useMessageCard } from "@dougbot/client";
-import { type MessageLink, messageRefLabel } from "@dougbot/client/lib/message-links";
+import { useMessageCard } from "@contobot/client";
+import { type MessageLink, messageRefLabel } from "@contobot/client/lib/message-links";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet } from "react-native";

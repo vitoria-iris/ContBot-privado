@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { ProviderError } from "@contobot/providers";
 import { agentAiState, checkCredential, rotateCredential } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

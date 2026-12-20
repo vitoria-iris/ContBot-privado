@@ -1,5 +1,5 @@
-import { helpUrl } from "@dougbot/client/lib/server";
-import type { HelpSlug } from "@dougbot/i18n/help";
+import { helpUrl } from "@contobot/client/lib/server";
+import type { HelpSlug } from "@contobot/i18n/help";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

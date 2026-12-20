@@ -5,7 +5,7 @@ import {
   CONFETTI_PIECES,
   checkDrawn,
   confettiPiece,
-} from "@dougbot/ui/motion/micro";
+} from "@contobot/ui/motion/micro";
 import { Canvas, Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
 import { useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";

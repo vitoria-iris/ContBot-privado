@@ -1,10 +1,10 @@
-import { type Message, useApi } from "@dougbot/client";
-import { type ConsultNoticeFold, pairItemOf } from "@dougbot/client/lib/consult-group";
-import { agentsByAnyHandle } from "@dougbot/client/lib/directory";
-import { errorText } from "@dougbot/client/lib/errors";
-import { consultationOfNotice, noticeOf, stoppedNoticeOf } from "@dougbot/client/lib/notices";
-import { routineReportOf } from "@dougbot/client/lib/routines";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
+import { type Message, useApi } from "@contobot/client";
+import { type ConsultNoticeFold, pairItemOf } from "@contobot/client/lib/consult-group";
+import { agentsByAnyHandle } from "@contobot/client/lib/directory";
+import { errorText } from "@contobot/client/lib/errors";
+import { consultationOfNotice, noticeOf, stoppedNoticeOf } from "@contobot/client/lib/notices";
+import { routineReportOf } from "@contobot/client/lib/routines";
+import { calmChat } from "@contobot/client/lib/simple-mode";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

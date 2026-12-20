@@ -5,7 +5,7 @@ import {
   type LocalAppDocument,
   type LocalAppRpcRequest,
   type LocalAppRpcResponse,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { clone, type MockContext, MockNotFoundError } from "./context";
 
 export interface FakeLocalAppEntry {
@@ -197,14 +197,14 @@ export function createFakeLocalApps(
           return { ok: false, error: { code: "forbidden", message: "Starter sample apps cannot run RPC" } };
         }
         const params = input.params ?? {};
-        if (input.method === "dougbot/state/get") {
+        if (input.method === "contobot/state/get" || input.method === "dougbot/state/get") {
           return { ok: true, result: { value: entry.state[String(params.key ?? "")] ?? null } };
         }
-        if (input.method === "dougbot/state/set") {
+        if (input.method === "contobot/state/set" || input.method === "dougbot/state/set") {
           entry.state[String(params.key ?? "")] = params.value;
           return { ok: true, result: { key: String(params.key ?? ""), saved: true } };
         }
-        if (input.method === "dougbot/state/keys") {
+        if (input.method === "contobot/state/keys" || input.method === "dougbot/state/keys") {
           return { ok: true, result: { keys: Object.keys(entry.state).sort() } };
         }
         return { ok: false, error: { code: "unknown_method", message: `Unknown method ${input.method}` } };

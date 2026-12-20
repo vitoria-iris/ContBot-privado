@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   ADMIN_DOOR,
   ADMIN_DOOR_MISSING,

@@ -1,6 +1,6 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@dougbot/ui";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

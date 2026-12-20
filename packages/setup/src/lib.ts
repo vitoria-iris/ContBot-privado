@@ -19,7 +19,7 @@ import { en } from "./text/en";
 export const INSTALL_URL = "https://dougbot.app/install";
 /** Every instance serves its own build's compose file there; DougBot's follows main, so it can be ahead of `:latest`. */
 export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
-/** `INSTALL_DOCS_URL` in @dougbot/i18n, as text: this MIT package bundles none of the AGPL workspace. */
+/** `INSTALL_DOCS_URL` in @contobot/i18n, as text: this MIT package bundles none of the AGPL workspace. */
 export const GUIDE_URL = "https://dougbot.app/docs/install-on-a-server";
 export const ISSUES_URL = "https://github.com/DougBotAPP/dougbot/issues";
 /** The desktop app for Mac and Windows, and the iPhone app's public TestFlight link (doug-0055). */
@@ -31,7 +31,7 @@ export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.
 export const IMAGE = "ghcr.io/dougbotapp/dougbot:latest";
 /**
  * DougBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
- * as `brandText` in @dougbot/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
+ * as `brandText` in @contobot/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
  * as a word, never inside an address (`https://agentes.chat/…`, `ping@agentes.chat`, `app.agentes.chat`).
  */
 export const BRAND_NAME = "DougBot";
@@ -144,12 +144,18 @@ const OPTIONS = {
 
 type OptionName = keyof typeof OPTIONS;
 
-/** `tailscale-key` → `DOUGBOT_SETUP_TAILSCALE_KEY`: every option can come from the environment too. */
-export const envName = (option: string) => `DOUGBOT_SETUP_${option.toUpperCase().replaceAll("-", "_")}`;
+/** `tailscale-key` → `CONTOBOT_SETUP_TAILSCALE_KEY`: every option can come from the environment too. */
+export const envName = (option: string) => `CONTOBOT_SETUP_${option.toUpperCase().replaceAll("-", "_")}`;
 
-/** An option's variable, `DOUGBOT_SETUP_*`, or `AGENTES_SETUP_*` as scripts written before the DougBot name set it. */
-export const optionEnv = (env: Record<string, string | undefined>, option: string): string | undefined =>
-  env[envName(option)] ?? env[envName(option).replace(/^DOUGBOT_/, "AGENTES_")];
+/** An option's variable: `CONTOBOT_SETUP_*`, or legacy `DOUGBOT_SETUP_*` / `AGENTES_SETUP_*`. */
+export const optionEnv = (env: Record<string, string | undefined>, option: string): string | undefined => {
+  const canonical = envName(option);
+  return (
+    env[canonical] ??
+    env[canonical.replace(/^CONTOBOT_/, "DOUGBOT_")] ??
+    env[canonical.replace(/^CONTOBOT_/, "AGENTES_")]
+  );
+};
 
 /** Flags first, then `DOUGBOT_SETUP_*` variables; every value checked the way a typed answer is. */
 export function parseOptions(
@@ -770,7 +776,7 @@ export const upstreamFolderProblem = (dir: string): Problem => ({
 
 /** The app's image this .env holds, if it is DougBot's: an image of the original project counts as none. */
 export const appImageOf = (content: string | null): string =>
-  [envValue(content, "DOUGBOT_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
+  [envValue(content, "CONTOBOT_IMAGE"), envValue(content, "DOUGBOT_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
     (image) => image && !namesUpstreamImage(image),
   ) ?? IMAGE;
 
@@ -1296,7 +1302,7 @@ export async function checkJevKey(key: string, fetchFn: typeof fetch = fetch): P
         headers: {
           authorization: `Bearer ${key}`,
           "content-type": "application/json",
-          ...(openRouter ? { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" } : {}),
+          ...(openRouter ? { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" } : {}),
         },
         body: JSON.stringify({
           model: openRouter ? "~typesafe/jev-latest" : "jev-latest",

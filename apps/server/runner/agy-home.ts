@@ -13,8 +13,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import { isObject } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@contobot/adapters/command-policy";
+import { isObject } from "@contobot/adapters/machine-protocol";
 import { runnerContained } from "./contained";
 import { readSmallJson } from "./json-file";
 import { CODEX_MCP_SERVER } from "./mcp";

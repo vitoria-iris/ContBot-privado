@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { limitIp } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { limitIp } from "@contobot/adapters";
+import { loadConfig } from "@contobot/config";
 import { clientIp } from "../src/http/client-ip";
 
 test("a public client behind a proxy that appends its own internal hop", () => {

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-import { type KeyWrapper, OutboundAddressError } from "@dougbot/adapters";
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { type KeyWrapper, OutboundAddressError } from "@contobot/adapters";
+import { and, type Database, eq, schema } from "@contobot/db";
 import { PermanentJobError } from "../outbox";
 import { webhookSecretOf } from "./apps";
 import { appMessageById } from "./traffic";

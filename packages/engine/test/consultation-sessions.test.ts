@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@contobot/db";
 import { createAgent, createJobHandlers, drainOutbox, insertMessage } from "../src";
 import { cliAgent, scriptedCli, statusOf } from "./cli-session-fixtures";
 import { type Fixture, setup } from "./fixtures";

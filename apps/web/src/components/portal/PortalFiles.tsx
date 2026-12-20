@@ -1,8 +1,8 @@
-import type { PortalCardFile, PortalCardReviewFile } from "@dougbot/client";
-import { useArtifacts } from "@dougbot/client";
-import { fileIcon, previewKindOfName } from "@dougbot/client/lib/files";
-import { PORTAL_SEND_FILES } from "@dougbot/client/lib/portal";
-import { Button, Checkbox, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Icon, SearchField } from "@dougbot/ui";
+import type { PortalCardFile, PortalCardReviewFile } from "@contobot/client";
+import { useArtifacts } from "@contobot/client";
+import { fileIcon, previewKindOfName } from "@contobot/client/lib/files";
+import { PORTAL_SEND_FILES } from "@contobot/client/lib/portal";
+import { Button, Checkbox, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Icon, SearchField } from "@contobot/ui";
 import { type ReactNode, useDeferredValue, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

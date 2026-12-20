@@ -1,6 +1,6 @@
-import type { GifCategory, MessageMedia, StickerMood } from "@dougbot/client";
-import { useGifSearch, useSettings, useSettled } from "@dougbot/client";
-import { knownErrorText } from "@dougbot/client/lib/errors";
+import type { GifCategory, MessageMedia, StickerMood } from "@contobot/client";
+import { useGifSearch, useSettings, useSettled } from "@contobot/client";
+import { knownErrorText } from "@contobot/client/lib/errors";
 import {
   GIF_CATEGORY_IDS,
   GIF_SEARCH_DELAY_MS,
@@ -13,7 +13,7 @@ import {
   stickerLabel,
   stickerMedia,
   stickerWords,
-} from "@dougbot/client/lib/media";
+} from "@contobot/client/lib/media";
 import {
   GifPicker,
   type GifPickerLabels,
@@ -22,7 +22,7 @@ import {
   type PickerTab,
   StickerPicker,
   type StickerPickerLabels,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

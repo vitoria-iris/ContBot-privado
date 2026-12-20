@@ -1,8 +1,8 @@
-import { ApiError, keys, useApi, useAuthConfig, useDeleteWorkspace, useMe, useResetWorkspace } from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { deletionProof, proofToSend } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
-import { typedCode } from "@dougbot/client/lib/join-requests";
+import { ApiError, keys, useApi, useAuthConfig, useDeleteWorkspace, useMe, useResetWorkspace } from "@contobot/client";
+import { formatTimeLeft } from "@contobot/client/lib/actions";
+import { deletionProof, proofToSend } from "@contobot/client/lib/deletion";
+import { errorText } from "@contobot/client/lib/errors";
+import { typedCode } from "@contobot/client/lib/join-requests";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

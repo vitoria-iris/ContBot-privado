@@ -1,4 +1,4 @@
-import type { HouseLiveSession } from "@dougbot/client";
+import type { HouseLiveSession } from "@contobot/client";
 import type { LegHandlers, LiveEvent } from "./leg";
 
 /**

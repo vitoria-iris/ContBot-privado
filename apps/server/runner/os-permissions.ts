@@ -6,7 +6,7 @@ import {
   PERMISSION_TRIGGER_CHARS,
   type PermissionNeed,
   parsePermissionNeeds,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 
 /**
  * What macOS's tools print when TCC refused them, by permission. "Operation not permitted" is EPERM, which macOS

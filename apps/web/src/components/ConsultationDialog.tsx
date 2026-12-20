@@ -1,4 +1,4 @@
-import { type Message, useConsultations, useExchangeConversation } from "@dougbot/client";
+import { type Message, useConsultations, useExchangeConversation } from "@contobot/client";
 import {
   type ConsultLineState,
   type ConsultPairItem,
@@ -8,12 +8,12 @@ import {
   consultLineState,
   consultOriginKey,
   openableConsultation,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject } from "@dougbot/client/lib/consultations";
-import { dayLabel, formatTime, joinNames, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { buildTimeline } from "@dougbot/client/lib/timeline";
-import { AvatarStack, Button, DayDivider, Dialog, DialogFooter, Icon, PixelSpinner, Segmented } from "@dougbot/ui";
+} from "@contobot/client/lib/consult-group";
+import { consultSubject } from "@contobot/client/lib/consultations";
+import { dayLabel, formatTime, joinNames, namesText } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { buildTimeline } from "@contobot/client/lib/timeline";
+import { AvatarStack, Button, DayDivider, Dialog, DialogFooter, Icon, PixelSpinner, Segmented } from "@contobot/ui";
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MessageBody } from "@/chat/MessageBody";

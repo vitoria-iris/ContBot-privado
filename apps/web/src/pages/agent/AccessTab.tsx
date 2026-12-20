@@ -1,4 +1,4 @@
-import { keys, useAgentAccess, useAgentSkills, useCatalog, useTakeConnectionOffAgent } from "@dougbot/client";
+import { keys, useAgentAccess, useAgentSkills, useCatalog, useTakeConnectionOffAgent } from "@contobot/client";
 import {
   type AccessResource,
   asksAt,
@@ -7,10 +7,10 @@ import {
   LEVELS,
   type Level,
   saveGmailLevel,
-} from "@dougbot/client/lib/access-levels";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can as orgCan } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/access-levels";
+import { errorText } from "@contobot/client/lib/errors";
+import { can as orgCan } from "@contobot/client/lib/permissions";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -23,7 +23,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

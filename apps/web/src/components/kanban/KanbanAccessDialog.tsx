@@ -1,6 +1,6 @@
-import { type KanbanAudienceMode, type KanbanBoard, useRoles, useUpdateKanbanBoard } from "@dougbot/client";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Icon, RoleMark } from "@dougbot/ui";
+import { type KanbanAudienceMode, type KanbanBoard, useRoles, useUpdateKanbanBoard } from "@contobot/client";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Icon, RoleMark } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -9,7 +9,7 @@ import { useKanbanFailed } from "./parts";
 
 type BoardLevel = "edit";
 
-/** Board audience privacy editor (`everyone` | `people` [users + roles] | `owner`) using `@dougbot/ui` `AccessDialog`. */
+/** Board audience privacy editor (`everyone` | `people` [users + roles] | `owner`) using `@contobot/ui` `AccessDialog`. */
 export function KanbanAccessDialog({
   open,
   board,

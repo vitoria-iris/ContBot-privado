@@ -1,4 +1,4 @@
-import type { OrgSummary } from "@dougbot/client";
+import type { OrgSummary } from "@contobot/client";
 import {
   useAgents,
   useAssignComputerBatch,
@@ -8,7 +8,7 @@ import {
   useHostComputerOn,
   useMachines,
   useSetComputerTarget,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   type AgentComputerPick,
   agentComputerPick,
@@ -19,13 +19,13 @@ import {
   NO_COMPUTER,
   type NoComputer,
   setupView,
-} from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerState, machineTitle } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { helpUrl } from "@dougbot/client/lib/server";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { computerState, machineTitle } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { helpUrl } from "@contobot/client/lib/server";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import type { TFunction } from "i18next";
 import { useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";

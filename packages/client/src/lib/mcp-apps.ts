@@ -5,7 +5,7 @@ import {
   MCP_APP_PROTOCOL,
   type McpAppInfo,
   type McpAppToolResult,
-} from "@dougbot/ui/mcp-apps";
+} from "@contobot/ui/mcp-apps";
 import { BLOCK_VIEWPORT } from "./blocks";
 import { isolatedPage } from "./isolated-page";
 import { MCP_APP_SHIM } from "./mcp-app-shim";

@@ -50,8 +50,8 @@ import {
   postgresJsNotifier,
   type WalletRelayClient,
   type WebPushSender,
-} from "@dougbot/adapters";
-import { cgroupMemoryHeld, cpuBudget } from "@dougbot/adapters/host-stats";
+} from "@contobot/adapters";
+import { cgroupMemoryHeld, cpuBudget } from "@contobot/adapters/host-stats";
 import {
   agentMailModeOf,
   agentMailRelayServing,
@@ -60,7 +60,7 @@ import {
   composioAuthConfigs,
   loadConfig,
   redactConfig,
-} from "@dougbot/config";
+} from "@contobot/config";
 import {
   asc,
   checkDatabaseIntegrity,
@@ -71,7 +71,7 @@ import {
   ensureMessagePartitions,
   MigrationMismatchError,
   schema,
-} from "@dougbot/db";
+} from "@contobot/db";
 import {
   APP_JOB_KINDS,
   activeRunCount,
@@ -144,7 +144,7 @@ import {
   vapidSubject,
   walletRelayCredentials,
   widenDmHowTos,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   ClientConfigError,
   type ClientOverrides,
@@ -155,8 +155,8 @@ import {
   type ModuleContext,
   overridesOf,
   resolveAdapters,
-} from "@dougbot/modules";
-import { createModelProviders, enableOpenRouterModels } from "@dougbot/providers";
+} from "@contobot/modules";
+import { createModelProviders, enableOpenRouterModels } from "@contobot/providers";
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";

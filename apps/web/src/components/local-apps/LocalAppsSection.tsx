@@ -1,6 +1,6 @@
-import type { LocalApp } from "@dougbot/client";
-import { useLocalApps, useRemoveLocalApp, useRestoreStarterLocalApp, useSaveLocalApp } from "@dougbot/client";
-import { Button, EmptyState, SearchField, Segmented, Toolbar } from "@dougbot/ui";
+import type { LocalApp } from "@contobot/client";
+import { useLocalApps, useRemoveLocalApp, useRestoreStarterLocalApp, useSaveLocalApp } from "@contobot/client";
+import { Button, EmptyState, SearchField, Segmented, Toolbar } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ErrorState, LoadingCards } from "@/components/Loading";

@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import { modelProvider } from "@dougbot/providers";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, eq, inArray, schema } from "@contobot/db";
+import { modelProvider } from "@contobot/providers";
 import { getAgent } from "./agents";
 import { managesAgent } from "./audience";
 import { recordAudit } from "./audit";

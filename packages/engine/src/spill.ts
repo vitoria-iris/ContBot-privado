@@ -1,7 +1,7 @@
-import type { PlanUsage } from "@dougbot/adapters";
-import { and, type Executor, eq, inArray, isNull, ne, or, schema, sql } from "@dougbot/db";
-import { isAutoModel } from "@dougbot/providers";
-import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@dougbot/providers/plans";
+import type { PlanUsage } from "@contobot/adapters";
+import { and, type Executor, eq, inArray, isNull, ne, or, schema, sql } from "@contobot/db";
+import { isAutoModel } from "@contobot/providers";
+import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@contobot/providers/plans";
 import { policyViolation, usedPercentOf } from "./account-policy";
 import type { Agent } from "./agents";
 import { effectiveFallbackMode } from "./brains/fallback-chain";

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { LOAD_SAMPLE_MS } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { setTelemetryEnabled, telemetryState } from "@dougbot/engine";
+import { LOAD_SAMPLE_MS } from "@contobot/adapters";
+import { testConfig } from "@contobot/config";
+import { type Database, eq, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
+import { setTelemetryEnabled, telemetryState } from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import {
   FIRST_REPORT_MS,

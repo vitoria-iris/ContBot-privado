@@ -4,8 +4,8 @@ import {
   type AppsRunReply,
   PERSON_APPS_PROTOCOL,
   permissionWaitText,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import { MAX_PAGE_TEXT } from "../browser/tools";
 import { DESKTOP_SCOPE } from "../browser/types";

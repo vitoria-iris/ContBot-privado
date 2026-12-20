@@ -1,6 +1,6 @@
-import type { GovernanceOverview } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Icon } from "@dougbot/ui";
+import type { GovernanceOverview } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AccessMatrixSection } from "@/components/AccessLevels";

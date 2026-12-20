@@ -1,9 +1,9 @@
-import type { AppNotification } from "@dougbot/client";
-import { type DeviceNotice, deviceNoticeOf, joinFacts } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
-import { installableCli, toolWords } from "@dougbot/client/lib/machines";
-import { Button, cx, ProviderLogo } from "@dougbot/ui";
+import type { AppNotification } from "@contobot/client";
+import { type DeviceNotice, deviceNoticeOf, joinFacts } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { firstName } from "@contobot/client/lib/format";
+import { installableCli, toolWords } from "@contobot/client/lib/machines";
+import { Button, cx, ProviderLogo } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

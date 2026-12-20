@@ -65,7 +65,7 @@ const FORBIDDEN = [
   "apps/mobile/modules/x/android/build/tmp/A.class",
   "apps/mobile/modules/x/android/build/kotlin/caches.tab",
   "apps/mobile/modules/x/android/.gradle/8/file.bin",
-  "packages/ui/src/styles/doug.css.map",
+  "packages/ui/src/styles/contobot.css.map",
   "packages/db/node_modules/x/index.js",
   ".vault/dougbot.env",
   "deploy/prod.env",
@@ -231,7 +231,9 @@ describe("this repository", () => {
 
   test("the Dockerfile builds the archive from the export and the final image takes only the result", () => {
     const dockerfile = readFileSync(join(root, "Dockerfile"), "utf8");
-    expect(dockerfile).toContain('RUN bun tool/source-offer.ts --in in --out out --commit "$DOUG_COMMIT"');
+    expect(dockerfile).toContain(
+      'RUN bun tool/source-offer.ts --in in --out out --commit "${CONTOBOT_COMMIT:-$DOUG_COMMIT}"',
+    );
     expect(dockerfile).toContain("COPY scripts/source-offer.ts scripts/leak-names.ts tool/");
     expect(dockerfile).toContain("COPY --from=source-offer /offer/out /app/source-offer");
     expect(dockerfile).toContain("RUN rm -rf .source-offer");

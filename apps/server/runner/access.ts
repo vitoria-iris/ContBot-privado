@@ -11,8 +11,8 @@ import {
   type RunnerAccess,
   type RunnerFolderGrant,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlAccessRequest, ControlErrorCode } from "@dougbot/adapters/runner-control";
+} from "@contobot/adapters/machine-protocol";
+import type { ControlAccessRequest, ControlErrorCode } from "@contobot/adapters/runner-control";
 import { expandHome } from "./config";
 import { runnerContained } from "./contained";
 import { isInside } from "./paths";

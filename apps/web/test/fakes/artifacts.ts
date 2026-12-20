@@ -29,8 +29,8 @@ import type {
   BlockPipelinePlan,
   BlockState,
   DriveFolder,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import {
   type BlockSpec,
   buildPipelineSteps,
@@ -42,7 +42,7 @@ import {
   parseBlockSpec,
   pipelineWords,
   readPipelineState,
-} from "@dougbot/ui/blocks/spec";
+} from "@contobot/ui/blocks/spec";
 import { clone, type MockContext, MockNotFoundError, minutesAgo, mockId, perOrg } from "./context";
 
 interface Stored {

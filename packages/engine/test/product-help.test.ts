@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   createProductHelpToolSource,
   insertMessage,
@@ -61,7 +61,7 @@ describe("product_help: the help pages for agents", () => {
     const selfhost = productHelp("install the server with Docker", "en", "selfhost");
     expect(links(selfhost)[0]).toContain("https://dougbot.app/docs/install-on-a-server");
     expect(selfhost).toContain("https://dougbot.app/install");
-    expect(selfhost).not.toContain("@dougbot/");
+    expect(selfhost).not.toContain("@contobot/");
     // The command that runs the setup from the image keeps the words that say what it is.
     expect(selfhost).toContain("Without the installer, the same setup runs from the app's image");
     expect(selfhost).not.toContain("ghcr.io/agentes-chat/");

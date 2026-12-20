@@ -1,7 +1,7 @@
-import { browserSteps, isQuiet, type LiveRun } from "@dougbot/client";
-import { waitsForWords } from "@dougbot/client/lib/activity";
-import { isMediaAfterReply } from "@dougbot/client/lib/media";
-import { makingImage } from "@dougbot/client/lib/work";
+import { browserSteps, isQuiet, type LiveRun } from "@contobot/client";
+import { waitsForWords } from "@contobot/client/lib/activity";
+import { isMediaAfterReply } from "@contobot/client/lib/media";
+import { makingImage } from "@contobot/client/lib/work";
 
 /**
  * One block per agent answer, from "pensando" to the final message, at the end of the conversation, where its message

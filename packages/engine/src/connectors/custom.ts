@@ -1,6 +1,18 @@
 import { createHash } from "node:crypto";
-import type { BlobStore } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, like, schema, sql } from "@dougbot/db";
+import type { BlobStore } from "@contobot/adapters";
+import {
+  and,
+  asc,
+  type Database,
+  type Executor,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  schema,
+  sql,
+} from "@contobot/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { caches } from "../cache";

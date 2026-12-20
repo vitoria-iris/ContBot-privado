@@ -1,7 +1,7 @@
-import type { OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { keys, useUpdateRole } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import type { RolePermission } from "@dougbot/client/lib/permissions";
+import type { OrgRole, OrgRoles, Person } from "@contobot/client";
+import { keys, useUpdateRole } from "@contobot/client";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import type { RolePermission } from "@contobot/client/lib/permissions";
 import {
   areaRows,
   COMPUTER_KEYS,
@@ -18,7 +18,7 @@ import {
   sortRoles,
   whoStart,
   withRow,
-} from "@dougbot/client/lib/roles";
+} from "@contobot/client/lib/roles";
 import {
   Button,
   Card,
@@ -37,7 +37,7 @@ import {
   Switch,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

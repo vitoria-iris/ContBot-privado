@@ -1,4 +1,4 @@
-import type { schema } from "@dougbot/db";
+import type { schema } from "@contobot/db";
 import {
   AUDIT_INTEGRITY_RECENT,
   AUDIT_PAGE_MAX,
@@ -8,7 +8,7 @@ import {
   listAudit,
   requirePermission,
   verifyAuditChain,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

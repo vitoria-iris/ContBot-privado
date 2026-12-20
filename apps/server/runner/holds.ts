@@ -8,7 +8,7 @@ import {
   type MachineReplies,
   type MachineRequest,
   type RunnerHolds,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import type { AgentUser } from "./agent-users";
 import { RunnerError } from "./errors";
 import { readJson, writeJson } from "./json-file";

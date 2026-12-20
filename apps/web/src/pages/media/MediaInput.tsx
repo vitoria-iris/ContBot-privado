@@ -8,8 +8,8 @@ import {
   type MediaModeSpec,
   type MediaRefFile,
   type MediaRefKind,
-} from "@dougbot/client";
-import { Field, Icon, Menu, MenuItem, MenuSeparator, Select } from "@dougbot/ui";
+} from "@contobot/client";
+import { Field, Icon, Menu, MenuItem, MenuSeparator, Select } from "@contobot/ui";
 import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

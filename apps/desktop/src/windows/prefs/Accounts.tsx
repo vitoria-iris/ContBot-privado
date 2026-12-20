@@ -5,8 +5,8 @@
  * sign-in in the browser and waits. Accounts belong to one organization's home, so with several
  * organizations a switch picks which one (as Pastas). A runner from before accounts hides the cards.
  */
-import type { AccountKind, RunnerAccountInfo } from "@dougbot/adapters/machine-protocol";
-import type { ControlStatus } from "@dougbot/adapters/runner-control";
+import type { AccountKind, RunnerAccountInfo } from "@contobot/adapters/machine-protocol";
+import type { ControlStatus } from "@contobot/adapters/runner-control";
 import {
   BRAIN_ICONS,
   Button,
@@ -18,7 +18,7 @@ import {
   InfoHint,
   ProviderLogo,
   Segmented,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useStore } from "../../app";

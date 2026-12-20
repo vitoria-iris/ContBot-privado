@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { eq, schema, sql } from "@contobot/db";
+import type { FakeReply } from "@contobot/providers/testing";
 import {
   activeRunsIn,
   addRunStep,

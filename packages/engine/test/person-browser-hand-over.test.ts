@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { userTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   answerTabCall,
   createPersonBrowserToolSource,

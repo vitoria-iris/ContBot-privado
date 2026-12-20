@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, asc, type Database, eq, isNull, schema } from "@contobot/db";
 import { othersPersonalTools } from "./agent-audit";
 import { getAgent } from "./agents";
 import { requireChannelAccess } from "./channels";

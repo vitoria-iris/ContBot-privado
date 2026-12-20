@@ -1,9 +1,9 @@
-import type { Artifact, ArtifactContent, ArtifactFileContent, ArtifactRef } from "@dougbot/client";
-import { isLiveFileKind, useArtifact } from "@dougbot/client";
-import { documentStart, KIND_ICON, parseDelimited, patchCounts } from "@dougbot/client/lib/artifacts";
-import { fileIcon, formatBytes, pictureRatio, previewKind, previewKindOfName } from "@dougbot/client/lib/files";
-import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@dougbot/client/lib/preview-wait";
-import { Button, Icon, type IconName, Menu, Tip } from "@dougbot/ui";
+import type { Artifact, ArtifactContent, ArtifactFileContent, ArtifactRef } from "@contobot/client";
+import { isLiveFileKind, useArtifact } from "@contobot/client";
+import { documentStart, KIND_ICON, parseDelimited, patchCounts } from "@contobot/client/lib/artifacts";
+import { fileIcon, formatBytes, pictureRatio, previewKind, previewKindOfName } from "@contobot/client/lib/files";
+import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@contobot/client/lib/preview-wait";
+import { Button, Icon, type IconName, Menu, Tip } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import {

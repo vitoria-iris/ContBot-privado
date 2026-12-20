@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { PhoneCall, PhoneCallerIdProfile, PhoneCallReadiness, PhoneLine } from "@dougbot/client";
+import type { PhoneCall, PhoneCallerIdProfile, PhoneCallReadiness, PhoneLine } from "@contobot/client";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { PhoneCallDialog } from "@/components/ConversationPill";
 import { PhoneCallCardView } from "@/components/PhoneCallCard";

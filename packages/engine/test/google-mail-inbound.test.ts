@@ -4,8 +4,8 @@ import {
   createFakeMailConnector,
   createGoogleMailAdapter,
   type MailAdapters,
-} from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, isNull, schema } from "@contobot/db";
 import {
   type ConnectorDeps,
   completeComposioConnect,

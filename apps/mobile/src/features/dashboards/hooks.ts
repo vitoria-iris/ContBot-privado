@@ -8,11 +8,11 @@ import {
   widgetFailureText,
   widgetWaiting,
   widgetWaitText,
-} from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { maySetAgentAi, noAiLockedLine, planKeyIntent } from "@dougbot/client/lib/no-ai";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+} from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { maySetAgentAi, noAiLockedLine, planKeyIntent } from "@contobot/client/lib/no-ai";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import type { AgentColorName } from "@contobot/ui/agent/engine";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

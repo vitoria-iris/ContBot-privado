@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or, schema } from "@dougbot/db";
+import { and, asc, eq, isNull, or, schema } from "@contobot/db";
 import { namesLabel, namesOf } from "../approvals";
 import { learnTrust, ownWords } from "../context/learn";
 import { getMembership } from "../organizations";

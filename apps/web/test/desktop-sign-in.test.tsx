@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { SignInOptions } from "@dougbot/client";
+import type { SignInOptions } from "@contobot/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
 import { createFakeApi, seedState } from "./fake-api";

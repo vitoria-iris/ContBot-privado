@@ -1,10 +1,10 @@
-import { type PeerState, type PeerUser, readPeerState, sanitizePeerState } from "@dougbot/live/awareness";
+import { type PeerState, type PeerUser, readPeerState, sanitizePeerState } from "@contobot/live/awareness";
 import {
   type AwarenessEntry,
   awarenessMessage,
   readAwarenessUpdate,
   writeAwarenessUpdate,
-} from "@dougbot/live/protocol";
+} from "@contobot/live/protocol";
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import type * as Y from "yjs";
 

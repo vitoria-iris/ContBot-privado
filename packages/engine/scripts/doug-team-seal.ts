@@ -28,7 +28,10 @@ export function parseSealArgs(argv: readonly string[], env: Record<string, strin
     else if (a.startsWith("--key=")) key = a.slice("--key=".length);
     else rest.push(a);
   }
-  return { args: rest, key: key?.trim() || env.DOUG_TEAM_TEXTS_KEY?.trim() || undefined };
+  return {
+    args: rest,
+    key: key?.trim() || env.CONTOBOT_TEAM_TEXTS_KEY?.trim() || env.DOUG_TEAM_TEXTS_KEY?.trim() || undefined,
+  };
 }
 
 /** Reads a bundle (`.json`) or a folder laid out as the material, seals it and writes it readable by the server's user. */

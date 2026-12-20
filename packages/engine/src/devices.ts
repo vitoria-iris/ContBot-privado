@@ -15,8 +15,8 @@ import {
   type RunnerPhone,
   STREAM_CLOSE,
   STREAM_LIMITS,
-} from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gt, inArray, isNull, lt, rowsOf, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, type Executor, eq, gt, inArray, isNull, lt, rowsOf, schema, sql } from "@contobot/db";
 import { AUDIENCE_MODES, type AudienceMode } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

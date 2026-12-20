@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { connectLink } from "@dougbot/client/lib/server";
+import { PHONE_STORES } from "@contobot/client/lib/phone-stores";
+import { connectLink } from "@contobot/client/lib/server";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { encode } from "uqr";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

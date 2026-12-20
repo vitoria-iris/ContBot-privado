@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { AiAccounts, AiComputer } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AiAccounts, AiComputer } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

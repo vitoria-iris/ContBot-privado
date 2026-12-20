@@ -1,7 +1,7 @@
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, like, or, schema, sql } from "@dougbot/db";
-import { isCustomModel, isKnownModel, isOpenRouterModel } from "@dougbot/providers";
-import { driveFolder, isIdHandle, isSecretFile } from "@dougbot/ui/names";
+import type { BlobStoreResolver, PubSub } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNull, like, or, schema, sql } from "@contobot/db";
+import { isCustomModel, isKnownModel, isOpenRouterModel } from "@contobot/providers";
+import { driveFolder, isIdHandle, isSecretFile } from "@contobot/ui/names";
 import { createAgent, freeHandle, HANDLE_PATTERN, updateAgent } from "./agents";
 import { type AgentAppearance, setAgentAppearance, validateAppearance } from "./appearance";
 import { ARTIFACT_LIMITS, type ArtifactDeps, createFileArtifact } from "./artifacts";

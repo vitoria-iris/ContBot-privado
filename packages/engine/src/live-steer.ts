@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import type { BrainKind, SteerMessage, SteerReply } from "./brains/types";
 import { attachedLine, taskNotice } from "./context";
 import { publishChannelEvent } from "./events";

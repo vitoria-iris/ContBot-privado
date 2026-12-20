@@ -8,7 +8,7 @@ import {
   useMachineMcps,
   useMachines,
   useToggleMachineMcp,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   CLI_MCP_ENGINE_NAMES,
   CLI_MCP_ENGINE_ORDER,
@@ -20,9 +20,9 @@ import {
   osScopeLabel,
   serverOn,
   serverVisual,
-} from "@dougbot/client/lib/cli-mcps";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@contobot/client/lib/cli-mcps";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
 import {
   Alert,
   Button,
@@ -38,7 +38,7 @@ import {
   Select,
   Switch,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

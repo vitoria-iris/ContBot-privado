@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brandTree } from "@dougbot/i18n/brand";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { brandTree } from "@contobot/i18n/brand";
+import { LOCALES } from "@contobot/i18n/locale";
 import appConfig from "../../app.config";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";

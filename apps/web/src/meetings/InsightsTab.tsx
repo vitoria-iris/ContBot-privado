@@ -1,7 +1,7 @@
-import type { MeetingHistoryAnswer, MeetingHistoryCitation, MeetingInsightRange } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Card, CardHeader, ChipButton, EmptyState, Input, Segmented, Skeleton } from "@dougbot/ui";
+import type { MeetingHistoryAnswer, MeetingHistoryCitation, MeetingInsightRange } from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Card, CardHeader, ChipButton, EmptyState, Input, Segmented, Skeleton } from "@contobot/ui";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

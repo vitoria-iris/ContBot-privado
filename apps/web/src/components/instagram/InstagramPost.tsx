@@ -1,5 +1,5 @@
-import { CAPTION_FOLD, IG_GLYPHS, igInitials } from "@dougbot/client/lib/instagram-post";
-import { Icon } from "@dougbot/ui";
+import { CAPTION_FOLD, IG_GLYPHS, igInitials } from "@contobot/client/lib/instagram-post";
+import { Icon } from "@contobot/ui";
 import { type ReactNode, useState } from "react";
 import "./instagram.css";
 

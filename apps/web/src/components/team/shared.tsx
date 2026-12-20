@@ -1,10 +1,10 @@
-import type { AgentGroup, TeamAgent } from "@dougbot/client";
-import { useAiStatus, useChannels } from "@dougbot/client";
-import { groupOf } from "@dougbot/client/lib/agent-groups";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { noSectorsCopy } from "@dougbot/client/lib/team-views";
-import { Button, EmptyState, Icon, PixelSpinner, RoleMark, spriteTone } from "@dougbot/ui";
+import type { AgentGroup, TeamAgent } from "@contobot/client";
+import { useAiStatus, useChannels } from "@contobot/client";
+import { groupOf } from "@contobot/client/lib/agent-groups";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { noSectorsCopy } from "@contobot/client/lib/team-views";
+import { Button, EmptyState, Icon, PixelSpinner, RoleMark, spriteTone } from "@contobot/ui";
 import { type CSSProperties, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { NoAiChip } from "@/components/NoAi";

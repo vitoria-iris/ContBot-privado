@@ -1,7 +1,7 @@
-import type { PortalItem, PortalItemEdit } from "@dougbot/client";
-import { useEditPortalItem } from "@dougbot/client";
-import { portalErrorText } from "@dougbot/client/lib/portal";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Textarea } from "@dougbot/ui";
+import type { PortalItem, PortalItemEdit } from "@contobot/client";
+import { useEditPortalItem } from "@contobot/client";
+import { portalErrorText } from "@contobot/client/lib/portal";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Textarea } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

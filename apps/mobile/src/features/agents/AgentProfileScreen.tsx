@@ -12,19 +12,19 @@ import {
   useRoutines,
   useTeam,
   useUsage,
-} from "@dougbot/client";
-import { editsAgent, listsAgent, managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { resolveBotState } from "@dougbot/client/lib/bot-state";
-import { brainLine } from "@dougbot/client/lib/brain";
-import { formatPercent } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { agentPlan, aiStateOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { planMeterText, usageShown } from "@dougbot/client/lib/plan-usage";
-import { isRightHand, rightHandOf } from "@dougbot/client/lib/right-hand";
-import { exactAi, exactAiLine, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { supervisorOf } from "@dougbot/client/lib/team-views";
-import { planLine } from "@dougbot/ui/plan-state";
+} from "@contobot/client";
+import { editsAgent, listsAgent, managesAgent, seesDetails } from "@contobot/client/lib/audience";
+import { resolveBotState } from "@contobot/client/lib/bot-state";
+import { brainLine } from "@contobot/client/lib/brain";
+import { formatPercent } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { agentPlan, aiStateOf } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { planMeterText, usageShown } from "@contobot/client/lib/plan-usage";
+import { isRightHand, rightHandOf } from "@contobot/client/lib/right-hand";
+import { exactAi, exactAiLine, showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { supervisorOf } from "@contobot/client/lib/team-views";
+import { planLine } from "@contobot/ui/plan-state";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

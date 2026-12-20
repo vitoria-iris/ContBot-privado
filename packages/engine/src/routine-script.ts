@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, inArray, ne, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, inArray, ne, schema, sql } from "@contobot/db";
 import { sha256 } from "./crypto";
 import type { RoutineBrief } from "./routine-brief";
 import { redactCredentials } from "./tool-detail";

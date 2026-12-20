@@ -10,9 +10,9 @@ import {
   type GitSyncRequest,
   gitCheckoutDir,
   isGitRepoName,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { getAgentCached } from "../agents";
 import { recordAudit } from "../audit";
 import { activeConnections } from "../connectors/connections";

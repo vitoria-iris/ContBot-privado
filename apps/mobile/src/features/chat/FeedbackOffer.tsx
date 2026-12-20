@@ -1,5 +1,5 @@
-import { type Message, useAuthConfig, useFeedbackOffer, useSetChatPrefs } from "@dougbot/client";
-import { feedbackOfferFor } from "@dougbot/client/lib/feedback-offer";
+import { type Message, useAuthConfig, useFeedbackOffer, useSetChatPrefs } from "@contobot/client";
+import { feedbackOfferFor } from "@contobot/client/lib/feedback-offer";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

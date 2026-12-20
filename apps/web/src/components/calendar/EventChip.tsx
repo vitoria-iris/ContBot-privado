@@ -1,8 +1,8 @@
-import type { RoutineTarget } from "@dougbot/client";
-import { useChannels } from "@dougbot/client";
-import { type CalItem, type RsvpStatus, shortDay } from "@dougbot/client/lib/calendar";
-import { formatTime } from "@dougbot/client/lib/format";
-import { appearanceStyle, Button, cx, Icon, Popover } from "@dougbot/ui";
+import type { RoutineTarget } from "@contobot/client";
+import { useChannels } from "@contobot/client";
+import { type CalItem, type RsvpStatus, shortDay } from "@contobot/client/lib/calendar";
+import { formatTime } from "@contobot/client/lib/format";
+import { appearanceStyle, Button, cx, Icon, Popover } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { initLiveDoc, LOCAL } from "@dougbot/live";
-import type { Peer, PeerState } from "@dougbot/live/awareness";
-import { addShape, arrowPath, readShapes, rectsIntersect, type ShapeView, shapeIndex } from "@dougbot/live/canvas";
+import { initLiveDoc, LOCAL } from "@contobot/live";
+import type { Peer, PeerState } from "@contobot/live/awareness";
+import { addShape, arrowPath, readShapes, rectsIntersect, type ShapeView, shapeIndex } from "@contobot/live/canvas";
 import * as Y from "yjs";
 import {
   arrowLineW,

@@ -1,4 +1,4 @@
-import { elapsedClock, type LiveRun } from "@dougbot/client";
+import { elapsedClock, type LiveRun } from "@contobot/client";
 import {
   type ActivityEntry,
   activityVerb,
@@ -10,9 +10,9 @@ import {
   markedPieces,
   markInk,
   peopleGroups,
-} from "@dougbot/client/lib/activity";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Avatar, DougFace, Icon, Popover } from "@dougbot/ui";
+} from "@contobot/client/lib/activity";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { Avatar, DougFace, Icon, Popover } from "@contobot/ui";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, AgentWho } from "@/components/AgentAvatar";

@@ -1,4 +1,4 @@
-import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
+import type { ChatPrefs } from "@contobot/client/lib/chat-look";
 import { useLayoutEffect } from "react";
 
 /**

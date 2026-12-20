@@ -4,10 +4,10 @@ import type {
   MeetingHubRules,
   UpcomingMeetingItem,
   UpcomingMeetingsList,
-} from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, EmptyState, Icon, Menu, MenuItem, Select, Skeleton, Switch } from "@dougbot/ui";
+} from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Chip, EmptyState, Icon, Menu, MenuItem, Select, Skeleton, Switch } from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";

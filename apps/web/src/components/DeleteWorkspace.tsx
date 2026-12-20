@@ -6,14 +6,14 @@ import {
   useDeleteWorkspace,
   useMe,
   useResetWorkspace,
-} from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { deletionDueFrom, deletionProof, proofToSend } from "@dougbot/client/lib/deletion";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, formatTime } from "@dougbot/client/lib/format";
-import { sendsEmail, typedCode } from "@dougbot/client/lib/join-requests";
-import { matchesName } from "@dougbot/client/lib/text";
+} from "@contobot/client";
+import { formatTimeLeft } from "@contobot/client/lib/actions";
+import { computerEdition } from "@contobot/client/lib/computer";
+import { deletionDueFrom, deletionProof, proofToSend } from "@contobot/client/lib/deletion";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatShortDate, formatTime } from "@contobot/client/lib/format";
+import { sendsEmail, typedCode } from "@contobot/client/lib/join-requests";
+import { matchesName } from "@contobot/client/lib/text";
 import {
   Alert,
   Button,
@@ -26,7 +26,7 @@ import {
   InfoHint,
   Input,
   Locked,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";

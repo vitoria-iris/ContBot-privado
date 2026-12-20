@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeDatabaseDriver, DatabaseError } from "@dougbot/adapters";
-import { DATABASES_SQL } from "@dougbot/engine";
+import { createFakeDatabaseDriver, DatabaseError } from "@contobot/adapters";
+import { DATABASES_SQL } from "@contobot/engine";
 import { PGlite } from "@electric-sql/pglite";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 

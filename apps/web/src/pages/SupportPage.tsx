@@ -1,8 +1,8 @@
-import { useAuthConfig } from "@dougbot/client";
-import { LEGAL_EMAIL } from "@dougbot/client/lib/errors";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { supportContactOf, whatsAppHref } from "@dougbot/client/lib/support";
-import { Logo } from "@dougbot/ui";
+import { useAuthConfig } from "@contobot/client";
+import { LEGAL_EMAIL } from "@contobot/client/lib/errors";
+import { legalLinkFor } from "@contobot/client/lib/legal-links";
+import { supportContactOf, whatsAppHref } from "@contobot/client/lib/support";
+import { Logo } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BRAND } from "@/docs/doug-docs";

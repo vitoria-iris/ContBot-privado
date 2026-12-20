@@ -18,18 +18,18 @@ import {
   useRoles,
   useToggleReaction,
   useWaiting,
-} from "@dougbot/client";
-import { actionCardOf, costlyProposalOf, stretchCardOf } from "@dougbot/client/lib/action-cards";
-import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@dougbot/client/lib/agent-talk";
-import { answerCardsOf, answerSourcesOf } from "@dougbot/client/lib/answers";
-import { APP_BRANDS } from "@dougbot/client/lib/apps";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { channelRefsOf } from "@dougbot/client/lib/channel-refs";
-import { type RunPosition, runAround } from "@dougbot/client/lib/chat";
-import { mineOnRight } from "@dougbot/client/lib/chat-look";
-import { choiceReplyLine } from "@dougbot/client/lib/choices";
-import type { RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { agentsByAnyHandle } from "@dougbot/client/lib/directory";
+} from "@contobot/client";
+import { actionCardOf, costlyProposalOf, stretchCardOf } from "@contobot/client/lib/action-cards";
+import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@contobot/client/lib/agent-talk";
+import { answerCardsOf, answerSourcesOf } from "@contobot/client/lib/answers";
+import { APP_BRANDS } from "@contobot/client/lib/apps";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { channelRefsOf } from "@contobot/client/lib/channel-refs";
+import { type RunPosition, runAround } from "@contobot/client/lib/chat";
+import { mineOnRight } from "@contobot/client/lib/chat-look";
+import { choiceReplyLine } from "@contobot/client/lib/choices";
+import type { RelayedAnswer } from "@contobot/client/lib/consult-group";
+import { agentsByAnyHandle } from "@contobot/client/lib/directory";
 import {
   CONTINUE_ERRORS,
   errorCode,
@@ -38,24 +38,24 @@ import {
   runErrorText,
   sendFailureText,
   sendNeedsEdit,
-} from "@dougbot/client/lib/errors";
-import { mentionsReader } from "@dougbot/client/lib/everyone";
-import { feedbackOfferOf } from "@dougbot/client/lib/feedback-offer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { issueWorkOf } from "@dougbot/client/lib/issues";
-import { workAnchorBody, workContinuable, workIsOver } from "@dougbot/client/lib/long-work";
-import { brainUnavailableOf, messageToolOff } from "@dougbot/client/lib/machine-outages";
-import { hasWideBlock } from "@dougbot/client/lib/markdown";
-import { isMediaAfterReply, messageMediaOf } from "@dougbot/client/lib/media";
-import { memberRoleColor } from "@dougbot/client/lib/member-groups";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { missionSetupOf } from "@dougbot/client/lib/missions";
-import { isStandInLine, noAiCardOf } from "@dougbot/client/lib/no-ai";
-import { isTalkerReply, routineReportText, talkerWaited } from "@dougbot/client/lib/notices";
-import { modelStandInText } from "@dougbot/client/lib/plan-usage";
-import { calmProofOf, proofOf } from "@dougbot/client/lib/proof";
-import { reachHandoffs } from "@dougbot/client/lib/reach";
-import { replyOf } from "@dougbot/client/lib/reply";
+} from "@contobot/client/lib/errors";
+import { mentionsReader } from "@contobot/client/lib/everyone";
+import { feedbackOfferOf } from "@contobot/client/lib/feedback-offer";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { issueWorkOf } from "@contobot/client/lib/issues";
+import { workAnchorBody, workContinuable, workIsOver } from "@contobot/client/lib/long-work";
+import { brainUnavailableOf, messageToolOff } from "@contobot/client/lib/machine-outages";
+import { hasWideBlock } from "@contobot/client/lib/markdown";
+import { isMediaAfterReply, messageMediaOf } from "@contobot/client/lib/media";
+import { memberRoleColor } from "@contobot/client/lib/member-groups";
+import { serverBody } from "@contobot/client/lib/message-body";
+import { missionSetupOf } from "@contobot/client/lib/missions";
+import { isStandInLine, noAiCardOf } from "@contobot/client/lib/no-ai";
+import { isTalkerReply, routineReportText, talkerWaited } from "@contobot/client/lib/notices";
+import { modelStandInText } from "@contobot/client/lib/plan-usage";
+import { calmProofOf, proofOf } from "@contobot/client/lib/proof";
+import { reachHandoffs } from "@contobot/client/lib/reach";
+import { replyOf } from "@contobot/client/lib/reply";
 import {
   replyCardDone,
   replyDurationMs,
@@ -63,17 +63,17 @@ import {
   replyLook,
   replyShowsFiles,
   replySteps,
-} from "@dougbot/client/lib/reply-details";
-import { decidedBody, reviewDecisionOf } from "@dougbot/client/lib/review-decision";
-import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@dougbot/client/lib/routines";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { replyChipsOf } from "@dougbot/client/lib/team-plan";
-import { usagePauseCardOf, usageWaitOf } from "@dougbot/client/lib/usage-pause";
-import { appAuthor, appVia } from "@dougbot/client/lib/via";
-import { listedText, voiceOf } from "@dougbot/client/lib/voice";
-import { type ReplyStop, showsActivity, splitCanceled } from "@dougbot/client/lib/work";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
-import { answerRefs, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
+} from "@contobot/client/lib/reply-details";
+import { decidedBody, reviewDecisionOf } from "@contobot/client/lib/review-decision";
+import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@contobot/client/lib/routines";
+import { calmChat, simpleScreens } from "@contobot/client/lib/simple-mode";
+import { replyChipsOf } from "@contobot/client/lib/team-plan";
+import { usagePauseCardOf, usageWaitOf } from "@contobot/client/lib/usage-pause";
+import { appAuthor, appVia } from "@contobot/client/lib/via";
+import { listedText, voiceOf } from "@contobot/client/lib/voice";
+import { type ReplyStop, showsActivity, splitCanceled } from "@contobot/client/lib/work";
+import type { AgentColorName } from "@contobot/ui/agent/engine";
+import { answerRefs, withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

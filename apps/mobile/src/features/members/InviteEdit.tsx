@@ -7,12 +7,12 @@ import {
   useRoles,
   useTurnOffInviteLink,
   useUpdateInvitation,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { changedLists, inviteRefusal, inviteRefusalText, type RefusedPick } from "@dougbot/client/lib/invite-start";
-import { sendingNews, sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { changedLists, inviteRefusal, inviteRefusalText, type RefusedPick } from "@contobot/client/lib/invite-start";
+import { sendingNews, sendsEmail } from "@contobot/client/lib/join-requests";
+import { can } from "@contobot/client/lib/permissions";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

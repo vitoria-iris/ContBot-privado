@@ -1,5 +1,5 @@
-import type { Agent, ComputerTarget } from "@dougbot/client";
-import { useAgents, useComputer, useComputerSetup, useMachines, useSetComputerTarget } from "@dougbot/client";
+import type { Agent, ComputerTarget } from "@contobot/client";
+import { useAgents, useComputer, useComputerSetup, useMachines, useSetComputerTarget } from "@contobot/client";
 import {
   type AgentComputerPick,
   agentComputerPick,
@@ -13,13 +13,13 @@ import {
   setupPortrait,
   setupView,
   WORKSPACE_COMPUTER_KIND,
-} from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { computerKind, computerState, folderName, foldersOfAgent, machineTitle } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { computerKind, computerState, folderName, foldersOfAgent, machineTitle } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   Card,
@@ -33,7 +33,7 @@ import {
   List,
   Select,
   type SelectOption,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

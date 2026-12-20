@@ -1,4 +1,4 @@
-import type { PeerUser } from "@dougbot/live/awareness";
+import type { PeerUser } from "@contobot/live/awareness";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Button, motion, Text, useReducedMotion } from "@/ui";

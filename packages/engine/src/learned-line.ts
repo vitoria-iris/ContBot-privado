@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gte, inArray, isNull, schema, sql } from "@dougbot/db";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, gte, inArray, isNull, schema, sql } from "@contobot/db";
+import { parseBlockSpec } from "@contobot/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact } from "./artifacts";
 import { ValidationError } from "./errors";
 import { publishMessageCreated } from "./events";

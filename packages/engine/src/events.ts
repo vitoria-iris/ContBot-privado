@@ -1,7 +1,7 @@
-import { channelTopic, chatActivityTopic, orgTopic, type PubSub, typingTopic, userTopic } from "@dougbot/adapters";
-import { modelProvider } from "@dougbot/providers";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { plainLines } from "@dougbot/ui/markdown";
+import { channelTopic, chatActivityTopic, orgTopic, type PubSub, typingTopic, userTopic } from "@contobot/adapters";
+import { modelProvider } from "@contobot/providers";
+import type { AnswerCard } from "@contobot/ui/answer/cards";
+import { plainLines } from "@contobot/ui/markdown";
 import type { AgentActionView } from "./agent-actions";
 import type { ConnectIntent } from "./ai-intent";
 import type { ApprovalView } from "./approvals";

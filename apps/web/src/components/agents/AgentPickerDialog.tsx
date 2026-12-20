@@ -1,7 +1,7 @@
-import type { Agent, AgentAccess } from "@dougbot/client";
-import { levelOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { type ConnectedItem, itemName } from "@dougbot/client/lib/connected";
-import { Chip, Dialog, DialogSearchList, Icon } from "@dougbot/ui";
+import type { Agent, AgentAccess } from "@contobot/client";
+import { levelOf, resourcesOf } from "@contobot/client/lib/access-levels";
+import { type ConnectedItem, itemName } from "@contobot/client/lib/connected";
+import { Chip, Dialog, DialogSearchList, Icon } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

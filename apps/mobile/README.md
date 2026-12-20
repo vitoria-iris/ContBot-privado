@@ -186,21 +186,21 @@ token whose audience is the bundle id `app.dougbot` (the server's Apple provider
 - `app/_layout.tsx`: providers + the session gate (signed out → `app/(auth)`, signed in with an organization →
   `app/(app)`). `app/(auth)`: sign in and sign up (forgot password in place), your server and the QR scanner.
   `app/connect.tsx`: the `agenteschat://connect` confirmation, in either state. The current server: `src/lib/server.ts`.
-- `src/providers`: theme, i18n (`@dougbot/i18n` + `src/i18n/keys.*.ts` under `mobile.*`), React Query, API
-  (`useApi()` from `@dougbot/client`), session (`useSession`), organization (`useOrg`), realtime
+- `src/providers`: theme, i18n (`@contobot/i18n` + `src/i18n/keys.*.ts` under `mobile.*`), React Query, API
+  (`useApi()` from `@contobot/client`), session (`useSession`), organization (`useOrg`), realtime
   (`useRealtime` → `{ connection, status }`), push (`usePush().ask()`), fonts.
 - `src/lib`: auth client (session cookie in SecureStore), API client, WebSocket factory, push registration.
 - `src/ui`: the design system for React Native (`import { … } from "@/ui"`).
 - `src/features`: the screens and their pure logic (`logic.ts`, tested in `test/features`). Everything comes from the
-  API through `@dougbot/client` hooks, with no workarounds: unread counts and last lines from `GET …/channels` (and
+  API through `@contobot/client` hooks, with no workarounds: unread counts and last lines from `GET …/channels` (and
   `useMarkChannelRead` on open), "Trabalhando agora" from `GET …/active-runs` (everyone, not only admins), "Seguir" in a
   thread (`useFollowThread`, live via the `thread.follow` person event), "Fixar" and "Fixadas" (`usePinMessage`,
   `usePins`, live via `message.pinned`/`message.unpinned`), "Lembrar" (`useReminderAction`, time with the device's
   offset and time zone) and "Copiar" (`expo-clipboard`).
-- `src/agent`: agents drawn by the single engine (`@dougbot/ui/agent/engine`) through a recorder + Skia
+- `src/agent`: agents drawn by the single engine (`@contobot/ui/agent/engine`) through a recorder + Skia
   replay (`recorder.ts`, `skia-ctx.ts`); one shared ~25 fps clock.
 - `src/sky`: sky, fuse, spend bar and plan track as Skia shaders; `math.ts` mirrors the shader and is tested
-  against the web's math (`@dougbot/ui/sky/math`).
+  against the web's math (`@contobot/ui/sky/math`).
 
 ## Fonts
 

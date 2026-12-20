@@ -1,11 +1,11 @@
-import type { Actor, Issue, IssueColumn, IssuePriority } from "@dougbot/client";
-import { useIssueAction, useIssueProjects, useStartAgentOnTask } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { MAX_UPLOAD_MB } from "@dougbot/client/lib/files";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { NO_PROJECT, pickableProjects } from "@dougbot/client/lib/issue-projects";
-import { type AudienceChoice, EVERYONE } from "@dougbot/client/lib/who-sees";
+import type { Actor, Issue, IssueColumn, IssuePriority } from "@contobot/client";
+import { useIssueAction, useIssueProjects, useStartAgentOnTask } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { MAX_UPLOAD_MB } from "@contobot/client/lib/files";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { NO_PROJECT, pickableProjects } from "@contobot/client/lib/issue-projects";
+import { type AudienceChoice, EVERYONE } from "@contobot/client/lib/who-sees";
 import {
   Button,
   ColorDot,
@@ -28,7 +28,7 @@ import {
   Spinner,
   Switch,
   useAutoGrow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ClipboardEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

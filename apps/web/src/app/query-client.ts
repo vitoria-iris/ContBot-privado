@@ -1,5 +1,5 @@
-import { ApiError, sessionEnded } from "@dougbot/client/boot";
-import { LiveQueryClient } from "@dougbot/client/lib/live-query-client";
+import { ApiError, sessionEnded } from "@contobot/client/boot";
+import { LiveQueryClient } from "@contobot/client/lib/live-query-client";
 import { MutationCache, QueryCache } from "@tanstack/react-query";
 
 /**

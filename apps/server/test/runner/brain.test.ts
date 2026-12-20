@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { INLINE_CODE_DENY_RULES, PUSH_ASK_RULES } from "@dougbot/adapters/command-policy";
+import { INLINE_CODE_DENY_RULES, PUSH_ASK_RULES } from "@contobot/adapters/command-policy";
 import {
   BRAIN_PROFILES_PROTOCOL,
   BRAIN_PROTOCOL,
@@ -31,8 +31,8 @@ import {
   STEER_POLICY_PROTOCOL,
   STEER_PROTOCOL,
   type WireBrainEvent,
-} from "@dougbot/adapters/machine-protocol";
-import { ownSignInPrint as engineOwnSignInPrint, isCodingAgent } from "@dougbot/engine";
+} from "@contobot/adapters/machine-protocol";
+import { ownSignInPrint as engineOwnSignInPrint, isCodingAgent } from "@contobot/engine";
 import { accountSettingsEnv } from "../../runner/accounts";
 import {
   BRAIN_BUILTIN_TOOLS,
@@ -3879,7 +3879,6 @@ test("docs/adr/doug-0152-cli-mcps.md: a work turn that asks loads the computer's
     disableAllClaudeAi: false,
   });
 });
-
 
 test.if(posix)(
   "a skill more never ends the agent's commands in the background; a skill taken away, or nothing running, restarts",

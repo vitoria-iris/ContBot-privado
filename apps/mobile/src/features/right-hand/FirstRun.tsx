@@ -1,4 +1,4 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@contobot/client";
 import {
   useAgentBrain,
   useAiStatus,
@@ -12,18 +12,18 @@ import {
   useModels,
   useSettings,
   useUpdateSettings,
-} from "@dougbot/client";
-import { brainLine } from "@dougbot/client/lib/brain";
-import { emailName, firstName, joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { stepPermissions } from "@dougbot/client/lib/home";
-import { emailNotOut } from "@dougbot/client/lib/join-requests";
-import { aiStateOf, planHoldPhoneLine } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { apiProviderOf, isAuto } from "@dougbot/client/lib/providers";
-import type { FirstRunState } from "@dougbot/client/lib/right-hand";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { connectorName } from "@dougbot/client/lib/scopes";
+} from "@contobot/client";
+import { brainLine } from "@contobot/client/lib/brain";
+import { emailName, firstName, joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { stepPermissions } from "@contobot/client/lib/home";
+import { emailNotOut } from "@contobot/client/lib/join-requests";
+import { aiStateOf, planHoldPhoneLine } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { apiProviderOf, isAuto } from "@contobot/client/lib/providers";
+import type { FirstRunState } from "@contobot/client/lib/right-hand";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { connectorName } from "@contobot/client/lib/scopes";
 import {
   beatRow,
   type FirstRunFacts,
@@ -36,15 +36,15 @@ import {
   firstRunRowState,
   firstRunSayKey,
   firstRunSteps,
-} from "@dougbot/client/lib/setup-checklist";
+} from "@contobot/client/lib/setup-checklist";
 import {
   aboutYouContext,
   answerAfter,
   LIFE_AREAS,
   type LifeArea,
   lifeAreaTemplate,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/team-plan";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

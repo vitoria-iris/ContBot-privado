@@ -1,4 +1,4 @@
-import { useAgents, usePeople } from "@dougbot/client";
+import { useAgents, usePeople } from "@contobot/client";
 import {
   type AgentArchiveDependencies,
   ARCHIVE_GROUPS,
@@ -10,11 +10,11 @@ import {
   archiveItemLabel,
   archiveOptions,
   pendingArchiveGroups,
-} from "@dougbot/client/lib/agent-archive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useAgentArchive } from "@dougbot/client/lib/use-agent-archive";
-import { Avatar, Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Spinner } from "@dougbot/ui";
+} from "@contobot/client/lib/agent-archive";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { useAgentArchive } from "@contobot/client/lib/use-agent-archive";
+import { Avatar, Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Spinner } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

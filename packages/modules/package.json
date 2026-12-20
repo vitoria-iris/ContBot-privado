@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/modules",
+  "name": "@contobot/modules",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dougbot/adapters": "workspace:*",
-    "@dougbot/config": "workspace:*",
-    "@dougbot/db": "workspace:*",
-    "@dougbot/providers": "workspace:*",
+    "@contobot/adapters": "workspace:*",
+    "@contobot/config": "workspace:*",
+    "@contobot/db": "workspace:*",
+    "@contobot/providers": "workspace:*",
     "@hono/zod-openapi": "^1.6.3",
     "zod": "^4.6.5"
   },

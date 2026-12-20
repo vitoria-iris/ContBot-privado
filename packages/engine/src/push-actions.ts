@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import type { PushAction } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { PushAction } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   type BlockView,
   type BlockViewButton,
   type BlockViewPart,
   compileBlock,
   viewBlock,
-} from "@dougbot/ui/blocks/spec";
+} from "@contobot/ui/blocks/spec";
 import { type ArtifactDeps, blockSpecAt } from "./artifacts";
 import { drawBlock, getBlockState, setBlockState } from "./block-state";
 import { replyToBlock } from "./blocks";

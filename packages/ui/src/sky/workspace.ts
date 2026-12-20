@@ -13,7 +13,7 @@ import { bayerAt, mix, parseColor } from "./math";
 export type SkyHour = "day" | "dusk";
 
 /** The Cloud's domains: `dougbot.app` (the apps' `CLOUD_SERVER`) and the older `agentes.chat` hosts. */
-const CLOUD_DOMAINS = ["dougbot.app", "agentes.chat"] as const;
+const CLOUD_DOMAINS = ["contobot.com.br", "dougbot.app", "agentes.chat"] as const;
 
 /** A Cloud host and its subdomains (as the server's `isAgentesCloud`); any other host is one's own. */
 export function skyHourOf(host: string): SkyHour {

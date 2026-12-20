@@ -11,7 +11,7 @@ import {
   machineProfiles,
   pointerInView,
   pointerShare,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { sortWaiting, waitingCardOf } from "../../src/features/activity/logic";
 import {
   browserGranted,

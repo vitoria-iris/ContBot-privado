@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type InvitationPreview, keys, NetworkError, type SignInOptions } from "@dougbot/client";
+import { ApiError, type InvitationPreview, keys, NetworkError, type SignInOptions } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { backToSignIn } from "@/app/unauthorized";
 import { createBetterAuthClient } from "@/auth/better-auth";
@@ -402,7 +402,7 @@ describe("Entrar (e-mail primeiro)", () => {
   });
 
   test("on DougBot Cloud a blocked account reads why by the block's kind, and how to contest it", async () => {
-    const contest = "Para contestar, escreva para legal@dougbot.app.";
+    const contest = "Para contestar, escreva para contato@contobot.com.br.";
     for (const [block, says] of [
       [
         { kind: "abuse", cloud: true },
@@ -410,7 +410,7 @@ describe("Entrar (e-mail primeiro)", () => {
       ],
       [
         { kind: "legal", cloud: true },
-        "Esta conta está bloqueada enquanto guardamos os dados dela por uma questão legal. Para perguntar sobre isso, escreva para legal@dougbot.app.",
+        "Esta conta está bloqueada enquanto guardamos os dados dela por uma questão legal. Para perguntar sobre isso, escreva para contato@contobot.com.br.",
       ],
       [{ kind: "other", cloud: true }, `Esta conta não pode entrar. ${contest}`],
       // A self-hosted server: the line it always had.

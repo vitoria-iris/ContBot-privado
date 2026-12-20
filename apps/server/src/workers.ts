@@ -7,8 +7,8 @@ import type {
   LiveActivitySender,
   PubSub,
   SandboxLauncher,
-} from "@dougbot/adapters";
-import { autovacuum, type Database, ensureMessagePartitions, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { autovacuum, type Database, ensureMessagePartitions, schema } from "@contobot/db";
 import {
   type ArtifactDeps,
   type AuditCause,
@@ -127,7 +127,7 @@ import {
   type VoiceDeps,
   type WalletCharges,
   wakeSnoozedNotifications,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
 

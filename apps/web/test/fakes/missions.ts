@@ -20,8 +20,8 @@ import type {
   MissionPlanVersion,
   MissionReview,
   MissionSettings,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import { clone, type MockContext, mockId, perOrg } from "./context";
 
 interface Store {

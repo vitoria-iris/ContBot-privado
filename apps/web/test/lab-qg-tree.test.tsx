@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import { act, cleanup, createEvent, fireEvent, within } from "@testing-library/react";
 import { loadSidebarState } from "@/components/shell-events";
 import { createFakeApi, ORG_ID, seedState, withChatPrefs } from "./fake-api";

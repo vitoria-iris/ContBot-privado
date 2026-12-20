@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { createGoogleMailAdapter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { completeOAuth, createRoutine, setAgentMail, startOAuth } from "@dougbot/engine";
+import { createGoogleMailAdapter } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { completeOAuth, createRoutine, setAgentMail, startOAuth } from "@contobot/engine";
 import { resetGoogleJwksCache } from "../src/routes/webhooks";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 

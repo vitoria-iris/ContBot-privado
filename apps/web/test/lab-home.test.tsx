@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -10,8 +10,8 @@ import type {
   TeamAgenda,
   TeamAgendaTask,
   VideoReviewSummary,
-} from "@dougbot/client";
-import { localDay } from "@dougbot/client/lib/team-agenda";
+} from "@contobot/client";
+import { localDay } from "@contobot/client/lib/team-agenda";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,

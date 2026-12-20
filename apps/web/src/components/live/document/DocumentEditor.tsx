@@ -1,10 +1,10 @@
-import type { Artifact, LiveSelection } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { type PeerUser, readPeerState } from "@dougbot/live/awareness";
-import { DOC_BODY } from "@dougbot/live/document";
-import { Button, Icon } from "@dougbot/ui";
+import type { Artifact, LiveSelection } from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { type PeerUser, readPeerState } from "@contobot/live/awareness";
+import { DOC_BODY } from "@contobot/live/document";
+import { Button, Icon } from "@contobot/ui";
 import { deleteSelection } from "prosemirror-commands";
 import { type Command, EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

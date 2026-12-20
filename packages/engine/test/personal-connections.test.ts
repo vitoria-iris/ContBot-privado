@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeComposioClient, createFakeMailConnector } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeComposioClient, createFakeMailConnector } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";

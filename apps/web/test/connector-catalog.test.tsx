@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { type AccessInput, type ConnectorDef, keys } from "@dougbot/client";
-import { connectedSummary } from "@dougbot/client/lib/connected";
-import { icons } from "@dougbot/ui";
+import { type AccessInput, type ConnectorDef, keys } from "@contobot/client";
+import { connectedSummary } from "@contobot/client/lib/connected";
+import { icons } from "@contobot/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { authKind, searchCatalog } from "@/components/ConnectorCatalog";

@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
-import { textOf } from "@dougbot/providers";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, type Executor, eq, inArray, rowsOf, schema, sql } from "@contobot/db";
+import { textOf } from "@contobot/providers";
 import { announceAgentStatus } from "./agent-status";
 import { publishApproval } from "./approvals";
 import { executesHere, RUN_STALE_MS } from "./cancel";

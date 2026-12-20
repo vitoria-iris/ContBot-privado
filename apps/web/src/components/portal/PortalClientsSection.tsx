@@ -1,7 +1,7 @@
-import { type PortalClientAccount, type PortalClientColor, type PortalContact, useApi } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalErrorText } from "@dougbot/client/lib/portal";
-import { readyLocales } from "@dougbot/i18n/locale";
+import { type PortalClientAccount, type PortalClientColor, type PortalContact, useApi } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { portalErrorText } from "@contobot/client/lib/portal";
+import { readyLocales } from "@contobot/i18n/locale";
 import {
   Button,
   Card,
@@ -13,7 +13,7 @@ import {
   Select,
   SettingNote,
   SettingsSection,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

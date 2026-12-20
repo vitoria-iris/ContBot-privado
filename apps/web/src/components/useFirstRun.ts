@@ -1,15 +1,15 @@
-import type { Agent } from "@dougbot/client";
-import { useAiStatus, useConnections, useInvitations, useMembers, useSettings } from "@dougbot/client";
-import { emailName } from "@dougbot/client/lib/format";
-import { emailNotOut } from "@dougbot/client/lib/join-requests";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { Agent } from "@contobot/client";
+import { useAiStatus, useConnections, useInvitations, useMembers, useSettings } from "@contobot/client";
+import { emailName } from "@contobot/client/lib/format";
+import { emailNotOut } from "@contobot/client/lib/join-requests";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   type FirstRunFacts,
   type FirstRunStep,
   firstRunDone,
   firstRunSteps,
-} from "@dougbot/client/lib/setup-checklist";
+} from "@contobot/client/lib/setup-checklist";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useOrg } from "@/components/org-context";
 import { useFirstRunPowers } from "@/components/Standing";

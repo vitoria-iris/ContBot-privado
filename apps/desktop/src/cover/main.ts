@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 /**
  * The main window's cover (cover.ts): the ContBot ground with the mascots' opening (mascots.ts), over the server's page
  * while it loads, so the window is never blank. Rust shows it and hides it (the page says when it painted); this page
@@ -9,7 +9,7 @@ import { BRAND_NAME } from "@dougbot/i18n/brand";
  * expected. A server out of reach offers another one.
  */
 
-import { CLOUD_SERVER, isTailnet, serverHost } from "@dougbot/client/lib/server";
+import { CLOUD_SERVER, isTailnet, serverHost } from "@contobot/client/lib/server";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./cover.css";
@@ -41,7 +41,7 @@ interface CoverBridge {
 
 /** Without the shell (a browser while designing) every call fails, as a call the shell refuses does: the cover's own `.catch`es take it. */
 function invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-  const shell = (window as { __dougbotCover?: CoverBridge }).__dougbotCover;
+  const shell = (window as { __contobotCover?: CoverBridge }).__contobotCover;
   return shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"));
 }
 

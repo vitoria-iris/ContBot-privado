@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { APP_PAGES } from "@dougbot/client/lib/app-pages";
+import { APP_PAGES } from "@contobot/client/lib/app-pages";
 import { sourceFiles, withoutComments } from "../../../packages/i18n/test/maker-words";
 
 /**

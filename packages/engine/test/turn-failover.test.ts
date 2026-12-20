@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { ProviderError } from "@contobot/providers";
 import {
   type Brain,
   type BrainEvent,

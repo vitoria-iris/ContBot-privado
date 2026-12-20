@@ -1,10 +1,10 @@
-import type { PlanCard, PortalPlan } from "@dougbot/client";
+import type { PlanCard, PortalPlan } from "@contobot/client";
 import {
   type PortalCalendarBy,
   type PortalCalendarEntry,
   portalCalendar,
   portalMonthName,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";

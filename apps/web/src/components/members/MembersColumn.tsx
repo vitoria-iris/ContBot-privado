@@ -1,18 +1,18 @@
-import type { Agent, Channel, Member } from "@dougbot/client";
-import { agentStateIn, useChannels, useRoles } from "@dougbot/client";
-import { WORK_TICK_MS, workLine, workLineText } from "@dougbot/client/lib/agent-work";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { memberGroups } from "@dougbot/client/lib/member-groups";
+import type { Agent, Channel, Member } from "@contobot/client";
+import { agentStateIn, useChannels, useRoles } from "@contobot/client";
+import { WORK_TICK_MS, workLine, workLineText } from "@contobot/client/lib/agent-work";
+import { ErrorBoundary } from "@contobot/client/lib/error-boundary";
+import { relativeTime } from "@contobot/client/lib/format";
+import { memberGroups } from "@contobot/client/lib/member-groups";
 import {
   agentFaceWord,
   agentMemberLine,
   agentStatusShort,
   agentWhyKey,
   isOutOfOffice,
-} from "@dougbot/client/lib/presence";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Avatar, Button, Icon, matchesWords, OPEN_LAYER, PixelSpinner, RoleMark, SearchField } from "@dougbot/ui";
+} from "@contobot/client/lib/presence";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { Avatar, Button, Icon, matchesWords, OPEN_LAYER, PixelSpinner, RoleMark, SearchField } from "@contobot/ui";
 import { type KeyboardEvent, type TouchEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

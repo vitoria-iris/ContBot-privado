@@ -6,7 +6,7 @@ import type {
   Machine,
   MachineAccount,
   MachineAccountKind,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   keys,
   useAgentBrain,
@@ -20,14 +20,14 @@ import {
   useMachinePause,
   useMachines,
   useModels,
-} from "@dougbot/client";
-import { useAccountDestination } from "@dougbot/client/lib/account-assignment";
-import { accountTitle, type ExistingAi, groupPlans, listsExisting, signInPlan } from "@dougbot/client/lib/ai-accounts";
-import { computerEdition, computerName, managedNamed, setupView } from "@dougbot/client/lib/computer";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, holdText, keyRefusal } from "@dougbot/client/lib/errors";
-import { firstName, joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { useAccountDestination } from "@contobot/client/lib/account-assignment";
+import { accountTitle, type ExistingAi, groupPlans, listsExisting, signInPlan } from "@contobot/client/lib/ai-accounts";
+import { computerEdition, computerName, managedNamed, setupView } from "@contobot/client/lib/computer";
+import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
+import { errorText, holdText, keyRefusal } from "@contobot/client/lib/errors";
+import { firstName, joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   brainTool,
   CLI_GIT_MISSING,
@@ -38,7 +38,7 @@ import {
   isPaused,
   machineTitle,
   serverCliCommand,
-} from "@dougbot/client/lib/machines";
+} from "@contobot/client/lib/machines";
 import {
   type AiChoice,
   behindComputer,
@@ -62,9 +62,9 @@ import {
   planOfAccount,
   planPickText,
   planTitle,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { geminiPersonal, isPlanId, planOf, providerFitsChoice, signInProviderOf } from "@dougbot/client/lib/plans";
+} from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { geminiPersonal, isPlanId, planOf, providerFitsChoice, signInProviderOf } from "@contobot/client/lib/plans";
 import {
   keyLooksValid,
   keyName,
@@ -74,9 +74,9 @@ import {
   providerLabel,
   providerOf,
   providersForKey,
-} from "@dougbot/client/lib/providers";
-import { agentOnKey, isRightHand, rightHandOnKey, savedKeyLine, thinksWithLine } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/providers";
+import { agentOnKey, isRightHand, rightHandOnKey, savedKeyLine, thinksWithLine } from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

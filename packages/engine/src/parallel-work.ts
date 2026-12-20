@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, ne, or, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, ne, or, schema, sql } from "@contobot/db";
 import { effectiveBusyMessageModeInTx } from "./busy-mode";
 import { publishChannelEvent } from "./events";
 import { cutText } from "./format";

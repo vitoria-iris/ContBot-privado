@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { type DocBlock, documentSource, readDocument } from "@dougbot/live";
+import { and, eq, schema } from "@contobot/db";
+import { type DocBlock, documentSource, readDocument } from "@contobot/live";
 import * as Y from "yjs";
 import {
   artifactFile,

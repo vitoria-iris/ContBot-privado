@@ -1,7 +1,7 @@
-import type { ImageFailure } from "@dougbot/client";
-import { useArtifact } from "@dougbot/client";
-import { arrowHeadPoints, type Point, routeArrow, type ShapeView, strokePath } from "@dougbot/live/canvas";
-import { Button, Icon, PixelSpinner, Tip } from "@dougbot/ui";
+import type { ImageFailure } from "@contobot/client";
+import { useArtifact } from "@contobot/client";
+import { arrowHeadPoints, type Point, routeArrow, type ShapeView, strokePath } from "@contobot/live/canvas";
+import { Button, Icon, PixelSpinner, Tip } from "@contobot/ui";
 import { type CSSProperties, memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";

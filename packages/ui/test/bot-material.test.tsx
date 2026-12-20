@@ -23,7 +23,7 @@ beforeAll(() => {
 });
 afterAll(() => restoreCanvas());
 
-import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@dougbot/tokens/look";
+import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@contobot/tokens/look";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/dougbot-avatares.js";

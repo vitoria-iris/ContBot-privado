@@ -1,9 +1,9 @@
-import { type Message, useAiAccounts, useStopReason } from "@dougbot/client";
-import { managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { mayPickModel } from "@dougbot/client/lib/brain-picker";
-import { type StoppedNotice, stopLine, stopperOf } from "@dougbot/client/lib/notices";
-import { modelStandInKey } from "@dougbot/client/lib/plan-usage";
-import { planOf } from "@dougbot/client/lib/plans";
+import { type Message, useAiAccounts, useStopReason } from "@contobot/client";
+import { managesAgent, seesDetails } from "@contobot/client/lib/audience";
+import { mayPickModel } from "@contobot/client/lib/brain-picker";
+import { type StoppedNotice, stopLine, stopperOf } from "@contobot/client/lib/notices";
+import { modelStandInKey } from "@contobot/client/lib/plan-usage";
+import { planOf } from "@contobot/client/lib/plans";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

@@ -1,4 +1,4 @@
-import { onSight, sight } from "@dougbot/ui/boot";
+import { onSight, sight } from "@contobot/ui/boot";
 import { focusManager } from "@tanstack/react-query";
 
 /**

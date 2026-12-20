@@ -1,5 +1,5 @@
-import { type AgentColor, agentGradient } from "@dougbot/ui/boot";
-import { BYE, CARRY, READY, THEME_TURN } from "@dougbot/ui/motion/doug-scenes";
+import { type AgentColor, agentGradient } from "@contobot/ui/boot";
+import { BYE, CARRY, READY, THEME_TURN } from "@contobot/ui/motion/doug-scenes";
 import { resetArrivalTyping } from "./arrival-typing";
 
 /**

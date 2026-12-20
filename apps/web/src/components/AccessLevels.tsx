@@ -1,5 +1,5 @@
-import type { AccessTool, Agent } from "@dougbot/client";
-import { keys, useAgents, useCatalog, useConnections, useCustomServers } from "@dougbot/client";
+import type { AccessTool, Agent } from "@contobot/client";
+import { keys, useAgents, useCatalog, useConnections, useCustomServers } from "@contobot/client";
 import {
   type AccessResource,
   asksAt,
@@ -11,14 +11,14 @@ import {
   resourcesOf,
   saveLevels,
   toolsAt,
-} from "@dougbot/client/lib/access-levels";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { type ConnectedItem, connectedItems, itemName } from "@dougbot/client/lib/connected";
-import type { agentGrammar } from "@dougbot/client/lib/grammar";
-import { addsConnectors, can, makesAgents } from "@dougbot/client/lib/permissions";
-import { builtinToolText } from "@dougbot/client/lib/scopes";
-import { labelIsName } from "@dougbot/client/lib/tool-labels";
-import { partsOf, toolName } from "@dougbot/client/lib/tool-review";
+} from "@contobot/client/lib/access-levels";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { type ConnectedItem, connectedItems, itemName } from "@contobot/client/lib/connected";
+import type { agentGrammar } from "@contobot/client/lib/grammar";
+import { addsConnectors, can, makesAgents } from "@contobot/client/lib/permissions";
+import { builtinToolText } from "@contobot/client/lib/scopes";
+import { labelIsName } from "@contobot/client/lib/tool-labels";
+import { partsOf, toolName } from "@contobot/client/lib/tool-review";
 import {
   type AgentAppearance,
   Button,
@@ -32,7 +32,7 @@ import {
   type IconName,
   InfoHint,
   Segmented,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

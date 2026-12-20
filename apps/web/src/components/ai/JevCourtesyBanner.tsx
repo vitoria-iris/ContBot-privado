@@ -1,6 +1,6 @@
-import { useJevKey } from "@dougbot/client";
-import { courtesyReminder, reminderDay } from "@dougbot/client/lib/jev-courtesy";
-import { Button, Icon } from "@dougbot/ui";
+import { useJevKey } from "@contobot/client";
+import { courtesyReminder, reminderDay } from "@contobot/client/lib/jev-courtesy";
+import { Button, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

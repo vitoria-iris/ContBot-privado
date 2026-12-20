@@ -1,8 +1,8 @@
-import type { Issue } from "@dougbot/client";
-import { runsAtWork, useTaskConversation, useTaskUnread } from "@dougbot/client";
-import { conversationLine } from "@dougbot/client/lib/issues";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { Button, CountBadge, CountChip, Icon } from "@dougbot/ui";
+import type { Issue } from "@contobot/client";
+import { runsAtWork, useTaskConversation, useTaskUnread } from "@contobot/client";
+import { conversationLine } from "@contobot/client/lib/issues";
+import { badgeCount } from "@contobot/client/lib/unread";
+import { Button, CountBadge, CountChip, Icon } from "@contobot/ui";
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { ChannelSkeleton } from "@/chat/ChannelSkeleton";

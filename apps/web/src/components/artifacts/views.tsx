@@ -1,6 +1,6 @@
-import type { ArtifactContent, ArtifactDiffFile } from "@dougbot/client";
-import { parsePatch, patchCounts, sideBySide, sortRows } from "@dougbot/client/lib/artifacts";
-import { Button, Icon, Input, Segmented } from "@dougbot/ui";
+import type { ArtifactContent, ArtifactDiffFile } from "@contobot/client";
+import { parsePatch, patchCounts, sideBySide, sortRows } from "@contobot/client/lib/artifacts";
+import { Button, Icon, Input, Segmented } from "@contobot/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChoicesCard } from "@/components/blocks/ChoicesCard";

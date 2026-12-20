@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import * as ss from "@dougbot/live/spreadsheet";
+import { schema } from "@contobot/db";
+import * as ss from "@contobot/live/spreadsheet";
 import * as Y from "yjs";
 import {
   createLiveFileToolSource,

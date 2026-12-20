@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { proposeChange } from "@dougbot/engine";
+import { and, eq, schema } from "@contobot/db";
+import { proposeChange } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

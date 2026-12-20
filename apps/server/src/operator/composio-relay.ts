@@ -3,7 +3,7 @@ import {
   analyticsRange,
   listRelayInstallations,
   setRelayInstallationBlocked,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";

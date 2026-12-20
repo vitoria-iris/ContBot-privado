@@ -1,8 +1,8 @@
-import { type AccountMachine, useAccountMachines } from "@dougbot/client";
-import { otherComputers } from "@dougbot/client/lib/devices";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { ComputerPortrait, GroupHeading, Icon } from "@dougbot/ui";
+import { type AccountMachine, useAccountMachines } from "@contobot/client";
+import { otherComputers } from "@contobot/client/lib/devices";
+import { computerKind } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { ComputerPortrait, GroupHeading, Icon } from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

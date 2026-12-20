@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, schema } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, schema } from "@contobot/db";
 import { type Agent, getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

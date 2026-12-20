@@ -1,6 +1,6 @@
-import { useLiveVoice, useRoster } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import { useLiveVoice, useRoster } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import type { ModelRequest, SystemBlock, ToolSpec } from "@dougbot/providers";
+import { asc, eq, schema } from "@contobot/db";
+import type { ModelRequest, SystemBlock, ToolSpec } from "@contobot/providers";
 import { drainOutbox, postPersonMessage } from "../src";
 import { prefixCheck, prefixHashes } from "../src/prompt-prefix";
 import { type Fixture, setup } from "./fixtures";

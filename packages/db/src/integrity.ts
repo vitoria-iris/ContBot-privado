@@ -30,10 +30,12 @@ export class DatabaseIntegrityError extends Error {
 export async function checkDatabaseIntegrity(db: Database, allowFresh = false): Promise<"fresh" | "ok"> {
   try {
     if (allowFresh) {
-      const [catalog] = rowsOf<{ fresh: boolean }>(await db.execute(sql`
+      const [catalog] = rowsOf<{ fresh: boolean }>(
+        await db.execute(sql`
         select to_regclass('drizzle.__drizzle_migrations') is null
           and not exists (select from pg_catalog.pg_tables where schemaname = 'public') as fresh
-      `));
+      `),
+      );
       if (catalog?.fresh) return "fresh";
     }
     await db.execute(sql.raw(INTEGRITY_SQL));

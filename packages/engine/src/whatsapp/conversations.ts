@@ -12,8 +12,8 @@ import {
   whatsappFileMessage,
   whatsappMediaOf,
   whatsappWaveOf,
-} from "@dougbot/adapters";
-import { and, asc, desc, eq, inArray, lt, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, asc, desc, eq, inArray, lt, or, schema, sql } from "@contobot/db";
 import type { ArtifactDeps } from "../artifacts";
 import { sniffImage } from "../avatars";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";

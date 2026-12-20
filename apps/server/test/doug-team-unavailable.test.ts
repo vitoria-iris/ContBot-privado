@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WalletRelayUnreachableError } from "@dougbot/adapters";
+import { WalletRelayUnreachableError } from "@contobot/adapters";
 import {
   type DougTeamTexts,
   dougTeamTexts,
@@ -10,7 +10,7 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import { createLogger } from "../src/logger";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";

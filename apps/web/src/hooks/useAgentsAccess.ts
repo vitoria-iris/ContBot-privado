@@ -1,5 +1,5 @@
-import type { Agent, AgentAccess } from "@dougbot/client";
-import { keys } from "@dougbot/client";
+import type { Agent, AgentAccess } from "@contobot/client";
+import { keys } from "@contobot/client";
 import { useQueries } from "@tanstack/react-query";
 import { useApi } from "@/api/context";
 import { useOrg } from "@/components/org-context";

@@ -1,6 +1,6 @@
-import { useSetSidebarView, useSidebarView } from "@dougbot/client";
-import { moveRailPage, RAIL_FIXED, railSplit, withRailPage } from "@dougbot/client/lib/rail-pages";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName, Segmented } from "@dougbot/ui";
+import { useSetSidebarView, useSidebarView } from "@contobot/client";
+import { moveRailPage, RAIL_FIXED, railSplit, withRailPage } from "@contobot/client/lib/rail-pages";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName, Segmented } from "@contobot/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

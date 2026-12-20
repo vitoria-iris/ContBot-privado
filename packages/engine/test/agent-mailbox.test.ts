@@ -5,8 +5,8 @@ import {
   createFakeEmailSender,
   createMemoryBlobStore,
   signAgentMail,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   agentMailAgentPart,
   agentMailboxView,

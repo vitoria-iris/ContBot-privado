@@ -11,9 +11,10 @@ COPY . .
 # The commit's export for the source offer is read by its own stage below and never ships as it is.
 RUN rm -rf .source-offer \
  && bun install --frozen-lockfile \
- && bun run --filter '@dougbot/web' build \
+ && bun run --filter '@contobot/web' build \
  && bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs \
- && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs \
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/contobot-runner.mjs
 # The runner under both its names (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
 # DougBot: the setup the installer runs, served at /install/setup.js so it matches this image
 # (docs/adr/doug-0044-dougbot-official-repo.md).
@@ -61,8 +62,9 @@ FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS source-offer
 WORKDIR /offer
 COPY scripts/source-offer.ts scripts/leak-names.ts tool/
 COPY .source-offer/ in/
+ARG CONTOBOT_COMMIT=""
 ARG DOUG_COMMIT=""
-RUN bun tool/source-offer.ts --in in --out out --commit "$DOUG_COMMIT"
+RUN bun tool/source-offer.ts --in in --out out --commit "${CONTOBOT_COMMIT:-$DOUG_COMMIT}"
 
 FROM oven/bun:1.4.4
 # DougBot: the published image belongs to the official repository, so whoever can read the repository can pull it
@@ -106,14 +108,18 @@ COPY --from=source-offer /offer/out /app/source-offer
 # compares it with the newest published image (docs/adr/doug-0063-update-from-the-app.md). Last, so it never costs the
 # layers above their cache. DOUG_BUILT_AT (`$(git log -1 --format=%cI)`) is that commit's date: DougBot's own site names it
 # as the newest server's (docs/adr/doug-0071-outdated-server-notice.md).
+ARG CONTOBOT_COMMIT=""
+ARG CONTOBOT_BUILT_AT=""
 ARG DOUG_COMMIT=""
 ARG DOUG_BUILT_AT=""
 ENV NODE_ENV=production \
     WEB_DIR=/app/apps/web/dist \
     SOURCE_ARCHIVE_DIR=/app/source-offer \
     PORT=3000 \
-    DOUG_COMMIT=$DOUG_COMMIT \
-    DOUG_BUILT_AT=$DOUG_BUILT_AT
+    CONTOBOT_COMMIT=${CONTOBOT_COMMIT:-$DOUG_COMMIT} \
+    CONTOBOT_BUILT_AT=${CONTOBOT_BUILT_AT:-$DOUG_BUILT_AT} \
+    DOUG_COMMIT=${CONTOBOT_COMMIT:-$DOUG_COMMIT} \
+    DOUG_BUILT_AT=${CONTOBOT_BUILT_AT:-$DOUG_BUILT_AT}
 USER bun
 EXPOSE 3000
 # Often while it starts, so a deploy knows within seconds (--start-interval, which takes Docker 25 to build; an older one runs the image without it); once a

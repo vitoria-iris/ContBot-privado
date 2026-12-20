@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { countQueries, eq, schema } from "@dougbot/db";
+import { countQueries, eq, schema } from "@contobot/db";
 import {
   addRunStep,
   buildTeamWeek,

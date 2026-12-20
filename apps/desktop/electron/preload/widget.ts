@@ -28,14 +28,14 @@ const onState = (listener: unknown): (() => void) => {
   };
 };
 
-contextBridge.exposeInMainWorld("__dougbotWidget", Object.freeze({ invoke, onState }));
+contextBridge.exposeInMainWorld("__contobotWidget", Object.freeze({ invoke, onState }));
 try {
   contextBridge.executeInMainWorld({
     func: (name: string) => {
       const value = (window as unknown as Record<string, unknown>)[name];
       if (value && typeof value === "object") Object.freeze(value);
     },
-    args: ["__dougbotWidget"],
+    args: ["__contobotWidget"],
   });
 } catch {
   // Already read-only across contextIsolation.

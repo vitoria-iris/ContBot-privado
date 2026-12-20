@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { parseMessageLink } from "@dougbot/tokens/message-links";
+import { parseMessageLink } from "@contobot/tokens/message-links";
 import {
   type Arb,
   array,

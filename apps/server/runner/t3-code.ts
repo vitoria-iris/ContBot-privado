@@ -25,10 +25,10 @@ import {
   type T3CodeStopReply,
   type T3CodeSyncedProvider,
   type T3CodeToolName,
-} from "@dougbot/adapters/machine-protocol";
-import { redactCommon } from "@dougbot/adapters/redact";
-import { redactSecrets } from "@dougbot/adapters/secret-box";
-import { planOf } from "@dougbot/providers/plans";
+} from "@contobot/adapters/machine-protocol";
+import { redactCommon } from "@contobot/adapters/redact";
+import { redactSecrets } from "@contobot/adapters/secret-box";
+import { planOf } from "@contobot/providers/plans";
 import {
   type AccountFolders,
   type AccountGrant,

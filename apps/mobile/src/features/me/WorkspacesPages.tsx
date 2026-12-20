@@ -1,8 +1,8 @@
-import { type Me, type OrgSummary, useApi, useMe } from "@dougbot/client";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@dougbot/client/lib/server";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { type Me, type OrgSummary, useApi, useMe } from "@contobot/client";
+import { workspaceNotes } from "@contobot/client/lib/deletion";
+import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@contobot/client/lib/server";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

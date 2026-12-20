@@ -1,8 +1,8 @@
-import type { ApprovalCoverInput } from "@dougbot/client";
-import { useApprovalCovers, useDeclineApprovalCover, useSetApprovalCover } from "@dougbot/client";
-import { coveringLine } from "@dougbot/client/lib/approval-words";
-import { endOfDay, formatShortDate, toYmd } from "@dougbot/client/lib/format";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import type { ApprovalCoverInput } from "@contobot/client";
+import { useApprovalCovers, useDeclineApprovalCover, useSetApprovalCover } from "@contobot/client";
+import { coveringLine } from "@contobot/client/lib/approval-words";
+import { endOfDay, formatShortDate, toYmd } from "@contobot/client/lib/format";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

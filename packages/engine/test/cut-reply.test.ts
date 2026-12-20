@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, asc, eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText, textOf } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { and, asc, eq, schema } from "@contobot/db";
+import { type ModelRequest, systemText, textOf } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
 import { drainOutbox, grantScopes, postPersonMessage } from "../src";
 import {
   CONTINUE_NOTE,

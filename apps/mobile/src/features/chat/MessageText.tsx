@@ -1,5 +1,5 @@
-import { parseChart } from "@dougbot/client/lib/chart";
-import { radius } from "@dougbot/tokens";
+import { parseChart } from "@contobot/client/lib/chart";
+import { radius } from "@contobot/tokens";
 import { createContext, memo, useContext, useMemo, useState } from "react";
 import { type AccessibilityActionEvent, type AccessibilityActionInfo, Pressable, StyleSheet, View } from "react-native";
 import { Icon, Text } from "@/ui";

@@ -1,6 +1,6 @@
-import type { MarketplaceBotView, MarketplaceSkillView } from "@dougbot/client";
-import { useDeleteMarketplaceListing, useSendMarketplaceToFeed } from "@dougbot/client";
-import { Button, Chip, Dialog, DialogFooter } from "@dougbot/ui";
+import type { MarketplaceBotView, MarketplaceSkillView } from "@contobot/client";
+import { useDeleteMarketplaceListing, useSendMarketplaceToFeed } from "@contobot/client";
+import { Button, Chip, Dialog, DialogFooter } from "@contobot/ui";
 import { useState } from "react";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

@@ -4,7 +4,7 @@ import {
   type PubSub,
   SCREEN_KINDS,
   type ScreenKind,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -19,7 +19,7 @@ import {
   lte,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { getAgentCached, workspaceHomeId } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

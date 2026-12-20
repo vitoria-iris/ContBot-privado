@@ -1,11 +1,11 @@
-import type { PubSub } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import type {
   HomeWidgetManifest,
   HomeWidgetPlatform,
   HomeWidgetSchedule,
   HomeWidgetSpec,
-} from "@dougbot/ui/home-widgets";
+} from "@contobot/ui/home-widgets";
 
 export type { HomeWidgetManifest, HomeWidgetSchedule, HomeWidgetSpec };
 

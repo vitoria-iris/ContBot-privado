@@ -1,4 +1,4 @@
-import type { Agent, Memory } from "@dougbot/client";
+import type { Agent, Memory } from "@contobot/client";
 import { displayCase } from "../shared/logic";
 
 export { displayCase };

@@ -1,4 +1,4 @@
-import { isPaidReturn } from "@dougbot/client/lib/billing";
+import { isPaidReturn } from "@contobot/client/lib/billing";
 import { createFileRoute } from "@tanstack/react-router";
 import { agentPanelSearch, threadSearch } from "@/lib/open-param";
 import { DmPage } from "@/pages/DmPage";

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type WikiGraph } from "@dougbot/client";
+import { ApiError, type WikiGraph } from "@contobot/client";
 import {
   outlineOf,
   prefixLines,
@@ -14,9 +14,9 @@ import {
   wikiSlug,
   wikiTree,
   wrapSelection,
-} from "@dougbot/client/lib/wiki";
-import { readZip } from "@dougbot/client/lib/zip";
-import { HOVER_CLOSE_MS, trackInput } from "@dougbot/ui";
+} from "@contobot/client/lib/wiki";
+import { readZip } from "@contobot/client/lib/zip";
+import { HOVER_CLOSE_MS, trackInput } from "@contobot/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import { graphWidth, layoutGraph, neighborsOf } from "@/components/WikiGraph";

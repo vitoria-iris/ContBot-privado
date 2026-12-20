@@ -1,4 +1,4 @@
-import type { SignInProvider } from "@dougbot/client";
+import type { SignInProvider } from "@contobot/client";
 
 const ORDER: SignInProvider[] = ["apple", "google", "github"];
 

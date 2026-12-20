@@ -1,6 +1,6 @@
-import { LOCAL } from "@dougbot/live";
-import type { PeerUser } from "@dougbot/live/awareness";
-import { cx } from "@dougbot/ui";
+import { LOCAL } from "@contobot/live";
+import type { PeerUser } from "@contobot/live/awareness";
+import { cx } from "@contobot/ui";
 import type { Node as PMNode } from "prosemirror-model";
 import { type Command, EditorState, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";

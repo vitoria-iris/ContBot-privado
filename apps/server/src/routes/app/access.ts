@@ -9,7 +9,7 @@ import {
   setAgentAccess,
   setAgentMergeRepositories,
   setAgentRepositories,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { OthersQuery } from "./connectors-custom";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { countQueries, eq, inArray, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { countQueries, eq, inArray, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { systemText } from "@contobot/providers";
 import {
   addChannelMember,
   agentScopeNames,

@@ -4,15 +4,15 @@ import {
   type GovernanceStats,
   useSetAgentPause,
   useSetWorkspacePause,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
 import {
   activeGuardrailPoliciesCount,
   isWorkspacePaused,
   neverAskAgentsCount,
   overrideAgentsCount,
-} from "@dougbot/client/lib/governance";
+} from "@contobot/client/lib/governance";
 import {
   Alert,
   Button,
@@ -30,7 +30,7 @@ import {
   SettingNote,
   SettingRow,
   Switch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

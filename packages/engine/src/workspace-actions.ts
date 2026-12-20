@@ -1,6 +1,6 @@
-import { holdEvents, type PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, schema, sql } from "@dougbot/db";
-import { isKnownProvider, PROVIDERS } from "@dougbot/providers";
+import { holdEvents, type PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, schema, sql } from "@contobot/db";
+import { isKnownProvider, PROVIDERS } from "@contobot/providers";
 import {
   type ActionRecord,
   type AgentActionTarget,

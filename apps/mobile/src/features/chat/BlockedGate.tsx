@@ -1,5 +1,5 @@
-import { type Message, useBlockedPeople } from "@dougbot/client";
-import { fromBlocked } from "@dougbot/client/lib/safety";
+import { type Message, useBlockedPeople } from "@contobot/client";
+import { fromBlocked } from "@contobot/client/lib/safety";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

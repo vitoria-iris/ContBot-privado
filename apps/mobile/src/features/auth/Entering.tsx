@@ -1,4 +1,4 @@
-import { type Agent, keys } from "@dougbot/client";
+import { type Agent, keys } from "@contobot/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

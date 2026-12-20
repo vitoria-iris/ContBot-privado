@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+import { and, type Database, eq, inArray, schema } from "@contobot/db";
 import { catalogForLocale } from "./catalog";
 import { feedIdFromKey, feedItemKey } from "./feed-keys";
 import { followedListing } from "./listing-reach";

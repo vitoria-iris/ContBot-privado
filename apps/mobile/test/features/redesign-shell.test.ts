@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@contobot/client";
 import { TOOLS } from "../../src/features/chats/all-tools";
 import { teamLast } from "../../src/features/chats/logic";
 import {
@@ -58,7 +58,7 @@ describe("the places (rule 3)", () => {
 
   test("Portal without the approval portal: 'Em breve' in one glass card, no data, nothing to press", async () => {
     const screen = src("features/portal/PortalScreen.tsx");
-    // The one shared check (`portalHere` in @dougbot/client, the web's too) decides, and a server that answers
+    // The one shared check (`portalHere` in @contobot/client, the web's too) decides, and a server that answers
     // `portal.off` says the same; then nothing of the portal is asked or drawn.
     expect(src("features/portal/hooks.ts")).toContain("return portalHere(org, useAuthConfig().data?.approvalPortal);");
     expect(screen).toContain("const off = (known && !on) || isPortalOff(overview.error);");
@@ -125,7 +125,7 @@ describe("the home's widgets (rule 11)", () => {
     expect(homeWidgetsOf([], ["review"])).toEqual([]);
   });
 
-  test("the web's defaults and choices (`@dougbot/client/lib/home-widgets`): without the portal, its own defaults", () => {
+  test("the web's defaults and choices (`@contobot/client/lib/home-widgets`): without the portal, its own defaults", () => {
     expect(homeWidgetsOf(undefined, null, false)).toEqual([...DEFAULT_HOME_WIDGETS_NO_PORTAL]);
     expect(homeWidgetsOf(["changes", "tasks"], null, false)).toEqual(["tasks"]);
     expect(src("features/home/useHomeWidgets.ts")).toContain("homeWidgetsOf(server, local, usePortalOn())");

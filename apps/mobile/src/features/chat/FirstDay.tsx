@@ -1,7 +1,7 @@
-import { type Agent, useMe } from "@dougbot/client";
-import { firstName } from "@dougbot/client/lib/format";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { type Agent, useMe } from "@contobot/client";
+import { firstName } from "@contobot/client/lib/format";
+import { playSound } from "@contobot/client/lib/sounds";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

@@ -1,6 +1,6 @@
-import { useNotificationCount } from "@dougbot/client";
-import { workspaceLabel, workspaceNotes } from "@dougbot/client/lib/deletion";
-import { MenuAt, MenuHeading, MenuItem, MenuReactions, MenuSeparator } from "@dougbot/ui";
+import { useNotificationCount } from "@contobot/client";
+import { workspaceLabel, workspaceNotes } from "@contobot/client/lib/deletion";
+import { MenuAt, MenuHeading, MenuItem, MenuReactions, MenuSeparator } from "@contobot/ui";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

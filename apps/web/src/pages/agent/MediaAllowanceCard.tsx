@@ -1,6 +1,6 @@
-import { useUpdateAgent } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { Card, Select, SettingRow } from "@dougbot/ui";
+import { useUpdateAgent } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { Card, Select, SettingRow } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useMediaOn } from "@/components/SidebarSetup";

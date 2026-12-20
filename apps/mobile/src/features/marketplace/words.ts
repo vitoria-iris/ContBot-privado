@@ -1,8 +1,8 @@
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { type MarketplaceWords, marketplaceWords } from "@dougbot/client/lib/marketplace-words";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { type MarketplaceWords, marketplaceWords } from "@contobot/client/lib/marketplace-words";
 import { useTranslation } from "react-i18next";
 
-/** The Marketplace's words, the web's own (`@dougbot/client/lib/marketplace-words`), in the person's language. */
+/** The Marketplace's words, the web's own (`@contobot/client/lib/marketplace-words`), in the person's language. */
 export function useMarketplaceWords(): MarketplaceWords {
   const { i18n } = useTranslation();
   return marketplaceWords(i18n.language);

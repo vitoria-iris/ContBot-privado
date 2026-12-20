@@ -1,5 +1,5 @@
-import { isLoopback } from "@dougbot/client/lib/server";
-import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@dougbot/client/lib/work-area";
+import { isLoopback } from "@contobot/client/lib/server";
+import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@contobot/client/lib/work-area";
 import {
   acceptInvitation,
   accountDeletionPlan,
@@ -84,7 +84,7 @@ import {
   workspaceContents,
   workspaceDeletions,
   workspaceMode,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   authUiConfig,

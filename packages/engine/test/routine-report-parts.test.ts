@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { EXTRA_COLUMNS, eq, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { EXTRA_COLUMNS, eq, schema, sql } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import { drainOutbox, openDm, runRoutineNow } from "../src";
 import { routineReportParts } from "../src/hand-off";
 import { routineNameOf } from "../src/routines";

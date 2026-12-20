@@ -1,5 +1,5 @@
-import { type LiveRoom, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
+import { type LiveRoom, useLivePeers } from "@contobot/client/live";
+import { LOCAL } from "@contobot/live";
 import {
   arrowHeadPoints,
   moveShapes,
@@ -9,7 +9,7 @@ import {
   type ShapeView,
   shapeBounds,
   union,
-} from "@dougbot/live/canvas";
+} from "@contobot/live/canvas";
 import { Canvas, DashPathEffect, Fill, Group, Path, RoundedRect, Shader, Skia } from "@shopify/react-native-skia";
 import {
   type Ref,

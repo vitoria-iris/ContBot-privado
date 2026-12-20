@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { en, ptBR } from "@dougbot/i18n";
+import { en, ptBR } from "@contobot/i18n";
 import { houseAskAgainMs, houseAwayKey, houseAwayOf, houseNoticeShows, mayAskHouseAgain } from "../src/lib/house-texts";
 
 /** The rules the web and the phone share for a server without the house's texts (doug-0136). */

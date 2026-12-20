@@ -9,9 +9,9 @@ import {
   glideStart,
   nextPointer,
   pointerInView,
-} from "@dougbot/client";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { gradientOf } from "@dougbot/ui/agent/engine";
+} from "@contobot/client";
+import { useSeat } from "@contobot/client/lib/seat-context";
+import { gradientOf } from "@contobot/ui/agent/engine";
 import { memo, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {

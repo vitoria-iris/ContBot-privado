@@ -1,17 +1,17 @@
-import type { AppAccess, AppConsent } from "@dougbot/client";
-import { useAppConsent, useDecideAppConsent } from "@dougbot/client";
+import type { AppAccess, AppConsent } from "@contobot/client";
+import { useAppConsent, useDecideAppConsent } from "@contobot/client";
 import {
   appName,
   type ConsentError,
   consentErrorOf,
   defaultWorkspace,
   requestedAccess,
-} from "@dougbot/client/lib/apps";
-import { workspaceLabel, workspaceNotes } from "@dougbot/client/lib/deletion";
-import { signInPath } from "@dougbot/client/lib/guards";
-import { visibleText } from "@dougbot/client/lib/text";
-import { isAppLocale } from "@dougbot/i18n/locale";
-import { Alert, Button, Card, EmptyState, Field, Icon, Locked, OptionList, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/apps";
+import { workspaceLabel, workspaceNotes } from "@contobot/client/lib/deletion";
+import { signInPath } from "@contobot/client/lib/guards";
+import { visibleText } from "@contobot/client/lib/text";
+import { isAppLocale } from "@contobot/i18n/locale";
+import { Alert, Button, Card, EmptyState, Field, Icon, Locked, OptionList, Select } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

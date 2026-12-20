@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { laidOut, systemText } from "@dougbot/providers";
+import { schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { laidOut, systemText } from "@contobot/providers";
 import {
   createJobHandlers,
   DEFAULT_KNOWLEDGE,

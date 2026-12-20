@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   ASKS_NOTHING,
   answerQuestion,

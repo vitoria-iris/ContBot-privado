@@ -1,8 +1,8 @@
 /**
  * BotVivoMobile: avatar kit 0.3 alive on the phone with Skia + Reanimated (docs/adr/doug-0083-bot-alive.md).
  *
- * Uses the exact same kit data (`kitFaceSpec` from `@dougbot/ui/brand/bot-kit` → `dougbot-avatares.js`), the exact
- * same motion equations (`botPoseAt` / `botEyeGeometry` from `@dougbot/ui/motion/bot-motion`), and the shared mobile
+ * Uses the exact same kit data (`kitFaceSpec` from `@contobot/ui/brand/bot-kit` → `dougbot-avatares.js`), the exact
+ * same motion equations (`botPoseAt` / `botEyeGeometry` from `@contobot/ui/motion/bot-motion`), and the shared mobile
  * budget (`bot-budget.ts`).
  *
  * Performance architecture:
@@ -28,7 +28,7 @@ import {
   PERTO_PX,
   rgbaHex,
   TINTA,
-} from "@dougbot/ui/brand/bot-kit";
+} from "@contobot/ui/brand/bot-kit";
 import {
   type BotEyeRect,
   botEyeGeometry,
@@ -37,7 +37,7 @@ import {
   estadoCodeOf,
   finiteOr,
   olhoCodeOf,
-} from "@dougbot/ui/motion/bot-motion";
+} from "@contobot/ui/motion/bot-motion";
 import {
   Canvas,
   Circle,

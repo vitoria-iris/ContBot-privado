@@ -4,11 +4,11 @@ import {
   PICTURE_IDLE_MS,
   useBrowserHandoffActions,
   useDesktopPicture,
-} from "@dougbot/client";
-import { entryLine, entryState, pictureWhen } from "@dougbot/client/lib/agent-computer";
-import { computerName } from "@dougbot/client/lib/computer";
-import type { Seat } from "@dougbot/client/lib/seat";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { entryLine, entryState, pictureWhen } from "@contobot/client/lib/agent-computer";
+import { computerName } from "@contobot/client/lib/computer";
+import type { Seat } from "@contobot/client/lib/seat";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { Image } from "expo-image";
 import { useIsFocused } from "expo-router";
 import { useTranslation } from "react-i18next";

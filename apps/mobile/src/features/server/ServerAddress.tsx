@@ -1,4 +1,4 @@
-import { checkServer, normalizeServer, serverHost } from "@dougbot/client/lib/server";
+import { checkServer, normalizeServer, serverHost } from "@contobot/client/lib/server";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { API_URL } from "@/config";

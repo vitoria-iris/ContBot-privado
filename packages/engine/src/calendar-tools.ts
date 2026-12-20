@@ -1,4 +1,4 @@
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   agentEvents,
   type CalendarDeps,

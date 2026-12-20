@@ -1,5 +1,5 @@
-import type { MailAdapters } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { MailAdapters } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import { type MailAccountRow, mailProviders, orgMailAccounts, usableAccount } from "../mail/accounts";
 import type { ToolDefinition } from "../tools/types";
 import { CONNECTOR_CATALOG, type ConnectorCategory } from "./catalog";

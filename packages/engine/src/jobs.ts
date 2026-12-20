@@ -8,8 +8,8 @@ import type {
   SearchIndexResolver,
   SearchKind,
   WebPushSender,
-} from "@dougbot/adapters";
-import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@contobot/db";
 import { ACCOUNT_CONTACT_JOB, saveAccountContact } from "./account-contacts";
 import { AGENT_MEDIA_JOB, enqueueAgentMedia, maybeSendAgentMedia } from "./agent-media";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";

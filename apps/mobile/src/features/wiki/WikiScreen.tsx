@@ -9,11 +9,11 @@ import {
   type WikiBacklink,
   type WikiPageSummary,
   type WikiVersion,
-} from "@dougbot/client";
-import { capitalize, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { titleOfSlug, toggleTask, wikiImportOf } from "@dougbot/client/lib/wiki";
-import { type DiffLine, diffLines } from "@dougbot/ui/diff";
+} from "@contobot/client";
+import { capitalize, relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { titleOfSlug, toggleTask, wikiImportOf } from "@contobot/client/lib/wiki";
+import { type DiffLine, diffLines } from "@contobot/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";

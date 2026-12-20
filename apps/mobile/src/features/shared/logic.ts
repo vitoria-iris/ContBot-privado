@@ -4,10 +4,10 @@
  * the keys into words).
  */
 
-import { isFeminineName } from "@dougbot/client/lib/grammar";
-import { plainLine } from "@dougbot/client/lib/markdown";
-import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@dougbot/tokens/look";
-import { type AgentColorName, isHexColor } from "@dougbot/ui/agent/engine";
+import { isFeminineName } from "@contobot/client/lib/grammar";
+import { plainLine } from "@contobot/client/lib/markdown";
+import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@contobot/tokens/look";
+import { type AgentColorName, isHexColor } from "@contobot/ui/agent/engine";
 
 /** The preset colors; a custom "#rrggbb" ("Personalizar") is a color too. */
 export const AGENT_COLORS = ["sky", "indigo", "violet", "rose", "amber", "green", "teal", "graphite"] as const;
@@ -35,7 +35,7 @@ export const ALL_ACCESSORIES: readonly AgentAccessory[] = [...AGENT_ACCESSORIES,
 /** The DougBot's forms (the web's `AGENT_SHAPES`): a look with one draws as picked. */
 export const AGENT_SHAPES = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"] as const;
 export type AgentShape = (typeof AGENT_SHAPES)[number];
-/** The kit's free figures and the body's materials: one list for every app (`@dougbot/tokens/look`). */
+/** The kit's free figures and the body's materials: one list for every app (`@contobot/tokens/look`). */
 export { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial };
 
 export interface AgentLook {
@@ -160,7 +160,7 @@ export function greetingKey(now = new Date()): "morning" | "afternoon" | "evenin
   return "evening";
 }
 
-export { firstName } from "@dougbot/client/lib/format";
+export { firstName } from "@contobot/client/lib/format";
 
 /** Ids that are safe to put in a route. */
 export const isSafeId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id);

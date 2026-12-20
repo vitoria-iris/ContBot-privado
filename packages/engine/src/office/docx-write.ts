@@ -1,4 +1,4 @@
-import type { DocBlock, DocCell, DocParagraph, DocRun } from "@dougbot/live";
+import type { DocBlock, DocCell, DocParagraph, DocRun } from "@contobot/live";
 import { DOCX_STYLES, docxCore } from "../docx";
 import { imageSize } from "../image-size";
 import { zip } from "../zip";

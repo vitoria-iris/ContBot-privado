@@ -1,5 +1,5 @@
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGradient, Icon } from "@dougbot/ui";
+import { formatTime } from "@contobot/client/lib/format";
+import { agentGradient, Icon } from "@contobot/ui";
 import {
   type CSSProperties,
   createContext,

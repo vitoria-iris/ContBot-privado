@@ -1,4 +1,4 @@
-import { bodyTones } from "@dougbot/ui/agent/engine";
+import { bodyTones } from "@contobot/ui/agent/engine";
 import { useId } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";

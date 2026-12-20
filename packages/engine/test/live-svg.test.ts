@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fakeImagePng } from "@dougbot/providers/testing";
+import { fakeImagePng } from "@contobot/providers/testing";
 import { looksLikeSvg, rasterPicture, SVG_LIMITS, SVG_TYPE, sanitizeSvg, setSvgRasterizer } from "../src";
 
 /**

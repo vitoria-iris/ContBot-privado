@@ -11,8 +11,8 @@ import {
   isAgentMailRelayBlocked,
   type KeyWrapper,
   MailError,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "../crypto";
 import { ConflictError, ForbiddenError, ValidationError } from "../errors";
 import { AGENT_MAIL_VIA, createAgentMailConnector, storeAgentMailMessage } from "./agent-mailbox";

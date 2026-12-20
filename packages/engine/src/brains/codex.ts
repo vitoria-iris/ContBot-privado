@@ -21,9 +21,9 @@ import {
   type PubSub,
   parseBrainEvent,
   STEER_PROTOCOL,
-} from "@dougbot/adapters";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { opencodeKeyReaches } from "@dougbot/providers/plans";
+} from "@contobot/adapters";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { opencodeKeyReaches } from "@contobot/providers/plans";
 import type { CodeSetup } from "../git/machine";
 import { type MachineCaller, MachineRequestError } from "../machine-hub";
 import { MachineDroppedError, MachineOfflineError, MachinePausedError, pausedMessage } from "../machines";

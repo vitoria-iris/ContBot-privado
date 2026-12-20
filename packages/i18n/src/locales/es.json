@@ -22532,7 +22532,7 @@
   },
   "gallery": {
     "title": "Galería de componentes",
-    "subtitle": "Solo en desarrollo: los componentes de @dougbot/ui."
+    "subtitle": "Solo en desarrollo: los componentes de @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

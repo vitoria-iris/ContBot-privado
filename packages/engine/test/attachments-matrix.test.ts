@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { SpeechEngine } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { SpeechEngine } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   createAnthropicProvider,
   createCustomProvider,
@@ -11,7 +11,7 @@ import {
   type ModelMessage,
   type ModelProvider,
   type ToolImage,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import {
   type ArtifactActor,
   createFileArtifact,

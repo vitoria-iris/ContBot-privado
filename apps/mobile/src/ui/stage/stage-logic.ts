@@ -1,5 +1,5 @@
-import type { Expression } from "@dougbot/ui/agent/engine";
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
+import type { Expression } from "@contobot/ui/agent/engine";
+import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 import { LOGO } from "../../features/launch/logic";
 
 /**

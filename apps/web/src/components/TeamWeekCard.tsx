@@ -1,4 +1,4 @@
-import type { Message, Proposal } from "@dougbot/client";
+import type { Message, Proposal } from "@contobot/client";
 import {
   keys,
   useActOnTeamWeek,
@@ -11,12 +11,12 @@ import {
   useSetTeamWeekPrefs,
   useTeamWeekPrefs,
   useWaitingOnMe,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt, formatUsd, joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { type TeamWeekPeriod, teamWeekOn, teamWeekWhen } from "@dougbot/client/lib/right-hand-prefs";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt, formatUsd, joinNames } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { type TeamWeekPeriod, teamWeekOn, teamWeekWhen } from "@contobot/client/lib/right-hand-prefs";
 import {
   appliesInBulk,
   skipsAlone,
@@ -33,8 +33,8 @@ import {
   teamWeekTitleKey,
   waitingNowOf,
   withWaitingNow,
-} from "@dougbot/client/lib/team-week";
-import { Button, Icon, Popover } from "@dougbot/ui";
+} from "@contobot/client/lib/team-week";
+import { Button, Icon, Popover } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";

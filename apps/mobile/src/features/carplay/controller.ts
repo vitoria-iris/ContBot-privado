@@ -1,5 +1,5 @@
-import type { Approval } from "@dougbot/client";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import type { Approval } from "@contobot/client";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { CAR_FACES } from "./faces";
 import {
   CAR_APPROVAL_LINE,

@@ -13,7 +13,7 @@
  *   lenses (active conversation, Doug hero, header pill, rail buttons, settings selection), and solid scrollable panes
  *   (`.shell__pages`) so scrolling paints no extra `backdrop-filter`.
  */
-@import "@dougbot/ui/lab-tokens.css";
+@import "@contobot/ui/lab-tokens.css";
 
 /* What the full look blurs, named (a universal reset would be matched against every element on each recalc). */
 html[data-shape="lab"]

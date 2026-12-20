@@ -8,8 +8,8 @@ import type {
   VaultItem,
   VaultSourceInfo,
   VaultUse,
-} from "@dougbot/client";
-import { vaultNoAgents } from "@dougbot/client/lib/vault";
+} from "@contobot/client";
+import { vaultNoAgents } from "@contobot/client/lib/vault";
 import type { TFunction } from "i18next";
 import {
   accessProblem,

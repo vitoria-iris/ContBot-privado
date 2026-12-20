@@ -1,4 +1,4 @@
-import type { Agent, AgentStyle } from "@dougbot/client";
+import type { Agent, AgentStyle } from "@contobot/client";
 import {
   useAiStatus,
   useComputerSetup,
@@ -6,14 +6,14 @@ import {
   useRightHandWave,
   useSetAgentStyle,
   useTeamAnswered,
-} from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf, noAiCardShown } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { introCards, introLeadKey, isRightHand, offersTeamSetup, welcomeOpen } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { AgentSticker, Button, Message, MessageText, WAVE_SECONDS } from "@dougbot/ui";
+} from "@contobot/client";
+import { formatTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { aiStateOf, noAiCardShown } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { introCards, introLeadKey, isRightHand, offersTeamSetup, welcomeOpen } from "@contobot/client/lib/right-hand";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { AgentSticker, Button, Message, MessageText, WAVE_SECONDS } from "@contobot/ui";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { MESSAGE_STICKER } from "@/chat/ChatMedia";

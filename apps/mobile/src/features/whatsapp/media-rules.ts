@@ -1,6 +1,6 @@
-import { isLocalWhatsAppMessage, type WhatsAppMessage, type WhatsAppQuote } from "@dougbot/client";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
-import { whatsappSender } from "@dougbot/client/lib/whatsapp-runs";
+import { isLocalWhatsAppMessage, type WhatsAppMessage, type WhatsAppQuote } from "@contobot/client";
+import { mediaKindOf } from "@contobot/client/lib/whatsapp-media-kind";
+import { whatsappSender } from "@contobot/client/lib/whatsapp-runs";
 import type { WhatsAppWords } from "./words";
 
 /*

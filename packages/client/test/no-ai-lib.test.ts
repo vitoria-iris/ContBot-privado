@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { BRAND_NAME, resources } from "@dougbot/i18n";
-import { matchesWords } from "@dougbot/ui/search";
+import { BRAND_NAME, resources } from "@contobot/i18n";
+import { matchesWords } from "@contobot/ui/search";
 import i18next, { type TFunction } from "i18next";
 import type {
   Agent,

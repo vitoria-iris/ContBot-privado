@@ -1,5 +1,5 @@
-import type { ApprovalPortal, PortalCard } from "@dougbot/adapters";
-import { and, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard } from "@contobot/adapters";
+import { and, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@contobot/db";
 import { enqueue } from "./outbox";
 import { isPortalVideoName } from "./portal-send-verify";
 import type { VideoReviewDeps } from "./video-reviews";

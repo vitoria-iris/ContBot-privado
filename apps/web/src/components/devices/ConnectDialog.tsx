@@ -1,8 +1,8 @@
-import { type AccountMachine, type DeviceJoinRequest, keys, useMachines, useMe } from "@dougbot/client";
-import { joinFacts, linkPhase, newComputerOf } from "@dougbot/client/lib/devices";
-import { computerKind, isHandheld, platformOf } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { appPairsWith, pairLink, plainHttpServer } from "@dougbot/client/lib/server";
+import { type AccountMachine, type DeviceJoinRequest, keys, useMachines, useMe } from "@contobot/client";
+import { joinFacts, linkPhase, newComputerOf } from "@contobot/client/lib/devices";
+import { computerKind, isHandheld, platformOf } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { appPairsWith, pairLink, plainHttpServer } from "@contobot/client/lib/server";
 import {
   Button,
   ComputerPortrait,
@@ -16,7 +16,7 @@ import {
   ProviderLogo,
   Segmented,
   useNow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";

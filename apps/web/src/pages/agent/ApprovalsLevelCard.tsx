@@ -1,7 +1,7 @@
-import { useUpdateAgent } from "@dougbot/client";
-import { followsWorkspace, shownApprovalsLevel } from "@dougbot/client/lib/approvals-level";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { Card } from "@dougbot/ui";
+import { useUpdateAgent } from "@contobot/client";
+import { followsWorkspace, shownApprovalsLevel } from "@contobot/client/lib/approvals-level";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { Card } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalsLevelDialog } from "@/components/ApprovalsLevelDialog";

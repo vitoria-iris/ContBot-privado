@@ -1,6 +1,6 @@
-import { instanceQuery, type ServerUpdate, type ServerUpdateNotice } from "@dougbot/client";
-import { hiddenKey, latestLabel, versionLabel } from "@dougbot/client/lib/server-outdated";
-import { Button, codeAndBold, Dialog, DialogBody, DialogFooter, GroupHeading, Icon, Spinner } from "@dougbot/ui";
+import { instanceQuery, type ServerUpdate, type ServerUpdateNotice } from "@contobot/client";
+import { hiddenKey, latestLabel, versionLabel } from "@contobot/client/lib/server-outdated";
+import { Button, codeAndBold, Dialog, DialogBody, DialogFooter, GroupHeading, Icon, Spinner } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

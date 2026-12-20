@@ -1,6 +1,6 @@
-import type { Channel } from "@dougbot/client";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Avatar, Icon } from "@dougbot/ui";
+import type { Channel } from "@contobot/client";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { Avatar, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "./AgentAvatar";
 import { askSidebarRoom, onSidebarChange, sidebarHandToggles } from "./shell-events";

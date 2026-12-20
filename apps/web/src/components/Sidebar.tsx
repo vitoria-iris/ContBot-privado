@@ -7,7 +7,7 @@ import type {
   Member,
   SidebarSection as SectionKey,
   SidebarItem,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   agentStateIn,
   agentWorkingIn,
@@ -37,9 +37,9 @@ import {
   useSidebarItems,
   useSkills,
   useTasksUnread,
-} from "@dougbot/client";
-import { agentSections, groupOf } from "@dougbot/client/lib/agent-groups";
-import { conversationWork, WORK_TICK_MS, workLine } from "@dougbot/client/lib/agent-work";
+} from "@contobot/client";
+import { agentSections, groupOf } from "@contobot/client/lib/agent-groups";
+import { conversationWork, WORK_TICK_MS, workLine } from "@contobot/client/lib/agent-work";
 import {
   audienceChip,
   audienceNames,
@@ -49,28 +49,28 @@ import {
   listsAllAgents,
   managesAgent,
   opensDm,
-} from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime, upperFirst } from "@dougbot/client/lib/format";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { waitingAgents } from "@dougbot/client/lib/outages";
-import { can, makesAgents, managesChannel } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { clientRoomOf, groupsAreClients } from "@dougbot/client/lib/portal";
-import { agentFaceWord, isOutOfOffice } from "@dougbot/client/lib/presence";
-import { sidebarPeople } from "@dougbot/client/lib/recent";
-import { isRightHand, rightHandSeenKey } from "@dougbot/client/lib/right-hand";
-import { SERVER_PLACE_ICON } from "@dougbot/client/lib/server";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { inSidebarList, sidebarItemOrder, sidebarPlace } from "@dougbot/client/lib/sidebar-items";
-import { AGENT_SORTS, sortAgents, splitPinned } from "@dougbot/client/lib/sidebar-view";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/audience";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { workspaceNotes } from "@contobot/client/lib/deletion";
+import { ErrorBoundary } from "@contobot/client/lib/error-boundary";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatTime, upperFirst } from "@contobot/client/lib/format";
+import { previewBody } from "@contobot/client/lib/message-body";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { waitingAgents } from "@contobot/client/lib/outages";
+import { can, makesAgents, managesChannel } from "@contobot/client/lib/permissions";
+import { settingsSectionNameKey } from "@contobot/client/lib/personal-view";
+import { clientRoomOf, groupsAreClients } from "@contobot/client/lib/portal";
+import { agentFaceWord, isOutOfOffice } from "@contobot/client/lib/presence";
+import { sidebarPeople } from "@contobot/client/lib/recent";
+import { isRightHand, rightHandSeenKey } from "@contobot/client/lib/right-hand";
+import { SERVER_PLACE_ICON } from "@contobot/client/lib/server";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { inSidebarList, sidebarItemOrder, sidebarPlace } from "@contobot/client/lib/sidebar-items";
+import { AGENT_SORTS, sortAgents, splitPinned } from "@contobot/client/lib/sidebar-view";
+import { showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { badgeCount, looksUnread } from "@contobot/client/lib/unread";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   type AgentColor,
   Avatar,
@@ -102,7 +102,7 @@ import {
   SkeletonGroup,
   selectionSkyUrl,
   subscribeBrand,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   type CSSProperties,

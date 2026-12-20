@@ -1,9 +1,9 @@
-import type { AgentGroup, Team, TeamAgent } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { agentSections } from "@dougbot/client/lib/agent-groups";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
-import { shownName } from "@dougbot/client/lib/shown-name";
+import type { AgentGroup, Team, TeamAgent } from "@contobot/client";
+import { useRoles } from "@contobot/client";
+import { agentSections } from "@contobot/client/lib/agent-groups";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { can } from "@contobot/client/lib/permissions";
+import { shownName } from "@contobot/client/lib/shown-name";
 import {
   type ChartNode,
   chartByPerson,
@@ -12,9 +12,9 @@ import {
   reportsTo,
   sectorLineChanges,
   sectorSupervisor,
-} from "@dougbot/client/lib/team-views";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { CountChip, RoleMark, Segmented } from "@dougbot/ui";
+} from "@contobot/client/lib/team-views";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { CountChip, RoleMark, Segmented } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type DragEvent, Fragment, type HTMLAttributes, useState } from "react";
 import { useTranslation } from "react-i18next";

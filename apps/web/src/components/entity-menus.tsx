@@ -1,4 +1,4 @@
-import type { Agent, Channel } from "@dougbot/client";
+import type { Agent, Channel } from "@contobot/client";
 import {
   keys,
   useArchiveChannel,
@@ -9,14 +9,14 @@ import {
   useMuteChannel,
   usePeople,
   useRoles,
-} from "@dougbot/client";
-import { editsAgent, managesAgent, opensDm } from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { leavesChannel, managesChannel } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { leaves, removes } from "@dougbot/client/lib/roles";
+} from "@contobot/client";
+import { editsAgent, managesAgent, opensDm } from "@contobot/client/lib/audience";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { leavesChannel, managesChannel } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { leaves, removes } from "@contobot/client/lib/roles";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";

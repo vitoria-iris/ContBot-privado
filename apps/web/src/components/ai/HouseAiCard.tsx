@@ -1,6 +1,6 @@
-import { useHouseAi, useSetHouseAi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Card, CardFooter, CardHeader, Input, List, Switch } from "@dougbot/ui";
+import { useHouseAi, useSetHouseAi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Card, CardFooter, CardHeader, Input, List, Switch } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

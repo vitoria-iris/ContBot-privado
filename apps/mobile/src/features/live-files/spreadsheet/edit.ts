@@ -1,4 +1,4 @@
-import { LOCAL } from "@dougbot/live";
+import { LOCAL } from "@contobot/live";
 import {
   colName,
   type FormulaProblem,
@@ -6,7 +6,7 @@ import {
   SheetError,
   type SheetLocale,
   setInput,
-} from "@dougbot/live/spreadsheet";
+} from "@contobot/live/spreadsheet";
 import type * as Y from "yjs";
 import type { GridBox } from "./grid-view";
 

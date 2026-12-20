@@ -1,8 +1,8 @@
-import type { ConnectorCategory, ConnectorDef, CustomConnectStart } from "@dougbot/client";
-import { hiddenWithoutComposio } from "@dougbot/client/lib/composio";
-import { CONNECTOR_MARK, type ConnectedItem, OWN_MARK, SERVER_ICON } from "@dougbot/client/lib/connected";
-import { heldWhole, joinNames } from "@dougbot/client/lib/format";
-import { mixHex } from "@dougbot/ui/agent/engine";
+import type { ConnectorCategory, ConnectorDef, CustomConnectStart } from "@contobot/client";
+import { hiddenWithoutComposio } from "@contobot/client/lib/composio";
+import { CONNECTOR_MARK, type ConnectedItem, OWN_MARK, SERVER_ICON } from "@contobot/client/lib/connected";
+import { heldWhole, joinNames } from "@contobot/client/lib/format";
+import { mixHex } from "@contobot/ui/agent/engine";
 import type { TFunction } from "i18next";
 
 /**

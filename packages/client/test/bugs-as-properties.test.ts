@@ -12,7 +12,7 @@ import {
   record,
   string,
   tuple,
-} from "@dougbot/ui/testing/property";
+} from "@contobot/ui/testing/property";
 import { dehydrate, type Query, QueryClient } from "@tanstack/react-query";
 import { ME_HASH } from "../src/api/keys";
 import { MISSIONS_WAITING_COUNT } from "../src/api/mission-keys";

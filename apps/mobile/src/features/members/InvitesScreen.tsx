@@ -11,14 +11,14 @@ import {
   useMe,
   useRoles,
   useTurnOffInviteLink,
-} from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatInt } from "@dougbot/client/lib/format";
-import { linkNeedsAttention } from "@dougbot/client/lib/invite-start";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
-import { everyoneOf, sortRoles } from "@dougbot/client/lib/roles";
+} from "@contobot/client";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatInt } from "@contobot/client/lib/format";
+import { linkNeedsAttention } from "@contobot/client/lib/invite-start";
+import { sendsEmail } from "@contobot/client/lib/join-requests";
+import { can } from "@contobot/client/lib/permissions";
+import { everyoneOf, sortRoles } from "@contobot/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Share, StyleSheet, View } from "react-native";

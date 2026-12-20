@@ -1,4 +1,4 @@
-import { DougLogoImage } from "@dougbot/ui/boot";
+import { DougLogoImage } from "@contobot/ui/boot";
 import { useOrg } from "@/components/org-context";
 import { usePersonPresence } from "@/hooks/usePresence";
 

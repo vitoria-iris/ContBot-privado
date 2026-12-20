@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import { createAgent, NEW_AGENT_DEFAULTS } from "../src/agents";
 import { portalAuthorOf } from "../src/approval-portal";
 import { createArtifact } from "../src/artifacts";

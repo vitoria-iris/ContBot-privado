@@ -1,4 +1,4 @@
-import type { AppNotification, SignInProvider } from "@dougbot/client";
+import type { AppNotification, SignInProvider } from "@contobot/client";
 import type { i18n as I18n } from "i18next";
 import { useEffect } from "react";
 import { STORAGE_KEYS, storage } from "./storage";
@@ -435,7 +435,9 @@ interface StandaloneBridge {
 
 const standaloneBridge = (): StandaloneBridge | null =>
   typeof window !== "undefined"
-    ? ((window as { __dougbotLocalApp?: StandaloneBridge }).__dougbotLocalApp ?? null)
+    ? ((window as { __contobotLocalApp?: StandaloneBridge; __dougbotLocalApp?: StandaloneBridge }).__contobotLocalApp ??
+      (window as { __dougbotLocalApp?: StandaloneBridge }).__dougbotLocalApp ??
+      null)
     : null;
 
 /** Running inside a standalone Desktop Mini-App window (`local-app-window.cjs`). */

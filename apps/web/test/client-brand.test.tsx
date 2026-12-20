@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { setClientProductName } from "@dougbot/i18n/brand";
-import { Logo } from "@dougbot/ui";
+import { setClientProductName } from "@contobot/i18n/brand";
+import { Logo } from "@contobot/ui";
 import { act, cleanup, render } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";

@@ -14,7 +14,7 @@ import {
   type AgentEyes,
   type AgentFullLook,
   pickedLook,
-} from "@dougbot/tokens/look";
+} from "@contobot/tokens/look";
 import { gradientOf } from "../agent/engine.js";
 import DougBot, {
   type DougBotAcessorio,

@@ -5,7 +5,7 @@
  */
 import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { LocalChoice } from "../shared/types";
 import * as appUpdate from "./app-update";
 import { autostartEnabled, setAutostart } from "./autostart";
@@ -71,11 +71,13 @@ export const isAppDownload = (url: string): boolean => url.startsWith("https://d
  * own `https://dougbot.app/docs/<page>`, or the older address with a language folder (`/pt/docs/<page>`).
  */
 export function isHelpPage(url: string): boolean {
-  const rest = url.startsWith("https://dougbot.app/")
-    ? url.slice("https://dougbot.app/".length)
-    : url.startsWith("https://agentes.chat/")
-      ? url.slice("https://agentes.chat/".length)
-      : null;
+  const rest = url.startsWith("https://contobot.com.br/")
+    ? url.slice("https://contobot.com.br/".length)
+    : url.startsWith("https://dougbot.app/")
+      ? url.slice("https://dougbot.app/".length)
+      : url.startsWith("https://agentes.chat/")
+        ? url.slice("https://agentes.chat/".length)
+        : null;
   if (rest === null) return false;
   const slash = rest.indexOf("/");
   const lang = slash >= 0 ? rest.slice(0, slash) : "";
@@ -96,7 +98,11 @@ export function isSourceArchive(url: string, knownServers: readonly string[] = s
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
   if (!parsed.pathname.startsWith("/source/")) return false;
-  return parsed.origin === "https://dougbot.app" || knownServers.includes(parsed.origin);
+  return (
+    parsed.origin === "https://contobot.com.br" ||
+    parsed.origin === "https://dougbot.app" ||
+    knownServers.includes(parsed.origin)
+  );
 }
 
 /** Static legal and attribution links in Preferences › Updates › About: always opened in the browser. */
@@ -105,6 +111,7 @@ export function isAboutUrl(url: string): boolean {
     url === "https://www.gnu.org/licenses/agpl-3.0.html" ||
     url === "https://agentes.chat" ||
     url === "https://agentes.chat/" ||
+    url === "https://github.com/vitoria-iris/ContoBot" ||
     url === "https://github.com/vitoria-iris/ContBot-privado" ||
     url === "https://github.com/DougBotAPP/dougbot"
   );

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { like, schema } from "@dougbot/db";
+import { like, schema } from "@contobot/db";
 import { browser, createTestServer, ORIGIN, signUp, type TestServer } from "./harness";
 
 /**

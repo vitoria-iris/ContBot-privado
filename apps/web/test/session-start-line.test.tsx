@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ConversationSession } from "@dougbot/client";
+import type { ConversationSession } from "@contobot/client";
 import { cleanup } from "@testing-library/react";
 import { createFakeApi, ENG_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";

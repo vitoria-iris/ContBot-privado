@@ -16,7 +16,7 @@ import {
   WAITLIST_LOCALES,
   waitlistCounts,
   waitlistNext,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { body, iso, json } from "../routes/app/context";

@@ -1,5 +1,5 @@
-import { and, type Database, eq, gte, inArray, isNotNull, isNull, lt, or, rowsOf, schema, sql } from "@dougbot/db";
-import { nanoUsdToUsd } from "@dougbot/providers";
+import { and, type Database, eq, gte, inArray, isNotNull, isNull, lt, or, rowsOf, schema, sql } from "@contobot/db";
+import { nanoUsdToUsd } from "@contobot/providers";
 import { accountablePerson, runAuthority } from "./authority";
 import { readableChannelIds } from "./channels";
 import { ForbiddenError, NotFoundError } from "./errors";

@@ -1,4 +1,4 @@
-import { SCREEN_KINDS } from "@dougbot/adapters";
+import { SCREEN_KINDS } from "@contobot/adapters";
 import {
   askAdmins,
   listNotifications,
@@ -13,7 +13,7 @@ import {
   notificationCounts,
   setNoticePref,
   snoozeNotification,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { ApprovalOrigin } from "./approvals";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

@@ -1,14 +1,14 @@
-import type { AiCockpit } from "@dougbot/client";
-import { breakableEmail } from "@dougbot/client/lib/ai-accounts";
+import type { AiCockpit } from "@contobot/client";
+import { breakableEmail } from "@contobot/client/lib/ai-accounts";
 import {
   canAssignAccount,
   escalationLadderSteps,
   partitionAccountSlots,
   type SlottedAccount,
-} from "@dougbot/client/lib/ai-cockpit";
-import { namesText } from "@dougbot/client/lib/format";
-import { planName } from "@dougbot/client/lib/plans";
-import { Button, Card, CardHeader, PlanMeter, ProviderLogo, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/ai-cockpit";
+import { namesText } from "@contobot/client/lib/format";
+import { planName } from "@contobot/client/lib/plans";
+import { Button, Card, CardHeader, PlanMeter, ProviderLogo, Select } from "@contobot/ui";
 import { Fragment, useId } from "react";
 import { useTranslation } from "react-i18next";
 import {

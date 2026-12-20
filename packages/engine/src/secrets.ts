@@ -1,5 +1,5 @@
-import type { PubSub, SecretRequest } from "@dougbot/adapters";
-import { parseSecretBox, SECRET_NAME, type SecretTarget, SITE_SECRET_TTL_MS, secretAad } from "@dougbot/adapters";
+import type { PubSub, SecretRequest } from "@contobot/adapters";
+import { parseSecretBox, SECRET_NAME, type SecretTarget, SITE_SECRET_TTL_MS, secretAad } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -14,7 +14,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { errorResult, listed, toolError, toolResult } from "../apps/tools";

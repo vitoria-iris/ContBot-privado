@@ -6,13 +6,13 @@ import {
   useDms,
   useMailAccounts,
   useRoutineAction,
-} from "@dougbot/client";
-import { cronSentence } from "@dougbot/client/lib/cron-words";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { relativeTime, toYmd, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { type RoutineFix, routineChannelOf, runPixels, type Words } from "@dougbot/client/lib/routine-view";
-import { browserTimezone, onceParts, routineHookUrl, timezoneName } from "@dougbot/client/lib/routines";
+} from "@contobot/client";
+import { cronSentence } from "@contobot/client/lib/cron-words";
+import { knownErrorText } from "@contobot/client/lib/errors";
+import { relativeTime, toYmd, whenAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { type RoutineFix, routineChannelOf, runPixels, type Words } from "@contobot/client/lib/routine-view";
+import { browserTimezone, onceParts, routineHookUrl, timezoneName } from "@contobot/client/lib/routines";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionSheetIOS, Alert, Platform } from "react-native";

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { PubSub } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText, textOf } from "@dougbot/providers";
+import type { PubSub } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { systemText, textOf } from "@contobot/providers";
 import {
   addChannelMember,
   addReaction,

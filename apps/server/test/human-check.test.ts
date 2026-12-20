@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import type { HumanAction, HumanCheck } from "@dougbot/adapters";
-import { ConfigError } from "@dougbot/config";
-import { schema } from "@dougbot/db";
+import type { HumanAction, HumanCheck } from "@contobot/adapters";
+import { ConfigError } from "@contobot/config";
+import { schema } from "@contobot/db";
 import { checkHumanCheckAtBoot } from "../src/http/human-check";
 import { createHumanPasses } from "../src/http/human-pass";
 import { createLogger } from "../src/logger";

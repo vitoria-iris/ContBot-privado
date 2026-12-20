@@ -7,7 +7,7 @@ import {
   type SignInProvider,
   useApi,
   useAuthConfig,
-} from "@dougbot/client/boot";
+} from "@contobot/client/boot";
 import {
   emailTypoFix,
   isEmail,
@@ -15,13 +15,13 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/auth-text";
-import { ACCOUNT_NOT_LINKED, EARLY_ACCESS_OTHER_EMAIL } from "@dougbot/client/lib/error-checks";
-import { signInFor } from "@dougbot/client/lib/guards";
-import { type HumanAction, isHumanCheckRefusal, withHumanCheck } from "@dougbot/client/lib/human-check";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { serverHost } from "@dougbot/client/lib/server";
-import { Button, DougMark, Icon, Input, Locked } from "@dougbot/ui/boot";
+} from "@contobot/client/lib/auth-text";
+import { ACCOUNT_NOT_LINKED, EARLY_ACCESS_OTHER_EMAIL } from "@contobot/client/lib/error-checks";
+import { signInFor } from "@contobot/client/lib/guards";
+import { type HumanAction, isHumanCheckRefusal, withHumanCheck } from "@contobot/client/lib/human-check";
+import { legalLinkFor } from "@contobot/client/lib/legal-links";
+import { serverHost } from "@contobot/client/lib/server";
+import { Button, DougMark, Icon, Input, Locked } from "@contobot/ui/boot";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -181,7 +181,7 @@ export function AuthPage({
       return;
     }
     let cancelled = false;
-    void import("@dougbot/client/lib/errors").then((m) => {
+    void import("@contobot/client/lib/errors").then((m) => {
       if (cancelled) return;
       const text = m.signInRefusalText(t, refused, canReset);
       setRefusal(text);
@@ -307,7 +307,7 @@ export function AuthPage({
       setError(t("auth.tooManyTries"));
       return;
     }
-    void import("@dougbot/client/lib/errors").then((m) => setError(m.errorText(t, e)));
+    void import("@contobot/client/lib/errors").then((m) => setError(m.errorText(t, e)));
   };
 
   /** Who is this e-mail: the next step follows from the server's answer. */
@@ -365,7 +365,7 @@ export function AuthPage({
       if (result.status === 401) {
         setError(null);
       } else {
-        const { authErrorText } = await import("@dougbot/client/lib/errors");
+        const { authErrorText } = await import("@contobot/client/lib/errors");
         setError(authErrorText(t, result));
       }
       return;
@@ -389,7 +389,7 @@ export function AuthPage({
       // means sign-up is closed.
       if (result.status === 403 && !isHumanCheckRefusal(result.code) && result.code !== EARLY_ACCESS_OTHER_EMAIL)
         return go("closed");
-      const { authErrorText } = await import("@dougbot/client/lib/errors");
+      const { authErrorText } = await import("@contobot/client/lib/errors");
       setError(authErrorText(t, result));
       return;
     }
@@ -413,7 +413,7 @@ export function AuthPage({
     );
     setPending(false);
     if (!result.ok) {
-      const { authErrorText } = await import("@dougbot/client/lib/errors");
+      const { authErrorText } = await import("@contobot/client/lib/errors");
       setError(authErrorText(t, result));
       return;
     }

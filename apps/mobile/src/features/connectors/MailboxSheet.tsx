@@ -1,7 +1,7 @@
-import { keys, useApi, useMailAccounts, useMailAction } from "@dougbot/client";
-import type { Level } from "@dougbot/client/lib/access-levels";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { connectionActs } from "@dougbot/client/lib/connected";
+import { keys, useApi, useMailAccounts, useMailAction } from "@contobot/client";
+import type { Level } from "@contobot/client/lib/access-levels";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { connectionActs } from "@contobot/client/lib/connected";
 import {
   choiceOf,
   fromMailLevel,
@@ -9,8 +9,8 @@ import {
   mailReviewTools,
   onlyForOwner,
   setMailLevel,
-} from "@dougbot/client/lib/mail";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/mail";
+import { can } from "@contobot/client/lib/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

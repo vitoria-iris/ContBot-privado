@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { noPlatformCredentials } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   costNanoUsd,
   enableOpenRouterModels,
@@ -9,7 +9,7 @@ import {
   parseOpenRouterModels,
   promptChars,
   setOpenRouterModels,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import fixture from "../../providers/test/fixtures/openrouter-models.json";
 import {
   agentBudgetState,

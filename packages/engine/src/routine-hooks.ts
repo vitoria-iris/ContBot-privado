@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { KeyWrapper, PubSub, RateLimiter } from "@dougbot/adapters";
+import type { KeyWrapper, PubSub, RateLimiter } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -13,7 +13,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { connectorCallPasses, connectorTriggerAllowed, sourceOf } from "./connector-triggers";

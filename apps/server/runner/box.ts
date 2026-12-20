@@ -24,7 +24,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import type { Readable } from "node:stream";
-import { appArmorRestricts, type BoxReason, type BoxStatusJson, pastaRefused } from "@dougbot/setup/src/box";
+import { appArmorRestricts, type BoxReason, type BoxStatusJson, pastaRefused } from "@contobot/setup/src/box";
 import {
   afterRun,
   BOX_CONTROL_ENV,
@@ -48,6 +48,7 @@ import {
   firewallRules,
   hostsFile,
   installCommand,
+  LEGACY_BOX_ENV,
   networkFor,
   OWN_SIGN_INS,
   type OwnShown,
@@ -162,9 +163,10 @@ const readText = (file: string) => {
   }
 };
 
-/** Whether the owner turned the box off: `DOUGBOT_RUNNER_BOX=off` for this run, or `box off` for good. */
+/** Whether the owner turned the box off: `CONTOBOT_RUNNER_BOX=off` (or legacy `DOUGBOT_RUNNER_BOX=off`) for this run, or `box off` for good. */
 export function boxSwitch(env: NodeJS.ProcessEnv, home: string): { off: false } | { off: true; why: string } {
   if (env[BOX_ENV]?.trim().toLowerCase() === "off") return { off: true, why: `${BOX_ENV}=off` };
+  if (env[LEGACY_BOX_ENV]?.trim().toLowerCase() === "off") return { off: true, why: `${LEGACY_BOX_ENV}=off` };
   if (existsSync(boxFile(home, BOX_OFF_FILE))) return { off: true, why: "turned off with `box off`" };
   return { off: false };
 }

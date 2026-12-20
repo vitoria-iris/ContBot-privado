@@ -1,7 +1,7 @@
-import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@dougbot/client";
-import { canOneClickServerUpdate, howToUpdate, latestLabel } from "@dougbot/client/lib/server-outdated";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
+import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@contobot/client";
+import { canOneClickServerUpdate, howToUpdate, latestLabel } from "@contobot/client/lib/server-outdated";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 
 /**
  * Pure logic, localized copy, changelog section parsing, session dismissal store, and UI-thread motion math for

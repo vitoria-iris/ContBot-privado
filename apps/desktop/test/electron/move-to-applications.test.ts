@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { LOCALES } from "@contobot/i18n/locale";
 import { provideApi } from "../../electron/main/api";
 import {
   HOLD_MS,

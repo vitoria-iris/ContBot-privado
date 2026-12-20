@@ -1,10 +1,10 @@
-import type { CardDelegate } from "@dougbot/client";
-import { useUndoRightHand } from "@dougbot/client";
-import { delegateLine } from "@dougbot/client/lib/approval-words";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Icon } from "@dougbot/ui";
+import type { CardDelegate } from "@contobot/client";
+import { useUndoRightHand } from "@contobot/client";
+import { delegateLine } from "@contobot/client/lib/approval-words";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";

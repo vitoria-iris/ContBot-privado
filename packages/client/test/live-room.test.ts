@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { LOCAL } from "@dougbot/live";
+import { LOCAL } from "@contobot/live";
 import {
   acquireLiveRoom,
   closeAllLiveRooms,

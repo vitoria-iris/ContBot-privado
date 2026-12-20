@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@contobot/db";
 import {
   allowAuditPurge,
   CURSOR_CALLBACK,
@@ -9,7 +9,7 @@ import {
   restoreAccount,
   scheduleAccountDeletion,
   sha256,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { authorize, callTool, connectApp, LOOPBACK, mcp, pkce, registerClient, requestIdOf, token } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

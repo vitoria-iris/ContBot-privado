@@ -1,4 +1,4 @@
-import { brandWords } from "@dougbot/i18n/brand";
+import { brandWords } from "@contobot/i18n/brand";
 
 /**
  * Novidades: what changed in DougBot, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown

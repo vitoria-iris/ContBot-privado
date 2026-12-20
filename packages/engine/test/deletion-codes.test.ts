@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, like, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { eq, like, schema } from "@contobot/db";
 import { CODE_TTL_MS, createOrganization, renderEmail, sendDeletionCode, spendDeletionCode } from "../src";
 import { addUser, type Fixture, setup } from "./fixtures";
 

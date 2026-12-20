@@ -1,5 +1,5 @@
-import { MCP_ALWAYS_LOAD, MCP_TOOLS_MAX, type McpToolInfo } from "@dougbot/adapters";
-import type { Executor } from "@dougbot/db";
+import { MCP_ALWAYS_LOAD, MCP_TOOLS_MAX, type McpToolInfo } from "@contobot/adapters";
+import type { Executor } from "@contobot/db";
 import type { BrainTool } from "../brains/types";
 import { cutText } from "../format";
 import { addRunStep } from "../runs";

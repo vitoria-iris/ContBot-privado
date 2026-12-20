@@ -5,7 +5,7 @@
  * the model say them first. `TURN='{"type":"server_vad","silence_duration_ms":300}'` tries another turn detection.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { HOUSE_VOICE_URL } from "@dougbot/providers/live-voice";
+import { HOUSE_VOICE_URL } from "@contobot/providers/live-voice";
 import { houseOpening, houseSession, houseSessionUpdate } from "../../src/live-voice-house";
 import { agentCallInstructions } from "../../src/live-voice-prompt";
 

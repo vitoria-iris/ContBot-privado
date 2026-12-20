@@ -53348,7 +53348,7 @@
     "value": "Component gallery"
   },
   "gallery.subtitle": {
-    "value": "Development only: the @dougbot/ui components."
+    "value": "Development only: the @contobot/ui components."
   },
   "builtinTools.ask_user.label": {
     "value": "Ask the person"

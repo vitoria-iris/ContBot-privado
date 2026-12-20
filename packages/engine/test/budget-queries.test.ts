@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { currentQueryCount, eq, schema } from "@dougbot/db";
+import { currentQueryCount, eq, schema } from "@contobot/db";
 import {
   createChannel,
   createJobHandlers,

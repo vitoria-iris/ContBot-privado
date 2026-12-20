@@ -1,9 +1,9 @@
-import type { CatchUpClosed, Message } from "@dougbot/client";
-import { keys, useApi, useUsageQueue } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { CatchUpClosed, Message } from "@contobot/client";
+import { keys, useApi, useUsageQueue } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt } from "@contobot/client/lib/format";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   answerAnywayOpen,
   mayAnswerAnyway,
@@ -14,8 +14,8 @@ import {
   usageCheckedText,
   usagePauseText,
   usageWaitFix,
-} from "@dougbot/client/lib/usage-pause";
-import { Button, EventPillAction, Icon, Locked, useNow } from "@dougbot/ui";
+} from "@contobot/client/lib/usage-pause";
+import { Button, EventPillAction, Icon, Locked, useNow } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ButtonHTMLAttributes, useState } from "react";

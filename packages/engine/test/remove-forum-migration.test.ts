@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, rowsOf, schema, sql } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { eq, rowsOf, schema, sql } from "@contobot/db";
+import { runMigration } from "@contobot/db/testing";
 import { insertMessage } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

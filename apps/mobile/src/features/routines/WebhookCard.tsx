@@ -6,11 +6,11 @@ import {
   useRoutineAction,
   useRoutineHook,
   useRoutineHookAction,
-} from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { whenAt } from "@dougbot/client/lib/format";
-import { runMessageLink } from "@dougbot/client/lib/routine-view";
-import { hookCurl, isRefusedHookCall } from "@dougbot/client/lib/routines";
+} from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { whenAt } from "@contobot/client/lib/format";
+import { runMessageLink } from "@contobot/client/lib/routine-view";
+import { hookCurl, isRefusedHookCall } from "@contobot/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

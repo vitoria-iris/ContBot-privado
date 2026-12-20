@@ -1,5 +1,5 @@
-import { and, type Database, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
-import { type MessagePlace, messagePath, parseMessageLink } from "@dougbot/tokens/message-links";
+import { and, type Database, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
+import { type MessagePlace, messagePath, parseMessageLink } from "@contobot/tokens/message-links";
 import { UUID } from "./authority";
 import { channelCard } from "./channels";
 import { NotFoundError } from "./errors";
@@ -21,7 +21,7 @@ export const appPageLink = (orgId: string, path: string) => `${base}/org/${orgId
  * The Cloud's domains: an address under either is our own app wherever this server runs. `dougbot.app` is DougBot's
  * own (the apps' `CLOUD_SERVER`); `agentes.chat` stays for a server still on the project this one comes from.
  */
-const PRODUCT_HOSTS = ["dougbot.app", "agentes.chat"] as const;
+const PRODUCT_HOSTS = ["contobot.com.br", "dougbot.app", "agentes.chat"] as const;
 
 /** A loopback `PUBLIC_URL` (a self-host's default): there, on the agent's computer, it is some other app. */
 const LOOPBACK = /^(localhost|127(\.\d+){3}|\[::1\])$/;

@@ -1,6 +1,6 @@
-import { sessionTitle, useSessionMessages, useSessions } from "@dougbot/client";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { Dialog, DialogBody } from "@dougbot/ui";
+import { sessionTitle, useSessionMessages, useSessions } from "@contobot/client";
+import { serverBody } from "@contobot/client/lib/message-body";
+import { Dialog, DialogBody } from "@contobot/ui";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

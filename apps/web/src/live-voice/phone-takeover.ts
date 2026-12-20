@@ -1,4 +1,4 @@
-import type { PhoneTakeOverResult } from "@dougbot/client";
+import type { PhoneTakeOverResult } from "@contobot/client";
 import { CAPTURE_WORKLET, echoSafe } from "./leg-house";
 import type { ReadSpectrum } from "./VoiceWave";
 import { foldBands } from "./voice-wave";

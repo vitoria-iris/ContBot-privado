@@ -5,13 +5,13 @@ import {
   LOCKED_BRAIN_PROTOCOL,
   type PlanUsage,
   SHARED_GEMINI_PROTOCOL,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   ANTIGRAVITY_MODELS,
   GEMINI_ENTERPRISE_PROVIDER,
   sharedSignIn,
   signInProviderOf,
-} from "@dougbot/providers/plans";
+} from "@contobot/providers/plans";
 import { antigravityModels, brainOptions, defaultBrainModel, isBrainKind } from "../src/brain-settings";
 import { AntigravityBrain, type BrainTurnRequest, type ComputerBrainLink } from "../src/brains/codex";
 import {

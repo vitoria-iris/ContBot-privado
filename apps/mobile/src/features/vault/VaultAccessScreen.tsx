@@ -6,9 +6,9 @@ import {
   useVaultItem,
   type VaultAccess,
   type VaultScope,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { isEveryone, sortRoles } from "@contobot/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

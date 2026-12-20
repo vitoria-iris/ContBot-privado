@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHmac, generateKeyPairSync } from "node:crypto";
-import { createFakeErrorReporter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeErrorReporter } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

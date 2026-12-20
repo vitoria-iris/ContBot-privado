@@ -1,5 +1,5 @@
-import { errorText } from "@dougbot/client/lib/errors";
-import { brandWords } from "@dougbot/i18n/brand";
+import { errorText } from "@contobot/client/lib/errors";
+import { brandWords } from "@contobot/i18n/brand";
 import { useTranslation } from "react-i18next";
 
 /**

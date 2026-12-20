@@ -1,4 +1,4 @@
-import { SEND_POP_MS, sendPop } from "@dougbot/ui/motion/micro";
+import { SEND_POP_MS, sendPop } from "@contobot/ui/motion/micro";
 import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";

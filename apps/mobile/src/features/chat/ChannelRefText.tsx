@@ -1,7 +1,13 @@
-import { useArchivedChannels, useChannelCard, useChannels, useJoinChannel, useUnarchiveChannel } from "@dougbot/client";
-import { joinable } from "@dougbot/client/lib/channel-access";
-import { channelCardFacts, resolveChannelRef } from "@dougbot/client/lib/channel-refs";
-import { errorText } from "@dougbot/client/lib/errors";
+import {
+  useArchivedChannels,
+  useChannelCard,
+  useChannels,
+  useJoinChannel,
+  useUnarchiveChannel,
+} from "@contobot/client";
+import { joinable } from "@contobot/client/lib/channel-access";
+import { channelCardFacts, resolveChannelRef } from "@contobot/client/lib/channel-refs";
+import { errorText } from "@contobot/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Text as RNText, StyleSheet, View } from "react-native";
 import { Button, Icon, Text, useToast } from "@/ui";

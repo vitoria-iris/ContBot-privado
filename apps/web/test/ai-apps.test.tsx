@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AuditRow, Message } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { AuditRow, Message } from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import {
   APP_CLIENTS,
   claudeCodeCommand,
@@ -23,7 +23,7 @@ import {
   vscodeInstallLink,
   warpConfig,
   zedConfig,
-} from "@dougbot/client/lib/app-clients";
+} from "@contobot/client/lib/app-clients";
 import {
   appFacts,
   appMark,
@@ -32,11 +32,11 @@ import {
   consentErrorOf,
   consentErrorParam,
   tokenFacts,
-} from "@dougbot/client/lib/apps";
-import { auditPhrase } from "@dougbot/client/lib/audit";
-import { signInFor } from "@dougbot/client/lib/guards";
-import { visibleText } from "@dougbot/client/lib/text";
-import { appVia } from "@dougbot/client/lib/via";
+} from "@contobot/client/lib/apps";
+import { auditPhrase } from "@contobot/client/lib/audit";
+import { signInFor } from "@contobot/client/lib/guards";
+import { visibleText } from "@contobot/client/lib/text";
+import { appVia } from "@contobot/client/lib/via";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { ADA_ID, createFakeApi, ENG_ID, type FakeState, fakeAppsOf, meWithRole, ORG_ID, seedState } from "./fake-api";

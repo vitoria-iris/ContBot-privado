@@ -1,6 +1,6 @@
-import type { Message } from "@dougbot/client";
-import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@dougbot/client/lib/proof";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
+import type { Message } from "@contobot/client";
+import { calmProofOf, type ProofItem, type ProofKind, proofLine, proofOf } from "@contobot/client/lib/proof";
+import { calmChat } from "@contobot/client/lib/simple-mode";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";

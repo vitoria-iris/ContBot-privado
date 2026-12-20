@@ -1,8 +1,8 @@
-import type { ArtifactRef, Message } from "@dougbot/client";
-import { generationLookOf, useArtifact } from "@dougbot/client";
-import { filesShown } from "@dougbot/client/lib/artifacts";
-import { offersOptions, pickOf, savedFilesOf } from "@dougbot/client/lib/file-pick";
-import { Button, Icon } from "@dougbot/ui";
+import type { ArtifactRef, Message } from "@contobot/client";
+import { generationLookOf, useArtifact } from "@contobot/client";
+import { filesShown } from "@contobot/client/lib/artifacts";
+import { offersOptions, pickOf, savedFilesOf } from "@contobot/client/lib/file-pick";
+import { Button, Icon } from "@contobot/ui";
 import { createContext, lazy, Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { ImageSet, useMaybeArtifactViewer } from "@/components/artifacts/ArtifactViewer";

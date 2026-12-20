@@ -4,8 +4,8 @@ import type { EventEmitter } from "node:events";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { parseLocalMcpServers } from "@dougbot/adapters/machine-protocol";
-import { sealSecret, vaultAad } from "@dougbot/adapters/secret-box";
+import { parseLocalMcpServers } from "@contobot/adapters/machine-protocol";
+import { sealSecret, vaultAad } from "@contobot/adapters/secret-box";
 import {
   hidden,
   localMcpDefs,

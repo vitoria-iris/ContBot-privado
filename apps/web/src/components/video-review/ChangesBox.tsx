@@ -1,5 +1,5 @@
-import { VIDEO_REVIEW_NOTE_KINDS, type VideoReviewNoteKind } from "@dougbot/client";
-import { Button, Textarea } from "@dougbot/ui";
+import { VIDEO_REVIEW_NOTE_KINDS, type VideoReviewNoteKind } from "@contobot/client";
+import { Button, Textarea } from "@contobot/ui";
 import { type ClipboardEvent, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AttachEditor, type Attachments, carries, dropped } from "./Attachments";

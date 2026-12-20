@@ -1,5 +1,5 @@
-import type { ManagedTask } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { ManagedTask } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   agentCardLine,
   helpersOf,
@@ -7,7 +7,7 @@ import {
   taskPlace,
   taskTime,
   taskTitle,
-} from "@dougbot/client/lib/task-manager";
+} from "@contobot/client/lib/task-manager";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";

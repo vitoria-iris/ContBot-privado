@@ -1,6 +1,6 @@
-import { keys, type LiveVoiceRoom, useApi, useMe } from "@dougbot/client";
-import type { FloorAgent } from "@dougbot/client/lib/live-floor";
-import { playSound } from "@dougbot/client/lib/sounds";
+import { keys, type LiveVoiceRoom, useApi, useMe } from "@contobot/client";
+import type { FloorAgent } from "@contobot/client/lib/live-floor";
+import { playSound } from "@contobot/client/lib/sounds";
 import { useQueryClient } from "@tanstack/react-query";
 import { BlurView } from "expo-blur";
 import { usePathname } from "expo-router";

@@ -3,7 +3,7 @@ import {
   useWhatsAppGroupConfig,
   type WhatsAppGroupAutopilotMode,
   type WhatsAppGroupTriggerMode,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { Pressable, StyleSheet } from "react-native";
 import { Icon, useToast } from "@/ui";
 import { pickOne } from "../shared/PickerSheet";

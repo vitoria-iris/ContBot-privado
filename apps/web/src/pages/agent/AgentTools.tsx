@@ -1,10 +1,10 @@
-import type { AccessTool } from "@dougbot/client";
-import { type AccessResource, type LevelState, toolsAt } from "@dougbot/client/lib/access-levels";
-import type { ConnectedItem } from "@dougbot/client/lib/connected";
-import { humanize } from "@dougbot/client/lib/custom-tools";
-import { labelIsName } from "@dougbot/client/lib/tool-labels";
-import { partsOf, type ReviewTool, reviewTool, toolName } from "@dougbot/client/lib/tool-review";
-import { Button, DetailsDialog, GroupHeading, Icon } from "@dougbot/ui";
+import type { AccessTool } from "@contobot/client";
+import { type AccessResource, type LevelState, toolsAt } from "@contobot/client/lib/access-levels";
+import type { ConnectedItem } from "@contobot/client/lib/connected";
+import { humanize } from "@contobot/client/lib/custom-tools";
+import { labelIsName } from "@contobot/client/lib/tool-labels";
+import { partsOf, type ReviewTool, reviewTool, toolName } from "@contobot/client/lib/tool-review";
+import { Button, DetailsDialog, GroupHeading, Icon } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -4,10 +4,10 @@ import {
   type PlanUsage,
   type PlanWindow,
   type PlanWindowKind,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, inArray, isNull, or, schema, sql } from "@dougbot/db";
-import { catalogModelOf, nanoUsdToUsd, planModelCostNanoUsd, summedCostNanoUsd } from "@dougbot/providers";
-import { modelLimitOf } from "@dougbot/providers/plans";
+} from "@contobot/adapters";
+import { and, type Database, eq, gte, inArray, isNull, or, schema, sql } from "@contobot/db";
+import { catalogModelOf, nanoUsdToUsd, planModelCostNanoUsd, summedCostNanoUsd } from "@contobot/providers";
+import { modelLimitOf } from "@contobot/providers/plans";
 import { agentIdsWithDetails, canTalkTo, speakerFor } from "./audience";
 import { ownSignInProven, pickOwnSignInStandIn } from "./brains/select";
 import { sha256 } from "./crypto";

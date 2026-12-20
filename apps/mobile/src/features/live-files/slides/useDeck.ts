@@ -1,6 +1,6 @@
-import { nextFrame } from "@dougbot/client";
-import { type LiveRoom, useLiveDocVersion } from "@dougbot/client/live";
-import { type DeckView, readDeck } from "@dougbot/live/slides";
+import { nextFrame } from "@contobot/client";
+import { type LiveRoom, useLiveDocVersion } from "@contobot/client/live";
+import { type DeckView, readDeck } from "@contobot/live/slides";
 import { useMemo } from "react";
 
 /**

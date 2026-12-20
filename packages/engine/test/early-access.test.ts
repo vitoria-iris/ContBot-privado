@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createFakeEmailSender } from "@dougbot/adapters";
-import { countQueries, type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createFakeEmailSender } from "@contobot/adapters";
+import { countQueries, type Database, eq, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   canCreateWorkspace,
   createInvitation,

@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { release } from "node:os";
-import { applyHomeWidgetStateOps } from "@dougbot/ui/home-widgets";
+import { applyHomeWidgetStateOps } from "@contobot/ui/home-widgets";
 import type {
   DesktopWidgetInfo,
   WidgetActionResponse,

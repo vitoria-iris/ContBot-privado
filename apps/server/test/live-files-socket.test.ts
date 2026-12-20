@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter, listenResumedTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter, listenResumedTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { createLogger } from "../src/logger";
 import { createLiveSockets, type LiveSocketLimits } from "../src/realtime/live";
 import { createRealtime, type SocketData } from "../src/realtime/ws";

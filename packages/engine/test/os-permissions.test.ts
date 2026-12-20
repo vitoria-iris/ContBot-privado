@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { orgTopic, type PermissionNeed } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { orgTopic, type PermissionNeed } from "@contobot/adapters";
+import { and, eq, schema, sql } from "@contobot/db";
 import { createAgentRuns, createMachineSandboxProvider, insertMessage, listDevices, type MachineHub } from "../src";
 import { type Fixture, setup } from "./fixtures";
 import { fakeRunner, pairMachine, RUNNER } from "./machine-fixtures";

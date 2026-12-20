@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type MachineRequest, T3_CODE_PROTOCOL } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { type MachineRequest, T3_CODE_PROTOCOL } from "@contobot/adapters";
+import { and, desc, eq, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   authorizedT3Accounts,
   buildRunContext,

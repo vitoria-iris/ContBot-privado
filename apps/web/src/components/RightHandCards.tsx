@@ -5,7 +5,7 @@ import type {
   Message,
   Proposal,
   WorkspaceActionCard,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   CardVia,
   keys,
@@ -26,7 +26,7 @@ import {
   useRoles,
   useSendDm,
   useSetMemberRoles,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   actionCardApplyKey,
   actionCardDestroys,
@@ -45,13 +45,13 @@ import {
   type OpenPageCard,
   rolesAfter,
   type SettingsProposalCard,
-} from "@dougbot/client/lib/action-cards";
-import { APP_PAGES, appPagePath } from "@dougbot/client/lib/app-pages";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
+} from "@contobot/client/lib/action-cards";
+import { APP_PAGES, appPagePath } from "@contobot/client/lib/app-pages";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { settingsSectionNameKey } from "@contobot/client/lib/personal-view";
 import {
   cardDecidedBy,
   cardOutcome,
@@ -64,8 +64,8 @@ import {
   rowStatus,
   sentToText,
   settingLineText,
-} from "@dougbot/client/lib/proposals";
-import { Button, EventPillAction, Icon, Switch } from "@dougbot/ui";
+} from "@contobot/client/lib/proposals";
+import { Button, EventPillAction, Icon, Switch } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useMemo, useState } from "react";

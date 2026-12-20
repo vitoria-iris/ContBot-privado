@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -11,8 +11,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@contobot/db";
+import { plainLine } from "@contobot/ui/markdown";
 import { runPerson } from "./authority";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { openPersonAgentDm, personAgentDmKey } from "./dms";

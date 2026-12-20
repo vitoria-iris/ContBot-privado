@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, Channel, Member } from "@dougbot/client";
-import { TIP_HOLD_MS } from "@dougbot/ui";
+import type { Agent, Channel, Member } from "@contobot/client";
+import { TIP_HOLD_MS } from "@contobot/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { COMPACT_QUERY } from "@/components/NavDrawer";
 import { loadSidebarState } from "@/components/shell-events";

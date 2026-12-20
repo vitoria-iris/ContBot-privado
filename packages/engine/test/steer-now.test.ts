@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, textOf } from "@dougbot/providers";
+import { channelTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { type ModelRequest, textOf } from "@contobot/providers";
 import {
   activeRunsIn,
   addChannelMember,

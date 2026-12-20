@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { createFakeMeetingBridge } from "@dougbot/adapters";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
-import { eq, schema } from "@dougbot/db";
-import { createChannel, type ExternalCalendarClient, pollDueMeetingSessions } from "@dougbot/engine";
+import { createFakeMeetingBridge } from "@contobot/adapters";
+import { actionCardOf } from "@contobot/client/lib/action-cards";
+import { eq, schema } from "@contobot/db";
+import { createChannel, type ExternalCalendarClient, pollDueMeetingSessions } from "@contobot/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let activeServer: TestServer | null = null;

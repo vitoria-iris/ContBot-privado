@@ -1,4 +1,4 @@
-import type { ContentBlock, ModelMessage } from "@dougbot/providers";
+import type { ContentBlock, ModelMessage } from "@contobot/providers";
 
 /**
  * A reply cut by the output limit (`stopReason: "max_tokens"`), taken up again (docs/adr/doug-0208-cut-replies.md):

@@ -1,5 +1,5 @@
-import type { PortalItem } from "@dougbot/client";
-import { useSchedulePortalItem } from "@dougbot/client";
+import type { PortalItem } from "@contobot/client";
+import { useSchedulePortalItem } from "@contobot/client";
 import {
   PORTAL_ZONE,
   portalAhead,
@@ -10,9 +10,9 @@ import {
   portalWhen,
   zoneInstant,
   zoneWall,
-} from "@dougbot/client/lib/portal";
-import { browserTimezone, isTimeZone, timezoneName } from "@dougbot/client/lib/routines";
-import { Button, DatePicker, Dialog, DialogBody, DialogFooter, Field, Locked, TimeSelect } from "@dougbot/ui";
+} from "@contobot/client/lib/portal";
+import { browserTimezone, isTimeZone, timezoneName } from "@contobot/client/lib/routines";
+import { Button, DatePicker, Dialog, DialogBody, DialogFooter, Field, Locked, TimeSelect } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

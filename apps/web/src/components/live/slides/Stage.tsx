@@ -1,6 +1,6 @@
-import type { LiveRoom } from "@dougbot/client/live";
-import type { Box, Guide, Point } from "@dougbot/live";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import type { LiveRoom } from "@contobot/client/live";
+import type { Box, Guide, Point } from "@contobot/live";
+import type { Peer, PeerUser } from "@contobot/live/awareness";
 import {
   type DeckView,
   type ElementPatch,
@@ -9,8 +9,8 @@ import {
   type SlideTable,
   type SlideTheme,
   type SlideView,
-} from "@dougbot/live/slides";
-import { cx } from "@dougbot/ui";
+} from "@contobot/live/slides";
+import { cx } from "@contobot/ui";
 import {
   type ClipboardEvent,
   type CSSProperties,

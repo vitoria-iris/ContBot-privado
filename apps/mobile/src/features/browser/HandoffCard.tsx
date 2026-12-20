@@ -8,8 +8,8 @@ import {
   useBrowserHandoff,
   useBrowserHandoffActions,
   useDesktopStatus,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";

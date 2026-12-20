@@ -6,10 +6,10 @@ import {
   useRoutines,
   useVideoReviews,
   useWorkingRuns,
-} from "@dougbot/client";
-import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@dougbot/client/lib/approval-lead";
-import { formatTime } from "@dougbot/client/lib/format";
-import { portalClientName, portalCountWords } from "@dougbot/client/lib/portal";
+} from "@contobot/client";
+import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@contobot/client/lib/approval-lead";
+import { formatTime } from "@contobot/client/lib/format";
+import { portalClientName, portalCountWords } from "@contobot/client/lib/portal";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, memo, type ReactNode, useContext, useMemo } from "react";
 import { useTranslation } from "react-i18next";
