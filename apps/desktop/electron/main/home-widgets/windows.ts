@@ -176,7 +176,7 @@ function openWindow(key: string, entry: StoredWidget, state: WidgetSurfaceState,
     alwaysOnTop: false,
     acceptFirstMouse: true,
     useContentSize: true,
-    title: entry.title || "Douggy Widget",
+    title: entry.title || "ContoBot Widget",
     webPreferences: {
       preload: join(appRoot(), "out", "preload", "widget.cjs"),
       sandbox: true,

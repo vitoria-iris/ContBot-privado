@@ -508,8 +508,8 @@ export function createFakeHost(
       system: platform === "mac" ? "15.5" : null,
       details:
         platform === "linux"
-          ? `DougBot ${version} · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage`
-          : `DougBot ${version} · ${platform === "mac" ? "macOS 15.5" : "Windows"}`,
+          ? `ContoBot ${version} · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage`
+          : `ContoBot ${version} · ${platform === "mac" ? "macOS 15.5" : "Windows"}`,
     }),
     compatMode: async () => {
       const now = { ...host.compat };
@@ -782,7 +782,7 @@ export function createFakeHost(
     openSystemSettings: async (page) => {
       console.info("[fake] open System Settings:", page);
     },
-    localDiagnostics: async () => `DougBot app ${version} (macos aarch64)\nserver here: ${local.phase}`,
+    localDiagnostics: async () => `ContoBot app ${version} (macos aarch64)\nserver here: ${local.phase}`,
     syncLocalHomes: async () => {},
     onLocalReach: (cb) => {
       reachListeners.add(cb);

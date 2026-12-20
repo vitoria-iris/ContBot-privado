@@ -33,7 +33,7 @@ const TEAM: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "
 const BOTS = Object.fromEntries(TEAM.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
 /** The names stay the identity's own in every language. */
 const NAMES: Record<DougBotNome, string> = {
-  doug: "Doug",
+  doug: "ContoBot",
   rosa: "Rosa",
   sony: "Sony",
   mark: "Mark",
@@ -528,7 +528,7 @@ function AppWindow() {
             <ChatLine face={<Avatar kind="person" name="Ana" size="md" />} name="Ana" text={t(`${k}.ask` as never)} />
             <ChatLine
               face={<BotFace bot={BOTS.doug} guess={36} className="cl-msg__bot" />}
-              name="Doug"
+              name="ContoBot"
               text={t(`${k}.plan` as never)}
             />
             <ChatLine

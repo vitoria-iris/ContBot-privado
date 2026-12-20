@@ -61,7 +61,7 @@ function failureInfo(snapshot: WidgetSnapshot): { tone: "warn" | "err"; title: s
       return {
         tone: "err",
         title: "Computador indisponível",
-        reason: "O computador do DougBot não respondeu. Os dados mostrados são os últimos salvos.",
+        reason: "O computador do ContoBot não respondeu. Os dados mostrados são os últimos salvos.",
       };
     case "connector":
     case "connector_error":
@@ -394,7 +394,7 @@ export function WidgetBody({ state, snapshot, toast }: BodyProps) {
             onClick={() => setAskOpen(true)}
           >
             <Icon name="sparkle" size={15} />
-            {limited ? "Limite de 30 hoje" : "Perguntar ao DougBot"}
+            {limited ? "Limite de 30 hoje" : "Perguntar ao ContoBot"}
           </button>
         ) : (
           <form
@@ -407,7 +407,7 @@ export function WidgetBody({ state, snapshot, toast }: BodyProps) {
           >
             <input
               ref={askInputRef}
-              aria-label="Pergunta para o DougBot"
+              aria-label="Pergunta para o ContoBot"
               placeholder={placeholder}
               value={question}
               maxLength={500}
@@ -452,7 +452,7 @@ export function WidgetBody({ state, snapshot, toast }: BodyProps) {
         </button>
         <span className="wz-answer__tag">
           <Icon name="sparkle" size={13} />
-          Resposta do DougBot
+          Resposta do ContoBot
         </span>
         <p>{currentAnswer.text}</p>
       </div>
@@ -1349,7 +1349,7 @@ export function WidgetBody({ state, snapshot, toast }: BodyProps) {
         {size === "xl" ? (
           <p className="wz-foot">
             <Icon name="pencil" size={14} />
-            <span>Toque em + para digitar um item. O texto fica na sua conta DougBot.</span>
+            <span>Toque em + para digitar um item. O texto fica na sua conta ContoBot.</span>
           </p>
         ) : null}
       </>

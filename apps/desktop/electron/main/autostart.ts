@@ -17,7 +17,7 @@ const linuxEntry = (): string =>
 const launcher = (): string => process.env.APPIMAGE || process.execPath;
 
 const desktopFile = (): string =>
-  `[Desktop Entry]\nType=Application\nName=DougBot\nExec="${launcher()}" ${AUTOSTART_ARG}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
+  `[Desktop Entry]\nType=Application\nName=ContoBot\nExec="${launcher()}" ${AUTOSTART_ARG}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
 
 /** Whether the app starts at login. */
 export async function autostartEnabled(): Promise<boolean> {
