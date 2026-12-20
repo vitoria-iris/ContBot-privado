@@ -382,11 +382,13 @@ export async function relayCreateMailTrigger(
     throw new NotFoundError("Not one of this installation's mailboxes", "relay.not_yours");
   }
   const query = typeof input.query === "string" ? input.query.slice(0, 500) : null;
+  const folder = typeof input.folder === "string" && input.folder.trim() ? input.folder.slice(0, 200) : "INBOX";
   const created = await deps.client.createMailTrigger({
     toolkit: own.toolkit as ComposioMailToolkit,
     connectedAccountId: own.connectedAccountId,
     userId: own.userId,
     query,
+    folder,
   });
   await deps.db
     .insert(relayTriggers)

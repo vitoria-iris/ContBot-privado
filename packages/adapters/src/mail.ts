@@ -319,6 +319,8 @@ export interface ComposioClient {
     connectedAccountId: string;
     userId: string;
     query: string | null;
+    /** The watched folder's id (`INBOX`, a Gmail label id, `ALL`); Outlook's trigger ignores it. */
+    folder: string;
   }): Promise<{ triggerId: string }>;
   deleteTrigger(triggerId: string): Promise<void>;
   /**
