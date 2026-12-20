@@ -1,6 +1,6 @@
 # doug-0199 — A work harness per model family
 
-Accepted 2026-12-20. Extends [0098](doug-0098-agent-communication-policy.md) and [0097](0097-continuation.md); read with
+Accepted 2026-12-20. Extends [0098](doug-0098-agent-communication-policy.md) and [0097](0097-continuation-controller.md); read with
 [0050](0050-stable-prompt-prefix.md) (the prompt prefix a conversation keeps).
 
 Every agent read the same rules of work whatever model thought for it. "Automático" already picks the model by task
