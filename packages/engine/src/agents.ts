@@ -990,56 +990,43 @@ export async function archiveAgent(
   pubsub?: PubSub,
   /** The caller already checked who may (the right hand's Desfazer, ADR 0139: the person it created it for). */
   checked = false,
-  /**
-   * A person archiving it from the app (docs/adr/doug-0209-archive-agent-dependencies.md): its routines, tasks,
-   * channels and open approvals each need a decision, carried out in the archive's own transaction.
-   */
+  /** Only the reviewed list can supply decisions. Even callers with permission already checked must account for work. */
   review?: { plan?: AgentArchivePlan },
 ) {
-  if (review) {
-    return db.transaction(async (tx) => {
-      const { membership } = await requireAgentManager(tx, actorId, orgId, agentId);
-      await refuseRightHand(tx, orgId, agentId, "archived");
-      const [row] = await tx
-        .select({ id: agents.id })
-        .from(agents)
-        .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)))
-        .for("update");
-      if (!row) throw new NotFoundError("Agent not found");
-      // Loaded here: the archive's dependencies load routines, issues and channels, which load agents.
-      const { resolveAgentDependencies } = await import("./agent-archive");
-      await resolveAgentDependencies(tx, actorId, orgId, agentId, membership, pubsub, review.plan);
-      await archiveAgent(tx, actorId, orgId, agentId, pubsub, true);
-    });
-  }
-  if (!checked) await requireAgentManager(db, actorId, orgId, agentId);
-  await refuseRightHand(db, orgId, agentId, "archived");
-  const [gone] = await db
-    .update(agents)
-    .set({ archivedAt: new Date() })
-    .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)))
-    .returning({ name: agents.name, handle: agents.handle });
-  if (gone) {
-    await recordAudit(db, {
+  const events = holdEvents(pubsub);
+  await db.transaction(async (tx) => {
+    const membership = checked
+      ? await requireActiveMembership(tx, actorId, orgId)
+      : (await requireAgentManager(tx, actorId, orgId, agentId)).membership;
+    await refuseRightHand(tx, orgId, agentId, "archived");
+    const [agent] = await tx
+      .select({ name: agents.name, handle: agents.handle })
+      .from(agents)
+      .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt), isNull(agents.deletedAt)))
+      .for("update");
+    if (!agent) throw new NotFoundError("Agent not found");
+    // Loaded here: the archive's dependencies load routines, issues and channels, which load agents.
+    const { resolveAgentDependencies } = await import("./agent-archive");
+    await resolveAgentDependencies(tx, actorId, orgId, agentId, membership, events.pubsub, review?.plan);
+    await tx
+      .update(agents)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId)));
+    await recordAudit(tx, {
       orgId,
       ...actingFor(actorId),
       action: "agent.archived",
       target: { type: "agent", id: agentId },
-      details: { name: gone.name, handle: gone.handle },
+      details: { ...agent, ...(review?.plan ? { decisions: review.plan } : {}) },
     });
-    // What waits on its plan or budget won't run: its notes say so now. Loaded here: the usage pause loads agents.
-    const { stopAgentUsageWaits } = await import("./usage-pause");
-    await stopAgentUsageWaits({ db, pubsub }, orgId, agentId).catch(() => null);
-    // It leaves every task it was on (ADR 0188): an archived agent answers no task's conversation and starts no work.
-    const { unassignGone } = await import("./issues");
-    await unassignGone({ db, pubsub }, orgId, { type: "agent", id: agentId }).catch(() => null);
-    // Fail-closed: channels designating this agent as browser or lead demote atomically (doug-0097 §2, §4).
-    const { demoteChannelAgentPolicies } = await import("./channel-policies");
-    await demoteChannelAgentPolicies(db, orgId, agentId).catch(() => null);
-  }
+  });
   // Its channel memberships stay: what runs read of a channel's members leaves it out from now on.
   forgetAgentCaches(orgId, agentId);
-  if (gone) await publishAgentsChanged(pubsub, orgId);
+  await events.flush();
+  // What waits on its plan or budget won't run: its notes say so now. Loaded here: the usage pause loads agents.
+  const { stopAgentUsageWaits } = await import("./usage-pause");
+  await stopAgentUsageWaits({ db, pubsub }, orgId, agentId).catch(() => null);
+  await publishAgentsChanged(pubsub, orgId);
 }
 
 /**

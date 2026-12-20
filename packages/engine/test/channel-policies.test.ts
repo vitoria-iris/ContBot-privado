@@ -3,6 +3,7 @@ import { and, eq, schema } from "@dougbot/db";
 import { systemText } from "@dougbot/providers";
 import {
   addChannelMember,
+  agentArchiveDependencies,
   agentSearchChannels,
   archiveAgent,
   buildRunContext,
@@ -294,7 +295,8 @@ describe("per-channel browser policy (doug-0097 §4)", () => {
       .update(schema.channels)
       .set({ browserMode: "agent", browserAgentId: clara.id })
       .where(eq(schema.channels.id, ch.id));
-    await archiveAgent(f.db, f.owner.id, f.org.id, clara.id);
+    const { revision } = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, clara.id);
+    await archiveAgent(f.db, f.owner.id, f.org.id, clara.id, f.pubsub, false, { plan: { revision, channels: null } });
     const [afterArchive] = await f.db.select().from(schema.channels).where(eq(schema.channels.id, ch.id));
     expect(afterArchive?.browserMode).toBe("none");
     expect(afterArchive?.browserAgentId).toBeNull();

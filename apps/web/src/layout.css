@@ -12706,6 +12706,7 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   gap: var(--space-2);
 }
 .agp-archive__items {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -12717,7 +12718,7 @@ html:not([data-pointer]) .agp-subnav__item:focus-visible {
   color: var(--muted);
 }
 .agp-archive__missing {
-  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
   color: var(--danger);
 }
 /* The save bar and its list of changes */

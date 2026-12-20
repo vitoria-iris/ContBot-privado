@@ -56,6 +56,28 @@ describe("archiving an agent's dependencies", () => {
     ).toEqual({ revision: "r1", routines: "a2", tasks: null, channels: null, approvals: "cancel" });
   });
 
+  test("a restricted group must be left explicitly and cannot be silently transferred", () => {
+    const deps = {
+      ...busy,
+      canTransferRoutines: false,
+      tasks: [{ id: null, title: null, number: null }],
+      channels: [{ id: null, title: null, lead: false, browser: true }],
+    };
+    const next = { kind: "agent" as const, id: "a2" };
+    expect(
+      missingArchiveDecisions(deps, {
+        routines: next,
+        tasks: next,
+        channels: next,
+        approvals: { kind: "cancel" },
+      }),
+    ).toEqual(["routines", "tasks", "channels"]);
+    const none = { kind: "none" as const };
+    expect(archivePlanOf(deps, { routines: none, tasks: none, channels: none, approvals: { kind: "cancel" } })).toEqual(
+      { revision: "r1", routines: null, tasks: null, channels: null, approvals: "cancel" },
+    );
+  });
+
   test("a refusal's groups come back in the screen's order", () => {
     expect(refusedArchiveGroups({ groups: ["approvals", "tasks", "other"] })).toEqual(["tasks", "approvals"]);
     expect(refusedArchiveGroups(undefined)).toEqual([]);

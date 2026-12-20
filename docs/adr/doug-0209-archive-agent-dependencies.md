@@ -45,16 +45,21 @@ page.
 
 Who may archive an agent is unchanged (`requireAgentManager`).
 
-The web's dialog (`apps/web/src/components/ArchiveAgentDialog.tsx`, rules in `packages/client/src/lib/agent-archive.ts`)
-shows the four groups with their counts and links, a choice per group, and keeps Arquivar from archiving until every
-group is decided, naming what is missing. When the list can't be read it archives nothing and offers to try again.
+## Review on web and mobile
 
-## Not changed
+The web dialog (`apps/web/src/components/ArchiveAgentDialog.tsx`) and the phone screen
+(`apps/mobile/src/features/agents/AgentArchiveScreen.tsx`) share the choices and submission rules in
+`packages/client/src/lib/agent-archive.ts` and `use-agent-archive.ts`. They show all four counts, including zeros,
+and link every item the person can open. They ask for a decision only in groups with work and name any missing
+decisions on submit. Groups containing private items the person cannot reassign offer only the explicit option
+to leave them without a replacement. A failed read, even a refresh, blocks submission until the list loads.
 
-Undoing a team or a marketplace install and the right hand's Desfazer archive agents they just made, with the old
-behaviour: they are undoing a creation, not retiring an agent with a history of work.
+Decisions belong to the revision the person saw. If the work changes, the person reviews it again before confirming.
+The archive audit records the submitted plan. Only the reviewed open tasks and active channel roles change.
+Events about changes to the work wait for the transaction to commit.
 
-Restoring an archived agent doesn't give its work back: what moved stays moved, and a paused routine stays paused.
+Every call to `archiveAgent` checks the work, including creation undo with permission already checked. Undoing
+a team first takes back the routines and channels on the card in the same transaction. Work acquired outside
+the card blocks the undo until someone resolves it.
 
-The phone app has no review screen yet: archiving an agent with work from it is refused with the error's words, and the
-person decides on the web.
+Restoring an archived agent doesn't give its work back. What moved stays moved, and a paused routine stays paused.

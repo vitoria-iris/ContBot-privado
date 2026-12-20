@@ -242,7 +242,7 @@ export async function resolveAgentDependencies(
       );
     }
   } else if (rows.channels.length) {
-    await demoteChannelAgentPolicies(db, orgId, agentId);
+    for (const room of rows.channels) await demoteChannelAgentPolicies(db, orgId, agentId, room.id);
     await publishChannelsChanged(pubsub, orgId);
   }
   for (const job of rows.routines) {

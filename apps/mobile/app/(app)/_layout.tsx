@@ -169,6 +169,7 @@ function AppStack() {
       <Stack.Screen name="agent-advanced/[id]" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="agent-fallback/[id]" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="agent-settings/[id]" options={{ ...pushed, ...scrollUnder }} />
+      <Stack.Screen name="agent-archive/[id]" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="agent-look/[id]" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="agent-new" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="agent-permissions/[id]" options={{ ...pushed, ...scrollUnder }} />

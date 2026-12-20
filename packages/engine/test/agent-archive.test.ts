@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema, sql } from "@dougbot/db";
 import {
   addChannelMember,
   agentArchiveDependencies,
@@ -72,7 +72,7 @@ describe("archiving an agent with its dependencies", () => {
     const lia = await addAgent("Lia", "lia");
     const deps = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id);
     expect([deps.routines, deps.tasks, deps.channels, deps.approvals]).toEqual([[], [], [], []]);
-    await archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, false, {});
+    await archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub);
     expect(await archivedAt(lia.id)).not.toBeNull();
   });
 
@@ -90,7 +90,7 @@ describe("archiving an agent with its dependencies", () => {
     f = await setup();
     const { lia } = await busyAgent();
     const { revision } = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id);
-    await expect(archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, false, {})).rejects.toMatchObject({
+    await expect(archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub)).rejects.toMatchObject({
       code: "agent.dependencies_required",
       params: { groups: ["routines", "tasks", "channels", "approvals"] },
     });
@@ -101,6 +101,58 @@ describe("archiving an agent with its dependencies", () => {
       params: { groups: ["tasks", "channels", "approvals"] },
     });
     expect(await archivedAt(lia.id)).toBeNull();
+  });
+
+  test("a creation undo with permission already checked cannot orphan new work", async () => {
+    f = await setup();
+    const { lia } = await busyAgent();
+    await expect(archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, true)).rejects.toMatchObject({
+      code: "agent.dependencies_required",
+      params: { groups: ["routines", "tasks", "channels", "approvals"] },
+    });
+    expect(await archivedAt(lia.id)).toBeNull();
+  });
+
+  test("if a dependency query fails even an empty archive stops", async () => {
+    f = await setup();
+    const lia = await addAgent("Lia", "lia");
+    const plan = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id);
+    await f.db.execute(sql`alter table approvals rename to unavailable_approvals`);
+    await expect(agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id)).rejects.toThrow();
+    await expect(
+      archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, false, {
+        plan: { revision: plan.revision },
+      }),
+    ).rejects.toThrow();
+    expect(await archivedAt(lia.id)).toBeNull();
+  });
+
+  test("a failed last transfer rolls everything back without publishing the earlier changes", async () => {
+    f = await setup();
+    const { lia } = await busyAgent();
+    const rui = await addAgent("Rui", "rui");
+    const before = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id);
+    const events: string[] = [];
+    const pubsub = {
+      ...f.pubsub,
+      publish: async (topic: string) => {
+        events.push(topic);
+      },
+    };
+    await expect(
+      archiveAgent(f.db, f.owner.id, f.org.id, lia.id, pubsub, false, {
+        plan: {
+          revision: before.revision,
+          routines: rui.id,
+          channels: rui.id,
+          approvals: "cancel",
+          tasks: { type: "person", id: "no-such-member" },
+        },
+      }),
+    ).rejects.toThrow();
+    expect(await archivedAt(lia.id)).toBeNull();
+    expect(await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id)).toEqual(before);
+    expect(events).toEqual([]);
   });
 
   test("a list that changed since it was read refuses", async () => {
@@ -128,6 +180,16 @@ describe("archiving an agent with its dependencies", () => {
       },
     });
     expect(await archivedAt(lia.id)).not.toBeNull();
+    const [audit] = await f.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "agent.archived"));
+    expect(audit?.details).toMatchObject({
+      decisions: {
+        revision,
+        routines: rui.id,
+        tasks: { type: "person", id: f.owner.id },
+        channels: rui.id,
+        approvals: "cancel",
+      },
+    });
     const [job] = await f.db.select().from(schema.routines).where(eq(schema.routines.id, routine.id));
     expect(job?.agentId).toBe(rui.id);
     const view = await getIssue(f.db, { type: "person", userId: f.owner.id }, f.org.id, { id: task.id });
@@ -139,6 +201,33 @@ describe("archiving an agent with its dependencies", () => {
       .from(schema.channelMembers)
       .where(and(eq(schema.channelMembers.channelId, f.general.id), eq(schema.channelMembers.agentId, rui.id)));
     expect(member).toHaveLength(1);
+    const [asked] = await f.db.select().from(schema.approvals).where(eq(schema.approvals.id, approval.id));
+    expect(asked?.status).toBe("canceled");
+  });
+
+  test("a scheduled approval ends only on confirmation and both channel roles move together", async () => {
+    f = await setup();
+    const { lia, approval } = await busyAgent();
+    await f.db
+      .update(schema.approvals)
+      .set({ status: "approved", runAt: new Date(Date.now() + 60_000) })
+      .where(eq(schema.approvals.id, approval.id));
+    await f.db
+      .update(schema.channels)
+      .set({ browserMode: "agent", browserAgentId: lia.id })
+      .where(eq(schema.channels.id, f.general.id));
+    const deps = await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id);
+    expect(deps.channels).toMatchObject([{ lead: true, browser: true }]);
+    expect(deps.approvals).toMatchObject([{ id: approval.id, scheduled: true }]);
+    const plan = { revision: deps.revision, channels: f.agent.id, routines: null, tasks: null };
+    await expect(archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, false, { plan })).rejects.toMatchObject({
+      code: "agent.dependencies_required",
+      params: { groups: ["approvals"] },
+    });
+    expect(await agentArchiveDependencies(f.db, f.owner.id, f.org.id, lia.id)).toEqual(deps);
+    await archiveAgent(f.db, f.owner.id, f.org.id, lia.id, f.pubsub, false, { plan: { ...plan, approvals: "cancel" } });
+    const [room] = await f.db.select().from(schema.channels).where(eq(schema.channels.id, f.general.id));
+    expect([room?.browserAgentId, room?.leadAgentId]).toEqual([f.agent.id, f.agent.id]);
     const [asked] = await f.db.select().from(schema.approvals).where(eq(schema.approvals.id, approval.id));
     expect(asked?.status).toBe("canceled");
   });
