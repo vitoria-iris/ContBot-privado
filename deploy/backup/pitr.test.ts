@@ -203,7 +203,7 @@ describe("backup.sh now with BACKUP_MODE", () => {
   }
 
   test("by default it is the dump it always was, and nothing asks the database about WAL", () => {
-    for (const env of [{}, { BACKUP_MODE: "dump" }, { BACKUP_MODE: "" }]) {
+    for (const env of [{}, { BACKUP_MODE: "dump" }, { BACKUP_MODE: "" }] as Record<string, string>[]) {
       const run = now({ ...env, STUB_ARCHIVER: ON });
       expect(run.code).toBe(0);
       expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump uploaded/);
