@@ -46,6 +46,10 @@ import type { ToolDefinition } from "./types";
  * The right hand's own routines at `never` also reach a client's approval portal (new versions only, never a first
  * upload), scheduled posts and WhatsApp (`RIGHT_HAND_REACH`, ADR 9005 §7); a run a routine's reading feeds never does.
  *
+ * - `ask_agent` consultation runs (ADR 0034): built-in `post_message` and `say_now` are hidden and refused so the
+ *   consulted agent returns its answer to the asking agent alone instead of trying to post elsewhere. Every other tool
+ *   stays available as usual, and normal runs (conversations, channels, routines, `tell_agent` notes) keep both tools.
+ *
  * Tool names are written here as plain strings (not imported) so the table loads before the tool
  * modules, which import the gateway.
  */
@@ -263,6 +267,12 @@ const PUBLIC_READS = new Set(["web_search", "web_fetch", "image_search"]);
  * card's button, never a routine (docs/adr/doug-0162-manual-client-approval-upload.md).
  */
 const RIGHT_HAND_REACH = new Set(["send_new_version", "portal_plan", "portal_card", "whatsapp_send"]);
+
+/** Built-in tools hidden in runs answering `ask_agent` (ADR 0034): the reply goes back to the asking agent alone. */
+const CONSULTATION_HIDDEN = new Set(["post_message", "say_now"]);
+
+/** Whether a tool is hidden from a run answering `ask_agent`: built-ins only, never a connected app's tool. */
+export const isConsultationHidden = (tool: PolicyTool) => !tool.connectionId && CONSULTATION_HIDDEN.has(tool.name);
 
 /** Speaks in the run's own conversation, by name. */
 const HERE = new Set([
@@ -578,6 +588,10 @@ export const REFUSALS = {
   widgetOnly:
     "This run keeps a widget up to date: it only reads (your tools' reads, the web, your browser) and answers with update_widget. Nothing else here: no posting, handing off, changing or asking anyone. If you can't get the data, call update_widget with `failed` and why.",
   widgetToolOnly: "update_widget belongs to a widget's update run; in a conversation, use create_widget instead.",
+  consultationPostMessage:
+    "You are answering another agent's question (ask_agent): reply here with your findings and artifact IDs so that agent delivers them, without posting to a channel.",
+  consultationSayNow:
+    "You are answering another agent's question (ask_agent): nobody reads this conversation as it goes, so just do the work and reply with your answer.",
 } as const;
 
 /** Tools that speak here whose refusal in a routine says what it does instead, by name; any other: `routineHere`. */
@@ -615,7 +629,12 @@ export function toolPolicy(
   creatorDecides = false,
   /** The run's agent is the workspace's right hand (ADR 9005 §7). */
   rightHand = false,
+  /** This run answers another agent's `ask_agent` consultation (ADR 0034). */
+  consultation = false,
 ): PolicyDecision {
+  if (consultation && isConsultationHidden(tool)) {
+    return refuse(tool.name === "say_now" ? REFUSALS.consultationSayNow : REFUSALS.consultationPostMessage);
+  }
   const what = toolKind(tool);
   const asks = level === "always" && asksAtAlways(what, tool);
   // A widget's refresh (ADR 0135 §5): reads and `update_widget`, nothing else.
