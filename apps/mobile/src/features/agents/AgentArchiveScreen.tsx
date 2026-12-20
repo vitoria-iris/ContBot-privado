@@ -47,7 +47,7 @@ export function AgentArchiveScreen({ id }: { id: string }) {
 
   const renderGroup = (group: ArchiveGroup) => {
     if (!data) return null;
-    const items = data[group];
+    const items: ArchiveItem[] = data[group];
     const label = t(`agentPage.archive.deps.count.${group}`, { count: items.length });
     if (!items.length) return <GroupedHeader key={group}>{label}</GroupedHeader>;
     const named = items.filter((item) => item.id !== null);
@@ -120,14 +120,28 @@ export function AgentArchiveScreen({ id }: { id: string }) {
             onPress={() => void deps.refetch()}
           />
         ) : (
-          <Button
-            wide
-            variant="primary"
-            label={t("agentPage.archive.button")}
-            disabled={disabled}
-            loading={pending}
-            onPress={submit}
-          />
+          <>
+            {blocked.length > 0 && (
+              <Text tone="danger" accessibilityLiveRegion="polite">
+                {t("agentPage.archive.deps.missing", {
+                  groups: blocked.map((b) => t(`agentPage.archive.deps.groups.${b}`)).join(", "),
+                })}
+              </Text>
+            )}
+            {error && (
+              <Text tone="danger" accessibilityLiveRegion="polite">
+                {errorText(t, error, i18n.language)}
+              </Text>
+            )}
+            <Button
+              wide
+              variant="primary"
+              label={t("agentPage.archive.button")}
+              disabled={disabled}
+              loading={pending}
+              onPress={submit}
+            />
+          </>
         )
       }
     >
@@ -145,18 +159,6 @@ export function AgentArchiveScreen({ id }: { id: string }) {
               ? t("agentPage.archive.deps.intro", g)
               : t("agentPage.archive.deps.none", g)}
           </GroupedFooter>
-          {blocked.length > 0 && (
-            <Text tone="danger" accessibilityLiveRegion="polite">
-              {t("agentPage.archive.deps.missing", {
-                groups: blocked.map((b) => t(`agentPage.archive.deps.groups.${b}`)).join(", "),
-              })}
-            </Text>
-          )}
-          {error && (
-            <Text tone="danger" accessibilityLiveRegion="polite">
-              {errorText(t, error, i18n.language)}
-            </Text>
-          )}
           {ARCHIVE_GROUPS.map(renderGroup)}
         </>
       ) : null}

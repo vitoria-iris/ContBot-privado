@@ -45,6 +45,12 @@ export function ArchiveAgentDialog({
       onArchived();
     },
   );
+  const missing = blocked.length
+    ? t("agentPage.archive.deps.missing", {
+        groups: blocked.map((b) => t(`agentPage.archive.deps.groups.${b}`)).join(", "),
+      })
+    : null;
+  const problem = data && [error && errorText(t, error), missing].filter(Boolean).join(" ");
   const close = () => {
     if (pending) return;
     reset();
@@ -93,33 +99,29 @@ export function ArchiveAgentDialog({
                     choice={choices[group]}
                     error={
                       blocked.includes(group)
-                        ? t(
-                            group === "approvals"
-                              ? "agentPage.archive.deps.who.approvals"
-                              : "agentPage.archive.deps.choose",
-                          )
+                        ? group === "approvals"
+                          ? t("agentPage.archive.deps.missing", {
+                              groups: t("agentPage.archive.deps.groups.approvals"),
+                            })
+                          : t("agentPage.archive.deps.choose")
                         : undefined
                     }
                     onChoose={(c) => choose(group, c)}
                   />
                 ))}
-                {blocked.length > 0 && (
-                  <p className="agp-archive__missing" role="alert">
-                    {t("agentPage.archive.deps.missing", {
-                      groups: blocked.map((b) => t(`agentPage.archive.deps.groups.${b}`)).join(", "),
-                    })}
-                  </p>
-                )}
               </div>
             ) : null}
-            {error && (
-              <p className="agp-archive__missing" role="alert">
-                {errorText(t, error)}
-              </p>
-            )}
           </DialogBody>
         </Locked>
-        <DialogFooter>
+        <DialogFooter
+          note={
+            problem ? (
+              <span className="agp-archive__missing" role="alert">
+                {problem}
+              </span>
+            ) : undefined
+          }
+        >
           <Button type="button" onClick={close} disabled={pending}>
             {t("common.cancel")}
           </Button>
@@ -158,7 +160,7 @@ function GroupChoice({
   const { org } = useOrg();
   const agents = useAgents(org.id).data ?? [];
   const people = usePeople(org.id).data ?? [];
-  const items = data[group];
+  const items: ArchiveItem[] = data[group];
   const label = t(`agentPage.archive.deps.count.${group}`, { count: items.length });
   if (!items.length) return <p className="agp-archive__muted">{label}</p>;
   const options = archiveOptions(t, data, group, agentId, agents, people).map((option) => ({
