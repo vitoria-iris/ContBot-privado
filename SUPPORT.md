@@ -1,6 +1,6 @@
 # Support
 
-**[Issues](https://github.com/vitoria-iris/ContBot-privado/issues) are the support channel.** Ask anything there:
+**[Issues](https://github.com/vitoria-iris/ContoBot/issues) are the support channel.** Ask anything there:
 self-hosting, model keys, connectors, agent computers, development.
 
 - **Email:** [contato@contobot.com.br](mailto:contato@contobot.com.br), for what doesn't fit a public issue.

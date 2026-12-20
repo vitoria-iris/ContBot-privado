@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/vitoria-iris/ContBot-privado/security/advisories/new
+    url: https://github.com/vitoria-iris/ContoBot/security/advisories/new
     about: Report it privately, never in a public issue.
   - name: Email the ContoBot team
-    url: https://github.com/vitoria-iris/ContBot-privado/blob/main/SUPPORT.md
+    url: https://github.com/vitoria-iris/ContoBot/blob/main/SUPPORT.md
     about: For what doesn't fit a public issue, write to contato@contobot.com.br.
   - name: Have our team implement ContoBot in your company
     url: mailto:contato@contobot.com.br

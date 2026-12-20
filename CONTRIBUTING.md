@@ -6,7 +6,7 @@ pass, the conventions that matter, and how contributions are licensed.
 
 ## Where things happen
 
-- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/vitoria-iris/ContBot-privado/issues) (please use the issue forms).
+- **Questions, ideas, bugs and feature requests:** [issues](https://github.com/vitoria-iris/ContoBot/issues) (please use the issue forms).
 - **How a pull request gets in:** [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - **Security problems:** never a public issue. See [SECURITY.md](SECURITY.md).
 
