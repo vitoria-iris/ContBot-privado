@@ -12,6 +12,9 @@
  * falha, ou falha com erros a mais) ou "já falhava na main" (os mesmos erros lá). Falhas da main não são corrigidas
  * aqui, e a suíte inteira nunca roda.
  *
+ * Rodado na própria `main` logo depois de um merge (o commit já é o de `origin/main`, nada a comparar), compara com a
+ * `main` de antes dele, o primeiro pai do commit: testa o que o merge trouxe, junto com o que já estava na `main`.
+ *
  * Uso: bun run verificar [--repo <worktree>] [--base origin/main] [--markdown [arquivo]] [--max-testes N]
  *                        [--todos-testes] [--sem-fetch] [--manter-logs]
  * --todos-testes inclui os testes de quem importa um arquivo muito usado (um `index.ts`, as fixtures comuns).
@@ -300,6 +303,7 @@ function parseArgs(argv: string[]) {
   const opts = {
     repo: "",
     base: "origin/main",
+    baseGiven: false,
     markdown: null as string | null,
     maxTests: 0,
     allTests: false,
@@ -314,8 +318,10 @@ function parseArgs(argv: string[]) {
       return v;
     };
     if (a === "--repo") opts.repo = next();
-    else if (a === "--base") opts.base = next();
-    else if (a === "--markdown") opts.markdown = argv[i + 1] && !argv[i + 1]?.startsWith("--") ? next() : "-";
+    else if (a === "--base") {
+      opts.base = next();
+      opts.baseGiven = true;
+    } else if (a === "--markdown") opts.markdown = argv[i + 1] && !argv[i + 1]?.startsWith("--") ? next() : "-";
     else if (a === "--max-testes") opts.maxTests = Number(next());
     else if (a === "--todos-testes") opts.allTests = true;
     else if (a === "--sem-fetch") opts.fetch = false;
@@ -342,8 +348,17 @@ async function main() {
   }
   const head = (await $`git -C ${root} rev-parse --short HEAD`.text()).trim();
   const branch = (await $`git -C ${root} rev-parse --abbrev-ref HEAD`.text()).trim();
-  const mergeBase = (await $`git -C ${root} merge-base HEAD ${opts.base}`.nothrow().text()).trim();
+  let mergeBase = (await $`git -C ${root} merge-base HEAD ${opts.base}`.nothrow().text()).trim();
   if (!mergeBase) throw new Error(`sem merge-base entre HEAD e ${opts.base}`);
+  const headSha = (await $`git -C ${root} rev-parse HEAD`.text()).trim();
+  if (comparesWithParent({ head: headSha, mergeBase, baseGiven: opts.baseGiven })) {
+    const parent = (await $`git -C ${root} rev-parse HEAD^1`.nothrow().text()).trim();
+    if (!parent) throw new Error("HEAD já é a base e não tem commit anterior para comparar");
+    say(`HEAD já é ${opts.base}: comparando com o commit de antes dele (${parent.slice(0, 9)}), o que o merge trouxe`);
+    // "HEAD^1" no relatório diz de onde a base veio; o hash curto vai ao lado.
+    opts.base = "HEAD^1";
+    mergeBase = parent;
+  }
   const baseSha = (await $`git -C ${root} rev-parse --short ${opts.base}`.text()).trim();
 
   // O que mudou desde o merge-base: commits, mudanças ainda não commitadas e arquivos novos fora do Git.
@@ -571,6 +586,14 @@ async function main() {
     }
   }
   process.exit(rows.some((r) => r.status === "regressao") ? 1 : 0);
+}
+
+/**
+ * Se o gate deve comparar com o commit de antes do atual: quando ninguém escolheu a base e o commit já é ela (a `main`
+ * logo depois de um merge), comparar com ela não testaria nada.
+ */
+export function comparesWithParent(o: { head: string; mergeBase: string; baseGiven: boolean }): boolean {
+  return !o.baseGiven && o.head === o.mergeBase;
 }
 
 /** Se o package.json da raiz mudou só em `scripts` desde o merge-base. */
