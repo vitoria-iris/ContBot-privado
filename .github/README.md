@@ -81,7 +81,7 @@ no próprio servidor, a partir deste repositório.
 ### Com Docker Compose
 
 ```sh
-git clone https://github.com/vitoria-iris/ContBot-privado.git contobot
+git clone https://github.com/vitoria-iris/ContoBot.git contobot
 cd contobot
 (umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 ```

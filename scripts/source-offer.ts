@@ -111,7 +111,7 @@ const FORBIDDEN_FILES = [
   /^id_(rsa|dsa|ecdsa|ed25519)($|\.)/,
   /^(credentials|google-services|service-account[\w-]*)\.json$/i,
   /^GoogleService-Info\.plist$/i,
-  // The Doug team's texts, readable or sealed (docs/adr/doug-0063, doug-0136): never in the source offered.
+  // The ContoBot team's texts, readable or sealed (docs/adr/doug-0063, doug-0136): never in the source offered.
   /^doug[\w-]*texts?[\w-]*\.(json|enc)$/i,
   /^texts\.enc$/i,
   /\.(log|dump|tsbuildinfo|pyc|class)$/,
@@ -205,7 +205,7 @@ export function clientNames(
 }
 
 /**
- * Whether a file carries the Doug team's material, which this repository never holds
+ * Whether a file carries the ContoBot team's material, which this repository never holds
  * (docs/adr/doug-0063-protected-house-material.md §5): a roster file with a text after its frontmatter.
  */
 export function carriesHouseText(path: string, bytes: Buffer): boolean {

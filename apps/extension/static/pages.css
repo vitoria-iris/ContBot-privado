@@ -1,7 +1,7 @@
 /*
- * Shared layout & controls for DougBot's Onboarding and Settings pages.
+ * Shared layout & controls for ContoBot's Onboarding and Settings pages.
  * Single centered hairline card, stepped onboarding rail, segmented controls, switches,
- * live status dot, and collapsible diagnostics — built directly on DougBot's identity tokens.
+ * live status dot, and collapsible diagnostics — built directly on ContoBot's identity tokens.
  */
 @font-face {
   font-family: "Inter Variable";

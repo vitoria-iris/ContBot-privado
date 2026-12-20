@@ -19,7 +19,7 @@ export const PASTA_PROFILE_NAME = "dougbot-pasta";
  * the box's bubblewrap needs none of its own. Ubuntu 24.04's passt package brings a profile for `passt` and not for
  * `pasta`.
  */
-export const PASTA_PROFILE = `# DougBot: the agents' box (bubblewrap, pasta, nftables) needs pasta to make a user namespace.
+export const PASTA_PROFILE = `# ContoBot: the agents' box (bubblewrap, pasta, nftables) needs pasta to make a user namespace.
 # Only pasta; kernel.apparmor_restrict_unprivileged_userns stays as it is.
 abi <abi/4.0>,
 include <tunables/global>

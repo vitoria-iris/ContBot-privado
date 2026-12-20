@@ -388,7 +388,7 @@ describe("Jev's key (--typesafe-key)", () => {
       entries: { TYPESAFE_API_KEY: "ts_live_9f2c" },
       said: {
         ok: false,
-        text: "Jev: TypeSafe didn't answer, so the key wasn't checked. DougBot checks it when it uses it.",
+        text: "Jev: TypeSafe didn't answer, so the key wasn't checked. ContoBot checks it when it uses it.",
       },
     });
     expect(asked).toEqual(["ts_live_9f2c", "ts_wrong_0000", "ts_empty_5555", "ts_live_9f2c"]);
@@ -438,22 +438,22 @@ describe("answers", () => {
     expect(domainProblem("box.tail1234.ts.net")).toContain("Tailscale");
   });
 
-  test("the sender offered is the server's own default: DougBot, at a public domain only", () => {
+  test("the sender offered is the server's own default: ContoBot, at a public domain only", () => {
     // The same name every email signs with (packages/engine's defaultEmailFrom).
-    expect(senderFor("domain", "chat.acme.com")).toBe("DougBot <ping@chat.acme.com>");
+    expect(senderFor("domain", "chat.acme.com")).toBe("ContoBot <ping@chat.acme.com>");
     expect(senderFor("domain", null)).toBeUndefined();
     expect(senderFor("tailscale", null)).toBeUndefined();
     expect(senderFor("local", null)).toBeUndefined();
-    expect(emailFromProblem("DougBot <ping@chat.acme.com>")).toBeNull();
+    expect(emailFromProblem("ContoBot <ping@chat.acme.com>")).toBeNull();
     // The old name is still a sender: a .env that has it keeps it.
     expect(emailFromProblem("agentes <ping@chat.acme.com>")).toBeNull();
-    expect(emailFromProblem("ola")).toBe('that isn\'t a sender like "DougBot <ping@example.com>".');
+    expect(emailFromProblem("ola")).toBe('that isn\'t a sender like "ContoBot <ping@example.com>".');
   });
 
   test("what a run notes about the sender, so only a default one follows another domain", () => {
     const run = (content: string | null, network: "domain" | "local", domain: string | null, asked?: string) =>
       senderFollows({ content, network, domain, asked });
-    const ping = "DougBot <ping@chat.acme.com>";
+    const ping = "ContoBot <ping@chat.acme.com>";
     expect(run(null, "domain", "chat.acme.com", ping).entries).toEqual({
       EMAIL_FROM: ping,
       EMAIL_FROM_DOMAIN: "chat.acme.com",
@@ -466,13 +466,13 @@ describe("answers", () => {
     expect(
       run("DOMAIN=chat.acme.com\nEMAIL_FROM='agentes.chat <ping@chat.acme.com>'\n", "domain", "x.acme.org"),
     ).toEqual({
-      entries: { EMAIL_FROM: "DougBot <ping@x.acme.org>", EMAIL_FROM_DOMAIN: "x.acme.org" },
+      entries: { EMAIL_FROM: "ContoBot <ping@x.acme.org>", EMAIL_FROM_DOMAIN: "x.acme.org" },
       moved: "agentes.chat <ping@chat.acme.com>",
     });
     // Chosen, even in the default's shape at another domain: it stays, said only where it isn't at the new domain.
-    const own = "DOMAIN=chat.acme.com\nEMAIL_FROM='DougBot <ping@acme.com>'\n";
+    const own = "DOMAIN=chat.acme.com\nEMAIL_FROM='ContoBot <ping@acme.com>'\n";
     expect(run(own, "domain", "app.acme.com")).toEqual({ entries: {} });
-    expect(run(own, "domain", "chat.other.org")).toEqual({ entries: {}, kept: "DougBot <ping@acme.com>" });
+    expect(run(own, "domain", "chat.other.org")).toEqual({ entries: {}, kept: "ContoBot <ping@acme.com>" });
     expect(run(`${old}EMAIL_FROM_DOMAIN=\n`, "domain", "chat.other.org").entries).toEqual({});
   });
 
@@ -648,7 +648,7 @@ describe(".env", () => {
     expect(fresh.POSTGRES_PASSWORD).toMatch(/^[0-9a-f]{48}$/);
     expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
     expect(Object.keys(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=\n"))).toEqual(["POSTGRES_PASSWORD"]);
-    // An install from before the DougBot name: its secret under the old name is the secret, never a second one beside it.
+    // An install from before the ContoBot name: its secret under the old name is the secret, never a second one beside it.
     expect(secretEntries("AGENTES_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
   });
 
@@ -759,13 +759,13 @@ describe("Tailscale", () => {
     expect(isTailnetUrl("http://dougbot.tail1234.ts.net")).toBe(false);
   });
 
-  test("the name on the tailnet: DougBot's, or the old default an older compose file joined under", () => {
+  test("the name on the tailnet: ContoBot's, or the old default an older compose file joined under", () => {
     expect(tailnetHostname(null)).toBe("dougbot");
     expect(tailnetHostname("PUBLIC_URL=http://localhost:3000\n")).toBe(DEFAULT_HOSTNAME);
     expect(tailnetHostname("TS_HOSTNAME=chat\nPUBLIC_URL=https://chat.tail1234.ts.net\n", true)).toBe("chat");
     // Joined under the old compose file's default, with no TS_HOSTNAME: its address stays.
     expect(tailnetHostname("PUBLIC_URL=https://agentes.tail1234.ts.net\n", true)).toBe("agentes");
-    // The current compose file's default is DougBot's: a server it put on the tailnet is there as dougbot.
+    // The current compose file's default is ContoBot's: a server it put on the tailnet is there as dougbot.
     expect(tailnetHostname("PUBLIC_URL=https://dougbot.tail1234.ts.net\n", false)).toBe("dougbot");
     expect(DEFAULT_TAG).toBe("tag:dougbot");
   });
@@ -803,7 +803,7 @@ describe("Tailscale", () => {
     expect(
       legacyEntries(`${env}POSTGRES_USER=agentes\nPOSTGRES_DB=agentes\nDOUGBOT_IMAGE=x\nDOUGBOT_MEMORY=3g\n`, true),
     ).toEqual({});
-    // The original project's image is never carried over, and one already in DOUGBOT_IMAGE becomes DougBot's.
+    // The original project's image is never carried over, and one already in DOUGBOT_IMAGE becomes ContoBot's.
     const upstream = "AGENTES_IMAGE=ghcr.io/agentes-chat/agentes:latest\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(upstream, true)).toEqual({
       POSTGRES_USER: "agentes",
@@ -814,14 +814,14 @@ describe("Tailscale", () => {
       DOUGBOT_IMAGE: IMAGE,
     });
     expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/dougbotapp/dougbot:1.2.0\n")).toEqual({});
-    // The backup's and speech's images of the original project become DougBot's too, and are never carried over.
+    // The backup's and speech's images of the original project become ContoBot's too, and are never carried over.
     expect(
       ownImageEntries(
         "DOUGBOT_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\nDOUGBOT_SPEECH_IMAGE=ghcr.io/agentes-chat/speech:1.0\n",
       ),
     ).toEqual(SERVICE_IMAGES);
     expect(ownImageEntries("DOUGBOT_SPEECH_IMAGE=dougbot-speech:local\n")).toEqual({});
-    // The WhatsApp gateway built by hand from the old instructions becomes DougBot's image; any other one stays.
+    // The WhatsApp gateway built by hand from the old instructions becomes ContoBot's image; any other one stays.
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=evolution-go:local\n")).toEqual({
       WHATSAPP_GATEWAY_IMAGE,
     });
@@ -830,7 +830,7 @@ describe("Tailscale", () => {
       POSTGRES_USER: "agentes",
       POSTGRES_DB: "agentes",
     });
-    // The compose file pulls DougBot's own, with the same defaults.
+    // The compose file pulls ContoBot's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
     for (const [key, image] of Object.entries(SERVICE_IMAGES)) expect(current).toContain(`\${${key}:-${image}}`);
     expect(current).toContain(`\${WHATSAPP_GATEWAY_IMAGE:-${WHATSAPP_GATEWAY_IMAGE}}`);
@@ -842,7 +842,7 @@ describe("Tailscale", () => {
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});
-    // The current file reads those names, with DougBot's defaults.
+    // The current file reads those names, with ContoBot's defaults.
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
     expect(compose).toContain(`POSTGRES_USER: "$\{POSTGRES_USER:-dougbot}"`);
     expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-dougbot}"`);
@@ -926,7 +926,7 @@ describe("Docker", () => {
     expect(diagnoseAppLogs('{"level":"info","msg":"starting agentes.chat"}')).toBeNull();
   });
 
-  test("a database the original project migrated is said as such, with a folder of DougBot's own as the way out", () => {
+  test("a database the original project migrated is said as such, with a folder of ContoBot's own as the way out", () => {
     const refusal = (reason: string) =>
       JSON.stringify({
         level: "error",
@@ -943,7 +943,7 @@ describe("Docker", () => {
       expect(diagnoseAppLogs(logs)).toMatchObject({ check: "database.other_build" });
       expect(diagnoseAppLogs(logs)?.fix).toContain("--dir ~/dougbot");
     }
-    // A database a newer DougBot migrated isn't another project's.
+    // A database a newer ContoBot migrated isn't another project's.
     expect(
       diagnoseAppLogs(refusal("it was migrated by a newer version. Deploy that version (or newer) instead.")),
     ).toBeNull();
@@ -1032,7 +1032,7 @@ describe("the agents' computer", () => {
     // Already a computer of some server: its service would be replaced.
     for (const machine of [server, mac]) {
       expect(why({ ...machine, connected: true })?.error).toBe(
-        "This machine is already connected to DougBot as a computer, so it can't also be this server's own.",
+        "This machine is already connected to ContoBot as a computer, so it can't also be this server's own.",
       );
     }
     for (const machine of [
@@ -1063,7 +1063,7 @@ describe("the agents' computer", () => {
     expect(appOnThisMachine("HOST_PORT=3001\n")).toBe("http://127.0.0.1:3001");
     expect(appOnThisMachine("BIND_ADDRESS=0.0.0.0\n")).toBe("http://127.0.0.1:3000");
     expect(appOnThisMachine("BIND_ADDRESS=[::]\n")).toBe("http://127.0.0.1:3000");
-    // Published on one address only: loopback isn't it, and whatever answers there isn't DougBot.
+    // Published on one address only: loopback isn't it, and whatever answers there isn't ContoBot.
     expect(appOnThisMachine("BIND_ADDRESS=10.0.0.5\nHOST_PORT=8080\n")).toBe("http://10.0.0.5:8080");
   });
 
@@ -1185,7 +1185,7 @@ describe("the agents' computer", () => {
         problem: {
           check: "computer",
           error:
-            "DougBot doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ALLOW_SIGNUP=true together.",
+            "ContoBot doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ALLOW_SIGNUP=true together.",
           fix: "Set ALLOW_SIGNUP=false in .env, or run the setup again with --computer no.",
         },
       });
@@ -1449,9 +1449,9 @@ describe("the end", () => {
       ssh: SSH,
     });
     expect(proxy[0]).toBe("Open https://chat.example.com and sign in.");
-    expect(proxy[1]).toStartWith("Phone: install the DougBot app. Then point the camera at the QR code above");
+    expect(proxy[1]).toStartWith("Phone: install the ContoBot app. Then point the camera at the QR code above");
     expect(proxy[2]).toBe(
-      "Mac or Windows: install the DougBot app from https://dougbot.app/download, then open the App link above on that computer.",
+      "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
     );
     // An http proxy has no QR code to point at.
     expect(
@@ -1480,7 +1480,7 @@ describe("the end", () => {
         "iPhone: install TestFlight from the App Store, then open https://testflight.apple.com/join/AEMk4kub on the iPhone or type the code AEMk4kub in TestFlight",
       );
       expect(steps).toContain(
-        "Mac or Windows: install the DougBot app from https://dougbot.app/download, then open the App link above on that computer.",
+        "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
       );
     }
     const end = theEnd({
@@ -1597,7 +1597,7 @@ describe("the plan", () => {
     image: false,
   };
   const finishLine =
-    "finish: the address, the link that opens the DougBot phone or desktop app on it with its QR code, and what to do next";
+    "finish: the address, the link that opens the ContoBot phone or desktop app on it with its QR code, and what to do next";
 
   test("an empty directory on a tailnet: every step, in order", () => {
     expect(planSteps(base)).toEqual([
@@ -1606,7 +1606,7 @@ describe("the plan", () => {
       "Tailscale: sign in with a link (or paste an auth key)",
       "email: none for now (set SMTP_URL or MILLIONSEND_API_KEY later)",
       "agents' computer: this machine, each agent a user of its own with a screen (HOST_COMPUTER_TOKEN, also in host-computer-token)",
-      "usage statistics: sent to DougBot (TELEMETRY=on)",
+      "usage statistics: sent to ContoBot (TELEMETRY=on)",
       "compose: download docker-compose.yml from https://dougbot.app/install/docker-compose.yml",
       "start: docker compose up -d tailscale, wait until it's on the tailnet with HTTPS",
       "PUBLIC_URL: write the address Tailscale gives it (https://<device>.<tailnet>.ts.net)",
@@ -1659,7 +1659,7 @@ describe("the plan", () => {
     expect(planSteps({ ...base, start: false }).some((s) => s.includes("install.sh"))).toBe(false);
   });
 
-  test("simple mode's runner: DougBot's names, or the earlier ones where its folder already is", () => {
+  test("simple mode's runner: ContoBot's names, or the earlier ones where its folder already is", () => {
     expect(runnerNamesIn("/home/dougbot", () => false)).toEqual({
       command: "dougbot-runner",
       dir: ".dougbot-runner",
@@ -1675,7 +1675,7 @@ describe("the plan", () => {
     });
   });
 
-  test("simple mode's user: DougBot's, or the old one where its runner already is", () => {
+  test("simple mode's user: ContoBot's, or the old one where its runner already is", () => {
     expect(simpleUserOn(() => false)).toBe("dougbot");
     expect(simpleUserOn((path) => path === "/home/agentes/.agentes-runner")).toBe("agentes");
   });
@@ -1713,7 +1713,7 @@ describe("the plan", () => {
     expect(steps[at("agents' computer: curl")]).toBe(
       `agents' computer: curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | runuser -u ${SIMPLE_USER} -- sh -s -- --server http://127.0.0.1:3000 --host-token-file ${SIMPLE_HOME}/host-computer-token, then wait up to 90 s for it to answer`,
     );
-    // In that order, after DougBot is up.
+    // In that order, after ContoBot is up.
     expect(at("start: docker compose up -d,")).toBeLessThan(at("install for the agents"));
     expect(at("install for the agents")).toBeLessThan(at(`user ${SIMPLE_USER}`));
     expect(at(`user ${SIMPLE_USER}`)).toBeLessThan(at("agents' computer: curl"));

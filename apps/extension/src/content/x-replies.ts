@@ -1,6 +1,6 @@
 /**
- * On x.com, once the person let DougBot read their replies there (docs/adr/doug-0148-x-replies.md): when they post a
- * reply that mentions DougBot's account, reads the post it answers and the posts above it from the page and hands them
+ * On x.com, once the person let ContoBot read their replies there (docs/adr/doug-0148-x-replies.md): when they post a
+ * reply that mentions the product's account on X, reads the post it answers and the posts above it from the page and hands them
  * to the service worker, which sends them to the workspace's X agent. It reads only at that moment, only the thread on
  * screen, and changes nothing on the page: the reply goes up on X as the person wrote it.
  *

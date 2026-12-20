@@ -587,7 +587,7 @@ export function createMicrosoftTeamsDriver(partialTimings: Partial<TeamsTimings>
       }
       if (!ready) return { ok: false, reason: "platform_changed" };
 
-      // Mic always off; camera on with the static DougBot logo when enabled (clicked on if it starts off), else off.
+      // Mic always off; camera on with the static ContoBot logo when enabled (clicked on if it starts off), else off.
       await steady(browser, teamsPreJoinTogglesScript(input.useLogoCamera));
 
       // Fill display name and wait briefly for the Join button to be enabled, then click it.

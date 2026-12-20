@@ -1,5 +1,11 @@
 # @contobot/setup
 
+> **ContoBot is not installed with this setup.** ContoBot builds its image on the server from the repository (see
+> [`.github/README.md`](../../.github/README.md)). This package is the installer inherited from the original project: its
+> words say ContoBot, but its addresses (`dougbot.app`, the `ghcr.io/dougbotapp/*` images, the `DOUGBOT_*` variables and the
+> `@dougbot/setup` name) are still the original project's, because the images and the one-line installer are served from
+> there.
+
 The self-host setup for [DougBot](https://github.com/DougBotAPP/dougbot), the open-source
 workspace for people and AI agents. One command takes you to a running instance: by default on this
 machine only, at `http://localhost:3000`; on your Tailscale network, at
@@ -43,7 +49,7 @@ removes the old one's container.
 3. **Tailscale:** on a terminal, Enter shows a sign-in link and its QR code; an auth key or an OAuth
    client secret works too, and is what installs with nobody at the console need. When MagicDNS or
    HTTPS certificates are off in the tailnet, it says so with the link and waits. A Tailscale that
-   doesn't come up (nobody signs in, a refused key, no certificate) leaves DougBot up on this machine
+   doesn't come up (nobody signs in, a refused key, no certificate) leaves ContoBot up on this machine
    only, or by the way in from before, and says how to try again.
 4. **`.env`:** writes it readable by you only, with every secret generated, and keeps what's
    already there.
@@ -58,12 +64,12 @@ removes the old one's container.
    what's missing (yes by default; `--requirements all|none|<list>` answers for all). In simple mode, once the
    computer answers, it says whether the agents' box is really on (`dougbot-runner box status`), and otherwise why
    and what to type.
-7. **Usage statistics:** whether to send anonymous usage statistics to DougBot (yes by
+7. **Usage statistics:** whether to send anonymous usage statistics to ContoBot (yes by
    default), written to `.env` as `TELEMETRY=on|off`.
 8. **Start:** downloads `docker-compose.yml` when the directory has none, runs `docker compose up -d`,
    waits for Tailscale, the HTTPS certificate and `/api/health`, writes `PUBLIC_URL` from the
    address Tailscale gives the server, and sets up the agents' computer.
-9. **The end:** the address, the link that opens the DougBot phone or desktop app on it with its QR code
+9. **The end:** the address, the link that opens the ContoBot phone or desktop app on it with its QR code
    (for an https address), and what to do next.
 
 ## For scripts and AI agents
@@ -88,8 +94,8 @@ curl -fsSL https://dougbot.app/install | DOUGBOT_SETUP_TAILSCALE_KEY='tskey-clie
 Exit code 0: done; 1: a check failed; 2: a wrong option.
 
 The guide, with the phone app, backups and upgrades: https://dougbot.app/docs/install-on-a-server. The full reference, with a
-runbook for agents and troubleshooting, is `SELF_HOSTING.md` in the DougBot repository.
+runbook for agents and troubleshooting, is `SELF_HOSTING.md` in the ContoBot repository.
 
 ## License
 
-MIT. DougBot itself is AGPL-3.0-only.
+MIT. ContoBot itself is AGPL-3.0-only.

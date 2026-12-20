@@ -1,5 +1,5 @@
 /**
- * Builds DougBot to run without Docker (native mode, ADR 0060 §2):
+ * Builds ContoBot to run without Docker (native mode, ADR 0060 §2):
  *
  *   bun scripts/native-package.ts folders [--out <dir>]
  *       <out>/agentes/<version>/: server/ (the bundled server, PGlite and the other packages with
@@ -11,8 +11,8 @@
  *       each with the pinned Bun for it (install.sh's version and SHA-256), and `native.json`, which
  *       the release signs (`native.json.sig`).
  *
- * The Doug team's texts go in sealed when `.doug-texts/texts.enc` (or `--doug-texts <file>`) is one: `server/doug-team-texts.enc`,
- * opened by the server with the key DougBot's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
+ * The ContoBot team's texts go in sealed when `.doug-texts/texts.enc` (or `--doug-texts <file>`) is one: `server/doug-team-texts.enc`,
+ * opened by the server with the key the original project's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
  * addendum 2026-12-06). `bun scripts/doug-texts-from-image.ts` takes them from the published image. Plain texts never go in.
  *
  * The server is JavaScript and WebAssembly, so one machine builds every package: only Bun differs.
@@ -75,15 +75,15 @@ export interface NativeManifest {
 export const DOUG_TEXTS_ENC = join(ROOT, ".doug-texts/texts.enc");
 
 /**
- * Puts the sealed Doug team texts in `server/` and says so, or says why the build has none. Only a sealed bundle goes
+ * Puts the sealed ContoBot team texts in `server/` and says so, or says why the build has none. Only a sealed bundle goes
  * in: the folders are published as downloads and the desktop app's resources, and plain texts would be readable there.
  */
 export function shipDougTexts(server: string, from = DOUG_TEXTS_ENC): string {
-  if (!existsSync(from)) return `no Doug team: there is no ${from} (bun scripts/doug-texts-from-image.ts makes it)`;
+  if (!existsSync(from)) return `no ContoBot team: there is no ${from} (bun scripts/doug-texts-from-image.ts makes it)`;
   const bytes = readFileSync(from);
-  if (!isSealedBundle(bytes)) throw new Error(`${from} is not a sealed Doug team bundle: only a sealed one ships`);
+  if (!isSealedBundle(bytes)) throw new Error(`${from} is not a sealed ContoBot team bundle: only a sealed one ships`);
   cpSync(from, join(server, "doug-team-texts.enc"));
-  return `Doug team texts shipped sealed (${bytes.length} bytes)`;
+  return `ContoBot team texts shipped sealed (${bytes.length} bytes)`;
 }
 
 export const packageName = (version: string, target: Target) => `agentes-native-${version}-${target}.tar.gz`;
@@ -94,7 +94,7 @@ export const packageName = (version: string, target: Target) => `agentes-native-
  * there by itself too (`nativeSidecars` in apps/server/src/native.ts, `findSidecar` in @contobot/adapters).
  */
 export const LAUNCHER = `#!/bin/sh
-# DougBot without Docker: this package's Bun runs its server; programs in this folder come first.
+# ContoBot without Docker: this package's Bun runs its server; programs in this folder come first.
 here=$(cd "$(dirname "$0")" && pwd -P)
 PATH="$here:$PATH"
 export PATH

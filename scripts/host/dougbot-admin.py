@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-# DougBot's administrator door (docs/adr/doug-0064-admin-commands.md): runs, as root, one script a person approved in
-# DougBot. Installed root-owned at /usr/local/sbin/dougbot-admin, with each computer's key in /etc/dougbot/admin.key
+# ContoBot's administrator door (docs/adr/doug-0064-admin-commands.md): runs, as root, one script a person approved in
+# ContoBot. Installed root-owned at /usr/local/sbin/dougbot-admin, with each computer's key in /etc/dougbot/admin.key
 # ("<machine id> <key>" lines, root, 0600) and one sudo rule letting the runner's user run this file alone. It trusts nothing but the signature:
 # the ticket names this computer, is fresh, was never used, and its HMAC-SHA256 under this computer's key matches.
 import hashlib

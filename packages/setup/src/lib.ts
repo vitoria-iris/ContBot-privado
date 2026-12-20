@@ -13,11 +13,11 @@ import { askedLang, type Lang, parseLang, t } from "./lang";
 import { en } from "./text/en";
 
 /**
- * The one-line installer (install.sh at the repository's root, which calls it INSTALL_URL too). DougBot's: served by
- * dougbot.app, which runs the official DougBot repository's main (docs/adr/doug-0044-dougbot-official-repo.md).
+ * The one-line installer (install.sh at the repository's root, which calls it INSTALL_URL too). The original project's: served by
+ * dougbot.app, which runs that project's official repository's main (docs/adr/doug-0044-dougbot-official-repo.md).
  */
 export const INSTALL_URL = "https://dougbot.app/install";
-/** Every instance serves its own build's compose file there; DougBot's follows main, so it can be ahead of `:latest`. */
+/** Every instance serves its own build's compose file there; the original project's follows main, so it can be ahead of `:latest`. */
 export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
 /** `INSTALL_DOCS_URL` in @contobot/i18n, as text: this MIT package bundles none of the AGPL workspace. */
 export const GUIDE_URL = "https://dougbot.app/docs/install-on-a-server";
@@ -27,14 +27,14 @@ export const DOWNLOAD_URL = "https://dougbot.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** DougBot's image, published by dougbot.app's update once it runs healthy there (ADR doug-0044). */
+/** The original project's image, published by dougbot.app's update once it runs healthy there (ADR doug-0044). */
 export const IMAGE = "ghcr.io/dougbotapp/dougbot:latest";
 /**
- * DougBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
+ * ContoBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
  * as `brandText` in @contobot/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
  * as a word, never inside an address (`https://agentes.chat/…`, `ping@agentes.chat`, `app.agentes.chat`).
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "ContoBot";
 const UPSTREAM_WORD = /(^|[^\w@./:-])agentes\.chat(?![\w/-]|\.\w)/g;
 export const brandText = (text: string): string =>
   text.replace(UPSTREAM_WORD, (_match, before: string) => `${before}${BRAND_NAME}`);
@@ -102,7 +102,7 @@ export interface Options {
   typesafeKey?: string;
   /** `--owner-claim`: the SHA-256 of the owner link's token, as OWNER_CLAIM_SHA256 (doug-0055). */
   ownerClaim?: string;
-  /** `--invite`: the code of the DougBot invitation this install came from, as TELEMETRY_INVITE (the usage report). */
+  /** `--invite`: the code of the ContoBot invitation this install came from, as TELEMETRY_INVITE (the usage report). */
   invite?: string;
   /** `--operator-port`: the host port the operator API is published on, 127.0.0.1 only (doug-0055). */
   operatorPort?: string;
@@ -272,7 +272,7 @@ function isOneOf<T extends string>(value: string, list: readonly T[]): value is 
 export const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * A command's output line as the line under a wait shows it: no colors, and no mark of the DougBot look,
+ * A command's output line as the line under a wait shows it: no colors, and no mark of the ContoBot look,
  * in its ASCII form too (where the font lacks the marks, they are followed by two spaces).
  */
 export const outputLine = (line: string) =>
@@ -348,7 +348,7 @@ export function httpUrlProblem(url: string): string | null {
 }
 
 /** The name every email is sent under: the server's own default sender's (`SENDER_NAME` in packages/engine/src/email.ts). */
-const SENDER_NAME = "DougBot";
+const SENDER_NAME = "ContoBot";
 
 /** A sender at `domain`, as the server's default one reads. */
 export const senderAt = (domain: string) => `${SENDER_NAME} <ping@${domain}>`;
@@ -584,7 +584,7 @@ export function withNetworkProfile(content: string, profile: Profile): string {
 /** What the compose file needs and the .env lacks: the master secret and the database password. */
 export function secretEntries(content: string | null): Record<string, string> {
   return {
-    // CONTBOT_SECRET is ContBot's name for it and AGENTES_SECRET an older install's (packages/config reads all three):
+    // CONTBOT_SECRET is ContoBot's name for it and AGENTES_SECRET an older install's (packages/config reads all three):
     // never a second one beside it.
     ...(envValue(content, "CONTBOT_SECRET") ||
     envValue(content, "DOUGBOT_SECRET") ||
@@ -737,7 +737,7 @@ export function withoutTailnet(content: string, before: Record<string, string> |
 
 /**
  * The server's name on the tailnet: the .env's `TS_HOSTNAME`; else, for a server an older compose file put on one,
- * that file's default it joined under (kept, so its address doesn't change); else DougBot's.
+ * that file's default it joined under (kept, so its address doesn't change); else ContoBot's.
  */
 export function tailnetHostname(content: string | null, legacy = false): string {
   const set = envValue(content, "TS_HOSTNAME");
@@ -747,7 +747,7 @@ export function tailnetHostname(content: string | null, legacy = false): string 
 
 /** The app's service in the compose file. */
 export const APP_SERVICE = "dougbot";
-/** Its name in the compose files before the DougBot name: an install that still has one keeps it. */
+/** Its name in the compose files before the ContoBot name: an install that still has one keeps it. */
 export const LEGACY_APP_SERVICE = "agentes";
 export const appServiceOf = (compose: string | null): string =>
   compose !== null &&
@@ -758,14 +758,14 @@ export const appServiceOf = (compose: string | null): string =>
 
 /**
  * The original project's app image (`ghcr.io/agentes-chat/agentes`, any tag or digest), never DougBot's: a folder an
- * install of that project left (`~/agentes`, which install.sh takes for one of DougBot's from before the rename) names
- * it in its compose file and its .env, and running it shows that project's screens instead of DougBot's.
+ * install of that project left (`~/agentes`, which install.sh takes for one of ContoBot's from before the rename) names
+ * it in its compose file and its .env, and running it shows that project's screens instead of ContoBot's.
  */
 const UPSTREAM_APP_IMAGE = /agentes-chat\/agentes(?![\w/-])/;
 export const namesUpstreamImage = (text: string | null): boolean => text !== null && UPSTREAM_APP_IMAGE.test(text);
 
 /**
- * A folder the original project made (its compose file names that project's image): DougBot never opens its database,
+ * A folder the original project made (its compose file names that project's image): ContoBot never opens its database,
  * so the setup changes nothing there (docs/adr/doug-0044-dougbot-official-repo.md, addendum of 2026-12-08).
  */
 export const upstreamFolderProblem = (dir: string): Problem => ({
@@ -774,33 +774,33 @@ export const upstreamFolderProblem = (dir: string): Problem => ({
   fix: t().app.upstreamFolderFix,
 });
 
-/** The app's image this .env holds, if it is DougBot's: an image of the original project counts as none. */
+/** The app's image this .env holds, if it is ContoBot's: an image of the original project counts as none. */
 export const appImageOf = (content: string | null): string =>
   [envValue(content, "CONTOBOT_IMAGE"), envValue(content, "DOUGBOT_IMAGE"), envValue(content, "AGENTES_IMAGE")].find(
     (image) => image && !namesUpstreamImage(image),
   ) ?? IMAGE;
 
 /**
- * The original project's images of the compose file's backup and speech services, which DougBot publishes as its own
+ * The original project's images of the compose file's backup and speech services, which the original project publishes as its own
  * since its update does (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
  */
 const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
 const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
-/** DougBot's image of each of those services, under the .env name that holds it. */
+/** The original project's image of each of those services, under the .env name that holds it. */
 export const SERVICE_IMAGES = {
   DOUGBOT_BACKUP_IMAGE: "ghcr.io/dougbotapp/backup:latest",
   DOUGBOT_SPEECH_IMAGE: "ghcr.io/dougbotapp/speech:latest",
 } as const;
 
 /**
- * The WhatsApp gateway's image, which DougBot publishes since its old instructions' hand-built one stopped receiving
+ * The WhatsApp gateway's image, which the original project publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
 export const WHATSAPP_GATEWAY_IMAGE = "ghcr.io/dougbotapp/whatsapp:latest";
 const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
 
 /**
- * A .env that holds an image of the original project, the app's or a service's, gets DougBot's instead; so does one
+ * A .env that holds an image of the original project, the app's or a service's, gets ContoBot's instead; so does one
  * that names the WhatsApp gateway built by hand from the old instructions.
  */
 export const ownImageEntries = (content: string | null): Record<string, string> => {
@@ -833,7 +833,7 @@ export function legacyEntries(content: string | null, legacy: boolean): Record<s
   if (!envValue(content, "POSTGRES_DB")) entries.POSTGRES_DB = LEGACY_APP_SERVICE;
   for (const [before, now] of RENAMED_KEYS) {
     const value = envValue(content, before as string);
-    // The original project's images are never carried over: they would run that project's code instead of DougBot's.
+    // The original project's images are never carried over: they would run that project's code instead of ContoBot's.
     if (value && !envValue(content, now as string) && !namesUpstreamImage(value) && !namesUpstreamServiceImage(value)) {
       entries[now as string] = value;
     }
@@ -1202,7 +1202,7 @@ export function managedEntries(
 }
 
 /** The first line of the override `--operator-port` writes: a file without it is the person's own, never replaced. */
-export const OVERRIDE_MARK = "# Written by the DougBot setup (--operator-port).";
+export const OVERRIDE_MARK = "# Written by the ContoBot setup (--operator-port).";
 
 /** Compose's override beside a compose file: `docker-compose.override.yml` beside `docker-compose.yml`. */
 export const overrideFileOf = (composeFile: string) => composeFile.replace(/\.(ya?ml)$/, ".override.$1");
@@ -1219,7 +1219,7 @@ services:
 `;
 }
 
-/** The iPhone app's TestFlight link the server offers (IOS_TESTFLIGHT_URL, DougBot's when unset) and its code. */
+/** The iPhone app's TestFlight link the server offers (IOS_TESTFLIGHT_URL, the original project's when unset) and its code. */
 export function testflightOf(content: string | null): { url: string; code: string } | null {
   const url = envValue(content, "IOS_TESTFLIGHT_URL") || TESTFLIGHT_URL;
   if (url === "off") return null;
@@ -1231,7 +1231,7 @@ export function testflightOf(content: string | null): { url: string; code: strin
   }
 }
 
-/** The Android APK the server offers (ANDROID_APK_URL, DougBot's when unset); null with `off`. */
+/** The Android APK the server offers (ANDROID_APK_URL, the original project's when unset); null with `off`. */
 export function androidApkOf(content: string | null): string | null {
   const url = envValue(content, "ANDROID_APK_URL") || ANDROID_APK_URL;
   return url === "off" ? null : url;
@@ -1383,7 +1383,7 @@ export interface ThisMachine {
   bpf: boolean;
   /** Whether apt-get is here: the computers' installer installs the screens' and browsers' packages with it. */
   apt: boolean;
-  /** Whether it's already connected to a DougBot as a computer (`connectedConfig`). */
+  /** Whether it's already connected to a ContoBot as a computer (`connectedConfig`). */
   connected: boolean;
 }
 
@@ -1458,7 +1458,7 @@ export function computerOf(content: string | null): OnOff | null {
 }
 
 /**
- * Where this machine reaches DougBot: the address the compose file publishes it on (`BIND_ADDRESS`,
+ * Where this machine reaches ContoBot: the address the compose file publishes it on (`BIND_ADDRESS`,
  * `HOST_PORT`), loopback when that's every address. Root runs the installer that answers there.
  */
 export function appOnThisMachine(content: string | null): string {
@@ -1472,14 +1472,14 @@ export function appOnThisMachine(content: string | null): string {
  * service reads (a copy of `HOST_TOKEN_FILE` it owns).
  */
 export const SIMPLE_USER_NAME = "dougbot";
-/** The user simple mode made before the DougBot name: a machine that has its runner keeps it, agents' files and all. */
+/** The user simple mode made before the ContoBot name: a machine that has its runner keeps it, agents' files and all. */
 export const LEGACY_SIMPLE_USER = "agentes";
 export const simpleUserOn = (exists: (path: string) => boolean) =>
   exists(`/home/${LEGACY_SIMPLE_USER}/.agentes-runner`) ? LEGACY_SIMPLE_USER : SIMPLE_USER_NAME;
 export const SIMPLE_USER = simpleUserOn(existsSync);
 export const SIMPLE_HOME = `/home/${SIMPLE_USER}`;
 /**
- * The runner's names: DougBot's on a Linux computer the installer sets up now; the earlier ones where a runner already
+ * The runner's names: ContoBot's on a Linux computer the installer sets up now; the earlier ones where a runner already
  * runs under them (its home, its service and every computer the desktop app finds keep them). The runner picks the
  * same by the name of its own file (`apps/server/runner/names.ts`).
  */
@@ -1488,7 +1488,7 @@ export const RUNNER_NAMES = {
   legacy: { command: "agentes-runner", dir: ".agentes-runner", bundle: "agentes-runner.mjs" },
 } as const;
 export type RunnerNames = (typeof RUNNER_NAMES)[keyof typeof RUNNER_NAMES];
-/** In a Linux home, DougBot's unless the earlier runner's folder is there. */
+/** In a Linux home, ContoBot's unless the earlier runner's folder is there. */
 export const runnerNamesIn = (home: string, exists: (path: string) => boolean): RunnerNames =>
   exists(join(home, RUNNER_NAMES.legacy.dir)) ? RUNNER_NAMES.legacy : RUNNER_NAMES.dougbot;
 export const SIMPLE_RUNNER_NAMES = runnerNamesIn(SIMPLE_HOME, existsSync);
@@ -1499,7 +1499,7 @@ export const SIMPLE_TOKEN_FILE = `${SIMPLE_HOME}/${HOST_TOKEN_FILE}`;
 export const simpleModeWhy = () => t().computer.simpleWhy(SIMPLE_USER);
 
 export interface ComputerInstall {
-  /** Where this machine reaches DougBot. */
+  /** Where this machine reaches ContoBot. */
   server: string;
   script: string;
   args: string[];
@@ -1508,7 +1508,7 @@ export interface ComputerInstall {
 }
 
 /**
- * The server's own installer for computers, run on this machine once DougBot answers, from where
+ * The server's own installer for computers, run on this machine once ContoBot answers, from where
  * this machine reaches it (`appOnThisMachine`): it may not reach the address people use (a tailnet name
  * served from a container). On Linux each agent gets a user and a screen; on a Mac agents work as the person.
  */
@@ -1979,7 +1979,7 @@ export function privateStart(p: { domain: string; port: string; ssh: SshTarget }
 // ── The end ─────────────────────────────────────────────────────────────────
 
 /**
- * The link the DougBot phone and desktop apps open on this server (the phone from the QR code). The web
+ * The link the ContoBot phone and desktop apps open on this server (the phone from the QR code). The web
  * app's "Abrir no celular" adds `&token=` for a one-time sign-in. SELF_HOSTING.md, "Your phone".
  * `dougbot://` is the scheme both apps register first; an app that predates it still takes the old one.
  */
@@ -2026,7 +2026,7 @@ export function theEnd(p: {
     link,
     steps,
     result: {
-      // DougBot is up either way, so its address and links still follow a failure of its computer.
+      // ContoBot is up either way, so its address and links still follow a failure of its computer.
       ok: p.failed === null,
       ...p.failed,
       network: p.network,
@@ -2047,7 +2047,7 @@ export function theEnd(p: {
 }
 
 /**
- * What the end says of the Doug team, by where the server says its texts stand (`house`) and why they aren't there
+ * What the end says of the ContoBot team, by where the server says its texts stand (`house`) and why they aren't there
  * (`cause`): here, on their way with the first account, or not opened and what to check. Null: a server never given the
  * team.
  */

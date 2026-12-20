@@ -14,8 +14,8 @@ dia. A decisão de como o fork acompanha o DougBot está em
    aqui mesmo.
 2. **Clone e crie um branch** a partir da `main` atual:
    ```sh
-   git clone https://github.com/<seu-usuario>/ContBot-privado.git contobot && cd contobot
-   git remote add upstream https://github.com/vitoria-iris/ContBot-privado.git
+   git clone https://github.com/<seu-usuario>/ContoBot.git contobot && cd contobot
+   git remote add upstream https://github.com/vitoria-iris/ContoBot.git
    git fetch upstream && git switch -c corrige-algo upstream/main
    ```
 3. **Faça a mudança com testes.** As regras de engenharia estão em [CLAUDE.md](../CLAUDE.md) (vale para pessoas e para
@@ -68,7 +68,7 @@ um contrato do projeto de origem e não vale para PRs daqui.
 
 ## Dúvidas e segurança
 
-Dúvidas e ideias vão nas [issues](https://github.com/vitoria-iris/ContBot-privado/issues) ou para
+Dúvidas e ideias vão nas [issues](https://github.com/vitoria-iris/ContoBot/issues) ou para
 [contato@contobot.com.br](mailto:contato@contobot.com.br). Problemas de segurança nunca vão numa issue pública: veja o
 [SECURITY.md](../SECURITY.md).
 
@@ -88,8 +88,8 @@ the fork follows DougBot is in
    instead.
 2. **Clone and make a branch** from the current `main`:
    ```sh
-   git clone https://github.com/<your-user>/ContBot-privado.git contobot && cd contobot
-   git remote add upstream https://github.com/vitoria-iris/ContBot-privado.git
+   git clone https://github.com/<your-user>/ContoBot.git contobot && cd contobot
+   git remote add upstream https://github.com/vitoria-iris/ContoBot.git
    git fetch upstream && git switch -c fix-something upstream/main
    ```
 3. **Make the change, with tests.** The engineering rules are in [CLAUDE.md](../CLAUDE.md), for people and coding
@@ -142,6 +142,6 @@ is the original project's agreement and does not apply to pull requests here.
 
 ### Questions and security
 
-Questions and ideas go in [issues](https://github.com/vitoria-iris/ContBot-privado/issues) or to
+Questions and ideas go in [issues](https://github.com/vitoria-iris/ContoBot/issues) or to
 [contato@contobot.com.br](mailto:contato@contobot.com.br). Security problems never go in a public issue: see
 [SECURITY.md](../SECURITY.md).
