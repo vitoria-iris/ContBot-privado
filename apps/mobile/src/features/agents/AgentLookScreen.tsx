@@ -537,8 +537,8 @@ export function LookPickers({
 const styles = StyleSheet.create({
   previewBox: { alignItems: "center", paddingTop: 12, paddingBottom: 8, gap: 12 },
   photoActions: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 8 },
-  handleRow: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1 },
-  fieldInput: { flex: 1, paddingVertical: GROUPED_ROW.tallPadY, paddingHorizontal: 0 },
+  handleRow: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1, minWidth: 0 },
+  fieldInput: { flex: 1, minWidth: 0, paddingVertical: GROUPED_ROW.tallPadY, paddingHorizontal: 0 },
   readOnly: { paddingVertical: GROUPED_ROW.tallPadY },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   swatchGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  hexInput: { flex: 1, textAlign: "right", paddingVertical: 4 },
+  hexInput: { flex: 1, minWidth: 0, textAlign: "right", paddingVertical: 4 },
   choiceRow: { gap: 8, paddingVertical: 2 },
   choiceTile: {
     width: 82,
