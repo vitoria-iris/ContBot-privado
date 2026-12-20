@@ -1,5 +1,5 @@
 /**
- * `curl -fsSL https://dougbot.app/install | sh`: from an empty directory to a running DougBot, on this machine only
+ * `curl -fsSL https://dougbot.app/install | sh`: from an empty directory to a running ContoBot, on this machine only
  * unless Tailscale or a public domain is chosen (docs/adr/doug-0044, addendum 2026-12-05).
  * Inside the app image (`docker run … <image> setup`) there is no Docker to drive, so it prepares the
  * directory and prints the commands that finish the job.
@@ -190,7 +190,7 @@ type Result = { ok: boolean } & Record<string, unknown>;
 type App = {
   health: { status?: string; version?: string } & Record<string, unknown>;
   firstRun: boolean;
-  /** Why the server can't offer the Doug team for now (`GET /api/instance`'s `dougTeamUnavailable`). */
+  /** Why the server can't offer the ContoBot team for now (`GET /api/instance`'s `dougTeamUnavailable`). */
   dougTeam?: string;
   /** Where its texts stand (`houseTexts.state`); absent: a server never given the team, or an older one. */
   house?: string;
@@ -358,7 +358,7 @@ function createUi(opts: Options) {
     inherited: term.inherited,
     /** How a run that went well ends: "Done", or nothing when what's left is for the person to run. */
     ending: t().ui.done,
-    /** How a run that failed ends where "Stopped" would deny what it just said (DougBot up, without its domain). */
+    /** How a run that failed ends where "Stopped" would deny what it just said (ContoBot up, without its domain). */
     endingFailed: "",
     intro: () => term.intro(t().ui.setupTitle),
     gap: () => term.gap(),
@@ -611,7 +611,7 @@ function showTail(ui: Ui, output: string) {
 
 /**
  * The app's image as published now, once a run: `up` alone downloads only an image Docker lacks, so a `:latest` kept
- * from an earlier try (or from the original project) would start again instead of DougBot's current one.
+ * from an earlier try (or from the original project) would start again instead of ContoBot's current one.
  */
 let appPulled = false;
 async function pullApp(ui: Ui): Promise<void> {
@@ -817,7 +817,7 @@ async function run(opts: Options, ui: Ui, image: boolean): Promise<Result> {
   if (dockerCheck && "label" in dockerCheck && !ui.inherited) ui.ok(dockerCheck.label);
   // A sign-in's container an earlier run left behind (killed, a lost session): its link would still add this server.
   if (dockerCheck && "label" in dockerCheck && !opts.dryRun) await exec("docker", removeLogin(), 30_000);
-  // Another program on 3000, often the original project installed beside this one: DougBot takes the next free port
+  // Another program on 3000, often the original project installed beside this one: ContoBot takes the next free port
   // instead of failing at `docker compose up` (docs/adr/doug-0044, addendum 2026-12-08).
   const hostPort = image ? null : await freeHostPort(content, composeFile);
   if (hostPort) ui.note(t().ui.portMoved(hostPort));
@@ -854,7 +854,7 @@ async function run(opts: Options, ui: Ui, image: boolean): Promise<Result> {
   const entries: Record<string, string> = secretEntries(content);
   const newSecrets = Object.keys(entries);
   Object.assign(entries, memoryEntries(content, machine.memory));
-  // A compose file from before the DougBot name made this install: its names stay (`legacyEntries`).
+  // A compose file from before the ContoBot name made this install: its names stay (`legacyEntries`).
   const legacy = composeFile !== null && appServiceOf(readOrNull(join(dir, composeFile))) === LEGACY_APP_SERVICE;
   Object.assign(entries, legacyEntries(content, legacy));
   Object.assign(entries, ownImageEntries(content));
@@ -1073,12 +1073,12 @@ function putBack(ui: Ui, env: Env, before: Record<string, string> | null, sender
 }
 
 /**
- * How long the end waits for a server still opening the Doug team before saying it didn't: past the half minute a
+ * How long the end waits for a server still opening the ContoBot team before saying it didn't: past the half minute a
  * registration at dougbot.app may take where a firewall swallows it.
  */
 const DOUG_TEAM_WAIT_S = 35;
 
-/** The app once it is done opening the Doug team, or waited for long enough. */
+/** The app once it is done opening the ContoBot team, or waited for long enough. */
 async function dougTeamNow(app: App): Promise<App> {
   let now = app;
   const deadline = Date.now() + DOUG_TEAM_WAIT_S * 1000;
@@ -1478,7 +1478,7 @@ function tailscaleTrial(env: Env, wanted: string): Trial {
   return trial;
 }
 
-/** `trial`: Tailscale wasn't the way in before this run, so one that doesn't come up leaves DougBot up without it. */
+/** `trial`: Tailscale wasn't the way in before this run, so one that doesn't come up leaves ContoBot up without it. */
 async function startTailscale(
   opts: Options,
   ui: Ui,
@@ -1501,7 +1501,7 @@ async function startTailscale(
   return finish(ui, "tailscale", up.url, up.app, up.keyExpiry, choices);
 }
 
-/** From Tailscale's container to DougBot answering at its tailnet address; `joined` once the server is on it. */
+/** From Tailscale's container to ContoBot answering at its tailnet address; `joined` once the server is on it. */
 async function bringUpTailscale(opts: Options, ui: Ui, env: Env, onJoined: () => void) {
   if (ui.interactive && !envValue(env.read(), "TS_AUTHKEY") && !isTailnetUrl(envValue(env.read(), "PUBLIC_URL"))) {
     await signInByLink(opts, ui, env);
@@ -1551,7 +1551,7 @@ function leaveTailscale(opts: Options, env: Env, trial: Trial | null, before: Re
 
 /**
  * A Tailscale that didn't come up (nobody signed in, a refused key, a certificate that never came): its containers go,
- * .env gets the way in of before or this machine alone, DougBot and the agents' computer are set up, and the screen ends
+ * .env gets the way in of before or this machine alone, ContoBot and the agents' computer are set up, and the screen ends
  * on what failed and how to try again. `withoutDomain`'s way, for Tailscale.
  */
 async function withoutTailscale(
@@ -1585,7 +1585,7 @@ async function withoutTailscale(
     setupCommand(opts, `--network tailscale${ui.interactive ? "" : " --tailscale-key tskey-auth-…"}`),
   );
   ui.list(words.laterTitle, [here, again], "plain");
-  // One ending, not two: it just said DougBot is up, so it doesn't close with "Stopped".
+  // One ending, not two: it just said ContoBot is up, so it doesn't close with "Stopped".
   ui.endingFailed = words.endsWithout;
   return { ...result, ok: false, ...problem, fix: `${problem.fix} ${plainStep(again)}` };
 }
@@ -1807,7 +1807,7 @@ const portTaken = (port: number) =>
   });
 
 /**
- * The port DougBot takes when .env sets none and another program holds 3000, the first free one above it; null keeps
+ * The port ContoBot takes when .env sets none and another program holds 3000, the first free one above it; null keeps
  * 3000. This folder's own app holding it (a second run) keeps its port.
  */
 async function freeHostPort(content: string | null, composeFile: string | null): Promise<string | null> {
@@ -1993,7 +1993,7 @@ async function withoutDomain(
   const network: Network = before ? (networkOf(env.read()) ?? "local") : "local";
   const result = await finish(ui, network, url, app, null, choices);
   ui.fail(problem);
-  // One ending, not two: it just said DougBot is up, so it doesn't close with "Stopped".
+  // One ending, not two: it just said ContoBot is up, so it doesn't close with "Stopped".
   ui.endingFailed = t().domain.endsWithout;
   return { ...result, ok: false, ...problem };
 }
@@ -2063,7 +2063,7 @@ const succeeds = (command: string, args: string[]) =>
   spawnSync(command, args, { stdio: "ignore", timeout: 10_000 }).status === 0;
 
 /**
- * The agents' computer, once DougBot answers: the server's installer for it, then up to
+ * The agents' computer, once ContoBot answers: the server's installer for it, then up to
  * `COMPUTER_WAIT_S` for its first answer to the server, read from its own log. Not answering yet is a
  * warning: it keeps trying on its own. One kept from an earlier run is left alone while it's up to date.
  */

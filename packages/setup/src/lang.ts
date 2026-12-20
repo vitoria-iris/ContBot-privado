@@ -21,7 +21,7 @@ export function parseLang(value: string): Lang | null {
 /**
  * What this computer's locale asks for, read as POSIX does (LC_ALL, then LC_MESSAGES, then LANG): Portuguese for a
  * Portuguese one and for one that names no language (unset, C, POSIX: a new server often has no other), since the
- * people who install DougBot from dougbot.app are in Brazil; English for any other language.
+ * people who install ContoBot from dougbot.app are in Brazil; English for any other language.
  */
 export function localeLang(env: Env): Lang {
   const locale = env.LC_ALL || env.LC_MESSAGES || env.LANG || "";

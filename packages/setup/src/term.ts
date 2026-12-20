@@ -1,5 +1,5 @@
 /**
- * The look every DougBot command line shares: the logo, a line down the left with a mark per step,
+ * The look every ContoBot command line shares: the logo, a line down the left with a mark per step,
  * spinners and questions. The setup uses it, and so does the runner (`@dougbot/setup/src/term`); the
  * installers draw the same marks in POSIX sh (term-sh.ts).
  *
@@ -131,11 +131,11 @@ const MARKS = {
 };
 
 /**
- * The Doug's green for links, commands and the active marks: #3f7f00 in 24-bit, about 4.9:1 on a white terminal and
+ * The brand's green for links, commands and the active marks: #3f7f00 in 24-bit, about 4.9:1 on a white terminal and
  * 4.3:1 on a black one; xterm 64 (#5f8700) in 256 colors; the theme's green in 16.
  */
 const ACCENT: Record<Depth, string> = { 24: "38;2;63;127;0", 8: "38;5;64", 4: "32", 1: "" };
-/** The badge: the Doug's ink on his green (#0a0a0a on #9cfa05), whatever the terminal's background. */
+/** The badge: the brand's ink on its green (#0a0a0a on #9cfa05), whatever the terminal's background. */
 const BADGE: Record<Depth, string> = { 24: "48;2;156;250;5;38;2;10;10;10", 8: "48;5;118;38;5;16", 4: "102;30", 1: "" };
 
 /**
@@ -213,7 +213,7 @@ function wordRows(word: string): string[] {
 }
 
 /**
- * The word's pixels as lines of ▀▄█, two pixel rows per line: "Doug" (its trailing spaces kept unless "Bot" has
+ * The word's pixels as lines of ▀▄█, two pixel rows per line: "ContoBot" (its trailing spaces kept unless "Bot" has
  * nothing on that line) and "Bot" (trimmed). The POSIX copy in term-sh.ts carries these strings as they are.
  */
 export function wordLines(): [string, string][] {
@@ -546,9 +546,9 @@ export function createTerm(o: TermOptions = {}) {
     /** The logo where it fits, then ┌ and the badge; nothing when the frame is the parent's. */
     intro(title: string, logo = true) {
       if (inherited) return;
-      if (!tty) return say([`DougBot ${title}`]);
+      if (!tty) return say([`ContoBot ${title}`]);
       if (logo && unicode && width >= LOGO_WIDTH + 1) say(["", ...logoLines(depth), ""]);
-      const badge = depth > 1 ? `\x1b[${BADGE[depth]}m DougBot \x1b[0m` : "DougBot";
+      const badge = depth > 1 ? `\x1b[${BADGE[depth]}m ContoBot \x1b[0m` : "ContoBot";
       say([...wrap(`${badge} ${title}`, width - 3).map((l, i) => lineOf(i === 0 ? dim(S.start) : bar(), l)), bar()]);
       gapped = true;
     },

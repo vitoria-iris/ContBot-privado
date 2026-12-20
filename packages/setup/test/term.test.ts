@@ -160,7 +160,7 @@ describe("the look's pieces", () => {
     const run = (call: string) =>
       spawnSync("sh", ["-c", `${TERM_SH}\nt_init 1; T_FRAME=1 T_COLS=40 T_FOLD=1; ${call}`], { encoding: "utf8" });
     const intro = run('t_intro "install plan (--plan: nothing runs)"');
-    expect(intro.stdout).toBe("┌  DougBot install plan (--plan:\n│  nothing runs)\n│\n");
+    expect(intro.stdout).toBe("┌  ContoBot install plan (--plan:\n│  nothing runs)\n│\n");
     const said = "Nothing ran. For the setup's own plan, run its command above with --dry-run.";
     const end = run(`T_OPEN=1; t_style; t_end "${said}"`).stdout.trimEnd().split("\n");
     expect(end[0]).toStartWith("└  Nothing ran.");
@@ -195,16 +195,16 @@ describe("what each terminal gets", () => {
     term.stop();
   };
 
-  test("24-bit color: the logo, the badge on the Doug's green, the line and the marks", () => {
+  test("24-bit color: the logo, the badge on the ContoBot's green, the line and the marks", () => {
     const { term, screen, text } = capture({ depth: 24 });
     steps(term);
-    expect(text()).toContain("\x1b[48;2;156;250;5;38;2;10;10;10m DougBot \x1b[0m setup");
+    expect(text()).toContain("\x1b[48;2;156;250;5;38;2;10;10;10m ContoBot \x1b[0m setup");
     expect(screen()).toBe(
       [
         "",
         ...logoLines(24).map((line) => line.replace(COLORS, "")),
         "",
-        "┌   DougBot  setup",
+        "┌   ContoBot  setup",
         "│",
         "│  Setting up in /opt/agentes.",
         "◇  Docker 27.3.1",
@@ -229,7 +229,7 @@ describe("what each terminal gets", () => {
     // Only the cursor moves a wait needs: no color, bold or dim.
     expect(text().match(COLORS)).toBeNull();
     expect(text()).toContain("█████▄▄█████");
-    expect(text()).toContain("┌  DougBot setup\n│\n");
+    expect(text()).toContain("┌  ContoBot setup\n│\n");
     expect(text()).toContain("◇  Docker 27.3.1");
   });
 
@@ -237,7 +237,7 @@ describe("what each terminal gets", () => {
     const { term, screen } = capture({ depth: 4, unicode: false });
     steps(term);
     expect(screen()).toStartWith(
-      "+   DougBot  setup\n|\n|  Setting up in /opt/agentes.\no  Docker 27.3.1\n|\n*  Create",
+      "+   ContoBot  setup\n|\n|  Setting up in /opt/agentes.\no  Docker 27.3.1\n|\n*  Create",
     );
     expect(screen()).toContain("!  Agents' computer");
     expect(screen()).toContain("x  It failed.\n|  Fix it.\n+  Stopped");
@@ -248,7 +248,7 @@ describe("what each terminal gets", () => {
     steps(term);
     expect(text()).toBe(
       [
-        "DougBot setup",
+        "ContoBot setup",
         "   Setting up in /opt/agentes.",
         "◇  Docker 27.3.1",
         "",
@@ -273,7 +273,7 @@ describe("what each terminal gets", () => {
     framed.term.refuse("Download failed: 404 https://x.test/runner/agentes-runner.mjs");
     framed.term.stop();
     expect(framed.screen()).toBe(
-      "┌   DougBot  update\n│\n■  Download failed: 404 https://x.test/runner/agentes-runner.mjs\n└  Stopped\n",
+      "┌   ContoBot  update\n│\n■  Download failed: 404 https://x.test/runner/agentes-runner.mjs\n└  Stopped\n",
     );
     expect(framed.keys.raw).toBe(false);
     expect(framed.errors()).toBe("");
@@ -283,7 +283,7 @@ describe("what each terminal gets", () => {
     log.term.spin("Downloading the runner");
     log.term.refuse("Download failed: 404 https://x.test/runner/agentes-runner.mjs");
     log.term.stop();
-    expect(log.text()).toBe("DougBot update\n◒  Downloading the runner\n");
+    expect(log.text()).toBe("ContoBot update\n◒  Downloading the runner\n");
     expect(log.errors()).toBe("■  Download failed: 404 https://x.test/runner/agentes-runner.mjs\n");
   });
 
@@ -292,7 +292,7 @@ describe("what each terminal gets", () => {
     term.intro("install plan (--plan: nothing runs)", false);
     term.end("Nothing ran. For the setup's own plan, run its command above with --dry-run.");
     const lines = screen().trimEnd().split("\n");
-    expect(lines.slice(0, 3)).toEqual(["┌  DougBot install plan (--plan: nothing", "│  runs)", "│"]);
+    expect(lines.slice(0, 3)).toEqual(["┌  ContoBot install plan (--plan:", "│  nothing runs)", "│"]);
     expect(lines[3]).toStartWith("└  Nothing ran.");
     for (const line of lines.slice(4)) expect(line).toStartWith("   ");
     for (const line of lines) expect(visible(line)).toBeLessThanOrEqual(40);
@@ -300,7 +300,7 @@ describe("what each terminal gets", () => {
 
   test("a log keeps each line whole, for grep", () => {
     const { term, text } = capture({ tty: false });
-    const long = `Agents' computer: set up, but it hasn't answered DougBot yet. It keeps trying. Its log: ${"x".repeat(60)}`;
+    const long = `Agents' computer: set up, but it hasn't answered ContoBot yet. It keeps trying. Its log: ${"x".repeat(60)}`;
     term.warn(long);
     term.info("Next", [long], "numbered");
     expect(text()).toBe(`▲  ${long}\n●  Next\n   1. ${long}\n`);
@@ -340,21 +340,21 @@ describe("what each terminal gets", () => {
 describe("waits", () => {
   test("a spinner turns with its time from 3 s on and its detail under it; what's said meanwhile goes above it", () => {
     const { term, wait, screen } = capture({ depth: 24 });
-    const s = term.spin("Starting DougBot (docker compose up -d)", "The first time downloads about 2 GB.");
-    expect(screen()).toBe("◒  Starting DougBot (docker compose up -d)\n│  The first time downloads about 2 GB.\n");
+    const s = term.spin("Starting ContoBot (docker compose up -d)", "The first time downloads about 2 GB.");
+    expect(screen()).toBe("◒  Starting ContoBot (docker compose up -d)\n│  The first time downloads about 2 GB.\n");
     wait(64);
     expect(screen()).toBe(
-      "◐  Starting DougBot (docker compose up -d)  1m 04s\n│  The first time downloads about 2 GB.\n",
+      "◐  Starting ContoBot (docker compose up -d)  1m 04s\n│  The first time downloads about 2 GB.\n",
     );
     s.update(null, "Container agentes-agentes-1  Started");
     term.info("Approve this server in your tailnet");
     expect(screen()).toBe(
-      "●  Approve this server in your tailnet\n◐  Starting DougBot (docker compose up -d)  1m 04s\n│  Container agentes-agentes-1  Started\n",
+      "●  Approve this server in your tailnet\n◐  Starting ContoBot (docker compose up -d)  1m 04s\n│  Container agentes-agentes-1  Started\n",
     );
-    s.done("DougBot 1.0.0 is up, on this server only");
-    expect(screen()).toBe("●  Approve this server in your tailnet\n◇  DougBot 1.0.0 is up, on this server only\n");
+    s.done("ContoBot 1.0.0 is up, on this server only");
+    expect(screen()).toBe("●  Approve this server in your tailnet\n◇  ContoBot 1.0.0 is up, on this server only\n");
     wait(1);
-    expect(screen()).toBe("●  Approve this server in your tailnet\n◇  DougBot 1.0.0 is up, on this server only\n");
+    expect(screen()).toBe("●  Approve this server in your tailnet\n◇  ContoBot 1.0.0 is up, on this server only\n");
   });
 
   test("a long label is cut to one line, so the spinner redraws in place", () => {
@@ -487,13 +487,13 @@ describe("questions", () => {
   test("the dim hint is what an empty Enter writes, over an example", async () => {
     const { term, keys, screen } = capture({ depth: 1 });
     const answer = term.ask("Sender", {
-      placeholder: "DougBot <ping@example.com>",
-      initial: "DougBot <ping@chat.acme.com>",
+      placeholder: "ContoBot <ping@example.com>",
+      initial: "ContoBot <ping@chat.acme.com>",
     });
-    expect(screen()).toContain("DougBot <ping@chat.acme.com>");
+    expect(screen()).toContain("ContoBot <ping@chat.acme.com>");
     expect(screen()).not.toContain("example.com");
     keys.press("return");
-    expect(await answer).toBe("DougBot <ping@chat.acme.com>");
+    expect(await answer).toBe("ContoBot <ping@chat.acme.com>");
   });
 
   test("a long answer shows its end on one line, so the question redraws in place", async () => {
@@ -581,5 +581,5 @@ test("every depth draws the same layout", () => {
     return screen();
   });
   // Only the badge differs: its own background takes a space on each side.
-  for (const shape of shapes) expect(shape.replace("┌   DougBot  setup", "┌  DougBot setup")).toBe(shapes[3] as string);
+  for (const shape of shapes) expect(shape.replace("┌   ContoBot  setup", "┌  ContoBot setup")).toBe(shapes[3] as string);
 });
