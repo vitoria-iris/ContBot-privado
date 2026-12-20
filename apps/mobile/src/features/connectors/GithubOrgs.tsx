@@ -1,5 +1,5 @@
-import { useGithubAccess } from "@dougbot/client";
-import { orgAccessChange } from "@dougbot/client/lib/connected";
+import { useGithubAccess } from "@contobot/client";
+import { orgAccessChange } from "@contobot/client/lib/connected";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

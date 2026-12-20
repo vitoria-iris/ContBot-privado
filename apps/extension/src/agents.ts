@@ -87,7 +87,7 @@ async function workerRpc<T = { ok: boolean; error?: string }>(
   op: string,
   payload: Record<string, unknown> = {},
 ): Promise<T> {
-  const res = (await chrome.runtime.sendMessage({ __dougbotWorkerRpc: 1, op, ...payload })) as
+  const res = (await chrome.runtime.sendMessage({ __contobotWorkerRpc: 1, op, ...payload })) as
     | ({ ok?: boolean; error?: string } & T)
     | undefined;
   if (res && res.ok === false) throw new Error(res.error || "worker request failed");

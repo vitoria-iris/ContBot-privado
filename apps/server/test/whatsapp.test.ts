@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, WhatsAppGatewayError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway, WhatsAppGatewayError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** WhatsApp numbers over HTTP: the app's routes and the address the gateway posts events to. */

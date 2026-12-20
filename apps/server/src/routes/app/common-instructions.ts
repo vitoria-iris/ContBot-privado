@@ -1,4 +1,4 @@
-import { COMMON_INSTRUCTIONS_MAX, getCommonInstructions, setCommonInstructions } from "@dougbot/engine";
+import { COMMON_INSTRUCTIONS_MAX, getCommonInstructions, setCommonInstructions } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -21,15 +21,15 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * (the SDK 58 config type no longer has it). Edge-to-edge on Android is likewise always on.
  */
 const variant = process.env.APP_VARIANT ?? "production";
-const prancha = process.env.DOUGBOT_PRANCHA === "1";
+const prancha = (process.env.CONTOBOT_PRANCHA ?? process.env.DOUGBOT_PRANCHA) === "1";
 const suffix = variant === "production" ? "" : `.${variant}`;
 // The lock screen's extensions (docs/adr/doug-0021-lock-screen.md): the Live Activity's widget and the notification service
 // extension. Off until their identifiers exist on the Apple team (see `plugins`), and `NSSupportsLiveActivities` is declared
 // only with them: an app that says it starts Live Activities but ships no widget for them is declaring what it can't do.
-const appleTargets = process.env.DOUGBOT_APPLE_TARGETS === "1";
+const appleTargets = (process.env.CONTOBOT_APPLE_TARGETS ?? process.env.DOUGBOT_APPLE_TARGETS) === "1";
 // The app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off until Apple gives the team the entitlement: with it on, a
 // device build asks for a provisioning profile that has it.
-const carPlay = process.env.DOUGBOT_CARPLAY === "1";
+const carPlay = (process.env.CONTOBOT_CARPLAY ?? process.env.DOUGBOT_CARPLAY) === "1";
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://dougbot.app";
 // Links to this host open the app (universal links / App Links); the server publishes the matching /.well-known
 // files (apps/server/src/app-links.ts).
@@ -215,7 +215,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // `dougbot://` is the app's own; `agenteschat://` stays as a second scheme because the server trusts it for the app's
   // sign-in, OAuth returns and the "open on the phone" QR codes (apps/server/src/auth.ts `APP_SCHEME`,
   // packages/engine/src/connectors/oauth-return.ts, packages/client/src/lib/server.ts).
-  scheme: ["dougbot", "agenteschat"],
+  scheme: ["contobot", "dougbot", "agenteschat"],
   // The store version: one past the version Apple last approved (App Store Connect refuses a build whose version is not higher, error 90062). `runtimeVersion` follows it, so an update over the air only reaches
   // builds of the same version.
   version: "1.0.2",
@@ -301,7 +301,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   // Native permission texts (the OS shows them before the app's i18n runs). Only ready languages
-  // (@dougbot/i18n/locale), here and in `supportedLocales`: the stores list these as the app's languages.
+  // (@contobot/i18n/locale), here and in `supportedLocales`: the stores list these as the app's languages.
   locales: {
     en: "./assets/locales/en.json",
     "pt-BR": "./assets/locales/pt-BR.json",

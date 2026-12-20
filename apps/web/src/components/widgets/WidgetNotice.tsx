@@ -1,9 +1,9 @@
-import type { AppNotification } from "@dougbot/client";
-import { useDecideDashboardProposal, useRefreshWidget } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { namesText } from "@dougbot/client/lib/format";
-import { widgetNoticeOf } from "@dougbot/client/lib/notifications";
-import { Button } from "@dougbot/ui";
+import type { AppNotification } from "@contobot/client";
+import { useDecideDashboardProposal, useRefreshWidget } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { namesText } from "@contobot/client/lib/format";
+import { widgetNoticeOf } from "@contobot/client/lib/notifications";
+import { Button } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { Dir } from "@/components/NotificationParts";

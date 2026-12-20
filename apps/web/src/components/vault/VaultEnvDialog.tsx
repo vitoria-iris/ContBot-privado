@@ -1,4 +1,4 @@
-import type { VaultAccess, VaultOverview, VaultScope } from "@dougbot/client";
+import type { VaultAccess, VaultOverview, VaultScope } from "@contobot/client";
 import {
   ENV_MAX_BYTES,
   ENV_MAX_KEYS,
@@ -8,8 +8,8 @@ import {
   envReview,
   parseEnvFile,
   savedKeyNames,
-} from "@dougbot/client/lib/vault";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/vault";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   Checkbox,
@@ -23,7 +23,7 @@ import {
   Segmented,
   SettingNote,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type DragEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

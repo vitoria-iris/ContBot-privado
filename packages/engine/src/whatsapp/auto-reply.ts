@@ -1,4 +1,4 @@
-import { schema, sql } from "@dougbot/db";
+import { schema, sql } from "@contobot/db";
 
 type WhatsAppAutoReplyConfig = schema.WhatsAppAutoReplyConfig;
 

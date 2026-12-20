@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { createFakeMeetingBridge, type SpeechEngine } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeMeetingBridge, type SpeechEngine } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   aadFor,
   autoJoinDecisionFor,

@@ -5,9 +5,9 @@ import {
   type PubSub,
   type RateLimiter,
   type Unsubscribe,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Config } from "@contobot/config";
+import { and, type Database, eq, inArray, schema } from "@contobot/db";
 import {
   type ArtifactDeps,
   closesWorkspace,
@@ -19,9 +19,9 @@ import {
   NotFoundError,
   type OrgEvent,
   readRefusal,
-} from "@dougbot/engine";
-import { LIVE_LIMITS } from "@dougbot/live";
-import { isLivePing, LIVE_CLOSE, LIVE_PONG, LIVE_PONG_UNSAVED, type LiveMode } from "@dougbot/live/protocol";
+} from "@contobot/engine";
+import { LIVE_LIMITS } from "@contobot/live";
+import { isLivePing, LIVE_CLOSE, LIVE_PONG, LIVE_PONG_UNSAVED, type LiveMode } from "@contobot/live/protocol";
 import type { Auth } from "../auth";
 import type { Logger } from "../logger";
 import { allowedOrigins } from "../routes/app/context";

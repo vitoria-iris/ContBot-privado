@@ -51,46 +51,46 @@ import {
   useWaitingOnMe,
   useWorkingRuns,
   type WorkView,
-} from "@dougbot/client";
-import { activityVerb, consultDetails, lineStep, listNames } from "@dougbot/client/lib/activity";
-import { handoffAsk } from "@dougbot/client/lib/agent-work";
-import { canTalk, managesAgent } from "@dougbot/client/lib/audience";
-import { runPosition, screenAboveEnd } from "@dougbot/client/lib/chat";
-import { CHAT_RHYTHM, firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@dougbot/client/lib/chat-look";
-import { type ConversationWait, conversationWaits } from "@dougbot/client/lib/computer-queue";
+} from "@contobot/client";
+import { activityVerb, consultDetails, lineStep, listNames } from "@contobot/client/lib/activity";
+import { handoffAsk } from "@contobot/client/lib/agent-work";
+import { canTalk, managesAgent } from "@contobot/client/lib/audience";
+import { runPosition, screenAboveEnd } from "@contobot/client/lib/chat";
+import { CHAT_RHYTHM, firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@contobot/client/lib/chat-look";
+import { type ConversationWait, conversationWaits } from "@contobot/client/lib/computer-queue";
 import {
   asExchanges,
   consultBlocksNearEnd,
   consultNoticeFolds,
   relayedAnswers,
-} from "@dougbot/client/lib/consult-group";
-import { errorText, sendNeedsEdit } from "@dougbot/client/lib/errors";
-import { mentionsReader, offersEveryone } from "@dougbot/client/lib/everyone";
-import { capitalize } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { groupFaces as groupFacesOf } from "@dougbot/client/lib/group-faces";
-import { issueTakenOf, issueWorkOf, taskConversationOf } from "@dougbot/client/lib/issues";
-import { workIsOver, workKeepsBusy } from "@dougbot/client/lib/long-work";
-import { supersededBrainNotices } from "@dougbot/client/lib/machine-outages";
-import { isMediaAfterReply, isMediaAlone, mediaTabsOf, messageMediaOf, textOrMedia } from "@dougbot/client/lib/media";
-import { isEventLine } from "@dougbot/client/lib/notices";
-import { activeLoadNotes, LoadNotesContext } from "@dougbot/client/lib/part-loads";
-import { can } from "@dougbot/client/lib/permissions";
-import { pinsIn } from "@dougbot/client/lib/pins";
-import { localMeta } from "@dougbot/client/lib/reply";
-import { silentWorkAnchor } from "@dougbot/client/lib/reply-details";
-import { retryAnswer } from "@dougbot/client/lib/retry-answer";
-import { isRightHand, rightHandSeenKey } from "@dougbot/client/lib/right-hand";
-import { ConversationSeat } from "@dougbot/client/lib/seat-context";
-import { seenMessageId } from "@dougbot/client/lib/seen";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { lastPostedId } from "@dougbot/client/lib/timeline";
-import { voiceOf } from "@dougbot/client/lib/voice";
-import { waitingAway, waitingNotification } from "@dougbot/client/lib/waiting";
-import { makingImage, stopsMovedOn } from "@dougbot/client/lib/work";
-import { brandName } from "@dougbot/i18n/brand";
-import { MESSAGE_IN_MS, MESSAGE_RISE } from "@dougbot/ui/motion/micro";
-import { isIdHandle } from "@dougbot/ui/names";
+} from "@contobot/client/lib/consult-group";
+import { errorText, sendNeedsEdit } from "@contobot/client/lib/errors";
+import { mentionsReader, offersEveryone } from "@contobot/client/lib/everyone";
+import { capitalize } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { groupFaces as groupFacesOf } from "@contobot/client/lib/group-faces";
+import { issueTakenOf, issueWorkOf, taskConversationOf } from "@contobot/client/lib/issues";
+import { workIsOver, workKeepsBusy } from "@contobot/client/lib/long-work";
+import { supersededBrainNotices } from "@contobot/client/lib/machine-outages";
+import { isMediaAfterReply, isMediaAlone, mediaTabsOf, messageMediaOf, textOrMedia } from "@contobot/client/lib/media";
+import { isEventLine } from "@contobot/client/lib/notices";
+import { activeLoadNotes, LoadNotesContext } from "@contobot/client/lib/part-loads";
+import { can } from "@contobot/client/lib/permissions";
+import { pinsIn } from "@contobot/client/lib/pins";
+import { localMeta } from "@contobot/client/lib/reply";
+import { silentWorkAnchor } from "@contobot/client/lib/reply-details";
+import { retryAnswer } from "@contobot/client/lib/retry-answer";
+import { isRightHand, rightHandSeenKey } from "@contobot/client/lib/right-hand";
+import { ConversationSeat } from "@contobot/client/lib/seat-context";
+import { seenMessageId } from "@contobot/client/lib/seen";
+import { calmChat } from "@contobot/client/lib/simple-mode";
+import { lastPostedId } from "@contobot/client/lib/timeline";
+import { voiceOf } from "@contobot/client/lib/voice";
+import { waitingAway, waitingNotification } from "@contobot/client/lib/waiting";
+import { makingImage, stopsMovedOn } from "@contobot/client/lib/work";
+import { brandName } from "@contobot/i18n/brand";
+import { MESSAGE_IN_MS, MESSAGE_RISE } from "@contobot/ui/motion/micro";
+import { isIdHandle } from "@contobot/ui/names";
 import { KeyboardAwareLegendList } from "@legendapp/list/keyboard";
 import type { LegendListRef, OnViewableItemsChanged } from "@legendapp/list/react-native";
 import { useQueryClient } from "@tanstack/react-query";

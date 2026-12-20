@@ -1,8 +1,8 @@
-import { isPhoneCallActive, useApi, useEndPhoneCall, usePhoneCall, useTakeOverPhoneCall } from "@dougbot/client";
-import type { PhoneCallCard } from "@dougbot/client/lib/action-cards";
-import { errorText } from "@dougbot/client/lib/errors";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { Button, Icon } from "@dougbot/ui";
+import { isPhoneCallActive, useApi, useEndPhoneCall, usePhoneCall, useTakeOverPhoneCall } from "@contobot/client";
+import type { PhoneCallCard } from "@contobot/client/lib/action-cards";
+import { errorText } from "@contobot/client/lib/errors";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { Button, Icon } from "@contobot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openPhoneTakeoverLeg, type PhoneTakeoverLeg } from "@/live-voice/phone-takeover";

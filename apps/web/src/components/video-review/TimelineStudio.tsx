@@ -14,8 +14,8 @@ import {
   type VideoTimelineProject,
   type VideoTimelineTrack,
   type VideoTimelineTrackKind,
-} from "@dougbot/client";
-import { Button, Chip, Icon, Segmented, Textarea } from "@dougbot/ui";
+} from "@contobot/client";
+import { Button, Chip, Icon, Segmented, Textarea } from "@contobot/ui";
 import { memo, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApi } from "@/api/context";
 import { useOrg } from "@/components/org-context";

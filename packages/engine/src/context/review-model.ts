@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@contobot/db";
 import {
   catalogModelOf,
   cheapModelOf,
@@ -7,7 +7,7 @@ import {
   isCustomModel,
   modelInfo,
   modelProvider,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import type { Agent } from "../agents";
 import { loadEndpointModels } from "../endpoints";
 import type { ModelGateway } from "../gateway";

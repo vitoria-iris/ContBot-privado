@@ -1,6 +1,6 @@
-import { type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@dougbot/client";
-import { editableOf, useApprovalDraft } from "@dougbot/client/lib/approval-draft";
-import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@dougbot/client/lib/post-drafts";
+import { type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@contobot/client";
+import { editableOf, useApprovalDraft } from "@contobot/client/lib/approval-draft";
+import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@contobot/client/lib/post-drafts";
 import * as Clipboard from "expo-clipboard";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

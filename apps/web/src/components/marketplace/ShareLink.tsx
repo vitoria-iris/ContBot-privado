@@ -1,5 +1,5 @@
-import { useShareMarketplace, useUnshareMarketplace } from "@dougbot/client";
-import { Button } from "@dougbot/ui";
+import { useShareMarketplace, useUnshareMarketplace } from "@contobot/client";
+import { Button } from "@contobot/ui";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
 import { useMarketplaceError, useMarketplaceWords } from "./words";

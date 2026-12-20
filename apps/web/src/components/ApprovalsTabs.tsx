@@ -1,5 +1,5 @@
-import { useNotificationCount, useOverview } from "@dougbot/client";
-import { Tabs } from "@dougbot/ui";
+import { useNotificationCount, useOverview } from "@contobot/client";
+import { Tabs } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

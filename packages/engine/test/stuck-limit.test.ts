@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type PlanUsage } from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type PlanUsage } from "@contobot/adapters";
+import { and, eq, isNull, schema } from "@contobot/db";
 import {
   accountFailureKey,
   accountLoginStatus,

@@ -5,13 +5,13 @@ import type {
   AiCockpitBatchInput,
   ContextBrainSetting,
   MachineAccount,
-} from "@dougbot/client";
-import { keys, useAiCockpit, useApi, useBatchAiCockpit } from "@dougbot/client";
-import { partitionAccountSlots } from "@dougbot/client/lib/ai-cockpit";
-import { CONTEXT_LIMITS, contextSize } from "@dougbot/client/lib/context-limits";
-import { errorText } from "@dougbot/client/lib/errors";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Card, CardHeader, Checkbox, Field, PageHeader, Select } from "@dougbot/ui";
+} from "@contobot/client";
+import { keys, useAiCockpit, useApi, useBatchAiCockpit } from "@contobot/client";
+import { partitionAccountSlots } from "@contobot/client/lib/ai-cockpit";
+import { CONTEXT_LIMITS, contextSize } from "@contobot/client/lib/context-limits";
+import { errorText } from "@contobot/client/lib/errors";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { Button, Card, CardHeader, Checkbox, Field, PageHeader, Select } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

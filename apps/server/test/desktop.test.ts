@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@contobot/adapters";
 import {
   DESKTOP_TAG_PREFIX,
   electronBuildVersion,
@@ -691,7 +691,7 @@ test("a Tauri app's own 'new version' check names what its updater installs, not
 });
 
 test("DESKTOP_BRIDGE_TEST_IPS: valid entries parse, and one that is not an address or a range stops the boot", async () => {
-  const { loadConfig } = await import("@dougbot/config");
+  const { loadConfig } = await import("@contobot/config");
   const base = { DATABASE_URL: "postgres://u:p@localhost:5432/db", AGENTES_SECRET: "x".repeat(48) };
   expect(loadConfig({ ...base }).DESKTOP_BRIDGE_TEST_IPS).toEqual([]);
   expect(

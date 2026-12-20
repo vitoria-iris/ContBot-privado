@@ -206,9 +206,9 @@ function onlyWorlds(file: string, run: Run, names: string[]) {
 {
   const file = "cover.cjs";
   const cover = run(file, {});
-  onlyWorlds(file, cover, ["__dougbotCover"]);
-  const invoke = (cover.worlds.get("__dougbotCover") as { invoke?: Invoke } | undefined)?.invoke;
-  if (typeof invoke !== "function") fail(`${file}: __dougbotCover.invoke is missing.`);
+  onlyWorlds(file, cover, ["__contobotCover"]);
+  const invoke = (cover.worlds.get("__contobotCover") as { invoke?: Invoke } | undefined)?.invoke;
+  if (typeof invoke !== "function") fail(`${file}: __contobotCover.invoke is missing.`);
   else {
     for (const cmd of COVER_COMMANDS) await passes(file, invoke, cover, cmd, CHANNELS.coverInvoke);
     for (const bad of ["runners_list", "this_mac", "local_server_install", "quit_app", "constructor", 7, undefined]) {
@@ -221,8 +221,8 @@ function onlyWorlds(file: string, run: Run, names: string[]) {
 for (const label of APP_WINDOWS) {
   const file = "app.cjs";
   const app = run(file, { [CHANNELS.windowLabel]: label });
-  onlyWorlds(`${file} (${label})`, app, ["__dougbotElectron"]);
-  const bridge = app.worlds.get("__dougbotElectron") as
+  onlyWorlds(`${file} (${label})`, app, ["__contobotElectron"]);
+  const bridge = app.worlds.get("__contobotElectron") as
     | {
         window?: string;
         invoke?: Invoke;
@@ -283,11 +283,11 @@ for (const label of APP_WINDOWS) {
 {
   const file = "widget.cjs";
   const widget = run(file, {});
-  onlyWorlds(file, widget, ["__dougbotWidget"]);
-  const bridge = widget.worlds.get("__dougbotWidget") as
+  onlyWorlds(file, widget, ["__contobotWidget"]);
+  const bridge = widget.worlds.get("__contobotWidget") as
     | { invoke?: Invoke; onState?: (listener: unknown) => unknown }
     | undefined;
-  if (typeof bridge?.invoke !== "function") fail(`${file}: __dougbotWidget.invoke is missing.`);
+  if (typeof bridge?.invoke !== "function") fail(`${file}: __contobotWidget.invoke is missing.`);
   else {
     for (const cmd of ["state", "op", "ask", "action", "openExternal", "management", "resize"]) {
       await passes(file, bridge.invoke, widget, cmd, WIDGET_CHANNELS.invoke);
@@ -296,17 +296,17 @@ for (const label of APP_WINDOWS) {
       await refuses(file, bridge.invoke, widget, bad);
     }
   }
-  if (typeof bridge?.onState !== "function") fail(`${file}: __dougbotWidget.onState is missing.`);
+  if (typeof bridge?.onState !== "function") fail(`${file}: __contobotWidget.onState is missing.`);
 }
 
 // Standalone Mini-App window preload: one frozen global, fixed IPC channels only.
 {
   const file = "local-app-window.cjs";
   const localWin = run(file, {});
-  onlyWorlds(file, localWin, ["__dougbotLocalApp"]);
-  const bridge = localWin.worlds.get("__dougbotLocalApp") as Record<string, unknown> | undefined;
+  onlyWorlds(file, localWin, ["__contobotLocalApp"]);
+  const bridge = localWin.worlds.get("__contobotLocalApp") as Record<string, unknown> | undefined;
   for (const fn of ["openChat", "install", "uninstall", "addToDesktop", "removeFromDesktop", "listInstalled"]) {
-    if (typeof bridge?.[fn] !== "function") fail(`${file}: __dougbotLocalApp.${fn} must be a function.`);
+    if (typeof bridge?.[fn] !== "function") fail(`${file}: __contobotLocalApp.${fn} must be a function.`);
   }
 }
 

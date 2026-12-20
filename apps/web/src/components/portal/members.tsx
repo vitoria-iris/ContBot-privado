@@ -1,6 +1,6 @@
-import type { PortalAgentWork } from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { type AvatarProps, AvatarStack, Chip, PixelSpinner } from "@dougbot/ui";
+import type { PortalAgentWork } from "@contobot/client";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { type AvatarProps, AvatarStack, Chip, PixelSpinner } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

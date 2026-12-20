@@ -1,8 +1,8 @@
-import type { AppNotification } from "@dougbot/client";
-import { useNotificationAction, useNotificationReply } from "@dougbot/client";
-import { type IslandItem, islandLead, noticeLine } from "@dougbot/client/lib/island";
-import { mediaWord } from "@dougbot/client/lib/media";
-import { quickReply, waitingCardOf } from "@dougbot/client/lib/notifications";
+import type { AppNotification } from "@contobot/client";
+import { useNotificationAction, useNotificationReply } from "@contobot/client";
+import { type IslandItem, islandLead, noticeLine } from "@contobot/client/lib/island";
+import { mediaWord } from "@contobot/client/lib/media";
+import { quickReply, waitingCardOf } from "@contobot/client/lib/notifications";
 import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

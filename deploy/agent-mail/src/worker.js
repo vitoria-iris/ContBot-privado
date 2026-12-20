@@ -37,20 +37,22 @@ export async function sign(secret, timestamp, delivery, to, body) {
  * large) or `failed` (try again later: the server is down, or the secrets don't match yet).
  */
 export async function deliver(env, { delivery, to, from, raw }, fetcher = fetch) {
-  if (!env.DOUGBOT_URL || !env.DOUGBOT_SECRET) return "failed";
+  const url = env.CONTOBOT_URL || env.DOUGBOT_URL;
+  const secret = env.CONTOBOT_SECRET || env.DOUGBOT_SECRET;
+  if (!url || !secret) return "failed";
   const timestamp = String(Math.floor(Date.now() / 1000));
   let res;
   try {
-    res = await fetcher(`${env.DOUGBOT_URL.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
+    res = await fetcher(`${url.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
       method: "POST",
       headers: {
         "content-type": "message/rfc822",
-        "user-agent": "dougbot-agent-mail/1",
+        "user-agent": "contobot-agent-mail/1",
         "x-agent-mail-timestamp": timestamp,
         "x-agent-mail-delivery": delivery,
         "x-agent-mail-to": to,
         "x-agent-mail-from": from ?? "",
-        "x-agent-mail-signature": await sign(env.DOUGBOT_SECRET, timestamp, delivery, to, raw),
+        "x-agent-mail-signature": await sign(secret, timestamp, delivery, to, raw),
       },
       body: raw,
     });

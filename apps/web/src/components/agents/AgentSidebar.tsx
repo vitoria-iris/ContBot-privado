@@ -1,4 +1,4 @@
-import type { Agent, Issue, Routine } from "@dougbot/client";
+import type { Agent, Issue, Routine } from "@contobot/client";
 import {
   agentStateIn,
   asksPicture,
@@ -10,7 +10,7 @@ import {
   useRoutines,
   useTaskManager,
   useUsage,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   entryButton,
   entryKind,
@@ -19,22 +19,22 @@ import {
   entryState,
   pictureWhen,
   surfaceOf,
-} from "@dougbot/client/lib/agent-computer";
-import type { AgentTab } from "@dougbot/client/lib/agent-edit";
-import { managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { computerName } from "@dougbot/client/lib/computer";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { formatPercent, formatUsd, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isAssignee, STATUS_ICON } from "@dougbot/client/lib/issues";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
-import { agentFaceWord } from "@dougbot/client/lib/presence";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { siteHost } from "@dougbot/client/lib/secret-requests";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { taskWaitWords, waitsFor } from "@dougbot/client/lib/task-manager";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, ComputerPortrait, GroupHeading, Icon, InfoHint, PresenceBadge, Switch } from "@dougbot/ui";
+} from "@contobot/client/lib/agent-computer";
+import type { AgentTab } from "@contobot/client/lib/agent-edit";
+import { managesAgent, seesDetails } from "@contobot/client/lib/audience";
+import { computerName } from "@contobot/client/lib/computer";
+import { ErrorBoundary } from "@contobot/client/lib/error-boundary";
+import { formatPercent, formatUsd, relativeTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { isAssignee, STATUS_ICON } from "@contobot/client/lib/issues";
+import { usageShown } from "@contobot/client/lib/plan-usage";
+import { agentFaceWord } from "@contobot/client/lib/presence";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { siteHost } from "@contobot/client/lib/secret-requests";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { taskWaitWords, waitsFor } from "@contobot/client/lib/task-manager";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, ComputerPortrait, GroupHeading, Icon, InfoHint, PresenceBadge, Switch } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

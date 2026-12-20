@@ -1,4 +1,4 @@
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import { type ArtifactActor, createFileArtifact, storedFileOfArtifact } from "./artifacts";
 import {
   DESIGN_MEASURE_SCRIPT,

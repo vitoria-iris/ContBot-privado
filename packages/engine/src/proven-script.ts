@@ -1,4 +1,4 @@
-import { and, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
 import { z } from "zod";
 import type { Agent } from "./agents";
 import { commonInstructionsForOrg, groupInstructionsForAgent } from "./common-instructions";

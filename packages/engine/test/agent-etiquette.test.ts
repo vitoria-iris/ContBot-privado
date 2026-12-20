@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { asc, eq, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   buildRunContext,
   createAgent,

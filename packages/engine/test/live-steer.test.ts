@@ -6,8 +6,8 @@ import {
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
   STEER_PROTOCOL,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   type Brain,
   type BrainEvent,

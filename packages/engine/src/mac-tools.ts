@@ -1,5 +1,5 @@
-import { MAC_AUTOMATION_LIMITS, MAC_AUTOMATION_PROTOCOL, type MachineReplies, type PubSub } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import { MAC_AUTOMATION_LIMITS, MAC_AUTOMATION_PROTOCOL, type MachineReplies, type PubSub } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import { recordAudit } from "./audit";
 import {
   checkDeviceUse,

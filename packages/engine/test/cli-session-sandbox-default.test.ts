@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { SandboxLauncher } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { SandboxLauncher } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   createAgent,
   getCliSessionDefault,

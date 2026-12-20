@@ -1,4 +1,4 @@
-import { bodyTones, PIXEL_ART } from "@dougbot/ui";
+import { bodyTones, PIXEL_ART } from "@contobot/ui";
 import {
   type CSSProperties,
   type DragEvent as ReactDragEvent,

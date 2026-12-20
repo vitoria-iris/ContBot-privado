@@ -1,5 +1,5 @@
-import { type AiChoice, PLAN_CHOICES, type PlanChoice, planLabel, planMark } from "@dougbot/client/lib/no-ai";
-import { Icon, ProviderLogo } from "@dougbot/ui";
+import { type AiChoice, PLAN_CHOICES, type PlanChoice, planLabel, planMark } from "@contobot/client/lib/no-ai";
+import { Icon, ProviderLogo } from "@contobot/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 

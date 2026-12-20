@@ -16,14 +16,15 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { api } from "./api";
 import { setSystemFacts } from "./boot-info";
 import { appConfigDir, isLinux, osName } from "./paths";
 import { appVersion } from "./version";
 
-/** The person's own switch, which always wins. */
-export const OWN_VAR = "DOUGBOT_DISABLE_GPU";
+/** The person's own switch, which always wins (legacy alias: `DOUGBOT_DISABLE_GPU`). */
+export const OWN_VAR = "CONTOBOT_DISABLE_GPU";
+export const LEGACY_OWN_VAR = "DOUGBOT_DISABLE_GPU";
 /** The Compatibility mode switch, in the app's config folder: "off", or anything else (none at all too) for on. */
 export const COMPAT_FILE = "compatibility-mode";
 /** Turns Compatibility mode on from a terminal, for a window too black to reach Preferences. */
@@ -104,7 +105,7 @@ export function choose(args: readonly string[] = process.argv, env: NodeJS.Proce
     env[ARG_TAKEN_VAR] = "1";
   }
   const compat = asked || compatOn(readText(join(dir, COMPAT_FILE)));
-  decided = decide(env[OWN_VAR] ?? null, compat, readText(join(dir, PENDING_FILE)));
+  decided = decide(env[OWN_VAR] ?? env[LEGACY_OWN_VAR] ?? null, compat, readText(join(dir, PENDING_FILE)));
   if (decided.cpu) api().app.disableHardwareAcceleration();
   return decided;
 }

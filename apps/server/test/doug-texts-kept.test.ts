@@ -2,9 +2,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:te
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WalletRelayUnreachableError } from "@dougbot/adapters";
-import { type Database, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { WalletRelayUnreachableError } from "@contobot/adapters";
+import { type Database, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   createLocalKeyWrapper,
   type DougTeamTexts,
@@ -14,7 +14,7 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import { createLogger } from "../src/logger";
 

@@ -1,5 +1,5 @@
-import { type ArtifactDetail, useApi } from "@dougbot/client";
-import { relativeDay } from "@dougbot/client/lib/format";
+import { type ArtifactDetail, useApi } from "@contobot/client";
+import { relativeDay } from "@contobot/client/lib/format";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Platform } from "react-native";

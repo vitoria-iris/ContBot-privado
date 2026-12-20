@@ -1,5 +1,5 @@
-import type { Issue, IssueColumn, IssuePatch, IssueStatus } from "@dougbot/client";
-import { keys, useIssueAction, useIssueColumnAction } from "@dougbot/client";
+import type { Issue, IssueColumn, IssuePatch, IssueStatus } from "@contobot/client";
+import { keys, useIssueAction, useIssueColumnAction } from "@contobot/client";
 import {
   Button,
   cx,
@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   OptionList,
   useDragScroll,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type Query, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

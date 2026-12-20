@@ -1,0 +1,35 @@
+# Postgres with WAL-G, for continuous backup and restore to a moment (docs/adr/doug-0217-continuous-backup-pitr.md).
+# Used only when deploy/backup/pitr.compose.yml is on: by the compose file's `postgres` service, which ships each WAL
+# segment to the bucket, and by its `backup-pitr` service, which takes the base backups and restores. The base is the
+# exact image of the compose file's `postgres` service (the same digest, held equal by deploy/backup/pitr.test.ts), so
+# the data directory is the same one, and switching back is the compose file's image again.
+FROM pgvector/pgvector:0.8.7-pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
+
+# WAL-G has no Alpine build, which is why this is not the `backup` image. Pinned, and checked against the release's
+# checksum for the architecture it is built on.
+ARG TARGETARCH
+ARG WALG_VERSION=v3.0.10
+ARG WALG_SHA256_AMD64=5dac31ca337fda10a0e22cf722ee751cd64d4b972fb99fe3cedac1f73f5a2fa4
+ARG WALG_SHA256_ARM64=d1b720fc1f6f716939fbf29c32b755994dd96a9b374de03cdab607d036bfaea7
+RUN set -eu; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl jq; \
+    case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
+      amd64) arch=amd64; sha=$WALG_SHA256_AMD64 ;; \
+      arm64) arch=aarch64; sha=$WALG_SHA256_ARM64 ;; \
+      *) echo "no WAL-G build for ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /tmp/wal-g.tar.gz "https://github.com/wal-g/wal-g/releases/download/${WALG_VERSION}/wal-g-pg-22.04-${arch}.tar.gz"; \
+    echo "${sha}  /tmp/wal-g.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/wal-g.tar.gz -C /usr/local/bin; \
+    mv "/usr/local/bin/wal-g-pg-22.04-${arch}" /usr/local/bin/wal-g; \
+    chmod 755 /usr/local/bin/wal-g; \
+    rm /tmp/wal-g.tar.gz; \
+    apt-get purge -y --auto-remove curl; \
+    rm -rf /var/lib/apt/lists/*; \
+    wal-g --version
+
+COPY --chmod=755 pitr.sh schedule.sh /usr/local/bin/
+# Where the lock of the base backup lives (a volume the `backup-pitr` service and its one-off runs share) and where a
+# restore goes (a new volume), both the database's own user's.
+RUN mkdir -p /var/lib/backup-state /restore && chown postgres:postgres /var/lib/backup-state /restore

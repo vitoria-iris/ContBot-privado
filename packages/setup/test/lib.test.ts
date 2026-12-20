@@ -183,13 +183,14 @@ describe("options", () => {
         dryRun: true,
       },
     });
-    expect(envName("tailscale-key")).toBe("DOUGBOT_SETUP_TAILSCALE_KEY");
+    expect(envName("tailscale-key")).toBe("CONTOBOT_SETUP_TAILSCALE_KEY");
     const fromEnv = parse([], {
-      DOUGBOT_SETUP_NETWORK: "domain",
+      CONTOBOT_SETUP_NETWORK: "domain",
       DOUGBOT_SETUP_DOMAIN: "https://Chat.Example.com/",
       DOUGBOT_SETUP_NO_START: "1",
       DOUGBOT_SETUP_JSON: "true",
-      // The name scripts written before ContoBot's use, still read; ContoBot's wins when both are there.
+      // Legacy prefixes still read; CONTOBOT_SETUP_* wins over DOUGBOT_SETUP_* and AGENTES_SETUP_*.
+      DOUGBOT_SETUP_NETWORK: "local",
       AGENTES_SETUP_TELEMETRY: "off",
       AGENTES_SETUP_NETWORK: "local",
     });
@@ -845,7 +846,7 @@ describe("Tailscale", () => {
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
     expect(compose).toContain(`POSTGRES_USER: "$\{POSTGRES_USER:-dougbot}"`);
     expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-dougbot}"`);
-    expect(compose).toContain('image: "${DOUGBOT_IMAGE:-');
+    expect(compose).toContain('image: "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-');
   });
 });
 

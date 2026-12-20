@@ -1,6 +1,6 @@
-import { useChannels } from "@dougbot/client";
-import { channelOptions } from "@dougbot/client/lib/channel-refs";
-import { type ComposerSuggestion, Icon } from "@dougbot/ui";
+import { useChannels } from "@contobot/client";
+import { channelOptions } from "@contobot/client/lib/channel-refs";
+import { type ComposerSuggestion, Icon } from "@contobot/ui";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   drainOutbox,
   ensureRightHand,

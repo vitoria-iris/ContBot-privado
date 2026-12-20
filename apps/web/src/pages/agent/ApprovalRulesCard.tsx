@@ -1,8 +1,8 @@
-import { useApprovalRules, useRemoveApprovalRule } from "@dougbot/client";
-import { approvalRuleServer, approvalRuleWords } from "@dougbot/client/lib/approval-words";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Card } from "@dougbot/ui";
+import { useApprovalRules, useRemoveApprovalRule } from "@contobot/client";
+import { approvalRuleServer, approvalRuleWords } from "@contobot/client/lib/approval-words";
+import { relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, Card } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { ResourceIcon, useConnectedById } from "@/components/AccessLevels";
 import { useOrg } from "@/components/org-context";

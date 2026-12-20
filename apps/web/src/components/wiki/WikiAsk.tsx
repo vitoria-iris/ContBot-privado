@@ -1,6 +1,6 @@
-import { canTalk } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Textarea } from "@dougbot/ui";
+import { canTalk } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Textarea } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

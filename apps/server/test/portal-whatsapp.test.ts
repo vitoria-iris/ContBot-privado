@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { WHATSAPP_AGENT_JOB } from "@dougbot/engine";
+import { createFakeWhatsAppGateway } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { WHATSAPP_AGENT_JOB } from "@contobot/engine";
 import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

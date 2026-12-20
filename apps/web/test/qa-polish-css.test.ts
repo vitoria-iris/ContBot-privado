@@ -30,7 +30,7 @@ test("a tab is as tall as a toolbar's search: 40", () => {
 });
 
 test("the group's settings list takes its corner from the dialog around it", () => {
-  const css = read("packages/ui/src/styles/doug.css");
+  const css = read("packages/ui/src/styles/contobot.css");
   expect(rule(css, "[data-theme] .channel-settings__nav")).toContain("border-bottom-left-radius: var(--r-outer)");
   expect(css).not.toMatch(/channel-settings__nav \{\s*--r-outer/);
 });

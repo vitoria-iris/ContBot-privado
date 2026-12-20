@@ -1,14 +1,14 @@
-import type { SearchHit } from "@dougbot/client";
-import { useChannelCategories, useChannels } from "@dougbot/client";
-import { clockAt } from "@dougbot/client/lib/format";
-import { searchHitText } from "@dougbot/client/lib/message-body";
+import type { SearchHit } from "@contobot/client";
+import { useChannelCategories, useChannels } from "@contobot/client";
+import { clockAt } from "@contobot/client/lib/format";
+import { searchHitText } from "@contobot/client/lib/message-body";
 import {
   groupHitsByPlace,
   markTerms,
   SEARCH_SORTS,
   searchChipLabel,
   searchTerms,
-} from "@dougbot/client/lib/search-filters";
+} from "@contobot/client/lib/search-filters";
 import {
   Button,
   CountChip,
@@ -20,7 +20,7 @@ import {
   Message,
   MessageText,
   Select,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

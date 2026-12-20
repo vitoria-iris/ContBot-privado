@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setSystemTime, spyOn, test } from "bun:test";
-import type { OrgRole } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { OrgRole } from "@contobot/client";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

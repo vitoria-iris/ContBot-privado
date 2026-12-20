@@ -1,4 +1,4 @@
-import type { ConversationSession, LateReply, Message } from "@dougbot/client";
+import type { ConversationSession, LateReply, Message } from "@contobot/client";
 import {
   sessionOfRun,
   sessionTitle,
@@ -12,12 +12,12 @@ import {
   useSessionMessages,
   useSessions,
   useStartSession,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
-import { usageLine } from "@dougbot/client/lib/usage";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { serverBody } from "@contobot/client/lib/message-body";
+import { sessionFresh } from "@contobot/client/lib/session-fresh";
+import { usageLine } from "@contobot/client/lib/usage";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
   Alert,
   Button,
@@ -31,7 +31,7 @@ import {
   MenuItem,
   MenuSeparator,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";

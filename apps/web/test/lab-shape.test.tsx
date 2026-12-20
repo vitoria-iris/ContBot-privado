@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AiAccounts, AppNotification, PlanUsage } from "@dougbot/client";
+import type { AiAccounts, AppNotification, PlanUsage } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import {

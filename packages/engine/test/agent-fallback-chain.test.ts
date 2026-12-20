@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, MACHINE_PROTOCOL_VERSION, noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import { createFakeWhatsAppGateway, MACHINE_PROTOCOL_VERSION, noPlatformCredentials } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { ProviderError } from "@contobot/providers";
 import {
   answerWhatsAppChat,
   apiFailureKey,

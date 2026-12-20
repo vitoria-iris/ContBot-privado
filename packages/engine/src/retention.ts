@@ -1,4 +1,4 @@
-import { type Database, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import { type Database, rowsOf, type SQL, schema, sql } from "@contobot/db";
 import { INTEGRATION_DELIVERY_JOB } from "./integrations/author";
 
 // Rows of finished work a server no longer needs, deleted past a time the operator sets

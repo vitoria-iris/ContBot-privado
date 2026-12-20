@@ -13,8 +13,8 @@ import {
   StorageError,
   speechEnginesFor,
   type VideoCopies,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, ne, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, ne, schema, sql } from "@contobot/db";
 import { type ArtifactActor, type ArtifactDeps, storedFileOfArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
 import { rangePart } from "./byte-range";

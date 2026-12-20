@@ -1,6 +1,6 @@
-import { useIssues, usePortalToSchedule, useTeamAgenda, useVideoReviews } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { localDay } from "@dougbot/client/lib/team-agenda";
+import { useIssues, usePortalToSchedule, useTeamAgenda, useVideoReviews } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { localDay } from "@contobot/client/lib/team-agenda";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";

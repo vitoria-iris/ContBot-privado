@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import {
   type ArtifactDeps,
   copyAssetFrom,
@@ -18,7 +18,7 @@ import {
   requireActiveMembership,
   requireLiveFile,
   withPersonFacts,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";

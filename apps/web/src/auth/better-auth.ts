@@ -3,8 +3,8 @@ import {
   earlyAccessState,
   INVITATION_MAIL_HEADER,
   INVITATION_TOKEN_HEADER,
-} from "@dougbot/client/lib/guards";
-import { humanCheckHeaders } from "@dougbot/client/lib/human-check";
+} from "@contobot/client/lib/guards";
+import { humanCheckHeaders } from "@contobot/client/lib/human-check";
 import { createAuthClient } from "better-auth/client";
 import { announceAccountChange, leaveFor, loadAs } from "@/lib/accounts";
 import type { AuthClient, AuthResult } from "./client";

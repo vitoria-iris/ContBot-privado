@@ -2,7 +2,7 @@ import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig } from "@dougbot/config";
+import { loadConfig } from "@contobot/config";
 import { brandText } from "../../../packages/i18n/src/brand";
 import { en } from "../../../packages/i18n/src/en";
 import { HELP, INSTALL_PAGE } from "../../../packages/i18n/src/help";

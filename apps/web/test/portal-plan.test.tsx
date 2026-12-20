@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, keys } from "@dougbot/client";
-import { peekDraft } from "@dougbot/client/lib/drafts";
+import { ApiError, keys } from "@contobot/client";
+import { peekDraft } from "@contobot/client/lib/drafts";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { orderAfterDrop, pansBoard } from "@/components/portal/board-parts";
 import { ADA_ID, createFakeApi, fakePortalOf, meWithRole, ORG_ID, seedState } from "./fake-api";

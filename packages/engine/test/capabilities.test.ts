@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import type { ModelRequest } from "@contobot/providers";
+import { systemText } from "@contobot/providers";
 import {
   CAPABILITIES_LIMIT,
   COMPUTER_TOOLS_NOTE,

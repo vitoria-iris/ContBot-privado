@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createFakeEmailSender, createFakeWhatsAppGateway, createMemoryBlobStore } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeEmailSender, createFakeWhatsAppGateway, createMemoryBlobStore } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import type { ArtifactDeps, ToolContext } from "../src";
 import {
   addChannelMember,

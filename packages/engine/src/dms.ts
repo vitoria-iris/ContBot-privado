@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, ne, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, ne, rowsOf, schema, sql } from "@contobot/db";
 import type { Agent } from "./agents";
 import { audienceError, canTalkTo, managesAgent, speakerOf } from "./audience";
 import { blockedBetween } from "./block-checks";

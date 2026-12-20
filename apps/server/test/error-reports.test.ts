@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeErrorReporter } from "@dougbot/adapters";
-import { schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { createOutboxPump, enqueue, NotFoundError } from "@dougbot/engine";
-import type { DougBotModule, ModuleContext } from "@dougbot/modules";
+import { createFakeErrorReporter } from "@contobot/adapters";
+import { schema, sql } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
+import { createOutboxPump, enqueue, NotFoundError } from "@contobot/engine";
+import type { DougBotModule, ModuleContext } from "@contobot/modules";
 import { validator } from "hono/validator";
 import { createApp } from "../src/app";
 import { createLogger } from "../src/logger";

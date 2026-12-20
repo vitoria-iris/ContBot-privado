@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, gt, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, gt, isNull, lt, or, schema, sql } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { sha256 } from "../crypto";

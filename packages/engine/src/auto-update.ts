@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, ne, or, schema } from "@dougbot/db";
+import { and, type Database, eq, isNull, ne, or, schema } from "@contobot/db";
 import { requestServerUpdate, type ServerUpdateDeps, type ServerUpdateView, serverUpdateView } from "./server-update";
 
 /**

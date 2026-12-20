@@ -1,6 +1,6 @@
-import { keys, labShape, type Me, useBoot, useMe } from "@dougbot/client/boot";
-import { membershipIn, settingUp } from "@dougbot/client/lib/guards";
-import { can } from "@dougbot/client/lib/permissions";
+import { keys, labShape, type Me, useBoot, useMe } from "@contobot/client/boot";
+import { membershipIn, settingUp } from "@contobot/client/lib/guards";
+import { can } from "@contobot/client/lib/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";

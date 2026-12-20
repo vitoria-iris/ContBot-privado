@@ -1,6 +1,6 @@
-import type { Agent } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@contobot/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type HaveItem, HaveList, HaveRow } from "@/components/arrival/ConnectHave";

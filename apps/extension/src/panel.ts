@@ -491,7 +491,7 @@ async function tellWorkerSession() {
     .catch(() => undefined);
   await chrome.runtime
     .sendMessage({
-      __dougbotWorkerRpc: 1,
+      __contobotWorkerRpc: 1,
       op: "session-set",
       tabId,
       key: colorKey(),
@@ -1553,7 +1553,7 @@ function closeSessions() {
 /** The tabs holding a session now, from the service worker: root → its tab and colour. */
 async function openTabs(): Promise<Map<string, { tabId: number; color: string | null }>> {
   const res = (await chrome.runtime
-    .sendMessage({ __dougbotWorkerRpc: 1, op: "sessions-open" })
+    .sendMessage({ __contobotWorkerRpc: 1, op: "sessions-open" })
     .catch(() => undefined)) as
     | { ok?: boolean; sessions?: { tabId: number; root: string | null; color?: string }[] }
     | undefined;
@@ -1621,7 +1621,7 @@ async function goToSession(s: PanelSession, heldBy: number | undefined) {
     // Its panel may have been closed since: opened again, straight from the click (Chrome needs the gesture).
     void chrome.sidePanel.setOptions({ tabId: heldBy, path: `panel.html?tab=${heldBy}`, enabled: true });
     void chrome.sidePanel.open({ tabId: heldBy }).catch(() => undefined);
-    await chrome.runtime.sendMessage({ __dougbotWorkerRpc: 1, op: "focus-tab", tabId: heldBy }).catch(() => undefined);
+    await chrome.runtime.sendMessage({ __contobotWorkerRpc: 1, op: "focus-tab", tabId: heldBy }).catch(() => undefined);
     return;
   }
   const who = (s.agentId ? agentList.find((a) => a.id === s.agentId) : agent) ?? null;
@@ -2034,7 +2034,7 @@ function renameGroup() {
   if (tabId === undefined) return;
   const title = `${state.working ? "⏳ " : ""}${sessionName()}`;
   void chrome.runtime
-    .sendMessage({ __dougbotWorkerRpc: 1, op: "session-rename", tabId, session: { key: colorKey(), title } })
+    .sendMessage({ __contobotWorkerRpc: 1, op: "session-rename", tabId, session: { key: colorKey(), title } })
     .catch(() => undefined);
 }
 
@@ -2055,7 +2055,7 @@ const GROUP_HEX: Record<string, string> = {
 async function drawSessionColor() {
   if (tabId === undefined) return;
   const res = (await chrome.runtime
-    .sendMessage({ __dougbotWorkerRpc: 1, op: "session-color", tabId, key: colorKey() })
+    .sendMessage({ __contobotWorkerRpc: 1, op: "session-color", tabId, key: colorKey() })
     .catch(() => undefined)) as { ok?: boolean; color?: string } | undefined;
   if (!res?.ok || !res.color) return;
   state.color = res.color;
@@ -2339,7 +2339,7 @@ function dropLink() {
   // A panel with no tab of its own frees its colour as it closes; a tab's stays with the tab (freed when it closes).
   if (tabId === undefined)
     void chrome.runtime
-      .sendMessage({ __dougbotWorkerRpc: 1, op: "session-forget", key: linkId })
+      .sendMessage({ __contobotWorkerRpc: 1, op: "session-forget", key: linkId })
       .catch(() => undefined);
   if (!api || !orgId) return;
   void fetch(`${api.origin}/api/app/organizations/${orgId}/tab-link`, {
@@ -2398,7 +2398,7 @@ function onUserEvent(event: LiveEvent) {
 
 // ── Marking spots on the page (docs/adr/doug-0087-browser-annotation-mode.md) ───────────────────────────────────────
 
-const ANNOTATE_MSG_TAG = "__dougbotAnnotate";
+const ANNOTATE_MSG_TAG = "__contobotAnnotate";
 const marking = {
   on: false,
   url: "",

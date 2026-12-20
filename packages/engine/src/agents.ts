@@ -1,4 +1,4 @@
-import { holdEvents, type PubSub } from "@dougbot/adapters";
+import { holdEvents, type PubSub } from "@contobot/adapters";
 import {
   and,
   arrayContains,
@@ -12,7 +12,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import {
   AUTO_MODEL,
   customModelId,
@@ -20,9 +20,9 @@ import {
   isAutoModel,
   MODEL_CATALOG,
   parseCustomModel,
-} from "@dougbot/providers";
-import { geminiVoiceFor, houseVoiceFor, isLiveVoice, LIVE_VOICES, liveVoiceFor } from "@dougbot/providers/live-voice";
-import { isIdHandle } from "@dougbot/ui/names";
+} from "@contobot/providers";
+import { geminiVoiceFor, houseVoiceFor, isLiveVoice, LIVE_VOICES, liveVoiceFor } from "@contobot/providers/live-voice";
+import { isIdHandle } from "@contobot/ui/names";
 import type { AgentArchivePlan } from "./agent-archive";
 import { cleanNeverAskReason, requireNeverAskReason } from "./ai-governance/never-ask";
 import { type AgentAppearance, type AppearanceInput, mascotFor, setAgentAppearance } from "./appearance";

@@ -9,9 +9,9 @@ import {
   useDougUnavailable,
   useImportMarketplaceBot,
   useMarketplaceCatalog,
-} from "@dougbot/client";
-import { categoryName } from "@dougbot/client/lib/marketplace-words";
-import { missingDougAgents } from "@dougbot/client/lib/team-plan";
+} from "@contobot/client";
+import { categoryName } from "@contobot/client/lib/marketplace-words";
+import { missingDougAgents } from "@contobot/client/lib/team-plan";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";

@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Routine, RoutineRun } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { RUN_CODES, runOutcome } from "@dougbot/client/lib/routine-view";
+import type { ApiClient, Routine, RoutineRun } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt } from "@contobot/client/lib/format";
+import { RUN_CODES, runOutcome } from "@contobot/client/lib/routine-view";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { createI18n } from "@/i18n";

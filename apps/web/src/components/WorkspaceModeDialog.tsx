@@ -1,8 +1,8 @@
-import type { OrgSettings, WorkspaceMode } from "@dougbot/client";
-import { useUpdateSettings } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { modeSwitchLines } from "@dougbot/client/lib/personal-view";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, OptionList } from "@dougbot/ui";
+import type { OrgSettings, WorkspaceMode } from "@contobot/client";
+import { useUpdateSettings } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { modeSwitchLines } from "@contobot/client/lib/personal-view";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, OptionList } from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DeletionLine } from "@/components/DeleteWorkspace";

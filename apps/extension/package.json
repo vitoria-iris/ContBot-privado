@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/extension",
+  "name": "@contobot/extension",
   "version": "0.3.10",
   "private": true,
   "type": "module",

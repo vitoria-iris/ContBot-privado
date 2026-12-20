@@ -1,5 +1,5 @@
-import type { MarketplaceBotView } from "@dougbot/client";
-import { Button, Card, Chip } from "@dougbot/ui";
+import type { MarketplaceBotView } from "@contobot/client";
+import { Button, Card, Chip } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

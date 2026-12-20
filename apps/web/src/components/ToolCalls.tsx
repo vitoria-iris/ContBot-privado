@@ -6,12 +6,12 @@ import {
   type ScreenKind,
   useCatalog,
   useRun,
-} from "@dougbot/client";
-import type { Activity, ActivityKind } from "@dougbot/client/lib/activity";
-import { type FailureCause, failureCause } from "@dougbot/client/lib/failure-cause";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
+} from "@contobot/client";
+import type { Activity, ActivityKind } from "@contobot/client/lib/activity";
+import { type FailureCause, failureCause } from "@contobot/client/lib/failure-cause";
+import { formatBytes } from "@contobot/client/lib/files";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { simpleScreens } from "@contobot/client/lib/simple-mode";
 import {
   appKey,
   callLogo,
@@ -35,8 +35,8 @@ import {
   workFromSteps,
   workMeta,
   workSteps,
-} from "@dougbot/client/lib/work";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/work";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   type AgentColor,
   Icon,
@@ -45,7 +45,7 @@ import {
   ToolBlock,
   type ToolBlockItem,
   type ToolBlockLine,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

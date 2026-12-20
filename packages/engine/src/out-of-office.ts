@@ -1,6 +1,6 @@
-import type { PlanUsage } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { NEXT_ACCOUNT_KINDS } from "@dougbot/providers/plans";
+import type { PlanUsage } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@contobot/db";
+import { NEXT_ACCOUNT_KINDS } from "@contobot/providers/plans";
 import type { Agent } from "./agents";
 import { brainOf } from "./brain-settings";
 import { effectiveFallbackMode } from "./brains/fallback-chain";

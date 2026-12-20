@@ -1,4 +1,4 @@
-import { GROUP_FACES } from "@dougbot/client/lib/group-faces";
+import { GROUP_FACES } from "@contobot/client/lib/group-faces";
 import { useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { appHeaders, lastCookie } from "@/lib/auth";

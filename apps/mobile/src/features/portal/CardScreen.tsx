@@ -1,4 +1,4 @@
-import type { PlanCard, PortalComment, PortalPlan, PortalType } from "@dougbot/client";
+import type { PlanCard, PortalComment, PortalPlan, PortalType } from "@contobot/client";
 import {
   useDeletePortalCard,
   useMovePortalCardState,
@@ -8,8 +8,8 @@ import {
   usePortalPlan,
   usePortalTasks,
   useSavePortalCard,
-} from "@dougbot/client";
-import { linkPill } from "@dougbot/client/lib/link-pills";
+} from "@contobot/client";
+import { linkPill } from "@contobot/client/lib/link-pills";
 import {
   PORTAL_SEND_FILES,
   PORTAL_TYPES,
@@ -26,7 +26,7 @@ import {
   portalTimeOf,
   portalWhen,
   portalWriterName,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useHeaderHeight } from "expo-router/react-navigation";

@@ -1,5 +1,5 @@
-import { richText } from "@dougbot/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+import { richText } from "@contobot/live";
+import type { PeerUser } from "@contobot/live/awareness";
 import {
   type ArrowEnd,
   addShape,
@@ -12,7 +12,7 @@ import {
   type ShapeView,
   shapeIndex,
   union,
-} from "@dougbot/live/canvas";
+} from "@contobot/live/canvas";
 import type * as Y from "yjs";
 import { arrowLine } from "./edit-math";
 

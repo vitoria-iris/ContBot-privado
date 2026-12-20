@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
 import { createAgent, freeHandle, getAgent, NEW_AGENT_DEFAULTS, takenHandles } from "./agents";
 import { AGENT_LOOK, setAgentAppearance } from "./appearance";
 import { recordAudit } from "./audit";

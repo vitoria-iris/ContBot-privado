@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createMemoryBlobStore } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createMemoryBlobStore } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   allowPrivateOutbound,

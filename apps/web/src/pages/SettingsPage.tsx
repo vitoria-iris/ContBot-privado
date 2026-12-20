@@ -1,4 +1,4 @@
-import type { Credential, OrgSettings } from "@dougbot/client";
+import type { Credential, OrgSettings } from "@contobot/client";
 import {
   useAddCredential,
   useAiAccounts,
@@ -17,18 +17,18 @@ import {
   useUpdateSettings,
   useUsageReport,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { selfHosted, showsAbout } from "@dougbot/client/lib/about";
-import { keyRemovalText } from "@dougbot/client/lib/ai-accounts";
-import { composioUsageText, showsComposioUsage } from "@dougbot/client/lib/composio";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatShortDate, formatUsd, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey, settingsSectionTextKey } from "@dougbot/client/lib/personal-view";
+} from "@contobot/client";
+import { selfHosted, showsAbout } from "@contobot/client/lib/about";
+import { keyRemovalText } from "@contobot/client/lib/ai-accounts";
+import { composioUsageText, showsComposioUsage } from "@contobot/client/lib/composio";
+import { computerEdition } from "@contobot/client/lib/computer";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
+import { errorText, keyRefusal } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { formatShortDate, formatUsd, relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { settingsSectionNameKey, settingsSectionTextKey } from "@contobot/client/lib/personal-view";
 import {
   keyCopiesLine,
   keyLooksValid,
@@ -39,14 +39,14 @@ import {
   providerLabel,
   providerOf,
   shownKeys,
-} from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import type { RoleTab } from "@dougbot/client/lib/roles";
-import { settingsNav, settingsTabs } from "@dougbot/client/lib/settings-nav";
-import { DEV_SETTINGS, LIST_ENTRIES, SIMPLE_SETTINGS, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { setSupportCameFrom } from "@dougbot/client/lib/support";
-import { parseAmount } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/providers";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import type { RoleTab } from "@contobot/client/lib/roles";
+import { settingsNav, settingsTabs } from "@contobot/client/lib/settings-nav";
+import { DEV_SETTINGS, LIST_ENTRIES, SIMPLE_SETTINGS, showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { setSupportCameFrom } from "@contobot/client/lib/support";
+import { parseAmount } from "@contobot/client/lib/text";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -74,7 +74,7 @@ import {
   Tabs,
   Textarea,
   useScrollSides,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

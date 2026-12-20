@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, textOf } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { type ModelRequest, textOf } from "@contobot/providers";
 import { drainOutbox, postPersonMessage } from "../src";
 import { advance, continuationVerdict, decideTurnEnd, type TurnEnd, untriedNudge } from "../src/continuation";
 import {

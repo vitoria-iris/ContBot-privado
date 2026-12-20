@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { en, ptBR } from "@dougbot/i18n";
+import { eq, schema } from "@contobot/db";
+import { en, ptBR } from "@contobot/i18n";
 import {
   accessMatrix,
   BUILTIN_TOOL_INFO,

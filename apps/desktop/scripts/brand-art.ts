@@ -1,7 +1,7 @@
 // Shared artwork for the Windows installer and macOS disk image.
 
 import { join } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Resvg } from "@resvg/resvg-js";
 import { CONTBOT_MARK } from "../../mobile/src/brand/doug-icons.js";
 

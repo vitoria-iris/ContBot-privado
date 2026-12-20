@@ -1,8 +1,8 @@
-import { instanceQuery } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { appPairsWith, serverHost } from "@dougbot/client/lib/server";
-import { Button, Card, ComputerPortrait, Icon, type PortraitKind, ProviderLogo } from "@dougbot/ui";
+import { instanceQuery } from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { PHONE_STORES } from "@contobot/client/lib/phone-stores";
+import { appPairsWith, serverHost } from "@contobot/client/lib/server";
+import { Button, Card, ComputerPortrait, Icon, type PortraitKind, ProviderLogo } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -227,11 +227,15 @@ function AndroidApkCard({ href }: { href: string }) {
 }
 
 /** Per person on this browser: the Home's card about the apps, once closed or followed, never comes back. */
-const nudgeKey = (userId: string) => `dougbot.appsNudge.${userId}`;
+const nudgeKey = (userId: string) => `contobot.appsNudge.${userId}`;
+const legacyNudgeKey = (userId: string) => `dougbot.appsNudge.${userId}`;
 
 function nudgeSeen(userId: string): boolean {
   try {
-    return window.localStorage.getItem(nudgeKey(userId)) === "1";
+    return (
+      window.localStorage.getItem(nudgeKey(userId)) === "1" ||
+      window.localStorage.getItem(legacyNudgeKey(userId)) === "1"
+    );
   } catch {
     return false;
   }

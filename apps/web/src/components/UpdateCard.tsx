@@ -1,4 +1,4 @@
-import { Button, codeAndBold, Icon } from "@dougbot/ui";
+import { Button, codeAndBold, Icon } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateCard, useUpdateCard } from "@/lib/release-notes";

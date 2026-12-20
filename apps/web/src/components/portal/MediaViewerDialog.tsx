@@ -1,5 +1,5 @@
-import { fileIcon } from "@dougbot/client/lib/files";
-import { Button, Dialog, DialogBody, Icon } from "@dougbot/ui";
+import { fileIcon } from "@contobot/client/lib/files";
+import { Button, Dialog, DialogBody, Icon } from "@contobot/ui";
 import { useCallback, useEffect, useRef } from "react";
 import "./media-viewer.css";
 

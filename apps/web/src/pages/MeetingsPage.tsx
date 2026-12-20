@@ -1,5 +1,5 @@
-import { useApi } from "@dougbot/client";
-import { Button, Icon, PageHeader, Tabs } from "@dougbot/ui";
+import { useApi } from "@contobot/client";
+import { Button, Icon, PageHeader, Tabs } from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

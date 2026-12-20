@@ -6,9 +6,9 @@ import {
   type MailAccountRef,
   type MailAdapters,
   type MailConnector,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { agentMailRelayCredentials, createAgentMailConnector, createRelayedAgentMailAdapter } from "@dougbot/engine";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { agentMailRelayCredentials, createAgentMailConnector, createRelayedAgentMailAdapter } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { DesktopRelease } from "@dougbot/client";
+import type { DesktopRelease } from "@contobot/client";
 import { cleanup, render } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { appImageCommand, InstallSteps, macChecked } from "@/components/install/guide";

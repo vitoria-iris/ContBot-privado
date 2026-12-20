@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { eq, schema, tracingLogger } from "@dougbot/db";
+import { eq, schema, tracingLogger } from "@contobot/db";
 import {
   addRunStep,
   DEFAULT_AGENT_BUDGET_NANO_USD,
   grantScopes,
   monthStartUtc,
   type ToolSource,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import {

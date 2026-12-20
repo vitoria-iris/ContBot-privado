@@ -8,8 +8,8 @@ import {
   type InstallableCli,
   isInstallableCli,
   parseExecutors,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";

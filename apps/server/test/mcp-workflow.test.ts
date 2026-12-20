@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES } from "@dougbot/engine";
+import { and, eq, schema } from "@contobot/db";
+import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES } from "@contobot/engine";
 import { callTool, connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

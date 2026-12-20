@@ -1,4 +1,4 @@
-import { type AgentAppearance, MASCOT_BASE, MASCOT_DEFAULT_COLORS, type MascotShape, mascotOf } from "@dougbot/ui";
+import { type AgentAppearance, MASCOT_BASE, MASCOT_DEFAULT_COLORS, type MascotShape, mascotOf } from "@contobot/ui";
 
 /**
  * A workspace's agent as the app icon (ADR 0179): ContBot draws the agent's felt mascot (design/mascotes) in the form

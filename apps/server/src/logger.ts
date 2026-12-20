@@ -1,5 +1,5 @@
 // The subpath, not the package: the freeze watch's thread loads this file and nothing else of the adapters.
-import { type ErrorReporter, type ErrorTags, noErrorReports } from "@dougbot/adapters/error-reports";
+import { type ErrorReporter, type ErrorTags, noErrorReports } from "@contobot/adapters/error-reports";
 
 type Level = "debug" | "info" | "warn" | "error";
 

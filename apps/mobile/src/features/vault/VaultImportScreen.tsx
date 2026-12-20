@@ -1,5 +1,5 @@
-import { useImportVault, useVault, type VaultImportResult, type VaultScope } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useImportVault, useVault, type VaultImportResult, type VaultScope } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useState } from "react";

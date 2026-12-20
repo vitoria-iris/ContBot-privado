@@ -1,5 +1,5 @@
-import { MESSAGE_HAS, type MessageHas } from "@dougbot/adapters";
-import { and, desc, eq, inArray, schema } from "@dougbot/db";
+import { MESSAGE_HAS, type MessageHas } from "@contobot/adapters";
+import { and, desc, eq, inArray, schema } from "@contobot/db";
 import {
   addContextItemByPerson,
   addReaction,
@@ -19,7 +19,7 @@ import {
   removeReaction,
   requirePermission,
   searchForUser,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

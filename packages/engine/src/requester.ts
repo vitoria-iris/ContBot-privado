@@ -1,5 +1,5 @@
-import { and, type Executor, eq, schema } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+import { and, type Executor, eq, schema } from "@contobot/db";
+import { appLocale } from "@contobot/i18n/locale";
 import {
   accountablePerson,
   fedByRoutine,

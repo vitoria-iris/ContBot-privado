@@ -8,8 +8,8 @@ import {
   type PortalList,
   type PortalState,
   type PortalType,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import { type PortalColumn, portalColumnOf } from "./approval-portal";
 import type { CardReview } from "./approval-portal-reviews";
 import { ValidationError } from "./errors";

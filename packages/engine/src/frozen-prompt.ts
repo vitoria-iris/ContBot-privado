@@ -1,5 +1,5 @@
-import type { Database } from "@dougbot/db";
-import type { SystemBlock } from "@dougbot/providers";
+import type { Database } from "@contobot/db";
+import type { SystemBlock } from "@contobot/providers";
 import type { ContextBlock } from "./context";
 import { sha256 } from "./crypto";
 import { PROMPT_SECTIONS, type PromptSection, type PromptSections, promptSnapshot } from "./prompt-snapshots";

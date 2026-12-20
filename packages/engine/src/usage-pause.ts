@@ -1,6 +1,6 @@
-import type { PlanUsage, PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@dougbot/db";
-import { extraUsageLeft, modelQuota, PLAN_PAUSE, planBinding, planState, planWindows } from "@dougbot/ui/plan-state";
+import type { PlanUsage, PubSub } from "@contobot/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@contobot/db";
+import { extraUsageLeft, modelQuota, PLAN_PAUSE, planBinding, planState, planWindows } from "@contobot/ui/plan-state";
 import { ACCESS_COLUMNS, type AgentAccessFields, managesRoutinesOf, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@contobot/ui";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

@@ -14,7 +14,7 @@ import type {
   TeamAgendaTask,
   VideoReviewSummary,
   WaitingItem,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   frozenBoard,
   useAgentStatuses,
@@ -30,14 +30,14 @@ import {
   useTeamAgenda,
   useVideoReviews,
   useWaitingOnMe,
-} from "@dougbot/client";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { HOME_SECTIONS, type HomeSection } from "@dougbot/client/lib/chat-look";
-import { capitalize, firstName, formatTime } from "@dougbot/client/lib/format";
-import { askStandsFor } from "@dougbot/client/lib/home";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName, portalWhen } from "@dougbot/client/lib/portal";
+} from "@contobot/client";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { HOME_SECTIONS, type HomeSection } from "@contobot/client/lib/chat-look";
+import { capitalize, firstName, formatTime } from "@contobot/client/lib/format";
+import { askStandsFor } from "@contobot/client/lib/home";
+import { previewBody } from "@contobot/client/lib/message-body";
+import { can } from "@contobot/client/lib/permissions";
+import { portalClientName, portalWhen } from "@contobot/client/lib/portal";
 import {
   type AgendaItem,
   type AgendaPerson,
@@ -49,9 +49,9 @@ import {
   queueMoveFor,
   TEAM_AGENDA_DAYS,
   tasksByDay,
-} from "@dougbot/client/lib/team-agenda";
-import { looksUnread } from "@dougbot/client/lib/unread";
-import { dayPart } from "@dougbot/client/lib/welcome";
+} from "@contobot/client/lib/team-agenda";
+import { looksUnread } from "@contobot/client/lib/unread";
+import { dayPart } from "@contobot/client/lib/welcome";
 import {
   Avatar,
   Button,
@@ -65,7 +65,7 @@ import {
   SkeletonGroup,
   useAfterSkeleton,
   useNow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";

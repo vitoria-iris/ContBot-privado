@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   approveFeedSubmission,
   buildFeedBody,

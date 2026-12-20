@@ -9,8 +9,8 @@ import {
   VAULT_PASSWORD_PROTOCOL,
   VAULT_PROTOCOL,
   vaultAad,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   ASK_PERSON_TOOL,
   cancelSecretRequests,

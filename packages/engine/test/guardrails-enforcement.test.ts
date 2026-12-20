@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, createMemoryRateLimiter } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway, createMemoryRateLimiter } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   type ApprovalsLevel,
   answerWhatsAppChat,

@@ -6,10 +6,10 @@ import type {
   DevicesList,
   MachineTool,
   PhoneDevice,
-} from "@dougbot/client";
-import { offlineCauseText } from "@dougbot/client/lib/devices";
-import { clockAt, firstName, namesText } from "@dougbot/client/lib/format";
-import { computerKind, toolWords } from "@dougbot/client/lib/machines";
+} from "@contobot/client";
+import { offlineCauseText } from "@contobot/client/lib/devices";
+import { clockAt, firstName, namesText } from "@contobot/client/lib/format";
+import { computerKind, toolWords } from "@contobot/client/lib/machines";
 import type { TFunction } from "i18next";
 import type { ComputerState, PortraitKind } from "@/computer/cells";
 import type { IconName } from "@/ui";

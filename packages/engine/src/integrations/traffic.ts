@@ -1,6 +1,6 @@
-import type { PubSub, RateLimiter } from "@dougbot/adapters";
-import { retryInSeconds } from "@dougbot/adapters";
-import { and, asc, type Database, eq, gt, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub, RateLimiter } from "@contobot/adapters";
+import { retryInSeconds } from "@contobot/adapters";
+import { and, asc, type Database, eq, gt, inArray, isNull, schema, sql } from "@contobot/db";
 import { ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { publishChannelEvent, publishMessageCreated } from "../events";
 import { insertMessageWithRuns, messageView } from "../messages";

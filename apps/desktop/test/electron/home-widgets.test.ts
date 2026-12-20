@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyHomeWidgetStateOps } from "@dougbot/ui/home-widgets";
+import { applyHomeWidgetStateOps } from "@contobot/ui/home-widgets";
 import { setCookieJar } from "../../electron/main/cookies";
 import * as manager from "../../electron/main/home-widgets/manager";
 import { WidgetStore } from "../../electron/main/home-widgets/store";

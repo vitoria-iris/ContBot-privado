@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Connection, GitHubAppInstallation, GitHubAppSetup } from "@dougbot/client";
+import type { Connection, GitHubAppInstallation, GitHubAppSetup } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
 import { rowMenu } from "./catalog";

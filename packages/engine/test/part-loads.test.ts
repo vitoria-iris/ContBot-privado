@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { and, desc, eq, schema } from "@dougbot/db";
+import { and, desc, eq, schema } from "@contobot/db";
 import { createJobHandlers, drainOutbox, openDm, postPersonMessage, setCommonInstructions } from "../src";
 import * as instructions from "../src/common-instructions";
 import * as memory from "../src/context/tools";

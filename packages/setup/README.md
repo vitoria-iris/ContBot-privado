@@ -1,4 +1,4 @@
-# @dougbot/setup
+# @contobot/setup
 
 > **ContoBot is not installed with this setup.** ContoBot builds its image on the server from the repository (see
 > [`.github/README.md`](../../.github/README.md)). This package is the installer inherited from the original project: its

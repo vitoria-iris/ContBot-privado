@@ -1,6 +1,6 @@
-import { useChannelCategories } from "@dougbot/client";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { useChannelCategories } from "@contobot/client";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { LegendList } from "@legendapp/list/react-native";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";

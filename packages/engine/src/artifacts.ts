@@ -8,7 +8,7 @@ import {
   type SpeechEngine,
   StorageError,
   speechEnginesFor,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -24,10 +24,10 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import type { LiveMode } from "@dougbot/live/protocol";
-import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@dougbot/ui/blocks/spec";
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+} from "@contobot/db";
+import type { LiveMode } from "@contobot/live/protocol";
+import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@contobot/ui/blocks/spec";
+import type { McpAppInfo } from "@contobot/ui/mcp-apps";
 import * as Y from "yjs";
 import { type AgentsDmReads, agentsDmReads, readerOfRun } from "./agents-dm-reads";
 import { recordAudit } from "./audit";
@@ -2296,7 +2296,7 @@ export type ArtifactSort = "recent" | "name" | "kind";
 /** The longest page a list returns. */
 export const ARTIFACT_PAGE_MAX = 200;
 
-/** The order of `sort: "kind"`, as the apps list the kinds (mirror of `ARTIFACT_KINDS` in `@dougbot/client`). */
+/** The order of `sort: "kind"`, as the apps list the kinds (mirror of `ARTIFACT_KINDS` in `@contobot/client`). */
 const KIND_ORDER = ["document", "spreadsheet", "slides", "canvas", "table", "diff", "diagram", "html", "file"];
 
 /** The files the actor can see that pass `filters` (all but the kinds), as SQL, and what an agent's DM reads. */

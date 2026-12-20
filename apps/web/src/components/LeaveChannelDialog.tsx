@@ -1,6 +1,6 @@
-import { type Channel, keys, useApi, useLeaveChannel, useRoster } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogFooter } from "@dougbot/ui";
+import { type Channel, keys, useApi, useLeaveChannel, useRoster } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogFooter } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

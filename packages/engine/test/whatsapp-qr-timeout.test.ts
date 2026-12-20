@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
+import { createFakeWhatsAppGateway } from "@contobot/adapters";
 import {
   createWhatsAppAccount,
   handleWhatsAppEvent,

@@ -6,8 +6,8 @@ import {
   createFakeMailTester,
   FAKE_COMPOSIO_SIGNATURE,
   type MailAdapters,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

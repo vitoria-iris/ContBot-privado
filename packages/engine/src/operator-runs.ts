@@ -1,4 +1,4 @@
-import { PLAN_WINDOW_KINDS } from "@dougbot/adapters";
+import { PLAN_WINDOW_KINDS } from "@contobot/adapters";
 import {
   and,
   arrayOverlaps,
@@ -16,7 +16,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { z } from "zod";
 import { audienceSql } from "./audience";
 import { operatorInputDigest } from "./crypto";

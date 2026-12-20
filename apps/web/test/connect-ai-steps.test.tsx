@@ -8,13 +8,13 @@ import type {
   ComputerSetup,
   Machine,
   MachineAccount,
-} from "@dougbot/client";
-import { ApiError, applyMachineEvent, keys } from "@dougbot/client";
-import { LOGIN_RECONNECT_MS } from "@dougbot/client/lib/machines";
-import { LOGIN_PER_AGENT } from "@dougbot/client/lib/plans";
-import { en } from "@dougbot/i18n";
-import { icons } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+} from "@contobot/client";
+import { ApiError, applyMachineEvent, keys } from "@contobot/client";
+import { LOGIN_RECONNECT_MS } from "@contobot/client/lib/machines";
+import { LOGIN_PER_AGENT } from "@contobot/client/lib/plans";
+import { en } from "@contobot/i18n";
+import { icons } from "@contobot/ui";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

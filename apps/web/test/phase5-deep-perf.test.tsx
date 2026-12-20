@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, jest, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -29,7 +29,7 @@ beforeAll(resetBotBudget);
 afterAll(resetBotBudget);
 
 describe("a bot at work bobs on its own box, on the compositor", () => {
-  const doug = read("packages/ui/src/styles/doug.css");
+  const doug = read("packages/ui/src/styles/contobot.css");
   const BOX = '.ac-bot:not(.ac-bot--vivo, .ac-bot--photo, .ac-bot--logo)[data-estado="trabalhando"]';
 
   test("db-corpo moves the face's HTML box, never the SVG inside it", () => {

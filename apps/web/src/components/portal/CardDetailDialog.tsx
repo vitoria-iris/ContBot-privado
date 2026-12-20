@@ -1,8 +1,8 @@
-import type { PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@dougbot/client";
-import { usePortalComments, usePortalPlan, usePortalTasks, useSavePortalCard } from "@dougbot/client";
-import { daysBetween, formatFullDate, formatShortDate, relativeTime } from "@dougbot/client/lib/format";
-import { linkPill } from "@dougbot/client/lib/link-pills";
-import { can } from "@dougbot/client/lib/permissions";
+import type { PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@contobot/client";
+import { usePortalComments, usePortalPlan, usePortalTasks, useSavePortalCard } from "@contobot/client";
+import { daysBetween, formatFullDate, formatShortDate, relativeTime } from "@contobot/client/lib/format";
+import { linkPill } from "@contobot/client/lib/link-pills";
+import { can } from "@contobot/client/lib/permissions";
 import {
   PORTAL_NO_LIST,
   PORTAL_TYPES,
@@ -22,9 +22,9 @@ import {
   portalTimeOf,
   portalWithResponsible,
   portalWriterName,
-} from "@dougbot/client/lib/portal";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { prefixLines, wrapSelection } from "@dougbot/client/lib/wiki";
+} from "@contobot/client/lib/portal";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { prefixLines, wrapSelection } from "@contobot/client/lib/wiki";
 import {
   Button,
   Checkbox,
@@ -43,7 +43,7 @@ import {
   Textarea,
   TimeSelect,
   useAutoGrow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

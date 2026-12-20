@@ -1,4 +1,4 @@
-import type { DecidedBy, Message, SteerState } from "@dougbot/client";
+import type { DecidedBy, Message, SteerState } from "@contobot/client";
 import {
   type MessageReceipt,
   quotaText,
@@ -11,14 +11,14 @@ import {
   useApi,
   useReactions,
   useSteerState,
-} from "@dougbot/client";
-import { errorText, runFailureLine } from "@dougbot/client/lib/errors";
-import { joinNames, sentAtLine } from "@dougbot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { retryAnswer } from "@dougbot/client/lib/retry-answer";
-import { deciderOf, everyoneLineOf } from "@dougbot/client/lib/routing";
-import { AvatarStack, HintLine, Icon, type IconName, PixelSpinner, Popover } from "@dougbot/ui";
+} from "@contobot/client";
+import { errorText, runFailureLine } from "@contobot/client/lib/errors";
+import { joinNames, sentAtLine } from "@contobot/client/lib/format";
+import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { retryAnswer } from "@contobot/client/lib/retry-answer";
+import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
+import { AvatarStack, HintLine, Icon, type IconName, PixelSpinner, Popover } from "@contobot/ui";
 import { lazy, type ReactNode, Suspense, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";

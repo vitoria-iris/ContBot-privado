@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createFakeEmailSender, createMemoryBlobStore } from "@dougbot/adapters";
-import { and, EXTRA_COLUMNS, eq, schema, sql } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryBlobStore } from "@contobot/adapters";
+import { and, EXTRA_COLUMNS, eq, schema, sql } from "@contobot/db";
 import {
   announcePortalPost,
   backfillListWeeks,

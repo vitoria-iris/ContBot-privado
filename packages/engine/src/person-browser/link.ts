@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { type PubSub, userTopic } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, inArray, like, lt, or, schema } from "@dougbot/db";
+import { type PubSub, userTopic } from "@contobot/adapters";
+import { and, type Database, desc, eq, gt, inArray, like, lt, or, schema } from "@contobot/db";
 import type { ScreenAction } from "../screen";
 
 /**

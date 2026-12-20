@@ -1,6 +1,6 @@
-import type { DougTeamUnavailable } from "@dougbot/client";
-import { dougUnavailableKey, dougUnavailableTitleKey } from "@dougbot/client/lib/team-plan";
-import { Button, DougMark } from "@dougbot/ui";
+import type { DougTeamUnavailable } from "@contobot/client";
+import { dougUnavailableKey, dougUnavailableTitleKey } from "@contobot/client/lib/team-plan";
+import { Button, DougMark } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import "./team-plan.css";
 

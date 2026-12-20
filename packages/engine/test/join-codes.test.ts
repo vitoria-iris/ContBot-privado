@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { createFakeEmailSender, createMemoryRateLimiter, type EmailSender } from "@dougbot/adapters";
-import { eq, inArray, schema } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryRateLimiter, type EmailSender } from "@contobot/adapters";
+import { eq, inArray, schema } from "@contobot/db";
 import {
   approveJoinRequest,
   askToJoin,

@@ -1,10 +1,10 @@
-import type { AppNotification } from "@dougbot/client";
-import { aiGovernanceLine } from "@dougbot/client/lib/ai-governance-notice";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { formatUsd } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { restrictionOf, workspaceHeadline } from "@dougbot/client/lib/notifications";
-import { teamWatchLine } from "@dougbot/client/lib/team-watch";
+import type { AppNotification } from "@contobot/client";
+import { aiGovernanceLine } from "@contobot/client/lib/ai-governance-notice";
+import { appCreatedLine } from "@contobot/client/lib/apps";
+import { formatUsd } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { restrictionOf, workspaceHeadline } from "@contobot/client/lib/notifications";
+import { teamWatchLine } from "@contobot/client/lib/team-watch";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { isDashboardNotice } from "../dashboards/logic";

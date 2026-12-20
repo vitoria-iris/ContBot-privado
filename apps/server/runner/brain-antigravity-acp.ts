@@ -1,6 +1,6 @@
 import type { EventEmitter } from "node:events";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import type { BrainSteerReply } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@contobot/adapters/command-policy";
+import type { BrainSteerReply } from "@contobot/adapters/machine-protocol";
 import { ACP_METHOD_NOT_FOUND, ACP_PROTOCOL_VERSION, AcpConnection, AcpError } from "./acp";
 import { AGY_NETWORK_COMMANDS, agyLogExecutorError, agyLogHasNetworkAuthError, agyVerificationLink } from "./agy-home";
 import {

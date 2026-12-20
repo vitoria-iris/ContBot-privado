@@ -1,7 +1,7 @@
-import type { Issue, IssueColumn, IssueConversationRef, IssueStatus, IssueWork } from "@dougbot/client";
-import { toYmd } from "@dougbot/client/lib/format";
-import { BOARD, isAssignee, isOpen, STATUSES } from "@dougbot/client/lib/issues";
-import { foldSteps, stepPhrase } from "@dougbot/client/lib/work";
+import type { Issue, IssueColumn, IssueConversationRef, IssueStatus, IssueWork } from "@contobot/client";
+import { toYmd } from "@contobot/client/lib/format";
+import { BOARD, isAssignee, isOpen, STATUSES } from "@contobot/client/lib/issues";
+import { foldSteps, stepPhrase } from "@contobot/client/lib/work";
 import type { TFunction } from "i18next";
 import { chatHref } from "../links/logic";
 

@@ -1,4 +1,4 @@
-import { and, type Executor, eq, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, isNull, rowsOf, schema, sql } from "@contobot/db";
 import type { Approval } from "./tools/gateway";
 
 const { approvals } = schema;

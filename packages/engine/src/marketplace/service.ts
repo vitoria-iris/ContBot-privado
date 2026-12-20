@@ -1,6 +1,6 @@
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, asc, count, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
-import { isIdHandle } from "@dougbot/ui/names";
+import type { BlobStoreResolver, PubSub } from "@contobot/adapters";
+import { and, asc, count, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@contobot/db";
+import { isIdHandle } from "@contobot/ui/names";
 import { createAgent, freeHandle, HANDLE_PATTERN, NEW_AGENT_DEFAULTS, takenHandles } from "../agents";
 import { editsAgent, isPlaybook, seesAgentDetails } from "../audience";
 import { recordAudit } from "../audit";

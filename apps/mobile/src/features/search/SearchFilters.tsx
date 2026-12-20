@@ -1,5 +1,5 @@
-import { type SearchHit, useSearch } from "@dougbot/client";
-import { searchHitText } from "@dougbot/client/lib/message-body";
+import { type SearchHit, useSearch } from "@contobot/client";
+import { searchHitText } from "@contobot/client/lib/message-body";
 import {
   groupHitsByPlace,
   SEARCH_HAS,
@@ -17,7 +17,7 @@ import {
   suggestActors,
   suggestPlaces,
   typingOperator,
-} from "@dougbot/client/lib/search-filters";
+} from "@contobot/client/lib/search-filters";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";

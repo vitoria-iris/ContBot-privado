@@ -1,7 +1,7 @@
-import type { Issue } from "@dougbot/client";
-import { useIssue, useIssueAction } from "@dougbot/client";
-import { canDeleteIssue, deleteIssueText } from "@dougbot/client/lib/issues";
-import { Button, Dialog, DialogFooter, Icon, Tip } from "@dougbot/ui";
+import type { Issue } from "@contobot/client";
+import { useIssue, useIssueAction } from "@contobot/client";
+import { canDeleteIssue, deleteIssueText } from "@contobot/client/lib/issues";
+import { Button, Dialog, DialogFooter, Icon, Tip } from "@contobot/ui";
 import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

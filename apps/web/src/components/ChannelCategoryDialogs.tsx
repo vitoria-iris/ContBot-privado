@@ -7,9 +7,9 @@ import {
   useCreateChannelCategory,
   usePlaceChannel,
   useRenameChannelCategory,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { useHeldWhile } from "@contobot/client/lib/hold";
 import {
   Button,
   Checkbox,
@@ -23,7 +23,7 @@ import {
   Locked,
   OptionList,
   Select,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

@@ -258,7 +258,7 @@ date: ${date}
 ## Build it
 
     bun install --frozen-lockfile
-    bun run --filter '@dougbot/web' build
+    bun run --filter '@contobot/web' build
     docker build --build-arg DOUG_COMMIT=${commit} -t dougbot .
 
 Self-hosting: SELF_HOSTING.md. To offer your modified version's source, commit your changes in a git repository of

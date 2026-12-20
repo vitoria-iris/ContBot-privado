@@ -1,5 +1,5 @@
-import { joinNames } from "@dougbot/client/lib/format";
-import { Button, Icon, modKey, Popover } from "@dougbot/ui";
+import { joinNames } from "@contobot/client/lib/format";
+import { Button, Icon, modKey, Popover } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Change, useAgentEdit } from "./context";

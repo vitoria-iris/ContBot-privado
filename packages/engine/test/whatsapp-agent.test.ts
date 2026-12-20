@@ -6,9 +6,9 @@ import {
   DEFAULT_VOICE_OUT,
   GEMINI_ROUTE_PROTOCOL,
   ROUTE_LIMITS,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { ProviderError } from "@contobot/providers";
 import {
   answerWhatsAppChat,
   clearProviderFailures,

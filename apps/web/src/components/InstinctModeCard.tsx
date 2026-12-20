@@ -1,7 +1,7 @@
-import { useInstinctMode, useSetInstinctMode } from "@dougbot/client";
-import { centsOf, reaisOf } from "@dougbot/client/lib/instinct";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Field, InfoHint, Input, SettingNote, Switch } from "@dougbot/ui";
+import { useInstinctMode, useSetInstinctMode } from "@contobot/client";
+import { centsOf, reaisOf } from "@contobot/client/lib/instinct";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, Field, InfoHint, Input, SettingNote, Switch } from "@contobot/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createDatabase, DatabaseIntegrityError, pgliteUrl, sql } from "@dougbot/db";
+import { createDatabase, DatabaseIntegrityError, pgliteUrl, sql } from "@contobot/db";
 import { createLogger } from "../src/logger";
 import { checkNativeDatabase, type RepairSteps, recoverNativeRepair, repairNativeDatabase } from "../src/native-repair";
 import { prepareDatabase } from "../src/start";
@@ -92,7 +92,7 @@ test("a database that lost a critical table is refused, and a repair cannot make
 test("a failure while restoring leaves the original and the backup in place", async () => {
   const files = await makeFolder();
   const steps: RepairSteps = {
-    dump: (folder) => import("@dougbot/db").then((db) => db.dumpPglite(folder)),
+    dump: (folder) => import("@contobot/db").then((db) => db.dumpPglite(folder)),
     restore: async () => {
       throw new Error("disk full");
     },

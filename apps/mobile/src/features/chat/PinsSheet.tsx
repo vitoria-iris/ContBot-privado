@@ -1,7 +1,7 @@
-import { cachePinned, type MessagePin, usePinMessage, usePins } from "@dougbot/client";
-import { textOrMedia } from "@dougbot/client/lib/media";
-import { can } from "@dougbot/client/lib/permissions";
-import { pinsIn } from "@dougbot/client/lib/pins";
+import { cachePinned, type MessagePin, usePinMessage, usePins } from "@contobot/client";
+import { textOrMedia } from "@contobot/client/lib/media";
+import { can } from "@contobot/client/lib/permissions";
+import { pinsIn } from "@contobot/client/lib/pins";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

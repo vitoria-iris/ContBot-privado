@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { MediaApi, MediaTopup, WalletView } from "@dougbot/client";
+import type { MediaApi, MediaTopup, WalletView } from "@contobot/client";
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { PackPicker, useTopupReturnHere } from "@/components/wallet/PackPicker";
 import { createFakeApi } from "./fake-api";

@@ -1,5 +1,5 @@
-import type { ArtifactFileContent } from "@dougbot/client";
-import { useArtifactBlob } from "@dougbot/client";
+import type { ArtifactFileContent } from "@contobot/client";
+import { useArtifactBlob } from "@contobot/client";
 import {
   fileIcon,
   formatBytes,
@@ -9,9 +9,9 @@ import {
   MAX_UPLOAD_BYTES,
   previewKind,
   previewType,
-} from "@dougbot/client/lib/files";
-import { usePreviewGivesWay, VIEW_WAIT_MS } from "@dougbot/client/lib/preview-wait";
-import { Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@dougbot/ui";
+} from "@contobot/client/lib/files";
+import { usePreviewGivesWay, VIEW_WAIT_MS } from "@contobot/client/lib/preview-wait";
+import { Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@contobot/ui";
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

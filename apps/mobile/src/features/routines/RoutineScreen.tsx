@@ -11,15 +11,15 @@ import {
   useRoutines,
   useRuleDescribe,
   useSetRoutineBrain,
-} from "@dougbot/client";
-import { ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
-import { modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { formatShortDate, formatTokensShort, formatUsd, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { planLabel } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { apiModelName, isAuto } from "@dougbot/client/lib/providers";
+} from "@contobot/client";
+import { ownActionName, routineVaultKey, splitOwnActions } from "@contobot/client/lib/approval-words";
+import { modelInput, modelRows } from "@contobot/client/lib/brain-picker";
+import { formatShortDate, formatTokensShort, formatUsd, whenAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { planLabel } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { brainPlan } from "@contobot/client/lib/plans";
+import { apiModelName, isAuto } from "@contobot/client/lib/providers";
 import {
   busyOnComputer,
   eventWebhook,
@@ -36,10 +36,10 @@ import {
   stopWordsKey,
   usageParts,
   whereItRuns,
-} from "@dougbot/client/lib/routine-view";
-import { routineBrainSummary } from "@dougbot/client/lib/routines";
-import { catalogLabel } from "@dougbot/client/lib/tool-labels";
-import { toolLabel } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/routine-view";
+import { routineBrainSummary } from "@contobot/client/lib/routines";
+import { catalogLabel } from "@contobot/client/lib/tool-labels";
+import { toolLabel } from "@contobot/client/lib/work";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";

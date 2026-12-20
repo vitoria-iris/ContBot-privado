@@ -49,7 +49,7 @@ import {
   takeOverRoutine,
   updateMcpEventSubscription,
   updateRoutine,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { errorResponse } from "../../http/errors";
 import {

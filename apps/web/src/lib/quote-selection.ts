@@ -1,4 +1,4 @@
-import { INLINE, MENTION } from "@dougbot/ui/markdown";
+import { INLINE, MENTION } from "@contobot/ui/markdown";
 
 /** Word joiner: no width, never a line break. After an `@`, it keeps the words on screen and calls nobody. */
 const WORD_JOINER = "⁠";

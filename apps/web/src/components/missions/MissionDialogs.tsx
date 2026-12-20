@@ -1,4 +1,4 @@
-import type { CommandApproval, Mission, MissionExecutor, MissionParticipantRole } from "@dougbot/client";
+import type { CommandApproval, Mission, MissionExecutor, MissionParticipantRole } from "@contobot/client";
 import {
   cacheMission,
   keys,
@@ -10,14 +10,14 @@ import {
   useEligibleAgents,
   useMissionJoinRequests,
   useMissionParticipants,
-} from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { executorName } from "@dougbot/client/lib/missions";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { canTalk } from "@contobot/client/lib/audience";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { executorName } from "@contobot/client/lib/missions";
+import { can } from "@contobot/client/lib/permissions";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   Dialog,
@@ -39,7 +39,7 @@ import {
   Switch,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";

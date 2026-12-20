@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -11,10 +11,10 @@ import type {
   Member,
   NotificationLatest,
   OrgRole,
-} from "@dougbot/client";
-import { ApiError, keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { icons } from "@dougbot/ui";
+} from "@contobot/client";
+import { ApiError, keys } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { icons } from "@contobot/ui";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";

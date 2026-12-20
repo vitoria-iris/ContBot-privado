@@ -1,5 +1,5 @@
-import type { Config } from "@dougbot/config";
-import type { ServerBrowser } from "@dougbot/engine";
+import type { Config } from "@contobot/config";
+import type { ServerBrowser } from "@contobot/engine";
 import { findChromeExecutable } from "../chrome-path";
 import { createServerBrowser, findAgentBrowser } from "./driver";
 import { type BrowserProxyOptions, startBrowserProxy } from "./proxy";

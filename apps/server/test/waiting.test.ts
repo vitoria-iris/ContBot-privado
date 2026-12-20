@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { type RealtimeEvent, userTopic } from "@dougbot/adapters";
-import { grantScopes, type ToolSource } from "@dougbot/engine";
+import { type RealtimeEvent, userTopic } from "@contobot/adapters";
+import { grantScopes, type ToolSource } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

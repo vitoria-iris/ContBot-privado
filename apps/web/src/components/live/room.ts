@@ -1,4 +1,4 @@
-import { useMatchMedia } from "@dougbot/ui";
+import { useMatchMedia } from "@contobot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askSidebarRoom, onSidebarChange, sidebarHandToggles } from "@/components/sidebar-helpers";
 

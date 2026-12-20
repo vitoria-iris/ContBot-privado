@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { LiveWork, Message } from "@dougbot/client";
-import { applyChannelEvent, emptyStreams, runsInChannel } from "@dougbot/client";
+import type { LiveWork, Message } from "@contobot/client";
+import { applyChannelEvent, emptyStreams, runsInChannel } from "@contobot/client";
 import {
   type ActivityEntry,
   activityText,
@@ -11,7 +11,7 @@ import {
   runElapsed,
   toolActivity,
   waitsForWords,
-} from "@dougbot/client/lib/activity";
+} from "@contobot/client/lib/activity";
 import {
   entersWithMotion,
   greetingSuggestions,
@@ -19,10 +19,10 @@ import {
   nearBottom,
   suggestionTopic,
   usageLine,
-} from "@dougbot/client/lib/chat";
-import { dayLabel, shortTarget } from "@dougbot/client/lib/format";
-import { buildTimeline, groupsWith, messageKey } from "@dougbot/client/lib/timeline";
-import { barStep, stepLabel, stepPhrase, toolPhrase, toolWhy, waitStep } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/chat";
+import { dayLabel, shortTarget } from "@contobot/client/lib/format";
+import { buildTimeline, groupsWith, messageKey } from "@contobot/client/lib/timeline";
+import { barStep, stepLabel, stepPhrase, toolPhrase, toolWhy, waitStep } from "@contobot/client/lib/work";
 import type { TFunction } from "i18next";
 import { createI18n } from "@/i18n";
 

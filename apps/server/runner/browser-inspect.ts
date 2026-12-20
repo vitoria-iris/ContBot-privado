@@ -1,4 +1,4 @@
-import type { BrowserInspectElement, MachineReplies } from "@dougbot/adapters/machine-protocol";
+import type { BrowserInspectElement, MachineReplies } from "@contobot/adapters/machine-protocol";
 
 /**
  * Pure read-only DOM + framework inspection expression executed via direct CDP `Runtime.evaluate` on the agent

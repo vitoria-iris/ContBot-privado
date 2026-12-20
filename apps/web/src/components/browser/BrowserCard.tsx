@@ -8,7 +8,7 @@ import type {
   LiveRun,
   Machine,
   PageTarget,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   browserFrameDataUrl,
   browserSiteUrl,
@@ -43,16 +43,16 @@ import {
   useBrowserStuck,
   useMachines,
   wheelEvent,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { formatTime, lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@dougbot/client/lib/machines";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import type { PageAnnotation, PageViewport } from "@dougbot/client/lib/page-ref";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { isBlankPage } from "@dougbot/client/lib/sites";
+} from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { formatTime, lowerFirst } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@contobot/client/lib/machines";
+import { MAX_MESSAGE_LENGTH } from "@contobot/client/lib/message-length";
+import type { PageAnnotation, PageViewport } from "@contobot/client/lib/page-ref";
+import { can as canDo } from "@contobot/client/lib/permissions";
+import { useSeat } from "@contobot/client/lib/seat-context";
+import { isBlankPage } from "@contobot/client/lib/sites";
 import {
   agentGradient,
   Button,
@@ -69,7 +69,7 @@ import {
   SkyStrip,
   shortcut,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,

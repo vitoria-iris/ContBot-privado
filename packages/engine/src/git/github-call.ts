@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@contobot/db";
 import {
   type ConnectorConnection,
   type ConnectorDeps,

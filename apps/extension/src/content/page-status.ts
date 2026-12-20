@@ -17,22 +17,22 @@
 import { DOUG_LOGO_SVG } from "../../../../packages/ui/src/brand/doug-logo.gen";
 
 type PageStatusPayload =
-  | { __dougbotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
+  | { __contobotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
   | {
-      __dougbotPageStatus: 1;
+      __contobotPageStatus: 1;
       mode: "approval";
       agentName: string;
       label: string;
       approveText: string;
       declineText: string;
     }
-  | { __dougbotPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
-  | { __dougbotPageStatus: 1; mode: "clear" };
+  | { __contobotPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
+  | { __contobotPageStatus: 1; mode: "clear" };
 
 (() => {
-  const g = window as unknown as { __dougbotPageStatusInstalled?: boolean };
-  if (g.__dougbotPageStatusInstalled) return;
-  g.__dougbotPageStatusInstalled = true;
+  const g = window as unknown as { __contobotPageStatusInstalled?: boolean };
+  if (g.__contobotPageStatusInstalled) return;
+  g.__contobotPageStatusInstalled = true;
 
   const SELF_ORIGIN = chrome.runtime.getURL("");
   const FOREIGN_FRAME_SELECTOR = 'iframe[src^="chrome-extension://"]';
@@ -347,7 +347,7 @@ type PageStatusPayload =
   }
 
   const send = (reply: { approved: boolean } | { stop: true }) => {
-    void chrome.runtime.sendMessage({ __dougbotPageStatusReply: 1, ...reply }).catch(() => undefined);
+    void chrome.runtime.sendMessage({ __contobotPageStatusReply: 1, ...reply }).catch(() => undefined);
   };
 
   /** A button that answers only to the person's own click. */
@@ -544,7 +544,7 @@ type PageStatusPayload =
   chrome.runtime.onMessage.addListener((raw) => {
     if (!raw || typeof raw !== "object") return;
     const msg = raw as Partial<PageStatusPayload>;
-    if (msg.__dougbotPageStatus !== 1) return;
+    if (msg.__contobotPageStatus !== 1) return;
     if (msg.mode === "working" && typeof msg.agentName === "string") {
       renderWorking(
         msg.agentName,

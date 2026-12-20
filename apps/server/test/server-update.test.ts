@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetServerUpdateCache, UPDATE_COMMAND, UPDATE_FOLDER } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_COMMAND, UPDATE_FOLDER } from "@contobot/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";

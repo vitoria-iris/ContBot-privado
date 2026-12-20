@@ -234,7 +234,7 @@ export function relativeImports(file: string, text: string): string[] {
 /**
  * Os testes de uma mudança: cada arquivo de teste alterado e os testes do mesmo pacote (ou da mesma pasta de topo,
  * como `scripts/` e `deploy/`) que importam um arquivo alterado por caminho relativo, ou que levam o nome dele
- * (`gateway.ts` → `gateway.test.ts`, `gateway-caps.test.ts`). Imports pelo nome do pacote (`@dougbot/engine`) não
+ * (`gateway.ts` → `gateway.test.ts`, `gateway-caps.test.ts`). Imports pelo nome do pacote (`@contobot/engine`) não
  * contam: levariam a suíte inteira. Um arquivo importado por mais de `hubLimit` testes (um `index.ts` que reexporta
  * tudo, as fixtures comuns) não expande: volta em `hubs`, com quantos testes o importam, e o typecheck cobre a mudança.
  */

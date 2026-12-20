@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { LOCAL, REMOTE } from "@dougbot/live";
-import { type RichDoc, readRich, writeRich } from "@dougbot/live/rich";
+import { LOCAL, REMOTE } from "@contobot/live";
+import { type RichDoc, readRich, writeRich } from "@contobot/live/rich";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

@@ -5,9 +5,9 @@ import {
   routinesQuery,
   type TeamTemplate,
   useApi,
-} from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { teamFailureText } from "@dougbot/client/lib/team-plan";
+} from "@contobot/client";
+import { joinNames } from "@contobot/client/lib/format";
+import { teamFailureText } from "@contobot/client/lib/team-plan";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

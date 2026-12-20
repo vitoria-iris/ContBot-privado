@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { LIVE_VOICE_NANO_USD_PER_SECOND, liveVoiceFor } from "@dougbot/providers/live-voice";
+import { userTopic } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { LIVE_VOICE_NANO_USD_PER_SECOND, liveVoiceFor } from "@contobot/providers/live-voice";
 import {
   addAgentsToLiveRoom,
   addLiveLines,

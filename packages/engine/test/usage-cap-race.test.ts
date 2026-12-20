@@ -3,8 +3,8 @@
  * recorded when a call ends, so each call holds its worst case before its provider is asked.
  */
 import { afterEach, expect, test } from "bun:test";
-import { noPlatformCredentials } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { noPlatformCredentials } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   createModelGateway,
   drainOutbox,

@@ -7,9 +7,9 @@ import {
   usePlaceChannel,
   usePlaceChannelCategory,
   useRenameChannelCategory,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { useHeldWhile } from "@contobot/client/lib/hold";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, TextInput } from "react-native";

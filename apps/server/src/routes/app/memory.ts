@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, schema, sql } from "@contobot/db";
 import {
   announceMessageMemories,
   askProposal,
@@ -33,7 +33,7 @@ import {
   twinReachOf,
   userVisibleChannels,
   WAITING_GROUP,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -1,4 +1,4 @@
-/* App styles: fonts, the design system, and page layout. No component visuals here: those live in @dougbot/ui. */
+/* App styles: fonts, the design system, and page layout. No component visuals here: those live in @contobot/ui. */
 /* The kit, then the app's base sheets, in one cascade layer. Page sheets (a component's own CSS) stay unlayered, so a
    page rule beats the kit and the base whatever order the build links the chunks in: the production build links the
    shared chunks' CSS before the main sheet, where a tie went to the kit, while dev links the main sheet first. One
@@ -13,7 +13,7 @@
 /* ContBot: Plus Jakarta Sans for titles (design/contbot.pen, `cb-fonte-titulo`). */
 @import "@fontsource-variable/plus-jakarta-sans/index.css";
 @import "./fonts.css";
-@import "@dougbot/ui/styles.css" layer(base);
+@import "@contobot/ui/styles.css" layer(base);
 @import "./layout.css" layer(base);
 @import "./responsive.css" layer(base);
 @import "./chat/looks.css" layer(base);
@@ -22,9 +22,9 @@
 @import "./desktop.css";
 @import "./over-pages.css";
 /* Doug's dark theme and glass, over everything above (unlayered, last). */
-@import "@dougbot/ui/doug.css";
+@import "@contobot/ui/contobot.css";
 /* The redesign's glass (docs/adr/doug-0055-redesign-vidro.md), over Doug's look, last. */
-@import "@dougbot/ui/vidro.css";
+@import "@contobot/ui/vidro.css";
 /* The lab's shape and light layer, last (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): only under
    `html[data-shape="lab"]`. */
 @import "./lab.css";

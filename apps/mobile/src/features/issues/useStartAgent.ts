@@ -1,6 +1,6 @@
-import { type Issue, useStartAgentOnTask } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import { type Issue, useStartAgentOnTask } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import { useToast } from "@/ui";

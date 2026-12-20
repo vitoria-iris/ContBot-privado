@@ -1,7 +1,7 @@
-import type { DashboardSummary } from "@dougbot/client";
-import { dashboardAccessOf, editorsInput, useMembers, useShareDashboard } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Locked } from "@dougbot/ui";
+import type { DashboardSummary } from "@contobot/client";
+import { dashboardAccessOf, editorsInput, useMembers, useShareDashboard } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Locked } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PersonAvatar } from "@/components/AgentAvatar";

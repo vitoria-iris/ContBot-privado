@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { and, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import { drainOutbox, runRoutineNow } from "../src";
 import { routineAlertsOf } from "../src/hand-off";
 import { markNotificationDone } from "../src/notifications";

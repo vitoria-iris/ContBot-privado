@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { approvalDoing } from "@dougbot/client/lib/approval-words";
-import { partsOf } from "@dougbot/client/lib/tool-review";
+import { approvalDoing } from "@contobot/client/lib/approval-words";
+import { partsOf } from "@contobot/client/lib/tool-review";
 import { translator } from "./fixtures";
 
 /**

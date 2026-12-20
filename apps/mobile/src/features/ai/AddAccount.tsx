@@ -1,7 +1,7 @@
-import type { AccountLoginStart, MachineAccount, MachineAccountKind } from "@dougbot/client";
-import { keys, useAccountLogin, useAiAccounts, useApi } from "@dougbot/client";
-import { accountTitle, reusableAccount, signInOf } from "@dougbot/client/lib/ai-accounts";
-import { knownErrorText } from "@dougbot/client/lib/errors";
+import type { AccountLoginStart, MachineAccount, MachineAccountKind } from "@contobot/client";
+import { keys, useAccountLogin, useAiAccounts, useApi } from "@contobot/client";
+import { accountTitle, reusableAccount, signInOf } from "@contobot/client/lib/ai-accounts";
+import { knownErrorText } from "@contobot/client/lib/errors";
 import {
   beginLogin,
   freeDuplicate,
@@ -13,9 +13,9 @@ import {
   loginReadPasses,
   looksLikeSignInCode,
   otherThanHint,
-} from "@dougbot/client/lib/machines";
-import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@dougbot/client/lib/plans";
-import { accountCodeAad } from "@dougbot/client/lib/secret-box";
+} from "@contobot/client/lib/machines";
+import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@contobot/client/lib/plans";
+import { accountCodeAad } from "@contobot/client/lib/secret-box";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { type ReactNode, useEffect, useRef, useState } from "react";

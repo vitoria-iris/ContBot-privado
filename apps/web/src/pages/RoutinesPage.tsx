@@ -13,7 +13,7 @@ import type {
   RoutineScriptAction,
   RoutineTarget,
   RoutineTargetInput,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   ROUTINE_HOOK_METHODS,
   useAgentBrain,
@@ -34,14 +34,14 @@ import {
   useRuleParse,
   useScheduleParse,
   useSetRoutineBrain,
-} from "@dougbot/client";
-import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
-import { createsRoutinesFor, managesAgent } from "@dougbot/client/lib/audience";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import type { RunStatus } from "@dougbot/client/lib/calendar";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatBytes } from "@dougbot/client/lib/files";
+} from "@contobot/client";
+import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@contobot/client/lib/approval-words";
+import { createsRoutinesFor, managesAgent } from "@contobot/client/lib/audience";
+import { agentThinks } from "@contobot/client/lib/brain";
+import type { RunStatus } from "@contobot/client/lib/calendar";
+import { errorText } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { formatBytes } from "@contobot/client/lib/files";
 import {
   capitalize,
   clockHour,
@@ -53,10 +53,10 @@ import {
   relativeTime,
   toYmd,
   whenAt,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@dougbot/client/lib/routine-templates";
+} from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@contobot/client/lib/routine-templates";
 import {
   busyOnComputer,
   eventWebhook,
@@ -78,7 +78,7 @@ import {
   usageParts,
   type Words,
   whereItRuns,
-} from "@dougbot/client/lib/routine-view";
+} from "@contobot/client/lib/routine-view";
 import {
   browserTimezone,
   hookCurl,
@@ -88,10 +88,10 @@ import {
   routineHookUrl,
   routineKindOf,
   timezoneName,
-} from "@dougbot/client/lib/routines";
-import { shownNamesIn } from "@dougbot/client/lib/shown-name";
-import { catalogLabel } from "@dougbot/client/lib/tool-labels";
-import { toolLabel } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/routines";
+import { shownNamesIn } from "@contobot/client/lib/shown-name";
+import { catalogLabel } from "@contobot/client/lib/tool-labels";
+import { toolLabel } from "@contobot/client/lib/work";
 import {
   Button,
   CheckboxPill,
@@ -136,7 +136,7 @@ import {
   Toolbar,
   useAutoGrow,
   zonedInstant,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

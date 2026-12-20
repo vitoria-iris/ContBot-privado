@@ -1,6 +1,6 @@
-import type { LocaleState } from "@dougbot/client/lib/locale-sync";
-import { type AppLocale, isAppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
-import { fillPluralGaps, type LocaleStrings } from "@dougbot/i18n/plurals";
+import type { LocaleState } from "@contobot/client/lib/locale-sync";
+import { type AppLocale, isAppLocale, LOCALE_CODES } from "@contobot/i18n/locale";
+import { fillPluralGaps, type LocaleStrings } from "@contobot/i18n/plurals";
 import { getLocales } from "expo-localization";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -13,20 +13,20 @@ import { readValueSync, writeValue } from "@/lib/storage";
  * first `require`, so the phone starts with English and its own language parsed.
  */
 const SHARED: Record<AppLocale, () => LocaleStrings> = {
-  en: () => require("@dougbot/i18n/en").en,
-  "pt-BR": () => require("@dougbot/i18n/pt-BR").ptBR,
-  es: () => require("@dougbot/i18n/locales/es.json"),
-  fr: () => require("@dougbot/i18n/locales/fr.json"),
-  de: () => require("@dougbot/i18n/locales/de.json"),
-  it: () => require("@dougbot/i18n/locales/it.json"),
-  nl: () => require("@dougbot/i18n/locales/nl.json"),
-  ja: () => require("@dougbot/i18n/locales/ja.json"),
-  ko: () => require("@dougbot/i18n/locales/ko.json"),
-  "zh-Hans": () => require("@dougbot/i18n/locales/zh-Hans.json"),
-  id: () => require("@dougbot/i18n/locales/id.json"),
-  tr: () => require("@dougbot/i18n/locales/tr.json"),
-  pl: () => require("@dougbot/i18n/locales/pl.json"),
-  ru: () => require("@dougbot/i18n/locales/ru.json"),
+  en: () => require("@contobot/i18n/en").en,
+  "pt-BR": () => require("@contobot/i18n/pt-BR").ptBR,
+  es: () => require("@contobot/i18n/locales/es.json"),
+  fr: () => require("@contobot/i18n/locales/fr.json"),
+  de: () => require("@contobot/i18n/locales/de.json"),
+  it: () => require("@contobot/i18n/locales/it.json"),
+  nl: () => require("@contobot/i18n/locales/nl.json"),
+  ja: () => require("@contobot/i18n/locales/ja.json"),
+  ko: () => require("@contobot/i18n/locales/ko.json"),
+  "zh-Hans": () => require("@contobot/i18n/locales/zh-Hans.json"),
+  id: () => require("@contobot/i18n/locales/id.json"),
+  tr: () => require("@contobot/i18n/locales/tr.json"),
+  pl: () => require("@contobot/i18n/locales/pl.json"),
+  ru: () => require("@contobot/i18n/locales/ru.json"),
 };
 
 const bundle = (code: AppLocale) =>

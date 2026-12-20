@@ -1,4 +1,4 @@
-import type { PubSub, ScreenKind } from "@dougbot/adapters";
+import type { PubSub, ScreenKind } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -16,9 +16,9 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { clipWhole } from "@dougbot/ui/clip";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@contobot/db";
+import { clipWhole } from "@contobot/ui/clip";
+import { plainLine } from "@contobot/ui/markdown";
 import { decidableBySql } from "./approvals";
 import { blockersOf } from "./block-checks";
 import { NotFoundError, ValidationError } from "./errors";

@@ -1,5 +1,5 @@
-import type { SidebarItem, SidebarPlace, SidebarSection } from "@dougbot/client";
-import { useSetSidebarItem, useSetSidebarToolOrder, useSidebarItems, useSidebarToolOrder } from "@dougbot/client";
+import type { SidebarItem, SidebarPlace, SidebarSection } from "@contobot/client";
+import { useSetSidebarItem, useSetSidebarToolOrder, useSidebarItems, useSidebarToolOrder } from "@contobot/client";
 import {
   moveSection,
   moveShownTool,
@@ -9,9 +9,9 @@ import {
   sidebarItemOrder,
   sidebarPlace,
   sidebarSections,
-} from "@dougbot/client/lib/sidebar-items";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, Segmented, type SegmentedOption } from "@dougbot/ui";
+} from "@contobot/client/lib/sidebar-items";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, Segmented, type SegmentedOption } from "@contobot/ui";
 import {
   cloneElement,
   type DragEvent,

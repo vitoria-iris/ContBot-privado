@@ -1,7 +1,7 @@
-import type { MailAccount, MailPolicy } from "@dougbot/client";
-import { useMailFolders } from "@dougbot/client";
-import { AUTO_FROM, canSendWithoutAsking, mailboxAddresses, normalizePolicy } from "@dougbot/client/lib/mail";
-import { AffixInput, CheckboxPill, Field, Icon, Input, Select, Switch } from "@dougbot/ui";
+import type { MailAccount, MailPolicy } from "@contobot/client";
+import { useMailFolders } from "@contobot/client";
+import { AUTO_FROM, canSendWithoutAsking, mailboxAddresses, normalizePolicy } from "@contobot/client/lib/mail";
+import { AffixInput, CheckboxPill, Field, Icon, Input, Select, Switch } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { AddressList } from "@/components/AddressList";
 import { useOrg } from "@/components/org-context";

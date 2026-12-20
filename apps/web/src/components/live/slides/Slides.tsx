@@ -1,9 +1,9 @@
-import { type Artifact, type LiveAsset, useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { useLivePeers } from "@dougbot/client/live";
-import { LOCAL, type Point } from "@dougbot/live";
-import type { Peer } from "@dougbot/live/awareness";
-import type { RichAlign, RichList } from "@dougbot/live/rich";
+import { type Artifact, type LiveAsset, useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { useLivePeers } from "@contobot/client/live";
+import { LOCAL, type Point } from "@contobot/live";
+import type { Peer } from "@contobot/live/awareness";
+import type { RichAlign, RichList } from "@contobot/live/rich";
 import {
   type ElementPatch,
   type ElementView,
@@ -17,8 +17,8 @@ import {
   type ThemeId,
   textLook,
   themeOf,
-} from "@dougbot/live/slides";
-import { Button, EmptyState, useMatchMedia } from "@dougbot/ui";
+} from "@contobot/live/slides";
+import { Button, EmptyState, useMatchMedia } from "@contobot/ui";
 import {
   type ClipboardEvent,
   type KeyboardEvent,
@@ -90,7 +90,7 @@ import "./slides.css";
  * The presentation editor of a live file (ADR 0196 §2, §5, §6), the page's editor for `slides`: the toolbar, the rail
  * of slides on the left, the current slide on its stage and its speaker notes under it, presenting, and everyone in
  * the file (their faces on the slides they are on, what they chose, their pointers and carets, "Ada está apresentando
- * · Seguir"). Every change is an edit of `@dougbot/live` with the `LOCAL` origin, so the person's undo takes back
+ * · Seguir"). Every change is an edit of `@contobot/live` with the `LOCAL` origin, so the person's undo takes back
  * their own changes and never an agent's or another person's. Pictures are the file's own (uploaded, or copied from
  * the Drive) and drawn from their addresses.
  */

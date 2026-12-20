@@ -1,7 +1,7 @@
-import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { lendsInternet, permissionWaitLines } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@contobot/client";
+import { useRoles } from "@contobot/client";
+import { lendsInternet, permissionWaitLines } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";

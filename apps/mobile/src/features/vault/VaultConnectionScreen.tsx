@@ -1,5 +1,5 @@
-import { useDeleteVaultConnection, useSyncVaultConnection, useVault } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useDeleteVaultConnection, useSyncVaultConnection, useVault } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";

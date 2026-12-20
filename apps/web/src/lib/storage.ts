@@ -1,4 +1,4 @@
-import { seenList } from "@dougbot/client/lib/seen-list";
+import { seenList } from "@contobot/client/lib/seen-list";
 
 const safe = (area: () => Storage) => ({
   get(key: string): string | null {
@@ -161,7 +161,7 @@ export const STORAGE_KEYS = {
   searchRecent: "agentes.search.recent",
   /**
    * Prefix (`.<user id>`): what that person typed in each conversation and didn't send (JSON by conversation,
-   * `@dougbot/client/lib/composer-drafts`), forgotten on sign-out.
+   * `@contobot/client/lib/composer-drafts`), forgotten on sign-out.
    */
   composerDrafts: "agentes.drafts",
   /**

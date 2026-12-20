@@ -1,4 +1,4 @@
-import { onThemeChange } from "@dougbot/ui";
+import { onThemeChange } from "@contobot/ui";
 import {
   forwardRef,
   type ReactNode,

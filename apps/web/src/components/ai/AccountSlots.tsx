@@ -1,8 +1,8 @@
-import type { AccountPolicyInput, AccountRunOrigin, MachineAccount, MachineAccountRole } from "@dougbot/client";
-import { keys, useApi, useSetAccountPolicy } from "@dougbot/client";
-import { standInLevels, standInLevelText, stuckAtLimit } from "@dougbot/client/lib/ai-accounts";
-import { ceilingReservedPercent, partitionAccountSlots, type SlottedAccount } from "@dougbot/client/lib/ai-cockpit";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { AccountPolicyInput, AccountRunOrigin, MachineAccount, MachineAccountRole } from "@contobot/client";
+import { keys, useApi, useSetAccountPolicy } from "@contobot/client";
+import { standInLevels, standInLevelText, stuckAtLimit } from "@contobot/client/lib/ai-accounts";
+import { ceilingReservedPercent, partitionAccountSlots, type SlottedAccount } from "@contobot/client/lib/ai-cockpit";
+import { errorText } from "@contobot/client/lib/errors";
 import {
   ANTIGRAVITY_MODELS,
   DEVIN_CLI_MODELS,
@@ -11,8 +11,8 @@ import {
   planOf,
   type StandInEffort,
   standInEfforts,
-} from "@dougbot/client/lib/plans";
-import { Button, Checkbox, Field, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/plans";
+import { Button, Checkbox, Field, Select } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";

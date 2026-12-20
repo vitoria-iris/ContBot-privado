@@ -8,7 +8,7 @@ import {
   SITE_SECRET_TTL_MS,
   VAULT_EXEC_KEYS,
   type VaultTypeRefusal,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   generateSecretKeyPair,
   isReservedSecretName,
@@ -21,8 +21,8 @@ import {
   sealSecret,
   type VaultUse,
   vaultAad,
-} from "@dougbot/adapters/secret-box";
-import { parseVaultRule, type VaultOriginRule } from "@dougbot/adapters/vault/site";
+} from "@contobot/adapters/secret-box";
+import { parseVaultRule, type VaultOriginRule } from "@contobot/adapters/vault/site";
 import { RunnerError } from "./errors";
 
 /**

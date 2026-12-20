@@ -1,5 +1,5 @@
-import type { NotificationEvent } from "@dougbot/client";
-import { createIsland, raisesIsland, settledBy } from "@dougbot/client/lib/island";
+import type { NotificationEvent } from "@contobot/client";
+import { createIsland, raisesIsland, settledBy } from "@contobot/client/lib/island";
 import { AppState } from "react-native";
 import { openConversationNow } from "@/lib/push";
 

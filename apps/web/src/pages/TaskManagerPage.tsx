@@ -1,9 +1,9 @@
-import type { CanceledReturn, ComputerSummary, EndedTask, ManagedTask, PendingReturn } from "@dougbot/client";
-import { useCancelFollowUp, useTaskManager } from "@dougbot/client";
-import { returnClock, returnWhen } from "@dougbot/client/lib/agent-work";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatLineTime } from "@dougbot/client/lib/format";
+import type { CanceledReturn, ComputerSummary, EndedTask, ManagedTask, PendingReturn } from "@contobot/client";
+import { useCancelFollowUp, useTaskManager } from "@contobot/client";
+import { returnClock, returnWhen } from "@contobot/client/lib/agent-work";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatLineTime } from "@contobot/client/lib/format";
 import {
   type AgentTasks,
   activityLine,
@@ -31,9 +31,9 @@ import {
   taskWhere,
   todayStart,
   type WaitCause,
-} from "@dougbot/client/lib/task-manager";
-import { usageLine } from "@dougbot/client/lib/usage";
-import { formatDuration } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/task-manager";
+import { usageLine } from "@contobot/client/lib/usage";
+import { formatDuration } from "@contobot/client/lib/work";
 import {
   type AgentColor,
   Button,
@@ -52,7 +52,7 @@ import {
   ProviderLogo,
   SearchField,
   Tip,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";

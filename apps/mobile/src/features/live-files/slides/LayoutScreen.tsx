@@ -1,5 +1,5 @@
-import type { LiveRoom } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
+import type { LiveRoom } from "@contobot/client/live";
+import { LOCAL } from "@contobot/live";
 import {
   addSlide,
   LAYOUTS,
@@ -10,7 +10,7 @@ import {
   setLayout,
   type ThemeId,
   themeOf,
-} from "@dougbot/live/slides";
+} from "@contobot/live/slides";
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";

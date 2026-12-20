@@ -1,7 +1,7 @@
-import type { Actor } from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { assigneeNames } from "@dougbot/client/lib/issues";
-import { AvatarStack, Button, Dialog, DialogBody, DialogFooter } from "@dougbot/ui";
+import type { Actor } from "@contobot/client";
+import { joinNames } from "@contobot/client/lib/format";
+import { assigneeNames } from "@contobot/client/lib/issues";
+import { AvatarStack, Button, Dialog, DialogBody, DialogFooter } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

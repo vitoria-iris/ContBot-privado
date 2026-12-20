@@ -21385,7 +21385,7 @@
   },
   "gallery": {
     "title": "组件库",
-    "subtitle": "仅用于开发：@dougbot/ui 的组件。"
+    "subtitle": "仅用于开发：@contobot/ui 的组件。"
   },
   "builtinTools": {
     "ask_user": {

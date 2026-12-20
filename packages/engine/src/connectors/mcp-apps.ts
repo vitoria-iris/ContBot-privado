@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNotNull, schema } from "@dougbot/db";
+import { and, type Database, eq, isNotNull, schema } from "@contobot/db";
 import {
   boundedObject,
   cutBytes,
@@ -9,7 +9,7 @@ import {
   type McpAppInfo,
   uiResourceUri,
   utf8Bytes,
-} from "@dougbot/ui/mcp-apps";
+} from "@contobot/ui/mcp-apps";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { z } from "zod";
 import { type ArtifactDeps, createMcpAppArtifact } from "../artifacts";

@@ -1,6 +1,6 @@
-import type { PlanCard, PortalItem, PortalListKind, PortalPlan } from "@dougbot/client";
-import { usePortalPlan } from "@dougbot/client";
-import { EmptyState } from "@dougbot/ui";
+import type { PlanCard, PortalItem, PortalListKind, PortalPlan } from "@contobot/client";
+import { usePortalPlan } from "@contobot/client";
+import { EmptyState } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingCards } from "@/components/Loading";

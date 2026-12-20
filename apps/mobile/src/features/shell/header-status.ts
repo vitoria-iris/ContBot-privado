@@ -1,4 +1,4 @@
-import type { ConnectionStatus } from "@dougbot/client";
+import type { ConnectionStatus } from "@contobot/client";
 
 /**
  * Pure visibility, formatting, palette, and UI-thread worklet helpers for the reconnect drop-down banner

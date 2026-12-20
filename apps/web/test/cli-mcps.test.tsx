@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Machine, MachineMcpsView } from "@dougbot/client";
-import { parseCommandLine, parsePairs, serverVisual, validateAddMcpForm } from "@dougbot/client/lib/cli-mcps";
+import type { Machine, MachineMcpsView } from "@contobot/client";
+import { parseCommandLine, parsePairs, serverVisual, validateAddMcpForm } from "@contobot/client/lib/cli-mcps";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { pickComputer } from "@/components/cli-mcps/CliMcpsSection";
 import { createFakeApi, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";

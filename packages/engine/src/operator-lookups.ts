@@ -12,9 +12,9 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { modelInfo } from "@dougbot/providers";
-import { parseFileLink, parseMessageLink } from "@dougbot/tokens/message-links";
+} from "@contobot/db";
+import { modelInfo } from "@contobot/providers";
+import { parseFileLink, parseMessageLink } from "@contobot/tokens/message-links";
 import { z } from "zod";
 import { UUID } from "./authority";
 import { decodeCursor } from "./cursor";

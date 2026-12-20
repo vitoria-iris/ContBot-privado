@@ -5,27 +5,27 @@ import {
   useCatalog,
   useCustomServers,
   useDecideApproval,
-} from "@dougbot/client";
-import { aheadPhase } from "@dougbot/client/lib/approval-kind";
-import { approvalOriginShort, approvalOriginWords } from "@dougbot/client/lib/approval-origin";
+} from "@contobot/client";
+import { aheadPhase } from "@contobot/client/lib/approval-kind";
+import { approvalOriginShort, approvalOriginWords } from "@contobot/client/lib/approval-origin";
 import {
   type ApprovalChangeKind,
   type ApprovalWarning,
   approvalPlace,
   approvalWarning,
   whereOnCard,
-} from "@dougbot/client/lib/approval-review";
+} from "@contobot/client/lib/approval-review";
 import {
   alwaysRoutineName,
   approvalDoing,
   approvalLetter,
   approvalLetterTo,
   approvalTitle,
-} from "@dougbot/client/lib/approval-words";
-import { fromServer, itemName } from "@dougbot/client/lib/connected";
-import { nextLabel } from "@dougbot/client/lib/format";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/approval-words";
+import { fromServer, itemName } from "@contobot/client/lib/connected";
+import { nextLabel } from "@contobot/client/lib/format";
+import { connectorName } from "@contobot/client/lib/scopes";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

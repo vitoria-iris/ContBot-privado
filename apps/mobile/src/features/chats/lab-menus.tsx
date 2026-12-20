@@ -1,6 +1,12 @@
-import { type SidebarFolder, useSetSidebarView, useSidebarView } from "@dougbot/client";
-import { type ConversationKey, deleteFolder, FOLDER_LIMIT, folderOf, moveToFolder } from "@dougbot/client/lib/lab-list";
-import { can } from "@dougbot/client/lib/permissions";
+import { type SidebarFolder, useSetSidebarView, useSidebarView } from "@contobot/client";
+import {
+  type ConversationKey,
+  deleteFolder,
+  FOLDER_LIMIT,
+  folderOf,
+  moveToFolder,
+} from "@contobot/client/lib/lab-list";
+import { can } from "@contobot/client/lib/permissions";
 import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

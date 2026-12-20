@@ -1,6 +1,6 @@
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import { type LiveOrigin, SYSTEM } from "@dougbot/live";
-import type { PeerState } from "@dougbot/live/awareness";
+import { and, type Database, eq, inArray, schema } from "@contobot/db";
+import { type LiveOrigin, SYSTEM } from "@contobot/live";
+import type { PeerState } from "@contobot/live/awareness";
 import {
   blocksMarkdown,
   type DocBlock,
@@ -13,8 +13,8 @@ import {
   replaceBlocks,
   replaceText,
   rewriteDocument,
-} from "@dougbot/live/document";
-import type { ToolImage } from "@dougbot/providers";
+} from "@contobot/live/document";
+import type { ToolImage } from "@contobot/providers";
 import * as Y from "yjs";
 import { type ArtifactActor, requireLiveFile } from "../artifacts";
 import { ValidationError } from "../errors";

@@ -14,7 +14,7 @@ import {
   CLI_MCP_TRANSPORTS,
   INSTALLABLE_CLIS,
   limitIp,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   ARTIFACT_LIMITS,
   addMachineMcp,
@@ -70,7 +70,7 @@ import {
   undoCalibrationLevel,
   unlinkAccountMachine,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { installScript, withoutTrailingSlashes } from "../../runner/install-script";
 import { requestIp, requestLimitIp } from "../http/client-ip";

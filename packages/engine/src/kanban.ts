@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNotNull, isNull, type SQL, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNotNull, isNull, type SQL, schema, sql } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { formatCsv, parseCsvRecords } from "./csv";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";

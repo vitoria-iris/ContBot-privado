@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { formatUserCode, locationText, normalizeUserCode } from "@dougbot/client/lib/machines";
+import { formatUserCode, locationText, normalizeUserCode } from "@contobot/client/lib/machines";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, fakeDevicesOf, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

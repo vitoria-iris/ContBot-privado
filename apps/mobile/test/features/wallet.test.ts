@@ -1,7 +1,13 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { creditsPlace, type WalletHistory, type WalletServiceView, type WalletView, walletRows } from "@dougbot/client";
+import {
+  creditsPlace,
+  type WalletHistory,
+  type WalletServiceView,
+  type WalletView,
+  walletRows,
+} from "@contobot/client";
 import type { TFunction } from "i18next";
 import {
   balanceSub,

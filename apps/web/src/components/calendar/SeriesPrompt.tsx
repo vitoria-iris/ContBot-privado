@@ -1,5 +1,5 @@
-import type { SeriesScope } from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter } from "@dougbot/ui";
+import type { SeriesScope } from "@contobot/client";
+import { Button, Dialog, DialogBody, DialogFooter } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 
 /** "Só este / Este e os próximos / Todos" for an edit (or delete) of a recurring event. */

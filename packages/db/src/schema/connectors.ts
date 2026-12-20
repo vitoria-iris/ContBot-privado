@@ -38,7 +38,7 @@ export const connectorSignIns = pgTable("connector_sign_ins", {
 /**
  * An organization's connection to an MCP server (layer 1 of ADR 0016: the org
  * connects once; agents get subsets of its scopes in `agent_scopes`).
- * `connector` is a key of the catalog in `@dougbot/engine`
+ * `connector` is a key of the catalog in `@contobot/engine`
  * (`CONNECTOR_CATALOG`), which maps each tool to one of our scopes.
  * Credentials (OAuth tokens or an API key, as JSON) are envelope-encrypted
  * like provider credentials and bound to (org_id, id). One active connection

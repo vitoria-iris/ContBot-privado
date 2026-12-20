@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { sql } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import { createStackParser, type Event, nodeStackLineParser } from "@sentry/core";
 import {
   createErrorReporter,

@@ -59,11 +59,11 @@ services:
 
   backup:
     logging: *logging
-    # A backup a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible bucket: the app's database, the WhatsApp
+    # A backup a day (or every BACKUP_INTERVAL_HOURS, or at the times of BACKUP_HOURS) to an S3-compatible bucket: the app's database, the WhatsApp
     # gateway's, the files volume and, with BACKUP_SECRET=on and an age key, the master secret. The restore
     # (restore.sh in the same image): SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
     # S3_BACKUP_BUCKET with the S3_* credentials in .env.
-    image: "${DOUGBOT_BACKUP_IMAGE:-ghcr.io/dougbotapp/backup:latest}"
+    image: "${CONTOBOT_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/dougbotapp/backup:latest}}"
     profiles: ["backup"]
     # The app's user, the only one that reads the files it keeps (0600).
     user: "1000:1000"
@@ -72,7 +72,7 @@ services:
       DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
       BACKUP_FILES: "${BACKUP_FILES:-on}"
       BACKUP_SECRET: "${BACKUP_SECRET:-off}"
-      DOUGBOT_SECRET: "${BACKUP_SECRET:+${DOUGBOT_SECRET:-${AGENTES_SECRET:-}}}"
+      DOUGBOT_SECRET: "${BACKUP_SECRET:+${CONTBOT_SECRET:-${CONTOBOT_SECRET:-${DOUGBOT_SECRET:-${AGENTES_SECRET:-}}}}}"
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-}"
       S3_PROVIDER: "${S3_PROVIDER:-}"
@@ -81,6 +81,9 @@ services:
       S3_BACKUP_BUCKET: "${S3_BACKUP_BUCKET:-}"
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-}"
       BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-}"
+      BACKUP_HOURS: "${BACKUP_HOURS:-}"
+      # `pitr` also asks the database to ship its WAL, and says so when it doesn't (deploy/backup/pitr.compose.yml).
+      BACKUP_MODE: "${BACKUP_MODE:-dump}"
       BACKUP_AGE_RECIPIENT: "${BACKUP_AGE_RECIPIENT:-}"
     volumes:
       - files:/data/files:ro
@@ -98,7 +101,7 @@ services:
     logging: *logging
     # ContoBot publishes no image: this one is built here from the checkout, by `deploy/update/doug-update.sh install`
     # and again by its updates (docs/adr/doug-0174-contbot-daily-update.md).
-    image: "${DOUGBOT_IMAGE:-contbot:local}"
+    image: "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-contbot:local}}"
     pull_policy: never
     env_file: .env
     environment:
@@ -109,6 +112,7 @@ services:
       # clears what a stopped process left in it.
       TMPDIR: /data/files/.tmp
       # This service's name, for the commands the apps show to be run here (a new-password link, ADR 0158).
+      CONTOBOT_COMPOSE_SERVICE: dougbot
       DOUG_COMPOSE_SERVICE: dougbot
       # The WhatsApp gateway below, on by default (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-10):
       # what .env says wins, and its events come back here without leaving the machine.
@@ -132,8 +136,8 @@ services:
     restart: unless-stopped
     # What the app may take from the machine it shares with Postgres (and the speech server). Over it, the kernel
     # stops this container alone and it restarts, instead of the machine swapping until something else is killed.
-    mem_limit: "${DOUGBOT_MEMORY:-8g}"
-    memswap_limit: "${DOUGBOT_MEMORY:-8g}"
+    mem_limit: "${CONTOBOT_MEMORY:-${DOUGBOT_MEMORY:-8g}}"
+    memswap_limit: "${CONTOBOT_MEMORY:-${DOUGBOT_MEMORY:-8g}}"
     # Above the 20 s that runs in progress get to finish on SIGTERM (RUN_DRAIN_MS, apps/server/src/start.ts).
     stop_grace_period: 40s
     init: true
@@ -144,7 +148,7 @@ services:
     read_only: true
     tmpfs:
       # What still writes to /tmp itself, whatever TMPDIR says: small, and with a size so it can't grow into the memory.
-      - /tmp:size=${DOUGBOT_TMP_SIZE:-256m}
+      - /tmp:size=${CONTOBOT_TMP_SIZE:-${DOUGBOT_TMP_SIZE:-256m}}
 
   speech:
     logging: *logging
@@ -153,7 +157,7 @@ services:
     # SPEECH_ENGINES at once. On with speech in COMPOSE_PROFILES and LOCAL_SPEECH_URL=http://speech:8000/v1:
     # SELF_HOSTING.md, Voice messages. The models are in the image and its network reaches only the app, so the audio
     # never leaves this machine. Nothing waits for it: while it starts, or if it is down, the next engine answers.
-    image: "${DOUGBOT_SPEECH_IMAGE:-ghcr.io/dougbotapp/speech:latest}"
+    image: "${CONTOBOT_SPEECH_IMAGE:-${DOUGBOT_SPEECH_IMAGE:-ghcr.io/dougbotapp/speech:latest}}"
     profiles: ["speech"]
     environment:
       SPEECH_API_KEY: "${LOCAL_SPEECH_API_KEY:-}"
@@ -301,7 +305,7 @@ services:
     # Isolated egress proxy and control gateway for external meetings (docs/adr/doug-0126-meeting-bot.md).
     # Keeps `meeting-bot` off the app's and database's networks and never exposes fixed-IP credentials to Chromium.
     # On in every install; its key falls back to the database password, which only this machine knows.
-    image: "${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/dougbotapp/meeting-egress:latest}"
+    image: "${CONTOBOT_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/dougbotapp/meeting-egress:latest}}"
     environment:
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${POSTGRES_PASSWORD}}"
       MEETING_BOT_URL: "http://meeting-bot:8092"
@@ -326,7 +330,7 @@ services:
     # Single-session listen-only browser worker for Google Meet & Microsoft Teams (docs/adr/doug-0126-meeting-bot.md).
     # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot`, `postgres`, `speech`, nor raw UDP.
     # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `dougbot`.
-    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}"
+    image: "${CONTOBOT_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}}"
     environment:
       PORT: "8092"
       MEETING_EGRESS_PROXY_URL: "http://meeting-egress:8091"
@@ -355,7 +359,7 @@ services:
     # A person signs the bot in to a Google account of its own, once (SELF_HOSTING.md, "The meeting bot"):
     #   docker compose run --rm --service-ports meeting-bot-sign-in
     # Runs only while that is done, and its page answers on this machine alone.
-    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}"
+    image: "${CONTOBOT_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}}"
     profiles: ["meeting-sign-in"]
     command: ["bun", "sign-in.ts"]
     environment:

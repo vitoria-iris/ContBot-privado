@@ -1,6 +1,6 @@
-import type { PortalColumn, PortalItem } from "@dougbot/client";
-import { useApproveForClient, useSchedulePortalItem } from "@dougbot/client";
-import { portalLink, portalScheduling, portalWhen } from "@dougbot/client/lib/portal";
+import type { PortalColumn, PortalItem } from "@contobot/client";
+import { useApproveForClient, useSchedulePortalItem } from "@contobot/client";
+import { portalLink, portalScheduling, portalWhen } from "@contobot/client/lib/portal";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, TextInput, View } from "react-native";

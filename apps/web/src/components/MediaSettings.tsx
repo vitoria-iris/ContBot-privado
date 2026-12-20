@@ -1,9 +1,9 @@
-import type { Agent, AgentMediaLevel, GifRating, OrgSettings } from "@dougbot/client";
-import { useAgents, useSettings, useUpdateAgent, useUpdateSettings } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { shownMediaSettings } from "@dougbot/client/lib/media";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardFooter, CardHeader, Segmented, Switch } from "@dougbot/ui";
+import type { Agent, AgentMediaLevel, GifRating, OrgSettings } from "@contobot/client";
+import { useAgents, useSettings, useUpdateAgent, useUpdateSettings } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { shownMediaSettings } from "@contobot/client/lib/media";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardFooter, CardHeader, Segmented, Switch } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { GifKeyCard } from "@/components/GifKeyCard";

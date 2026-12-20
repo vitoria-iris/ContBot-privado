@@ -13,7 +13,7 @@
  * sidebar and the work's sheet) are 36: the 34 of the scale plus the 2 that make a 16 row sit concentric 20 in.
  */
 
-@import "./dougbot-tokens.css";
+@import "./contobot-tokens.css";
 
 /* ── Type: Inter for the interface and the conversation, Manrope for titles and names, JetBrains Mono for values
    (IDENTIDADE.md §5), all self-hosted (@fontsource-variable, apps/web/src/styles.css). Measured in Chromium

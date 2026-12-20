@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { WalletRelayIdentityError } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { createLocalKeyWrapper, walletRelayCredentials } from "@dougbot/engine";
-import type { DougBotModule } from "@dougbot/modules";
+import { WalletRelayIdentityError } from "@contobot/adapters";
+import { testConfig } from "@contobot/config";
+import { createTestDatabase } from "@contobot/db/testing";
+import { createLocalKeyWrapper, walletRelayCredentials } from "@contobot/engine";
+import type { DougBotModule } from "@contobot/modules";
 import { createLogger } from "../src/logger";
 import { installationKeyWrappers } from "../src/start";
 

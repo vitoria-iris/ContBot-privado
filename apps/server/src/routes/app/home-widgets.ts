@@ -17,8 +17,8 @@ import {
   setHomeWidgetRoutinePaused,
   syncHomeWidgetStateForUser,
   updateHomeWidgetSpec,
-} from "@dougbot/engine";
-import { HOME_WIDGET_TEMPLATES } from "@dougbot/ui/home-widgets";
+} from "@contobot/engine";
+import { HOME_WIDGET_TEMPLATES } from "@contobot/ui/home-widgets";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, domainErrorResponse } from "../../http/errors";

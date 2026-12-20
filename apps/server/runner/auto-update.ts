@@ -10,10 +10,11 @@ import { createHash } from "node:crypto";
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { StoredConfig } from "./config";
-import { DOUGBOT_BUNDLE, RUNNER_BUNDLE } from "./names";
+import { CONTOBOT_BUNDLE, DOUGBOT_BUNDLE, RUNNER_BUNDLE } from "./names";
 
 /** `off` (or `0`, `false`, `no`) in the service's environment keeps this runner as it is. */
-export const AUTO_UPDATE_ENV = "DOUGBOT_RUNNER_AUTO_UPDATE";
+export const AUTO_UPDATE_ENV = "CONTOBOT_RUNNER_AUTO_UPDATE";
+export const LEGACY_AUTO_UPDATE_ENV = "DOUGBOT_RUNNER_AUTO_UPDATE";
 
 /** How long a start waits for the server's bundle before it goes on with the one it has. */
 export const UPDATE_FETCH_MS = 30_000;
@@ -38,14 +39,15 @@ export interface UpdateSituation {
  * service starts it again after the restart.
  */
 export function autoUpdateRefusal(s: UpdateSituation): string | null {
-  const off = s.env[AUTO_UPDATE_ENV]?.trim().toLowerCase();
-  if (off && ["off", "0", "false", "no"].includes(off)) return `${AUTO_UPDATE_ENV}=${off}`;
+  const offKey = s.env[AUTO_UPDATE_ENV] !== undefined ? AUTO_UPDATE_ENV : LEGACY_AUTO_UPDATE_ENV;
+  const off = s.env[offKey]?.trim().toLowerCase();
+  if (off && ["off", "0", "false", "no"].includes(off)) return `${offKey}=${off}`;
   if (s.stored?.managedBy === "desktop") return "the desktop app updates it";
   if (s.stored?.managedBy === "host") return "the server's computer updates it";
   if (s.stored?.mode === "system") return "a root runner is updated with the installer";
   if (s.compiled) return "a single executable is replaced whole";
   // A runner run from its sources (or anything but the installed bundle) is never written over with the bundle.
-  if (!s.script || ![DOUGBOT_BUNDLE, "agentes-runner.mjs"].includes(path.basename(s.script))) {
+  if (!s.script || ![CONTOBOT_BUNDLE, DOUGBOT_BUNDLE, "agentes-runner.mjs"].includes(path.basename(s.script))) {
     return "it doesn't run from the installed bundle";
   }
   if (!s.env.AGENTES_RUNNER_SERVICE) return "no service starts it again";

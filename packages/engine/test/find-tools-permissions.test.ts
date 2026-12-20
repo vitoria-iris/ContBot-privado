@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeMailConnector, createFakeMailPoller, createFakeMailTester } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { createFakeMailConnector, createFakeMailPoller, createFakeMailTester } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import { turnsWorld } from "../eval/turns";
 import {
   CONNECTOR_ALL,

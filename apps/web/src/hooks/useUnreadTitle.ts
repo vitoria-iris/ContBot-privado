@@ -1,5 +1,5 @@
-import { useChannels, useDms } from "@dougbot/client";
-import { titledWithUnread, unreadTotal } from "@dougbot/client/lib/unread";
+import { useChannels, useDms } from "@contobot/client";
+import { titledWithUnread, unreadTotal } from "@contobot/client/lib/unread";
 import { useEffect, useRef } from "react";
 
 /**

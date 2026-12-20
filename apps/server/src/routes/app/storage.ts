@@ -1,5 +1,5 @@
-import { diskSpace } from "@dougbot/adapters/host-stats";
-import type { Config } from "@dougbot/config";
+import { diskSpace } from "@contobot/adapters/host-stats";
+import type { Config } from "@contobot/config";
 import {
   getMigration,
   getStorage,
@@ -10,7 +10,7 @@ import {
   startMigration,
   storedBytes,
   testStorage,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { installMode } from "../../telemetry";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

@@ -1,4 +1,4 @@
-import { getMembership, readRefusal } from "@dougbot/engine";
+import { getMembership, readRefusal } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError } from "../../http/errors";
 import { issueSocketTicket, SOCKET_TICKET_MS } from "../../realtime/socket-ticket";

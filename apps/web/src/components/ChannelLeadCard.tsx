@@ -1,6 +1,6 @@
-import { type OrgChannelLeadMode, useChannelLeadMode, useSetChannelLeadMode } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Field, Select, SettingNote } from "@dougbot/ui";
+import { type OrgChannelLeadMode, useChannelLeadMode, useSetChannelLeadMode } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, Field, Select, SettingNote } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

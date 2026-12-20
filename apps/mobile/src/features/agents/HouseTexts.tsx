@@ -1,6 +1,6 @@
-import { useHouseAway } from "@dougbot/client";
-import { type HouseAway, houseAwayKey, houseNoticeShows, mayAskHouseAgain } from "@dougbot/client/lib/house-texts";
-import { can } from "@dougbot/client/lib/permissions";
+import { useHouseAway } from "@contobot/client";
+import { type HouseAway, houseAwayKey, houseNoticeShows, mayAskHouseAgain } from "@contobot/client/lib/house-texts";
+import { can } from "@contobot/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

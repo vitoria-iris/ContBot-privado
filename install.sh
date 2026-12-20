@@ -61,7 +61,7 @@ main() {
       ;;
   esac
   PLAN=0 YES=0 DIR='' DIR_FLAG='' OUT=1 COMPUTER='' prev=''
-  GITHUB_LOGIN=${DOUGBOT_GITHUB:-}
+  GITHUB_LOGIN=${CONTOBOT_GITHUB:-${DOUGBOT_GITHUB:-}}
   n=$#
   while [ "$n" -gt 0 ]; do
     arg=$1
@@ -254,7 +254,7 @@ main() {
 
   SETUP=''
   # AGENTES_INSTALL_SETUP: its name before ContoBot's, still read.
-  LOCAL_SETUP=${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}
+  LOCAL_SETUP=${CONTOBOT_INSTALL_SETUP:-${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}}
   if [ -n "$LOCAL_SETUP" ]; then
     case $LOCAL_SETUP in /*) ;; *) LOCAL_SETUP=$PWD/$LOCAL_SETUP ;; esac
     [ -f "$LOCAL_SETUP" ] ||
@@ -303,7 +303,7 @@ main() {
 # reads it (LC_ALL, LC_MESSAGES, LANG): English for a locale of another language, Portuguese for a Portuguese one and
 # for one that names none (unset, C, POSIX). The setup chooses the same way (packages/setup/src/lang.ts).
 choose_language() {
-  LANG_ASKED=${LANG_FLAG:-${DOUGBOT_SETUP_LANG:-${DOUGBOT_LANG:-}}}
+  LANG_ASKED=${LANG_FLAG:-${CONTOBOT_SETUP_LANG:-${DOUGBOT_SETUP_LANG:-${CONTOBOT_LANG:-${DOUGBOT_LANG:-}}}}}
   case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
     '' | C | C.* | POSIX | POSIX.* | [Pp][Tt]*) SAY=pt ;;
     *) SAY=en ;;
@@ -371,8 +371,8 @@ registry_login() {
     t_tail "$WORK/login.log"
     die "$(pick "GitHub didn't accept that user and token for $REGISTRY." \
       "O GitHub não aceitou esse usuário e token no $REGISTRY.")" \
-      "$(pick "Check that the token has read:packages and that your account was invited to the original project (DougBot), then run this again." \
-        "Confira se o token tem read:packages e se a sua conta foi convidada para o projeto de origem (DougBot), e rode de novo.")"
+      "$(pick "Check that the token has read:packages and that your account was invited to the original project (ContoBot), then run this again." \
+        "Confira se o token tem read:packages e se a sua conta foi convidada para o projeto de origem (ContoBot), e rode de novo.")"
   }
   GITHUB_LOGIN=''
   t_step "$(pick "Docker signed in to $REGISTRY" "Docker conectado ao $REGISTRY")"
@@ -869,7 +869,7 @@ as_root() {
   while IFS= read -r line; do
     name=${line#export }
     name=${name#declare -x }
-    case $name in DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
+    case $name in CONTOBOT_SETUP_*=* | CONTOBOT_INSTALL_SETUP=* | DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
   done <<NAMES
 $(export -p)
 NAMES
@@ -903,7 +903,7 @@ is_installer() {
   [ -f "$1" ] || return 1
   { IFS= read -r _ && IFS= read -r second; } <"$1" || return 1
   [ "$second" = "# ContoBot installer: a self-hosted ContoBot on this computer, in one command." ] ||
-    [ "$second" = "# DougBot installer: a self-hosted DougBot on this computer, in one command." ]
+    [ "$second" = "# ContoBot installer: a self-hosted ContoBot on this computer, in one command." ]
 }
 
 get_bun() {

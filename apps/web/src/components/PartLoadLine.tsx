@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { type AgentPart, LoadNotesContext } from "@dougbot/client/lib/part-loads";
+import type { Message } from "@contobot/client";
+import { type AgentPart, LoadNotesContext } from "@contobot/client/lib/part-loads";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useContext } from "react";
 import { useTranslation } from "react-i18next";

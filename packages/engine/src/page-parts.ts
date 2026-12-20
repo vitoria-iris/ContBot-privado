@@ -1,4 +1,4 @@
-import { htmlToText } from "@dougbot/adapters";
+import { htmlToText } from "@contobot/adapters";
 import { cutText } from "./format";
 
 /**

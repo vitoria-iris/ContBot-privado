@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { WhatsAppMessage } from "@dougbot/client";
+import type { WhatsAppMessage } from "@contobot/client";
 import {
   holdAt,
   linkParts,

@@ -1,6 +1,6 @@
-import type { Actor } from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { Icon, type SelectOption } from "@dougbot/ui";
+import type { Actor } from "@contobot/client";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { Icon, type SelectOption } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

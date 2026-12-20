@@ -19,7 +19,7 @@ import type {
   SecretRequest,
   ThreadInfo,
   WorkView,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   ApiError,
   agentStateOfRun,
@@ -89,8 +89,8 @@ import {
   useWaitingOnMe,
   useWikiTree,
   type WaitingItem,
-} from "@dougbot/client";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
+} from "@contobot/client";
+import { actionCardOf } from "@contobot/client/lib/action-cards";
 import {
   barConsultTime,
   barElapsed,
@@ -101,18 +101,18 @@ import {
   lineStep,
   someoneTypes,
   waitsForWords,
-} from "@dougbot/client/lib/activity";
-import type { AgentTab } from "@dougbot/client/lib/agent-edit";
-import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@dougbot/client/lib/agent-talk";
-import { returnsHere } from "@dougbot/client/lib/agent-work";
-import { answerCardsOf, answerSourcesOf } from "@dougbot/client/lib/answers";
-import { looksLikeApiKey } from "@dougbot/client/lib/api-key-text";
-import { approvalCardItems, asOfNow, cardDeadline } from "@dougbot/client/lib/approval-card";
-import { artifactRefs } from "@dougbot/client/lib/artifacts";
-import { canTalk, seesDetails, unavailableNotice } from "@dougbot/client/lib/audience";
-import { accessInput, accessOf, accessValid, type ChannelAccess } from "@dougbot/client/lib/channel-access";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { channelRefsOf } from "@dougbot/client/lib/channel-refs";
+} from "@contobot/client/lib/activity";
+import type { AgentTab } from "@contobot/client/lib/agent-edit";
+import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@contobot/client/lib/agent-talk";
+import { returnsHere } from "@contobot/client/lib/agent-work";
+import { answerCardsOf, answerSourcesOf } from "@contobot/client/lib/answers";
+import { looksLikeApiKey } from "@contobot/client/lib/api-key-text";
+import { approvalCardItems, asOfNow, cardDeadline } from "@contobot/client/lib/approval-card";
+import { artifactRefs } from "@contobot/client/lib/artifacts";
+import { canTalk, seesDetails, unavailableNotice } from "@contobot/client/lib/audience";
+import { accessInput, accessOf, accessValid, type ChannelAccess } from "@contobot/client/lib/channel-access";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { channelRefsOf } from "@contobot/client/lib/channel-refs";
 import {
   entersWithMotion,
   isScrollUpKey,
@@ -122,15 +122,15 @@ import {
   runPosition,
   screenAboveEnd,
   usageLine,
-} from "@dougbot/client/lib/chat";
-import { firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@dougbot/client/lib/chat-look";
-import { choiceReplyLine } from "@dougbot/client/lib/choices";
-import { draftKeyOf } from "@dougbot/client/lib/composer-drafts";
-import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { consultationsOf } from "@dougbot/client/lib/consultations";
-import { deviceWaitOf } from "@dougbot/client/lib/devices";
-import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@dougbot/client/lib/drafts";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
+} from "@contobot/client/lib/chat";
+import { firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@contobot/client/lib/chat-look";
+import { choiceReplyLine } from "@contobot/client/lib/choices";
+import { draftKeyOf } from "@contobot/client/lib/composer-drafts";
+import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@contobot/client/lib/consult-group";
+import { consultationsOf } from "@contobot/client/lib/consultations";
+import { deviceWaitOf } from "@contobot/client/lib/devices";
+import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@contobot/client/lib/drafts";
+import { ErrorBoundary } from "@contobot/client/lib/error-boundary";
 import {
   errorCode,
   errorText,
@@ -141,26 +141,26 @@ import {
   runFailureLine,
   sendFailureText,
   sendNeedsEdit,
-} from "@dougbot/client/lib/errors";
-import { everyoneWord, isEveryoneMention, mentionsReader, offersEveryone } from "@dougbot/client/lib/everyone";
-import { openPickOf } from "@dougbot/client/lib/file-pick";
-import { droppedLink, fileIcon, fitsUpload, formatBytes, MAX_UPLOAD_MB, previewKind } from "@dougbot/client/lib/files";
-import { dayLabel, formatClock, formatFullDate, formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { issueTakenOf, issueWorkOf, taskConversationOf } from "@dougbot/client/lib/issues";
+} from "@contobot/client/lib/errors";
+import { everyoneWord, isEveryoneMention, mentionsReader, offersEveryone } from "@contobot/client/lib/everyone";
+import { openPickOf } from "@contobot/client/lib/file-pick";
+import { droppedLink, fileIcon, fitsUpload, formatBytes, MAX_UPLOAD_MB, previewKind } from "@contobot/client/lib/files";
+import { dayLabel, formatClock, formatFullDate, formatTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { useHeldWhile } from "@contobot/client/lib/hold";
+import { issueTakenOf, issueWorkOf, taskConversationOf } from "@contobot/client/lib/issues";
 import {
   workAnchorBody,
   workContinuable,
   workDuration,
   workIsOver,
   workKeepsBusy,
-} from "@dougbot/client/lib/long-work";
-import { messageToolOff, supersededBrainNotices } from "@dougbot/client/lib/machine-outages";
-import { hasWideBlock } from "@dougbot/client/lib/markdown";
-import { isMediaAfterReply, isMediaAlone, messageMediaOf, quoteText } from "@dougbot/client/lib/media";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { joinDrafts, tooLongToSend } from "@dougbot/client/lib/message-length";
+} from "@contobot/client/lib/long-work";
+import { messageToolOff, supersededBrainNotices } from "@contobot/client/lib/machine-outages";
+import { hasWideBlock } from "@contobot/client/lib/markdown";
+import { isMediaAfterReply, isMediaAlone, messageMediaOf, quoteText } from "@contobot/client/lib/media";
+import { serverBody } from "@contobot/client/lib/message-body";
+import { joinDrafts, tooLongToSend } from "@contobot/client/lib/message-length";
 import {
   groupAutoApproved,
   isOpenMission,
@@ -173,18 +173,18 @@ import {
   missionSuggestionOf,
   parseMissionCommand,
   taskNoticeOf,
-} from "@dougbot/client/lib/missions";
-import { aiStateOf, noAiCardOf } from "@dougbot/client/lib/no-ai";
-import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@dougbot/client/lib/notices";
-import { brainUnavailableOf, isOfflineNotice } from "@dougbot/client/lib/outages";
-import { pageRefOf } from "@dougbot/client/lib/page-ref";
-import { activeLoadNotes, LoadNotesContext } from "@dougbot/client/lib/part-loads";
-import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@dougbot/client/lib/permissions";
-import { modelStandInText } from "@dougbot/client/lib/plan-usage";
-import { calmProofOf, proofOf } from "@dougbot/client/lib/proof";
-import { retryWords } from "@dougbot/client/lib/provider-retry";
-import { reachHandoffs, reachOf } from "@dougbot/client/lib/reach";
-import { localMeta, replyOf } from "@dougbot/client/lib/reply";
+} from "@contobot/client/lib/missions";
+import { aiStateOf, noAiCardOf } from "@contobot/client/lib/no-ai";
+import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@contobot/client/lib/notices";
+import { brainUnavailableOf, isOfflineNotice } from "@contobot/client/lib/outages";
+import { pageRefOf } from "@contobot/client/lib/page-ref";
+import { activeLoadNotes, LoadNotesContext } from "@contobot/client/lib/part-loads";
+import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@contobot/client/lib/permissions";
+import { modelStandInText } from "@contobot/client/lib/plan-usage";
+import { calmProofOf, proofOf } from "@contobot/client/lib/proof";
+import { retryWords } from "@contobot/client/lib/provider-retry";
+import { reachHandoffs, reachOf } from "@contobot/client/lib/reach";
+import { localMeta, replyOf } from "@contobot/client/lib/reply";
 import {
   liveLook,
   replyCardDone,
@@ -194,31 +194,31 @@ import {
   replyShowsFiles,
   replySteps,
   silentWorkAnchor,
-} from "@dougbot/client/lib/reply-details";
-import { reviewDecisionOf } from "@dougbot/client/lib/review-decision";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@dougbot/client/lib/routines";
-import { picksForMe, replyAloneKey } from "@dougbot/client/lib/routing";
-import { planPosition } from "@dougbot/client/lib/run-plan";
-import { ConversationSeat } from "@dougbot/client/lib/seat-context";
-import { seenMessageId } from "@dougbot/client/lib/seen";
-import { FIRST_SESSION_KEY, sessionRootKey } from "@dougbot/client/lib/session-tabs";
-import { shortRole, shownName } from "@dougbot/client/lib/shown-name";
-import { calmChat, labShape, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { hiddenCount, tasksOf, todayStart } from "@dougbot/client/lib/task-manager";
-import { teamChecksOf } from "@dougbot/client/lib/team-checks";
+} from "@contobot/client/lib/reply-details";
+import { reviewDecisionOf } from "@contobot/client/lib/review-decision";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@contobot/client/lib/routines";
+import { picksForMe, replyAloneKey } from "@contobot/client/lib/routing";
+import { planPosition } from "@contobot/client/lib/run-plan";
+import { ConversationSeat } from "@contobot/client/lib/seat-context";
+import { seenMessageId } from "@contobot/client/lib/seen";
+import { FIRST_SESSION_KEY, sessionRootKey } from "@contobot/client/lib/session-tabs";
+import { shortRole, shownName } from "@contobot/client/lib/shown-name";
+import { calmChat, labShape, simpleScreens } from "@contobot/client/lib/simple-mode";
+import { hiddenCount, tasksOf, todayStart } from "@contobot/client/lib/task-manager";
+import { teamChecksOf } from "@contobot/client/lib/team-checks";
 import {
   closedByItself,
   contextMarks,
   hiddenByThreads,
   rangeCandidates,
   threadStartOf,
-} from "@dougbot/client/lib/threads";
-import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@dougbot/client/lib/timeline";
-import { usageWaitOf } from "@dougbot/client/lib/usage-pause";
-import { appAuthor, appVia } from "@dougbot/client/lib/via";
-import { listedText, voiceOf } from "@dougbot/client/lib/voice";
-import { waitingAway, waitingNotification } from "@dougbot/client/lib/waiting";
+} from "@contobot/client/lib/threads";
+import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@contobot/client/lib/timeline";
+import { usageWaitOf } from "@contobot/client/lib/usage-pause";
+import { appAuthor, appVia } from "@contobot/client/lib/via";
+import { listedText, voiceOf } from "@contobot/client/lib/voice";
+import { waitingAway, waitingNotification } from "@contobot/client/lib/waiting";
 import {
   barStep,
   makingImage,
@@ -228,7 +228,7 @@ import {
   toolCalls,
   toolItemsLive,
   waitStep,
-} from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/work";
 import {
   AffixInput,
   type AgentColor,
@@ -273,8 +273,8 @@ import {
   SavedNote,
   Spinner,
   type VoiceNotice,
-} from "@dougbot/ui";
-import { answerRefs, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
+} from "@contobot/ui";
+import { answerRefs, withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useRouter } from "@tanstack/react-router";
 import {

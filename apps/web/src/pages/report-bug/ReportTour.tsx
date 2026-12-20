@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@dougbot/ui";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { storage } from "@/lib/storage";

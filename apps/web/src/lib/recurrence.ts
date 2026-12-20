@@ -1,7 +1,7 @@
-import type { ApiRule, ProposedRoutine } from "@dougbot/client";
-import { cronSaid } from "@dougbot/client/lib/cron-words";
-import { clockHour, joinNames, toYmd } from "@dougbot/client/lib/format";
-import { timezoneName } from "@dougbot/client/lib/routines";
+import type { ApiRule, ProposedRoutine } from "@contobot/client";
+import { cronSaid } from "@contobot/client/lib/cron-words";
+import { clockHour, joinNames, toYmd } from "@contobot/client/lib/format";
+import { timezoneName } from "@contobot/client/lib/routines";
 import {
   BUSINESS_DAYS,
   nextOccurrences,
@@ -10,7 +10,7 @@ import {
   WEEKDAYS,
   type Weekday,
   weekdayOfYmd,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 
 const pad = (n: number) => String(n).padStart(2, "0");

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { countQueries, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { channelTopic } from "@contobot/adapters";
+import { countQueries, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   addChannelMember,
   asPersonRequest,

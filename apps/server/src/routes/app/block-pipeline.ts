@@ -1,11 +1,11 @@
-import { ApprovalPortalError, createFfmpegVideoCopies } from "@dougbot/adapters";
+import { ApprovalPortalError, createFfmpegVideoCopies } from "@contobot/adapters";
 import {
   approveBlockPipeline,
   type ContentPipelineDeps,
   executeBlockPipeline,
   orchestrateBlockNextStep,
-} from "@dougbot/engine";
-import { CONTENT_KINDS, PIPELINE_ACTIONS, PIPELINE_STAGES } from "@dougbot/ui/blocks/pipeline";
+} from "@contobot/engine";
+import { CONTENT_KINDS, PIPELINE_ACTIONS, PIPELINE_STAGES } from "@contobot/ui/blocks/pipeline";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

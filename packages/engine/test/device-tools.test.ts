@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import type { MachineReplies, MachineRequest } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import type { MachineReplies, MachineRequest } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   afterDeviceAccessDecided,
   createDeviceToolSource,

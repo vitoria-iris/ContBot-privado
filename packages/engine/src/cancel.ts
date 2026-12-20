@@ -1,5 +1,5 @@
-import { type AgentScope, DESKTOP_PROTOCOL, type PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, schema, sql } from "@dougbot/db";
+import { type AgentScope, DESKTOP_PROTOCOL, type PubSub } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, schema, sql } from "@contobot/db";
 import { announceAgentStatus } from "./agent-status";
 import { publishApproval } from "./approvals";
 import { managesAgent, REACH_COLUMNS } from "./audience";

@@ -1,6 +1,6 @@
-import { type Routine, useRoutines } from "@dougbot/client";
-import { ROUTINE_REPORT_SECTIONS, type RoutineMetric, type RoutineReportParts } from "@dougbot/client/lib/routines";
-import { Button, Icon, type IconName } from "@dougbot/ui";
+import { type Routine, useRoutines } from "@contobot/client";
+import { ROUTINE_REPORT_SECTIONS, type RoutineMetric, type RoutineReportParts } from "@contobot/client/lib/routines";
+import { Button, Icon, type IconName } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DetailsLink } from "@/components/details-link";

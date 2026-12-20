@@ -1,5 +1,5 @@
-import { MISSION_MCP_TOOLS } from "@dougbot/adapters";
-import { and, eq, inArray, schema } from "@dougbot/db";
+import { MISSION_MCP_TOOLS } from "@contobot/adapters";
+import { and, eq, inArray, schema } from "@contobot/db";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { getChannelCached } from "./context";

@@ -1,5 +1,5 @@
-import type { GifProvider, PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gt, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import type { GifProvider, PubSub } from "@contobot/adapters";
+import { and, type Database, desc, type Executor, eq, gt, inArray, isNull, or, schema, sql } from "@contobot/db";
 import { cliSessionOn } from "./cli-session/on";
 import { getChannelCached } from "./context";
 import { isAgentOnlyDm } from "./dms";

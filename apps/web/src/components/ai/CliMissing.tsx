@@ -1,7 +1,7 @@
-import type { InstallableCli, Machine, MachineAccountKind } from "@dougbot/client";
-import { instanceQuery, useApi, useCheckMachineClis, useCliInstall } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
+import type { InstallableCli, Machine, MachineAccountKind } from "@contobot/client";
+import { instanceQuery, useApi, useCheckMachineClis, useCliInstall } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { firstName } from "@contobot/client/lib/format";
 import {
   CLI_GIT_MISSING,
   cliInstallFailure,
@@ -10,8 +10,8 @@ import {
   GIT_FOR_WINDOWS_URL,
   installableCli,
   serverCliCommand,
-} from "@dougbot/client/lib/machines";
-import { Button, HintLine, Icon, SettingNote, Spinner } from "@dougbot/ui";
+} from "@contobot/client/lib/machines";
+import { Button, HintLine, Icon, SettingNote, Spinner } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

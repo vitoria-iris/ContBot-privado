@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { SYSTEM } from "@dougbot/live";
-import { addShape } from "@dougbot/live/canvas";
+import { eq, schema } from "@contobot/db";
+import { SYSTEM } from "@contobot/live";
+import { addShape } from "@contobot/live/canvas";
 import { getArtifact, type LiveDocs } from "../src";
 import { type Fixture, setup } from "./fixtures";
 import { liveDocsFor, makeLiveFile, personActor, setCell } from "./live-fixtures";

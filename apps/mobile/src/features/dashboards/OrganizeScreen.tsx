@@ -6,8 +6,8 @@ import {
   resizeItem,
   useRemoveWidget,
   useSaveLayout,
-} from "@dougbot/client";
-import { layoutToSize, sizeToLayout, WIDGET_SIZES, type WidgetSize } from "@dougbot/ui/widgets/spec";
+} from "@contobot/client";
+import { layoutToSize, sizeToLayout, WIDGET_SIZES, type WidgetSize } from "@contobot/ui/widgets/spec";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";

@@ -1,7 +1,7 @@
-import type { ArtifactDetail } from "@dougbot/client";
-import { useUploadFile } from "@dougbot/client";
-import { fitsUpload, MAX_UPLOAD_MB } from "@dougbot/client/lib/files";
-import { Button, type ButtonProps } from "@dougbot/ui";
+import type { ArtifactDetail } from "@contobot/client";
+import { useUploadFile } from "@contobot/client";
+import { fitsUpload, MAX_UPLOAD_MB } from "@contobot/client/lib/files";
+import { Button, type ButtonProps } from "@contobot/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useUploadFailed } from "@/components/Limits";

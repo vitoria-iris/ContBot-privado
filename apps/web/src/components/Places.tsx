@@ -1,10 +1,10 @@
-import { usePortalOverview, useTasksUnread, useVideoReviews, useWhatsApp } from "@dougbot/client";
-import { type PLACE_PATHS, PLACES, type Place, placeOfPath } from "@dougbot/client/lib/places";
-import { portalTotals } from "@dougbot/client/lib/portal";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { whatsappShown, whatsappWaiting } from "@dougbot/client/lib/whatsapp-shown";
-import { Icon, type IconName } from "@dougbot/ui";
+import { usePortalOverview, useTasksUnread, useVideoReviews, useWhatsApp } from "@contobot/client";
+import { type PLACE_PATHS, PLACES, type Place, placeOfPath } from "@contobot/client/lib/places";
+import { portalTotals } from "@contobot/client/lib/portal";
+import { labShape } from "@contobot/client/lib/simple-mode";
+import { badgeCount } from "@contobot/client/lib/unread";
+import { whatsappShown, whatsappWaiting } from "@contobot/client/lib/whatsapp-shown";
+import { Icon, type IconName } from "@contobot/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useNavDrawer } from "./NavDrawer";

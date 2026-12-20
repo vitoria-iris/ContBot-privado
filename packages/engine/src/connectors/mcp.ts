@@ -1,5 +1,5 @@
-import { type ComposioClient, composioFile, FileTooLargeError } from "@dougbot/adapters";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { type ComposioClient, composioFile, FileTooLargeError } from "@contobot/adapters";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport, SseError } from "@modelcontextprotocol/sdk/client/sse.js";

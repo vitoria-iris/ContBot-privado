@@ -91,7 +91,7 @@ export const packageName = (version: string, target: Target) => `agentes-native-
 /**
  * The launcher people and services run: the package's own Bun on its server, with the package's `bin/` first on the
  * PATH. Programs put there beside it (`agent-browser`, `firecrawl-local`, ffmpeg) are the server's own: it finds them
- * there by itself too (`nativeSidecars` in apps/server/src/native.ts, `findSidecar` in @dougbot/adapters).
+ * there by itself too (`nativeSidecars` in apps/server/src/native.ts, `findSidecar` in @contobot/adapters).
  */
 export const LAUNCHER = `#!/bin/sh
 # ContoBot without Docker: this package's Bun runs its server; programs in this folder come first.
@@ -173,7 +173,7 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
   rmSync(base, { recursive: true, force: true });
   mkdirSync(base, { recursive: true });
 
-  sh(["bun", "run", "--filter", "@dougbot/web", "build"]);
+  sh(["bun", "run", "--filter", "@contobot/web", "build"]);
   cpSync(join(ROOT, "apps/web/dist"), join(base, "web"), runtimeOnly);
   // The program that connects a computer, which every server offers for download (as the image does).
   const runner = await Bun.build({

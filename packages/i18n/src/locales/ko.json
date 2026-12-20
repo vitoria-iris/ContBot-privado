@@ -21271,7 +21271,7 @@
   },
   "gallery": {
     "title": "컴포넌트 갤러리",
-    "subtitle": "개발 전용: @dougbot/ui 컴포넌트예요."
+    "subtitle": "개발 전용: @contobot/ui 컴포넌트예요."
   },
   "builtinTools": {
     "ask_user": {

@@ -7,9 +7,9 @@ import {
   glidePoint,
   type PointerView,
   pointerInView,
-} from "@dougbot/client";
-import { readableOn } from "@dougbot/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+} from "@contobot/client";
+import { readableOn } from "@contobot/live";
+import type { PeerUser } from "@contobot/live/awareness";
 import { memo, useEffect, useRef } from "react";
 import { Text as RNText, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {

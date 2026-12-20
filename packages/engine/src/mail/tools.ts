@@ -6,8 +6,8 @@ import {
   type MailSummary,
   type OutgoingAttachment,
   type OutgoingMail,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, gte, schema, sql } from "@contobot/db";
 import { type ArtifactDeps, createFileArtifact, fileForModel, fileReach } from "../artifacts";
 import { recordAudit } from "../audit";
 import { fedByRoutine, runAuthorityById } from "../authority";
@@ -110,7 +110,11 @@ const folderIn = (policy: MailPolicy, folder: string | undefined) =>
 /** Why a message is outside what the agent may read; null = inside. */
 export function messageRefusal(policy: MailPolicy, m: MailSummary, now: Date): string | null {
   const inside = m.folders ?? (m.folder ? [m.folder] : []);
-  if (policy.folders.length > 0 && !policy.folders.includes(ALL_MAIL) && !policy.folders.some((f) => inside.includes(f))) {
+  if (
+    policy.folders.length > 0 &&
+    !policy.folders.includes(ALL_MAIL) &&
+    !policy.folders.some((f) => inside.includes(f))
+  ) {
     return `Not allowed: this agent may only read mail in the folders ${shown(policy.folders)}.`;
   }
   if (policy.senders.length > 0 && (!m.from || !matchesAddressRules(policy.senders, m.from.address))) {

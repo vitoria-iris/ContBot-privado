@@ -19,9 +19,9 @@ import {
   whatsappFileUrl,
   whatsappPhotoUrl,
   whatsappThumbUrl,
-} from "@dougbot/client";
-import { clockAt } from "@dougbot/client/lib/format";
-import { Avatar, Button, Checkbox, Chip, Icon, Input, Segmented, Select, Spinner, Textarea } from "@dougbot/ui";
+} from "@contobot/client";
+import { clockAt } from "@contobot/client/lib/format";
+import { Avatar, Button, Checkbox, Chip, Icon, Input, Segmented, Select, Spinner, Textarea } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

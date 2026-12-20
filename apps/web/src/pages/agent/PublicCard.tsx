@@ -1,9 +1,9 @@
-import type { Agent } from "@dougbot/client";
-import { useAgentDetail } from "@dougbot/client";
-import { audienceSummary } from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { tellsNameStory } from "@dougbot/client/lib/right-hand";
-import { type AgentColor, Avatar, Button, Card, CardHeader, Chip, Icon } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { useAgentDetail } from "@contobot/client";
+import { audienceSummary } from "@contobot/client/lib/audience";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { tellsNameStory } from "@contobot/client/lib/right-hand";
+import { type AgentColor, Avatar, Button, Card, CardHeader, Chip, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

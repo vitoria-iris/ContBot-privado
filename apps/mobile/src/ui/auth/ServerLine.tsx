@@ -1,5 +1,5 @@
-import { instanceQuery, useApi } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import { instanceQuery, useApi } from "@contobot/client";
+import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

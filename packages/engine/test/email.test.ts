@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createFakeEmailSender, EmailError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeEmailSender, EmailError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   createJobHandlers,
   defaultEmailFrom,
@@ -294,7 +294,7 @@ describe("the look", () => {
   test("the app's primary button is still the one the emails copy", () => {
     const styles = resolve(import.meta.dir, "../../ui/src/styles");
     // The identity's green button: its three greens, and the ink on it.
-    const identity = readFileSync(`${styles}/dougbot-tokens.css`, "utf8");
+    const identity = readFileSync(`${styles}/contobot-tokens.css`, "utf8");
     expect(identity).toContain("--db-verde-botao: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);");
     expect(identity).toContain("--db-verde-tinta: #0a0a0a;");
     const css = readFileSync(`${styles}/doug.css`, "utf8");
@@ -310,7 +310,7 @@ describe("the look", () => {
   });
 
   test("the colours are the identity's, light and dark", () => {
-    const identity = readFileSync(resolve(import.meta.dir, "../../ui/src/styles/dougbot-tokens.css"), "utf8");
+    const identity = readFileSync(resolve(import.meta.dir, "../../ui/src/styles/contobot-tokens.css"), "utf8");
     const [darkStage, lightStage = ""] = identity.split('[data-theme="light"]');
     const { html } = renderEmail(verify, art);
     // Light, inline: the page, the card, its edge, the words.
@@ -710,7 +710,7 @@ describe("where the pictures come from", () => {
       { ...ready, crew: [rosa, rosa, { name: "Doug" }, { name: "Mark" }] },
       attached,
     );
-    expect(html).toContain('src="cid:bot-rosa-1@dougbot.app"');
+    expect(html).toContain('src="cid:bot-rosa-1@contobot.com.br"');
     expect(html).not.toContain('src="http');
     expect(inline.map((p) => p.filename)).toEqual([
       "doug-logo-ink-2.png",
@@ -777,9 +777,9 @@ describe("where the pictures come from", () => {
       },
       attached,
     );
-    expect(html).toContain('src="cid:doug-logo-ink-2@dougbot.app"');
+    expect(html).toContain('src="cid:doug-logo-ink-2@contobot.com.br"');
     expect(inline.map((p) => p.filename)).toEqual(["doug-logo-ink-2.png", "doug-logo-bone-2.png", "bot-rosa-1.png"]);
-    expect(inline[0]).toMatchObject({ cid: "doug-logo-ink-2@dougbot.app", contentType: "image/png" });
+    expect(inline[0]).toMatchObject({ cid: "doug-logo-ink-2@contobot.com.br", contentType: "image/png" });
     expect([...(inline[0]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
   });
 
@@ -875,8 +875,8 @@ describe("outbox delivery", () => {
     const attached: EmailArt = await emailArtFor("http://localhost:3000", WEB_DIR, "attach");
     await sendQueuedEmail(sender, { key: "k", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, attached);
     expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual([
-      "doug-logo-ink-2@dougbot.app",
-      "doug-logo-bone-2@dougbot.app",
+      "doug-logo-ink-2@contobot.com.br",
+      "doug-logo-bone-2@contobot.com.br",
     ]);
     await sendQueuedEmail(sender, { key: "k2", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, art);
     expect(sender.sent[1]).not.toHaveProperty("inline");

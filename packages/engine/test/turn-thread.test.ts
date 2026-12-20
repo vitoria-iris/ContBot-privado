@@ -1,7 +1,7 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import type { RealtimeEvent } from "@dougbot/adapters";
-import { and, asc, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import type { RealtimeEvent } from "@contobot/adapters";
+import { and, asc, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   activeRunsIn,
   addChannelMember,

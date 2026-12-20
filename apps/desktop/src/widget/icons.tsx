@@ -1,4 +1,4 @@
-import { widgetIcons } from "@dougbot/ui/home-widgets/icons";
+import { widgetIcons } from "@contobot/ui/home-widgets/icons";
 import { createElement } from "react";
 
 export function Icon({ name, className, size = 20 }: { name: string; className?: string; size?: number }) {

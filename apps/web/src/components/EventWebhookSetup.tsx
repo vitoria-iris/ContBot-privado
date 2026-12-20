@@ -4,16 +4,16 @@ import {
   useWebhookSetup,
   useWebhookSetupAction,
   type WebhookProvider,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import {
   FRAMEIO_WEBHOOKS_PAGE,
   githubHookLink,
   SENTRY_NEW_INTEGRATION,
   WEBHOOK_PROVIDER_NAMES,
   webhookTestState,
-} from "@dougbot/client/lib/routine-webhooks";
-import { Button, Field, Icon, Input, SearchSelect, Spinner } from "@dougbot/ui";
+} from "@contobot/client/lib/routine-webhooks";
+import { Button, Field, Icon, Input, SearchSelect, Spinner } from "@contobot/ui";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AskAdminButton } from "@/components/AdminAsk";

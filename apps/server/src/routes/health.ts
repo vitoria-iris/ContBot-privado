@@ -1,4 +1,4 @@
-import type { Edition } from "@dougbot/modules";
+import type { Edition } from "@contobot/modules";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 
 const HealthResponse = z

@@ -11,8 +11,8 @@ import {
   encodeBrowserFrame,
   type RunnerFrame,
   STREAM_CLOSE,
-} from "@dougbot/adapters";
-import { and, eq, inArray, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, inArray, schema } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { type MachineHub, MachineRequestError } from "../machine-hub";

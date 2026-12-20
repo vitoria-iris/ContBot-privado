@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -47,8 +47,8 @@ await mockForFile("../src/components/live/canvas", () => ({
   CanvasMini: () => <span data-testid="canvas-mini" />,
 }));
 
-const { agentClientId, colIds, rowIds, sheetIds } = await import("@dougbot/live");
-const { closeAllLiveRooms } = await import("@dougbot/client/live");
+const { agentClientId, colIds, rowIds, sheetIds } = await import("@contobot/live");
+const { closeAllLiveRooms } = await import("@contobot/client/live");
 const { act, cleanup, fireEvent, waitFor, within } = await import("@testing-library/react");
 const { fileSaver } = await import("@/components/artifacts/ArtifactViewer");
 const { COMPACT_QUERY } = await import("@/components/NavDrawer");

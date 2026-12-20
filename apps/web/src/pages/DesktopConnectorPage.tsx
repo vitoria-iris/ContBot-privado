@@ -1,7 +1,7 @@
-import { ApiError, useCompleteOAuth } from "@dougbot/client";
-import { errorCode, oauthReturnText } from "@dougbot/client/lib/errors";
-import { safeRedirect } from "@dougbot/client/lib/guards";
-import { DougMark } from "@dougbot/ui";
+import { ApiError, useCompleteOAuth } from "@contobot/client";
+import { errorCode, oauthReturnText } from "@contobot/client/lib/errors";
+import { safeRedirect } from "@contobot/client/lib/guards";
+import { DougMark } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";

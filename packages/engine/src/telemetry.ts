@@ -1,7 +1,7 @@
-import type { BrowserTraffic, MachineLoad, MachineSize } from "@dougbot/adapters";
-import { type CombinedTraffic, combineLoads, combineTraffic, type LoadSample } from "@dougbot/adapters/host-stats";
-import { type Database, eq, rowsOf, schema, sql } from "@dougbot/db";
-import { catalogModelOf } from "@dougbot/providers";
+import type { BrowserTraffic, MachineLoad, MachineSize } from "@contobot/adapters";
+import { type CombinedTraffic, combineLoads, combineTraffic, type LoadSample } from "@contobot/adapters/host-stats";
+import { type Database, eq, rowsOf, schema, sql } from "@contobot/db";
+import { catalogModelOf } from "@contobot/providers";
 import { WEB_USAGE_PROVIDER } from "./web-tools";
 
 const { instanceTelemetry } = schema;
@@ -73,7 +73,7 @@ const MAX_COMPUTERS = 50;
  * on): their report always goes out, and nobody there has the switch. The apps already name `dougbot.app` as the
  * Cloud (`CLOUD_SERVER`), so the engine reads it as one too.
  */
-const CLOUD_DOMAINS = ["dougbot.app", "agentes.chat"] as const;
+const CLOUD_DOMAINS = ["contobot.com.br", "dougbot.app", "agentes.chat"] as const;
 
 export function isAgentesCloud(publicUrl: string) {
   const host = new URL(publicUrl).hostname;

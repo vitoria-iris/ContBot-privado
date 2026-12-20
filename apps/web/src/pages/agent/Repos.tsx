@@ -1,12 +1,12 @@
-import type { GitHubRepositories } from "@dougbot/client";
+import type { GitHubRepositories } from "@contobot/client";
 import {
   useAgentMergeRepos,
   useGitHubApp,
   useGitHubRepos,
   useInstallGitHubApp,
   useSetAgentMergeRepos,
-} from "@dougbot/client";
-import { can as orgCan } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { can as orgCan } from "@contobot/client/lib/permissions";
 import {
   applyPick,
   covers,
@@ -18,7 +18,7 @@ import {
   repoListOf,
   repoName,
   toggleRepo,
-} from "@dougbot/client/lib/repos";
+} from "@contobot/client/lib/repos";
 import {
   Button,
   Checkbox,
@@ -32,7 +32,7 @@ import {
   Locked,
   Menu,
   MenuItem,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadingLine } from "@/components/Loading";

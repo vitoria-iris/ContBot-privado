@@ -1,6 +1,6 @@
-import type { PortalItem, PortalPostEvent, PortalPostNote } from "@dougbot/client";
-import { useApi, usePortalHistory } from "@dougbot/client";
-import { Button, Dialog, DialogBody, Icon } from "@dougbot/ui";
+import type { PortalItem, PortalPostEvent, PortalPostNote } from "@contobot/client";
+import { useApi, usePortalHistory } from "@contobot/client";
+import { Button, Dialog, DialogBody, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 

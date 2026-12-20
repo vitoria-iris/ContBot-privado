@@ -10,9 +10,9 @@ import {
   useRestoreAccount,
   useRestoreWorkspace,
   useServerUpdating,
-} from "@dougbot/client";
-import { billingHoldOf } from "@dougbot/client/lib/billing";
-import { computerEdition } from "@dougbot/client/lib/computer";
+} from "@contobot/client";
+import { billingHoldOf } from "@contobot/client/lib/billing";
+import { computerEdition } from "@contobot/client/lib/computer";
 import {
   accountDeletingText,
   accountOutOfReach,
@@ -23,15 +23,15 @@ import {
   workspaceLabel,
   workspaceNotes,
   workspaceOpens,
-} from "@dougbot/client/lib/deletion";
-import { errorText, holdText, sessionEnded, supportLineOf, suspendedText } from "@dougbot/client/lib/errors";
-import { stepPermissions } from "@dougbot/client/lib/home";
-import { planHoldOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand, leadsWithPlan, rightHandOf } from "@dougbot/client/lib/right-hand";
-import type { FirstRunPowers } from "@dougbot/client/lib/setup-checklist";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, cx, DougMark, Icon, InfoHint, Spinner } from "@dougbot/ui";
+} from "@contobot/client/lib/deletion";
+import { errorText, holdText, sessionEnded, supportLineOf, suspendedText } from "@contobot/client/lib/errors";
+import { stepPermissions } from "@contobot/client/lib/home";
+import { planHoldOf } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand, leadsWithPlan, rightHandOf } from "@contobot/client/lib/right-hand";
+import type { FirstRunPowers } from "@contobot/client/lib/setup-checklist";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, cx, DougMark, Icon, InfoHint, Spinner } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";

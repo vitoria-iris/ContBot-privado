@@ -1,5 +1,5 @@
-import type { SocketFactory, SocketLike } from "@dougbot/client";
-import { type PageAnnotation, type PageRef, type PageViewport, pageRefOf } from "@dougbot/client/lib/page-ref";
+import type { SocketFactory, SocketLike } from "@contobot/client";
+import { type PageAnnotation, type PageRef, type PageViewport, pageRefOf } from "@contobot/client/lib/page-ref";
 import { useSyncExternalStore } from "react";
 import { setPendingAnnotatedPage } from "./annotations";
 import { extensionOrigin, inExtension } from "./extension-env";

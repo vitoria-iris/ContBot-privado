@@ -1,14 +1,14 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@contobot/ui";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AgentComputer, Machine } from "@dougbot/client";
-import { ApiError, applyComputerEvent, applyMachineEvent, keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { fileIcon, formatBytes, MAX_UPLOAD_BYTES, previewKind } from "@dougbot/client/lib/files";
-import { taskNoticeOf } from "@dougbot/client/lib/missions";
+import type { AgentComputer, Machine } from "@contobot/client";
+import { ApiError, applyComputerEvent, applyMachineEvent, keys } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { fileIcon, formatBytes, MAX_UPLOAD_BYTES, previewKind } from "@contobot/client/lib/files";
+import { taskNoticeOf } from "@contobot/client/lib/missions";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/ArtifactViewer";

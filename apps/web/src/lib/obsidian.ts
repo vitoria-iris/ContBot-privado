@@ -5,8 +5,8 @@ import {
   type WikiImportResult,
   type WikiImportSource,
   type WikiPageSummary,
-} from "@dougbot/client";
-import { readZip } from "@dougbot/client/lib/zip";
+} from "@contobot/client";
+import { readZip } from "@contobot/client/lib/zip";
 
 /*
  * Notes to import in the browser: an Obsidian vault or plain Markdown as a

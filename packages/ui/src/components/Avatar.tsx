@@ -1,4 +1,4 @@
-import { mascotOf } from "@dougbot/tokens/look";
+import { mascotOf } from "@contobot/tokens/look";
 import {
   type ComponentProps,
   type CSSProperties,

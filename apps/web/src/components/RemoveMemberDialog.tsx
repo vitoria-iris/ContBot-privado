@@ -1,7 +1,7 @@
-import { type Person, useRemovalPreview, useRemoveMember } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { removalLines } from "@dougbot/client/lib/removal";
-import { Alert, Button, Dialog, DialogBody, DialogFooter } from "@dougbot/ui";
+import { type Person, useRemovalPreview, useRemoveMember } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { removalLines } from "@contobot/client/lib/removal";
+import { Alert, Button, Dialog, DialogBody, DialogFooter } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LoadingList } from "@/components/Loading";

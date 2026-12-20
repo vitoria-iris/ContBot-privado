@@ -29,9 +29,9 @@ import type {
   LiveKind,
   LivePresent,
   OfficePreview,
-} from "@dougbot/client";
-import { ApiError, IMAGE_ASPECTS, MAX_IMAGES_PER_REQUEST } from "@dougbot/client";
-import { FAKE_SERVER_ORIGIN, FakeLiveServer } from "@dougbot/client/live/testing";
+} from "@contobot/client";
+import { ApiError, IMAGE_ASPECTS, MAX_IMAGES_PER_REQUEST } from "@contobot/client";
+import { FAKE_SERVER_ORIGIN, FakeLiveServer } from "@contobot/client/live/testing";
 import {
   addShape,
   fillPending,
@@ -45,8 +45,8 @@ import {
   spreadsheetFromData,
   toBase64,
   updateShape,
-} from "@dougbot/live";
-import { readPeerState } from "@dougbot/live/awareness";
+} from "@contobot/live";
+import { readPeerState } from "@contobot/live/awareness";
 import * as Y from "yjs";
 import { type MockContext, mockId } from "./context";
 

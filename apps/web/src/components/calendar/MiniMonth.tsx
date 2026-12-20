@@ -1,6 +1,6 @@
-import { sameDay } from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
-import { Button, monthGrid } from "@dougbot/ui";
+import { sameDay } from "@contobot/client/lib/calendar";
+import { toYmd } from "@contobot/client/lib/format";
+import { Button, monthGrid } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

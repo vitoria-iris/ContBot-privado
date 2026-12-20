@@ -1,6 +1,6 @@
-import { holdEvents, type PubSub } from "@dougbot/adapters";
-import { and, count, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
-import { isKnownProvider, PROVIDERS } from "@dougbot/providers";
+import { holdEvents, type PubSub } from "@contobot/adapters";
+import { and, count, eq, inArray, isNull, or, schema, sql } from "@contobot/db";
+import { isKnownProvider, PROVIDERS } from "@contobot/providers";
 import { actWithUndo, publishMessageActions } from "./agent-actions";
 import {
   AGENT_PROPOSAL_CARD,
@@ -94,7 +94,7 @@ export const OPEN_PAGE_CARD = "action_open_page";
 /**
  * The screens an "Abrir" card opens (`offer_open_page`), each with what it is for the model. The screen asks what
  * it always asks there (the email code and the typed name of a deletion, Stripe for billing, our dialogs for keys)
- * and checks the clicker's permissions. Mirrored in `@dougbot/client/lib/app-pages` (their paths on the web and
+ * and checks the clicker's permissions. Mirrored in `@contobot/client/lib/app-pages` (their paths on the web and
  * the phone).
  */
 export const APP_PAGES = {

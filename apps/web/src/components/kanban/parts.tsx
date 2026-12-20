@@ -1,7 +1,7 @@
-import type { KanbanAuthor, KanbanCard, KanbanLabel } from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { type AvatarProps, AvatarStack, Button, Chip, Dialog, DialogFooter } from "@dougbot/ui";
+import type { KanbanAuthor, KanbanCard, KanbanLabel } from "@contobot/client";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { type AvatarProps, AvatarStack, Button, Chip, Dialog, DialogFooter } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

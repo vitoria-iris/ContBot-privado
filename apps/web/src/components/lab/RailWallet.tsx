@@ -1,4 +1,4 @@
-import { compactCredits, useWallet, walletAlert } from "@dougbot/client";
+import { compactCredits, useWallet, walletAlert } from "@contobot/client";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org-context";

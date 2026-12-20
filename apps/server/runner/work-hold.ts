@@ -1,4 +1,4 @@
-import type { BrainIdleTier } from "@dougbot/adapters/machine-protocol";
+import type { BrainIdleTier } from "@contobot/adapters/machine-protocol";
 
 /**
  * Bounded hold tracker for idle CLI sessions with background work (`docs/adr/doug-0095-idle-cli-sessions-and-process-cleanup.md` §2).

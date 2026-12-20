@@ -1,6 +1,6 @@
-import { useLegalFacts } from "@dougbot/client";
-import { headingId, parseMarkdown } from "@dougbot/client/lib/markdown";
-import { Alert, Logo, Select, Skeleton, SkeletonGroup } from "@dougbot/ui";
+import { useLegalFacts } from "@contobot/client";
+import { headingId, parseMarkdown } from "@contobot/client/lib/markdown";
+import { Alert, Logo, Select, Skeleton, SkeletonGroup } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

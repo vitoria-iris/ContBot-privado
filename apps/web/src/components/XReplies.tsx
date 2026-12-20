@@ -1,7 +1,7 @@
-import type { Agent } from "@dougbot/client";
-import { useSetXReplies, useXReplies } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, Dialog, DialogBody, DialogFooter, Icon } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { useSetXReplies, useXReplies } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Chip, Dialog, DialogBody, DialogFooter, Icon } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

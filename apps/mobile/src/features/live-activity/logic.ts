@@ -1,4 +1,4 @@
-import type { LiveActivityState } from "@dougbot/client";
+import type { LiveActivityState } from "@contobot/client";
 
 /**
  * Live Activities (docs/adr/doug-0021-lock-screen.md, addendum 2026-12-04), the pure part: when a sent message starts

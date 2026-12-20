@@ -1,15 +1,15 @@
-import { keys, useApi, useChannels } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
+import { keys, useApi, useChannels } from "@contobot/client";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
 import {
   AGENT_HANDLE,
   cleanHandle,
   handleForName,
   handleProblemText,
   takenHandles,
-} from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { mascotOf } from "@dougbot/tokens/look";
+} from "@contobot/client/lib/new-agent";
+import { can } from "@contobot/client/lib/permissions";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { mascotOf } from "@contobot/tokens/look";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

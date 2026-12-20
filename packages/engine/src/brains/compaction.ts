@@ -2,8 +2,8 @@ import {
   type BrainCompactionStatus,
   type BrainCompactionTrigger,
   SESSION_COMPACTION_PROTOCOL,
-} from "@dougbot/adapters";
-import { and, type Executor, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Executor, eq, schema } from "@contobot/db";
 import type { BrainKind } from "./types";
 
 /**

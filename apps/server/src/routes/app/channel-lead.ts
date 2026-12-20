@@ -1,4 +1,4 @@
-import { getChannelLeadMode, ORG_CHANNEL_LEAD_MODES, setChannelLeadMode } from "@dougbot/engine";
+import { getChannelLeadMode, ORG_CHANNEL_LEAD_MODES, setChannelLeadMode } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

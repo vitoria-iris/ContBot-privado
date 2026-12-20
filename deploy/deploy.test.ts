@@ -308,6 +308,7 @@ describe("deploy/backup/backup.sh", () => {
 
   beforeAll(() => {
     copyFileSync(join(root, "deploy/backup/backup.sh"), join(dir, "backup.sh"));
+    copyFileSync(join(root, "deploy/backup/schedule.sh"), join(dir, "schedule.sh"));
     chmodSync(join(dir, "backup.sh"), 0o755);
     // A dump from a moment ago is in the bucket, so the service goes straight to its schedule.
     stub(

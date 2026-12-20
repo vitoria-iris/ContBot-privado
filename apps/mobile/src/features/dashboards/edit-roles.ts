@@ -1,4 +1,4 @@
-import type { DashboardAudience } from "@dougbot/client";
+import type { DashboardAudience } from "@contobot/client";
 import { useSyncExternalStore } from "react";
 
 /**

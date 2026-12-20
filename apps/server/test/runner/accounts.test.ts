@@ -25,8 +25,8 @@ import {
   type MachineRequest,
   parseBrainEvent,
   parseRunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
-import { sealSecret } from "@dougbot/adapters/secret-box";
+} from "@contobot/adapters/machine-protocol";
+import { sealSecret } from "@contobot/adapters/secret-box";
 import {
   AccountManager,
   type AccountManagerOptions,

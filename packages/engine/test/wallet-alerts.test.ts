@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeZimMedia, type WalletRelayClient, type ZimMedia } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeZimMedia, type WalletRelayClient, type ZimMedia } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   createDougWallet,
   createWalletAlerts,

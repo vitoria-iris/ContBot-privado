@@ -1,7 +1,7 @@
-import { decodeEntities, htmlToText } from "@dougbot/adapters";
-import { bytesToBase64, type ToolImage } from "@dougbot/providers";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { siteOf } from "@dougbot/ui/answer/cards";
+import { decodeEntities, htmlToText } from "@contobot/adapters";
+import { bytesToBase64, type ToolImage } from "@contobot/providers";
+import type { AnswerCard } from "@contobot/ui/answer/cards";
+import { siteOf } from "@contobot/ui/answer/cards";
 import { nextAnswerIds } from "./answer-cards";
 import { MODEL_IMAGE_BYTES } from "./avatars";
 import { cutMarked, cutText, stringsOf } from "./format";
@@ -144,7 +144,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_MARKDOWN_CHARS = 200_000;
 const MAX_PAGE_CHARS = 20_000;
 const MAX_REDIRECTS = 5;
-const USER_AGENT = "Mozilla/5.0 (compatible; DougBot; +https://dougbot.app)";
+const USER_AGENT = "Mozilla/5.0 (compatible; ContoBot; +https://contobot.com.br)";
 /** Firecrawl renders the page in a browser of its own: slower than one GET. */
 const FIRECRAWL_TIMEOUT_MS = 45_000;
 const FIRECRAWL_API = "https://api.firecrawl.dev";

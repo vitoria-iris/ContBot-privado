@@ -1,4 +1,4 @@
-import type { LiveActivityMessage, LiveActivitySender } from "@dougbot/adapters";
+import type { LiveActivityMessage, LiveActivitySender } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -15,8 +15,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { botDoAgente, corDoBot } from "@dougbot/ui/brand/dougbot-time";
+} from "@contobot/db";
+import { botDoAgente, corDoBot } from "@contobot/ui/brand/dougbot-time";
 import { approvalActionTitle } from "./approval-action-title";
 import { ForbiddenError, NotFoundError } from "./errors";
 import { getMembership } from "./organizations";

@@ -1,8 +1,8 @@
-import type { LiveRoom } from "@dougbot/client/live";
-import { colIds, formatA1Range, peerColor, readableOn, rowIds, sheetIds, slideIdsOf } from "@dougbot/live";
-import type { Peer, PeerState, PeerUser } from "@dougbot/live/awareness";
-import { sheetName } from "@dougbot/live/spreadsheet";
-import { AvatarStack, Button, cx, gradientOf, Popover, useDarkTheme } from "@dougbot/ui";
+import type { LiveRoom } from "@contobot/client/live";
+import { colIds, formatA1Range, peerColor, readableOn, rowIds, sheetIds, slideIdsOf } from "@contobot/live";
+import type { Peer, PeerState, PeerUser } from "@contobot/live/awareness";
+import { sheetName } from "@contobot/live/spreadsheet";
+import { AvatarStack, Button, cx, gradientOf, Popover, useDarkTheme } from "@contobot/ui";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";

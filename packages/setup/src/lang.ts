@@ -28,7 +28,7 @@ export function localeLang(env: Env): Lang {
   return /^$|^(C|POSIX)(\..*)?$/.test(locale) || /^pt/i.test(locale) ? "pt" : "en";
 }
 
-/** The language asked for by name: `--lang` (the last one given), else DOUGBOT_SETUP_LANG, else DOUGBOT_LANG. */
+/** The language asked for by name: `--lang` (the last one given), else CONTOBOT_SETUP_LANG / DOUGBOT_SETUP_LANG, else CONTOBOT_LANG / DOUGBOT_LANG. */
 export function askedLang(argv: string[], env: Env): string | undefined {
   let flag: string | undefined;
   argv.forEach((arg, i) => {
@@ -37,8 +37,10 @@ export function askedLang(argv: string[], env: Env): string | undefined {
   });
   return (
     flag?.trim() ||
+    env.CONTOBOT_SETUP_LANG?.trim() ||
     env.DOUGBOT_SETUP_LANG?.trim() ||
     env.AGENTES_SETUP_LANG?.trim() ||
+    env.CONTOBOT_LANG?.trim() ||
     env.DOUGBOT_LANG?.trim() ||
     undefined
   );

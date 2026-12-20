@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { VideoReviewNote } from "@dougbot/client";
+import type { VideoReviewNote } from "@contobot/client";
 import {
   clampStep,
   DESIGN_HERO_WIDTH,

@@ -6,8 +6,8 @@ import {
   MEDIA_REF_LIMITS,
   REVIEW_VOICE_BYTES,
   VOICE_MAX_BYTES,
-} from "@dougbot/engine";
-import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
+} from "@contobot/engine";
+import { SKILL_ZIP_BASE64_CHARS } from "@contobot/tokens/skills";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";

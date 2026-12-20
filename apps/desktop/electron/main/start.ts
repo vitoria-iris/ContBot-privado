@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 /**
  * The program's first lines. Before anything of the app loads: its name and where it keeps its data (the folder it has
  * always used, so a server list, a window's place and a setup in progress carry over); every page sandboxed

@@ -1,4 +1,4 @@
-import { useYouTubeVideo } from "@dougbot/client";
+import { useYouTubeVideo } from "@contobot/client";
 import {
   type YouTubeLink,
   youtubeEmbedUrl,
@@ -6,8 +6,8 @@ import {
   youtubePictureUrl,
   youtubeTime,
   youtubeWatchUrl,
-} from "@dougbot/client/lib/youtube";
-import { Icon } from "@dougbot/ui";
+} from "@contobot/client/lib/youtube";
+import { Icon } from "@contobot/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { besideClick } from "@/lib/extension";

@@ -14,16 +14,16 @@ import {
   useUpdateAgent,
   useUpdateSettings,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { agentsReach, audienceOf, audiencePatch } from "@dougbot/client/lib/audience";
-import { modelRows } from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { AUTO } from "@dougbot/client/lib/providers";
-import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer, rightHandOf } from "@dougbot/client/lib/right-hand";
-import { type LodiPrefsPatch, type LodiSwitch, teamWeekOn } from "@dougbot/client/lib/right-hand-prefs";
-import { dayText, hourText } from "@dougbot/client/lib/team-week";
+} from "@contobot/client";
+import { agentsReach, audienceOf, audiencePatch } from "@contobot/client/lib/audience";
+import { modelRows } from "@contobot/client/lib/brain-picker";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { brainPlan } from "@contobot/client/lib/plans";
+import { AUTO } from "@contobot/client/lib/providers";
+import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer, rightHandOf } from "@contobot/client/lib/right-hand";
+import { type LodiPrefsPatch, type LodiSwitch, teamWeekOn } from "@contobot/client/lib/right-hand-prefs";
+import { dayText, hourText } from "@contobot/client/lib/team-week";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";

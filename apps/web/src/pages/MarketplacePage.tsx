@@ -1,5 +1,5 @@
-import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@dougbot/client";
-import { useImportMarketplaceBot, useMarketplaceCatalog, useSyncMarketplaceOrg } from "@dougbot/client";
+import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@contobot/client";
+import { useImportMarketplaceBot, useMarketplaceCatalog, useSyncMarketplaceOrg } from "@contobot/client";
 import {
   Button,
   EmptyState,
@@ -9,7 +9,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingCards } from "@/components/Loading";

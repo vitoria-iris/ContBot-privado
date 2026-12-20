@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { type ModelRequest, textOf } from "@dougbot/providers";
+import { schema } from "@contobot/db";
+import { type ModelRequest, textOf } from "@contobot/providers";
 import { cancelRun, drainOutbox, postPersonMessage } from "../src";
 import { decideTurnEnd, UNBACKED_NUDGE } from "../src/continuation";
 import { type Fixture, setup } from "./fixtures";

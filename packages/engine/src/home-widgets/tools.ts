@@ -1,5 +1,5 @@
-import { and, eq, schema } from "@dougbot/db";
-import { homeWidgetByteLength as byteLength, HOME_WIDGET_LIMITS } from "@dougbot/ui/home-widgets";
+import { and, eq, schema } from "@contobot/db";
+import { homeWidgetByteLength as byteLength, HOME_WIDGET_LIMITS } from "@contobot/ui/home-widgets";
 import { runAuthorityById } from "../authority";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { publishUserEvent } from "../events";

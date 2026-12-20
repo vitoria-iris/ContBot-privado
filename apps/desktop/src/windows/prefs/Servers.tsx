@@ -1,4 +1,4 @@
-import { heldWhole } from "@dougbot/client/lib/format";
+import { heldWhole } from "@contobot/client/lib/format";
 import {
   Alert,
   Button,
@@ -11,7 +11,7 @@ import {
   MenuItem,
   Select,
   Switch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";

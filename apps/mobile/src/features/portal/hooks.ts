@@ -1,8 +1,8 @@
-import type { PlanCard, PortalJob } from "@dougbot/client";
-import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName, portalErrorText } from "@dougbot/client/lib/portal";
-import { portalHere } from "@dougbot/client/lib/sidebar-items";
+import type { PlanCard, PortalJob } from "@contobot/client";
+import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { portalClientName, portalErrorText } from "@contobot/client/lib/portal";
+import { portalHere } from "@contobot/client/lib/sidebar-items";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";

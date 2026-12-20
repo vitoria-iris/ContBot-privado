@@ -1,4 +1,4 @@
-import { serverText } from "@dougbot/i18n";
+import { serverText } from "@contobot/i18n";
 import {
   canvasBackground,
   type DeckData,
@@ -14,7 +14,7 @@ import {
   spreadsheetToData,
   type WorkbookData,
   writeDocument,
-} from "@dougbot/live";
+} from "@contobot/live";
 import * as Y from "yjs";
 import {
   type ArtifactActor,

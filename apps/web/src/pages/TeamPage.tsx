@@ -1,11 +1,18 @@
-import type { FormerAgent } from "@dougbot/client";
-import { useAgentGroups, useAiStatus, useChannels, useFormerAgents, useTeam, useUnarchiveAgent } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Card, EmptyState, Icon, PageHeader, Segmented } from "@dougbot/ui";
+import type { FormerAgent } from "@contobot/client";
+import {
+  useAgentGroups,
+  useAiStatus,
+  useChannels,
+  useFormerAgents,
+  useTeam,
+  useUnarchiveAgent,
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Button, Card, EmptyState, Icon, PageHeader, Segmented } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

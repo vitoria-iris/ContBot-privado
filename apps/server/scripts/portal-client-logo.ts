@@ -7,9 +7,9 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase } from "@dougbot/db";
-import { portalClientNaming, portalWorkspaceOf, setPortalClientLogo } from "@dougbot/engine";
+import { loadConfig } from "@contobot/config";
+import { createDatabase } from "@contobot/db";
+import { portalClientNaming, portalWorkspaceOf, setPortalClientLogo } from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import { approvalPortalAdapters, platformBlobStore } from "../src/start";
 import { matchPortalClient } from "./portal-client-match";

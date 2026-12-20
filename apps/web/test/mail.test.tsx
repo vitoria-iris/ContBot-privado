@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type MailAccount, type RoutineInput } from "@dougbot/client";
-import { defaultPolicy } from "@dougbot/client/lib/mail";
+import { ApiError, type MailAccount, type RoutineInput } from "@contobot/client";
+import { defaultPolicy } from "@contobot/client/lib/mail";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
 import { openConnected, pick, service } from "./catalog";

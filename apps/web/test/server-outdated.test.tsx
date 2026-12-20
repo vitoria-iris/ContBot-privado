@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { keys, type ServerUpdate, type ServerUpdateNotice } from "@dougbot/client";
-import { COMPOSE_HOW_TO } from "@dougbot/client/lib/server-outdated";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { keys, type ServerUpdate, type ServerUpdateNotice } from "@contobot/client";
+import { COMPOSE_HOW_TO } from "@contobot/client/lib/server-outdated";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

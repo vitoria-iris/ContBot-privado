@@ -1,5 +1,5 @@
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { siteOf } from "@dougbot/ui/answer/cards";
+import type { AnswerCard } from "@contobot/ui/answer/cards";
+import { siteOf } from "@contobot/ui/answer/cards";
 import { nextAnswerIds } from "./answer-cards";
 import { cutText } from "./format";
 import type { ToolContext, ToolDefinition, ToolSource } from "./tools/types";
@@ -41,7 +41,7 @@ export interface PlaceToolDeps {
 export type FoundPlace = Omit<AnswerCard, "id" | "kind">;
 
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = "DougBot/1.0 (+https://dougbot.app)";
+const USER_AGENT = "ContoBot/1.0 (+https://contobot.com.br)";
 /** Google's Text Search (Pro fields) per call, in billionths of a dollar: what the usage row says it cost. */
 export const GOOGLE_TEXT_SEARCH_NANO_USD = 35_000_000;
 

@@ -8,11 +8,11 @@ import {
   useDecideAccessReviewItem,
   useOpenAccessReview,
   useSetAccessReviewCadence,
-} from "@dougbot/client/lib/ai-governance";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Card, CardHeader, Chip, EmptyState, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/ai-governance";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, Card, CardHeader, Chip, EmptyState, Select } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

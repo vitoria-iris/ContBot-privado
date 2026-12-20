@@ -4,7 +4,7 @@
  * Investimentos), so a screenshot of a real screen compares with its mockup on the same content. Times are relative to
  * now. Each answer names only what matters: the server completes the rest from the client's own types.
  */
-import type { Me } from "@dougbot/client";
+import type { Me } from "@contobot/client";
 import { ago, ahead, at, type Fixture, fixed, get, ID, id, ME_ID, ORG } from "./kit";
 
 export { ME_ID, ORG };

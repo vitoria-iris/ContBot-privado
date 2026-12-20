@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { laidOut, type ModelRequest, stableToolsFirst } from "@dougbot/providers";
+import { laidOut, type ModelRequest, stableToolsFirst } from "@contobot/providers";
 
 /**
  * Where an API brain's prompt-cache prefix broke (docs/adr/0050-stable-prompt-prefix.md, "Measure"): every model call

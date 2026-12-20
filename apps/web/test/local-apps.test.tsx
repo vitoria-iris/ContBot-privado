@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -18,7 +18,7 @@ afterEach(() => {
   URL.createObjectURL = originalCreateObjectUrl;
   const win = domWindow();
   if (originalWindowOpen) win.open = originalWindowOpen;
-  delete (win as unknown as { __dougbotLocalApp?: unknown }).__dougbotLocalApp;
+  delete (win as unknown as { __contobotLocalApp?: unknown }).__contobotLocalApp;
   delete (win as unknown as { __agentesDesktop?: unknown }).__agentesDesktop;
 });
 
@@ -270,7 +270,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
 
     const installed = new Map<string, { desktopPath: string | null }>();
     const desktopCalls: string[] = [];
-    (window as { __dougbotLocalApp?: unknown }).__dougbotLocalApp = {
+    (window as { __contobotLocalApp?: unknown }).__contobotLocalApp = {
       openChat: async (p: { orgId: string; channelId: string }) => {
         desktopCalls.push(`openChat:${p.orgId}:${p.channelId}`);
       },
@@ -372,18 +372,18 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: mockFrameWin as unknown as Window,
-          data: { dougbotApp: 1, token, type: "ready" },
+          data: { contobotApp: 1, token, type: "ready" },
         }),
       );
       window.dispatchEvent(
         new MessageEvent("message", {
           source: mockFrameWin as unknown as Window,
           data: {
-            dougbotApp: 1,
+            contobotApp: 1,
             token,
             type: "rpc",
             id: "rpc_1",
-            method: "dougbot/state/set",
+            method: "contobot/state/set",
             params: { key: "filter", value: "active" },
             engaged: true,
           },
@@ -393,7 +393,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
     await settle(6);
 
     expect(postedToFrame).toContainEqual({
-      dougbotAppHost: 1,
+      contobotAppHost: 1,
       token,
       type: "rpc:res",
       id: "rpc_1",

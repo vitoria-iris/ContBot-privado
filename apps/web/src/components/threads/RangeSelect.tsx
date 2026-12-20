@@ -1,7 +1,7 @@
-import type { Message, ThreadInfo } from "@dougbot/client";
-import { useThreadMutation } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatTime, joinNames } from "@dougbot/client/lib/format";
+import type { Message, ThreadInfo } from "@contobot/client";
+import { useThreadMutation } from "@contobot/client";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatTime, joinNames } from "@contobot/client/lib/format";
 import {
   excludedRuns,
   moveEdge,
@@ -12,8 +12,8 @@ import {
   stepEdge,
   threadTitle,
   timeSpan,
-} from "@dougbot/client/lib/threads";
-import { Button, Checkbox, Chip, cx, Icon, Locked } from "@dougbot/ui";
+} from "@contobot/client/lib/threads";
+import { Button, Checkbox, Chip, cx, Icon, Locked } from "@contobot/ui";
 import {
   type KeyboardEvent,
   type PointerEvent,

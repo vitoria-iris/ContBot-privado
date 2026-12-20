@@ -9,9 +9,9 @@ import type {
   DatabaseConnectError,
   DatabaseConnection,
   DatabaseTable,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { defaultDatabasePolicy } from "@dougbot/client/lib/databases";
+} from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { defaultDatabasePolicy } from "@contobot/client/lib/databases";
 import { clone, MockNotFoundError } from "./context";
 
 export interface FakeDatabases {

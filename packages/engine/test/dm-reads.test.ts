@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, countQueries, eq, ne, schema } from "@dougbot/db";
+import { and, countQueries, eq, ne, schema } from "@contobot/db";
 import {
   dmReads,
   listDms,

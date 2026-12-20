@@ -1,11 +1,11 @@
-import type { BundleTodo, ImportItemKind, ImportItemResult, ImportSkipReason, MigrationBundle } from "@dougbot/client";
-import { keys, useAgents, useApps, useMe } from "@dougbot/client";
-import { aiAppImport } from "@dougbot/client/lib/apps";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes, MAX_IMPORT_FILE_MB } from "@dougbot/client/lib/files";
-import { joinNames } from "@dougbot/client/lib/format";
-import { frontmatter, PASTED } from "@dougbot/client/lib/import/shared";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
+import type { BundleTodo, ImportItemKind, ImportItemResult, ImportSkipReason, MigrationBundle } from "@contobot/client";
+import { keys, useAgents, useApps, useMe } from "@contobot/client";
+import { aiAppImport } from "@contobot/client/lib/apps";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatBytes, MAX_IMPORT_FILE_MB } from "@contobot/client/lib/files";
+import { joinNames } from "@contobot/client/lib/format";
+import { frontmatter, PASTED } from "@contobot/client/lib/import/shared";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
 import {
   AffixInput,
   Alert,
@@ -30,7 +30,7 @@ import {
   SwapLabel,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

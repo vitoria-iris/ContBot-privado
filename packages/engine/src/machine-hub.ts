@@ -37,9 +37,9 @@ import {
   type ServerFrame,
   TASKS_PROTOCOL,
   type Unsubscribe,
-} from "@dougbot/adapters";
-import { and, type Database, eq, inArray, lt, schema, sql } from "@dougbot/db";
-import type { ToolImage } from "@dougbot/providers";
+} from "@contobot/adapters";
+import { and, type Database, eq, inArray, lt, schema, sql } from "@contobot/db";
+import type { ToolImage } from "@contobot/providers";
 import { getAgentCached } from "./agents";
 import { UUID } from "./authority";
 import { isCoderRole } from "./coder-role";

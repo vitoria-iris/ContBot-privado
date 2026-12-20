@@ -1,5 +1,5 @@
-import type { WikiPageSummary } from "@dougbot/client";
-import { Button, Icon, type IconName, Kbd, Menu, MenuItem, modKey, placeList, useLocked } from "@dougbot/ui";
+import type { WikiPageSummary } from "@contobot/client";
+import { Button, Icon, type IconName, Kbd, Menu, MenuItem, modKey, placeList, useLocked } from "@contobot/ui";
 import {
   type ClipboardEvent,
   forwardRef,

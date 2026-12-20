@@ -1,8 +1,8 @@
-import type { PlanCard, PortalCardFile, PortalCardInput } from "@dougbot/client";
-import { useAllAgents, useApi, useMembers, usePortalPlan, useSavePortalCard } from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { portalWithResponsible } from "@dougbot/client/lib/portal";
+import type { PlanCard, PortalCardFile, PortalCardInput } from "@contobot/client";
+import { useAllAgents, useApi, useMembers, usePortalPlan, useSavePortalCard } from "@contobot/client";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { portalWithResponsible } from "@contobot/client/lib/portal";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { useRef, useState } from "react";

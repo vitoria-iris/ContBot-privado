@@ -1,5 +1,5 @@
-import { buildBoardFromTemplate, KANBAN_TEMPLATES, type KanbanTemplate, useCreateKanbanBoard } from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@dougbot/ui";
+import { buildBoardFromTemplate, KANBAN_TEMPLATES, type KanbanTemplate, useCreateKanbanBoard } from "@contobot/client";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

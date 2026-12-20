@@ -1,9 +1,9 @@
-import { type ConnectorCategory, type ConnectorDef, instanceQuery } from "@dougbot/client";
-import { composioOffText, hiddenWithoutComposio } from "@dougbot/client/lib/composio";
-import type { MailChoice } from "@dougbot/client/lib/mail";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorDescription, connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { type ConnectorCategory, type ConnectorDef, instanceQuery } from "@contobot/client";
+import { composioOffText, hiddenWithoutComposio } from "@contobot/client/lib/composio";
+import type { MailChoice } from "@contobot/client/lib/mail";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorDescription, connectorName, scopeText } from "@contobot/client/lib/scopes";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   AgentSearching,
   Button,
@@ -16,7 +16,7 @@ import {
   type IconName,
   SearchField,
   Segmented,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";

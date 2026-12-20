@@ -1,6 +1,6 @@
-import { type AdminAsk, type AppNotification, useAddChannelMember, useAskAdmins } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, type ButtonProps } from "@dougbot/ui";
+import { type AdminAsk, type AppNotification, useAddChannelMember, useAskAdmins } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, type ButtonProps } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

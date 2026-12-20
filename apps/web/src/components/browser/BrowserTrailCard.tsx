@@ -8,12 +8,12 @@ import {
   browserTrailSpanMs,
   type ScreenKind,
   trailProfile,
-} from "@dougbot/client";
-import { formatTime, lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { stopperName, stopperOf } from "@dougbot/client/lib/notices";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { agentGradient, BrowserMark, BrowserStrip, Chip, Icon } from "@dougbot/ui";
+} from "@contobot/client";
+import { formatTime, lowerFirst } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { stopperName, stopperOf } from "@contobot/client/lib/notices";
+import { formatDuration } from "@contobot/client/lib/work";
+import { agentGradient, BrowserMark, BrowserStrip, Chip, Icon } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";

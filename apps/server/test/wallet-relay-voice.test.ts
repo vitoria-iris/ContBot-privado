@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { testConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
+import { testConfig } from "@contobot/config";
+import { eq, schema } from "@contobot/db";
 import {
   bunDialSocket,
   createDougWallet,
@@ -13,13 +13,13 @@ import {
   type RelayVoiceDeps,
   relayWalletKey,
   startLiveSession,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   HOUSE_VOICE_MODEL,
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@contobot/providers/live-voice";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import type { WalletRelayServiceDeps } from "../src/routes/wallet-relay/kit";
 import {

@@ -1,5 +1,5 @@
-import { createMemoryRateLimiter, type KeyWrapper, type RateLimiter, redactCommon } from "@dougbot/adapters";
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter, type KeyWrapper, type RateLimiter, redactCommon } from "@contobot/adapters";
+import { and, type Database, eq, schema } from "@contobot/db";
 import { type ArtifactDeps, fileBytesOf } from "../artifacts";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -294,6 +294,7 @@ export async function runLocalAppRpc(
   }
 
   switch (req.method) {
+    case "contobot/state/get":
     case "dougbot/state/get": {
       const key = typeof params.key === "string" ? params.key : "";
       if (!STATE_KEY.test(key)) return err("invalid_request", "Invalid state key");
@@ -311,6 +312,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { value: row?.value ?? null } };
     }
 
+    case "contobot/state/keys":
     case "dougbot/state/keys": {
       const rows = await deps.db
         .select({ key: localAppStates.key })
@@ -321,6 +323,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { keys: rows.map((r) => r.key).sort() } };
     }
 
+    case "contobot/state/set":
     case "dougbot/state/set": {
       const key = typeof params.key === "string" ? params.key : "";
       if (!STATE_KEY.test(key)) return err("invalid_request", "Invalid state key");
@@ -365,6 +368,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { key, saved: true } };
     }
 
+    case "contobot/connectors/list":
     case "dougbot/connectors/list": {
       const declared = parseDeclaredConnectorUses(app.uses);
       const byRef = new Map<string, string[]>();
@@ -390,6 +394,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { connectors } };
     }
 
+    case "contobot/connectors/call":
     case "dougbot/connectors/call": {
       const connectorRef = typeof params.connector === "string" ? params.connector.trim().toLowerCase() : "";
       const toolName = typeof params.tool === "string" ? params.tool.trim() : "";

@@ -9,7 +9,7 @@ import type {
   MissionReportMeta,
   MissionSetupMeta,
   MissionSuggestionMeta,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   keys,
   useAgentRepos,
@@ -26,11 +26,11 @@ import {
   useSetMissionExecutor,
   useThreadMission,
   useThreadTasks,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { folderName } from "@dougbot/client/lib/machines";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { folderName } from "@contobot/client/lib/machines";
 import {
   executorName,
   findingRefUrl,
@@ -47,7 +47,7 @@ import {
   summaryParts,
   taskNoticeOf,
   viaText,
-} from "@dougbot/client/lib/missions";
+} from "@contobot/client/lib/missions";
 
 export { groupAutoApproved };
 
@@ -67,7 +67,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

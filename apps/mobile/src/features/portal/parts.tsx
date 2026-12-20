@@ -5,9 +5,9 @@ import type {
   PortalColumn,
   PortalState,
   PortalStatus,
-} from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { portalClientInitials } from "@dougbot/client/lib/portal";
+} from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { portalClientInitials } from "@contobot/client/lib/portal";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";

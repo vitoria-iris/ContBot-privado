@@ -1,5 +1,5 @@
-import { fileIcon } from "@dougbot/client/lib/files";
-import { Button, DougPeek, Icon, Spinner } from "@dougbot/ui";
+import { fileIcon } from "@contobot/client/lib/files";
+import { Button, DougPeek, Icon, Spinner } from "@contobot/ui";
 import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UploadItem } from "@/components/artifacts/Upload";

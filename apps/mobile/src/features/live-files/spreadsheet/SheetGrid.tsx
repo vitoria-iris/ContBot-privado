@@ -1,4 +1,4 @@
-import { colName } from "@dougbot/live/spreadsheet";
+import { colName } from "@contobot/live/spreadsheet";
 import { Canvas, Path, Skia } from "@shopify/react-native-skia";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

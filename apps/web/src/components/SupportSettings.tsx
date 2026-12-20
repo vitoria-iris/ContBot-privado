@@ -1,16 +1,16 @@
-import { instanceQuery, useAuthConfig, useMe } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { instanceQuery, useAuthConfig, useMe } from "@contobot/client";
+import { mayAsk } from "@contobot/client/lib/audience";
+import { setDraftFor } from "@contobot/client/lib/drafts";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
 import {
   type SupportDraftWords,
   supportCameFrom,
   supportContactOf,
   supportDraft,
   whatsAppHref,
-} from "@dougbot/client/lib/support";
-import { Button, Card, CardHeader, Icon } from "@dougbot/ui";
+} from "@contobot/client/lib/support";
+import { Button, Card, CardHeader, Icon } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";

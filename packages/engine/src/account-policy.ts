@@ -1,14 +1,14 @@
-import { type BrainEffort, isBrainEffort, type PlanUsage } from "@dougbot/adapters";
+import { type BrainEffort, isBrainEffort, type PlanUsage } from "@contobot/adapters";
 import type {
   AccountRunOrigin,
   AgentBrainChain,
   AgentBrainChainStep,
   MachineAccountPolicy,
   MachineAccountRole,
-} from "@dougbot/db";
-import { ACCOUNT_RUN_ORIGINS, MACHINE_ACCOUNT_ROLES } from "@dougbot/db";
-import { AUTO_MODEL, isAutoModel } from "@dougbot/providers";
-import { ownPoolModel, planState, usageForModel } from "@dougbot/ui/plan-state";
+} from "@contobot/db";
+import { ACCOUNT_RUN_ORIGINS, MACHINE_ACCOUNT_ROLES } from "@contobot/db";
+import { AUTO_MODEL, isAutoModel } from "@contobot/providers";
+import { ownPoolModel, planState, usageForModel } from "@contobot/ui/plan-state";
 import { BRAIN_KINDS, type BrainKind } from "./brains/types";
 import { ValidationError } from "./errors";
 
