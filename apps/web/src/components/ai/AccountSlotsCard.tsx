@@ -1,5 +1,6 @@
 import type { AiCockpit } from "@contobot/client";
-import { breakableEmail } from "@contobot/client/lib/ai-accounts";
+import { useApi } from "@contobot/client";
+import { accountTitle, breakableEmail } from "@contobot/client/lib/ai-accounts";
 import {
   canAssignAccount,
   escalationLadderSteps,
@@ -9,7 +10,8 @@ import {
 import { namesText } from "@contobot/client/lib/format";
 import { planName } from "@contobot/client/lib/plans";
 import { Button, Card, CardHeader, PlanMeter, ProviderLogo, Select } from "@contobot/ui";
-import { Fragment, useId } from "react";
+import { blockingWindow, usageForModel } from "@contobot/ui/plan-state";
+import { Fragment, useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type BrainModelChoiceList,
@@ -21,6 +23,7 @@ import {
   useAccountSlots,
 } from "@/components/ai/AccountSlots";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
+import { useOrg } from "@/components/org-context";
 import { accountOwner, brandOf, planMeterText } from "@/lib/plan-usage";
 import { usePlanHold } from "./plan-hold";
 import "./account-slots.css";
@@ -47,22 +50,35 @@ export function AccountSlotsCard({
   const connectAi = useConnectAi();
   const mayConnect = useMayConnectAi();
   const { accounts, computers } = data;
-  const slots = useAccountSlots(accounts);
+  const api = useApi();
+  const { org } = useOrg();
+  const visible = computerId === "all" ? accounts : accounts.filter((a) => a.machineId === computerId);
+  const slots = useAccountSlots(accounts, visible);
   const hold = usePlanHold();
+  useEffect(() => {
+    // The cockpit GET only reads stored numbers. The runner throttles probes and sends machine.updated.
+    void api.machines.refreshAccountUsage(org.id).catch(() => undefined);
+  }, [api, org.id]);
 
   const computer = computers.find((item) => item.machineId === computerId);
   // The computer filtered on was disconnected: never another one in its place.
   const missing = computerId !== "all" && !computer;
-  const visible = computerId === "all" ? accounts : accounts.filter((a) => a.machineId === computerId);
   const partition = partitionAccountSlots(visible);
   const ladder = escalationLadderSteps(partition.queue);
   const firstActiveIdx = ladder.findIndex((s) => s.state === "active");
 
+  const meterText = planMeterText(t, i18n.language);
   const renderSlotRow = (slot: SlottedAccount<SlottedMachineAccount>) => {
     const account = slot.account;
     const label = slotAccountName(t, account);
     const owner = accountOwner(t, account);
     const emailOrOwner = account.email ? breakableEmail(account.email) : owner;
+    const unplaced = account.mine && slot.role === "queue" && slot.queueSlot === null;
+    const currentCeiling = account.policy?.maxWindowPercent ?? null;
+    const blocker =
+      account.usage && currentCeiling !== null
+        ? blockingWindow(usageForModel(account.usage, account.kind, account.standInModel), currentCeiling)
+        : undefined;
     const subParts = [
       brandOf(account),
       emailOrOwner,
@@ -82,12 +98,29 @@ export function AccountSlotsCard({
         </div>
 
         {subParts.length > 0 && <div className="slots-sub">{subParts.join(" · ")}</div>}
+        {account.kind === "antigravity" && <div className="slots-sub">{t("aiCockpit.antigravityQuota")}</div>}
+        {account.status !== "active" ? (
+          <div className="slots-sub">{t("aiCockpit.signInNeeded")}</div>
+        ) : unplaced && slots.full ? (
+          <div className="slots-sub">{t("aiCockpit.queueFull")}</div>
+        ) : null}
 
         <SlotTags account={account} />
 
         {account.usage && (account.usage.windows.length > 0 || account.usage.limited) && (
           <div className="slots-meter">
-            <PlanMeter usage={account.usage} text={planMeterText(t, i18n.language)} compact />
+            <PlanMeter usage={account.usage} text={meterText} compact={account.kind !== "antigravity"} />
+            {blocker && (
+              <div className="slots-sub">
+                {[
+                  t("aiCockpit.queueState.ceiling"),
+                  meterText.window(blocker),
+                  blocker.resetsAt && meterText.resets(blocker.resetsAt),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            )}
           </div>
         )}
 
@@ -163,9 +196,9 @@ export function AccountSlotsCard({
             {ladder.map((step, i) => {
               const slotLabel =
                 step.queueSlot === 1
-                  ? t("aiCockpit.primaryBadge")
+                  ? t("aiCockpit.primaryShort")
                   : t("aiCockpit.reserveBadge", { n: step.reserveIndex ?? i });
-              const accountLabel = slotAccountName(t, step.account);
+              const accountLabel = accountTitle({ ...step.account, label: slotAccountName(t, step.account) });
               const isNextActive = i === firstActiveIdx;
               const isBlocked = step.state !== "active";
               return (
@@ -184,7 +217,10 @@ export function AccountSlotsCard({
                       slot: slotLabel,
                       label: accountLabel,
                     })}
-                    {step.ceilingPercent !== null ? ` · ${step.ceilingPercent}%` : ""}
+                    {step.ceilingPercent !== null
+                      ? ` · ${t("aiCockpit.ceilingMarker", { pct: step.ceilingPercent })}`
+                      : ""}
+                    {(isNextActive || isBlocked) && ` · ${t(`aiCockpit.queueState.${step.state}`)}`}
                   </span>
                 </Fragment>
               );

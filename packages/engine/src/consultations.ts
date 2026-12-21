@@ -25,6 +25,7 @@ import { runAuthorityById, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { type BrakeOutcome, brakeWakes, callableAgents, LATER_JOB, notCallableText } from "./brakes";
 import { canceledBy, stopRun } from "./cancel";
+import { getChannelCached } from "./context";
 import { publishDelivery } from "./delivery";
 import { INBOX_JOB, startOrJoinRun } from "./dispatch";
 import { isAgentOnlyDm, openAgentDm } from "./dms";
@@ -2693,10 +2694,15 @@ async function stopUnwantedRun(
 /**
  * Whether `runId` answers another agent's `ask_agent` consultation (`kind = 'question'`, ADR 0034).
  * Notes handed off with `tell_agent` (`kind = 'note'`) and all normal runs return false.
+ * Such a run is always in the two agents' DM, so when `channelId` is known no other run reads the table.
  */
-export function isAskConsultationRun(db: Executor, orgId: string, runId: string): Promise<boolean> {
+export function isAskConsultationRun(db: Executor, orgId: string, runId: string, channelId?: string): Promise<boolean> {
   if (!UUID.test(runId)) return Promise.resolve(false);
   return onceInListing(`askConsultation:${orgId}:${runId}`, async () => {
+    if (channelId) {
+      const channel = await getChannelCached(db as Database, orgId, channelId);
+      if (!channel || !isAgentOnlyDm(channel)) return false;
+    }
     const [row] = await db
       .select({ id: agentConsultations.id })
       .from(agentConsultations)

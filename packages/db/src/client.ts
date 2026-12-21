@@ -3058,6 +3058,8 @@ export const EXTRA_COLUMNS = [
     CONSTRAINT "prompt_snapshots_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE,
     CONSTRAINT "prompt_snapshots_channel_fk" FOREIGN KEY ("org_id", "channel_id") REFERENCES "channels"("org_id", "id") ON DELETE CASCADE
   )`,
+  // Open outbox jobs ordered by (created_at, id) for the operator's stuck-jobs query (`operator-jobs.ts`).
+  `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

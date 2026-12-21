@@ -5,6 +5,7 @@ import path from "node:path";
 import { type MachineRequest, parseBrainEvent } from "@contobot/adapters";
 import {
   CODEX_CHAT_CONFIG,
+  CODEX_CHAT_NOTE,
   CODEX_CHAT_OFF,
   type CodexBrainEvent,
   CodexEventMapper,
@@ -15,6 +16,7 @@ import {
   codexChatBreach,
   codexContextOverride,
   codexEffort,
+  codexInstructions,
   codexMcpDisabledOf,
   codexProfileOf,
   codexRefusal,
@@ -215,6 +217,7 @@ test("Windows: a plan or work turn runs only where MXC holds Codex's commands; a
       },
       {
         threads: new CodexThreads(path.join(dir, "threads.json")),
+        usage: new CodexThreads(path.join(dir, "usage.json")),
         workDir: path.join(dir, "turn"),
         emit: (e) => events.push(e),
         signal: new AbortController().signal,
@@ -533,6 +536,7 @@ test.skipIf(!posix)(
     const events: CodexBrainEvent[] = [];
     const opts = {
       threads: new CodexThreads(path.join(root, "threads.json")),
+      usage: new CodexThreads(path.join(root, "usage.json")),
       workDir: path.join(root, "turn"),
       emit: (e: CodexBrainEvent) => events.push(e),
       signal: new AbortController().signal,
@@ -662,6 +666,7 @@ async function fastTurn(
     },
     {
       threads: new CodexThreads(path.join(root, "threads.json")),
+      usage: new CodexThreads(path.join(root, "usage.json")),
       workDir: path.join(root, "turn"),
       emit: (e) => events.push(e),
       signal: new AbortController().signal,
@@ -946,6 +951,17 @@ test("a chat turn has no sub-agents: the catalog's collaboration tools are off",
   expect(overrides(work)).not.toContain("agents.enabled=false");
 });
 
+test("a chat turn with run_code is told Codex's read-only sandbox is no limit of the agent's; one without isn't", () => {
+  const tools = "read_file run_code web_search";
+  expect(codexInstructions("You are Ada.", true, tools)).toBe(`You are Ada.\n\n${CODEX_CHAT_NOTE}`);
+  expect(codexInstructions("", true, tools)).toBe(CODEX_CHAT_NOTE);
+  expect(CODEX_CHAT_NOTE).toContain("run_code");
+  // Run code or the computer's Commands off: the turn really runs no commands. A work turn never carries the note.
+  expect(codexInstructions("You are Ada.", true, "read_file web_search")).toBe("You are Ada.");
+  expect(codexInstructions("You are Ada.", true)).toBe("You are Ada.");
+  expect(codexInstructions("You are Ada.", false, tools)).toBe("You are Ada.");
+});
+
 test("a chat turn's kill: anything but the model's words or our bridge's calls", () => {
   const item = (type: string, more: Record<string, unknown> = {}) => ({
     type: "item.started",
@@ -1179,3 +1195,71 @@ test("docs/adr/doug-0152-cli-mcps.md: a work turn turns the computer's own serve
   ).toEqual({ mcpDisabled: ["web"] });
   expect(codexMcpDisabledOf({ cliMcp: { enabled: true, disabled: ["gone"] } }, false, () => new Set())).toEqual({});
 });
+
+/** A `codex exec` whose `turn.completed` usage is the thread's total, as on a resumed thread: one total per start. */
+function cumulativeCodex(dir: string, totals: [number, number, number][]) {
+  const bin = path.join(dir, "codex");
+  const usage = (t: [number, number, number]) =>
+    JSON.stringify({
+      type: "turn.completed",
+      usage: { input_tokens: t[0], cached_input_tokens: t[1], output_tokens: t[2], reasoning_output_tokens: 0 },
+    });
+  writeFileSync(
+    bin,
+    [
+      "#!/bin/sh",
+      `n=$(ls "${dir}" | grep -c "^start-")`,
+      `touch "${dir}/start-$n"`,
+      "cat > /dev/null",
+      `echo '${JSON.stringify({ type: "thread.started", thread_id: THREAD })}'`,
+      `echo '${JSON.stringify({ type: "item.completed", item: { id: "m", type: "agent_message", text: "pong" } })}'`,
+      'case "$n" in',
+      ...totals.map((t, i) => `  ${i}) echo '${usage(t)}';;`),
+      "esac",
+    ].join("\n"),
+  );
+  chmodSync(bin, 0o755);
+  return bin;
+}
+
+test.skipIf(!posix)(
+  "exec on a resumed thread records each turn's own usage, across a runner restart; lower totals start over",
+  async () => {
+    const root = tempDir("brain-codex-usage-");
+    dirs.push(root);
+    const bin = cumulativeCodex(root, [
+      [1000, 800, 50],
+      [2500, 2000, 120],
+      [4200, 3500, 200],
+      [6000, 5100, 260],
+      [300, 0, 10],
+    ]);
+    const store = () => ({
+      threads: new CodexThreads(path.join(root, "threads.json")),
+      usage: new CodexThreads(path.join(root, "usage.json")),
+    });
+    let stores = store();
+    const turn = async () => {
+      const events: CodexBrainEvent[] = [];
+      await runCodexTurn(
+        { runId: RUN, sessionId: SESSION, cwd: root, system: "", prompt: "hi", mcp: { token: "t" }, chat: true },
+        {
+          ...stores,
+          workDir: path.join(root, "turn"),
+          emit: (e) => events.push(e),
+          signal: new AbortController().signal,
+          bin,
+          codexVersion: () => "codex-cli 0.170.0",
+        },
+      );
+      expect(events.at(-1)).toMatchObject({ type: "done", text: "pong" });
+      return events.find((e) => e.type === "usage");
+    };
+    expect(await turn()).toEqual({ type: "usage", input: 1000, output: 50, source: "plan", cacheRead: 800 });
+    expect(await turn()).toEqual({ type: "usage", input: 1500, output: 70, source: "plan", cacheRead: 1200 });
+    expect(await turn()).toEqual({ type: "usage", input: 1700, output: 80, source: "plan", cacheRead: 1500 });
+    stores = store();
+    expect(await turn()).toEqual({ type: "usage", input: 1800, output: 60, source: "plan", cacheRead: 1600 });
+    expect(await turn()).toEqual({ type: "usage", input: 300, output: 10, source: "plan" });
+  },
+);

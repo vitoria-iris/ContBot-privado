@@ -428,20 +428,39 @@ describe("a routine's own files", () => {
     );
   });
 
-  test("but not the creator's other files in that DM", async () => {
+  test("and the creator's other files in the DM it reports to: nobody new reads them", async () => {
     await world();
     const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
     const theirs = await createArtifact(f.artifactDeps, { type: "person", userId: f.owner.id }, f.org.id, {
-      title: "Meu",
-      content: { kind: "document", markdown: "meu" },
+      title: "Fornecedores",
+      content: { kind: "document", markdown: "lista de fornecedores" },
       channelId: dm.id,
     });
     const run = ctxOf(await routineRun({ target: { type: "dm" } }));
-    expect((await call(run, "list_artifacts", {})).content).not.toContain(theirs.id);
-    expect((await call(run, "read_artifact", { artifact_id: theirs.id })).isError).toBe(true);
-    // Nor by search, which reads that DM's messages.
+    expect((await call(run, "list_artifacts", {})).content).toContain(theirs.id);
+    expect((await call(run, "read_artifact", { artifact_id: theirs.id })).content).toContain("lista de fornecedores");
     await drainOutbox(f.db, f.handlers);
-    expect((await call(run, "search_context", { query: "meu", kinds: ["file"] })).content).not.toContain(theirs.id);
+    expect((await call(run, "search_context", { query: "fornecedores", kinds: ["file"] })).content).toContain(
+      theirs.id,
+    );
+  });
+
+  test("never another person's DM, nor that DM's files from a routine reporting where others read", async () => {
+    const { bob } = await world();
+    const bobsDm = await openDm(f.db, bob.id, f.org.id, { agentId: f.agent.id });
+    const bobs = await createArtifact(f.artifactDeps, { type: "person", userId: bob.id }, f.org.id, {
+      title: "Fornecedores",
+      content: { kind: "document", markdown: "lista de fornecedores" },
+      channelId: bobsDm.id,
+    });
+    const mine = ctxOf(await routineRun({ target: { type: "dm" } }));
+    const read = await call(mine, "read_artifact", { artifact_id: bobs.id });
+    expect(read.isError).toBe(true);
+    expect(read.content).not.toContain("lista de fornecedores");
+    const inGeneral = ctxOf(await routineRun());
+    expect((await call(inGeneral, "read_artifact", { artifact_id: bobs.id })).content).not.toContain(
+      "lista de fornecedores",
+    );
   });
 
   test("hand_off's message carries the card of what the run saved", async () => {

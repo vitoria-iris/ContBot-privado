@@ -9,6 +9,7 @@ import {
   GROK_BUILD_MODELS,
   planModelValue,
   planOf,
+  STAND_IN_ORDER_MAX,
   type StandInEffort,
   standInEfforts,
 } from "@contobot/client/lib/plans";
@@ -89,7 +90,7 @@ export function slotBadgeText(t: TFunction, slot: SlottedAccount<SlottedMachineA
   }
   if (slot.role === "isolated") return t("aiCockpit.isolatedBadge");
   if (slot.role === "paused") return t("aiCockpit.pausedBadge");
-  return t("aiCockpit.roleQueue");
+  return t("aiCockpit.unplaced");
 }
 
 function originLabel(t: TFunction, origin: AccountRunOrigin): string {
@@ -99,7 +100,11 @@ function originLabel(t: TFunction, origin: AccountRunOrigin): string {
 }
 
 /** The viewer's accounts by place in the queue, and what changes them. One account's rules are open at a time. */
-export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
+export function useAccountSlots(
+  accounts: readonly SlottedMachineAccount[],
+  /** The accounts on screen when a computer filters the list: moving swaps with the neighbour shown. */
+  shown: readonly SlottedMachineAccount[] = accounts,
+) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
@@ -110,29 +115,31 @@ export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
   const [reordering, setReordering] = useState(false);
 
   const partition = partitionAccountSlots(accounts);
-  const myQueueIds = partition.queue
-    .filter((s) => s.account.mine && s.account.movable !== false)
+  // `movable` describes automatic moves within one CLI. Saving the explicit order replaces it for every CLI.
+  const myQueueIds = partition.queue.filter((s) => s.account.mine).map((s) => s.account.id);
+  const visibleIds = partitionAccountSlots(shown)
+    .queue.filter((s) => s.account.mine)
     .map((s) => s.account.id);
+  const full = myQueueIds.length >= STAND_IN_ORDER_MAX;
   const busy = reordering || policyMutation.isPending;
 
-  const invalidateAll = () => {
-    void qc.invalidateQueries({ queryKey: keys.aiCockpit(org.id) });
-    void qc.invalidateQueries({ queryKey: keys.aiAccounts(org.id) });
-    void qc.invalidateQueries({ queryKey: keys.planUsage(org.id) });
-  };
+  const invalidateAll = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: keys.aiCockpit(org.id) }),
+      qc.invalidateQueries({ queryKey: keys.aiAccounts(org.id) }),
+      qc.invalidateQueries({ queryKey: keys.planUsage(org.id) }),
+    ]);
 
   const handleMove = async (accountId: string, delta: -1 | 1) => {
-    const idx = myQueueIds.indexOf(accountId);
-    const target = idx + delta;
-    if (idx < 0 || target < 0 || target >= myQueueIds.length) return;
+    const neighbor = visibleIds[visibleIds.indexOf(accountId) + delta];
+    if (!neighbor) return;
     const nextIds = [...myQueueIds];
-    const [moved] = nextIds.splice(idx, 1);
-    if (!moved) return;
-    nextIds.splice(target, 0, moved);
+    nextIds[myQueueIds.indexOf(accountId)] = neighbor;
+    nextIds[myQueueIds.indexOf(neighbor)] = accountId;
     setReordering(true);
     try {
       await api.machines.setStandInOrder(org.id, nextIds);
-      invalidateAll();
+      await invalidateAll();
     } catch (err) {
       toast.show(errorText(t, err));
     } finally {
@@ -145,7 +152,7 @@ export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
     setReordering(true);
     try {
       await api.machines.recheckAccount(org.id, account.id);
-      invalidateAll();
+      await invalidateAll();
       toast.show(t("aiAccounts.page.rechecked", { label: slotAccountName(t, account) }));
     } catch (err) {
       toast.show(errorText(t, err));
@@ -158,7 +165,7 @@ export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
     setReordering(true);
     try {
       await api.machines.setStandInOrder(org.id, myQueueIds, { [accountId]: nextEffort });
-      invalidateAll();
+      await invalidateAll();
     } catch (err) {
       toast.show(errorText(t, err));
     } finally {
@@ -169,7 +176,7 @@ export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
   const applyPolicy = async (accountId: string, input: AccountPolicyInput) => {
     try {
       await policyMutation.mutateAsync({ accountId, input });
-      invalidateAll();
+      await invalidateAll();
       toast.show(t("aiCockpit.policySaved"));
     } catch (err) {
       toast.show(errorText(t, err));
@@ -178,7 +185,19 @@ export function useAccountSlots(accounts: readonly SlottedMachineAccount[]) {
 
   const toggle = (accountId: string) => setOpenId((cur) => (cur === accountId ? null : accountId));
 
-  return { partition, myQueueIds, busy, openId, toggle, handleMove, handleRecheck, handleEffortChange, applyPolicy };
+  return {
+    partition,
+    myQueueIds,
+    visibleIds,
+    full,
+    busy,
+    openId,
+    toggle,
+    handleMove,
+    handleRecheck,
+    handleEffortChange,
+    applyPolicy,
+  };
 }
 
 export type AccountSlots = ReturnType<typeof useAccountSlots>;
@@ -241,8 +260,9 @@ export function SlotControls({
   const label = slotAccountName(t, account);
   const busy = slots.busy;
   const isExpanded = slots.openId === account.id;
-  const myIdx = slots.myQueueIds.indexOf(account.id);
-  const canReorder = account.mine && account.movable !== false && slot.role === "queue" && myIdx >= 0;
+  const myIdx = slots.visibleIds.indexOf(account.id);
+  const canReorder = myIdx >= 0;
+  const unplaced = account.mine && slot.role === "queue" && slot.queueSlot === null;
   const inlineLevels = canReorder ? standInLevels(account) : [];
   const currentOrigins = originsOf(account);
   const currentCeiling = account.policy?.maxWindowPercent ?? null;
@@ -252,6 +272,15 @@ export function SlotControls({
   return (
     <>
       <div className="slots-acts">
+        {unplaced && account.status === "active" && !slots.full && (
+          <Button
+            size="sm"
+            disabled={busy}
+            onClick={() => void slots.applyPolicy(account.id, { accountRole: "queue" })}
+          >
+            {t("aiCockpit.joinQueue")}
+          </Button>
+        )}
         {inlineLevels.length > 0 && (
           <Select
             size="sm"
@@ -285,7 +314,7 @@ export function SlotControls({
               variant="ghost"
               icon="arrowDown"
               aria-label={t("usageViews.standIn.down", { label })}
-              disabled={busy || myIdx >= slots.myQueueIds.length - 1}
+              disabled={busy || myIdx >= slots.visibleIds.length - 1}
               onClick={() => void slots.handleMove(account.id, 1)}
             />
           </>
@@ -330,17 +359,20 @@ export function SlotControls({
                 ]}
               />
             </Field>
-            {slot.queueSlot !== 1 && account.movable && (
-              <div>
-                <Button
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void slots.applyPolicy(account.id, { makePrimary: true })}
-                >
-                  {t("aiCockpit.makePrimary")}
-                </Button>
-              </div>
-            )}
+            {slot.role === "queue" &&
+              slot.queueSlot !== 1 &&
+              account.status === "active" &&
+              (!unplaced || !slots.full) && (
+                <div>
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void slots.applyPolicy(account.id, { makePrimary: true })}
+                  >
+                    {t("aiCockpit.makePrimary")}
+                  </Button>
+                </div>
+              )}
           </div>
 
           <div className="slots-inspector__block">

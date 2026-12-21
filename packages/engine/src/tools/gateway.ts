@@ -133,6 +133,7 @@ import {
   toolKind,
   toolPolicy,
   WHY_REFUSAL,
+  widgetRefreshCantUse,
   withWhy,
 } from "./run-policy";
 import {
@@ -656,7 +657,7 @@ const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> =>
 
 /** Whether the run answers another agent's `ask_agent` consultation (ADR 0034). */
 const askConsultationOf = (ctx: ToolContext): Promise<boolean> =>
-  ctx.runId ? isAskConsultationRun(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(false);
+  ctx.runId ? isAskConsultationRun(ctx.db, ctx.orgId, ctx.runId, ctx.channelId) : Promise.resolve(false);
 
 const ALLOWED: PolicyDecision = { action: "allow" };
 const policyFor = (
@@ -1803,6 +1804,10 @@ export function createToolGateway(deps: {
         toolUseId: call.toolUseId,
         name: call.name,
         input: call.input,
+        // Read by `create_widget` in the same run: a widget fed only by this can't update by itself.
+        ...(!(authority?.kind === "routine" && authority.brief?.widget) && tool && widgetRefreshCantUse(tool)
+          ? { widgetCantUse: true }
+          : {}),
         ...(ctx.routineRead || ctx.routineReportVersion ? { scripted: true } : {}),
         ...(detail ? { detail } : {}),
         ...(command ? { command } : {}),

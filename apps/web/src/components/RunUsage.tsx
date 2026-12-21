@@ -1,5 +1,6 @@
-import type { RunUsage } from "@contobot/client";
+import type { RunUsage, RunUsageDetail } from "@contobot/client";
 import { useApi, useRunsUsage, useRunUsage } from "@contobot/client";
+import { accountTitle } from "@contobot/client/lib/ai-accounts";
 import { clockAt, formatInt, formatTokensShort, formatUsd } from "@contobot/client/lib/format";
 import {
   groupRuns,
@@ -14,7 +15,7 @@ import {
 } from "@contobot/client/lib/run-usage";
 import { Button, Card, Dialog, DialogBody, EmptyState, Icon, InfoHint, Segmented, Select, Toolbar } from "@contobot/ui";
 import type { TFunction } from "i18next";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { fileSaver } from "@/components/artifacts/fileSaver";
@@ -224,6 +225,27 @@ export function RunUsageTab() {
   );
 }
 
+function CallRoute({ call }: { call: RunUsageDetail["calls"][number] }) {
+  const { t } = useTranslation();
+  const account = call.account && accountTitle(call.account);
+  const title = [call.provider, call.model, account, call.account?.workspace].filter(Boolean).join(" · ");
+  const context = [
+    call.route && t(`runUsage.steps.route.${call.route}`),
+    call.resumed !== undefined && t(call.resumed ? "runUsage.steps.resume" : "runUsage.steps.newSession"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (!title && !context) return null;
+  return (
+    <tr>
+      <td className="ru-route" colSpan={5}>
+        {title}
+        {context && <span className="muted">{context}</span>}
+      </td>
+    </tr>
+  );
+}
+
 /** One run's steps: each model call's tokens, then each tool it called. */
 function RunSteps({ runId, money, onClose }: { runId: string | null; money: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
@@ -281,13 +303,16 @@ function RunSteps({ runId, money, onClose }: { runId: string | null; money: bool
                     </thead>
                     <tbody>
                       {data.calls.map((c) => (
-                        <tr key={`${c.at}-${c.turn ?? ""}-${c.model ?? ""}-${c.inputTokens}-${c.outputTokens}`}>
-                          <td className="tabular">{clockAt(i18n.language, c.at)}</td>
-                          <td className="pu-num tabular">{short(c.inputTokens)}</td>
-                          <td className="pu-num tabular">{short(c.outputTokens)}</td>
-                          <td className="pu-num tabular">{short(c.cacheReadTokens)}</td>
-                          <td className="pu-num tabular">{short(c.cacheWriteTokens)}</td>
-                        </tr>
+                        <Fragment key={`${c.at}-${c.turn ?? ""}-${c.model ?? ""}-${c.inputTokens}-${c.outputTokens}`}>
+                          <CallRoute call={c} />
+                          <tr>
+                            <td className="tabular">{clockAt(i18n.language, c.at)}</td>
+                            <td className="pu-num tabular">{short(c.inputTokens)}</td>
+                            <td className="pu-num tabular">{short(c.outputTokens)}</td>
+                            <td className="pu-num tabular">{short(c.cacheReadTokens)}</td>
+                            <td className="pu-num tabular">{short(c.cacheWriteTokens)}</td>
+                          </tr>
+                        </Fragment>
                       ))}
                     </tbody>
                   </table>

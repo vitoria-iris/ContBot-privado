@@ -33,10 +33,11 @@ import type { ToolDefinition } from "./types";
  *   tools hold it to its creator's rooms and agents (ADR 0053 §2, amended 2026-10-31). It may end its own routine
  *   once its goal is met (`finish_routine`, and `delete_routine` of that routine alone, which the tool holds to:
  *   docs/adr/doug-0128-finite-routines-and-cooldown.md), never create or change one; a run its report woke may not.
- * - `routine` redoing a widget (its brief's `widget`, ADR 0135 §5): it only reads (built-in reads, connected apps'
- *   reads, the web, the browser) and answers through `update_widget`; everything else is refused with why,
- *   `hand_off` included: a widget's refresh never posts. `update_widget` is no other run's. What it starts with in
- *   hand, where a brain's harness would hold tools back behind a search: `widgetUpFront`.
+ * - `routine` redoing a widget (its brief's `widget`, ADR 0135 §5): it reads (built-in reads, connected apps'
+ *   reads, the web, the browser, the computer's screen) and runs commands on its computer as a routine's run does
+ *   (`WIDGET_COMMANDS`: a widget fed by a command keeps updating), and answers through `update_widget`; everything
+ *   else is refused with why, `hand_off` included: a widget's refresh never posts. `update_widget` is no other run's.
+ *   What it starts with in hand, where a brain's harness would hold tools back behind a search: `widgetUpFront`.
  *
  * The agent's own approvals level (ADR 0173, amended 2026-11-12) moves every run. At `always` every call that changes
  * something answers `approve` (`asksAtAlways`): a connected app's write, an internal change, what speaks elsewhere, a
@@ -586,7 +587,7 @@ export const REFUSALS = {
     "A routine's background work doesn't start a mission's tasks or upload its files: put what you'd do in hand_off; the people decide.",
   unknownTool: "A routine's background work can't use this tool: put what you'd do in hand_off; the people decide.",
   widgetOnly:
-    "This run keeps a widget up to date: it only reads (your tools' reads, the web, your browser) and answers with update_widget. Nothing else here: no posting, handing off, changing or asking anyone. If you can't get the data, call update_widget with `failed` and why.",
+    "This run keeps a widget up to date: it reads (your tools' reads, the web, your browser, a command on your computer with run_code) and answers with update_widget. Nothing else here: no posting, handing off, changing or asking anyone. If you can't get the data, call update_widget with `failed`: why, in the person's words and language, and what would fix it.",
   widgetToolOnly: "update_widget belongs to a widget's update run; in a conversation, use create_widget instead.",
   consultationPostMessage:
     "You are answering another agent's question (ask_agent): reply here with your findings and artifact IDs so that agent delivers them, without posting to a channel.",
@@ -638,7 +639,7 @@ export function toolPolicy(
   const what = toolKind(tool);
   const asks = level === "always" && asksAtAlways(what, tool);
   // A widget's refresh (ADR 0135 §5): reads and `update_widget`, nothing else.
-  if (authority.kind === "routine" && authority.brief?.widget) return widgetRunPolicy(what, asks);
+  if (authority.kind === "routine" && authority.brief?.widget) return widgetRunPolicy(what, asks, tool);
   if (what.kind === "widget") return refuse(REFUSALS.widgetToolOnly);
   if (what.kind === "directory" || what.kind === "pass" || what.kind === "self" || what.kind === "computer") {
     return ALLOW;
@@ -688,11 +689,12 @@ export function toolPolicy(
 
 /**
  * A widget's refresh run (ADR 0135 §5): the directory's way in (the real tool is judged on its own), the computer's
- * prompt, reads (built-in, connected apps', the web) and the browser to read with, and `update_widget`. Anything else
- * is refused with why, `hand_off` and `pass` included: it ends by calling `update_widget`. `asks`: its agent always
- * asks and this tool acts (a click in the browser).
+ * prompt, reads (built-in, connected apps', the web), the browser and the computer's screen to read with, commands on
+ * its computer (`WIDGET_COMMANDS`), and `update_widget`. Anything else is refused with why, `hand_off` and `pass`
+ * included: it ends by calling `update_widget`. `asks`: its agent always asks and this tool acts (a click in the
+ * browser, a command).
  */
-function widgetRunPolicy(what: ToolKind, asks: boolean): PolicyDecision {
+function widgetRunPolicy(what: ToolKind, asks: boolean, tool: PolicyTool): PolicyDecision {
   switch (what.kind) {
     case "directory":
     case "computer":
@@ -700,11 +702,37 @@ function widgetRunPolicy(what: ToolKind, asks: boolean): PolicyDecision {
     case "widget":
       return ALLOW;
     case "internal":
-      if (what.area !== "browser") return refuse(REFUSALS.widgetOnly);
+      if (what.area !== "browser" && !WIDGET_SCREEN_READS.has(tool.name) && !widgetCommand(tool))
+        return refuse(REFUSALS.widgetOnly);
       return asks ? APPROVE : ALLOW;
     default:
       return refuse(REFUSALS.widgetOnly);
   }
+}
+
+const runsCode = (tool: PolicyTool) => !tool.connectionId && tool.scope === "sandbox:run";
+
+/**
+ * What a widget's refresh runs on its computer, as a routine's run does (same limits, same approvals): a command or a
+ * skill's script. Not `start_task`: a refresh waits for no background task.
+ */
+const WIDGET_COMMANDS = new Set(["run_code", "run_skill_script"]);
+/**
+ * The computer's screen and apps it reads, by name. Not `LOOKS_ONLY`, which also holds tools that clone into the
+ * computer or put a card in front of a person: a refresh changes nothing and never posts.
+ */
+const WIDGET_SCREEN_READS = new Set(["desktop_read", "desktop_screenshot", "apps_list", "apps_read"]);
+const widgetCommand = (tool: PolicyTool) => runsCode(tool) && WIDGET_COMMANDS.has(tool.name);
+
+/**
+ * A tool a run read with that a widget's refresh can't use (`widgetRunPolicy`): a connected app's tool that isn't a
+ * read, a tool this table doesn't know, asking another agent. `create_widget` tells the agent at once, so a widget fed
+ * only by it doesn't first fail on its next update.
+ */
+export function widgetRefreshCantUse(tool: PolicyTool): boolean {
+  const what = toolKind(tool);
+  if (widgetRunPolicy(what, false, tool).action !== "refuse") return false;
+  return what.kind === "external" || what.kind === "unknown" || tool.name === "ask_agent";
 }
 
 /** The public web's reads a widget's refresh run starts with. */
@@ -715,15 +743,15 @@ const WIDGET_WEB = new Set(["web_search", "web_fetch", "web_map", "web_crawl", "
 export const WIDGET_UP_FRONT_MAX = 60;
 
 /**
- * Whether a widget's refresh run starts with `tool` in hand instead of a search away: `update_widget`, the web, and
- * the connected apps' reads (a big connector's directory stands for its reads). Its first data call then costs no
+ * Whether a widget's refresh run starts with `tool` in hand instead of a search away: `update_widget`, the web,
+ * `run_code`, and the connected apps' reads (a big connector's directory stands for its reads). Its first data call then costs no
  * lookup round. Every other tool the run may use (built-in reads, the browser) stays listed, one search away.
  */
 export function widgetUpFront(tool: PolicyTool): boolean {
   const what = toolKind(tool);
   if (what.kind === "widget") return true;
   if (tool.connectionId) return what.kind === "read" || what.kind === "directory";
-  return WIDGET_WEB.has(tool.name);
+  return WIDGET_WEB.has(tool.name) || (tool.name === "run_code" && runsCode(tool));
 }
 
 /** Where an approval asked while nobody watched comes from (`approvals.origin`): the card and notification say so. */
