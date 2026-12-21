@@ -9,6 +9,7 @@ import {
   useLiveVoice,
   useMemory,
   useModels,
+  usePlatformKey,
   useRoutines,
   useTeam,
   useUsage,
@@ -62,6 +63,7 @@ import {
   enabledSkillsCount,
   permissionsSummary,
   plainRole,
+  rightHandAiLabel,
   spendOf,
   spendWords,
 } from "./logic";
@@ -131,8 +133,9 @@ function Profile({ id }: { id: string }) {
   const manages = can(org, "manage_agents");
   const picksAi = manages || Boolean(meId && agent?.ownerUserId === meId);
   const models = useModels().data?.models;
-  // The effort is in "Quem pensa", which only its owner and admins load.
-  const brainSetting = useAgentBrain(orgId, id, picksAi && !rightHand).data;
+  // The effort is in "Quem pensa", which only its owner and admins load; for the right hand every viewer loads their own AI.
+  const brainSetting = useAgentBrain(orgId, id, details && (picksAi || rightHand)).data;
+  const platform = usePlatformKey(orgId).data === true;
   const memory = useMemory(orgId, id);
 
   const look = agentLook(agent);
@@ -236,7 +239,7 @@ function Profile({ id }: { id: string }) {
   const perms = permissionsSummary(access.data);
   const enabledSkills = enabledSkillsCount(skills.data);
   const routinesCount = agentRoutinesCount(routines.data, id);
-  const modelSub = agent
+  const fallbackModelSub = agent
     ? aiValue(
         t,
         exactAi(agent, {
@@ -247,6 +250,11 @@ function Profile({ id }: { id: string }) {
         }),
       )
     : "";
+  const modelSub =
+    agent && rightHand
+      ? (rightHandAiLabel(t, brainSetting, meId ?? "", platform, agent) ??
+        (agent.brain && agent.brain.kind !== "model" ? fallbackModelSub : ""))
+      : fallbackModelSub;
 
   const menu: ProfileMenuSection[] | undefined =
     details && agent
@@ -405,17 +413,21 @@ function Profile({ id }: { id: string }) {
                 }
               : null,
           ai: {
-            line: exactAiLine(
-              t,
-              exactAi(agent, {
-                t,
-                ...(models ? { models } : {}),
-                ...(aiStatus ? { status: aiStatus } : {}),
-                effort: brainSetting?.effort ?? null,
-              }),
-            ),
-            mark: thinks?.mark ?? agent.brain?.maker ?? null,
-            ...(picksAi ? { onChange: () => openChangeAi(id) } : {}),
+            line: rightHand
+              ? (rightHandAiLabel(t, brainSetting, meId ?? "", platform, agent) ?? "")
+              : exactAiLine(
+                  t,
+                  exactAi(agent, {
+                    t,
+                    ...(models ? { models } : {}),
+                    ...(aiStatus ? { status: aiStatus } : {}),
+                    effort: brainSetting?.effort ?? null,
+                  }),
+                ),
+            mark: thinks?.mark ?? (rightHand ? null : (agent.brain?.maker ?? null)),
+            ...(picksAi || rightHand
+              ? { onChange: () => (rightHand ? openRightHandSettings() : openChangeAi(id)) }
+              : {}),
           },
           spend: details ? simpleSpend() : null,
         }

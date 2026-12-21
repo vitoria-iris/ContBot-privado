@@ -22,7 +22,13 @@ import {
 } from "@contobot/client/lib/ai-accounts";
 import { thinksWith } from "@contobot/client/lib/brain";
 import { type Advanced, advancedDefaults } from "@contobot/client/lib/brain-advanced";
-import { type ModelRow, modelInput, modelRows } from "@contobot/client/lib/brain-picker";
+import {
+  MODEL_SEARCH_FROM,
+  type ModelRow,
+  matchesModelQuery,
+  modelInput,
+  modelRows,
+} from "@contobot/client/lib/brain-picker";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { aiChoiceOf, gateRechecks, type PlanChoice, type PlanGate, planOfAccount } from "@contobot/client/lib/no-ai";
 import { planWord } from "@contobot/client/lib/plan-usage";
@@ -135,7 +141,7 @@ export function thinkingUsage(
 export const takenFrom = (account: Pick<MachineAccount, "usedBy" | "shared">, agentName: string) =>
   account.shared === true ? [] : account.usedBy.filter((n) => n !== agentName);
 
-export { type ModelRow, modelInput, modelRows };
+export { MODEL_SEARCH_FROM, type ModelRow, matchesModelQuery, modelInput, modelRows };
 
 /** The model page's lists: one, or on a plan of several makers' models Automático's and one per maker. */
 export function modelSections(rows: ModelRow[]): { maker?: string; rows: ModelRow[] }[] {
