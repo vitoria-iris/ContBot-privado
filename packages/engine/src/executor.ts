@@ -594,6 +594,7 @@ import {
   type TurnFailureCause,
 } from "./turn-failure";
 import { closeDoneTurnThread, closeEmptyTurnThread, openTurnThread } from "./turn-thread";
+import { forgetUnchangedReads } from "./unchanged-read";
 import { claimsAnything, holdUnmadeClaims } from "./unmade-claims";
 import { neutralizeUntrusted } from "./untrusted";
 import { checkUsageCap, usageCapRunError } from "./usage-caps";
@@ -7465,6 +7466,8 @@ async function executeRunInner(
           ...(said ? { said } : {}),
         }).catch(() => {});
       };
+      // A result cut from the model's view is no longer something a later unchanged read can point at.
+      forgetUnchangedReads(run.id, cutResultIds(cutOldToolSteps(transcript.messages, turnTools)));
       // Context budget: a request that wouldn't fit the model's window sends old tool results as a
       // placeholder (the judge picks which). Saved on the transcript, so later turns and resumes agree.
       if (turnPlan.kind === "model") {
@@ -7490,6 +7493,7 @@ async function executeRunInner(
         }).catch(() => null);
         if (fitted) {
           transcript.messages = compactToolResults(transcript.messages, fitted.removed, cutResultIds(view));
+          forgetUnchangedReads(run.id, fitted.removed);
           await saveTranscript(db, transcript);
           const report = fitted.report;
           later(() => addRunStep(db, run, "context", { contextBudget: report }));
