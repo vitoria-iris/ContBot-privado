@@ -192,9 +192,9 @@ describe("in the desktop app", () => {
 describe("where Baixar do site leads", () => {
   test("a Mac gets the newest installer from DougBot's site; anything else the download page", () => {
     const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 DougBot/0.8.36 Electron/45.3.0";
-    expect(appDownloadUrl(mac)).toBe("https://dougbot.app/api/desktop/download/latest?target=darwin");
+    expect(appDownloadUrl(mac)).toBe("https://github.com/vitoria-iris/ContoBot");
     expect(appDownloadUrl("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/45.3.0")).toBe(
-      "https://dougbot.app/download",
+      "https://github.com/vitoria-iris/ContoBot",
     );
   });
 });

@@ -157,7 +157,7 @@ describe("Jev's key in Configurações › IA e uso", () => {
     const section = screen().getByRole("region", { name: "Quem escolhe os agentes" });
     expect(section.textContent).toContain("Cada plano escolhe só nas mensagens de quem o conectou.");
     expect(within(section).getByRole("link", { name: "Como os agentes são escolhidos" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/who-answers",
+      "/docs/who-answers",
     );
     expect(screen().queryByRole("region", { name: "Jev" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/jev|typesafe/i);
@@ -197,7 +197,7 @@ describe("Jev's key in Configurações › IA e uso", () => {
     ])
       expect(card().textContent).toContain(why);
     expect(within(card()).getByRole("link", { name: "Como o Jev funciona" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/jev",
+      "/docs/jev",
     );
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
 

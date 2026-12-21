@@ -1,5 +1,5 @@
 import type { DeviceAccount } from "@contobot/client";
-import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
+import { isCloudServer, serverHost } from "@contobot/client/lib/server";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 
 /**
@@ -81,7 +81,7 @@ export interface WorkspaceGroup {
 }
 
 /** The menu shows the product name for the Cloud and the hostname for other servers. */
-export const serverLabel = (server: string) => (server === CLOUD_SERVER ? BRAND_NAME : serverHost(server));
+export const serverLabel = (server: string) => (isCloudServer(server) ? BRAND_NAME : serverHost(server));
 
 /**
  * Whether the workspace menus offer New workspace, made on the server open now: when the person may make one there (on
@@ -118,7 +118,7 @@ export function workspaceGroups(input: {
   const base = {
     server: input.here,
     name: serverLabel(input.here),
-    cloud: input.here === CLOUD_SERVER,
+    cloud: isCloudServer(input.here),
     thisComputer: input.thisComputer === true,
     state: "ok" as const,
     offlineSince: null,
@@ -164,7 +164,7 @@ export function workspaceGroups(input: {
       const group = {
         server: s.server,
         name: serverLabel(s.server),
-        cloud: s.server === CLOUD_SERVER,
+        cloud: isCloudServer(s.server),
         here: false,
         thisComputer: s.here === true,
         state:

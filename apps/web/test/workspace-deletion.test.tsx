@@ -12,7 +12,6 @@ import {
   useMe,
   useRestoreAccount,
 } from "@contobot/client";
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, meAsAdmin, ORG_ID, seedState } from "./fake-api";
@@ -384,6 +383,7 @@ describe("the workspace menu tells closed and same-named workspaces apart", () =
 
 describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
   const OWN = "https://agentes.exemplo.com.br";
+  const OTHER = "https://chat.example.com";
   const menuRows = async () => {
     await act(async () => {
       // DougBot's head is me: my button opens the workspace's menu, the workspaces in it.
@@ -429,21 +429,21 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
     if (home) domWindow().happyDOM.setURL(home);
   });
 
-  test("by server with unread counts; another server's opens there; on DougBot, Adicionar workspace alone opens the app's window", async () => {
-    const asked = inDesktop(CLOUD_SERVER, OWN);
+  test("by server with unread counts; another server's opens there; Novo workspace is under the server open now", async () => {
+    const asked = inDesktop(OTHER, OWN);
     await open(`/org/${ORG_ID}/issues`);
     const menu = await menuRows();
     expect(menu.getByText("agentes.exemplo.com.br").parentElement?.textContent).toContain("Seu servidor");
     expect(names(menu)).toEqual([
       expect.stringContaining("Acme"),
       expect.stringContaining("Beta"),
+      "Novo workspace",
       expect.stringMatching(/Oficina.*4/),
       expect.stringContaining("Adicionar workspace"),
       // Another account beside this one (ADR 0183).
       expect.stringContaining("Adicionar conta"),
     ]);
-    expect(menu.queryByText("Novo workspace")).toBeNull();
-    await click(menu.getAllByRole("menuitem")[2] as Element);
+    await click(menu.getAllByRole("menuitem")[3] as Element);
     expect(asked).toContainEqual({ kind: "openWorkspace", server: OWN, orgId: "oficina" });
     const again = await menuRows();
     await click(again.getByText("Adicionar workspace"));
@@ -451,7 +451,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
   });
 
   test("on a server of one's own, whose window can't make one there, Novo workspace does, under that server", async () => {
-    inDesktop(OWN, CLOUD_SERVER);
+    inDesktop(OWN, OTHER);
     const { router } = await open(`/org/${ORG_ID}/issues`);
     const menu = await menuRows();
     expect(lines(screen().getByRole("menu", { name: "Seus workspaces" }), ".sidebar__menu-server")).toEqual([
@@ -459,7 +459,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       expect.stringContaining("Acme"),
       expect.stringContaining("Beta"),
       "Novo workspace",
-      "ContoBot",
+      "chat.example.com· Seu servidor",
       expect.stringMatching(/Oficina.*4/),
       expect.stringContaining("Adicionar workspace"),
       expect.stringContaining("Adicionar conta"),
@@ -469,14 +469,15 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
     expect(router.state.location.pathname).toBe("/onboarding");
   });
 
-  test("a personal workspace's account menu the same: Novo workspace under one's own server, not on DougBot", async () => {
+  test("a personal workspace's account menu the same: Novo workspace under the server open now", async () => {
     const own = "agentes.exemplo.com.br · Seu servidor";
+    const other = "chat.example.com · Seu servidor";
     const oficina = expect.stringMatching(/Oficina.*4/);
-    for (const [here, other, servers] of [
-      [CLOUD_SERVER, OWN, ["ContoBot", expect.anything(), "Beta", own, oficina]],
-      [OWN, CLOUD_SERVER, [own, expect.anything(), "Beta", "Novo workspace", "ContoBot", oficina]],
+    for (const [here, beside, servers] of [
+      [OTHER, OWN, [other, expect.anything(), "Beta", "Novo workspace", own, oficina]],
+      [OWN, OTHER, [own, expect.anything(), "Beta", "Novo workspace", other, oficina]],
     ] as const) {
-      inDesktop(here, other);
+      inDesktop(here, beside);
       const { router } = await open(`/org/${ORG_ID}/issues`, { mode: "personal" });
       const list = await accountMenu(/^Conta: /);
       const menu = within(list);

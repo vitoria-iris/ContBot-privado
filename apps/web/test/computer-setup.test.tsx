@@ -399,8 +399,7 @@ describe("Configurações → Computadores: the workspace's own computer", () =>
     expect(screen().queryByRole("region", { name: "Neste computador" })).toBeNull();
     expect(document.body.textContent).not.toContain("plano de IA");
     const about = screen().getByRole("link", { name: "Sobre este computador" });
-    const url = new URL(about.getAttribute("href") ?? "");
-    expect(url.href).toBe("https://dougbot.app/docs/workspace-computer");
+    expect(about.getAttribute("href")).toBe("/docs/workspace-computer");
     expect(about.className).toBe("ac-link ac-link--muted");
     expect(about.getAttribute("rel")).toBe("noopener noreferrer");
     const links = [...document.querySelectorAll("main a, .settings__body a")];

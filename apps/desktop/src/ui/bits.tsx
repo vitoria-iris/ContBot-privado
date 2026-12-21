@@ -79,7 +79,16 @@ export function HelpLink({ slug, section, children }: { slug: HelpSlug; section?
     <button
       type="button"
       className="ac-link ac-link--muted dk-link"
-      onClick={() => void host.openExternal(helpUrl(slug, i18n.language, section)).catch(() => {})}
+      onClick={() =>
+        void host
+          .servers()
+          .then((list) => {
+            const page = helpUrl(slug, i18n.language, section);
+            const url = page.startsWith("http") ? page : list.current ? `${list.current}${page}` : null;
+            if (url) return host.openExternal(url);
+          })
+          .catch(() => {})
+      }
     >
       {children}
     </button>

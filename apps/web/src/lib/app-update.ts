@@ -1,4 +1,4 @@
-import { BRAND_SITE, DOWNLOAD_URL } from "@contobot/i18n/docs";
+import { DOWNLOAD_URL } from "@contobot/i18n/docs";
 import { useSyncExternalStore } from "react";
 import { inDesktopApp, thisMac } from "./desktop-env";
 
@@ -60,11 +60,9 @@ export function isOfflineError(error: unknown): boolean {
  * `updater.ts` loaded `electron-updater` with `require`: every install failed at once) gets out this way, one click.
  */
 export function appDownloadUrl(
-  userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
+  _userAgent: string = typeof navigator === "undefined" ? "" : navigator.userAgent,
 ): string {
-  return /Macintosh|Mac OS X/.test(userAgent)
-    ? `${BRAND_SITE}/api/desktop/download/latest?target=darwin`
-    : DOWNLOAD_URL;
+  return DOWNLOAD_URL;
 }
 
 /** The progress line's numbers: a percent when the size is known, else the megabytes so far. */

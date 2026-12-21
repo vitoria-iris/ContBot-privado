@@ -8,8 +8,11 @@ import type { Instance } from "../api/types";
  * DougBot server these apps can talk to.
  */
 
-// DougBot: the apps' cloud server is this fork's own site.
-export const CLOUD_SERVER = "https://dougbot.app";
+// ContoBot is self-hosted: there is no hosted cloud the apps open or fall back to.
+export const CLOUD_SERVER = "";
+
+/** Whether `server` is the hosted cloud. False for every address while there is no cloud. */
+export const isCloudServer = (server: string | null | undefined) => CLOUD_SERVER !== "" && server === CLOUD_SERVER;
 
 /**
  * A help page on the public docs site, in the reader's language, at a section. Every edition and app links there,

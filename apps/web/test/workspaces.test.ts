@@ -1,12 +1,11 @@
 import { expect, test } from "bun:test";
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { serverLabel, workspaceGroups } from "@/lib/workspaces";
 
 const OWN = "https://agentes.exemplo.com.br";
 
 test("this server's workspaces first with their unread counts, then every other server the app is signed in to", () => {
   const groups = workspaceGroups({
-    here: CLOUD_SERVER,
+    here: "https://cloud.example.com",
     orgs: [
       { id: "acme", name: "Acme", logo: "/api/app/org-logos/acme/a.png" },
       { id: "norte", name: "Estúdio Norte" },
@@ -17,14 +16,14 @@ test("this server's workspaces first with their unread counts, then every other 
       { orgId: "norte", unread: 3 },
     ],
     others: [
-      { server: CLOUD_SERVER, signedIn: true, orgs: [{ id: "dup", name: "Dup", logo: null, unread: 9, waiting: 0 }] },
+      { server: "https://cloud.example.com", signedIn: true, orgs: [{ id: "dup", name: "Dup", logo: null, unread: 9, waiting: 0 }] },
       { server: OWN, signedIn: true, orgs: [{ id: "oficina", name: "Oficina", logo: null, unread: 1, waiting: 0 }] },
       { server: "https://sem-login.example.com", signedIn: false, orgs: [] },
       { server: "https://vazio.example.com", signedIn: true, orgs: [] },
     ],
   });
   expect(groups.map((g) => [g.name, g.here, g.cloud, g.state])).toEqual([
-    ["ContoBot", true, true, "ok"],
+    ["cloud.example.com", true, false, "ok"],
     ["agentes.exemplo.com.br", false, false, "ok"],
     // Signed out there: listed, with no workspaces, to sign in again.
     ["sem-login.example.com", false, false, "signedOut"],
@@ -46,12 +45,12 @@ test("an older server without counts: its workspaces show with none", () => {
     others: [],
   });
   expect(mine).toMatchObject({ name: "agentes.exemplo.com.br", cloud: false, rows: [{ id: "oficina", unread: 0 }] });
-  expect(serverLabel(CLOUD_SERVER)).toBe("ContoBot");
+  expect(serverLabel("https://cloud.example.com")).toBe("cloud.example.com");
 });
 
 test("a server not answering keeps its last workspaces, marked; this computer's server says so at any address", () => {
   const groups = workspaceGroups({
-    here: CLOUD_SERVER,
+    here: "https://cloud.example.com",
     orgs: [{ id: "acme", name: "Acme" }],
     currentOrgId: "acme",
     unread: null,
@@ -109,7 +108,7 @@ test("several accounts on this browser: a group for each, the open one first, ea
 test("another server's accounts, as the desktop app read them: one group each, named only when there are several", () => {
   const org = (id: string) => ({ id, name: id, logo: null, unread: 0, waiting: 0 });
   const groups = workspaceGroups({
-    here: CLOUD_SERVER,
+    here: "https://cloud.example.com",
     orgs: [{ id: "acme", name: "Acme" }],
     currentOrgId: "acme",
     unread: null,
@@ -126,7 +125,7 @@ test("another server's accounts, as the desktop app read them: one group each, n
     ],
   });
   expect(groups.map((g) => [g.server, g.account?.userId ?? null, g.several, g.rows.map((r) => r.id)])).toEqual([
-    [CLOUD_SERVER, null, false, ["acme"]],
+    ["https://cloud.example.com", null, false, ["acme"]],
     [OWN, "u1", true, ["oficina"]],
     [OWN, "u2", true, ["atelie"]],
   ]);

@@ -98,7 +98,7 @@ export function HostingSheet({
             <Button type="submit" variant="primary" size="lg" block loading={checking}>
               {t("hosting.own.connect")}
             </Button>
-            {!cloud && (
+            {!cloud && CLOUD_SERVER && (
               <a className="ac-link hosting-sheet__account" href={`${CLOUD_SERVER}/login`}>
                 {t("hosting.haveAccount", { host: serverHost(CLOUD_SERVER) })}
               </a>

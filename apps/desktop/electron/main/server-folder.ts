@@ -155,7 +155,7 @@ export function writeEnv(folder: Folder, entries: ReadonlyArray<readonly [string
 
 const ENV_HEADER =
   "# ContBot on this computer, run by the ContBot app. Help:\n" +
-  "# https://dougbot.app/docs/run-on-your-computer. AGENTES_SECRET encrypts the keys stored in the database: it\n" +
+  "# Help is on this server, at /docs/run-on-your-computer. AGENTES_SECRET encrypts the keys stored in the database: it\n" +
   "# travels with the folder in a backup, and changing it makes them unreadable.\n";
 
 /** The port the server takes and the address it answers at. */
@@ -248,6 +248,18 @@ export async function prepare(folder: Folder, usage: boolean, pickPort: () => Pr
   // card that says so, naming that relay's address, would show forever: `off` offers no such team and says nothing
   // (`DOUG_TEAM_TEXTS` in packages/config/src/schema.ts). A value the person set in `.env` is kept.
   if (envGet(env, "DOUG_TEAM_TEXTS") === null) entries.push(["DOUG_TEAM_TEXTS", "off"]);
+  // Self-host: the Mac server stays on this computer and does not register with a hosted relay.
+  for (const key of [
+    "WALLET_RELAY_URL",
+    "MARKETPLACE_FEED_URL",
+    "GOOGLE_RELAY_URL",
+    "JEV_RELAY_URL",
+    "COMPOSIO_RELAY_URL",
+  ] as const) {
+    if (envGet(env, key) === null) entries.push([key, "off"]);
+  }
+  if (envGet(env, "PUSH_SENDER") === null) entries.push(["PUSH_SENDER", "off"]);
+  if (envGet(env, "SERVER_UPDATE_CHECK") === null) entries.push(["SERVER_UPDATE_CHECK", "off"]);
   if (envGet(env, "AGENTES_SECRET") === null) entries.push(["AGENTES_SECRET", randomBytes(48).toString("base64")]);
   if (envGet(env, "PORT") === null) {
     const port = await pickPort();

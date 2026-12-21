@@ -209,8 +209,8 @@ describe("the install page", () => {
   test("is a self-hosted page, on this instance's site for the CLI and the settings", () => {
     expect(HELP_PAGES[INSTALL_PAGE]).toBe("selfhost");
     // This instance's docs are on its own site, which reads the reader's language (BRAND_SITE, docs.ts).
-    expect(INSTALL_DOCS_URL).toBe("https://dougbot.app/docs/install-on-a-server");
-    expect(helpDocsUrl(INSTALL_PAGE, "pt-BR")).toBe("https://dougbot.app/docs/install-on-a-server");
+    expect(INSTALL_DOCS_URL).toBe("/docs/install-on-a-server");
+    expect(helpDocsUrl(INSTALL_PAGE, "pt-BR")).toBe("/docs/install-on-a-server");
   });
 
   test("every self-hosted pointer outside this package says its URL, and none points at the repository's file", () => {
@@ -246,15 +246,15 @@ describe("help pages in every language", () => {
 
   test("an old address goes to its docs page on this instance's site, the index where none exists", () => {
     // One address per page: the site reads the reader's language itself (BRAND_SITE, docs.ts).
-    expect(helpDocsUrl("memory", "pt-BR")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl("memory", "zh-Hans")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl("memory", "ja")).toBe("https://dougbot.app/docs/memory");
-    expect(helpDocsUrl(undefined, "de")).toBe("https://dougbot.app/docs");
-    expect(helpDocsUrl("nope", "en")).toBe("https://dougbot.app/docs");
+    expect(helpDocsUrl("memory", "pt-BR")).toBe("/docs/memory");
+    expect(helpDocsUrl("memory", "zh-Hans")).toBe("/docs/memory");
+    expect(helpDocsUrl("memory", "ja")).toBe("/docs/memory");
+    expect(helpDocsUrl(undefined, "de")).toBe("/docs");
+    expect(helpDocsUrl("nope", "en")).toBe("/docs");
     const ja = HELP.ja.memory;
     delete HELP.ja.memory;
     try {
-      expect(helpDocsUrl("memory", "ja")).toBe("https://dougbot.app/docs/memory");
+      expect(helpDocsUrl("memory", "ja")).toBe("/docs/memory");
     } finally {
       HELP.ja.memory = ja;
     }

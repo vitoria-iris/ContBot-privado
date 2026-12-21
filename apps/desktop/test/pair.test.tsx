@@ -3,7 +3,6 @@ import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
@@ -118,7 +117,7 @@ describe("pairing from the app", () => {
   test("a pair link as Rust hands it over: the server and the stored code", () => {
     expect(parsePairLink(pairLink("ABCDEFGH"))).toEqual({ server: FAKE_SERVER, code: "ABCDEFGH" });
     expect(parsePairLink("agenteschat://pair/?link=abcd-efgh&server=https://dougbot.app")).toEqual({
-      server: CLOUD_SERVER,
+      server: "https://dougbot.app",
       code: "ABCDEFGH",
     });
     for (const bad of [
@@ -141,7 +140,7 @@ describe("pairing from the app", () => {
           { id: "o-guest", name: "Guests", logo: null, unread: 0, waiting: 0, pair: false },
         ],
       },
-      { server: CLOUD_SERVER, signedIn: false, agentsHere: true, orgs: [] },
+      { server: "https://chat.example.com", signedIn: false, agentsHere: true, orgs: [] },
       {
         server: "http://127.0.0.1:4310",
         signedIn: true,
@@ -472,7 +471,7 @@ describe("pairing from the app", () => {
         // ContoBot's workspace too.
         expect(button(rowOf(el, "Oficina"), "Allow")).toBeTruthy();
         expect(rowOf(el, "Oficina")?.querySelector("small")?.textContent).toBe(
-          "ContoBot Cloud · Its agents don't use this Mac",
+          "cloud.example.com · Its agents don't use this Mac",
         );
         // Open at login, then Another workspace, close the card.
         const card = rowOf(el, norte)?.closest(".dk-card");

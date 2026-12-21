@@ -89,6 +89,13 @@ describe("a new folder", () => {
     expect(f.envGet(env, "PUBLIC_URL")).toBe("http://127.0.0.1:4317");
     expect(f.envGet(env, "TELEMETRY")).toBe("on");
     expect(f.envGet(env, "INSTALL_MODE")).toBe("desktop");
+    expect(f.envGet(env, "WALLET_RELAY_URL")).toBe("off");
+    expect(f.envGet(env, "MARKETPLACE_FEED_URL")).toBe("off");
+    expect(f.envGet(env, "GOOGLE_RELAY_URL")).toBe("off");
+    expect(f.envGet(env, "JEV_RELAY_URL")).toBe("off");
+    expect(f.envGet(env, "COMPOSIO_RELAY_URL")).toBe("off");
+    expect(f.envGet(env, "PUSH_SENDER")).toBe("off");
+    expect(f.envGet(env, "SERVER_UPDATE_CHECK")).toBe("off");
     expect(f.envGet(env, "HOST_COMPUTER_TOKEN")).toBe(readFileSync(dir.hostToken(), "utf8"));
     expect(f.envGet(env, "AGENTES_SECRET")?.length).toBe(64);
     expect(key.length).toBeGreaterThanOrEqual(43);

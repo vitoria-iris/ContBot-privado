@@ -1367,7 +1367,7 @@ describe("the end", () => {
       ownerExists: false,
       appLink: tailnet.link,
       phoneLink: tailnet.link,
-      desktopDownload: "https://dougbot.app/download",
+      desktopDownload: "https://github.com/vitoria-iris/ContoBot",
       testflight: null,
       androidApk: null,
       computer: "on",
@@ -1451,7 +1451,7 @@ describe("the end", () => {
     expect(proxy[0]).toBe("Open https://chat.example.com and sign in.");
     expect(proxy[1]).toStartWith("Phone: install the ContoBot app. Then point the camera at the QR code above");
     expect(proxy[2]).toBe(
-      "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
+      "Mac or Windows: install the ContoBot app from https://github.com/vitoria-iris/ContoBot, then open the App link above on that computer.",
     );
     // An http proxy has no QR code to point at.
     expect(
@@ -1480,7 +1480,7 @@ describe("the end", () => {
         "iPhone: install TestFlight from the App Store, then open https://testflight.apple.com/join/AEMk4kub on the iPhone or type the code AEMk4kub in TestFlight",
       );
       expect(steps).toContain(
-        "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
+        "Mac or Windows: install the ContoBot app from https://github.com/vitoria-iris/ContoBot, then open the App link above on that computer.",
       );
     }
     const end = theEnd({
@@ -1493,7 +1493,7 @@ describe("the end", () => {
       ssh: SSH,
       testflight,
     });
-    expect(end.result).toMatchObject({ desktopDownload: "https://dougbot.app/download", testflight });
+    expect(end.result).toMatchObject({ desktopDownload: "https://github.com/vitoria-iris/ContoBot", testflight });
     expect(
       nextSteps({
         network: "domain",

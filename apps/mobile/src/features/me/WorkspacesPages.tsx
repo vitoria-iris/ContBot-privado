@@ -1,6 +1,6 @@
 import { type Me, type OrgSummary, useApi, useMe } from "@contobot/client";
 import { workspaceNotes } from "@contobot/client/lib/deletion";
-import { CLOUD_SERVER, checkServer, normalizeServer, serverHost } from "@contobot/client/lib/server";
+import { CLOUD_SERVER, checkServer, isCloudServer, normalizeServer, serverHost } from "@contobot/client/lib/server";
 import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { useQueries } from "@tanstack/react-query";
@@ -167,7 +167,7 @@ export function WorkspaceGroups({
                 phone has several on that server (ADR 0183). */}
             <GroupedHeader>
               {[
-                g.server === CLOUD_SERVER ? t("hosting.badge.cloud") : `${t("hosting.badge.own")} · ${g.host}`,
+                isCloudServer(g.server) ? t("hosting.badge.cloud") : `${t("hosting.badge.own")} · ${g.host}`,
                 g.several ? g.email : null,
               ]
                 .filter(Boolean)
@@ -241,9 +241,10 @@ export function AddWorkspacePage() {
   const server = useServer();
   const me = useMe().data;
   const create = () => {
+    if (!CLOUD_SERVER) return;
     askNewWorkspace(CLOUD_SERVER);
     // Signed in to DougBot already: its first run opens over the app; otherwise its sign-in comes first.
-    if (serverUrl() === CLOUD_SERVER) router.dismissTo("/");
+    if (isCloudServer(serverUrl())) router.dismissTo("/");
     else void openWorkspace(placeOn(CLOUD_SERVER, placeKey(), signedInServers()), null);
   };
   return (
@@ -276,7 +277,7 @@ export function AddWorkspacePage() {
         <GroupedRow
           icon="person"
           label={t("mobile.me.addAccount")}
-          sub={t("mobile.me.addAccountSub", { host: server === CLOUD_SERVER ? BRAND_NAME : serverHost(server) })}
+          sub={t("mobile.me.addAccountSub", { host: isCloudServer(server) ? BRAND_NAME : serverHost(server) })}
           chevron
           onPress={() => void addAccount(server)}
         />

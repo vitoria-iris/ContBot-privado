@@ -83,7 +83,7 @@ test("the answer says how to update by hand, taking out the pin of a server held
     ((await (await as("/api/app/server-update")).json()) as { howTo: unknown }).howTo;
   expect(await howTo(owner)).toEqual({
     command: UPDATE_COMMAND,
-    guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
+    guideUrl: "/docs/install-on-a-server#upgrades",
   });
   await t?.close();
   t = undefined;

@@ -9,7 +9,7 @@ import {
   useServerUpdate,
 } from "@contobot/client";
 import { errorText } from "@contobot/client/lib/errors";
-import { CLOUD_SERVER, originOf } from "@contobot/client/lib/server";
+import { originOf } from "@contobot/client/lib/server";
 import {
   canOneClickServerUpdate,
   databaseRepairOffered,
@@ -34,7 +34,7 @@ import { CommandBlock } from "./machine-bits";
  * download too under `sudo`: an install made as the administrator keeps its folder (`/opt/dougbot`) to root.
  */
 export function updaterCommand(serverOrigin?: string | null): string {
-  const base = originOf(serverOrigin ?? "") ?? CLOUD_SERVER;
+  const base = originOf(serverOrigin ?? "") ?? (typeof window === "undefined" ? "" : window.location.origin);
   return `sudo curl -fsSL ${base}/install/doug-update.sh -o doug-update.sh && sudo sh doug-update.sh install`;
 }
 

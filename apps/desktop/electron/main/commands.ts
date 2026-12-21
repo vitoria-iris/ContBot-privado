@@ -67,22 +67,23 @@ export function isSignInUrl(url: string): boolean {
 export const isAppDownload = (url: string): boolean => url.startsWith("https://dougbot.app/api/desktop/download/");
 
 /**
- * The help pages on the docs site ("Which one to choose?", "How folders work"), whichever server it opens: DougBot's
- * own `https://dougbot.app/docs/<page>`, or the older address with a language folder (`/pt/docs/<page>`).
+ * A help page on a server this app already opens (`/docs/<page>`), or the older address with a language folder
+ * (`/pt/docs/<page>`). No hosted docs site is opened.
  */
-export function isHelpPage(url: string): boolean {
-  const rest = url.startsWith("https://contobot.com.br/")
-    ? url.slice("https://contobot.com.br/".length)
-    : url.startsWith("https://dougbot.app/")
-      ? url.slice("https://dougbot.app/".length)
-      : url.startsWith("https://agentes.chat/")
-        ? url.slice("https://agentes.chat/".length)
-        : null;
-  if (rest === null) return false;
+export function isHelpPage(url: string, knownServers: readonly string[] = servers.get().servers): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  if (!knownServers.includes(parsed.origin)) return false;
+  const rest = parsed.pathname.replace(/^\//, "");
   const slash = rest.indexOf("/");
   const lang = slash >= 0 ? rest.slice(0, slash) : "";
   const path = slash >= 0 && lang.length === 2 && /^[a-z]{2}$/.test(lang) ? rest.slice(slash + 1) : rest;
-  return path.startsWith("docs/");
+  return path === "docs" || path.startsWith("docs/");
 }
 
 /**
@@ -98,11 +99,7 @@ export function isSourceArchive(url: string, knownServers: readonly string[] = s
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
   if (!parsed.pathname.startsWith("/source/")) return false;
-  return (
-    parsed.origin === "https://contobot.com.br" ||
-    parsed.origin === "https://dougbot.app" ||
-    knownServers.includes(parsed.origin)
-  );
+  return knownServers.includes(parsed.origin);
 }
 
 /** Static legal and attribution links in Preferences › Updates › About: always opened in the browser. */

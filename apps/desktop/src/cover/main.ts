@@ -9,7 +9,7 @@ import { BRAND_NAME } from "@contobot/i18n/brand";
  * expected. A server out of reach offers another one.
  */
 
-import { CLOUD_SERVER, isTailnet, serverHost } from "@contobot/client/lib/server";
+import { isCloudServer, isTailnet, serverHost } from "@contobot/client/lib/server";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./cover.css";
@@ -24,7 +24,6 @@ import {
   UPDATE_SLOW_MS,
 } from "../control/local-server";
 import { platformOf } from "../control/platform";
-import { SITE_URL } from "../control/version";
 import type { DesktopTranslations } from "../i18n/keys.en";
 import { systemLocale } from "../i18n/locale";
 import { elapsedClock, fillIn } from "../ui/time";
@@ -224,12 +223,8 @@ if (w.__coverPendingIntro !== undefined) {
   startOpening(pending);
 }
 
-/** The server the main window opens (servers.json, through Rust); DougBot before one is chosen. */
-const currentServer = () =>
-  invoke<string | null>("cover_server").then(
-    (s) => s ?? SITE_URL,
-    () => SITE_URL,
-  );
+/** The server the main window opens (`servers.json`). Null until the person chose one: never a hosted fallback. */
+const currentServer = () => invoke<string | null>("cover_server").catch(() => null);
 
 /** Whether the server answers at all (any answer: the cover can't read it, only that it came). */
 async function reachable(server: string): Promise<boolean> {
@@ -277,7 +272,7 @@ async function otherServer(status: LocalServerStatus | null): Promise<string | n
   return list.servers.find((s) => s !== list.current && !(status && isHereServer(status, s))) ?? null;
 }
 // DougBot: the cloud server is named after the product.
-const serverName = (server: string) => (server === CLOUD_SERVER ? BRAND_NAME : serverHost(server));
+const serverName = (server: string) => (isCloudServer(server) ? BRAND_NAME : serverHost(server));
 const openServer = (server: string) => void invoke("server_choose", { server }).catch(() => {});
 
 /** "Use only on this Mac": reach off, said while it takes and when it didn't work. */
@@ -398,6 +393,7 @@ async function check() {
   if (document.visibilityState !== "visible" || root?.hasAttribute("data-fading")) return;
   const waited = performance.now() - shownAt;
   const server = await currentServer();
+  if (!server) return;
   const here = await localStatus();
   overHere = !!here && isHereServer(here, server);
   if (here && overHere) {

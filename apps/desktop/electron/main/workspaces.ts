@@ -182,7 +182,7 @@ export function unreachable(last: ServerWorkspaces, now: number): ServerWorkspac
 
 /** How a server is named to people: the Cloud's name, the app's own server by what it is, its host and port otherwise. */
 export function serverName(server: string, cloudName: string, hereName: string | null): string {
-  if (server === CLOUD_SERVER) return cloudName;
+  if (CLOUD_SERVER !== "" && server === CLOUD_SERVER) return cloudName;
   if (hereName !== null) return hereName;
   try {
     return new URL(server).host || server;

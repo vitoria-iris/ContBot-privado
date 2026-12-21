@@ -1,4 +1,4 @@
-import { CLOUD_SERVER, isLoopback, isTailnet, normalizeServer, serverHost } from "@contobot/client/lib/server";
+import { isCloudServer, isLoopback, isTailnet, normalizeServer, serverHost } from "@contobot/client/lib/server";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { Home } from "./store";
 
@@ -57,7 +57,7 @@ export interface ServerWorkspaces {
 export type ServerKind = "cloud" | "here" | "tailnet" | "own";
 
 export function serverKind(server: string): ServerKind {
-  if (server === CLOUD_SERVER) return "cloud";
+  if (isCloudServer(server)) return "cloud";
   if (isLoopback(server)) return "here";
   return isTailnet(server) ? "tailnet" : "own";
 }
@@ -67,7 +67,7 @@ export const appServer = (input: string) => normalizeServer(input, { allowHttp: 
 
 /** How a server reads in the app: BRAND_NAME for the Cloud, its host otherwise. */
 // DougBot: the cloud server is named after the product.
-export const serverName = (server: string) => (server === CLOUD_SERVER ? BRAND_NAME : serverHost(server));
+export const serverName = (server: string) => (isCloudServer(server) ? BRAND_NAME : serverHost(server));
 
 /** The server a home is paired with, as an origin. */
 export const homeServer = (h: Home) => (h.status?.server ? appServer(h.status.server) : null);

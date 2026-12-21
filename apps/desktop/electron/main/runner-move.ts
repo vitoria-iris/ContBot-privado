@@ -56,7 +56,13 @@ export function dougbotServer(server: unknown, owners: Owners): boolean {
   if (origin) {
     if (owners.dougbot.includes(origin)) return true;
     const host = new URL(origin).hostname;
-    if (under(host, new URL(CLOUD_SERVER).hostname)) return true;
+    if (CLOUD_SERVER) {
+      try {
+        if (under(host, new URL(CLOUD_SERVER).hostname)) return true;
+      } catch {
+        // No hosted cloud.
+      }
+    }
     if (under(host, "agentes.chat") || owners.agentes.includes(origin)) return false;
   }
   return !owners.agentesHere;

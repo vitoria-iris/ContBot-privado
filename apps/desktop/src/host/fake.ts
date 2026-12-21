@@ -23,7 +23,7 @@
  * does). An update downloads in about 1.5 s with its progress, and Cancel drops it.
  */
 import type { OsPermission } from "@contobot/adapters/machine-protocol";
-import { CLOUD_SERVER, isLoopback, readInstance, type ServerCheck } from "@contobot/client/lib/server";
+import { isLoopback, readInstance, type ServerCheck } from "@contobot/client/lib/server";
 import type { Candidate } from "../control/first-run";
 import {
   type LocalPhase,
@@ -187,7 +187,7 @@ function fakeCheck(server: string, waits: boolean): ServerCheck {
   if (host === "chat.example.com" || host === "127.0.0.1:4399") return { ok: false, server, problem: "unreachable" };
   if (host === "noowner.tail1234.ts.net") return readInstance(server, instance(server, { ownerClaim: true }));
   if (host === "old.example.com") return readInstance(server, instance(server, { api: 0, minApi: 0 }));
-  if (server === FAKE_SERVER || server === CLOUD_SERVER || server === "http://127.0.0.1:4310")
+  if (server === FAKE_SERVER || server === "https://cloud.example.com" || server === "http://127.0.0.1:4310")
     return readInstance(server, instance(server, waits && server === FAKE_SERVER ? { ownerClaim: true } : {}));
   return readInstance(server, { status: "ok" });
 }
@@ -289,9 +289,9 @@ export function createFakeHost(
   };
   const list: ServerList =
     scenario === "cloud"
-      ? { current: CLOUD_SERVER, servers: [CLOUD_SERVER] }
+      ? { current: "https://cloud.example.com", servers: ["https://cloud.example.com"] }
       : scenario === "selfhost"
-        ? { current: FAKE_SERVER, servers: [FAKE_SERVER, CLOUD_SERVER] }
+        ? { current: FAKE_SERVER, servers: [FAKE_SERVER, "https://cloud.example.com"] }
         : running
           ? { current: local.publicUrl, servers: [local.publicUrl ?? LOCAL_URL] }
           : { current: null, servers: [] };

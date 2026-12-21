@@ -114,7 +114,8 @@ describe("the addresses the app may open", () => {
       expect(origin(bad)).toBeNull();
     }
     expect(servers.isLoopback("http://127.0.0.1:4310")).toBe(true);
-    expect(servers.isLoopback(servers.CLOUD_SERVER)).toBe(false);
+    expect(servers.isLoopback("https://chat.example.com")).toBe(false);
+    expect(servers.CLOUD_SERVER).toBe("");
   });
 
   test("the pages that may follow a server", () => {
@@ -144,14 +145,14 @@ describe("the addresses the app may open", () => {
   });
 
   test("agents work on this computer for any server elsewhere, never for one on it", () => {
-    expect(servers.agentsHere(servers.CLOUD_SERVER, false)).toBe(true);
+    expect(servers.agentsHere("https://chat.example.com", false)).toBe(true);
     expect(servers.agentsHere("http://127.0.0.1:4310", false)).toBe(false);
     expect(servers.agentsHere("https://mac.tail1234.ts.net", true)).toBe(false);
   });
 });
 
 describe("the list of servers", () => {
-  const CLOUD = servers.CLOUD_SERVER;
+  const CLOUD = "https://chat.example.com";
   const TAIL = "https://agentes.tail1234.ts.net";
 
   test("choosing and removing", () => {

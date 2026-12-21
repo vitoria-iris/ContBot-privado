@@ -23,7 +23,7 @@ export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
 export const GUIDE_URL = "https://dougbot.app/docs/install-on-a-server";
 export const ISSUES_URL = "https://github.com/DougBotAPP/dougbot/issues";
 /** The desktop app for Mac and Windows, and the iPhone app's public TestFlight link (doug-0055). */
-export const DOWNLOAD_URL = "https://dougbot.app/download";
+export const DOWNLOAD_URL = "https://github.com/vitoria-iris/ContoBot";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";

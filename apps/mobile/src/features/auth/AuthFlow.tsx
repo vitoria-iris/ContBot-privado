@@ -473,6 +473,7 @@ export function AuthFlow({
 
   /** An account on DougBot Cloud: the e-mail next (on it already, as the build's own; moved to it otherwise). */
   const signInOnDougBot = () => {
+    if (!CLOUD_SERVER) return;
     if (serverUrl() !== CLOUD_SERVER) {
       leavingServer(serverUrl());
       void setServer(CLOUD_SERVER);

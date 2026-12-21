@@ -43,13 +43,13 @@ describe("whose a home is", () => {
     agentesHere: true,
   };
 
-  test("a server DougBot opens, DougBot Cloud and the server here are DougBot's", () => {
+  test("a server this app opens and the server here are this app's; a hosted site is not", () => {
     expect(dougbotServer("https://doug.acme.com", owners)).toBe(true);
     expect(dougbotServer("https://doug.acme.com/", owners)).toBe(true);
-    expect(dougbotServer("https://dougbot.app", owners)).toBe(true);
-    expect(dougbotServer("https://eu.dougbot.app", owners)).toBe(true);
+    expect(dougbotServer("https://dougbot.app", owners)).toBe(false);
+    expect(dougbotServer("https://eu.dougbot.app", owners)).toBe(false);
     expect(dougbotServer("http://127.0.0.1:4310", owners)).toBe(true);
-    // Both apps open it: DougBot's, as it is in DougBot's list.
+    // Both apps open it: this app's, as it is in this app's list.
     expect(dougbotServer("https://shared.acme.com", { ...owners, dougbot: ["https://shared.acme.com"] })).toBe(true);
   });
 
@@ -128,9 +128,9 @@ describe("moving the homes", () => {
     homeIn(shared, "a1b2c3d4", { server: "https://doug.acme.com", token: "agm_x" });
     homeIn(shared, "b1b2c3d4", { server: "https://agentes.acme.com", token: "agm_y" });
     homeIn(shared, "c1b2c3d4", { server: "https://dougbot.app", token: "agm_z" });
-    expect(moveDougBotHomes(null)).toEqual({ moved: 2, waiting: 0 });
+    expect(moveDougBotHomes(null)).toEqual({ moved: 1, waiting: 0 });
     expect(existsSync(join(orgsRoot(), "a1b2c3d4"))).toBe(true);
-    expect(existsSync(join(orgsRoot(), "c1b2c3d4"))).toBe(true);
+    expect(existsSync(join(shared, "c1b2c3d4"))).toBe(true);
     expect(existsSync(join(shared, "b1b2c3d4"))).toBe(true);
     expect(JSON.parse(readFileSync(join(appDataDir(), PLAN_FILE), "utf8"))).toEqual({ pending: [] });
     // Later, the agentes.chat app pairs a home for a server DougBot opens too: it is that app's.

@@ -4,7 +4,7 @@
  * banners, the cover's line, Preferences' words). Pure, so it is tested without the app.
  */
 
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
+import { isCloudServer } from "@contobot/client/lib/server";
 import type { Platform } from "./platform";
 
 /** `restarting`: it stopped by itself and starts again in a moment (nobody has to start it). */
@@ -325,7 +325,7 @@ export const isHereServer = (status: LocalServerStatus, server: string | null) =
 
 /** Where a workspace's server runs: on this computer, on agentes.chat's Cloud, or elsewhere. */
 export const serverPlace = (status: LocalServerStatus, server: string | null): "here" | "cloud" | "other" =>
-  isHereServer(status, server) ? "here" : server === CLOUD_SERVER ? "cloud" : "other";
+  isHereServer(status, server) ? "here" : isCloudServer(server) ? "cloud" : "other";
 
 /**
  * The main window's cover over the server here: starting, updating, stopped, not starting, or running at its

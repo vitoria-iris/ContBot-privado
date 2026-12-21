@@ -1,5 +1,5 @@
 import type { Me } from "@contobot/client";
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
+import { isCloudServer } from "@contobot/client/lib/server";
 import { useSyncExternalStore } from "react";
 import { serverOf } from "./server-choice";
 
@@ -29,7 +29,7 @@ export const askNewWorkspace = (server: string) => set({ server });
  * DougBot, whose own row makes one there, once `me` says the person may make one.
  */
 export const offersNewWorkspaceHere = (server: string, me: Me | null | undefined) =>
-  server !== CLOUD_SERVER && !!me && me.user.canCreateWorkspace !== false;
+  !isCloudServer(server) && !!me && me.user.canCreateWorkspace !== false;
 
 /**
  * Whether Adicionar workspace offers a new workspace on DougBot's own server (pure): only to who is signed in there
@@ -37,7 +37,7 @@ export const offersNewWorkspaceHere = (server: string, me: Me | null | undefined
  * which the app doesn't offer (docs/adr/doug-0060-animations.md, addendum 2026-12-05).
  */
 export const offersDougWorkspace = (places: readonly string[]) =>
-  places.some((place) => serverOf(place) === CLOUD_SERVER);
+  places.some((place) => isCloudServer(serverOf(place)));
 
 /** The first run showed over `from`. */
 export const newWorkspaceShown = (from: string | null) => {

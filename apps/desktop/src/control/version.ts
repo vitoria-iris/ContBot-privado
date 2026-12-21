@@ -1,13 +1,10 @@
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
-
 /**
- * The "new version" check (ADR 0036 §9): `GET https://dougbot.app/api/desktop/latest?target=…&arch=…`
- * at start and every 6 hours. A newer version shows the notes and "Update and reopen" (the Tauri
- * updater, `update_install`); the download link and the manual steps are the fallback.
+ * The older "new version" check against a hosted site. This Mac build updates from GitHub's main, so there is no
+ * hosted site to ask.
  */
 
-/** Where the app's own updates come from, whichever server it opens. */
-export const SITE_URL = CLOUD_SERVER;
+/** No hosted update site: the self-hosted Mac app follows GitHub. */
+export const SITE_URL = "";
 
 /** The release's target for Rust's OS name (`std::env::consts::OS`), as the updater names it too. */
 export function targetParam(os: string): string {
@@ -81,8 +78,8 @@ export function parseLatest(json: unknown): LatestRelease | null {
   if (!json || typeof json !== "object") return null;
   const o = json as Record<string, unknown>;
   if (typeof o.version !== "string" || !parse(o.version)) return null;
-  // The download opens in the browser: only our site, over https.
-  if (typeof o.url !== "string" || !(o.url === SITE_URL || o.url.startsWith(`${SITE_URL}/`))) return null;
+  // The download opens in the browser: only this site, over https. With no hosted site, nothing is accepted.
+  if (typeof o.url !== "string" || !SITE_URL || !(o.url === SITE_URL || o.url.startsWith(`${SITE_URL}/`))) return null;
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
   return {
     version: o.version,

@@ -52,7 +52,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
     notes: [],
     behind: null,
     howTo: {
-      guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
+      guideUrl: "/docs/install-on-a-server#upgrades",
       command: UPDATE_COMMAND,
     },
   });

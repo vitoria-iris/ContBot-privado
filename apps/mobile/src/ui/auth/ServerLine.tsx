@@ -1,5 +1,5 @@
 import { instanceQuery, useApi } from "@contobot/client";
-import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
+import { isCloudServer } from "@contobot/client/lib/server";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -15,7 +15,7 @@ import { AuthLink } from "./AuthLink";
 export function useOnCloud(): boolean {
   const server = useServer();
   const cloud = useQuery(instanceQuery(useApi())).data?.cloud;
-  return cloud ?? serverHost(server) === serverHost(CLOUD_SERVER);
+  return cloud ?? isCloudServer(server);
 }
 
 /**

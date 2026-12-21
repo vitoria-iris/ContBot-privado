@@ -81,11 +81,11 @@ describe("this instance's name (ContoBot)", () => {
   });
 
   test("the apps' help and download links stay on this instance's site", () => {
-    expect(BRAND_SITE).toBe("https://dougbot.app");
-    expect(appDocsUrl()).toBe("https://dougbot.app/docs");
-    expect(appDocsUrl("memory")).toBe("https://dougbot.app/docs/memory");
-    expect(appDocsUrl("computers", "folders")).toBe("https://dougbot.app/docs/computers#folders");
-    expect(DOWNLOAD_URL).toBe("https://dougbot.app/download");
+    expect(BRAND_SITE).toBe("");
+    expect(appDocsUrl()).toBe("/docs");
+    expect(appDocsUrl("memory")).toBe("/docs/memory");
+    expect(appDocsUrl("computers", "folders")).toBe("/docs/computers#folders");
+    expect(DOWNLOAD_URL).toBe("https://github.com/vitoria-iris/ContoBot");
     for (const url of [appDocsUrl("wiki"), DOWNLOAD_URL]) expect(url).not.toContain(UPSTREAM_NAME);
   });
 });

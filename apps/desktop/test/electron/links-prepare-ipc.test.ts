@@ -166,27 +166,28 @@ describe("what opens in the browser", () => {
     expect(isAppDownload("https://app.agentes.chat/api/desktop/download/0.6.0/agentes_0.6.0_universal.dmg")).toBe(
       false,
     );
-    expect(isHelpPage("https://dougbot.app/docs/run-on-your-computer#who")).toBe(true);
-    expect(isHelpPage("https://dougbot.app.evil.com/docs/x")).toBe(false);
-    expect(isHelpPage("https://agentes.chat/docs/run-on-your-computer#who")).toBe(true);
-    expect(isHelpPage("https://agentes.chat/pt/docs/computers#folders")).toBe(true);
+    const known = ["https://chat.example.com"];
+    expect(isHelpPage("https://chat.example.com/docs/run-on-your-computer#who", known)).toBe(true);
+    expect(isHelpPage("https://chat.example.com/pt/docs/computers#folders", known)).toBe(true);
+    expect(isHelpPage("/docs/run-on-your-computer#who", known)).toBe(false);
+    expect(isHelpPage("https://dougbot.app.evil.com/docs/x", known)).toBe(false);
     for (const bad of [
-      "https://agentes.chat.evil.com/docs/x",
+      "https://chat.example.com.evil.com/docs/x",
       "https://agentes.chat@evil.com/docs/x",
-      "https://agentes.chat/docsx",
-      "https://agentes.chat/pricing",
-      "https://agentes.chat/a/b/docs/x",
+      "https://chat.example.com/docsx",
+      "https://chat.example.com/pricing",
+      "https://chat.example.com/a/b/docs/x",
     ]) {
-      expect(isHelpPage(bad)).toBe(false);
+      expect(isHelpPage(bad, known)).toBe(false);
     }
-    expect(isSourceArchive("https://dougbot.app/source/dougbot-source-abcdef1.tar.gz", [])).toBe(true);
+    expect(isSourceArchive("https://dougbot.app/source/dougbot-source-abcdef1.tar.gz", [])).toBe(false);
     expect(
       isSourceArchive("https://srv.example.com/source/dougbot-source-abcdef1.tar.gz", ["https://srv.example.com"]),
     ).toBe(true);
     for (const bad of [
       "https://dougbot.app.evil.com/source/dougbot-source-abcdef1.tar.gz",
       "https://unknown.example.com/source/dougbot-source-abcdef1.tar.gz",
-      "https://dougbot.app/docs/source",
+      "/docs/source",
       "ftp://dougbot.app/source/dougbot-source-abcdef1.tar.gz",
       "not a url",
     ]) {
