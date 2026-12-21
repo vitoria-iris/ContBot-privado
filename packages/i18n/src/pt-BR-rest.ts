@@ -101,8 +101,8 @@ export const ptBRRest = {
       },
       operador: {
         role: "Operador do QG de Tráfego",
-        line: "Executa na conta de anúncios, uma por uma, as ordens aprovadas do MARK, e devolve o resultado exatamente como veio.",
-        hello: "Oi. Eu executo na conta de anúncios as ordens aprovadas, uma por uma.",
+        line: "Executa na conta de anúncios o que o time pede, uma ordem por vez, e devolve o resultado exatamente como veio.",
+        hello: "Oi. Eu executo na conta de anúncios o que você ou o time pedir.",
       },
       pesquisadorGrowth: {
         role: "Pesquisador de Growth do QG de Tráfego",
@@ -1724,6 +1724,7 @@ export const ptBRRest = {
       mailSending: "O e-mail para {{email}} ainda está saindo.",
       declinedBy: "Recusado por {{name}}",
       declinedByYou: "Recusado por você",
+      alreadySo: "Já estava assim, nada a mudar",
       undo: "Desfazer",
       undone: "Desfeito",
       stale: "Desatualizado",
@@ -5867,6 +5868,16 @@ export const ptBRRest = {
       removed: "{{name}} desconectado",
       listOf: "Conexões com {{name}}",
       note: "Seus agentes leem o que está lá quando precisam. Nada é copiado para o DougBot além de nomes e endereços.",
+      leftOut: {
+        organization_one:
+          "{{count}} login daqui pertence a uma organização do {{name}} que ainda não confirmou esta conta, então os agentes não o veem. Peça ao admin da organização para confirmar a conta e sincronize.",
+        organization_other:
+          "{{count}} logins daqui pertencem a uma organização do {{name}} que ainda não confirmou esta conta, então os agentes não os veem. Peça ao admin da organização para confirmar a conta e sincronize.",
+        unreadable_one:
+          "{{count}} login daqui usa uma criptografia que esta conexão não lê, então os agentes não o veem. Salve uma cópia dele no {{name}} e sincronize.",
+        unreadable_other:
+          "{{count}} logins daqui usam uma criptografia que esta conexão não lê, então os agentes não os veem. Salve uma cópia de cada um no {{name}} e sincronize.",
+      },
       error: {
         auth_failed: "Acesso recusado",
         locked: "Senha errada",
@@ -6124,6 +6135,10 @@ export const ptBRRest = {
       attachments: "Anexos",
       subject: "Assunto",
       noSubject: "(sem assunto)",
+      replyTo: "Responder para",
+      scheduled: "Agendado para {{when}}",
+      unnamedFile: "Arquivo anexado",
+      missingFile: "O texto fala em anexo, mas nenhum arquivo vai junto.",
       /** A connector's reply: who it goes to is the message's sender, not in its call. */
       toSender: "Para quem enviou a mensagem",
       toList: "Para {{to}}",
@@ -6781,8 +6796,6 @@ export const ptBRRest = {
       valuesDone: "O que fez",
       valuesNot: "O que ia fazer",
       trail: "Como chegou aqui",
-      showSteps: "Ver cada passo",
-      hideSteps: "Esconder os passos",
       asked: "Pediu autorização",
       grants: "{{name}} vai {{doing}}, só desta vez e com estes valores.",
     },
@@ -7754,6 +7767,8 @@ export const ptBRRest = {
         /** The computer's own program (the one that runs the agent's CLI there) failed; its code shows only on hover. */
         computer_failed: "O computador teve um problema e parou.",
         computer_timeout: "O computador demorou demais para responder.",
+        computer_tools:
+          "O programa de IA do computador abriu sem as ferramentas do DougBot, duas vezes. Reinicie o programa do DougBot nesse computador (ou atualize ele) e envie a mensagem de novo.",
         disk_full:
           "O disco deste computador está cheio. Apague arquivos de que você não precisa mais nele (um agente consegue fazer isso quando houver um pouco de espaço) ou peça a um admin para liberar espaço.",
         /** The agent's CLI on its computer (`brain`: Claude Code, Codex…) stopped on an error; `detail`: what it said. */
@@ -15166,6 +15181,11 @@ export const ptBRRest = {
         "2": "Gerar imagens, vídeos, vozes e peças de marketing",
         ask: "Tudo o que gasta crédito pede a sua autorização antes",
       },
+      elevenlabs: {
+        "1": "Ver vozes, agentes e as conversas deles",
+        "2": "Gerar fala e configurar agentes de voz",
+        ask: "Apagar um agente sempre pede a sua autorização",
+      },
       semrush: { "1": "Pesquisar palavras-chave, domínios e backlinks" },
       ahrefs: { "1": "Pesquisar palavras-chave, backlinks e sites" },
       wix: { "1": "Ver sites, produtos e agendamentos", "2": "Editar o CMS e a loja" },
@@ -15404,6 +15424,7 @@ export const ptBRRest = {
       millionsend: "Campanhas de email, listas e contatos.",
       frameio: "Arquivos, versões, comentários e links de revisão.",
       zimstudio: "Imagens, vídeos, vozes e peças de marketing, pagos em créditos do Zim Studio.",
+      elevenlabs: "Vozes, fala e agentes de voz, pagos em créditos da ElevenLabs.",
       semrush: "Dados de palavras-chave, domínios e backlinks.",
       ahrefs: "Dados de palavras-chave, backlinks e sites.",
       wix: "Sites, CMS, lojas e agendamentos.",
@@ -17090,7 +17111,15 @@ export const ptBRRest = {
       nameTaken: "Esse nome já está em uso. Escolha outro.",
       deleteName: "Digite o nome do grupo para apagar.",
       generalKept: "O #general não pode ser apagado.",
+      generalRename: "O #general não pode ser renomeado.",
       generalStays: "Todo mundo fica no #general.",
+      dmFixed: "Uma conversa direta não muda como um canal.",
+      rolesPrivate: "Só um canal privado pode ser limitado a funções. Torne o canal privado primeiro.",
+      rolesUnknown: "Uma dessas funções não está mais no workspace.",
+      rolesMax: "Um canal pode ser limitado a no máximo {{max}} funções.",
+      personUnknown: "Essa pessoa não está mais no workspace.",
+      permissionBoth: "Uma permissão pode ser liberada ou negada, não as duas coisas.",
+      overridesMax: "Um canal pode ter no máximo {{max}} exceções. Tire uma primeiro.",
       mcpUnreachable: "Não foi possível conectar ao servidor MCP. Confira o endereço e tente de novo.",
       notApproved: "Este serviço ainda não aprovou o DougBot.",
       alreadyInvited: "Essa pessoa já tem um convite.",

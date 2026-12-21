@@ -1,6 +1,8 @@
-import { dayMonthOrder, formatMoneyUsd } from "@contobot/i18n/format";
+import { clockHour, dayMonthOrder, formatMoneyUsd, uses12h } from "@contobot/i18n/format";
 import { type AppLocale, appLocale } from "@contobot/i18n/locale";
 import type { TFunction } from "i18next";
+
+export { clockHour, uses12h };
 
 /**
  * Machine numbers, precise and spelled out (design README: "sonnet 5.5 ·
@@ -56,21 +58,6 @@ function dateFormat(locale: string, options: Intl.DateTimeFormatOptions) {
   }
   return format;
 }
-
-/** Whether the locale writes 12-hour times ("1 PM") rather than 24-hour ("13:00"). */
-export function uses12h(locale: string) {
-  try {
-    return dateFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 === true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The `hour` option for a clock time: "8:39 PM" in 12-hour locales (no leading zero), "08:39" / "20:39" in 24-hour
- * ones. Not plain "numeric" everywhere: some ICU builds then drop the 24-hour zero too ("8:39").
- */
-export const clockHour = (locale: string): "numeric" | "2-digit" => (uses12h(locale) ? "numeric" : "2-digit");
 
 /** "10:42", "8:39 PM" */
 export const formatTime = (locale: string, iso: string) =>

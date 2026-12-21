@@ -41,6 +41,7 @@ import {
   toolAllowScope,
   toolDenyScope,
 } from "./tools/scopes";
+import type { UnlistedWhy } from "./tools/types";
 
 const { agentScopes, connectorConnections, agents } = schema;
 
@@ -1042,7 +1043,8 @@ export interface PendingConnector {
 /**
  * Connectors the org has that this agent can't use yet, and why: tools not
  * classified yet (custom MCP), no permission, a sign-in that stopped working,
- * or a server that didn't list its tools now. The prompt lists them so the
+ * a GitHub App with no installation (`held.unlisted`), a run that may not use
+ * them (`held.heldBack`), or a server that didn't list its tools now. The prompt lists them so the
  * agent says what's missing and who can fix it, instead of "I don't have it".
  */
 export async function pendingConnectors(
@@ -1050,6 +1052,7 @@ export async function pendingConnectors(
   orgId: string,
   offeredToolNames: Set<string>,
   agentId: string,
+  held: { heldBack?: string[]; unlisted?: ReadonlyMap<string, UnlistedWhy> } = {},
 ): Promise<PendingConnector[]> {
   const live = await db
     .select({ id: connectorConnections.id, status: connectorConnections.status })
@@ -1064,6 +1067,7 @@ export async function pendingConnectors(
   if (live.length === 0) return [];
   const status = new Map(live.map((c) => [c.id, c.status]));
   const keys = await grantedScopeKeys(db, orgId, agentId);
+  const heldBack = new Set(held.heldBack);
   const out: PendingConnector[] = [];
   for (const c of await orgToolCatalog(db, orgId)) {
     const tools = c.scopes.flatMap((s) => s.tools);
@@ -1085,11 +1089,15 @@ export async function pendingConnectors(
         s.tools.some((t) => isAllowed(toolAccess(keys, { ...t, connectionId: c.connectionId, scope: s.scope }))),
       )
     ) {
-      // Given to the agent: what is missing is the server's answer, never a permission.
+      // Given to the agent: what is missing is the server's answer, its App or the run's policy, never a permission.
+      const noApp = c.connectionId && held.unlisted?.get(c.connectionId) === "github_app";
       out.push({
         label: c.label,
-        reason:
-          "connected and yours, but its tools didn't load just now: search for them again when you need them, and if they still don't come, say its server isn't answering (never that it needs a permission)",
+        reason: noApp
+          ? "connected and yours, but the workspace's GitHub App has no working installation (removed or suspended on GitHub, or the App isn't set up on this server): an admin installs the GitHub App again from Connected apps (never say it needs a permission)"
+          : tools.some((t) => heldBack.has(t.name))
+            ? "connected and yours, but this run may not use them: a routine, a widget's refresh or a message from outside the team started it (never say it needs a permission)"
+            : "connected and yours, but its tools didn't load just now: search for them again when you need them, and if they still don't come, say its server isn't answering (never that it needs a permission)",
       });
     } else if (!reached) {
       out.push({

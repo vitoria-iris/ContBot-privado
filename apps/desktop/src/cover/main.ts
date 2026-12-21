@@ -9,6 +9,7 @@ import { BRAND_NAME } from "@contobot/i18n/brand";
  * expected. A server out of reach offers another one.
  */
 
+import { clockHour } from "@contobot/client/lib/format";
 import { CLOUD_SERVER, isTailnet, serverHost } from "@contobot/client/lib/server";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
@@ -487,7 +488,7 @@ async function stuck(waited: number) {
 /** "15:32": the hour and minute in the person's own way. */
 function clockTime(ms: number): string {
   try {
-    return new Date(ms).toLocaleTimeString(systemLocale(), { hour: "2-digit", minute: "2-digit" });
+    return new Date(ms).toLocaleTimeString(systemLocale(), { hour: clockHour(systemLocale()), minute: "2-digit" });
   } catch {
     return new Date(ms).toLocaleTimeString();
   }

@@ -210,7 +210,7 @@ describe("the prompt's rules", () => {
     const perTurn = ctx.system.slice(turnAt).map((b) => b.text.split("\n")[0]);
     expect(perTurn).toEqual([
       "# Now",
-      "The person's app language: pt-BR, Portuguese (Brazil). Still reply in the language they write in.",
+      "Unless your instructions name a language, match the person's message language (including English); app language (pt-BR, Portuguese (Brazil)) is fallback only.",
       "# Where you are",
     ]);
   });

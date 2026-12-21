@@ -168,6 +168,20 @@ const items = () => f.db.select().from(schema.contextItems).where(eq(schema.cont
 const receipts = () => f.db.select().from(schema.agentActions).where(eq(schema.agentActions.orgId, f.org.id));
 
 describe("agents learn on their own (ADR 0120)", () => {
+  test("the agent is told to apply lasting corrections to the source", async () => {
+    f = await setup();
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev a voz é a do HeyGen, não a do outro serviço",
+    });
+    await drainOutbox(f.db, f.handlers);
+    const request = f.provider.calls.find((c) => !isLearn(systemText(c.request.system)))?.request;
+    // Its instructions outweigh a memory: the correction goes where the old words are written.
+    const system = systemText(request?.system ?? "");
+    expect(system).toContain("a lasting correction of what your instructions or a skill say → fix it there, now");
+    expect(system).toContain("propose_instruction_change` with the exact old text in `replaces`");
+    expect(request?.tools?.map((t) => t.name)).toContain("propose_instruction_change");
+  });
+
   test("a task it figured out becomes a how-to through the turn-end judgment, quietly", async () => {
     let step = 0;
     f = await setup({

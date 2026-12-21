@@ -15,7 +15,7 @@ import {
 } from "@contobot/client";
 import { accountAbout, accountChoices, accountTitle } from "@contobot/client/lib/ai-accounts";
 import { audienceOf, audiencePatch } from "@contobot/client/lib/audience";
-import { modelInput, modelRows } from "@contobot/client/lib/brain-picker";
+import { MODEL_SEARCH_FROM, modelInput, modelRows } from "@contobot/client/lib/brain-picker";
 import { errorText } from "@contobot/client/lib/errors";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { handleAfterRename } from "@contobot/client/lib/new-agent";
@@ -152,6 +152,7 @@ function planModelOf(t: TFunction, view: AgentBrain, onChange: (input: AgentBrai
     lead: value === AUTO ? <Icon name="bulb" size={16} /> : undefined,
     value,
     options: rows.map((r) => ({ value: r.value, label: r.label, description: r.sub, hint: r.note })),
+    ...(rows.length > MODEL_SEARCH_FROM ? { search: t("models.search") } : {}),
     onPick: (next) => onChange(modelInput(next, view)),
   };
 }
@@ -205,6 +206,7 @@ export function RightHandMineRow({
       .then(() =>
         Promise.all([
           qc.invalidateQueries({ queryKey: keys.agentBrain(org.id, agent.id) }),
+          qc.invalidateQueries({ queryKey: keys.agents(org.id) }),
           qc.invalidateQueries({ queryKey: keys.aiStatus(org.id) }),
         ]),
       )

@@ -202,3 +202,16 @@ something else while the agent works opens another tab, and the conversation sho
 - **Its words, where they still show** (the list's preview, a notification, an older app): "Trabalhando nisso. Te aviso aqui quando terminar." (`chat.body.work_auto_moved`), no time promised.
 - **The working line names the task**: beside calm chat's dots under the last message, "Trabalhando em *título* · há 6 min", the task's #N and Parar (`CalmWorkTask`, web `components/BackgroundWork.tsx` in `CalmTyping`, phone `features/chat/WorkLine.tsx` in `WorkingLine`). The dots read the works whose anchors draw no row too, so they never go quiet.
 - **A person who writes while it works** has their message reach the work as before (steer, doug-0091: answered or done after the task). Where the conversation has tabs (a DM with an agent in the lab's layout), the line adds "Pedido novo? Fica para depois desta, ou **Abrir nova aba**", which starts a new session (`CalmWorkAsk`). The phone has no tabs yet and shows the task line alone.
+
+## Addendum 2026-12-20: what goes on in the work's thread after its report closes home
+
+After a work reported home, its agent could keep going in the work's own thread: a timer a turn set there
+(`follow_up`), an answer a turn there waited on. Each result landed under the anchor, where nobody looks once the
+report says the work ended.
+
+- **The closing message goes home.** A run its trigger's notice woke (`meta.notice`), whose closing message would go in
+  the own thread of an ended work of its agent (`endedWorkThread`), posts that message where the report went
+  (`closingThread` in the executor). What it says on the way, its cards and lines stay in the thread.
+- **A person in the thread is answered there.** A run a person's message started keeps answering where they wrote.
+- Tests: `works.test.ts` (in the thread while the work is on; home once it ended; a person's question in the thread
+  answered there).

@@ -1,3 +1,4 @@
+import { clockHour } from "../../../packages/i18n/src/format";
 import { kitSvg, stillFaceSpec } from "../../../packages/ui/src/brand/bot-still";
 import { botDoAgente } from "../../../packages/ui/src/brand/dougbot-time";
 import { markOf, PROVIDER_MARKS } from "../../../packages/ui/src/brand/marks";
@@ -1646,7 +1647,7 @@ function sessionWhen(at: string): string {
   const d = new Date(at);
   const lang = chrome.i18n.getUILanguage();
   return new Date().toDateString() === d.toDateString()
-    ? d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
+    ? d.toLocaleTimeString(lang, { hour: clockHour(lang), minute: "2-digit" })
     : d.toLocaleDateString(lang, { day: "numeric", month: "short" });
 }
 
@@ -1868,7 +1869,7 @@ function timeOf(at: string | undefined): string {
   const d = at ? new Date(at) : new Date();
   return Number.isNaN(d.getTime())
     ? ""
-    : d.toLocaleTimeString(navigator.language, { hour: "2-digit", minute: "2-digit" });
+    : d.toLocaleTimeString(navigator.language, { hour: clockHour(navigator.language), minute: "2-digit" });
 }
 
 /** The agent's face and "name · role · time" on the first of its messages in a row; the next ones only line up. */

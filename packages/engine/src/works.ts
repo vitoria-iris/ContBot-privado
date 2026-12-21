@@ -10,7 +10,7 @@ import { deliverNotice, publishDelivery } from "./delivery";
 import { eligibleChannelAgents } from "./dispatch";
 import { isAgentOnlyDm } from "./dms";
 import { publishChannelEvent, publishMessageCreated } from "./events";
-import { cutMarked, cutText } from "./format";
+import { cutMarked, cutText, untilClock } from "./format";
 import { linkIssueToWork, setWorkIssueState } from "./issues";
 import { deliverLive, renderSteered } from "./live-steer";
 import { messageLink } from "./message-links";
@@ -22,7 +22,16 @@ import { lineLocale } from "./requester";
 import { personCanPost } from "./routine-state";
 import { ACTIVE_RUN_STATUSES, passedOnTo } from "./run-inbox";
 import { deliverNoticeToRun } from "./run-resume";
-import { type AgentRun, continuableEnd, isTerminal, personStopOf, replyThreadOf, runErrorDetail } from "./runs";
+import {
+  type AgentRun,
+  cliFailureText,
+  continuableEnd,
+  isTerminal,
+  NO_AI,
+  personStopOf,
+  replyThreadOf,
+  runErrorDetail,
+} from "./runs";
 import { runStretchOf } from "./stretch";
 import { nameConversation } from "./thread-assess";
 import { maskCredentials } from "./tool-detail";
@@ -192,6 +201,26 @@ const estimateEnd = (n: unknown, now: Date) =>
     ? new Date(now.getTime() + Math.min(WORK_LIMITS.estimateMax, Math.round(n)) * 60_000)
     : null;
 
+/**
+ * Whether `threadId` is the anchor's own thread of an ended work of `run`'s agent: its report went to the main
+ * timeline, and nobody looks under the anchor once the work says it ended.
+ */
+export async function endedWorkThread(db: Executor, run: Pick<AgentRun, "orgId" | "agentId">, threadId: string) {
+  const [work] = await db
+    .select({ id: agentWorks.id })
+    .from(agentWorks)
+    .where(
+      and(
+        eq(agentWorks.orgId, run.orgId),
+        eq(agentWorks.anchorMessageId, threadId),
+        eq(agentWorks.agentId, run.agentId),
+        eq(agentWorks.ownThread, true),
+        inArray(agentWorks.status, ["done", "failed", "canceled"] satisfies WorkStatus[]),
+      ),
+    );
+  return Boolean(work);
+}
+
 const clampNext = (n: unknown) =>
   Math.min(
     WORK_LIMITS.nextMax,
@@ -271,6 +300,34 @@ export interface WorkView {
   retrying?: boolean;
 }
 
+/** Why a work's run is parked on usage (`USAGE_WAIT_CODES`), as the agent reads it. */
+const PAUSED_ON = new Map([
+  ["plan_limit", "at its plan's limit"],
+  ["budget", "at your monthly budget"],
+  ["usage_pause", "near its plan's limit"],
+]);
+
+/**
+ * A work whose run is parked on usage reads nothing new until it goes on: why and until when, in the agent's words.
+ * `room`: a run of its agent thinking now can do the work instead. At a hard limit (a plan's, the budget) what that run
+ * thinks with has room, or it would be parked too; near a plan's limit replies go on there, but long work pauses alike.
+ */
+function workPause(run: { status: string; code?: string | null; resetsAt?: string | null }, now = new Date()) {
+  const why = run.status === "waiting_input" ? PAUSED_ON.get(run.code ?? "") : undefined;
+  if (!why) return null;
+  const reset = Date.parse(run.resetsAt ?? "");
+  return {
+    words: `paused ${why}${Number.isFinite(reset) ? ` until ${untilClock(new Date(reset), now)} UTC` : " (no reset time known)"}`,
+    room: run.code !== "usage_pause",
+  };
+}
+
+/** `workPause` of a run's row: its wait is kept on its transcript. */
+function pauseOfRun(run: Pick<AgentRun, "status" | "transcript">, now = new Date()) {
+  const wait = (run.transcript as { waitingForBrain?: { code?: string; resetsAt?: string } } | null)?.waitingForBrain;
+  return workPause({ status: run.status, ...wait }, now);
+}
+
 /** Views of these works (by id), with their current runs' sub-states. */
 export async function workViews(db: Executor, orgId: string, ids: string[]): Promise<Map<string, WorkView>> {
   const out = new Map<string, WorkView>();
@@ -288,6 +345,8 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       status: agentRuns.status,
       error: agentRuns.error,
       waitingMachineId: agentRuns.waitingMachineId,
+      finishedAt: agentRuns.finishedAt,
+      replyMessageId: agentRuns.replyMessageId,
       code: sql<string | null>`${agentRuns.transcript}->'waitingForBrain'->>'code'`,
       hasRecovery: sql<boolean>`coalesce((${agentRuns.transcript} ? 'workRecovery') or (${agentRuns.transcript}->'waitingForBrain'->>'code' = 'machine_dropped'), false)`,
       until: sql<
@@ -305,7 +364,7 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         ),
       ),
     )
-    .orderBy(desc(agentRuns.createdAt));
+    .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id));
   const asking = runs.filter((r) => r.status === "waiting_input" && !r.code && !r.waitingMachineId).map((r) => r.id);
   const questions = asking.length
     ? await db
@@ -352,20 +411,50 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       )
     : new Map<string, number>();
   // A run that ended `done` with a work that didn't finish (out of steps, stuck, cut off) says why on its report.
-  const reportIds = rows.flatMap((r) => (r.status === "failed" && r.resultMessageId ? [r.resultMessageId] : []));
-  const reportCodes = reportIds.length
+  // Also inspect the reply of a live/queued work whose latest run already reached a terminal state so views never report
+  // a finished task as still running while `endWork` catches up.
+  const latestRunByWork = new Map<string, (typeof runs)[number]>();
+  for (const r of runs) if (r.workId && !latestRunByWork.has(r.workId)) latestRunByWork.set(r.workId, r);
+  const reportIds = [
+    ...new Set(
+      rows.flatMap((r) => {
+        if (r.status === "failed" && r.resultMessageId) return [r.resultMessageId];
+        if (r.status === "live" || r.status === "queued") {
+          const run = latestRunByWork.get(r.id);
+          if (run && isTerminal(run.status) && run.replyMessageId) return [run.replyMessageId];
+        }
+        return [];
+      }),
+    ),
+  ];
+  const reports = reportIds.length
     ? new Map(
         (
           await db
-            .select({ id: messages.id, code: sql<string | null>`${messages.meta}->'workEnd'->>'errorCode'` })
+            .select({
+              id: messages.id,
+              workId: sql<string | null>`${messages.meta}->'workEnd'->>'id'`,
+              status: sql<string | null>`${messages.meta}->'workEnd'->>'status'`,
+              code: sql<string | null>`${messages.meta}->'workEnd'->>'errorCode'`,
+            })
             .from(messages)
             .where(and(eq(messages.orgId, orgId), inArray(messages.id, reportIds)))
-        ).map((m) => [m.id, m.code]),
+        ).map((m) => [m.id, m]),
       )
-    : new Map<string, string | null>();
+    : new Map<string, { id: string; workId: string | null; status: string | null; code: string | null }>();
   for (const w of rows) {
-    const run = runs.find((r) => r.workId === w.id);
-    const status = w.status as WorkStatus;
+    const run = latestRunByWork.get(w.id);
+    const rawStatus = w.status as WorkStatus;
+    const runEnded = (rawStatus === "live" || rawStatus === "queued") && Boolean(run && isTerminal(run.status));
+    const replyId = w.resultMessageId ?? (runEnded ? (run?.replyMessageId ?? null) : null);
+    const report = replyId ? reports.get(replyId) : undefined;
+    const status: WorkStatus = runEnded
+      ? run?.status === "canceled"
+        ? "canceled"
+        : run?.status === "failed" || (report?.workId === w.id && report.status === "failed")
+          ? "failed"
+          : "done"
+      : rawStatus;
     let state: WorkView["state"] = null;
     if (status === "queued") state = "queued";
     else if (status === "live" && run) {
@@ -374,7 +463,7 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         state =
           run.code === "work_queue"
             ? "queued"
-            : run.code === "usage_pause" || run.code === "plan_limit" || run.code === "budget"
+            : PAUSED_ON.has(run.code ?? "")
               ? "paused"
               : run.waitingMachineId || run.code
                 ? "waiting_computer"
@@ -401,8 +490,8 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       runId: run?.id ?? null,
       requestedByUserId: w.requestedByUserId,
       startedAt: w.startedAt.toISOString(),
-      finishedAt: w.finishedAt?.toISOString() ?? null,
-      nextUpdateAt: w.nextUpdateAt?.toISOString() ?? null,
+      finishedAt: (w.finishedAt ?? (runEnded ? run?.finishedAt : null))?.toISOString() ?? null,
+      nextUpdateAt: status === "live" ? (w.nextUpdateAt?.toISOString() ?? null) : null,
       estimateAt: w.estimateAt?.toISOString() ?? null,
       lastUpdate:
         w.lastUpdateText && w.updateSeq > 0
@@ -417,12 +506,12 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         : null,
       plan: w.plan,
       issue: w.issueId && numbers.has(w.issueId) ? { id: w.issueId, number: numbers.get(w.issueId) as number } : null,
-      resultMessageId: w.resultMessageId,
+      resultMessageId: replyId,
       queuePosition: state === "queued" ? Math.max(1, mine.findIndex((l) => l.id === w.id) + 1) : null,
       pausedUntil: state === "paused" ? (run?.until ?? null) : null,
       canceledByUserId: stop?.userId ?? null,
       canceledByAgentId: stop?.agentId ?? null,
-      errorCode: detail?.errorCode ?? (w.resultMessageId ? (reportCodes.get(w.resultMessageId) ?? null) : null),
+      errorCode: status === "failed" ? (detail?.errorCode ?? report?.code ?? null) : null,
       ...(state === "waiting_computer" && run?.hasRecovery ? { retrying: true } : {}),
     });
   }
@@ -988,7 +1077,14 @@ export async function endWork(
   const ended = await db.transaction(async (tx) => {
     const [reply] = run.replyMessageId
       ? await tx
-          .select({ id: messages.id, meta: messages.meta })
+          .select({
+            id: messages.id,
+            body: messages.body,
+            channelId: messages.channelId,
+            threadId: messages.threadId,
+            deletedAt: messages.deletedAt,
+            meta: messages.meta,
+          })
           .from(messages)
           .where(and(eq(messages.orgId, run.orgId), eq(messages.id, run.replyMessageId)))
       : [];
@@ -1022,15 +1118,69 @@ export async function endWork(
     const [work] = await tx
       .update(agentWorks)
       .set({ status, finishedAt: now, nextUpdateAt: null, updatedAt: now })
-      .where(and(eq(agentWorks.id, run.workId as string), isNull(agentWorks.finishedAt)))
+      .where(and(eq(agentWorks.id, run.workId as string), inArray(agentWorks.status, ["live", "queued"])))
       .returning();
     if (!work) return null;
-    let resultId = report?.id ?? null;
+    // If a real home reply was already posted (e.g. a background move committed right before the final answer landed),
+    // treat it as the work's report instead of posting a redundant "Concluído" line.
+    const realHomeReply =
+      !report &&
+      runStatus === "done" &&
+      !emptyAfterFailure &&
+      !quiet &&
+      reply &&
+      !reply.deletedAt &&
+      reply.channelId === work.channelId &&
+      reply.threadId === work.homeThreadId &&
+      reply.body.trim().length > 0 &&
+      !reply.meta.brainInterrupted &&
+      !reply.meta.canceled &&
+      !reply.meta.stepLimit &&
+      reply.meta.bodyCode !== "work_end_done" &&
+      reply.meta.bodyCode !== "work_end_failed" &&
+      reply.meta.bodyCode !== "work_end_canceled"
+        ? reply
+        : undefined;
+    if (realHomeReply) {
+      await tx
+        .update(messages)
+        .set({
+          meta: sql`${messages.meta} || jsonb_build_object('workEnd', jsonb_build_object('id', ${work.id}::text, 'status', 'done'))`,
+        })
+        .where(and(eq(messages.orgId, work.orgId), eq(messages.id, realHomeReply.id)));
+    }
+    let resultId = report?.id ?? realHomeReply?.id ?? null;
     let end: Message | null = null;
     if (!resultId && !quiet) {
+      // A right-hand CLI failure/timeout stored under `no_ai` keeps its real cause in the `brain_unavailable` step:
+      // surface that reason on the work-end card instead of claiming the agent has no AI connected.
+      const underlying =
+        status === "failed" && run.error === NO_AI
+          ? await tx
+              .select({ data: agentRunSteps.data })
+              .from(agentRunSteps)
+              .where(
+                and(
+                  eq(agentRunSteps.runId, run.id),
+                  eq(agentRunSteps.kind, "error"),
+                  sql`${agentRunSteps.data}->>'reason' = 'brain_unavailable'`,
+                ),
+              )
+              .orderBy(desc(agentRunSteps.seq))
+              .limit(1)
+              .then(([step]) => {
+                const code = typeof step?.data?.code === "string" ? step.data.code : "";
+                const message = typeof step?.data?.message === "string" ? step.data.message : "";
+                if (!code) return null;
+                const cli = cliFailureText({ code, message });
+                return runErrorDetail(cli ?? code);
+              })
+          : null;
       const detail =
         status === "failed"
-          ? (runErrorDetail(run.error) ?? (emptyAfterFailure ? { errorCode: "run.brain_interrupted" } : null))
+          ? (underlying ??
+            runErrorDetail(run.error) ??
+            (emptyAfterFailure ? { errorCode: "run.brain_interrupted" } : null))
           : null;
       const minutes = Math.max(1, Math.round((now.getTime() - work.startedAt.getTime()) / 60_000));
       const stop = personStopOf(run.error);
@@ -1395,7 +1545,7 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
         .select()
         .from(agentRuns)
         .where(eq(agentRuns.workId, w.id))
-        .orderBy(desc(agentRuns.createdAt))
+        .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
         .limit(1);
       if (run && !isTerminal(run.status)) continue;
       if (!run) {
@@ -1403,7 +1553,7 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
         const [gone] = await deps.db
           .update(agentWorks)
           .set({ status: "failed", finishedAt: new Date(), nextUpdateAt: null, updatedAt: new Date() })
-          .where(and(eq(agentWorks.id, w.id), isNull(agentWorks.finishedAt)))
+          .where(and(eq(agentWorks.id, w.id), inArray(agentWorks.status, ["live", "queued"])))
           .returning({ id: agentWorks.id });
         if (gone) {
           closed++;
@@ -1469,84 +1619,98 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
   const list = await liveWorksHere(db, run);
   if (list.length === 0) return null;
   const now = new Date();
-  const lines = await Promise.all(
-    list.map(async (w) => {
-      const minutes = Math.max(0, Math.round((now.getTime() - w.startedAt.getTime()) / 60_000));
-      const plan = w.plan.length
-        ? ` Plan: ${w.plan.map((p) => `[${p.state === "done" ? "x" : p.state === "doing" ? "~" : " "}] ${p.text}`).join("; ")}.`
-        : "";
-      const [activityUpdates, steps] = await Promise.all([
-        w.issueId
-          ? db
-              .select({ body: issueActivity.text })
-              .from(issueActivity)
-              .where(
-                and(
-                  eq(issueActivity.orgId, w.orgId),
-                  eq(issueActivity.issueId, w.issueId),
-                  eq(issueActivity.event, "work_update"),
-                  sql`${issueActivity.data}->>'workId' = ${w.id}`,
-                ),
-              )
-              .orderBy(desc(issueActivity.createdAt))
-              .limit(BRIEF_UPDATES)
-          : Promise.resolve([]),
-        db
-          .select({ kind: agentRunSteps.kind, data: agentRunSteps.data, createdAt: agentRunSteps.createdAt })
-          .from(agentRunSteps)
-          .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
+  const paused: NonNullable<ReturnType<typeof workPause>>[] = [];
+  const lines = (
+    await Promise.all(
+      list.map(async (w) => {
+        const [current] = await db
+          .select()
+          .from(agentRuns)
           .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
-          .orderBy(desc(agentRunSteps.createdAt))
-          .limit(BRIEF_STEPS),
-      ]);
-      // Updates live in the task's history (and on the work row); fall back to legacy thread replies if any.
-      const updates =
-        activityUpdates.length > 0
-          ? activityUpdates
-          : w.lastUpdateText && w.updateSeq > 0
-            ? [{ body: w.lastUpdateText }]
-            : await db
-                .select({ body: messages.body })
-                .from(messages)
+          .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
+          .limit(1);
+        // A work whose latest run already reached a terminal state is done (waiting on `endWork`/sweep), not live.
+        if (current && isTerminal(current.status)) return null;
+        const minutes = Math.max(0, Math.round((now.getTime() - w.startedAt.getTime()) / 60_000));
+        const plan = w.plan.length
+          ? ` Plan: ${w.plan.map((p) => `[${p.state === "done" ? "x" : p.state === "doing" ? "~" : " "}] ${p.text}`).join("; ")}.`
+          : "";
+        const [activityUpdates, steps] = await Promise.all([
+          w.issueId
+            ? db
+                .select({ body: issueActivity.text })
+                .from(issueActivity)
                 .where(
                   and(
-                    eq(messages.orgId, w.orgId),
-                    eq(messages.channelId, w.channelId),
-                    gte(messages.createdAt, w.startedAt),
-                    sql`${messages.meta}->'workUpdate'->>'id' = ${w.id}`,
+                    eq(issueActivity.orgId, w.orgId),
+                    eq(issueActivity.issueId, w.issueId),
+                    eq(issueActivity.event, "work_update"),
+                    sql`${issueActivity.data}->>'workId' = ${w.id}`,
                   ),
                 )
-                .orderBy(desc(messages.createdAt))
-                .limit(BRIEF_UPDATES);
-      const told = updates.length
-        ? ` Updates so far: ${updates
-            .reverse()
-            .map((u) => `"${cutText(u.body, 300)}"`)
-            .join("; ")}.`
-        : "";
-      const lately = steps.reverse().flatMap((st) => {
-        const line = stepLine(st.kind, st.data);
-        return line ? [`${ago(now, st.createdAt)}: ${line}`] : [];
-      });
-      const doing = lately.length ? ` Latest steps: ${lately.join("; ")}.` : "";
-      const [current] = await db
-        .select()
-        .from(agentRuns)
-        .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
-        .orderBy(desc(agentRuns.createdAt))
-        .limit(1);
-      const waitingOn = current ? await waitsInWords(db, current).catch(() => null) : null;
-      const stopped = waitingOn
-        ? ` STOPPED now, waiting on ${waitingOn}: nothing moves until then. Say so if asked; never say it is working.`
-        : "";
-      return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : `${minutes} min in`}).${stopped}${plan}${told}${doing}`;
-    }),
-  );
+                .orderBy(desc(issueActivity.createdAt))
+                .limit(BRIEF_UPDATES)
+            : Promise.resolve([]),
+          db
+            .select({ kind: agentRunSteps.kind, data: agentRunSteps.data, createdAt: agentRunSteps.createdAt })
+            .from(agentRunSteps)
+            .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
+            .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
+            .orderBy(desc(agentRunSteps.createdAt))
+            .limit(BRIEF_STEPS),
+        ]);
+        // Updates live in the task's history (and on the work row); fall back to legacy thread replies if any.
+        const updates =
+          activityUpdates.length > 0
+            ? activityUpdates
+            : w.lastUpdateText && w.updateSeq > 0
+              ? [{ body: w.lastUpdateText }]
+              : await db
+                  .select({ body: messages.body })
+                  .from(messages)
+                  .where(
+                    and(
+                      eq(messages.orgId, w.orgId),
+                      eq(messages.channelId, w.channelId),
+                      gte(messages.createdAt, w.startedAt),
+                      sql`${messages.meta}->'workUpdate'->>'id' = ${w.id}`,
+                    ),
+                  )
+                  .orderBy(desc(messages.createdAt))
+                  .limit(BRIEF_UPDATES);
+        const told = updates.length
+          ? ` Updates so far: ${updates
+              .reverse()
+              .map((u) => `"${cutText(u.body, 300)}"`)
+              .join("; ")}.`
+          : "";
+        const lately = steps.reverse().flatMap((st) => {
+          const line = stepLine(st.kind, st.data);
+          return line ? [`${ago(now, st.createdAt)}: ${line}`] : [];
+        });
+        const doing = lately.length ? ` Latest steps: ${lately.join("; ")}.` : "";
+        // Parked on usage, it says until when; any other wait, what it waits on.
+        const pause = current ? pauseOfRun(current, now) : null;
+        if (pause) paused.push(pause);
+        const waitingOn = current && !pause ? await waitsInWords(db, current).catch(() => null) : null;
+        const stopped = waitingOn
+          ? ` STOPPED now, waiting on ${waitingOn}: nothing moves until then. Say so if asked; never say it is working.`
+          : "";
+        return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : (pause?.words ?? `${minutes} min in`)}).${stopped}${plan}${told}${doing}`;
+      }),
+    )
+  ).filter((line): line is string => line !== null);
+  if (lines.length === 0) return null;
   return [
     WORK_BRIEF_HEADING,
     "You are already working on this in the background (each one reports here by itself when it ends):",
     ...lines,
     `A person's message here comes to you, not to the work, which keeps running: answer it now. A question about the work (how it goes, what it covers, what it found): answer from the lines above, plainly, without starting that work again. If the message changes the work (a correction, a narrower or wider scope, more detail) or asks for a next step once it is done, pass it on with ${STEER_WORK_TOOL} and tell them in one short line what it answers: the work takes it on, or, from someone who didn't ask for the work, it runs once the work ends or is stopped, as them. Never say you will do it yourself later: this turn ends here. To stop one, ${STOP_WORK_TOOL}. Anything else, answer it normally here. Never poll or wait for your own work.`,
+    ...(paused.length
+      ? [
+          `A paused work reads nothing new until it goes on: never say it takes something on now.${paused.some((p) => p.room) ? ` If what they ask can't wait, do it here in this run and stop that work with ${STOP_WORK_TOOL}.` : ""}`,
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -1556,13 +1720,17 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
  * never reaches the work, which acts on its asker's access: it waits on the work's anchor (`heldAsks`) and its end
  * gives them a follow-up of their own, with their own access (`queueWorkFollowUp`). `kept`: their names. A work stopped
  * on something a message moves (a Connect card, help in its browser, another agent) goes on and reads it, as when a
- * person writes to a waiting run (`onMessageWhileWaiting`); `waitingOn`: what still holds it, in words.
+ * person writes to a waiting run (`onMessageWhileWaiting`); `waitingOn`: what still holds it, in words. `paused`: the
+ * work's run is parked on usage (`workPause`), so it reads them only when it goes on.
  */
 export async function steerWork(
   deps: { db: Database; pubsub?: PubSub },
   from: Pick<AgentRun, "id" | "orgId" | "agentId" | "channelId" | "triggerMessageId" | "pendingMessageIds">,
   workId: string,
-): Promise<{ ok: true; delivered: number; kept: string[]; waitingOn: string | null } | { ok: false; reason: string }> {
+): Promise<
+  | { ok: true; delivered: number; kept: string[]; waitingOn: string | null; paused: ReturnType<typeof workPause> }
+  | { ok: false; reason: string }
+> {
   const [work] = await deps.db
     .select()
     .from(agentWorks)
@@ -1656,7 +1824,7 @@ export async function steerWork(
   }
   const [after] = await deps.db.select().from(agentRuns).where(eq(agentRuns.id, target.id));
   const waitingOn = after ? await waitsInWords(deps.db, after).catch(() => null) : null;
-  return { ok: true, delivered, kept: [...kept], waitingOn };
+  return { ok: true, delivered, kept: [...kept], waitingOn, paused: pauseOfRun(after ?? target) };
 }
 
 /** The current run of a work, for `stop_work` (its stop goes through `cancelRun`, for whoever may). */
@@ -1666,7 +1834,7 @@ export async function workRunId(db: Executor, orgId: string, agentId: string, wo
     .from(agentWorks)
     .innerJoin(agentRuns, eq(agentRuns.workId, agentWorks.id))
     .where(and(eq(agentWorks.orgId, orgId), eq(agentWorks.id, workId), eq(agentWorks.agentId, agentId)))
-    .orderBy(desc(agentRuns.createdAt))
+    .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
     .limit(1);
   return row && !isTerminal(row.status) ? row.id : null;
 }
@@ -1693,7 +1861,7 @@ export async function liveWorksByAgent(db: Executor, orgId: string, agentIds?: s
   const out = new Map<string, WorkView[]>();
   for (const r of rows) {
     const v = views.get(r.id);
-    if (v) out.set(r.agentId, [...(out.get(r.agentId) ?? []), v]);
+    if (v && (v.status === "live" || v.status === "queued")) out.set(r.agentId, [...(out.get(r.agentId) ?? []), v]);
   }
   return out;
 }

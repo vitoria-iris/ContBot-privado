@@ -13,6 +13,7 @@ import type { DougBotEstado, DougBotOpcoes } from "../brand/dougbot-avatar.js";
 import type { EstadoDoKit, FundoDoKit, MaterialDoKit } from "../brand/dougbot-avatares.js";
 import { cx } from "../cx";
 import { useDocumentFundo } from "../hooks/useDocumentFundo";
+import { useFaceWidth } from "../hooks/useFaceWidth";
 import { BotFace } from "./BotFace";
 
 /** The kit's picture of one face: its pixels and where the canvas stood in the face's box. */
@@ -179,25 +180,23 @@ export function BotPortrait({
 }) {
   const fundo = useDocumentFundo();
   const box = useRef<HTMLSpanElement>(null);
-  const [px, setPx] = useState(guess);
+  const measured = useFaceWidth(box);
+  const px = measured ?? guess;
   const [, redraw] = useState(0);
   const material: MaterialDoKit = bot.materialDoKit ?? "vidro";
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
   const key = portraitKey(bot, { estado, px, fundo, material, dpr });
   const have = portraits.get(key);
   const ready = have && have !== "failed" ? have : null;
-  // Read once as it mounts: a face's box is its class's size, and a picture per resize would draw for nothing.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: measured once
-  useLayoutEffect(() => {
-    const w = Math.round(box.current?.clientWidth ?? 0);
-    if (w > 0 && w !== px) setPx(w);
-  }, []);
+  // A ready picture scales with the box. Only request a new drawing once its actual size is known.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key is everything that is drawn
   useLayoutEffect(() => {
-    if (portraits.has(key)) return;
+    if (!measured || portraits.has(key)) return;
     const asked = portraitFor(key, bot, { estado, px, fundo, material }, () => redraw((n) => n + 1));
     return asked.stop;
-  }, [key]);
+  }, [key, measured]);
+  // In shares of the box it was drawn for: a box that changes size later scales its picture, never spills it.
+  const share = (n: number) => `${(n / px) * 100}%`;
   return (
     <span ref={box} className={cx("ac-bot", "ac-bot--retrato", className)} data-estado={svgEstado(estado)}>
       {ready ? (
@@ -207,7 +206,12 @@ export function BotPortrait({
             alt=""
             draggable={false}
             decoding="async"
-            style={{ left: ready.left, top: ready.top, width: ready.width, height: ready.height }}
+            style={{
+              left: share(ready.left),
+              top: share(ready.top),
+              width: share(ready.width),
+              height: share(ready.height),
+            }}
           />
         </span>
       ) : (

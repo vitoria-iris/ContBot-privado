@@ -1,4 +1,6 @@
 import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@contobot/db";
+import { serverText } from "@contobot/i18n";
+import type { AppLocale } from "@contobot/i18n/locale";
 import { PROVIDERS, type ProviderCause, ProviderError, providerCause, withoutModelNames } from "@contobot/providers";
 import { BRAIN_NAMES, type ComputerBrainKind, planName } from "./brains/types";
 import { cutText, pgSafeJson } from "./format";
@@ -157,6 +159,11 @@ export const STUCK_ERROR = "stuck" as const;
 export const STALLED_ERROR = "stalled" as const;
 /** A run's error when its computer's disk is full (`saysDiskFull`): every turn there fails until someone frees space. */
 export const DISK_FULL = "disk_full" as const;
+/**
+ * A run's error when its computer's AI program started twice, each with a fresh tool token, without the tools of
+ * ContoBot (`claudeToolsMissing`): the program on that computer needs a restart or an update.
+ */
+export const COMPUTER_TOOLS = "computer_tools" as const;
 
 /** A run's error when its server stopped in the middle of a tool call (a deploy, a crash, a reboot). */
 export const INTERRUPTED_BY_RESTART = "Interrupted by a server restart";
@@ -391,6 +398,7 @@ export function runErrorDetail(error: string | null | undefined): {
     COMPUTER_BUSY,
     STUCK_ERROR,
     DISK_FULL,
+    COMPUTER_TOOLS,
     // A Codex turn on a Windows computer where MXC can't hold its commands (the runner's own words say what to do).
     "windows_sandbox",
   ];
@@ -502,9 +510,14 @@ export type StopActor = { type: "person"; id: string; agentId?: string } | { typ
 export const stopError = (actor: StopActor) =>
   actor.type === "system" ? actor.reason : `${CANCELED_BY}${actor.id}${actor.agentId ? `|agent:${actor.agentId}` : ""}`;
 
-/** The stop written under what the agent wrote, in the message's body; the apps say it from `meta.canceled`. */
-export const stopNote = (person?: string | null, stopper?: string | null) =>
-  `_Stopped${person ? ` by ${stopper ? `${stopper} for ` : ""}${person}` : ""}._`;
+/**
+ * The stop written under what the agent wrote, in the message's body (what a linked chat and the agent read later), in
+ * `locale`; the apps say it from `meta.canceled`. Named by the agent that stopped it, as the apps name it, else the person.
+ */
+export const stopNote = (locale: AppLocale, person?: string | null, stopper?: string | null) => {
+  const name = stopper || person;
+  return `_${name ? serverText(locale, "run.canceledBy", { name }) : serverText(locale, "run.canceled")}._`;
+};
 
 /** A person's stop read back from its run's error (`stopError`); null for any other error. */
 export function personStopOf(error: string | null | undefined) {

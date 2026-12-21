@@ -32,6 +32,7 @@ import {
   inCurrentSession,
   isPanelSession,
   joinsRun,
+  parkedLong,
   placeAfter,
   repliesInThreadSql,
   waitsOnUsage,
@@ -182,6 +183,7 @@ export async function startOrJoinRun(
     // (`holdsMessages`): the agent answers this in a run of its own meanwhile.
     // Its run in the channel waiting for its computer, its plan or its budget takes the message: one turn per agent
     // there, not one per mention, each waiting for the same thing. Not a Continuar's: that starts a fresh stretch.
+    // Nor one that goes on only past `PARKED_JOIN_MS` (`parkedLong`): its own run may reach a sign-in with room.
     const waitingForComputer =
       !main || options.granted
         ? sql<boolean>`false`
@@ -206,6 +208,7 @@ export async function startOrJoinRun(
           eq(agentRuns.background, false),
           // Never a run from before the conversation's latest "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md).
           inCurrentSession(sql`${agentRuns}`),
+          sql`not ${parkedLong(sql`${agentRuns}`)}`,
           // A person's message never goes to background work at work: a reply turn answers it (agents' still join).
           message.authorUserId
             ? workTakesPersonMessage(sql`${agentRuns}`, message.authorUserId)

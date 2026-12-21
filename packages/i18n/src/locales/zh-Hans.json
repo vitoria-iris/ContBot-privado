@@ -4723,8 +4723,8 @@
       },
       "operador": {
         "role": "广告总部的执行员",
-        "line": "在广告账户中逐条执行已批准的指令，并原样返回结果。",
-        "hello": "你好。我在广告账户中逐条执行已批准的指令。"
+        "line": "在广告账户中逐条执行团队提出的请求，并原样返回结果。",
+        "hello": "你好。我在广告账户中执行你或团队提出的请求。"
       },
       "pesquisadorGrowth": {
         "role": "广告总部的增长研究员",
@@ -5918,6 +5918,7 @@
       "mailSending": "发给 {{email}} 的邮件仍在发送。",
       "declinedBy": "由 {{name}} 拒绝",
       "declinedByYou": "由你拒绝",
+      "alreadySo": "已经是这样，无需更改",
       "undo": "撤销",
       "undone": "已撤销",
       "stale": "已过时",
@@ -9766,6 +9767,10 @@
       "removed": "已断开 {{name}}",
       "listOf": "与 {{name}} 的连接",
       "note": "你的智能体需要时会读取那里的内容。除名称和地址外，不会向 DougBot 复制任何内容。",
+      "leftOut": {
+        "organization_other": "这里有 {{count}} 个登录项属于尚未确认此账户的 {{name}} 组织，所以智能体看不到。请组织管理员确认此账户，然后同步。",
+        "unreadable_other": "这里有 {{count}} 个登录项使用了此连接无法读取的加密方式，所以智能体看不到。请在 {{name}} 中为每一项另存一份副本，然后同步。"
+      },
       "error": {
         "auth_failed": "登录被拒绝",
         "locked": "密码错误",
@@ -9989,6 +9994,10 @@
       "attachments": "附件",
       "subject": "主题",
       "noSubject": "（无主题）",
+      "replyTo": "回复至",
+      "scheduled": "计划于 {{when}} 发送",
+      "unnamedFile": "附件文件",
+      "missingFile": "正文提到了附件，但没有附上任何文件。",
       "toSender": "发给消息的发件人",
       "toList": "收件人：{{to}}",
       "answers": "回复 <b>“{{subject}}”</b>",
@@ -10317,8 +10326,6 @@
       "valuesDone": "已做的事",
       "valuesNot": "本将要做的事",
       "trail": "来龙去脉",
-      "showSteps": "查看每一步",
-      "hideSteps": "隐藏步骤",
       "asked": "请求了批准",
       "grants": "{{name}}将仅此一次、按这些值{{doing}}。"
     }
@@ -11189,6 +11196,7 @@
         "computer_busy": "电脑一直忙于其他任务。",
         "computer_failed": "电脑遇到问题，已停止。",
         "computer_timeout": "电脑响应时间过长。",
+        "computer_tools": "电脑上的 AI 程序两次启动都没有 agentes.chat 的工具。请在那台电脑上重启（或更新）agentes.chat 程序，然后重新发送消息。",
         "disk_full": "这台电脑的磁盘已满。请删除上面不再需要的文件（腾出一点空间后，智能体也能帮你删除），或请管理员释放空间。",
         "cli_failed": "因为出错，{{brain}} 程序已停止：{{detail}}",
         "cli_stopped": "因为出错，{{brain}} 程序已停止。",
@@ -17056,6 +17064,11 @@
         "2": "在 Google Drive 中搜索、读取、导出、上传和编辑文件",
         "3": "在包含并为智能体启用时阅读、起草、整理和回复 Gmail",
         "ask": "邀请外部人员、删除日程、共享 Drive 文件及发送邮件需要审批"
+      },
+      "elevenlabs": {
+        "1": "查看语音、智能体及其对话",
+        "2": "生成语音并配置语音智能体",
+        "ask": "删除智能体始终需要你的批准"
       }
     },
     "connectedList": "已连接",
@@ -17227,7 +17240,8 @@
       "telegram": "你自己的 Telegram 机器人：它的聊天、群组和频道。",
       "x": "你的 X 账号上的帖子：发帖、查看提及和搜索。",
       "threads": "你的 Threads 账号上的帖子和回复。",
-      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。"
+      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。",
+      "elevenlabs": "语音、朗读与语音智能体，使用 ElevenLabs 积分计费。"
     },
     "needsApp": "此服务器还没有 {{name}} 应用：运维者需在 {{name}} 注册一个应用并设置其变量（docs/social-apps-checklist.md）。"
   },
@@ -18879,7 +18893,15 @@
       "nameTaken": "这个名称已被使用。请换一个。",
       "deleteName": "输入频道名称才能删除。",
       "generalKept": "#general 无法删除。",
+      "generalRename": "#general 无法重命名。",
       "generalStays": "所有人都留在 #general。",
+      "dmFixed": "私信不能像频道那样修改。",
+      "rolesPrivate": "只有私密频道才能限定给角色。请先将它设为私密。",
+      "rolesUnknown": "其中一个角色已不在工作区中。",
+      "rolesMax": "一个频道最多只能限定给 {{max}} 个角色。",
+      "personUnknown": "此人已不在工作区中。",
+      "permissionBoth": "一项权限只能允许或拒绝，不能两者都选。",
+      "overridesMax": "一个频道最多有 {{max}} 个例外。请先删除一个。",
       "mcpUnreachable": "无法连接到 MCP 服务器。请检查地址后重试。",
       "notApproved": "这项服务尚未批准 DougBot。",
       "alreadyInvited": "此人已有邀请。",

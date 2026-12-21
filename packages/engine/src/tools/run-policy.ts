@@ -586,6 +586,8 @@ export const REFUSALS = {
   missionOnly:
     "A routine's background work doesn't start a mission's tasks or upload its files: put what you'd do in hand_off; the people decide.",
   unknownTool: "A routine's background work can't use this tool: put what you'd do in hand_off; the people decide.",
+  widgetGrant:
+    'This run keeps a widget up to date with nobody here to approve anything, and this app\'s tool isn\'t marked as a read, so it runs here only once people let you use it without asking ("Aprovar sempre" on its approval card in a conversation). Read the data another way, or call update_widget with `failed`: say that this tool needs "Aprovar sempre" once, in a conversation, for the widget to update by itself.',
   widgetOnly:
     "This run keeps a widget up to date: it reads (your tools' reads, the web, your browser, a command on your computer with run_code) and answers with update_widget. Nothing else here: no posting, handing off, changing or asking anyone. If you can't get the data, call update_widget with `failed`: why, in the person's words and language, and what would fix it.",
   widgetToolOnly: "update_widget belongs to a widget's update run; in a conversation, use create_widget instead.",
@@ -632,6 +634,8 @@ export function toolPolicy(
   rightHand = false,
   /** This run answers another agent's `ask_agent` consultation (ADR 0034). */
   consultation = false,
+  /** People let the agent run this tool without asking (`widgetGranted`): a widget's refresh may use it too. */
+  granted = false,
 ): PolicyDecision {
   if (consultation && isConsultationHidden(tool)) {
     return refuse(tool.name === "say_now" ? REFUSALS.consultationSayNow : REFUSALS.consultationPostMessage);
@@ -639,7 +643,7 @@ export function toolPolicy(
   const what = toolKind(tool);
   const asks = level === "always" && asksAtAlways(what, tool);
   // A widget's refresh (ADR 0135 §5): reads and `update_widget`, nothing else.
-  if (authority.kind === "routine" && authority.brief?.widget) return widgetRunPolicy(what, asks, tool);
+  if (authority.kind === "routine" && authority.brief?.widget) return widgetRunPolicy(what, asks, tool, granted);
   if (what.kind === "widget") return refuse(REFUSALS.widgetToolOnly);
   if (what.kind === "directory" || what.kind === "pass" || what.kind === "self" || what.kind === "computer") {
     return ALLOW;
@@ -694,13 +698,18 @@ export function toolPolicy(
  * included: it ends by calling `update_widget`. `asks`: its agent always asks and this tool acts (a click in the
  * browser, a command).
  */
-function widgetRunPolicy(what: ToolKind, asks: boolean, tool: PolicyTool): PolicyDecision {
+function widgetRunPolicy(what: ToolKind, asks: boolean, tool: PolicyTool, granted = false): PolicyDecision {
   switch (what.kind) {
     case "directory":
     case "computer":
     case "read":
     case "widget":
       return ALLOW;
+    // A connected app's tool its server doesn't mark as a read: what the conversation that built the widget was let
+    // use without asking (an "Aprovar sempre" rule, or an agent that never asks) its refresh uses too; else nobody is
+    // here to ask.
+    case "external":
+      return granted && tool.connectionId ? ALLOW : refuse(REFUSALS.widgetGrant);
     case "internal":
       if (what.area !== "browser" && !WIDGET_SCREEN_READS.has(tool.name) && !widgetCommand(tool))
         return refuse(REFUSALS.widgetOnly);
@@ -781,7 +790,7 @@ const WHY_PROPERTY: JsonSchema = {
   minLength: WHY_MIN_CHARS,
   maxLength: WHY_MAX_CHARS,
   description:
-    "For the people deciding, on the card: their language, plain words, no code or tool names. Open with one sentence under 80 characters naming the concrete real-world action (\"Check yesterday's sales in Mercado Pago.\"), then what you found and why — never say 'run Bash/Python/Node code' or 'run a script'.",
+    "For the approver on the card (their language, plain words, no tool/script names): start with <80-char concrete action, then findings and why.",
 };
 
 /** Whether a tool's own schema already has a `why` (then it is the tool's, never stripped). */

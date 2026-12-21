@@ -3,6 +3,7 @@ import {
   useDesktopStatus,
   useWidgetLacksAi,
   widgetFailureText,
+  widgetLastRunText,
   widgetNeedsAi,
   widgetWaitFix,
   widgetWaiting,
@@ -161,6 +162,18 @@ export function WidgetFoot({
               {t("usageCard.continue")}
             </button>
           ) : null}
+        </span>
+      </span>
+    );
+  // Its latest slot didn't redo it (still in line, or passed and why): said in place, so a widget that stops updating
+  // never only looks old.
+  const last = resolving ? null : widget.lastRun;
+  if (last && widget.status === "ok")
+    return (
+      <span className="wg__wait ac-iconline" role="status">
+        <Icon name={last.status === "queued" ? "clock" : "pause"} size={14} />
+        <span>
+          {widgetLastRunText(t, last)} · {relativeTime(t, i18n.language, last.at, new Date(now))}
         </span>
       </span>
     );

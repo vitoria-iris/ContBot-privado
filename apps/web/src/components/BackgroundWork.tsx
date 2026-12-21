@@ -1,4 +1,14 @@
-import { type Issue, keys, type Message, useApprovals, useChannels, useMembers, type WorkView } from "@contobot/client";
+import {
+  ApiError,
+  type Issue,
+  keys,
+  type Message,
+  refreshWorkAnchor,
+  useApprovals,
+  useChannels,
+  useMembers,
+  type WorkView,
+} from "@contobot/client";
 import { approvalCardItems, asOfNow, cardDeadline, workApproval } from "@contobot/client/lib/approval-card";
 import { managesAgent } from "@contobot/client/lib/audience";
 import { heldBack } from "@contobot/client/lib/issues";
@@ -48,9 +58,20 @@ function useWorkActions(work: WorkView, inUpdatesThread = false) {
   const agent = dir.agentById.get(work.agentId);
   const canStop = managesAgent(agent) || agent?.ownerUserId === me.user.id || work.requestedByUserId === me.user.id;
   const stop = useMutation({
-    mutationFn: (runId: string) => api.agents.cancelRun(org.id, runId),
+    mutationFn: async (runId: string) => {
+      try {
+        await api.agents.cancelRun(org.id, runId);
+      } catch (err) {
+        // 409 `run_finished`: the work already ended on the server; settle silently and refresh its anchor.
+        if (err instanceof ApiError && err.status === 409) return;
+        throw err;
+      }
+    },
     onError: () => toast.show(t("work.stopFailed"), "error"),
-    onSettled: () => void qc.invalidateQueries({ queryKey: ["org", org.id, "channel", work.channelId] }),
+    onSettled: () => {
+      void refreshWorkAnchor(api, qc, org.id, work);
+      void qc.invalidateQueries({ queryKey: ["org", org.id, "channel", work.channelId] });
+    },
   });
   const ctx = {
     locale: i18n.language,

@@ -194,3 +194,13 @@ A person who asked for a skill in a turn that had read the web, mail or a connec
 - **Unchanged:** a run with no person behind it still makes no skill; the copy guard, credential check, permission judge and the per-run and per-day limits apply first. A turn the person's own words vouch for still makes it on at once.
 
 Code: `packages/engine/src/skill-tools.ts` (`create_skill`), `context/learned-skills.ts` (`createSkillAsAgent`), `setup-tools.ts` (`postSettingsCard`); tests `packages/engine/test/skill-create.test.ts`, `skill-rules.test.ts`.
+
+## Applying lasting corrections at the source (2026-12-20)
+
+An agent's instructions still named a service the team had replaced. The agent kept a note of the change, then followed
+the outdated instructions again in the next conversation.
+
+The line that says what to keep where (`persistenceLine` in `capabilities.ts`, doug-0142) now directs the agent to apply
+a lasting correction where the old rule lives: `propose_instruction_change` with the exact old words in `replaces`, or
+`update_skill` for a skill. Existing checks on who can edit, trust, review and Undo apply. A one-off exception leaves
+the shared rule alone. This guidance affects future turns. It cannot identify or rewrite old conflicts automatically.

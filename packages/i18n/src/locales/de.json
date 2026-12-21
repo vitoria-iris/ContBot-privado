@@ -4950,8 +4950,8 @@
       },
       "operador": {
         "role": "Operator der Anzeigenzentrale",
-        "line": "Führt im Werbekonto die freigegebenen Anweisungen eine nach der anderen aus und gibt das Ergebnis genau so zurück, wie es kam.",
-        "hello": "Hallo. Ich führe die freigegebenen Anweisungen im Werbekonto aus, eine nach der anderen."
+        "line": "Führt im Werbekonto aus, was das Team anfragt, eine Anweisung nach der anderen, und gibt das Ergebnis genau so zurück, wie es kam.",
+        "hello": "Hallo. Ich führe im Werbekonto aus, was du oder das Team anfragt."
       },
       "pesquisadorGrowth": {
         "role": "Growth-Rechercheur der Anzeigenzentrale",
@@ -6153,6 +6153,7 @@
       "mailSending": "Die E-Mail an {{email}} ist noch unterwegs.",
       "declinedBy": "Abgelehnt von {{name}}",
       "declinedByYou": "Von dir abgelehnt",
+      "alreadySo": "Schon so, nichts zu ändern",
       "undo": "Rückgängig",
       "undone": "Rückgängig gemacht",
       "stale": "Veraltet",
@@ -10123,6 +10124,12 @@
       "removed": "{{name}} getrennt",
       "listOf": "Verbindungen zu {{name}}",
       "note": "Deine Agenten lesen, was dort liegt, wenn sie es brauchen. In DougBot wird nichts kopiert außer Namen und Adressen.",
+      "leftOut": {
+        "organization_one": "{{count}} Login hier gehört zu einer {{name}}-Organisation, die dieses Konto noch nicht bestätigt hat, daher sehen Agenten es nicht. Bitte den Admin der Organisation, das Konto zu bestätigen, und synchronisiere dann.",
+        "organization_other": "{{count}} Logins hier gehören zu einer {{name}}-Organisation, die dieses Konto noch nicht bestätigt hat, daher sehen Agenten sie nicht. Bitte den Admin der Organisation, das Konto zu bestätigen, und synchronisiere dann.",
+        "unreadable_one": "{{count}} Login hier nutzt eine Verschlüsselung, die diese Verbindung nicht lesen kann, daher sehen Agenten es nicht. Speichere in {{name}} eine Kopie davon und synchronisiere dann.",
+        "unreadable_other": "{{count}} Logins hier nutzen eine Verschlüsselung, die diese Verbindung nicht lesen kann, daher sehen Agenten sie nicht. Speichere in {{name}} von jedem eine Kopie und synchronisiere dann."
+      },
       "error": {
         "auth_failed": "Anmeldung abgelehnt",
         "locked": "Falsches Passwort",
@@ -10351,6 +10358,10 @@
       "attachments": "Anhänge",
       "subject": "Betreff",
       "noSubject": "(kein Betreff)",
+      "replyTo": "Antwort an",
+      "scheduled": "Geplant für {{when}}",
+      "unnamedFile": "Angehängte Datei",
+      "missingFile": "Der Text erwähnt einen Anhang, aber es ist keine Datei dabei.",
       "toSender": "An den Absender der Nachricht",
       "toList": "An {{to}}",
       "answers": "Antwortet auf <b>„{{subject}}“</b>",
@@ -10679,8 +10690,6 @@
       "valuesDone": "Was passiert ist",
       "valuesNot": "Was passiert wäre",
       "trail": "Wie es dazu kam",
-      "showSteps": "Jeden Schritt ansehen",
-      "hideSteps": "Schritte ausblenden",
       "asked": "Hat um Freigabe gebeten",
       "grants": "{{name}} macht das nur dieses Mal und mit diesen Werten: {{doing}}."
     }
@@ -11560,6 +11569,7 @@
         "computer_busy": "Der Computer war mit anderen Aufgaben beschäftigt.",
         "computer_failed": "Der Computer hatte ein Problem und hat angehalten.",
         "computer_timeout": "Der Computer hat zu lange für eine Antwort gebraucht.",
+        "computer_tools": "Das KI-Programm auf dem Computer hat zweimal ohne die Werkzeuge von agentes.chat gestartet. Starte das agentes.chat-Programm auf diesem Computer neu (oder aktualisiere es) und sende die Nachricht dann noch einmal.",
         "disk_full": "Die Festplatte dieses Computers ist voll. Lösche Dateien, die du dort nicht mehr brauchst (ein Agent kann das tun, sobald wieder etwas Platz ist), oder bitte einen Admin, Platz zu schaffen.",
         "cli_failed": "Das Programm {{brain}} wurde mit einem Fehler beendet: {{detail}}",
         "cli_stopped": "Das Programm {{brain}} wurde mit einem Fehler beendet.",
@@ -17557,6 +17567,11 @@
         "2": "Dateien in Google Drive suchen, lesen, exportieren, hochladen und bearbeiten",
         "3": "Gmail lesen, entwerfen, ordnen und beantworten, wenn enthalten und je Agent freigegeben",
         "ask": "Externe Einladungen, Terminlöschungen, Drive-Freigaben und E-Mail-Versand fragen um Freigabe"
+      },
+      "elevenlabs": {
+        "1": "Stimmen, Agenten und ihre Gespräche ansehen",
+        "2": "Sprache erzeugen und Sprachagenten einrichten",
+        "ask": "Das Löschen eines Agenten fragt immer nach deiner Freigabe"
       }
     },
     "connectedList": "Verbunden",
@@ -17733,7 +17748,8 @@
       "telegram": "Ein eigener Telegram-Bot: seine Chats, Gruppen und Kanäle.",
       "x": "Beiträge auf deinem X-Konto: schreiben, Erwähnungen lesen und suchen.",
       "threads": "Beiträge und Antworten auf deinem Threads-Konto.",
-      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen."
+      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen.",
+      "elevenlabs": "Stimmen, Sprache und Sprachagenten, bezahlt mit ElevenLabs-Credits."
     },
     "needsApp": "Dieser Server hat noch keine {{name}}-App: Wer ihn betreibt, registriert eine bei {{name}} und setzt ihre Variablen (docs/social-apps-checklist.md)."
   },
@@ -19416,7 +19432,15 @@
       "nameTaken": "Dieser Name ist schon vergeben. Wähl einen anderen.",
       "deleteName": "Gib den Namen des Kanals ein, um ihn zu löschen.",
       "generalKept": "#general kann nicht gelöscht werden.",
+      "generalRename": "#general kann nicht umbenannt werden.",
       "generalStays": "Alle bleiben in #general.",
+      "dmFixed": "Eine Direktnachricht lässt sich nicht wie ein Kanal ändern.",
+      "rolesPrivate": "Nur ein privater Kanal kann auf Rollen beschränkt werden. Mach ihn zuerst privat.",
+      "rolesUnknown": "Eine dieser Rollen gibt es im Workspace nicht mehr.",
+      "rolesMax": "Ein Kanal kann auf höchstens {{max}} Rollen beschränkt werden.",
+      "personUnknown": "Diese Person ist nicht mehr im Workspace.",
+      "permissionBoth": "Eine Berechtigung kann erlaubt oder verweigert sein, nicht beides.",
+      "overridesMax": "Ein Kanal kann höchstens {{max}} Ausnahmen haben. Entferne zuerst eine.",
       "mcpUnreachable": "Keine Verbindung zum MCP-Server. Prüf seine Adresse und versuch es noch einmal.",
       "notApproved": "Dieser Dienst hat DougBot noch nicht freigegeben.",
       "alreadyInvited": "Diese Person hat schon eine Einladung.",

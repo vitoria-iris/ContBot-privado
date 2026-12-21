@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { AgentStatusLine, WorkView } from "../api/types";
+import type { AgentStatusLine, Message, WorkView } from "../api/types";
 import { reasonAsRest, runErrorText } from "./errors";
 import { formatTime, lowerFirst } from "./format";
 import { plainLines } from "./markdown";
@@ -501,6 +501,53 @@ function calmWorkLine(t: TFunction, w: WorkView): WorkChatLineView | null {
     result: null,
     jumpMessageId,
     strip: text,
+  };
+}
+
+export interface WorkEndMeta {
+  id: string;
+  status: "done" | "failed" | "canceled";
+  continuedRunId?: string;
+  errorCode?: string;
+  byUserId?: string;
+}
+
+/** Parses `meta.workEnd` on an agent's final/closing message for a long work, or null if absent. */
+export function workEndOf(meta: Message["meta"]): WorkEndMeta | null {
+  const raw = meta?.workEnd as Record<string, unknown> | undefined;
+  if (!raw || typeof raw.id !== "string" || !raw.id) return null;
+  const status = raw.status === "failed" || raw.status === "canceled" ? raw.status : "done";
+  return {
+    id: raw.id,
+    status,
+    ...(typeof raw.continuedRunId === "string" && raw.continuedRunId ? { continuedRunId: raw.continuedRunId } : {}),
+    ...(typeof raw.errorCode === "string" && raw.errorCode ? { errorCode: raw.errorCode } : {}),
+    ...(typeof raw.byUserId === "string" && raw.byUserId ? { byUserId: raw.byUserId } : {}),
+  };
+}
+
+/**
+ * Reconciles an active `WorkView` against a matching delivery/end message (`meta.workEnd`) already present in the
+ * conversation. Reopened works ("Continuar" or automatic recovery) always start a new `runId` (and the older report
+ * carries `continuedRunId`), so matching on `runId` and `!end.continuedRunId` never closes a reopened work.
+ */
+export function reconcileWorkWithEnd(work: WorkView, endMessage: Message): WorkView {
+  if (workIsOver(work) || endMessage.local || endMessage.author.type !== "agent") return work;
+  const end = workEndOf(endMessage.meta);
+  if (!end || end.id !== work.id || end.continuedRunId) return work;
+  const endRunId = endMessage.agentRunId ?? null;
+  if (work.runId && endRunId && work.runId !== endRunId) return work;
+  if ((!work.runId || !endRunId) && endMessage.createdAt < work.startedAt) return work;
+  return {
+    ...work,
+    status: end.status,
+    state: null,
+    nextUpdateAt: null,
+    finishedAt: work.finishedAt ?? endMessage.createdAt,
+    resultMessageId: work.resultMessageId ?? endMessage.id,
+    errorCode: end.status === "failed" ? (end.errorCode ?? work.errorCode) : work.errorCode,
+    canceledByUserId: end.status === "canceled" ? (end.byUserId ?? work.canceledByUserId) : work.canceledByUserId,
+    retrying: undefined,
   };
 }
 

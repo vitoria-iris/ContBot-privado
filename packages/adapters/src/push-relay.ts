@@ -148,6 +148,7 @@ export function createRelayPushSender(options: {
                     ok: false,
                     unregistered: r.unregistered === true,
                     ...(r.unregistered === true ? {} : { retryable: r.retryable === true }),
+                    ...(typeof r.status === "number" ? { status: r.status } : {}),
                     error: typeof r.error === "string" ? r.error : "error",
                   };
         });

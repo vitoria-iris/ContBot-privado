@@ -230,8 +230,20 @@ export interface WidgetView {
   draft: boolean;
   /** What its latest update cost ("This test cost $0.01"); null on a plan, or before it is known. */
   lastCostUsd: number | null;
+  /**
+   * Its routine's latest slot when it hasn't redone the widget since: still in line (`queued`), or passed without a
+   * run and why (`skipped`, `superseded`, `missed`, with the routine ledger's code). Null otherwise: a failure is
+   * `failure`, a run at work `wait`.
+   */
+  lastRun: WidgetLastRunView | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface WidgetLastRunView {
+  status: "queued" | "skipped" | "superseded" | "missed";
+  code: string | null;
+  at: string;
 }
 
 /**

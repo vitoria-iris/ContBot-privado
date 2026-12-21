@@ -1225,6 +1225,30 @@ function groupRulesTool(deps: WhatsAppToolDeps): ToolDefinition {
 }
 
 /**
+ * The workspace's numbers, as a run's tool list needs them: read once more when the first read fails (a busy
+ * database), and logged when that fails too. Before, a failed read left every `whatsapp_*` tool out of the run with
+ * nothing in the server's log, and the agent said it had no WhatsApp.
+ */
+async function listedNumbers(ctx: Pick<ToolContext, "db" | "orgId" | "agentId" | "runId">) {
+  const read = () => whatsappNumbersFor(ctx);
+  try {
+    return await read();
+  } catch {
+    try {
+      return await read();
+    } catch (error) {
+      console.warn("[whatsapp] the numbers could not be read: the run lists no WhatsApp tools", {
+        orgId: ctx.orgId,
+        agentId: ctx.agentId,
+        runId: ctx.runId,
+        error,
+      });
+      return null;
+    }
+  }
+}
+
+/**
  * The WhatsApp tools for a run: listed only when the agent may see a number. A run nobody is behind (a routine) reads
  * and may leave reply suggestions (`whatsapp_suggest`); sending (`whatsapp_send`) needs a person behind the run as
  * well as their approval, or a one-off task's message a person approved ahead.
@@ -1234,7 +1258,8 @@ export function createWhatsAppToolSource(deps: WhatsAppToolDeps | null): ToolSou
     name: "whatsapp",
     async tools(ctx) {
       if (!deps || !ctx.runId) return [];
-      const numbers = await whatsappNumbersFor(ctx).catch(() => []);
+      const numbers = await listedNumbers(ctx);
+      if (numbers === null) return [];
       if (numbers.length === 0) {
         // A person who manages connectors but isn't on any number's list still sets the numbers up by talking (the
         // app's number settings are theirs), never reading their conversations.

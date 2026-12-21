@@ -67,6 +67,7 @@ import {
   inCurrentSession,
   isPanelSession,
   joinsRun,
+  parkedLong,
   repliesInThreadSql,
   waitsOnUsage,
   workKeepsThread,
@@ -1164,6 +1165,8 @@ export async function insertMessageWithRuns(
           and not r.background
           -- A run from before the conversation's latest "Nova sessão" takes nothing new: the message starts its own.
           and ${inCurrentSession(sql`r`)}
+          -- Nor a turn its plan cut until a reset far away: the message starts its own run (parkedLong).
+          and not ${parkedLong(sql`r`)}
           -- Background work (ADR 0121) never holds a person's message while it works: a reply turn answers it.
           and ${workTakesPersonMessage(sql`r`, userId)}
           -- An app's message reaches only a run started by that app's own message (ADR 0251).

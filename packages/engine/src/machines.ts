@@ -41,6 +41,7 @@ import { caches } from "./cache";
 import { isCoderRole } from "./coder-role";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishOrgEvent } from "./events";
+import { untilClock } from "./format";
 import { can, requireActiveMembership, requirePermission } from "./organizations";
 import { maySql } from "./permissions";
 import { isRightHand, RIGHT_HAND, rightHandPermanent } from "./right-hand";
@@ -139,14 +140,7 @@ export function pausedMessage(name: string, until: string | null, timezone?: str
   const zone = timezone || "UTC";
   let when: string;
   try {
-    const sameDay = at.getTime() - now.getTime() < 20 * 3600_000;
-    when = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-      ...(sameDay ? {} : { day: "numeric", month: "short" }),
-    }).format(at);
+    when = untilClock(at, now, zone);
   } catch {
     when = until.slice(11, 16);
   }

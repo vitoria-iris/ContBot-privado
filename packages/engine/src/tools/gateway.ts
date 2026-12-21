@@ -110,7 +110,7 @@ import { BROWSER_CONNECTOR_FIRST, browserFirst, browserOpens, connectorFirst } f
 import {
   type BlockedTool,
   closestTool,
-  compactSchema,
+  fullCompactSchema,
   HARNESS_PREFIX,
   presentTools,
   queryNames,
@@ -668,7 +668,31 @@ const policyFor = (
   creatorDecides = false,
   rightHand = false,
   consultation = false,
-) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand, consultation) : ALLOWED);
+  granted = false,
+) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand, consultation, granted) : ALLOWED);
+
+/**
+ * A widget's refresh may use a connected app's tool people let its agent run without asking (`toolPolicy`'s
+ * `granted`): an agent that never asks, or, where rules apply ("Só o que é arriscado"), an "Aprovar sempre" rule for
+ * the whole tool: never for one kept by its target, command, SQL or actions, a mailbox's, a merge or a deploy, nor
+ * for one that asks by choice.
+ */
+async function widgetGranted(
+  ctx: Pick<ToolContext, "db" | "orgId" | "agentId">,
+  authority: RunAuthority | null,
+  tool: ToolDefinition,
+  level: ApprovalsLevel,
+): Promise<boolean> {
+  if (!refreshesWidget(authority) || !tool.connectionId || asksByChoice(tool)) return false;
+  if (level === "never") return true;
+  const byTheCall =
+    tool.rememberTarget || tool.rememberCommand || tool.sqlReads || tool.actions || tool.scope.startsWith("mail:");
+  if (level !== "risky" || byTheCall || sensitiveByName(tool.name, tool.scope)) return false;
+  const at = { orgId: ctx.orgId, agentId: ctx.agentId, connectionId: tool.connectionId };
+  return (await coveringRules(ctx.db, at, { tool: tool.rememberAs ?? tool.name, actions: [] })) !== null;
+}
+
+const refreshesWidget = (authority: RunAuthority | null) => authority?.kind === "routine" && !!authority.brief?.widget;
 
 /** Whether the run is a routine of the right hand at `never`, the one case its policy reads that (ADR 9005 §7). */
 const rightHandRoutine = (ctx: ToolContext, authority: RunAuthority | null, level: string) =>
@@ -839,10 +863,13 @@ export function createToolGateway(deps: {
       askConsultationOf(ctx),
     ]);
     const hand = await rightHandRoutine(ctx, authority, level);
+    const widgetGrants = new Set<string>();
+    if (refreshesWidget(authority))
+      for (const t of all.values()) if (await widgetGranted(ctx, authority, t, level)) widgetGrants.add(t.name);
     return [...all.values()]
       .filter((t) => isAllowed(accessWithNeeds(keys, t).state))
       .flatMap((t) => {
-        const decision = policyFor(authority, t, level, decides, hand, consultation);
+        const decision = policyFor(authority, t, level, decides, hand, consultation, widgetGrants.has(t.name));
         if (decision.action !== "refuse") {
           const listed = asListed(t, decision, unaskedAtNever(level, t, authority));
           // The source's own words from the data catalog (docs/adr/doug-0152-data-foundation.md).
@@ -1196,7 +1223,7 @@ export function createToolGateway(deps: {
     const problems = validateJson(tool.inputSchema, input);
     if (problems.length > 0) {
       return no(
-        `Invalid arguments: ${problems.join("; ")}\nInput schema of ${tool.name}: ${compactSchema(tool.inputSchema)}`,
+        `Invalid arguments: ${problems.join("; ")}\nInput schema of ${tool.name}: ${fullCompactSchema(tool.inputSchema)}`,
       );
     }
     // The routine's run is nobody's: it never sends a credential (ADR 0053 §3).
@@ -1744,11 +1771,18 @@ export function createToolGateway(deps: {
       }
       // A search that names an app whose listing failed: listed again before it answers, or told why it has no tools.
       let appsNotes: string[] = [];
-      if (FIND_TOOLS.test(call.name) && !all.has(call.name) && typeof call.input?.query === "string") {
-        const queries = [call.input.query];
-        const apps = await askedApps(ctx, all, { queries, names: [] });
-        all = apps.all;
-        appsNotes = appNotes(apps, queries);
+      if (FIND_TOOLS.test(call.name) && !all.has(call.name)) {
+        const queries = [
+          ...(typeof call.input?.query === "string" && call.input.query.trim() ? [call.input.query.trim()] : []),
+          ...(Array.isArray(call.input?.queries)
+            ? call.input.queries.map((q) => (typeof q === "string" ? q.trim() : "")).filter((q) => q.length > 0)
+            : []),
+        ].slice(0, 5);
+        if (queries.length > 0) {
+          const apps = await askedApps(ctx, all, { queries, names: [] });
+          all = apps.all;
+          appsNotes = appNotes(apps, queries);
+        }
       }
       let directoryTool: ToolDefinition | undefined;
       let unknownInDirectory: string | null = null;
@@ -1785,7 +1819,6 @@ export function createToolGateway(deps: {
       // A mission task's call through the bridge has no run (ADR 0032): nothing to record steps on.
       const record: typeof addRunStep = (db, run, kind, data) =>
         ctx.runId ? addRunStep(db, run, kind, data) : Promise.resolve();
-      const viaDirectory = call !== requested;
       let tool = unknownInDirectory ? undefined : (all.get(call.name) ?? directoryTool);
       if (tool && !tool.connectionId) call = { ...call, input: withOwnFields(tool, call.input) };
       // What the live chip shows (the short label of a built-in tool, never a connector's input; the app and its
@@ -1995,6 +2028,7 @@ export function createToolGateway(deps: {
         decides,
         await rightHandRoutine(ctx, authority, level),
         consultation,
+        await widgetGranted(ctx, authority, tool, level),
       );
       // A one-off task's send its creator approved ahead for this very run goes the way an approved call goes (the
       // approval below is the one they gave); without that approval, it stays refused like any routine's.
@@ -2081,9 +2115,9 @@ export function createToolGateway(deps: {
       }
       const problems = validateJson(tool.inputSchema, call.input);
       if (problems.length > 0) {
-        // Through a directory the model never saw the schema up front: show it, so the next call can be right.
+        // Always include the complete typed schema on validation failure so the model fixes every field in 1 hop.
         const listed = asListed(tool, decision, never);
-        const schemaHint = viaDirectory ? `\nInput schema of ${tool.name}: ${compactSchema(listed.inputSchema)}` : "";
+        const schemaHint = `\nInput schema of ${tool.name}: ${fullCompactSchema(listed.inputSchema)}`;
         // Everything the call lacks in one answer: told one field at a time, a model swaps one for the other.
         const needsWhy = whyMissing ? `. ${WHY_REFUSAL}` : "";
         return finish({

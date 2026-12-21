@@ -1,10 +1,19 @@
 import type { BrainEffort } from "@contobot/adapters";
-import { type ModelMessage, modelProvider, type SystemBlock, type ToolSpec } from "@contobot/providers";
+import {
+  type ModelMessage,
+  modelProvider,
+  ProviderError,
+  type SystemBlock,
+  type ToolSpec,
+  toolCountRefusal,
+  toolLimitOf,
+} from "@contobot/providers";
 import type { Agent } from "../agents";
 import { turnNotes } from "../context";
 import { cutOldToolSteps } from "../context-budget";
 import type { GatewayResult, ModelGateway } from "../gateway";
 import { type PrefixHashes, prefixHashes } from "../prompt-prefix";
+import { apiToolSchema, capTools } from "../tools/directory";
 import {
   type CutReply,
   continuationMessages,
@@ -42,6 +51,11 @@ export interface ModelBrainOptions {
   session?: string;
   /** How long Claude's API keeps the prompt up to the conversation (`promptCacheTtl`); absent: 5 minutes. */
   cacheTtl?: "1h";
+  /**
+   * The run's tools within `max`, for this turn and its next ones, when the provider refused a request for listing
+   * more (the last groups behind `find_tools`). Absent: the turn's own list, cut.
+   */
+  fewerTools?(max: number): BrainTurn["tools"];
 }
 
 /**
@@ -71,8 +85,12 @@ export class ModelBrain implements Brain {
   cut: CutReply | null = null;
   /** The prompt-cache prefix the last `run()` sent, segment by segment (`prompt-prefix.ts`). */
   prefix: PrefixHashes | null = null;
+  /** The most tools a request may list: the model's API's cap (`toolLimitOf`), or a lower one it refused a request over. */
+  private maxTools: number | null;
 
-  constructor(private readonly options: ModelBrainOptions) {}
+  constructor(private readonly options: ModelBrainOptions) {
+    this.maxTools = toolLimitOf(options.agent.model);
+  }
 
   run(turn: BrainTurn, io: BrainIO): AsyncIterable<BrainEvent> {
     return this.turn(turn, io);
@@ -85,10 +103,12 @@ export class ModelBrain implements Brain {
     const { system, notesAt } = conversation;
     const messages = cutOldToolSteps(conversation.messages, turn.tools);
     const laid = turnNotes(system, notesAt, messages);
-    const specs: ToolSpec[] = turn.tools.map((t) => ({
+    // Never more than the API takes: the engine lists fewer first (`groupsWithin`), this is the last guard.
+    const listed = this.maxTools === null ? turn.tools : capTools(turn.tools, this.maxTools);
+    const specs: ToolSpec[] = listed.map((t) => ({
       name: t.name,
       description: t.description,
-      inputSchema: t.inputSchema,
+      inputSchema: apiToolSchema(t.inputSchema),
       ...(t.stable ? { stable: true } : {}),
     }));
     return {
@@ -123,7 +143,7 @@ export class ModelBrain implements Brain {
     const { gateway, maxOutputTokens } = this.options;
     this.last = null;
     this.cut = null;
-    const request = this.request(turn);
+    let request = this.request(turn);
     this.prefix = prefixHashes({ ...request, model: this.options.agent.model });
     /** The words of the reply so far, across its calls. */
     let written = "";
@@ -141,14 +161,29 @@ export class ModelBrain implements Brain {
       const deltas = eventQueue<BrainEvent>();
       const before = written;
       const seam = n === 0 ? null : seamedDeltas(before, (text) => deltas.push({ type: "text_delta", text }));
-      const call = gateway
-        .stream({
+      const send = () =>
+        gateway.stream({
           ...request,
           ...(n === 0 ? {} : { messages: continuationMessages(request.messages, before) }),
           maxTokens: continuationRoom(maxOutputTokens, n),
           onDelta: (text) => (seam ? seam.push(text) : deltas.push({ type: "text_delta", text })),
           signal: io.signal,
           ...(io.firstOutputMs ? { firstOutputMs: io.firstOutputMs } : {}),
+        });
+      const call = send()
+        // Refused for listing too many tools, before anything streamed: once more with fewer, the rest behind
+        // `find_tools`.
+        .catch((error: unknown) => {
+          const sent = this.maxTools === null ? turn.tools.length : Math.min(turn.tools.length, this.maxTools);
+          const refusal = n === 0 && error instanceof ProviderError ? toolCountRefusal(error, sent) : null;
+          if (!refusal) throw error;
+          // No number in its words: half, as with an output cap (`outputCapRefusal`).
+          const max = refusal.max ?? Math.floor(sent / 2);
+          if (max < 1) throw error;
+          this.maxTools = max;
+          request = this.request({ ...turn, tools: this.options.fewerTools?.(max) ?? turn.tools });
+          this.prefix = prefixHashes({ ...request, model: this.options.agent.model });
+          return send();
         })
         .then(
           (result) => {

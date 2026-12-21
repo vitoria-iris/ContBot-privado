@@ -4732,8 +4732,8 @@
       },
       "operador": {
         "role": "Operator markas iklan",
-        "line": "Menjalankan perintah yang disetujui di akun iklan satu per satu, lalu mengembalikan hasilnya persis seperti yang datang.",
-        "hello": "Hai. Aku menjalankan perintah yang disetujui di akun iklan, satu per satu."
+        "line": "Menjalankan di akun iklan apa yang diminta tim, satu perintah setiap kali, lalu mengembalikan hasilnya persis seperti yang datang.",
+        "hello": "Hai. Aku menjalankan di akun iklan apa yang diminta kamu atau tim."
       },
       "pesquisadorGrowth": {
         "role": "Peneliti growth markas iklan",
@@ -5931,6 +5931,7 @@
       "mailSending": "Email ke {{email}} masih dikirim.",
       "declinedBy": "Ditolak oleh {{name}}",
       "declinedByYou": "Ditolak oleh Anda",
+      "alreadySo": "Sudah begitu, tidak ada yang diubah",
       "undo": "Urungkan",
       "undone": "Diurungkan",
       "stale": "Kedaluwarsa",
@@ -9782,6 +9783,10 @@
       "removed": "{{name}} diputus",
       "listOf": "Koneksi ke {{name}}",
       "note": "Agenmu membaca isinya saat perlu. Tidak ada yang disalin ke DougBot selain nama dan alamat.",
+      "leftOut": {
+        "organization_other": "{{count}} login di sini milik organisasi {{name}} yang belum mengonfirmasi akun ini, jadi agen tidak melihatnya. Minta admin organisasi mengonfirmasi akun, lalu sinkronkan.",
+        "unreadable_other": "{{count}} login di sini memakai enkripsi yang tidak bisa dibaca koneksi ini, jadi agen tidak melihatnya. Simpan salinan masing-masing di {{name}}, lalu sinkronkan."
+      },
       "error": {
         "auth_failed": "Masuk ditolak",
         "locked": "Kata sandi salah",
@@ -10005,6 +10010,10 @@
       "attachments": "Lampiran",
       "subject": "Subjek",
       "noSubject": "(tanpa subjek)",
+      "replyTo": "Balas ke",
+      "scheduled": "Dijadwalkan untuk {{when}}",
+      "unnamedFile": "File terlampir",
+      "missingFile": "Teks menyebut lampiran, tetapi tidak ada file yang disertakan.",
       "toSender": "Ke pengirim pesan",
       "toList": "Ke {{to}}",
       "answers": "Membalas <b>“{{subject}}”</b>",
@@ -10329,8 +10338,6 @@
       "valuesDone": "Yang dilakukan",
       "valuesNot": "Yang tadinya akan dilakukan",
       "trail": "Bagaimana sampai di sini",
-      "showSteps": "Lihat setiap langkah",
-      "hideSteps": "Sembunyikan langkah",
       "asked": "Meminta persetujuan",
       "grants": "{{name}} akan {{doing}}, kali ini saja, dengan nilai-nilai ini."
     }
@@ -11178,6 +11185,7 @@
         "computer_busy": "Komputer terus sibuk dengan tugas lain.",
         "computer_failed": "Komputer mengalami masalah dan berhenti.",
         "computer_timeout": "Komputer terlalu lama menjawab.",
+        "computer_tools": "Program AI di komputer dua kali terbuka tanpa alat agentes.chat. Mulai ulang program agentes.chat di komputer itu (atau perbarui), lalu kirim pesannya lagi.",
         "disk_full": "Disk komputer ini penuh. Hapus file yang tidak kamu perlukan lagi di sana (agen bisa melakukannya setelah ada sedikit ruang), atau minta admin mengosongkan ruang.",
         "cli_failed": "Program {{brain}} berhenti karena kesalahan: {{detail}}",
         "cli_stopped": "Program {{brain}} berhenti karena kesalahan.",
@@ -17043,6 +17051,11 @@
         "2": "Cari, baca, ekspor, unggah, dan edit file Google Drive",
         "3": "Baca, buat draf, atur, dan balas Gmail saat disertakan dan diaktifkan per agen",
         "ask": "Mengundang pihak luar, menghapus acara, berbagi Drive, dan mengirim email meminta persetujuan"
+      },
+      "elevenlabs": {
+        "1": "Lihat suara, agen, dan percakapan mereka",
+        "2": "Buat suara dan atur agen suara",
+        "ask": "Menghapus agen selalu meminta persetujuan Anda"
       }
     },
     "connectedList": "Terhubung",
@@ -17214,7 +17227,8 @@
       "telegram": "Bot Telegram milik Anda: obrolan, grup, dan kanalnya.",
       "x": "Postingan di akun X Anda: menulis, membaca sebutan, dan mencari.",
       "threads": "Postingan dan balasan di akun Threads Anda.",
-      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda."
+      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda.",
+      "elevenlabs": "Suara, ucapan, dan agen suara, dibayar dengan kredit ElevenLabs."
     },
     "needsApp": "Server ini belum punya aplikasi {{name}}: pengelolanya mendaftarkan satu di {{name}} dan mengatur variabelnya (docs/social-apps-checklist.md)."
   },
@@ -18866,7 +18880,15 @@
       "nameTaken": "Nama itu sudah dipakai. Pilih yang lain.",
       "deleteName": "Ketik nama kanal untuk menghapusnya.",
       "generalKept": "#general tidak bisa dihapus.",
+      "generalRename": "#general tidak bisa diganti namanya.",
       "generalStays": "Semua orang tetap di #general.",
+      "dmFixed": "Percakapan langsung tidak bisa diubah seperti kanal.",
+      "rolesPrivate": "Hanya kanal privat yang bisa dibatasi ke peran. Jadikan privat dulu.",
+      "rolesUnknown": "Salah satu peran itu sudah tidak ada di workspace.",
+      "rolesMax": "Kanal bisa dibatasi ke paling banyak {{max}} peran.",
+      "personUnknown": "Orang itu sudah tidak ada di workspace.",
+      "permissionBoth": "Izin hanya bisa diizinkan atau ditolak, tidak keduanya.",
+      "overridesMax": "Kanal bisa punya paling banyak {{max}} pengecualian. Hapus satu dulu.",
       "mcpUnreachable": "Tidak bisa terhubung ke server MCP. Periksa alamatnya dan coba lagi.",
       "notApproved": "Layanan ini belum menyetujui DougBot.",
       "alreadyInvited": "Orang ini sudah punya undangan.",

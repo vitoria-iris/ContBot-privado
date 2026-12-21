@@ -4,7 +4,7 @@ import { tunedBar } from "./jev-tuning";
 import type { Judge } from "./judge";
 import { inChannelRun } from "./run-scope";
 import { replyThreadOf } from "./runs";
-import { deferrableGroups, type ToolGroup, toolGroupKey } from "./tools/directory";
+import { CORE_GROUPS, deferrableGroups, type ToolGroup, toolGroupKey } from "./tools/directory";
 import type { ToolDefinition } from "./tools/types";
 
 /**
@@ -209,5 +209,5 @@ export async function keptToolGroups(
     .where(and(eq(st.runId, previous.id), eq(st.kind, "tool_call")))
     .limit(200);
   const names = new Set(used.map((u) => u.name));
-  return [...new Set(tools.filter((t) => names.has(t.name)).map(toolGroupKey))];
+  return [...new Set(tools.filter((t) => names.has(t.name)).map(toolGroupKey))].filter((k) => !CORE_GROUPS.has(k));
 }

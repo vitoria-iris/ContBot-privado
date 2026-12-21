@@ -792,8 +792,13 @@ export function WorkspaceActionCardView({
   const dir = useDirectory(org.id);
   const decide = useDecideActionCard(org.id, { ...where, action: card.params.action });
   const undo = useAgentActions(org.id, where.channelId).undo;
-  const toast = useToast();
-  const failed = (e: unknown) => toast.show(errorText(t, e), "error");
+  // Why a tap was refused, on the card itself: the field and the way out, never only a toast that fades.
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const failed = (e: unknown) => setRefusal(errorText(t, e));
+  const act = (what: "apply" | "dismiss" | "ask") => {
+    setRefusal(null);
+    decide.mutate(what, { onError: failed });
+  };
   const label = t("rightHand.action.title");
   const sentence = (
     <Trans
@@ -821,8 +826,9 @@ export function WorkspaceActionCardView({
     const undoable = receipt && !receipt.undoneAt && Date.parse(receipt.undoableUntil) > Date.now();
     const byMe = card.decidedByUserId === me.user.id;
     const name = dir.memberById.get(card.decidedByUserId ?? "")?.name ?? "";
-    const who =
-      card.state === "applied"
+    const who = card.params.stale
+      ? t("rightHand.card.alreadySo")
+      : card.state === "applied"
         ? byMe
           ? t("rightHand.card.appliedByYou")
           : t("rightHand.card.appliedBy", { name })
@@ -852,7 +858,7 @@ export function WorkspaceActionCardView({
         variant={actionCardDestroys(card) ? "danger" : "primary"}
         disabled={decide.isPending}
         loading={decide.isPending && decide.variables === "apply"}
-        onClick={() => decide.mutate("apply", { onError: failed })}
+        onClick={() => act("apply")}
       >
         {t(actionCardApplyKey(card))}
       </Button>
@@ -861,7 +867,7 @@ export function WorkspaceActionCardView({
         variant="ghost"
         disabled={decide.isPending}
         loading={decide.isPending && decide.variables === "dismiss"}
-        onClick={() => decide.mutate("dismiss", { onError: failed })}
+        onClick={() => act("dismiss")}
       >
         {t(mine ? "rightHand.card.dismiss" : "rightHand.card.decline")}
       </Button>
@@ -873,13 +879,7 @@ export function WorkspaceActionCardView({
     </span>
   ) : (
     mine && (
-      <Button
-        size="sm"
-        variant="primary"
-        icon="arrowUp"
-        loading={decide.isPending}
-        onClick={() => decide.mutate("ask", { onError: failed })}
-      >
+      <Button size="sm" variant="primary" icon="arrowUp" loading={decide.isPending} onClick={() => act("ask")}>
         {t("rightHand.action.ask")}
       </Button>
     )
@@ -901,7 +901,15 @@ export function WorkspaceActionCardView({
         title: sentence,
         ...(detail ? { detail } : {}),
       }}
-      body={mail.length > 0 ? <CardMail rows={mail} /> : undefined}
+      body={
+        !answer && refusal ? (
+          <p className="rq__error" role="alert">
+            {refusal}
+          </p>
+        ) : mail.length > 0 ? (
+          <CardMail rows={mail} />
+        ) : undefined
+      }
       actions={(!answer && decision) || undefined}
       what={label}
       locked={decide.isPending}

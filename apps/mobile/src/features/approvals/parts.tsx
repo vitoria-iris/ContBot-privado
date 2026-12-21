@@ -6,6 +6,13 @@ import {
   useCustomServers,
   useDecideApproval,
 } from "@contobot/client";
+import {
+  emailFileNote,
+  emailFiles,
+  emailScheduled,
+  fromMailbox,
+  missesFile,
+} from "@contobot/client/lib/approval-email";
 import { aheadPhase } from "@contobot/client/lib/approval-kind";
 import { approvalOriginShort, approvalOriginWords } from "@contobot/client/lib/approval-origin";
 import {
@@ -23,6 +30,7 @@ import {
   approvalTitle,
 } from "@contobot/client/lib/approval-words";
 import { fromServer, itemName } from "@contobot/client/lib/connected";
+import { fileIcon } from "@contobot/client/lib/files";
 import { nextLabel } from "@contobot/client/lib/format";
 import { connectorName } from "@contobot/client/lib/scopes";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
@@ -145,7 +153,8 @@ export function useApprovalSources(list: readonly Pick<Approval, "connector">[])
   );
   const defs = catalog.data?.connectors ?? [];
   return (a: Approval) => {
-    if (a.email) return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined, logo: false };
+    if (a.email && fromMailbox(a))
+      return { kind: "mail" as const, name: a.email.mailbox, def: null, image: undefined, logo: false };
     if (!a.connector)
       return { kind: "builtin" as const, name: t("approvals.panel.builtIn"), def: null, image: undefined, logo: false };
     const customId = a.connector.startsWith("custom:") ? a.connector.slice("custom:".length) : null;
@@ -308,7 +317,7 @@ export function ApprovalMark({
 export function useApprovalWhere(a: Approval, title = ""): { card: string | null; marked: boolean; target: string } {
   const { t } = useTranslation();
   const source = useApprovalSource(a);
-  if (a.email) {
+  if (a.email && fromMailbox(a)) {
     const from = t("mobile.approval.fromMailbox", { from: a.email.from || a.email.mailbox });
     return { card: null, marked: false, target: from };
   }
@@ -410,6 +419,7 @@ export function ApprovalPreview({ approval: a }: { approval: Approval }) {
           ) : null}
         </View>
       ) : null}
+      <EmailFiles email={a.email} />
       {a.email.body ? (
         <View style={[styles.previewDivider, { borderTopColor: c.line }]}>
           <MessageText body={a.email.body} small selectable={false} />
@@ -448,6 +458,64 @@ export function ApprovalLetter({ letter }: { letter: NonNullable<ReturnType<type
 }
 
 /**
+ * The files an email carries, each with its type and size: one kept in the Drive opens. With none while its words speak
+ * of an attachment, a line says so before anyone approves it.
+ */
+export function EmailFiles({ email }: { email: ApprovalEmail }) {
+  const { t, i18n } = useTranslation();
+  const c = useColors();
+  const files = emailFiles(email);
+  if (missesFile(email))
+    return (
+      <Text variant="footnote" style={[styles.medium, { color: c.amberInk }]}>
+        {t("approval.email.missingFile")}
+      </Text>
+    );
+  if (files.length === 0) return null;
+  return (
+    <View style={styles.files}>
+      {files.map((file, i) => {
+        const { artifactId } = file;
+        const name = file.name || t("approval.email.unnamedFile");
+        const note = emailFileNote(i18n.language, file);
+        return (
+          <Pressable
+            // biome-ignore lint/suspicious/noArrayIndexKey: two files may share a name, and the list never moves
+            key={i}
+            disabled={!artifactId}
+            accessibilityRole={artifactId ? "button" : "text"}
+            accessibilityLabel={[t("approval.email.attachments"), name, note].filter(Boolean).join(", ")}
+            onPress={() => artifactId && router.push({ pathname: "/file/[id]", params: { id: artifactId } })}
+            style={({ pressed }) => [
+              styles.file,
+              { backgroundColor: c.sunken, borderColor: c.line },
+              pressed && styles.pressed,
+            ]}
+          >
+            <LineIcon
+              variant="footnote"
+              name={fileIcon(file.name, file.contentType ?? "") as IconName}
+              size={18}
+              color={c.ink}
+            />
+            <View style={styles.fileWords}>
+              <Text variant="footnote" tone="ink" style={styles.medium}>
+                {name}
+              </Text>
+              {note ? (
+                <Text variant="caption" tone="muted">
+                  {note}
+                </Text>
+              ) : null}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
  * The email an approval writes, as it will be: its subject in bold, then De (the mailbox and its provider), Para,
  * Cc, Cco, each label above its value (never beside it), the text folded to four lines until "Ver mais" opens it in
  * place (unless `full`), and the message it answers. `flat`: drawn on a request card, no frame of its own (never a
@@ -462,7 +530,7 @@ export function ApprovalEmailLetter({
   full?: boolean;
   flat?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const c = useColors();
   const { scheme } = useTheme();
   const surface = calmCardSurface(scheme);
@@ -474,10 +542,9 @@ export function ApprovalEmailLetter({
     ...(email.to.length > 0 ? [{ label: t("approval.email.to"), value: email.to.join(", ") }] : []),
     ...(email.cc.length > 0 ? [{ label: t("approval.email.cc"), value: email.cc.join(", ") }] : []),
     ...(email.bcc.length > 0 ? [{ label: t("approval.email.bcc"), value: email.bcc.join(", ") }] : []),
-    ...(email.attachments?.length
-      ? [{ label: t("approval.email.attachments"), value: email.attachments.join(", ") }]
-      : []),
+    ...(email.replyTo?.length ? [{ label: t("approval.email.replyTo"), value: email.replyTo.join(", ") }] : []),
   ];
+  const scheduled = emailScheduled(t, i18n.language, email);
   const answers = email.original
     ? t(
         email.verb === "forward"
@@ -513,6 +580,12 @@ export function ApprovalEmailLetter({
             ) : null}
           </View>
         ))}
+        {scheduled ? (
+          <Text variant="footnote" tone="ink2">
+            {scheduled}
+          </Text>
+        ) : null}
+        <EmailFiles email={email} />
       </View>
       {email.body ? (
         <View style={flat ? styles.letterBodyFlat : styles.letterBody}>
@@ -794,6 +867,18 @@ const styles = StyleSheet.create({
   previewBody: { marginTop: 6 },
   letterRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
   letterKey: { minWidth: 42 },
+  files: { gap: 8 },
+  file: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  fileWords: { flexShrink: 1 },
   emailChip: {
     flexDirection: "row",
     alignItems: "center",

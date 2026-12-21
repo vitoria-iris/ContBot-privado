@@ -4963,8 +4963,8 @@
       },
       "operador": {
         "role": "Uitvoerder van de advertenties",
-        "line": "Voert in het advertentieaccount de goedgekeurde opdrachten een voor een uit en geeft het resultaat precies zo terug als het kwam.",
-        "hello": "Hoi. Ik voer de goedgekeurde opdrachten in het advertentieaccount een voor een uit."
+        "line": "Voert in het advertentieaccount uit wat het team vraagt, één opdracht tegelijk, en geeft het resultaat precies zo terug als het kwam.",
+        "hello": "Hoi. Ik voer in het advertentieaccount uit wat jij of het team vraagt."
       },
       "pesquisadorGrowth": {
         "role": "Growth-onderzoeker van de advertenties",
@@ -6210,6 +6210,7 @@
       "mailSending": "De e-mail aan {{email}} is nog onderweg.",
       "declinedBy": "Geweigerd door {{name}}",
       "declinedByYou": "Geweigerd door jou",
+      "alreadySo": "Was al zo, niets te veranderen",
       "undo": "Ongedaan maken",
       "undone": "Ongedaan gemaakt",
       "stale": "Verouderd",
@@ -10181,6 +10182,12 @@
       "removed": "{{name}} ontkoppeld",
       "listOf": "Koppelingen met {{name}}",
       "note": "Je agenten lezen wat daar staat als ze het nodig hebben. Naar DougBot wordt niets gekopieerd behalve namen en adressen.",
+      "leftOut": {
+        "organization_one": "{{count}} login hier hoort bij een {{name}}-organisatie die dit account nog niet heeft bevestigd, dus agents zien hem niet. Vraag de beheerder van de organisatie het account te bevestigen en synchroniseer daarna.",
+        "organization_other": "{{count}} logins hier horen bij een {{name}}-organisatie die dit account nog niet heeft bevestigd, dus agents zien ze niet. Vraag de beheerder van de organisatie het account te bevestigen en synchroniseer daarna.",
+        "unreadable_one": "{{count}} login hier gebruikt versleuteling die deze verbinding niet kan lezen, dus agents zien hem niet. Sla er in {{name}} een kopie van op en synchroniseer daarna.",
+        "unreadable_other": "{{count}} logins hier gebruiken versleuteling die deze verbinding niet kan lezen, dus agents zien ze niet. Sla in {{name}} van elk een kopie op en synchroniseer daarna."
+      },
       "error": {
         "auth_failed": "Inloggen geweigerd",
         "locked": "Verkeerd wachtwoord",
@@ -10409,6 +10416,10 @@
       "attachments": "Bijlagen",
       "subject": "Onderwerp",
       "noSubject": "(geen onderwerp)",
+      "replyTo": "Antwoorden aan",
+      "scheduled": "Gepland voor {{when}}",
+      "unnamedFile": "Bijgevoegd bestand",
+      "missingFile": "De tekst noemt een bijlage, maar er gaat geen bestand mee.",
       "toSender": "Aan de afzender van het bericht",
       "toList": "Aan {{to}}",
       "answers": "Beantwoordt <b>“{{subject}}”</b>",
@@ -10741,8 +10752,6 @@
       "valuesDone": "Wat er gebeurd is",
       "valuesNot": "Wat er zou zijn gebeurd",
       "trail": "Hoe het zover kwam",
-      "showSteps": "Elke stap bekijken",
-      "hideSteps": "Stappen verbergen",
       "asked": "Vroeg om goedkeuring",
       "grants": "{{name}} gaat {{doing}}, alleen deze keer en met deze waarden."
     }
@@ -11645,6 +11654,7 @@
         "computer_busy": "De computer bleef bezig met andere taken.",
         "computer_failed": "De computer liep tegen een probleem aan en stopte.",
         "computer_timeout": "De computer deed er te lang over om te antwoorden.",
+        "computer_tools": "Het AI-programma op de computer startte twee keer zonder de tools van agentes.chat. Start het agentes.chat-programma op die computer opnieuw (of werk het bij) en stuur het bericht daarna opnieuw.",
         "disk_full": "De schijf van deze computer is vol. Verwijder bestanden die je daar niet meer nodig hebt (een agent kan dat zodra er weer wat ruimte is), of vraag een beheerder om ruimte vrij te maken.",
         "cli_failed": "Het programma {{brain}} is gestopt met een fout: {{detail}}",
         "cli_stopped": "Het programma {{brain}} is gestopt met een fout.",
@@ -17668,6 +17678,11 @@
         "2": "Google Drive-bestanden zoeken, lezen, exporteren, uploaden en bewerken",
         "3": "Gmail lezen, ontwerpen, ordenen en beantwoorden mits opgenomen en per agent ingeschakeld",
         "ask": "Externe gasten uitnodigen, verwijderen, Drive-bestanden delen en mail sturen vraagt toestemming"
+      },
+      "elevenlabs": {
+        "1": "Stemmen, agents en hun gesprekken bekijken",
+        "2": "Spraak maken en spraakagents instellen",
+        "ask": "Een agent verwijderen vraagt altijd om je goedkeuring"
       }
     },
     "connectedList": "Gekoppeld",
@@ -17844,7 +17859,8 @@
       "telegram": "Een eigen Telegram-bot: zijn chats, groepen en kanalen.",
       "x": "Posts op je X-account: schrijven, vermeldingen lezen en zoeken.",
       "threads": "Posts en reacties op je Threads-account.",
-      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten."
+      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten.",
+      "elevenlabs": "Stemmen, spraak en spraakagents, betaald met ElevenLabs-credits."
     },
     "needsApp": "Deze server heeft nog geen {{name}}-app: wie hem beheert registreert er een bij {{name}} en zet de variabelen (docs/social-apps-checklist.md)."
   },
@@ -19527,7 +19543,15 @@
       "nameTaken": "Die naam is al in gebruik. Kies een andere.",
       "deleteName": "Typ de naam van het kanaal om het te verwijderen.",
       "generalKept": "#general kan niet worden verwijderd.",
+      "generalRename": "#general kan niet worden hernoemd.",
       "generalStays": "Iedereen blijft in #general.",
+      "dmFixed": "Een direct gesprek verander je niet zoals een kanaal.",
+      "rolesPrivate": "Alleen een privékanaal kan tot rollen worden beperkt. Maak het eerst privé.",
+      "rolesUnknown": "Een van die rollen staat niet meer in de workspace.",
+      "rolesMax": "Een kanaal kan tot hoogstens {{max}} rollen worden beperkt.",
+      "personUnknown": "Die persoon zit niet meer in de workspace.",
+      "permissionBoth": "Een recht kan toegestaan of geweigerd zijn, niet allebei.",
+      "overridesMax": "Een kanaal kan hoogstens {{max}} uitzonderingen hebben. Verwijder er eerst een.",
       "mcpUnreachable": "Kon geen verbinding maken met de MCP-server. Controleer het adres en probeer het opnieuw.",
       "notApproved": "Deze dienst heeft DougBot nog niet goedgekeurd.",
       "alreadyInvited": "Deze persoon heeft al een uitnodiging.",

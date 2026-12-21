@@ -91,6 +91,32 @@ describe("a face at rest keeps its material (BotPortrait)", () => {
     expect(view.container.querySelector(".ac-bot--retrato")).toBeNull();
   });
 
+  test("mounting a row of portraits lets the observer size them without synchronous layout", () => {
+    const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    let reads = 0;
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get() {
+        reads++;
+        return 36;
+      },
+    });
+    try {
+      render(
+        createElement(
+          "div",
+          null,
+          createElement(BotPortrait, { bot: { bot: "sony" } }),
+          createElement(BotPortrait, { bot: { bot: "rosa" } }),
+        ),
+      );
+      expect(reads).toBe(0);
+    } finally {
+      if (own) Object.defineProperty(HTMLElement.prototype, "clientWidth", own);
+      else Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+    }
+  });
+
   test("until the picture is drawn (or where the kit can't draw) the face is the same figure in SVG", () => {
     const view = render(createElement(BotPortrait, { bot: { bot: "sony" } }));
     expect(view.container.querySelector(".ac-bot--retrato .ac-bot")).toBeTruthy();

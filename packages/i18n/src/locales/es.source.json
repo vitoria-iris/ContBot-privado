@@ -12497,10 +12497,10 @@
     "value": "Operator of the ads HQ"
   },
   "dougTeam.agents.operador.line": {
-    "value": "Carries out the approved orders in the ad account, one by one, and returns the result exactly as it came."
+    "value": "Carries out in the ad account what the team asks, one order at a time, and returns the result exactly as it came."
   },
   "dougTeam.agents.operador.hello": {
-    "value": "Hi. I carry out the approved orders in the ad account, one by one."
+    "value": "Hi. I carry out in the ad account what you or the team asks."
   },
   "dougTeam.agents.pesquisadorGrowth.role": {
     "value": "Growth researcher of the ads HQ"
@@ -15294,6 +15294,9 @@
   },
   "rightHand.card.declinedByYou": {
     "value": "Declined by you"
+  },
+  "rightHand.card.alreadySo": {
+    "value": "Already like that, nothing to change"
   },
   "rightHand.card.undo": {
     "value": "Undo"
@@ -24783,6 +24786,18 @@
   "vault.connections.note": {
     "value": "Your agents read what is there when they need it. Nothing is copied into agentes.chat but names and addresses."
   },
+  "vault.connections.leftOut.organization": {
+    "value": {
+      "one": "{{count}} login here belongs to a {{name}} organization that hasn't confirmed this account yet, so agents don't see it. Ask the organization's admin to confirm the account, then sync.",
+      "other": "{{count}} logins here belong to a {{name}} organization that hasn't confirmed this account yet, so agents don't see them. Ask the organization's admin to confirm the account, then sync."
+    }
+  },
+  "vault.connections.leftOut.unreadable": {
+    "value": {
+      "one": "{{count}} login here uses encryption this connection can't read, so agents don't see it. Save a copy of it in {{name}}, then sync.",
+      "other": "{{count}} logins here use encryption this connection can't read, so agents don't see them. Save a copy of each in {{name}}, then sync."
+    }
+  },
   "vault.connections.error.auth_failed": {
     "value": "Sign-in refused"
   },
@@ -25310,6 +25325,18 @@
   },
   "approval.email.noSubject": {
     "value": "(no subject)"
+  },
+  "approval.email.replyTo": {
+    "value": "Reply to"
+  },
+  "approval.email.scheduled": {
+    "value": "Scheduled for {{when}}"
+  },
+  "approval.email.unnamedFile": {
+    "value": "Attached file"
+  },
+  "approval.email.missingFile": {
+    "value": "The text mentions an attachment, but no file goes with it."
   },
   "approval.email.toSender": {
     "value": "To whoever sent the message"
@@ -26144,12 +26171,6 @@
   },
   "approvals.review.trail": {
     "value": "How it got here"
-  },
-  "approvals.review.showSteps": {
-    "value": "See each step"
-  },
-  "approvals.review.hideSteps": {
-    "value": "Hide the steps"
   },
   "approvals.review.asked": {
     "value": "Asked for approval"
@@ -28437,6 +28458,9 @@
   },
   "agentPage.activity.errors.computer_timeout": {
     "value": "The computer took too long to answer."
+  },
+  "agentPage.activity.errors.computer_tools": {
+    "value": "The AI program on the computer started without DougBot's tools, twice. Restart the DougBot program on that computer (or update it), then send the message again."
   },
   "agentPage.activity.errors.disk_full": {
     "value": "This computer's disk is full. Delete files you no longer need on it (an agent can do it once there's a little room), or ask an admin to free space."
@@ -47144,8 +47168,32 @@
   "errors.said.generalKept": {
     "value": "#general can't be deleted."
   },
+  "errors.said.generalRename": {
+    "value": "#general can't be renamed."
+  },
   "errors.said.generalStays": {
     "value": "Everyone stays in #general."
+  },
+  "errors.said.dmFixed": {
+    "value": "A direct conversation can't be changed like a channel."
+  },
+  "errors.said.rolesPrivate": {
+    "value": "Only a private channel can be limited to roles. Make it private first."
+  },
+  "errors.said.rolesUnknown": {
+    "value": "One of those roles isn't in the workspace anymore."
+  },
+  "errors.said.rolesMax": {
+    "value": "A channel can be limited to at most {{max}} roles."
+  },
+  "errors.said.personUnknown": {
+    "value": "That person isn't in the workspace anymore."
+  },
+  "errors.said.permissionBoth": {
+    "value": "A permission can be allowed or denied, not both."
+  },
+  "errors.said.overridesMax": {
+    "value": "A channel can have at most {{max}} exceptions. Remove one first."
   },
   "errors.said.mcpUnreachable": {
     "value": "Couldn't connect to the MCP server. Check its address and try again."
@@ -70232,5 +70280,17 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
+  },
+  "connectors.can.elevenlabs.1": {
+    "value": "See voices, agents and their conversations"
+  },
+  "connectors.can.elevenlabs.2": {
+    "value": "Make speech and set up voice agents"
+  },
+  "connectors.can.elevenlabs.ask": {
+    "value": "Deleting an agent always asks for your approval"
+  },
+  "connectors.descriptions.elevenlabs": {
+    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
   }
 }

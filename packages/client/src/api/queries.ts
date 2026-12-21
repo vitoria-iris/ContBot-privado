@@ -2,6 +2,7 @@ import {
   hashKey,
   type InfiniteData,
   mutationOptions,
+  notifyManager,
   type Query,
   type QueryClient,
   queryOptions,
@@ -25,6 +26,7 @@ import { forPeople } from "../lib/consultations";
 import { answerWithin, isGone, sendFailureOf, sendWaits, sessionEnded } from "../lib/error-checks";
 import { houseAskAgainMs, houseAwayOf } from "../lib/house-texts";
 import { ISSUES_VIEW_DEFAULT, type IssuesViewChange, withIssuesView } from "../lib/issues-view";
+import { reconcileWorkWithEnd, workEndOf, workIsOver } from "../lib/long-work";
 import { isMediaAfterReply, messageMediaOf, postedMedia } from "../lib/media";
 import {
   allItems,
@@ -61,6 +63,7 @@ import { listedText } from "../lib/voice";
 import { type FileComment, liveRefOf } from "../live/types";
 import type { RealtimeConnection } from "../realtime/connection";
 import { readUnknownMembers, setOrgDeletion } from "../realtime/machines";
+import { isActiveStatus } from "../realtime/streams";
 import {
   BACK_TO_TAB,
   BOOT_PART_NAMES,
@@ -85,6 +88,7 @@ import { keys, ME_HASH } from "./keys";
 import { keepSending, outbox } from "./outbox";
 import { CHAT_KEPT_MS } from "./snapshot";
 import type {
+  ActiveRun,
   AdminAsk,
   Agent,
   AgentAction,
@@ -1070,6 +1074,8 @@ export function useDecideActionCard(
   return useMutation({
     mutationFn: (decision: "apply" | "dismiss" | "ask") =>
       part(api, "actionCards").decide(orgId, where.messageId, decision, knows),
+    // The card says why it was refused, in place (its callers): no toast beside it.
+    meta: { silent: true },
     onSuccess: ({ card }) => {
       cacheActionCard(qc, orgId, where, card);
       for (const key of [
@@ -1802,13 +1808,51 @@ function oldestOpenReceiptAt(list: readonly Message[] | undefined): number | nul
   return earliest;
 }
 
+/**
+ * Earliest cached anchor message whose background work is still active, so incremental reads reach back to refresh its
+ * server `WorkView` when an `agent.work` event was missed.
+ */
+function oldestOpenWorkAt(list: readonly Message[] | undefined): number | null {
+  let earliest: number | null = null;
+  for (const m of list ?? []) {
+    if (m.local || !m.longWork || workIsOver(m.longWork)) continue;
+    const at = Date.parse(m.createdAt);
+    if (Number.isFinite(at) && (earliest === null || at < earliest)) earliest = at;
+  }
+  return earliest;
+}
+
+/** Reconciles any active `longWork` anchor in `list` whose matching `meta.workEnd` delivery message is in `candidates`. */
+function reconcileListWorkEnds(list: Message[], candidates: readonly Message[]): Message[] {
+  const ends = candidates.filter((m) => {
+    if (m.local || m.author.type !== "agent") return false;
+    const end = workEndOf(m.meta);
+    return Boolean(end && !end.continuedRunId);
+  });
+  if (ends.length === 0) return list;
+  let changed = false;
+  const next = list.map((m) => {
+    if (!m.longWork || workIsOver(m.longWork)) return m;
+    let resolved = m.longWork;
+    for (const endMessage of ends) {
+      resolved = reconcileWorkWithEnd(resolved, endMessage);
+      if (workIsOver(resolved)) break;
+    }
+    if (resolved === m.longWork) return m;
+    changed = true;
+    return { ...m, longWork: resolved };
+  });
+  return changed ? next : list;
+}
+
 /** Merges an incremental `after` page into the kept server messages without touching local pending copies. */
 export function withNewer(kept: readonly Message[], newer: readonly Message[]): Message[] {
   if (newer.length === 0) return kept.filter((m) => !m.local);
   const read = new Set(newer.map((m) => m.id));
-  return [...kept.filter((m) => !m.local && !read.has(m.id)), ...newer].sort((a, b) =>
+  const merged = [...kept.filter((m) => !m.local && !read.has(m.id)), ...newer].sort((a, b) =>
     a.createdAt === b.createdAt ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : a.createdAt < b.createdAt ? -1 : 1,
   );
+  return reconcileListWorkEnds(merged, newer);
 }
 
 /** Seeds inline card details, poll/choice/block states, and approval cards from `include=cards` responses. */
@@ -1848,12 +1892,16 @@ export const messagesQuery = (api: ApiClient, orgId: string, channelId: string) 
       const session = liveSession(client, orgId, channelId);
       const newest = keptLive(client, orgId, channelId) ? newestKept(start) : null;
       if (newest && start) {
-        const after = new Date(Date.parse(newest.createdAt) - NEWER_READ_MARGIN_MS).toISOString();
+        const newestMs = Date.parse(newest.createdAt);
+        const openWorkMs = oldestOpenWorkAt(start);
+        const anchorMs = openWorkMs !== null && Number.isFinite(newestMs) ? Math.min(newestMs, openWorkMs) : newestMs;
+        const after = new Date(anchorMs - NEWER_READ_MARGIN_MS).toISOString();
         const newer = await api.chat.messages(orgId, channelId, { after, limit: MESSAGES_PAGE, onCards });
         if (newer.length < MESSAGES_PAGE) {
           letOldChatsGo(client);
           servedLists(client).add(`${orgId}:${channelId}`);
           reopened(client).delete(`${orgId}:${channelId}`);
+          syncOlderPageWorks(client, orgId, channelId, newer);
           const now = client.getQueryData<Message[]>(queryKey);
           return withLocalCopies(withNewer(now ?? start, newer), now, outbox.has, start);
         }
@@ -1862,6 +1910,7 @@ export const messagesQuery = (api: ApiClient, orgId: string, channelId: string) 
       letOldChatsGo(client);
       servedLists(client).add(`${orgId}:${channelId}`);
       reopened(client).delete(`${orgId}:${channelId}`);
+      syncOlderPageWorks(client, orgId, channelId, read);
       if (session !== null && liveSession(client, orgId, channelId) === session)
         wholeReads(client).set(`${orgId}:${channelId}`, session);
       return withLocalCopies(read, client.getQueryData<Message[]>(queryKey), outbox.has, start);
@@ -1895,6 +1944,30 @@ export const useMessages = (orgId: string, channelId: string, enabled = true) =>
   const api = useApi();
   return useQuery({ ...messagesQuery(api, orgId, channelId), enabled });
 };
+
+/** Older scroll-up / carried-session messages cached per channel under `keys.olderPages`. */
+export type OlderPages = { pages: Message[]; done: boolean };
+
+const EMPTY_OLDER_PAGES: OlderPages = { pages: [], done: false };
+
+/**
+ * Reads `keys.olderPages(orgId, channelId)` reactively so live updates (`agent.work`, `meta.workEnd`, and active-run
+ * reconciliation) immediately propagate to anchors that scrolled above the latest page or were loaded for a session tab.
+ */
+export function useOlderPages(orgId: string, channelId: string): OlderPages {
+  const qc = useQueryClient();
+  const key = useMemo(() => keys.olderPages(orgId, channelId), [orgId, channelId]);
+  const hash = useMemo(() => hashKey(key), [key]);
+  const subscribe = useCallback(
+    (onChange: () => void) =>
+      qc.getQueryCache().subscribe((event) => {
+        if (event.query.queryHash === hash) onChange();
+      }),
+    [qc, hash],
+  );
+  const snapshot = useCallback(() => qc.getQueryData<OlderPages>(key) ?? EMPTY_OLDER_PAGES, [qc, key]);
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
+}
 
 const NO_MESSAGES: readonly Message[] = [];
 
@@ -2009,7 +2082,9 @@ export function usePrefetchRecent(
   // biome-ignore lint/correctness/useExhaustiveDependencies: once the lists are in; later updates don't run it again
   useEffect(() => {
     if (!ready || !enabled) return;
-    const ids = recentConversations(channels.data ?? [], dms.data ?? [], count);
+    // The conversation already on screen loads its own page. Keep the same request budget for
+    // the next conversations, even when this one ranks first in the list.
+    const ids = recentConversations(channels.data ?? [], dms.data ?? [], count + 1);
     const lastIds = new Map<string, string | null>();
     for (const c of channels.data ?? []) lastIds.set(c.id, c.lastMessage?.id ?? null);
     for (const d of dms.data ?? []) lastIds.set(d.channelId, d.lastMessage?.id ?? null);
@@ -2017,9 +2092,11 @@ export function usePrefetchRecent(
     // together took the connection from the first screen's own reads and the conversation the person opened.
     let stopped = false;
     const run = async () => {
+      let remaining = count;
       for (const id of ids) {
-        if (stopped) return;
+        if (stopped || remaining <= 0) return;
         if (conversationKept(qc, orgId, id, lastIds.get(id) ?? null, whole)) continue;
+        remaining--;
         if (whole) prefetchConversation(qc, api, orgId, id);
         await qc.prefetchQuery(messagesQuery(api, orgId, id));
       }
@@ -2118,6 +2195,7 @@ export function useAddChannelMember(orgId: string) {
  * from there too, or it would stay "sending…" next to the real one.
  */
 export function cacheMessage(qc: ReturnType<typeof useQueryClient>, orgId: string, message: Message) {
+  cacheWorkEnd(qc, orgId, message);
   const channelKey = keys.messages(orgId, message.channelId);
   const key = message.threadId ? keys.thread(orgId, message.channelId, message.threadId) : channelKey;
   const withoutLocal = (list: Message[] | undefined) =>
@@ -2230,7 +2308,17 @@ export async function catchUpChannel(
       .flatMap(([, data]) => (Array.isArray(data) ? data.map((m) => m.id) : [])),
   );
   const added = read.filter((m) => !known.has(m.id));
-  for (const m of added) cacheMessage(qc, orgId, m);
+  const workUpdates = read.filter((m) => m.longWork);
+  const workEnds = read.filter((m) => !m.local && m.author.type === "agent" && Boolean(workEndOf(m.meta)));
+  if (added.length > 0 || workUpdates.length > 0 || workEnds.length > 0) {
+    notifyManager.batch(() => {
+      for (const m of added) cacheMessage(qc, orgId, m);
+      for (const m of workUpdates) {
+        if (m.longWork) cacheMessageWork(qc, orgId, channelId, m.longWork);
+      }
+      for (const m of workEnds) cacheWorkEnd(qc, orgId, m);
+    });
+  }
   // Only what it added: this runs on every channel opened, and a reconnect reads the thread lists on its own.
   for (const threadId of new Set(added.flatMap((m) => m.threadId ?? []))) refreshRepliedThread(qc, orgId, threadId);
   return read;
@@ -2250,7 +2338,12 @@ async function newerThanKept(api: ApiClient, qc: QueryClient, orgId: string, cha
   if (!newest) return api.chat.messages(orgId, channelId, { limit: MESSAGES_PAGE, onCards });
   const newestMs = Date.parse(newest.createdAt);
   const oldestOpen = oldestOpenReceiptAt(list);
-  const anchorMs = oldestOpen !== null && Number.isFinite(newestMs) ? Math.min(newestMs, oldestOpen) : newestMs;
+  const oldestWork = oldestOpenWorkAt(list);
+  let anchorMs = newestMs;
+  if (Number.isFinite(newestMs)) {
+    if (oldestOpen !== null && oldestOpen < anchorMs) anchorMs = oldestOpen;
+    if (oldestWork !== null && oldestWork < anchorMs) anchorMs = oldestWork;
+  }
   const after = new Date(anchorMs - NEWER_READ_MARGIN_MS).toISOString();
   const newer = await api.chat.messages(orgId, channelId, { after, limit: MESSAGES_PAGE, onCards });
   if (newer.length < MESSAGES_PAGE) return newer;
@@ -4301,7 +4394,9 @@ export function useSetFileComment(orgId: string, channelId: string) {
   });
 }
 
-/** A long work changed (`agent.work`, ADR 0121): its anchor's cached message carries the new view. */
+const sameWorkView = (a: WorkView | undefined, b: WorkView) => Boolean(a && JSON.stringify(a) === JSON.stringify(b));
+
+/** A long work changed (`agent.work`, ADR 0121): its anchor's cached message carries the new view (including older pages). */
 export function cacheMessageWork(
   qc: ReturnType<typeof useQueryClient>,
   orgId: string,
@@ -4311,9 +4406,168 @@ export function cacheMessageWork(
   qc.setQueriesData({ queryKey: ["org", orgId, "channel", channelId] }, (data: unknown) => {
     if (!Array.isArray(data)) return data;
     const list = data as Message[];
-    if (!list.some((m) => m && m.id === work.anchorMessageId)) return data;
+    if (!list.some((m) => m && m.id === work.anchorMessageId && !sameWorkView(m.longWork, work))) return data;
     return list.map((m) => (m.id === work.anchorMessageId ? { ...m, longWork: work } : m));
   });
+  qc.setQueryData<OlderPages>(keys.olderPages(orgId, channelId), (data) => {
+    if (!data?.pages?.some((m) => m && m.id === work.anchorMessageId && !sameWorkView(m.longWork, work))) return data;
+    return {
+      ...data,
+      pages: data.pages.map((m) => (m.id === work.anchorMessageId ? { ...m, longWork: work } : m)),
+    };
+  });
+}
+
+/** Reconciles any active cached work anchor when its matching delivery/end message (`meta.workEnd`) arrives. */
+export function cacheWorkEnd(qc: ReturnType<typeof useQueryClient>, orgId: string, message: Message) {
+  if (message.local || message.author.type !== "agent") return;
+  const end = workEndOf(message.meta);
+  if (!end || end.continuedRunId) return;
+  const ends = [message];
+  qc.setQueriesData({ queryKey: ["org", orgId, "channel", message.channelId] }, (data: unknown) => {
+    if (!Array.isArray(data)) return data;
+    return reconcileListWorkEnds(data as Message[], ends);
+  });
+  qc.setQueryData<OlderPages>(keys.olderPages(orgId, message.channelId), (data) => {
+    if (!data?.pages?.length) return data;
+    const next = reconcileListWorkEnds(data.pages, ends);
+    return next === data.pages ? data : { ...data, pages: next };
+  });
+}
+
+/** Keeps `keys.olderPages` aligned with fresh `longWork` anchors and `meta.workEnd` replies from a latest-page read. */
+function syncOlderPageWorks(qc: QueryClient, orgId: string, channelId: string, messages: readonly Message[]) {
+  const olderKey = keys.olderPages(orgId, channelId);
+  const current = qc.getQueryData<OlderPages>(olderKey);
+  if (!current?.pages?.length) return;
+  const worksByAnchor = new Map<string, WorkView>();
+  for (const m of messages) if (m.longWork) worksByAnchor.set(m.id, m.longWork);
+  let pages = current.pages;
+  if (worksByAnchor.size > 0) {
+    let changed = false;
+    const updated = pages.map((m) => {
+      const fresh = worksByAnchor.get(m.id);
+      if (!fresh || sameWorkView(m.longWork, fresh)) return m;
+      changed = true;
+      return { ...m, longWork: fresh };
+    });
+    if (changed) pages = updated;
+  }
+  pages = reconcileListWorkEnds(pages, messages);
+  if (pages !== current.pages) qc.setQueryData<OlderPages>(olderKey, { ...current, pages });
+}
+
+/** Cached anchor messages with an active `longWork` in this channel (latest page, open threads, and older pages). */
+function cachedActiveWorkAnchors(qc: QueryClient, orgId: string, channelId: string): Message[] {
+  const byId = new Map<string, Message>();
+  const lists = qc.getQueriesData<unknown>({ queryKey: ["org", orgId, "channel", channelId] });
+  const older = qc.getQueryData<OlderPages>(keys.olderPages(orgId, channelId))?.pages;
+  const scan = (list: readonly Message[] | undefined) => {
+    for (const m of list ?? []) {
+      if (!m || m.local || !m.longWork || m.longWork.channelId !== channelId) continue;
+      if (workIsOver(m.longWork)) byId.delete(m.id);
+      else byId.set(m.id, m);
+    }
+  };
+  scan(older);
+  for (const [, data] of lists) {
+    if (Array.isArray(data)) scan(data as Message[]);
+  }
+  return [...byId.values()];
+}
+
+/** Whether any cached list for this channel (including `olderPages`) currently holds an active background work. */
+export function hasCachedActiveWork(qc: QueryClient, orgId: string, channelId: string): boolean {
+  return cachedActiveWorkAnchors(qc, orgId, channelId).length > 0;
+}
+
+/**
+ * Fetches the server's current state for one work's anchor (even when it lives in `olderPages` or a thread) and updates
+ * every cached copy. Falls back to `api.agents.run` if an older server still reports the work as live after its run ended.
+ */
+export async function refreshWorkAnchor(
+  api: ApiClient,
+  qc: QueryClient,
+  orgId: string,
+  work: WorkView,
+  anchorCreatedAt?: string,
+): Promise<boolean> {
+  const createdAt =
+    anchorCreatedAt ??
+    cachedActiveWorkAnchors(qc, orgId, work.channelId).find((m) => m.id === work.anchorMessageId)?.createdAt;
+  let fresh: WorkView | null = null;
+  try {
+    const page = work.homeThreadId
+      ? await api.chat.messages(orgId, work.channelId, { threadId: work.homeThreadId, limit: THREAD_PAGE })
+      : createdAt && Number.isFinite(Date.parse(createdAt))
+        ? await api.chat.messages(orgId, work.channelId, {
+            after: new Date(Date.parse(createdAt) - 10).toISOString(),
+            limit: 20,
+          })
+        : await api.chat.messages(orgId, work.channelId, { limit: MESSAGES_PAGE });
+    const found = page.find((m) => m.id === work.anchorMessageId);
+    if (found?.longWork) {
+      fresh = found.longWork;
+      cacheMessageWork(qc, orgId, work.channelId, found.longWork);
+    }
+  } catch {
+    // Best-effort refresh; keep current state on network errors.
+  }
+  const latest = fresh ?? work;
+  if (workIsOver(latest)) return true;
+  if (fresh?.runId && fresh.runId !== work.runId) return false;
+  if (!latest.runId) return false;
+  try {
+    const { run } = await api.agents.run(orgId, latest.runId);
+    if (!isActiveStatus(run.status)) {
+      const status = run.status === "canceled" ? "canceled" : run.status === "failed" ? "failed" : "done";
+      const closed: WorkView = {
+        ...latest,
+        status,
+        state: null,
+        nextUpdateAt: null,
+        finishedAt: run.finishedAt ?? new Date().toISOString(),
+        errorCode: status === "failed" ? (run.errorCode ?? latest.errorCode) : latest.errorCode,
+        retrying: undefined,
+      };
+      cacheMessageWork(qc, orgId, work.channelId, closed);
+      return true;
+    }
+  } catch {
+    // Keep current state if the run lookup fails.
+  }
+  return false;
+}
+
+/**
+ * Reconciles cached active `longWork` anchors against the server's `active-runs` list: any work whose `runId` is no
+ * longer active on the server (and started before `askedAt`) is refreshed from the server, including anchors in
+ * `olderPages`, so completed tasks never remain stuck in the background-work strip after a missed `agent.work` event.
+ */
+export async function reconcileChannelWorks(
+  api: ApiClient,
+  qc: QueryClient,
+  orgId: string,
+  channelId: string,
+  active: readonly ActiveRun[],
+  askedAt: number,
+): Promise<boolean> {
+  const anchors = cachedActiveWorkAnchors(qc, orgId, channelId);
+  if (anchors.length === 0) return false;
+  const activeIds = new Set(active.map((a) => a.runId));
+  const stale = anchors.filter((m) => {
+    const work = m.longWork;
+    if (!work?.runId || activeIds.has(work.runId)) return false;
+    const startedMs = Date.parse(work.startedAt);
+    return !Number.isFinite(startedMs) || startedMs < askedAt - 2_000;
+  });
+  if (stale.length === 0) return false;
+  const results = await Promise.all(
+    stale.map((m) => refreshWorkAnchor(api, qc, orgId, m.longWork as WorkView, m.createdAt)),
+  );
+  const closed = results.some(Boolean);
+  if (closed) void qc.invalidateQueries({ queryKey: keys.messages(orgId, channelId) });
+  return closed;
 }
 
 /** One receipt changed: put it in its message's cached list (keeps the others). */

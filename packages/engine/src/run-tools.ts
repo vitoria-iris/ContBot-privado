@@ -154,6 +154,8 @@ export interface ToolSideEffects {
   reacted?: boolean;
   /** It sent a GIF or its sticker (`send_gif`, `send_sticker`, ADR 0091): an empty final reply posts nothing. */
   mediaSent?: boolean;
+  /** What `post_message` posted at its own conversation's top level: its reply, so saying it again posts nothing. */
+  repliedHere?: string;
   /** A mission `report` card was posted: it is the answer, an empty final reply posts nothing. */
   reported?: boolean;
   /** Nobody called it by name and it called `pass` (reply-policy.ts): the run ends without a message. */
@@ -322,6 +324,7 @@ export function absorbToolData(t: ToolSideEffects, data: Record<string, unknown>
   if (link?.missionId && link.threadId) t.missionLink = link;
   if (data.reacted) t.reacted = true;
   if (data.mediaSent) t.mediaSent = true;
+  if (typeof data.repliedHere === "string") t.repliedHere = data.repliedHere.trim();
   if (data.reported) t.reported = true;
   const passed = data.passed as { reason?: unknown } | undefined;
   if (passed) t.passed = { reason: typeof passed.reason === "string" ? passed.reason : "" };
@@ -388,6 +391,7 @@ export function mergeToolEffects(t: ToolSideEffects, e: ToolSideEffects | null |
   if (e.missionLink) t.missionLink = e.missionLink;
   if (e.reacted) t.reacted = true;
   if (e.mediaSent) t.mediaSent = true;
+  if (e.repliedHere) t.repliedHere = e.repliedHere;
   if (e.reported) t.reported = true;
   if (e.passed) t.passed = e.passed;
   if (e.repo) t.repo = e.repo;
@@ -411,6 +415,7 @@ const hasEffects = (e: ToolSideEffects) =>
       e.missionLink ||
       e.reacted ||
       e.mediaSent ||
+      e.repliedHere ||
       e.reported ||
       e.passed ||
       e.repo ||
@@ -806,8 +811,19 @@ async function allBridgeTools(
   const asked = catalog?.queries || catalog?.names ? await deps.tools.reach(ctx, catalog) : null;
   const tools = asked?.tools ?? (await (catalog ? deps.tools.granted(ctx) : deps.tools.list(ctx)));
   const lacks = asked ? { notes: asked.notes, why: asked.why } : nothing;
-  // Our own tools before the connectors': a cap on the list (`MCP_TOOLS_MAX`) only ever drops connector tools.
-  const ordered = [...tools.filter((t) => !t.connectionId), ...tools.filter((t) => t.connectionId)];
+  // Discovery tools (`find_tools`/`use_tool` and each connector's `*_find_tools`/`*_use_tool`) and up-front controls
+  // go first so a cap on the list (`MCP_TOOLS_MAX`) never drops them; then our own tools, then direct connector tools.
+  const isPriority = (t: ToolDefinition) =>
+    Boolean(directoryRole(t)) ||
+    t.name === ON_DEMAND_FIND ||
+    t.name === ON_DEMAND_USE ||
+    isSayNow(t.name) ||
+    isSetGoal(t.name);
+  const ordered = [
+    ...tools.filter((t) => isPriority(t)),
+    ...tools.filter((t) => !isPriority(t) && !t.connectionId),
+    ...tools.filter((t) => !isPriority(t) && t.connectionId),
+  ];
   const authority = run ? await runAuthorityById(deps.db, run.orgId, run.id) : null;
   // The line before slow work (ADR 0207) and the goal of the work (doug-0042) are in hand from the first round, never
   // behind a computer brain's tool search.

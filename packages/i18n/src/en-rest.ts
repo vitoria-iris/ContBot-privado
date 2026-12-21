@@ -100,8 +100,8 @@ export const enRest = {
       },
       operador: {
         role: "Operator of the ads HQ",
-        line: "Carries out the approved orders in the ad account, one by one, and returns the result exactly as it came.",
-        hello: "Hi. I carry out the approved orders in the ad account, one by one.",
+        line: "Carries out in the ad account what the team asks, one order at a time, and returns the result exactly as it came.",
+        hello: "Hi. I carry out in the ad account what you or the team asks.",
       },
       pesquisadorGrowth: {
         role: "Growth researcher of the ads HQ",
@@ -1684,6 +1684,8 @@ export const enRest = {
       mailSending: "The email to {{email}} is still going out.",
       declinedBy: "Declined by {{name}}",
       declinedByYou: "Declined by you",
+      /** Applied when what it changes already was that way (done by hand, or by another card): nothing was done. */
+      alreadySo: "Already like that, nothing to change",
       undo: "Undo",
       undone: "Undone",
       stale: "Out of date",
@@ -5991,6 +5993,17 @@ export const enRest = {
       removed: "{{name}} disconnected",
       listOf: "Connections to {{name}}",
       note: "Your agents read what is there when they need it. Nothing is copied into DougBot but names and addresses.",
+      /** Under a connection whose last sync had to leave items out ({{name}}: the password manager's brand). */
+      leftOut: {
+        organization_one:
+          "{{count}} login here belongs to a {{name}} organization that hasn't confirmed this account yet, so agents don't see it. Ask the organization's admin to confirm the account, then sync.",
+        organization_other:
+          "{{count}} logins here belong to a {{name}} organization that hasn't confirmed this account yet, so agents don't see them. Ask the organization's admin to confirm the account, then sync.",
+        unreadable_one:
+          "{{count}} login here uses encryption this connection can't read, so agents don't see it. Save a copy of it in {{name}}, then sync.",
+        unreadable_other:
+          "{{count}} logins here use encryption this connection can't read, so agents don't see them. Save a copy of each in {{name}}, then sync.",
+      },
       error: {
         auth_failed: "Sign-in refused",
         locked: "Wrong password",
@@ -6247,6 +6260,10 @@ export const enRest = {
       attachments: "Files",
       subject: "Subject",
       noSubject: "(no subject)",
+      replyTo: "Reply to",
+      scheduled: "Scheduled for {{when}}",
+      unnamedFile: "Attached file",
+      missingFile: "The text mentions an attachment, but no file goes with it.",
       /** A connector's reply: who it goes to is the message's sender, not in its call. */
       toSender: "To whoever sent the message",
       toList: "To {{to}}",
@@ -6897,8 +6914,6 @@ export const enRest = {
       valuesDone: "What it did",
       valuesNot: "What it would have done",
       trail: "How it got here",
-      showSteps: "See each step",
-      hideSteps: "Hide the steps",
       asked: "Asked for approval",
       grants: "{{name}} will {{doing}}, this once, with these values.",
     },
@@ -7838,6 +7853,9 @@ export const enRest = {
         /** The computer's own program (the one that runs the agent's CLI there) failed; its code shows only on hover. */
         computer_failed: "The computer ran into a problem and stopped.",
         computer_timeout: "The computer took too long to answer.",
+        /** The AI program on the agent's computer started twice, each time without DougBot's tools. */
+        computer_tools:
+          "The AI program on the computer started without DougBot's tools, twice. Restart the DougBot program on that computer (or update it), then send the message again.",
         /** The agent's computer has no disk space left (ENOSPC/EDQUOT): nothing runs there until someone frees some. */
         disk_full:
           "This computer's disk is full. Delete files you no longer need on it (an agent can do it once there's a little room), or ask an admin to free space.",
@@ -15157,6 +15175,11 @@ export const enRest = {
         "2": "Make images, videos, voices and marketing pieces",
         ask: "Anything that spends credits asks for your approval first",
       },
+      elevenlabs: {
+        "1": "See voices, agents and their conversations",
+        "2": "Make speech and set up voice agents",
+        ask: "Deleting an agent always asks for your approval",
+      },
       semrush: { "1": "Research keywords, domains and backlinks" },
       ahrefs: { "1": "Research keywords, backlinks and sites" },
       wix: { "1": "See sites, products and bookings", "2": "Edit the CMS and the store" },
@@ -15399,6 +15422,7 @@ export const enRest = {
       millionsend: "Email campaigns, lists and contacts.",
       frameio: "Files, versions, comments and review links.",
       zimstudio: "Images, videos, voices and marketing pieces, paid in Zim Studio credits.",
+      elevenlabs: "Voices, speech and voice agents, paid in ElevenLabs credits.",
       semrush: "Keyword, domain and backlink data.",
       ahrefs: "Keyword, backlink and site data.",
       wix: "Sites, CMS, stores and bookings.",
@@ -17114,7 +17138,18 @@ export const enRest = {
       nameTaken: "That name is already in use. Pick another one.",
       deleteName: "Type the group's name to delete it.",
       generalKept: "#general can't be deleted.",
+      generalRename: "#general can't be renamed.",
       generalStays: "Everyone stays in #general.",
+      /** A direct conversation's settings: its name, its people and who sees it come from who is in it. */
+      dmFixed: "A direct conversation can't be changed like a channel.",
+      /** Limiting a public channel to roles: only a private one is. */
+      rolesPrivate: "Only a private channel can be limited to roles. Make it private first.",
+      rolesUnknown: "One of those roles isn't in the workspace anymore.",
+      rolesMax: "A channel can be limited to at most {{max}} roles.",
+      personUnknown: "That person isn't in the workspace anymore.",
+      /** A channel exception that both allows and denies the same thing. */
+      permissionBoth: "A permission can be allowed or denied, not both.",
+      overridesMax: "A channel can have at most {{max}} exceptions. Remove one first.",
       mcpUnreachable: "Couldn't connect to the MCP server. Check its address and try again.",
       notApproved: "This service hasn't approved DougBot yet.",
       alreadyInvited: "This person already has an invitation.",

@@ -2207,7 +2207,7 @@ test("a cancel while the run waits for its computer ends it at once", async () =
   expect(seen.length).toBe(0);
   // The agent's own "stopped" line ends what people read (the notice after it is the agent's, ADR 0128).
   const main = (await timeline(f)).filter((m) => !m.meta.notice);
-  expect(main.at(-1)?.body).toBe("_Stopped by ana._");
+  expect(main.at(-1)?.body).toBe("_Interrompido por ana._");
   expect(main.some((m) => m.meta.bodyCode === "brain_unavailable")).toBe(false);
 });
 
@@ -3700,7 +3700,7 @@ test("stopped between calls: the stopped reply keeps the stretch it was on, neve
   await drainOutbox(f.db, handlers);
 
   expect((await f.db.select().from(schema.agentRuns))[0]?.status).toBe("canceled");
-  expect((await timeline(f)).at(-1)?.body).toBe("Resumo das lojas:\n\n_Stopped by ana._");
+  expect((await timeline(f)).at(-1)?.body).toBe("Resumo das lojas:\n\n_Interrompido por ana._");
 });
 
 test("two gated bridged calls in one turn both wait; a gated call for a run that isn't running posts nothing", async () => {
@@ -5340,4 +5340,42 @@ test("a CLI network drop or timeout parks as a provider outage, never as waiting
     expect(reads.line).not.toBe("waiting_computer");
     await f.close();
   }
+});
+
+test("a computer turn whose CLI never got the tools of agentes.chat goes once more with a fresh token, then says why", async () => {
+  const lost =
+    "Claude Code ended without an answer (exit 1): Error: MCP tool mcp__agentes__permission_prompt (passed via --permission-prompt-tool) not found. Available MCP tools: none";
+  const ask = async (replies: (n: number) => BrainEvent[]) => {
+    f = await setup();
+    await computerAgent(f);
+    const { brain, seen } = scriptedComputerBrain(replies);
+    const handlers = createJobHandlers({
+      ...f.jobDeps,
+      brains: { claude_code: () => brain },
+      machines: { status: async (id) => statusOf(id) },
+    });
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev oi",
+    });
+    await drainOutbox(f.db, handlers);
+    const [run] = await f.db.select().from(schema.agentRuns);
+    return { run, seen };
+  };
+  const once = await ask((n) =>
+    n === 0
+      ? [{ type: "error", code: "claude_failed", message: lost, retryable: false }]
+      : [{ type: "done", text: "Oi!" }],
+  );
+  expect(once.seen).toHaveLength(2);
+  // Each try had its own tool token.
+  const tokens = await f.db
+    .select()
+    .from(schema.runToolTokens)
+    .where(eq(schema.runToolTokens.runId, once.run?.id ?? ""));
+  expect(tokens).toHaveLength(2);
+  expect(once.run?.status).toBe("done");
+  await f.close();
+  const twice = await ask(() => [{ type: "error", code: "claude_failed", message: lost, retryable: false }]);
+  expect(twice.seen).toHaveLength(2);
+  expect(twice.run).toMatchObject({ status: "failed", error: "computer_tools" });
 });

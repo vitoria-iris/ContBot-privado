@@ -6,7 +6,9 @@
  * login on every edit, passkeys and attachments included, and what this client doesn't read it can't send back.
  *
  * - The master password opens the whole account, so the connect card asks for an account made only for agents.
- * - Only the folder's own logins count: personal (no organization), not in the trash, of the login type.
+ * - Only the folder's logins count: not in the trash, of the login type. One a Bitwarden organization owns is opened
+ *   with that organization's key (from the sync's profile, under the account's private key); one that still can't be
+ *   read is counted, so the Vault page says how many were left out and why.
  * - `list` decrypts names, usernames and websites; a password is decrypted only in `reveal`, from that one login.
  * - The user key lives in memory, per connection, for 10 minutes at most (then the account is opened again).
  * - JSON from Bitwarden and from Vaultwarden differ in casing (`Name` / `name`): every field is read either way.
@@ -24,7 +26,9 @@ import {
   BitwardenCryptoError,
   type BitwardenKdf,
   type BitwardenKey,
+  decryptBytes,
   decryptCipherBlob,
+  decryptOrganizationKey,
   decryptString,
   decryptSymmetricKey,
   decryptUserKey,
@@ -32,6 +36,7 @@ import {
   encryptString,
   isCoseKey,
   parseSealedCipherBlobEnvelope,
+  type SymmetricKey,
   toBase64,
   toHex,
 } from "./bitwarden-crypto";
@@ -46,6 +51,7 @@ import {
   VaultSourceError,
   type VaultSourceErrorCode,
   type VaultSourceItem,
+  type VaultSourceListing,
 } from "./source";
 
 export const BITWARDEN_SOURCE_KIND = "bitwarden";
@@ -551,21 +557,63 @@ function findFolder(folders: unknown[], userKey: BitwardenKey, wanted: string): 
   return null;
 }
 
-/** A login of the agents' folder: personal, not in the trash, of the login type. */
+/** A login of the agents' folder: not in the trash, of the login type (the account's own or an organization's). */
 function isFolderLogin(cipher: unknown, folderId: string): boolean {
   return (
     !!text(pick(cipher, "Id")) &&
     int(pick(cipher, "Type")) === CIPHER_TYPE_LOGIN &&
-    !pick(cipher, "OrganizationId") &&
     !pick(cipher, "DeletedDate") &&
     sameId(text(pick(cipher, "FolderId")), folderId)
   );
 }
 
-/** The cipher's own key when it has one (wrapped in the user key), else the user key. */
-function cipherKey(cipher: unknown, userKey: BitwardenKey): BitwardenKey {
+/** Organization keys by organization id (lowercase). */
+type OrgKeys = Map<string, SymmetricKey>;
+
+/**
+ * The keys of the organizations the account is a confirmed member of, from a sync's `Profile`: each wrapped under the
+ * account's public key, opened with its private key. A membership not yet confirmed has no key, so its logins stay
+ * unreadable until an admin confirms the account.
+ */
+async function organizationKeys(profile: unknown, userKey: BitwardenKey): Promise<OrgKeys> {
+  const keys: OrgKeys = new Map();
+  const orgs = list(pick(profile, "Organizations"));
+  const wrapped = text(pick(profile, "PrivateKey"));
+  if (orgs.length === 0 || !wrapped) return keys;
+  let privateKey: Uint8Array;
+  try {
+    privateKey = decryptBytes(wrapped, userKey);
+  } catch (err) {
+    if (err instanceof BitwardenCryptoError) return keys;
+    throw err;
+  }
+  try {
+    for (const org of orgs) {
+      const id = text(pick(org, "Id"));
+      const key = text(pick(org, "Key"));
+      if (!id || !key) continue;
+      try {
+        keys.set(id.toLowerCase(), await decryptOrganizationKey(key, privateKey));
+      } catch (err) {
+        if (!(err instanceof BitwardenCryptoError)) throw err;
+      }
+    }
+  } finally {
+    privateKey.fill(0);
+  }
+  return keys;
+}
+
+/** The key a cipher is encrypted under: its organization's, or the account's; undefined when we don't have it. */
+function ownerKey(cipher: unknown, userKey: BitwardenKey, orgKeys: OrgKeys): BitwardenKey | undefined {
+  const orgId = text(pick(cipher, "OrganizationId"));
+  return orgId ? orgKeys.get(orgId.toLowerCase()) : userKey;
+}
+
+/** The cipher's own key when it has one (wrapped in its owner's key), else its owner's key. */
+function cipherKey(cipher: unknown, key: BitwardenKey): BitwardenKey {
   const wrapped = text(pick(cipher, "Key"));
-  return wrapped ? decryptSymmetricKey(wrapped, userKey) : userKey;
+  return wrapped ? decryptSymmetricKey(wrapped, key) : key;
 }
 
 function decryptOptional(value: unknown, key: BitwardenKey): string | undefined {
@@ -619,12 +667,12 @@ function websitesOf(uris: unknown[], key: BitwardenKey): { url: string; match: V
   return websitesFromPlain(plain);
 }
 
-/** One login's metadata. A login we can't decrypt is left out (it isn't ours to read). Never the password. */
-function itemOf(cipher: unknown, userKey: BitwardenKey): VaultSourceItem | null {
+/** One login's metadata, opened with its owner's key; null when it doesn't open. Never the password. */
+function itemOf(cipher: unknown, ownKey: BitwardenKey): VaultSourceItem | null {
   const ref = text(pick(cipher, "Id"));
   if (!ref) return null;
   try {
-    const key = cipherKey(cipher, userKey);
+    const key = cipherKey(cipher, ownKey);
     const updatedAt = isoDate(pick(cipher, "RevisionDate"));
     const blobRaw = text(pick(cipher, "Data"));
     let name: string | undefined;
@@ -704,6 +752,8 @@ interface Session {
   expiresAt: number;
   /** The folder's id once a sync found it (a reveal then needs one call). */
   folderId?: string;
+  /** The organizations' keys once a sync read them (a reveal of an organization's login needs them). */
+  orgKeys?: OrgKeys;
   timer: ReturnType<typeof setTimeout>;
 }
 
@@ -862,6 +912,16 @@ export function createBitwardenSource(options: BitwardenSourceOptions = {}): Vau
     return folder.id;
   }
 
+  /** The account's sync; the organizations' keys in it are kept on the session. */
+  async function syncOf(session: Session, settings: ConnectionSettings, signal?: AbortSignal) {
+    const sync = await apiGet(http, `${settings.endpoints.apiUrl}/sync?excludeDomains=true`, session.accessToken, {
+      maxBytes: MAX_SYNC_BYTES,
+      signal,
+    });
+    session.orgKeys = await organizationKeys(pick(sync, "Profile"), session.userKey);
+    return sync;
+  }
+
   return {
     kind: BITWARDEN_SOURCE_KIND,
 
@@ -909,22 +969,27 @@ export function createBitwardenSource(options: BitwardenSourceOptions = {}): Vau
       };
     },
 
-    async list(connection, signal): Promise<VaultSourceItem[]> {
+    async list(connection, signal): Promise<VaultSourceListing> {
       return withSession(connection, signal, async (session, settings) => {
-        const sync = await apiGet(http, `${settings.endpoints.apiUrl}/sync?excludeDomains=true`, session.accessToken, {
-          maxBytes: MAX_SYNC_BYTES,
-          signal,
-        });
+        const sync = await syncOf(session, settings, signal);
         const folder = findFolder(list(pick(sync, "Folders")), session.userKey, settings.folder);
         if (!folder) throw fail("folder_missing", MESSAGES.folderMissing);
         session.folderId = folder.id;
+        const orgKeys = session.orgKeys ?? new Map();
         const items: VaultSourceItem[] = [];
+        let noOrgKey = 0;
+        let unreadable = 0;
         for (const cipher of list(pick(sync, "Ciphers"))) {
           if (!isFolderLogin(cipher, folder.id)) continue;
-          const item = itemOf(cipher, session.userKey);
+          const key = ownerKey(cipher, session.userKey, orgKeys);
+          const item = key ? itemOf(cipher, key) : null;
           if (item) items.push(item);
+          else if (!key) noOrgKey++;
+          else unreadable++;
         }
-        return items;
+        const count = noOrgKey + unreadable;
+        if (count === 0) return { items };
+        return { items, leftOut: { count, reason: noOrgKey > 0 ? "organization" : "unreadable" } };
       });
     },
 
@@ -940,15 +1005,18 @@ export function createBitwardenSource(options: BitwardenSourceOptions = {}): Vau
         if (!isFolderLogin(cipher, folderId) || !sameId(text(pick(cipher, "Id")), ref)) {
           throw fail("not_found", MESSAGES.notFound);
         }
+        if (pick(cipher, "OrganizationId") && !session.orgKeys) await syncOf(session, settings, signal);
+        const key = ownerKey(cipher, session.userKey, session.orgKeys ?? new Map());
+        if (!key) throw fail("not_found", MESSAGES.notFound);
         let password: string | undefined;
         try {
-          const key = cipherKey(cipher, session.userKey);
+          const own = cipherKey(cipher, key);
           const blobRaw = text(pick(cipher, "Data"));
           if (blobRaw && parseSealedCipherBlobEnvelope(blobRaw)) {
-            const blob = decryptCipherBlob(blobRaw, key);
+            const blob = decryptCipherBlob(blobRaw, own);
             password = blob.type === "login" ? blob.login?.password || undefined : undefined;
           } else {
-            password = decryptOptional(pick(pick(cipher, "Login"), "Password"), key);
+            password = decryptOptional(pick(pick(cipher, "Login"), "Password"), own);
           }
         } catch (err) {
           if (err instanceof BitwardenCryptoError) throw fail("not_found", MESSAGES.notFound);
