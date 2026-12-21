@@ -176,7 +176,7 @@ const KEPT: Exception[] = [
     file: "src/lib/auth.ts",
     snippet: "const opened = await WebBrowser.openAuthSessionAsync(start, back);",
     rule: "openAuthSessionAsync",
-    why: "Google's sign-in through DougBot's relay, handed back to the app with a one-time code",
+    why: "Google's sign-in through ContoBot's relay, handed back to the app with a one-time code",
   },
   {
     file: "src/features/connectors/ConnectSheet.tsx",

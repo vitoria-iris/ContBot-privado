@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
 });
 
 /**
- * The OS permissions a computer waits on, under its state: what and where, that it is allowed in the DougBot app
+ * The OS permissions a computer waits on, under its state: what and where, that it is allowed in the ContoBot app
  * there (the only place it can be), and which agent asked it for what. Nothing while none waits.
  */
 export function PermissionWaits({ device }: { device: ComputerDevice }) {

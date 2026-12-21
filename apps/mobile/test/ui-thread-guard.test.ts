@@ -42,7 +42,7 @@ describe("every worklet calls only worklets", () => {
     for (const path of [
       "apps/mobile/src/lib/parallax.ts",
       "apps/mobile/src/features/chat/end-pull.ts",
-      "apps/mobile/src/ui/motion/PullDoug.tsx",
+      "apps/mobile/src/ui/motion/PullConto.tsx",
       "apps/mobile/src/features/shell/TabScreen.tsx",
       "packages/ui/src/motion/pull.ts",
     ])

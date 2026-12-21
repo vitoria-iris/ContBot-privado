@@ -559,7 +559,7 @@ describe("the light profile (the phone keeps no agents' setup)", () => {
     expect(elsewhere).toMatch(/\/agent-settings\/\$\{agentId\}/);
     const t = await translator("pt-BR");
     expect(t("mobile.agentLite.raiseBudgetF", { name: "ROSA" })).toBe("Aumenta o orçamento da ROSA");
-    expect(t("mobile.agentLite.askDoug", { name: "Doug" })).toBe("Pedir ao Doug");
-    expect(t("mobile.teamNow.lead", { name: "Doug", count: 5 })).toBe("Doug coordena 5 agentes");
+    expect(t("mobile.agentLite.askDoug", { name: "ContoBot" })).toBe("Pedir ao ContoBot");
+    expect(t("mobile.teamNow.lead", { name: "ContoBot", count: 5 })).toBe("ContoBot coordena 5 agentes");
   });
 });

@@ -100,7 +100,7 @@ describe("the rules", () => {
 
 // ── The conversation ────────────────────────────────────────────────────────────
 
-const A: CarAgent = { orgId: "o", id: "a", name: "Doug" };
+const A: CarAgent = { orgId: "o", id: "a", name: "ContoBot" };
 const B: CarAgent = { orgId: "o", id: "b", name: "Rosa" };
 
 function callOf() {
@@ -346,7 +346,7 @@ describe("the conversation", () => {
     t.send({ type: "agents" });
     await settle();
     expect(t.call.log.at(-1)).toBe("stop");
-    expect(t.shown.at(-1)).toBe("agents:Doug,Rosa");
+    expect(t.shown.at(-1)).toBe("agents:ContoBot,Rosa");
     // Back with nobody chosen: ready, and nothing opened by itself.
     t.send({ type: "agentsClosed" });
     await settle();
@@ -464,7 +464,7 @@ describe("DOUGBOT_CARPLAY", () => {
       expect(line).not.toMatch(/\b(unlock|open|allow|sign in|log in|pick up|desbloque|abra|entre|libere|pegue)\w*/i);
   });
 
-  test("the Doug in every state, within Apple's numbers, his frames in the app", () => {
+  test("the ContoBot in every state, within Apple's numbers, his frames in the app", () => {
     const { faces, FACES } = require("../../plugins/with-carplay") as {
       faces: (root: string) => string[];
       FACES: string;

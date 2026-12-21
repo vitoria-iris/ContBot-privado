@@ -13,19 +13,19 @@ import { useOpenDm } from "../new/useOpenDm";
 import { useDirectory, useMeId, useOrgId } from "../shared/hooks";
 import { useWorkingNow } from "../shared/queries";
 import { agentTasksHref } from "../task-manager/logic";
-import { DougIcon, DougPinnedCard, useDougWords } from "./DougPinnedCard";
+import { ContoIcon, ContoPinnedCard, useContoWords } from "./ContoPinnedCard";
 import type { ConversationRow } from "./logic";
 import { dougCardLine, dougGreetingFits } from "./logic";
 
 /**
- * Doug pinned on Início (docs/adr/doug-0016-doug-pinned.md): the right hand above the tools, in the site's chosen
+ * ContoBot pinned on Início (docs/adr/doug-0016-doug-pinned.md): the right hand above the tools, in the site's chosen
  * card (the lime's wash and hairline), his face with the agents he coordinates now around it, one line of what
  * waits on you (Pendentes' own count) and three buttons: Ligar, Conversar and Ver as decisões. Its row leaves
  * Agentes' list while it is here.
  */
-export function DougPinned({ rows, waiting }: { rows: ConversationRow[]; waiting: number }) {
+export function ContoPinned({ rows, waiting }: { rows: ConversationRow[]; waiting: number }) {
   const { t } = useTranslation();
-  const w = useDougWords();
+  const w = useContoWords();
   const dir = useDirectory();
   const meId = useMeId();
   const openDm = useOpenDm();
@@ -61,8 +61,8 @@ export function DougPinned({ rows, waiting }: { rows: ConversationRow[]; waiting
       ? router.navigate(`/settings/audit?agent=${doug.id}`)
       : router.navigate(agentTasksHref(doug.id, null));
   return (
-    <DougPinnedCard
-      face={<DougIcon />}
+    <ContoPinnedCard
+      face={<ContoIcon />}
       name={doug.name}
       status={status}
       greeting={dougGreetingFits(hello, status) ? hello : ""}

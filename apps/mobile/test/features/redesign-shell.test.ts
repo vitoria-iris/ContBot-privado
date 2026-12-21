@@ -65,7 +65,7 @@ describe("the places (rule 3)", () => {
     expect(screen).toContain("if (off) return <PortalSoon title={w.title} />;");
     const soon = screen.slice(screen.indexOf("function PortalSoon("), screen.indexOf("const ClientCard"));
     expect(soon).toContain("<TabScreen title={title} noSearch>");
-    expect(soon).toContain("<DougLogo size={56} />");
+    expect(soon).toContain("<ContoLogo size={56} />");
     for (const part of ["Pressable", "Button", "refreshControl", "find=", "onPress"]) expect(soon).not.toContain(part);
     for (const lang of ["pt-BR", "en"] as const) {
       const t = await translator(lang);
@@ -216,7 +216,7 @@ describe("the roster's order on the home", () => {
   });
 });
 
-describe("asking Doug for a phone call", () => {
+describe("asking ContoBot for a phone call", () => {
   test("a number with its country code, or nothing", () => {
     expect(phoneNumberOf("+55 11 99999-8888")).toBe("+5511999998888");
     expect(phoneNumberOf("5511999998888")).toBe("+5511999998888");
@@ -249,7 +249,7 @@ describe("asking Doug for a phone call", () => {
     expect(callRouteMissing(new ApiError(400, "phone.no_line", "x"))).toBe(false);
   });
 
-  test("the same request as words for Doug, on a server with no call route", () => {
+  test("the same request as words for ContoBot, on a server with no call route", () => {
     expect(askAsMessage({ target: "me", to: null, about: "o orçamento" }, "+5511999998888", "pt")).toBe(
       "Me liga no +5511999998888. Sobre: o orçamento",
     );

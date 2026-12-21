@@ -1,7 +1,7 @@
 /**
  * The conversation's texture, the parts with no React Native in them (`ChatBackdrop` draws them): the site's dot grid
  * (dougbot.app's `radial-gradient` of the ink, 1 px dots) and a soft glow from the top in the bot's color, the lime
- * for Doug and in groups. Quiet enough that words over it keep their contrast in both themes: the dots stay under 8%
+ * for ContoBot and in groups. Quiet enough that words over it keep their contrast in both themes: the dots stay under 8%
  * of the ink and the glow under 16% of its color.
  */
 

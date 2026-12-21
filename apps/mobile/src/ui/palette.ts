@@ -32,7 +32,7 @@ export interface AppColors extends ThemeColors {
   badge: string;
   /** A sheet's grabber where we draw it (Android; iOS draws its own), the system's tone for it. */
   grabber: string;
-  /** DougBot's green (#9CFA05): only the Doug and the screen's main action. */
+  /** ContoBot's green (#9CFA05): only the ContoBot and the screen's main action. */
   green: string;
   /** Ink on the green. */
   greenInk: string;
@@ -51,12 +51,12 @@ export interface AppColors extends ThemeColors {
 }
 
 /**
- * DougBot (identidade/dougbot-identidade, `src/brand/tokens.ts`): the app's colors are the identity's palco, vidro,
- * texto and lines in both themes. Green (#9CFA05) is never a theme color here: only the Doug and the screen's main
+ * ContoBot (identidade/dougbot-identidade, `src/brand/tokens.ts`): the app's colors are the identity's palco, vidro,
+ * texto and lines in both themes. Green (#9CFA05) is never a theme color here: only the ContoBot and the screen's main
  * action (Button primary, the composer's send) paint it, and a chosen item uses the soft green (`chosen`). The
  * "agent" accent of the old theme (links, work in progress) is the ink: color comes from the bots.
  */
-function fromDoug(scheme: Scheme): AppColors {
+function fromBrand(scheme: Scheme): AppColors {
   const t = dbTokens(scheme);
   const dark = scheme === "dark";
   return {
@@ -211,7 +211,7 @@ const GLASS_INKS: Record<Scheme, Partial<AppColors>> = {
 };
 
 export function appColors(scheme: Scheme): AppColors {
-  return { ...fromDoug(scheme), ...GLASS_INKS[scheme] };
+  return { ...fromBrand(scheme), ...GLASS_INKS[scheme] };
 }
 
 /** A card inside a dark sheet: one step above the sheet, as the sheet is one above the screen. */

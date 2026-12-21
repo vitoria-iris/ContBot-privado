@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   lead: { width: TITLE_LEAD, alignItems: "center", justifyContent: "center" },
   words: { flexShrink: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 3, minWidth: 0 },
-  // The name in Manrope (DougBot's names and titles).
+  // The name in Manrope (ContoBot's names and titles).
   title: {
     fontFamily: DB_FONTES.titulo800,
     fontWeight: "800",

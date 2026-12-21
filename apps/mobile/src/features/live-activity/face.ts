@@ -7,7 +7,7 @@ import { liveActivities } from "./native";
 /** The face's size in pixels: the lock screen draws it at 44 points, at 3x. */
 const FACE_PX = 132;
 
-/** An agent of the app's lists as the avatar kit draws it: its look as the person picked it, the Doug as the Doug. */
+/** An agent of the app's lists as the avatar kit draws it: its look as the person picked it, the ContoBot as ContoBot. */
 export function liveAgentOf(agent: {
   id: string;
   name: string;

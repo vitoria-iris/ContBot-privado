@@ -2,7 +2,7 @@
  * Light motion's numbers (docs/adr/doug-0147-mobile-stability-first.md, addendum 2026-12-07). The phone keeps still
  * and solid (`CALM`), with a short list of exceptions that cost almost nothing and never run while the app leaves the
  * screen: one-shot entrances (opacity and a small rise, never a blur, a shader or a layout change), the header logo
- * waking when the person comes back, the few marks that loop while an agent works (the hopping Doug, the typing
+ * waking when the person comes back, the few marks that loop while an agent works (the hopping ContoBot, the typing
  * dots, the recording bars, the stop square's breath), and what a tap opens or closes (a fade, and a spring for what
  * moves to make room), each on the UI thread.
  */

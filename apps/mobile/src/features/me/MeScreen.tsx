@@ -363,7 +363,7 @@ export function MeScreen({ tab = false }: { tab?: boolean }) {
               chevron
               onPress={() => open("/settings")}
             />
-            {/* A newer DougBot server is out (docs/adr/doug-0071-outdated-server-notice.md): the server tells only who
+            {/* A newer ContoBot server is out (docs/adr/doug-0071-outdated-server-notice.md): the server tells only who
                 owns or configures a workspace, and the row stays until it is updated. */}
             {outdated ? (
               <GroupedRow

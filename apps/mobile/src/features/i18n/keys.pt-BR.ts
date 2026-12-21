@@ -32,8 +32,8 @@ export const featureKeysPtBR = {
       muted: "Microfone desligado",
     },
     notice: {
-      signedOut: "DougBot sem conta aberta",
-      noMic: "DougBot sem acesso ao microfone",
+      signedOut: "ContoBot sem conta aberta",
+      noMic: "ContoBot sem acesso ao microfone",
       voiceOff: "A voz não está disponível neste workspace",
       noCredits: "Os créditos de voz acabaram",
       offline: "Sem conexão agora",
@@ -85,15 +85,15 @@ export const featureKeysPtBR = {
       title: "Neste iPhone",
       control: "Botão de Ação",
       controlSteps:
-        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Controles e toque em Ditar para DougBot. Aperte uma vez para gravar e de novo para enviar. iOS 18 ou mais novo.",
+        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Controles e toque em Ditar para ContoBot. Aperte uma vez para gravar e de novo para enviar. iOS 18 ou mais novo.",
       action: "Botão de Ação com um atalho",
       actionSteps:
-        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Atalho e toque em Ditar para DougBot ou Falar com DougBot.",
+        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Atalho e toque em Ditar para ContoBot ou Falar com ContoBot.",
       lock: "Botão da tela bloqueada",
       lockSteps:
         "Segure a tela bloqueada, toque em Personalizar, tire um dos botões de baixo, toque em + e escolha Atalho. iOS 18 ou mais novo.",
       siri: "Com a Siri",
-      siriSteps: "Diga: Falar com meu agente no DougBot. Ou: Ditar para meu agente no DougBot.",
+      siriSteps: "Diga: Falar com meu agente no ContoBot. Ou: Ditar para meu agente no ContoBot.",
       backTap: "Traseira do iPhone",
       backTapSteps: "Nos Ajustes do iPhone, abra Acessibilidade, Toque, Tocar Atrás e escolha o atalho.",
       openApp: "Abrir o app Atalhos",
@@ -1222,8 +1222,8 @@ export const featureKeysPtBR = {
       invitation_accepted_other: "{{names}} aceitaram seu convite",
       composio_limit_one: "As chamadas da Composio deste mês acabaram",
       composio_limit_other: "As chamadas da Composio deste mês acabaram",
-      company_request_one: "{{names}} pediu o DougBot para uma empresa",
-      company_request_other: "{{names}} pediram o DougBot para uma empresa",
+      company_request_one: "{{names}} pediu o ContoBot para uma empresa",
+      company_request_other: "{{names}} pediram o ContoBot para uma empresa",
       change_request_one: "{{names}} pede uma mudança no time",
       change_request_other: "{{names}} pedem uma mudança no time",
       usage_limit_warning: "Você usou {{percent}}% do seu limite deste mês",
@@ -1335,7 +1335,8 @@ export const featureKeysPtBR = {
     pushOff: "Notificações desligadas",
     pushOffSub: "Ligue nos Ajustes do celular para receber avisos.",
     pushNone: "Sem notificações neste aparelho",
-    pushNoneHow: "Este app não recebe notificações neste aparelho. Use o DougBot no navegador ou no app do computador.",
+    pushNoneHow:
+      "Este app não recebe notificações neste aparelho. Use o ContoBot no navegador ou no app do computador.",
     language: "Idioma",
     start: "Ao abrir o app",
     startHome: "Conversas",
@@ -1391,7 +1392,7 @@ export const featureKeysPtBR = {
     notificationsOnHint: "Também chegam no navegador e no app do computador, se estiverem ligadas lá.",
     notificationsOffHint: "Ligue para receber avisos aqui. Os tipos abaixo valem para todos os seus aparelhos.",
     notificationsKindsHint: "A Atividade guarda tudo. Vale para este workspace, em todos os seus aparelhos.",
-    version: "DougBot · versão {{version}}",
+    version: "ContoBot · versão {{version}}",
     edit: "Editar",
     status: "Status",
     workspace: "Workspace",
@@ -1411,11 +1412,11 @@ export const featureKeysPtBR = {
     workspacesUnreachable: "Sem resposta agora",
     addWorkspace: "Adicionar workspace",
     addWorkspaceCreate: "Criar um workspace novo",
-    addWorkspaceCreateSub: "No DougBot",
+    addWorkspaceCreateSub: "No ContoBot",
     addWorkspaceTeam: "Entrar no servidor da sua equipe",
     addWorkspaceTeamSub: "Pelo endereço ou pelo QR code que aparece no computador",
     teamServer: "Servidor da equipe",
-    teamServerLead: "O endereço do DougBot da sua equipe, o mesmo que aparece no navegador.",
+    teamServerLead: "O endereço do ContoBot da sua equipe, o mesmo que aparece no navegador.",
     teamServerFoot: "Você não sai de nenhum workspace: o servidor da sua equipe entra na lista, com a sua conta de lá.",
     /** The sheet from holding the workspace's mark in the bar, and its shorter words (ADR 0154). */
     workspacesHoldHint: "Segure para trocar de workspace",
@@ -1482,7 +1483,7 @@ export const featureKeysPtBR = {
       "Você é a única pessoa dona de {{names}}. No site, em Pessoas, torne outra pessoa dona e depois volte aqui.",
     addPasswordFirst: "Adicione uma senha à sua conta no site antes, e digite ela aqui.",
     addPasswordWeb: "Adicionar senha no site",
-    onThisComputer: "Apague pelo app do DougBot no computador onde este servidor roda.",
+    onThisComputer: "Apague pelo app do ContoBot no computador onde este servidor roda.",
     otherAccount: "Você entrou em outra conta. Nada foi apagado.",
     hold: "Segure para apagar",
   },
@@ -2374,8 +2375,8 @@ export const featureKeysPtBR = {
       serverText: "Uma linha para colar no terminal dele",
       computer: "Outro computador",
       computerText: "Instale o app nele",
-      appNote: "Num Mac ou PC que você usa, o app de desktop do DougBot também conecta.",
-      appStep1: "Instale o app do DougBot nele",
+      appNote: "Num Mac ou PC que você usa, o app de desktop do ContoBot também conecta.",
+      appStep1: "Instale o app do ContoBot nele",
       appStep2: "Abra e entre com a sua conta",
       appStep3: "Clique em Permitir quando ele perguntar se os agentes de {{org}} podem usá-lo",
       appShows: "Ele aparece aqui sozinho, só para você até você compartilhar.",
@@ -2398,7 +2399,7 @@ export const featureKeysPtBR = {
       connecting: "Conectando ao {{host}}",
       computer: "Computador",
       noHost: "Este celular funciona por um computador seu. Conecte um primeiro.",
-      hostOffline: "O {{host}} está desligado. Ligue e abra o DougBot nele.",
+      hostOffline: "O {{host}} está desligado. Ligue e abra o ContoBot nele.",
       step1: "Ative as Opções do desenvolvedor",
       step1Text:
         "Toque em Número da versão 7 vezes e digite seu PIN. Num Samsung: Informações do software\u00a0›\u00a0Número de compilação.",
@@ -2426,10 +2427,10 @@ export const featureKeysPtBR = {
       wifi2Text:
         "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código QR. Não use a câmera: ela lê o código como uma rede Wi-Fi e tira o celular do seu Wi-Fi.",
       wifi2Hint:
-        "No DougBot num computador, abra Conectar um dispositivo\u00a0›\u00a0Celular Android\u00a0›\u00a0Por Wi-Fi e escolha {{host}}.",
+        "No ContoBot num computador, abra Conectar um dispositivo\u00a0›\u00a0Celular Android\u00a0›\u00a0Por Wi-Fi e escolha {{host}}.",
       codeHead: "Parear com um código de pareamento",
       codeNote:
-        "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código de pareamento. Abra as Configurações e o DougBot lado a lado para o código continuar na tela.",
+        "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código de pareamento. Abra as Configurações e o ContoBot lado a lado para o código continuar na tela.",
       wifiNote: "O Wi-Fi pode cair depois de reiniciar. Um cabo é mais confiável.",
       done: "{{name}} está conectado",
       openFailed: "Este celular não abriu essa tela. Procure em Configurações.",
@@ -2489,7 +2490,7 @@ export const featureKeysPtBR = {
         openXcode: "Abrir o Xcode",
         opened: "O Xcode abriu no {{host}}. Veja de novo nos Ajustes e feche o Xcode lá depois.",
         unlock: "Já ativou e ele reiniciou? O aviso com Ativar aparece quando este iPhone está desbloqueado.",
-        outdated: "O app DougBot no {{host}} está desatualizado. Atualize nesse Mac.",
+        outdated: "O app ContoBot no {{host}} está desatualizado. Atualize nesse Mac.",
       },
     },
     notice: {
@@ -2588,9 +2589,9 @@ export const featureKeysPtBR = {
     usedBy_one: "{{names}} usa",
     usedBy_other: "{{names}} usam",
     fromAgent: "Conectar um serviço",
-    /** O GitHub com o app DougBot (ADR 0156): o app primeiro, uma conta como o outro jeito. */
+    /** O GitHub com o app ContoBot (ADR 0156): o app primeiro, uma conta como o outro jeito. */
     githubApp: {
-      useApp: "Usar o app DougBot",
+      useApp: "Usar o app ContoBot",
       useAccount: "Usar uma conta do GitHub",
       /** O dono do servidor cria o app na web (o fluxo de manifesto do GitHub precisa da sessão do navegador). */
       createInBrowser: "Criar no navegador",
@@ -2697,16 +2698,16 @@ export const featureKeysPtBR = {
     /** A second workspace from Adicionar workspace (ADR 0154): where it lives, and that nothing is left. */
     anotherTitle: "Como se chama o workspace novo?",
     anotherPurpose: "Para que é o workspace novo?",
-    anotherLead: "No DougBot. Você continua na {{org}} e pode trocar a qualquer hora.",
+    anotherLead: "No ContoBot. Você continua na {{org}} e pode trocar a qualquer hora.",
     /** O nome do primeiro uso, sugerido pelo domínio de um e-mail de trabalho. */
     suggested: "Pelo seu e-mail da {{domain}}, sugeri {{org}}.",
     create: "Criar",
     /** O passo do plano no celular, que não vende o plano: entra no workspace, o time dormindo. */
     enter: "Entrar no workspace",
-    shareMessage: "Entre na {{org}} no DougBot: {{url}}",
+    shareMessage: "Entre na {{org}} no ContoBot: {{url}}",
     failed: "Não deu para salvar. Tente de novo.",
   },
-  /** As telas do Time Doug no primeiro uso do celular (docs/adr/doug-0030-time-doug.md): como começar, quem entra, a marca. */
+  /** As telas do Time ContoBot no primeiro uso do celular (docs/adr/doug-0030-time-doug.md): como começar, quem entra, a marca. */
   dougOnb: {
     /** O nome do passo da marca na linha de progresso ("Passo 4 de 5 · Sua marca"). */
     step: "Sua marca",
@@ -2715,17 +2716,17 @@ export const featureKeysPtBR = {
     otherTitle: "Outro modelo pronto",
     otherText: "Dois ou três agentes simples.",
     scratchTitle: "Começar do zero",
-    scratchText: "Só o Doug.",
-    /** O selo no cartão do Time Doug. */
+    scratchText: "Só o ContoBot.",
+    /** O selo no cartão do Time ContoBot. */
     recommended: "Recomendado",
     pickMembers: "Escolher quem entra",
     pickModel: "Escolher o modelo",
-    startAlone: "Começar só com o Doug",
+    startAlone: "Começar só com o ContoBot",
     membersTitle: "Quem entra no seu time?",
     membersLead: "Todos vêm marcados. Tire quem você não precisa.",
     count_one: "{{count}} agente",
     count_other: "{{count}} agentes",
-    /** A contagem do Time Doug: o braço direito já existe, então os novos são contados e ele é nomeado à parte. */
+    /** A contagem do Time ContoBot: o braço direito já existe, então os novos são contados e ele é nomeado à parte. */
     countNew_one: "{{count}} agente novo + o {{name}}",
     countNew_other: "{{count}} agentes novos + o {{name}}",
     /** Depois do papel do braço direito: a marca dele não sai. */
@@ -2740,7 +2741,7 @@ export const featureKeysPtBR = {
     computerButton: "Conectar computador",
     computerLater: "A conexão do computador abre assim que o time entrar.",
     computerSkip: "Agora não",
-    needOne: "Mantenha pelo menos um agente além do Doug.",
+    needOne: "Mantenha pelo menos um agente além do ContoBot.",
     create: "Criar o time",
     brandTitle: "Ensine a sua marca ao time",
     brandLead: "Os agentes leem isto antes de escrever, desenhar ou publicar.",
@@ -3779,21 +3780,21 @@ export const featureKeysPtBR = {
       },
     },
   },
-  /** DougBot: a foto do agente ou da pessoa, no lugar do bot desenhado. */
+  /** ContoBot: a foto do agente ou da pessoa, no lugar do bot desenhado. */
   photo: {
     section: "Foto",
     upload: "Enviar foto",
-    useBot: "Usar avatar do DougBot",
+    useBot: "Usar avatar do ContoBot",
     fromLibrary: "Escolher da galeria",
     fromCamera: "Tirar foto",
     failed: "Não deu para enviar a foto. Tente de novo.",
     agentHint: "A foto aparece no lugar do bot desenhado, para todo o time.",
     meHint: "Sua foto aparece para quem está nos seus times.",
   },
-  /** DougBot: o crédito do fork no Sobre (AGPL-3.0). */
+  /** ContoBot: o crédito do fork no Sobre (AGPL-3.0). */
   brand: {
     basedOn: "Baseado no DougBot da Codari Global, LLC · AGPL-3.0",
-    source: "Código-fonte do DougBot",
+    source: "Código-fonte do ContoBot",
   },
   /** Live files on the phone (ADR 0196): their bar, who is here, the spreadsheet. */
   live: {
@@ -4019,29 +4020,30 @@ export const featureKeysPtBR = {
   talkAndroid: {
     title: "Botões deste celular",
     longPress: "Ícone do app",
-    longPressSteps: "Segure o ícone do DougBot e escolha Falar ou Ditar. Arraste um deles para deixar na tela inicial.",
+    longPressSteps:
+      "Segure o ícone do ContoBot e escolha Falar ou Ditar. Arraste um deles para deixar na tela inicial.",
     tile: "Configurações rápidas",
     tileAdd: "Toque para pôr o bloco Falar no painel que você puxa do topo da tela.",
     tileThere: "O bloco Falar já está no painel.",
     tileSteps: "Puxe o topo da tela duas vezes, toque no lápis e arraste Falar com o agente.",
     widget: "Widget da tela inicial",
     widgetAdd: "Toque para pôr Falar e Ditar na tela inicial.",
-    widgetSteps: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha DougBot.",
+    widgetSteps: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha ContoBot.",
     keys: "Teclas do celular",
     icon: "Ícone Falar na lista de apps",
     iconSub:
       "Para teclas e gestos que abrem um app. Abre a tela de falar e espera um toque, porque qualquer app poderia abri-la.",
     iconSamsung:
-      "Para a tecla lateral: ligue aqui e vá em Configurações, Recursos avançados, Tecla lateral, Pressionar duas vezes, Abrir aplicativo, e escolha DougBot Falar. Espera um toque, porque qualquer app poderia abri-la.",
+      "Para a tecla lateral: ligue aqui e vá em Configurações, Recursos avançados, Tecla lateral, Pressionar duas vezes, Abrir aplicativo, e escolha ContoBot Falar. Espera um toque, porque qualquer app poderia abri-la.",
     routines: "Modos e Rotinas",
     routinesSteps:
-      "Crie uma rotina, escolha Abrir um app ou realizar uma ação de app, depois DougBot e Falar. Esta começa sozinha.",
+      "Crie uma rotina, escolha Abrir um app ou realizar uma ação de app, depois ContoBot e Falar. Esta começa sozinha.",
     gesture: "Toque na traseira do celular",
     gestureSteps:
-      "No Pixel: Configurações, Sistema, Gestos, Toque rápido, Abrir app. Nas opções do DougBot ali, escolha Falar, se aparecer.",
+      "No Pixel: Configurações, Sistema, Gestos, Toque rápido, Abrir app. Nas opções do ContoBot ali, escolha Falar, se aparecer.",
     assistant: "Usar como assistente do celular",
     assistantSub:
-      "Deixa escolher o DougBot no lugar do assistente do celular, que para de atender na tecla dele. Também atende o botão de voz do fone. Espera um toque.",
+      "Deixa escolher o ContoBot no lugar do assistente do celular, que para de atender na tecla dele. Também atende o botão de voz do fone. Espera um toque.",
     choose: "Escolher o assistente",
     locked: "Com o celular bloqueado, você desbloqueia primeiro. Nenhuma conversa aparece na tela bloqueada.",
   },

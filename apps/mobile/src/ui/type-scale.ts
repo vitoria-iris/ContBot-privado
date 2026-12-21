@@ -11,7 +11,7 @@ export const weights = {
   medium: "500",
   semibold: "600",
   bold: "700",
-  /** Manrope 800: DougBot's titles. */
+  /** Manrope 800: ContoBot's titles. */
   extrabold: "800",
 } as const;
 

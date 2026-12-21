@@ -127,7 +127,7 @@ describe("dark and light theme tokens & AA contrast", () => {
       const carbon = headerCarbonLook(scheme);
       const ink = glassInk(scheme);
       // Sample the header text region (~52 pt from left, ~76 pt from top on a 390 x 228 backdrop),
-      // where the workspace title and "DougBot" subtitle sit over the carbon weave + top-left glow.
+      // where the workspace title and "ContoBot" subtitle sit over the carbon weave + top-left glow.
       const base = carbon.baseRgb.map((c) => c * 255) as [number, number, number];
       const glowRgb = carbon.glow.slice(0, 3).map((c) => c * 255) as [number, number, number];
       const glowAlpha = carbon.glow[3] * headerGlowWeight(52, 76, 390, 228);
@@ -359,7 +359,7 @@ describe("frosted glass header bars (tab and chat)", () => {
   });
 });
 
-describe("pull to refresh moves only the Doug", () => {
+describe("pull to refresh moves only the ContoBot", () => {
   test("the carbon backdrop is outside the list, goes up with a scroll and stays still on a pull", async () => {
     const { backdropShift } = await import("../../src/ui/motion/header-polish");
     expect(backdropShift(0)).toBe(0);

@@ -16,7 +16,7 @@ import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 
 import { ICON_HEX, iconSvg } from "@/brand/doug-icons.js";
-import DougBot from "@/brand/dougbot-avatar.js";
+import avatarKit from "@/brand/dougbot-avatar.js";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, Icon, Text, useTheme, useToast } from "@/ui";
 import { useColors } from "../shared/hooks";
 import { tapHaptic } from "../shared/parts";
@@ -28,7 +28,7 @@ import { Page } from "./parts";
 const CORNER = 0.225;
 
 /**
- * A made icon as the home screen will show it: the Doug's icon drawn by the identity's code (brand/doug-icons.js),
+ * A made icon as the home screen will show it: the ContoBot's icon drawn by the identity's code (brand/doug-icons.js),
  * the same drawing the build writes the icon's file from (scripts/made-icons.mjs).
  */
 function MadeIconPicture({ icon, size }: { icon: MadeIcon; size: number }) {
@@ -67,12 +67,12 @@ function Face({ face, size }: { face: MadeIcon["face"]; size: number }) {
 /** A color's swatch: its glass, light from above. */
 const swatchOf = (color: MadeIcon["color"]) => {
   const hex = ICON_HEX[color];
-  return [DougBot.mix(hex, "#ffffff", 0.35), hex, DougBot.mix(hex, "#000000", 0.18)] as const;
+  return [avatarKit.mix(hex, "#ffffff", 0.35), hex, avatarKit.mix(hex, "#000000", 0.18)] as const;
 };
 
 /**
- * App icon (ADR 0179; DougBot's own, docs/adr/doug-0010-doug-app-icons.md), pushed from You: the icon as the home
- * screen will show it, then what it is made of (its ground, how the Doug stands, his color and his face) and the
+ * App icon (ADR 0179; ContoBot's own, docs/adr/doug-0010-doug-app-icons.md), pushed from You: the icon as the home
+ * screen will show it, then what it is made of (its ground, how the ContoBot stands, his color and his face) and the
  * ready ones. Nothing changes until "Use this icon": iOS confirms every change with an alert of its own, which trying
  * the choices one by one would show each time.
  */

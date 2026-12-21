@@ -611,7 +611,7 @@ export function ChannelOptions({
 }: {
   /** "Sessões anteriores" (Nova sessão, docs/adr/doug-0057-redesign-vidro-celular.md). */
   onSessions?: (() => void) | undefined;
-  /** "Me ligue" and "Ligar para alguém": Doug calls by phone (the redesign's phone calls). */
+  /** "Me ligue" and "Ligar para alguém": ContoBot calls by phone (the redesign's phone calls). */
   onPhoneCall?: ((mode: "me" | "someone") => void) | undefined;
   channelId: string;
   title: string;

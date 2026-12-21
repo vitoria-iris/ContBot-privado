@@ -38,7 +38,7 @@ export function faceLookOf(phase: LiveActivityState["phase"]): FaceLook {
 
 /**
  * The file a face is left in, in the app group's `live` folder: one per agent, look and lock screen theme. The widget
- * reads the same name (`FaceStore.file` in targets/live-activity/DougLook.swift).
+ * reads the same name (`FaceStore.file` in targets/live-activity/ContoLook.swift).
  */
 export function faceFile(agentId: string, look: FaceLook, dark: boolean): string | null {
   return /^[a-z0-9-]{1,64}$/i.test(agentId) ? `${agentId.toLowerCase()}-${look}-${dark ? "dark" : "light"}.png` : null;

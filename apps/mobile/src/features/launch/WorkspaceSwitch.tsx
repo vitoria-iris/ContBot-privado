@@ -19,10 +19,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import { TAB_LOGO, TOP_GAP, TOP_ROW } from "@/features/shell/TabScreen";
 import { useOrg } from "@/providers/org";
 import { Text } from "@/ui";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { CALM } from "@/ui/calm";
-import { DougLogo } from "@/ui/DougLogo";
-import { DougFace } from "@/ui/motion/DougFace";
-import { DougWalkStage, type StageBox } from "@/ui/motion/DougWalkStage";
+import { ContoFace } from "@/ui/motion/ContoFace";
+import { ContoWalkStage, type StageBox } from "@/ui/motion/ContoWalkStage";
 import { playEntrance, useLightMotion } from "@/ui/motion/light";
 import { LIGHT } from "@/ui/motion/light-logic";
 import { VIDRO_ORB_REFRACT_SHADER, VIDRO_ORB_SHADER } from "@/ui/motion/vidro-lima";
@@ -35,7 +35,7 @@ import { CURTAIN, switchOrbFrame } from "./curtain";
 
 /** The tile's side on the curtain. */
 const TILE = 96;
-/** The curtain stays at least this long, so "Switching workspace" can be read; then the Doug flies home and it goes. */
+/** The curtain stays at least this long, so "Switching workspace" can be read; then the ContoBot flies home and it goes. */
 const SWITCH_MIN_MS = 1100;
 const SWITCH_ORB_MS = 1350;
 const SPLASH_HEAD = CURTAIN.splashHead;
@@ -43,7 +43,7 @@ const SPLASH_HEAD = CURTAIN.splashHead;
 /**
  * Switching workspaces on the phone (docs/adr/doug-0060-animations.md, addendum 2026-11-29): expands a translucent
  * Vidro Lima crystal orb from the header badge into the center with the workspace name, then condenses smoothly back
- * onto the header badge. Falls back to the walking curtain (`DougWalkStage`) when Reduce Motion is on or Skia shaders
+ * onto the header badge. Falls back to the walking curtain (`ContoWalkStage`) when Reduce Motion is on or Skia shaders
  * are unavailable.
  */
 export function WorkspaceSwitch() {
@@ -116,7 +116,7 @@ function SwitchLight({ name, onDone }: { name: string; onDone: () => void }) {
     <View style={StyleSheet.absoluteFill} pointerEvents={leaving ? "none" : "auto"} accessibilityLiveRegion="polite">
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, sheet]} />
       <Animated.View style={[styles.lightWords, { top: height * 0.4 - LIGHT_MARK / 2 }, words]}>
-        {org?.logo ? <OrgAvatar logo={org.logo} size={LIGHT_MARK} /> : <DougLogo size={LIGHT_MARK} />}
+        {org?.logo ? <OrgAvatar logo={org.logo} size={LIGHT_MARK} /> : <ContoLogo size={LIGHT_MARK} />}
         <Text variant="title" style={styles.center}>
           {`${t("mobile.splash.switching")}…`}
         </Text>
@@ -273,8 +273,8 @@ function SwitchCrystalOrb({
       <Animated.View
         style={[styles.orbHead, { left: (width - SPLASH_HEAD) / 2, top: height * 0.44 - SPLASH_HEAD / 2 }, headStyle]}
       >
-        <SectionErrorBoundary component="DougWalkStage" silent>
-          <DougFace art="head" size={SPLASH_HEAD} surface="light" alive={false} face="happy" />
+        <SectionErrorBoundary component="ContoWalkStage" silent>
+          <ContoFace art="head" size={SPLASH_HEAD} surface="light" alive={false} face="happy" />
         </SectionErrorBoundary>
       </Animated.View>
       <Animated.View style={[styles.words, { top: height * 0.44 + 104 }, wordsStyle]}>
@@ -332,8 +332,8 @@ function SwitchWalkCurtain({ name, onDone }: { name: string; onDone: () => void 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={leaving ? "none" : "auto"} accessibilityLiveRegion="polite">
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, stage]} />
-      <SectionErrorBoundary component="DougWalkStage" silent>
-        <DougWalkStage frame={frame} tile={tile} />
+      <SectionErrorBoundary component="ContoWalkStage" silent>
+        <ContoWalkStage frame={frame} tile={tile} />
       </SectionErrorBoundary>
       <Animated.View style={[styles.words, { top: tile.y + TILE + 24 + TILE * WALK.stepHop }, words]}>
         <Text variant="title" style={styles.center}>

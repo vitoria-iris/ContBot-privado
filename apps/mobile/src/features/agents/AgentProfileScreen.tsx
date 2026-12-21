@@ -50,7 +50,7 @@ import { agentTasksHref } from "../task-manager/logic";
 import { openAgentUsage } from "../usage/UsageScreen";
 import { openAgentLook } from "./AgentLookScreen";
 import { openAgentMail, useAgentMailRow } from "./AgentMailScreen";
-import { openAgentPermissions, openAgentSettings, openAgentSkills, useAskDoug, useRemoveAgent } from "./elsewhere";
+import { openAgentPermissions, openAgentSettings, openAgentSkills, useAskRightHand, useRemoveAgent } from "./elsewhere";
 import { HouseAwayNote, useHouseRow } from "./HouseTexts";
 import { openAgentAccess, openAgentInstructions } from "./InstructionsScreen";
 import { monthShare, todayRows } from "./lite";
@@ -101,7 +101,7 @@ function Profile({ id }: { id: string }) {
   const when = useWhen();
   const failed = useErrorToast();
   const openDm = useOpenDm();
-  const askDoug = useAskDoug();
+  const askDoug = useAskRightHand();
   const calls = useCalls();
   const voice = useLiveVoice(orgId);
   const insets = useSafeAreaInsets();
@@ -112,7 +112,7 @@ function Profile({ id }: { id: string }) {
   const details = seesDetails(agent);
   const rightHand = isRightHand(agent);
   const doug = rightHandOf(dir.agents);
-  const dougName = doug?.name ?? "Doug";
+  const dougName = doug?.name ?? "ContoBot";
   const detail = useAgentDetail(orgId, id);
   const access = useAgentAccess(orgId, id, details);
   const skills = useAgentSkills(orgId, id, details && !rightHand);
@@ -216,7 +216,7 @@ function Profile({ id }: { id: string }) {
   };
 
   // Ligar (docs/adr/doug-0057-redesign-vidro-celular.md): live voice with this agent, or a phone call, which always goes through
-  // Doug (the right hand's `phone_call`, docs/adr/doug-0035-phone-calls.md), whatever profile it is asked from.
+  // ContoBot (the right hand's `phone_call`, docs/adr/doug-0035-phone-calls.md), whatever profile it is asked from.
   const dougId = rightHandOf(dir.agents)?.id ?? null;
   const chooseCall = () => {
     if (!dougId) {
@@ -270,7 +270,7 @@ function Profile({ id }: { id: string }) {
             key: "knows",
             label: t("mobile.vidro.places.knowsSection"),
             rows: [
-              // A Doug team agent's instructions are protected (doug-0063): the profile says whose they are, or that
+              // A ContoBot team agent's instructions are protected (doug-0063): the profile says whose they are, or that
               // they are away, in a row of this menu, which it draws in simple mode and with every option alike.
               ...(houseRow
                 ? [
@@ -383,7 +383,7 @@ function Profile({ id }: { id: string }) {
       ? {
           does: {
             text: agent.instructions ?? "",
-            // A Doug team agent's own instructions are protected, never unwritten (doug-0063).
+            // A ContoBot team agent's own instructions are protected, never unwritten (doug-0063).
             empty: houseRow ?? t("agent.noInstructions", agentGrammar(name)),
             // The right hand's instructions are the product's.
             ...(manages && !rightHand ? { onEdit: () => openAgentInstructions(id) } : {}),

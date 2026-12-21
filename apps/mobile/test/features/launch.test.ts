@@ -15,7 +15,7 @@ import {
   spriteY,
   waitLine,
 } from "../../src/features/launch/logic";
-import { eyeInk, headArt, resolveDougDark } from "../../src/ui/motion/doug-art";
+import { eyeInk, headArt, resolveContoDark } from "../../src/ui/motion/conto-art";
 
 describe("launch splash", () => {
   test("starts on the native image: the body is 400 of its 512 px at 120 pt", () => {
@@ -111,7 +111,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
         expect(f.dougScale).toBeLessThan(1);
       }
 
-      // Doug stays visibly riding the rising curtain through the midpoint before fading cleanly away.
+      // ContoBot stays visibly riding the rising curtain through the midpoint before fading cleanly away.
       const mid = curtainFrame(0.5, screenH, 320, false, false, minCenterY);
       expect(mid.contentOpacity).toBeGreaterThan(0.5);
       expect(mid.curtainOpacity).toBe(1);
@@ -128,19 +128,19 @@ describe("the native launch image & Vidro Lima entrance", () => {
   });
 
   test("the mark keeps the same eye ink in both themes", () => {
-    expect(resolveDougDark("dark", "light")).toBe(false);
-    expect(resolveDougDark("light", "light")).toBe(false);
-    expect(resolveDougDark("light", "dark")).toBe(true);
-    expect(resolveDougDark("dark", "dark")).toBe(true);
-    expect(resolveDougDark("dark", "auto")).toBe(true);
-    expect(resolveDougDark("light", "auto")).toBe(false);
+    expect(resolveContoDark("dark", "light")).toBe(false);
+    expect(resolveContoDark("light", "light")).toBe(false);
+    expect(resolveContoDark("light", "dark")).toBe(true);
+    expect(resolveContoDark("dark", "dark")).toBe(true);
+    expect(resolveContoDark("dark", "auto")).toBe(true);
+    expect(resolveContoDark("light", "auto")).toBe(false);
 
-    expect(eyeInk("head", resolveDougDark("dark", "light"))).toBe("#0b2426");
-    expect(eyeInk("head", resolveDougDark("dark", "auto"))).toBe("#0b2426");
-    expect(headArt(resolveDougDark("dark", "light"))).toBe(headArt(false));
+    expect(eyeInk("head", resolveContoDark("dark", "light"))).toBe("#0b2426");
+    expect(eyeInk("head", resolveContoDark("dark", "auto"))).toBe("#0b2426");
+    expect(headArt(resolveContoDark("dark", "light"))).toBe(headArt(false));
   });
 
-  test("Doug raised over the server panel never rides into the status bar as the curtain leaves", () => {
+  test("ContoBot raised over the server panel never rides into the status bar as the curtain leaves", () => {
     const screenH = 844;
     const minCenterY = 107;
     const raise = screenH * (0.5 - LAUNCH.waitingAgent);

@@ -217,7 +217,7 @@ describe("UpdateHero resolution, session dismissal & overscroll reaction", () =>
     }
   });
 
-  test("heroOverscroll drives Doug happiness past 26pt pull and stays inert with reduced motion or NaN", () => {
+  test("heroOverscroll drives ContoBot happiness past 26pt pull and stays inert with reduced motion or NaN", () => {
     expect(heroOverscroll(0)).toEqual({
       pull: 0,
       glowExtra: 0,

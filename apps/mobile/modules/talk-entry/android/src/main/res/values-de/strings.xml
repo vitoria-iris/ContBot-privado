@@ -4,6 +4,6 @@
   <string name="doug_talk_talk_long">Mit dem Agenten sprechen</string>
   <string name="doug_talk_dictate_long">Dem Agenten diktieren</string>
   <string name="doug_talk_icon_label">ContoBot Sprechen</string>
-  <string name="doug_talk_widget_about">Mit einem Tipp mit deinem Agenten sprechen oder ihm diktieren.</string>
-  <string name="doug_talk_unlock">Zum Sprechen entsperren</string>
+  <string name="conto_talk_widget_about">Mit einem Tipp mit deinem Agenten sprechen oder ihm diktieren.</string>
+  <string name="conto_talk_unlock">Zum Sprechen entsperren</string>
 </resources>

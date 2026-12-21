@@ -20,7 +20,7 @@ export interface PresenceBadgeProps {
 const AVAILABLE = { dark: "#9CFA05", light: "#5AA800" } as const;
 
 /**
- * How each presence is drawn (DougBot):
+ * How each presence is drawn (ContoBot):
  * - online (available, active): a lime dot;
  * - busy: a red dot (`colors.danger`);
  * - away: an amber dot (`colors.amber`);
@@ -52,7 +52,7 @@ function look(
 }
 
 /**
- * Presence as a round dot (ADR 0084, redrawn for DougBot: a dot is round by nature), ringed in the surface behind
+ * Presence as a round dot (ADR 0084, redrawn for ContoBot: a dot is round by nature), ringed in the surface behind
  * it so it cuts cleanly into the avatar's edge. Same outer size as the old pixel badge. Decorative: the row or the
  * face around it says the presence in words.
  */

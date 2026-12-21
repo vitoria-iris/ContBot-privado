@@ -53,7 +53,7 @@ describe("a light Conversas", () => {
 
   test("the top: one line, the workspace's own logo and name, the system's glass for the bell and the face", () => {
     const tab = src("features/shell/TabScreen.tsx");
-    expect(tab).toContain("{org?.logo ? <OrgAvatar logo={org.logo} size={LOGO} /> : <DougLogo size={LOGO} />}");
+    expect(tab).toContain("{org?.logo ? <OrgAvatar logo={org.logo} size={LOGO} /> : <ContoLogo size={LOGO} />}");
     expect(tab).toContain("<IconButton plate icon={notices.icon}");
     expect(tab).toContain("<Glass liquid intensity={40} style={styles.roundFace}>");
     // The same top on every phone: no search button up there to squeeze the workspace's name.

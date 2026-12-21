@@ -36,7 +36,7 @@ export interface NumberDraft {
   style: WhatsAppAgentStyle;
   instructions: string;
   /**
-   * The team talks with the Doug on this number (docs/adr/doug-0043-doug-on-whatsapp.md); null: a server that doesn't
+   * The team talks with the ContoBot on this number (docs/adr/doug-0043-doug-on-whatsapp.md); null: a server that doesn't
    * offer it.
    */
   teamDoug: boolean | null;

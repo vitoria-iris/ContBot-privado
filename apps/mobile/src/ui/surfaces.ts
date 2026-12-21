@@ -9,7 +9,7 @@ import type { Scheme } from "./palette";
  *   (the site's `.ac-card`).
  * - `pill`: a round control that floats (the site's `--dg-pill` with `--dg-edge`): header buttons, tool plates.
  * - `chosen`: the one thing the screen puts first, in the lime's wash with its hairline (the sidebar's open row,
- *   `--dg-lime-chosen`): Doug pinned on Início.
+ *   `--dg-lime-chosen`): ContoBot pinned on Início.
  *
  * The rim is a real per-side border, never a `boxShadow`. On iOS React Native draws each box shadow as a layer of the
  * view's whole size with a mask, which the GPU renders off screen on every frame: the site's three inset shadows on the
@@ -90,7 +90,7 @@ export const pillSurface = (scheme: Scheme): Surface => (scheme === "dark" ? DAR
 export const chosenSurface = (scheme: Scheme): Surface => (scheme === "dark" ? DARK_CHOSEN : LIGHT_CHOSEN);
 
 /**
- * The chosen card drawn with a directional specular border and no shadow (Doug pinned on Início): the same fill and
+ * The chosen card drawn with a directional specular border and no shadow (ContoBot pinned on Início): the same fill and
  * lime hairline as a 1 px border, so nothing outside the card is painted and nothing is composited per frame.
  */
 export const chosenBorder = (scheme: Scheme, radius: number): ViewStyle => surfaceStyle(chosenSurface(scheme), radius);

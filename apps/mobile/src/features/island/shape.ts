@@ -1,5 +1,5 @@
 /**
- * Where the island lives at the top of the screen, and the box of DougBot's signature resting there (pure: the
+ * Where the island lives at the top of the screen, and the box of ContoBot's signature resting there (pure: the
  * numbers `NoticeIsland` draws and the board shows).
  */
 
@@ -31,11 +31,11 @@ export const notchHeight = (insetTop: number) => Math.max(insetTop - NOTCH_GAP, 
 /** Under the notch, the name starts this far below the status bar's line. */
 const NOTCH_NAME_GAP = 2;
 
-/** The signature's row under the camera or the notch: its Doug (21) with 4 above and 7 below. */
+/** The signature's row under the camera or the notch: its ContoBot (21) with 4 above and 7 below. */
 export const BRAND_ROW = 32;
 /** Around the camera, the glass shows this much: the camera sits in it as a face in a round pill, 6 from its edges. */
 export const BRAND_RING = 6;
-/** The signature's box wide enough for the name and the Doug, 16 clear of both sides. */
+/** The signature's box wide enough for the name and the ContoBot, 16 clear of both sides. */
 const BRAND_WIDTH = 138;
 
 export interface IslandBox {
@@ -49,7 +49,7 @@ export interface IslandBox {
 }
 
 /**
- * DougBot's signature at rest: glass grown out of the camera's island (wrapping it, the name under it), hanging from
+ * ContoBot's signature at rest: glass grown out of the camera's island (wrapping it, the name under it), hanging from
  * the notch (its top flush with the screen's edge), or a small glass pill centered in the bar (`barHeight`).
  */
 export function brandBox(kind: TopKind, insetTop: number, barHeight = 44): IslandBox {
@@ -90,7 +90,7 @@ export function noticeClear(kind: TopKind, insetTop: number) {
   return kind === "camera" ? CAMERA.height : kind === "notch" ? notchHeight(insetTop) : 0;
 }
 
-/** The island's shapes: gone, DougBot's signature at rest, a notice's pill, a waiting request's small island, open. */
+/** The island's shapes: gone, ContoBot's signature at rest, a notice's pill, a waiting request's small island, open. */
 export type IslandShape = "none" | "brand" | "pill" | "small" | "open";
 
 /**

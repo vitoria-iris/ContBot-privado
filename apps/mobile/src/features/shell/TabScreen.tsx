@@ -29,14 +29,14 @@ import { TAB_BADGE } from "@/lib/nav";
 import { uiThreadCaught } from "@/lib/ui-thread-errors";
 import { useOrg } from "@/providers/org";
 import { Count, type HeaderAction, Icon, PersonAvatar, TabFoot, useReducedMotion, useTheme } from "@/ui";
-import { DougLogo } from "@/ui/DougLogo";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { Glass, liquidHere } from "@/ui/Glass";
 import { androidGlassBarTint, barTint, focusRim, glassInk, glassLook } from "@/ui/glass-look";
 import { ICON_BUTTON_SIZE, IconButton } from "@/ui/IconButton";
 import { BottomEdgeGlow } from "@/ui/motion/BottomEdgeGlow";
 import { TOP_BOTTOM, TOP_GAP, TOP_ROW, tabBarUnderGlowLayout, tabHeaderHeight } from "@/ui/motion/header-polish";
 import { useEntranceStyle, useWakeStyle } from "@/ui/motion/light";
-import { PullDoug, useDougRefresh } from "@/ui/motion/PullDoug";
+import { PullConto, useContoRefresh } from "@/ui/motion/PullConto";
 import { router } from "@/ui/navigation";
 import { PressScale } from "@/ui/PressScale";
 import { PAGE_X } from "@/ui/rhythm";
@@ -54,7 +54,7 @@ import { useNoticesButton } from "./useTabPlaces";
 export { TOP_BOTTOM, TOP_GAP, TOP_ROW, tabHeaderHeight, tabRootEnd };
 
 /**
- * The top of every tab root (rule 5; the owner, 4 December 2026): one line, the workspace's own logo (DougBot's where
+ * The top of every tab root (rule 5; the owner, 4 December 2026): one line, the workspace's own logo (ContoBot's where
  * it has none) and its name in bold with the chevron to the others, then what waits on the person (`NoticesButton`: the
  * bell and its count, out of the tab bar), then their face, which opens the settings sheet (rule 4). The same on every
  * phone: the search is the tab bar's round button on iOS 26, else a field under Conversas' title (`SearchUnderTitle`),
@@ -111,7 +111,7 @@ export function TabTop({
             <View style={styles.switcher}>
               {/* Coming back to the app, the workspace's mark wakes: a small scale up to its size, once. */}
               <Animated.View style={wake}>
-                {org?.logo ? <OrgAvatar logo={org.logo} size={LOGO} /> : <DougLogo size={LOGO} />}
+                {org?.logo ? <OrgAvatar logo={org.logo} size={LOGO} /> : <ContoLogo size={LOGO} />}
               </Animated.View>
               {/* On a narrow phone (an SE with the larger display zoom, 320 wide) beside the round buttons, the name gives
                   up a little size before it gives up words. */}
@@ -582,8 +582,8 @@ export interface TabScreenProps {
   above?: ReactNode;
   /** Render prop receiving the scroll `y` shared value so UI-thread hero overscroll avoids extra scroll handlers. */
   aboveWithScroll?: (y: SharedValue<number>) => ReactNode;
-  /** Suppress `PullDoug` when an above hero drives Doug's own overscroll reaction. */
-  hidePullDoug?: boolean;
+  /** Suppress `PullConto` when an above hero drives ContoBot's own overscroll reaction. */
+  hidePullConto?: boolean;
   /** Between the title and the content, scrolling with it (filters, chips). */
   below?: ReactNode;
   children?: ReactNode;
@@ -609,7 +609,7 @@ export function TabScreen({
   find,
   above,
   aboveWithScroll,
-  hidePullDoug = false,
+  hidePullConto = false,
   below,
   children,
   refreshControl,
@@ -621,8 +621,8 @@ export function TabScreen({
   const focused = useIsFocused();
   const foot = useContext(TabFoot);
   const { y, onScroll } = useTabScroll();
-  // Pull to refresh with the Doug (docs/adr/doug-0060-animations.md): he rises in the gap under the top bar.
-  const pull = useDougRefresh(refreshControl);
+  // Pull to refresh with the ContoBot (docs/adr/doug-0060-animations.md): he rises in the gap under the top bar.
+  const pull = useContoRefresh(refreshControl);
   // A press on the tab already on show takes its list back to the top, as the system's bar did.
   const list = useRef<Animated.ScrollView>(null);
   useScrollToTop(list);
@@ -695,9 +695,9 @@ export function TabScreen({
         />
       ) : null}
       {/* Silent when it breaks: an ornament failing must never cost the screen its scroll. */}
-      {refreshControl && !hidePullDoug ? (
-        <SectionErrorBoundary component="PullDoug" screen={route} silent>
-          <PullDoug y={y} top={headerH} refreshing={pull.refreshing} done={pull.done} />
+      {refreshControl && !hidePullConto ? (
+        <SectionErrorBoundary component="PullConto" screen={route} silent>
+          <PullConto y={y} top={headerH} refreshing={pull.refreshing} done={pull.done} />
         </SectionErrorBoundary>
       ) : null}
       <TabTop y={y} paused={!focused} />
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   title: { flexShrink: 1, fontFamily: DB_FONTES.titulo800, fontSize: 22, lineHeight: 28, letterSpacing: -0.66 },
-  // Compact large title so the pinned Doug card and list stay comfortably above the fold.
+  // Compact large title so the pinned ContoBot card and list stay comfortably above the fold.
   largeRow: { paddingHorizontal: PAGE_X, paddingTop: 10, paddingBottom: 8 },
   largeTitle: { fontFamily: DB_FONTES.titulo800, fontSize: 23, lineHeight: 28, letterSpacing: -0.55 },
   // The title over the search field, when they don't fit side by side (`useTitleFit`): 8 between them.

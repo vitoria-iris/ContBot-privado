@@ -36,7 +36,7 @@ export const categoryHref = ({ id, key }: { id?: string; key?: ConversationKey }
  * The long presses of the lab's list (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): a row's Fixar no topo,
  * Mover para categoria (or a new one, made on the category screen with the row in it) and Tirar de…, and a category's
  * Editar (its name and conversations, `CategoryEditScreen`) and Excluir. The person's own pins and categories
- * (`SidebarView.pins`, `.folders`), the same on every device. The Doug stays pinned: his row offers no pin. A pinned
+ * (`SidebarView.pins`, `.folders`), the same on every device. The ContoBot stays pinned: his row offers no pin. A pinned
  * row shown on Todas also moves one place up or down among the pinned (`shownPins`: their keys as Todas shows them,
  * set by the list as it draws). A sector's chip or part (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-09):
  * Recolher todos, Expandir todos, and for who manages agents Editar setores (`partsMenu`).

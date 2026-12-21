@@ -100,7 +100,7 @@ export function useFieldText(style: TypeStyle, fontWeight?: Weight): TextStyle {
 }
 
 /** Where each variant sits on the native scale. */
-/** DougBot's titles: Manrope 800 on both platforms, tracking −0,035em (IDENTIDADE.md §5). */
+/** ContoBot's titles: Manrope 800 on both platforms, tracking −0,035em (IDENTIDADE.md §5). */
 const TITLE_WEIGHT = weights.extrabold;
 
 const VARIANT_STYLE: Record<TextVariant, [TypeStyle, Weight?]> = {

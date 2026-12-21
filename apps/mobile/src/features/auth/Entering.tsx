@@ -7,7 +7,7 @@ import Animated, { Easing, FadeIn, FadeInUp, FadeOut } from "react-native-reanim
 import { AgentAvatar } from "@/agent/AgentAvatar";
 import { useOrgMaybe } from "@/providers/org";
 import { Text, useTheme } from "@/ui";
-import { StageBlock, useStageRequest } from "@/ui/stage/DougStage";
+import { StageBlock, useStageRequest } from "@/ui/stage/ContoStage";
 import { STAGE_PRIORITY, type StageRequest } from "@/ui/stage/stage-logic";
 import { agentLook } from "../shared/logic";
 
@@ -29,7 +29,7 @@ const arrive = (i: number, reduced: boolean) =>
         .withInitialValues({ opacity: 0, transform: [{ translateY: 14 }] });
 
 /**
- * The passage into the app after signing in, on the Doug's stage (docs/adr/doug-0060-animations.md, addendum
+ * The passage into the app after signing in, on the ContoBot's stage (docs/adr/doug-0060-animations.md, addendum
  * 2026-11-28): his logo comes down from the screen's top to its middle, smiling, "Entrando na Acme…" under it and the
  * team already there at the bottom (the agents the phone knows of it; none on a first visit), so you see who you are
  * about to meet. The screen then fades into the conversations (or the first run). It also stands in for the launch

@@ -51,7 +51,7 @@ describe("avatar kit 0.3 geometry & identity on the phone", () => {
       if (member.expectedTipo === "tela") expect(spec.tela?.d.length).toBeGreaterThan(20);
     }
 
-    // Renamed right hand still renders as the kit's Doug.
+    // The legacy name still resolves to the right hand.
     const renamed = kitFaceSpec(botDoAgente({ name: "Assistente", builtin: "right_hand" }));
     expect(renamed.tipo).toBe("cabeca");
     expect(renamed.olho).toBe("doug");
@@ -242,16 +242,16 @@ describe("bot-motion worklet numerical invariants & 200-conversation scroll benc
 });
 
 describe("phone screens use kit live faces and drop working dots", () => {
-  test("chat title drops WorkDots, working line uses live AgentFace, profile uses AgentAvatar for Doug", () => {
+  test("chat title drops WorkDots, working line uses live AgentFace, profile uses AgentAvatar for the right hand", () => {
     expect(src("features/chat/ChatTitle.tsx")).not.toContain("<WorkDots");
     expect(src("features/chat/LiveRows.tsx")).not.toContain("<WorkRing");
     expect(src("features/chat/LiveRows.tsx")).toContain("<AgentFace agentId={solo.id}");
-    expect(src("features/agents/ProfileView.tsx")).not.toContain("<DougFace");
+    expect(src("features/agents/ProfileView.tsx")).not.toContain("<ContoFace");
     expect(src("features/chat/MessageRow.tsx")).toContain("<Face who={m.author} channelId={m.channelId}");
     expect(src("providers/AppProviders.tsx")).toContain("<BotClockProvider>");
   });
 
-  test("WithPresence never draws a rounded-square outline around working agents or Doug", () => {
+  test("WithPresence never draws a rounded-square outline around working agents or the right hand", () => {
     const badge = src("ui/PresenceBadge.tsx");
     expect(badge).not.toContain("AT_WORK");
     expect(badge).not.toContain("styles.atWork");

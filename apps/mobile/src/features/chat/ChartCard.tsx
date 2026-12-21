@@ -36,7 +36,7 @@ let opened: { spec: ChartSpec; accent: string } | null = null;
 const EASE = Easing.out(Easing.cubic);
 
 /**
- * A chart in a message (`DougBot` Vidro): glass pills, vector lines with translucent color wash, and crisp ring arcs
+ * A chart in a message (`ContoBot` Vidro): glass pills, vector lines with translucent color wash, and crisp ring arcs
  * drawn in the writing bot's own color (never pixel dither). Tap a bar, point or slice for its value; "Tabela" flips
  * the card to the same data as a table; full screen opens a native form sheet with sticky controls over the scroll view.
  */

@@ -5,7 +5,7 @@ import { Glob } from "bun";
 import { firstRunChoices } from "../../src/features/onboarding/logic";
 
 /**
- * The phone says why the house's texts are away wherever it says an agent is from the Doug team
+ * The phone says why the house's texts are away wherever it says an agent is from the ContoBot team
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): that line is read in one place, which knows.
  */
 
@@ -31,7 +31,7 @@ describe("an agent from the house's material, on the phone", () => {
   });
 });
 
-describe("the Doug team away, on the phone's team pickers", () => {
+describe("the ContoBot team away, on the phone's team pickers", () => {
   test("a business team standing in is marked, never recommended", () => {
     const gallery = [{ id: "store", name: "Loja", sub: "Pedidos", team: { agents: [] }, basic: true }];
     expect(firstRunChoices(null, gallery, "store")).toMatchObject([{ id: "store", basic: true, recommended: false }]);

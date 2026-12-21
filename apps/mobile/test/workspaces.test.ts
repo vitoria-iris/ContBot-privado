@@ -194,7 +194,7 @@ describe("Workspaces", () => {
     expect(offersNewWorkspaceHere(box, me())).toBe(true);
     expect(offersNewWorkspaceHere(box, me(false))).toBe(false);
     expect(offersNewWorkspaceHere(box, undefined)).toBe(false);
-    // On DougBot its own row makes one there.
+    // On ContoBot its own row makes one there.
     expect(offersNewWorkspaceHere(cloud, me(true))).toBe(false);
     const sheet = readFileSync(join(import.meta.dir, "../src/features/me/WorkspacesPages.tsx"), "utf8");
     expect(sheet).toContain("{offersNewWorkspaceHere(server, me) ? (");

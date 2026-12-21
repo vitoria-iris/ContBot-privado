@@ -8,11 +8,11 @@ import UIKit
 /// The app on the car's screen (docs/adr/doug-0130-carplay-voice.md), only in a build made with `DOUGBOT_CARPLAY=1`.
 /// The car may open the app with the phone locked and no window at all: React Native then starts with no surface, and
 /// the phone's own scene adds its own when it connects. Links, shares and notifications stay the phone scene's.
-class DougCarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+class ContoCarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   func templateApplicationScene(
     _ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController
   ) {
-    DougCarScreen.shared.connect(interfaceController)
+    ContoCarScreen.shared.connect(interfaceController)
     startJavaScript()
   }
 
@@ -20,21 +20,21 @@ class DougCarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     _ scene: CPTemplateApplicationScene, didDisconnectInterfaceController interfaceController: CPInterfaceController
   ) {
     NotificationCenter.default.removeObserver(self)
-    DougCarScreen.shared.disconnect()
+    ContoCarScreen.shared.disconnect()
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {
-    DougCarScreen.shared.front(true)
+    ContoCarScreen.shared.front(true)
   }
 
   func sceneDidEnterBackground(_ scene: UIScene) {
-    DougCarScreen.shared.front(false)
+    ContoCarScreen.shared.front(false)
   }
 
   /// Nothing of ours runs while the keychain can't be read: it would take the person for signed out.
   @objc private func startJavaScript() {
-    guard DougCarKeychain.readable else {
-      DougCarScreen.shared.showLocked()
+    guard ContoCarKeychain.readable else {
+      ContoCarScreen.shared.showLocked()
       NotificationCenter.default.addObserver(
         self, selector: #selector(startJavaScript),
         name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
@@ -45,15 +45,15 @@ class DougCarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       let factory = provider.reactNativeFactory
     else { return }
     // In Objective-C: a release build's dev menu configuration is nil where the header says it never is, and Swift traps.
-    (NSClassFromString("DougCarLaunch") as? NSObject.Type)?.perform(NSSelectorFromString("startReact:"), with: factory)
+    (NSClassFromString("ContoCarLaunch") as? NSObject.Type)?.perform(NSSelectorFromString("startReact:"), with: factory)
   }
 }
 
 /// What the app keeps in the keychain opens only with the phone unlocked, and in a car it is locked. This build keeps
 /// it readable from the first unlock after a restart on (never before it, and never off this phone's own keychain).
 /// Done while the phone is open, as the app leaves, so what was written since is covered too.
-@objc(DougCarKeychain)
-class DougCarKeychain: NSObject {
+@objc(ContoCarKeychain)
+class ContoCarKeychain: NSObject {
   private static let flag = "doug.car.keychain"
   /// expo-secure-store's: the service its items are under, with no authentication and the old name of it.
   private static let services = ["app:no-auth", "app"]
@@ -88,8 +88,8 @@ class DougCarKeychain: NSObject {
 }
 
 /// The templates, and what the driver presses on them. Every word comes from JavaScript but "locked".
-final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
-  static let shared = DougCarScreen()
+final class ContoCarScreen: NSObject, CPInterfaceControllerDelegate {
+  static let shared = ContoCarScreen()
 
   private(set) var interface: CPInterfaceController?
   private(set) var active = false
@@ -123,7 +123,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
   }
 
   func showLocked() {
-    root(template([state("notice", [NSLocalizedString("locked", tableName: "DougCar", comment: "")])]))
+    root(template([state("notice", [NSLocalizedString("locked", tableName: "ContoCar", comment: "")])]))
   }
 
   func showVoice(_ view: [String: Any], done: @escaping (Bool) -> Void) {
@@ -203,7 +203,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
     }
     list = nil
     interface.setRootTemplate(template, animated: false) { ok, error in
-      if let error { NSLog("DougCar: root template refused: %@", error.localizedDescription) }
+      if let error { NSLog("ContoCar: root template refused: %@", error.localizedDescription) }
       done?(ok)
     }
   }
@@ -217,7 +217,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
       identifier: id, titleVariants: titles, image: image(id, seconds), repeats: true)
   }
 
-  /// The Doug in this state, his frames played over `seconds` (scripts/carplay-faces.ts draws them, the plugin puts
+  /// The ContoBot in this state, his frames played over `seconds` (scripts/carplay-faces.ts draws them, the plugin puts
   /// them in the app). Never a picture of an answer.
   private func image(_ id: String, _ seconds: Double) -> UIImage? {
     let name = id == "connecting" || id == "listening" || id == "thinking" || id == "speaking" || id == "muted"
@@ -257,25 +257,25 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
 }
 
 /// The car's screen for JavaScript (src/features/carplay/native.ts).
-@objc(DougCar)
-class DougCar: RCTEventEmitter {
+@objc(ContoCar)
+class ContoCar: RCTEventEmitter {
   override static func requiresMainQueueSetup() -> Bool { true }
   override func supportedEvents() -> [String]! { ["car"] }
 
   override func startObserving() {
     DispatchQueue.main.async {
-      DougCarScreen.shared.send = { [weak self] body in self?.sendEvent(withName: "car", body: body) }
+      ContoCarScreen.shared.send = { [weak self] body in self?.sendEvent(withName: "car", body: body) }
     }
   }
 
   override func stopObserving() {
-    DispatchQueue.main.async { DougCarScreen.shared.send = nil }
+    DispatchQueue.main.async { ContoCarScreen.shared.send = nil }
   }
 
   @objc(status:reject:)
   func status(_ resolve: @escaping RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
     DispatchQueue.main.async {
-      let screen = DougCarScreen.shared
+      let screen = ContoCarScreen.shared
       resolve([
         "connected": screen.interface != nil,
         "active": screen.active,
@@ -287,22 +287,22 @@ class DougCar: RCTEventEmitter {
 
   @objc(showVoice:resolve:reject:)
   func showVoice(_ view: [String: Any], resolve: @escaping RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
-    DispatchQueue.main.async { DougCarScreen.shared.showVoice(view) { resolve($0) } }
+    DispatchQueue.main.async { ContoCarScreen.shared.showVoice(view) { resolve($0) } }
   }
 
   @objc(setState:)
   func setState(_ id: String) {
-    DispatchQueue.main.async { DougCarScreen.shared.setState(id) }
+    DispatchQueue.main.async { ContoCarScreen.shared.setState(id) }
   }
 
   @objc(showNotice:resolve:reject:)
   func showNotice(_ view: [String: Any], resolve: @escaping RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
-    DispatchQueue.main.async { DougCarScreen.shared.showNotice(view) { resolve($0) } }
+    DispatchQueue.main.async { ContoCarScreen.shared.showNotice(view) { resolve($0) } }
   }
 
   @objc(showAgents:resolve:reject:)
   func showAgents(_ view: [String: Any], resolve: @escaping RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
-    DispatchQueue.main.async { DougCarScreen.shared.showAgents(view) { resolve($0) } }
+    DispatchQueue.main.async { ContoCarScreen.shared.showAgents(view) { resolve($0) } }
   }
 
   /// Never asked for here: the question would show on the phone, with the person driving.

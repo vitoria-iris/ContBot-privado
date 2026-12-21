@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Defs, Mask, Pattern, RadialGradient, Rect, Stop, SvgXml } from "react-native-svg";
 import { Button, IconButton, Text, useTheme } from "@/ui";
-import { DOUG_LOGO_XML } from "@/ui/DougLogo";
+import { CONTO_LOGO_XML } from "@/ui/ContoLogo";
 
 /** This fork's own words, in Portuguese and English (any other language reads English). */
 const WORDS = {
@@ -29,23 +29,23 @@ const WORDS = {
   },
 } as const;
 
-export type DougWords = (typeof WORDS)["pt"] | (typeof WORDS)["en"];
+export type ContoWords = (typeof WORDS)["pt"] | (typeof WORDS)["en"];
 
-/** Início's words for the pinned Doug, in the app's language. */
-export function useDougWords(): DougWords {
+/** Início's words for the pinned ContoBot, in the app's language. */
+export function useContoWords(): ContoWords {
   const { i18n } = useTranslation();
   return WORDS[i18n.language?.startsWith("pt") ? "pt" : "en"];
 }
 
-/** Doug's icon beside his words. */
-export const DOUG_FACE = 48;
+/** ContoBot's icon beside his words. */
+export const CONTO_FACE = 48;
 
 /**
- * Doug's section, with its data in props: the app's Início and the board draw the same one. No box, a texture behind
+ * ContoBot's section, with its data in props: the app's Início and the board draw the same one. No box, a texture behind
  * it: his app icon, his name with what he is doing and the line of what waits on you (the greeting before it while
  * both fit), Ligar as a phone at the row's end, and under it Conversar (the green one, wide) and Ver as decisões.
  */
-export function DougPinnedCard({
+export function ContoPinnedCard({
   face,
   name,
   status,
@@ -65,7 +65,7 @@ export function DougPinnedCard({
   greeting: string;
   /** How many agents work now, for the screen reader ("Coordenando 3 agentes"). */
   working: number;
-  words: DougWords;
+  words: ContoWords;
   onTalk: () => void;
   onCall: () => void;
   /** What he decided and did without asking. */
@@ -81,7 +81,7 @@ export function DougPinnedCard({
   return (
     <View style={styles.section}>
       {/* No box: the brand's texture behind him, a lime glow and the site's dot grid fading out at the edges. */}
-      <DougTexture dark={scheme === "dark"} />
+      <ContoTexture dark={scheme === "dark"} />
       <Pressable
         onPress={onTalk}
         // Its status and Ligar are their own elements; talking is the Conversar button under it.
@@ -132,19 +132,19 @@ export function DougPinnedCard({
   );
 }
 
-export function DougIcon({ size = DOUG_FACE }: { size?: number }) {
+export function ContoIcon({ size = CONTO_FACE }: { size?: number }) {
   return (
     <View style={[styles.icon, { width: size, height: size, borderRadius: Math.round(size * 0.24) }]}>
-      <SvgXml xml={DOUG_LOGO_XML} width={size} height={size} />
+      <SvgXml xml={CONTO_LOGO_XML} width={size} height={size} />
     </View>
   );
 }
 
 /**
- * The section's backdrop: a soft lime glow behind Doug and the site's dot grid, both fading to nothing before the
+ * The section's backdrop: a soft lime glow behind ContoBot and the site's dot grid, both fading to nothing before the
  * edges (both ellipses reach zero exactly at the section's sides), so there is no box. One static drawing the size of the section (which never changes while it shows).
  */
-function DougTexture({ dark }: { dark: boolean }) {
+function ContoTexture({ dark }: { dark: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const lime = dark ? "#9CFA05" : "#5A9A00";
   return (

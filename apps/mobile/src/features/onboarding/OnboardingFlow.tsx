@@ -52,7 +52,7 @@ import { DeleteAccountScreen } from "../me/DeleteAccountScreen";
 import { chooseAction } from "../settings/parts";
 import { usePersonPhoto } from "../shared/photo";
 import { TextArea } from "../shared/TextArea";
-import { DougUnavailable } from "./DougUnavailable";
+import { ContoUnavailable } from "./ContoUnavailable";
 import {
   type FirstRunScreen,
   firstRunChoices,
@@ -78,14 +78,14 @@ const FIRST_TEAMS = 6;
  *
  * 1. **Pessoal or Profissional**, two cards, one tap (ADR 0159's `mode`). Pessoal makes the workspace at once.
  * 2. **Sua empresa** (Profissional only): its name, what it does and its site or Instagram, saved as the context.
- * 3. **Escolha um time pronto**, optional: the Doug team whole (a company's) and the gallery, the business's first
- *    ("Recomendado"); one tap makes it, "Pular" leaves the Doug alone.
- * 4. **The plan**, only where the workspace waits for one (DougBot Cloud).
+ * 3. **Escolha um time pronto**, optional: the ContoBot team whole (a company's) and the gallery, the business's first
+ *    ("Recomendado"); one tap makes it, "Pular" leaves the ContoBot alone.
+ * 4. **The plan**, only where the workspace waits for one (ContoBot Cloud).
  * 5. **Conecte seu plano.**: "Conectar" opens the workspace on connecting an AI; "Conectar depois" goes on. A workspace
  *    whose agents already think never sees it.
  * 6. **Quem trabalha com você?** (Profissional only), optional.
  *
- * Then it opens in the conversation with the Doug, for everyone, where its first task waits. Each screen is read from
+ * Then it opens in the conversation with the ContoBot, for everyone, where its first task waits. Each screen is read from
  * the workspace's data and the furthest stored step (`railState` with its funnel), so a workspace left anywhere, here or
  * on the web, resumes there. Nothing destructive lives here: leaving the account is a quiet line. `onLeave`: opened over
  * a workspace being deleted, or from Adicionar workspace (ADR 0154), its first screen goes back there; `another`: the
@@ -142,7 +142,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
   const orgName = name.trim();
   const passed = mine?.onboarding?.step;
 
-  // Whether the Doug and its team think: the AI screen's answer.
+  // Whether the ContoBot and its team think: the AI screen's answer.
   const ids = lodi ? [lodi.id, ...team.map((a) => a.id)] : [];
   const [polling, setPolling] = useState(false);
   const status = useAiStatus(orgId ?? "", orgId !== null && lodi !== undefined, polling ? AI_POLL_MS : false);
@@ -172,7 +172,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
   const dougAway = useDougUnavailable(orgId ?? "", i18n.language, onTemplates && !personal);
   const choices = firstRunChoices(personal ? null : (doug.data ?? null), gallery.data ?? [], company.business);
   const apply = useApplyTeamTemplate(orgId ?? "");
-  // A company's Doug team comes agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06): the
+  // A company's ContoBot team comes agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06): the
   // business's checked first, who is left out waits in the Marketplace's highlight.
   const pickList = !personal && doug.data?.members.length ? dougPickList(doug.data, company.business) : null;
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
@@ -246,7 +246,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
       await qc.invalidateQueries({ queryKey: keys.me });
     });
 
-  /** Finished: the conversation with the Doug for everyone; `connect` then opens connecting an AI over it. */
+  /** Finished: the conversation with the ContoBot for everyone; `connect` then opens connecting an AI over it. */
   const open = (connect = false) =>
     run(async () => {
       if (!target) return;
@@ -263,7 +263,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
       if (connect) router.push("/connect-ai");
     });
 
-  /** A ready-made team, or the Doug team's agents checked one by one (`handles`, added to what is here). */
+  /** A ready-made team, or the ContoBot team's agents checked one by one (`handles`, added to what is here). */
   const pick = (id: string, handles?: string[]) => {
     if (!orgId || pending || apply.isPending) return;
     setError(null);
@@ -369,7 +369,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
   const busy = pending || apply.isPending;
   const companyReady = orgName !== "" && aboutContext(t, company.business, company.line) !== "";
   const lodiLook = { ...agentLook(lodi ?? RIGHT_HAND_DEFAULT), id: lodi?.id ?? "right-hand" };
-  // The team over the title once there is one, the Doug alone before.
+  // The team over the title once there is one, the ContoBot alone before.
   const crew = [
     { id: lodiLook.id, appearance: lodiLook, ...(busy ? { mode: "run" as const } : {}) },
     ...team.map((a) => ({ id: a.handle, appearance: a.appearance })),
@@ -594,7 +594,11 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
           ) : (
             <Locked when={busy} style={styles.gap}>
               {dougAway.unavailable ? (
-                <DougUnavailable unavailable={dougAway.unavailable} asking={dougAway.asking} onRetry={dougAway.retry} />
+                <ContoUnavailable
+                  unavailable={dougAway.unavailable}
+                  asking={dougAway.asking}
+                  onRetry={dougAway.retry}
+                />
               ) : null}
               {shownChoices.map((choice) => (
                 <OptionTile

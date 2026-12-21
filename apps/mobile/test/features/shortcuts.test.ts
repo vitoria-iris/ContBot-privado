@@ -319,8 +319,8 @@ describe("what the build carries", () => {
     JSON.parse(read(path)) as { strings: Record<string, { localizations: Record<string, unknown> }> };
 
   test("the app and the widget share one call state, field for field", () => {
-    expect(read("modules/talk-entry/ios/DougCallAttributes.swift")).toBe(
-      read("targets/live-activity/DougCallAttributes.swift"),
+    expect(read("modules/talk-entry/ios/ContoCallAttributes.swift")).toBe(
+      read("targets/live-activity/ContoCallAttributes.swift"),
     );
   });
 
@@ -333,11 +333,11 @@ describe("what the build carries", () => {
 
   test("Siri's phrases and the buttons' words are in every ready language, each phrase naming the app", () => {
     const ready = LOCALES.filter((l) => l.ready).map((l) => l.code);
-    for (const entry of Object.values(catalog("targets/live-activity/DougTalk.xcstrings").strings))
+    for (const entry of Object.values(catalog("targets/live-activity/ContoTalk.xcstrings").strings))
       expect(Object.keys(entry.localizations).sort()).toEqual([...ready].sort());
     const phrases = JSON.parse(read("plugins/talk-shortcuts/phrases.json")) as Record<string, Record<string, string>>;
     expect(Object.keys(phrases).sort()).toEqual([...ready].sort());
-    const provider = read("plugins/talk-shortcuts/DougTalkShortcuts.swift");
+    const provider = read("plugins/talk-shortcuts/ContoTalkShortcuts.swift");
     for (const said of Object.values(phrases))
       for (const [key, words] of Object.entries(said)) {
         // biome-ignore lint/suspicious/noTemplateCurlyInString: Apple's own placeholder
@@ -370,19 +370,19 @@ describe("what the build carries", () => {
   });
 
   test("the controls are set up per agent, reloaded with the choice, and listed under the app's name", () => {
-    const widgets = read("targets/live-activity/DougTalkWidgets.swift");
+    const widgets = read("targets/live-activity/ContoTalkWidgets.swift");
     for (const kind of ["DougTalkControl", "DougDictateControl"])
       expect(widgets).toContain(`AppIntentControlConfiguration(kind: "${kind}", intent: DougControlAgentIntent.self)`);
     expect(widgets).not.toContain("StaticControlConfiguration");
     expect(widgets).toContain("DougDictateIntent(agent: configuration.agent)");
-    expect(read("targets/live-activity/DougTalkIntents.swift")).toContain(
+    expect(read("targets/live-activity/ContoTalkIntents.swift")).toContain(
       "struct DougControlAgentIntent: ControlConfigurationIntent",
     );
     expect(read("modules/talk-entry/ios/TalkEntryModule.swift")).toContain("ControlCenter.shared.reloadAllControls()");
-    const strings = catalog("targets/live-activity/DougTalk.xcstrings").strings;
+    const strings = catalog("targets/live-activity/ContoTalk.xcstrings").strings;
     for (const key of ["control.talk", "control.dictate", "control.dictateDescription"])
       expect(strings[key]).toBeDefined();
-    const shortcuts = read("plugins/talk-shortcuts/DougTalkShortcuts.swift");
+    const shortcuts = read("plugins/talk-shortcuts/ContoTalkShortcuts.swift");
     expect(shortcuts).toContain('"control.dictate"');
   });
 
@@ -406,7 +406,7 @@ describe("what the build carries", () => {
       },
       es: { control: "Dictar a ContoBot", talk: "Hablar con ContoBot", siri: "Dictar a mi agente en ContoBot" },
     };
-    const xc = catalog("targets/live-activity/DougTalk.xcstrings").strings["control.dictate"]?.localizations as Record<
+    const xc = catalog("targets/live-activity/ContoTalk.xcstrings").strings["control.dictate"]?.localizations as Record<
       string,
       { stringUnit: { value: string } }
     >;
@@ -432,7 +432,7 @@ describe("what the build carries", () => {
   });
 
   test("the app's side and the intents name the same stored keys", () => {
-    const intents = read("targets/live-activity/DougTalkIntents.swift");
+    const intents = read("targets/live-activity/ContoTalkIntents.swift");
     const module = read("modules/talk-entry/ios/TalkEntryModule.swift");
     for (const key of ["doug.talk.config", "doug.talk.key", "doug.talk.press", "doug.talk.pressed"]) {
       expect(intents).toContain(`"${key}"`);

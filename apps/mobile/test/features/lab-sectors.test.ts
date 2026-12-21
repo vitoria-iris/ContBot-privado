@@ -74,7 +74,7 @@ describe("the team's sectors in Conversas", () => {
     expect(openSectorOf(null, shown)).toBeNull();
   });
 
-  test("a sector's chip lists its agents alone, newest first, its pinned on top, never the Doug", () => {
+  test("a sector's chip lists its agents alone, newest first, its pinned on top, never the ContoBot", () => {
     const atd = sectors[0];
     if (!atd) throw new Error("no sector");
     const inDoug = { ...atd, agentIds: [...atd.agentIds, "doug"] };
@@ -131,7 +131,7 @@ describe("the team's sectors in Conversas", () => {
     expect(partSummary([], new Set())).toEqual({ unread: 0, mention: false, working: [] });
   });
 
-  test("the screen wires the chips, the parts, their menu and the Doug's rule", () => {
+  test("the screen wires the chips, the parts, their menu and the ContoBot's rule", () => {
     const screen = readFileSync(join(import.meta.dir, "../../src/features/chats/ChatsScreen.tsx"), "utf8");
     expect(screen).toContain("hasOpenFolder: Boolean(openFolder || openSector)");
     expect(screen).toContain("labMenus.partsMenu(");

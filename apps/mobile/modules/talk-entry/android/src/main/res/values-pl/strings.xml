@@ -4,6 +4,6 @@
   <string name="doug_talk_talk_long">Rozmawiaj z agentem</string>
   <string name="doug_talk_dictate_long">Dyktuj agentowi</string>
   <string name="doug_talk_icon_label">ContoBot Rozmowa</string>
-  <string name="doug_talk_widget_about">Rozmawiaj z agentem lub dyktuj mu jednym dotknięciem.</string>
-  <string name="doug_talk_unlock">Odblokuj, aby rozmawiać</string>
+  <string name="conto_talk_widget_about">Rozmawiaj z agentem lub dyktuj mu jednym dotknięciem.</string>
+  <string name="conto_talk_unlock">Odblokuj, aby rozmawiać</string>
 </resources>

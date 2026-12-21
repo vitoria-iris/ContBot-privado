@@ -150,7 +150,7 @@ export function stageRadialStops(rgba: readonly [number, number, number, number]
 }
 
 /**
- * SkSL shader for the Vidro Lima crystal orb / rounded squircle morph (`LaunchSplash` fallback & `DougStage` aura).
+ * SkSL shader for the Vidro Lima crystal orb / rounded squircle morph (`LaunchSplash` fallback & `ContoStage` aura).
  * Supports optional event-driven optical ripple (`uRipple`) while keeping the outer halo tapered inside `uSize`.
  */
 export const VIDRO_ORB_SHADER = `
@@ -1107,7 +1107,7 @@ half4 main(float2 p) {
 `;
 
 /**
- * SkSL shader for PullDoug: elastic glossy Vidro Lima liquid droplet + top-edge surface-tension neck,
+ * SkSL shader for PullConto: elastic glossy Vidro Lima liquid droplet + top-edge surface-tension neck,
  * Beer-Lambert 4-stop green fill, wet top-left specular crescent, and expanding optical catch ring.
  */
 export const PULL_DROP_SHADER = `

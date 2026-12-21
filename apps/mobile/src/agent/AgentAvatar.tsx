@@ -42,7 +42,7 @@ export interface AgentAvatarProps {
   framed?: boolean;
   /** A face held for a moment (the sign-in screens, a hello): the identity's state that matches it. */
   expression?: Expression;
-  /** Kept for callers (the old bodies looked up or down): DougBot's bots look up only to ask. */
+  /** Kept for callers (the old bodies looked up or down): ContoBot's bots look up only to ask. */
   gaze?: Gaze;
   /** Away on a routine: the piece dims until it comes back. */
   bodyless?: boolean;
@@ -54,7 +54,7 @@ export interface AgentAvatarProps {
 export type Gaze = "up" | "down";
 
 /**
- * The real photo sits where the Doug's glass frame is (`QUADRO`: 10…110 of 120, corner 28), so a photo and a drawn bot
+ * The real photo sits where the ContoBot's glass frame is (`QUADRO`: 10…110 of 120, corner 28), so a photo and a drawn bot
  * line up in a list and the presence badge keeps its corner.
  */
 export const PHOTO_INSET = 10 / 120;
@@ -114,10 +114,10 @@ export function agentFrame(
 }
 
 /**
- * Whether this agent's face wears the peeking-corner Doug logo (false now that Doug is drawn as the avatar kit 0.3
- * Doug — green glass piece with centered black head — so his bottom-right presence corner is clear, matching the web).
+ * Whether this agent's face wears the peeking-corner ContoBot logo (false now that ContoBot is drawn as the avatar kit 0.3
+ * ContoBot — green glass piece with centered black head — so his bottom-right presence corner is clear, matching the web).
  */
-export function wearsDougLogo(_agent: AgentLookInput): boolean {
+export function wearsContoLogo(_agent: AgentLookInput): boolean {
   return false;
 }
 

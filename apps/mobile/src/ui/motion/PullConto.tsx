@@ -40,29 +40,29 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { useReducedMotion, useTheme } from "../theme";
-import { DougEyes, useDougEyes } from "./DougFace";
-import { eyeInk, headArt } from "./doug-art";
+import { ContoEyes, useContoEyes } from "./ContoFace";
+import { eyeInk, headArt } from "./conto-art";
 import { clamp01W, PULL_DROP_SHADER } from "./vidro-lima";
 import { getVidroEffect } from "./vidro-skia";
 
 /** Where he is drawn: iOS, where a pull opens a gap over the list. Android's list doesn't move: its wheel stays. */
-export const PULL_WITH_DOUG = Platform.OS === "ios";
+export const PULL_WITH_CONTO = Platform.OS === "ios";
 
 /** The lime the system's wheel takes where it stays (Android), on the stage's dark glass. */
 const WHEEL = { dark: { tint: "#C5FF52", disc: "#1A1C1A" }, light: { tint: "#336B00", disc: "#FFFFFF" } };
 
 /**
- * A screen's refresh control with the Doug in it: on iOS the wheel goes clear (he stands in for it) and the list stays
+ * A screen's refresh control with the ContoBot in it: on iOS the wheel goes clear (he stands in for it) and the list stays
  * open for his smile once the reload ends; on Android the system's wheel stays, in the brand's lime. Returns the
- * control to give the scroll view and what `PullDoug` needs.
+ * control to give the scroll view and what `PullConto` needs.
  */
-export function useDougRefresh(control: ReactElement<RefreshControlProps> | undefined) {
+export function useContoRefresh(control: ReactElement<RefreshControlProps> | undefined) {
   const { scheme } = useTheme();
   const refreshing = control?.props.refreshing ?? false;
   const [doneAt, setDoneAt] = useState<number | null>(null);
   const was = useRef(refreshing);
   useEffect(() => {
-    if (was.current && !refreshing && PULL_WITH_DOUG) {
+    if (was.current && !refreshing && PULL_WITH_CONTO) {
       setDoneAt(Date.now());
       const t = setTimeout(() => setDoneAt(null), PULL_DONE_MS);
       was.current = refreshing;
@@ -72,12 +72,12 @@ export function useDougRefresh(control: ReactElement<RefreshControlProps> | unde
     was.current = refreshing;
   }, [refreshing]);
   const doneAgo = doneAt === null ? null : Date.now() - doneAt;
-  const held = holdsOpen(refreshing, doneAgo, PULL_WITH_DOUG);
+  const held = holdsOpen(refreshing, doneAgo, PULL_WITH_CONTO);
   const wheel = WHEEL[scheme === "dark" ? "dark" : "light"];
   const refreshControl = control
     ? cloneElement(control, {
         refreshing: held,
-        ...(PULL_WITH_DOUG
+        ...(PULL_WITH_CONTO
           ? { tintColor: "transparent" }
           : { colors: [wheel.tint], progressBackgroundColor: wheel.disc, tintColor: wheel.tint }),
       })
@@ -111,7 +111,7 @@ const CANVAS_H = 172;
 const EDGE_MAX = 160;
 const PULL_ARM = 72;
 
-/** Builds an elastic Vidro Lima liquid droplet & surface-tension neck anchoring Doug to the top edge while pulled. */
+/** Builds an elastic Vidro Lima liquid droplet & surface-tension neck anchoring ContoBot to the top edge while pulled. */
 function buildMeniscusDropPath(
   b: {
     moveTo: (x: number, y: number) => void;
@@ -146,7 +146,7 @@ const FADE_COLORS = FADE_STOPS.map((k) => {
   return `rgba(255, 255, 255, ${a.toFixed(3)})`;
 });
 
-export interface PullDougProps {
+export interface PullContoProps {
   y: SharedValue<number>;
   top: number;
   refreshing: boolean;
@@ -154,7 +154,7 @@ export interface PullDougProps {
 }
 
 /**
- * The Doug in the gap a pull opens over a list (docs/adr/doug-0060-animations.md). He rides on the list's top edge and
+ * The ContoBot in the gap a pull opens over a list (docs/adr/doug-0060-animations.md). He rides on the list's top edge and
  * comes out from behind it through a soft fade (never a hard cut: an alpha mask, all of him above the band, nothing at
  * the edge), only as far as the gap has room, so he never goes up under the top bar (`pullHeadTop`). His eyes open
  * wider and look up as the pull goes; past the threshold he is surprised and hops when the refresh catches; reloading
@@ -167,16 +167,23 @@ export interface PullDougProps {
  * the canvas below. The canvas is some two dozen hooks (derived values, Skia path values, a frame callback for the
  * reload's clock); nothing that decides "not here" should pay for them on every tab root that pulls.
  */
-export function PullDoug(props: PullDougProps) {
+export function PullConto(props: PullContoProps) {
   const dark = useTheme().scheme === "dark";
   const image = useMemo(
-    () => (PULL_WITH_DOUG ? headImage(dark, Math.round(PULL_HEAD * PixelRatio.get())) : null),
+    () => (PULL_WITH_CONTO ? headImage(dark, Math.round(PULL_HEAD * PixelRatio.get())) : null),
     [dark],
   );
-  return PULL_WITH_DOUG && image ? <PullDougCanvas {...props} image={image} dark={dark} /> : null;
+  return PULL_WITH_CONTO && image ? <PullContoCanvas {...props} image={image} dark={dark} /> : null;
 }
 
-function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps & { image: SkImage; dark: boolean }) {
+function PullContoCanvas({
+  y,
+  top,
+  refreshing,
+  done,
+  image,
+  dark,
+}: PullContoProps & { image: SkImage; dark: boolean }) {
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
   const on = useSharedValue(refreshing);
@@ -208,7 +215,7 @@ function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps
     (frame) => {
       clock.value += frame.timeSincePreviousFrame ?? 16;
     },
-    PULL_WITH_DOUG && (refreshing || done) && !reduced,
+    PULL_WITH_CONTO && (refreshing || done) && !reduced,
   );
 
   // Every number the canvas reads is a finite one: a `NaN` scroll offset (a bounce at an inset before the layout
@@ -224,7 +231,7 @@ function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps
   const lookX = useDerivedValue(() => pose.value.lookX);
   const lookY = useDerivedValue(() => pose.value.lookY);
   const open = useDerivedValue(() => pose.value.open);
-  const eyes = useDougEyes({
+  const eyes = useContoEyes({
     art: "head",
     size: PULL_HEAD,
     face: "idle",
@@ -332,7 +339,7 @@ function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps
         <Group transform={place} opacity={opacity}>
           <SkiaImage image={image} x={0} y={0} width={PULL_HEAD} height={PULL_HEAD} fit="fill" />
           <Group opacity={shown}>
-            <DougEyes eyes={eyes} ink={eyeInk("head", dark)} />
+            <ContoEyes eyes={eyes} ink={eyeInk("head", dark)} />
           </Group>
         </Group>
       </Mask>

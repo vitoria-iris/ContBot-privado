@@ -14,7 +14,7 @@ import { useTheme } from "@/ui/theme";
  */
 
 const bot = (name: string, role: string): AgentLookInput => ({ color: "sky", eyes: "round", id: name, name, role });
-const DOUG = bot("Doug", "Chefe do time");
+const CONTO = bot("ContoBot", "Chefe do time");
 const ROSA = bot("ROSA", "Design");
 const SONY = bot("SONY", "Vendas");
 const MARK = bot("MARK", "Marketing");
@@ -55,7 +55,7 @@ export function AgentePerfil() {
       ]}
       uses={["Drive", "Canva", "Gmail", "Slack", "Figma", "Notion"]}
       month={{ percent: 42, text: "42%", onPress: noop }}
-      reportsTo={{ look: DOUG, name: "Doug" }}
+      reportsTo={{ look: CONTO, name: "ContoBot" }}
       today={[
         {
           key: "a",
@@ -110,8 +110,8 @@ export function TimeAgora() {
       <Bar title={t("mobile.teamNow.title")} size={40} />
       <TeamNowView
         lead={{
-          look: DOUG,
-          title: t("mobile.teamNow.lead", { name: "Doug", count: 5 }),
+          look: CONTO,
+          title: t("mobile.teamNow.lead", { name: "ContoBot", count: 5 }),
           sub: [t("mobile.teamNow.working", { count: 3 }), t("mobile.teamNow.asking", { count: 1 })].join(" · "),
         }}
         rows={[

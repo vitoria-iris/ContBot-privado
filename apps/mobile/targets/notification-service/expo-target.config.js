@@ -6,7 +6,8 @@
  */
 module.exports = () => ({
   type: "notification-service",
-  name: "DougNotice",
+  name: "ContoNotice",
+  displayName: "ContoBot",
   bundleIdentifier: ".notice",
   deploymentTarget: "16.4",
   frameworks: ["UserNotifications"],

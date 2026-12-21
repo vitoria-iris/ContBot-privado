@@ -85,7 +85,7 @@ export interface ProfileViewProps {
    * who it answers to, the note and its day). Absent: the whole page, as with "Mostrar opções avançadas" on.
    */
   simple?: ProfileSimple;
-  /** The right hand: its face is DougBot's logo (rule 6 of the redesign). */
+  /** The right hand: its face is ContoBot's logo (rule 6 of the redesign). */
   doug?: boolean;
   /**
    * "Pode usar" as the redesign's glass menu: each app it may use with its logo and, for who may change it, a switch.
@@ -143,7 +143,7 @@ const FACE = 84;
 
 /**
  * The redesign's profile (docs/adr/doug-0057-redesign-vidro-celular.md, mockup `agente`): on the stage, the big face (84, the
- * right hand's DougBot logo), its name and one line of what it does, Conversar in green and Ligar in clear glass, then
+ * right hand's ContoBot logo), its name and one line of what it does, Conversar in green and Ligar in clear glass, then
  * "Pode usar" (its apps with their logos and switches) and "Como trabalha" (asks for your ok, its AI, what it knows),
  * as glass menus. Everything else (Tarefas, Ajustes, its month, who it answers to, its day) stays under it, behind
  * "Avançado" in simple mode.

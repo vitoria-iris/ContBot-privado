@@ -72,7 +72,7 @@ function ringLook(k: number, at: CursorSpot) {
   };
 }
 
-/** The agent's arrow (DougBot: one smooth path, no pixel art), its light rim and a soft shadow under it. */
+/** The agent's arrow (ContoBot: one smooth path, no pixel art), its light rim and a soft shadow under it. */
 const ARROW_PATH = "M0.5 0.5 L0.5 10 L2.7 8 L4.4 11.6 L5.8 11 L4.1 7.4 L7.4 7.4 Z";
 const Arrow = memo(function Arrow({ deep }: { deep: string }) {
   return (

@@ -1,7 +1,7 @@
 import type { CarState } from "./logic";
 
 /**
- * How the Doug looks in each state on the car's voice screen (docs/adr/doug-0130-carplay-voice.md): his eyes say the
+ * How the ContoBot looks in each state on the car's voice screen (docs/adr/doug-0130-carplay-voice.md): his eyes say the
  * state, and the frames move him. Read by scripts/carplay-faces.ts, which draws them, and by the native side, which
  * plays them over `seconds` (Apple takes 0.3 to 5). Pure data, so a test holds them to Apple's numbers.
  */

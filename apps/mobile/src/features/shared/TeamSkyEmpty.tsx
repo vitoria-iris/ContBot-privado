@@ -14,7 +14,7 @@ const FACE = 36;
 /**
  * A list with nothing in it, right on the page (no card, no box): a few of the team standing in a band (the right
  * hand first), blinking as they do in the list, then one headline and one calm line, and at most one quiet action
- * under them. Threads and Atividade empty, where the subject is the agents' work. DougBot has no decorative sky: the
+ * under them. Threads and Atividade empty, where the subject is the agents' work. ContoBot has no decorative sky: the
  * band is the plain page, the same height as before; with no agent yet it is empty.
  */
 export function TeamSkyEmpty({

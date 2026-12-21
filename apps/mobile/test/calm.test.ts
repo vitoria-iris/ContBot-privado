@@ -68,9 +68,9 @@ test("light motion is wired where it runs, and nowhere draws a frame clock for i
   expect(sw).toMatch(/CALM \? \(\s*<SwitchLight/);
   // The light switch is opacity and a rise: no shader, no walk, no frame clock.
   const lightSwitch = sw.slice(sw.indexOf("function SwitchLight("), sw.indexOf("function SwitchCurtain("));
-  expect(lightSwitch).not.toMatch(/Canvas|Shader|useFrameCallback|DougWalkStage/);
+  expect(lightSwitch).not.toMatch(/Canvas|Shader|useFrameCallback|ContoWalkStage/);
   expect(lightSwitch).toContain("playEntrance()");
-  const face = read("src/ui/motion/DougFace.tsx");
+  const face = read("src/ui/motion/ContoFace.tsx");
   expect(face).toContain("const blinking = alive && light && inFront;");
   // His thinking drift and sleeping breath redraw every frame: they stay with the theme's still motion.
   expect(face).toContain("const moving = alive && !reduced;");

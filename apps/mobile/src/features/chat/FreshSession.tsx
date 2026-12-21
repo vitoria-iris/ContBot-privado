@@ -2,11 +2,11 @@ import { Text as RNText, StyleSheet, View } from "react-native";
 import { DB_FONTES } from "@/brand/tokens";
 import { useTheme } from "@/ui";
 import { glassInk } from "@/ui/glass-look";
-import { DougFace } from "@/ui/motion/DougFace";
+import { ContoFace } from "@/ui/motion/ContoFace";
 
 /**
  * A new session's empty screen (the pencil, docs/adr/doug-0057-redesign-vidro-celular.md): nothing but the composer
- * under it. In the Doug's own conversation, his logo, faint, in the middle; nowhere a greeting, a checklist or a
+ * under it. In the ContoBot's own conversation, his logo, faint, in the middle; nowhere a greeting, a checklist or a
  * ready-made ask. At the top, one quiet line with who started it (`startedLine`, docs/adr/doug-0056-conversation-sessions.md):
  * in a channel the pencil empties everyone's screen.
  */
@@ -33,7 +33,7 @@ export function FreshSession({
       {doug ? (
         <View style={styles.faint}>
           {/* Awake and waiting for the first words: he blinks now and then (docs/adr/doug-0060-animations.md). */}
-          <DougFace size={72} face="idle" />
+          <ContoFace size={72} face="idle" />
         </View>
       ) : null}
     </View>

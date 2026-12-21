@@ -33,7 +33,7 @@ import {
 import { router } from "@/ui/navigation";
 import { fullLook } from "../agents/edit";
 import { useOpenDm } from "../new/useOpenDm";
-import { DougUnavailable } from "../onboarding/DougUnavailable";
+import { ContoUnavailable } from "../onboarding/ContoUnavailable";
 import { LoadFailed } from "../shared/FirstUse";
 import { useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
@@ -44,7 +44,7 @@ import { useMarketplaceSay, useMarketplaceWords } from "./words";
 
 /**
  * The Marketplace on the phone (docs/adr/doug-0114-marketplace-bots-skills.md): the same catalog the web reads, the
- * online feed's items included (doug-0151), with the Doug team's highlight first (doug-0051, addendum 2026-12-09).
+ * online feed's items included (doug-0151), with the ContoBot team's highlight first (doug-0051, addendum 2026-12-09).
  * Each team, bot and skill is taken from here: a team installed for a project, a bot imported, a skill sent to bots.
  * Publishing stays on the web.
  */
@@ -83,7 +83,7 @@ function MarketplaceBody() {
           value={tab}
           onChange={(key) => setTab(key as MarketplaceTab)}
         />
-        {shown.doug ? <DougSection query={query} canAdd={data?.permissions.canImportBots ?? false} /> : null}
+        {shown.doug ? <ContoSection query={query} canAdd={data?.permissions.canImportBots ?? false} /> : null}
         {catalog.isLoading ? <SkeletonList rows={4} /> : null}
         {catalog.isError && !data ? <LoadFailed onRetry={() => void catalog.refetch()} /> : null}
         {data && shown.found === 0 ? (
@@ -141,11 +141,11 @@ function Lists({ data, shown }: { data: MarketplaceCatalogView; shown: ReturnTyp
 }
 
 /**
- * The Doug team's agents this workspace lacks, each added in one press to the team here, or, while the server can't
+ * The ContoBot team's agents this workspace lacks, each added in one press to the team here, or, while the server can't
  * open the team's texts, its card saying why with a way to try again. Every member sees it; who may not create agents
  * reads it without the button.
  */
-function DougSection({ query, canAdd }: { query: string; canAdd: boolean }) {
+function ContoSection({ query, canAdd }: { query: string; canAdd: boolean }) {
   const { i18n } = useTranslation();
   const orgId = useOrgId();
   const w = useMarketplaceWords();
@@ -158,7 +158,7 @@ function DougSection({ query, canAdd }: { query: string; canAdd: boolean }) {
   if (away.unavailable && !query.trim())
     return (
       <Group title={w.doug.title}>
-        <DougUnavailable unavailable={away.unavailable} asking={away.asking} onRetry={away.retry} />
+        <ContoUnavailable unavailable={away.unavailable} asking={away.asking} onRetry={away.retry} />
       </Group>
     );
   const missing = dougFound(missingDougAgents(doug.data), query);

@@ -10,7 +10,7 @@ import type { ComputerKind, ComputerState, PortraitKind } from "./cells";
 
 /** The drawing's grid (the old portrait's 48), scaled to the size asked. */
 const GRID = 48;
-/** The glass's corner, in points at any size (DougBot's small radius). */
+/** The glass's corner, in points at any size (ContoBot's small radius). */
 const RADIUS = 8;
 
 export interface ComputerPortraitProps {
@@ -126,7 +126,7 @@ function ComputerPortraitView({ kind, state, size = 48, label }: ComputerPortrai
 }
 
 /**
- * A computer's portrait, drawn as clean vectors in glass (DougBot: no pixel art): a Mac laptop, a monitor on a
+ * A computer's portrait, drawn as clean vectors in glass (ContoBot: no pixel art): a Mac laptop, a monitor on a
  * stand for Windows and Linux, or a phone, with a corner of 8 points, its screen lit, dimmed (paused) or dark
  * (offline). It sits directly on the surface, no tile, and holds still. Below 48 points use `ComputerIcon`.
  */

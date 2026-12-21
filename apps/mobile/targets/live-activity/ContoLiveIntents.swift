@@ -8,7 +8,7 @@ import Foundation
 /// buttons (§1): whoever holds a locked phone can't answer as its owner.
 @available(iOS 17.0, *)
 struct DougAnswerIntent: LiveActivityIntent {
-  static let title = LocalizedStringResource("live.answer", defaultValue: "Answer", table: "DougTalk")
+  static let title = LocalizedStringResource("live.answer", defaultValue: "Answer", table: "ContoTalk")
   static let isDiscoverable = false
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
@@ -25,14 +25,14 @@ struct DougAnswerIntent: LiveActivityIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    _ = await DougLivePress.send(orgId: orgId, questionId: questionId, answer: answer)
+    _ = await ContoLivePress.send(orgId: orgId, questionId: questionId, answer: answer)
     return .result()
   }
 }
 
 /// The presses waiting for the app's JavaScript, in the app group's defaults (they survive a launch in the
 /// background), and the word that one was sent (`doug.live.pressed`, posted by the app's module).
-enum DougLivePress {
+enum ContoLivePress {
   static let queueKey = "doug.live.presses"
   static let pressed = Notification.Name("doug.live.pressed")
   static let arrived = Notification.Name("doug.live.press")

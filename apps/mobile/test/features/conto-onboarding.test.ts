@@ -17,7 +17,7 @@ import {
 } from "../../src/features/onboarding/logic";
 import { translator } from "./fixtures";
 
-/** The Doug team's onboarding screens on the phone (docs/adr/doug-0030-time-doug.md): their pure rules. */
+/** The ContoBot team's onboarding screens on the phone (docs/adr/doug-0030-time-doug.md): their pure rules. */
 
 const member = (handle: string, over: Partial<DougTemplateMember> = {}): DougTemplateMember => ({
   handle,
@@ -35,7 +35,7 @@ const member = (handle: string, over: Partial<DougTemplateMember> = {}): DougTem
 });
 
 const MEMBERS = [
-  member("doug", { rightHand: true }),
+  member("doug", { name: "ContoBot", rightHand: true }),
   member("rosa"),
   member("sony", { needsComputer: true }),
   member("mark", { qg: "trafego", channel: "qg-trafego" }),
@@ -48,7 +48,7 @@ const MEMBERS = [
 const template = (id: string, members?: DougTemplateMember[]): TeamTemplate =>
   ({ id, name: id, sub: "", description: "", team: { agents: [] }, ...(members ? { members } : {}) }) as never;
 
-test("the Doug template comes from the call with Doug; the other models are the gallery as it comes", () => {
+test("the ContoBot template comes from the call with ContoBot; the other models are the gallery as it comes", () => {
   // The card apart (`?with=doug`), never in the gallery: its `members` are the agents to check.
   const doug = template("doug", MEMBERS) as DougTeamTemplate;
   expect(dougOf(doug)?.members).toHaveLength(MEMBERS.length);
@@ -56,7 +56,7 @@ test("the Doug template comes from the call with Doug; the other models are the 
   expect(otherTemplates(gallery).map((x) => x.id)).toEqual(["padaria", "loja"]);
   // A server older than `?with=doug` may still list it: the old models leave it out either way.
   expect(otherTemplates([template("doug", MEMBERS), ...gallery]).map((x) => x.id)).toEqual(["padaria", "loja"]);
-  // An older server (no Doug card, or one with no members) keeps the old step.
+  // An older server (no ContoBot card, or one with no members) keeps the old step.
   expect(dougOf(null)).toBeNull();
   expect(dougOf(undefined)).toBeNull();
   expect(dougOf(template("doug", []) as DougTeamTemplate)).toBeNull();
@@ -97,8 +97,8 @@ test("the computer notice names only the kept agents that work on one", () => {
 test("a lost answer after the team is made reads `me` and the agents again, so a retry sees the team", () => {
   // The hook's own refusals (`onError`) read the same two the `onSuccess` reads after the team: each is counted in the
   // hook's body, so a retry sees the team instead of pressing again into a 409.
-  const flow = readFileSync(new URL("../../src/features/onboarding/doug.tsx", import.meta.url), "utf8");
-  const hook = flow.slice(flow.indexOf("export function useDougTeam"), flow.indexOf("/** A square check"));
+  const flow = readFileSync(new URL("../../src/features/onboarding/conto.tsx", import.meta.url), "utf8");
+  const hook = flow.slice(flow.indexOf("export function useContoTeam"), flow.indexOf("/** A square check"));
   const meReads = [...hook.matchAll(/queryKey: keys\.me\b/g)].length;
   const agentReads = [...hook.matchAll(/queryKey: keys\.agents\(orgId\)/g)].length;
   // Once in `onSuccess`, once in `onError`.
@@ -132,11 +132,11 @@ test("the screens' words exist, with their plurals, in both languages", async ()
   expect(en("mobile.dougOnb.more", { n: 6 })).toBe("+6 more in the HQ");
 });
 
-test("the count says the new agents and the Doug apart: it already exists and is never counted as new", async () => {
+test("the count says the new agents and the ContoBot apart: it already exists and is never counted as new", async () => {
   const pt = await translator("pt-BR");
   const en = await translator("en");
   const adding = newMembers(MEMBERS, keptHandles(MEMBERS, new Set()));
-  // Eight members, the DOUG among them: seven agents join, the right hand is named, not counted.
+  // Eight members, the ContoBot among them: seven agents join, the right hand is named, not counted.
   expect(adding.map((m) => m.handle)).toEqual([
     "rosa",
     "sony",
@@ -146,12 +146,12 @@ test("the count says the new agents and the Doug apart: it already exists and is
     "estrategista",
     "solto",
   ]);
-  expect(rightHandMember(MEMBERS)?.name).toBe("DOUG");
-  const count = countText(pt, adding.length, "DOUG");
-  expect(count).toBe("7 agentes novos + o DOUG");
-  expect(en("mobile.dougOnb.countNew", { count: 1, name: "DOUG" })).toBe("1 new agent + DOUG");
+  expect(rightHandMember(MEMBERS)?.name).toBe("ContoBot");
+  const count = countText(pt, adding.length, "ContoBot");
+  expect(count).toBe("7 agentes novos + o ContoBot");
+  expect(en("mobile.dougOnb.countNew", { count: 1, name: "ContoBot" })).toBe("1 new agent + ContoBot");
   // One: the singular form, not "1 agentes".
-  expect(pt("mobile.dougOnb.countNew", { count: 1, name: "DOUG" })).toBe("1 agente novo + o DOUG");
+  expect(pt("mobile.dougOnb.countNew", { count: 1, name: "ContoBot" })).toBe("1 agente novo + o ContoBot");
   // A template that names no right hand counts alone, as before.
   expect(countText(pt, 3, null)).toBe("3 agentes");
   expect(rightHandMember([member("a"), member("b")])).toBeNull();
@@ -163,7 +163,7 @@ test("a role shows only when it says more than the name: a Copywriter named for 
   // Case and the outside spaces don't make a difference two: the same words twice are still the same words.
   expect(roleLine({ name: "Estrategista", role: " estrategista " })).toBeNull();
   // The right hand's fixed check is its own tag row now, not a third "·" on the role's (a dense chain).
-  const source = readFileSync(new URL("../../src/features/onboarding/doug.tsx", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../src/features/onboarding/conto.tsx", import.meta.url), "utf8");
   expect(source).toContain("{m.rightHand && !small ? (");
   expect(source).toContain('t("mobile.dougOnb.fixed")');
   // No three-part "·" chain in a row's line: the role then the fixed mark, in one string.
@@ -174,7 +174,7 @@ test("a role shows only when it says more than the name: a Copywriter named for 
 test("on the phone, announcing a count and a failure is a function of iOS only: nothing fires on Android", () => {
   // The screen reads `Platform.OS` and calls `AccessibilityInfo.announceForAccessibility` where it is "ios"; the rule
   // the test can hold without a renderer is that the source asks the platform before it speaks.
-  const source = readFileSync(new URL("../../src/features/onboarding/doug.tsx", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../src/features/onboarding/conto.tsx", import.meta.url), "utf8");
   expect(source).toContain('if (Platform.OS !== "ios") return;');
   expect(source).toContain("AccessibilityInfo.announceForAccessibility(count)");
   expect(source).toContain("AccessibilityInfo.announceForAccessibility(failed)");
@@ -182,7 +182,7 @@ test("on the phone, announcing a count and a failure is a function of iOS only: 
 
 test("small lines reach a finger's 44: the HQ's more, a company file's remove", () => {
   // What the screens draw without the kit (`more`, a file's remove) carries its own slop.
-  const source = readFileSync(new URL("../../src/features/onboarding/doug.tsx", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../src/features/onboarding/conto.tsx", import.meta.url), "utf8");
   expect(source).toContain("hitSlop={8}"); // "Ver mais/menos", a 32-point line
   const company = readFileSync(new URL("../../src/features/onboarding/steps.tsx", import.meta.url), "utf8");
   expect(company).toContain("hitSlop={12}"); // a file's remove, a 16-point icon
@@ -191,7 +191,7 @@ test("small lines reach a finger's 44: the HQ's more, a company file's remove", 
 test("these two screens' own style sheets hold to the review's rules: no boxShadow, no absolute, no unguarded global", () => {
   // Only the two files of this change are read: what a row draws through the kit (`AgentAvatar`, `AuthField`,
   // `OptionTile`, `Button`) is the kit's, with its own plate and shadow, and this test says nothing about it.
-  const files = ["doug.tsx", "logic.ts"];
+  const files = ["conto.tsx", "logic.ts"];
   for (const name of files) {
     const source = readFileSync(new URL(`../../src/features/onboarding/${name}`, import.meta.url), "utf8");
     expect({ name, boxShadow: /boxShadow/.test(source) }).toEqual({ name, boxShadow: false });

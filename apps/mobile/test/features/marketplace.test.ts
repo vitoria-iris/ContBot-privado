@@ -62,7 +62,7 @@ const catalog = {
 } as MarketplaceCatalogView;
 
 describe("the phone's Marketplace", () => {
-  test("every tab shows what the web's does, the Doug team where bots show", () => {
+  test("every tab shows what the web's does, the ContoBot team where bots show", () => {
     const all = marketplaceShown(catalog, "all", "");
     expect([all.operations.length, all.bots.length, all.skills.length, all.found, all.doug]).toEqual([
       1,
@@ -84,7 +84,7 @@ describe("the phone's Marketplace", () => {
     expect(marketplaceShown(catalog, "all", "nada disso").found).toBe(0);
   });
 
-  test("the Doug team's cards a search leaves, by name, @, role and line", () => {
+  test("the ContoBot team's cards a search leaves, by name, @, role and line", () => {
     const cards = [
       { handle: "mark", name: "MARK", role: "Head de tráfego", line: "Campanhas pagas", adds: ["mark"], crew: 2 },
       { handle: "rosa", name: "ROSA", role: "Copy", line: "Textos que vendem", adds: ["rosa"], crew: 0 },

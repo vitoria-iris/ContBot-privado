@@ -132,7 +132,7 @@ export function UsageScreen() {
         />
         {/* A view switched to, or numbers that came in, fade in; what is here when the screen opens just shows. */}
         <LayoutAnimationConfig skipEntering>
-          {/* Doug Wallet first: what pays for everything that isn't an agent's brain (doug-0135 §9). */}
+          {/* ContoBot Wallet first: what pays for everything that isn't an agent's brain (doug-0135 §9). */}
           {view === "summary" ? <WalletEntry /> : null}
           {view === "people" ? <Loaded>{allowed ? <PeopleList /> : <MyUsageCard />}</Loaded> : null}
           {view === "people" ? null : usage.isLoading ? <ActivityIndicator color={c.muted} /> : null}

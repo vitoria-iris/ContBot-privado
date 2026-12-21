@@ -15,7 +15,7 @@ import {
 } from "@contobot/client/lib/app-icons";
 import { Resvg } from "@resvg/resvg-js";
 import { opaquePng, png } from "../scripts/icon-png.mjs";
-import * as Doug from "../src/brand/doug-icons.js";
+import * as ContoBot from "../src/brand/doug-icons.js";
 import { iconOfNativeName, nativeIconName, phoneIcons } from "../src/features/me/app-icon-names";
 
 interface Node {
@@ -62,7 +62,7 @@ const manifest = (): Manifest => ({
   },
 });
 
-describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
+describe("app icons on the phone (ADR 0179; the ContoBot's, doug-0010)", () => {
   test("the plugin, the app and the shared list name the same icons", () => {
     expect(plugin.ICONS).toEqual([...APP_ICONS]);
     for (const id of APP_ICONS) {
@@ -116,15 +116,15 @@ describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
       faces: [...MADE_ICON_FACES],
       poses: [...MADE_ICON_POSES],
     });
-    expect(Doug.ICON_GROUNDS).toEqual([...MADE_ICON_GROUNDS]);
-    expect(Doug.ICON_COLORS).toEqual([...MADE_ICON_COLORS]);
-    expect(Doug.ICON_FACES).toEqual([...MADE_ICON_FACES]);
-    expect(Doug.ICON_POSES).toEqual([...MADE_ICON_POSES]);
-    expect(Doug.SHIPPED_ICON).toEqual(DEFAULT_MADE_ICON);
+    expect(ContoBot.ICON_GROUNDS).toEqual([...MADE_ICON_GROUNDS]);
+    expect(ContoBot.ICON_COLORS).toEqual([...MADE_ICON_COLORS]);
+    expect(ContoBot.ICON_FACES).toEqual([...MADE_ICON_FACES]);
+    expect(ContoBot.ICON_POSES).toEqual([...MADE_ICON_POSES]);
+    expect(ContoBot.SHIPPED_ICON).toEqual(DEFAULT_MADE_ICON);
     const made = madeIcons();
     // 2 grounds × 8 colors × 10 faces × 2 poses.
     expect(made).toHaveLength(320);
-    expect(Doug.madeIcons().map(Doug.madeIconId)).toEqual(made.map(madeIconId));
+    expect(ContoBot.madeIcons().map(ContoBot.madeIconId)).toEqual(made.map(madeIconId));
     expect(plugin.MADE_IDS).toEqual(made.map(madeIconId));
     expect(new Set(made.map((icon) => nativeIconName(icon, "android"))).size).toBe(320);
     for (const icon of made) {
@@ -155,7 +155,7 @@ describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
     /** The icon drawn at 48 px, as bytes. */
     const picture = (patch: Partial<typeof DEFAULT_MADE_ICON>) =>
       Buffer.from(
-        new Resvg(Doug.iconSvg({ ...DEFAULT_MADE_ICON, ...patch }), { fitTo: { mode: "width", value: 48 } })
+        new Resvg(ContoBot.iconSvg({ ...DEFAULT_MADE_ICON, ...patch }), { fitTo: { mode: "width", value: 48 } })
           .render()
           .asPng(),
       ).toString("base64");
@@ -167,22 +167,24 @@ describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
     expect(picture({ ground: "night" })).not.toBe(picture({}));
     // Every layer is a whole SVG of the 1024 square.
     for (const layer of ["whole", "back", "front", "mono", "tinted", "favicon"] as const)
-      expect(Doug.iconSvg({ ...DEFAULT_MADE_ICON, pose: "peek" }, layer)).toMatch(
+      expect(ContoBot.iconSvg({ ...DEFAULT_MADE_ICON, pose: "peek" }, layer)).toMatch(
         /^<svg [^>]*width="1024"[\s\S]*<\/svg>$/,
       );
     // It rasterizes many icons with resvg: under 1 s on a fast machine, 16 s on EAS's builder, past bun's 5 s default.
   }, 60_000);
 
   test("the committed pictures are the drawing's: the ready icons' and the shipped icon's", () => {
-    expect(Object.keys(Doug.READY_ICONS)).toEqual([...APP_ICONS]);
+    expect(Object.keys(ContoBot.READY_ICONS)).toEqual([...APP_ICONS]);
     for (const id of APP_ICONS) {
-      const { light, dark } = Doug.READY_ICONS[id];
-      expect(readFileSync(join(ASSETS, id, "preview.png")).equals(opaquePng(Doug.iconSvg(light), 180))).toBe(true);
-      expect(readFileSync(join(ASSETS, id, "preview-dark.png")).equals(opaquePng(Doug.iconSvg(dark), 180))).toBe(true);
+      const { light, dark } = ContoBot.READY_ICONS[id];
+      expect(readFileSync(join(ASSETS, id, "preview.png")).equals(opaquePng(ContoBot.iconSvg(light), 180))).toBe(true);
+      expect(readFileSync(join(ASSETS, id, "preview-dark.png")).equals(opaquePng(ContoBot.iconSvg(dark), 180))).toBe(
+        true,
+      );
     }
     // The app's own icon (scripts/brand-assets.ts) is the shipped one.
     const icon = readFileSync(join(import.meta.dir, "..", "assets", "images", "icon.png"));
-    expect(icon.equals(opaquePng(Doug.iconSvg(Doug.SHIPPED_ICON), 1024))).toBe(true);
+    expect(icon.equals(opaquePng(ContoBot.iconSvg(ContoBot.SHIPPED_ICON), 1024))).toBe(true);
   }, 60_000);
 
   test("Android's front layer stays in the safe circle a round mask never cuts", () => {
@@ -192,13 +194,13 @@ describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
     const N = 144;
     const h = N / 2;
     const icons = [
-      ...APP_ICONS.map((id) => Doug.READY_ICONS[id].light),
+      ...APP_ICONS.map((id) => ContoBot.READY_ICONS[id].light),
       // Every ground, color and pose (a face changes only the eyes, which the ready icons' faces cover).
       ...madeIcons().filter((icon) => icon.face === "normal"),
     ];
     const over: string[] = [];
     for (const icon of icons) {
-      const px = new Resvg(Doug.iconSvg(icon, "front"), { fitTo: { mode: "width", value: N } }).render().pixels;
+      const px = new Resvg(ContoBot.iconSvg(icon, "front"), { fitTo: { mode: "width", value: N } }).render().pixels;
       let drawn = 0;
       for (let y = 0; y < N; y++)
         for (let x = 0; x < N; x++) {
@@ -217,7 +219,7 @@ describe("app icons on the phone (ADR 0179; the Doug's, doug-0010)", () => {
     // The committed layers are the drawing's.
     for (const id of APP_ICONS) {
       const side = id === DEFAULT_APP_ICON ? 1024 : 432;
-      const front = png(Doug.iconSvg(Doug.READY_ICONS[id].light, "front"), side);
+      const front = png(ContoBot.iconSvg(ContoBot.READY_ICONS[id].light, "front"), side);
       expect(readFileSync(join(ASSETS, id, "android-foreground.png")).equals(front)).toBe(true);
     }
     // Rasterizes 37 icons plus committed Android foregrounds with resvg; can cross 30 s on EAS's builder.

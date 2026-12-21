@@ -191,7 +191,7 @@ function InstructionsBody({ agentId }: { agentId: string }) {
         scrollEnabled={false}
         editable={!update.isPending}
       />
-      {/* A Doug template's text stays on the server (docs/adr/doug-0063-protected-house-material.md). */}
+      {/* A ContoBot template's text stays on the server (docs/adr/doug-0063-protected-house-material.md). */}
       {agent?.houseInstructions ? <GroupedFooter>{houseLine}</GroupedFooter> : null}
     </SettingsPage>
   );

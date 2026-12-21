@@ -15,11 +15,11 @@ class TalkWidgetProvider : AppWidgetProvider() {
   }
 
   private fun views(context: Context): RemoteViews {
-    val full = views(context, R.layout.doug_talk_widget)
+    val full = views(context, R.layout.conto_talk_widget)
     // Too narrow for the words: the pictures alone (Android 12 picks by size).
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return full
     return RemoteViews(
-      mapOf(SizeF(110f, 40f) to views(context, R.layout.doug_talk_widget_small), SizeF(230f, 40f) to full),
+      mapOf(SizeF(110f, 40f) to views(context, R.layout.conto_talk_widget_small), SizeF(230f, 40f) to full),
     )
   }
 

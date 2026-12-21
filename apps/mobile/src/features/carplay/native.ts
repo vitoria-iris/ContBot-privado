@@ -49,7 +49,7 @@ export interface CarNative {
   onEvent(listener: (e: CarEvent) => void): void;
 }
 
-interface NativeDougCar {
+interface NativeContoCar {
   status(): Promise<CarStatus>;
   showVoice(view: CarVoiceView): Promise<boolean>;
   setState(id: string): void;
@@ -61,7 +61,7 @@ interface NativeDougCar {
 
 export function carNative(): CarNative | null {
   if (Platform.OS !== "ios") return null;
-  const native = NativeModules.DougCar as NativeDougCar | undefined;
+  const native = NativeModules.ContoCar as NativeContoCar | undefined;
   if (!native) return null;
   const events = new NativeEventEmitter(native);
   return {

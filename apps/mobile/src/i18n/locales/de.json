@@ -85,31 +85,31 @@
       "settings": "Einstellungen öffnen"
     },
     "qr": {
-      "title": "Nutzt du DougBot schon am Computer?",
+      "title": "Nutzt du ContoBot schon am Computer?",
       "scan": "QR-Code scannen",
       "where": "Am Computer: dein Foto › {{settings}} › {{pair}}",
       "email": "Mit E-Mail anmelden"
     },
     "where": {
-      "title": "Hallo. Wo ist dein DougBot?",
+      "title": "Hallo. Wo ist dein ContoBot?",
       "lead": "Du kannst das später ändern.",
       "own": "Mein Server",
       "ownText": "Der deiner Firma oder einer, den du installiert hast.",
       "tagline": "Wo Menschen und KI-Agenten zusammenarbeiten.",
       "ownContinue": "Weiter auf {{host}}",
       "ownOther": "Anderer Server",
-      "cloud": "DougBot Cloud",
+      "cloud": "ContoBot Cloud",
       "cloudText": "Nur mit Einladung.",
-      "cloudSignIn": "Bei DougBot Cloud anmelden",
+      "cloudSignIn": "Bei ContoBot Cloud anmelden",
       "neither": "Keins von beiden?",
-      "cloudFor": "Für Eingeladene und Firmen, die das DougBot-Team eingerichtet hat.",
-      "cloudOnly": "Wenn das DougBot-Team deine Firma nicht eingerichtet hat und du nicht eingeladen wurdest, funktioniert deine E-Mail hier nicht.",
+      "cloudFor": "Für Eingeladene und Firmen, die das ContoBot-Team eingerichtet hat.",
+      "cloudOnly": "Wenn das ContoBot-Team deine Firma nicht eingerichtet hat und du nicht eingeladen wurdest, funktioniert deine E-Mail hier nicht.",
       "findQr": "Wo ist der QR-Code?"
     }
   },
   "org": {
     "noneTitle": "Du bist noch in keinem Workspace",
-    "noneSubtitle": "Bitte jemanden aus deinem Team um eine Einladung oder betreibe DougBot auf einem eigenen Server.",
+    "noneSubtitle": "Bitte jemanden aus deinem Team um eine Einladung oder betreibe ContoBot auf einem eigenen Server.",
     "openSite": "Website öffnen",
     "signOut": "Abmelden"
   },
@@ -199,12 +199,12 @@
       "1h": "Nach 1 Stunde"
     },
     "prompt": {
-      "unlock": "DougBot mit {{method}} entsperren",
+      "unlock": "ContoBot mit {{method}} entsperren",
       "enable": "Bestätige {{method}}, um die App-Sperre zu aktivieren",
       "disable": "Bestätige deine Identität, um die App-Sperre zu deaktivieren"
     },
     "lock": {
-      "title": "DougBot ist gesperrt",
+      "title": "ContoBot ist gesperrt",
       "enterPin": "Gib deine 6-stellige PIN ein, um fortzufahren.",
       "useBiometric": "Entsperre mit {{method}}, um fortzufahren.",
       "unlockWith": "Mit {{method}} entsperren",
@@ -231,7 +231,7 @@
       "switchSub": "Lege eine PIN fest, bevor du die Biometrie deaktivierst."
     },
     "settings": {
-      "enable": "DougBot sperren",
+      "enable": "ContoBot sperren",
       "enableHint": "Schützt diese App lokal auf diesem Telefon. Funktioniert für Cloud- und selbst gehostete Server.",
       "methodSection": "Entsperrmethode",
       "setPin": "App-PIN festlegen",
@@ -244,7 +244,7 @@
       "autoLockHint": "Zeit nach dem Verlassen der App, bis sie wieder gesperrt wird.",
       "privacySection": "Datenschutz",
       "privacyScreen": "Inhalte im App-Umschalter verbergen",
-      "privacyScreenHint": "Verwischt oder verbirgt DougBot in den zuletzt genutzten Apps und sperrt Screenshots unter Android.",
+      "privacyScreenHint": "Verwischt oder verbirgt ContoBot in den zuletzt genutzten Apps und sperrt Screenshots unter Android.",
       "lockNow": "App jetzt sperren"
     },
     "toast": {

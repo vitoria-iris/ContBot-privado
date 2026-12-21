@@ -52,7 +52,7 @@ import { usePlanHold } from "../ai/parts";
 import { type AskAnswer, AskButtons, AskCard, AskFoot } from "../chat/asks";
 import { MESSAGE_STICKER } from "../chat/media";
 import { useOpenDm } from "../new/useOpenDm";
-import { DougUnavailable } from "../onboarding/DougUnavailable";
+import { ContoUnavailable } from "../onboarding/ContoUnavailable";
 import { useFailed } from "../routines/hooks";
 import { proposedRoutineWhen } from "../routines/rule";
 import { useColors, useDirectory, useMeId, useWhen } from "../shared/hooks";
@@ -783,7 +783,7 @@ export function TeamTemplatesSheet({
   const personal = isPersonal(org);
   const name = dir.agents.find(isRightHand)?.name ?? RIGHT_HAND_DEFAULT.name;
   const list = useTeamTemplates(orgId, i18n.language, open);
-  // The whole Doug team goes first (a company's): nothing is listed until the server says whether it offers it.
+  // The whole ContoBot team goes first (a company's): nothing is listed until the server says whether it offers it.
   const doug = useDougTemplate(orgId, i18n.language, open && !personal);
   const dougAway = useDougUnavailable(orgId, i18n.language, open && !personal);
   const use = useApplyTeamTemplate(orgId);
@@ -795,7 +795,7 @@ export function TeamTemplatesSheet({
   }, [open, initial]);
   const templates = doug.isLoading ? [] : pickerTeams<TeamTemplate>(doug.data, list.data ?? []);
   const chosen = templates.find((x) => x.id === picked) ?? null;
-  // A workspace with the Doug team already makes no second one, nor a business type of it: said before the tap.
+  // A workspace with the ContoBot team already makes no second one, nor a business type of it: said before the tap.
   const made = !personal && doug.data?.made === true;
   const renamed = chosen && !made ? renamedHandles(chosen.team.agents) : "";
   return (
@@ -869,7 +869,7 @@ export function TeamTemplatesSheet({
         ) : (
           <>
             {dougAway.unavailable ? (
-              <DougUnavailable unavailable={dougAway.unavailable} asking={dougAway.asking} onRetry={dougAway.retry} />
+              <ContoUnavailable unavailable={dougAway.unavailable} asking={dougAway.asking} onRetry={dougAway.retry} />
             ) : null}
             {templates.map((x) => (
               <Pressable

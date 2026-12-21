@@ -18,7 +18,7 @@ const style = { waitSeconds: 8, pace: "natural" as const, messages: 2, quietMinu
 const saved = (over: Partial<WhatsAppAccount> = {}): WhatsAppAccount =>
   ({
     id: "n1",
-    label: "DOUG",
+    label: "ContoBot",
     status: "connected",
     phone: "5511999990001",
     agentId: "ag1",
@@ -49,7 +49,7 @@ describe("what Save sends", () => {
     expect(changed(a, draftOf(a))).toBe(false);
   });
 
-  test("talking with the Doug: sent when changed, never by a server that doesn't offer it", () => {
+  test("talking with the ContoBot: sent when changed, never by a server that doesn't offer it", () => {
     const a = saved({ teamDoug: false });
     expect(patchOf(a, { ...draftOf(a), teamDoug: true })).toEqual({ teamDoug: true });
     expect(changed(a, draftOf(a))).toBe(false);
@@ -129,7 +129,7 @@ describe("words", () => {
       const flat = JSON.stringify(w.settings) + JSON.stringify(w.style);
       expect(flat).not.toContain(";");
       expect(w.settings.heard("oi")).toContain("oi");
-      expect(w.settings.aiContextNote("Doug")).toContain("Doug");
+      expect(w.settings.aiContextNote("ContoBot")).toContain("ContoBot");
     }
     expect(whatsappWords("pt-BR").settings.aiEfforts.high).toBe("Alto");
   });

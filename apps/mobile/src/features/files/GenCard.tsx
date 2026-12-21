@@ -84,7 +84,7 @@ const hidden = { accessibilityElementsHidden: true, importantForAccessibility: "
 /**
  * A generated picture or video in its frame, as the web's `GenCard` (docs/adr/doug-0011-media-generation.md, addendum
  * 2026-12-08): the picture on a dark ground, the model's logo and name, how it was made, the price, and "Usar na
- * Mídia". While it is made, the Doug in pixels with its square filling with lime over "GERANDO SUA IMAGEM…"; when it
+ * Mídia". While it is made, the ContoBot in pixels with its square filling with lime over "GERANDO SUA IMAGEM…"; when it
  * arrives, four dither passes before the photo. Several of one reply are one card, swiped through, with "1 / 4" and
  * dots. All of it is light motion (doug-0147's addendum 2026-12-07): still pictures moved by transforms and opacity on
  * the UI thread, never a frame clock, and nothing moves with Reduce Motion.
@@ -339,7 +339,7 @@ function PressableFill({ onPress, label, children }: { onPress: () => void; labe
 
 type Rect = [number, number, number, number];
 
-/** The wait's still parts, recorded once per size: the halo, the Doug's square dim and lit, its head, its eyes, the words. */
+/** The wait's still parts, recorded once per size: the halo, the ContoBot's square dim and lit, its head, its eyes, the words. */
 function waitRects(width: number, height: number, words: readonly PixelChar[] | null) {
   const halo: Rect[] = [];
   // The halo as one frame of the web's (still here: it doesn't breathe on the phone).

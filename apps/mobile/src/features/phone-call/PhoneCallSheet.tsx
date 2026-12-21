@@ -17,7 +17,7 @@ import { DB_FONTES } from "@/brand/tokens";
 import { readValue, STORED, writeValue } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import { Button, haptics, useTheme, useToast } from "@/ui";
-import { DougLogo } from "@/ui/DougLogo";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { GlassCard } from "@/ui/GlassCard";
 import { glassInk, glassLook } from "@/ui/glass-look";
 import { goBack, router } from "@/ui/navigation";
@@ -29,12 +29,12 @@ import { askAsMessage, type CallForm, callProblemOf, callRequestOf, callRouteMis
 type Mode = CallForm["mode"];
 
 /**
- * Asking Doug for a phone call (the owner's addition to the redesign; docs/adr/doug-0035-phone-calls.md): "Me ligue"
+ * Asking ContoBot for a phone call (the owner's addition to the redesign; docs/adr/doug-0035-phone-calls.md): "Me ligue"
  * (the person's own number, asked once and kept on their account) or "Ligar para alguém" (a number, a name, what it
- * is for). The server says first whether the Doug here can call (`GET …/phone-calls/ready`): only owners and
+ * is for). The server says first whether the ContoBot here can call (`GET …/phone-calls/ready`): only owners and
  * administrators ask, and with no line an owner gets the one-tap setup, everyone else a lay line. The request is the
  * server's (`POST …/phone-calls`, through `@contobot/client`); its card shows in the conversation it names. A server
- * with no call route at all gets the same request as a message to Doug, who places the call with his own
+ * with no call route at all gets the same request as a message to ContoBot, who places the call with his own
  * `phone_call` tool after the person's approval.
  */
 export function PhoneCallSheet() {
@@ -88,7 +88,7 @@ export function PhoneCallSheet() {
     : (ready.data?.state ?? null);
   const canSetUp = legacy ? Boolean(line.data?.editable) : Boolean(ready.data?.canSetUp);
 
-  /** The older server's way: the same request to Doug, in the conversation it was asked from when that is his. */
+  /** The older server's way: the same request to ContoBot, in the conversation it was asked from when that is his. */
   const askDoug = async (req: PhoneCallRequest) => {
     const body = askAsMessage(req, null, i18n.language?.startsWith("pt") ? "pt" : "en");
     const here = params.channelId && params.agentId && doug && params.agentId === doug.id ? params.channelId : null;
@@ -136,7 +136,7 @@ export function PhoneCallSheet() {
         contentContainerStyle={[styles.sheet, { paddingBottom: Math.max(safe.bottom, 16) + 16 }]}
       >
         <View style={styles.head}>
-          <DougLogo size={40} />
+          <ContoLogo size={40} />
           <View style={styles.headWords}>
             <RNText style={[styles.title, { color: ink.ink }]}>{t("mobile.vidro.phone.title")}</RNText>
             <RNText style={[styles.lead, { color: ink.ink3 }]}>{t("mobile.vidro.phone.lead")}</RNText>
@@ -195,7 +195,7 @@ export function PhoneCallSheet() {
             {mode === "someone" && ready.data?.myNumber && ready.data.myNumberVerified && ready.data.useMyNumber ? (
               <RNText style={[styles.hint, { color: ink.ink3 }]}>
                 {number.replace(/[^\d+]/g, "").startsWith("+55")
-                  ? t("mobile.vidro.phone.callerIdBrazil", { line: ready.data.fromNumber || "Doug" })
+                  ? t("mobile.vidro.phone.callerIdBrazil", { line: ready.data.fromNumber || "ContoBot" })
                   : t("mobile.vidro.phone.callerIdMine", { number: ready.data.myNumber })}
               </RNText>
             ) : null}

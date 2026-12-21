@@ -1,9 +1,9 @@
 import { ApiError, type PhoneCall, type PhoneCallRequest } from "@contobot/client";
 
 /**
- * The pure side of asking Doug for a phone call (docs/adr/doug-0035-phone-calls.md; the routes are the web's,
+ * The pure side of asking ContoBot for a phone call (docs/adr/doug-0035-phone-calls.md; the routes are the web's,
  * `POST …/phone-calls`, `GET …/phone-calls/ready`, `/account/phone`, called through `@contobot/client`'s shared hooks):
- * the form's request, the number rule, the server's refusals in lay words and the words Doug gets from a server
+ * the form's request, the number rule, the server's refusals in lay words and the words ContoBot gets from a server
  * that has no call route yet.
  */
 
@@ -82,12 +82,12 @@ export function callProblemOf(error: unknown): string {
 
 /**
  * A server with no call route (an older one, or one with no phone feature): 404 or 405 on the call's own routes. Then
- * the same request goes to Doug as a message, and he places the call with his own `phone_call` tool after the
+ * the same request goes to ContoBot as a message, and he places the call with his own `phone_call` tool after the
  * person's approval.
  */
 export const callRouteMissing = (e: unknown) => e instanceof ApiError && (e.status === 404 || e.status === 405);
 
-/** The words Doug gets when the route isn't there: the same request, as a person would write it. */
+/** The words ContoBot gets when the route isn't there: the same request, as a person would write it. */
 export function askAsMessage(request: PhoneCallRequest, myNumber: string | null, lang: "pt" | "en"): string {
   const number = request.to ?? myNumber ?? "";
   const named = request.name ? `${request.name} (${number})` : number;

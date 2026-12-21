@@ -15,7 +15,7 @@ struct CallStateInput: Record {
 }
 
 /// "Falar com o agente" (docs/adr/doug-0126-talk-from-the-button.md): hands the app's JavaScript the press an App
-/// Intent left (targets/live-activity/DougTalkIntents.swift, which names the same keys), tells the intents and the
+/// Intent left (targets/live-activity/ContoTalkIntents.swift, which names the same keys), tells the intents and the
 /// widgets which agents there are, and shows a voice call as a Live Activity.
 public class TalkEntryModule: Module {
   private var observers: [NSObjectProtocol] = []
@@ -62,7 +62,7 @@ public class TalkEntryModule: Module {
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
       #endif
       // The app's own target holds the shortcuts; a pod can't import it.
-      if let bridge = NSClassFromString("DougTalkBridge") as? NSObject.Type {
+      if let bridge = NSClassFromString("ContoTalkBridge") as? NSObject.Type {
         let refresh = NSSelectorFromString("refresh")
         if bridge.responds(to: refresh) { bridge.perform(refresh) }
       }

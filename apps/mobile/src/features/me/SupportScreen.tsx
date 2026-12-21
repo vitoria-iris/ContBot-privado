@@ -20,7 +20,7 @@ import { Page } from "./parts";
 
 /**
  * Suporte, pushed from Você: how to reach whoever runs this installation (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`) and its
- * own code (`DOUG_CLIENT_CODE`), then "Peça ajuda ao Doug": a DM with the workspace's right hand, opened with the
+ * own code (`DOUG_CLIENT_CODE`), then "Peça ajuda ao ContoBot": a DM with the workspace's right hand, opened with the
  * context already in the box. Only where the operator set an address (`supportContactOf`); the row never shows
  * otherwise.
  */

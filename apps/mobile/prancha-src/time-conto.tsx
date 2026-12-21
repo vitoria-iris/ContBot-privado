@@ -4,14 +4,14 @@ import type { CompanyAnswers } from "@contobot/client/lib/onboarding";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { MembersStep } from "@/features/onboarding/doug";
+import { MembersStep } from "@/features/onboarding/conto";
 import { CompanyFields, type PickedFile } from "@/features/onboarding/steps";
 import { ToastHost } from "@/ui";
 import { AuthScaffold } from "@/ui/auth/AuthScaffold";
 
 /*
- * The onboarding's company and Doug team screens on the board (docs/adr/doug-0042-onboarding-curto.md): the app's own
- * components over sample data, one address each (`/onboarding-empresa`, `/time-doug-quem`), to be looked at in a
+ * The onboarding's company and ContoBot team screens on the board (docs/adr/doug-0042-onboarding-curto.md): the app's own
+ * components over sample data, one address each (`/onboarding-empresa`, `/time-conto-quem`), to be looked at in a
  * browser.
  */
 
@@ -36,7 +36,7 @@ const member = (
 });
 
 const MEMBERS: DougTemplateMember[] = [
-  member("doug", "DOUG", "Braço direito · gerente da operação", { rightHand: true }),
+  member("doug", "ContoBot", "Braço direito · gerente da operação", { rightHand: true }),
   member("rosa", "ROSA", "Diretora de arte"),
   member("sony", "SONY", "Vídeo e motion", { needsComputer: true }),
   member("mark", "MARK", "Líder do QG de Tráfego", { qg: "trafego" }),
@@ -56,9 +56,9 @@ const MEMBERS: DougTemplateMember[] = [
   member("junin", "JUNIN", "Código e automações", { needsComputer: true }),
 ];
 
-const DOUG = {
+const CONTO = {
   id: "doug",
-  name: "Time Doug",
+  name: "Time ContoBot",
   sub: "",
   description:
     "Design, vídeo, tráfego, estratégia, social media, código e financeiro. Sem memória: aprendem a sua empresa.",
@@ -95,7 +95,7 @@ function Phone({
               title={title}
               subtitle={subtitle}
               progress={progress}
-              agent={{ color: "sky", eyes: "round", id: "doug", name: "Doug" }}
+              agent={{ color: "sky", eyes: "round", id: "doug", name: "ContoBot" }}
               onBack={() => {}}
               scrollToFocus
               toolbar
@@ -109,7 +109,7 @@ function Phone({
   );
 }
 
-export function TimeDougEmpresa() {
+export function TimeContoEmpresa() {
   const [value, setValue] = useState<CompanyAnswers>({
     business: "store",
     line: "",
@@ -120,13 +120,17 @@ export function TimeDougEmpresa() {
     { uri: "file:///cardapio.pdf", name: "cardapio-2026.pdf", type: "application/pdf" },
   ]);
   return (
-    <Phone title="Conte sobre a sua empresa" subtitle="Oi, Ana. Eu sou o Doug." progress="Passo 1 de 2 · Sua empresa">
+    <Phone
+      title="Conte sobre a sua empresa"
+      subtitle="Oi, Ana. Eu sou o ContoBot."
+      progress="Passo 1 de 2 · Sua empresa"
+    >
       <CompanyFields value={value} onChange={setValue} files={files} onFiles={setFiles} />
     </Phone>
   );
 }
 
-export function TimeDougQuem() {
+export function TimeContoQuem() {
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   return (
     <Phone
@@ -135,7 +139,7 @@ export function TimeDougQuem() {
       progress="Passo 2 de 2 · Seu time"
     >
       <MembersStep
-        doug={DOUG}
+        doug={CONTO}
         unchecked={unchecked}
         onToggle={(h) =>
           setUnchecked((s) => {

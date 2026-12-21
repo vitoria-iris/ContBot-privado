@@ -22,13 +22,13 @@ import { pickOne } from "../shared/PickerSheet";
 import { creditsHref, packOptions } from "./logic";
 
 /*
- * Doug Wallet's ways in on the phone (docs/adr/doug-0135-doug-wallet.md §9): whether the server has one, where every
+ * ContoBot Wallet's ways in on the phone (docs/adr/doug-0135-doug-wallet.md §9): whether the server has one, where every
  * "buy credits" leads, one service as the view says it, and the one way to add credits. The iPhone app adds none
  * (`addsCredits` in `lib/store-rules.ts`): it shows the balance alone, so there every "buy credits" is absent and the
  * checkout never opens.
  */
 
-/** This server has Doug Wallet (`AuthConfig.wallet`): its screen exists and the credits' buttons lead there. */
+/** This server has ContoBot Wallet (`AuthConfig.wallet`): its screen exists and the credits' buttons lead there. */
 export const useWalletOn = () => hasWallet(useAuthConfig().data);
 
 /**
@@ -41,7 +41,7 @@ export function useOpenCredits(): (() => void) | null {
 }
 
 /**
- * One service as Doug Wallet's view says it here, for a screen with a key of one's own (the voice): null where the
+ * One service as ContoBot Wallet's view says it here, for a screen with a key of one's own (the voice): null where the
  * server has no wallet, the view didn't come, or the wallet doesn't offer it. Then the screen stays as it was.
  */
 export function useWalletService(id: WalletServiceId) {
@@ -54,7 +54,7 @@ export function useWalletService(id: WalletServiceId) {
 type Pack = WalletView["packs"][number];
 
 /**
- * "Adicionar créditos", the same on Doug Wallet's screen and on Mídia: a pack (its bonus and "Mais escolhido" in sight)
+ * "Adicionar créditos", the same on ContoBot Wallet's screen and on Mídia: a pack (its bonus and "Mais escolhido" in sight)
  * from the app's own sheet, or the one tapped, then Mercado Pago's checkout in the in-app browser (the web opens it in a
  * tab; no native purchase, ADR 0079 §6 covers plans only). Back from it, the top-up is checked until Mercado Pago says
  * yes or no, and a toast says so. `returnTo` is the web page the checkout comes back to in the browser.

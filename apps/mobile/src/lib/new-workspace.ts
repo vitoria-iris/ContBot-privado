@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { serverOf } from "./server-choice";
 
 /**
- * A new workspace asked for from Adicionar workspace (ADR 0154), on DougBot or on the server the app is on: the
+ * A new workspace asked for from Adicionar workspace (ADR 0154), on ContoBot or on the server the app is on: the
  * first run opens on that server once someone is signed in there (straight away, or after its sign-in), until a new
  * workspace is chosen or they go back. `from` is the workspace open when the first run showed (undefined until then):
  * another one chosen means it was made.
@@ -26,17 +26,17 @@ export const askNewWorkspace = (server: string) => set({ server });
 
 /**
  * Whether Adicionar workspace offers Novo workspace on `server`, the one the app is on (pure): any server but
- * DougBot, whose own row makes one there, once `me` says the person may make one.
+ * ContoBot, whose own row makes one there, once `me` says the person may make one.
  */
 export const offersNewWorkspaceHere = (server: string, me: Me | null | undefined) =>
   server !== CLOUD_SERVER && !!me && me.user.canCreateWorkspace !== false;
 
 /**
- * Whether Adicionar workspace offers a new workspace on DougBot's own server (pure): only to who is signed in there
+ * Whether Adicionar workspace offers a new workspace on ContoBot's own server (pure): only to who is signed in there
  * on this phone (`places`, the signed-in ones). To anyone else it would be an invitation to make an account there,
  * which the app doesn't offer (docs/adr/doug-0060-animations.md, addendum 2026-12-05).
  */
-export const offersDougWorkspace = (places: readonly string[]) =>
+export const offersContoWorkspace = (places: readonly string[]) =>
   places.some((place) => serverOf(place) === CLOUD_SERVER);
 
 /** The first run showed over `from`. */

@@ -86,7 +86,7 @@ const ROUTINES = (
 }));
 
 /**
- * Agenda (the mockups' "Agenda de hoje": two things today, Aurora at 10:00 with "Doug faz a ata"). Times follow the
+ * Agenda (the mockups' "Agenda de hoje": two things today, Aurora at 10:00 with "ContoBot faz a ata"). Times follow the
  * clock the shot runs at: Aurora at 10:00 before ten, else at the next half hour, so it is always today's next one;
  * the second two hours after it, before midnight. Tomorrow a planning, a routine's run the day after, a task due in 3.
  */
@@ -124,7 +124,7 @@ function agendaRange() {
   const ymd = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`;
   return {
     events: [
-      event("e-aurora", "Aurora", "Doug faz a ata", first, 30, "a-doug"),
+      event("e-aurora", "Aurora", "ContoBot faz a ata", first, 30, "a-doug"),
       event("e-vento", "Vento Sul · corte novo", "Sony mostra a versão 3", second, 30, "a-sony"),
       event("e-dezembro", "Planejamento de dezembro", "", day(1, 9, 30), 60, "a-doug"),
     ],

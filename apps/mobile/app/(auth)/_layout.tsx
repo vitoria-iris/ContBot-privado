@@ -5,8 +5,8 @@ import { useTheme } from "@/ui/theme";
 const STAGE_FADE_MS = 220;
 
 /**
- * Sign in and sign up (forgot password in place), your server and the QR scanner. They share the Doug's stage
- * (`AuthScaffold`): a short fade between them, so the Doug's logo stays put and only moves to its new place, never
+ * Sign in and sign up (forgot password in place), your server and the QR scanner. They share the ContoBot's stage
+ * (`AuthScaffold`): a short fade between them, so the ContoBot's logo stays put and only moves to its new place, never
  * slides sideways with the screen (docs/adr/doug-0060-animations.md, addendum 2026-11-28).
  */
 export default function AuthLayout() {

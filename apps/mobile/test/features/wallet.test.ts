@@ -69,7 +69,7 @@ beforeAll(async () => {
   en = await translator("en");
 });
 
-describe("Doug Wallet's screen on the phone: its states", () => {
+describe("ContoBot Wallet's screen on the phone: its states", () => {
   test("loading, the view failed, the wallet didn't answer, no credits yet, credits", () => {
     expect(walletState(undefined, true)).toBe("loading");
     expect(walletState(undefined, false)).toBe("failed");
@@ -322,7 +322,7 @@ describe("the history", () => {
   });
 });
 
-describe("Doug Wallet's way in", () => {
+describe("ContoBot Wallet's way in", () => {
   test("Uso's card: the balance and the month's credits, or that the wallet didn't answer", () => {
     expect(entryWords(pt, view(), "pt-BR")).toEqual({ value: "24.380 créditos", sub: "Este mês 3.485" });
     expect(entryWords(pt, view({ available: false, balance: null }), "pt-BR")).toEqual({

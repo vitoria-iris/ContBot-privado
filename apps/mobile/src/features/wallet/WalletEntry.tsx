@@ -8,7 +8,7 @@ import { useTopUp, useWalletOn } from "./hooks";
 import { entryTopUp, entryWords, WALLET_HREF } from "./logic";
 
 /**
- * Uso, on top: Doug Wallet's balance and the month's credits, opening its screen (docs/adr/doug-0135-doug-wallet.md
+ * Uso, on top: ContoBot Wallet's balance and the month's credits, opening its screen (docs/adr/doug-0135-doug-wallet.md
  * §9). Every member sees it; nothing on a server with no wallet. Running low or out (addendum 2026-12-06) it says so,
  * with a "Recarregar" row under it for who may add credits on a phone that adds them (never the iPhone app).
  */

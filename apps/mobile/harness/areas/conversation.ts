@@ -1,11 +1,11 @@
 /**
- * The screen harness's fixtures for a conversation's sessions (Nova sessão, Sessões anteriores) and for asking Doug
+ * The screen harness's fixtures for a conversation's sessions (Nova sessão, Sessões anteriores) and for asking ContoBot
  * for a phone call (harness/README.md), answered as the server's routes do (docs/adr/doug-0056-conversation-sessions.md,
  * `apps/server/src/routes/app/sessions-calls.ts`). The sessions keep their state while the server runs, so the
  * pencil empties the conversation and an earlier session can be reopened; a restart of the server starts over.
  */
 
-import { DM_DOUG, MESSAGES, RUNS } from "../fixtures";
+import { DM_CONTO, MESSAGES, RUNS } from "../fixtures";
 import { ago, at, type Fixture, fixed, get, ID, ME_ID } from "../kit";
 
 interface Session {
@@ -31,9 +31,9 @@ interface Session {
 
 const ANA = { id: ME_ID, name: "Ana Ribeiro" };
 
-/** Doug's DM: today's session (the mockups' conversation), yesterday's and the first, each with its summary. */
+/** ContoBot's DM: today's session (the mockups' conversation), yesterday's and the first, each with its summary. */
 const start = (): Record<string, Session[]> => ({
-  [DM_DOUG]: [
+  [DM_CONTO]: [
     {
       id: "s-today",
       startedAt: at(8, 0),
@@ -153,7 +153,7 @@ function reopen(channelId: string, id: string | null): Session | undefined {
 
 const idOf = (raw: string | undefined) => (raw === "first" ? null : (raw ?? null));
 
-/** The call Doug places for "Me ligue": ringing at first, then (read again) ended with what was said. */
+/** The call ContoBot places for "Me ligue": ringing at first, then (read again) ended with what was said. */
 const CALL = {
   id: "00000000-0000-4000-8000-000000000701",
   to: "+5511999990101",
@@ -195,7 +195,7 @@ export const CONVERSATION_FIXTURES: Fixture[] = [
       messages: (MESSAGES[m[1] ?? ""] ?? []).filter((x) => x.createdAt >= s.startedAt && x.createdAt < until),
     };
   }),
-  // Whether Doug can call: yes, with the owner's line, and Ana's number already kept.
+  // Whether ContoBot can call: yes, with the owner's line, and Ana's number already kept.
   get("/phone-calls/ready", { state: "ready", canSetUp: true, myNumber: CALL.to }),
   {
     method: "POST",
@@ -212,7 +212,7 @@ export const CONVERSATION_FIXTURES: Fixture[] = [
           createdAt: now(),
           endedAt: null,
         },
-        channelId: ask.channelId ?? DM_DOUG,
+        channelId: ask.channelId ?? DM_CONTO,
         messageId: "m-call-1",
       };
     },

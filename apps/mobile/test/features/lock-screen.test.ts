@@ -83,8 +83,8 @@ describe("the Live Activity", () => {
   });
 
   test("the widget's attributes are the module's, and its state is the server's, field for field", () => {
-    const widget = read("targets/live-activity/DougActivityAttributes.swift");
-    expect(read("modules/live-activity/ios/DougActivityAttributes.swift")).toBe(widget);
+    const widget = read("targets/live-activity/ContoActivityAttributes.swift");
+    expect(read("modules/live-activity/ios/ContoActivityAttributes.swift")).toBe(widget);
     const state = widget.slice(widget.indexOf("struct ContentState"), widget.indexOf("public init("));
     const fields = [...state.matchAll(/public var (\w+):/g)].map((m) => m[1]);
     const server = read("../../packages/engine/src/live-activities.ts");
@@ -127,7 +127,7 @@ describe("the Live Activity", () => {
     expect(faceFile(id, "pedindo", true)).toBe(`${id}-pedindo-dark.png`);
     expect(faceFile(id.toUpperCase(), "ok", false)).toBe(`${id}-ok-light.png`);
     expect(faceFile("../x", "ok", true)).toBeNull();
-    const look = read("targets/live-activity/DougLook.swift");
+    const look = read("targets/live-activity/ContoLook.swift");
     expect(look).toContain('"\\(agentId.lowercased())-\\(look)-\\(dark ? "dark" : "light").png"');
     for (const kind of FACE_LOOKS) expect(look).toContain(`"${kind}"`);
   });
@@ -143,7 +143,7 @@ describe("the Live Activity", () => {
     expect(readPresses(JSON.stringify([press]))).toEqual([press]);
     expect(readPresses([press, { ...press, questionId: "x/y" }, { ...press, answer: " " }, null])).toEqual([press]);
     expect(readPresses("not json")).toEqual([]);
-    const intents = read("targets/live-activity/DougLiveIntents.swift");
+    const intents = read("targets/live-activity/ContoLiveIntents.swift");
     const module = read("modules/live-activity/ios/LiveActivityModule.swift");
     for (const key of ["doug.live.presses", "doug.live.pressed", "doug.live.press"]) {
       expect(intents).toContain(`"${key}"`);
@@ -157,10 +157,10 @@ describe("the Live Activity", () => {
     const live = require(join(APP, "targets/live-activity/expo-target.config.js"))({
       ios: { bundleIdentifier: "app.dougbot" },
     });
-    expect(live).toMatchObject({ type: "widget", name: "DougLive", bundleIdentifier: ".live" });
+    expect(live).toMatchObject({ type: "widget", name: "ContoLive", bundleIdentifier: ".live" });
     expect(live.entitlements["com.apple.security.application-groups"]).toEqual(["group.app.dougbot"]);
     const notice = require(join(APP, "targets/notification-service/expo-target.config.js"))();
-    expect(notice).toMatchObject({ type: "notification-service", name: "DougNotice" });
+    expect(notice).toMatchObject({ type: "notification-service", name: "ContoNotice" });
     // The extension registers only block categories, with the prefix the server names them by.
     expect(read("targets/notification-service/NotificationService.swift")).toContain('"doug.block."');
     expect(read("../../packages/engine/src/push-actions.ts")).toContain('"doug.block."');

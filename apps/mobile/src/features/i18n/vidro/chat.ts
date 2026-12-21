@@ -4,7 +4,7 @@ export const chatEn = {
     /** The header's line while an agent works and its words don't fit. */
     working: "working…",
     you: "You",
-    /** The last name in a group's header line ("Rosa, Sony, Doug and you"). */
+    /** The last name in a group's header line ("Rosa, Sony, ContoBot and you"). */
     youLower: "you",
     /** An approval card's second button: opens what it will do, where Refuse is. */
     seeFirst: "See first",
@@ -22,7 +22,7 @@ export const chatEn = {
     planStep: "{{done}} of {{total}}",
     /** The composer's empty field in a conversation: who it goes to. */
     talkTo: "Talk to {{name}}",
-    /** An agent's conversation: with its article in the languages that have one ("Fale com o Doug"). */
+    /** An agent's conversation: with its article in the languages that have one ("Fale com o ContoBot"). */
     talkToAgent: "Talk to {{name}}",
     talkToAgent_female: "Talk to {{name}}",
     newSession: "New session",
@@ -70,7 +70,7 @@ export const chatEn = {
     minimize: "Minimize",
     voiceOffTitle: "Live voice isn't on yet",
     voiceOffOwner:
-      "Turn it on in Settings › AI and plan › Voice (or Settings › General › Voice), on DougBot on your computer. Then talk to your agents out loud here.",
+      "Turn it on in Settings › AI and plan › Voice (or Settings › General › Voice), on ContoBot on your computer. Then talk to your agents out loud here.",
     voiceOffAsk: "Ask whoever runs this workspace to turn live voice on.",
     callMe: "Call me",
     callSomeone: "Call someone",
@@ -84,7 +84,7 @@ export const chatPtBR = {
     /** The header's line while an agent works and its words don't fit. */
     working: "trabalhando…",
     you: "Você",
-    /** O último nome na linha do topo de um grupo ("Rosa, Sony, Doug e você"). */
+    /** O último nome na linha do topo de um grupo ("Rosa, Sony, ContoBot e você"). */
     youLower: "você",
     /** O segundo botão de um pedido de aprovação: abre o que ele vai fazer, onde fica Recusar. */
     seeFirst: "Ver antes",
@@ -102,7 +102,7 @@ export const chatPtBR = {
     planStep: "{{done}} de {{total}}",
     /** O campo vazio do composer numa conversa: para quem vai. */
     talkTo: "Fale com {{name}}",
-    /** A conversa com um agente: com o artigo ("Fale com o Doug", "Fale com a Rosa"). */
+    /** A conversa com um agente: com o artigo ("Fale com o ContoBot", "Fale com a Rosa"). */
     talkToAgent: "Fale com o\u00a0{{name}}",
     talkToAgent_female: "Fale com a\u00a0{{name}}",
     newSession: "Nova sessão",
@@ -147,7 +147,7 @@ export const chatPtBR = {
     minimize: "Minimizar",
     voiceOffTitle: "A voz ao vivo ainda não está ligada",
     voiceOffOwner:
-      "Ligue em Configurações › IA e plano › Voz (ou Configurações › Geral › Voz), no DougBot do computador. Depois é só falar com seus agentes aqui.",
+      "Ligue em Configurações › IA e plano › Voz (ou Configurações › Geral › Voz), no ContoBot do computador. Depois é só falar com seus agentes aqui.",
     voiceOffAsk: "Peça para quem cuida deste workspace ligar a voz ao vivo.",
     callMe: "Me ligue",
     callSomeone: "Ligar para alguém",

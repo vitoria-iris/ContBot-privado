@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { CONTBOT_MARK } from "@/brand/doug-icons.js";
 
-export const DOUG_LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+export const CONTO_LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
 
 /**
  * An SVG's ids made its own (`fp` → `fp-r3`, and every `url(#…)`/`href="#…"` with them): a page that draws the logo
@@ -26,9 +26,9 @@ export function scopeSvgIds(xml: string, scope: string): string {
 }
 
 /** The logo at `size`, its corner as the app icon's (24% of the side). */
-export const DougLogo = memo(function DougLogo({ size }: { size: number }) {
+export const ContoLogo = memo(function ContoLogo({ size }: { size: number }) {
   const scope = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const xml = useMemo(() => scopeSvgIds(DOUG_LOGO_XML, scope), [scope]);
+  const xml = useMemo(() => scopeSvgIds(CONTO_LOGO_XML, scope), [scope]);
   return (
     <View
       style={[styles.box, { width: size, height: size, borderRadius: 0 }]}

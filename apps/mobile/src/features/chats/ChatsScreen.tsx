@@ -86,8 +86,8 @@ import {
   withoutQuietGeneral,
   withRightHand,
 } from "./logic";
-import { PinnedDougCard } from "./PinnedDougCard";
-import { shouldShowPinnedDoug } from "./pinned-doug";
+import { PinnedContoCard } from "./PinnedContoCard";
+import { shouldShowPinnedConto } from "./pinned-conto";
 import { usePins } from "./pins";
 import {
   labParts,
@@ -113,7 +113,7 @@ import { type FolderBranch, groupSections, workspaceTree } from "./workspace-tre
 export const openKindList = (kind: ListKind | `category-${string}`) => router.push(`/conversations/${kind}`);
 
 /**
- * Início, the home (docs/adr/doug-0014-latest-first.md): no large title and no greeting, the bar holds DougBot's
+ * Início, the home (docs/adr/doug-0014-latest-first.md): no large title and no greeting, the bar holds ContoBot's
  * signature alone. First the tools (WhatsApp, Mídia, Buscar, Tarefas, and "Mais" with "Novo agente" and the rest),
  * small cards of what the team asks about all day, the agents waiting on your reply, then Agentes, Canais and Pessoas,
  * each collapsible (remembered), five rows and "Ver todos". Agents and people go by their latest message alone, the
@@ -156,7 +156,7 @@ function Home() {
   const focused = useIsFocused();
   // What the person chose to open when the app starts goes over Conversas, once (ADR 0108).
   useOpenStart(focused);
-  // The bar holds DougBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
+  // The bar holds ContoBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
   const header = useTabHeader();
   const places = useTabPlaces();
   // Procurar in place: the roster and the messages that match, as the words come; a chip keeps one kind.
@@ -206,7 +206,7 @@ function Home() {
   // The right hand (ADR 0137) is one of Agentes' rows, by its latest message as every agent; before its first
   // conversation it waits at the list's end, to start one. Outside its audience, none.
   const rightHand = rightHandOf(dir.agents);
-  // Doug is pinned above the tools (docs/adr/doug-0016-doug-pinned.md): its row leaves Agentes while it is there.
+  // ContoBot is pinned above the tools (docs/adr/doug-0016-doug-pinned.md): its row leaves Agentes while it is there.
   const pinnedId = rightHand && canTalk(rightHand) ? rightHand.id : undefined;
   const allRows = withRightHand(list.rows, rightHand && canTalk(rightHand) ? rightHand : undefined);
   const rows = withoutPinnedAgent(allRows, pinnedId);
@@ -216,7 +216,7 @@ function Home() {
   );
   const pins = usePins();
   // The lab's shape (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26), the web's rule: one list as a chat
-  // app's, the Doug first, the pins, then everything by its last message, no sections; the person's categories are
+  // app's, the ContoBot first, the pins, then everything by its last message, no sections; the person's categories are
   // chips over the list (the owner, 29 November 2026).
   // Modo Dev and a personal workspace keep the sections below.
   const lab = labShape(org);
@@ -246,14 +246,14 @@ function Home() {
   const openFolder = labTab && !unreadOnly ? (labMenus.folders.find((f) => f.id === labTab) ?? null) : null;
   const chosenTab = unreadOnly ? UNREAD_TAB : openSector ? sectorTab(openSector.id) : (openFolder?.id ?? ALL_TAB);
   const unreadCount = allRows.filter((r) => r.unread > 0).length;
-  const showPinnedDoug = shouldShowPinnedDoug({
+  const showPinnedConto = shouldShowPinnedConto({
     hasPinnedRow: Boolean(pinnedRow),
     pinnedUnread: pinnedRow?.unread ?? 0,
     lab,
     unreadOnly,
     hasOpenFolder: Boolean(openFolder || openSector),
   });
-  // A sector's chip: its agents alone, newest first, its pinned on top, never the Doug (the web's).
+  // A sector's chip: its agents alone, newest first, its pinned on top, never the ContoBot (the web's).
   const everyLab = !lab
     ? null
     : openSector
@@ -278,7 +278,7 @@ function Home() {
           openFolder?.id ?? null,
           pins.pinOrder,
         );
-  const baseLab = everyLab && showPinnedDoug ? withoutPinnedLab(everyLab, pinnedId) : everyLab;
+  const baseLab = everyLab && showPinnedConto ? withoutPinnedLab(everyLab, pinnedId) : everyLab;
   const onTodas = !unreadOnly && !openFolder && !openSector;
   const layout = useWorkspaceFolders(orgId).data;
   const tree =
@@ -312,7 +312,7 @@ function Home() {
       people: [],
     },
   );
-  // The redesign's order (rule 3's roster): Fixado (Doug), Clientes (channels and their categories), then Time.
+  // The redesign's order (rule 3's roster): Fixado (ContoBot), Clientes (channels and their categories), then Time.
   const sections = groupSections(teamLast(laid), collapsed);
   // A section's title: a fixed one by its key (a personal workspace's channels are its group conversations), a
   // category by its name.
@@ -394,7 +394,7 @@ function Home() {
       rowOf(r.row, true, pinned && !(r.row.kind === "dm" && r.row.with.id === pinnedId), after || i > 0),
     );
   const unreadWords = unreadSectionWords(i18n.language);
-  // Todas in the team's sectors, under the Doug and the pinned rows, each a part that closes, then "Outras
+  // Todas in the team's sectors, under the ContoBot and the pinned rows, each a part that closes, then "Outras
   // conversas" (the web's). Here the unread conversations stay in their own part instead of a group on top: each
   // conversation in one place, a closed part saying on its head how many messages wait in it and who of it works.
   const parts = labList && onTodas && !tree ? labParts(labList.rest, sectors) : null;
@@ -493,7 +493,7 @@ function Home() {
       />
     </View>
   ) : undefined;
-  const labNothing = !showPinnedDoug && (labList ? labList.pinned.length === 0 && labList.rest.length === 0 : false);
+  const labNothing = !showPinnedConto && (labList ? labList.pinned.length === 0 && labList.rest.length === 0 : false);
   // A closed folder or Grupos says how much is unread in it.
   const unreadIn = (rows: readonly ConversationRow[]) => {
     const unread = rows.reduce((n, r) => n + r.unread, 0);
@@ -627,7 +627,7 @@ function Home() {
       {...header}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={PULL_TINT} />}
       pullMark={<PullOrbit refreshing={pull.refreshing} />}
-      hidePullDoug={showHero}
+      hidePullConto={showHero}
       find={{
         query,
         onQuery: setQuery,
@@ -685,9 +685,9 @@ function Home() {
                   <HomeWidgets />
                 </SectionErrorBoundary>
               )}
-              {/* Fixado: Doug pinned #1 at the top in a compact green Liquid Glass card (never duplicated below). */}
-              {showPinnedDoug && pinnedRow ? (
-                <PinnedDougCard
+              {/* Fixado: ContoBot pinned #1 at the top in a compact green Liquid Glass card (never duplicated below). */}
+              {showPinnedConto && pinnedRow ? (
+                <PinnedContoCard
                   row={pinnedRow}
                   agent={agentStates.get(pinnedRow.key)}
                   onStart={startDm}

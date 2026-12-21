@@ -80,7 +80,7 @@ const client = (slug: string, name: string, counts: Record<string, number>, next
   next,
 });
 
-/** The team's idea of the mockups' Decisões: Doug made the Friday report by hand three times. */
+/** The team's idea of the mockups' Decisões: ContoBot made the Friday report by hand three times. */
 const IDEA = {
   id: "p-friday",
   agentId: "a-doug",

@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.summary        = 'The app icon a person picks on their phone.'
   s.description    = s.summary
   s.license        = 'AGPL-3.0-only'
-  s.author         = 'DougBot'
+  s.author         = 'ContoBot'
   s.homepage       = 'https://dougbot.app'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'

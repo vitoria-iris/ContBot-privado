@@ -3,7 +3,7 @@ import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 import { LOGO } from "../../features/launch/logic";
 
 /**
- * The Doug's stage (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo (the lime glass tile, the Doug
+ * The ContoBot's stage (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo (the lime glass tile, the ContoBot
  * peeking from its corner) is the one thing the screens before the app share. A screen never draws its own top: it asks
  * the stage for a shape (the logo in the middle of the screen, a header room it sits in, or out of the camera's way),
  * a face and maybe a caption, and the logo moves from wherever it was to there on one curve. Pure pieces here, no React

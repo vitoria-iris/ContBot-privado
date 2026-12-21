@@ -130,7 +130,7 @@ function AppStack() {
   const settingsSheet = useFormSheetOptions([0.76, 1]);
   // The usage ring's glance (the owner's pass of 4 December 2026): half the screen, all of it pulled up.
   const usageSheet = useFormSheetOptions([0.6, 1]);
-  // Asking Doug for a phone call (the owner's addition to the redesign): its fields, the keyboard over them.
+  // Asking ContoBot for a phone call (the owner's addition to the redesign): its fields, the keyboard over them.
   const phoneCallSheet = useFormSheetOptions([0.8, 1]);
   const wikiSheet = useFormSheetOptions([0.55, 1]);
   // "New" over the tabs as the system's new message: two thirds at rest, the whole screen once the keyboard is up.
@@ -314,7 +314,7 @@ function AppStack() {
       <Stack.Screen name="settings-sheet" options={settingsSheet} />
       <Stack.Screen name="usage-sheet" options={usageSheet} />
       <Stack.Screen name="phone-call" options={phoneCallSheet} />
-      {/* Another workspace (ADR 0154): on a server of one's own a new one there first, then DougBot or the team's
+      {/* Another workspace (ADR 0154): on a server of one's own a new one there first, then ContoBot or the team's
           own server; a short sheet fitted to its rows. */}
       <Stack.Screen name="me/add-workspace" options={pushSheet} />
       {/* On the sign-in's ruler: its own sky and back circle, no bar. */}

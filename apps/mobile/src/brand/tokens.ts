@@ -1,11 +1,11 @@
 /**
- * DougBot: os tokens da marca (`--db-*` de identidade/dougbot-identidade/tokens.css, IDENTIDADE.md §4–6) em TS,
+ * ContoBot: tokens de cor e tipografia em TypeScript,
  * para o app de celular. Puro (sem React Native), para os testes.
  *
  * - Escuro: o palco da identidade, valor por valor.
  * - Claro: a identidade só define a assinatura em fundo claro (`#F4F6F2` com tinta `#0A0A0A`, §3). O resto do claro
  *   sai das mesmas regras: palco claro, cartões brancos, tinta quase preta, e o verde que vira texto ou borda usa a
- *   variante escura (`verdeEscuro`), que passa AA (≥ 4,5:1) no palco claro. O verde de fundo (botão principal, o Doug)
+ *   variante escura (`verdeEscuro`), que passa AA (≥ 4,5:1) no palco claro. O verde de fundo (botão principal)
  *   é o mesmo nos dois temas: a tinta em cima dele tem contraste de sobra.
  */
 export type DbScheme = "dark" | "light";

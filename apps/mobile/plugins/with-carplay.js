@@ -16,8 +16,8 @@ const {
 
 const ENTITLEMENT = "com.apple.developer.carplay-voice-based-conversation";
 const ROLE = "CPTemplateApplicationSceneSessionRoleApplication";
-const SOURCES = ["plugins/carplay/DougCarScene.swift", "plugins/carplay/DougCar.m"];
-/** The Doug's frames on the voice screen (scripts/carplay-faces.ts). */
+const SOURCES = ["plugins/carplay/ContoCarScene.swift", "plugins/carplay/ContoCar.m"];
+/** The ContoBot's frames on the voice screen (scripts/carplay-faces.ts). */
 const FACES = "plugins/carplay/doug";
 /** The one line the native side says by itself, by language. */
 const WORDS = "plugins/carplay/words.json";
@@ -35,8 +35,8 @@ function withCarScene(plist) {
         [ROLE]: [
           {
             UISceneClassName: "CPTemplateApplicationScene",
-            UISceneConfigurationName: "DougBot CarPlay",
-            UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).DougCarSceneDelegate",
+            UISceneConfigurationName: "ContoBot CarPlay",
+            UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).ContoCarSceneDelegate",
           },
         ],
       },
@@ -84,7 +84,7 @@ function withCarPlay(config) {
     await IOSConfig.Locales.writeStringsFile({
       localesMap: words,
       supportingDirectory: path.join(platformProjectRoot, projectName, "Supporting"),
-      fileName: "DougCar.strings",
+      fileName: "ContoCar.strings",
       projectName,
       project,
     });

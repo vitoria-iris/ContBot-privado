@@ -10,7 +10,7 @@ import { StyleSheet, View } from "react-native";
 import { addAccount, addressProblem, openWorkspace, problemText } from "@/features/server";
 import { afterScreensClose } from "@/features/server/close-screens";
 import { createApi } from "@/lib/api";
-import { askNewWorkspace, offersDougWorkspace, offersNewWorkspaceHere } from "@/lib/new-workspace";
+import { askNewWorkspace, offersContoWorkspace, offersNewWorkspaceHere } from "@/lib/new-workspace";
 import { openOrgs } from "@/lib/org-choice";
 import {
   ALLOW_HTTP,
@@ -233,7 +233,7 @@ export function WorkspacesPage() {
 
 /**
  * Adicionar workspace, a short sheet (the system's form sheet, sized to its rows): on a server of one's own, a new one
- * there first; a new one on DougBot for who is signed in there, another account, or the team's own server; one line
+ * there first; a new one on ContoBot for who is signed in there, another account, or the team's own server; one line
  * under them says nothing is lost.
  */
 export function AddWorkspacePage() {
@@ -242,7 +242,7 @@ export function AddWorkspacePage() {
   const me = useMe().data;
   const create = () => {
     askNewWorkspace(CLOUD_SERVER);
-    // Signed in to DougBot already: its first run opens over the app; otherwise its sign-in comes first.
+    // Signed in to ContoBot already: its first run opens over the app; otherwise its sign-in comes first.
     if (serverUrl() === CLOUD_SERVER) router.dismissTo("/");
     else void openWorkspace(placeOn(CLOUD_SERVER, placeKey(), signedInServers()), null);
   };
@@ -264,7 +264,7 @@ export function AddWorkspacePage() {
             }}
           />
         ) : null}
-        {offersDougWorkspace(signedInServers()) ? (
+        {offersContoWorkspace(signedInServers()) ? (
           <GroupedRow
             icon="plus"
             label={t("mobile.me.addWorkspaceCreate")}

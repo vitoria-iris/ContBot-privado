@@ -11,8 +11,8 @@ import { useFonts } from "expo-font";
 import { DB_FONTES } from "@/brand/tokens";
 
 /**
- * DougBot's three families (IDENTIDADE.md §5), embedded from @expo-google-fonts (static files, one per weight: React
- * Native has no variable axes and picks no weight inside a family): Manrope 800/700/500 for titles, the name DougBot
+ * ContoBot's three families (IDENTIDADE.md §5), embedded from @expo-google-fonts (static files, one per weight: React
+ * Native has no variable axes and picks no weight inside a family): Manrope 800/700/500 for titles, the name ContoBot
  * and the bots' names; Inter 400/500/600 (700 for the odd bold) for the interface and the conversation; JetBrains Mono
  * for values and code. The family names are `DB_FONTES`. SIL Open Font License.
  */

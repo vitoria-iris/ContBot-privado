@@ -23,7 +23,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { DB_FONTES } from "@/brand/tokens";
 import { TAB_LOGO, TOP_GAP, TOP_ROW, tabHeaderHeight } from "@/features/shell/TabScreen";
 import { Text } from "@/ui";
-import { DougFace } from "@/ui/motion/DougFace";
+import { ContoFace } from "@/ui/motion/ContoFace";
 import { playEntrance, useLightMotion } from "@/ui/motion/light";
 import { VIDRO_ORB_REFRACT_SHADER, VIDRO_ORB_SHADER } from "@/ui/motion/vidro-lima";
 import { getVidroEffect } from "@/ui/motion/vidro-skia";
@@ -58,7 +58,7 @@ export interface LaunchSplashProps {
   onDone: () => void;
   /** Shown at the bottom when waiting on the person (e.g. unreachable server actions). */
   waiting?: ReactNode;
-  /** Doug's eyes closed while retrying/idle on server-down state. */
+  /** ContoBot's eyes closed while retrying/idle on server-down state. */
   eyesClosed?: boolean;
   /** Kept for callers. */
   dusk?: boolean;
@@ -75,7 +75,7 @@ export interface LaunchSplashProps {
 }
 
 /**
- * Vidro Lima Curtain entrance: starts full-screen matching the native launch frame with alive blinking Doug
+ * Vidro Lima Curtain entrance: starts full-screen matching the native launch frame with alive blinking ContoBot
  * and subtle bottom-pinned status ("Carregando seus servidores" -> "Conectando ao servidor"), then slides
  * upward on the GPU via `translateY` with static rounded bottom corners — either off-screen with zero sliver
  * under the status bar or cross-dissolving into the Update Hero. Reduced motion uses a quiet cross-fade.
@@ -445,8 +445,8 @@ export function LaunchSplash({
           <Animated.View
             style={[styles.orbHead, { left: (width - SPLASH_HEAD) / 2, top: (height - SPLASH_HEAD) / 2 }, orbHeadStyle]}
           >
-            <SectionErrorBoundary component="DougWalkStage" silent>
-              <DougFace
+            <SectionErrorBoundary component="ContoWalkStage" silent>
+              <ContoFace
                 art="head"
                 size={SPLASH_HEAD}
                 surface={asking ? "auto" : "light"}
@@ -481,8 +481,8 @@ export function LaunchSplash({
           </Animated.View>
           <View style={[styles.stage, { height }]}>
             <Animated.View style={brandStackStyle}>
-              <SectionErrorBoundary component="DougWalkStage" silent>
-                <DougFace
+              <SectionErrorBoundary component="ContoWalkStage" silent>
+                <ContoFace
                   art="head"
                   size={SPLASH_HEAD}
                   surface={asking ? "auto" : "light"}

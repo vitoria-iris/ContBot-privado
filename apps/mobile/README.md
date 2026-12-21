@@ -1,16 +1,15 @@
-# DougBot (phone app)
+# ContoBot (phone app)
 
-This is DougBot's phone app (AGPL-3.0; NOTICE says where it comes from), with the DougBot identity
-(`identidade/dougbot-identidade`: IDENTIDADE.md, tokens.css, dougbot-avatar.js).
+This is the ContoBot phone app (AGPL-3.0, see NOTICE). Its rainbow mark follows `apps/web/public/contbot.svg`.
 
-- **Brand**: name DougBot, bundle id / package `app.dougbot` (`.preview`, `.development`), scheme `dougbot` (plus
+- **Brand**: name ContoBot, bundle id / package `app.dougbot` (`.preview`, `.development`), scheme `dougbot` (plus
   `agenteschat`, which the server trusts for sign-in, OAuth returns and its QR codes), default server
   `https://dougbot.app` (`EXPO_PUBLIC_API_URL` in eas.json, fallback in app.config.ts and `src/config.ts`).
   The EAS project is not set: `eas init` creates the owner's own and writes its id into `DOUGBOT_EAS_PROJECT_ID`
   (app.config.ts), or the build's `EAS_PROJECT_ID` gives it. Step by step for TestFlight: `TESTFLIGHT.md` beside the
   repo (`doug-mobile`).
 - **Tokens**: `src/brand/tokens.ts` (`--db-*` in TS, dark and light); `src/ui/palette.ts` maps them onto the app's
-  colors. Green (#9CFA05) only on the Doug and the screen's main action (Button primary, the composer's send);
+  colors. Green (#9CFA05) only on the logo and the screen's main action (Button primary, the composer's send);
   a choice uses the soft green; on light, green words and edges take #3E6B00 (AA). Radii 8/12/16/22/34, no pills.
   Theme: Escuro / Claro / Sistema (Você › Aparência), the system by default.
 - **Type**: Manrope (titles, names, the signature), Inter (interface, conversation), JetBrains Mono (code), embedded
@@ -35,7 +34,7 @@ It is not the app (no server, no navigation) and never goes into a build.
 
 # agentes (phone app)
 
-Expo + React Native app for DougBot (ADR 0035).
+Expo + React Native app for ContoBot (ADR 0035).
 
 Code is checked in CI (`.github/workflows/ci.yml`: lint, typecheck,
 unit tests of the pure logic in `apps/mobile/test`). Android builds on the **Android build** workflow
@@ -90,7 +89,7 @@ A preview APK installs over an earlier one only when both were signed with the s
 This project's iOS checks and builds run on Xcode Cloud (Apple's, with the developer account), not on GitHub
 Actions. The native project isn't committed, so `ios/ci_scripts/ci_post_clone.sh` (the one committed file under
 `ios/`) makes it after the clone: bun and node, the dependencies, `expo prebuild` and CocoaPods. Xcode Cloud then
-works on `apps/mobile/ios/DougBot.xcworkspace`, scheme `DougBot`.
+works on `apps/mobile/ios/ContoBot.xcworkspace`, scheme `ContoBot`.
 
 Because `ios/` exists in every checkout, a plain `expo prebuild` (or `expo run:ios`) on a fresh one reuses it and
 makes no Xcode project. Prebuild iOS with `sh scripts/prebuild-ios.sh` (it keeps `ci_scripts/` aside meanwhile), or
@@ -101,7 +100,7 @@ Set up once, from a Mac with Xcode signed in to the team:
 
 1. `bun install`, then in `apps/mobile`: `APP_VARIANT=production sh scripts/prebuild-ios.sh`, so the workspace
    exists locally.
-2. Open `apps/mobile/ios/DougBot.xcworkspace` in Xcode, then Integrate › Create Workflow, and give Xcode Cloud access
+2. Open `apps/mobile/ios/ContoBot.xcworkspace` in Xcode, then Integrate › Create Workflow, and give Xcode Cloud access
    to `zimcontent/dougbot` on GitHub.
 3. Workflows (App Store Connect › Xcode Cloud):
    - **Simulators**, on a push to `qa/**` or by hand: Test action on the iPhones to check, or Build for simulators.
@@ -164,11 +163,11 @@ Why the API URL must equal the public URL: React Native's WebSocket adds an `Ori
 `X-Agentes-Client: mobile`, and refuses a foreign `Origin` even with the header. So the app's host must be the
 one the server considers its own.
 
-People can point the app at their own server ("Servidor: DougBot · Trocar" on sign-in, a QR code from the web
+People can point the app at their own server ("Servidor: ContoBot · Trocar" on sign-in, a QR code from the web
 app's "Abrir no celular", or an `agenteschat://connect?server=…` link). The app checks `GET /api/instance` first and,
 for the same reason, uses the address the server gives there (its `PUBLIC_URL`); when that address doesn't answer from
 the phone, the server is refused with that host in the message. Switching signs out of the previous server. Pushes from
-a self-hosted server reach the app from the stores, on Android and on the iPhone, through DougBot's push relay
+a self-hosted server reach the app from the stores, on Android and on the iPhone, through ContoBot's push relay
 (`PUSH_SENDER`, ADR 0152, ADR 0178).
 
 Push on the iPhone comes straight from Apple (APNs), with no Expo service in between: the app registers the system's

@@ -9,7 +9,7 @@ import WidgetKit
 /// is (green at work, amber waiting on the person, ✓ done), the plan's steps as segments and the time in mono. Waiting
 /// on the person, the agent's question and its answers as buttons (the main one green); done, what was delivered.
 /// Everything it says comes from the server, in the phone's language.
-struct DougLiveActivity: Widget {
+struct ContoLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DougActivityAttributes.self) { context in
       LockCard(context: context)

@@ -69,7 +69,7 @@ interface UpdateHeroEyesProps {
 }
 
 /**
- * Giant expressive rocking & blinking Doug eyes centered inside the full-bleed Vidro Lima hero.
+ * Giant expressive rocking & blinking ContoBot eyes centered inside the full-bleed Vidro Lima hero.
  * Driven purely on the UI thread via Reanimated and paused automatically off-screen or with Reduce Motion.
  */
 function UpdateHeroEyes({ overscroll, paused = false }: UpdateHeroEyesProps) {
@@ -149,8 +149,8 @@ export interface UpdateHeroProps {
 }
 
 /**
- * Full-bleed vibrant Vidro Lima top hero card at the top of Conversas announcing a new DougBot version:
- * giant rocking & blinking dark Doug eyes, centered title & subtitle, side-by-side dark & tinted pill buttons,
+ * Full-bleed vibrant Vidro Lima top hero card at the top of Conversas announcing a new ContoBot version:
+ * giant rocking & blinking dark ContoBot eyes, centered title & subtitle, side-by-side dark & tinted pill buttons,
  * and an expandable "Novidades" / "Ocultar" release-notes drawer toggle.
  */
 export function UpdateHero({
@@ -257,7 +257,7 @@ export function UpdateHero({
           />
         ) : null}
 
-        <SectionErrorBoundary component="UpdateHeroDougFace" silent>
+        <SectionErrorBoundary component="UpdateHeroContoFace" silent>
           <UpdateHeroEyes overscroll={overscroll} paused={paused} />
         </SectionErrorBoundary>
 

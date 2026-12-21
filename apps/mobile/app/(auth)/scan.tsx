@@ -20,7 +20,7 @@ import { Glass } from "@/ui/Glass";
 import { haptics } from "@/ui/haptics";
 import { IconButton } from "@/ui/IconButton";
 import { router } from "@/ui/navigation";
-import { StageBlock, useStageRequest } from "@/ui/stage/DougStage";
+import { StageBlock, useStageRequest } from "@/ui/stage/ContoStage";
 import type { StageRequest } from "@/ui/stage/stage-logic";
 import { Text } from "@/ui/Text";
 import { useReducedMotion, useTheme } from "@/ui/theme";
@@ -29,7 +29,7 @@ import { useReducedMotion, useTheme } from "@/ui/theme";
 const TARGET = 236;
 /** Each corner is an L of three 4-point pixels, the app's own grid. */
 const PX = 4;
-/** How long the read stays at least (the Doug smiling over the address), so the moment reads before the confirmation. */
+/** How long the read stays at least (the ContoBot smiling over the address), so the moment reads before the confirmation. */
 const READ_MS = 900;
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const LINE_OUT = FadeOut.duration(160).easing(EASE_OUT);
@@ -44,7 +44,7 @@ const LOCKED = 0.86;
 const LOCK = { duration: 380, dampingRatio: 0.78 } as const;
 
 /**
- * Escanear QR code: the camera, a target of four pixel corners and one glass line of help, the Doug's logo rising off
+ * Escanear QR code: the camera, a target of four pixel corners and one glass line of help, the ContoBot's logo rising off
  * the screen as it opens. Reads QR codes only. A connect link locks the corners on, then the app's background veils
  * the camera and the logo comes back, smiling over the address and "Conferindo o servidor…", and goes on to its
  * confirmation (`/connect`): the app never changes server on a read alone. Any other code says it isn't one of ours.
@@ -63,7 +63,7 @@ export default function Scan() {
   const lockStyle = useAnimatedStyle(() => ({ transform: [{ scale: lock.value }] }));
   const live = permission?.granted === true;
   const readHost = read ? serverHost(read.server) : "";
-  // The Doug's stage over the camera (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo rises off the
+  // The ContoBot's stage over the camera (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo rises off the
   // screen as the camera opens; a read brings it back to the middle, smiling over the server's address while it is
   // checked, on a veil of the app's background, and the confirmation's screen then lifts it into its place.
   const stageAsk = useMemo<StageRequest | null>(

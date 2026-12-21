@@ -251,7 +251,7 @@ describe("UpdateHero copy & structural guards", () => {
     const hero = readFileSync(join(import.meta.dir, "../../src/features/chats/UpdateHero.tsx"), "utf8");
     const chats = readFileSync(join(import.meta.dir, "../../src/features/chats/ChatsScreen.tsx"), "utf8");
 
-    expect(hero).toContain('<SectionErrorBoundary component="UpdateHeroDougFace" silent>');
+    expect(hero).toContain('<SectionErrorBoundary component="UpdateHeroContoFace" silent>');
     expect(hero).toContain("useStillMotion(");
     expect(hero).toContain("export function UpdateHero(");
     expect(hero).toContain("export function UpdateHeroChangelog(");

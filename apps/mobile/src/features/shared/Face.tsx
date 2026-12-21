@@ -6,7 +6,7 @@ import type { Expression } from "@contobot/ui/agent/engine";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";
-import { type Gaze, wearsDougLogo } from "@/agent/AgentAvatar";
+import { type Gaze, wearsContoLogo } from "@/agent/AgentAvatar";
 import { useAgentLiveBotState } from "@/agent/bot-live-state";
 import type { AgentLookInput } from "@/agent/looks";
 import { type AgentMode, agentLayout, framedByDefault } from "@/agent/poses";
@@ -237,7 +237,7 @@ function PresentAgentFace({
       size={size}
       ring={ring}
       inset={agentBadgeInset(look, size, framed)}
-      corner={wearsDougLogo(look) ? "top" : "bottom"}
+      corner={wearsContoLogo(look) ? "top" : "bottom"}
       dot={dot}
     >
       <AgentAvatar

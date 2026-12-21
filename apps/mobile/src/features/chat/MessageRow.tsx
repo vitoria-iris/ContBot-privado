@@ -376,7 +376,7 @@ function RowBody({
   // "@Rosa Aprovado: **Title** V1" and their own words (the review's id opens from its card).
   const decided = org && simpleScreens(org) ? reviewDecisionOf(m.body, meta) : null;
   // A long work's anchor once it's over: no promise left, and dimmed (its line says how it ended).
-  // The Doug's stand-in line is its pill's sentence (`NoAiCard`): no text above it too.
+  // The ContoBot's stand-in line is its pill's sentence (`NoAiCard`): no text above it too.
   const fullBody = isStandInLine(meta)
     ? ""
     : decided
@@ -659,7 +659,7 @@ function RowBody({
     </>
   );
   const missionDecision = decision ? <DecisionCard missionId={decision.missionId} decisionId={decision.id} /> : null;
-  // A phone call Doug placed (the redesign's "Me ligue" and "Ligar para alguém"): its progress and transcript, a card.
+  // A phone call ContoBot placed (the redesign's "Me ligue" and "Ligar para alguém"): its progress and transcript, a card.
   const phoneCall = phoneCallOf(meta as Record<string, unknown> | null | undefined);
   // Under everything: the thread it started, its reactions and whether it went out.
   const foot = (
