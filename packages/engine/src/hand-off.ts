@@ -23,6 +23,7 @@ import {
 import { ASKS_NOTHING_REAL, asksNothingReal, TOLD_NOT_TO_ASK, toldNotToAsk } from "./no-ask";
 import { notifyRoutineAlerts, type RoutineAlert } from "./notification-producers";
 import { runReadOutsideById } from "./outside";
+import { holdPastedError } from "./pasted-errors";
 import { isRightHandId } from "./right-hand";
 import type { RoutineBrief } from "./routine-brief";
 import { endedItsRoutine, personCanPost, tellRoutineFinished } from "./routine-state";
@@ -1294,7 +1295,7 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
   const tool: ToolDefinition = {
     name: HAND_OFF_TOOL,
     description:
-      "Hand off what this routine found, once per run. What needs a person goes in `alerts`: items on their Início, never in the chat. `message` is posted in the conversation as your own message and is rare: only when its instructions ask for a message there (a greeting, a digest, a reminder they asked to get), never for findings, status or what you checked; write the message itself in the people's language, never about this routine or its runs. An agent of that conversation it @mentions wakes and works on it; one outside hears nothing (tell_agent reaches it). `wake_me` only when what you found needs you to act or decide there: `message` is then a note to you (you are woken with it and tell the people yourself), not posted. Without hand_off nothing changes." +
+      "Hand off what this routine found, once per run. What needs a person goes in `alerts`: items on their Início, never in the chat. `message` is posted in the conversation as your own message and is rare: only when its instructions ask for a message there (a greeting, a digest, a reminder they asked to get), never for findings, status or what you checked; write the message itself in the people's language, never about this routine or its runs. Something you couldn't do: say it in your own words with the one step that fixes it, never a tool's error as-is. An agent of that conversation it @mentions wakes and works on it; one outside hears nothing (tell_agent reaches it). `wake_me` only when what you found needs you to act or decide there: `message` is then a note to you (you are woken with it and tell the people yourself), not posted. Without hand_off nothing changes." +
       REPORT_HELP +
       PROPOSALS_HELP,
     scope: "",
@@ -1353,6 +1354,11 @@ export function createHandOffToolSource(deps: HandOffDeps): ToolSource {
         };
       }
       // The script may only repeat a message already delivered and proved with these exact observations.
+      const pasted =
+        ctx.routineReportVersion || input.wake_me === true
+          ? null
+          : await holdPastedError(ctx.db, { id: ctx.runId, orgId: ctx.orgId }, text, HAND_OFF_TOOL, "Not posted yet.");
+      if (pasted) return { content: pasted, data: { held: true } };
       const held = ctx.routineReportVersion ? null : await holdUntried(deps, ctx, text || alertsDetail(alerts));
       if (held) return { content: held, data: { held: true } };
       // Searched outside the transaction below: the provider may take seconds, and the run's row stays locked there.
