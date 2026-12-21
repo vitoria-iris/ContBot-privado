@@ -290,33 +290,20 @@ const everyChannel = async (db: Database, orgId: string) =>
  * DMs it belongs to stay out, so a question in one place can't pull private
  * conversations from another. A routine's room (ADR 0053 §4) is read only by
  * that routine's own runs: never by another routine's run or a conversation's.
- * A routine's run also reads the conversation it reports to, private or a DM,
- * while its creator is still in it (`routineReportChannel`); `files: true` leaves that conversation out, since a
- * routine never holds its creator's files (ADR 0053 §2).
+ * A routine's run also reads the conversation it reports to, private or a DM, its files included, while its creator
+ * is still in it (`routineReportChannel`): everyone who reads its report reads them already (ADR 0053 §2).
  */
-export async function agentSearchChannels(
-  db: Database,
-  orgId: string,
-  agentId: string,
-  currentChannelId: string,
-  { files = false }: { files?: boolean } = {},
-) {
+export async function agentSearchChannels(db: Database, orgId: string, agentId: string, currentChannelId: string) {
   // The right hand reads every conversation of its workspace, DMs included (doug-0071).
   if (await isRightHandAgent(db, orgId, agentId)) return everyChannel(db, orgId);
-  return agentOwnChannels(db, orgId, agentId, currentChannelId, { files });
+  return agentOwnChannels(db, orgId, agentId, currentChannelId);
 }
 
 /**
  * `agentSearchChannels` by the agent's own membership alone, the right hand's too: what comes into a run's prompt by
  * itself (`injectableChannels`), which stays the conversation's own context even where the agent may open everything.
  */
-export async function agentOwnChannels(
-  db: Database,
-  orgId: string,
-  agentId: string,
-  currentChannelId: string,
-  { files = false }: { files?: boolean } = {},
-) {
+export async function agentOwnChannels(db: Database, orgId: string, agentId: string, currentChannelId: string) {
   const rows = (await caches.scopes.getOrLoad(`${orgId}:${agentId}:visible-kind`, async () =>
     db
       .select({
@@ -331,7 +318,7 @@ export async function agentOwnChannels(
       .where(and(eq(channelMembers.orgId, orgId), eq(channelMembers.agentId, agentId), isNull(channels.archivedAt))),
   )) as { id: string; visibility: string; kind: string; dmKey: string | null; isolated: boolean }[];
   const room = rows.find((r) => r.id === currentChannelId && isRoutineRoomKey(r.dmKey));
-  const reports = room?.dmKey && !files ? await routineReportChannel(db, orgId, agentId, room.dmKey) : null;
+  const reports = room?.dmKey ? await routineReportChannel(db, orgId, agentId, room.dmKey) : null;
   return rows
     .filter(
       (r) =>
