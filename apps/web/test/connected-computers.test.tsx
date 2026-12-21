@@ -358,8 +358,8 @@ describe("Configurações → Dispositivos (self-host)", () => {
     const links = within(nav)
       .getAllByRole("link")
       .map((l) => l.textContent);
-    // A technical section: Desenvolvedor's (docs/adr/doug-0055-redesign-vidro.md).
-    expect(links.some((l) => l?.endsWith("Desenvolvedor"))).toBe(true);
+    // On the settings list, with Modo Dev on or off (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-21).
+    expect(links.some((l) => l?.endsWith("Dispositivos"))).toBe(true);
     expect(links).not.toContain("Sandbox");
     const body = document.querySelector(".settings__body") as HTMLElement;
     expect(body.textContent).toContain(

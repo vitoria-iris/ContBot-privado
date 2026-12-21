@@ -70,7 +70,8 @@ function TeamSettingsList() {
   const { t } = useTranslation();
   const { org } = useOrg();
   const { main } = simpleSections(org);
-  const values = useAreaValues(main);
+  const devices = visibleSections(org).filter((s) => s.id === "computers");
+  const values = useAreaValues([...main, ...devices]);
   const company = visibleSections(org).some((s) => s.id === "general");
   return (
     <SettingsPage title={t("settings.title")}>
@@ -98,6 +99,16 @@ function TeamSettingsList() {
             icon={s.icon}
             label={t(screenSectionLabelKey(s.id))}
             {...(values[s.id] ? { value: values[s.id] } : {})}
+            chevron
+            onPress={() => router.push(s.href as never)}
+          />
+        ))}
+        {devices.map((s) => (
+          <GroupedRow
+            key={s.id}
+            icon={s.icon}
+            label={t("settings.section.devices")}
+            {...(values.computers ? { value: values.computers } : {})}
             chevron
             onPress={() => router.push(s.href as never)}
           />

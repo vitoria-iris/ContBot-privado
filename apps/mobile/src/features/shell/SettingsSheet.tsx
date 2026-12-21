@@ -43,7 +43,8 @@ export function SettingsSheet() {
   const me = useMyFace();
   const overview = useOverview(orgId).data;
   const { main } = simpleSections(org);
-  const values = useAreaValues(main);
+  const devices = visibleSections(org).filter((s) => s.id === "computers");
+  const values = useAreaValues([...main, ...devices]);
   const sections = sheetSections(main);
   // Empresa: the workspace's own page, for who may open it (everyone else has Sua conta above).
   const company = visibleSections(org).some((s) => s.id === "general");
@@ -152,6 +153,15 @@ export function SettingsSheet() {
             />
           );
         })}
+        {devices.map((s) => (
+          <GlassMenuRow
+            key={s.id}
+            icon={s.icon}
+            label={t("settings.section.devices")}
+            {...(values.computers ? { value: values.computers } : {})}
+            onPress={() => open(s.href)}
+          />
+        ))}
         {devSectionShown(org) ? (
           <GlassMenuRow
             key="developer"

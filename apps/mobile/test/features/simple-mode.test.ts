@@ -24,39 +24,43 @@ describe("a team's settings in simple mode", () => {
     const org = as("owner", [...ALL, "manage_roles"]);
     const { main, team, advanced } = simpleSections(org);
     // Governança (docs/adr/doug-0136-guardrails-and-governance.md) after the team, for who may open it.
-    expect(ids(main)).toEqual(["members", "governance", "connectors", "usage"]);
+    expect(ids(main)).toEqual(["members", "governance", "connectors", "usage", "computers"]);
     // The shared rule (`SIMPLE_SETTINGS_PARTS`, docs/adr/doug-0055-redesign-vidro.md): what agents send and bringing
     // agents in or out go with the team.
     expect(ids(team)).toEqual(["media", "invites", "roles", "import"]);
-    expect(ids(advanced)).toEqual([
-      "general",
-      "voice",
-      "skills",
-      "vault",
-      "access",
-      "apps",
-      "computers",
-      "storage",
-      "audit",
-    ]);
+    expect(ids(advanced)).toEqual(["general", "voice", "skills", "vault", "access", "apps", "storage", "audit"]);
     // Each section this person opens is listed once, in one place or another.
     expect(main.length + team.length + advanced.length).toBe(visibleSections(org).length);
   });
 
   test("permissions still decide: a member who may not invite or manage roles sees neither under Team", () => {
     const { main, team, advanced } = simpleSections(as("member", ["read"]));
-    expect(ids(main)).toEqual(["members", "connectors", "usage"]);
+    expect(ids(main)).toEqual(["members", "connectors", "usage", "computers"]);
     expect(team).toEqual([]);
     expect(ids(advanced)).not.toContain("invites");
     expect(ids(advanced)).not.toContain("audit");
     expect(ids(advanced)).not.toContain("governance");
+    expect(ids(advanced)).not.toContain("computers");
+  });
+
+  test("Dispositivos is a row of the team's settings, opening the existing screen; without read it stays closed", async () => {
+    const org = as("member", ["read"]);
+    expect(visibleSections(org).find((s) => s.id === "computers")?.href).toBe("/settings/devices");
+    expect(ids(simpleSections(org).main)).toContain("computers");
+    expect(ids(simpleSections(as("member", ["post"])).main)).not.toContain("computers");
+    expect(visibleSections(as("member", ["post"])).map((s) => s.id)).not.toContain("computers");
+    const t = await translator("pt-BR");
+    expect(t("settings.section.devices")).toBe("Dispositivos");
+    const sheet = flat("src/features/shell/SettingsSheet.tsx");
+    expect(sheet).toContain('label={t("settings.section.devices")}');
+    expect(sheet).toContain("open(s.href)");
   });
 
   test("Governança for who configures, manages agents, reads the audit or approves, and never under Advanced", () => {
     for (const key of ["configure", "manage_agents", "view_audit", "approve_actions"]) {
       const org = as("member", ["read", key]);
       const { main, advanced } = simpleSections(org);
-      expect(ids(main)).toEqual(["members", "governance", "connectors", "usage"]);
+      expect(ids(main)).toEqual(["members", "governance", "connectors", "usage", "computers"]);
       expect(ids(advanced)).not.toContain("governance");
       expect(visibleSections(org).find((s) => s.id === "governance")?.href).toBe("/settings/governance");
     }
@@ -65,6 +69,7 @@ describe("a team's settings in simple mode", () => {
   test("the settings screen lists Governança after the team, in the settings entry's words", async () => {
     const { main } = simpleSections(as("owner", [...ALL, "manage_roles"]));
     expect(ids(screenSections(main))).toEqual(["members", "governance", "connectors", "usage"]);
+    expect(ids(main)).toContain("computers");
     const t = await translator("pt-BR");
     expect(screenSectionLabelKey("members")).toBe("mobile.vidro.sheet.members");
     expect(t(screenSectionLabelKey("governance"))).not.toBe(screenSectionLabelKey("governance"));
@@ -78,6 +83,7 @@ describe("a team's settings in simple mode", () => {
     expect(screen).toContain('router.push("/settings/general")');
     expect(screen).toContain("screenSections(main).map(");
     expect(screen).toContain("label={t(screenSectionLabelKey(s.id))}");
+    expect(screen).toContain('label={t("settings.section.devices")}');
     expect(screen).toContain("{devSectionShown(org) ? (");
     const advanced = flat("src/features/settings/AdvancedScreen.tsx");
     expect(advanced).toContain("if (!personal) return <TeamAdvanced />;");

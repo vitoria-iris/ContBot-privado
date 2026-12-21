@@ -114,7 +114,7 @@ describe("finding the settings", () => {
       ["connectors", "Apps conectados", "connectors"],
       ["skills", "Habilidades", "developer"],
       ["storage", "Armazenamento", "usage"],
-      ["devices", "Dispositivos", "developer"],
+      ["devices", "Dispositivos", "devices"],
       ["usage", "IA e uso", "usage"],
       ["import", "Importar e exportar", "members"],
     ];

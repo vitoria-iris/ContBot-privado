@@ -139,6 +139,7 @@ describe("a personal workspace's settings list", () => {
       "Governança",
       "Apps conectados",
       "IA e plano",
+      "Dispositivos",
       "Sua conta",
       "Desenvolvedor",
     ]);

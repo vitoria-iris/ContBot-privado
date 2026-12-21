@@ -44,10 +44,11 @@ export const devModeOn = showsAdvanced;
 /**
  * A team's settings, in this order (the redesign's five sections and Governança): Geral (`start`, a list of the
  * workspace's own pages), Pessoas e agentes, Governança (docs/adr/doug-0136-guardrails-and-governance.md: shown only to
- * who may open it, with tabs of its own), Apps conectados, IA e plano, Sua conta. Modo Dev adds Desenvolvedor
- * (`DEV_SETTINGS`). Ids are the settings sections'.
+ * who may open it, with tabs of its own), Apps conectados, IA e plano, Dispositivos, Sua conta. Modo Dev adds
+ * Desenvolvedor (`DEV_SETTINGS`). Ids are the settings sections'. Dispositivos stays on the list with Modo Dev off so
+ * the existing screen is found from Configurações (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-21).
  */
-export const SIMPLE_SETTINGS = ["start", "members", "governance", "connectors", "usage", "account"] as const;
+export const SIMPLE_SETTINGS = ["start", "members", "governance", "connectors", "usage", "devices", "account"] as const;
 /** The sixth entry, with Modo Dev on: a list of the technical sections. */
 export const DEV_SETTINGS = "developer";
 
@@ -84,7 +85,6 @@ export const SIMPLE_SETTINGS_PARTS: Readonly<Record<string, string>> = {
   import: "members",
   skills: DEV_SETTINGS,
   access: DEV_SETTINGS,
-  devices: DEV_SETTINGS,
   audit: DEV_SETTINGS,
   companies: DEV_SETTINGS,
 };

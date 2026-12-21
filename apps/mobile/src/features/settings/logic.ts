@@ -206,7 +206,13 @@ export function simpleSections(org: OrgSummary | null | undefined): SimpleSettin
     SIMPLE_SETTINGS,
     PHONE_SIMPLE_PARTS,
   );
-  return { main, team: open.filter((s) => s.id !== "members" && held.includes(s.id)), advanced };
+  // The phone's `computers` is the web's `devices`: a row of the team's settings list, not of Desenvolvedor.
+  const devices = open.filter((s) => s.id === "computers");
+  return {
+    main: [...main, ...devices],
+    team: open.filter((s) => s.id !== "members" && held.includes(s.id)),
+    advanced: advanced.filter((s) => s.id !== "computers"),
+  };
 }
 
 /** The icon a section has in a personal workspace's short list, where it differs from its usual one. */
