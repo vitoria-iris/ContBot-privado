@@ -297,6 +297,8 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       status: agentRuns.status,
       error: agentRuns.error,
       waitingMachineId: agentRuns.waitingMachineId,
+      finishedAt: agentRuns.finishedAt,
+      replyMessageId: agentRuns.replyMessageId,
       code: sql<string | null>`${agentRuns.transcript}->'waitingForBrain'->>'code'`,
       hasRecovery: sql<boolean>`coalesce((${agentRuns.transcript} ? 'workRecovery') or (${agentRuns.transcript}->'waitingForBrain'->>'code' = 'machine_dropped'), false)`,
       until: sql<
@@ -314,7 +316,7 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         ),
       ),
     )
-    .orderBy(desc(agentRuns.createdAt));
+    .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id));
   const asking = runs.filter((r) => r.status === "waiting_input" && !r.code && !r.waitingMachineId).map((r) => r.id);
   const questions = asking.length
     ? await db
@@ -361,20 +363,50 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       )
     : new Map<string, number>();
   // A run that ended `done` with a work that didn't finish (out of steps, stuck, cut off) says why on its report.
-  const reportIds = rows.flatMap((r) => (r.status === "failed" && r.resultMessageId ? [r.resultMessageId] : []));
-  const reportCodes = reportIds.length
+  // Also inspect the reply of a live/queued work whose latest run already reached a terminal state so views never report
+  // a finished task as still running while `endWork` catches up.
+  const latestRunByWork = new Map<string, (typeof runs)[number]>();
+  for (const r of runs) if (r.workId && !latestRunByWork.has(r.workId)) latestRunByWork.set(r.workId, r);
+  const reportIds = [
+    ...new Set(
+      rows.flatMap((r) => {
+        if (r.status === "failed" && r.resultMessageId) return [r.resultMessageId];
+        if (r.status === "live" || r.status === "queued") {
+          const run = latestRunByWork.get(r.id);
+          if (run && isTerminal(run.status) && run.replyMessageId) return [run.replyMessageId];
+        }
+        return [];
+      }),
+    ),
+  ];
+  const reports = reportIds.length
     ? new Map(
         (
           await db
-            .select({ id: messages.id, code: sql<string | null>`${messages.meta}->'workEnd'->>'errorCode'` })
+            .select({
+              id: messages.id,
+              workId: sql<string | null>`${messages.meta}->'workEnd'->>'id'`,
+              status: sql<string | null>`${messages.meta}->'workEnd'->>'status'`,
+              code: sql<string | null>`${messages.meta}->'workEnd'->>'errorCode'`,
+            })
             .from(messages)
             .where(and(eq(messages.orgId, orgId), inArray(messages.id, reportIds)))
-        ).map((m) => [m.id, m.code]),
+        ).map((m) => [m.id, m]),
       )
-    : new Map<string, string | null>();
+    : new Map<string, { id: string; workId: string | null; status: string | null; code: string | null }>();
   for (const w of rows) {
-    const run = runs.find((r) => r.workId === w.id);
-    const status = w.status as WorkStatus;
+    const run = latestRunByWork.get(w.id);
+    const rawStatus = w.status as WorkStatus;
+    const runEnded = (rawStatus === "live" || rawStatus === "queued") && Boolean(run && isTerminal(run.status));
+    const replyId = w.resultMessageId ?? (runEnded ? (run?.replyMessageId ?? null) : null);
+    const report = replyId ? reports.get(replyId) : undefined;
+    const status: WorkStatus = runEnded
+      ? run?.status === "canceled"
+        ? "canceled"
+        : run?.status === "failed" || (report?.workId === w.id && report.status === "failed")
+          ? "failed"
+          : "done"
+      : rawStatus;
     let state: WorkView["state"] = null;
     if (status === "queued") state = "queued";
     else if (status === "live" && run) {
@@ -410,8 +442,8 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
       runId: run?.id ?? null,
       requestedByUserId: w.requestedByUserId,
       startedAt: w.startedAt.toISOString(),
-      finishedAt: w.finishedAt?.toISOString() ?? null,
-      nextUpdateAt: w.nextUpdateAt?.toISOString() ?? null,
+      finishedAt: (w.finishedAt ?? (runEnded ? run?.finishedAt : null))?.toISOString() ?? null,
+      nextUpdateAt: status === "live" ? (w.nextUpdateAt?.toISOString() ?? null) : null,
       estimateAt: w.estimateAt?.toISOString() ?? null,
       lastUpdate:
         w.lastUpdateText && w.updateSeq > 0
@@ -426,12 +458,12 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         : null,
       plan: w.plan,
       issue: w.issueId && numbers.has(w.issueId) ? { id: w.issueId, number: numbers.get(w.issueId) as number } : null,
-      resultMessageId: w.resultMessageId,
+      resultMessageId: replyId,
       queuePosition: state === "queued" ? Math.max(1, mine.findIndex((l) => l.id === w.id) + 1) : null,
       pausedUntil: state === "paused" ? (run?.until ?? null) : null,
       canceledByUserId: stop?.userId ?? null,
       canceledByAgentId: stop?.agentId ?? null,
-      errorCode: detail?.errorCode ?? (w.resultMessageId ? (reportCodes.get(w.resultMessageId) ?? null) : null),
+      errorCode: status === "failed" ? (detail?.errorCode ?? report?.code ?? null) : null,
       ...(state === "waiting_computer" && run?.hasRecovery ? { retrying: true } : {}),
     });
   }
@@ -997,7 +1029,14 @@ export async function endWork(
   const ended = await db.transaction(async (tx) => {
     const [reply] = run.replyMessageId
       ? await tx
-          .select({ id: messages.id, meta: messages.meta })
+          .select({
+            id: messages.id,
+            body: messages.body,
+            channelId: messages.channelId,
+            threadId: messages.threadId,
+            deletedAt: messages.deletedAt,
+            meta: messages.meta,
+          })
           .from(messages)
           .where(and(eq(messages.orgId, run.orgId), eq(messages.id, run.replyMessageId)))
       : [];
@@ -1031,10 +1070,38 @@ export async function endWork(
     const [work] = await tx
       .update(agentWorks)
       .set({ status, finishedAt: now, nextUpdateAt: null, updatedAt: now })
-      .where(and(eq(agentWorks.id, run.workId as string), isNull(agentWorks.finishedAt)))
+      .where(and(eq(agentWorks.id, run.workId as string), inArray(agentWorks.status, ["live", "queued"])))
       .returning();
     if (!work) return null;
-    let resultId = report?.id ?? null;
+    // If a real home reply was already posted (e.g. a background move committed right before the final answer landed),
+    // treat it as the work's report instead of posting a redundant "Concluído" line.
+    const realHomeReply =
+      !report &&
+      runStatus === "done" &&
+      !emptyAfterFailure &&
+      !quiet &&
+      reply &&
+      !reply.deletedAt &&
+      reply.channelId === work.channelId &&
+      reply.threadId === work.homeThreadId &&
+      reply.body.trim().length > 0 &&
+      !reply.meta.brainInterrupted &&
+      !reply.meta.canceled &&
+      !reply.meta.stepLimit &&
+      reply.meta.bodyCode !== "work_end_done" &&
+      reply.meta.bodyCode !== "work_end_failed" &&
+      reply.meta.bodyCode !== "work_end_canceled"
+        ? reply
+        : undefined;
+    if (realHomeReply) {
+      await tx
+        .update(messages)
+        .set({
+          meta: sql`${messages.meta} || jsonb_build_object('workEnd', jsonb_build_object('id', ${work.id}::text, 'status', 'done'))`,
+        })
+        .where(and(eq(messages.orgId, work.orgId), eq(messages.id, realHomeReply.id)));
+    }
+    let resultId = report?.id ?? realHomeReply?.id ?? null;
     let end: Message | null = null;
     if (!resultId && !quiet) {
       // A right-hand CLI failure/timeout stored under `no_ai` keeps its real cause in the `brain_unavailable` step:
@@ -1430,7 +1497,7 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
         .select()
         .from(agentRuns)
         .where(eq(agentRuns.workId, w.id))
-        .orderBy(desc(agentRuns.createdAt))
+        .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
         .limit(1);
       if (run && !isTerminal(run.status)) continue;
       if (!run) {
@@ -1438,7 +1505,7 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
         const [gone] = await deps.db
           .update(agentWorks)
           .set({ status: "failed", finishedAt: new Date(), nextUpdateAt: null, updatedAt: new Date() })
-          .where(and(eq(agentWorks.id, w.id), isNull(agentWorks.finishedAt)))
+          .where(and(eq(agentWorks.id, w.id), inArray(agentWorks.status, ["live", "queued"])))
           .returning({ id: agentWorks.id });
         if (gone) {
           closed++;
@@ -1504,79 +1571,84 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
   const list = await liveWorksHere(db, run);
   if (list.length === 0) return null;
   const now = new Date();
-  const lines = await Promise.all(
-    list.map(async (w) => {
-      const minutes = Math.max(0, Math.round((now.getTime() - w.startedAt.getTime()) / 60_000));
-      const plan = w.plan.length
-        ? ` Plan: ${w.plan.map((p) => `[${p.state === "done" ? "x" : p.state === "doing" ? "~" : " "}] ${p.text}`).join("; ")}.`
-        : "";
-      const [activityUpdates, steps] = await Promise.all([
-        w.issueId
-          ? db
-              .select({ body: issueActivity.text })
-              .from(issueActivity)
-              .where(
-                and(
-                  eq(issueActivity.orgId, w.orgId),
-                  eq(issueActivity.issueId, w.issueId),
-                  eq(issueActivity.event, "work_update"),
-                  sql`${issueActivity.data}->>'workId' = ${w.id}`,
-                ),
-              )
-              .orderBy(desc(issueActivity.createdAt))
-              .limit(BRIEF_UPDATES)
-          : Promise.resolve([]),
-        db
-          .select({ kind: agentRunSteps.kind, data: agentRunSteps.data, createdAt: agentRunSteps.createdAt })
-          .from(agentRunSteps)
-          .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
+  const lines = (
+    await Promise.all(
+      list.map(async (w) => {
+        const [current] = await db
+          .select()
+          .from(agentRuns)
           .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
-          .orderBy(desc(agentRunSteps.createdAt))
-          .limit(BRIEF_STEPS),
-      ]);
-      // Updates live in the task's history (and on the work row); fall back to legacy thread replies if any.
-      const updates =
-        activityUpdates.length > 0
-          ? activityUpdates
-          : w.lastUpdateText && w.updateSeq > 0
-            ? [{ body: w.lastUpdateText }]
-            : await db
-                .select({ body: messages.body })
-                .from(messages)
+          .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
+          .limit(1);
+        // A work whose latest run already reached a terminal state is done (waiting on `endWork`/sweep), not live.
+        if (current && isTerminal(current.status)) return null;
+        const minutes = Math.max(0, Math.round((now.getTime() - w.startedAt.getTime()) / 60_000));
+        const plan = w.plan.length
+          ? ` Plan: ${w.plan.map((p) => `[${p.state === "done" ? "x" : p.state === "doing" ? "~" : " "}] ${p.text}`).join("; ")}.`
+          : "";
+        const [activityUpdates, steps] = await Promise.all([
+          w.issueId
+            ? db
+                .select({ body: issueActivity.text })
+                .from(issueActivity)
                 .where(
                   and(
-                    eq(messages.orgId, w.orgId),
-                    eq(messages.channelId, w.channelId),
-                    gte(messages.createdAt, w.startedAt),
-                    sql`${messages.meta}->'workUpdate'->>'id' = ${w.id}`,
+                    eq(issueActivity.orgId, w.orgId),
+                    eq(issueActivity.issueId, w.issueId),
+                    eq(issueActivity.event, "work_update"),
+                    sql`${issueActivity.data}->>'workId' = ${w.id}`,
                   ),
                 )
-                .orderBy(desc(messages.createdAt))
-                .limit(BRIEF_UPDATES);
-      const told = updates.length
-        ? ` Updates so far: ${updates
-            .reverse()
-            .map((u) => `"${cutText(u.body, 300)}"`)
-            .join("; ")}.`
-        : "";
-      const lately = steps.reverse().flatMap((st) => {
-        const line = stepLine(st.kind, st.data);
-        return line ? [`${ago(now, st.createdAt)}: ${line}`] : [];
-      });
-      const doing = lately.length ? ` Latest steps: ${lately.join("; ")}.` : "";
-      const [current] = await db
-        .select()
-        .from(agentRuns)
-        .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
-        .orderBy(desc(agentRuns.createdAt))
-        .limit(1);
-      const waitingOn = current ? await waitsInWords(db, current).catch(() => null) : null;
-      const stopped = waitingOn
-        ? ` STOPPED now, waiting on ${waitingOn}: nothing moves until then. Say so if asked; never say it is working.`
-        : "";
-      return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : `${minutes} min in`}).${stopped}${plan}${told}${doing}`;
-    }),
-  );
+                .orderBy(desc(issueActivity.createdAt))
+                .limit(BRIEF_UPDATES)
+            : Promise.resolve([]),
+          db
+            .select({ kind: agentRunSteps.kind, data: agentRunSteps.data, createdAt: agentRunSteps.createdAt })
+            .from(agentRunSteps)
+            .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
+            .where(and(eq(agentRuns.workId, w.id), eq(agentRuns.orgId, w.orgId)))
+            .orderBy(desc(agentRunSteps.createdAt))
+            .limit(BRIEF_STEPS),
+        ]);
+        // Updates live in the task's history (and on the work row); fall back to legacy thread replies if any.
+        const updates =
+          activityUpdates.length > 0
+            ? activityUpdates
+            : w.lastUpdateText && w.updateSeq > 0
+              ? [{ body: w.lastUpdateText }]
+              : await db
+                  .select({ body: messages.body })
+                  .from(messages)
+                  .where(
+                    and(
+                      eq(messages.orgId, w.orgId),
+                      eq(messages.channelId, w.channelId),
+                      gte(messages.createdAt, w.startedAt),
+                      sql`${messages.meta}->'workUpdate'->>'id' = ${w.id}`,
+                    ),
+                  )
+                  .orderBy(desc(messages.createdAt))
+                  .limit(BRIEF_UPDATES);
+        const told = updates.length
+          ? ` Updates so far: ${updates
+              .reverse()
+              .map((u) => `"${cutText(u.body, 300)}"`)
+              .join("; ")}.`
+          : "";
+        const lately = steps.reverse().flatMap((st) => {
+          const line = stepLine(st.kind, st.data);
+          return line ? [`${ago(now, st.createdAt)}: ${line}`] : [];
+        });
+        const doing = lately.length ? ` Latest steps: ${lately.join("; ")}.` : "";
+        const waitingOn = current ? await waitsInWords(db, current).catch(() => null) : null;
+        const stopped = waitingOn
+          ? ` STOPPED now, waiting on ${waitingOn}: nothing moves until then. Say so if asked; never say it is working.`
+          : "";
+        return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : `${minutes} min in`}).${stopped}${plan}${told}${doing}`;
+      }),
+    )
+  ).filter((line): line is string => line !== null);
+  if (lines.length === 0) return null;
   return [
     WORK_BRIEF_HEADING,
     "You are already working on this in the background (each one reports here by itself when it ends):",
@@ -1701,7 +1773,7 @@ export async function workRunId(db: Executor, orgId: string, agentId: string, wo
     .from(agentWorks)
     .innerJoin(agentRuns, eq(agentRuns.workId, agentWorks.id))
     .where(and(eq(agentWorks.orgId, orgId), eq(agentWorks.id, workId), eq(agentWorks.agentId, agentId)))
-    .orderBy(desc(agentRuns.createdAt))
+    .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
     .limit(1);
   return row && !isTerminal(row.status) ? row.id : null;
 }
@@ -1728,7 +1800,7 @@ export async function liveWorksByAgent(db: Executor, orgId: string, agentIds?: s
   const out = new Map<string, WorkView[]>();
   for (const r of rows) {
     const v = views.get(r.id);
-    if (v) out.set(r.agentId, [...(out.get(r.agentId) ?? []), v]);
+    if (v && (v.status === "live" || v.status === "queued")) out.set(r.agentId, [...(out.get(r.agentId) ?? []), v]);
   }
   return out;
 }
