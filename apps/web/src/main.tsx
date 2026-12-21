@@ -48,6 +48,7 @@ import {
   inDesktopApp,
 } from "./lib/desktop-env";
 import { dropKeylessKeyEvents, tolerateForeignDomEdits } from "./lib/dom-guard";
+import { prefetchLinkedDm } from "./lib/early-dm";
 import { catchEarlyErrors, reportError, setErrorScope, startErrorReports } from "./lib/error-reports";
 import { pageScrollReset } from "./lib/page-scroll";
 import { installScrollingMark } from "./lib/scrolling-mark";
@@ -331,7 +332,9 @@ const startEarlyMe = () => {
 const startEarlyBoot = () => {
   if (!earlyOrgId || !readEarlyBoot || earlyBootStarted) return;
   earlyBootStarted = true;
-  void readBoot(queryClient, api, earlyOrgId, { prefetched: readEarlyBoot() });
+  void readBoot(queryClient, api, earlyOrgId, { prefetched: readEarlyBoot() }).then((landed) => {
+    if (landed) void prefetchLinkedDm({ queryClient, api }, earlyOrgId, window.location.pathname);
+  });
 };
 if (!accountMoved && !asAccount && !hasSavedSnapshot) {
   startEarlyMe();

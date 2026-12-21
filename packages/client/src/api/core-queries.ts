@@ -1,11 +1,13 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { withLocalCopies } from "../lib/message-order";
 import { SIDEBAR_VIEW_DEFAULT } from "../lib/sidebar-view";
 import { BACK_TO_TAB, channelsQuery, unlessBooting } from "./boot-queries";
 import type { ApiClient } from "./client";
 import { useApi } from "./context";
 import { keys } from "./keys";
+import { outbox } from "./outbox";
 import { CHAT_KEPT_MS } from "./snapshot";
-import type { Agent, SearchFilterInput, SearchKind, SidebarView } from "./types";
+import type { Agent, Message, SearchFilterInput, SearchKind, SidebarView } from "./types";
 
 export { channelsQuery };
 
@@ -126,7 +128,11 @@ export const useSidebarView = (orgId: string): SidebarView => {
 export const fastMessagesQuery = (api: ApiClient, orgId: string, channelId: string) =>
   queryOptions({
     queryKey: keys.messages(orgId, channelId),
-    queryFn: () => api.chat.messages(orgId, channelId, { limit: 100, onCards: () => {} }),
+    queryFn: async ({ client, queryKey }) => {
+      const start = client.getQueryData<Message[]>(queryKey);
+      const read = await api.chat.messages(orgId, channelId, { limit: 100, onCards: () => {} });
+      return withLocalCopies(read, client.getQueryData<Message[]>(queryKey), outbox.has, start);
+    },
     staleTime: 30_000,
     gcTime: CHAT_KEPT_MS,
     retryDelay: 300,
