@@ -171,6 +171,13 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+/* The name and the "New" mark: side by side while they fit, the mark under the name when they don't. */
+.mp__model-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
 
 /* The chosen model and its effort on one plate: the row on top, the effort under it. */
 .mp__chosen {

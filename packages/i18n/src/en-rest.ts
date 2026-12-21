@@ -13844,6 +13844,8 @@ export const enRest = {
       apiKey: "{{provider}} with an API key",
       refused: "Refused for this key",
       textOnly: "Reads text only",
+      /** The mark on a model the daily scan of the makers' lists found in the last two weeks. */
+      new: "New",
       search: "Search models",
       account: "Account",
       connect: "Connect an AI",

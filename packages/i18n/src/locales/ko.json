@@ -15472,6 +15472,7 @@
       "apiKey": "API 키로 쓰는 {{provider}}",
       "refused": "이 키로 거부됨",
       "textOnly": "텍스트만 읽어요",
+      "new": "신규",
       "search": "모델 검색",
       "account": "계정",
       "connect": "AI 연결",

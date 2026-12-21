@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { enableOpenRouterModels, ProviderError, setOpenRouterModels } from "@contobot/providers";
+import { scanModelCatalog } from "@contobot/engine";
+import { enableOpenRouterModels, ProviderError, setOpenRouterModels, setScannedModels } from "@contobot/providers";
 import fixture from "../../../packages/providers/test/fixtures/openrouter-models.json";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -7,6 +8,7 @@ let t: TestServer;
 afterEach(async () => {
   enableOpenRouterModels(null);
   setOpenRouterModels({}, 0);
+  setScannedModels({}, {});
   await t.close();
 });
 
@@ -276,4 +278,78 @@ test("the same key saved again comes back as the saved one; copies made before l
   const removed = await api(`/credentials/${kept?.id}/remove-copies`, { json: {} });
   expect((await removed.json()) as object).toEqual({ removed: 1 });
   expect((await list()).map((k) => k.id)).toEqual([kept?.id ?? ""]);
+});
+
+test("scanned models enter /models with isNew and context windows, retired models leave, and credentials carry contextWindows", async () => {
+  t = await createTestServer();
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const api = (path: string, init?: Parameters<typeof owner>[1]) =>
+    owner(`/api/app/organizations/${orgId}${path}`, init);
+
+  await scanModelCatalog(t.db, {
+    force: true,
+    sources: [
+      {
+        provider: "anthropic",
+        async read() {
+          return {
+            models: [
+              {
+                id: "claude-nova-6",
+                label: "Claude Nova 6",
+                contextWindow: 1_500_000,
+                prices: { input: 2000, output: 10000, cacheRead: 200, cacheWrite: 2500 },
+              },
+            ],
+            seen: new Set(["claude-nova-6"]),
+          };
+        },
+      },
+      {
+        provider: "openai",
+        async read() {
+          return {
+            models: [
+              {
+                id: "gpt-6-sol",
+                label: "GPT-6 Sol",
+                contextWindow: 1_050_000,
+                prices: { input: 1000, output: 5000, cacheRead: 100, cacheWrite: 1000 },
+                retiresAt: "2020-01-01",
+                successor: "gpt-6.2-sol",
+              },
+            ],
+            seen: new Set(["gpt-6-sol"]),
+          };
+        },
+      },
+    ],
+  });
+
+  type ListedModel = { id: string; contextWindow: number; isNew?: boolean };
+  const globalModels = ((await (await owner("/api/app/models")).json()) as { models: ListedModel[] }).models;
+  expect(globalModels.find((m) => m.id === "claude-nova-6")).toMatchObject({
+    contextWindow: 1_500_000,
+    isNew: true,
+  });
+  expect(globalModels.find((m) => m.id === "claude-sonnet-5-5")?.isNew).toBeUndefined();
+  expect(globalModels.find((m) => m.id === "gpt-6-sol")).toBeUndefined();
+
+  const orgModels = ((await (await api("/models")).json()) as { models: ListedModel[] }).models;
+  expect(orgModels.find((m) => m.id === "claude-nova-6")).toMatchObject({
+    contextWindow: 1_500_000,
+    isNew: true,
+  });
+  expect(orgModels.find((m) => m.id === "gpt-6-sol")).toBeUndefined();
+
+  const creds = (
+    (await (await api("/credentials")).json()) as {
+      credentials: { provider: string; contextWindows?: Record<string, number> }[];
+    }
+  ).credentials;
+  const anthropic = creds.find((c) => c.provider === "anthropic");
+  expect(anthropic?.contextWindows?.["claude-nova-6"]).toBe(1_500_000);
+  expect(anthropic?.contextWindows?.["claude-sonnet-5-5"]).toBeGreaterThan(0);
 });

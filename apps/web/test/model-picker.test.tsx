@@ -215,3 +215,22 @@ test("the front's IA row opens the picker in place, never the Painel de IA", asy
   await click(within(picker).getByRole("button", { name: "Fechar" }));
   expect(document.querySelector(".mp-dialog")).toBeNull();
 });
+
+test("a new scanned model shows the Novo badge on its row while existing models do not", async () => {
+  const state = seedState();
+  state.extraModels = [
+    {
+      id: "claude-nova-6",
+      label: "Claude Nova 6",
+      provider: "anthropic",
+      inputUsdPerMTok: 2,
+      outputUsdPerMTok: 10,
+      isNew: true,
+    },
+  ];
+  const { panel } = await openPicker(state);
+  const fresh = within(panel).getByRole("option", { name: /Claude Nova 6/ });
+  expect(fresh.querySelector(".ac-chip")?.textContent).toBe("Novo");
+  const existing = within(panel).getByRole("option", { name: /Claude Sonnet 5\.5/ });
+  expect(existing.querySelector(".ac-chip")).toBeNull();
+});

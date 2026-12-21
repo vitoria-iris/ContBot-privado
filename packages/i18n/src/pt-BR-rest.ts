@@ -13862,6 +13862,7 @@ export const ptBRRest = {
       apiKey: "{{provider}} por chave de API",
       refused: "Recusado por esta chave",
       textOnly: "Só lê texto",
+      new: "Novo",
       search: "Buscar modelos",
       account: "Conta",
       connect: "Conectar uma IA",

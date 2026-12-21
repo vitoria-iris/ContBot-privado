@@ -576,6 +576,8 @@ export interface PickerModel {
   refused: boolean;
   /** It reads text only. */
   textOnly: boolean;
+  /** The daily model scan found it in the last two weeks: the row carries the "New" mark. */
+  isNew?: boolean;
 }
 
 /** How full an account is: its tightest window's use, unknown as empty. */
@@ -712,6 +714,7 @@ export function modelPickerModels(
           // Only the one it runs stays listed: it says why.
           refused: view.lackedModels?.includes(m.id) === true,
           textOnly: false,
+          ...(m.isNew ? { isNew: true } : {}),
         })),
     ];
   }

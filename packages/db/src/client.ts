@@ -1570,6 +1570,25 @@ export const EXTRA_COLUMNS = [
     "fetched_at" timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT "instance_media_catalog_one_row" CHECK ("instance_media_catalog"."id" = 1)
   )`,
+  // The models the daily scan of the makers' public lists learned, and when it last ran
+  // (docs/adr/doug-0218-daily-model-scan.md): no tenant's, so no `org_id`.
+  `CREATE TABLE IF NOT EXISTS "instance_model_catalog" (
+    "model_id" text PRIMARY KEY NOT NULL,
+    "provider" text NOT NULL,
+    "info" jsonb NOT NULL,
+    "status" text DEFAULT 'active' NOT NULL,
+    "first_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "retired_at" timestamp with time zone,
+    "successor" text
+  )`,
+  `CREATE INDEX IF NOT EXISTS "instance_model_catalog_provider" ON "instance_model_catalog" ("provider", "status")`,
+  `CREATE TABLE IF NOT EXISTS "instance_model_scan" (
+    "id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
+    "scanned_at" timestamp with time zone,
+    "results" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    CONSTRAINT "instance_model_scan_one_row" CHECK ("instance_model_scan"."id" = 1)
+  )`,
   // The daily update's switch, hour and last day (docs/adr/doug-0174-contbot-daily-update.md).
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update" boolean DEFAULT true NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_at" text DEFAULT '10:00' NOT NULL`,

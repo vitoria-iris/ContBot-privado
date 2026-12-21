@@ -15478,6 +15478,7 @@
       "apiKey": "APIキーで使う{{provider}}",
       "refused": "このキーでは拒否されました",
       "textOnly": "テキストのみ",
+      "new": "新着",
       "search": "モデルを検索",
       "account": "アカウント",
       "connect": "AIを接続",

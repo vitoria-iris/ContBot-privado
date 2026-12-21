@@ -15591,6 +15591,7 @@
       "apiKey": "通过 API 密钥使用 {{provider}}",
       "refused": "此密钥被拒绝",
       "textOnly": "仅读取文本",
+      "new": "新",
       "search": "搜索模型",
       "account": "账号",
       "connect": "连接一个 AI",

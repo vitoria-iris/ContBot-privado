@@ -10,6 +10,7 @@ import type { ModelProvider } from "./types";
 
 export * from "./anthropic";
 export * from "./catalog";
+export * from "./catalog-scan";
 export * from "./commandcode";
 export * from "./context-limits";
 export * from "./custom";

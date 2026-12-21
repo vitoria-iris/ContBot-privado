@@ -15576,6 +15576,7 @@
       "apiKey": "{{provider}} dengan kunci API",
       "refused": "Ditolak untuk kunci ini",
       "textOnly": "Hanya membaca teks",
+      "new": "Baru",
       "search": "Cari model",
       "account": "Akun",
       "connect": "Hubungkan AI",

@@ -16001,6 +16001,7 @@
       "apiKey": "API anahtarıyla {{provider}}",
       "refused": "Bu anahtar için reddedildi",
       "textOnly": "Yalnızca metin okur",
+      "new": "Yeni",
       "search": "Model ara",
       "account": "Hesap",
       "connect": "Bir yapay zekâ bağla",

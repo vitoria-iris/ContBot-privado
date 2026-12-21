@@ -22,6 +22,7 @@ import { isRightHand, thinksWithLine } from "@contobot/client/lib/right-hand";
 import {
   BrainIcon,
   Button,
+  Chip,
   cx,
   EffortSlider,
   Icon,
@@ -388,7 +389,10 @@ function LabPickerBody({
                             </svg>
                           )}
                         </span>
-                        <span className="mpl__model-name">{r.label}</span>
+                        <span className="mpl__model-head">
+                          <span className="mpl__model-name">{r.label}</span>
+                          {r.isNew && <Chip tone="info">{t("brain.picker.new")}</Chip>}
+                        </span>
                       </button>
                     );
                     if (!on || !effortOn || !tile) return row;

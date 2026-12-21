@@ -293,6 +293,14 @@ html:not([data-pointer]) .mpl__model:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The name and the "New" mark: side by side while they fit, the mark under the name when they don't. */
+.mpl__model-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
 .mpl__model-name {
   min-width: 0;
   overflow-wrap: anywhere;
