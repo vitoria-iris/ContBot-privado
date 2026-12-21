@@ -20,7 +20,7 @@ import { browserSurface } from "../src/browser/surface";
 import { MissingCredentialError } from "../src/errors";
 import { type Fixture, setup } from "./fixtures";
 
-/** The Doug's `web_task` (docs/adr/doug-0062-doug-server-browser.md): a navigator plans, the screen layer runs. */
+/** ContoBot's `web_task` (docs/adr/doug-0062-doug-server-browser.md): a navigator plans, the screen layer runs. */
 
 let f: Fixture;
 afterEach(async () => {
@@ -138,7 +138,7 @@ test("the navigator's turn: steps on the page, done, or stuck; anything else is 
   expect(navigatorTurnOf('{"steps":[{"do":"type_secret","secret":"PW","target":"e2"}]}')).toBeNull();
 });
 
-test("only the Doug gets web_task, and only while its navigator has a key", async () => {
+test("only ContoBot gets web_task, and only while its navigator has a key", async () => {
   const lodi = await doug();
   const shop = fakeShop();
   const ready = source({ gateway: fakeNavigator([]).gateway, serverBrowser: { link: () => shop.link } });
@@ -173,7 +173,7 @@ test("with no seat the task runs in the person's own browser on the server, roun
   const out = await tool?.execute({ task: "Find the blue mug's price on shop.test" }, ctx);
   expect(out?.isError).toBeUndefined();
   expect(out?.content).toContain("The blue mug costs R$ 10,00.");
-  // What the navigator says comes from page text: the Doug reads it as data.
+  // What the navigator says comes from page text: ContoBot reads it as data.
   expect(out?.content).toContain('<external_data source="web_task">');
   expect(out?.content).toContain("Last page: https://shop.test/mug");
   expect(out?.content).toContain("your browser on the server");
@@ -197,7 +197,7 @@ test("a model no provider serves now hands the turn to the next one", async () =
   expect(nav.calls.map((c) => c.model)).toEqual(["inception/mercury-2.5", "openai/gpt-oss-120b"]);
 });
 
-test("the Doug's seat is used when it has one; a seat that refuses is not replaced by the server's", async () => {
+test("ContoBot's seat is used when it has one; a seat that refuses is not replaced by the server's", async () => {
   const lodi = await doug();
   const seat = fakeShop();
   const server = fakeShop();
@@ -238,12 +238,12 @@ test("only web addresses open, from the task's url or the navigator's steps", as
   expect(shop.commands.some((c) => c.startsWith("open"))).toBe(false);
 });
 
-test("web_task is in the Doug's hand from the first turn, never behind a search for tools", () => {
+test("web_task is in ContoBot's hand from the first turn, never behind a search for tools", () => {
   expect(isCore({ name: "web_task", scope: "browser:use" })).toBe(true);
   expect(isCore({ name: "browser_do", scope: "browser:use" })).toBe(false);
 });
 
-test("a page that hides orders from the navigator: the Doug's result names its site alone", async () => {
+test("a page that hides orders from the navigator: ContoBot's result names its site alone", async () => {
   const lodi = await doug();
   const link: BrowserLink = {
     act: async () => ({

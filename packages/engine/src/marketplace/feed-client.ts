@@ -29,7 +29,7 @@ import { runMarketplaceFeedItemSync } from "./sync";
 
 /**
  * The reading side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md): every server reads the catalog
- * DougBot's site serves, checks its signature and keeps a copy its workspaces' Marketplace offers; and sends a
+ * ContoBot's site serves, checks its signature and keeps a copy its workspaces' Marketplace offers; and sends a
  * workspace's listing there to be reviewed.
  */
 

@@ -1,7 +1,7 @@
-// DougBot: the "Doug BOSS" (the team's own chief) becomes the workspace's right hand, and the
+// ContoBot: the "ContoBot BOSS" (the team's own chief) becomes the workspace's right hand, and the
 // built-in "Lodi" goes the normal way of a deleted agent (ADR 0137 addendum 2026-11-13; ADR 0082 tombstone).
 // Review before running in production; run with the server stopped or not, it uses the engine's own calls:
-//   bun --env-file=../../.env scripts/doug-braco-direito.ts "<workspace name>" <chief's handle> [--dry]
+//   bun --env-file=../../.env scripts/contbot-braco-direito.ts "<workspace name>" <chief's handle> [--dry]
 // What it keeps and why (checked in packages/engine):
 // - the chief's row keeps its instructions, role, model, credential, scopes, connections, memories (context_items),
 //   skills and DMs: they are the row's, and only `builtin` changes;

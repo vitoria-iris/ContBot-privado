@@ -666,7 +666,7 @@ describe("Firecrawl Local (doug-0113)", () => {
     expect(toolDetail("web_fetch", { url: "https://docs.example.com/a?token=s3cret" })).toBe("docs.example.com/a");
   });
 
-  test("what agents and the Doug read: it is built in, nothing to install", () => {
+  test("what agents and ContoBot read: it is built in, nothing to install", () => {
     const [means] = turnMeans(new Set(["web_search", "web_fetch", "web_map", "web_crawl"]));
     expect(means).toContain("with Firecrawl built in");
     for (const name of ["web_search", "web_fetch", "web_map", "web_crawl"]) expect(means).toContain(`\`${name}\``);

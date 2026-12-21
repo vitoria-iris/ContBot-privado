@@ -175,7 +175,7 @@ export interface RouterStrategy {
   readonly name: string;
   /**
    * False while the step can't read any message (Jev with no usable key); with a workspace, that workspace's messages
-   * (Jev paid by its Doug Wallet, docs/adr/doug-0135-doug-wallet.md §8.4). The chain is named after the first on.
+   * (Jev paid by its ContoBot Wallet, docs/adr/doug-0135-doug-wallet.md §8.4). The chain is named after the first on.
    */
   on?(orgId?: string): boolean;
   decide(input: RoutingInput): Promise<RoutingResult>;
@@ -726,7 +726,7 @@ export async function orgModelProvider(db: Executor, orgId: string): Promise<str
 /** What each step of the chain can use for an organization now, for `ai-status` (the chain runs only on a message). */
 export interface RoutingSetup {
   /**
-   * Jev picks for the workspace: a key whose owner sees it working (a limit or an outage doesn't count), or its Doug
+   * Jev picks for the workspace: a key whose owner sees it working (a limit or an outage doesn't count), or its ContoBot
    * Wallet paying it, and the chain starts with it.
    */
   jev(orgId: string): Promise<boolean>;

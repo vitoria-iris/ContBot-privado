@@ -84,7 +84,7 @@ switch (command) {
       data: {
         windows: [
           { id: "w-1", title: "Inbox", app: "Mail" },
-          { id: "w-2", title: "Settings · DougBot", app: "DougBot" },
+          { id: "w-2", title: "Settings · ContoBot", app: "DougBot" },
         ],
       },
     });

@@ -41,7 +41,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   ref,
 ) {
   const filled = typeof value === "string" ? value.length > 0 : value !== undefined && value !== null;
-  // Doug: Escape with text only clears the field (as the × does); with an empty field it goes on to close whatever
+  // ContoBot: Escape with text only clears the field (as the × does); with an empty field it goes on to close whatever
   // holds the field. Heard on the window as it starts down, before a dialog's or a menu's own Escape (Radix listens on
   // the document), which would otherwise close it with the text still there.
   const own = useRef<HTMLInputElement | null>(null);

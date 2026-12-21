@@ -14,7 +14,7 @@ import {
 
 const ana = { id: "ana", name: "Ana Souza", handle: "ana" };
 const bruno = { id: "bruno", name: "Bruno", handle: "dev-bruno" };
-const doug = { id: "doug", name: "Doug BOSS", handle: "doug" };
+const doug = { id: "doug", name: "ContoBot BOSS", handle: "doug" };
 const agents = [ana, bruno, doug];
 
 describe("names", () => {
@@ -100,7 +100,7 @@ describe("agents among themselves: lively, never a loop", () => {
       return d;
     };
     expect(turn("ana", "Bruno, como você faria?")).toMatchObject({ reason: "handoff", state: { holder: "bruno" } });
-    expect(turn("bruno", "Doug, você aprova?")).toMatchObject({ reason: "handoff", state: { holder: "doug" } });
+    expect(turn("bruno", "ContoBot, você aprova?")).toMatchObject({ reason: "handoff", state: { holder: "doug" } });
     // The third agent turn in a row: back to the people (the lead listening), whoever it names.
     expect(turn("doug", "Ana, refaça os números")).toMatchObject({ reason: "limit", state: { holder: "doug" } });
   });

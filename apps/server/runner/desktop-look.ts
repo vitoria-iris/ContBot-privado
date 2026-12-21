@@ -13,8 +13,8 @@ import { shQuote } from "./install-script";
 import { xmlEscape, xmlUnescape } from "./xml";
 
 /**
- * The agents' desktops' own look (ADR 0058 §15), in the DougBot identity: its wallpaper (the stage, the team behind
- * the glass counter, the signature) and a dock of dark glass floating at the bottom center (the Doug, which opens the
+ * The agents' desktops' own look (ADR 0058 §15), in the ContoBot identity: its wallpaper (the stage, the team behind
+ * the glass counter, the signature) and a dock of dark glass floating at the bottom center (ContoBot, which opens the
  * apps menu, then Browser, Files and Terminal with the look's own icons; Browser with Chrome's own where Chrome is
  * installed, since it opens the agent's Chrome; then T3 Code on a programmer's desktop, ADR 0058 §15 addendum
  * 2026-11-24), one workspace, no top panel and no desktop icons, Orchis's light theme where it is installed.
@@ -169,7 +169,7 @@ export const NOTE_ICON = "dialog-warning";
  * text loader inlines them in the one-file runner, and would mangle a PNG's bytes.
  */
 const WALLPAPER = Buffer.from(WALLPAPER_BASE64, "base64");
-/** The favicon at the dock's icon size: the Doug close up, the same mark as the wallpaper's signature. */
+/** The favicon at the dock's icon size: ContoBot close up, the same mark as the wallpaper's signature. */
 const MARK = Buffer.from(MARK_BASE64, "base64");
 /** Browser's, Files' and Terminal's icons at the dock's icon size, by their file's name in the look's folder. */
 const APP_ICONS = {
@@ -475,8 +475,8 @@ const settings = (theme: LookTheme) => `<?xml version="1.0" encoding="UTF-8"?>
 const BASHRC = `${LOOK_DIR}/bashrc`;
 
 /**
- * The identity's stage and text, the Doug's green for the cursor, and its colors for the 16 programs print in (the
- * shell's prompt among them): the errors' red, the Doug's green, then the bots' yellow, blue, violet and cyan, each
+ * The identity's stage and text, ContoBot's green for the cursor, and its colors for the 16 programs print in (the
+ * shell's prompt among them): the errors' red, ContoBot's green, then the bots' yellow, blue, violet and cyan, each
  * with its lighter tone. With bash, each new terminal runs it on the look's own startup file (`BASHRC`).
  */
 const terminal = (home: string, bash: string | null) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -531,7 +531,7 @@ const keeperAutostart = (home: string) =>
   [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=DougBot",
+    "Name=ContoBot",
     "Comment=Lists the windows open on this desktop, to open them again after its computer restarted or moved",
     `Exec=python3 -I ${execArg(`${home}/${KEEPER_FILE}`)} ${execArg(`${home}/${KEEPER_SETTINGS}`)}`,
     "NoDisplay=true",

@@ -212,7 +212,7 @@ export function walletRelaySpeechRoutes(deps: WalletRelayDeps) {
     if (held === "short") {
       noteRefused(installation);
       const left = await deps.charges.available(wallet);
-      return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this recording", {
+      return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this recording", {
         balance: Math.max(0, Math.floor(left ?? 0)),
       });
     }
@@ -277,7 +277,7 @@ export function walletRelaySpeechRoutes(deps: WalletRelayDeps) {
             durationMs: Math.round(seconds * 1000),
           },
           // One engine at a time: the next only when one failed or refused the recording. Never two at once, which
-          // DougBot would pay both of while the wallet pays the one that answered.
+          // ContoBot would pay both of while the wallet pays the one that answered.
           Number.POSITIVE_INFINITY,
         );
       } catch {
@@ -336,7 +336,7 @@ export function walletRelaySpeechRoutes(deps: WalletRelayDeps) {
     if (held === "unknown") return walletUnknown(c);
     if (held === "short") {
       const left = await deps.charges.available(wallet);
-      return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this voice note", {
+      return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this voice note", {
         balance: Math.max(0, Math.floor(left ?? 0)),
       });
     }

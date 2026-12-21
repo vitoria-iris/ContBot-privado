@@ -28,11 +28,11 @@ const Jev = z
   .object({
     source: z.enum(["env", "settings", "trial"]).nullable().openapi({
       description:
-        "`env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added here. `trial`: DougBot's courtesy week, while no key is set. Null: none.",
+        "`env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added here. `trial`: ContoBot's courtesy week, while no key is set. Null: none.",
     }),
     via: z.enum(["typesafe", "openrouter", "relay"]).nullable().openapi({
       description:
-        "Who the key is from: Jev is called and paid through TypeSafe, through OpenRouter with an OpenRouter key, or through DougBot's relay during the courtesy week. Null: no key, or a saved one this server can't open.",
+        "Who the key is from: Jev is called and paid through TypeSafe, through OpenRouter with an OpenRouter key, or through ContoBot's relay during the courtesy week. Null: no key, or a saved one this server can't open.",
     }),
     hint: z.string().nullable().openapi({ description: "The key's last 4 characters. The key is never returned." }),
     state: z.enum(["off", "ok", "invalid", "no_credit"]).openapi({
@@ -44,7 +44,7 @@ const Jev = z
       .openapi({ description: "Jev's calls this month (UTC), every workspace on the server together." }),
     trial: z.object({ email: z.string(), endsAt: z.string(), ended: z.boolean() }).nullable().openapi({
       description:
-        "DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), tied to a DougBot account: in use while no key is set and it hasn't ended. Null: never started here.",
+        "ContoBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), tied to a ContoBot account: in use while no key is set and it hasn't ended. Null: never started here.",
     }),
     trialOffered: z.boolean().openapi({
       description:
@@ -52,7 +52,7 @@ const Jev = z
     }),
     wallet: z.boolean().openapi({
       description:
-        "Nothing of the installation's is set and Doug Wallet answers Jev here, each workspace paying its own calls (docs/adr/doug-0135-doug-wallet.md §8.4).",
+        "Nothing of the installation's is set and ContoBot Wallet answers Jev here, each workspace paying its own calls (docs/adr/doug-0135-doug-wallet.md §8.4).",
     }),
   })
   .openapi("JevKey");
@@ -80,9 +80,9 @@ const ApiKey = z.union([
 /** Limits checking keys through this server, so it can't test keys in bulk. */
 const WRITES = { limit: 10, windowMs: 60_000 };
 
-const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on DougBot itself.";
+const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on ContoBot itself.";
 
-/** The courtesy week's start, kept sealed in this browser until DougBot sends it back (10 minutes). */
+/** The courtesy week's start, kept sealed in this browser until ContoBot sends it back (10 minutes). */
 const TRIAL_COOKIE = "dougbot_jev_trial";
 const TRIAL_COOKIE_PATH = "/api/app/jev/trial";
 const TRIAL_STATE_MS = 10 * 60_000;
@@ -104,11 +104,11 @@ const Redeemed = z.object({
 });
 const tooMany = { 429: errorResponse("Too many tries (`rate_limited`)") };
 
-/** The installation's Jev key (ADR 0073): only its pinned owner, and never on DougBot's own servers. */
+/** The installation's Jev key (ADR 0073): only its pinned owner, and never on ContoBot's own servers. */
 export function jevRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
-  // DougBot sends the browser back here: signed out, the sign-in page first.
+  // ContoBot sends the browser back here: signed out, the sign-in page first.
   app.use(JEV_TRIAL_CALLBACK_PATH.replace("/api/app", ""), signInFirst(deps.auth, config.PUBLIC_URL));
   app.use("/jev", requireSession(deps.auth));
   app.use("/jev/*", requireSession(deps.auth));
@@ -229,8 +229,8 @@ export function jevRoutes(deps: AppDeps) {
       method: "post",
       path: "/jev/trial/start",
       tags,
-      summary: "Start DougBot's courtesy week of Jev: where to send the browser to consent",
-      description: `${notFound} Also 404 when the courtesy week is off (\`JEV_RELAY_URL=off\`). The answer's \`url\` is DougBot's consent page; once the owner signs in there with a DougBot account and consents, the browser comes back to \`${JEV_TRIAL_CALLBACK_PATH}\`, which keeps the week here.`,
+      summary: "Start ContoBot's courtesy week of Jev: where to send the browser to consent",
+      description: `${notFound} Also 404 when the courtesy week is off (\`JEV_RELAY_URL=off\`). The answer's \`url\` is ContoBot's consent page; once the owner signs in there with a ContoBot account and consents, the browser comes back to \`${JEV_TRIAL_CALLBACK_PATH}\`, which keeps the week here.`,
       security,
       request: { body: body(TrialStart) },
       responses: { 200: json(z.object({ url: z.string() })), ...errors },
@@ -259,7 +259,7 @@ export function jevRoutes(deps: AppDeps) {
     },
   );
 
-  // DougBot's consent page sends the browser back here with a ticket, traded server to server for the week.
+  // ContoBot's consent page sends the browser back here with a ticket, traded server to server for the week.
   app.get("/jev/trial/callback", async (c) => {
     const jev = await ownerOnly(c.get("user").id);
     const sealed = getCookie(c, TRIAL_COOKIE);
@@ -299,8 +299,8 @@ export function jevRoutes(deps: AppDeps) {
       method: "delete",
       path: "/jev/trial",
       tags,
-      summary: "Stop using DougBot's courtesy week here",
-      description: `${notFound} DougBot still counts the week as started for its account: it never starts again.`,
+      summary: "Stop using ContoBot's courtesy week here",
+      description: `${notFound} ContoBot still counts the week as started for its account: it never starts again.`,
       security,
       responses: { 200: json(Jev), 401: errors[401], 404: errors[404] },
     }),

@@ -63,7 +63,7 @@ export function CommandPalette({
 }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
-  // The Doug in the field looks at what is typed, or at the row chosen with the arrows (docs/adr/doug-0060-animations.md).
+  // ContoBot in the field looks at what is typed, or at the row chosen with the arrows (docs/adr/doug-0060-animations.md).
   const [arrows, setArrows] = useState(false);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);

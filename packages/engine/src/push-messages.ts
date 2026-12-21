@@ -67,7 +67,7 @@ export interface PushTextInput {
   personal?: boolean;
 }
 
-// Doug: cut on a whole character, never half of an emoji.
+// ContoBot: cut on a whole character, never half of an emoji.
 const clip = (s: string, max: number) => clipWhole(s.replace(/\s+/g, " ").trim(), max);
 
 /**

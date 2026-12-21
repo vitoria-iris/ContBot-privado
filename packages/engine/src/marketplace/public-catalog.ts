@@ -12,7 +12,7 @@ import type { MarketplaceAppearance } from "./types";
  * one. What it lists is what every workspace's Marketplace offers to all: the built-in catalog, this server's listings
  * made public (while their workspace is open) and the feed's listed items. Nothing a workspace keeps to itself, and the
  * same checked snapshot publishing made. An item's id is the Marketplace's own (`builtin-…`, `feed-…`, `listing-…`),
- * so another DougBot opens the same item at its own `/marketplace/<id>` (the built-in ones and the feed's are on every
+ * so another ContoBot opens the same item at its own `/marketplace/<id>` (the built-in ones and the feed's are on every
  * server).
  */
 

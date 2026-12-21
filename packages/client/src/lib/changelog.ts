@@ -1,7 +1,7 @@
 import { brandWords } from "@contobot/i18n/brand";
 
 /**
- * Novidades: what changed in DougBot, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown
+ * Novidades: what changed in ContoBot, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown
  * by the rail's "…" › Novidades on the web, never as a chat message: a deploy that posted its commits into a channel
  * spoke as the owner, in commit words. Each entry is written by hand when a change reaches people; a commit's subject,
  * a pull request's number or a hash never goes here (`packages/client/test/changelog.test.ts` holds it).
@@ -182,11 +182,11 @@ export const CHANGELOG: readonly ChangeEntry[] = [
     icon: "update",
     pt: {
       title: "O app do computador avisa versão nova",
-      body: "No Mac e no Windows, o Doug avisa quando há atualização.",
+      body: "No Mac e no Windows, o ContoBot avisa quando há atualização.",
     },
     en: {
       title: "The desktop app tells you about updates",
-      body: "On the Mac and Windows, the Doug lets you know when one is ready.",
+      body: "On the Mac and Windows, ContoBot lets you know when one is ready.",
     },
   },
   {

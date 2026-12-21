@@ -571,7 +571,7 @@
   outline: 2px solid var(--vd-accent);
   outline-offset: 2px;
 }
-/* Names in display case (docs/adr/doug-0055-redesign-vidro.md §13): the agent's pane says "Doug", not "DOUG". */
+/* Names in display case (docs/adr/doug-0055-redesign-vidro.md §13): the agent's pane says "ContoBot", not "ContoBot". */
 [data-theme] .dm-side__name {
   text-transform: none;
   letter-spacing: -0.02em;
@@ -2240,7 +2240,7 @@ html[data-theme] .ac-composer .ac-btn {
   font-weight: 600;
 }
 
-/* A client's row in Clientes: who spoke last, the Doug's face over its corner, and the last line under the name. */
+/* A client's row in Clientes: who spoke last, ContoBot's face over its corner, and the last line under the name. */
 .sidebar__pair {
   position: relative;
   flex: none;
@@ -2455,7 +2455,7 @@ html[data-theme] .ac-composer .ac-btn {
   [data-theme] .shell.shell:is(:has(.channel__header), :has(.wa[data-open="chat"])) :is(.shell__work, .shell__pages) {
     padding-bottom: 0;
   }
-  /* Who is in a group, under its name, as the phone mock's ("Rosa, Sony, Doug e você"). Only where the two faces
+  /* Who is in a group, under its name, as the phone mock's ("Rosa, Sony, ContoBot e você"). Only where the two faces
      lay it out under the name: a group with no agent has the name alone (channel-header.css), since beside the name
      it squeezed the name to a broken word ("genera / l"). */
   [data-theme] .channel__head-text:has(> .channel__faces) .channel__topic.channel__who {
@@ -3064,7 +3064,7 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The Doug's line: lime only while it works (its "···" line); its role otherwise, muted like the others. */
+/* ContoBot's line: lime only while it works (its "···" line); its role otherwise, muted like the others. */
 .vd-roster__doing {
   font-size: 13px;
 }
@@ -3256,7 +3256,7 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
 [data-theme] .sidebar:is(:hover, :focus-within) .vd-wspill__chev {
   opacity: 0;
 }
-/* At a desk's width the switcher is the mock's brand block (desk-*.png): the logo, "DougBot" over the workspace's name,
+/* At a desk's width the switcher is the mock's brand block (desk-*.png): the logo, "ContoBot" over the workspace's name,
    no plate and no chevron until it is hovered, focused or open; it still opens the workspace list. */
 @media (min-width: 761px) {
   /* The mock's measures: the logo 30 px at (30, 32) of the window, the search 48 px under the logo's top. The plate a
@@ -3584,7 +3584,7 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
     transform: none;
   }
 }
-/* The Doug by himself (no tile) hops while it loads: he crouches, springs up stretched with a small tilt, lands with a
+/* ContoBot by himself (no tile) hops while it loads: he crouches, springs up stretched with a small tilt, lands with a
    squash, settles and breathes before the next one. His eyes blink and look around on their own (DougFace). */
 @keyframes vd-boot-hop {
   0%,
@@ -3636,7 +3636,7 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
     transform: none;
   }
 }
-/* The Doug by himself (no tile) sways while it loads: up and tilted one way, down, up and the other way, a little
+/* ContoBot by himself (no tile) sways while it loads: up and tilted one way, down, up and the other way, a little
    squash as he lands. His eyes blink on their own (DougFace). */
 @keyframes vd-boot-float {
   0%,
@@ -5737,7 +5737,7 @@ html[data-theme]
 }
 
 /* The list, tighter: the team's rows as short as the groups' (a face's 56 pill made the team twice as tall as the
-   rest), the Doug's own row kept as it is; 4 between two parts instead of 10; and 16 under the last row, so the list
+   rest), ContoBot's own row kept as it is; 4 between two parts instead of 10; and 16 under the last row, so the list
    ends with some air over the foot instead of touching its line. */
 @media (min-width: 761px) {
   [data-theme]
@@ -5756,7 +5756,7 @@ html[data-theme]
 }
 
 /* The rail after Grok's (the owner, 24 November 2026): on top the toggle that opens the sidebar again and Início; then
-   the faces, larger (a 40 face in a 48 pill), the agents first with the Doug on top, then the groups; at the foot who
+   the faces, larger (a 40 face in a 48 pill), the agents first with ContoBot on top, then the groups; at the foot who
    works now, the bell and the person, whose menu holds the rest. */
 @media (min-width: 761px) {
   [data-theme] .sidebar[data-rail="true"]:not([data-personal]) .sidebar__top {
@@ -5807,7 +5807,7 @@ html[data-theme]
     width: 40px;
     height: 40px;
   }
-  /* A group's pair as large as an agent's face: who spoke last at 34, the Doug's corner at 18. */
+  /* A group's pair as large as an agent's face: who spoke last at 34, ContoBot's corner at 18. */
   [data-theme] .sidebar[data-rail="true"] .sidebar__section-body .sidebar__pair {
     width: 40px;
     height: 40px;
@@ -5969,7 +5969,7 @@ html[data-theme]
   }
 }
 
-/* A face's presence dot (online, busy, away): a little past the face's corner, never over the face or the Doug's logo,
+/* A face's presence dot (online, busy, away): a little past the face's corner, never over the face or ContoBot's logo,
    in a ring of the ground it stands on so it reads as cut out of the face. On every face: alone, in a group's pair. */
 [data-theme] .ac-avatar--bot > .ac-avatar__badge {
   right: -3px;
@@ -5984,7 +5984,7 @@ html[data-theme]
     0 0 0 2px var(--presence-ring, var(--vd-base));
 }
 /* Two faces standing for a group (a client's row, a group's header): a group has no presence of its own, and each
-   face's dot fell under the other face or over the Doug's logo. Their dots go; the faces' own presence is in the
+   face's dot fell under the other face or over ContoBot's logo. Their dots go; the faces' own presence is in the
    people and agents' rows. */
 [data-theme] :is(.sidebar__pair, .channel__faces) .ac-avatar__badge {
   display: none;
@@ -6436,7 +6436,7 @@ html[data-theme] .ac-menu .ac-mo__item,
     var(--vd-shadow),
     0 18px 40px -18px rgba(0, 0, 0, 0.6);
 }
-/* The app's new version (`.ac-appup`, components.css): the Doug rises over its top edge, so it shows what passes its
+/* The app's new version (`.ac-appup`, components.css): ContoBot rises over its top edge, so it shows what passes its
    box, and its lime glow sits under the glass's own shadow. */
 [data-theme] .ac-toast.ac-appup {
   --appup-lime: var(--vd-accent);

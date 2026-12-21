@@ -421,7 +421,7 @@ async function readOrgMeetingSettings(deps: MeetingDeps, orgId: string) {
     })
     .from(schema.organizationSettings)
     .where(eq(schema.organizationSettings.orgId, orgId));
-  // The engines that answer for this workspace: its Doug Wallet's only while ready (docs/adr/doug-0135-doug-wallet.md §8.6).
+  // The engines that answer for this workspace: its ContoBot Wallet's only while ready (docs/adr/doug-0135-doug-wallet.md §8.6).
   const eligible = meetingEngines(await speechEnginesFor(deps.speech?.chain() ?? [], orgId), "chain");
   const localSpeechFirst = eligible[0]?.id === "local";
   const defaultSpeechMode: MeetingSpeechMode = localSpeechFirst ? "local_only" : "chain";
@@ -1002,7 +1002,7 @@ export function buildMeetingTranscriptMarkdown(
 
 /**
  * Splits long transcripts (4 h calls > 200k chars) into 25-minute windows capped per window
- * so the Doug writes structured minutes citing `[#seq]` without silent truncation.
+ * so ContoBot writes structured minutes citing `[#seq]` without silent truncation.
  */
 export function buildMapReduceMinutesPrompt(
   session: typeof schema.meetingSessions.$inferSelect,
@@ -1583,7 +1583,7 @@ export async function pollDueMeetingSessions(
   return handled;
 }
 
-// ─── Context Line & Agent Tools (Control Inside the Doug) ────────────────────
+// ─── Context Line & Agent Tools (Control Inside ContoBot) ────────────────────
 
 /**
  * Single lightweight line added to the agent's context when a meeting is live in this conversation.

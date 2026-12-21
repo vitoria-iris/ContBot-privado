@@ -288,7 +288,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
   /**
    * One send's idempotency key: the run, the mailbox and the exact message (verb, From, recipients, subject, text, the
    * message it answers, its files). A timeout says "temporary; you may retry later", and the model's retry is a new
-   * tool call with the same message: with the same key, a sender that takes one (MillionSend, DougBot's mail relay)
+   * tool call with the same message: with the same key, a sender that takes one (MillionSend, ContoBot's mail relay)
    * sends it once even when the first try went out and only its answer was lost.
    */
   function sendKey(runId: string, accountId: string, verb: string, input: Record<string, unknown>, p: Planned) {

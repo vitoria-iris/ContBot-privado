@@ -98,7 +98,7 @@ test("served as JSON with no redirect, Apple's at /.well-known/ and at the root;
   expect((await bare.request("/.well-known/assetlinks.json")).status).toBe(404);
 });
 
-test("DougBot: with the app unnamed on the server, its own builds (app.dougbot) get the links", () => {
+test("ContoBot: with the app unnamed on the server, its own builds (app.dougbot) get the links", () => {
   expect(DOUGBOT_APP_IDS).toEqual(["app.dougbot", "app.dougbot.preview", "app.dougbot.development"]);
   const aasa = appleAppSiteAssociation({ APPLE_TEAM_ID: "ABCDE12345", APPLE_APP_BUNDLE_ID: undefined });
   expect(aasa?.applinks.details[0]?.appIDs).toEqual([

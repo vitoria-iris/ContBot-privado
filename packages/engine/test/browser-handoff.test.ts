@@ -646,7 +646,7 @@ describe("browser_ask_person", () => {
   test("what names our own app: its domains and this server's address, never a mailbox there", () => {
     expect(namesOwnApp("Entre no agentes.chat com a conta administradora")).toBe(true);
     expect(namesOwnApp("https://app.agentes.chat/org/1/settings")).toBe(true);
-    // DougBot's own Cloud, the apps' `CLOUD_SERVER`, is ours too.
+    // ContoBot's own Cloud, the apps' `CLOUD_SERVER`, is ours too.
     expect(namesOwnApp("Entre no dougbot.app com a conta administradora")).toBe(true);
     expect(namesOwnApp("https://app.dougbot.app/org/1/settings")).toBe(true);
     expect(namesOwnApp("Type the code sent to theo@acme.dougbot.app")).toBe(false);
@@ -1065,7 +1065,7 @@ describe("take over", () => {
 
     const [h] = await handoffs();
     expect(h).toMatchObject({ agentId: scout.id, runId: helperRun.id, requestedForUserId: f.owner.id });
-    // Card landed right where the owner talked to Doug, never in the owner ↔ Scout DM.
+    // Card landed right where the owner talked to ContoBot, never in the owner ↔ Scout DM.
     const inDougDm = await listMessages(f.db, f.owner.id, f.org.id, ownerDougDm.id);
     const inScoutDm = await listMessages(f.db, f.owner.id, f.org.id, ownerScoutDm.id);
     expect(inDougDm.some((m) => m.id === h?.id && m.meta.bodyCode === "browser_handoff")).toBe(true);

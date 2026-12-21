@@ -80,7 +80,7 @@ const DEVICE_TYPE = "21";
  * matches the encryption formats this client implements (V1 + V2 COSE and sealed cipher blobs).
  */
 const CLIENT_VERSION = "2026.10.2";
-const DEVICE_NAME = "DougBot";
+const DEVICE_NAME = "ContoBot";
 const DEFAULT_FOLDER = "Agents";
 const CIPHER_TYPE_LOGIN = 1;
 

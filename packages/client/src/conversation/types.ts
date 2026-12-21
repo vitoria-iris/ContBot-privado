@@ -2,7 +2,7 @@ import type { Message } from "../api/types";
 
 /*
  * A conversation's sessions (docs/adr/doug-0056-conversation-sessions.md) and a person's phone calls through their
- * Doug (docs/adr/doug-0055-redesign-vidro.md), as `GET …/sessions` and `…/phone-calls` send them.
+ * ContoBot (docs/adr/doug-0055-redesign-vidro.md), as `GET …/sessions` and `…/phone-calls` send them.
  */
 
 export interface SessionSpan {
@@ -76,7 +76,7 @@ export const isPhoneCallActive = (s: PhoneCallStatus) =>
   s === "calling" || s === "live" || s === "taken_over" || s === "wrapping_up";
 
 export interface PhoneCallReadiness {
-  /** `ready`: the Doug can call now; `no_line`: no owner connected a line and no house line exists; `not_allowed`: owners and admins ask. */
+  /** `ready`: ContoBot can call now; `no_line`: no owner connected a line and no house line exists; `not_allowed`: owners and admins ask. */
   state: "ready" | "no_line" | "not_allowed";
   /** This person can connect a custom line (an owner). */
   canSetUp: boolean;
@@ -137,7 +137,7 @@ export interface PhoneCallRequest {
   to?: string | null;
   name?: string | null;
   about?: string | null;
-  /** Where the call's card goes; default: the person's DM with the Doug. */
+  /** Where the call's card goes; default: the person's DM with ContoBot. */
   channelId?: string | null;
 }
 

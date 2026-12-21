@@ -224,7 +224,7 @@ test("two workspaces with the same name both have their Dev: the second's part i
   const { deps } = await setupAgentMail();
   const first = await createAgentMailbox(deps, m.f.owner.id, m.f.org.id, m.f.agent.id, { local: "dev" });
   expect(first.mailbox?.address).toBe(`dev.acme@${DOMAIN}`);
-  // Another account's workspace, also called Acme, with its own Doug.
+  // Another account's workspace, also called Acme, with its own ContoBot.
   const bia = await addUser(m.f.db, "bia");
   const { organization: other } = await createOrganization(m.f.db, bia.id, { name: "Acme" });
   const [doug] = await m.f.db.select().from(schema.agents).where(eq(schema.agents.orgId, other.id));

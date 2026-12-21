@@ -87,7 +87,7 @@ const KEPT_RETRY_MS = 60_000;
 
 /**
  * The media catalog (docs/adr/doug-0168-media-catalog-in-the-cloud.md): the service's, ten minutes in memory, kept in
- * `instance_media_catalog` with `db` so that when the service or DougBot's relay doesn't answer the models, their
+ * `instance_media_catalog` with `db` so that when the service or ContoBot's relay doesn't answer the models, their
  * ways in and their prices stay (generating still needs the service). Without `db`, or with nothing kept yet, the
  * service's refusal stands.
  */
@@ -1021,7 +1021,7 @@ const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typ
 const failed = (error: unknown): ToolOutput => {
   if (error instanceof ZimMediaError && error.status === 402) {
     return {
-      content: `The workspace's media wallet doesn't have enough credits: this costs ${error.needed ?? "?"} and there are ${error.balance ?? 0}. Tell the person; whoever manages billing tops it up on the Doug Wallet page (Carteira).`,
+      content: `The workspace's media wallet doesn't have enough credits: this costs ${error.needed ?? "?"} and there are ${error.balance ?? 0}. Tell the person; whoever manages billing tops it up on ContoBot Wallet page (Carteira).`,
       isError: true,
     };
   }

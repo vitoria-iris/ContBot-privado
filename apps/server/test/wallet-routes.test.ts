@@ -3,7 +3,7 @@ import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedi
 import { forgetMediaCatalog, WALLET_SERVICES } from "@contobot/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
-// Doug Wallet's routes in the app (docs/adr/doug-0135-doug-wallet.md §9): the page any member reads, the switches of
+// ContoBot Wallet's routes in the app (docs/adr/doug-0135-doug-wallet.md §9): the page any member reads, the switches of
 // who may configure, the history of who manages billing, the top-up's way back, and the flags the apps read.
 
 let t: TestServer;
@@ -115,7 +115,7 @@ test("a server that never reached its relay has no wallet to show; one that did 
   let known = false;
   const relayed = createZimMediaOver(fake.transport(), { mode: "relay", available: () => false, known: () => known });
   const { owner } = await start(relayed);
-  // A new installation while DougBot's relay is off: no wallet anywhere in the apps, no Mídia.
+  // A new installation while ContoBot's relay is off: no wallet anywhere in the apps, no Mídia.
   expect(await authConfig(owner)).toMatchObject({ zimMedia: false, wallet: null });
   // It registered once: the wallet's page is there, and says so itself when the relay doesn't answer.
   known = true;

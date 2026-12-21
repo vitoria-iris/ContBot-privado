@@ -26,7 +26,7 @@ import { clearCompanyNotifications, notify, resolveNotifications } from "./notif
 import { pinnedOwner } from "./organizations";
 
 /**
- * Companies that asked for DougBot on the installation's public page ("Quero o DougBot na minha empresa"), and the
+ * Companies that asked for ContoBot on the installation's public page ("Quero o ContoBot na minha empresa"), and the
  * team's list of them: each is written once, confirmed by its address (double opt-in), read and moved through its own
  * steps by the installation's owner, invited through the same early access every invitation goes by, and marked with
  * its client's code once it becomes one. A consent given at the form, a bot check and a rate limit keep it lawful and

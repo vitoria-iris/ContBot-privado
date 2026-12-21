@@ -7,7 +7,7 @@ import { defaultEmailFrom, type EmailTemplate, emailArtAt, renderEmail } from ".
 import { EMAIL_SAMPLES, PERSONAL_EMAIL_SAMPLES } from "./email-samples";
 
 /**
- * DougBot: no email names the original project to the person who reads it. The samples are the emails as their jobs
+ * ContoBot: no email names the original project to the person who reads it. The samples are the emails as their jobs
  * carry them, moved to this instance's own address (the samples' own is the original project's site, and an address
  * is never renamed).
  */

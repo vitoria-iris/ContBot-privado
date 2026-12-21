@@ -9,7 +9,7 @@ import type { BrowserProxy } from "./proxy";
 
 /**
  * The server's browser (docs/adr/doug-0062-doug-server-browser.md): `agent-browser` run by this process, one headless
- * Chrome per key (a person's place for the Doug, or a workspace's shared one), each with a profile folder of its own.
+ * Chrome per key (a person's place for ContoBot, or a workspace's shared one), each with a profile folder of its own.
  * Its Chrome reaches the web only through the proxy (`proxy.ts`); its processes get an environment with nothing of
  * this server's (no key, no database address); the commands are the screen layer's own (`browser/surface.ts`), and
  * an `open` goes only to an http(s) address.

@@ -1,6 +1,6 @@
 import type { MediaTopup } from "../media/types";
 
-/** Doug Wallet's services (docs/adr/doug-0135-doug-wallet.md §8), in the ADR's order: the server's `WALLET_SERVICES`. */
+/** ContoBot Wallet's services (docs/adr/doug-0135-doug-wallet.md §8), in the ADR's order: the server's `WALLET_SERVICES`. */
 export type WalletServiceId =
   | "media"
   | "fixed-ip"
@@ -36,7 +36,7 @@ export interface WalletServiceView {
 
 /** `GET …/wallet` (docs/adr/doug-0135-doug-wallet.md §9). */
 export interface WalletView {
-  /** `direct`: this server reaches the wallet itself; `relay`: through DougBot's wallet relay. */
+  /** `direct`: this server reaches the wallet itself; `relay`: through ContoBot's wallet relay. */
   mode: "direct" | "relay";
   /** The wallet answered now. */
   available: boolean;

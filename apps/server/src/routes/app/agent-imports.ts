@@ -219,7 +219,7 @@ const ImportedSources = z
 
 /**
  * Bring agents and what's around them from another app (or another
- * DougBot): the backend reads the files behind a GitHub link (only
+ * ContoBot): the backend reads the files behind a GitHub link (only
  * github.com and raw.githubusercontent.com over HTTPS, 15 s per request);
  * the web app parses them into a bundle, plans it here and applies the
  * items picked. Admins also download this workspace as a bundle.

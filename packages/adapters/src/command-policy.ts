@@ -359,7 +359,7 @@ const SECRET_DIRS = [
   ".password-store",
   "Keychains",
   ".agentes-runner",
-  // Its home under DougBot's names (apps/server/runner/names.ts).
+  // Its home under ContoBot's names (apps/server/runner/names.ts).
   ".dougbot-runner",
   path.basename(AGENT_WORKER_HOMES),
   path.basename(GROK_ACCOUNT_HOMES),
@@ -1405,7 +1405,7 @@ export const SECRET_BASH_DENY_RULES: readonly string[] = [
   ".config/gh",
   ".config/gcloud",
   ".agentes-runner",
-  // Its home under DougBot's names (apps/server/runner/names.ts).
+  // Its home under ContoBot's names (apps/server/runner/names.ts).
   ".dougbot-runner",
   path.basename(AGENT_WORKER_HOMES),
   path.basename(GROK_ACCOUNT_HOMES),

@@ -9,7 +9,7 @@ import {
 } from "../src/routes/wallet-relay/craft";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// The house craft's unlock at DougBot's wallet relay (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a
+// The house craft's unlock at ContoBot's wallet relay (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a
 // registered installation that isn't cut off gets the key that opens the sealed texts its image carries, for one of its
 // workspaces, held per installation and for all of them, counted for the operator, never stored on the way.
 

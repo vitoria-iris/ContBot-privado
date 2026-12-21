@@ -126,7 +126,7 @@ const partners = createRoute({
  * `POST /api/waitlist`, `/api/waitlist/confirm` and `/api/partners/waitlist`: the landing
  * page's calls to action. With `LANDING_URL` the landing page is its own site, so these
  * routes, and only these, answer it through CORS: JSON only, no cookies. Without it, a
- * server that shows its own landing (`/` and `/empresas`: everywhere but DougBot's own
+ * server that shows its own landing (`/` and `/empresas`: everywhere but ContoBot's own
  * servers, and the one of those with `landingPageOn`) takes the product's list from that
  * page's email field, its confirmation link opening `/empresas?lista=`; the partner list
  * stays the landing site's.

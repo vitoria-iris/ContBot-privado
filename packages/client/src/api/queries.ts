@@ -278,7 +278,7 @@ export const SERVER_UPDATE_RECONNECT_POLL_MS = 3_000;
 export const SERVER_UPDATE_IDLE_POLL_MS = 30 * 60_000;
 
 /**
- * Whether a newer DougBot is published (ADR doug-0063): `null` for everyone but the installation's owner. Read again
+ * Whether a newer ContoBot is published (ADR doug-0063): `null` for everyone but the installation's owner. Read again
  * every 10 seconds while an update runs (every 3 seconds if the server is temporarily unreachable while restarting),
  * and every half hour otherwise.
  */
@@ -363,14 +363,14 @@ function useJevChange<T>(change: (api: ApiClient, input: T) => Promise<JevKey>, 
 export const useSaveJevKey = () => useJevChange((api, input: JevKeyInput) => api.system.saveJev(input), true);
 export const useCheckJevKey = () => useJevChange<void>((api) => api.system.checkJev());
 export const useRemoveJevKey = () => useJevChange<void>((api) => api.system.removeJev());
-/** Stops using DougBot's courtesy week here (docs/adr/doug-0105-jev-courtesy-relay.md). */
+/** Stops using ContoBot's courtesy week here (docs/adr/doug-0105-jev-courtesy-relay.md). */
 export const useStopJevTrial = () => useJevChange<void>((api) => api.system.stopJevTrial());
-/** Starts the courtesy week: the browser then goes to DougBot's consent page. */
+/** Starts the courtesy week: the browser then goes to ContoBot's consent page. */
 export const useStartJevTrial = () => {
   const api = useApi();
   return useMutation({ mutationFn: (redirect: string) => api.system.startJevTrial(redirect) });
 };
-/** On DougBot's own site: this account's courtesy week. */
+/** On ContoBot's own site: this account's courtesy week. */
 export const useJevCourtesy = () => {
   const api = useApi();
   return useQuery({ queryKey: [...keys.jev, "courtesy"], queryFn: () => api.system.jevCourtesy() });
@@ -433,7 +433,7 @@ export const useSaveSpeechKey = () =>
 export const useRemoveSpeechKey = () => useSpeechKeyChange<void>((api) => api.system.removeSpeechKey());
 
 /**
- * The company requests, for the installation's owner (`null` to everyone else, and on DougBot itself), one page
+ * The company requests, for the installation's owner (`null` to everyone else, and on ContoBot itself), one page
  * at a time, filtered by step and by a search over the company, the person and the address.
  */
 export const useCompanyRequests = (query: { status?: string; q?: string } = {}) => {
@@ -518,7 +518,7 @@ export const useSetHouseAi = (orgId: string) => {
       api.houseAi.set(orgId, change),
     onSuccess: (view) => {
       qc.setQueryData(keys.houseAi(orgId), view);
-      // The Doug may think again with it: its no-AI cards read the AI status.
+      // ContoBot may think again with it: its no-AI cards read the AI status.
       void qc.invalidateQueries({ queryKey: keys.aiStatus(orgId) });
     },
   });
@@ -578,7 +578,7 @@ export const useSetLiveVoiceLimit = (orgId: string) =>
 export const useSaveCallNotes = (orgId: string) =>
   useLiveVoiceChange(orgId, (api, notes: string) => api.liveVoice.saveCallNotes(orgId, notes));
 
-/** The person's own phone line for their Doug, and whether the Doug here may call (docs/adr/doug-0035-phone-calls.md). */
+/** The person's own phone line for their ContoBot, and whether ContoBot here may call (docs/adr/doug-0035-phone-calls.md). */
 export const usePhoneLine = (orgId: string) => {
   const api = useApi();
   return useQuery({
@@ -1173,20 +1173,20 @@ export function useBrand(orgId: string, locale: string, enabled = true) {
 }
 
 /**
- * The Doug team's card (docs/adr/doug-0030-time-doug.md): not a gallery template, so it is asked for apart. `enabled`
+ * ContoBot team's card (docs/adr/doug-0030-time-doug.md): not a gallery template, so it is asked for apart. `enabled`
  * false (an app that doesn't draw it) asks for nothing.
  */
 export function useDougTemplate(orgId: string, locale: string, enabled = true) {
   const api = useApi();
   return useQuery({
     ...dougAnswerQuery(api, orgId, locale, enabled),
-    // A server from before the Doug team sends none: `null`, never `undefined` (which a screen reads as loading).
+    // A server from before ContoBot team sends none: `null`, never `undefined` (which a screen reads as loading).
     select: (answer: DougTeamAnswer) => answer.doug ?? null,
   });
 }
 
 /**
- * Why the Doug team is away on a server that should offer it, for the screens that list it: `unavailable` null when it
+ * Why ContoBot team is away on a server that should offer it, for the screens that list it: `unavailable` null when it
  * isn't. While the server keeps asking, the screen asks again by itself; `retry` asks now. A gallery still marked basic
  * once the team is here (read while it was away, or answered just before its texts opened) is read again.
  */
@@ -1237,7 +1237,7 @@ export function useHouseAway(orgId: string, locale: string, enabled = true) {
   return { away: query.data ?? null, retry: () => retry.mutate(), asking: retry.isPending };
 }
 
-/** How often a screen asks whether the Doug team is back while the server is still trying. */
+/** How often a screen asks whether ContoBot team is back while the server is still trying. */
 const DOUG_ASK_AGAIN_MS = 30_000;
 
 const dougAnswerQuery = (api: ApiClient, orgId: string, locale: string, enabled: boolean) => ({
@@ -1251,7 +1251,7 @@ const dougAnswerQuery = (api: ApiClient, orgId: string, locale: string, enabled:
  * "Usar este modelo": its card and the right hand's first question land in the person's DM with it. Made, it stays
  * pending until the team is in the agents' list, its routines and channels read before it: a screen that shows the
  * team (the onboarding's last step, the sidebar) finds them there, and nothing on it changes while it arrives.
- * `handles`: the Doug team's agents chosen (docs/adr/doug-0030-time-doug.md), every one when absent.
+ * `handles`: ContoBot team's agents chosen (docs/adr/doug-0030-time-doug.md), every one when absent.
  */
 export function useApplyTeamTemplate(orgId: string) {
   const api = useApi();
@@ -1268,7 +1268,7 @@ export function useApplyTeamTemplate(orgId: string) {
       locale?: string;
       handles?: readonly string[];
       basic?: boolean | undefined;
-      /** The Doug team only: add the chosen agents its team here lacks. */
+      /** ContoBot team only: add the chosen agents its team here lacks. */
       add?: boolean | undefined;
     }) => api.agents.applyTeamTemplate(orgId, templateId, locale, handles, basic, add),
     onSuccess: async ({ channelId, state }) => {
@@ -1278,7 +1278,7 @@ export function useApplyTeamTemplate(orgId: string) {
           qc.prefetchQuery({ ...routinesQuery(api, orgId), staleTime: 0 }),
           qc.prefetchQuery({ ...channelsQuery(api, orgId), staleTime: 0 }),
         ]);
-      // The gallery reads this workspace: the @names now taken, and whether it has the Doug team.
+      // The gallery reads this workspace: the @names now taken, and whether it has ContoBot team.
       void qc.invalidateQueries({ queryKey: ["org", orgId, "team-templates"] });
       await qc.invalidateQueries({ queryKey: keys.agents(orgId) });
     },

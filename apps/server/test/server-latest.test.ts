@@ -31,7 +31,7 @@ afterEach(async () => {
   t = undefined;
 });
 
-test("DougBot's own site answers what it runs, with what changed since the asking server", async () => {
+test("ContoBot's own site answers what it runs, with what changed since the asking server", async () => {
   t = await createTestServer({
     env: {
       PUBLIC_URL: "https://dougbot.app",
@@ -121,7 +121,7 @@ test("the daily check keeps the answer, and only owners and admins see it until 
   expect(await (await server.app.request("/api/instance")).json()).not.toHaveProperty("updateAvailable");
 });
 
-test("off, and on DougBot's own servers, the check never starts", () => {
+test("off, and on ContoBot's own servers, the check never starts", () => {
   const base = { SERVER_UPDATE_URL: "https://dougbot.app", DOUG_COMMIT: OLD };
   const db = {} as never;
   expect(

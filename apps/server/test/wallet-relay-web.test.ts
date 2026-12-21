@@ -21,7 +21,7 @@ import {
 } from "../src/routes/wallet-relay/web";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// Web search, page reading and places at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.7): each made with
+// Web search, page reading and places at ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.7): each made with
 // the house key in the provider's own shape, charged to the installation's workspace once, never for an internal
 // address, a failed provider or an empty wallet.
 

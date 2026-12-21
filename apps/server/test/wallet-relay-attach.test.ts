@@ -7,7 +7,7 @@ import type { DougBotModule } from "@contobot/modules";
 import { createLogger } from "../src/logger";
 import { installationKeyWrappers } from "../src/start";
 
-// `main.ts wallet-relay-attach` seals the identity DougBot's operator gave with the key wrappers the server builds at
+// `main.ts wallet-relay-attach` seals the identity ContoBot's operator gave with the key wrappers the server builds at
 // start (docs/adr/doug-0135-doug-wallet.md §5): a module's own included, or the server couldn't open it.
 
 const closers: (() => Promise<void>)[] = [];

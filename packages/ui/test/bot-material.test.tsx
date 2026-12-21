@@ -29,7 +29,7 @@ import { createElement } from "react";
 import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/dougbot-avatares.js";
 import { botDoAgente, lookDoBot } from "../src/brand/dougbot-time";
 import { Avatar } from "../src/components/Avatar";
-import { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "../src/components/BotPortrait";
+import { BotPortrait, portraitKey, resetBotPortraits } from "../src/components/BotPortrait";
 import { resetCanDrawPortraits } from "../src/person/PersonPortrait";
 
 afterEach(() => {
@@ -83,18 +83,12 @@ describe("a look's material and figure", () => {
 });
 
 describe("a face at rest keeps its material (BotPortrait)", () => {
-  test("the desktop app at rest draws the kit's still picture, never the flat SVG once it is ready", () => {
+  test("the desktop app at rest draws the agent's felt mascot, never a canvas", () => {
     document.documentElement.dataset.desktop = "mac";
-    const bot = botDoAgente({ name: "Rosa", handle: "rosa" });
-    // happy-dom draws nothing: the picture the kit would make is put in place, as a page that already drew it.
-    const key = portraitKey(bot, { estado: "ok", px: 36, fundo: "escuro", material: "vidro", dpr: 1 });
-    seedBotPortrait(key, { src: "data:image/png;base64,AAAA", left: -4, top: -4, width: 44, height: 44 });
     const view = render(createElement(Avatar, { kind: "agent", name: "Rosa", who: { name: "Rosa", handle: "rosa" } }));
-    const still = view.container.querySelector(".ac-bot--retrato");
-    expect(still).toBeTruthy();
+    expect(view.container.querySelector(".cb-mascote")).toBeTruthy();
     expect(view.container.querySelectorAll("canvas").length).toBe(0);
-    const img = view.container.querySelector(".ac-bot__retrato > img");
-    expect(img?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+    expect(view.container.querySelector(".ac-bot--retrato")).toBeNull();
   });
 
   test("until the picture is drawn (or where the kit can't draw) the face is the same figure in SVG", () => {

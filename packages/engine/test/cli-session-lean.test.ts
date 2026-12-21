@@ -32,7 +32,7 @@ const block = (heading: string, size: number) => `# ${heading}\n${"x".repeat(siz
 
 test("the system text: under its budget, the agent's own parts first, the CLI's own jobs left out", () => {
   const system = [
-    "You are Doug.",
+    "You are ContoBot.",
     block("How you work", 9000),
     block("How to reply", 9000),
     block("Your own instructions", 3000),
@@ -46,7 +46,7 @@ test("the system text: under its budget, the agent's own parts first, the CLI's 
   const lean = leanSystem(system);
   expect(system.length).toBeGreaterThan(95_000);
   expect(lean.text.length).toBeLessThanOrEqual(SYSTEM_BUDGET);
-  for (const kept of ["You are Doug.", "# Your own instructions", "# Your memory (essential)", "# How you work"])
+  for (const kept of ["You are ContoBot.", "# Your own instructions", "# Your memory (essential)", "# How you work"])
     expect(lean.text).toContain(kept);
   for (const gone of ["# Available skills", "# Team memory", "# Your teammates now", "# Charts and blocks"])
     expect(lean.text).not.toContain(gone);
@@ -57,7 +57,7 @@ test("the system text: under its budget, the agent's own parts first, the CLI's 
   // doug-0098: # Conduct, # Security & data, # Approvals and # The house's material stay ahead of secondary blocks.
   const conductFirst = leanSystem(
     [
-      "You are Doug.",
+      "You are ContoBot.",
       block("Conduct", 2_700),
       block("Security & data", 1_100),
       block("Approvals", 900),
@@ -75,7 +75,7 @@ test("the system text: under its budget, the agent's own parts first, the CLI's 
 test("the system text: what changes with the state of things goes last, and `react`'s rule stays with the tool", () => {
   const lean = leanSystem(
     [
-      "You are Doug.",
+      "You are ContoBot.",
       block("Where you are", 100),
       block("Conduct", 300),
       block("Keeping your word", 200),
@@ -86,7 +86,7 @@ test("the system text: what changes with the state of things goes last, and `rea
   const headings = [...lean.text.matchAll(/^# (.+)$/gm)].map((m) => m[1]);
   // The prefix a provider caches is the same for every session of the agent: the place and the reminders come after.
   expect(headings).toEqual(["Conduct", "What you can do", "Where you are", "Keeping your word"]);
-  expect(lean.text.startsWith("You are Doug.")).toBe(true);
+  expect(lean.text.startsWith("You are ContoBot.")).toBe(true);
   // The CLI lists `react` with its own description, which says the same (doug-0068 addendum 2026-12-05).
   expect(lean.dropped).toContain("Reacting");
 });
@@ -246,7 +246,7 @@ test("protected house skills resolve non-empty text in jobSkills and multi-H1 in
 
   // Tight budget truncates rank-0 instructions instead of dropping the section entirely.
   const tight = leanSystem(
-    ["You are Doug.", `# Your instructions\n${"A".repeat(800)}`, block("Extra", 400)].join("\n\n"),
+    ["You are ContoBot.", `# Your instructions\n${"A".repeat(800)}`, block("Extra", 400)].join("\n\n"),
     300,
   );
   expect(tight.text).toContain("# Your instructions");

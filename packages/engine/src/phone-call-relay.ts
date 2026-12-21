@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /**
- * In-app audio relay for taking over a live Doug phone call (docs/adr/doug-0035-phone-calls.md).
+ * In-app audio relay for taking over a live ContoBot phone call (docs/adr/doug-0035-phone-calls.md).
  * The client opens a WebSocket to `/api/phone-calls/relay?ticket=<one-use-ticket>` and streams 16-bit PCM frames
  * while receiving the remote party's PCM frames and JSON control events; this server bridges to the calling service's
  * authenticated WebSocket so the service token never leaves the server.

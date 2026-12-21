@@ -12,7 +12,7 @@ import {
 import { type Fixture, setup } from "./fixtures";
 
 /*
- * The Doug team's third-party skills (docs/adr/doug-0030-time-doug.md): installed after the card is created by a job,
+ * ContoBot team's third-party skills (docs/adr/doug-0030-time-doug.md): installed after the card is created by a job,
  * marked as the card's, their license kept, updates off; a failure halfway is taken up by the next try and Desfazer
  * takes all of it back.
  */

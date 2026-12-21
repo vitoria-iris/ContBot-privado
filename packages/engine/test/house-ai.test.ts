@@ -30,7 +30,7 @@ import { type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 
 /*
- * docs/adr/doug-0047-house-ai.md: the house AI is the last stand-in of the Doug, after its plan, the person's other
+ * docs/adr/doug-0047-house-ai.md: the house AI is the last stand-in of ContoBot, after its plan, the person's other
  * plans and the workspace's key; only where the workspace turned it on, under its monthly limit and with credits in the
  * wallet. Each call is recorded through the Model Gateway and charged once to the wallet by its usage row.
  */
@@ -163,7 +163,7 @@ const statusOf = (id: string, over: Partial<MachineStatus> = {}): MachineStatus 
   ...over,
 });
 
-/** The Doug on Walter's plan, on a laptop that is away. */
+/** ContoBot on Walter's plan, on a laptop that is away. */
 async function dougAway(house: HouseAi) {
   const fx = await setup({ rightHand: true, house });
   f = fx;
@@ -202,7 +202,7 @@ async function dougAway(house: HouseAi) {
   return { fx, agent: await lodi(), machines };
 }
 
-test("the Doug's chain: the workspace's key before the house AI, the house AI before nothing", async () => {
+test("ContoBot's chain: the workspace's key before the house AI, the house AI before nothing", async () => {
   const { house } = fakeHouse();
   const { fx, agent, machines } = await dougAway(house);
   const deps = { db: fx.db, gateway: fx.gateway, machines };
@@ -221,7 +221,7 @@ test("the Doug's chain: the workspace's key before the house AI, the house AI be
   expect(await rightHandStandIn(deps, agent, fx.owner.id, "machine_offline")).toBeNull();
 });
 
-test("no plan and no key: the Doug answers with the house AI and says so under the reply", async () => {
+test("no plan and no key: ContoBot answers with the house AI and says so under the reply", async () => {
   const { house, charges } = fakeHouse();
   const { fx, agent, machines } = await dougAway(house);
   await fx.db.update(schema.providerCredentials).set({ revokedAt: new Date() });
@@ -331,7 +331,7 @@ test("a reserve AI call the relay served that the wallet service refuses for goo
     [true, false],
     [false, true],
   ]);
-  expect(warned).toEqual(["Doug Wallet: the wallet service refused a batch of charges; it is parked"]);
+  expect(warned).toEqual(["ContoBot Wallet: the wallet service refused a batch of charges; it is parked"]);
   // Never sent again.
   const asked = media.calls.length;
   expect(await settleRelayHouseAiCharges(f.db, media, new Date(), 200, log)).toBe(0);

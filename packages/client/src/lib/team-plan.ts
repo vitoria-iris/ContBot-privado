@@ -37,7 +37,7 @@ export type BusinessType = (typeof BUSINESS_TYPES)[number];
 export const isTemplateBusiness = (b: BusinessType): b is Exclude<BusinessType, "other"> => b !== "other";
 
 /**
- * What the in-app team picker lists (web and phone): the whole Doug team first, where the server offers it (it has the
+ * What the in-app team picker lists (web and phone): the whole ContoBot team first, where the server offers it (it has the
  * team's texts, docs/adr/doug-0063-protected-house-material.md), then the gallery's. Creating it takes every agent.
  */
 export function pickerTeams<T extends { id: string }>(doug: T | null | undefined, gallery: readonly T[]): T[] {
@@ -45,7 +45,7 @@ export function pickerTeams<T extends { id: string }>(doug: T | null | undefined
 }
 
 /**
- * The Doug team agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06), as the onboarding lists it
+ * ContoBot team agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06), as the onboarding lists it
  * on the web and the phone: the right hand is never a box (it is always there); the business's agents come checked and
  * first (every one when the company named no business or the server sends no picks), the rest after, each in the
  * material's order; the ones the workspace has already are `present`, shown and never pressed. A lead's people (MARK's
@@ -108,7 +108,7 @@ export const dougPickHandles = (list: ReturnType<typeof dougPickList>, checked: 
 ];
 
 /**
- * The Doug team's cards this workspace lacks, whole or in part: the Marketplace's highlight (who the onboarding left
+ * ContoBot team's cards this workspace lacks, whole or in part: the Marketplace's highlight (who the onboarding left
  * out), each with the handles its "Adicionar" sends and how many people come with it.
  */
 export function missingDougAgents(doug: Pick<DougTeamTemplate, "members" | "present"> | null | undefined) {
@@ -135,7 +135,7 @@ export const dougUnavailableTitleKey = ({ retrying }: DougTeamUnavailable) =>
   retrying ? ("dougTeam.unavailable.waiting" as const) : ("dougTeam.unavailable.title" as const);
 
 /**
- * The words for why the Doug team is away on a server that should offer it
+ * The words for why ContoBot team is away on a server that should offer it
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), under the card's name.
  */
 export function dougUnavailableKey({ cause, retrying }: DougTeamUnavailable) {
@@ -157,11 +157,11 @@ export function pickerFaces<T>(agents: readonly T[]) {
   return { shown, more: agents.length - shown.length };
 }
 
-/** The Doug team's id, which the gallery only gives apart (`?with=doug`) and the team step never picks by itself. */
+/** ContoBot team's id, which the gallery only gives apart (`?with=doug`) and the team step never picks by itself. */
 export const DOUG_TEMPLATE_ID = "doug";
 
 /**
- * The Doug team's agents the team step leaves unchecked for a business (docs/adr/doug-0051-team-by-business.md): those
+ * ContoBot team's agents the team step leaves unchecked for a business (docs/adr/doug-0051-team-by-business.md): those
  * outside its picks. None for `other`, no business yet, or a server that sends no picks: every agent starts checked.
  */
 export function dougOffFor(
@@ -175,7 +175,7 @@ export function dougOffFor(
 }
 
 /**
- * The template the onboarding's team step shows: the one picked, else the business's, else the first. Never the Doug
+ * The template the onboarding's team step shows: the one picked, else the business's, else the first. Never ContoBot
  * team (docs/adr/doug-0030-time-doug.md): it is a screen of its own, with the brand step after it, so an app that
  * doesn't draw it stays out of it alike when it asked for it and when it is in the list.
  */

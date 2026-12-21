@@ -1,5 +1,5 @@
 /**
- * A self-hosted server has no Doug team texts (docs/adr/doug-0063-protected-house-material.md §5): every business the
+ * A self-hosted server has no ContoBot team texts (docs/adr/doug-0063-protected-house-material.md §5): every business the
  * gallery shows still makes a team.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 describe("a server that starts having the texts (the image carries them)", () => {
-  test("offers the whole Doug team, makes its 19 agents, and leaves the teams made before as they were", async () => {
+  test("offers the whole ContoBot team, makes its 19 agents, and leaves the teams made before as they were", async () => {
     f = await setup({ rightHand: true });
     const deps = { db: f.db, pubsub: f.pubsub };
     const before = await useTeamTemplate(deps, f.owner.id, f.org.id, BUSINESS_TEMPLATES[0], "pt-BR");
@@ -47,13 +47,13 @@ describe("a server that starts having the texts (the image carries them)", () =>
     expect(await generic()).toEqual(made);
 
     const doug = await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
-    expect(doug.name).toBe("Time Doug");
+    expect(doug.name).toBe("Time ContoBot");
     expect(doug.members).toHaveLength(dougAgents().length);
     const used = await useDougTeam(deps, f.owner.id, f.org.id, { locale: "pt-BR" });
     expect({ state: used.state, error: used.error }).toEqual({ state: "created", error: null });
     const after = await generic();
     expect(after.filter((a) => made.some((m) => m.id === a.id))).toEqual(made);
-    // 18 new agents, and the DOUG as the right hand's role: the 19 of the material.
+    // 18 new agents, and ContoBot as the right hand's role: the 19 of the material.
     const team = after.filter((a) => a.house);
     expect(team).toHaveLength(dougAgents().length - 1);
     expect(new Set(team.map((a) => a.house))).toEqual(
@@ -72,7 +72,7 @@ describe("a server that starts having the texts (the image carries them)", () =>
   }, 120_000);
 });
 
-describe("business templates without the Doug team's texts", () => {
+describe("business templates without ContoBot team's texts", () => {
   test("the right hand is given no house skill that would open empty", async () => {
     f = await setup({ rightHand: true });
     const hands = await f.db.select().from(schema.agents).where(eq(schema.agents.builtin, RIGHT_HAND));

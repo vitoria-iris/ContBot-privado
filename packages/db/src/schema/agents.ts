@@ -209,7 +209,7 @@ export const agents = pgTable(
     /** Opt out of workspace-wide common instructions (`organization_settings.common_instructions`). */
     skipCommonInstructions: boolean().notNull().default(false),
     /**
-     * The Doug team's template it runs with (`agents/<handle>.md`), or null. Its text is read by the server only when
+     * ContoBot team's template it runs with (`agents/<handle>.md`), or null. Its text is read by the server only when
      * it builds a prompt and is never stored here: `instructions` holds only the workspace's own additions
      * (docs/adr/doug-0063-protected-house-material.md).
      */
@@ -610,14 +610,14 @@ export const organizationSettings = pgTable("organization_settings", {
   /** The most credits the house voice may spend in a month here; null: no limit but the wallet. */
   liveVoiceMonthlyCredits: integer(),
   /**
-   * The house AI (docs/adr/doug-0047-house-ai.md): the last stand-in of the Doug and the WhatsApp agent when every AI
+   * The house AI (docs/adr/doug-0047-house-ai.md): the last stand-in of ContoBot and the WhatsApp agent when every AI
    * of the workspace fails, paid in Zim Mídia credits by the token. Off until an owner or admin turns it on.
    */
   houseAi: boolean().notNull().default(false),
   /** The most credits the house AI may spend in a month here; null: no limit but the wallet. */
   houseAiMonthlyCredits: integer(),
   /**
-   * Doug Wallet's services this workspace switched off (docs/adr/doug-0135-doug-wallet.md §9), by their
+   * ContoBot Wallet's services this workspace switched off (docs/adr/doug-0135-doug-wallet.md §9), by their
    * `WALLET_SERVICES` id; every served service is on by default.
    */
   walletOff: text().array().notNull().default(sql`'{}'::text[]`),
@@ -634,7 +634,7 @@ export const organizationSettings = pgTable("organization_settings", {
   /** When the wallet charges the next month. */
   fixedIpRenewsAt: timestamp({ withTimezone: true }),
   /**
-   * The voice of the Doug's phone calls here (docs/adr/doug-0035-phone-calls.md): `gpt-live` (GPT-Live 1, the
+   * The voice of ContoBot's phone calls here (docs/adr/doug-0035-phone-calls.md): `gpt-live` (GPT-Live 1, the
    * calling service's own key) or `qwen` (Qwen Audio 3.1 Flash, the house key, paid in the workspace's credits).
    */
   phoneEngine: text().notNull().default("gpt-live"),
@@ -644,7 +644,7 @@ export const organizationSettings = pgTable("organization_settings", {
    * - `meetingEgressMode`: `direct` or `fixed_ip` (strict, requires `doug-0075` fixed IP).
    * - `meetingPlatforms`: per-platform kill-switch (`google_meet`, `microsoft_teams`).
    * - `meetingDisplayName`: bot display name without parentheses (default `ContoBot Notes`).
-   * - `meetingLogoCamera`: whether to expose the static 1 FPS DougBot logo virtual camera frame.
+   * - `meetingLogoCamera`: whether to expose the static 1 FPS ContoBot logo virtual camera frame.
    */
   meetingSpeech: text().$type<"local_only" | "chain">(),
   meetingEgressMode: text().$type<"direct" | "fixed_ip">().notNull().default("direct"),
@@ -731,8 +731,8 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   portalNoticeNumberBy: text().references(() => users.id, { onDelete: "set null" }),
   /**
-   * The Doug team made here (docs/adr/doug-0030-time-doug.md), null for none: its card, the agents it made by their
-   * template's handle, and whether the right hand took the DOUG's role (its instructions in `rightHandPrompt`). A
+   * ContoBot team made here (docs/adr/doug-0030-time-doug.md), null for none: its card, the agents it made by their
+   * template's handle, and whether the right hand took ContoBot's role (its instructions in `rightHandPrompt`). A
    * column of this instance's own (`EXTRA_COLUMNS`), outside the numbered migrations.
    */
   dougTeam: jsonb().$type<{ cardId: string; agents: Record<string, string>; rightHand: boolean }>(),
@@ -785,8 +785,8 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   decisionModelReads: boolean().notNull().default(true),
   /**
-   * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
-   * DougBot's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
+   * Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
+   * ContoBot's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
    * (`EXTRA_COLUMNS`).
    */
   xRepliesAgentId: uuid(),

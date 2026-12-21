@@ -1,7 +1,7 @@
 // Demo data for a local UI pilot: one workspace with channels, agents and messages. Fictional data only:
 // the sample studio Estúdio Farol and its clients (Café Aurora, Vento Sul Imóveis, Ipê Investimentos), the same
 // cast as the phone harness (`apps/mobile/harness/fixtures.ts`).
-// Run with the server stopped (PGlite is one process): bun --env-file=../../.env scripts/doug-demo-seed.ts <email>
+// Run with the server stopped (PGlite is one process): bun --env-file=../../.env scripts/contbot-demo-seed.ts <email>
 // Run again on a seeded database, it only (re)sets the photos: each group's logo and shown name, and the person's photo,
 // through the same engine calls as the photo endpoints (`PUT …/channels/{id}/icon`, `PUT …/me/avatar`).
 // Logos: DOUG_LOGOS, by default the `logos` folder beside the clone.
@@ -20,13 +20,13 @@ import {
 } from "@contobot/engine";
 
 /**
- * The DougBot team (identidade/dougbot-identidade, §7) and a few free bots, with the trades that pick their forms, and
+ * The ContoBot team (identidade/dougbot-identidade, §7) and a few free bots, with the trades that pick their forms, and
  * the states the shots show: run again, it adds who is missing and sets the roles. Without an AI in this pilot an
  * agent with nothing going on reads offline (asleep); background work (`agent_works` live, no run) reads at work, and
  * a run waiting on an approval reads as asking.
  */
 const TEAM = [
-  { name: "Doug BOSS", handle: "doug", role: "Chefe de operações", color: "green" },
+  { name: "ContoBot BOSS", handle: "doug", role: "Chefe de operações", color: "green" },
   { name: "SONY", handle: "sony", role: "Edição de vídeo", color: "indigo" },
   { name: "ROSA", handle: "rosa", role: "Design e capas", color: "rose" },
   { name: "KIARA", handle: "kiara", role: "Financeiro e cobrança", color: "violet" },
@@ -162,9 +162,9 @@ async function seedContent() {
   await person(zs, "Vamos preparar o promo do novo modelo de imagem.");
   await agent(zs, "kiara", "Já separei 12 imagens de referência e um storyboard de 8 cenas. Posso subir no Drive?");
 
-  // A DM with Doug BOSS.
+  // A DM with ContoBot BOSS.
   const dm = await openPersonAgentDm(db, orgId, userId, agents.doug as string);
-  await person(dm.id, "Doug, me passa um resumo do dia?");
+  await person(dm.id, "ContoBot, me passa um resumo do dia?");
   await agent(
     dm.id,
     "doug",

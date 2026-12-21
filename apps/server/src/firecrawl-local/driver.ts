@@ -76,7 +76,7 @@ export function findFirecrawlLocal(
 
 /**
  * The Chromium it renders JavaScript pages with: the option, its own (`FIRECRAWL_CHROME_PATH`, the image's wrapper),
- * the Doug's browser's, then the system's (`findChromeExecutable`).
+ * ContoBot's browser's, then the system's (`findChromeExecutable`).
  */
 export function findFirecrawlChrome(override?: string): string | null {
   return findChromeExecutable({ override, preferFirecrawlWrapper: true });

@@ -253,7 +253,7 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
   // Agents' own mailboxes (docs/adr/doug-0134-agent-mailbox.md): one message from the Cloudflare Email Worker, signed
   // with AGENT_MAIL_SECRET. 404 says the address doesn't exist (the Worker bounces it); 503 that mailboxes are off here
   // or the installation it is for has as much waiting as it may (the Worker keeps the message and tries again). On a
-  // server that runs DougBot's mail relay, an address none of its mailboxes has may be another installation's: the
+  // server that runs ContoBot's mail relay, an address none of its mailboxes has may be another installation's: the
   // message waits for it in the relay's queue (addendum 2026-12-11). A server whose own mailboxes are on the relay
   // takes no Worker's message.
   api.post("/webhooks/agent-mail", async (c) => {
@@ -287,7 +287,7 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
     const raw = await readWebhookText(c.req.raw, 1_000_000);
     if (raw === null) return c.json({ error: "too large" }, 413);
     try {
-      // On DougBot's connector relay, another installation's event is handed on to it
+      // On ContoBot's connector relay, another installation's event is handed on to it
       // (docs/adr/doug-0072-connectors-via-dougbot.md).
       const forward =
         deps.config.COMPOSIO_RELAY_SERVE === "on" && deps.config.COMPOSIO_API_KEY

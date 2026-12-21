@@ -54,7 +54,7 @@ export function goalOf(raw: unknown): RunGoal | null {
 
 /**
  * An agent's standing goal (docs/adr/doug-0162-agent-goal.md): the same shape as a run's, kept on the agent
- * (`agents.goal`). The Doug infers it from what the person already said when it proposes the agent; the person is never
+ * (`agents.goal`). ContoBot infers it from what the person already said when it proposes the agent; the person is never
  * asked for it and fills nothing. Null when the agent has none (made before, or by hand).
  */
 export const agentGoalOf = (raw: unknown): RunGoal | null => goalOf(raw);

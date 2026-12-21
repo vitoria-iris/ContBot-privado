@@ -17,13 +17,13 @@ const REAL_TIMERS: Timers = {
   clear: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
 };
 
-/** Whether this server asks at all: on by default, never on DougBot's own servers (they are the newest). */
+/** Whether this server asks at all: on by default, never on ContoBot's own servers (they are the newest). */
 export function serverCheckOn(config: Pick<Config, "SERVER_UPDATE_CHECK" | "PUBLIC_URL">) {
   return config.SERVER_UPDATE_CHECK === "on" && !isAgentesCloud(config.PUBLIC_URL);
 }
 
 /**
- * The daily check for a newer DougBot server (docs/adr/doug-0071-outdated-server-notice.md): asks
+ * The daily check for a newer ContoBot server (docs/adr/doug-0071-outdated-server-notice.md): asks
  * `SERVER_UPDATE_URL`'s `/api/server/latest` once a day, and right after this server changed commit. The due time lives
  * in the database, so a restart neither repeats it nor delays it, and replicas share it.
  */

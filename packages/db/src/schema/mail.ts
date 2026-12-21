@@ -271,7 +271,7 @@ export const agentMailMessages = pgTable(
 );
 
 /**
- * DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11). On the server that runs it
+ * ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11). On the server that runs it
  * (`AGENT_MAIL_RELAY_SERVE`, dougbot.app, with its own `AGENT_MAIL_DOMAIN`): the installations that give their agents
  * addresses at its domain, the workspace parts and addresses each one holds (so no two installations, nor one of the
  * relay's own workspaces, ever share one), and the messages waiting for an installation to take them. On every other
@@ -367,7 +367,7 @@ export const agentMailRelayInbox = pgTable(
   ],
 );
 
-/** This installation's identity at DougBot's mail relay (one row), the secret sealed with the installation's key. */
+/** This installation's identity at ContoBot's mail relay (one row), the secret sealed with the installation's key. */
 export const instanceAgentMailRelay = pgTable(
   "instance_agent_mail_relay",
   {

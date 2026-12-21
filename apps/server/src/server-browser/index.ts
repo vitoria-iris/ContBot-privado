@@ -10,7 +10,7 @@ export function chromeFound(): boolean {
 }
 
 /**
- * The Doug's browser on this server at boot (docs/adr/doug-0062-doug-server-browser.md), or null with the reason
+ * ContoBot's browser on this server at boot (docs/adr/doug-0062-doug-server-browser.md), or null with the reason
  * logged: switched off, no `agent-browser`, or no Chrome.
  */
 export async function startServerBrowser(

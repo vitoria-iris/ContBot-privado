@@ -11,11 +11,11 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
+import { unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
 import { createLogger } from "../src/logger";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
-// A server whose image carries the Doug team sealed, with DougBot's wallet relay away: the team used to be left out of
+// A server whose image carries ContoBot team sealed, with ContoBot's wallet relay away: the team used to be left out of
 // every screen with no word (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-05).
 
 const KEY = "k".repeat(64);
@@ -44,7 +44,7 @@ afterEach(async () => {
 
 type Relay = "down" | "up" | number;
 
-/** DougBot's wallet relay as the unlock meets it, in the state `now` says; every call counted. */
+/** ContoBot's wallet relay as the unlock meets it, in the state `now` says; every call counted. */
 function relay(start: Relay) {
   const at = { now: start, calls: 0 };
   return {
@@ -219,7 +219,7 @@ test("while the team is away a business team is offered as basic, and made only 
   expect(asked.status).toBe(200);
   expect(((await asked.json()) as { state: string }).state).toBe("created");
 
-  // With the texts, a business is the Doug team again and nothing is called basic.
+  // With the texts, a business is ContoBot team again and nothing is called basic.
   unlock.stop();
   setDougTeamTexts(texts);
   expect((await gallery()).some((x) => x.basic)).toBe(false);
@@ -245,7 +245,7 @@ async function galleryWorkspace() {
   return { gallery, doug, handles, use };
 }
 
-test("the gallery asked beside the Doug team waits for the same try: no basic card next to the team itself", async () => {
+test("the gallery asked beside ContoBot team waits for the same try: no basic card next to the team itself", async () => {
   // A server just installed: the first run asks for both at once, as its first workspace is made.
   const { gallery, doug } = await galleryWorkspace();
   const r = relay("down");
@@ -271,7 +271,7 @@ test("the gallery asked beside the Doug team waits for the same try: no basic ca
   expect(cards.filter((x) => x.basic)).toEqual([]);
 });
 
-test("a basic card tapped after the texts opened makes the team it showed, never the Doug team", async () => {
+test("a basic card tapped after the texts opened makes the team it showed, never ContoBot team", async () => {
   const { gallery, handles, use } = await galleryWorkspace();
   unlock = unlockDougTextsThroughRelay({
     source,

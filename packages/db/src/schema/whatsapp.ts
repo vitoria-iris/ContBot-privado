@@ -141,7 +141,7 @@ export const whatsappAccounts = pgTable(
      */
     brain: jsonb().$type<Record<string, unknown> | null>(),
     /**
-     * The workspace's own Doug answers the team on this number (docs/adr/doug-0043-doug-on-whatsapp.md): a member's
+     * The workspace's own ContoBot answers the team on this number (docs/adr/doug-0043-doug-on-whatsapp.md): a member's
      * messages go to their conversation with the right hand, whatever answers everyone else here.
      */
     teamDoug: boolean().notNull().default(false),

@@ -2,13 +2,13 @@
 // running app can be shot in the same states its approved mockups show. Never run it against a real workspace.
 //
 // It adds, to the demo workspace "Estúdio Farol" (Ana Ribeiro and her agents):
-//   1. Doug's DM with Ana: his approvals card, her answer, his reply and a run still at work with its steps;
+//   1. ContoBot's DM with Ana: his approvals card, her answer, his reply and a run still at work with its steps;
 //   2. what waits on Ana in Decisões: three approvals and a request to connect Gmail;
 //   3. two client change requests at the approval portal (Ipê and Vento Sul);
 //   4. Café Aurora's schedule: three weeks of cards;
 //   5. a video review, "Vista Mar", version 3, with a resolved comment and a client's one;
 //   6. the rest of the mock's sample: the team (6 agents, 5 people), Café Aurora's exchange with Rosa's covers, the
-//      clients' last lines, 6 routines and 2 events today, the Doug's idea, Ana's sidebar as the mock's.
+//      clients' last lines, 6 routines and 2 events today, ContoBot's idea, Ana's sidebar as the mock's.
 //
 // Run with the server stopped, or on a copy of its database (PGlite is one process):
 //   bun --env-file=<env with DATABASE_URL, PUBLIC_URL, AGENTES_SECRET> scripts/vidro-demo-seed.ts
@@ -92,7 +92,7 @@ const portal = createEmbeddedApprovalPortal({
 /**
  * Demo only: the workspace the rest of the seed fills. On the demo database it is there already (its fixed id, or the
  * one an earlier run made, found by its name and Ana's email). On a fresh database it is made here: Ana Ribeiro with a
- * password, "Estúdio Farol", the Doug (its right hand), Rosa, Sony, Kiara, Junin and Mark, the three clients' groups with
+ * password, "Estúdio Farol", ContoBot (its right hand), Rosa, Sony, Kiara, Junin and Mark, the three clients' groups with
  * their agents, and the three clients on this server's own portal.
  */
 async function baseWorkspace(): Promise<string> {
@@ -128,7 +128,7 @@ async function baseWorkspace(): Promise<string> {
   await ensureRightHand(db, orgId);
   await db
     .update(schema.agents)
-    .set({ name: "Doug", handle: "doug", role: "Chefe de operações" })
+    .set({ name: "ContoBot", handle: "doug", role: "Chefe de operações" })
     .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.builtin, RIGHT_HAND)));
   const team: Record<string, string> = {};
   for (const [name, handle, role] of [
@@ -265,7 +265,7 @@ const vistaMarMp4 = ffmpeg("vista-mar.mp4", [
  * Demo only: an agent asked Ana for something in a client's group and waits on her. Ana's request, the agent's run
  * waiting for approval, the approval row with the Tool Gateway's own columns, its steps, then the card and Ana's
  * notification through the engine (`postPauseCards`, `notifyApproval`). The right hand's digest of approvals is not
- * queued, so Doug's DM keeps the single card the mock shows.
+ * queued, so ContoBot's DM keeps the single card the mock shows.
  */
 async function askApproval(input: {
   agent: string;
@@ -421,10 +421,10 @@ async function seedDecisions() {
   };
 }
 
-// ── 1. Doug's DM with Ana and his run at work ───────────────────────────────────────────────────────────────────────
+// ── 1. ContoBot's DM with Ana and his run at work ───────────────────────────────────────────────────────────────────────
 
 /**
- * Demo only: the mock's exchange in Doug's DM. His first message is the right hand's approvals card (`offer_approvals`'
+ * Demo only: the mock's exchange in ContoBot's DM. His first message is the right hand's approvals card (`offer_approvals`'
  * own meta) with Rosa's post on it; Ana answers; his run is still at work, with two calls done and one running. The run
  * is inserted as the dispatcher would, with its heartbeat a month ahead: this demo has no worker for it, and the
  * stale-run sweep (`recovery.ts`) would otherwise end it as interrupted.
@@ -1045,7 +1045,7 @@ async function seedSchedule() {
   created.schedule = { lists: Object.fromEntries(lists.map((l) => [l.name, l.id])), cards: made };
   // Demo only: the portal's own pass that keeps tasks in step with cards, run here with nobody to tell (no pubsub, so
   // `announcePortalStages` is not reached). The cards get their tasks now, and a server started on this database later
-  // finds nothing new to announce: no agent is started on a change and no notice lands in Doug's DM.
+  // finds nothing new to announce: no agent is started on a change and no notice lands in ContoBot's DM.
   const sync = await syncPortalTasks({ db, embedded: true }, portal, ORG_ID);
   created.portalSync = { tasksMade: sync.created, changesNotAnnounced: sync.changes.length };
 }
@@ -1211,7 +1211,7 @@ async function shelveOlderCards() {
 }
 
 /**
- * Demo only: Ana's conversation with the Doug starts a session ("Nova sessão", docs/adr/doug-0056-conversation-
+ * Demo only: Ana's conversation with ContoBot starts a session ("Nova sessão", docs/adr/doug-0056-conversation-
  * sessions.md) just before this seed's exchange, so the screen shows the mock's conversation and not the demo's older
  * messages, which stay in "Sessões anteriores".
  */
@@ -1245,7 +1245,7 @@ async function freshDougSession() {
 // ── 6. The mock's sample, wherever a screen still differs only by its data ──────────────────────────────────────────
 
 /**
- * Demo only: the step titles of Doug's run in plain words, per call. What a finished one came to is its tool's own
+ * Demo only: the step titles of ContoBot's run in plain words, per call. What a finished one came to is its tool's own
  * result (the board's counts, `dougReadsTheBoard`); a connector's call shows its app's name.
  */
 const DOUG_STEPS = [
@@ -1255,7 +1255,7 @@ const DOUG_STEPS = [
 ];
 
 /**
- * Demo only: Doug's run (seeded once) reads as just started each time the seed runs: the exchange and the steps dated
+ * Demo only: ContoBot's run (seeded once) reads as just started each time the seed runs: the exchange and the steps dated
  * as the mock has them before now, the steps' titles and sublines in plain words.
  */
 async function refreshDougRun() {
@@ -1323,14 +1323,14 @@ async function refreshDougRun() {
     .update(schema.agents)
     .set({ statusText: "montando o relatório da semana", statusAt: ago(5 * MIN) })
     .where(and(eq(schema.agents.orgId, ORG_ID), eq(schema.agents.id, doug)));
-  // No plan: the Doug answers on the API here, and only a computer brain's turn carries one (TodoWrite, Codex's to-do
+  // No plan: ContoBot answers on the API here, and only a computer brain's turn carries one (TodoWrite, Codex's to-do
   // list). A plan an earlier seed wrote on this run goes.
   await db.execute(sql`delete from ${schema.agentRunSteps}
     where run_id = ${run.id}::uuid and kind = 'context' and data ? 'plan'`);
   created.dougRunRefreshed = run.id;
 }
 
-/** The mock's table in the Doug's report (desk.html, the agent pane): client, posts, reach and first-time approvals. */
+/** The mock's table in ContoBot's report (desk.html, the agent pane): client, posts, reach and first-time approvals. */
 const REPORT_ROWS: [string, number, number, number][] = [
   ["Café Aurora", 8, 42310, 1],
   ["Vento Sul", 5, 18904, 0.8],
@@ -1338,7 +1338,7 @@ const REPORT_ROWS: [string, number, number, number][] = [
 ];
 
 /**
- * The file the Doug's run is making: a live spreadsheet "Relatório da semana" in Ana's DM with him, made through the
+ * The file ContoBot's run is making: a live spreadsheet "Relatório da semana" in Ana's DM with him, made through the
  * engine (`createLiveFile`, the sheet written by `spreadsheetFromData`), so its preview is the server's own. Touched a
  * minute before now on each run of the seed: the agent pane shows the newest file changed since the run started.
  */
@@ -1433,7 +1433,7 @@ async function seedTeam() {
       .update(schema.agents)
       .set({ archivedAt: new Date() })
       .where(and(eq(schema.agents.orgId, ORG_ID), inArray(schema.agents.id, past), sql`archived_at is null`));
-  // Ana's sidebar as the mock's: nothing pinned under the Doug, Time with Rosa and Kiara.
+  // Ana's sidebar as the mock's: nothing pinned under ContoBot, Time with Rosa and Kiara.
   await setMySidebarView(db, ORG_ID, anaId, {
     agentSort: "recent",
     showAllAgents: false,
@@ -1493,7 +1493,7 @@ function cover(name: string, colors: string[], title: string[]) {
 /**
  * Café Aurora's group as the mock (s=grupo): a session starts before the exchange (the demo's older talk stays in
  * "Sessões anteriores"), Ana asks Rosa for 3 covers, Rosa answers with them, Sony offers a reel. Ana read up to her own
- * message, so the group shows 2 unread. The group's people: Rosa, Sony, the Doug, Ana and Bruno.
+ * message, so the group shows 2 unread. The group's people: Rosa, Sony, ContoBot, Ana and Bruno.
  */
 async function seedCafeGroup(people: Record<string, string>) {
   const keep = new Set([doug, rosa, sony]);
@@ -1513,7 +1513,7 @@ async function seedCafeGroup(people: Record<string, string>) {
       .insert(schema.channelMembers)
       .values({ orgId: ORG_ID, channelId: cafe, userId: bruno })
       .onConflictDoNothing();
-  // The Doug is in the client's group with Rosa and Sony (the mock's "Rosa, Sony, Doug e você"), on a fresh base too.
+  // ContoBot is in the client's group with Rosa and Sony (the mock's "Rosa, Sony, ContoBot e você"), on a fresh base too.
   await db
     .insert(schema.channelMembers)
     .values({ orgId: ORG_ID, channelId: cafe, agentId: doug })
@@ -1614,7 +1614,7 @@ async function seedCafeGroup(people: Record<string, string>) {
       target: [schema.channelReads.channelId, schema.channelReads.userId],
       set: { lastReadAt: ago(times.ask - 1000) },
     });
-  // The group's people listed as the mock's: Rosa, Sony, the Doug.
+  // The group's people listed as the mock's: Rosa, Sony, ContoBot.
   for (const [i, id] of [rosa, sony, doug].entries())
     await db
       .update(schema.channelMembers)
@@ -1733,7 +1733,7 @@ async function seedClientLines() {
 }
 
 /**
- * Rosa in Ana's Time list, above Kiara as the mock has them: her DM with a line from today (Ana read it). The Doug's DM
+ * Rosa in Ana's Time list, above Kiara as the mock has them: her DM with a line from today (Ana read it). ContoBot's DM
  * is read too, so his row shows his work and not "Novo".
  */
 async function seedRosaDm() {
@@ -1843,7 +1843,7 @@ async function displayNames() {
   }
 }
 
-/** Demo only: Doug's report run in Ana's DM (`seedDougDm`) as its tools see it, or null before it is seeded. */
+/** Demo only: ContoBot's report run in Ana's DM (`seedDougDm`) as its tools see it, or null before it is seeded. */
 async function dougReportCtx(): Promise<ToolContext | null> {
   const dm = await openPersonAgentDm(db, ORG_ID, anaId, doug);
   const [run] = await db
@@ -1871,7 +1871,7 @@ async function dougReportCtx(): Promise<ToolContext | null> {
 }
 
 /**
- * Demo only: the Doug's "Vi o que os clientes aprovaram" step came to what this server's portal holds. Its result is
+ * Demo only: ContoBot's "Vi o que os clientes aprovaram" step came to what this server's portal holds. Its result is
  * the real `portal_board` tool's answer (its text and its counts, `data.outcome`, which the pane words in the reader's
  * language), read once the clients' posts are in.
  */
@@ -1889,7 +1889,7 @@ async function dougReadsTheBoard() {
 }
 
 /**
- * Decisões' "Ideias do time": the Doug, doing the week's report by hand again, proposes doing it on his own every
+ * Decisões' "Ideias do time": ContoBot, doing the week's report by hand again, proposes doing it on his own every
  * Friday. Proposed as any run proposes one, through its `propose_instruction_change` tool with a routine draft (the
  * schedule read and checked as `create_routine` does), so the card offers Criar rotina from what the tool made.
  */
@@ -1925,7 +1925,7 @@ async function seedIdea() {
 }
 
 /**
- * Demo only: Doug's DM holds the mock's one request. The other requests the seed asked for (in Ipê's group) were
+ * Demo only: ContoBot's DM holds the mock's one request. The other requests the seed asked for (in Ipê's group) were
  * relayed to his DM as they were asked; they wait in Decisões and in their group, not here.
  */
 async function dougDmAsTheMock() {

@@ -51,7 +51,7 @@ export async function averageRoutineRunCost(
       and(
         eq(usageRecords.orgId, orgId),
         eq(usageRecords.agentId, agentId),
-        // What the workspace pays for a refresh: its keys and its Doug Wallet.
+        // What the workspace pays for a refresh: its keys and its ContoBot Wallet.
         inArray(usageRecords.billedTo, [...WORKSPACE_SPEND]),
         gte(usageRecords.createdAt, since),
         inArray(usageRecords.runId, runs),

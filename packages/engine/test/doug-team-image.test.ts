@@ -16,7 +16,7 @@ import { BUNDLED_DOUG_TEAM_TEXTS, dougTeamTextsSource, loadDougTeamTexts } from 
 import { TEST_DOUG_TEAM_TEXTS } from "./doug-team-texts";
 
 /*
- * The Doug team's texts carried by the image (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03),
+ * ContoBot team's texts carried by the image (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03),
  * with the tests' stand-ins: never the real ones.
  */
 
@@ -95,7 +95,7 @@ describe("the build takes the context's texts out of the code tree", () => {
   const refused = (file: string, why: string) => {
     const done = build(file);
     expect(done.carried).toBe(false);
-    expect(done.verdict).toStartWith("WARNING: doug team: this image goes WITHOUT the Doug team:");
+    expect(done.verdict).toStartWith("WARNING: doug team: this image goes WITHOUT ContoBot team:");
     expect(done.verdict).toContain(why);
     return done.verdict;
   };
@@ -107,7 +107,7 @@ describe("the build takes the context's texts out of the code tree", () => {
   test("without a file the image goes without the team, and says so", () => {
     const done = build(null);
     expect(done.carried).toBe(false);
-    expect(done.verdict).toContain("WITHOUT the Doug team: no texts in the context");
+    expect(done.verdict).toContain("WITHOUT ContoBot team: no texts in the context");
   });
 
   test("the original is refused: no mark, a skill kept out, its text under another name, a line not replaced", () => {

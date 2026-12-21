@@ -44,7 +44,7 @@ test("a call reaches the person's panel and comes back with its answer, only fro
   ).toBe(403);
   const link = await tabLinkOf(t.db, orgId, userId);
   expect(link).toEqual({ linkId, allowed: true, mode: "auto" });
-  // A model picked in the panel drives with its own steps; "Doug Automático" is the default.
+  // A model picked in the panel drives with its own steps; "ContoBot Automático" is the default.
   expect(
     (
       await owner(`/api/app/organizations/${orgId}/tab-link`, {

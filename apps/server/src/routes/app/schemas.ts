@@ -263,7 +263,7 @@ export const Organization = z
         reason: z.string().nullable().openapi({ description: "Only when the workspace is told why; else null." }),
         cloud: z.literal(true).optional().openapi({
           description:
-            "DougBot Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
+            "ContoBot Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
         }),
       })
       .optional()
@@ -276,7 +276,7 @@ export const Organization = z
           .openapi({ description: "#general, where the onboarding puts the agents and posts the first message." }),
         brandPending: z.boolean().optional().openapi({
           description:
-            "The Doug team was made and its brand step waits (docs/adr/doug-0030-time-doug.md): `PUT …/brand` first, or `PATCH …/onboarding` refuses `finished` with 409 `onboarding.brand_pending`.",
+            "ContoBot team was made and its brand step waits (docs/adr/doug-0030-time-doug.md): `PUT …/brand` first, or `PATCH …/onboarding` refuses `finished` with 409 `onboarding.brand_pending`.",
         }),
       })
       .optional()
@@ -537,7 +537,7 @@ export const AgentAppearance = z
     shape: z
       .enum(["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"])
       .optional()
-      .openapi({ description: "The DougBot's form; set, the bot draws as picked (color, eyes, accessory)." }),
+      .openapi({ description: "The ContoBot's form; set, the bot draws as picked (color, eyes, accessory)." }),
     figure: z
       .enum([
         "balao",
@@ -662,7 +662,7 @@ export const Agent = z
     }),
     role: z.string(),
     instructions: z.string().openapi({
-      description: "With `houseInstructions`, only the workspace's own additions to the Doug template's.",
+      description: "With `houseInstructions`, only the workspace's own additions to ContoBot template's.",
     }),
     skipCommonInstructions: z.boolean().optional().openapi({
       description:
@@ -670,7 +670,7 @@ export const Agent = z
     }),
     houseInstructions: z.boolean().openapi({
       description:
-        "It runs with a Doug team template, whose text the server keeps to itself (docs/adr/doug-0063-protected-house-material.md).",
+        "It runs with a ContoBot team template, whose text the server keeps to itself (docs/adr/doug-0063-protected-house-material.md).",
     }),
     model: z.string(),
     ownerUserId: z.string().nullable(),

@@ -14,7 +14,7 @@ import DougBot, { type DougBotOpcoes } from "./dougbot-avatar.js";
 import type { AcessorioDoKit, EstadoDoKit, OlhoDoKit } from "./dougbot-avatares.js";
 
 const mix = DougBot.mix;
-/** The kit's own ink, white and Doug's head (`dougbot-avatares.js`; `bot-still.test.ts` holds them equal). */
+/** The kit's own ink, white and the right-hand head (`dougbot-avatares.js`; `bot-still.test.ts` holds them equal). */
 export const TINTA = "#0A0A0A";
 export const BRANCO = "#F4F6F2";
 export const CABECA =
@@ -22,13 +22,13 @@ export const CABECA =
 
 /** Graphite contrast color used for accessories (headset) on a light ground, matching `dougbot-avatares.js`. */
 export const GRAFITE = "#17181A";
-/** Under this box size (px/pt), the Doug's head fills his green piece (`LUGAR.perto`). */
+/** Under this box size (px/pt), the right-hand head fills its glass piece (`LUGAR.perto`). */
 export const PERTO_PX = 60;
 
-/** The Doug's eye centers in the head's 120-box coordinates (`OLHOS_DO_DOUG` in `dougbot-avatares.js`). */
+/** The right-hand eye centers in the head's 120-box coordinates (`OLHOS_DO_DOUG` in `dougbot-avatares.js`). */
 export const OLHOS_DO_DOUG = { x: [46.6, 73.2] as const, y: 69.6 };
 
-/** The Doug's head placement inside his green piece (`LUGAR` in `dougbot-avatares.js`). */
+/** The right-hand head placement inside its glass piece (`LUGAR` in `dougbot-avatares.js`). */
 export const LUGAR_DO_DOUG = {
   longe: { k: 0.806, y: 58.6 },
   perto: { k: 0.96, y: 60.4 },
@@ -127,11 +127,11 @@ export interface KitPalette {
   bordaAlphas: readonly [number, number, number, number];
   /** Drop shadow color + alpha under the plate. */
   sombra: { cor: string; alpha: number };
-  /** Doug's glossy head gradient stops `[0, 0.55, 0.82, 1]`. */
+  /** The right-hand head's glossy gradient stops `[0, 0.55, 0.82, 1]`. */
   cabecaStops: readonly [string, string, string, string];
-  /** Doug's eye fill color. */
+  /** The right-hand eye fill color. */
   olhoDoug: string;
-  /** Doug's head bounce highlight strength (0 when sleeping, 1 awake). */
+  /** The right-hand head bounce highlight strength (0 when sleeping, 1 awake). */
   luz: number;
 }
 
@@ -245,7 +245,7 @@ function staticEyeSvg(
 
 /**
  * Renders the avatar kit 0.3 figure as a crisp static SVG (used for still/budget-overflow/tiny faces on mobile so
- * still and live faces share the exact same silhouette, frosted plate, Doug head, colors, and eyes).
+ * still and live faces share the exact same silhouette, frosted plate, right-hand head, colors, and eyes).
  */
 export function kitSvg(
   spec: KitFaceSpec,
@@ -295,7 +295,7 @@ export function kitSvg(
   }
 
   if (spec.tipo === "cabeca") {
-    // The Doug: black head centered inside his green glass piece (`LUGAR.perto` under 60 px).
+    // The right hand: head centered inside its glass piece (`LUGAR.perto` under 60 px).
     const perto = size > 0 && size < PERTO_PX;
     const l = perto ? LUGAR_DO_DOUG.perto : LUGAR_DO_DOUG.longe;
     const htx = n(60 - 60 * l.k);

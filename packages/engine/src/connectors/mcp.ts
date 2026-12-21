@@ -248,7 +248,7 @@ export async function mcpSessionOver(transport: Transport, opts?: { mcpApps?: bo
     readUiResource: (uri) => readAppResource(client, uri),
     serverInfo: () => (client.getServerVersion() as McpServerInfo | undefined) ?? null,
     close: () => {
-      // DougBot: `client.close()` only stops our side; a stateful server keeps the session (and whatever it holds for
+      // ContoBot: `client.close()` only stops our side; a stateful server keeps the session (and whatever it holds for
       // it, like a bridge's process or SSH connection) until it times out, or forever. End it on the server first
       // (streamable HTTP's DELETE), in the background and for at most `END_SESSION_MS`, so no caller waits on it.
       const end = (transport as { terminateSession?: () => Promise<void> }).terminateSession;
@@ -261,7 +261,7 @@ export async function mcpSessionOver(transport: Transport, opts?: { mcpApps?: bo
   };
 }
 
-/** DougBot: how long ending a session on the server may take before our side closes anyway. */
+/** ContoBot: how long ending a session on the server may take before our side closes anyway. */
 export const END_SESSION_MS = 2000;
 
 const pause = (ms: number) =>
@@ -580,7 +580,7 @@ const LIST_TTL_MS = 60_000;
 export const EMPTY_RETRY_MS = 5_000;
 const believedFor = (misses: number) => Math.min(EMPTY_RETRY_MS * 3 ** (misses - 1), LIST_TTL_MS);
 /**
- * DougBot: a server that doesn't list its tools in this time is skipped for the run (its tools are missing, nothing
+ * ContoBot: a server that doesn't list its tools in this time is skipped for the run (its tools are missing, nothing
  * else waits), and its failure is kept a while (`EMPTY_RETRY_MS`, longer each time): an unreachable server (a bridge
  * whose far end is off) held every run's start for the MCP client's own 60 s.
  */

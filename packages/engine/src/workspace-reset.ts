@@ -98,7 +98,7 @@ export const RESET_KEEPS = [
   "live_voice_sessions",
   // The house AI's calls (docs/adr/doug-0047-house-ai.md): usage, the month's credits are summed from them.
   "house_ai_uses",
-  // Whether the Doug Wallet's low and empty notices were told (docs/adr/doug-0135-doug-wallet.md, addendum
+  // Whether ContoBot Wallet's low and empty notices were told (docs/adr/doug-0135-doug-wallet.md, addendum
   // 2026-12-06): the wallet and its balance outlive a reset, so what its people heard of it does too.
   "wallet_alerts",
   // `/reportabug`'s invitations (docs/adr/doug-0064-report-a-bug.md): who may report, as the workspace's invitations.
@@ -125,7 +125,7 @@ export const RESET_KEEPS = [
 
 /**
  * Tenant tables a reset keeps, with what pointed at the work it erases taken out in its transaction (ADR 0201,
- * addendum 2026-11-20): the workspace's settings without its Doug team, so the onboarding makes one again; each
+ * addendum 2026-11-20): the workspace's settings without its ContoBot team, so the onboarding makes one again; each
  * WhatsApp number, connected still, with no agent answering it.
  */
 export const RESET_PARTIAL = ["organization_settings", "whatsapp_accounts"] as const;
@@ -522,8 +522,8 @@ export async function resetWorkspace(deps: ResetDeps, orgId: string, { messageBa
         await tx.execute(sql`delete from ${sql.identifier(table)} where org_id = ${orgId}::uuid`);
       }
     }
-    // `RESET_PARTIAL`: the Doug team goes with its agents, and each number stays connected with no agent on it. The
-    // rest of the settings stay, the Doug Wallet services switched off (`wallet_off`, doug-0135 §9) among them.
+    // `RESET_PARTIAL`: ContoBot team goes with its agents, and each number stays connected with no agent on it. The
+    // rest of the settings stay, ContoBot Wallet services switched off (`wallet_off`, doug-0135 §9) among them.
     await tx
       .update(schema.organizationSettings)
       .set({

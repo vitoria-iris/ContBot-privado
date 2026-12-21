@@ -150,7 +150,7 @@ const CALL_CONTROLS = { limit: 20, windowMs: 60_000 };
 const VERIFY_CALLER_ID = { limit: 5, windowMs: 60_000 };
 
 /**
- * "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md) and a person asking their Doug for a phone call
+ * "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md) and a person asking their ContoBot for a phone call
  * (docs/adr/doug-0055-redesign-vidro.md), for the web and the phone app alike.
  */
 export function sessionsAndCallsRoutes(deps: AppDeps) {
@@ -310,7 +310,7 @@ export function sessionsAndCallsRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/phone-calls/ready",
       tags: ["Phone calls"],
       security,
-      summary: "Whether the Doug here can call for you, and your own number",
+      summary: "Whether ContoBot here can call for you, and your own number",
       description:
         "`ready`: it can call now; `no_line`: no owner connected a phone line (`canSetUp`: you can, Settings › Voz); `not_allowed`: only owners and administrators ask for calls.",
       request: { params: OrgParams },
@@ -325,9 +325,9 @@ export function sessionsAndCallsRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/phone-calls",
       tags: ["Phone calls"],
       security,
-      summary: "Ask the Doug to call: you (`me`) or someone else (`other`)",
+      summary: "Ask ContoBot to call: you (`me`) or someone else (`other`)",
       description:
-        "`me` calls your own number: `to` once (kept on your account), then nothing (400 `phone.number_needed` while none is kept). `other` needs `to` and `about`. The workspace's phone rules apply: owners and administrators only (403 `phone.not_allowed`), an owner's line (400 `phone.no_line`), the voice and its credits (`phone.engine`, `phone.no_wallet`, `phone.no_credits`); `phone.failed` when the calling service refused. The call shows in `channelId` (default: your DM with the Doug) as a card, and what was said comes back to the Doug there.",
+        "`me` calls your own number: `to` once (kept on your account), then nothing (400 `phone.number_needed` while none is kept). `other` needs `to` and `about`. The workspace's phone rules apply: owners and administrators only (403 `phone.not_allowed`), an owner's line (400 `phone.no_line`), the voice and its credits (`phone.engine`, `phone.no_wallet`, `phone.no_credits`); `phone.failed` when the calling service refused. The call shows in `channelId` (default: your DM with ContoBot) as a card, and what was said comes back to ContoBot there.",
       request: {
         params: OrgParams,
         body: body(

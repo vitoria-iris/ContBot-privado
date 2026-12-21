@@ -155,16 +155,16 @@ export interface TeamCreated {
   channelIds: string[];
   routineIds: string[];
   skillIds: string[];
-  /** Lines the clicker may not give: `skills` (admins), `weekly` (who manages routines), `rightHand` (the DOUG's role, admins). */
+  /** Lines the clicker may not give: `skills` (admins), `weekly` (who manages routines), `rightHand` (ContoBot's role, admins). */
   skipped: ("skills" | "weekly" | "rightHand")[];
   /** Agents with nothing to think with yet (the app opens Connect for them). */
   noAi: string[];
-  /** The Doug team's (docs/adr/doug-0030-time-doug.md): its agents that work on a computer, for the app's notice. */
+  /** ContoBot team's (docs/adr/doug-0030-time-doug.md): its agents that work on a computer, for the app's notice. */
   needsComputer?: string[];
-  /** The Doug team's: the right hand took the DOUG's role, which Desfazer takes back. */
+  /** ContoBot team's: the right hand took ContoBot's role, which Desfazer takes back. */
   rightHandRole?: boolean;
   /**
-   * The Doug team's third-party skills that failed to install for good (the link holds no such skill now, or it is
+   * ContoBot team's third-party skills that failed to install for good (the link holds no such skill now, or it is
    * past the skill limits), named on the receipt with the code the app says.
    */
   failedSkills?: { slug: string; code: string | null }[];
@@ -577,7 +577,7 @@ export async function createTeam(deps: TeamDeps, userId: string, orgId: string, 
     throw new ConflictError("This team card expired", "team_proposal.expired");
   }
   const claimed: TeamProposalCard = { ...card, state: "creating", error: null };
-  // The Doug team is made by its own path (`useDougTeam`, docs/adr/doug-0030-time-doug.md): its card outgrew this
+  // ContoBot team is made by its own path (`useDougTeam`, docs/adr/doug-0030-time-doug.md): its card outgrew this
   // one, and a card forged for it would make a plain team. Claimed and denied here, so nothing is left behind.
   if (card.params.template === DOUG_TEMPLATE) {
     if (!(await writeCard(deps, message, claimed, "pending"))) throw decided();
@@ -585,8 +585,8 @@ export async function createTeam(deps: TeamDeps, userId: string, orgId: string, 
       ...claimed,
       state: "denied",
       error: teamFailure(
-        "Doug team",
-        new ConflictError("The Doug team is made from its own card", "doug_team.own_path"),
+        "ContoBot team",
+        new ConflictError("ContoBot team is made from its own card", "doug_team.own_path"),
       ),
       decidedByUserId: userId,
       decidedAt: new Date().toISOString(),
@@ -885,7 +885,7 @@ export async function undoTeam(deps: TeamDeps, userId: string, orgId: string, me
       });
     }
     for (const a of live) await archiveAgent(tx, userId, orgId, a.id, events.pubsub, mine);
-    // The Doug team's mark goes with it: the right hand's role, the brand step it asked for (docs/adr/doug-0030-time-doug.md).
+    // ContoBot team's mark goes with it: the right hand's role, the brand step it asked for (docs/adr/doug-0030-time-doug.md).
     // A card that added agents to a team made before (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06)
     // takes back only its own: the team stays while any of its agents does.
     if (card.params.template === DOUG_TEMPLATE) {

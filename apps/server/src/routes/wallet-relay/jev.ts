@@ -36,11 +36,11 @@ import {
  *
  * One installation never turns Jev off for the others (§8.4): a relayed call reports into this server's own key memory
  * only that the key answered (`ok`), never an outage: a request one installation found TypeSafe answers 5xx to would
- * otherwise skip Jev for every DougBot workspace, and the server's own calls find a real outage by themselves. The
- * relay's calls together stay under `WALLET_RELAY_JEV_LIMITS.relayPerMinute`, so DougBot's own workspaces keep their
+ * otherwise skip Jev for every ContoBot workspace, and the server's own calls find a real outage by themselves. The
+ * relay's calls together stay under `WALLET_RELAY_JEV_LIMITS.relayPerMinute`, so ContoBot's own workspaces keep their
  * share of the key's own rate limit whatever the installations send. A refusal of one installation's
  * request (401, 403, credit words in an error) or a limit its burst hit (429) is that installation's alone, remembered
- * here per installation (`held`), and answered to it without calling until it passes. Only the models DougBot's own
+ * here per installation (`held`), and answered to it without calling until it passes. Only the models ContoBot's own
  * features send are relayed (`walletRelayJevModels`).
  */
 export interface WalletRelayJevDeps {
@@ -57,7 +57,7 @@ const PASSED_HEADERS = ["typesafe-danger-zone-images"];
  * Calls per installation, every workspace together: the courtesy relay's limits, a busy server's peaks. And every
  * installation together (`relayPerMinute`, per relay process): TypeSafe limits the key, not the caller, and this code
  * doesn't know the key's own limit, so a constant: two and a half busy installations' peaks, well below what a key
- * that serves DougBot's own workspaces takes, so their calls never meet the key's limit for an installation's burst.
+ * that serves ContoBot's own workspaces takes, so their calls never meet the key's limit for an installation's burst.
  */
 export const WALLET_RELAY_JEV_LIMITS = {
   perMinute: JEV_RELAY_LIMITS.perMinute,
@@ -66,7 +66,7 @@ export const WALLET_RELAY_JEV_LIMITS = {
 } as const;
 
 /**
- * A relayed request's body at most. The largest DougBot's own features send is a screen judgment: a screenshot (JPEG at
+ * A relayed request's body at most. The largest ContoBot's own features send is a screen judgment: a screenshot (JPEG at
  * quality 70; the busiest page measured at 4K is about 250 KB, a third more as base64) with a page of state. 2 MiB is
  * six times that; the courtesy relay's 8 MiB is never needed here.
  */
@@ -96,7 +96,7 @@ export const WALLET_RELAY_JEV_REFUSED_HOLD_MS = 5 * 60_000;
 const RATE_LIMITED_HOLD_MS = 10_000;
 
 /**
- * The Jev models DougBot's own features send, the only ones relayed: the judge and the router ask `jev-latest`, the
+ * The Jev models ContoBot's own features send, the only ones relayed: the judge and the router ask `jev-latest`, the
  * screen judgments `JEV_VISION_MODEL` (`jev-preview` unless this server sets another).
  */
 export function walletRelayJevModels(config: Pick<Config, "JEV_VISION_MODEL">): ReadonlySet<string> {
@@ -146,17 +146,17 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
       throw error;
     }
     if (!models.has(request.model)) {
-      return relayError(c, 400, "invalid_request", "model must be one DougBot's features use");
+      return relayError(c, 400, "invalid_request", "model must be one ContoBot's features use");
     }
     const hold = held.get(installation);
     if (hold && hold.until > Date.now()) {
       if (hold.why === "rate_limited") return limited(c, new Date(hold.until));
-      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through DougBot right now", {
+      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through ContoBot right now", {
         retryable: true,
       });
     }
     if (hold) held.delete(installation);
-    // Every installation together, after its own: DougBot's own workspaces keep their share of the key's limit.
+    // Every installation together, after its own: ContoBot's own workspaces keep their share of the key's limit.
     const relayWide = await deps.rateLimiter.consume("wallet-relay:jev:all", WALLET_RELAY_JEV_LIMITS.relayPerMinute);
     if (!relayWide.allowed) return limited(c, relayWide.resetAt);
     // The most this request can cost, held under the wallet's lock before Jev hears it (§6).
@@ -171,7 +171,7 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
     if (taken === "unknown") return walletUnknown(c);
     if (taken === "short") {
       const left = await deps.charges.available(wallet);
-      return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this", {
+      return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this", {
         balance: Math.max(0, Math.floor(left ?? 0)),
       });
     }
@@ -236,7 +236,7 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
       // Our own key's trouble, or this installation's refusal held: it reads as an outage and its next step decides.
       const off = error instanceof JevOffError;
       deps.log?.warn("wallet relay: Jev didn't answer", { off, error: off ? undefined : String(error) });
-      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through DougBot right now", {
+      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through ContoBot right now", {
         retryable: true,
       });
     }
@@ -250,7 +250,7 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
 
 /**
  * The most input tokens a relayed request can be billed for, by its own content (`JEV_HOLD_RULES`). A 400
- * `ValidationError` for what DougBot's features never send: an asset other than a JPEG or PNG in `data_base64`, an
+ * `ValidationError` for what ContoBot's features never send: an asset other than a JPEG or PNG in `data_base64`, an
  * image whose size can't be read or is past the side limit, more images than the limit.
  */
 export function jevRequestMostTokens(request: Record<string, unknown>): number {

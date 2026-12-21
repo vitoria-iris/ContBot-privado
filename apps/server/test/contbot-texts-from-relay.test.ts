@@ -12,13 +12,13 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { dougTextsWithoutSource, RELAY_BUNDLE_FILE, unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
+import { dougTextsWithoutSource, RELAY_BUNDLE_FILE, unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
 import { createLogger } from "../src/logger";
 import { WALLET_RELAY_CRAFT_BUNDLE_LIMIT } from "../src/routes/wallet-relay/craft";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// A server built from the repository carries no Doug team texts (docs/adr/doug-0063-protected-house-material.md): it
-// fetches the sealed bundle from DougBot's wallet relay and opens it with the relay's key, like the published image
+// A server built from the repository carries no ContoBot team texts (docs/adr/doug-0063-protected-house-material.md): it
+// fetches the sealed bundle from ContoBot's wallet relay and opens it with the relay's key, like the published image
 // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-06).
 
 const KEY = "c".repeat(64);

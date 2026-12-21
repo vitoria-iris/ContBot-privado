@@ -23,7 +23,7 @@ import type { DougWallet } from "./wallet/doug-wallet";
 const { instanceSecrets } = schema;
 
 /**
- * Which engines turn voice into text on this server (ADR 0100). The environment sets them on DougBot's servers
+ * Which engines turn voice into text on this server (ADR 0100). The environment sets them on ContoBot's servers
  * and may on any other; there, the installation's owner can also pick a provider and paste its key in Settings, kept
  * like the Jev key (ADR 0073): sealed, tried before it is kept, never returned. Read again behind a call once a minute
  * old, so a second replica sees a change, as the GIF key does.
@@ -46,11 +46,11 @@ export interface SpeechSettings {
   available(): boolean;
   /**
    * Whether `orgId`'s people have speech now: an engine of the installation's own, or the wallet's while that
-   * workspace's Doug Wallet is ready for it (docs/adr/doug-0135-doug-wallet.md §8.6).
+   * workspace's ContoBot Wallet is ready for it (docs/adr/doug-0135-doug-wallet.md §8.6).
    */
   availableFor(orgId: string): Promise<boolean>;
   /**
-   * Whether `orgId`'s people are without speech only because its Doug Wallet has no credits left: the apps say that and
+   * Whether `orgId`'s people are without speech only because its ContoBot Wallet has no credits left: the apps say that and
    * offer to add them, rather than "not available here".
    */
   needsCredits(orgId: string): Promise<boolean>;
@@ -59,7 +59,7 @@ export interface SpeechSettings {
   remove(): Promise<SpeechKeyView>;
   /**
    * The OpenAI key the owner saved here for voice messages, also good for GPT-Live calls (ADR doug-0006): one key
-   * for both. Null with another provider, no saved key, or on DougBot's servers (the environment's key is ours).
+   * for both. Null with another provider, no saved key, or on ContoBot's servers (the environment's key is ours).
    */
   openaiKey(): Promise<{ key: string; hint: string } | null>;
 }
@@ -90,7 +90,7 @@ export function createSpeechSettings(deps: {
   keyWrapper: KeyWrapper;
   keyWrappers: KeyWrapper[];
   envEngines: SpeechEngine[];
-  /** DougBot's own servers read only the environment. */
+  /** ContoBot's own servers read only the environment. */
   envOnly?: boolean;
   /** The wallet's engine (`createWalletSpeechEngine`), last in the chain; absent: none (a `direct` server, or no wallet). */
   walletEngine?: SpeechEngine | null;
@@ -217,8 +217,8 @@ interface RelayWords {
 }
 
 /**
- * Speech paid by the workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a server that reaches the
- * wallet through DougBot's relay: one more engine, last in the chain, sending the recording to the relay, which
+ * Speech paid by the workspace's ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a server that reaches the
+ * wallet through ContoBot's relay: one more engine, last in the chain, sending the recording to the relay, which
  * transcribes it with its own engines and charges the wallet by the length it measures. Its price and model are the
  * relay's hints (`GET services`), so what a recording cost is recorded as with any engine. A workspace whose wallet
  * isn't ready (no credits, speech switched off, the relay away) has no such engine: `availableFor` says so before, and
@@ -233,7 +233,7 @@ export function createWalletSpeechEngine(wallet: DougWallet): SpeechEngine {
     if (speech?.model) model = speech.model;
     if (typeof speech?.costNanoUsd === "number" && speech.costNanoUsd >= 0) nanoUsdPerHour = speech.costNanoUsd;
   };
-  const unavailable = (why: string) => new SpeechError("unavailable", `Doug Wallet: ${why}`);
+  const unavailable = (why: string) => new SpeechError("unavailable", `ContoBot Wallet: ${why}`);
   const ready = async (orgId: string) => (await wallet.ready(orgId, "speech").catch(() => "unavailable")) === "ready";
   return {
     id: "wallet",
@@ -274,11 +274,12 @@ export function createWalletSpeechEngine(wallet: DougWallet): SpeechEngine {
           timeoutMs: 60_000 + 2 * (input.durationMs ?? 5 * 60_000),
         });
       } catch (error) {
-        throw new SpeechError("busy", `Doug Wallet's relay didn't answer: ${String(error)}`);
+        throw new SpeechError("busy", `ContoBot Wallet's relay didn't answer: ${String(error)}`);
       }
       if (res.ok) {
         const answer = (await res.json().catch(() => ({}))) as RelayWords;
-        if (typeof answer.text !== "string") throw new SpeechError("refused", "Doug Wallet: no words in the recording");
+        if (typeof answer.text !== "string")
+          throw new SpeechError("refused", "ContoBot Wallet: no words in the recording");
         return { text: answer.text };
       }
       const refusal = await WalletRelayError.from(res);
@@ -286,8 +287,9 @@ export function createWalletSpeechEngine(wallet: DougWallet): SpeechEngine {
         wallet.forget(input.orgId);
         throw unavailable(refusal.code);
       }
-      if (res.status === 400 || res.status === 413) throw new SpeechError("refused", `Doug Wallet: ${refusal.code}`);
-      throw new SpeechError("busy", `Doug Wallet's relay answered ${res.status}`);
+      if (res.status === 400 || res.status === 413)
+        throw new SpeechError("refused", `ContoBot Wallet: ${refusal.code}`);
+      throw new SpeechError("busy", `ContoBot Wallet's relay answered ${res.status}`);
     },
   };
 }
@@ -296,8 +298,8 @@ export function createWalletSpeechEngine(wallet: DougWallet): SpeechEngine {
 export const WALLET_SPEECH_MAX_TERMS = 100;
 
 /**
- * The WhatsApp agent's voice notes paid by the workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a
- * server with no ElevenLabs key of its own that reaches the wallet through DougBot's relay: `POST speech/speak` makes
+ * The WhatsApp agent's voice notes paid by the workspace's ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a
+ * server with no ElevenLabs key of its own that reaches the wallet through ContoBot's relay: `POST speech/speak` makes
  * the note with the relay's key and charges the wallet by its characters. It speaks only for a workspace whose wallet
  * is ready for `tts` (`availableFor`); its one voice is the default, since the voices are the relay's account's.
  */
@@ -312,7 +314,7 @@ export function createWalletVoiceOut(wallet: DougWallet): VoiceOut {
     async speak({ voice, text, model, orgId }) {
       const relay = wallet.relay;
       if (!relay || !orgId || !(await ready(orgId)))
-        throw new VoiceOutError(402, "Doug Wallet can't pay for a voice here");
+        throw new VoiceOutError(402, "ContoBot Wallet can't pay for a voice here");
       let res: Response;
       try {
         res = await relay.request("speech/speak", {
@@ -323,12 +325,12 @@ export function createWalletVoiceOut(wallet: DougWallet): VoiceOut {
           timeoutMs: 60_000,
         });
       } catch (error) {
-        throw new VoiceOutError(0, `Doug Wallet's relay didn't answer: ${String(error)}`);
+        throw new VoiceOutError(0, `ContoBot Wallet's relay didn't answer: ${String(error)}`);
       }
       if (!res.ok) {
         const refusal = await WalletRelayError.from(res);
         if (res.status === 402) wallet.forget(orgId);
-        throw new VoiceOutError(res.status, `Doug Wallet's relay refused (${refusal.code})`);
+        throw new VoiceOutError(res.status, `ContoBot Wallet's relay refused (${refusal.code})`);
       }
       return {
         bytes: new Uint8Array(await res.arrayBuffer()),
@@ -337,7 +339,7 @@ export function createWalletVoiceOut(wallet: DougWallet): VoiceOut {
     },
     async stream() {
       // Calls speak through their own voice (the house voice or GPT-Live), never this one.
-      throw new VoiceOutError(501, "Doug Wallet's voice makes whole notes only");
+      throw new VoiceOutError(501, "ContoBot Wallet's voice makes whole notes only");
     },
     async preview() {
       return null;

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, type Database, type Executor, eq, gt, inArray, lte, rowsOf, schema, sql } from "@contobot/db";
 
 /**
- * Sessions of the DougBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11). Each one is the thread
+ * Sessions of the ContoBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11). Each one is the thread
  * under the first message typed in a panel (`meta.panelSession`), worked in the tab of that panel. The panel lists the
  * person's latest ones with who answers, whether its agent is at work or waits on them, and opens or focuses them.
  *

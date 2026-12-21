@@ -38,7 +38,7 @@ export interface JevUsage {
   outputTokens: number;
   /** What the call cost, from `jevCostOf`. */
   costNanoUsd: number;
-  /** `wallet`: the workspace's Doug Wallet paid it (docs/adr/doug-0135-doug-wallet.md §8.4); else the platform. */
+  /** `wallet`: the workspace's ContoBot Wallet paid it (docs/adr/doug-0135-doug-wallet.md §8.4); else the platform. */
   billedTo?: "platform" | "wallet";
 }
 

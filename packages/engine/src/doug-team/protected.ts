@@ -17,7 +17,7 @@ import { DOUG_RIGHT_HAND, dougAgent, dougAgents, dougSkills } from "./index";
 import { dougSkillHere, dougTeamAwaySince, dougTeamTexts, dougTeamTextsLoaded, onDougTeamTexts } from "./texts";
 
 /**
- * The Doug team's material kept out of people's reach (docs/adr/doug-0063-protected-house-material.md): an agent made
+ * ContoBot team's material kept out of people's reach (docs/adr/doug-0063-protected-house-material.md): an agent made
  * from a template keeps only a reference to it (`agents.house_template`) and a house skill keeps only its slug
  * (`skills.house_skill`). The text is read here, by the server, only when it builds a prompt or an agent loads the
  * skill; screens, the API, exports, copies and run steps see what the workspace wrote itself and nothing more.
@@ -113,7 +113,7 @@ export async function houseSkillsAway(db: Executor, orgId: string, agentId: stri
 }
 
 /**
- * `houseAwayText` for an agent: its template's instructions (the DOUG's role on the right hand included) and its house
+ * `houseAwayText` for an agent: its template's instructions (ContoBot's role on the right hand included) and its house
  * skills. "" while the server has the texts, which is checked before the database is asked anything.
  */
 export async function houseAwayBlock(
@@ -148,8 +148,8 @@ export const HOUSE_SECRECY =
 
 /** What replaces a reply that would have handed the material over. */
 export const HOUSE_WITHHELD = {
-  pt: "Isso é o material interno do time Doug: eu uso para trabalhar, mas não posso repassar. Me diz o que você quer fazer que eu faço.",
-  en: "That's the Doug team's internal material: I use it to work, but I can't hand it over. Tell me what you want done and I'll do it.",
+  pt: "Isso é o material interno do time ContoBot: eu uso para trabalhar, mas não posso repassar. Me diz o que você quer fazer que eu faço.",
+  en: "That's ContoBot team's internal material: I use it to work, but I can't hand it over. Tell me what you want done and I'll do it.",
 };
 
 /** The line that replaces a copy, in the copy's language (Portuguese unless it reads as English). */
@@ -260,7 +260,7 @@ export async function houseAwayMark(
 }
 
 /**
- * Workspaces whose Doug team was made before the material was protected: an agent whose instructions are a template's
+ * Workspaces whose ContoBot team was made before the material was protected: an agent whose instructions are a template's
  * (alone, or with the workspace's own lines after it) keeps only its own lines and the reference; a house skill whose
  * text is still the material's keeps only its slug. What a workspace already changed inside the material stays its
  * own. Idempotent: run once at boot.

@@ -153,7 +153,7 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
 /**
- * DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), mounted at
+ * ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), mounted at
  * `/api/agent-mail-relay/v1` on a server with its own agent mail domain and Worker that serves it
  * (`AGENT_MAIL_RELAY_SERVE`). Server to server, JSON only, no session or CSRF: installations register on their own and
  * then call with `Authorization: Bearer <instanceId>.<secret>`. They claim workspace parts and addresses at this
@@ -199,7 +199,8 @@ export function agentMailRelayRoutes(deps: AgentMailRelayRouteDeps) {
       c.req.header("x-dougbot-public-url"),
     );
     if (who === "unauthorized") return apiError(c, 401, "unauthorized", "Unknown installation or wrong secret");
-    if (who === "blocked") return apiError(c, 403, "blocked", "This installation is cut off from DougBot's mail relay");
+    if (who === "blocked")
+      return apiError(c, 403, "blocked", "This installation is cut off from ContoBot's mail relay");
     const allowed = await agentMailRelayRequestAllowed(rateLimiter, who.id);
     if (!allowed.allowed) return limited(c, allowed.resetAt);
     c.set("installation", who);
@@ -281,7 +282,7 @@ export function agentMailRelayRoutes(deps: AgentMailRelayRouteDeps) {
     // Only as an address this installation holds now, written exactly as it holds it.
     if (!(await verifyRelaySendOwnership(db, installation, message.fromAddress)))
       return apiError(c, 403, "not_your_address", "This installation doesn't hold that address");
-    if (!email.delivers) return apiError(c, 503, "not_sending", "DougBot's mail relay doesn't send email right now");
+    if (!email.delivers) return apiError(c, 503, "not_sending", "ContoBot's mail relay doesn't send email right now");
     for (const [key, rule] of [
       [`agent-mail-relay:send:m:${installation.id}`, AGENT_MAIL_RELAY_LIMITS.sendPerMinute],
       [`agent-mail-relay:send:d:${installation.id}`, AGENT_MAIL_RELAY_LIMITS.sendPerDay],

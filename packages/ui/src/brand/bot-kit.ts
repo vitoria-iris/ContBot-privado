@@ -2,8 +2,8 @@
  * Shared avatar kit 0.3 data and pure SVG fallback (docs/adr/doug-0083-bot-alive.md).
  *
  * One source of truth for the web (`BotVivo.tsx`) and the phone (`apps/mobile`): every team figure (`flor`,
- * `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`), the Doug (`doug`: green glass piece with the centered
- * black head), free figures and classic forms come straight from `dougbot-avatares.js` (`ficha`), with zero DOM
+ * `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`), the right hand (`doug` in the kit), free figures and
+ * classic forms come straight from `dougbot-avatares.js` (`ficha`), with zero DOM
  * dependency.
  */
 

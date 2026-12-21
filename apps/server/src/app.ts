@@ -189,7 +189,7 @@ export interface AppOptions {
  * Layout:
  * - `/api/health`         health probe
  * - `/api/instance`       public: what this server is, for the phone and desktop apps choosing a server
- * - `/api/server/latest`  public: the newest DougBot server (DougBot's own site only, docs/adr/doug-0071-outdated-server-notice.md)
+ * - `/api/server/latest`  public: the newest ContoBot server (ContoBot's own site only, docs/adr/doug-0071-outdated-server-notice.md)
  * - `/api/auth/*`         Better Auth (sign-up, sign-in, sessions, OAuth callbacks)
  * - `/api/app/*`          private API of the web and phone apps (cookie session + CSRF, ADR 0035)
  * - `/api/webhooks/*`     incoming webhooks (GitHub, Sentry), signature-checked
@@ -197,7 +197,7 @@ export interface AppOptions {
  * - `/api/git/*`          git proxy for agents' computers (their own credential, ADR 0024)
  * - `/api/machines/*`     connected computers' runner: device-code connection, uploads, install.sh, a connect link's info (ADR 0025, 0036)
  * - `/api/desktop/*`      public: the desktop app's latest build and its download (ADR 0036)
- * - `/api/native/*`       public: the packages that run DougBot without Docker, for the installer (ADR 0060)
+ * - `/api/native/*`       public: the packages that run ContoBot without Docker, for the installer (ADR 0060)
  * - `/api/hooks/*`        public: a webhook routine's own address (its chosen methods, ADR 0106)
  * - `/api/waitlist`       public: join the waiting list and confirm the email (the landing page: LANDING_URL's, or this server's own)
  * - `/api/partners/waitlist` public: join the partner program's waiting list (the landing page, only with LANDING_URL)
@@ -207,7 +207,7 @@ export interface AppOptions {
  *   COMPOSIO_RELAY_SERVE, docs/adr/doug-0072-connectors-via-dougbot.md)
  * - `/api/agent-mail-relay/v1/*` other installations' agent mailboxes at this server's mail domain, server to server
  *   (only with AGENT_MAIL_RELAY_SERVE and AGENT_MAIL_DOMAIN, docs/adr/doug-0134-agent-mailbox.md)
- * - `/api/wallet-relay/v1/*` other installations' Doug Wallet and its house services, server to server (only with
+ * - `/api/wallet-relay/v1/*` other installations' ContoBot Wallet and its house services, server to server (only with
  *   WALLET_RELAY_SERVE on a server that reaches the wallet service itself, docs/adr/doug-0135-doug-wallet.md)
  * - `/api/push-relay/v1/*` other installations' phone pushes, server to server (only with PUSH_RELAY_SERVE, ADR 0152)
  * - `/api/google-relay/*` other servers' Google sign-in (only with GOOGLE_RELAY_SERVE, docs/adr/doug-0061-google-relay.md)
@@ -453,7 +453,7 @@ export function createApp(options: AppOptions) {
         );
       }
     }
-    // The Google sign-in relay for other servers (docs/adr/doug-0061-google-relay.md): DougBot's own site, with its
+    // The Google sign-in relay for other servers (docs/adr/doug-0061-google-relay.md): ContoBot's own site, with its
     // Google client.
     const { GOOGLE_CLIENT_ID: googleId, GOOGLE_CLIENT_SECRET: googleSecret } = deps.config;
     if (deps.config.GOOGLE_RELAY_SERVE === "on" && googleId && googleSecret) {
@@ -469,7 +469,7 @@ export function createApp(options: AppOptions) {
         }),
       );
     }
-    // DougBot's connector relay for other installations (docs/adr/doug-0072-connectors-via-dougbot.md), with this
+    // ContoBot's connector relay for other installations (docs/adr/doug-0072-connectors-via-dougbot.md), with this
     // server's own Composio key.
     const composioClient = deps.adapters.mail?.composio?.client;
     if (deps.config.COMPOSIO_RELAY_SERVE === "on" && deps.config.COMPOSIO_API_KEY && composioClient) {
@@ -486,7 +486,7 @@ export function createApp(options: AppOptions) {
         }),
       );
     }
-    // DougBot's mail relay for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): only
+    // ContoBot's mail relay for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): only
     // where this server has its own agent mail domain and Worker.
     const ownAgentMail = deps.adapters.mail?.agentMail;
     if (agentMailRelayServing(deps.config) && ownAgentMail && ownAgentMail.mode !== "relay" && ownAgentMail.secret) {
@@ -503,7 +503,7 @@ export function createApp(options: AppOptions) {
         }),
       );
     }
-    // DougBot's wallet relay for other installations (docs/adr/doug-0135-doug-wallet.md §5): only where this server
+    // ContoBot's wallet relay for other installations (docs/adr/doug-0135-doug-wallet.md §5): only where this server
     // reaches the wallet service itself.
     const ownWallet = deps.extras?.wallet;
     if (deps.config.WALLET_RELAY_SERVE === "on" && ownWallet?.wallet.charges && ownWallet.wallet.mode === "direct") {
@@ -523,7 +523,7 @@ export function createApp(options: AppOptions) {
         }),
       );
     }
-    // The Marketplace's catalog for every other server (docs/adr/doug-0151-marketplace-feed.md): DougBot's own site.
+    // The Marketplace's catalog for every other server (docs/adr/doug-0151-marketplace-feed.md): ContoBot's own site.
     if (deps.config.MARKETPLACE_FEED_SERVE === "on") {
       api.route(
         "/marketplace-feed/v1",
@@ -564,7 +564,7 @@ export function createApp(options: AppOptions) {
   api.doc31("/openapi.json", {
     openapi: "3.1.0",
     info: {
-      title: "DougBot API",
+      title: "ContoBot API",
       version,
       description: "Workspace where people and AI agents work together.",
     },
@@ -572,7 +572,7 @@ export function createApp(options: AppOptions) {
   // The interactive explorer loads its bundle from a CDN; keep it off the production origin, where a
   // compromised CDN would run on the session's origin. The OpenAPI document itself stays available everywhere.
   if (options.services?.config.NODE_ENV !== "production") {
-    api.get("/reference", Scalar({ url: "/api/openapi.json", pageTitle: "DougBot API" }));
+    api.get("/reference", Scalar({ url: "/api/openapi.json", pageTitle: "ContoBot API" }));
   }
 
   const app = new OpenAPIHono();
@@ -675,7 +675,7 @@ export function createApp(options: AppOptions) {
   // The help pages moved to the public docs site: old links (`?lang=` or the browser's language) land on the same
   // page there; the browser keeps the #section across the redirect. Vary: a 301 is cached, by browsers and by a CDN
   // in front, and without `?lang=` the target is the browser's language.
-  // DougBot: the pages are this server's own (`/docs`, `/docs/<page>` of its app, which reads the reader's language
+  // ContoBot: the pages are this server's own (`/docs`, `/docs/<page>` of its app, which reads the reader's language
   // itself), so an old link stays here instead of leaving for the original project's site.
   for (const path of ["/help", "/help/", "/help/:slug"]) {
     app.get(path, (c) => {
@@ -701,7 +701,7 @@ export function createApp(options: AppOptions) {
     const spa = createPrecompressedStatic({ root: options.webDir, path: "index.html" });
     const isApi = (path: string) => path.startsWith("/api/");
     const isSourceMap = (path: string) => /\.map(?:\.(?:zst|br|gz))?$/i.test(path);
-    // DougBot: the setup the installer downloads (`install.sh`, ADR doug-0044), built into the image beside the web
+    // ContoBot: the setup the installer downloads (`install.sh`, ADR doug-0044), built into the image beside the web
     // app, so a server hands out the setup of its own build. Never the SPA when missing.
     const setupFile = join(options.webDir, "install", "setup.js");
     app.get("/install/setup.js", async (c) => {

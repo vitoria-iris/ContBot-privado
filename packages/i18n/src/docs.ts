@@ -1,16 +1,16 @@
 import type { AppLocale } from "./locale";
 
 /**
- * The site of the project DougBot is based on: only the "based on" line of the About screens and the landing's
+ * The site of the project ContoBot is based on: only the "based on" line of the About screens and the landing's
  * credits link to it (the attribution of the NOTICE). Nothing else sends a person there (docs/adr/doug-0044-dougbot-official-repo.md).
  */
 export const DOCS_SITE = "https://agentes.chat";
 
-/** MausBot (OpenMausBot, Apache-2.0): some of its code is in DougBot, changed, credited beside agentes.chat (NOTICE). */
+/** MausBot (OpenMausBot, Apache-2.0): some of its code is in ContoBot, changed, credited beside agentes.chat (NOTICE). */
 export const MAUSBOT_SITE = "https://mausbot.com";
 
 /**
- * DougBot: this instance's own site, where a person is sent to read. Its app serves the same help pages under its own
+ * ContoBot: this instance's own site, where a person is sent to read. Its app serves the same help pages under its own
  * name (`/docs`, `/docs/<page>`) and its own download page (`/download`), so the apps' links stay here instead of
  * leaving for the original project's site. `DOCS_SITE` above stays only for the "based on" line of the About screens.
  */

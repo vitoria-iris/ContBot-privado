@@ -66,7 +66,7 @@ const T3_DEFAULT_IDLE_MS = 30 * 60_000;
 const T3_REDIRECT_URI = "http://127.0.0.1/callback";
 const DOUGBOT_INSTANCE_PREFIX = "dougbot-";
 /** How the agents' sessions show in the person's own T3 Code (Settings › Connections), where they can be revoked. */
-const T3_EXTERNAL_LABEL = "DougBot agents";
+const T3_EXTERNAL_LABEL = "ContoBot agents";
 const T3_EXTERNAL_PROBE_MS = 3000;
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
@@ -267,7 +267,7 @@ function sanitizeLabel(ref: T3CodeAccountRef, fallback: string): string {
 }
 
 /**
- * Mirrors authorized DougBot AI accounts into T3 Code `providerInstances` entries, preserving each account's own
+ * Mirrors authorized ContoBot AI accounts into T3 Code `providerInstances` entries, preserving each account's own
  * home directory, environment variables, keys, or tokens while holding shared refresh watches until released.
  */
 export async function buildProviderInstances(

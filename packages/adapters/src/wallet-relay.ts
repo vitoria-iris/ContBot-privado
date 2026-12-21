@@ -1,7 +1,7 @@
 import { ZimMediaError, type ZimMediaTransport, zimMediaRefusal } from "./zim-media";
 
 /**
- * Doug Wallet through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §2, §5, §7), the installation's side.
+ * ContoBot Wallet through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §2, §5, §7), the installation's side.
  * A server without the wallet service's address and secret reaches the credit wallet and the house services through
  * the relay on dougbot.app. It registers there on first use (no account, nothing to configure), as with the connector
  * relay (docs/adr/doug-0072-connectors-via-dougbot.md), and keeps what the relay gave it. Every call names the workspace
@@ -88,16 +88,16 @@ export class WalletRelayError extends Error {
     const nested = error && typeof error === "object" ? error : null;
     const code = nested?.code ?? body.code ?? `http_${response.status}`;
     const message =
-      nested?.message ?? (typeof error === "string" ? error : `DougBot's wallet relay answered ${response.status}`);
+      nested?.message ?? (typeof error === "string" ? error : `ContoBot's wallet relay answered ${response.status}`);
     const balance = nested?.params?.balance ?? body.balance;
     return new WalletRelayError(message, response.status, code, typeof balance === "number" ? balance : undefined);
   }
 }
 
-/** DougBot's wallet relay gave no answer (down, or this server can't get out to it), or was away a moment ago. */
+/** ContoBot's wallet relay gave no answer (down, or this server can't get out to it), or was away a moment ago. */
 export class WalletRelayUnreachableError extends Error {
   constructor(cause: unknown) {
-    super(`could not reach DougBot's wallet relay: ${String(cause)}`);
+    super(`could not reach ContoBot's wallet relay: ${String(cause)}`);
     this.name = "WalletRelayUnreachableError";
   }
 }
@@ -202,11 +202,14 @@ export function createWalletRelayClient(o: {
   const sayKnown = (instanceId?: string) => {
     if (toldKnown) return;
     toldKnown = true;
-    o.log?.warn("Doug Wallet: this address had another installation at DougBot's wallet relay before this identity", {
-      ...(instanceId ? { instanceId } : {}),
-      publicUrl: o.publicUrl,
-      note: "Credits this server's workspaces bought before (a restore from a backup older than the first registration, for one) are under that other identity. To get them back, ask DougBot's operator to attach this server to it again: they check it is yours, then give <id>.<secret>, stored here with `main.ts wallet-relay-attach <id>.<secret>` (docs/adr/doug-0135-doug-wallet.md §5).",
-    });
+    o.log?.warn(
+      "ContoBot Wallet: this address had another installation at ContoBot's wallet relay before this identity",
+      {
+        ...(instanceId ? { instanceId } : {}),
+        publicUrl: o.publicUrl,
+        note: "Credits this server's workspaces bought before (a restore from a backup older than the first registration, for one) are under that other identity. To get them back, ask ContoBot's operator to attach this server to it again: they check it is yours, then give <id>.<secret>, stored here with `main.ts wallet-relay-attach <id>.<secret>` (docs/adr/doug-0135-doug-wallet.md §5).",
+      },
+    );
   };
   /** A refusal's `retry-after`, in ms: how long to wait before asking again (at most two hours). */
   const retryAfterMs = (res: Response) => {
@@ -240,7 +243,7 @@ export function createWalletRelayClient(o: {
   /** A stored identity this server can't use: said in the log, the wallet unavailable for a minute, then read again. */
   const identityTrouble = (error: WalletRelayIdentityError) => {
     away(error.reason);
-    o.log?.error("Doug Wallet: this installation's identity at DougBot's wallet relay can't be used", {
+    o.log?.error("ContoBot Wallet: this installation's identity at ContoBot's wallet relay can't be used", {
       reason: error.reason,
       relay: base,
       // What the owner must know: nothing was registered over it, and why it matters.
@@ -276,7 +279,7 @@ export function createWalletRelayClient(o: {
       if (typeof body.id !== "string" || typeof body.secret !== "string") {
         away("registration answered without credentials");
         throw new WalletRelayError(
-          "DougBot's wallet relay answered the registration without credentials",
+          "ContoBot's wallet relay answered the registration without credentials",
           502,
           "bad_answer",
         );
@@ -284,7 +287,7 @@ export function createWalletRelayClient(o: {
       // Another replica may have registered first: the identity stored is the one every replica uses.
       const stored = await o.credentials.save({ instanceId: body.id, secret: body.secret });
       identified = true;
-      o.log?.warn("Doug Wallet: this installation registered at DougBot's wallet relay", {
+      o.log?.warn("ContoBot Wallet: this installation registered at ContoBot's wallet relay", {
         instanceId: stored.instanceId,
         note: "Back up the instance_wallet_relay row and the key that seals it: the workspaces' credits are tied to this identity.",
       });

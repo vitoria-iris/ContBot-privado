@@ -204,7 +204,7 @@ export const EXTRA_COLUMNS = [
     "created_at" timestamptz NOT NULL DEFAULT now(), "disabled_at" timestamptz,
     UNIQUE ("org_id", "routine_id", "version")
   )`,
-  // A voice take from the DougBot panel keeps where it was said: its tab and session (docs/adr/doug-0079-person-browser.md,
+  // A voice take from the ContoBot panel keeps where it was said: its tab and session (docs/adr/doug-0079-person-browser.md,
   // addendum 2026-12-11), passed to its message once its words are read.
   `ALTER TABLE "voice_clips" ADD COLUMN IF NOT EXISTS "browser" jsonb`,
   `ALTER TABLE "channels" ADD COLUMN IF NOT EXISTS "display_name" text`,
@@ -273,12 +273,12 @@ export const EXTRA_COLUMNS = [
   // docs/adr/doug-0109-cheap-models-lab-path.md: a cheap API model run as OpenCode on the agent's computer.
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "lab_from" jsonb`,
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "lab_optout" boolean NOT NULL DEFAULT false`,
-  // docs/adr/doug-0162-agent-goal.md: what the agent is for and how its work is known done, inferred by the Doug.
+  // docs/adr/doug-0162-agent-goal.md: what the agent is for and how its work is known done, inferred by ContoBot.
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "goal" jsonb`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "lab_path" text`,
   // The sidebar's tools an admin took out of a workspace (`organization_settings.hidden_tools`).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "hidden_tools" text[] NOT NULL DEFAULT '{}'::text[]`,
-  // The Doug team made here (`organization_settings.doug_team`, docs/adr/doug-0030-time-doug.md).
+  // ContoBot team made here (`organization_settings.doug_team`, docs/adr/doug-0030-time-doug.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "doug_team" jsonb`,
   // A separate operation: its agents' copies elsewhere carry only their craft (docs/adr/doug-0035-separate-operation.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "separate_operation" boolean NOT NULL DEFAULT false`,
@@ -375,7 +375,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "whatsapp_chats" ADD COLUMN IF NOT EXISTS "photo_at" timestamp with time zone`,
   // Who a contact is: a member, or a portal client (docs/adr/doug-0004-whatsapp-bridge.md, addendum 2026-11-15).
   `ALTER TABLE "whatsapp_chats" ADD COLUMN IF NOT EXISTS "member_user_id" text`,
-  // The team talks with the Doug on a number (docs/adr/doug-0043-doug-on-whatsapp.md).
+  // The team talks with ContoBot on a number (docs/adr/doug-0043-doug-on-whatsapp.md).
   `ALTER TABLE "whatsapp_accounts" ADD COLUMN IF NOT EXISTS "team_doug" boolean NOT NULL DEFAULT false`,
   // The agent's voice notes (docs/adr/doug-0004-whatsapp-bridge.md, addendum 2026-11-15).
   `ALTER TABLE "whatsapp_accounts" ADD COLUMN IF NOT EXISTS "agent_voice_notes" boolean NOT NULL DEFAULT true`,
@@ -697,7 +697,7 @@ export const EXTRA_COLUMNS = [
     "finished_at" timestamp with time zone
   )`,
   `CREATE INDEX IF NOT EXISTS "machine_calibrations_machine" ON "machine_calibrations" ("machine_id", "created_at")`,
-  // The companies that asked for DougBot on the page ("Quero o DougBot na minha empresa"), and the team's list of them.
+  // The companies that asked for ContoBot on the page ("Quero o ContoBot na minha empresa"), and the team's list of them.
   `CREATE TABLE IF NOT EXISTS "company_requests" (
     "id" uuid PRIMARY KEY,
     "name" text NOT NULL,
@@ -1544,7 +1544,7 @@ export const EXTRA_COLUMNS = [
   // A key its provider said it doesn't know (`provider_credentials.refused_at`): its agents read as having no AI, so
   // the "Conectar uma IA" card keeps its button instead of reading as connected (ADR 0007, addendum 2026-11-23).
   `ALTER TABLE "provider_credentials" ADD COLUMN IF NOT EXISTS "refused_at" timestamp with time zone`,
-  // The Doug team's material kept by reference (docs/adr/doug-0063-protected-house-material.md): the template an agent
+  // ContoBot team's material kept by reference (docs/adr/doug-0063-protected-house-material.md): the template an agent
   // runs with and the house skill a row is, whose text only the server reads when it builds a prompt.
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "house_template" text`,
   `ALTER TABLE "skills" ADD COLUMN IF NOT EXISTS "house_skill" text`,
@@ -1593,7 +1593,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update" boolean DEFAULT true NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_at" text DEFAULT '10:00' NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_day" text`,
-  // The newest DougBot server as this installation last heard it (docs/adr/doug-0071-outdated-server-notice.md): one
+  // The newest ContoBot server as this installation last heard it (docs/adr/doug-0071-outdated-server-notice.md): one
   // row for the whole installation, no tenant's.
   `CREATE TABLE IF NOT EXISTS "instance_server_update" (
     "id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
@@ -1607,7 +1607,7 @@ export const EXTRA_COLUMNS = [
     "command" text,
     CONSTRAINT "instance_server_update_one_row" CHECK ("instance_server_update"."id" = 1)
   )`,
-  // DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the relay's installations, their
+  // ContoBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the relay's installations, their
   // Composio accounts, triggers and daily use on dougbot.app; on every other server, its own identity there.
   `CREATE TABLE IF NOT EXISTS "composio_relay_installations" (
     "id" uuid PRIMARY KEY NOT NULL,
@@ -1657,7 +1657,7 @@ export const EXTRA_COLUMNS = [
     "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT "instance_composio_relay_one_row" CHECK ("id" = 1)
   )`,
-  // Jev's courtesy week through DougBot (docs/adr/doug-0105-jev-courtesy-relay.md): one trial per DougBot account on
+  // Jev's courtesy week through ContoBot (docs/adr/doug-0105-jev-courtesy-relay.md): one trial per ContoBot account on
   // dougbot.app; on every other server, the trial this installation got.
   `CREATE TABLE IF NOT EXISTS "jev_relay_trials" (
     "id" uuid PRIMARY KEY NOT NULL,
@@ -1775,7 +1775,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_connector_nano_usd" bigint`,
   // Instinct mode (docs/adr/doug-0080-instinct-mode.md): on by default, a workspace's owners may turn it off.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "instinct_mode" boolean NOT NULL DEFAULT true`,
-  // Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent, null until set up.
+  // Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent, null until set up.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "x_replies_agent_id" uuid`,
   // The owner's purchase rule (docs/adr/doug-0080-instinct-mode.md): the limit of one purchase an agent makes alone, in
   // cents (null: every purchase asks), and every purchase declared before paying.
@@ -1932,7 +1932,7 @@ export const EXTRA_COLUMNS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "agent_mail_messages_delivery" ON "agent_mail_messages" ("account_id", "delivery_id")`,
   `CREATE INDEX IF NOT EXISTS "agent_mail_messages_box" ON "agent_mail_messages" ("account_id", "folder", "received_at")`,
   `CREATE INDEX IF NOT EXISTS "agent_mail_messages_org_id_index" ON "agent_mail_messages" ("org_id")`,
-  // DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): on dougbot.app, the installations
+  // ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): on dougbot.app, the installations
   // whose agents have addresses at its domain, what each holds and the mail waiting for it; elsewhere, this server's
   // own identity there. An installation's workspace is `remote_org_id`, never `org_id`: none of these is a tenant's.
   `CREATE TABLE IF NOT EXISTS "agent_mail_relay_installations" (
@@ -2145,7 +2145,7 @@ export const EXTRA_COLUMNS = [
   // A listing's public link (docs/adr/doug-0114-marketplace-bots-skills.md, addendum 2026-12-10).
   `ALTER TABLE "marketplace_listings" ADD COLUMN IF NOT EXISTS "share_id" text`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "marketplace_listings_share_id" ON "marketplace_listings" ("share_id")`,
-  // Message origin (ADR 0250): how each message reached DougBot; pre-origin rows default to 'unknown'.
+  // Message origin (ADR 0250): how each message reached ContoBot; pre-origin rows default to 'unknown'.
   `ALTER TABLE "messages" ADD COLUMN IF NOT EXISTS "origin" text DEFAULT 'unknown' NOT NULL`,
   // Integration apps (ADR 0251): apps post as author_type='app' with dedicated token & webhook tables.
   `ALTER TYPE "public"."author_type" ADD VALUE IF NOT EXISTS 'app'`,
@@ -2417,7 +2417,7 @@ export const EXTRA_COLUMNS = [
   // The workspace's data catalog: domain, responsible person, classification, dictionary and retention per data
   // source (docs/adr/doug-0152-data-foundation.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "data_catalog" jsonb NOT NULL DEFAULT '{}'::jsonb`,
-  // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §5, §6, §9): the wallet relay's installations on dougbot.app, this
+  // ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §5, §6, §9): the wallet relay's installations on dougbot.app, this
   // installation's identity there, the metered calls not yet charged, and the services a workspace switched off.
   `CREATE TABLE IF NOT EXISTS "wallet_relay_installations" (
     "id" uuid PRIMARY KEY NOT NULL,
@@ -2510,14 +2510,14 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "wallet_relay_sessions" ADD COLUMN IF NOT EXISTS "watched_at" timestamp with time zone DEFAULT now()`,
   `ALTER TABLE "wallet_relay_sessions" ADD COLUMN IF NOT EXISTS "failed_at" timestamp with time zone`,
   // The key of this installation's sealed house texts, kept sealed so a restart with the wallet relay out of reach
-  // keeps the Doug team (docs/adr/doug-0136, addendum 2026-12-05).
+  // keeps ContoBot team (docs/adr/doug-0136, addendum 2026-12-05).
   `CREATE TABLE IF NOT EXISTS "instance_house_key" (
     "id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
     "secret" text NOT NULL,
     "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT "instance_house_key_one_row" CHECK ("id" = 1)
   )`,
-  // Whether a workspace's people heard its Doug Wallet runs low or ran out, once per crossing
+  // Whether a workspace's people heard its ContoBot Wallet runs low or ran out, once per crossing
   // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06).
   `CREATE TABLE IF NOT EXISTS "wallet_alerts" (
     "org_id" uuid PRIMARY KEY NOT NULL REFERENCES "organizations"("id") ON DELETE cascade,
@@ -2811,7 +2811,7 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "approval_grants_lookup" ON "approval_grants" ("org_id", "agent_id", "channel_id", "expires_at")`,
   // Per-conversation and per-section usage lookups (ADR 0063 addendum): `usage_records_run_id_index` is already above.
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_idx" ON "agent_runs" ("org_id", "channel_id")`,
-  // The house line through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): the relay's
+  // The house line through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): the relay's
   // calls, what the calling service reported on them and its number checks, read by the installation that asked; and,
   // on the installation, the last relayed event applied to a call and the relay's id of a number check.
   `CREATE TABLE IF NOT EXISTS "wallet_relay_phone_calls" (

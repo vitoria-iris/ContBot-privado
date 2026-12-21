@@ -1,5 +1,5 @@
 /**
- * Pull to refresh with the Doug (docs/adr/doug-0060-animations.md): where he is and what face he makes for how far the
+ * Pull to refresh with ContoBot (docs/adr/doug-0060-animations.md): where he is and what face he makes for how far the
  * list is pulled and whether it is reloading. Pure, worklet-marked: the phone runs it on the UI thread from the
  * scroll's offset, the tests and the preview scripts call it directly.
  *

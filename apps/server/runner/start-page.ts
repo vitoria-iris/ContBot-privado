@@ -14,7 +14,7 @@ import type { AgentScope, MachineEgress } from "@contobot/adapters/machine-proto
 import { countryFlagUrl } from "@contobot/ui/brand/flags";
 import { type AgentUser, agentGid } from "./agent-users";
 import CLOCK from "./assets/start/clock.woff2.b64" with { type: "text" };
-import DOUG from "./assets/start/doug.svg.txt" with { type: "text" };
+import CONTBOT_MARK from "./assets/start/contbot.svg.txt" with { type: "text" };
 import CSS from "./assets/start/start.css.txt" with { type: "text" };
 import HTML from "./assets/start/start.html.txt" with { type: "text" };
 import JS from "./assets/start/start.js.txt" with { type: "text" };
@@ -48,7 +48,7 @@ export function startPageHtml(agent: Pick<AgentScope, "name" | "handle">, data: 
     CSS: CSS.replace("{{CLOCK}}", () => `data:font/woff2;base64,${CLOCK.trim()}`),
     JS,
     DATA: json,
-    MARK: `data:image/svg+xml;base64,${Buffer.from(DOUG.trim()).toString("base64")}`,
+    MARK: `data:image/svg+xml;base64,${Buffer.from(CONTBOT_MARK.trim()).toString("base64")}`,
     LANG: locale,
   };
   return HTML.replace(/\{\{(CSS|JS|DATA|MARK|LANG)\}\}/g, (_, key: string) => parts[key] ?? "");

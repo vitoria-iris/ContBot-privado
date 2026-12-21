@@ -6,7 +6,7 @@ import { createWalletCharges, relayWalletKey, setWalletRelayBlocked, WALLET_RELA
 import { walletModeOf } from "../src/start";
 import { createWalletRelayPair, INSTALLATION_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
-// DougBot's wallet relay end to end (docs/adr/doug-0135-doug-wallet.md §5): an installation registers on its own,
+// ContoBot's wallet relay end to end (docs/adr/doug-0135-doug-wallet.md §5): an installation registers on its own,
 // reaches only its own workspaces' wallets, and its wallet through the relay answers what the direct one does.
 
 let pair: WalletRelayPair | null = null;
@@ -18,7 +18,7 @@ afterEach(async () => {
 const ORG = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";
 const OTHER_ORG = "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c";
 
-// A real installation, which reaches DougBot's relay without being told to.
+// A real installation, which reaches ContoBot's relay without being told to.
 const installed = (env: Record<string, string> = {}) =>
   testConfig({ NODE_ENV: "production", PUBLIC_URL: "https://self.example", ...env });
 
@@ -35,7 +35,7 @@ describe("walletModeOf", () => {
   });
 });
 
-// Test and development servers on this machine had registered themselves on DougBot's production relay
+// Test and development servers on this machine had registered themselves on ContoBot's production relay
 // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-05).
 describe("the relay's default by mode", () => {
   const RELAY = "https://dougbot.app/api/wallet-relay/v1";
@@ -63,7 +63,7 @@ describe("the relay's default by mode", () => {
       expect(walletModeOf(config)).toBe("relay");
   });
 
-  test("a real installation reaches DougBot's relay without a word, one for this machine only too", () => {
+  test("a real installation reaches ContoBot's relay without a word, one for this machine only too", () => {
     for (const PUBLIC_URL of ["https://chat.acme.com", "http://localhost:3000"]) {
       const config = loadConfig({ ...env, NODE_ENV: "production", PUBLIC_URL });
       expect(config.WALLET_RELAY_URL).toBe(RELAY);

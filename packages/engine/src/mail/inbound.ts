@@ -204,7 +204,7 @@ export async function handleComposioWebhook(
   headers: Headers,
   rawBody: string,
   /**
-   * On the server that runs DougBot's connector relay: hands on the events of other installations' accounts
+   * On the server that runs ContoBot's connector relay: hands on the events of other installations' accounts
    * (docs/adr/doug-0072-connectors-via-dougbot.md). True: the event was theirs, nothing of this server's is in it.
    */
   forward?: (event: ComposioWebhookEvent, rawBody: string) => Promise<boolean>,

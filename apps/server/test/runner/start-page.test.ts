@@ -39,9 +39,9 @@ test("the start page is one self-contained file: no network, no other file, the 
   expect(html).toContain('<meta name="google" content="notranslate">');
   expect(html).toContain('aria-hidden="true"');
   expect(html).not.toMatch(/<a\b|<button\b/);
-  // The desktop's counter right below the window shows the DougBot signature: the page carries no second one, only
-  // the Doug (drawn by the identity's code, an SVG inside the page) on the identity's light stage, no gradient.
-  expect(html).not.toContain("<b>Doug</b>");
+  // The desktop's counter right below the window shows the ContoBot signature: the page carries no second one, only
+  // ContoBot (drawn by the identity's code, an SVG inside the page) on the identity's light stage, no gradient.
+  expect(html).not.toContain("<b>ContoBot</b>");
   expect(html).not.toContain("wallpaper.png");
   expect(html).toContain('<img src="data:image/svg+xml;base64,');
   expect(html).toContain("background:#f4f6f2");

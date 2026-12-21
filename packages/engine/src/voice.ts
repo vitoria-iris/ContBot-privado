@@ -45,7 +45,7 @@ const VOICE_TYPES = [
   "audio/wav",
 ];
 
-/** Limits on DougBot's own servers (ADR 0100); null everywhere else. Zero turns a limit off. */
+/** Limits on ContoBot's own servers (ADR 0100); null everywhere else. Zero turns a limit off. */
 export interface VoiceLimits {
   personMinutesPerDay: number;
   orgMinutesPerMember: number;
@@ -110,7 +110,7 @@ export async function voiceAllowed(deps: Pick<VoiceDeps, "db" | "limits">, userI
 }
 
 /**
- * Whether this workspace's people see the microphone: an engine answers for it (the installation's own, or its Doug
+ * Whether this workspace's people see the microphone: an engine answers for it (the installation's own, or its ContoBot
  * Wallet's while ready, docs/adr/doug-0135-doug-wallet.md §8.6) and the workspace keeps voice messages on.
  */
 export async function voiceOn(deps: Pick<VoiceDeps, "db" | "engines">, orgId: string) {
@@ -141,7 +141,7 @@ export async function acceptVoiceClip(
     text?: string | null;
     /** Files (artifact ids) sent with it, checked as a typed message's. */
     attachments?: string[] | null;
-    /** Said in the DougBot panel (doug-0079, addendum 2026-12-11): its tab and whether it starts a session. */
+    /** Said in the ContoBot panel (doug-0079, addendum 2026-12-11): its tab and whether it starts a session. */
     browser?: { tabLink?: string; panelSession?: boolean } | null;
   },
 ): Promise<{ clipId: string }> {

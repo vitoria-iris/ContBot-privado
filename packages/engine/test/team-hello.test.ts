@@ -14,7 +14,7 @@ import { type Fixture, setup } from "./fixtures";
 
 /*
  * The team says hi in #general once it can work (ADR 0162): when the first plan starts, or when a template team is
- * made where no plan is waited for. One line each, Doug first, no model call, no run, no notification.
+ * made where no plan is waited for. One line each, ContoBot first, no model call, no run, no notification.
  */
 
 let f: Fixture;
@@ -55,14 +55,14 @@ const hellos = async () => {
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     .map((m) => ({ name: names.get(m.agentId ?? ""), body: m.body }));
 };
-// A business's template is the Doug team with that business's agents (docs/adr/doug-0051-team-by-business.md):
+// A business's template is ContoBot team with that business's agents (docs/adr/doug-0051-team-by-business.md):
 // customer care starts with MAX and KIARA.
 const makeTeam = () => useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "support", "pt-BR");
 const SOCIAL = "Oi. Calendário e redes ficam comigo, e nada sai sem autorização.";
 const KIARA = "Oi. Invoices e cobranças ficam comigo, sempre com o seu ok antes de enviar.";
 
 describe("after the first plan", () => {
-  test("Doug, then each template agent in order, one line each in #general, with no run and no notification", async () => {
+  test("ContoBot, then each template agent in order, one line each in #general, with no run and no notification", async () => {
     f = await setup({ rightHand: true });
     await hold("payment");
     await makeTeam();
@@ -71,7 +71,7 @@ describe("after the first plan", () => {
     await hold(null);
     await drainInTime();
     expect(await hellos()).toEqual([
-      { name: "Doug", body: "Plano ativo. Vamos começar o trabalho." },
+      { name: "ContoBot", body: "Plano ativo. Vamos começar o trabalho." },
       { name: "MAX", body: SOCIAL },
       { name: "KIARA", body: KIARA },
     ]);
@@ -87,7 +87,7 @@ describe("after the first plan", () => {
     const seat = (name: string) => seats.find((s) => s.agentId === team.find((a) => a.name === name)?.id);
     expect(seat("MAX")?.autoReply).toBe(false);
     expect(seat("KIARA")?.autoReply).toBe(false);
-    expect(seat("Doug")).toBeUndefined();
+    expect(seat("ContoBot")).toBeUndefined();
     expect(await f.db.select().from(schema.agentRuns)).toHaveLength(0);
     expect(f.provider.calls).toHaveLength(0);
     const notified = await f.db
@@ -97,7 +97,7 @@ describe("after the first plan", () => {
     expect(notified).toHaveLength(0);
   });
 
-  test("while nothing here thinks, Doug asks for an AI instead of starting the work: the plan brings none", async () => {
+  test("while nothing here thinks, ContoBot asks for an AI instead of starting the work: the plan brings none", async () => {
     f = await setup({ rightHand: true });
     await f.db
       .update(schema.providerCredentials)
@@ -119,7 +119,7 @@ describe("after the first plan", () => {
     await makeTeam();
     const names = (await listAgents(f.db, f.owner.id, f.org.id)).map((a) => a.name);
     expect(names.filter((n) => ["MAX", "KIARA"].includes(n))).toEqual(["MAX", "KIARA"]);
-    expect(names[0]).toBe("Doug");
+    expect(names[0]).toBe("ContoBot");
   });
 
   test("its computer clause only while the workspace's computer is still on its way", async () => {
@@ -150,7 +150,7 @@ describe("after the first plan", () => {
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { agentId: kiara.id, autoReply: true });
     await hold(null);
     await drainInTime();
-    expect((await hellos()).map((h) => h.name)).toEqual(["Doug", "MAX", "KIARA"]);
+    expect((await hellos()).map((h) => h.name)).toEqual(["ContoBot", "MAX", "KIARA"]);
     const [seat] = await f.db
       .select({ autoReply: schema.channelMembers.autoReply })
       .from(schema.channelMembers)
@@ -173,14 +173,14 @@ describe("with no plan to wait for", () => {
     await useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "support", "en");
     await drainInTime();
     expect(await hellos()).toEqual([
-      { name: "Doug", body: "The team is here. Let's get to work." },
+      { name: "ContoBot", body: "The team is here. Let's get to work." },
       {
         name: "MAX",
         body: "Hi. The calendar and the networks are on me, and nothing goes out without approval.",
       },
       { name: "KIARA", body: "Hi. Invoices and collections are on me, always with your ok before sending." },
     ]);
-    // The Doug team is made once: another business's template later is refused, and nobody greets again.
+    // ContoBot team is made once: another business's template later is refused, and nobody greets again.
     await expect(
       useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "store", "en"),
     ).rejects.toMatchObject({ code: "doug_team.made" });

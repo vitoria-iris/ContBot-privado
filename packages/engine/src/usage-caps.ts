@@ -209,7 +209,7 @@ export function capPeriodEnd(period: UsageCapPeriod, now: Date): Date {
 
 /**
  * Tokens counted toward token caps: fresh input + output only (`usage_records.input_tokens`
- * already excludes `cache_read_tokens` and `cache_write_tokens` across all DougBot brains/providers).
+ * already excludes `cache_read_tokens` and `cache_write_tokens` across all ContoBot brains/providers).
  */
 export const capTokens = (usage: { inputTokens: number; outputTokens: number }): number =>
   Math.max(0, usage.inputTokens) + Math.max(0, usage.outputTokens);

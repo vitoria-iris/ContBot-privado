@@ -15,7 +15,7 @@ export interface CompanyResend {
 }
 
 /**
- * Companies that asked for DougBot on the installation's own page ("Quero o DougBot na minha empresa"): the team
+ * Companies that asked for ContoBot on the installation's own page ("Quero o ContoBot na minha empresa"): the team
  * reads each one, talks to it, and sends the invitation when it is time. Its own list, apart from the product's
  * email waiting list (`waitlist_entries`): nobody here is invited by a launch wave, and what the form asks is about
  * the company, not the person. Not tenant-owned: it exists before any organization. Created by `EXTRA_COLUMNS`,

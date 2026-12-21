@@ -25,7 +25,7 @@ const NO_SERVICES = {
 
 describe("GET /api/app/legal", () => {
   test("public, with nothing signed in: a fresh installation has no company details, and its retention numbers", async () => {
-    // An installation runs in production, where DougBot's wallet relay is the default (doug-0135, addendum 2026-12-05).
+    // An installation runs in production, where ContoBot's wallet relay is the default (doug-0135, addendum 2026-12-05).
     const t = await createTestServer({ env: { NODE_ENV: "production" } });
     const res = await browser(t)("/api/app/legal");
     expect(res.status).toBe(200);
@@ -46,8 +46,8 @@ describe("GET /api/app/legal", () => {
       storage: "database",
       telemetryForced: false,
       companyRequestsRetentionDays: 365,
-      // Composio too: with no key of its own, apps go through DougBot's connector relay (doug-0072). And Doug Wallet
-      // through DougBot's wallet relay (doug-0135), which brings images and videos with it.
+      // Composio too: with no key of its own, apps go through ContoBot's connector relay (doug-0072). And ContoBot Wallet
+      // through ContoBot's wallet relay (doug-0135), which brings images and videos with it.
       services: {
         ...NO_SERVICES,
         push: true,
@@ -182,7 +182,7 @@ describe("GET /api/app/legal", () => {
     await t.close();
   });
 
-  test("Doug Wallet through DougBot's relay: on with no wallet service of its own, off with its own or with the relay off", async () => {
+  test("ContoBot Wallet through ContoBot's relay: on with no wallet service of its own, off with its own or with the relay off", async () => {
     // A test server reaches no relay unless it asks (doug-0135, addendum 2026-12-05): the installation's default.
     const servicesOf = async (env: Record<string, string> = {}) => {
       const t = await createTestServer({
@@ -239,7 +239,7 @@ describe("GET /api/app/legal", () => {
     };
     expect(await daysOf()).toBe(365);
     expect(await daysOf({ COMPANY_REQUESTS_RETENTION_DAYS: "180" })).toBe(180);
-    // The form is self-hosting's own: on DougBot's own servers the Policy says nothing of it, whatever the value.
+    // The form is self-hosting's own: on ContoBot's own servers the Policy says nothing of it, whatever the value.
     expect(await daysOf({ PUBLIC_URL: "https://app.agentes.chat", COMPANY_REQUESTS_RETENTION_DAYS: "180" })).toBeNull();
     // A retention of 0 promised nothing to erase, so the setting no longer takes it: below 1, the server refuses it at
     // boot instead of quietly promising what the sweep wouldn't do.

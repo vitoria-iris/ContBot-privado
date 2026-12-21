@@ -15,7 +15,7 @@ const tags = ["Desktop app"];
  * updater), named as `desktopAssets` says; an optional line
  * `min-version: x.y.z` in the release body (the rest of the body is the notes).
  */
-// DougBot: a prefix of this fork's own. The upstream's `desktop-v*` tags arrive with every sync and name commits
+// ContoBot: a prefix of this fork's own. The upstream's `desktop-v*` tags arrive with every sync and name commits
 // that are not this fork's builds, so its releases are tagged apart from them.
 export const DESKTOP_TAG_PREFIX = "dougbot-desktop-v";
 const LATEST_TTL_MS = 5 * 60_000;
@@ -78,7 +78,7 @@ export const dmgName = (version: string) => `DougBot_${version}_universal.dmg`;
 export const updaterName = (version: string) => `DougBot_${version}_universal.app.tar.gz`;
 
 /**
- * A release file by its DougBot name, or by the name builds had before the rename (`agentes_<version>_…`), so the
+ * A release file by its ContoBot name, or by the name builds had before the rename (`agentes_<version>_…`), so the
  * releases published before it keep serving.
  */
 export const findAsset = <A extends { name: string }>(assets: readonly A[], name: string): A | undefined =>
@@ -267,7 +267,7 @@ function releaseReader<T, K extends string>(
     authorization: `Bearer ${options.token}`,
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
-    "user-agent": "DougBot",
+    "user-agent": "ContoBot",
   });
 
   async function getJson<R>(path: string): Promise<R | null> {
@@ -501,7 +501,7 @@ export function createDownloadMirror(options: { repo: string; fetch?: typeof fet
         const res = await http(url, {
           method: "HEAD",
           redirect: "follow",
-          headers: { "user-agent": "DougBot" },
+          headers: { "user-agent": "ContoBot" },
           signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
         });
         const length = Number(res.headers.get("content-length") ?? Number.NaN);
@@ -782,7 +782,7 @@ function registerElectronUpdate(
 }
 
 /**
- * DougBot: the name a downloaded desktop build is saved under. Builds are published as `DougBot_<version>_…`; the
+ * ContoBot: the name a downloaded desktop build is saved under. Builds are published as `DougBot_<version>_…`; the
  * ones published before the rename (`agentes_<version>_…`) are saved under the product's name too.
  */
 export const savedName = (name: string, kind: "desktop" | "native") =>
@@ -841,7 +841,7 @@ const NativeLatest = z
 
 /**
  * `GET /api/native/latest` and `GET /api/native/download/{version}/{file}` (ADR 0060 §2): the packages
- * of DougBot without Docker, for the installer. Public, no session; 404 without `DESKTOP_RELEASES_TOKEN`.
+ * of ContoBot without Docker, for the installer. Public, no session; 404 without `DESKTOP_RELEASES_TOKEN`.
  */
 export function registerNativeRoutes(api: OpenAPIHono, deps: AppDeps, releases: NativeReleases) {
   api.openapi(
@@ -849,7 +849,7 @@ export function registerNativeRoutes(api: OpenAPIHono, deps: AppDeps, releases: 
       method: "get",
       path: "/native/latest",
       tags: ["Native install"],
-      summary: "The newest DougBot packages that run without Docker, and their signature",
+      summary: "The newest ContoBot packages that run without Docker, and their signature",
       responses: {
         200: json(NativeLatest),
         404: errorResponse("No packages yet (or releases are not configured)"),

@@ -27,7 +27,7 @@ import { type Fixture, setup } from "./fixtures";
 
 /**
  * The weight of what a CLI session sends the model (cli-session/weight.ts): the system text of its first turn and
- * the bridge's `tools/list`, for a typical agent and for the Doug, with every built-in tool source on and a connected
+ * the bridge's `tools/list`, for a typical agent and for ContoBot, with every built-in tool source on and a connected
  * app of 30 tools (production's catalogs run to hundreds). The ceilings hold what the cut of 2026-12-05 won;
  * `WEIGHT_REPORT=1` prints the numbers and `WEIGHT_DUMP=<folder>` writes the texts.
  */
@@ -133,7 +133,7 @@ async function weigh(kind: Kind) {
     doug ? { model: "auto" } : { model: "auto", role: "Social media", instructions: "Posts e legendas da Acme." },
   );
   if (doug) {
-    // The Doug thinks on its owner's plan, on that computer (`thinkingAgent`).
+    // ContoBot thinks on its owner's plan, on that computer (`thinkingAgent`).
     const account = "0193eeee-0000-4000-8000-0000000000d1";
     await f.db.insert(schema.machineAccounts).values({
       id: account,
@@ -164,7 +164,7 @@ async function weigh(kind: Kind) {
   });
   const body = "prepara o relatório da semana com os números de vendas";
   if (doug) {
-    // The Doug is talked to in its DM with the person.
+    // ContoBot is talked to in its DM with the person.
     const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, f.agent.id);
     await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, dm.id, { body });
   } else await post(f, `@${f.agent.handle} ${body}`);
@@ -294,12 +294,12 @@ test("the listing leaves out bounds that tell the model nothing; the gateway sti
 /**
  * What the fixtures sent after the cuts, in characters with a little room. The agent's tool list holds the goal of
  * 2026-12-06 (under 30k for a typical agent without a browser, under 40k with one). Before the first cut (2026-12-05,
- * fixtures of then): the agent's system text 16,201 and tools/list 29,716; the Doug's 25,646 and 34,121. Before the
+ * fixtures of then): the agent's system text 16,201 and tools/list 29,716; ContoBot's 25,646 and 34,121. Before the
  * second (2026-12-06, these fixtures: tasks and request_approval besides): tools/list 33,390 with a computer, 25,883
- * without one, 37,837 with the browser in a routine's run, the Doug's 33,403.
+ * without one, 37,837 with the browser in a routine's run, ContoBot's 33,403.
  * The instructions' architecture (docs/adr/doug-0142-agent-instructions-clarity-and-architecture.md, 2026-12-06) names
  * here the tool behind each card that asks, the delegation, what is kept where and when a live block fits, and adds the
- * screen's rule to "# Approvals": the system text went past 13,600 to 14,414 (the Doug's past 23,000 to 23,826). Its lines in
+ * screen's rule to "# Approvals": the system text went past 13,600 to 14,414 (ContoBot's past 23,000 to 23,826). Its lines in
  * fewer words where a CLI session reads them came back to 14,214 and 23,626. Issue #414 (2026-12-07) adds that an
  * agent's instructions stay its own and that a changed reminder is moved, never a second one: 14,533 and 23,945 in
  * their shortest words. PR #430 (`action`/`why` concrete rule), F1B (`schedule_once` schema & capability line), and

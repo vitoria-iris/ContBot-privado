@@ -1,5 +1,5 @@
 /**
- * BotVivo: a DougBot of the avatar kit (dougbot-avatares.js) as a React component. Written to sit next to
+ * BotVivo: a ContoBot of the avatar kit (dougbot-avatares.js) as a React component. Written to sit next to
  * BotFace.tsx in packages/ui/src/components: the same box (`.ac-bot`) and the same `bot` it already receives.
  *
  * BotFace draws the identity's SVG: still, any size, no WebGL. BotVivo mounts the kit on the same box: the body has

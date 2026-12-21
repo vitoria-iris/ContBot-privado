@@ -45,7 +45,7 @@ const mailDomainOf = (hostname: string) => {
 };
 
 /**
- * DougBot: the name a person reads as the sender. This package imports no other of the workspace, so it holds the
+ * ContoBot: the name a person reads as the sender. This package imports no other of the workspace, so it holds the
  * name as text; `BRAND_NAME` in `@contobot/i18n/brand` is the one to change, and a test keeps the two equal
  * (`apps/server/test/brand.test.ts`).
  */
@@ -122,7 +122,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     DOUGBOT_SECRET: result.data.CONTBOT_SECRET,
     AGENTES_SECRET: result.data.CONTBOT_SECRET,
   };
-  // Only a real installation goes to DougBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
+  // Only a real installation goes to ContoBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
   // production. Not told apart by address: an install for this machine only runs at localhost too.
   if (raw.WALLET_RELAY_URL === undefined && config.NODE_ENV !== "production") config.WALLET_RELAY_URL = "off";
@@ -230,7 +230,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     config.PRIVACY_URL ??= `${site.origin}/privacy`;
     config.EMAIL_FROM ??= `${BRAND_NAME} <ping@${mailDomainOf(site.hostname)}>`;
   }
-  // DougBot ships its own Terms and Privacy Policy (`docs/legal/`, `/termos` and `/privacidade`). A server that names the
+  // ContoBot ships its own Terms and Privacy Policy (`docs/legal/`, `/termos` and `/privacidade`). A server that names the
   // company running it (`LEGAL_COMPANY_NAME`) and sets no address of its own links them on the sign-in screen; one
   // that does neither keeps the sign-in screen as it was, with no legal links.
   if (config.LEGAL_COMPANY_NAME) {
@@ -242,7 +242,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 
 /**
  * How this server gives agents their own mailboxes (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11):
- * `direct` with a domain and its Worker's secret of its own, which always win; else `relay` through DougBot's mail
+ * `direct` with a domain and its Worker's secret of its own, which always win; else `relay` through ContoBot's mail
  * relay where `AGENT_MAIL_RELAY_URL` names one on another host; else `off`, the default (addendum 2026-12-16).
  */
 export function agentMailModeOf(
@@ -258,8 +258,8 @@ export function agentMailModeOf(
 }
 
 /**
- * Whether this server runs DougBot's mail relay for other installations: it needs a domain and a Worker of its own;
- * `auto` serves it where the wallet relay is served too, so DougBot's own site serves it with no setting of its own.
+ * Whether this server runs ContoBot's mail relay for other installations: it needs a domain and a Worker of its own;
+ * `auto` serves it where the wallet relay is served too, so ContoBot's own site serves it with no setting of its own.
  */
 export function agentMailRelayServing(
   config: Pick<Config, "AGENT_MAIL_RELAY_SERVE" | "AGENT_MAIL_DOMAIN" | "AGENT_MAIL_SECRET" | "WALLET_RELAY_SERVE">,

@@ -15,7 +15,7 @@ import { MARKETPLACE_CATEGORIES } from "./types";
 
 export type MarketplaceFeedContent = schema.MarketplaceFeedContent;
 
-/** DougBot's own feed key (SPKI, base64): what a server checks the feed with unless `MARKETPLACE_FEED_PUBLIC_KEY`. */
+/** ContoBot's own feed key (SPKI, base64): what a server checks the feed with unless `MARKETPLACE_FEED_PUBLIC_KEY`. */
 export const DOUGBOT_FEED_PUBLIC_KEY = "MCowBQYDK2VwAyEAHOgZC7hU2vgxWBO0h86/VtxIuVzKwLa9xL/pCl6s6z4=";
 
 /** Where the feed lives on the serving server, under `/api`. */

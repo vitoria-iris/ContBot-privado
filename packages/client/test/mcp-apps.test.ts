@@ -94,7 +94,7 @@ describe("ui/initialize", () => {
       id: 1,
       result: {
         protocolVersion: MCP_APP_PROTOCOL,
-        hostInfo: { name: "DougBot" },
+        hostInfo: { name: "ContoBot" },
         hostContext: {
           theme: "dark",
           locale: "pt-BR",

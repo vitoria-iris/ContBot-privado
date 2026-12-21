@@ -141,7 +141,7 @@ describe("GET /api/instance", () => {
       marketplaceFeed: false,
       // Not inside a person's own computer: no native mode here (docs/adr/doug-0154-start-here.md).
       personalComputer: false,
-      // The Doug team's texts, loaded here by the tests' stand-ins (`dougTextsState`, doug-0136 addenda 2026-12-05).
+      // ContoBot team's texts, loaded here by the tests' stand-ins (`dougTextsState`, doug-0136 addenda 2026-12-05).
       houseTexts: { state: "ready" },
       // No client customizations on this server (ADR doug-0032): the answer is the build's own, with no `client` key.
     });

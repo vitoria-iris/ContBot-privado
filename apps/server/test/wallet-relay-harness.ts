@@ -31,7 +31,7 @@ export const RELAY_URL = "https://relay.example/api/wallet-relay/v1";
 export const INSTALLATION_URL = "https://self.example";
 
 export interface WalletRelayPair {
-  /** DougBot's side: the relay's routes on their own, its database, the wallet service in memory and its charges. */
+  /** ContoBot's side: the relay's routes on their own, its database, the wallet service in memory and its charges. */
   relay: {
     app: Hono<WalletRelayEnv>;
     db: Database;
@@ -54,7 +54,7 @@ export interface WalletRelayPair {
 }
 
 /**
- * DougBot's wallet relay and an installation that reaches it, in one process (docs/adr/doug-0135-doug-wallet.md), so a
+ * ContoBot's wallet relay and an installation that reaches it, in one process (docs/adr/doug-0135-doug-wallet.md), so a
  * service's own tests run its installation client against its relay route: `relay.app` is `walletRelayRoutes` with the
  * fake wallet service behind it, and `installation.client` is a `WalletRelayClient` whose fetch is that app. Each side
  * has its own database (close both, `close()`, in `afterEach`).

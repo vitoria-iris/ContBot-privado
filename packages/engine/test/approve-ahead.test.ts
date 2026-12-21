@@ -518,7 +518,7 @@ describe("an action approved ahead", () => {
       }),
     );
     expect(out.isError).toBe(true);
-    expect(out.content).toContain("not typed in DougBot");
+    expect(out.content).toContain("not typed in ContoBot");
     expect(await f.db.select().from(schema.approvals)).toEqual([]);
     expect(await f.db.select().from(schema.routines)).toEqual([]);
     expect(mcp.calls).toEqual([]);

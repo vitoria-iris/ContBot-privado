@@ -849,7 +849,7 @@ describe("folders and tools on the machine (protocol 10)", () => {
     const detail = "/Users/sam/Projects is outside your folder (ask for it with request_folder_access)";
     const mac = { os: "darwin", executors: {} };
     expect(notAllowedMessage("Sam's Mac", detail, "/Users/sam/Projects", false, mac)).toBe(
-      "/Users/sam/Projects is outside your folder. Ask the owner of Sam's Mac for /Users/sam/Projects with request_folder_access (with computer: \"Sam's Mac\", path and a short reason), or they can allow it directly in the DougBot app there (Preferences › Folders).",
+      "/Users/sam/Projects is outside your folder. Ask the owner of Sam's Mac for /Users/sam/Projects with request_folder_access (with computer: \"Sam's Mac\", path and a short reason), or they can allow it directly in the ContoBot app there (Preferences › Folders).",
     );
     expect(notAllowedMessage("Box", detail, "/srv", false, { os: "linux", executors: {} })).toContain(
       "with `dougbot-runner folders allow /srv` there",
@@ -863,7 +863,9 @@ describe("folders and tools on the machine (protocol 10)", () => {
     const phones: { name: string; platform: string }[] = [];
     const mac = devicesText({ computers: [{ name: "Sam's Mac", os: "darwin" }], phones });
     expect(mac).toContain("`screencapture -x screen.png`");
-    expect(mac).toContain("the DougBot app there is already asking the person and you will be told once it is allowed");
+    expect(mac).toContain(
+      "the ContoBot app there is already asking the person and you will be told once it is allowed",
+    );
     expect(mac).toContain("don't ask them again and don't retry");
     expect(mac).toContain("System Events needs another permission (Automation)");
     // macOS refuses a protected folder with EPERM: a shell says "Operation not permitted", the runner's file tools

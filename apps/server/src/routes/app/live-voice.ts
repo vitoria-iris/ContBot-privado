@@ -82,7 +82,7 @@ const View = z
       .object({
         paidBy: z.enum(["own", "wallet", "none"]).openapi({
           description:
-            "Who pays GPT-Live here: a key of the workspace's own (or the owner's speech key), Doug Wallet, or nobody.",
+            "Who pays GPT-Live here: a key of the workspace's own (or the owner's speech key), ContoBot Wallet, or nobody.",
         }),
         perMinute: z
           .number()
@@ -100,7 +100,7 @@ const View = z
       .object({
         paidBy: z.enum(["own", "platform", "wallet", "none"]).openapi({
           description:
-            "Whose key Gemini Live calls on: the workspace's Gemini key, the server's, DougBot's wallet relay paid in credits (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), or none.",
+            "Whose key Gemini Live calls on: the workspace's Gemini key, the server's, ContoBot's wallet relay paid in credits (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), or none.",
         }),
       })
       .nullable()
@@ -118,7 +118,7 @@ const PhoneLine = z
   .object({
     state: z
       .enum(["off", "ok"])
-      .openapi({ description: "`ok`: the Doug here may call, through an owner's line or the house line." }),
+      .openapi({ description: "`ok`: ContoBot here may call, through an owner's line or the house line." }),
     source: z.enum(["none", "house", "owner"]),
     hasHouseLine: z.boolean(),
     capabilities: z.array(z.string()),
@@ -326,7 +326,7 @@ export function liveVoiceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/phone-line",
       tags,
       security,
-      summary: "Whether the Doug here may call phones, and the person's own line",
+      summary: "Whether ContoBot here may call phones, and the person's own line",
       request: { params: OrgParams },
       responses: { 200: json(PhoneLine), ...errors },
     }),
@@ -362,7 +362,7 @@ export function liveVoiceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/phone-line/engine",
       tags,
       security,
-      summary: "Pick the voice of the Doug's phone calls here",
+      summary: "Pick the voice of ContoBot's phone calls here",
       description:
         "Needs `configure`. `gpt-live`: GPT-Live 1 on the calling service's key. `qwen`: Qwen Audio 3.1 Flash on the house key, paid by the second from the workspace's credits (422 `phone.no_credits` without a wallet on this server).",
       request: { params: OrgParams, body: body(z.object({ engine: z.enum(["gpt-live", "qwen"]) })) },
@@ -381,7 +381,7 @@ export function liveVoiceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/phone-line",
       tags,
       security,
-      summary: "Remove the person's own phone line: the Doug of the workspaces they own stops calling through it",
+      summary: "Remove the person's own phone line: ContoBot of the workspaces they own stops calling through it",
       request: { params: OrgParams },
       responses: { 200: json(PhoneLine), ...errors },
     }),

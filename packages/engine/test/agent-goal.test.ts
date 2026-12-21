@@ -18,7 +18,7 @@ import { leanSystem } from "../src/cli-session/lean";
 import { type Fixture, setup } from "./fixtures";
 
 /**
- * The agent's goal (docs/adr/doug-0162-agent-goal.md): the Doug infers it when it proposes an agent, the person fills
+ * The agent's goal (docs/adr/doug-0162-agent-goal.md): ContoBot infers it when it proposes an agent, the person fills
  * nothing, and the agent reads it in every run.
  */
 
@@ -92,7 +92,7 @@ const cards = async (fx: Fixture) =>
   );
 
 describe("propose_agent", () => {
-  test("without a goal and a check the card never goes up: it is the Doug's to infer, never a question", async () => {
+  test("without a goal and a check the card never goes up: it is ContoBot's to infer, never a question", async () => {
     f = await setup();
     const none = await propose(f, ADA);
     expect(none.isError).toBe(true);

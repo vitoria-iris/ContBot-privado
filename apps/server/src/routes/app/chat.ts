@@ -901,7 +901,7 @@ export function chatRoutes(deps: AppDeps) {
               .openapi({ description: "Your id for the optimistic copy; echoed back on the message and its event." }),
             fromBrowser: z.literal(true).optional().openapi({
               description:
-                "Sent from the DougBot panel in the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): stored as `meta.fromBrowser`, it tells the agents to do this turn's web work in that browser.",
+                "Sent from the ContoBot panel in the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): stored as `meta.fromBrowser`, it tells the agents to do this turn's web work in that browser.",
             }),
             tabLink: z.string().uuid().optional().openapi({
               description:
@@ -909,7 +909,7 @@ export function chatRoutes(deps: AppDeps) {
             }),
             panelSession: z.literal(true).optional().openapi({
               description:
-                "Starts a session of the DougBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11), only with `fromBrowser` on a new message: stored as `meta.panelSession`, the session is the thread under it, answered there.",
+                "Starts a session of the ContoBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11), only with `fromBrowser` on a new message: stored as `meta.panelSession`, the session is the thread under it, answered there.",
             }),
             openedSession: z.string().uuid().optional().openapi({
               description:

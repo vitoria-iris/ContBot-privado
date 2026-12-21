@@ -144,7 +144,7 @@ export const NOTIFICATION_KINDS = [
    */
   "composio_limit",
   /**
-   * The workspace's Doug Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): who may
+   * The workspace's ContoBot Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): who may
    * top it up (`manage_billing`), once per crossing (`wallet_credits:{level}:{ms}`), waiting, `latest.statusTo` `low`
    * or `empty` and `latest.credits` what was left. Done once a top-up lifts it over the line, or `low` once `empty`
    * is told.
@@ -266,7 +266,7 @@ export const NOTIFICATION_KINDS = [
    */
   "usage_cap",
   /**
-   * A company asked for DougBot on the installation's public page ("Quero o DougBot na minha empresa"): its owner,
+   * A company asked for ContoBot on the installation's public page ("Quero o ContoBot na minha empresa"): its owner,
    * waiting, one row per request (`source.companyRequestId`), the company's name in `source.label`, the person's in
    * `latest.title` and their name in `latest.text`. Never the rest of the form. Done once the team moves it on.
    */
@@ -604,7 +604,7 @@ const MAX_NAMES = 2;
 export function notificationSnippet(text: string | null | undefined, max = SNIPPET_LENGTH): string {
   if (!text) return "";
   const plain = plainLine(text, max);
-  // Doug: cut on a whole character (a joined emoji stays whole too).
+  // ContoBot: cut on a whole character (a joined emoji stays whole too).
   return clipWhole(plain, max);
 }
 

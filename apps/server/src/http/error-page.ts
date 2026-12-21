@@ -47,12 +47,12 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch);
 
 /**
- * The app's signature (`Logo` in packages/ui): the Doug close up, as the identity's code draws him, then the name.
+ * The app's signature (`Logo` in packages/ui): ContoBot close up, as the identity's code draws him, then the name.
  * Drawn in the page itself: nothing loads.
  */
 const LOGO = `<span class="logo" role="img" aria-label="ContoBot">${dougMark()}<span aria-hidden="true"><b>ContoBot</b></span></span>`;
 
-/** DougBot's colors (packages/ui/src/styles/dougbot-tokens.css): dark is the identity's own, light from the system. */
+/** ContoBot's colors (packages/ui/src/styles/dougbot-tokens.css): dark is the identity's own, light from the system. */
 const DARK =
   "--db-palco:#0a0a0a;--db-palco-2:#121212;--db-linha:#262626;--db-texto:#ededed;--db-texto-2:#999999;--db-texto-3:#6b6b6b;--db-verde-acento:#9cfa05";
 const LIGHT =

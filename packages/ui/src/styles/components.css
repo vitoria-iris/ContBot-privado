@@ -5221,13 +5221,13 @@ html:not([data-pointer]) .ac-switch:focus-visible {
     transform: translateX(250%);
   }
 }
-/* The working indicator (PixelSpinner): the Doug's head in outline, drawn on a canvas, a light running round it;
+/* The working indicator (PixelSpinner): ContoBot's head in outline, drawn on a canvas, a light running round it;
    it reads `color` for the neutral ink. Still under reduced motion (the component stops its clock). */
 .ac-pixspin {
   display: inline-block;
   flex: none;
 }
-/* The Doug's head in outline, still (DougOutline): the line takes the text color around it. */
+/* ContoBot's head in outline, still (DougOutline): the line takes the text color around it. */
 .ac-dougline {
   display: inline-block;
   flex: none;
@@ -9122,7 +9122,7 @@ html:not([data-pointer]) .ac-msg:focus-within .ac-react--add,
   padding: 16px 18px;
   border-bottom: 1px solid var(--line);
 }
-/* The Doug where the magnifier was (DougSeek): his eyes on what is typed and on the row chosen. */
+/* ContoBot where the magnifier was (DougSeek): his eyes on what is typed and on the row chosen. */
 .ac-palette__doug {
   flex: none;
   margin-block: -4px;
@@ -12527,7 +12527,7 @@ html:not([data-pointer]) .ac-setmore__toggle:focus-visible {
   cursor: pointer;
 }
 
-/* The desktop app's own new version (apps/web AppUpdateCard): the toast's glass with a lime glow under it, the Doug
+/* The desktop app's own new version (apps/web AppUpdateCard): the toast's glass with a lime glow under it, ContoBot
    rising over its top edge (`DougSide`, 60 by 44, his head clipped by the card's edge), the version, a line, what it
    brings, then Atualizar agora and Depois, or the download's meter. Only the brand's greens, white and silver move:
    a light runs once round the rim as it arrives, and one sweeps the meter while it fills. */

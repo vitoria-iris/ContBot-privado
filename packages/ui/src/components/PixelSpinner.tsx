@@ -6,7 +6,7 @@ import { onSight, sight } from "../sight";
 import type { AgentColor } from "./AgentLook";
 
 /**
- * Our working indicator: the Doug's head in outline, a stretch of light running round it with a fading trail.
+ * Our working indicator: ContoBot's head in outline, a stretch of light running round it with a fading trail.
  * Tied to an agent it is drawn in that agent's own `bodyTones`; otherwise in the text color around it (ink, the
  * same tones as the words). Under prefers-reduced-motion the whole outline is lit and still. Decorative unless
  * `label` is given: the chip or button next to it says what is happening.

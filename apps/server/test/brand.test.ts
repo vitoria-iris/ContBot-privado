@@ -3,7 +3,7 @@ import { BRAND_NAME as CONFIG_NAME, testConfig } from "@contobot/config";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 
 /**
- * DougBot: the name is written in `@contobot/i18n/brand` (the apps' kit re-exports it). The config package imports
+ * ContoBot: the name is written in `@contobot/i18n/brand` (the apps' kit re-exports it). The config package imports
  * no other, so it holds a copy: this keeps the two the same.
  */
 describe("this instance's name", () => {

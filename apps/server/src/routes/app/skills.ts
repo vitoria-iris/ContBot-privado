@@ -79,7 +79,7 @@ const Skill = z
     locked: z.boolean().openapi({ description: "Agents can't change it; never archived for disuse." }),
     house: z.boolean().openapi({
       description:
-        "A Doug team house skill: its text stays on the server, and `body` holds only the workspace's own additions (docs/adr/doug-0063-protected-house-material.md).",
+        "A ContoBot team house skill: its text stays on the server, and `body` holds only the workspace's own additions (docs/adr/doug-0063-protected-house-material.md).",
     }),
     useCount: z.number(),
     lastUsedAt: z.string().nullable(),

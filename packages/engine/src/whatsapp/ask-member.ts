@@ -17,7 +17,7 @@ import { confirmWhatsAppLink } from "./link-me";
 /**
  * "Is this WhatsApp yours?" (docs/adr/doug-0043-doug-on-whatsapp.md, addendum 2026-12-08). The first time a contact
  * nobody marked writes to a number one to one, and the name its WhatsApp shows is one of the number's people
- * (`memberNamedLike`), the Doug asks that person in their conversation with it in the app, with Sim and Não. Sim marks
+ * (`memberNamedLike`), ContoBot asks that person in their conversation with it in the app, with Sim and Não. Sim marks
  * the contact as them (`answerWhoThisIs`), as "Quem é este contato" does when they choose themselves: WhatsApp proved
  * the phone, the app proves the person. Asked once per conversation, whatever the answer; nothing is said on WhatsApp
  * until they say yes.
@@ -80,7 +80,7 @@ const BUTTONS = {
 };
 const TITLE = { "pt-BR": "É você?", en: "Is this you?" };
 
-/** The job: whom to ask, and the question with its buttons in that person's conversation with the Doug. */
+/** The job: whom to ask, and the question with its buttons in that person's conversation with ContoBot. */
 export async function askWhoThisIs(
   deps: Pick<WhatsAppDeps, "db" | "pubsub"> & { artifacts?: ArtifactDeps },
   payload: Record<string, unknown>,

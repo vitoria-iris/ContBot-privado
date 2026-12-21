@@ -8,7 +8,7 @@ import { requestLimitIp } from "../http/client-ip";
 import { apiError } from "../http/errors";
 
 /**
- * The Google sign-in relay (docs/adr/doug-0061-google-relay.md), mounted at `/api/google-relay` only on DougBot's own
+ * The Google sign-in relay (docs/adr/doug-0061-google-relay.md), mounted at `/api/google-relay` only on ContoBot's own
  * site (`GOOGLE_RELAY_SERVE` with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). Other servers send a person here to
  * sign in with Google; this server talks to Google with its own client, then hands the asking server, and only it,
  * a one-time ticket it trades server to server for who signed in:

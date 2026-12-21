@@ -350,7 +350,7 @@ export async function rightHandAwayRun(db: Executor, run: { orgId: string; agent
 export const RIGHT_HAND_TURN = { mode: "chat" } as const;
 
 /**
- * Whether a computer turn is locked to DougBot's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
+ * Whether a computer turn is locked to ContoBot's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
  * integration app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked,
  * for someone outside.
  */
@@ -415,7 +415,7 @@ const planBrain = (p: { kind: string; id: string }) => ({
 
 /**
  * The signed-in plans that may think for `person` (null: for work nobody is behind, those that serve everyone), best
- * first: on the workspace's own computer (in Cloud the always-on one, so a plan signed in there thinks for the Doug
+ * first: on the workspace's own computer (in Cloud the always-on one, so a plan signed in there thinks for ContoBot
  * without anyone choosing it), then on a computer online now, then their own (in their order of use,
  * `machine_accounts.use_order`, the one order ADR doug-0003's addendum of 2026-11-20 keeps), then the most room left in
  * its tightest window. Where it thinks is picked here; on that computer, at 90% or at the limit, the order of use goes
@@ -498,11 +498,11 @@ export async function servingPlans(
 }
 
 /**
- * What thinks for the Doug while its own plan can't (ADR 0137 §7, amended 2026-11-15; ADR doug-0003, addendum
+ * What thinks for ContoBot while its own plan can't (ADR 0137 §7, amended 2026-11-15; ADR doug-0003, addendum
  * 2026-11-20, item 7), in this order: another plan that serves the person, with room, on a computer online now
  * (`servingPlans`, their own in their order of use), else the workspace's API key (`modelReady`, the key the API brain
  * would pick, `autoLine`'s order), else the house AI where the workspace has it on (docs/adr/doug-0047-house-ai.md).
- * The Doug never stays without an AI while one can think. `via` names what answered
+ * ContoBot never stays without an AI while one can think. `via` names what answered
  * and `plan` the plan that couldn't, for the line under the reply (`postStandInLine`); `code` is why. `keyOnly`:
  * mid-turn or in a mission's turn, where only the key can take over the same transcript. Null: nothing can, and the run
  * fails `no_ai` with its card, which offers the cheapest way out first (`noAiCheapest`).

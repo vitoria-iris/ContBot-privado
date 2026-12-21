@@ -367,7 +367,7 @@ export async function enterBugDesk(
   return "joined";
 }
 
-/** DougBot's Android build while Google Play doesn't list it (the APK the apps' download pages offer). */
+/** ContoBot's Android build while Google Play doesn't list it (the APK the apps' download pages offer). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
 
 let apkSeen: { at: number; value: string | null } | null = null;

@@ -1,8 +1,8 @@
 /**
- * Which DougBot each agent is: the one file to edit when the team changes (IDENTIDADE.md §6–7).
+ * Which house bot each agent is: the one file to edit when the team changes (IDENTIDADE.md §6–7).
  *
  * 1. `BOTS_DO_TIME`: an agent whose name or handle is one of these is that bot of the identity (its form, color, eyes
- *    and detail are the package's). The Doug is the bot's head in the piece of green glass, the only green one.
+ *    and detail are the package's). The right hand is ContoBot's mark (`doug` in the kit), whatever its name.
  * 2. Every other agent gets a "free" bot, the same on every screen: its form from its trade (`OFICIOS`, read in its
  *    role, handle and name, first match wins), else a free figure of the kit from its trade (`FIGURAS_DOS_OFICIOS`),
  *    else one of `FIGURAS_SEM_OFICIO` by its handle's hash; its color from `CORES_LIVRES` and its eyes from its
@@ -131,10 +131,10 @@ export interface AgenteParaBot {
   name: string;
   handle?: string | null;
   role?: string | null;
-  /** `right_hand`: the team's right hand (ADR 0137), the Doug whatever its name. */
+  /** `right_hand`: the team's right hand (ADR 0137), ContoBot whatever its name. */
   builtin?: string | null;
   /**
-   * The look picked for it: with a `shape` or a `figure`, the bot is drawn as picked (the Doug stays the Doug); its
+   * The look picked for it: with a `shape` or a `figure`, the bot is drawn as picked (the right hand stays ContoBot); its
    * `material` holds either way.
    */
   look?: AgentAppearance | null;
@@ -168,7 +168,7 @@ export function corDoLook(color: AgentAppearance["color"]): string {
 
 /**
  * The look a free bot already has, in the picker's words: where the picker starts, so the first pick changes only
- * what was picked. The Doug and the team's bots start from their own form and color too.
+ * what was picked. ContoBot and the team's bots start from their own form and color too.
  */
 export function lookDoBot(a: AgenteParaBot): AgentFullLook & Required<Pick<AgentAppearance, "shape">> {
   const b = botDoAgente({ ...a, look: null });
@@ -191,7 +191,7 @@ export function botDoAgente(a: AgenteParaBot): DougBotOpcoes {
   const nome = plain(a.name);
   const handle = plain(a.handle ?? "");
   const time = a.builtin === "right_hand" ? "doug" : (BOTS_DO_TIME[handle] ?? BOTS_DO_TIME[nome]);
-  // The Doug is the product's mark: his piece of green glass, whatever look was stored.
+  // The right hand is ContoBot's mark, whatever look was stored.
   if (time === "doug") return { bot: time };
   const look = a.look;
   const material = look?.material ? { materialDoKit: look.material } : {};

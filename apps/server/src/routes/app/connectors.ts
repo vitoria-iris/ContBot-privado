@@ -140,7 +140,7 @@ const CatalogEntry = z
       description: "Optional OAuth permission bundles enabled on this server (`google-workspace`).",
     }),
     soon: z.boolean().openapi({
-      description: "A one-click server whose vendor hasn't approved DougBot yet: listed, not connectable.",
+      description: "A one-click server whose vendor hasn't approved ContoBot yet: listed, not connectable.",
     }),
     needsApp: z.boolean().optional().openapi({
       description:
@@ -202,7 +202,7 @@ export function connectorRoutes(deps: AppDeps) {
       tags,
       security,
       summary:
-        "Connectors DougBot knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
+        "Connectors ContoBot knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
       responses: {
         200: json(z.object({ connectors: z.array(CatalogEntry), builtinScopes: z.array(ScopeInfo) })),
         401: errors[401],

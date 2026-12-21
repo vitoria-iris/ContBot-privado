@@ -110,7 +110,7 @@ export function homeWidgetRuntimeRoutes(deps: AppDeps) {
     const ipKey = hashId(requestLimitIp(c.req.raw.headers, deps.config.TRUSTED_PROXIES));
     try {
       if (!deps.config.HOME_WIDGETS)
-        return apiError(c, 404, "home_widgets.off", "Douggy Widgets are disabled on this server");
+        return apiError(c, 404, "home_widgets.off", "ContoBot Widgets are disabled on this server");
       const perToken = await deps.adapters.rateLimiter.consume(`hw:${route}:token:${tokenKey}`, {
         limit: limit.token,
         windowMs: 60_000,
@@ -218,7 +218,7 @@ export function homeWidgetRuntimeRoutes(deps: AppDeps) {
 
   app.all("*", (c) => {
     if (!deps.config.HOME_WIDGETS)
-      return apiError(c, 404, "home_widgets.off", "Douggy Widgets are disabled on this server");
+      return apiError(c, 404, "home_widgets.off", "ContoBot Widgets are disabled on this server");
     return apiError(c, 404, "not_found", "Route not found");
   });
 

@@ -1,5 +1,5 @@
 /**
- * Doug's benchmark (docs/adr/doug-0052-smart-routing.md, addendum 2026-11-24): the right hand as production runs it
+ * ContoBot's benchmark (docs/adr/doug-0052-smart-routing.md, addendum 2026-11-24): the right hand as production runs it
  * against a change, on what people really feel: a "sim" to its own question, coordinating the team, work in several
  * parts, a long conversation, code checked by a hidden test.
  *
@@ -7,14 +7,14 @@
  *
  * Three ways of answering the same case, each in a fresh copy of `routing/fixture` (a small shop in TypeScript):
  *
- * - opus: Opus on every message with production's prompt (how Doug ran until 2026-11-20).
+ * - opus: Opus on every message with production's prompt (how ContoBot ran until 2026-11-20).
  * - prod: production's Automático as it decides today: a short "sim"/"ok" is small talk (Haiku, low effort), the right
  *   hand's tier guide puts statuses and hand-offs on the small and medium tiers, no floor; production's prompt.
  * - novo: this branch: a short reply to the agent's own question is work, runs with tools never go below the medium
  *   tier, coordinating goes to the large one; the prompt of this branch.
  *
  * The prompts are files (`DOUG_BENCH_PROMPT_PROD`, `DOUG_BENCH_PROMPT_NOVO`: the right hand's system text as
- * `buildRunContext` writes it on each side), and the Doug's own instructions are appended from `DOUG_BENCH_HOUSE` when
+ * `buildRunContext` writes it on each side), and ContoBot's own instructions are appended from `DOUG_BENCH_HOUSE` when
  * set (the house texts are not in this repository, doug-0063). Each answer is graded blind by Jev (0 to 4, and whether
  * it fully did what was asked), and code cases by a hidden test the agent never sees. `--route-only` asks only the
  * routers, on these cases and on `eval:routing`'s, and prints which tier each side picks.

@@ -1269,7 +1269,7 @@ describe("proposals for teammates (one card, a row per agent and kind of change)
 
   test("two swaps on different lines both apply: accepting the first moves the second onto the new text", async () => {
     f = await setup();
-    const ada = await teammate("ada", { instructions: "Seja breve.\n- Lote de 4 posts.\n- Coordene pelo Doug." });
+    const ada = await teammate("ada", { instructions: "Seja breve.\n- Lote de 4 posts.\n- Coordene pelo ContoBot." });
     const lote = await proposeFor({
       target: "agent_instructions",
       agentIds: [ada.id],
@@ -1280,7 +1280,7 @@ describe("proposals for teammates (one card, a row per agent and kind of change)
       target: "agent_instructions",
       agentIds: [ada.id],
       change: "Coordene pela tarefa.",
-      replaces: "Coordene pelo Doug.",
+      replaces: "Coordene pelo ContoBot.",
     });
     const clash = await proposeFor({
       target: "agent_instructions",

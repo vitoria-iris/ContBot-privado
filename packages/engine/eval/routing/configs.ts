@@ -1,7 +1,7 @@
 /**
  * The three ways of answering a case that the benchmark compares:
  *
- * - A, "opus": every message to Opus with its tools, the way Doug runs today.
+ * - A, "opus": every message to Opus with its tools, the way ContoBot runs today.
  * - B, "auto": production's "Automático" (`chooseAutoModel`): Jev picks the tier and effort, the run thinks with
  *   Haiku, Sonnet or Opus.
  * - C, "smart": a front model answers people fast and never works; Jev routes each message (a conversation, simple
@@ -53,7 +53,7 @@ export interface Env {
 }
 
 const PERSONA = [
-  "Você é o Doug, o braço direito de uma pequena agência de marketing brasileira.",
+  "Você é o ContoBot, o braço direito de uma pequena agência de marketing brasileira.",
   "Fale em português do Brasil, direto e simpático, como num chat de trabalho.",
   "Quando pedirem um trabalho, faça-o por completo e entregue o resultado pronto na sua resposta.",
   "Para código, trabalhe nos arquivos desta pasta e rode os testes com `bun test`.",

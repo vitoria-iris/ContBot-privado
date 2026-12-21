@@ -41,8 +41,8 @@ import { TEST_DOUG_TEAM_TEXTS } from "./doug-team-texts";
 import { addMember, type Fixture, setup } from "./fixtures";
 
 /*
- * The Doug team (docs/adr/doug-0030-time-doug.md): the house's agents as one template, made at once, with the right
- * hand as its DOUG, a channel per HQ, paused routines, the house skills, the third-party ones by a job, and the brand.
+ * ContoBot team (docs/adr/doug-0030-time-doug.md): the house's agents as one template, made at once, with the right
+ * hand as its ContoBot, a channel per HQ, paused routines, the house skills, the third-party ones by a job, and the brand.
  */
 
 let f: Fixture;
@@ -103,9 +103,9 @@ describe("the material", () => {
 });
 
 describe("the gallery", () => {
-  test("the gallery holds no Doug team, and asking for it apart gives every agent, checked, in either mode", async () => {
+  test("the gallery holds no ContoBot team, and asking for it apart gives every agent, checked, in either mode", async () => {
     f = await setup({ rightHand: true });
-    // An app that knows nothing of the Doug team gets the business types, each the Doug team with that business's agents
+    // An app that knows nothing of ContoBot team gets the business types, each ContoBot team with that business's agents
     // (docs/adr/doug-0051-team-by-business.md), and never the whole team as a template of its own.
     const list = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
     expect(list.map((t) => t.id)).not.toContain(DOUG_TEMPLATE);
@@ -113,12 +113,12 @@ describe("the gallery", () => {
 
     const doug = await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
     expect(doug.id).toBe(DOUG_TEMPLATE);
-    expect(doug.name).toBe("Time Doug");
+    expect(doug.name).toBe("Time ContoBot");
     expect(doug.members).toHaveLength(19);
     expect(doug.members.filter((m) => m.rightHand).map((m) => m.handle)).toEqual(["doug"]);
     expect(doug.members.find((m) => m.handle === "rosa")).toMatchObject({ qg: "design", channel: "qg-design" });
     expect(doug.needsComputer).toEqual(expect.arrayContaining(["rosa", "sony", "junin", "kiara"]));
-    // What each business starts with: every one has the DOUG and only agents of the material; an agency has them all.
+    // What each business starts with: every one has ContoBot and only agents of the material; an agency has them all.
     const handles = doug.members.map((m) => m.handle);
     expect(Object.keys(doug.picks)).toEqual([...BUSINESSES]);
     for (const picked of Object.values(doug.picks)) {
@@ -136,10 +136,10 @@ describe("the gallery", () => {
     expect(doug.team.newChannels.sort()).toEqual(
       ["qg-codigo", "qg-design", "qg-estrategia", "qg-financeiro", "qg-social", "qg-trafego", "qg-video"].sort(),
     );
-    expect((await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "en")).name).toBe("Doug Team");
+    expect((await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "en")).name).toBe("ContoBot Team");
     await updateOrgSettings(f.db, f.owner.id, f.org.id, { mode: "personal" });
     expect((await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "pt-BR")).id).toBe(DOUG_TEMPLATE);
-    // In a personal workspace the gallery is the six areas, and no Doug team among them either.
+    // In a personal workspace the gallery is the six areas, and no ContoBot team among them either.
     const personal = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
     expect(personal.map((t) => t.id)).not.toContain(DOUG_TEMPLATE);
     expect(personal).toHaveLength(6);
@@ -156,7 +156,7 @@ describe("the gallery's cost", () => {
 });
 
 describe("making it", () => {
-  test("everyone: 18 agents, the right hand as the DOUG, a channel per HQ, reports to the MARK, routines paused", async () => {
+  test("everyone: 18 agents, the right hand as ContoBot, a channel per HQ, reports to the MARK, routines paused", async () => {
     f = await setup({ rightHand: true });
     const made = await useDougTeam(deps(), f.owner.id, f.org.id, { locale: "pt-BR" });
     expect(made).toMatchObject({ state: "created", error: null });
@@ -166,7 +166,7 @@ describe("making it", () => {
     expect(card.created?.rightHandRole).toBe(true);
 
     const agents = await agentsByHandle();
-    // One right hand, no second DOUG.
+    // One right hand, no second ContoBot.
     const builtin = [...agents.values()].filter((a) => a.builtin === RIGHT_HAND);
     expect(builtin).toHaveLength(1);
     expect([...agents.keys()].filter((h) => h.startsWith("doug"))).toEqual([builtin[0]?.handle ?? ""]);
@@ -252,7 +252,7 @@ describe("making it", () => {
         .map((t) => t.handle)
         .sort(),
     );
-    // The right hand reads the DOUG's role.
+    // The right hand reads ContoBot's role.
     const prompt = await rightHandPrompt(
       { db: f.db },
       {
@@ -263,7 +263,7 @@ describe("making it", () => {
       },
     );
     expect(prompt).toContain("# Your role in this workspace");
-    // The DOUG template's own text (the tests' stand-in, docs/adr/doug-0063-protected-house-material.md §5).
+    // ContoBot template's own text (the tests' stand-in, docs/adr/doug-0063-protected-house-material.md §5).
     expect(prompt).toContain(TEST_DOUG_TEAM_TEXTS.agents.doug?.slice(0, 120) ?? "missing");
 
     // Made once.
@@ -351,14 +351,14 @@ describe("making it", () => {
     expect(after.get("rosa")).toEqual(before as never);
     expect(after.get("rosa-2")?.id).not.toBe(mine.id);
     expect(after.get("dev")).toBeDefined();
-    // Said by the gallery before another click: this workspace has the Doug team.
+    // Said by the gallery before another click: this workspace has ContoBot team.
     expect((await dougTemplateView({ db: f.db }, f.owner.id, f.org.id, "pt-BR")).made).toBe(true);
     await expect(useTeamTemplate(deps(), f.owner.id, f.org.id, "clinic", "pt-BR")).rejects.toMatchObject({
       code: "doug_team.made",
     });
   });
 
-  test("the manager's role is the DOUG's alone: another agent made the right hand afterwards gets none of it", async () => {
+  test("the manager's role is ContoBot's alone: another agent made the right hand afterwards gets none of it", async () => {
     f = await setup({ rightHand: true });
     await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["doug", "rosa"] });
     const doug = [...(await agentsByHandle()).values()].find((a) => a.builtin === RIGHT_HAND);
@@ -367,10 +367,10 @@ describe("making it", () => {
         { db: f.db },
         { orgId: f.org.id, agent: { id: agentId, name: "Doug", handle }, personId: f.owner.id, inDm: true },
       );
-    // While it is the workspace's right hand, the DOUG reads its role.
+    // While it is the workspace's right hand, ContoBot reads its role.
     expect(await role(doug?.id ?? "", "doug")).toContain("# Your role in this workspace");
-    // A team agent becomes the right hand: the mark moves, the team's record still names the DOUG's id, and this new
-    // right hand is not it — it talks as itself, never with the DOUG's instructions.
+    // A team agent becomes the right hand: the mark moves, the team's record still names ContoBot's id, and this new
+    // right hand is not it — it talks as itself, never with ContoBot's instructions.
     const rosa = (await agentsByHandle()).get("rosa");
     await makeRightHand({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, rosa?.id ?? "");
     const swapped = await role(rosa?.id ?? "", "rosa");
@@ -384,7 +384,7 @@ describe("making it", () => {
     const made = await useDougTeam(deps(), member.id, f.org.id, { handles: ["doug", "rosa"] });
     expect(made.state).toBe("created");
     const card = await cardOf(made.messageId);
-    // The DOUG's role is skipped, named on the receipt; the right hand takes none of it.
+    // ContoBot's role is skipped, named on the receipt; the right hand takes none of it.
     expect(card.created?.skipped).toContain("rightHand");
     expect(card.created?.rightHandRole).toBe(false);
     const rightHand = [...(await agentsByHandle()).values()].find((a) => a.builtin === RIGHT_HAND);
@@ -402,7 +402,7 @@ describe("making it", () => {
     expect((await agentsByHandle()).has("rosa")).toBe(true);
   });
 
-  test("Desfazer takes it all back: agents and channels archived, routines and skills gone, the DOUG's role off", async () => {
+  test("Desfazer takes it all back: agents and channels archived, routines and skills gone, ContoBot's role off", async () => {
     f = await setup({ rightHand: true });
     const made = await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["doug", "rosa", "junin"] });
     const card = await cardOf(made.messageId);
@@ -498,7 +498,7 @@ describe("the hello", () => {
 });
 
 describe("the brand", () => {
-  test("pending after the Doug team in the onboarding; saved as the skill Marca <empresa>, given to its readers", async () => {
+  test("pending after ContoBot team in the onboarding; saved as the skill Marca <empresa>, given to its readers", async () => {
     f = await setup({ rightHand: true });
     await onboarding();
     expect(await brandPending(f.db, f.org.id)).toBe(false);
@@ -570,7 +570,7 @@ describe("the brand", () => {
   });
 });
 
-describe("the brand the DOUG asks for", () => {
+describe("the brand ContoBot asks for", () => {
   test("without the brand, finishing the onboarding by an app that doesn't draw the step still leaves the prompt asking for it", async () => {
     f = await setup({ rightHand: true });
     await onboarding();
@@ -591,7 +591,7 @@ describe("the brand the DOUG asks for", () => {
       },
     );
     expect(asked).toContain("The workspace has no brand yet");
-    // Asked in the DOUG's conversation and saved there with its tool (docs/adr/doug-0042-onboarding-curto.md).
+    // Asked in ContoBot's conversation and saved there with its tool (docs/adr/doug-0042-onboarding-curto.md).
     expect(asked).toContain("save it with save_brand");
     // Saved, the prompt stops asking for it.
     await saveBrand(deps(), f.owner.id, f.org.id, { company: "Acme", tones: ["direto"] });
@@ -631,7 +631,7 @@ describe("the brand the DOUG asks for", () => {
     expect(await asked(f.owner.id)).toContain("The workspace has no brand yet");
   });
 
-  test("no team, no ask: a workspace without the Doug team is asked for no brand", async () => {
+  test("no team, no ask: a workspace without ContoBot team is asked for no brand", async () => {
     f = await setup({ rightHand: true });
     expect(await brandMissing(f.db, f.org.id)).toBe(false);
   });
@@ -670,7 +670,7 @@ describe("the brand's traps", () => {
         orgId: f.org.id,
         slug: "marca",
         name: "marca",
-        description: "Uma marca que não é a do Time Doug.",
+        description: "Uma marca que não é a do Time ContoBot.",
         body: "# Outra marca",
         source: "manual",
       })
@@ -700,7 +700,7 @@ describe("the brand's traps", () => {
         orgId: f.org.id,
         slug: "marca",
         name: "marca",
-        description: "Uma marca que não é a do Time Doug.",
+        description: "Uma marca que não é a do Time ContoBot.",
         body: "# Outra marca",
         source: "manual",
         deletedAt: new Date(),
@@ -843,14 +843,14 @@ describe("made once, and made again", () => {
     expect((await agentsByHandle()).has("rosa")).toBe(true);
   });
 
-  test("choosing only the DOUG makes no team and locks nothing: the next team is made", async () => {
+  test("choosing only ContoBot makes no team and locks nothing: the next team is made", async () => {
     f = await setup({ rightHand: true });
     // The right hand's role here (the workspace's own right hand, which is never archived): no agent is made for it.
     const only = await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["doug"] });
     expect(only.state).toBe("created");
     expect((await cardOf(only.messageId)).created?.rightHandRole).toBe(true);
     expect((await cardOf(only.messageId)).created?.agentIds).toEqual([]);
-    // Nothing of the team is left, so the workspace may make the team its agents: the DOUG alone is no team.
+    // Nothing of the team is left, so the workspace may make the team its agents: ContoBot alone is no team.
     const rosa = await useDougTeam(deps(), f.owner.id, f.org.id, { handles: ["rosa"] });
     expect(rosa.state).toBe("created");
     expect(rosa.messageId).not.toBe(only.messageId);
@@ -885,7 +885,7 @@ describe("adding to the team made (docs/adr/doug-0051-team-by-business.md, adden
     expect(added.state).toBe("created");
     expect(added.messageId).not.toBe(first.messageId);
     const card = await cardOf(added.messageId);
-    // Only who was missing: the DOUG's role and Rosa stay as they were.
+    // Only who was missing: ContoBot's role and Rosa stay as they were.
     expect(card.params.agents.map((a) => a.handle)).toEqual(["sony", "operador"]);
     expect(card.created?.rightHandRole).toBe(false);
     const agents = await agentsByHandle();

@@ -1,5 +1,5 @@
 /**
- * Doug's glass lens, after Apple's macOS and iOS 26
+ * ContoBot's glass lens, after Apple's macOS and iOS 26
  * glass: the rim of a floating piece bends what is behind it like a lens. The look lives in doug.css (`--dg-*`); this
  * adds what CSS cannot, an SVG displacement filter that backdrop-filter points at through `--dg-lens`.
  *

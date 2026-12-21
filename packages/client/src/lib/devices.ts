@@ -271,7 +271,7 @@ export function phoneLine(t: TFunction, p: PhoneDevice, host?: string | null): s
 
 /**
  * A permission a computer waits on, as the web and the phone say it: what and where, the next step (it is allowed in
- * the DougBot app on that computer, nowhere else), and who asked it for what (null: nothing said what).
+ * the ContoBot app on that computer, nowhere else), and who asked it for what (null: nothing said what).
  * `agent`: the asking agent's name.
  */
 export function permissionWaitLines(t: TFunction, need: PermissionNeed, computer: string, agent?: string) {
@@ -975,7 +975,7 @@ export type PhoneScreenState =
   /** The phone needs its person first (unauthorized, replugged): opens again by itself. */
   | "notReady"
   | "forbidden"
-  /** The DougBot app on its computer is too old for this. */
+  /** The ContoBot app on its computer is too old for this. */
   | "outdated"
   /** Its computer can't show it (no adb, no Xcode, an iPhone without the test helper), or it's gone. */
   | "unavailable"

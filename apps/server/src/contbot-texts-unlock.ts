@@ -52,7 +52,7 @@ class DougTextsNoKey extends Error {
 }
 
 /**
- * The sealed texts come from DougBot's wallet relay (`GET craft/bundle`, doug-0136 addendum 2026-12-06): a server built
+ * The sealed texts come from ContoBot's wallet relay (`GET craft/bundle`, doug-0136 addendum 2026-12-06): a server built
  * from the repository has none of its own. `keepIn`: a folder the bundle is kept in between boots (under `FILES_DIR`),
  * so a restart with the relay away opens it with the kept key; without it, the bundle lives in memory only.
  */
@@ -127,7 +127,7 @@ function failureOf(error: unknown): { cause: DougTeamTrouble; final: boolean } {
 }
 
 /**
- * Opens the image's sealed Doug team texts with the key DougBot's wallet relay hands this installation
+ * Opens the image's sealed ContoBot team texts with the key ContoBot's wallet relay hands this installation
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), behind the boot: the server serves meanwhile, saying
  * why the team is away (`dougTeamTrouble`), and the rows made before it was kept by reference are turned into
  * references once the texts are in memory. A try that brings no key is made again, waiting twice as long each time up
@@ -220,7 +220,7 @@ export function unlockDougTextsThroughRelay(o: {
         await writeFile(part, bytes, { mode: 0o600 });
         await rename(part, keptFile);
       } catch (error) {
-        o.log.warn("the Doug team's sealed bundle came, but couldn't be kept for the next boot", {
+        o.log.warn("ContoBot team's sealed bundle came, but couldn't be kept for the next boot", {
           error: String(error),
         });
       }
@@ -270,7 +270,7 @@ export function unlockDougTextsThroughRelay(o: {
       const protectedNow = await protectHouseMaterial(o.db);
       if (protectedNow.agents + protectedNow.skills > 0) o.log.info("house material kept by reference", protectedNow);
     } catch (error) {
-      o.log.error("the Doug team opened, but rows made before weren't turned into references", { error });
+      o.log.error("ContoBot team opened, but rows made before weren't turned into references", { error });
     }
   };
   /** Opens the texts with the key kept from before, if there is one and it opens this image's. */
@@ -288,9 +288,9 @@ export function unlockDougTextsThroughRelay(o: {
       }
       if (over) return;
       onKept = true;
-      await opened(texts, "Doug team texts opened with the key kept from before: the wallet relay is asked again");
+      await opened(texts, "ContoBot team texts opened with the key kept from before: the wallet relay is asked again");
     } catch (error) {
-      o.log.warn("the Doug team's kept key didn't open its texts", { error: String(error) });
+      o.log.warn("ContoBot team's kept key didn't open its texts", { error: String(error) });
     }
   };
   /** The relay turned this installation away: what it handed before is not this server's to use any more. */
@@ -298,7 +298,7 @@ export function unlockDougTextsThroughRelay(o: {
     try {
       await o.kept?.forget();
     } catch (error) {
-      o.log.error("the Doug team's kept key couldn't be dropped", { error });
+      o.log.error("ContoBot team's kept key couldn't be dropped", { error });
     }
     if (onKept) setDougTeamTexts(null);
     onKept = false;
@@ -315,11 +315,11 @@ export function unlockDougTextsThroughRelay(o: {
       if (over) return;
       stop();
       onKept = false;
-      await opened(texts, "Doug team texts unlocked through the wallet relay");
+      await opened(texts, "ContoBot team texts unlocked through the wallet relay");
       try {
         if (handed) await o.kept?.save(handed);
       } catch (error) {
-        o.log.warn("the Doug team opened, but its key couldn't be kept for the next boot", { error: String(error) });
+        o.log.warn("ContoBot team opened, but its key couldn't be kept for the next boot", { error: String(error) });
       }
     } catch (error) {
       if (over) return;
@@ -337,7 +337,7 @@ export function unlockDougTextsThroughRelay(o: {
         stop();
         setDougTeamTrouble(cause);
         o.log.error(
-          "the Doug team's texts are sealed and the wallet relay didn't unlock them: the team is not offered",
+          "ContoBot team's texts are sealed and the wallet relay didn't unlock them: the team is not offered",
           detail,
         );
         return;
@@ -346,7 +346,7 @@ export function unlockDougTextsThroughRelay(o: {
         // Not the relay's doing: nothing counts towards a longer wait, and the next ask goes at once.
         askedAt = 0;
         if (!scheduled) return void setDougTeamTrouble(cause, { retry: now, nextTryAt });
-        if (!saidNoWorkspace) o.log.info("the Doug team opens once this server has a workspace", { cause });
+        if (!saidNoWorkspace) o.log.info("ContoBot team opens once this server has a workspace", { cause });
         saidNoWorkspace = true;
         schedule(o.retryMs ?? DOUG_TEXTS_RETRY_MS, cause);
         return;
@@ -359,7 +359,7 @@ export function unlockDougTextsThroughRelay(o: {
       const wait = dougTextsRetryDelay(failures, o.retryMs, maxRetryMs);
       schedule(wait, cause);
       const standing = onKept ? "open on its kept key" : "unavailable for now";
-      o.log.warn(`the Doug team is ${standing}: asking the wallet relay again`, {
+      o.log.warn(`ContoBot team is ${standing}: asking the wallet relay again`, {
         ...detail,
         tries: failures,
         nextTryInMs: wait,
@@ -367,7 +367,7 @@ export function unlockDougTextsThroughRelay(o: {
       // An outage that lasted this long is worth a report, once.
       if (wait >= maxRetryMs && !saidLasting && !onKept) {
         saidLasting = true;
-        o.log.error("the Doug team is still unavailable: the wallet relay is asked every few minutes", detail);
+        o.log.error("ContoBot team is still unavailable: the wallet relay is asked every few minutes", detail);
       }
       return;
     }

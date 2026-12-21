@@ -364,7 +364,7 @@ export interface IpcRequest {
 }
 
 /**
- * `transient`: the link to the runner or to DougBot was down; asking again later may work. `tools`: a list's
+ * `transient`: the link to the runner or to ContoBot was down; asking again later may work. `tools`: a list's
  * answer. `memo`: a list the daemon answers again by itself for the same run (`LIST_MEMO_MS`), so asking often is free.
  */
 export type IpcReply =
@@ -469,7 +469,7 @@ export const MCP_CALL_TIMEOUT_MS = 6 * 60_000;
 
 /** A call sent before the connection dropped whose answer never came: the server may have run it, in part. */
 export const MCP_CUT_OFF =
-  "The connection to DougBot dropped while this ran and no answer came: it may have run in part. Check before doing it again.";
+  "The connection to ContoBot dropped while this ran and no answer came: it may have run in part. Check before doing it again.";
 
 /**
  * The daemon's half: a local endpoint for the MCP processes of this
@@ -612,7 +612,7 @@ export class McpBridge {
       clearTimeout(p.timer);
       p.resolve({
         ok: false,
-        error: "The computer lost its connection to DougBot. Try again in a minute.",
+        error: "The computer lost its connection to ContoBot. Try again in a minute.",
         transient: true,
       });
       this.pending.delete(callId);
@@ -804,10 +804,10 @@ export class McpBridge {
             : waited
               ? {
                   ok: false,
-                  error: "The computer is not connected to DougBot right now. Try again in a minute.",
+                  error: "The computer is not connected to ContoBot right now. Try again in a minute.",
                   transient: true,
                 }
-              : { ok: false, error: "DougBot did not answer in time." },
+              : { ok: false, error: "ContoBot did not answer in time." },
         );
       }, this.opts.callTimeoutMs ?? MCP_CALL_TIMEOUT_MS);
       timer.unref?.();
@@ -981,7 +981,7 @@ function ipcOnce(socketPath: string, req: IpcRequest, timeoutMs: number) {
       finish(
         {
           ok: false,
-          error: `The DougBot runner is not running on this computer (start it: ${RUNNER_COMMAND} start).`,
+          error: `The ContoBot runner is not running on this computer (start it: ${RUNNER_COMMAND} start).`,
           transient: true,
         },
         sent ? "closed" : "refused",
@@ -1216,11 +1216,11 @@ export async function handleMcpMessage(
           serverInfo: { name: "agentes", version: RUNNER_VERSION },
           instructions: context.local
             ? delegated
-              ? "Claude Code's tools, on this computer. There are no tools of DougBot to call here."
-              : "Only the permission prompt Claude Code asks by itself: there are no tools of DougBot to call here."
+              ? "Claude Code's tools, on this computer. There are no tools of ContoBot to call here."
+              : "Only the permission prompt Claude Code asks by itself: there are no tools of ContoBot to call here."
             : list
-              ? "Tools of DougBot for this agent: its connectors, context, Drive and, in a mission, the mission tools (keep the plan with update_plan, report milestones, ask decisions with ask_decision, ask approval before any merge, deploy or rollback). When a tool says to stop and wait, end your turn."
-              : "Tools of DougBot for this mission: keep the plan with update_plan, report milestones, ask decisions with ask_decision, ask for a review when you have something to show, and ask approval before any merge, deploy or rollback.",
+              ? "Tools of ContoBot for this agent: its connectors, context, Drive and, in a mission, the mission tools (keep the plan with update_plan, report milestones, ask decisions with ask_decision, ask approval before any merge, deploy or rollback). When a tool says to stop and wait, end your turn."
+              : "Tools of ContoBot for this mission: keep the plan with update_plan, report milestones, ask decisions with ask_decision, ask for a review when you have something to show, and ask approval before any merge, deploy or rollback.",
         },
       };
     case "ping":
@@ -1391,7 +1391,7 @@ export async function permissionPrompt(
     try {
       return JSON.parse(reply.text) as { behavior?: string; message?: string; status?: string; request_id?: string };
     } catch {
-      return { error: "DougBot answered something unexpected." };
+      return { error: "ContoBot answered something unexpected." };
     }
   };
   let out = await ask({

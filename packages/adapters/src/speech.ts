@@ -30,7 +30,7 @@ export interface SpeechEngine {
   file(input: SpeechFileInput): Promise<{ text: string }>;
   /**
    * Whether this engine answers for `orgId` now: absent, always. An engine paid by the workspace (`wallet`) answers
-   * only while that workspace's Doug Wallet is ready for speech (docs/adr/doug-0135-doug-wallet.md §8.6).
+   * only while that workspace's ContoBot Wallet is ready for speech (docs/adr/doug-0135-doug-wallet.md §8.6).
    */
   availableFor?(orgId: string): Promise<boolean>;
   /** Whether it is missing for `orgId` only because there is nothing left to pay it with: an engine paid by credits. */
@@ -44,7 +44,7 @@ export interface SpeechEngine {
 
 /**
  * `auth`: the key was refused, and retrying can't help. `busy`: try again or use the next engine. `unavailable`: the
- * engine doesn't answer for this workspace now (its Doug Wallet has no credits or switched speech off): like having
+ * engine doesn't answer for this workspace now (its ContoBot Wallet has no credits or switched speech off): like having
  * no engine, never a recording that failed.
  */
 export class SpeechError extends Error {
@@ -112,7 +112,7 @@ export type SpeechFetch = typeof fetch;
 
 /**
  * The providers an owner can pick and save a key for, or the environment can set. With `SPEECH_ENGINES` empty, every
- * one with a key is tried in this order: Groq first, DougBot's default everywhere (ADR 0100, addendum 2026-12-09).
+ * one with a key is tried in this order: Groq first, ContoBot's default everywhere (ADR 0100, addendum 2026-12-09).
  */
 export const SPEECH_KEY_PROVIDERS = [
   "groq",
@@ -125,7 +125,7 @@ export const SPEECH_KEY_PROVIDERS = [
 ] as const;
 export type SpeechKeyProviderId = (typeof SPEECH_KEY_PROVIDERS)[number];
 /**
- * Every engine id, with `wallet`: DougBot's wallet relay transcribing on its own engines, paid by the workspace's Doug
+ * Every engine id, with `wallet`: ContoBot's wallet relay transcribing on its own engines, paid by the workspace's ContoBot
  * Wallet (docs/adr/doug-0135-doug-wallet.md §8.6). It has no key: nobody picks it.
  */
 export const SPEECH_PROVIDERS = [...SPEECH_KEY_PROVIDERS, "wallet"] as const;

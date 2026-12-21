@@ -4,7 +4,7 @@ import { archiveAgent, createAgent, NEW_AGENT_DEFAULTS } from "../src/agents";
 import { getXReplies, setUpXReplies, turnOffXReplies, X_AGENT } from "../src/x-replies";
 import { addMember, everyoneWithout, type Fixture, setup } from "./fixtures";
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+/** Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
 
 let f: Fixture;
 afterEach(async () => {

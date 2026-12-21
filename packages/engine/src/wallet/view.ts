@@ -21,7 +21,7 @@ export interface WalletPrice {
 type PerService<T> = Partial<Record<WalletServiceId, T>>;
 
 /**
- * What the Doug Wallet's routes need (docs/adr/doug-0135-doug-wallet.md §9). Who pays each service and its price come
+ * What ContoBot Wallet's routes need (docs/adr/doug-0135-doug-wallet.md §9). Who pays each service and its price come
  * from hooks each service's feature fills: `own` (a key of the workspace's own wins, §1), `platform` (the server's
  * operator pays it under the platform cap) and `price` (a hint for the screen).
  */
@@ -159,7 +159,7 @@ export async function setWalletService(
   on: boolean,
 ): Promise<WalletView> {
   await requirePermission(deps.db, userId, orgId, "configure");
-  if (!isWalletService(serviceId)) throw new ValidationError("Not a Doug Wallet service", "wallet.unknown_service");
+  if (!isWalletService(serviceId)) throw new ValidationError("Not a ContoBot Wallet service", "wallet.unknown_service");
   const s = schema.organizationSettings;
   const off = on ? sql`'{}'::text[]` : sql`array[${serviceId}]::text[]`;
   const next = on

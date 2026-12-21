@@ -462,9 +462,9 @@ test("the right hand never stands in on an account kept to its owner for someone
 });
 
 /**
- * Addendum 2026-11-17: a CLI that doesn't keep the right hand to our tools never stands in for it. On 2026-11-17 Doug's
+ * Addendum 2026-11-17: a CLI that doesn't keep the right hand to our tools never stands in for it. On 2026-11-17 ContoBot's
  * Claude passed 90%, the order's next was Gemini, and every one of its turns stopped with "não ficou só nas
- * ferramentas do DougBot" while Claude 2 had room.
+ * ferramentas do ContoBot" while Claude 2 had room.
  */
 async function rightHandOrder(order: (ids: Awaited<ReturnType<typeof chain>>["ids"]) => string[], brains: Brain[]) {
   f = await setup({ reply: () => ({ chunks: ["pela API"] }) });

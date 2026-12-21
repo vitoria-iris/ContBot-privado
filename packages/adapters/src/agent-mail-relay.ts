@@ -3,7 +3,7 @@ import { mailAttachmentFilename, mailAttachmentType, trimReferences } from "./im
 import { MailError } from "./mail";
 
 /**
- * Agents' own mailboxes through DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11). A
+ * Agents' own mailboxes through ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11). A
  * server without a mail domain of its own (`AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET`) gives its agents addresses at the
  * relay's domain: it registers there on first use (no account, as the connector relay, doug-0072), holds its workspace
  * parts and addresses there, takes the mail that arrived for them from the relay's queue and sends its agents' replies
@@ -35,7 +35,7 @@ export interface AgentMailRelayCredentials {
 export class AgentMailRelayUnreachableError extends MailError {
   readonly code = "agent_mail.relay_unreachable";
   constructor(cause: unknown) {
-    super(`could not reach DougBot's mail relay: ${String(cause)}`, true);
+    super(`could not reach ContoBot's mail relay: ${String(cause)}`, true);
     this.name = "AgentMailRelayUnreachableError";
   }
 }
@@ -61,7 +61,7 @@ export function isAgentMailRelayBlocked(error: unknown): boolean {
 /** What the agent, and the person it tells, read when the relay cut this installation off. */
 export function agentMailRelayBlockedError(): MailError {
   return new MailError(
-    "This installation is cut off from DougBot's mail relay: no agent here can send through it until DougBot's team lifts that. Tell the person; don't retry",
+    "This installation is cut off from ContoBot's mail relay: no agent here can send through it until ContoBot's team lifts that. Tell the person; don't retry",
     false,
   );
 }
@@ -141,7 +141,7 @@ function failure(status: number, body: RelayErrorBody): AgentMailRelayError {
   return new AgentMailRelayError(
     status,
     body.error?.code ?? `http_${status}`,
-    body.error?.message ?? `DougBot's mail relay answered ${status}`,
+    body.error?.message ?? `ContoBot's mail relay answered ${status}`,
     body.error?.params ?? {},
   );
 }
@@ -195,7 +195,7 @@ export function createAgentMailRelayClient(options: AgentMailRelayClientOptions)
       const payload = (await res.json().catch(() => ({}))) as RelayErrorBody & Partial<AgentMailRelayIdentity>;
       if (!res.ok) throw failure(res.status, payload);
       if (typeof payload.instanceId !== "string" || typeof payload.secret !== "string")
-        throw new MailError("DougBot's mail relay answered the registration without credentials", true);
+        throw new MailError("ContoBot's mail relay answered the registration without credentials", true);
       const identity = { instanceId: payload.instanceId, secret: payload.secret };
       // Saved over the old one only now: a registration that fails leaves the identity the addresses are held under.
       await options.credentials.save(identity);
@@ -272,7 +272,7 @@ export function createAgentMailRelayClient(options: AgentMailRelayClientOptions)
     async info() {
       const answer = await json<Partial<AgentMailRelayInfo>>("GET", "/info");
       if (typeof answer.domain !== "string" || !answer.domain)
-        throw new MailError("DougBot's mail relay answered without its domain", true);
+        throw new MailError("ContoBot's mail relay answered without its domain", true);
       const info = { domain: answer.domain, sends: answer.sends === true };
       if (!lastInfo || lastInfo.domain !== info.domain || lastInfo.sends !== info.sends)
         await options.credentials.saveInfo(info);
@@ -286,7 +286,7 @@ export function createAgentMailRelayClient(options: AgentMailRelayClientOptions)
     async claimWorkspace(input) {
       const out = await json<{ workspacePart?: string; reserved?: boolean }>("POST", "/workspaces/claim", input);
       if (typeof out.workspacePart !== "string")
-        throw new MailError("DougBot's mail relay gave no workspace part", true);
+        throw new MailError("ContoBot's mail relay gave no workspace part", true);
       return { workspacePart: out.workspacePart, reserved: out.reserved === true };
     },
     async claimAddress(input) {
@@ -347,7 +347,7 @@ export function createAgentMailRelayClient(options: AgentMailRelayClientOptions)
       // The relay names every email it took. A 2xx without an id (a proxy's page, a relay gone wrong) is no proof one
       // went out, so it is never told as sent; the same key on a retry keeps it to one email if it did.
       if (typeof out.id !== "string" || !out.id)
-        throw new MailError("DougBot's mail relay didn't confirm the email: it may not have gone out", true);
+        throw new MailError("ContoBot's mail relay didn't confirm the email: it may not have gone out", true);
       return { id: out.id };
     },
   };
@@ -404,11 +404,11 @@ export function createAgentMailRelaySender(client: AgentMailRelayClient, deliver
         if (!(error instanceof AgentMailRelayError)) throw error;
         if (isAgentMailRelayBlocked(error)) throw agentMailRelayBlockedError();
         if (error.status === 403)
-          throw new MailError("DougBot's mail relay refused: this address isn't this server's", false);
+          throw new MailError("ContoBot's mail relay refused: this address isn't this server's", false);
         if (error.status === 429)
-          throw new MailError("Too many emails through DougBot's mail relay for now: try again later", true);
+          throw new MailError("Too many emails through ContoBot's mail relay for now: try again later", true);
         if (error.status === 400 || error.status === 413)
-          throw new MailError(`DougBot's mail relay won't send this email: ${error.message}`, false);
+          throw new MailError(`ContoBot's mail relay won't send this email: ${error.message}`, false);
         throw error;
       }
     },

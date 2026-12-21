@@ -24,12 +24,12 @@ const said = (id: string, author: { type: "person" | "agent"; id: string }, crea
   createdAt,
 });
 
-test("whoever hasn't chosen: Doug opens channels and DMs alike in light bubbles", () => {
+test("whoever hasn't chosen: ContoBot opens channels and DMs alike in light bubbles", () => {
   expect(chatLookOf(undefined, false)).toEqual({ style: "bubbles", tone: "light" });
   expect(chatLookOf({}, true)).toEqual({ style: "bubbles", tone: "light" });
 });
 
-test("in a personal workspace every conversation opens in bubbles (ADR 0159); in Doug a team's channels do too", () => {
+test("in a personal workspace every conversation opens in bubbles (ADR 0159); in ContoBot a team's channels do too", () => {
   expect(chatLookOf(undefined, false, true)).toEqual({ style: "bubbles", tone: "light" });
   expect(chatLookOf({}, true, true)).toEqual({ style: "bubbles", tone: "light" });
   expect(chatLookOf({}, false, false)).toEqual({ style: "bubbles", tone: "light" });

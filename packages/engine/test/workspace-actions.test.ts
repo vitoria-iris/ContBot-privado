@@ -62,7 +62,7 @@ const lodiOf = async (fx: Fixture) => {
   return lodi;
 };
 
-/** A run of Doug on what `userId` wrote in their DM with it; `outside`: their message relays outside content. */
+/** A run of ContoBot on what `userId` wrote in their DM with it; `outside`: their message relays outside content. */
 async function lodiRun(fx: Fixture, userId: string, body: string, outside = false): Promise<ToolContext> {
   const lodi = await lodiOf(fx);
   const dm = await openPersonAgentDm(fx.db, fx.org.id, userId, lodi.id);
@@ -98,7 +98,7 @@ async function act(fx: Fixture, ctx: ToolContext, input: Record<string, unknown>
   return res.output;
 }
 
-/** Doug's reply to the run, carrying its receipts. */
+/** ContoBot's reply to the run, carrying its receipts. */
 async function reply(fx: Fixture, ctx: ToolContext) {
   const message = await insertMessage(fx.db, {
     orgId: fx.org.id,
@@ -143,7 +143,7 @@ describe("an agent's own settings", () => {
     const ctx = await lodiRun(f, f.owner.id, "muda o nome do @dev pra Devão");
     const pointer = "an agent's own name, look, model";
     expect((await act(f, ctx, { find: "rename the agent" })).content).toContain(pointer);
-    // A Doug that guesses an action's name gets the same pointer with the closest actions.
+    // A ContoBot that guesses an action's name gets the same pointer with the closest actions.
     const guessed = await act(f, ctx, { action: "change agent name", input: {}, why: "Nome" });
     expect(guessed.content).toContain(pointer);
     expect(guessed.content).toContain("propose_settings_change");
@@ -1692,7 +1692,7 @@ describe("cards that must be read: inviting people and removing an API key", () 
   });
 });
 
-describe("what the Doug says of an invitation's email: the truth, on the card, the receipt and to itself", () => {
+describe("what ContoBot says of an invitation's email: the truth, on the card, the receipt and to itself", () => {
   /** A server whose workers answer each email at once with `answer`; "none": it sends no email. */
   const mailing = (fx: Fixture, answer: "sent" | "failed" | "retrying" | "none") => ({
     ...SERVER,

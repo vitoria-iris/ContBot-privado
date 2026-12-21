@@ -82,7 +82,7 @@ export function serverUpdateDeps(config: Config, fetcher?: typeof fetch): Server
 
 /**
  * The owner's update button (docs/adr/doug-0063-update-from-the-app.md): only the installation's pinned owner, only a
- * Docker install with `FILES_DIR` and `UPDATES` on, never on DougBot's own servers. Everyone else gets 404.
+ * Docker install with `FILES_DIR` and `UPDATES` on, never on ContoBot's own servers. Everyone else gets 404.
  */
 export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetch } = {}) {
   const { db, config } = deps;
@@ -101,9 +101,9 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
       method: "get",
       path: "/server-update",
       tags,
-      summary: "Whether a newer DougBot is published, for the installation's owner",
+      summary: "Whether a newer ContoBot is published, for the installation's owner",
       description:
-        "404 for everyone but the installation's owner, and where the app can't update the server (no Docker, no `FILES_DIR`, `UPDATES=off`, DougBot's own servers).",
+        "404 for everyone but the installation's owner, and where the app can't update the server (no Docker, no `FILES_DIR`, `UPDATES=off`, ContoBot's own servers).",
       security,
       responses: { 200: json(ServerUpdate), 401: errors[401], 404: errors[404] },
     }),

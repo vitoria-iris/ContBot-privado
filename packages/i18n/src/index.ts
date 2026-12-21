@@ -28,7 +28,7 @@ export { fillPluralGaps, type LocaleStrings } from "./plurals";
 export { ptBR } from "./pt-BR";
 
 /**
- * Every language's strings as written. DougBot: under this instance's name (`brandTree`), so a string merged from the
+ * Every language's strings as written. ContoBot: under this instance's name (`brandTree`), so a string merged from the
  * original project that names it reads as ours with no edit to the language files.
  */
 export const STRINGS: Record<AppLocale, LocaleStrings> = /* @__PURE__ */ brandTree({

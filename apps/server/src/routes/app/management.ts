@@ -270,7 +270,7 @@ const Settings = z
     }),
     voiceNeedsCredits: z.boolean().openapi({
       description:
-        "Read only: voice messages are off here only because the workspace's Doug Wallet has no credits left for speech (docs/adr/doug-0135-doug-wallet.md §8.6).",
+        "Read only: voice messages are off here only because the workspace's ContoBot Wallet has no credits left for speech (docs/adr/doug-0135-doug-wallet.md §8.6).",
     }),
     gifsAvailable: z.boolean().openapi({
       description:
@@ -661,10 +661,10 @@ export function managementRoutes(deps: AppDeps) {
   const mediaAvailable = async (orgId: string) => ({
     // The provider follows the installation's key, which its owner may add or remove at any time.
     gifsAvailable: adapters.gifs?.available() ?? false,
-    // An engine of the installation's own, or the workspace's Doug Wallet while it pays (doug-0135 §8.6).
+    // An engine of the installation's own, or the workspace's ContoBot Wallet while it pays (doug-0135 §8.6).
     voiceAvailable: (await deps.extras?.speech?.availableFor(orgId)) ?? false,
     voiceNeedsCredits: (await deps.extras?.speech?.needsCredits(orgId)) ?? false,
-    // Jev judges an agent's media: the installation's key or week, else the workspace's Doug Wallet paying it
+    // Jev judges an agent's media: the installation's key or week, else the workspace's ContoBot Wallet paying it
     // (docs/adr/doug-0135-doug-wallet.md §8.4).
     agentMediaAvailable: deps.extras?.jevKey
       ? Boolean((await deps.extras.jevKey.view()).source) ||

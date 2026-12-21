@@ -120,7 +120,7 @@ export async function draftRunSkill(
 }
 
 /**
- * Turns a run into a real DougBot Skill (`source: "manual"`) with `workflow.json` attached,
+ * Turns a run into a real ContoBot Skill (`source: "manual"`) with `workflow.json` attached,
  * auto-enabling it on the originating agent when the caller has edit permission.
  */
 export async function saveRunSkill(

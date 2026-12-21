@@ -474,7 +474,7 @@ export async function workEligible(db: Executor, run: RunLike): Promise<boolean>
 }
 
 /**
- * Whether the run's message was typed in the DougBot panel of the person's own Chrome (`meta.fromBrowser`,
+ * Whether the run's message was typed in the ContoBot panel of the person's own Chrome (`meta.fromBrowser`,
  * docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): they watch the work beside the page, often the agent in
  * their own tab (a QA pass), so it goes on in the conversation to its end instead of moving to the background.
  */
@@ -1280,7 +1280,7 @@ export async function followUpWork(
               ...(work.title ? { title: work.title } : {}),
               ...(input.stopped ? { stopped: "1" } : {}),
               ...(home ? {} : { away: "1" }),
-              // Not all typed in DougBot's apps (ADR 0250): the run it wakes answers them, never learns from them as theirs.
+              // Not all typed in ContoBot's apps (ADR 0250): the run it wakes answers them, never learns from them as theirs.
               ...(theirs.every(ownTyped) ? {} : { relayed: "1" }),
             },
           },

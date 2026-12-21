@@ -40,7 +40,7 @@ export interface Health {
   restart?: "waiting" | "ready";
 }
 
-/** Whether a newer DougBot is published, for the installation's owner (`GET /api/app/server-update`, ADR doug-0063). */
+/** Whether a newer ContoBot is published, for the installation's owner (`GET /api/app/server-update`, ADR doug-0063). */
 export interface ServerUpdate {
   /** This server's commit; null when its image doesn't say. */
   current: string | null;
@@ -140,11 +140,11 @@ export interface WorkspaceBoot {
 /** The installation's Jev key, for its pinned owner on a self-hosted server (`GET /api/app/jev`, ADR 0073). */
 export interface JevKey {
   /**
-   * `env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added in Settings. `trial`: DougBot's courtesy week
+   * `env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added in Settings. `trial`: ContoBot's courtesy week
    * (docs/adr/doug-0105-jev-courtesy-relay.md), while no key is set. Null: none.
    */
   source: "env" | "settings" | "trial" | null;
-  /** Who the key is from: Jev called and paid through TypeSafe, OpenRouter, or DougBot's relay (the week). */
+  /** Who the key is from: Jev called and paid through TypeSafe, OpenRouter, or ContoBot's relay (the week). */
   via: "typesafe" | "openrouter" | "relay" | null;
   /** The key's last 4 characters (the key itself is never returned). */
   hint: string | null;
@@ -152,21 +152,21 @@ export interface JevKey {
   state: "off" | "ok" | "invalid" | "no_credit";
   /** Jev's calls this month (UTC), every workspace together. */
   month: { decisions: number; costUsd: number };
-  /** The courtesy week, tied to a DougBot account; null when never started here. */
+  /** The courtesy week, tied to a ContoBot account; null when never started here. */
   trial: { email: string; endsAt: string; ended: boolean } | null;
   /** Whether the owner may start the courtesy week here. */
   trialOffered: boolean;
-  /** Nothing of the installation's is set and Doug Wallet answers Jev, each workspace paying its own calls. */
+  /** Nothing of the installation's is set and ContoBot Wallet answers Jev, each workspace paying its own calls. */
   wallet: boolean;
 }
 
-/** A DougBot account's courtesy week of Jev, on DougBot's consent page (`GET /api/app/jev-relay/trial`). */
+/** A ContoBot account's courtesy week of Jev, on ContoBot's consent page (`GET /api/app/jev-relay/trial`). */
 export interface JevCourtesy {
   trial: { startedAt: string; endsAt: string; ended: boolean; origin: string | null } | null;
   days: number;
 }
 
-/** What DougBot's consent page sends back to the installation that asked. */
+/** What ContoBot's consent page sends back to the installation that asked. */
 export interface JevCourtesyAsk {
   return: string;
   state: string;
@@ -177,7 +177,7 @@ export interface JevCourtesyAsk {
 export type JevKeyInput = string | { orgId: string; credentialId: string };
 
 /**
- * The installation's GIPHY key, for its pinned owner on a server that isn't DougBot's own (`GET
+ * The installation's GIPHY key, for its pinned owner on a server that isn't ContoBot's own (`GET
  * /api/app/gif-key`, ADR 0091): with it, every workspace has GIFs (`OrgSettings.gifsAvailable`).
  */
 export interface GifKey {
@@ -203,7 +203,7 @@ export const COMPANY_REQUEST_STATUSES = ["new", "talking", "invited", "deployed"
 export type CompanyRequestStatus = (typeof COMPANY_REQUEST_STATUSES)[number];
 
 /**
- * A company that asked for DougBot on the installation's page ("Quero o DougBot na minha empresa"), read by the
+ * A company that asked for ContoBot on the installation's page ("Quero o ContoBot na minha empresa"), read by the
  * installation's owner (`GET /api/app/companies`). The public form itself is `POST /api/companies`.
  */
 export interface CompanyRequest {
@@ -245,7 +245,7 @@ export interface CompanyRequestInvite {
 }
 
 /**
- * The installation's speech engine, for its pinned owner on a server that isn't DougBot's own (`GET
+ * The installation's speech engine, for its pinned owner on a server that isn't ContoBot's own (`GET
  * /api/app/speech-key`, ADR 0100): with one, every workspace has voice messages (`OrgSettings.voiceAvailable`).
  */
 export interface SpeechKey {
@@ -389,7 +389,7 @@ export interface AuthConfig {
    */
   sourceDownload?: string | null;
   /**
-   * Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md), on a server with no Google client of
+   * Google sign-in through ContoBot's site (docs/adr/doug-0061-google-relay.md), on a server with no Google client of
    * its own: the web's button goes to `/api/auth/google-relay/start` (absent: false).
    */
   googleRelay?: boolean;
@@ -415,13 +415,13 @@ export interface AuthConfig {
   clientCode?: string | null;
   /** The server takes feedback (`POST /api/app/feedback`): the apps show the form; absent: a server too old to. */
   feedback?: boolean;
-  /** It goes to the DougBot team, not to whoever runs this server: the form says so and takes pictures only. */
+  /** It goes to the ContoBot team, not to whoever runs this server: the form says so and takes pictures only. */
   feedbackRelay?: boolean;
   /** Every workspace gets a computer of its own (the Cloud); absent: a server too old to say. */
   workspaceComputer?: boolean;
   /** The billing service (ADR 0079): owners and admins open a workspace's plan there; null or absent: no billing. */
   billingUrl?: string | null;
-  /** One of DougBot's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
+  /** One of ContoBot's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
   cloud?: boolean;
   /** The bot check's site key (Cloudflare Turnstile, ADR 0075); null or absent: no check, nothing from Cloudflare. */
   turnstileSiteKey?: string | null;
@@ -439,22 +439,22 @@ export interface AuthConfig {
   /** The server generates images and videos from a credit wallet (ADR doug-0011): the apps show Mídia. */
   zimMedia?: boolean;
   /**
-   * How the server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through DougBot's
+   * How the server reaches ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through ContoBot's
    * wallet relay) or null (no wallet). Absent from an older server.
    */
   wallet?: "direct" | "relay" | null;
   /**
-   * Its wallet goes through DougBot's wallet relay and it never reached one, so `wallet` is null and nothing offers
+   * Its wallet goes through ContoBot's wallet relay and it never reached one, so `wallet` is null and nothing offers
    * credits: only the wallet's own page says why. Absent or false otherwise, and from an older server.
    */
   walletUnreached?: boolean;
   /** Installable Mini-Apps are turned on for this server (`LOCAL_APPS`, ADR doug-0133); absent or false: off. */
   localApps?: boolean;
-  /** Douggy Widgets are turned on for this server (`HOME_WIDGETS`, docs/adr/doug-0191-douggy-widgets.md). */
+  /** ContoBot Widgets are turned on for this server (`HOME_WIDGETS`, docs/adr/doug-0191-douggy-widgets.md). */
   homeWidgets?: boolean;
   /**
    * The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests
-   * (the companies that asked for DougBot on `/empresas`) is theirs. Absent on agents's own servers and from an older.
+   * (the companies that asked for ContoBot on `/empresas`) is theirs. Absent on agents's own servers and from an older.
    */
   /** `/` shows the landing page to whoever isn't signed in (`LANDING_PAGE`); otherwise sign-in. */
   landingPage?: boolean;
@@ -535,7 +535,7 @@ export interface Instance {
   /** No account yet, and the first one only through the owner link the setup printed (absent: false). */
   ownerClaim?: boolean;
   /**
-   * One of DougBot's own servers (dougbot.app): `/terms` and `/privacy` are DougBot's own documents there by default,
+   * One of ContoBot's own servers (dougbot.app): `/terms` and `/privacy` are ContoBot's own documents there by default,
    * in English, with `/termos` and `/privacidade` in Portuguese. Any other server serves them when it names its
    * company, or sends them to its own `TERMS_URL` and `PRIVACY_URL` (absent: an older server).
    */
@@ -558,7 +558,7 @@ export interface Instance {
    * (`web_map`), and multi-page crawling (`web_crawl`). Absent or false when disabled or on an older server.
    */
   firecrawlLocal?: boolean;
-  /** Listings here can go to DougBot's shared Marketplace, on every server (doug-0151). Absent: an older server. */
+  /** Listings here can go to ContoBot's shared Marketplace, on every server (doug-0151). Absent: an older server. */
   marketplaceFeed?: boolean;
   /** This server runs inside a person's own computer, so its agents stop while it sleeps (doug-0154). */
   personalComputer?: boolean;
@@ -597,7 +597,7 @@ export interface LegalFacts {
   backup: boolean;
   /** Where files are kept. */
   storage: "s3" | "disk" | "database";
-  /** One of DougBot's own servers, where the usage report is not optional. */
+  /** One of ContoBot's own servers, where the usage report is not optional. */
   telemetryForced: boolean;
   /** Days a company's waiting-list request is kept; null: this server has no such form. */
   companyRequestsRetentionDays: number | null;
@@ -786,7 +786,7 @@ export interface OrgOnboarding {
   step: OnboardingStepId;
   /** #general, where the onboarding puts the agents and posts the first message. */
   generalChannelId: string;
-  /** The Doug team was made and its brand step ("Sua marca") waits: finishing is refused until it is saved. */
+  /** ContoBot team was made and its brand step ("Sua marca") waits: finishing is refused until it is saved. */
   brandPending?: boolean;
 }
 
@@ -802,13 +802,13 @@ export interface Me {
    */
   client?: ClientBrand;
   /**
-   * A newer DougBot server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md); only for whoever
+   * A newer ContoBot server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md); only for whoever
    * owns or configures a workspace here. Absent: nothing to update, or not theirs to update.
    */
   updateAvailable?: ServerUpdateNotice;
 }
 
-/** A newer DougBot server is out (`GET /me`'s `updateAvailable`). */
+/** A newer ContoBot server is out (`GET /me`'s `updateAvailable`). */
 export interface ServerUpdateNotice {
   current: { version: string | null; commit: string | null };
   latest: { version: string | null; commit: string; date: string | null };
@@ -1238,7 +1238,7 @@ export interface Agent {
   skipCommonInstructions?: boolean;
   model: string;
   ownerUserId: string | null;
-  /** It runs with a Doug team template, whose text stays on the server: `instructions` are only this workspace's additions. */
+  /** It runs with a ContoBot team template, whose text stays on the server: `instructions` are only this workspace's additions. */
   houseInstructions?: boolean;
   hasCredential: boolean;
   /** Admins only: its own monthly budget; null = the workspace default. Absent for members. */
@@ -1692,7 +1692,7 @@ export interface TeamProposalCard {
     skipped: ("skills" | "weekly" | "rightHand")[];
     noAi: string[];
     /**
-     * The Doug team's third-party skills that failed to install for good (docs/adr/doug-0030-time-doug.md): each by its
+     * ContoBot team's third-party skills that failed to install for good (docs/adr/doug-0030-time-doug.md): each by its
      * slug, with the `code` the app says. Absent until the job reports one.
      */
     failedSkills?: { slug: string; code: string | null }[];
@@ -1709,12 +1709,12 @@ export interface TeamTemplate {
   sub: string;
   description: string;
   team: TeamPlan;
-  /** A business's team kept in code while the Doug team is away on a server that should offer it: said as basic. */
+  /** A business's team kept in code while ContoBot team is away on a server that should offer it: said as basic. */
   basic?: boolean;
 }
 
 /**
- * Why a server that should offer the Doug team can't for now (`dougUnavailable` of `?with=doug`,
+ * Why a server that should offer ContoBot team can't for now (`dougUnavailable` of `?with=doug`,
  * docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). `retrying`: it keeps asking by itself.
  */
 export interface DougTeamUnavailable {
@@ -1734,7 +1734,7 @@ export type HouseTextsCause =
   | "unreadable";
 
 /**
- * Where the house's texts (the Doug team's instructions and house skills) stand on a server: here, on their way (it goes
+ * Where the house's texts (ContoBot team's instructions and house skills) stand on a server: here, on their way (it goes
  * on asking), or refused until something changes and it restarts.
  */
 export interface HouseTexts {
@@ -1743,14 +1743,14 @@ export interface HouseTexts {
   nextTryAt?: string;
 }
 
-/** What `?with=doug` answers about the Doug team: the team, why it is away, or neither (a server never given it). */
+/** What `?with=doug` answers about ContoBot team: the team, why it is away, or neither (a server never given it). */
 export interface DougTeamAnswer {
   doug?: DougTeamTemplate;
   unavailable?: DougTeamUnavailable;
 }
 
 /**
- * The Doug team (docs/adr/doug-0030-time-doug.md): not a team template's card, which it outgrew, so the gallery gives
+ * ContoBot team (docs/adr/doug-0030-time-doug.md): not a team template's card, which it outgrew, so the gallery gives
  * it apart, only to an app that asks (`?with=doug`). Every agent is listed, checked by default; `team` lists those that
  * become agents with every one checked.
  */
@@ -1765,18 +1765,18 @@ export interface DougTeamTemplate extends TeamTemplate {
    */
   picks?: Partial<Record<string, string[]>>;
   /**
-   * The workspace has the Doug team already: it and the business types made of it are refused (`doug_team.made`).
+   * The workspace has ContoBot team already: it and the business types made of it are refused (`doug_team.made`).
    * Absent from an older server, which says so only on the click.
    */
   made?: boolean;
   /**
-   * The handles of the team's agents this workspace has now (the right hand's while it holds the DOUG's role): the rest
+   * The handles of the team's agents this workspace has now (the right hand's while it holds ContoBot's role): the rest
    * can be added one by one (`applyTeamTemplate`'s `add`). Absent from an older server.
    */
   present?: string[];
 }
 
-/** One agent of the Doug team's template, as the gallery lists it (docs/adr/doug-0030-time-doug.md). */
+/** One agent of ContoBot team's template, as the gallery lists it (docs/adr/doug-0030-time-doug.md). */
 export interface DougTemplateMember {
   /** What `applyTeamTemplate`'s `handles` names, and what `dougKey` turns into the i18n key. */
   handle: string;
@@ -2509,7 +2509,7 @@ export type ChannelEvent =
       change: "started" | "summarized" | "renamed";
       startedByUserId?: string;
     }
-  /** A Doug phone call progressed, transcribed a line, was taken over, or ended. */
+  /** A ContoBot phone call progressed, transcribed a line, was taken over, or ended. */
   | { type: "phone.call"; channelId: string; call: PhoneCall }
   /** A person read this DM up to `lastReadAt` (DMs between people only: "Visto"). */
   | { type: "channel.read"; channelId: string; userId: string; lastReadAt: string }
@@ -3086,7 +3086,7 @@ export type ConnectorCategory =
   | "automation"
   | "social";
 
-/** A connector DougBot knows (`GET /connectors/catalog`: ours and the one-click MCP servers, one per service). */
+/** A connector ContoBot knows (`GET /connectors/catalog`: ours and the one-click MCP servers, one per service). */
 export interface ConnectorDef {
   id: string;
   label: string;
@@ -3106,7 +3106,7 @@ export interface ConnectorDef {
   available: boolean;
   /** Optional incremental OAuth permission bundles enabled on this server (`google-workspace`). */
   availableBundles?: string[];
-  /** The vendor hasn't approved DougBot yet: greyed out with a lock, nothing to open. Older servers leave it out. */
+  /** The vendor hasn't approved ContoBot yet: greyed out with a lock, nothing to open. Older servers leave it out. */
   soon?: boolean;
   /** A connector of ours that needs a developer app this self-hosted server hasn't registered (ADR 0170). */
   needsApp?: boolean;
@@ -3227,11 +3227,11 @@ export interface InstinctMode {
   canEdit: boolean;
 }
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+/** Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
 export interface XReplies {
-  /** The agent that answers a reply on X mentioning DougBot; null when it isn't set up. */
+  /** The agent that answers a reply on X mentioning ContoBot; null when it isn't set up. */
   agent: { id: string; name: string; handle: string } | null;
-  /** DougBot's accounts on X, without @. */
+  /** ContoBot's accounts on X, without @. */
   handles: string[];
   /** Whether the person may set it up or turn it off (`create_agents`). */
   canSetUp: boolean;
@@ -3374,9 +3374,9 @@ export interface GitHubAppSetup {
 export interface GitHubAppInfo {
   installable: boolean;
   installations: GitHubAppInstallation[];
-  /** The server's pinned owner only; null for everyone else and on DougBot. */
+  /** The server's pinned owner only; null for everyone else and on ContoBot. */
   setup?: GitHubAppSetup | null;
-  /** The server has no app and its owner can make one in Settings (never on DougBot). */
+  /** The server has no app and its owner can make one in Settings (never on ContoBot). */
   ownerCreates?: boolean;
 }
 
@@ -3608,7 +3608,7 @@ export interface OrgSettings {
   hiddenTools?: string[];
   /** Read only: this server has a speech engine. */
   voiceAvailable: boolean;
-  /** Read only: voice messages wait only for Doug Wallet credits. Absent from an older server: no. */
+  /** Read only: voice messages wait only for ContoBot Wallet credits. Absent from an older server: no. */
   voiceNeedsCredits?: boolean;
   /** Read only: this server can search GIFs (it has a GIF provider). */
   gifsAvailable: boolean;
@@ -4135,7 +4135,7 @@ export type CustomConnectStart =
   /** `pasteBack`: the sign-in ends on the person's computer; they paste that address to finish (Frame.io). */
   | { status: "oauth"; authorizeUrl: string; pasteBack?: true }
   /**
-   * `not_approved`: it has OAuth but only lets in apps it approved, and DougBot isn't one yet. `detail`: how it
+   * `not_approved`: it has OAuth but only lets in apps it approved, and ContoBot isn't one yet. `detail`: how it
    * refused our registration, in its own words (`error: error_description`, short).
    */
   | { status: "needs_key"; reason?: "not_approved"; detail?: string };
@@ -6167,7 +6167,7 @@ export interface Skill {
   /** How many active agents have it on (the library's list). */
   agentsCount?: number;
   /** Agents can't change it; never archived for disuse. */
-  /** A Doug team house skill: its text stays on the server, `body` is only this workspace's additions. */
+  /** A ContoBot team house skill: its text stays on the server, `body` is only this workspace's additions. */
   house?: boolean;
   locked?: boolean;
   useCount?: number;
@@ -8671,7 +8671,7 @@ export type NotificationKind =
   /** ADR 0107 §7: the workspace used its Composio calls for the month (connector admins). `latest.title`: the month. */
   | "composio_limit"
   /**
-   * docs/adr/doug-0135-doug-wallet.md (addendum 2026-12-06): the Doug Wallet runs low (`latest.statusTo` `low`) or ran
+   * docs/adr/doug-0135-doug-wallet.md (addendum 2026-12-06): ContoBot Wallet runs low (`latest.statusTo` `low`) or ran
    * out (`empty`), to who may top it up. Waiting; `latest.credits` what was left. Opens the Wallet.
    */
   | "wallet_credits"
@@ -8778,7 +8778,7 @@ export type NotificationKind =
    */
   | "ai_governance"
   /**
-   * A company asked for DougBot on the installation's page (`source.companyRequestId`, the company in `source.label`,
+   * A company asked for ContoBot on the installation's page (`source.companyRequestId`, the company in `source.label`,
    * `latest.title` the company and `latest.text` the person): the installation's owner, waiting. Never the form.
    */
   | "company_request";
@@ -10920,7 +10920,7 @@ export interface ComputerDevice {
   status: DeviceStatus;
   maxTasks: number | null;
   toolchains: Record<string, string>;
-  /** The OS permissions its agents' work waits on there, asked in its DougBot app; absent from an older server. */
+  /** The OS permissions its agents' work waits on there, asked in its ContoBot app; absent from an older server. */
   permissions?: PermissionNeed[];
   /** A Mac whose app opens Xcode and looks at its iPhone again for the iPhone guide; absent from an older server. */
   opensXcode?: boolean;
@@ -10980,7 +10980,7 @@ export interface WifiIphone {
   osVersion: string;
 }
 
-/** The iPhones a Mac offers over Wi-Fi; `update`: its DougBot is too old for it. */
+/** The iPhones a Mac offers over Wi-Fi; `update`: its ContoBot is too old for it. */
 export interface WifiIphones {
   available: WifiIphone[];
   update?: true;
@@ -11014,7 +11014,7 @@ export interface CliInstall {
   cause?: "git_missing" | "still_missing";
 }
 
-/** `fix: null`: none ran; `update`: the Mac's DougBot is too old to fix it (the Terminal way instead). */
+/** `fix: null`: none ran; `update`: the Mac's ContoBot is too old to fix it (the Terminal way instead). */
 export interface XcodeFixView {
   fix: XcodeFix | null;
   update?: true;
@@ -11025,7 +11025,7 @@ export interface WifiPairing {
   id: string;
   way: "qr" | "code";
   state: "waiting" | "pairing" | "connecting" | "connected" | "failed";
-  /** Why it failed; `update`: the computer's DougBot is too old for it. */
+  /** Why it failed; `update`: the computer's ContoBot is too old for it. */
   reason?: WifiPairFailure;
   /** Only when it starts: Android's QR text for Wireless debugging. */
   qr?: string;
@@ -11575,9 +11575,9 @@ export interface PortalPipeline {
 }
 
 /** Live voice with GPT-Live in this workspace (ADR doug-0006). */
-/** A person's phone line for their Doug (docs/adr/doug-0035-phone-calls.md): one per owner, for every workspace they own. */
+/** A person's phone line for their ContoBot (docs/adr/doug-0035-phone-calls.md): one per owner, for every workspace they own. */
 export interface PhoneLine {
-  /** `ok`: the Doug here may call, through an owner's line or the built-in house line. */
+  /** `ok`: ContoBot here may call, through an owner's line or the built-in house line. */
   state: "off" | "ok";
   /** Which line is active here (`owner` overrides `house`). */
   source?: PhoneLineSource;
@@ -11605,7 +11605,7 @@ export type PhoneEngine = "gpt-live" | "qwen";
 export type LiveVoiceEngine = "house" | "gpt-live" | "gemini";
 
 /**
- * The house AI (docs/adr/doug-0047-house-ai.md): DeepSeek on the server's key, the last stand-in of the Doug and the
+ * The house AI (docs/adr/doug-0047-house-ai.md): DeepSeek on the server's key, the last stand-in of ContoBot and the
  * WhatsApp agent when every AI of the workspace fails, paid in the Mídia credits by the token.
  */
 export interface HouseAi {
@@ -11661,7 +11661,7 @@ export interface LiveVoice {
     spentThisMonth: number;
   } | null;
   /**
-   * Who pays GPT-Live here (docs/adr/doug-0135-doug-wallet.md §8.3): a key of the workspace's own, Doug Wallet (with a
+   * Who pays GPT-Live here (docs/adr/doug-0135-doug-wallet.md §8.3): a key of the workspace's own, ContoBot Wallet (with a
    * minute's price in credits and the balance), or nobody. Absent from an older server.
    */
   gptLive?: {

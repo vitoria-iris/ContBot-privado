@@ -1,10 +1,10 @@
 /**
  * A generated picture's wait and arrival (docs/adr/doug-0011-media-generation.md, addendum 2026-12-08), pure, for the
- * web's canvas and the phone alike: the Doug in pixels on a grid of cells, its square filling with lime while the
+ * web's canvas and the phone alike: ContoBot in pixels on a grid of cells, its square filling with lime while the
  * picture is made, the words "GERANDO SUA IMAGEM" in a pixel font under it, and the picture arriving in four ordered
  * dither passes (two tones, four greys, a short palette, a finer one) before the photo itself.
  *
- * The identity draws the Doug in glass (`PIXEL_ART` false in `brand/doug.ts`): this wait is the one place it is drawn
+ * The identity draws ContoBot in glass (`PIXEL_ART` false in `brand/doug.ts`): this wait is the one place it is drawn
  * in pixels, so it reads as the same grid the picture then arrives on.
  */
 
@@ -36,7 +36,7 @@ export function bayer(x: number, y: number): number {
 }
 
 /**
- * The Doug's mark read onto 22 by 22 cells: `l` its square in lime, `h` its head, `e` its eyes (two upright pills of
+ * ContoBot's mark read onto 22 by 22 cells: `l` its square in lime, `h` its head, `e` its eyes (two upright pills of
  * 2 by 4 cells, one either side of the middle), `.` nothing.
  */
 export const DOUG_PIXELS: readonly string[] = [
@@ -234,19 +234,19 @@ export function wordsAt(words: readonly PixelChar[], t: number): PixelChar[] {
   return shown;
 }
 
-/** The Doug's size and the words' type, in screen points: as large on a phone as on a computer. */
+/** ContoBot's size and the words' type, in screen points: as large on a phone as on a computer. */
 export const GEN_SCENE = {
-  /** One cell of the Doug. */
+  /** One cell of ContoBot. */
   cell: 2.6,
   /** One pixel of the words' font. */
   fontPx: 1.7,
-  /** From the Doug's foot to the words' top. */
+  /** From ContoBot's foot to the words' top. */
   wordsGap: 16,
-  /** The Doug's middle, as a share of the picture's height. */
+  /** ContoBot's middle, as a share of the picture's height. */
   middle: 0.42,
 } as const;
 
-/** Where the Doug stands in a picture `width` by `height` canvas pixels, `unit` canvas pixels to a screen point. */
+/** Where ContoBot stands in a picture `width` by `height` canvas pixels, `unit` canvas pixels to a screen point. */
 export function dougPlace(width: number, height: number, unit: number) {
   const cell = Math.max(2, Math.round(GEN_SCENE.cell * unit));
   const size = DOUG_CELLS * cell;
@@ -259,13 +259,13 @@ export function dougPlace(width: number, height: number, unit: number) {
 export function limeFill(t: number): number {
   return ((t % 4.2) / 4.2) * 1.15;
 }
-/** Whether the Doug blinks at `t` seconds (140 ms every 2.8 s), and where it looks (a cell left, middle, right). */
+/** Whether ContoBot blinks at `t` seconds (140 ms every 2.8 s), and where it looks (a cell left, middle, right). */
 export function dougEyesAt(t: number): { blink: boolean; look: number } {
   return { blink: t % 2.8 > 2.66, look: [0, -1, 0, 1][Math.floor(t / 1.4) % 4] ?? 0 };
 }
 
 /**
- * One frame of the wait at `t` seconds, through `paint`: a halo of dots breathing around the Doug, its square filling
+ * One frame of the wait at `t` seconds, through `paint`: a halo of dots breathing around ContoBot, its square filling
  * with lime from the foot (its edge dithered), its head, the words coming in under it, and its eyes blinking and
  * looking side to side. The ground is the caller's.
  */
@@ -276,7 +276,7 @@ export function paintWaiting(
   const { t, width, height, unit } = o;
   const n = DOUG_CELLS;
   const { cell, x: ox, y: oy, wordsY } = dougPlace(width, height, unit);
-  // The halo: dots on the Doug's own grid, densest beside it.
+  // The halo: dots on ContoBot's own grid, densest beside it.
   const cols = Math.ceil(width / cell);
   const rows = Math.ceil(height / cell);
   const gx = ox % cell;
@@ -309,7 +309,7 @@ export function paintWaiting(
   if (o.words) {
     const px = GEN_SCENE.fontPx * unit;
     const x0 = Math.round((width - pixelWordsWidth(o.words) * px) / 2);
-    // A hair under the pixel, so the letters read as cells, as the Doug does.
+    // A hair under the pixel, so the letters read as cells, as ContoBot does.
     const s = Math.max(1, px - 0.5);
     wordsAt(o.words, t).forEach((cells, k) => {
       for (const [i, j] of cells) paint("words", x0 + (k * GEN_ADVANCE + i) * px, wordsY + j * px, s, s);
@@ -386,7 +386,7 @@ export function ditherPass(
   return out;
 }
 
-/** The arrival's beats: the first pass opening from the Doug in a circle, then each next pass sweeping down and holding. */
+/** The arrival's beats: the first pass opening from ContoBot in a circle, then each next pass sweeping down and holding. */
 export const REVEAL_MS = { open: 180, sweep: 320, hold: 110 } as const;
 /** The whole arrival, open to photo. */
 export const REVEAL_TOTAL_MS = REVEAL_MS.open + REVEAL_PASSES.length * (REVEAL_MS.sweep + REVEAL_MS.hold);

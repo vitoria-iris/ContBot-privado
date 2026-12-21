@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 const TOKEN = "portal-whatsapp-token-for-tests-0001";
-/** The number that sends (DOUG's) and the two a notice may go to. */
+/** The number that sends (ContoBot's) and the two a notice may go to. */
 const FROM = "5511999990001";
 const CLARA = "5511999990002";
 const OTHER = "5511912345678";

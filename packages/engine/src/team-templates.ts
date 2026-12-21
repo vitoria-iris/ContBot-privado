@@ -31,9 +31,9 @@ import {
 import { isPersonalWorkspace } from "./workspace-mode";
 
 /**
- * "See team templates" (ADR 0137 §10): the business types, each the Doug team made with the agents that business needs
+ * "See team templates" (ADR 0137 §10): the business types, each ContoBot team made with the agents that business needs
  * (`dougPicksFor`, docs/adr/doug-0051-team-by-business.md), its words in `@contobot/i18n` (`teamTemplates.*`, every
- * language). A server without the Doug team's texts (a self-hosted one, docs/adr/doug-0063-protected-house-material.md
+ * language). A server without ContoBot team's texts (a self-hosted one, docs/adr/doug-0063-protected-house-material.md
  * §5) makes each business a small team of agents kept in code instead (`BUSINESS_TEAMS`), so no card it shows fails.
  * "Create the team" makes it at once, as the right hand's team card in its created state.
  */
@@ -153,7 +153,7 @@ const MEMBERS: Record<Member, { name: string; look: AgentAppearance; cron: strin
   },
 };
 
-/** Each business's team on a server without the Doug team's texts. */
+/** Each business's team on a server without ContoBot team's texts. */
 const BUSINESS_TEAMS: Record<Business, BusinessMember[]> = {
   agency: ["lia", "theo", "iara"],
   store: ["iara", "otto", "lia"],
@@ -186,7 +186,7 @@ export interface TeamTemplateView {
   description: string;
   team: TeamParams;
   /**
-   * A business's team kept in code, on a server that should make it of the Doug team and can't for now
+   * A business's team kept in code, on a server that should make it of ContoBot team and can't for now
    * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): shown as what it is, never as that team.
    */
   basic?: boolean;
@@ -281,7 +281,7 @@ async function orgName(db: Database, orgId: string) {
  * The gallery (`GET …/team-templates`), for who may create agents, read in the person's language and time zone: a
  * personal workspace's templates there (ADR 0159), the business ones anywhere else.
  *
- * The Doug team is not one of them (docs/adr/doug-0030-time-doug.md): it outgrew the team card's limits and needs a
+ * ContoBot team is not one of them (docs/adr/doug-0030-time-doug.md): it outgrew the team card's limits and needs a
  * screen of its own, so a gallery that doesn't know it keeps working as before. `dougTemplateView` gives it apart,
  * only to an app that asks (`?with=doug`).
  */
@@ -328,7 +328,7 @@ export async function listTeamTemplates(
   return Promise.all(
     BUSINESS_TEMPLATES.map(async (id) => {
       const team = await checkTeam(deps, place, templateInput(id, locale, org, taken, blocked), locale);
-      // The gallery's line names the roles this team really has, not the Doug team's.
+      // The gallery's line names the roles this team really has, not ContoBot team's.
       return {
         ...words(id),
         sub: team.agents.map((a) => a.role).join(" · "),
@@ -353,17 +353,17 @@ export async function useTeamTemplate(
   preferred?: string | null,
   options: { basic?: boolean | undefined } = {},
 ) {
-  // A business is the Doug team with that business's agents (docs/adr/doug-0051-team-by-business.md), where the
+  // A business is ContoBot team with that business's agents (docs/adr/doug-0051-team-by-business.md), where the
   // server has its texts; else the team kept in code. Who tapped a card marked basic gets the team it showed, even if
   // the texts opened since it was read.
   if (!isPersonalTemplate(id) && !options.basic && dougTeamTextsLoaded())
     return useDougTeam(deps, userId, orgId, { handles: dougPicksFor(id), locale: preferred });
   await requirePermission(deps.db, userId, orgId, "create_agents");
-  // While the Doug team is on its way, the one kept in code is made only for who asked for it as such
+  // While ContoBot team is on its way, the one kept in code is made only for who asked for it as such
   // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): never in its place without a word.
   if (!isPersonalTemplate(id) && !options.basic && dougTextsState()?.state === "waiting")
     throw new ConflictError(
-      "The Doug team hasn't arrived on this server yet. Try again in a moment, or choose a basic team.",
+      "ContoBot team hasn't arrived on this server yet. Try again in a moment, or choose a basic team.",
       "doug_team.away",
     );
   const [locale, org, taken, { lodi, dm }] = await Promise.all([
@@ -405,14 +405,14 @@ export async function useTeamTemplate(
 /** Between two lines in #general: one after the other, as people type. */
 export const HELLO_GAP_MS = 1100;
 
-/** The Doug team's greeters in a hello's payload (`useDougTeam`): each agent with its template's handle. */
+/** ContoBot team's greeters in a hello's payload (`useDougTeam`): each agent with its template's handle. */
 const dougGreeters = (v: unknown) =>
   (Array.isArray(v) ? v : []).flatMap((d) => {
     const o = (d ?? {}) as Record<string, unknown>;
     return typeof o.agentId === "string" && typeof o.key === "string" ? [{ agentId: o.agentId, key: o.key }] : [];
   });
 
-/** The Doug team's agents as recorded on the workspace, in the template's order (the right hand greets apart). */
+/** ContoBot team's agents as recorded on the workspace, in the template's order (the right hand greets apart). */
 function dougGreetersOf(team: { agents: Record<string, string> } | null) {
   if (!team) return [];
   return dougAgents().flatMap((t) => {
@@ -472,7 +472,7 @@ export async function sayTeamHello(
       .from(agents)
       .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt)))
       .orderBy(asc(agents.createdAt));
-    // The Doug team names its agents (docs/adr/doug-0030-time-doug.md): the job's list when it was just made, else the workspace's record of
+    // ContoBot team names its agents (docs/adr/doug-0030-time-doug.md): the job's list when it was just made, else the workspace's record of
     // it (the hello after the first plan), so ROSA never reads as another template's Rosa.
     const named = dougGreeters(payload.doug);
     const recorded = named.length > 0 ? named : dougGreetersOf(await dougTeamOf(deps.db, orgId));

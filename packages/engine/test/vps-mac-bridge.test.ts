@@ -164,7 +164,7 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
         command: "whoami",
         timeoutSeconds: 10,
         stream: false,
-        agent: { id: sharedSeat.id, handle: "doug", name: "Doug (shared)" },
+        agent: { id: sharedSeat.id, handle: "doug", name: "ContoBot (shared)" },
       }),
     ).rejects.toThrow(/person's own place|Not done/i);
 

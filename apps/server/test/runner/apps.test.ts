@@ -133,20 +133,20 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
     expect(
       await errorCode(() => t.apps.run(dev, { command: "press", args: ["cmd+q", "--force", "--app", "Mail"] })),
     ).toBe("not_allowed");
-    // Without --app the CLI would read whatever is in front, DougBot included.
+    // Without --app the CLI would read whatever is in front, ContoBot included.
     expect(await errorCode(() => t.apps.run(dev, { command: "snapshot", args: [] }))).toBe("bad_request");
     expect(await errorCode(() => t.apps.run(dev, { command: "launch", args: ["/bin/sh"] }))).toBe("not_allowed");
     expect(t.calls()).toHaveLength(1);
   });
 
-  test("DougBot (and agentes.chat) is never read or acted on, by name or as a window in a browser", async () => {
+  test("ContoBot (and agentes.chat) is never read or acted on, by name or as a window in a browser", async () => {
     const t = setup();
     for (const app of ["DougBot", "app.dougbot.desktop", "agentes.chat", "chat.agentes.desktop", "agentes-runner"]) {
       expect(await errorCode(() => t.apps.run(dev, { command: "snapshot", args: ["--app", app] }))).toBe("not_allowed");
       expect(await errorCode(() => t.apps.run(dev, { command: "launch", args: [app] }))).toBe("not_allowed");
       expect(await errorCode(() => t.apps.run(dev, { command: "close-app", args: [app] }))).toBe("not_allowed");
     }
-    // Defense in depth: list-apps and list-windows omit DougBot / agentes.chat before leaving the runner.
+    // Defense in depth: list-apps and list-windows omit ContoBot / agentes.chat before leaving the runner.
     const listed = ok(await t.apps.run(dev, { command: "list-apps", args: [] }));
     expect(listed.apps).toEqual([{ name: "Mail" }, { name: "Finder" }]);
     const windows = ok(await t.apps.run(dev, { command: "list-windows", args: [] }));
@@ -171,7 +171,7 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
     expect(t.calls()).toHaveLength(2);
     // A browser we don't know, showing a page of ours that names us: dropped, by its window, its tree or a find's path.
     for (const state of [
-      { window: "Settings · DougBot", snapshot: "s2abc" },
+      { window: "Settings · ContoBot", snapshot: "s2abc" },
       { window: "Settings · agentes.chat", snapshot: "s3abc", noWindowField: true },
     ]) {
       t.setState(state);
@@ -181,7 +181,7 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
       const ref = `@${state.snapshot}:e1`;
       expect(await errorCode(() => t.apps.run(dev, { command: "click", args: [ref] }))).toBe("not_allowed");
     }
-    t.setState({ window: "Settings · DougBot", snapshot: "s4abc" });
+    t.setState({ window: "Settings · ContoBot", snapshot: "s4abc" });
     const found = await t.apps.run(dev, { command: "find", args: ["--app", "Some Browser", "--text", "Approve"] });
     expect(found.ok).toBe(false);
     expect(await errorCode(() => t.apps.run(dev, { command: "click", args: ["@s4abc:e1"] }))).toBe("not_allowed");

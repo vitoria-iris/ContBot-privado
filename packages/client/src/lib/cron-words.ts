@@ -3,7 +3,7 @@ import { joinNames } from "./format";
 
 /*
  * A routine kept as a cron that no rule says (`cronToRule` reads none of an hour range or a step of the month's days:
- * the ronda every hour, the Doug team's research every two days), said in the person's words on every app. The
+ * the ronda every hour, ContoBot team's research every two days), said in the person's words on every app. The
  * server's own description is English, for the models.
  */
 

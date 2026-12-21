@@ -38,7 +38,7 @@ function ifNoneMatchMatches(header: string | undefined, etag: string): boolean {
 }
 
 function off(c: Context) {
-  return apiError(c, 404, "home_widgets.off", "Douggy Widgets are disabled on this server");
+  return apiError(c, 404, "home_widgets.off", "ContoBot Widgets are disabled on this server");
 }
 
 function widgetDeps(deps: AppDeps): HomeWidgetDeps {
@@ -334,7 +334,7 @@ export function homeWidgetRoutes(deps: AppDeps) {
       method: "get",
       path: "/organizations/{orgId}/home-widgets/_meta",
       tags,
-      summary: "Douggy Widgets capability metadata",
+      summary: "ContoBot Widgets capability metadata",
       request: { params: z.object({ orgId: z.string() }) },
       responses: {
         200: { description: "OK", content: { "application/json": { schema: z.object({ enabled: z.boolean() }) } } },

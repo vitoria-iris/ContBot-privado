@@ -125,7 +125,7 @@ describe("connect links", () => {
     expect(parseConnectLink("agenteschat:///connect?server=https://app.agentes.chat")).toEqual({
       server: "https://app.agentes.chat",
     });
-    // DougBot: the desktop app's own scheme is read too; the links made for the phone stay `agenteschat://`.
+    // ContoBot: the desktop app's own scheme is read too; the links made for the phone stay `agenteschat://`.
     expect(parseConnectLink("dougbot://connect?server=https%3A%2F%2Fbox.tail1234.ts.net")).toEqual({
       server: "https://box.tail1234.ts.net",
     });

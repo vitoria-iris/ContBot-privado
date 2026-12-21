@@ -1,4 +1,4 @@
-/* The Doug's moving face (docs/adr/doug-0060-animations.md): transform and opacity only, one element each, nothing
+/* ContoBot's moving face (docs/adr/doug-0060-animations.md): transform and opacity only, one element each, nothing
    with prefers-reduced-motion. The numbers are the phone's (packages/ui/src/motion/doug-face.ts). */
 .db-face {
   position: relative;
@@ -91,7 +91,7 @@
   }
 }
 
-/* The Doug walking into his tile (DougStage, motion/doug-stage.ts; docs/adr/doug-0060-animations.md, addendum
+/* ContoBot walking into his tile (DougStage, motion/doug-stage.ts; docs/adr/doug-0060-animations.md, addendum
    2026-11-29): the tile's size, its overflow visible so he walks and jumps outside it. The glow around the tile and the
    light on the floor under him are the brand's lime; on a light ground the floor's is a deeper green. */
 .db-stage {
@@ -109,7 +109,7 @@
   fill: #5e9603;
 }
 
-/* The Doug's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
+/* ContoBot's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
    the "z"s of his nap and the "?" of a page not found in ContBot's lavender, the confetti in its rainbow of a workspace made, and the
    tile a workspace without a logo turns into (its color from the host, `--their-color`). */
 .db-scene {

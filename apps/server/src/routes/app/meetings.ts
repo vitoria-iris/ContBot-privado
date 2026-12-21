@@ -45,7 +45,7 @@ import {
 /**
  * External meeting bot HTTP routes (docs/adr/doug-0126-meeting-bot.md).
  * Lets users inspect readiness, configure workspace policies (STT mode, strict fixed IP,
- * per-platform kill-switches, display name, DougBot logo virtual camera), start a call
+ * per-platform kill-switches, display name, ContoBot logo virtual camera), start a call
  * directly from the UI, inspect live transcripts, and stop/leave an active call.
  * The Meetings hub (docs/adr/doug-0127-meetings-hub.md) adds each person's upcoming agenda, scheduling, auto-join
  * rules and the transcripts library; its routes are registered before `/{sessionId}` so their paths win.

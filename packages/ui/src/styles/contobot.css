@@ -1,10 +1,10 @@
 /*
- * DougBot: the app's look, after the identity approved on 12 November 2026 (identidade/dougbot-identidade:
+ * ContoBot: the app's look, after the identity approved on 12 November 2026 (identidade/dougbot-identidade:
  * IDENTIDADE.md, tokens.css, dougbot-avatar.js). Loaded unlayered after the app's sheets (apps/web/src/styles.css).
  *
- * The identity in three rules: the form says the trade (each agent is a glass bot, `Avatar`), only the Doug is a
+ * The identity in three rules: the form says the trade (each agent is a glass bot, `Avatar`), only ContoBot is a
  * person, and the color comes from the bots (the interface is dark glass; a bot's color shows only where that bot is;
- * the green only on the Doug and on each screen's one main action).
+ * the green only on ContoBot and on each screen's one main action).
  *
  * Geometry (the owner's rules, both themes): every rounded container has a radius from the identity's scale (8 small
  * items, 12 buttons and fields, 16 rows, notices, messages and the conversation's field, 22 panels, 34 windows) and a
@@ -988,7 +988,7 @@ html[data-theme]:not([data-surface="extension"]) .channel__title-hash {
   border-radius: 30%;
 }
 
-/* ── Doug's mark and the boot ── */
+/* ── ContoBot's mark and the boot ── */
 img.ac-logo__mark {
   display: block;
   object-fit: contain;
@@ -1693,7 +1693,7 @@ img.ac-logo__mark {
   border-radius: 24px;
   padding-bottom: 6px;
 }
-/* "Doug BOSS não vai responder…" and the other event pills: a box with a 32 corner, 16 around the words; its actions
+/* "ContoBot BOSS não vai responder…" and the other event pills: a box with a 32 corner, 16 around the words; its actions
    go under the words (the kit's action line) as 32 pills 16 from the edge and the foot (16 = 32 less 16), never a
    square segment against the corner. A pill with no action stays a 50 pill (25 = its half). */
 [data-theme] .ac-eventpill__frame {
@@ -1762,7 +1762,7 @@ img.ac-logo__mark {
 [data-theme] .ac-empty__agent {
   display: none;
 }
-/* The Doug himself is the product's mark (docs/adr/doug-0060-animations.md, addendum 2026-11-30): his head peeking
+/* ContoBot himself is the product's mark (docs/adr/doug-0060-animations.md, addendum 2026-11-30): his head peeking
    over a ledge, asleep until the pointer moves. */
 [data-theme] .ac-empty__agent.ac-empty__doug {
   display: grid;
@@ -2007,7 +2007,7 @@ img.ac-logo__mark {
   overflow: visible;
 }
 
-/* ── The signature (§3): the Doug close up 1.42 times the name, 0.36 of it away; "Doug" 800 + "Bot" 500 in one
+/* ── The signature (§3): ContoBot close up 1.42 times the name, 0.36 of it away; "ContoBot" 800 + "Bot" 500 in one
    color, tracking -0.035em, live text in Manrope. ── */
 .db-assina,
 .ac-logo {
@@ -2032,7 +2032,7 @@ img.ac-logo__mark {
   color: currentColor;
 }
 
-/* ── The boot screen: the stage and the signature, the Doug at work while it loads ── */
+/* ── The boot screen: the stage and the signature, ContoBot at work while it loads ── */
 .sky-boot {
   background: var(--db-palco);
 }
@@ -2049,7 +2049,7 @@ img.ac-logo__mark {
   text-transform: none;
 }
 
-/* ── The Doug walking into his tile (DougStage; docs/adr/doug-0060-animations.md, addendum 2026-11-29): the boot screen
+/* ── ContoBot walking into his tile (DougStage; docs/adr/doug-0060-animations.md, addendum 2026-11-29): the boot screen
    and the workspace switch's curtain. The tile in the middle, the words under it; he walks and jumps around the tile,
    so nothing here clips. The name comes in as he becomes the logo (`OPENING.wordsFrom`). ── */
 .db-boot__in {
@@ -2114,13 +2114,13 @@ img.ac-logo__mark {
 .db-dots > span:nth-child(3) {
   animation-delay: 0.4s;
 }
-/* The switch's curtain over the app: it fades after the Doug's flight into his place (`WALK.fly`). */
+/* The switch's curtain over the app: it fades after ContoBot's flight into his place (`WALK.fly`). */
 .sky-boot.db-switch {
   z-index: 1000;
   transition: opacity 0.26s ease 0.32s;
 }
 /* The opening's curtain at the root (BootCurtain): its ground is a layer of its own, so it thins into the app while the
-   Doug lands on the sidebar's logo whole; the words go with the ground. */
+   ContoBot lands on the sidebar's logo whole; the words go with the ground. */
 .sky-boot.db-curtain {
   background: none;
 }
@@ -2207,7 +2207,7 @@ img.ac-logo__mark {
   }
 }
 
-/* ── Sign in: a glass panel of 22, the Doug beside the question ── */
+/* ── Sign in: a glass panel of 22, ContoBot beside the question ── */
 .auth__mark {
   width: 48px;
   height: 48px;
@@ -2311,7 +2311,7 @@ img.ac-logo__mark {
 
 /* ── A bot alive and calm (docs/adr/doug-0084-avatar-motion.md). At rest it breathes: a slow rise of 2% from its
    floor, once every 6.4 s, out of step with its neighbours (`--bot-fase`, from its name), never on the 18 px faces
-   of receipts and lines of text. A reply that just ended gives one small hop with its happy eyes. The Doug's logo,
+   of receipts and lines of text. A reply that just ended gives one small hop with its happy eyes. ContoBot's logo,
    which has no drawn state, bobs while he works like the other bots. The live kit (`.ac-bot--vivo`) moves itself. ── */
 @media (prefers-reduced-motion: no-preference) {
   .ac-avatar--bot:not(.ac-avatar--xs)[data-estado="ok"] > .ac-bot:not(.ac-bot--vivo) {
@@ -2551,7 +2551,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
 .dg-band {
   display: none;
 }
-/* The agent's panel beside its DM: the bot at 72 (the Doug in his bust from 60), its name as the bots' are written. */
+/* The agent's panel beside its DM: the bot at 72 (ContoBot in his bust from 60), its name as the bots' are written. */
 [data-theme] .dm-side__face .ac-avatar {
   width: 72px;
   height: 72px;
@@ -2643,14 +2643,14 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
 [data-theme] .sidebar__hero-face {
   isolation: isolate;
 }
-/* The signature on top of the sidebar (IDENTIDADE.md §3): no box, its Doug on the workspace mark's left edge below
-   it (12 in, the header's own), half the Doug's height free under it before the header. */
+/* The signature on top of the sidebar (IDENTIDADE.md §3): no box, its ContoBot on the workspace mark's left edge below
+   it (12 in, the header's own), half ContoBot's height free under it before the header. */
 [data-theme] .sidebar__assina {
   --t: 18px;
   align-self: flex-start;
   margin: 2px 0 0 var(--dg-s3);
 }
-/* A workspace without a logo: its initial on a quiet round tile (the Doug is right above; never twice in a row). */
+/* A workspace without a logo: its initial on a quiet round tile (ContoBot is right above; never twice in a row). */
 .org-mark--initial {
   display: inline-grid;
   place-items: center;
@@ -3439,7 +3439,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
   }
 }
 
-/* ── A sticker is the agent's DougBot (`AgentSticker`, ADR 0091): it has no arms, so a mood is its face plus a small
+/* ── A sticker is the agent's ContoBot (`AgentSticker`, ADR 0091): it has no arms, so a mood is its face plus a small
    motion of its own. A wave is one hop that holds; a celebration bounces; a "wow" floats. Still with less motion. ── */
 .ac-sticker--bot {
   display: inline-grid;
@@ -3496,7 +3496,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
 
 /* ── The channel's greeting of a new day (ChannelWelcome): the portal's glass panel, not the blue pixel sky (§11, no
    decorative gradients). Words in the stage's ink, the title in Manrope; the only color is the green's faint light
-   behind the bots on the right, where the Doug stands. The bots sit whole inside the panel. ── */
+   behind the bots on the right, where ContoBot stands. The bots sit whole inside the panel. ── */
 [data-theme] .sky-welcome {
   height: auto;
   min-height: 148px;
@@ -3736,7 +3736,7 @@ html[data-theme]:not([data-pointer]) .sky-welcome__close:focus-visible {
 }
 
 /* ── The team on its stage (TeamScene: Connect an AI, the beta notice, the feedback form, the model picker): with the
-   pixel art off (`PIXEL_ART`) only the scene's fallback night blue was left. The Doug's glass instead, as the
+   pixel art off (`PIXEL_ART`) only the scene's fallback night blue was left. ContoBot's glass instead, as the
    channel's greeting above: graphite, the green only as a faint light behind the AI's mark on the right. ── */
 [data-theme] .team-scene {
   background:
@@ -4132,7 +4132,7 @@ html[data-client-accent] [data-theme] {
   background: color-mix(in srgb, var(--connector-color, var(--ink)) 75%, var(--ink));
 }
 
-/* ── Browser card in chat: minimal neutral window aligned with the Doug surface tokens ── */
+/* ── Browser card in chat: minimal neutral window aligned with ContoBot surface tokens ── */
 [data-theme] .brw-ac.brw-mf {
   padding: 0;
   border-radius: var(--db-r-3);

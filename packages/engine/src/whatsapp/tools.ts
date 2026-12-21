@@ -99,7 +99,7 @@ export async function whatsappNumbersFor(ctx: Pick<ToolContext, "db" | "orgId" |
 /**
  * The numbers whose settings the person behind the run may change: the ones the run sees, and every number of the
  * workspace when that person manages connectors (`updateWhatsAppAccount`'s own rule), on its list or not. Without
- * it, an owner who isn't on a number's list had no way to change it by talking, and the Doug said it couldn't.
+ * it, an owner who isn't on a number's list had no way to change it by talking, and ContoBot said it couldn't.
  */
 async function numbersToManage(ctx: ToolContext, person: string | null) {
   const seen = await whatsappNumbersFor(ctx);
@@ -1063,7 +1063,7 @@ function numberRulesTool(deps: WhatsAppToolDeps): ToolDefinition {
   return {
     name: "whatsapp_number_rules",
     description:
-      "Read or change how the agent behaves on a WhatsApp number (its instructions, the direcionamento its agent follows there). Which agent answers the number is workspace_action set_whatsapp_agent. A team member who wants to talk with the Doug on WhatsApp (\"quero falar com você pelo WhatsApp\"): `teamDoug` true here, then whatsapp_link_me for their own WhatsApp; never make the Doug the number's agent for that, since the number's agent answers every contact. When the person you work for tells you, in any chat, how to act on WhatsApp (what to answer the people who write, tone, prices, what never to say, when to hand a conversation to a person), save it at once as `direction`, summarized in their language: it is merged into the number's instructions, keeping the rest, and saved. `instructions` replaces the whole text instead (read first). It also sets whether its agent answers, whether it answers by itself or only suggests, whether team members who write to it talk with the Doug, and how long it stays quiet after a person writes from the phone. With nothing to change, it reads them. Only someone who manages connectors changes them.",
+      "Read or change how the agent behaves on a WhatsApp number (its instructions, the direcionamento its agent follows there). Which agent answers the number is workspace_action set_whatsapp_agent. A team member who wants to talk with ContoBot on WhatsApp (\"quero falar com você pelo WhatsApp\"): `teamDoug` true here, then whatsapp_link_me for their own WhatsApp; never make ContoBot the number's agent for that, since the number's agent answers every contact. When the person you work for tells you, in any chat, how to act on WhatsApp (what to answer the people who write, tone, prices, what never to say, when to hand a conversation to a person), save it at once as `direction`, summarized in their language: it is merged into the number's instructions, keeping the rest, and saved. `instructions` replaces the whole text instead (read first). It also sets whether its agent answers, whether it answers by itself or only suggests, whether team members who write to it talk with ContoBot, and how long it stays quiet after a person writes from the phone. With nothing to change, it reads them. Only someone who manages connectors changes them.",
     scope: "",
     inputSchema: {
       type: "object",
@@ -1081,7 +1081,7 @@ function numberRulesTool(deps: WhatsAppToolDeps): ToolDefinition {
           enum: [...AGENT_MODES],
           description: "auto: answers by itself; suggest: a person sends.",
         },
-        teamDoug: { type: "boolean", description: "Whether team members who write to it talk with the Doug." },
+        teamDoug: { type: "boolean", description: "Whether team members who write to it talk with ContoBot." },
         quietMinutes: { type: "integer", minimum: 0, description: "Quiet after a person writes from the phone." },
       },
       additionalProperties: false,
@@ -1142,7 +1142,7 @@ function numberRulesTool(deps: WhatsAppToolDeps): ToolDefinition {
           `${changed ? "Changed. Now, on" : "On"} "${account.label}"${account.phone ? ` (+${account.phone})` : ""}:`,
           `- its agent answers: ${account.agentOn && account.agentId ? "yes" : "no"}`,
           `- mode: ${account.agentMode === "suggest" ? "suggests, a person sends" : "answers by itself"}`,
-          `- team members talk with the Doug: ${account.teamDoug ? "yes" : "no"}`,
+          `- team members talk with ContoBot: ${account.teamDoug ? "yes" : "no"}`,
           `- quiet after a person writes from the phone: ${account.agentQuietMinutes} minutes`,
           "- instructions:",
           account.instructions || "(none)",

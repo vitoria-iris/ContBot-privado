@@ -106,7 +106,7 @@
   --db-texto-3: var(--cb-icone);
   --db-texto-leve: var(--cb-texto-suave);
 
-  /* The main action and what is chosen: the teal (it was the Doug's green). */
+  /* The main action and what is chosen: the teal (it was ContoBot's green). */
   --db-verde: var(--cb-primaria);
   --db-verde-claro: var(--cb-primaria-forte);
   --db-verde-fundo: var(--cb-primaria-forte);

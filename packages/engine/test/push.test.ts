@@ -292,14 +292,14 @@ describe("push delivery", () => {
     const sent = (to: string) => push.sent.filter((p) => p.to === to).map((p) => [p.title, p.body, p.data?.kind]);
     expect(sent(TOKEN_BIA)).toEqual([
       [
-        "Doug",
+        "ContoBot",
         "Você acabou de entrar na Acme. Do que você cuida por aqui? Me conta e eu monto seu primeiro agente com você.",
         "dm",
       ],
     ]);
     expect(sent(TOKEN_BIA_EN)).toEqual([
       [
-        "Doug",
+        "ContoBot",
         "You just joined Acme. What do you look after here? Tell me and I set up your first agent with you.",
         "dm",
       ],
@@ -1182,7 +1182,7 @@ describe("VAPID keys", () => {
     f = await setup();
     const pinned = await vapidKeys(f.db, [f.keyWrapper], {
       PUBLIC_URL: "http://localhost:3000",
-      EMAIL_FROM: "DougBot <ops@example.com>",
+      EMAIL_FROM: "ContoBot <ops@example.com>",
       WEB_PUSH_VAPID_PUBLIC_KEY: "pub",
       WEB_PUSH_VAPID_PRIVATE_KEY: "priv",
     });
@@ -1201,7 +1201,7 @@ describe("VAPID keys", () => {
     for (const url of ["http://localhost:3000", "https://localhost", "https://agentes.local", "https://192.168.1.10"])
       expect(subject(url)).toBe(VAPID_FALLBACK_SUBJECT);
     expect(subject("http://chat.acme.com")).toBe(VAPID_FALLBACK_SUBJECT);
-    expect(subject("http://localhost:3000", "DougBot <ping@localhost>")).toBe(VAPID_FALLBACK_SUBJECT);
+    expect(subject("http://localhost:3000", "ContoBot <ping@localhost>")).toBe(VAPID_FALLBACK_SUBJECT);
     expect(subject("http://localhost:3000", "Ops <ops@acme.com>")).toBe("mailto:ops@acme.com");
     expect(subject("http://localhost:3000", "not an address")).toBe(VAPID_FALLBACK_SUBJECT);
     // The first `<…>` that holds an address, as before; one with a space, an empty side or no `>` is passed over.

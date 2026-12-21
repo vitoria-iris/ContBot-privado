@@ -232,7 +232,7 @@ describe("Meetings hub pure helpers (doug-0127)", () => {
 });
 
 describe("Meetings hub engine (PGlite)", () => {
-  test("DougBot's calendar: schedule with a pasted Teams link (sealed), list, rules, reschedule, cancel", async () => {
+  test("ContoBot's calendar: schedule with a pasted Teams link (sealed), list, rules, reschedule, cancel", async () => {
     f = await setup();
     const deps = hubDeps(f);
     const bia = await addMember(f.db, f.org.id, "member", "bia");
@@ -293,7 +293,7 @@ describe("Meetings hub engine (PGlite)", () => {
     expect(listed.meetings.map((m) => m.title)).toEqual(["Proposta com cliente", "Daily"]);
     expect(listed.meetings[1]?.platform).toBe("google_meet");
     expect(listed.bridgeAvailable).toBe(false);
-    // Outside attendees stay after a re-read of DougBot's calendar (it only knows members).
+    // Outside attendees stay after a re-read of ContoBot's calendar (it only knows members).
     expect(listed.meetings[0]?.attendees.map((a) => a.email)).toContain("cliente@outside.io");
 
     // Rules: join calls with outside guests; this one has one, the daily doesn't.

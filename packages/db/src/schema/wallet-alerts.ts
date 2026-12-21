@@ -2,7 +2,7 @@ import { pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { organizations } from "./tenancy";
 
 /**
- * Whether a workspace's people already heard that its Doug Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md,
+ * Whether a workspace's people already heard that its ContoBot Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md,
  * addendum 2026-12-06): one row per workspace, each notice once per crossing; both cleared when a top-up lifts the
  * balance over the line again. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
  */

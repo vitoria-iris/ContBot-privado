@@ -17,7 +17,7 @@ import {
 import { giveMail, type MailFixture, mailSetup, runContext } from "./mail-fixtures";
 
 /**
- * An agent's mailbox on DougBot's mail relay, sending through the mail tools to a relay on a local port
+ * An agent's mailbox on ContoBot's mail relay, sending through the mail tools to a relay on a local port
  * (`startRelaySim`): the real relay client, the engine's relayed adapter and the Tool Gateway, the relay's side
  * simulated.
  */
@@ -206,14 +206,14 @@ describe("with the relay on, an agent's send goes out", () => {
     const r = await setupRelay();
     sim.blocked = true;
     const out = await r.call("mail_dougacme_send", quote);
-    expect(out.content).toContain("This installation is cut off from DougBot's mail relay");
+    expect(out.content).toContain("This installation is cut off from ContoBot's mail relay");
     expect(out.content).not.toContain("temporary");
 
     // A process just started with no answer kept: its first look at the relay is refused.
     await m.f.db.update(schema.instanceAgentMailRelay).set({ domain: "", sends: false });
     m.mail.agentMail = r.adapterOf();
     const fresh = await r.call("mail_dougacme_send", quote);
-    expect(fresh.content).toContain("This installation is cut off from DougBot's mail relay");
+    expect(fresh.content).toContain("This installation is cut off from ContoBot's mail relay");
     expect(fresh.content).not.toContain("temporary");
     expect(sim.delivered).toHaveLength(0);
   });

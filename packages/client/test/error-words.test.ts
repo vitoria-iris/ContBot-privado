@@ -410,7 +410,7 @@ test("a provider refused this server's own OAuth app: what's wrong and who fixes
  * hit goes in `KNOWN` instead.
  */
 const PLAIN_LINE = new Set([
-  // DougBot's mail relay answering another installation's server (docs/adr/doug-0134-agent-mailbox.md): read by that
+  // ContoBot's mail relay answering another installation's server (docs/adr/doug-0134-agent-mailbox.md): read by that
   // server, which turns each into its own `agent_mail.*` code (`relayRefusal`), never by a person.
   "address_limit",
   "address_taken",
@@ -482,7 +482,7 @@ const PLAIN_LINE = new Set([
   "invalid_status",
   "client_code_taken",
   "invalid_client_code",
-  // Doug Wallet's switches offer only the services the view lists: only an API client names another.
+  // ContoBot Wallet's switches offer only the services the view lists: only an API client names another.
   // The Mídia page always sends its reference in the `file` field: only an API client meets this.
   "media.ref_file",
   // The phone line's card is only its owner's, and its voice picker offers only the voices there are.

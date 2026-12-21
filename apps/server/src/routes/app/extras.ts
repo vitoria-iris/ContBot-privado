@@ -79,10 +79,10 @@ export interface AppExtras {
   /** The installation's Jev key, for its owner's routes (ADR 0073); absent = those routes answer 404. */
   jevKey?: JevKey;
   /** Calls to the Jev relay (docs/adr/doug-0105-jev-courtesy-relay.md): the courtesy week's ticket trade, and on
-   * DougBot's own site the relayed calls to TypeSafe. Absent = the global `fetch`. */
+   * ContoBot's own site the relayed calls to TypeSafe. Absent = the global `fetch`. */
   jevRelayFetch?: typeof fetch;
   /**
-   * The installation's GIPHY key, for its owner's routes (ADR 0091, amended 2026-10-31); absent (DougBot's own
+   * The installation's GIPHY key, for its owner's routes (ADR 0091, amended 2026-10-31); absent (ContoBot's own
    * servers) = those routes answer 404.
    */
   gifKey?: GifKey;
@@ -96,7 +96,7 @@ export interface AppExtras {
   /** The house AI (docs/adr/doug-0047-house-ai.md); null or absent: this server has none. */
   house?: HouseAi | null;
   /**
-   * Doug Wallet (docs/adr/doug-0135-doug-wallet.md): the wallet, its charges and the hooks of who pays each service;
+   * ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md): the wallet, its charges and the hooks of who pays each service;
    * null or absent: this server has no wallet (`off`), and its routes answer 404 `wallet.off`.
    */
   wallet?: WalletViewDeps | null;

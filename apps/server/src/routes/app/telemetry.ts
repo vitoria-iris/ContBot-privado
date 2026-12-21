@@ -104,7 +104,7 @@ const Telemetry = z
   })
   .openapi("ServerTelemetry");
 
-/** The usage report's switch (ADR 0060 §5): only the installation's pinned owner, never on DougBot itself. */
+/** The usage report's switch (ADR 0060 §5): only the installation's pinned owner, never on ContoBot itself. */
 export function telemetryRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
@@ -126,7 +126,7 @@ export function telemetryRoutes(deps: AppDeps) {
       tags,
       summary: "The usage report's switch, and the next report",
       description:
-        "404 for everyone but the installation's owner (its first account, kept once it is gone), and on DougBot itself.",
+        "404 for everyone but the installation's owner (its first account, kept once it is gone), and on ContoBot itself.",
       security,
       responses: { 200: json(Telemetry), 401: errors[401], 404: errors[404] },
     }),

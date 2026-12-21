@@ -390,7 +390,7 @@ describe("expanded ROUTINE_EVENTS and sweepProactiveRoutineEvents", () => {
   });
 });
 
-describe("proactivity levels, specialist brief and 1-click Doug Team onboarding", () => {
+describe("proactivity levels, specialist brief and 1-click ContoBot Team onboarding", () => {
   test("setRonda persists proactivity level and watched sources, and worthThresholdOf maps levels", async () => {
     f = await setup();
     expect(worthThresholdOf("conservative")).toBe(PROACTIVITY_THRESHOLDS.conservative);
@@ -427,7 +427,7 @@ describe("proactivity levels, specialist brief and 1-click Doug Team onboarding"
     expect(brief).toContain("kanban, whatsapp");
   });
 
-  test("activateDougTeamProactivity turns on daily rondas for Doug Team specialist agents", async () => {
+  test("activateDougTeamProactivity turns on daily rondas for ContoBot Team specialist agents", async () => {
     f = await setup();
     const [salesAgent] = await f.db
       .insert(schema.agents)

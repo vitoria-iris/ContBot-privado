@@ -32,7 +32,7 @@ describe("agent dither", () => {
     expect(ditherUrl("sky", 10).startsWith("data:image/svg+xml,")).toBe(true);
   });
 
-  test("DougBot (no pixel art): an agent is its bot drawn by code, off the live loop; people keep their letters", () => {
+  test("ContoBot (no pixel art): an agent is its felt mascot, off the live loop; people keep their letters", () => {
     if (PIXEL_ART) return;
     const before = liveAgentCount();
     const { container } = render(
@@ -43,8 +43,8 @@ describe("agent dither", () => {
     );
     const [agent, person] = [...container.querySelectorAll<HTMLElement>(".ac-avatar")];
     expect(liveAgentCount()).toBe(before);
-    expect(agent?.querySelector(".ac-bot")).not.toBeNull();
-    expect(person?.querySelector("canvas, .ac-bot")).toBeNull();
+    expect(agent?.querySelector(".cb-mascote")).not.toBeNull();
+    expect(person?.querySelector("canvas, .cb-mascote")).toBeNull();
   });
 
   /** The pixel engine's agents and the dithered logo, for a build that draws pixel art (`PIXEL_ART`). */

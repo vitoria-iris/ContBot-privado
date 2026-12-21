@@ -538,7 +538,7 @@ describe("computer brain failover", () => {
   });
 });
 
-describe("model brain failover and Doug key/house chain", () => {
+describe("model brain failover and ContoBot key/house chain", () => {
   test("model brain fails over to agents.backup_models through Model Gateway preserving tool results and recording usage", async () => {
     let toolRuns = 0;
     const pingTool: ToolDefinition = {
@@ -717,7 +717,7 @@ describe("model brain failover and Doug key/house chain", () => {
     expect(run?.status).toBe("failed");
   });
 
-  test("Doug backToOwnBrain: workspace key 401 still falls back to house-ai", async () => {
+  test("ContoBot backToOwnBrain: workspace key 401 still falls back to house-ai", async () => {
     forgetHouseBalances();
     const modelsCalled: string[] = [];
     const house: HouseAi = {
@@ -756,7 +756,7 @@ describe("model brain failover and Doug key/house chain", () => {
       orgId: f.org.id,
       machineId,
       kind: "claude_code",
-      label: "Doug Claude",
+      label: "ContoBot Claude",
       status: "signed_out",
       shared: true,
       createdBy: f.owner.id,

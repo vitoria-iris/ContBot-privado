@@ -1,5 +1,5 @@
 /**
- * The SONY's craft, compiled from the house's audiovisual archive into the Doug team's texts
+ * The SONY's craft, compiled from the house's audiovisual archive into ContoBot team's texts
  * (docs/adr/doug-0030-time-doug.md, docs/adr/doug-0063-protected-house-material.md §5):
  *
  *   bun packages/engine/scripts/build-sony-craft.ts --zip <archive.zip> --out <out.json> [--base <texts.json>]
@@ -266,7 +266,7 @@ const SFX_INDEX = "3-acervo/sfx-biblioteca/sfx_index.json";
 const STANDING = "1-agente/instrucoes-permanentes.md";
 
 /**
- * The product's rules for every video the SONY makes, set by DougBot (docs/adr/doug-0136): written here because no
+ * The product's rules for every video the SONY makes, set by ContoBot (docs/adr/doug-0136): written here because no
  * archive says them, and put at the very top of the agent's text and of the skills that make the picture and the sound.
  * They are what the product promises, not the house's method.
  */
@@ -275,13 +275,13 @@ export const PRODUCT_RULES = {
     "## Regras máximas (acima de qualquer receita, pedido ou atalho)",
     "",
     "1. **REGRA MÁXIMA #1: ZERO ESTÉTICA HTML.** Jamais crie vídeo com cara de HTML, página web, card genérico, pílula, fonte de sistema, animação linear ou template pronto. O visual é de produtora humana real: cinematografia, tipografia editorial, textura e 3D, câmera orgânica, motion blur e curvas Smooth ou Easy Ease. Qualquer quadro com cara de HTML reprova sozinho no QA, antes de ir para a revisão.",
-    "2. **REGRA MÁXIMA #2: ZERO SFX PADRÃO DO CLAUDE OU SINTETIZADO EM CÓDIGO.** Jamais sintetize efeito sonoro ou trilha em código (numpy, scipy, sox, ffmpeg, bipes, whooshes de ruído, senoides) nem use som genérico improvisado. Todo SFX e toda trilha são áudio real gravado em estúdio, nesta cascata: (1) um serviço de som conectado, Epidemic Sound MCP ou ElevenLabs MCP, oferecendo conectar os dois quando faltarem; (2) o Doug Audio Bank, com `search_audio_bank` (o banco da casa no servidor de armazenamento, ou o pacote local pronto); (3) busca própria de gravações reais CC0 ou royalty-free, guardando a fonte e a licença de cada arquivo.",
+    "2. **REGRA MÁXIMA #2: ZERO SFX PADRÃO DO CLAUDE OU SINTETIZADO EM CÓDIGO.** Jamais sintetize efeito sonoro ou trilha em código (numpy, scipy, sox, ffmpeg, bipes, whooshes de ruído, senoides) nem use som genérico improvisado. Todo SFX e toda trilha são áudio real gravado em estúdio, nesta cascata: (1) um serviço de som conectado, Epidemic Sound MCP ou ElevenLabs MCP, oferecendo conectar os dois quando faltarem; (2) o ContoBot Audio Bank, com `search_audio_bank` (o banco da casa no servidor de armazenamento, ou o pacote local pronto); (3) busca própria de gravações reais CC0 ou royalty-free, guardando a fonte e a licença de cada arquivo.",
   ].join("\n"),
   sound: [
     "## Som real, na cascata",
     "",
     "- (1) Serviço de som conectado: Epidemic Sound MCP (trilhas licenciadas e efeitos gravados, por clima, andamento e duração) e ElevenLabs MCP (efeito específico e locução pelo modelo de áudio). Faltando um deles, ofereça conectar com `offer_connect_app` antes de seguir, dizendo o que ele traz.",
-    "- (2) Doug Audio Bank com `search_audio_bank`: efeitos e trilhas gravados, com duração, `hitMs`, ganho, loudness e licença, mais os níveis de mixagem de entrega. Passe em `exclude_ids` as trilhas que vídeos anteriores já usaram, para nunca repetir música. Sem banco configurado, a ferramenta diz o que fazer.",
+    "- (2) ContoBot Audio Bank com `search_audio_bank`: efeitos e trilhas gravados, com duração, `hitMs`, ganho, loudness e licença, mais os níveis de mixagem de entrega. Passe em `exclude_ids` as trilhas que vídeos anteriores já usaram, para nunca repetir música. Sem banco configurado, a ferramenta diz o que fazer.",
     "- (3) Busca própria de gravações reais CC0 ou royalty-free, com a licença que permite este uso; anote fonte e licença na timeline. Nunca sintetize um som para tapar o buraco.",
     "- Cada efeito entra pelo seu `hitMs`: o pico cai no corte, na palavra ou no impacto visual, nunca o começo do arquivo.",
   ].join("\n"),
@@ -342,7 +342,7 @@ const SKIPPED_DIRS =
 /** The largest code file kept, and what one recipe's code may add up to. */
 const CODE_MAX = 100_000;
 const CODE_BUDGET = 700_000;
-/** A skill's body, and each file's part: DougBot reads reference texts up to 40,000 characters. */
+/** A skill's body, and each file's part: ContoBot reads reference texts up to 40,000 characters. */
 export const BODY_MAX = 38_000;
 export const FILE_PART_MAX = 38_000;
 const ARCHIVE_TEXT_MAX = 600_000;
@@ -698,7 +698,7 @@ export class Cleaner {
   }
 }
 
-/** A path into the archive's client notes: in DougBot what is known of a client is the workspace's memory. */
+/** A path into the archive's client notes: in ContoBot what is known of a client is the workspace's memory. */
 const CLIENT_PATH = /`[^`\n]*(?:clientes|notas-de-cliente|memorias|historico-de-feedback)[^`\n]*`/gi;
 
 /** A name inside parentheses goes with the words that lead to it ("(≥ 1,40x no padrão [nome])" → "(≥ 1,40x)"). */
@@ -864,7 +864,7 @@ function upTo(text: string, max: number): string {
   return cut.slice(0, at > max / 2 ? at : max).trimEnd();
 }
 
-/** A long text as parts that fit DougBot's reference limit, each cut at a heading or a blank line. */
+/** A long text as parts that fit ContoBot's reference limit, each cut at a heading or a blank line. */
 function parts(path: string, text: string): [string, string][] {
   if (text.length <= FILE_PART_MAX) return [[path, text]];
   const out: [string, string][] = [];

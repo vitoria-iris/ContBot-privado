@@ -1234,7 +1234,7 @@ export async function createMission(
         authorType: "person",
         authorUserId: userId,
         body: goal,
-        // Typed on the mission's form in DougBot's apps (the only caller is its route).
+        // Typed on the mission's form in ContoBot's apps (the only caller is its route).
         origin: "app",
         meta: { missionStart: { title } },
       })

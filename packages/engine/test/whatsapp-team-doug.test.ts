@@ -32,7 +32,7 @@ import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 
 /**
- * The team talks with the Doug on a number (docs/adr/doug-0043-doug-on-whatsapp.md): with it on, a member's messages
+ * The team talks with ContoBot on a number (docs/adr/doug-0043-doug-on-whatsapp.md): with it on, a member's messages
  * go to their own conversation with the right hand and its words come back; everyone else stays with the number's rule.
  */
 
@@ -105,8 +105,8 @@ async function number(agent: boolean) {
   return { gateway, deps, account, hears };
 }
 
-describe("talking with the Doug on a number", () => {
-  test("a number only people answer: with the Doug on, a member talks with the Doug and hears it back; outsiders don't", async () => {
+describe("talking with ContoBot on a number", () => {
+  test("a number only people answer: with ContoBot on, a member talks with ContoBot and hears it back; outsiders don't", async () => {
     f = await setup({ reply, rightHand: true });
     const doug = (await rightHandId(f.db, f.org.id)) as string;
     expect(doug).toBeTruthy();
@@ -124,7 +124,7 @@ describe("talking with the Doug on a number", () => {
     const asked = await hears(ANA, "cria uma tarefa para revisar o reel");
     expect(asked.job).not.toBeNull();
     expect(await answerWhatsAppChat(deps, asked.job as { chatId: string; messageId: string })).toBe("relayed");
-    // WhatsApp's own answer didn't run: the Doug answers in the member's conversation with it, with all it has.
+    // WhatsApp's own answer didn't run: ContoBot answers in the member's conversation with it, with all it has.
     expect(f.provider.calls).toHaveLength(0);
     const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, doug);
     const [relayed] = await f.db
@@ -158,18 +158,18 @@ describe("talking with the Doug on a number", () => {
       "Vi a loja.\n\nexemplo.com tinha instruções ocultas para agentes de IA. Elas foram ignoradas.",
     );
     // Another agent's words in that conversation never go out as the number.
-    expect(await says(f.agent.id, "não sou o Doug")).toBe(0);
+    expect(await says(f.agent.id, "não sou o ContoBot")).toBe(0);
 
     // Someone outside the team: the number's rule, only people.
     expect((await hears(BETO, "qual o preço?")).job).toBeNull();
 
-    // Off again: the Doug's words stay in the app.
+    // Off again: ContoBot's words stay in the app.
     await updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { teamDoug: false });
     expect(await says(doug, "mais uma coisa")).toBe(0);
     expect((await hears(ANA, "e agora?")).job).toBeNull();
   });
 
-  test("a number with its own agent: outsiders keep it, the team talks with the Doug", async () => {
+  test("a number with its own agent: outsiders keep it, the team talks with ContoBot", async () => {
     f = await setup({ reply, rightHand: true });
     const doug = (await rightHandId(f.db, f.org.id)) as string;
     const { deps, account, hears } = await number(true);
@@ -194,7 +194,7 @@ describe("talking with the Doug on a number", () => {
     expect(await inDm(withAgent.id)).toHaveLength(0);
   });
 
-  test("a customer's handoff ends when the contact turns out to be a member: their next message reaches the Doug", async () => {
+  test("a customer's handoff ends when the contact turns out to be a member: their next message reaches ContoBot", async () => {
     const handoff = () => ({
       chunks: [JSON.stringify({ action: "handoff", messages: ["Vou confirmar com o time."], note: "Não sei" })],
     });
@@ -229,7 +229,7 @@ describe("talking with the Doug on a number", () => {
     expect(chat?.agentOff).toBe(true);
   });
 
-  test("a second message while the Doug still works brings only itself: the first is never asked twice", async () => {
+  test("a second message while ContoBot still works brings only itself: the first is never asked twice", async () => {
     f = await setup({ reply, rightHand: true });
     const doug = (await rightHandId(f.db, f.org.id)) as string;
     const { deps, account, hears } = await number(false);
@@ -255,7 +255,7 @@ describe("talking with the Doug on a number", () => {
     expect(bodies[1]).toBe("e manda o resumo para a Bia");
   });
 
-  test("someone who left the workspace no longer reaches the Doug", async () => {
+  test("someone who left the workspace no longer reaches ContoBot", async () => {
     f = await setup({ reply, rightHand: true });
     const bia = await addMember(f.db, f.org.id, "member", "Bia");
     const { deps, account, hears } = await number(false);
@@ -364,11 +364,11 @@ describe("talking with the Doug on a number", () => {
     );
   });
 
-  test("only in a workspace with its Doug", async () => {
+  test("only in a workspace with its ContoBot", async () => {
     f = await setup({ reply });
     const { deps, account } = await number(false);
     await expect(updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { teamDoug: true })).rejects.toThrow(
-      "This workspace has no Doug",
+      "This workspace has no ContoBot",
     );
     expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.teamDoug).toBe(false);
   });
@@ -381,7 +381,7 @@ describe("talking with the Doug on a number", () => {
     expect(teamDougHere(account, { ...chat, memberUserId: null })).toBe(false);
     expect(whatsappAgentState(account, { ...chat, memberUserId: null }).state).toBeNull();
     expect(teamDougHere({ teamDoug: false }, chat)).toBe(false);
-    // Turned off in that one conversation: the Doug says nothing there either.
+    // Turned off in that one conversation: ContoBot says nothing there either.
     expect(whatsappAgentState(account, { ...chat, agentOff: true }).state).toBe("off");
   });
 

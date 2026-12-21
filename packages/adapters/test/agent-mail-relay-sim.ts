@@ -1,5 +1,5 @@
 /**
- * A stand-in for DougBot's mail relay (`/api/agent-mail-relay/v1`) on a local `Bun.serve`, for tests that need the
+ * A stand-in for ContoBot's mail relay (`/api/agent-mail-relay/v1`) on a local `Bun.serve`, for tests that need the
  * client's real HTTP path (timeouts, 401s, retries) without the relay's server. It keeps what the real relay keeps that
  * these tests look at: installations and their secrets, workspace parts and addresses (one holder each), and one send
  * per installation and idempotency key (the real relay passes the key on to its email sender, which sends it once).
@@ -84,7 +84,7 @@ export function startRelaySim(options: { domain?: string } = {}): RelaySim {
         return refuse(401, "unauthorized", "Unknown installation or wrong secret");
       }
       sim.log.push(`${req.method} ${path}`);
-      if (sim.blocked) return refuse(403, "blocked", "This installation is cut off from DougBot's mail relay");
+      if (sim.blocked) return refuse(403, "blocked", "This installation is cut off from ContoBot's mail relay");
       if (req.method === "GET" && path === "/info") return json(200, { domain, sends: sim.sends });
       if (req.method === "GET" && path === "/inbox") return json(200, { messages: [] });
       if (req.method === "POST" && path === "/workspaces/claim") {
@@ -129,7 +129,7 @@ export function startRelaySim(options: { domain?: string } = {}): RelaySim {
           return refuse(400, "invalid_request", "a plain name");
         if (sim.addresses.get(fromAddress) !== instanceId || fromAddress !== fromAddress.toLowerCase())
           return refuse(403, "not_your_address", "This installation doesn't hold that address");
-        if (!sim.sends) return refuse(503, "not_sending", "DougBot's mail relay doesn't send email right now");
+        if (!sim.sends) return refuse(503, "not_sending", "ContoBot's mail relay doesn't send email right now");
         const key = `${instanceId}:${body.idempotencyKey}`;
         let id = sentKeys.get(key);
         if (!id) {

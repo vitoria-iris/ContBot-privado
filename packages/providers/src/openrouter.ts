@@ -672,7 +672,7 @@ export function createOpenRouterProvider(
           false,
           403,
         );
-      // OpenRouter's calls on a key that names its own address: DougBot's wallet relay serving the navigator
+      // OpenRouter's calls on a key that names its own address: ContoBot's wallet relay serving the navigator
       // (docs/adr/doug-0135-doug-wallet.md §8.5), which answers in OpenRouter's own shape, its cost included.
       const relayed = !compatible && endpoint?.style === "openai" ? endpoint.baseURL : undefined;
       // A catalog provider's calls on a key that names its own address: the relay serving Mercury, the navigator's first

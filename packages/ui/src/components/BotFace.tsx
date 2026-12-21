@@ -4,9 +4,9 @@ import { DOUG_LOGO_URL } from "./Logo";
 import { Mascote, mascotOfBot } from "./Mascote";
 
 /**
- * A bot standing still. ContBot draws its felt mascot (design/mascotes) where the upstream drew a DougBot by code, so
+ * A bot standing still. ContBot draws its felt mascot (design/mascotes) where the upstream drew a ContoBot by code, so
  * every place that still hands it a house bot (the landing pages, a still fallback of a face) shows this instance's
- * identity: the rainbow for the Doug, a form picked from who it is for the rest (`mascotOfBot`). `marca` is the
+ * identity: the rainbow for ContoBot, a form picked from who it is for the rest (`mascotOfBot`). `marca` is the
  * product's mark: ContBot's own symbol. `estado` stays on the box (`data-estado`) for the motions the CSS gives it.
  * `guess` is the size it draws at, to choose the mascot's small picture below 32 px.
  */

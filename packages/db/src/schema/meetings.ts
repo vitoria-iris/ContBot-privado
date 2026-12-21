@@ -155,7 +155,7 @@ export const meetingCalendarRules = pgTable(
     skipOneOnOne: boolean().notNull().default(false),
     /** Minutes before the start the bot joins. */
     leadMinutes: integer().notNull().default(2),
-    /** Where the live card and minutes go; null: the person's DM with the Doug. */
+    /** Where the live card and minutes go; null: the person's DM with ContoBot. */
     defaultChannelId: uuid(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -164,7 +164,7 @@ export const meetingCalendarRules = pgTable(
 );
 
 /**
- * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from DougBot's own
+ * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from ContoBot's own
  * calendar and the person's connected calendars, or made in the hub. Each row is one person's view of an event (the
  * same Google event on two people's calendars is two rows), so the unique key includes the owner. The call's link is
  * sealed like `meeting_sessions`' (AAD `meeting-event-url|<orgId>|<owner>|<provider>|<externalEventId>`): never

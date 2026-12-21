@@ -3,10 +3,10 @@
  * phone runs on the UI thread every frame, the web plays a lighter version of, and the tests and preview scripts sample.
  *
  * It starts exactly on the native launch image: the green glass tile, empty and small. The tile pops up to its size on
- * a spring with a soft lime glow around it; then the Doug rises into it from below until his head fills it, peeking
+ * a spring with a soft lime glow around it; then ContoBot rises into it from below until his head fills it, peeking
  * (the official logo), blinks and settles. As soon as the app is ready — at any moment, nothing waits for the intro —
  * the tile flies into the header's small logo while the stage under it fades into the home, his eyes smiling on the
- * way (a Doug not yet in finishes rising during the flight): one shared element from the launch to the screen. Ready by
+ * way (a ContoBot not yet in finishes rising during the flight): one shared element from the launch to the screen. Ready by
  * the intro's end, the whole of it is 0.9 s; ready at once, only the 0.36 s flight.
  */
 import { clamp01, type DougFaceName, idleBlink } from "./doug-face";
@@ -16,7 +16,7 @@ export const LAUNCH_MOTION = {
   pop: 260,
   /** The glow around the tile: in, then gone by this. */
   glowMs: 440,
-  /** The Doug rising into the tile, from below it to his place, with a little overshoot. */
+  /** ContoBot rising into the tile, from below it to his place, with a little overshoot. */
   riseFrom: 140,
   riseTo: 400,
   /** The blink once he is in. */
@@ -30,7 +30,7 @@ export const LAUNCH_MOTION = {
   fadeFrom: 100,
   /** The longest the whole animation plays when the app is ready by the end of the intro. */
   longest: 900,
-  /** Reduced motion: no movement; the Doug fades into the tile, the splash fades out this fast once ready. */
+  /** Reduced motion: no movement; ContoBot fades into the tile, the splash fades out this fast once ready. */
   reducedIn: 200,
   reducedExit: 220,
 } as const;
@@ -40,7 +40,7 @@ export const LAUNCH_MOTION = {
  * on it, so the first frame is the image.
  */
 export const NATIVE_TILE_SCALE = 0.56;
-/** How far below his place the Doug starts (a share of the tile): wholly under its bottom edge. */
+/** How far below his place ContoBot starts (a share of the tile): wholly under its bottom edge. */
 export const HEAD_BELOW = 0.92;
 
 /** Where the tile is at the start (the native image's tile, centered) and where it lands (the header's logo). */
@@ -141,7 +141,7 @@ export function launchFrame(
   "worklet";
   const M = LAUNCH_MOTION;
   if (reduced) {
-    // Nothing moves: the native image's tile stays its size, the Doug fades into it, the splash fades once ready.
+    // Nothing moves: the native image's tile stays its size, ContoBot fades into it, the splash fades once ready.
     const box = popped(from, NATIVE_TILE_SCALE);
     const out = exitAt === null ? 0 : clamp01((ms - exitAt) / M.reducedExit);
     return {
@@ -205,7 +205,7 @@ export function launchFrame(
     glow: light.glow * (1 - k),
     glowScale: light.glowScale,
     stage: 1 - easeOut(fade),
-    // A Doug still on his way up finishes rising in the flight: he lands in the header as the logo.
+    // A ContoBot still on his way up finishes rising in the flight: he lands in the header as the logo.
     head: head * (1 - easeOut(k)),
     headOpacity: 1,
     face: swapK < 0.5 ? "idle" : "happy",

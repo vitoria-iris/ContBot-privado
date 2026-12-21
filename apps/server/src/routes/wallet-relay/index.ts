@@ -27,7 +27,7 @@ export type { WalletRelayDeps } from "./kit";
 const SLOW_MS = 300_000;
 
 /**
- * DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), mounted at `/api/wallet-relay/v1` only with
+ * ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), mounted at `/api/wallet-relay/v1` only with
  * `WALLET_RELAY_SERVE=on` on a server that reaches the wallet service itself. Server to server, no session or CSRF:
  * installations register on their own and then call with `Authorization: Bearer <id>.<secret>`; where a workspace pays,
  * `x-dougbot-org` names it. `wallet/v1/…` is the wallet service's own routes through an allowlist, with the
@@ -76,7 +76,7 @@ export function walletRelayRoutes(deps: WalletRelayDeps) {
     );
     if (who === "unauthorized") return relayError(c, 401, "unauthorized", "Unknown installation or wrong secret");
     if (who === "blocked")
-      return relayError(c, 403, "blocked", "This installation is cut off from DougBot's wallet relay");
+      return relayError(c, 403, "blocked", "This installation is cut off from ContoBot's wallet relay");
     const allowed = await walletRelayRequestAllowed(rateLimiter, who.id);
     if (!allowed.allowed) return limited(c, allowed.resetAt);
     c.set("installation", who);
@@ -137,7 +137,7 @@ export function walletRelayRoutes(deps: WalletRelayDeps) {
           retryable: true,
         });
       if (left < 1)
-        return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits", {
+        return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits", {
           balance: Math.max(0, Math.floor(left)),
         });
     }
@@ -165,7 +165,7 @@ export function walletRelayRoutes(deps: WalletRelayDeps) {
           });
         if (held === "short") {
           const left = (await deps.charges.available(pass.wallet)) ?? 0;
-          return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this", {
+          return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this", {
             needed: priced,
             balance: Math.max(0, Math.floor(left)),
           });

@@ -506,7 +506,7 @@ describe("a separate operation: employees of two companies (ADR doug-0035)", () 
     await f.db
       .update(agents)
       .set({
-        instructions: "# Doug\n- Deliver in the conversation of the request.\n- Acme: formal tone, short captions.",
+        instructions: "# ContoBot\n- Deliver in the conversation of the request.\n- Acme: formal tone, short captions.",
       })
       .where(eq(agents.id, f.agent.id));
     const { organization: globex } = await createOrganization(f.db, f.owner.id, { name: "Globex" });
@@ -536,7 +536,7 @@ describe("a separate operation: employees of two companies (ADR doug-0035)", () 
     expect(view).toMatchObject({ on: true, names: ["Initech"], canEdit: true });
     await syncAll(f, copyId);
     expect(await activeOf(f, copyId)).toEqual(["Always deliver the master in 4K."]);
-    expect((await agentOf(f, copyId)).instructions).toBe("# Doug\n- Deliver in the conversation of the request.");
+    expect((await agentOf(f, copyId)).instructions).toBe("# ContoBot\n- Deliver in the conversation of the request.");
     expect(await skillNames(f, globex.id, copyId)).toEqual(["masters"]);
     // Acme keeps all of its own.
     expect((await activeOf(f, f.agent.id)).length).toBe(3);

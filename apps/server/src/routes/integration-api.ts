@@ -134,7 +134,7 @@ export function registerIntegrationApi(api: OpenAPIHono, deps: AppDeps) {
     const known = domainErrorResponse(error, c);
     if (known) return known;
     deps.log?.error("integration api failed", { path: c.req.path, error });
-    return apiError(c, 500, "internal_error", "Something went wrong in DougBot. Try again in a moment.");
+    return apiError(c, 500, "internal_error", "Something went wrong in ContoBot. Try again in a moment.");
   });
 
   v1.openapi(

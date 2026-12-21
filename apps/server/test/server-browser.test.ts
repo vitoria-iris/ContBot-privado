@@ -16,7 +16,7 @@ import {
 } from "../src/server-browser/driver";
 import { type BrowserProxy, forwardedHead, startBrowserProxy, targetOf } from "../src/server-browser/proxy";
 
-/** The Doug's browser on the server (docs/adr/doug-0062-doug-server-browser.md): its proxy and its driver. */
+/** ContoBot's browser on the server (docs/adr/doug-0062-doug-server-browser.md): its proxy and its driver. */
 
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => {

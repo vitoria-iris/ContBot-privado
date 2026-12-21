@@ -7,7 +7,7 @@ import { WEB_USAGE_PROVIDER } from "./web-tools";
 const { instanceTelemetry } = schema;
 
 /**
- * The usage report (ADR 0060 §5): counts and sizes about this installation, sent once a day to DougBot.
+ * The usage report (ADR 0060 §5): counts and sizes about this installation, sent once a day to ContoBot.
  * Never content: no messages, files, names, emails, hostnames, paths, prompts, IPs, or ids of
  * organizations, people or computers. The only id is the random `instance` made at first start.
  */
@@ -69,7 +69,7 @@ const MAX_MODELS = 50;
 const MAX_COMPUTERS = 50;
 
 /**
- * DougBot's own servers (the shared one on `dougbot.app`, and the older `agentes.chat` hosts a server may still be
+ * ContoBot's own servers (the shared one on `dougbot.app`, and the older `agentes.chat` hosts a server may still be
  * on): their report always goes out, and nobody there has the switch. The apps already name `dougbot.app` as the
  * Cloud (`CLOUD_SERVER`), so the engine reads it as one too.
  */
@@ -80,7 +80,7 @@ export function isAgentesCloud(publicUrl: string) {
   return CLOUD_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
-/** Whether the report goes out: always on DougBot's own servers; elsewhere unless `TELEMETRY=off` or the switch is off. */
+/** Whether the report goes out: always on ContoBot's own servers; elsewhere unless `TELEMETRY=off` or the switch is off. */
 export function telemetrySends(config: { TELEMETRY: "on" | "off"; PUBLIC_URL: string }, enabled: boolean) {
   return isAgentesCloud(config.PUBLIC_URL) || (config.TELEMETRY === "on" && enabled);
 }

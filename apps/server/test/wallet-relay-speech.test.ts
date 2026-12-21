@@ -34,7 +34,7 @@ import { whatsappVoiceOut } from "../src/routes/app/context";
 import type { WalletRelaySpeechDeps } from "../src/routes/wallet-relay/speech";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// Speech paid by Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.6): the relay transcribes with its own engines and
+// Speech paid by ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.6): the relay transcribes with its own engines and
 // makes voice notes with its own key, charging the workspace's wallet by what it measured; an installation with no
 // engine of its own hears through it while its wallet pays.
 
@@ -459,7 +459,7 @@ describe("POST speech/transcribe", () => {
   });
 
   test("two engines are asked one at a time: the next only when one failed or refused the recording", async () => {
-    // Was: the second engine started beside a slow first (`hedgeAfterMs`), so DougBot paid two and charged one.
+    // Was: the second engine started beside a slow first (`hedgeAfterMs`), so ContoBot paid two and charged one.
     let finish: ((text: string) => void) | null = null;
     const slow = {
       ...relayEngine(),
@@ -671,7 +671,7 @@ describe("the wallet's speech engine", () => {
     expect(await walletOnly.needsCredits(ORG)).toBe(false);
     expect(await walletOnly.needsCredits(OTHER_ORG)).toBe(true);
 
-    // DougBot's own servers: the environment's engines, no wallet engine, the same answer for everyone.
+    // ContoBot's own servers: the environment's engines, no wallet engine, the same answer for everyone.
     const own = await speechSettings(p, [relayEngine("x")], null);
     expect(own.chain().map((e) => e.id)).toEqual(["groq"]);
     expect(await own.availableFor(OTHER_ORG)).toBe(true);
@@ -761,7 +761,7 @@ async function speechSettings(p: WalletRelayPair, envEngines: SpeechEngine[], wa
 
 describe("decoding is never free (R4, addendum 2026-12-05)", () => {
   test("R4: a recording the wallet can't cover by its size is refused before ffmpeg, and the 402s are counted", async () => {
-    // Was: one credit passed `payable`, the whole recording was decoded on DougBot's host, then refused 402 uncounted,
+    // Was: one credit passed `payable`, the whole recording was decoded on ContoBot's host, then refused 402 uncounted,
     // twenty times over, never a 429.
     let decodes = 0;
     const engine = relayEngine("olá");

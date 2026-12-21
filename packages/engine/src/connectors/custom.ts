@@ -240,7 +240,7 @@ export type CustomConnectStart =
   /** `pasteBack`: the sign-in comes back to the person's computer; they paste its address (`LOOPBACK_OAUTH_REDIRECT`). */
   | { status: "oauth"; authorizeUrl: string; pasteBack?: true }
   /**
-   * `not_approved`: it has OAuth but only lets in apps it approved, and DougBot isn't one yet. `detail`: how it
+   * `not_approved`: it has OAuth but only lets in apps it approved, and ContoBot isn't one yet. `detail`: how it
    * refused our registration, in its own words (`error: error_description`, short).
    */
   | { status: "needs_key"; reason?: "not_approved"; detail?: string };

@@ -40,7 +40,7 @@ import {
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-/** Phone calls (docs/adr/doug-0035-phone-calls.md): house or owner line, Doug's `phone_call`, live events, takeover relay, recording & verified caller ID. */
+/** Phone calls (docs/adr/doug-0035-phone-calls.md): house or owner line, ContoBot's `phone_call`, live events, takeover relay, recording & verified caller ID. */
 
 let f = undefined as unknown as Fixture;
 afterEach(async () => {
@@ -82,7 +82,7 @@ function deps(fetch: typeof globalThis.fetch, media: ZimMedia | null = null): Ph
   };
 }
 
-/** A run of the Doug for `userId`, from their message in its DM. */
+/** A run of ContoBot for `userId`, from their message in its DM. */
 async function dougRun(userId: string, body = "Liga pro Sam") {
   const doug = (await rightHandId(f.db, f.org.id)) as string;
   const dm = await openPersonAgentDm(f.db, f.org.id, userId, doug);
@@ -171,7 +171,7 @@ describe("an owner's phone line", () => {
   });
 });
 
-describe("the Doug's phone_call", () => {
+describe("ContoBot's phone_call", () => {
   test("only the right hand, only for owners and administrators, only with a line", async () => {
     f = await setup({ rightHand: true });
     const d = deps(service().fetch);
@@ -188,7 +188,7 @@ describe("the Doug's phone_call", () => {
     expect(await source.tools((await dougRun(member.id)).ctx)).toEqual([]);
   });
 
-  test("the call goes out with the brief and a one-use address; what was said comes back once, for the Doug", async () => {
+  test("the call goes out with the brief and a one-use address; what was said comes back once, for ContoBot", async () => {
     f = await setup({ rightHand: true });
     const fake = service();
     const d = deps(fake.fetch);
@@ -199,14 +199,14 @@ describe("the Doug's phone_call", () => {
     const bad = await tool?.execute({ to: "99999-0101", brief: "oi" }, ctx);
     expect(bad?.isError).toBe(true);
     const out = await tool?.execute(
-      { to: "+1 555 010 0199", name: "Sam", brief: "Explique como o DougBot vai funcionar." },
+      { to: "+1 555 010 0199", name: "Sam", brief: "Explique como o ContoBot vai funcionar." },
       ctx,
     );
     expect(out?.isError).toBeFalsy();
     expect(fake.calls).toHaveLength(1);
     const sent = fake.calls[0] as { to: string; about: string; name: string; agent: { name: string }; report: string };
     expect(sent.to).toBe("+15550100199");
-    expect(sent.about).toBe("Explique como o DougBot vai funcionar.");
+    expect(sent.about).toBe("Explique como o ContoBot vai funcionar.");
     expect(sent.name).toBe("Sam");
     const [call] = await f.db.select().from(schema.phoneCalls);
     expect(call).toMatchObject({ status: "calling", to: "+15550100199", agentId: doug, lineUserId: f.owner.id });
@@ -219,8 +219,8 @@ describe("the Doug's phone_call", () => {
       status: "ended",
       seconds: 130,
       lines: [
-        { who: "agent", text: "Oi Sam, aqui é o Doug." },
-        { who: "person", text: "Fala, Doug! Me manda o link do app depois." },
+        { who: "agent", text: "Oi Sam, aqui é o ContoBot." },
+        { who: "person", text: "Fala, ContoBot! Me manda o link do app depois." },
         { who: "agent", text: "Mando sim. Tchau!" },
       ],
     };
@@ -243,7 +243,7 @@ describe("the Doug's phone_call", () => {
     expect(meta.notice.text).toContain("insight");
   });
 
-  test("nobody answered: the Doug hears that, and offers to try again", async () => {
+  test("nobody answered: ContoBot hears that, and offers to try again", async () => {
     f = await setup({ rightHand: true });
     const fake = service();
     const d = deps(fake.fetch);
@@ -328,7 +328,7 @@ describe("the house voice (Qwen), paid in credits", () => {
     const secret = sent.report.split("/").at(-1) as string;
     const lines = [
       { who: "agent", text: "Oi!" },
-      { who: "person", text: "Oi, Doug." },
+      { who: "person", text: "Oi, ContoBot." },
     ];
     expect(await handlePhoneCallReport(d, call?.id as string, secret, { status: "ended", seconds: 90, lines })).toBe(
       true,
@@ -431,7 +431,7 @@ describe("calls paid in credits reserve what they may cost (docs/adr/doug-0135-d
   });
 });
 
-describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro.md)", () => {
+describe("a person asks their ContoBot for a call (docs/adr/doug-0055-redesign-vidro.md)", () => {
   test("Me ligue: the number asked once and kept, the call goes out on the line, a card in the DM, the report back", async () => {
     f = await setup({ rightHand: true });
     const fake = service();
@@ -460,10 +460,10 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
       about: "a semana",
     });
     expect(first.call).toMatchObject({ to: "+5511999990101", status: "calling", lines: [] });
-    expect(fake.calls[0]).toMatchObject({ to: "+5511999990101", agent: { name: "Doug" } });
+    expect(fake.calls[0]).toMatchObject({ to: "+5511999990101", agent: { name: "ContoBot" } });
     expect(String(fake.calls[0]?.about)).toContain("a semana");
     expect((await phoneCallReadiness(d, f.owner.id, f.org.id)).myNumber).toBe("+5511999990101");
-    // The card, in the person's DM with the Doug.
+    // The card, in the person's DM with ContoBot.
     const doug = (await rightHandId(f.db, f.org.id)) as string;
     const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, doug);
     expect(first.channelId).toBe(dm.id);
@@ -473,7 +473,7 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
     // The next "Me ligue" needs nothing: the number was kept.
     await requestPhoneCall(d, f.owner.id, f.org.id, { target: "me" });
     expect(fake.calls).toHaveLength(2);
-    // The service reports: the card's call has its transcript, and the Doug hears it in the DM.
+    // The service reports: the card's call has its transcript, and ContoBot hears it in the DM.
     const report = fake.calls[0]?.report as string;
     const [callId, secret] = report.split("/").slice(-2) as [string, string];
     expect(
@@ -481,8 +481,8 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
         status: "ended",
         seconds: 61,
         lines: [
-          { who: "agent", text: "Oi, é o Doug." },
-          { who: "person", text: "Oi Doug!" },
+          { who: "agent", text: "Oi, é o ContoBot." },
+          { who: "person", text: "Oi ContoBot!" },
         ],
       }),
     ).toBe(true);
@@ -490,8 +490,8 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
       status: "ended",
       seconds: 61,
       lines: [
-        { who: "agent", text: "Oi, é o Doug." },
-        { who: "person", text: "Oi Doug!" },
+        { who: "agent", text: "Oi, é o ContoBot." },
+        { who: "person", text: "Oi ContoBot!" },
       ],
     });
   });
@@ -520,7 +520,7 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
     await expect(
       requestPhoneCall(d, member.id, f.org.id, { target: "other", to: "+5511999998888", about: "oi" }),
     ).rejects.toMatchObject({ code: "phone.not_allowed" });
-    // The call's conversation is the owner's DM with the Doug: someone outside it doesn't read the call.
+    // The call's conversation is the owner's DM with ContoBot: someone outside it doesn't read the call.
     await expect(phoneCallView(d, member.id, f.org.id, placed.call.id)).rejects.toThrow();
     const audit = await f.db
       .select({ action: schema.auditLog.action })
@@ -529,7 +529,7 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
     expect(audit.map((a) => a.action)).toContain("phone.call_requested");
   });
 
-  test("refuses posting a Doug phone call into a person DM or a channel without agents", async () => {
+  test("refuses posting a ContoBot phone call into a person DM or a channel without agents", async () => {
     f = await setup({ rightHand: true });
     const fake = service();
     const d = deps(fake.fetch);

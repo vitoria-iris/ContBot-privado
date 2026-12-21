@@ -139,12 +139,12 @@ describe("channel lead resolution (doug-0097 §2)", () => {
     );
     const member = await addMember(f.db, f.org.id, "member", "Carlos");
 
-    // 1. Single-specialist public channel (#general has only @dev): no automatic Doug lead.
+    // 1. Single-specialist public channel (#general has only @dev): no automatic ContoBot lead.
     expect(
       await resolveChannelLead(f.db, { orgId: f.org.id, channelId: f.general.id, authorUserId: f.owner.id }),
     ).toBeNull();
 
-    // 2. Public multi-agent channel (add @clara to #general -> 2 specialists): Doug becomes lead!
+    // 2. Public multi-agent channel (add @clara to #general -> 2 specialists): ContoBot becomes lead!
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { agentId: clara.id });
     expect(await resolveChannelLead(f.db, { orgId: f.org.id, channelId: f.general.id, authorUserId: member.id })).toBe(
       dougId,
@@ -157,13 +157,13 @@ describe("channel lead resolution (doug-0097 §2)", () => {
     ).toBeNull();
     await f.db.update(schema.channels).set({ leadMode: "inherit" }).where(eq(schema.channels.id, f.general.id));
 
-    // 4. People-only public channel (0 agents): never gets Doug.
+    // 4. People-only public channel (0 agents): never gets ContoBot.
     const peopleOnly = await createChannel(f.db, f.owner.id, f.org.id, { name: "cafe", visibility: "public" });
     expect(
       await resolveChannelLead(f.db, { orgId: f.org.id, channelId: peopleOnly.id, authorUserId: f.owner.id }),
     ).toBeNull();
 
-    // 5. Private channel without Doug as member: never gets Doug automatically.
+    // 5. Private channel without ContoBot as member: never gets ContoBot automatically.
     const priv = await createChannel(f.db, f.owner.id, f.org.id, { name: "cliente-privado", visibility: "private" });
     await addChannelMember(f.db, f.owner.id, f.org.id, priv.id, { agentId: f.agent.id });
     await addChannelMember(f.db, f.owner.id, f.org.id, priv.id, { agentId: clara.id });
@@ -171,7 +171,7 @@ describe("channel lead resolution (doug-0097 §2)", () => {
       await resolveChannelLead(f.db, { orgId: f.org.id, channelId: priv.id, authorUserId: f.owner.id }),
     ).toBeNull();
 
-    // 6. Private channel where Doug IS an explicit member + specialists: Doug becomes lead.
+    // 6. Private channel where ContoBot IS an explicit member + specialists: ContoBot becomes lead.
     await addChannelMember(f.db, f.owner.id, f.org.id, priv.id, { agentId: dougId });
     expect(await resolveChannelLead(f.db, { orgId: f.org.id, channelId: priv.id, authorUserId: f.owner.id })).toBe(
       dougId,
@@ -193,7 +193,7 @@ describe("channel lead resolution (doug-0097 §2)", () => {
       await resolveChannelLead(f.db, { orgId: f.org.id, channelId: taskCh.id, authorUserId: f.owner.id }),
     ).toBeNull();
 
-    // 8. Author outside Doug's audience: null for member, still resolves for owner.
+    // 8. Author outside ContoBot's audience: null for member, still resolves for owner.
     await f.db.update(schema.agents).set({ audienceMode: "owner" }).where(eq(schema.agents.id, dougId));
     expect(
       await resolveChannelLead(f.db, { orgId: f.org.id, channelId: f.general.id, authorUserId: member.id }),
@@ -203,7 +203,7 @@ describe("channel lead resolution (doug-0097 §2)", () => {
     );
     await f.db.update(schema.agents).set({ audienceMode: "everyone" }).where(eq(schema.agents.id, dougId));
 
-    // 9. Doug with plan_not_shared (personal plan not serving others) degrades to null for member.
+    // 9. ContoBot with plan_not_shared (personal plan not serving others) degrades to null for member.
     const [machine] = await f.db
       .insert(schema.machines)
       .values({
@@ -244,7 +244,7 @@ describe("channel lead resolution (doug-0097 §2)", () => {
 });
 
 describe("right hand shared-channel approvals guard (doug-0097 §3)", () => {
-  test("Doug on never drops to risky in a shared channel for non-owner without approve_actions, in gateway AND prompt", async () => {
+  test("ContoBot on never drops to risky in a shared channel for non-owner without approve_actions, in gateway AND prompt", async () => {
     const dougId = await getDougId();
     // Ensure plain members don't inherit approve_actions from the base role.
     await everyoneWithout(f.db, f.org.id, "approve_actions");
@@ -254,7 +254,7 @@ describe("right hand shared-channel approvals guard (doug-0097 §3)", () => {
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId: member.id });
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId: approver.id });
 
-    // Put Doug on "Nunca perguntar" (never) and test both a sensitive tool and an internal non-sensitive tool.
+    // Put ContoBot on "Nunca perguntar" (never) and test both a sensitive tool and an internal non-sensitive tool.
     await f.db
       .update(schema.agents)
       .set({ approvalsLevel: "never", approvalsLevelOwn: true })
@@ -453,7 +453,7 @@ describe("hybrid router integration with channel lead (doug-0097 §1)", () => {
       },
     });
 
-    // 1. Multi-agent coordination (needsCoordination >= 0.65, no addressee) -> routes solely to Doug (lead).
+    // 1. Multi-agent coordination (needsCoordination >= 0.65, no addressee) -> routes solely to ContoBot (lead).
     const coordMsg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, ch.id, {
       body: "organiza a campanha da semana com texto e arte pro lancamento",
     });
@@ -625,7 +625,7 @@ describe("hybrid router integration with channel lead (doug-0097 §1)", () => {
     );
     expect(cappedRes.selected).toEqual([]);
 
-    // 8. @everyone with everyoneShape='one' prefers channel lead (Doug even when not a member of channel_members).
+    // 8. @everyone with everyoneShape='one' prefers channel lead (ContoBot even when not a member of channel_members).
     await f.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.channelId, ch.id));
     const everyoneJudge = createFakeJudge((_kind, qid) =>
       qid === "answer" ? { choice: "one", confidence: 0.9 } : undefined,

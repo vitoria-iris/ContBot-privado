@@ -14,7 +14,7 @@ import { untrustedBlock } from "../untrusted";
 const { agentSkills, agents, organizationSettings, organizations, skills } = schema;
 
 /**
- * "Sua marca" (docs/adr/doug-0030-time-doug.md): the onboarding step that follows the Doug team, required there. What
+ * "Sua marca" (docs/adr/doug-0030-time-doug.md): the onboarding step that follows ContoBot team, required there. What
  * the person says of the company becomes the workspace skill "Marca <empresa>" (`marca`), written in the sections the
  * agents that read a brand look for (ROSA, SONY, MAX, CHESS), and given to them.
  */
@@ -35,7 +35,7 @@ export const BRAND_TONES = [
 ] as const;
 export type BrandTone = (typeof BRAND_TONES)[number];
 
-/** The Doug team's templates that read the brand skill. */
+/** ContoBot team's templates that read the brand skill. */
 export const BRAND_READERS = ["rosa", "sony", "social-media", "chess"] as const;
 
 export interface BrandInput {
@@ -226,7 +226,7 @@ export async function giveBrandToReaders(db: Database, orgId: string, byTemplate
 }
 
 /**
- * Whether the onboarding's brand step is pending here: the Doug team was made during the onboarding and no brand
+ * Whether the onboarding's brand step is pending here: ContoBot team was made during the onboarding and no brand
  * skill was saved. A workspace already set up never waits for it.
  */
 export async function brandPending(db: Database, orgId: string) {
@@ -234,10 +234,10 @@ export async function brandPending(db: Database, orgId: string) {
 }
 
 /**
- * Whether the workspace has the Doug team and no brand yet, as the right hand's prompt reads it
+ * Whether the workspace has ContoBot team and no brand yet, as the right hand's prompt reads it
  * (docs/adr/doug-0030-time-doug.md): a team made (`doug_team`), and no skill marked `metadata.brand`. It is the
  * prompt's own question, so it stays true after the onboarding is over (`brandPending` means "the onboarding still
- * waits"): a workspace that got its team and took no brand keeps being asked for it in the DOUG's DM.
+ * waits"): a workspace that got its team and took no brand keeps being asked for it in ContoBot's DM.
  */
 export async function brandMissing(db: Database, orgId: string) {
   const [row] = await db
@@ -306,7 +306,7 @@ export async function getBrand(db: Database, userId: string, orgId: string, pref
 /**
  * `PUT …/brand` (who manages agents, as for any workspace skill): creates or rewrites the skill "Marca <empresa>"
  * (`marca`, a new version each time), with what was said kept in its metadata for the step to show back, and gives it
- * to the Doug team's agents that read a brand. The files are the Drive's, readable by whoever saves it.
+ * to ContoBot team's agents that read a brand. The files are the Drive's, readable by whoever saves it.
  */
 export async function saveBrand(
   deps: { db: Database; pubsub?: PubSub },

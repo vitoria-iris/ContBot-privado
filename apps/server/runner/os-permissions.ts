@@ -45,7 +45,7 @@ let axTrusted: (() => boolean) | null | undefined;
 
 /**
  * Whether macOS lets the app record the screen, read without a prompt (`CGPreflightScreenCaptureAccess`: macOS answers
- * for the process responsible for this one, the DougBot app that started the runner); null off macOS or unread.
+ * for the process responsible for this one, the ContoBot app that started the runner); null off macOS or unread.
  */
 export async function screenAllowed(platform: string = process.platform): Promise<boolean | null> {
   if (platform !== "darwin") return null;
@@ -65,7 +65,7 @@ export async function screenAllowed(platform: string = process.platform): Promis
 }
 
 /**
- * Whether macOS lets the app use Accessibility (`AXIsProcessTrusted`: macOS answers for the responsible app, DougBot);
+ * Whether macOS lets the app use Accessibility (`AXIsProcessTrusted`: macOS answers for the responsible app, ContoBot);
  * null off macOS or unread.
  */
 export async function accessibilityAllowed(platform: string = process.platform): Promise<boolean | null> {
@@ -87,7 +87,7 @@ export async function accessibilityAllowed(platform: string = process.platform):
 
 /** What the stand-in `screencapture` says: the words `MAC_REFUSALS` reads as Screen Recording. */
 export const SCREEN_REFUSAL =
-  "screencapture: could not create image from display (Screen Recording is off for DougBot; the DougBot app is asking the person)";
+  "screencapture: could not create image from display (Screen Recording is off for ContoBot; the ContoBot app is asking the person)";
 
 /**
  * A folder with a stand-in `screencapture`, first on a command's PATH while Screen Recording is off: the real one

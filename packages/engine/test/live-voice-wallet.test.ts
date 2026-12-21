@@ -34,7 +34,7 @@ import {
 import { type Fixture, setup } from "./fixtures";
 
 /**
- * The voices through Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3): GPT-Live paid by the wallet on a
+ * The voices through ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3): GPT-Live paid by the wallet on a
  * server that reaches it itself, and the wallet relay's side of both voices (its own metering, its charges, its sweep).
  */
 
@@ -349,7 +349,7 @@ describe("the house voice at the relay", () => {
     const installation = peer();
     const pipe = r.voice.openHouse(started.id, installation);
     if (!pipe) throw new Error("no pipe");
-    // The session's first message, as DougBot's own `houseSession` builds it, sent before the model's socket opened:
+    // The session's first message, as ContoBot's own `houseSession` builds it, sent before the model's socket opened:
     // held, then passed on.
     const setupFrame = JSON.stringify(
       houseSessionUpdate({
@@ -366,7 +366,7 @@ describe("the house voice at the relay", () => {
     r.model.say({ type: "session.updated" });
     expect(installation.got).toEqual([JSON.stringify({ type: "session.updated" })]);
 
-    // Ten seconds of a call: billed whether or not audio crossed (DougBot's own site bills the time it ran).
+    // Ten seconds of a call: billed whether or not audio crossed (ContoBot's own site bills the time it ran).
     for (let s = 0; s < 10; s++) {
       r.clock.at += 1000;
       pipe.message(audioIn);
@@ -451,7 +451,7 @@ describe("the house voice at the relay", () => {
     expect(relayMuteFrame(true, "call", { type: "session.input_audio.unmute" })).toBe(
       JSON.stringify({ type: RELAY_UNMUTE }),
     );
-    // With the house key here there is no relay; Ouvir and samples are billed muted or not, as on DougBot's own site.
+    // With the house key here there is no relay; Ouvir and samples are billed muted or not, as on ContoBot's own site.
     expect(relayMuteFrame(false, "call", mute)).toBeNull();
     expect(relayMuteFrame(true, "sample", mute)).toBeNull();
     expect(relayMuteFrame(true, "call", { type: "session.close" })).toBeNull();
@@ -625,7 +625,7 @@ describe("GPT-Live at the relay", () => {
     ...over,
   });
 
-  test("only the shape DougBot's apps send", () => {
+  test("only the shape ContoBot's apps send", () => {
     expect(parseGptLiveRequest(request())).toMatchObject({ voice: "marin", maxSeconds: 3600 });
     expect(parseGptLiveRequest(request({ maxSeconds: 99_999 }))?.maxSeconds).toBe(3600);
     expect(parseGptLiveRequest(request({ tools: [] }))).toBeNull();

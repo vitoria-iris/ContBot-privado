@@ -2,7 +2,7 @@ import { AGENT_FILES, SKILL_FILES } from "../src/doug-team/files.gen";
 import { setDougTeamTexts } from "../src/doug-team/texts";
 
 /*
- * The tests' Doug team texts (docs/adr/doug-0063-protected-house-material.md §5): the real ones are not in this
+ * The tests' ContoBot team texts (docs/adr/doug-0063-protected-house-material.md §5): the real ones are not in this
  * repository, so every test process starts with stand-ins made here, one per template and house skill, each its own
  * words (a template's names itself in capitals, as the real ones do). Loaded by the root `bunfig.toml`'s preload.
  */

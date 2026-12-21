@@ -3,7 +3,7 @@ import { eq, schema } from "@contobot/db";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /**
- * Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), end to end: one test server plays DougBot's site
+ * Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), end to end: one test server plays ContoBot's site
  * (the relay, with its own Jev key) and another the self-hosted installation, whose ticket trade reaches the first.
  */
 
@@ -35,7 +35,7 @@ async function relayServer() {
   return { t, ts };
 }
 
-/** A DougBot account on the relay, with its address confirmed. */
+/** A ContoBot account on the relay, with its address confirmed. */
 async function dougbotAccount(t: TestServer, email: string) {
   const b = browser(t);
   await signUp(b, email);
@@ -43,7 +43,7 @@ async function dougbotAccount(t: TestServer, email: string) {
   return b;
 }
 
-test("the relay: a confirmed account consents, the ticket is traded once, and Jev answers on DougBot's key", async () => {
+test("the relay: a confirmed account consents, the ticket is traded once, and Jev answers on ContoBot's key", async () => {
   const { t, ts } = await relayServer();
   const account = await dougbotAccount(t, "dono@exemplo.com");
   expect(await (await account("/api/app/jev-relay/trial")).json()).toEqual({ trial: null, days: 7 });
@@ -127,10 +127,10 @@ test("the relay refuses an address nobody confirmed, and isn't there without JEV
   expect((await plain.app.request("/api/jev-relay/v1/redeem", { method: "POST" })).status).toBe(404);
 });
 
-test("the installation: its owner starts the week, consents on DougBot, and Jev runs on it", async () => {
+test("the installation: its owner starts the week, consents on ContoBot, and Jev runs on it", async () => {
   const relay = await relayServer();
   const account = await dougbotAccount(relay.t, "dono@exemplo.com");
-  // The installation reaches DougBot's site by the relay's address; here, the relay test server.
+  // The installation reaches ContoBot's site by the relay's address; here, the relay test server.
   const toRelay = (async (url: string, init: RequestInit) => {
     const { pathname, search } = new URL(url);
     return relay.t.app.request(`${pathname}${search}`, init);

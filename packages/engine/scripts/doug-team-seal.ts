@@ -1,5 +1,5 @@
 /**
- * Seals the Doug team's texts for an image or a server that should not hold them readable
+ * Seals ContoBot team's texts for an image or a server that should not hold them readable
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md):
  *
  *   bun packages/engine/scripts/doug-team-seal.ts seal <in.json|folder> <out.enc> [--key <key>]
@@ -82,7 +82,8 @@ if (import.meta.main) {
   } catch (error) {
     // The sealed format's errors and the file system's codes never carry the content; JSON's parser quotes it.
     const e = error as { name?: string; code?: string; message?: string };
-    const own = e.name === "SealedBundleError" || /^(nothing at |The Doug team's texts )/.test(e.message ?? "");
+    const own =
+      e.name === "SealedBundleError" || /^(nothing at |(?:The Doug|ContoBot) team's texts )/.test(e.message ?? "");
     const said = own ? e.message : e.code ? `error ${e.code}` : "not a bundle of the texts";
     console.error(`failed: ${said}`);
     process.exit(1);

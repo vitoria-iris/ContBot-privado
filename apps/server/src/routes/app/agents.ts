@@ -195,7 +195,7 @@ import {
 
 const tags = ["Agents"];
 
-/** How long a "try again" waits for the Doug team before the answer goes out saying it is still away. */
+/** How long a "try again" waits for ContoBot team before the answer goes out saying it is still away. */
 const DOUG_RETRY_WAIT_MS = 4000;
 
 const RondaSourcesSchema = z
@@ -564,7 +564,7 @@ const TeamProposalCard = z
           .optional()
           .openapi({
             description:
-              "The Doug team only: third-party skills that failed to install for good, by slug and the code the app says.",
+              "ContoBot team only: third-party skills that failed to install for good, by slug and the code the app says.",
           }),
       })
       .optional(),
@@ -760,7 +760,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: "What a workspace's own endpoint lists (ADR 0146), before it is saved (admins)",
       description:
-        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On DougBot Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
+        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On ContoBot Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
       request: {
         params: OrgParams,
         body: body(
@@ -1605,7 +1605,7 @@ export function agentRoutes(deps: AppDeps) {
 
   const TEMPLATE_IDS = [DOUG_TEMPLATE, ...TEAM_TEMPLATES] as const;
   /**
-   * The team templates' ids as the gallery gives them: without the Doug team (docs/adr/doug-0030-time-doug.md), which
+   * The team templates' ids as the gallery gives them: without ContoBot team (docs/adr/doug-0030-time-doug.md), which
    * one of the business ones at a time and is asked for apart (`?with=doug`). `TEMPLATE_IDS` stays the addressable ones.
    */
   const GALLERY_IDS = [...TEAM_TEMPLATES, DOUG_TEMPLATE] as const;
@@ -1637,7 +1637,7 @@ export function agentRoutes(deps: AppDeps) {
       team: TeamProposalCard.shape.params,
       basic: z.boolean().optional().openapi({
         description:
-          "A business's team kept in code, on a server that should make it of the Doug team and can't for now (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Shown as a basic version; `use` takes `basic: true` for it.",
+          "A business's team kept in code, on a server that should make it of ContoBot team and can't for now (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Shown as a basic version; `use` takes `basic: true` for it.",
       }),
     })
     .openapi("TeamTemplate");
@@ -1662,11 +1662,11 @@ export function agentRoutes(deps: AppDeps) {
       }),
       made: z.boolean().openapi({
         description:
-          "This workspace has the Doug team already: using it, or a business type made of it, answers 409 `doug_team.made`.",
+          "This workspace has ContoBot team already: using it, or a business type made of it, answers 409 `doug_team.made`.",
       }),
       present: z.array(z.string()).openapi({
         description:
-          "The handles of the Doug team's agents this workspace has now (the right hand's while it holds the DOUG's role); the rest can be added (`add`).",
+          "The handles of ContoBot team's agents this workspace has now (the right hand's while it holds ContoBot's role); the rest can be added (`add`).",
       }),
     })
     .openapi("DougTeamTemplate");
@@ -1679,19 +1679,19 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: 'The team templates ("See team templates"), in your language',
       description:
-        "The business types, in a team's workspace; in a personal one, the areas of the person's life instead, whose agents live in their DM with the person and make no channel (ADR 0159). Any template's id can be used in either mode. The Doug team (docs/adr/doug-0030-time-doug.md) is not one of them: it needs a screen of its own, so `?with=doug` gives it apart, in `doug`, with each of its agents to check or uncheck. With `?with=doug` any member reads it (the Marketplace shows it to everyone), and `templates` is empty for who may not create agents.",
+        "The business types, in a team's workspace; in a personal one, the areas of the person's life instead, whose agents live in their DM with the person and make no channel (ADR 0159). Any template's id can be used in either mode. ContoBot team (docs/adr/doug-0030-time-doug.md) is not one of them: it needs a screen of its own, so `?with=doug` gives it apart, in `doug`, with each of its agents to check or uncheck. With `?with=doug` any member reads it (the Marketplace shows it to everyone), and `templates` is empty for who may not create agents.",
       request: {
         params: OrgParams,
         query: z.object({
           locale: z.string().max(20).optional(),
-          with: z.enum(["doug"]).optional().openapi({ description: "Ask for the Doug team apart, in `doug`." }),
+          with: z.enum(["doug"]).optional().openapi({ description: "Ask for ContoBot team apart, in `doug`." }),
         }),
       },
       responses: {
         200: json(
           z.object({
             templates: z.array(TemplateView),
-            doug: DougView.optional().openapi({ description: "With `?with=doug` only: the Doug team." }),
+            doug: DougView.optional().openapi({ description: "With `?with=doug` only: ContoBot team." }),
             dougUnavailable: z
               .object({
                 cause: z.enum(DOUG_TEAM_TROUBLES),
@@ -1701,7 +1701,7 @@ export function agentRoutes(deps: AppDeps) {
               .optional()
               .openapi({
                 description:
-                  "With `?with=doug` only, on a server that should offer the Doug team and can't for now: why. `doug` is then absent.",
+                  "With `?with=doug` only, on a server that should offer ContoBot team and can't for now: why. `doug` is then absent.",
               }),
           }),
         ),
@@ -1713,12 +1713,12 @@ export function agentRoutes(deps: AppDeps) {
       const { locale, with: ask } = c.req.valid("query");
       const userId = c.get("user").id;
       const context = deps.extras?.context;
-      // The Doug team is seen by every member, in the Marketplace too (docs/adr/doug-0051-team-by-business.md, addendum
+      // ContoBot team is seen by every member, in the Marketplace too (docs/adr/doug-0051-team-by-business.md, addendum
       // 2026-12-09); the gallery and making a team stay with who may create agents.
       const creates = can(await requirePermission(db, userId, orgId, "read"), "create_agents");
       // While the team is away it is asked after again now, for whoever tries again, without holding them long. The
       // gallery waits for the same try: the first run reads both at once, and one answered before the texts open would
-      // offer basic teams beside the Doug team itself (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md).
+      // offer basic teams beside ContoBot team itself (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md).
       if (dougTeamTrouble() && creates && (ask === "doug" || !(await isPersonalWorkspace(db, orgId)))) {
         await Promise.race([retryDougTeam(), Bun.sleep(DOUG_RETRY_WAIT_MS)]);
       }
@@ -1761,17 +1761,17 @@ export function agentRoutes(deps: AppDeps) {
                 .array(z.string().max(40))
                 .max(40)
                 .optional()
-                .openapi({ description: "The Doug team only: the templates' handles chosen (`members[].handle`)." }),
+                .openapi({ description: "ContoBot team only: the templates' handles chosen (`members[].handle`)." }),
               activateProactive: z.boolean().optional().openapi({
-                description: "The Doug team only: activate recommended specialist rondas and routines in 1 click.",
+                description: "ContoBot team only: activate recommended specialist rondas and routines in 1 click.",
               }),
               add: z.boolean().optional().openapi({
                 description:
-                  "The Doug team only: add the chosen agents the workspace's Doug team lacks instead of refusing a team made already (409 `doug_team.made` only when none is missing).",
+                  "ContoBot team only: add the chosen agents the workspace's ContoBot team lacks instead of refusing a team made already (409 `doug_team.made` only when none is missing).",
               }),
               basic: z.boolean().optional().openapi({
                 description:
-                  "A business template only: make the basic version its card showed (`basic` in the gallery), even if the Doug team has arrived meanwhile. While the team is on its way, only this makes one (409 `doug_team.away` without it).",
+                  "A business template only: make the basic version its card showed (`basic` in the gallery), even if ContoBot team has arrived meanwhile. While the team is on its way, only this makes one (409 `doug_team.away` without it).",
               }),
             }),
           ),
@@ -1798,10 +1798,10 @@ export function agentRoutes(deps: AppDeps) {
               .array(z.object({ agentId: z.uuid(), handle: z.string(), name: z.string() }))
               .optional()
               .openapi({
-                description: "The Doug team only: its agents made that work on a computer, for the notice and Connect.",
+                description: "ContoBot team only: its agents made that work on a computer, for the notice and Connect.",
               }),
             brandPending: z.boolean().optional().openapi({
-              description: "The Doug team only: the onboarding's brand step waits (`PUT …/brand`).",
+              description: "ContoBot team only: the onboarding's brand step waits (`PUT …/brand`).",
             }),
           }),
         ),
@@ -1856,7 +1856,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: 'The workspace\'s brand ("Sua marca"), the tones to tap and whether the onboarding waits for it',
       description:
-        "docs/adr/doug-0030-time-doug.md: the brand step follows the Doug team in the onboarding and is required there (`pending` until `PUT …/brand`). `brand`: what was said, null before. Any member reads it.",
+        "docs/adr/doug-0030-time-doug.md: the brand step follows ContoBot team in the onboarding and is required there (`pending` until `PUT …/brand`). `brand`: what was said, null before. Any member reads it.",
       request: { params: OrgParams, query: z.object({ locale: z.string().max(20).optional() }) },
       responses: {
         200: json(
@@ -1884,7 +1884,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: 'Save the brand: the workspace skill "Marca <empresa>"',
       description:
-        "Who manages agents. Creates or rewrites the workspace skill `marca` (a new version each time), in the sections the Doug team's ROSA, SONY, MAX and CHESS read, and gives it to them. `company` and a tone (`tones` and/or `tone`) are required (400 `brand.company_required`, `brand.tone_required`); `files` are Drive files (`POST …/artifacts/files` first) you can read (400 `brand.file_missing`).",
+        "Who manages agents. Creates or rewrites the workspace skill `marca` (a new version each time), in the sections ContoBot team's ROSA, SONY, MAX and CHESS read, and gives it to them. `company` and a tone (`tones` and/or `tone`) are required (400 `brand.company_required`, `brand.tone_required`); `files` are Drive files (`POST …/artifacts/files` first) you can read (400 `brand.file_missing`).",
       request: {
         params: OrgParams,
         body: body(

@@ -116,7 +116,7 @@ export interface EscalationStep<T extends MachineAccount = MachineAccount> {
 
 /**
  * Computes the live deterministic escalation chain from placed queue slots, flagging the first slot currently eligible
- * below its DougBot ceiling and provider limit (`docs/adr/doug-0171-surgical-plan-control.md`).
+ * below its ContoBot ceiling and provider limit (`docs/adr/doug-0171-surgical-plan-control.md`).
  */
 export function escalationLadderSteps<T extends MachineAccount>(
   queue: readonly SlottedAccount<T>[],
@@ -144,7 +144,7 @@ export function escalationLadderSteps<T extends MachineAccount>(
   });
 }
 
-/** How much quota percentage remains reserved outside DougBot (`70` ceiling -> `30` reserved). */
+/** How much quota percentage remains reserved outside ContoBot (`70` ceiling -> `30` reserved). */
 export function ceilingReservedPercent(maxWindowPercent: number | null | undefined): number {
   if (typeof maxWindowPercent !== "number" || maxWindowPercent >= 100) return 0;
   return Math.max(0, Math.min(90, 100 - maxWindowPercent));

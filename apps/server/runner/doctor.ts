@@ -95,7 +95,7 @@ function connectionChecks(s: DoctorSources): Check[] {
         status: "needs",
         title: `This ${word} isn't connected to a workspace`,
         detail: [s.system],
-        fix: "Connect it in DougBot, under Settings › Devices.",
+        fix: "Connect it in ContoBot, under Settings › Devices.",
       },
     ];
   }
@@ -116,7 +116,7 @@ function connectionChecks(s: DoctorSources): Check[] {
       detail: facts,
       waitFor: `${c.name} to start`,
       ...(c.managedBy === "desktop"
-        ? { fix: "Open the DougBot app." }
+        ? { fix: "Open the ContoBot app." }
         : c.managedBy === "host"
           ? { fix: "This server's own computer keeps it: check that its service runs." }
           : { fix: "Run it in the background:", command: `${RUNNER_COMMAND} service install` }),

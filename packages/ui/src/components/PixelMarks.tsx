@@ -101,7 +101,7 @@ export interface DougOutlineProps {
 }
 
 /**
- * The Doug's head in outline, still: the working indicator's shape (PixelSpinner) for a mark that doesn't run, as
+ * ContoBot's head in outline, still: the working indicator's shape (PixelSpinner) for a mark that doesn't run, as
  * "waiting for you". The line is 1/8 of the box and takes the text color.
  */
 export function DougOutline({ size = 12, label, className }: DougOutlineProps) {

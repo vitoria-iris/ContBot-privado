@@ -14,7 +14,7 @@ import {
   WEB_WALLET_QUIET_MS,
 } from "../src";
 
-// Web search, page reading and places paid by Doug Wallet, the installation's side (docs/adr/doug-0135-doug-wallet.md
+// Web search, page reading and places paid by ContoBot Wallet, the installation's side (docs/adr/doug-0135-doug-wallet.md
 // §8.7): a key of one's own first, then the wallet, then the free way; a wallet that can't pay quiets for a minute.
 
 const ORG = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";

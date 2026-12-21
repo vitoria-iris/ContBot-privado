@@ -96,8 +96,8 @@ export const listOf = (value: string | undefined) =>
     .filter(Boolean);
 
 /**
- * DougBot (this fork's phone app, apps/mobile/app.config.ts): the store build and its preview and development builds.
- * Used when the server's own variables leave the app unnamed (unset, not blank), so a DougBot server trusts the DougBot
+ * ContoBot (this fork's phone app, apps/mobile/app.config.ts): the store build and its preview and development builds.
+ * Used when the server's own variables leave the app unnamed (unset, not blank), so a ContoBot server trusts the ContoBot
  * app with its links once `APPLE_TEAM_ID` (and, on Android, `ANDROID_APP_CERT_SHA256`) is set.
  */
 export const DOUGBOT_APP_IDS = ["app.dougbot", "app.dougbot.preview", "app.dougbot.development"];
@@ -153,7 +153,7 @@ export function registerAppLinks(app: OpenAPIHono, config: Config) {
     const origin = new URL(config.PUBLIC_URL).origin;
     return c.json({
       client_id: `${origin}${CIMD_PATH}`,
-      client_name: "DougBot",
+      client_name: "ContoBot",
       client_uri: origin,
       redirect_uris: [`${origin}/api/app/connectors/oauth/callback`],
       grant_types: ["authorization_code", "refresh_token"],

@@ -13,7 +13,7 @@ export interface AuthorizedT3AccountsInput {
 }
 
 /**
- * Returns the active DougBot AI accounts on `machineId` authorized for this requester (`ADR 0059 §3` privacy):
+ * Returns the active ContoBot AI accounts on `machineId` authorized for this requester (`ADR 0059 §3` privacy):
  * workspace-shared (`serves !== "owner"`) accounts plus `owner`-scoped accounts belonging to the effective user,
  * ordered by configured `useOrder` first then oldest creation timestamp.
  */

@@ -161,7 +161,7 @@ test("nothing waiting is what closes it: another run at work in the thread or a 
   expect(await closeDoneTurnThread(f.db, undefined, run.id)).toBeNull();
   await f.db.delete(schema.agentRuns).where(eq(schema.agentRuns.id, other?.id as string));
 
-  // DougBot doug-0018: a task living in this thread keeps it open even when nothing else is waiting.
+  // ContoBot doug-0018: a task living in this thread keeps it open even when nothing else is waiting.
   const [issue] = await f.db
     .insert(schema.issues)
     .values({

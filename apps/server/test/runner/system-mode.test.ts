@@ -298,7 +298,7 @@ test.if(posix)("service install --system: a system home, and it starts only when
   expect(agentTmpCleanupPath()).toBe("/etc/tmpfiles.d/agentes-runner.conf");
   expect(agentTmp(21003)).toBe("/run/agentes-runner-tmp/21003/tmp");
   expect(readFileSync(agentTmpCleanupPath(unitPath), "utf8").split("\n")).toEqual([
-    "# DougBot runner: each agent's own temporary folders",
+    "# ContoBot runner: each agent's own temporary folders",
     "e /run/agentes-runner-tmp/*/* - - - 10d",
     "x /run/agentes-runner-tmp/*/run",
     "e /var/lib/agentes-runner-tmp/*/* - - - 30d",
@@ -663,7 +663,7 @@ test.if(posix)("install.sh --runner-sha256: a bundle with another SHA-256 is nev
   mkdirSync(path.join(served, "runner"), { recursive: true });
   // Stands in for the runner: `pair` fails, so the installer stops right after installing it.
   const bundle = "process.exit(1);\n";
-  // DougBot's own name on Linux (runner/names.ts): a home with no runner of the earlier name gets this bundle.
+  // ContoBot's own name on Linux (runner/names.ts): a home with no runner of the earlier name gets this bundle.
   writeFileSync(path.join(served, "runner", "dougbot-runner.mjs"), bundle);
   const sha = createHash("sha256").update(bundle).digest("hex");
   const runnerHome = path.join(h, "runner-home");
@@ -763,7 +763,7 @@ test.if(posix)(
 
     // --system alone, on Debian 12: the names as they are.
     // Without a terminal: the title, then each wait once and its line, whole.
-    const head = "DougBot connect this computer\n";
+    const head = "ContoBot connect this computer\n";
     r = step(false);
     expect(r.status).toBe(0);
     expect(r.out).toBe(

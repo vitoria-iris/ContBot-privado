@@ -90,7 +90,7 @@ describe("protocol", () => {
     });
     const client = new Client({ name: "test", version: "1.0.0" });
     await client.connect(transport);
-    expect(client.getServerVersion()).toMatchObject({ name: "dougbot", title: "DougBot" });
+    expect(client.getServerVersion()).toMatchObject({ name: "dougbot", title: "ContoBot" });
     expect(client.getInstructions()).toContain('This connection acts as owner in the workspace "Acme"');
     const { tools } = await client.listTools();
     expect(tools.map((x) => x.name)).toEqual([...APP_TOOL_NAMES]);
@@ -341,7 +341,7 @@ describe("tools", () => {
     expect(openWaits()).toBe(0);
     // The agent read where it came from.
     const prompt = JSON.stringify(t.provider.calls.at(-1)?.request.messages);
-    expect(prompt).toContain("through Claude Code, an app connected to DougBot");
+    expect(prompt).toContain("through Claude Code, an app connected to ContoBot");
   });
 
   test("a fence marker inside a reply is broken up; the same idempotency key sends once", async () => {

@@ -151,7 +151,7 @@ describe("brain settings", () => {
         .slice(1, 3)
         .map((o) => [o.kind, o.available, o.reason ?? null]);
     const executors = { claude: { version: "2" }, codex: { version: "codex-cli 0.170.0" }, detectedAt: "x" };
-    // An older Windows runner refuses every Codex turn: "update the DougBot program", not "update Codex".
+    // An older Windows runner refuses every Codex turn: "update the ContoBot program", not "update Codex".
     expect(reasons(mac({ os: "windows", protocol: CODEX_WINDOWS_PROTOCOL - 1, executors }))).toEqual([
       ["claude_code", true, null],
       ["codex", false, "runner_old"],
@@ -889,7 +889,7 @@ describe("Usar planos de outras pessoas (ADR 0059 §3, amended 2026-11-04)", () 
     expect(await row(bea.id)).toMatchObject({ brainAccountId: BIAS, brainAccountLentBy: null });
   });
 
-  test("Doug on a teammate's plan: given by whoever manages it while the plan serves everyone, never one kept to its owner", async () => {
+  test("ContoBot on a teammate's plan: given by whoever manages it while the plan serves everyone, never one kept to its owner", async () => {
     const { fx, deps, bia, caio, account, editor } = await world();
     await account(BIAS, bia.id);
     const [lodi] = await fx.db

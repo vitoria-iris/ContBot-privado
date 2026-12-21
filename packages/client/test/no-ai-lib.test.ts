@@ -1035,8 +1035,8 @@ describe("a card says the real cause, not that the agent has no AI", () => {
 
   test("the right hand: a model's own limit or region, and commands off, each with its cause", () => {
     expect(card("model_limit", { model: "Kimi K2" })).toMatchObject({ planLine: "model_limit", model: "Kimi K2" });
-    expect(pt("noAi.rightHand.model_limit", { name: "Doug", model: "Kimi K2" })).toBe(
-      "Doug não consegue responder agora: o Kimi K2 chegou ao limite dele no plano. Os outros modelos do plano continuam funcionando.",
+    expect(pt("noAi.rightHand.model_limit", { name: "ContoBot", model: "Kimi K2" })).toBe(
+      "ContoBot não consegue responder agora: o Kimi K2 chegou ao limite dele no plano. Os outros modelos do plano continuam funcionando.",
     );
     expect(serverBody(pt, "…", meta("model_limit", { model: "Kimi K2" }))).toBe(
       "Agora não consigo responder: o Kimi K2 chegou ao limite dele no meu plano.",
@@ -1054,8 +1054,8 @@ describe("a card says the real cause, not that the agent has no AI", () => {
     const auto = { model: "Automatic", modelAuto: true as const };
     const off = card("model_off", auto) as NoAiCard & { planLine: "model_off"; modelAuto?: true };
     expect(off.modelAuto).toBe(true);
-    expect(pt(planLineKey(off.planLine, undefined, off.modelAuto), { name: "Doug", model: off.model })).toBe(
-      "Doug não consegue responder: o OpenCode recusou um modelo do Automático com esta chave. Ligue o modelo ou a conta no OpenCode, ou escolha outro modelo.",
+    expect(pt(planLineKey(off.planLine, undefined, off.modelAuto), { name: "ContoBot", model: off.model })).toBe(
+      "ContoBot não consegue responder: o OpenCode recusou um modelo do Automático com esta chave. Ligue o modelo ou a conta no OpenCode, ou escolha outro modelo.",
     );
     for (const reason of ["model_limit", "model_region", "model_off"] as const) {
       const said = serverBody(pt, "…", meta(reason, auto));
@@ -1180,7 +1180,7 @@ describe("the right hand's stand-in line (ADR 0137 §7, amended 2026-11-15)", ()
     expect(serverBody(enT, "Answered…", line, "en")).toBe("Answered with Claude da Ana: Claude Max needs a computer.");
   });
   test("the house AI is named in the reader's words (docs/adr/doug-0047-house-ai.md)", () => {
-    const via = "DougBot's reserve AI";
+    const via = "ContoBot's reserve AI";
     const housed = {
       bodyCode: "right_hand_stand_in",
       bodyParams: { via, plan: "Claude Max", why: "limit", house: "1" },

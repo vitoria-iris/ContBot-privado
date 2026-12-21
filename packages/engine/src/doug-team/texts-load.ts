@@ -44,7 +44,7 @@ export function dougTeamTextsSource(
 export class SealedTextsNeedKeyError extends Error {
   constructor() {
     super(
-      "The Doug team's texts are an encrypted house craft bundle: opening it requires DOUG_TEAM_TEXTS_KEY or a relay unlock key",
+      "ContoBot team's texts are an encrypted house craft bundle: opening it requires DOUG_TEAM_TEXTS_KEY or a relay unlock key",
     );
     this.name = "SealedTextsNeedKeyError";
   }
@@ -55,13 +55,13 @@ export interface LoadDougTeamTextsOptions {
   token?: string;
   /** The key a sealed bundle opens with (`DOUG_TEAM_TEXTS_KEY`). */
   key?: string;
-  /** Asked for the key when a sealed bundle came and `key` is unset: DougBot's wallet relay's `craft/unlock`. */
+  /** Asked for the key when a sealed bundle came and `key` is unset: ContoBot's wallet relay's `craft/unlock`. */
   relayUnlock?: () => Promise<string | null>;
   fetch?: typeof fetch;
 }
 
 /**
- * Where the server gets the Doug team's texts at boot (`DOUG_TEAM_TEXTS`, docs/adr/doug-0063-protected-house-material.md
+ * Where the server gets ContoBot team's texts at boot (`DOUG_TEAM_TEXTS`, docs/adr/doug-0063-protected-house-material.md
  * §5): an `https://` address answering the bundle as JSON (`{ "agents": {handle: text}, "skills": {slug: text} }`, read
  * with `DOUG_TEAM_TEXTS_TOKEN` as a bearer token, the way a private repository's raw file is), a `.json` file of that
  * bundle, or a folder laid out as the material is (`agents/<handle>.md`, `skills/<slug>/SKILL.md`). The text of a file
@@ -81,17 +81,17 @@ export async function loadDougTeamTexts(
       },
       signal: AbortSignal.timeout(20_000),
     });
-    if (!res.ok) throw new Error(`The Doug team's texts answered ${res.status}`);
+    if (!res.ok) throw new Error(`ContoBot team's texts answered ${res.status}`);
     return dougTeamTextsOfBytes(new Uint8Array(await res.arrayBuffer()), options);
   }
-  if (!existsSync(source)) throw new Error("The Doug team's texts are not where DOUG_TEAM_TEXTS says");
+  if (!existsSync(source)) throw new Error("ContoBot team's texts are not where DOUG_TEAM_TEXTS says");
   if (statSync(source).isFile()) return dougTeamTextsOfBytes(readFileSync(source), options);
   return textsOfFolder(source);
 }
 
 /**
  * A file's or an answer's bytes: a sealed bundle opened with its key, else the bundle as JSON. Also what a server with
- * no texts of its own opens once DougBot's wallet relay sent it the sealed bundle (`craft/bundle`, doug-0136 addendum
+ * no texts of its own opens once ContoBot's wallet relay sent it the sealed bundle (`craft/bundle`, doug-0136 addendum
  * 2026-12-06).
  */
 export async function dougTeamTextsOfBytes(

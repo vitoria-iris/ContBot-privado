@@ -57,9 +57,9 @@ export async function whatsappPortalClients(deps: Pick<WhatsAppDeps, "db">, orgI
 }
 
 /**
- * A contact just marked as a member, on a number where the team talks with the Doug (`teamDougHere`): what the
+ * A contact just marked as a member, on a number where the team talks with ContoBot (`teamDougHere`): what the
  * number's own agent did while it read them as a customer (handing the conversation to a person, a suggested reply)
- * no longer holds the Doug back, or their next message waits for a person nobody will send. What a person chose here
+ * no longer holds ContoBot back, or their next message waits for a person nobody will send. What a person chose here
  * (turned it off, paused it, wrote from the phone) stays.
  */
 export async function forgetCustomerHandoff(
@@ -273,7 +273,7 @@ export async function relayToMember(
     channelId: string,
     input: { body: string; meta: Record<string, unknown>; origin?: "whatsapp"; attachments?: string[] },
   ) => Promise<unknown>,
-  /** Who answers them: the number's agent, or the Doug when it is on for the team (`teamDougHere`). */
+  /** Who answers them: the number's agent, or ContoBot when it is on for the team (`teamDougHere`). */
   agentId: string | null = account.agentId,
 ) {
   if (!chat.memberUserId || !agentId) return null;
@@ -385,7 +385,7 @@ export async function mirrorAgentReply(
     .from(schema.whatsappChats)
     .where(and(eq(schema.whatsappChats.accountId, from.accountId), eq(schema.whatsappChats.id, from.chatId)));
   // Only while the contact is still that person and the one who answers them there is still this agent: the
-  // number's agent, or the Doug while it is on for the team (docs/adr/doug-0043-doug-on-whatsapp.md).
+  // number's agent, or ContoBot while it is on for the team (docs/adr/doug-0043-doug-on-whatsapp.md).
   if (
     !account ||
     !chat ||
@@ -572,7 +572,7 @@ export function cardLine(meta: unknown): string | null | undefined {
   return undefined;
 }
 
-/** Who answers a member's conversation on this number: the Doug while it is on for the team, else the number's agent. */
+/** Who answers a member's conversation on this number: ContoBot while it is on for the team, else the number's agent. */
 async function answererOf(deps: Pick<WhatsAppDeps, "db">, account: WhatsAppAccountRow, chat: ChatRow) {
   return teamDougHere(account, chat) ? await rightHandId(deps.db, account.orgId) : account.agentId;
 }

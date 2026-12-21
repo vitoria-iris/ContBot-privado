@@ -241,7 +241,7 @@ test("without an OpenRouter key the call fails before OpenRouter's list is read"
   expect(reads).toBe(0);
 });
 
-/** A gateway like the fixture's, with the server's key for the Doug's navigator (docs/adr/doug-0062-doug-server-browser.md). */
+/** A gateway like the fixture's, with the server's key for ContoBot's navigator (docs/adr/doug-0062-doug-server-browser.md). */
 const withNavigator = (fx: Fixture, navigatorKey: string | null) =>
   createModelGateway({
     db: fx.db,

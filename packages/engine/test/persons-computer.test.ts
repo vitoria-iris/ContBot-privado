@@ -181,7 +181,7 @@ describe("propose_agent with the asker's computer", () => {
   });
 });
 
-describe("the Doug knows the person's own computer", () => {
+describe("ContoBot knows the person's own computer", () => {
   test("in their DM only, the computers they connected, with what to do there", async () => {
     f = await setup();
     await ensureRightHand(f.db, f.org.id);

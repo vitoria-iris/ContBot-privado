@@ -1,15 +1,15 @@
 import type { DougWallet } from "./wallet/doug-wallet";
 
-/** The web tools' services Doug Wallet pays (docs/adr/doug-0135-doug-wallet.md §8.7). */
+/** The web tools' services ContoBot Wallet pays (docs/adr/doug-0135-doug-wallet.md §8.7). */
 export type WebWalletService = "web-search" | "web-scrape" | "places";
 
 /**
- * Web search, page reading and places paid by the workspace's Doug Wallet, the installation's side
+ * Web search, page reading and places paid by the workspace's ContoBot Wallet, the installation's side
  * (docs/adr/doug-0135-doug-wallet.md §8.7): what `web_search`, `image_search`, `web_fetch`, `web_map`, `web_crawl` and
  * `place_search` ask when the workspace has no way of its own for that service, before the free way (§1). The relay
  * answers in the provider's own shape, so the tools read it with the parsers they use for their own key.
  *
- * Only on a server that reaches the wallet through DougBot's relay: on a server with the house keys those keys are the
+ * Only on a server that reaches the wallet through ContoBot's relay: on a server with the house keys those keys are the
  * operator's, used as they always were (`billed_to` `platform`).
  */
 export interface WebWallet {

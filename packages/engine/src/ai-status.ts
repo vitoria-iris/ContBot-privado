@@ -175,7 +175,7 @@ export async function agentAiState(
   const chain = readAgentBrainChain(agent.brainChain);
   const pinned = Boolean(agent.brainAccountPinned || chain?.mode === "pinned");
   const mission = run ? await missionTurnFor(deps.db, run).catch(() => null) : null;
-  // The Doug never stays without an AI while another can think for it (ADR 0137 §7, amended 2026-11-15): another plan
+  // ContoBot never stays without an AI while another can think for it (ADR 0137 §7, amended 2026-11-15): another plan
   // of the person's, else the workspace's key (ADR doug-0003, addendum 2026-11-20, item 7). A mission's turn keeps its
   // session's computer (`resolveBrain`): only the key may take it over.
   const fallbackMode = effectiveFallbackMode(agent);

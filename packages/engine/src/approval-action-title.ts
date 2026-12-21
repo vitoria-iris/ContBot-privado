@@ -1,7 +1,7 @@
 /**
  * Plain-language action titles for approvals that run on the computer (`run_code`, `run_skill_script`,
  * `run_as_admin`), used both when creating approvals and when reading/summarizing existing DB rows so no surface
- * (cards, Doug/right-hand summaries, rondas, voice, lock screen, or notifications) ever tells a person an agent
+ * (cards, ContoBot/right-hand summaries, rondas, voice, lock screen, or notifications) ever tells a person an agent
  * wants to "run bash/python code".
  */
 

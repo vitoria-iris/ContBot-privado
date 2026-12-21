@@ -221,7 +221,7 @@ test("the @names a template would come in with because theirs are taken", () => 
   expect(of("a-2", "b-2", "c-2", "d-2", "e-2")).toBe("@a-2, @b-2, @c-2 +2");
 });
 
-describe("the Doug team agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06)", () => {
+describe("ContoBot team agent by agent (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06)", () => {
   const m = (handle: string, rightHand = false) => ({
     handle,
     name: handle.toUpperCase(),

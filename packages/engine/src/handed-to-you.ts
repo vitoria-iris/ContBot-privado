@@ -6,7 +6,7 @@ import { neutralizeUntrusted } from "./untrusted";
 /**
  * What other agents handed this agent lately, for work the person it answers now is part of (ADR 0034 and 0095,
  * addendum 2026-12-09). A note or a question comes in the two agents' own conversation, which no person is in, so a run
- * answering a person elsewhere never read it: asked "did the Doug's QA findings reach you?" while another of its runs
+ * answering a person elsewhere never read it: asked "did ContoBot's QA findings reach you?" while another of its runs
  * was fixing them, an agent said nothing came. Each run a person is behind now reads them, with where each stands.
  */
 

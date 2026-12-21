@@ -156,7 +156,7 @@ export function createMacToolSource(deps: MacToolDeps): ToolSource {
     if (!status.online) throw new MachineOfflineError(computer.name, computer.kind);
     if (status.protocol < MAC_AUTOMATION_PROTOCOL) {
       throw new Error(
-        `The DougBot app on "${computer.name}" needs an update before native macOS automation can run there.`,
+        `The ContoBot app on "${computer.name}" needs an update before native macOS automation can run there.`,
       );
     }
     if (!macAutomationEnabled(status.access?.tools)) {

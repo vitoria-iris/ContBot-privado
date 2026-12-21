@@ -122,7 +122,7 @@ async function world() {
 
 const codeOf = (p: Promise<unknown>) => p.then(() => null).catch((e: { code?: string }) => e.code);
 
-test("a member gives their own DM with Doug their plan; everyone else keeps the workspace's", async () => {
+test("a member gives their own DM with ContoBot their plan; everyone else keeps the workspace's", async () => {
   const { fx, deps, machineId, bia, caio, lodi, runIn } = await world();
   const before = await getAgentBrain(deps, bia.id, fx.org.id, lodi.id, "mine");
   expect(before).toMatchObject({
@@ -145,7 +145,7 @@ test("a member gives their own DM with Doug their plan; everyone else keeps the 
   expect(await codeOf(getAgentBrain(deps, bia.id, fx.org.id, lodi.id, "workspace"))).toBe("agent.not_owner");
   expect(await runIn(bia.id)).toMatchObject({ kind: "claude_code", account: { id: BIAS }, session: { machineId } });
   expect((await runIn(fx.owner.id)).kind).toBe("model");
-  // Her computer's frame lends Doug's user her sign-in.
+  // Her computer's frame lends ContoBot's user her sign-in.
   const frame = (await machineAgents(fx.db, fx.org.id, machineId)).find((a) => a.id === lodi.id);
   expect(frame?.account).toBe(BIAS);
   // Two people's plans on one computer: its user keeps both.
@@ -335,7 +335,7 @@ test("a decision on its card wakes it for the person behind the card's run, on t
   expect(plan.unavailable).toBeUndefined();
 });
 
-test("a person's plan on Doug is an AI of the workspace, though Doug's own row has none", async () => {
+test("a person's plan on ContoBot is an AI of the workspace, though ContoBot's own row has none", async () => {
   const { fx, deps, bia, lodi } = await world();
   const status = { db: fx.db, gateway: { hasModelCredential: async () => false }, machines };
   expect(await orgHasAi(status, fx.org.id)).toBe(false);
@@ -343,7 +343,7 @@ test("a person's plan on Doug is an AI of the workspace, though Doug's own row h
   expect(await orgHasAi(status, fx.org.id)).toBe(true);
 });
 
-test("a plan taken back from a person's Doug tells the computers, so its user lets the sign-in go", async () => {
+test("a plan taken back from a person's ContoBot tells the computers, so its user lets the sign-in go", async () => {
   const { fx, deps, caio, lodi } = await world();
   await setAgentBrain(deps, caio.id, fx.org.id, lodi.id, { scope: "mine", brain: "claude_code", account: ANAS });
   const heard: unknown[] = [];
@@ -352,7 +352,7 @@ test("a plan taken back from a person's Doug tells the computers, so its user le
   expect(heard).toContainEqual({ type: "machine.agents", orgId: fx.org.id });
 });
 
-test("the plans page names Doug, and a plan that goes takes people's Doug back to the workspace's at once", async () => {
+test("the plans page names ContoBot, and a plan that goes takes people's ContoBot back to the workspace's at once", async () => {
   const { fx, deps, machineId, bia, lodi, runIn } = await world();
   await setAgentBrain(deps, bia.id, fx.org.id, lodi.id, { scope: "mine", brain: "claude_code", account: BIAS });
   const views = await listMachineAccounts(deps, fx.org.id, machineId, bia.id);
@@ -362,7 +362,7 @@ test("the plans page names Doug, and a plan that goes takes people's Doug back t
   expect((await runIn(bia.id)).kind).toBe("model");
 });
 
-test("a login made for one agent moves to a person's Doug only when they say so, and to one agent only", async () => {
+test("a login made for one agent moves to a person's ContoBot only when they say so, and to one agent only", async () => {
   const { fx, deps, machineId, bia, lodi } = await world();
   await fx.db.update(schema.machineAccounts).set({ shared: false }).where(eq(schema.machineAccounts.id, BIAS));
   await fx.db
@@ -374,7 +374,7 @@ test("a login made for one agent moves to a person's Doug only when they say so,
   await setAgentBrain(deps, bia.id, fx.org.id, lodi.id, { ...input, moveAccount: true });
   const [agent] = await fx.db.select().from(schema.agents).where(eq(schema.agents.id, fx.agent.id));
   expect(agent?.brainAccountId).toBeNull();
-  // Back to an agent: it leaves her Doug, which goes back to the workspace's.
+  // Back to an agent: it leaves her ContoBot, which goes back to the workspace's.
   await setAgentBrain(deps, bia.id, fx.org.id, fx.agent.id, { brain: "claude_code", account: BIAS });
   expect((await getAgentBrain(deps, bia.id, fx.org.id, lodi.id, "mine")).account).toBeNull();
 });
@@ -671,7 +671,7 @@ test("a run a routine's report woke thinks with the AI its firing picked", async
   });
 });
 
-test("a person who gives their Doug another AI wakes its runs parked on the old plan's limit, now", async () => {
+test("a person who gives their ContoBot another AI wakes its runs parked on the old plan's limit, now", async () => {
   const { fx, deps, machineId, bia, lodi } = await world();
   // Her second sign-in: an OpenCode Go key on the same computer.
   const BIAS_GO = "0193eeee-0000-4000-8000-0000000000b2";
@@ -718,7 +718,7 @@ test("a person who gives their Doug another AI wakes its runs parked on the old 
     (await fx.db.select({ key: schema.outbox.dedupeKey }).from(schema.outbox)).some((j) =>
       j.key?.startsWith(`agent_run.execute:${runId}:switched:`),
     );
-  // Her plan hit its limit; she moves her Doug to OpenCode Go: the run goes on now, not at the old plan's reset.
+  // Her plan hit its limit; she moves her ContoBot to OpenCode Go: the run goes on now, not at the old plan's reset.
   const onPlan = await parkedOnPlan();
   await setAgentBrain(deps, bia.id, fx.org.id, lodi.id, {
     scope: "mine",
@@ -816,7 +816,7 @@ test("a model the person chose for their own DM wins over the right hand's", asy
   expect((await runIn(bia.id)).model).toBe("glm-5.3");
 });
 
-test("the agent list's AI line for Doug is the viewer's own AI, so the pill says what their pick saved", async () => {
+test("the agent list's AI line for ContoBot is the viewer's own AI, so the pill says what their pick saved", async () => {
   const { fx, deps, bia, lodi } = await world();
   await setAgentBrain(deps, bia.id, fx.org.id, lodi.id, {
     scope: "mine",
@@ -832,9 +832,9 @@ test("the agent list's AI line for Doug is the viewer's own AI, so the pill says
   expect((await agentBrainLines(fx.db, fx.owner.id, fx.org.id, [agent])).get(lodi.id)?.kind).toBe("model");
 });
 
-// A self-hosted Doug moved from Gemini to a Claude plan stopped answering on WhatsApp: the number read its stored row,
-// which names the plan but no computer (the Doug is on none), so the plan was never asked.
-test("on WhatsApp the Doug thinks with the plan it thinks with in the app, on that plan's computer", async () => {
+// A self-hosted ContoBot moved from Gemini to a Claude plan stopped answering on WhatsApp: the number read its stored row,
+// which names the plan but no computer (ContoBot is on none), so the plan was never asked.
+test("on WhatsApp ContoBot thinks with the plan it thinks with in the app, on that plan's computer", async () => {
   const { fx, deps, machineId, bia, lodi } = await world();
   const row = async () => {
     const [agent] = await fx.db.select().from(schema.agents).where(eq(schema.agents.id, lodi.id));
@@ -854,7 +854,7 @@ test("on WhatsApp the Doug thinks with the plan it thinks with in the app, on th
     brainAccountId: ANAS,
     machineId,
   });
-  // A number whose person chose their own AI for the Doug: theirs.
+  // A number whose person chose their own AI for ContoBot: theirs.
   await setAgentBrain(deps, bia.id, fx.org.id, lodi.id, { scope: "mine", brain: "claude_code", account: BIAS });
   expect(await whatsappMind(fx.db, await row(), { people: [bia.id], brain: null })).toMatchObject({
     brainAccountId: BIAS,

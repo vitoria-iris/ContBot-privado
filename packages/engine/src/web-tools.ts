@@ -32,7 +32,7 @@ export const WEB_USAGE_PROVIDER = "web";
  * through the public-URL guard. Every call is a run step (the Tool Gateway's) and a usage row.
  *
  * Search providers, first that answers: Brave (`BRAVE_SEARCH_API_KEY`), SearXNG (`SEARXNG_URL`), with neither of
- * them Brave paid by the workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.7), the agent's own browser
+ * them Brave paid by the workspace's ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.7), the agent's own browser
  * when it may use one (Google, then Bing or DuckDuckGo on a captcha or a block), DuckDuckGo's HTML page.
  */
 export const WEB_SEARCH_TOOL = "web_search";
@@ -117,7 +117,7 @@ export interface WebToolDeps {
    */
   lent?: (orgId: string) => Promise<Fetch | null>;
   /**
-   * Doug Wallet through DougBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7): Brave for a search with no Brave key
+   * ContoBot Wallet through ContoBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7): Brave for a search with no Brave key
    * or SearXNG of one's own, and the hosted Firecrawl for a page with no Firecrawl of one's own, paid by the workspace,
    * before the free way. `web_map` and `web_crawl` are offered while it pays.
    */
@@ -155,11 +155,11 @@ const FIRECRAWL_API = "https://api.firecrawl.dev";
 export const FIRECRAWL_SCRAPE_NANO_USD = 1_000_000;
 /**
  * One Brave Search API query (web or images), in billionths of a dollar: its Search plan's US$ 5 a thousand requests,
- * as Brave's price list said on 2026-12-04. What a call paid by Doug Wallet costs the provider (the wallet adds its
+ * as Brave's price list said on 2026-12-04. What a call paid by ContoBot Wallet costs the provider (the wallet adds its
  * margin); a Brave key of one's own records 0, its bill being its owner's.
  */
 export const BRAVE_SEARCH_NANO_USD = 5_000_000;
-/** How long a search through Doug Wallet's relay may take: the relay asks Brave in turn. */
+/** How long a search through ContoBot Wallet's relay may take: the relay asks Brave in turn. */
 const WALLET_SEARCH_MS = 15_000;
 /** `web_map`: how long a site may take to list, and how many addresses it gives. */
 const MAP_TIMEOUT_MS = 45_000;
@@ -283,7 +283,7 @@ type Provider = {
   paid?: Paid;
   search(query: string, limit: number, ctx: ToolContext): Promise<Found>;
 };
-/** A call Doug Wallet paid: the model its row names and what it cost the provider. */
+/** A call ContoBot Wallet paid: the model its row names and what it cost the provider. */
 type Paid = { model: string; costNanoUsd: number };
 
 export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
@@ -330,17 +330,17 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
   }
   const wallet = deps.wallet ?? null;
   /**
-   * Brave through Doug Wallet, only with no search service of one's own (§1): the relay answers Brave's own JSON. A
+   * Brave through ContoBot Wallet, only with no search service of one's own (§1): the relay answers Brave's own JSON. A
    * refusal or an outage is a failure like any provider's, and the next way goes.
    */
   const walletBrave = async (kind: "web" | "images", query: string, count: number, ctx: ToolContext) => {
     if (!wallet || !(await wallet.usable(ctx.orgId, "web-search")))
-      throw new Error("Doug Wallet doesn't pay for it here");
+      throw new Error("ContoBot Wallet doesn't pay for it here");
     const res = await wallet.call(ctx.orgId, "web-search", "web/search", {
       body: { query, kind, count },
       timeoutMs: WALLET_SEARCH_MS,
     });
-    if (!res) throw new Error("Doug Wallet couldn't pay for it now");
+    if (!res) throw new Error("ContoBot Wallet couldn't pay for it now");
     if (!res.ok) {
       await res.body?.cancel().catch(() => undefined);
       throw new Error(`answered ${res.status}`);
@@ -726,7 +726,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
   }
 
   /**
-   * The hosted Firecrawl: a key or server of one's own, else the one Doug Wallet pays through DougBot's relay while it
+   * The hosted Firecrawl: a key or server of one's own, else the one ContoBot Wallet pays through ContoBot's relay while it
    * can (docs/adr/doug-0135-doug-wallet.md §8.7), else none.
    */
   async function hostedFirecrawl(ctx: Pick<ToolContext, "orgId">): Promise<Firecrawl | null> {
@@ -734,7 +734,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
     if (wallet && (await wallet.usable(ctx.orgId, "web-scrape"))) {
       return {
         via: "firecrawl",
-        label: "Firecrawl (Doug Wallet)",
+        label: "Firecrawl (ContoBot Wallet)",
         base: "",
         nanoUsd: FIRECRAWL_SCRAPE_NANO_USD,
         wallet: { orgId: ctx.orgId },
@@ -768,7 +768,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
             timeoutMs: init.timeoutMs,
           })
         : null;
-      if (!got) return { ok: false, text: "Doug Wallet couldn't pay for it now" };
+      if (!got) return { ok: false, text: "ContoBot Wallet couldn't pay for it now" };
       body = obj(await got.json().catch(() => ({})));
       if (!got.ok || body.success === false) return { ok: false, text: `Firecrawl answered ${got.status}` };
       return { ok: true, body };
@@ -1208,7 +1208,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
   return {
     name: "web",
     async tools(ctx) {
-      // Per workspace: Doug Wallet's Firecrawl serves a workspace while its wallet pays.
+      // Per workspace: ContoBot Wallet's Firecrawl serves a workspace while its wallet pays.
       const site = await scrapes(ctx);
       const fetching =
         site && !deps.firecrawlLocal && !deps.firecrawl
@@ -1325,11 +1325,11 @@ interface Firecrawl {
   base: string;
   key?: string | null;
   nanoUsd: number;
-  /** The hosted one through DougBot's relay, paid by this workspace's Doug Wallet. */
+  /** The hosted one through ContoBot's relay, paid by this workspace's ContoBot Wallet. */
   wallet?: { orgId: string };
 }
 
-/** A result's mark when Doug Wallet paid for it. */
+/** A result's mark when ContoBot Wallet paid for it. */
 const paidData = (at: Firecrawl) => (at.wallet ? { paidBy: "wallet" as const } : {});
 
 const cloudOf = (fc: { key?: string | null; url?: string | null }): Firecrawl => ({
@@ -1359,7 +1359,7 @@ function scrapedPage(
   if (unparsedFile(markdown, text(meta.contentType))) {
     return {
       ok: false,
-      text: "a file Firecrawl didn't read into text (a PDF read through Doug Wallet comes back unread)",
+      text: "a file Firecrawl didn't read into text (a PDF read through ContoBot Wallet comes back unread)",
     };
   }
   if (!markdown || blockedPage(markdown)) {
@@ -1375,7 +1375,7 @@ function scrapedPage(
 }
 
 /**
- * A file Firecrawl handed back as it is rather than as text: a PDF scraped with its parsers off (as DougBot's wallet
+ * A file Firecrawl handed back as it is rather than as text: a PDF scraped with its parsers off (as ContoBot's wallet
  * relay asks, so a page costs one credit: docs/adr/doug-0135-doug-wallet.md §8.7) comes back base64-encoded. Never
  * shown to an agent as the page: the next way of reading it is tried instead.
  */
@@ -1618,7 +1618,7 @@ function sizeOf(value: string): [string, string] | null {
   return null;
 }
 
-/** Brave's web results, as its own key or Doug Wallet's relay answers them. */
+/** Brave's web results, as its own key or ContoBot Wallet's relay answers them. */
 function braveResults(data: Record<string, unknown>): SearchResult[] {
   const list = ((data.web as { results?: unknown[] } | undefined)?.results ?? []) as Record<string, unknown>[];
   return list.map((r) => ({

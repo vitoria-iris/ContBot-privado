@@ -90,7 +90,7 @@ describe("computer portraits", () => {
   });
 
   test.skipIf(PIXEL_ART)(
-    "DougBot: renders smooth vector SVGs for all devices and states without a pixelated canvas",
+    "ContoBot: renders smooth vector SVGs for all devices and states without a pixelated canvas",
     () => {
       const { container, unmount } = render(
         <div>

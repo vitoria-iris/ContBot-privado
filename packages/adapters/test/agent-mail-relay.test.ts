@@ -180,7 +180,7 @@ describe("a send the relay refuses or doesn't confirm", () => {
     sim.blocked = true;
     const cut = await refusalOf(sender.send(message));
     expect(cut).toBeInstanceOf(MailError);
-    expect(cut?.message).toContain("This installation is cut off from DougBot's mail relay");
+    expect(cut?.message).toContain("This installation is cut off from ContoBot's mail relay");
     expect(cut?.retryable).toBe(false);
 
     sim.blocked = false;

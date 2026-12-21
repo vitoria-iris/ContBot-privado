@@ -24,8 +24,8 @@ import {
 } from "../src";
 import { type Fixture, SECRET, setup } from "./fixtures";
 
-// Jev paid by each workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): the installation's own key or week
-// first, else the workspace's wallet, through DougBot's wallet relay on a self-hosted server; on a direct server the
+// Jev paid by each workspace's ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): the installation's own key or week
+// first, else the workspace's wallet, through ContoBot's wallet relay on a self-hosted server; on a direct server the
 // wallet pays a workspace's Jev past its platform cap.
 
 let f: Fixture;
@@ -53,7 +53,7 @@ function typesafe(status = 200) {
   return { fetch, urls };
 }
 
-/** DougBot's wallet relay as an installation sees it: Jev served, each answer chosen by the test. */
+/** ContoBot's wallet relay as an installation sees it: Jev served, each answer chosen by the test. */
 function fakeRelay(answer: (org: string) => Response | Promise<Response>) {
   const asked: { path: string; org: string | undefined; body: unknown }[] = [];
   const relay: WalletRelayClient = {

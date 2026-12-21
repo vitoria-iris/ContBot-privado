@@ -539,9 +539,9 @@ describe("an agent that thinks with a plan", () => {
   });
 });
 
-describe("the Doug on a plan answering a number", () => {
-  // A self-hosted Doug moved from Gemini to a Claude plan stopped answering here: its row names the plan and no
-  // computer (the Doug is on none), and the number read it raw, so the plan was never asked.
+describe("ContoBot on a plan answering a number", () => {
+  // A self-hosted ContoBot moved from Gemini to a Claude plan stopped answering here: its row names the plan and no
+  // computer (ContoBot is on none), and the number read it raw, so the plan was never asked.
   test("its plan answers on the computer where it is signed in, never the workspace's key", async () => {
     f = await setup({ rightHand: true });
     const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, {
@@ -561,7 +561,7 @@ describe("the Doug on a plan answering a number", () => {
       shared: true,
     });
     const [doug] = await f.db.select().from(schema.agents).where(eq(schema.agents.builtin, "right_hand"));
-    if (!doug) throw new Error("no Doug");
+    if (!doug) throw new Error("no ContoBot");
     await f.db
       .update(schema.agents)
       .set({ brain: "claude_code", brainAccountId: PLAN, machineId: null })
@@ -572,7 +572,7 @@ describe("the Doug on a plan answering a number", () => {
       call: async (id: string, request: Record<string, unknown>) => {
         asked.push({ ...request, machineId: id });
         return {
-          json: { action: "reply", messages: ["Oi! Aqui é o Doug."], note: "" },
+          json: { action: "reply", messages: ["Oi! Aqui é o ContoBot."], note: "" },
           usage: { input: 100, output: 8, cacheRead: 0, cacheWrite: 0 },
         };
       },
@@ -582,7 +582,7 @@ describe("the Doug on a plan answering a number", () => {
     const job = await hears("oi, tudo bem?");
     if (!job) throw new Error("no job queued");
     expect(await answerWhatsAppChat(deps, job)).toBe("reply");
-    expect(gateway.last("send")?.text).toBe("Oi! Aqui é o Doug.");
+    expect(gateway.last("send")?.text).toBe("Oi! Aqui é o ContoBot.");
     expect(asked.map((a) => [a.op, a.kind, a.account, a.machineId])).toEqual([
       ["brain.route", "claude_code", PLAN, machineId],
     ]);

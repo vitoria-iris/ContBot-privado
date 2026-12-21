@@ -36,7 +36,7 @@ test("disabled by default: auth-config reports homeWidgets=false, routes 404 and
     const res = await owner(path, method === "GET" || method === "DELETE" ? { method } : { method, json });
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
-      error: { code: "home_widgets.off", message: "Douggy Widgets are disabled on this server" },
+      error: { code: "home_widgets.off", message: "ContoBot Widgets are disabled on this server" },
     });
   }
   const runtime = await t.app.request("/api/home-widgets/v1/hw_bad/snapshot");

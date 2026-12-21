@@ -4,7 +4,7 @@ import { AGENT_FILES, SKILL_FILES } from "./files.gen";
 import { dougAgentHere, dougSkillHere, dougTeamTexts, onDougTeamTexts } from "./texts";
 
 /**
- * The Doug team's material (docs/adr/doug-0030-time-doug.md): the house's agents as templates, each one's trade with no
+ * ContoBot team's material (docs/adr/doug-0030-time-doug.md): the house's agents as templates, each one's trade with no
  * client's data, and the house skills they use. Kept as Markdown beside this file (`agents/<handle>.md`,
  * `skills/<slug>/SKILL.md`) and built into `files.gen.ts` (`bun run doug-team:build`), read here once, typed.
  */

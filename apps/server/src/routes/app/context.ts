@@ -98,7 +98,7 @@ const walletVoices = new WeakMap<DougWallet, VoiceOut>();
 /**
  * The agents' voice notes on WhatsApp (docs/adr/doug-0004-whatsapp-bridge.md, addendum 2026-11-15): ElevenLabs with the
  * key that already hears voice messages; one per process, so its list of voices is kept between requests. Without a
- * key, on a server that reaches Doug Wallet through DougBot's relay, the relay's voice paid by each workspace's wallet
+ * key, on a server that reaches ContoBot Wallet through ContoBot's relay, the relay's voice paid by each workspace's wallet
  * (docs/adr/doug-0135-doug-wallet.md §8.6).
  */
 export function whatsappVoiceOut(key: string | undefined, wallet?: DougWallet | null): VoiceOut | null {

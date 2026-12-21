@@ -50,7 +50,7 @@ const lodiOf = async () => {
   return lodi;
 };
 
-/** A run of Doug on what `userId` wrote in `channelId` (their DM with it when left out). */
+/** A run of ContoBot on what `userId` wrote in `channelId` (their DM with it when left out). */
 async function lodiRun(userId: string, body = "como está o time?", channelId?: string): Promise<ToolContext> {
   const lodi = await lodiOf();
   const place = channelId ?? (await openPersonAgentDm(f.db, f.org.id, userId, lodi.id)).id;
@@ -517,7 +517,7 @@ describe("what it remembers is each person's, kept in their own DM with it", () 
     });
     expect(noChannel.map((r) => r.content)).toEqual(["Responder em tópicos curtos"]);
 
-    // Applies when the giver calls Doug in #general (both rulesForPerson and rulesForRun), never for Bia.
+    // Applies when the giver calls ContoBot in #general (both rulesForPerson and rulesForRun), never for Bia.
     const inGeneral = await rulesForPerson(f.db, {
       orgId: f.org.id,
       agentId: lodi.id,
@@ -854,7 +854,7 @@ describe("its prompt", () => {
     for (const name of ["team_status", "ask_agent", "tell_agent", "follow_up", "create_issue"])
       expect(first).toContain(name);
     expect(RIGHT_HAND_AUTO.instructions).toContain("the medium tier");
-    console.log(`Doug's own block: ${text.length} chars`);
+    console.log(`ContoBot's own block: ${text.length} chars`);
   });
 
   test("lists what it handed on and hasn't heard back", async () => {

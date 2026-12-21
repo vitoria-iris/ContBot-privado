@@ -40,7 +40,7 @@ export const keys = {
   /** Live voice with GPT-Live (ADR doug-0006): whether it works here. */
   liveVoice: (orgId: string) => ["org", orgId, "live-voice"] as const,
   houseAi: (orgId: string) => ["org", orgId, "house-ai"] as const,
-  /** Doug Wallet (docs/adr/doug-0135-doug-wallet.md): the same as `walletKeys.all`. */
+  /** ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md): the same as `walletKeys.all`. */
   wallet: (orgId: string) => ["org", orgId, "wallet"] as const,
   fixedIp: (orgId: string) => ["org", orgId, "fixed-ip"] as const,
   phoneLine: (orgId: string) => ["org", orgId, "phone-line"] as const,
@@ -54,7 +54,7 @@ export const keys = {
   agentProposal: (orgId: string, messageId: string) => ["org", orgId, "agent-proposal", messageId] as const,
   actionCard: (orgId: string, messageId: string) => ["org", orgId, "action-card", messageId] as const,
   teamTemplates: (orgId: string, locale: string) => ["org", orgId, "team-templates", locale] as const,
-  /** The Doug team's card, apart from the gallery (docs/adr/doug-0030-time-doug.md); under `teamTemplates`. */
+  /** ContoBot team's card, apart from the gallery (docs/adr/doug-0030-time-doug.md); under `teamTemplates`. */
   dougTemplate: (orgId: string, locale: string) => ["org", orgId, "team-templates", locale, "doug"] as const,
   /** The workspace's brand ("Sua marca", docs/adr/doug-0030-time-doug.md), with the tones in each language. */
   brand: (orgId: string, locale: string) => ["org", orgId, "brand", locale] as const,

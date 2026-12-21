@@ -79,7 +79,7 @@ export interface NoAiCard {
 export type StandInWhy = "needsComputer" | "away" | "notShared" | "limit" | "cant";
 const STAND_IN_WHYS: ReadonlySet<string> = new Set<StandInWhy>(["needsComputer", "away", "notShared", "limit", "cant"]);
 
-/** The plan that answered for the Doug (`via`, "Claude da Ana"), the plan that couldn't ("Claude Max") and why. */
+/** The plan that answered for ContoBot (`via`, "Claude da Ana"), the plan that couldn't ("Claude Max") and why. */
 export interface StandIn {
   via: string;
   plan: string;
@@ -289,9 +289,9 @@ export function planLineFix(
 }
 
 /**
- * The cheapest way out of the Doug's no-AI card, offered before the others (ADR doug-0003, addendum 2026-11-20,
+ * The cheapest way out of ContoBot's no-AI card, offered before the others (ADR doug-0003, addendum 2026-11-20,
  * item 7): OpenCode's free models (`zen`, ADR 0132), connected on the plan's own page of "Conectar uma IA". Only the
- * Doug's card says it (it never stays without an AI while one exists, so its card means there is none), only to who may
+ * ContoBot's card says it (it never stays without an AI while one exists, so its card means there is none), only to who may
  * connect its AI, and never for work nobody asked for (`plan_unattended`), which only a key answers. Null otherwise.
  */
 export function cheapestWayOut(
@@ -305,9 +305,9 @@ export function cheapestWayOut(
 }
 
 /**
- * The house AI on the Doug's no-AI card (docs/adr/doug-0047-house-ai.md), beside the cheapest way out: `turn_on` where
+ * The house AI on ContoBot's no-AI card (docs/adr/doug-0047-house-ai.md), beside the cheapest way out: `turn_on` where
  * the server has it and the workspace hasn't turned it on, `empty` where it is on and the wallet has no credits,
- * `limit` where it reached the month's limit. Only the Doug's card, only to who may change it (`editable`), never for
+ * `limit` where it reached the month's limit. Only ContoBot's card, only to who may change it (`editable`), never for
  * work nobody asked for (`plan_unattended`). Null otherwise.
  */
 export function houseWayOut(

@@ -186,6 +186,6 @@ test("a workspace left on a step the onboarding no longer has resumes on the one
     step: "plan",
     finished: false,
   });
-  // Its brand never holds it: an app that doesn't ask (`holdBrand`) finishes it, and the Doug asks in its DM.
+  // Its brand never holds it: an app that doesn't ask (`holdBrand`) finishes it, and ContoBot asks in its DM.
   expect(await (await save(owner, organization.id, { finished: true })).json()).toMatchObject({ finished: true });
 });

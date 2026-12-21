@@ -223,7 +223,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   archive_board_card: "updatingBoard",
   get_board_card: "readingBoards",
   search_board_cards: "readingBoards",
-  // The contacts and companies (CRM), the owner's purchase rule, the Doug's server browser and a person's own browser.
+  // The contacts and companies (CRM), the owner's purchase rule, ContoBot's server browser and a person's own browser.
   crm_search_contacts: "usingCrm",
   crm_search_companies: "usingCrm",
   crm_save_contact: "usingCrm",
@@ -244,7 +244,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   portal_clients: "usingPortal",
   // A card that asks for an app to be connected, and continues once it is (docs/adr/doug-0039-connect-and-continue.md).
   request_connection: "offeringConnectApp",
-  // The brand, saved in the Doug's conversation (docs/adr/doug-0042-onboarding-curto.md).
+  // The brand, saved in ContoBot's conversation (docs/adr/doug-0042-onboarding-curto.md).
   save_brand: "workingOnWorkspace",
   // A piece sent to the team's review and its brief (docs/adr/doug-0015-team-work-review.md).
   send_for_review: "requestingReview",

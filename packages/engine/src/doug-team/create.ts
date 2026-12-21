@@ -90,7 +90,7 @@ export interface DougTemplateMember {
   skills: number;
 }
 
-/** The gallery's Doug team: the card it would make, and every agent to check or uncheck. */
+/** The gallery's ContoBot team: the card it would make, and every agent to check or uncheck. */
 export interface DougTemplateView {
   id: typeof DOUG_TEMPLATE;
   name: string;
@@ -106,11 +106,11 @@ export interface DougTemplateView {
    */
   picks: Record<Business, string[]>;
   /**
-   * The workspace has the Doug team already: using it again, or a business of it, is refused (`doug_team.made`); its
+   * The workspace has ContoBot team already: using it again, or a business of it, is refused (`doug_team.made`); its
    * missing agents still come one by one (`add`).
    */
   made: boolean;
-  /** The handles of the team's agents this workspace has now (the right hand's when it took the DOUG's role). */
+  /** The handles of the team's agents this workspace has now (the right hand's when it took ContoBot's role). */
   present: string[];
 }
 
@@ -129,7 +129,7 @@ function chosenTemplates(handles: readonly string[] | null | undefined) {
   const known = new Set(dougAgents().map((t) => t.handle));
   const strangers = handles.filter((h) => !known.has(h));
   if (strangers.length > 0) {
-    throw new ValidationError(`The Doug team has no ${strangers.map((h) => `@${h}`).join(", ")}`, "doug_team.unknown", {
+    throw new ValidationError(`ContoBot team has no ${strangers.map((h) => `@${h}`).join(", ")}`, "doug_team.unknown", {
       handles: strangers,
     });
   }
@@ -336,7 +336,7 @@ export async function dougTemplateView(
   };
 }
 
-/** The Doug team made here, if any: what the brand step and the right hand read. */
+/** ContoBot team made here, if any: what the brand step and the right hand read. */
 export async function dougTeamOf(db: Database, orgId: string) {
   const [row] = await db
     .select({ dougTeam: organizationSettings.dougTeam })
@@ -357,11 +357,11 @@ async function cardRoutineIds(db: Database, orgId: string, cardId: string) {
 }
 
 /**
- * The Doug team made here whose agents are still here, or null: an archived agent is gone (`doug_team.made` allows a
- * new team while none of the team's is left), and the brand step and the DOUG's role go with it.
+ * ContoBot team made here whose agents are still here, or null: an archived agent is gone (`doug_team.made` allows a
+ * new team while none of the team's is left), and the brand step and ContoBot's role go with it.
  *
  * The right hand's id is not one of the team's agents: it is the workspace's own right hand, which is never archived.
- * Counting it would make a team of the DOUG alone look made forever, and the workspace could never make another.
+ * Counting it would make a team of ContoBot alone look made forever, and the workspace could never make another.
  */
 async function liveDougTeam(db: Database, orgId: string) {
   const team = await dougTeamOf(db, orgId);
@@ -380,7 +380,7 @@ async function liveDougTeam(db: Database, orgId: string) {
 
 /**
  * The team's agents still here, by template handle: those of `team.agents` not archived, the right hand's only while it
- * holds the DOUG's role (it is never archived).
+ * holds ContoBot's role (it is never archived).
  */
 async function liveDougHandles(
   db: Database,
@@ -488,18 +488,18 @@ function madeSkillGroups(chosen: readonly DougAgentTemplate[], byTemplate: Recor
 }
 
 /**
- * "Usar este modelo" on the Doug team (`POST …/team-templates/doug/use`, docs/adr/doug-0030-time-doug.md): the chosen
+ * "Usar este modelo" on ContoBot team (`POST …/team-templates/doug/use`, docs/adr/doug-0030-time-doug.md): the chosen
  * agents (`handles`, every one when absent) made at once in one transaction, as the right hand's card in the person's
  * DM, which then reads created with Undo like any template's. No limit of the team card applies: the template is ours.
  * Each QG gets its channel; the QG de Tráfego's agents report to its MARK; every routine is made paused; the house
  * skills become the workspace's, each given to the agents that list it; the third-party ones are installed after, by a
- * job, from their public links. The DOUG is the right hand that is already here: its instructions become its role in
+ * job, from their public links. ContoBot is the right hand that is already here: its instructions become its role in
  * this workspace. Skills are an admin's (`manage_agents`) and the right hand's routines are for who manages them:
  * without that right they are left out, named on the receipt (`skipped`), and the rest is made.
  *
  * `add` (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-06): a workspace that has the team already gets the
  * chosen agents it lacks, from the onboarding's list or the Marketplace's highlight, on a card of their own (whose
- * Desfazer takes back only them); the ones it has are left alone, and the DOUG's role only if the right hand lacks it.
+ * Desfazer takes back only them); the ones it has are left alone, and ContoBot's role only if the right hand lacks it.
  * Nothing missing among them: `doug_team.made`.
  */
 export async function useDougTeam(
@@ -513,19 +513,19 @@ export async function useDougTeam(
     activateProactive?: boolean;
     rondaSchedule?: Exclude<RondaSchedule, "off">;
     proactivityLevel?: Exclude<ProactivityLevel, "off">;
-    /** Add the chosen agents the workspace's Doug team lacks, instead of refusing a team made already. */
+    /** Add the chosen agents the workspace's ContoBot team lacks, instead of refusing a team made already. */
     add?: boolean;
   } = {},
 ) {
   const membership = await requirePermission(deps.db, userId, orgId, "create_agents");
   // Its texts are the house's, given to the server at boot (docs/adr/doug-0063-protected-house-material.md §5).
   if (!dougTeamTextsLoaded())
-    throw new ConflictError("The Doug team isn't available on this server", "doug_team.unavailable");
+    throw new ConflictError("ContoBot team isn't available on this server", "doug_team.unavailable");
   const admin = can(membership, "manage_agents");
   const asked = chosenTemplates(input.handles);
   // Made once, while its agents are still here; after Desfazer (or with every one archived) it may be made again.
   const had = await liveDougTeam(deps.db, orgId);
-  if (had && !input.add) throw new ConflictError("This workspace already has the Doug team", "doug_team.made");
+  if (had && !input.add) throw new ConflictError("This workspace already has ContoBot team", "doug_team.made");
   // Adding: what the team has already is left out, and the rest made beside it.
   const present = had ? await liveDougHandles(deps.db, orgId, had) : new Map<string, string>();
   const chosen = asked.filter((a) => !present.has(a.handle));
@@ -538,8 +538,8 @@ export async function useDougTeam(
   // A personal workspace's agents live in their DM with the person: no channel (ADR 0159, docs/adr/doug-0030-time-doug.md §8).
   const personal = await isPersonalWorkspace(deps.db, orgId);
   const { params, handles, routines, channelOf } = await dougParams(deps, at, chosen, locale, personal);
-  // The DOUG is the workspace's right hand, whose role only an admin gives it (`manage_agents`): a member who may
-  // create agents gets the team, and the receipt says the DOUG's role waits for an admin (`skipped`).
+  // ContoBot is the workspace's right hand, whose role only an admin gives it (`manage_agents`): a member who may
+  // create agents gets the team, and the receipt says ContoBot's role waits for an admin (`skipped`).
   const wantsRightHand = chosen.some((a) => a.handle === DOUG_RIGHT_HAND);
   const rightHand = admin ? (chosen.find((a) => a.handle === DOUG_RIGHT_HAND) ?? null) : null;
   const skipped: TeamCreated["skipped"] = [];
@@ -570,7 +570,7 @@ export async function useDougTeam(
       const now = await liveDougTeam(tx, orgId);
       // Made meanwhile by another click: a team that wasn't there, or one of the agents being added.
       if (now && (!had || now.cardId !== had.cardId))
-        throw new ConflictError("This workspace already has the Doug team", "doug_team.made");
+        throw new ConflictError("This workspace already has ContoBot team", "doug_team.made");
       if (now && had) {
         const nowHere = await liveDougHandles(tx, orgId, now);
         if (chosen.some((a) => nowHere.has(a.handle)))
@@ -900,7 +900,7 @@ export async function useDougTeam(
 }
 
 /**
- * 1-click activation of recommended specialist rondas (and optional routine activation) for the workspace's Doug team
+ * 1-click activation of recommended specialist rondas (and optional routine activation) for the workspace's ContoBot team
  * specialists (ADR doug-0089).
  */
 export async function activateDougTeamProactivity(

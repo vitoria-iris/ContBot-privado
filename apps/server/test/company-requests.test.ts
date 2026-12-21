@@ -22,7 +22,7 @@ afterEach(async () => {
 
 const errorCode = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
 
-/** The public form's body: a company asking for DougBot, with the consent. */
+/** The public form's body: a company asking for ContoBot, with the consent. */
 const ana = {
   name: " Ana Souza ",
   email: "  Ana@AuroraBakery.com ",
@@ -76,7 +76,7 @@ test("the public page joins: the request, a confirmation email in its language, 
 
   await t.drain();
   expect(t.email.sent.map((m) => [m.to, m.subject])).toEqual([
-    [["ana@aurorabakery.com"], "Confirme seu pedido do DougBot para Aurora Bakery"],
+    [["ana@aurorabakery.com"], "Confirme seu pedido do ContoBot para Aurora Bakery"],
   ]);
 
   // Sending it again within the window updates the one request and mails nothing new.
@@ -365,7 +365,7 @@ test("with COMPANY_REQUESTS_NOTIFY_EMAIL the owner's email goes out once the add
   await t.drain();
   const toTeam = t.email.sent.filter((m) => m.to.includes("team@doug.example"));
   expect(toTeam).toHaveLength(1);
-  expect(toTeam[0]?.subject).toBe("Aurora Bakery pediu o DougBot");
+  expect(toTeam[0]?.subject).toBe("Aurora Bakery pediu o ContoBot");
   // The owner's inbox row is waiting now.
   const [n] = await t.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "company_request"));
   expect(n?.waiting).toBe(true);
@@ -380,7 +380,7 @@ test("a resend of a confirmed request mails once, and the team keeps the old dat
   await browser(t)("/api/companies", { json: { ...ana, company: "Aurora Bakery Ltda" } });
   await t.drain();
   expect(t.email.sent.length).toBe(before + 1);
-  expect(t.email.sent.at(-1)?.subject).toBe("Confirme as mudanças no pedido do DougBot para Aurora Bakery Ltda");
+  expect(t.email.sent.at(-1)?.subject).toBe("Confirme as mudanças no pedido do ContoBot para Aurora Bakery Ltda");
   const kept = (await (await b(`/api/app/companies/${id}`)).json()) as {
     company: string;
     pendingResendAt: string | null;

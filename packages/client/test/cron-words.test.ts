@@ -4,7 +4,7 @@ import i18next, { type TFunction } from "i18next";
 import { cronSentence } from "../src/lib/cron-words";
 
 /*
- * A routine kept as a cron no rule says (docs/adr/doug-0020-doug-sector-cards.md's ronda every hour, the Doug team's
+ * A routine kept as a cron no rule says (docs/adr/doug-0020-doug-sector-cards.md's ronda every hour, ContoBot team's
  * research every two days) showed the server's English on every app: "Every hour from 08:00 to 20:00",
  * "cron 0 9 *\/2 * * (Brasília time)".
  */
@@ -15,7 +15,7 @@ async function words(lng: "pt-BR" | "en"): Promise<TFunction> {
 }
 
 describe("a cron said in the person's words", () => {
-  test("the ronda every hour, and the Doug team's crons", async () => {
+  test("the ronda every hour, and ContoBot team's crons", async () => {
     const pt = await words("pt-BR");
     expect(cronSentence(pt, "0 8-20 * * *")).toBe("De hora em hora, das 08:00 às 20:00");
     expect(cronSentence(pt, "0 8-20 * * 1-5")).toBe("De segunda a sexta, de hora em hora das 08:00 às 20:00");

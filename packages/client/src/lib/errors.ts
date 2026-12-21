@@ -114,7 +114,7 @@ const KNOWN = {
   "team_proposal.decided": "errors.agentProposal.decided",
   "team_proposal.expired": "errors.agentProposal.expired",
   "team_proposal.undo_expired": "errors.teamProposal.undoExpired",
-  // The Doug team and its brand step (docs/adr/doug-0030-time-doug.md).
+  // ContoBot team and its brand step (docs/adr/doug-0030-time-doug.md).
   "doug_team.made": "errors.dougTeam.made",
   "doug_team.away": "errors.dougTeam.away",
   "doug_team.none": "errors.dougTeam.none",
@@ -486,7 +486,7 @@ const KNOWN = {
   "phone.takeover_unsupported": "errors.phone.takeoverUnsupported",
   "phone.call_ended": "errors.phone.callEnded",
   "phone.failed": "errors.phone.failed",
-  // Doug Wallet (docs/adr/doug-0135-doug-wallet.md) and the credit service it pays from, each with what to do next.
+  // ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md) and the credit service it pays from, each with what to do next.
   "wallet.off": "errors.wallet.off",
   "wallet.unavailable": "errors.wallet.unavailable",
   "media.no_credits": "errors.wallet.noCredits",
@@ -903,7 +903,7 @@ export const ACCOUNT_BLOCKED = "ACCOUNT_BLOCKED";
  */
 export { ACCOUNT_NOT_LINKED, EARLY_ACCESS_OTHER_EMAIL };
 
-/** Where a restriction on DougBot Cloud is contested. */
+/** Where a restriction on ContoBot Cloud is contested. */
 export const LEGAL_EMAIL = "contato@contobot.com.br";
 
 /** The reason agentes.chat Cloud's automatic hold is set with: it reads as the review line, never "on hold: review". */
@@ -926,7 +926,7 @@ export const reviewFlaggedOf = (reason: string) =>
 const UNCONTESTED: ReadonlySet<string> = new Set([REVIEW_REASON, "ended"]);
 
 /**
- * What the server says of a restriction besides its code: the reason the workspace is told, and on DougBot
+ * What the server says of a restriction besides its code: the reason the workspace is told, and on ContoBot
  * Cloud `cloud` (`"true"` in a run's values, which are text) with a held agent's or a blocked account's kind.
  */
 export interface RestrictionFacts {

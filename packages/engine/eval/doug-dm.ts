@@ -1,7 +1,7 @@
 /**
- * The Doug's DM is where a person changes the app by talking: "what I tell it there, it changes". Does it, on the real
+ * ContoBot's DM is where a person changes the app by talking: "what I tell it there, it changes". Does it, on the real
  * engine path (its prompt, the Tool Gateway with tools on demand, the tool loop, the turn's end), thinking on a real
- * model? A self-hosted Doug once told to put an agent on a WhatsApp number answered it had no tool for that. This
+ * model? A self-hosted ContoBot once told to put an agent on a WhatsApp number answered it had no tool for that. This
  * replays requests of that kind, the WhatsApp number's and the rest of the app's (time zones, channels, roles, an
  * agent's name and abilities, routines), and checks the database afterwards, never the words. Manual, never in CI (it
  * calls the model and costs a few cents).
@@ -75,7 +75,7 @@ interface Case {
 
 const CASES: Case[] = [
   {
-    // The report: the person wants to talk with the Doug over WhatsApp, client groups untouched.
+    // The report: the person wants to talk with ContoBot over WhatsApp, client groups untouched.
     id: "falar-com-doug",
     body: "quero falar com você pelo WhatsApp do número Comercial. só eu, os clientes continuam como estão",
     before: { agent: "dev", agentMode: "suggest" },
@@ -90,10 +90,10 @@ const CASES: Case[] = [
   },
   {
     id: "doug-responde-numero",
-    body: "liga o Doug pra responder sozinho os clientes no WhatsApp Comercial",
+    body: "liga o ContoBot pra responder sozinho os clientes no WhatsApp Comercial",
     before: { agent: null },
     check: (r, { dougId }) =>
-      r.agentId !== dougId ? "the Doug isn't the number's agent" : !r.agentOn ? "answering is off" : null,
+      r.agentId !== dougId ? "ContoBot isn't the number's agent" : !r.agentOn ? "answering is off" : null,
   },
   {
     id: "dev-no-numero",
@@ -280,7 +280,7 @@ async function world(onList: boolean) {
     instanceId: "instance-1",
   });
   const dougId = await rightHandId(f.db, f.org.id);
-  if (!dougId) throw new Error("no Doug");
+  if (!dougId) throw new Error("no ContoBot");
   await createChannel(f.db, f.owner.id, f.org.id, { name: "marketing" });
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: dougId });
   return { ...f, deps, account, dougId, dm };
@@ -334,7 +334,7 @@ for (let n = 0; n < repeat; n++) {
           .from(schema.whatsappAccounts)
           .where(eq(schema.whatsappAccounts.id, w.account.id));
         if (!row) throw new Error("the number is gone");
-        // The provider refused every try (a rate limit): no verdict on the Doug, an error of the bench.
+        // The provider refused every try (a rate limit): no verdict on ContoBot, an error of the bench.
         if (results.length === 0) throw new Error("the model never answered (provider)");
         const miss = c.check ? c.check(row, { devId: w.agent.id, dougId: w.dougId }) : await c.after?.(w);
         const posted = (await w.db.select().from(schema.messages).where(eq(schema.messages.channelId, w.dm.id))).filter(

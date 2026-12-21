@@ -292,7 +292,7 @@ export interface HandlerContext {
   /** Tests: the system a failed command's output is read for refusals (`permissionOfOutput`). */
   platform?: string;
   /**
-   * The DougBot app runs this runner and asks the person for an OS permission a command was refused; from a terminal
+   * The ContoBot app runs this runner and asks the person for an OS permission a command was refused; from a terminal
    * nothing would ask, so a refusal stays the command's own output.
    */
   appAsks?: boolean;
@@ -508,7 +508,7 @@ function requireTool(ctx: HandlerContext, tool: keyof RunnerTools) {
     );
   }
   // The apps match "<Tool> is turned off" (`browserOffMessage`) to offer the one-click switch: keep those words.
-  const how = "its owner can turn it on from DougBot";
+  const how = "its owner can turn it on from ContoBot";
   if (tool === "commands") throw new RunnerError("exec_disabled", `Commands are turned off on this computer (${how})`);
   throw new RunnerError("not_allowed", `${TOOL_LABEL[tool]} is turned off on this computer (${how})`);
 }

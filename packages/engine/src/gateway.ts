@@ -76,18 +76,18 @@ export interface ModelGatewayDeps {
    */
   house?: HouseAi | null;
   /**
-   * The server's OpenRouter key for the Doug's navigator (docs/adr/doug-0062-doug-server-browser.md): a call with
+   * The server's OpenRouter key for ContoBot's navigator (docs/adr/doug-0062-doug-server-browser.md): a call with
    * `navigator` uses it, else the workspace's own OpenRouter key. Absent: only the workspace's.
    */
   navigatorKey?: string | null;
   /**
-   * The navigator through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5), on a server that reaches the
+   * The navigator through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5), on a server that reaches the
    * wallet through it: the last way when neither the server nor the workspace has an OpenRouter key, paid by the
    * workspace's wallet. Absent: no such way.
    */
   navigatorRelay?: NavigatorRelay | null;
   /**
-   * On a `direct` server, the workspace's Doug Wallet pays the navigator on the server's key
+   * On a `direct` server, the workspace's ContoBot Wallet pays the navigator on the server's key
    * (docs/adr/doug-0135-doug-wallet.md §8.5, addendum 2026-12-09): the workspace's own OpenRouter key goes first, then
    * the server's while the wallet is ready, each call charged what OpenRouter reported. Absent: the server's key is the
    * server's own expense, first.
@@ -115,7 +115,7 @@ export interface ModelGatewayDeps {
   log?: UsageCapLog;
 }
 
-/** The navigator at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
+/** The navigator at ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
 export interface NavigatorRelay {
   /** Whether the workspace's wallet pays it now (`DougWallet.ready(orgId, "navigator")` is `ready`). */
   ready(orgId: string): Promise<boolean>;
@@ -195,7 +195,7 @@ export interface GatewayCall {
   /** The agent's conversation, the same on each of its calls (`StreamOptions.session`). */
   session?: string;
   /**
-   * The Doug's navigator (docs/adr/doug-0062-doug-server-browser.md): the call runs at this OpenRouter model on the
+   * ContoBot's navigator (docs/adr/doug-0062-doug-server-browser.md): the call runs at this OpenRouter model on the
    * navigator's key (`navigatorKey`, else the workspace's OpenRouter key), reserved, priced and recorded against the
    * agent's budget like its own calls.
    */
@@ -330,7 +330,7 @@ const masked = (
     error.said && clean(error.said),
   );
   // A workspace's own endpoint has no name of its own: people know it by its address.
-  // DougBot's wallet relay passes the provider's own answer on: named as that provider.
+  // ContoBot's wallet relay passes the provider's own answer on: named as that provider.
   out.provider =
     key.endpoint && !key.relayed
       ? redactCredentials(key.endpoint.baseURL.replace(/^https?:\/\//, "").split("/")[0] ?? "")
@@ -388,7 +388,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     credentialId: string | null;
     /** The house AI's key: its calls are billed to the workspace's wallet (`chargeHouseAi`). */
     house?: true;
-    /** A house key at DougBot's wallet relay (doug-0135 §8.5): `endpoint` is the relay, and its calls the wallet's. */
+    /** A house key at ContoBot's wallet relay (doug-0135 §8.5): `endpoint` is the relay, and its calls the wallet's. */
     relayed?: true;
     /** The server's navigator key paid by the workspace's wallet on a `direct` server (doug-0135 §8.5). */
     walletPaid?: true;
@@ -421,7 +421,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     if (agentCredentialId && onHouseAi({ credentialId: agentCredentialId })) {
       const house = deps.house;
       if (!house || (await houseAiState(db, house, orgId)) !== "ready") throw noKey(provider);
-      // On a server that reaches the wallet through DougBot's relay, the call goes to the relay, which answers with
+      // On a server that reaches the wallet through ContoBot's relay, the call goes to the relay, which answers with
       // its own key and charges (docs/adr/doug-0135-doug-wallet.md §8.5).
       if (house.relay)
         return {
@@ -498,8 +498,8 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     resolveKey(agent.orgId, provider, pinnedKey(agent.model) ?? agent.credentialId);
   const orgKey = (orgId: string, provider: string, model: string) => resolveKey(orgId, provider, pinnedKey(model));
   /**
-   * The navigator's key, in Doug Wallet's order (docs/adr/doug-0135-doug-wallet.md §1): the server's own for it, else
-   * the workspace's OpenRouter key (never a platform key), else DougBot's wallet relay paid by the workspace's wallet.
+   * The navigator's key, in ContoBot Wallet's order (docs/adr/doug-0135-doug-wallet.md §1): the server's own for it, else
+   * the workspace's OpenRouter key (never a platform key), else ContoBot's wallet relay paid by the workspace's wallet.
    */
   const navigatorKeyFor = async (orgId: string): Promise<Key> => {
     const paidKey = deps.navigatorWallet ? deps.navigatorKey : null;
@@ -519,7 +519,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   };
   /**
    * Mercury on the server's Inception key: its own expense, or the workspace's wallet while it is ready; else, on a
-   * server on DougBot's wallet relay, the relay's Mercury paid by the workspace's wallet, unless the workspace has an
+   * server on ContoBot's wallet relay, the relay's Mercury paid by the workspace's wallet, unless the workspace has an
    * OpenRouter key of its own, which wins (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11). Without a way it
    * throws `MissingCredentialError`, and `web_task` goes on to the next model.
    */
@@ -872,7 +872,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     usage: ModelUsage;
     reportedCost?: number;
     /**
-     * `house`: the house AI's call, paid from the workspace's wallet; `wallet`: the navigator through DougBot's wallet
+     * `house`: the house AI's call, paid from the workspace's wallet; `wallet`: the navigator through ContoBot's wallet
      * relay (docs/adr/doug-0135-doug-wallet.md §8.5); absent: the usual `org`.
      */
     billedTo?: "house" | "wallet";
@@ -1003,12 +1003,12 @@ export function createModelGateway(deps: ModelGatewayDeps) {
      * key (a network call per key with a KMS wrapper).
      */
     /**
-     * Who would pay the Doug's navigator here now, in `navigatorKeyFor`'s order: the server's key (`server`), the
-     * workspace's OpenRouter key (`workspace`), the workspace's Doug Wallet through the relay (`wallet`), or none.
+     * Who would pay ContoBot's navigator here now, in `navigatorKeyFor`'s order: the server's key (`server`), the
+     * workspace's OpenRouter key (`workspace`), the workspace's ContoBot Wallet through the relay (`wallet`), or none.
      */
     navigatorSource,
 
-    /** Whether the Doug's navigator has a way to answer for this workspace (`navigatorSource`). */
+    /** Whether ContoBot's navigator has a way to answer for this workspace (`navigatorSource`). */
     async navigatorReady(orgId: string): Promise<boolean> {
       return (await navigatorSource(orgId)) !== null;
     },
@@ -1234,7 +1234,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       outputTokens: number;
       costNanoUsd: number;
       /**
-       * `wallet`: a house service the workspace paid from Doug Wallet (docs/adr/doug-0135-doug-wallet.md §7), never
+       * `wallet`: a house service the workspace paid from ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §7), never
        * counted against the platform cap. Default `platform`.
        */
       billedTo?: "platform" | "wallet";
@@ -1668,7 +1668,7 @@ export async function recordLiveVoiceUsage(
     costNanoUsd: number;
     /** `openai` for GPT-Live; `empirio` for the house voice (docs/adr/doug-0036-house-voice.md). */
     provider?: string;
-    /** `wallet` when Doug Wallet paid it (docs/adr/doug-0135-doug-wallet.md §7); default the workspace's own. */
+    /** `wallet` when ContoBot Wallet paid it (docs/adr/doug-0135-doug-wallet.md §7); default the workspace's own. */
     billedTo?: "org" | "wallet";
   },
   at = new Date(),

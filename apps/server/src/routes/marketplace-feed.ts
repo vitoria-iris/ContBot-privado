@@ -47,7 +47,7 @@ export interface MarketplaceFeedRouteDeps {
 
 /**
  * The Marketplace feed for every other server (docs/adr/doug-0151-marketplace-feed.md), mounted at
- * `/api/marketplace-feed/v1` only with `MARKETPLACE_FEED_SERVE=on`: DougBot's own site. Public, JSON, no session:
+ * `/api/marketplace-feed/v1` only with `MARKETPLACE_FEED_SERVE=on`: ContoBot's own site. Public, JSON, no session:
  *
  * - `GET feed`: the approved items, signed (`{body, signature, keyId}`; the signature covers the body's bytes).
  * - `POST submissions {key, content, fromUrl?}`: a listing into the feed (live at once with `review: "auto"`) or the

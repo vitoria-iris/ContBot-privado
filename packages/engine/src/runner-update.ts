@@ -16,7 +16,7 @@ export const runnerUpdateWay = (
 
 /**
  * Where the person at a computer changes what agents may use there, said to the agent that tells them: the
- * DougBot app's Preferences (`pane`) on a Mac or a PC, else the runner's `commands` (a server may have no app).
+ * ContoBot app's Preferences (`pane`) on a Mac or a PC, else the runner's `commands` (a server may have no app).
  */
 export const personAtComputerWay = (
   computer: { os: string; executors?: { mode?: string } | null },
@@ -24,5 +24,5 @@ export const personAtComputerWay = (
   commands: string[],
 ) =>
   computer.os === "darwin" || computer.os === "windows"
-    ? `in the DougBot app there (Preferences › ${pane})`
+    ? `in the ContoBot app there (Preferences › ${pane})`
     : `with ${commands.map((c) => `\`${computer.executors?.mode === "system" ? "sudo " : ""}dougbot-runner ${c}\``).join(" and ")} there`;

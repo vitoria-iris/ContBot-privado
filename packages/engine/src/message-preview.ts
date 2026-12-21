@@ -114,7 +114,7 @@ const GITHUB_LINE_REFS = ["event", "item", "state", "who", "number", "repo", "ag
 
 /** One line of at most `max` chars (a preview's text). */
 function oneLine(text: string, max = 200): string {
-  // Doug: cut on a whole character, never half of an emoji.
+  // ContoBot: cut on a whole character, never half of an emoji.
   return clipWhole(text.replace(/\s+/g, " ").trim(), max);
 }
 

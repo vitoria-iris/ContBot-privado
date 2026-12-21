@@ -8,7 +8,7 @@ import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet
 
 /*
  * docs/adr/doug-0135-doug-wallet.md §8.5: the wallet relay serves the reserve AI (DeepSeek's Anthropic-style messages)
- * and the navigator (OpenRouter's chat completions) with its house keys, only in the shapes DougBot's own adapters
+ * and the navigator (OpenRouter's chat completions) with its house keys, only in the shapes ContoBot's own adapters
  * send, and charges the installation's workspace's wallet once the answer ended: the reserve AI at its list price, the
  * navigator what OpenRouter said it cost.
  */

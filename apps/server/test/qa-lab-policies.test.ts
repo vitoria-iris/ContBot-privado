@@ -23,11 +23,11 @@ import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type Test
 let t: TestServer;
 afterEach(() => t?.close());
 
-test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @mention stays explicit, private skips Doug, member without approve_actions downgraded to risky", async () => {
+test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to ContoBot, @mention stays explicit, private skips ContoBot, member without approve_actions downgraded to risky", async () => {
   t = await createTestServer({
     reply: (req) => {
       const sys = typeof req.system === "string" ? req.system : req.system.map((b) => b.text).join("\n");
-      if (sys.includes("You are Doug (@doug)")) return { chunks: ["Doug coordenando o pedido."] };
+      if (sys.includes("You are ContoBot (@doug)")) return { chunks: ["ContoBot coordenando o pedido."] };
       if (sys.includes("You are Dev (@dev)")) return { chunks: ["Dev respondendo diretamente."] };
       return { chunks: ["ok"] };
     },
@@ -46,14 +46,14 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
     .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.builtin, RIGHT_HAND)));
   if (!ownerUser || !memberUser || !doug) throw new Error("missing users or doug");
 
-  // Add a second specialist agent + Doug into #general via owner HTTP API.
+  // Add a second specialist agent + ContoBot into #general via owner HTTP API.
   const opsRes = await owner(`/api/app/organizations/${orgId}/agents`, {
     json: { name: "Ops", handle: "ops", model: "claude-sonnet-5-5", credentialId },
   });
   const ops = (await opsRes.json()) as { id: string };
   await owner(`/api/app/organizations/${orgId}/channels/${channelId}/members`, { json: { agentId: ops.id } });
   await owner(`/api/app/organizations/${orgId}/channels/${channelId}/members`, { json: { agentId: doug.id } });
-  // Ensure Doug uses a working credential in test org.
+  // Ensure ContoBot uses a working credential in test org.
   await t.db
     .update(schema.agents)
     .set({ model: "claude-sonnet-5-5", credentialId, approvalsLevel: "never" })
@@ -77,10 +77,10 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
     }),
   ).toBeNull();
 
-  // 1. Multi-agent channel resolves lead = Doug.
+  // 1. Multi-agent channel resolves lead = ContoBot.
   expect(await resolveChannelLead(t.db, { orgId, channelId, authorUserId: ownerUser.id })).toBe(doug.id);
 
-  // 2. Unmentioned multi-agent message wakes Doug via router.
+  // 2. Unmentioned multi-agent message wakes ContoBot via router.
   const openMsgRes = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
     json: { body: "Preciso coordenar dev e ops para publicar a v2 hoje." },
   });
@@ -90,9 +90,9 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
     .select()
     .from(schema.messages)
     .where(and(eq(schema.messages.orgId, orgId), eq(schema.messages.channelId, channelId)));
-  expect(afterOpen.some((m) => m.authorAgentId === doug.id && m.body.includes("Doug coordenando"))).toBe(true);
+  expect(afterOpen.some((m) => m.authorAgentId === doug.id && m.body.includes("ContoBot coordenando"))).toBe(true);
 
-  // 3. Explicit @dev goes directly to @dev, not hijacked by Doug.
+  // 3. Explicit @dev goes directly to @dev, not hijacked by ContoBot.
   const directRes = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
     json: { body: "@dev analisa essa linha aqui" },
   });
@@ -104,7 +104,7 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
     .where(and(eq(schema.messages.orgId, orgId), eq(schema.messages.channelId, channelId)));
   expect(afterDirect.some((m) => m.authorAgentId === devId && m.body.includes("Dev respondendo"))).toBe(true);
 
-  // 4. Private channel never resolves Doug automatically even when doug_default is ON.
+  // 4. Private channel never resolves ContoBot automatically even when doug_default is ON.
   const privRes = await owner(`/api/app/organizations/${orgId}/channels`, {
     json: { name: "privado-exec", visibility: "private" },
   });
@@ -114,7 +114,7 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
   expect(privId).toBeTruthy();
   expect(await resolveChannelLead(t.db, { orgId, channelId: privId, authorUserId: ownerUser.id })).toBeNull();
 
-  // 5. Regular member without `approve_actions` talking to Doug in shared channel drops `"never"` -> `"risky"`.
+  // 5. Regular member without `approve_actions` talking to ContoBot in shared channel drops `"never"` -> `"risky"`.
   const lvl = await effectiveApprovalsLevel(
     t.db,
     { orgId, agentId: doug.id, channelId },
@@ -281,7 +281,7 @@ test("Scenario 7 (Defaults OFF): fresh workspace leaves channel lead & memory re
     canEdit: true,
   });
 
-  // Channel lead does not resolve Doug, memory review does not record turns, prompt omits both blocks.
+  // Channel lead does not resolve ContoBot, memory review does not record turns, prompt omits both blocks.
   expect(await resolveChannelLead(t.db, { orgId, channelId, authorUserId: ownerRow.id })).toBeNull();
   const dm = await openDm(t.db, ownerRow.id, orgId, { agentId });
   const msg = await insertMessage(t.db, {
@@ -455,7 +455,7 @@ test("Scenario 9 (Blocker a — Memory reviewer auth #157): ordinary member gets
   expect(await ownerDismiss.json()).toEqual({ dismissed: true });
 });
 
-test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug in DM applies when the same person calls Doug in #general", async () => {
+test("Scenario 10 (Blocker b — ContoBot personal rules #156): rule taught to ContoBot in DM applies when the same person calls ContoBot in #general", async () => {
   const seenInGeneral: string[] = [];
   t = await createTestServer({
     env: { ALLOW_SIGNUP: "true" },
@@ -487,7 +487,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
       if (Array.isArray(last?.content) && last.content.some((p) => p.type === "tool_result")) {
         return { chunks: ["Combinado, salvo!"] };
       }
-      if (sys.includes("You are Doug (@doug)") && lastText.includes("resume o deploy em #general")) {
+      if (sys.includes("You are ContoBot (@doug)") && lastText.includes("resume o deploy em #general")) {
         seenInGeneral.push(sys);
         return { chunks: ["- Deploy ok"] };
       }
@@ -511,7 +511,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
     .where(eq(schema.agents.id, doug.id));
   await owner(`/api/app/organizations/${orgId}/channels/${channelId}/members`, { json: { agentId: doug.id } });
 
-  // 1. Owner teaches Doug a personal rule in 1:1 DM.
+  // 1. Owner teaches ContoBot a personal rule in 1:1 DM.
   const dmRes = await owner(`/api/app/organizations/${orgId}/dms`, { json: { agentId: doug.id } });
   expect(dmRes.status).toBe(200);
   const dm = (await dmRes.json()) as { channelId?: string };
@@ -524,7 +524,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
   expect(teachRes.status).toBe(201);
   await t.drain();
 
-  // 2. Owner calls Doug in #general -> DM rule applies in #general.
+  // 2. Owner calls ContoBot in #general -> DM rule applies in #general.
   const genRes = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
     json: { body: "@doug resume o deploy em #general" },
   });
@@ -534,7 +534,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
   expect(seenInGeneral[0]).toContain("# Rules people gave you");
   expect(seenInGeneral[0]).toContain("Responder sempre em tópicos curtos.");
 
-  // 3. Another member calling Doug in #general must NOT see owner's DM rule.
+  // 3. Another member calling ContoBot in #general must NOT see owner's DM rule.
   seenInGeneral.length = 0;
   const biaRes = await member(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
     json: { body: "@doug resume o deploy em #general" },

@@ -126,7 +126,7 @@ export interface OutgoingMail {
   attachments?: OutgoingAttachment[];
   /**
    * The same message asked again (a retry after a timeout) carries the same key, so a sender that takes one (an agent's
-   * own mailbox: MillionSend, DougBot's mail relay) sends it once. Absent: a fresh key each time.
+   * own mailbox: MillionSend, ContoBot's mail relay) sends it once. Absent: a fresh key each time.
    */
   idempotencyKey?: string;
 }
@@ -324,7 +324,7 @@ export interface ComposioClient {
   }): Promise<{ triggerId: string }>;
   deleteTrigger(triggerId: string): Promise<void>;
   /**
-   * Checks a webhook's signature (Standard Webhooks HMAC) and parses it. Through DougBot's connector relay the
+   * Checks a webhook's signature (Standard Webhooks HMAC) and parses it. Through ContoBot's connector relay the
    * secret is read from the installation's stored identity, hence a promise there.
    */
   verifyWebhook(headers: Headers, rawBody: string): ComposioWebhookEvent | Promise<ComposioWebhookEvent>;
@@ -403,7 +403,7 @@ export interface MailAdapters {
 
 /**
  * Agents' own mailboxes (docs/adr/doug-0134-agent-mailbox.md). `direct` (the default): this server's own domain and
- * Worker. `relay` (addendum 2026-12-11): addresses at DougBot's mail relay, whose hooks below claim them there, take
+ * Worker. `relay` (addendum 2026-12-11): addresses at ContoBot's mail relay, whose hooks below claim them there, take
  * what arrived and keep the relay in step; `domain` and `sends` follow what the relay last said, and `secret` is empty
  * (no Worker posts here).
  */

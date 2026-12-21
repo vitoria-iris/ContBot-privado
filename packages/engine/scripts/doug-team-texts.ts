@@ -1,5 +1,5 @@
 /**
- * `bun run doug-team:texts <folder> [out.json]` (docs/adr/doug-0063-protected-house-material.md §5): the Doug team's
+ * `bun run doug-team:texts <folder> [out.json]` (docs/adr/doug-0063-protected-house-material.md §5): ContoBot team's
  * texts, from a folder laid out as the material (`agents/<handle>.md`, `skills/<slug>/SKILL.md`, kept in a private
  * repository), as the JSON bundle `DOUG_TEAM_TEXTS` reads (`{ agents, skills }`). Run where the texts are, never into
  * this repository.

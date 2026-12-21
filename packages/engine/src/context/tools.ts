@@ -1327,7 +1327,7 @@ async function askerDm(ctx: ToolContext): Promise<{ channelId: string; name: str
     })
     .from(messages)
     .where(and(eq(messages.orgId, ctx.orgId), eq(messages.id, ctx.triggerMessageId)));
-  // Typed by them in DougBot's apps (ADR 0250): a relayed message would carry their private DM to whoever wrote it.
+  // Typed by them in ContoBot's apps (ADR 0250): a relayed message would carry their private DM to whoever wrote it.
   const person = trigger && ownTyped(trigger) ? trigger.authorUserId : null;
   if (!person || (await personBehindCall(ctx)) !== person) return null;
   const dms = schema.channels;

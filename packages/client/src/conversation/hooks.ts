@@ -227,7 +227,7 @@ export function useRenameSession(orgId: string, channelId: string) {
   });
 }
 
-/** Whether the Doug here can call for me, and my own number. */
+/** Whether ContoBot here can call for me, and my own number. */
 export function usePhoneCallReadiness(orgId: string, enabled = true) {
   const api = useApi();
   return useQuery({
@@ -238,7 +238,7 @@ export function usePhoneCallReadiness(orgId: string, enabled = true) {
   });
 }
 
-/** Asks the Doug for a call; my number, given once, is kept (the readiness reads it again). */
+/** Asks ContoBot for a call; my number, given once, is kept (the readiness reads it again). */
 export function useRequestPhoneCall(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();

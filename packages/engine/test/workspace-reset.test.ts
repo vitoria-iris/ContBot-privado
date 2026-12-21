@@ -439,7 +439,7 @@ describe("workspace reset, this instance's own", () => {
     expect(await store.get("portal/post-1.png")).toBeNull();
   });
 
-  test("the Doug team goes, so the onboarding makes one again; the separate operation stays", async () => {
+  test("ContoBot team goes, so the onboarding makes one again; the separate operation stays", async () => {
     f = await setup({ rightHand: true });
     await f.db.execute(
       sql`insert into organization_settings (org_id) values (${f.org.id}::uuid) on conflict do nothing`,
@@ -460,7 +460,7 @@ describe("workspace reset, this instance's own", () => {
       .from(schema.organizationSettings)
       .where(eq(schema.organizationSettings.orgId, f.org.id));
     expect([settings?.dougTeam, settings?.separateOperation, settings?.keptNames]).toEqual([null, true, ["Aurora"]]);
-    // A setting: the Doug Wallet services switched off stay off (docs/adr/doug-0135-doug-wallet.md §9).
+    // A setting: ContoBot Wallet services switched off stay off (docs/adr/doug-0135-doug-wallet.md §9).
     expect(settings?.walletOff).toEqual(["jev"]);
   });
 

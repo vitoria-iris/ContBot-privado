@@ -160,7 +160,7 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
    */
   framed?: boolean;
   /**
-   * DougBot (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
+   * ContoBot (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
    * (`brand/dougbot-time.ts`); left out, the name alone does.
    */
   who?: AgenteParaBot;
@@ -176,8 +176,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
    */
   parado?: boolean;
   /**
-   * The Doug as its official logo (the green piece it peeks from). Off, it is drawn whole as the other agents are: where
-   * the faces are round and alone (the rail, the owner, 24 November 2026: "o Doug cortou, tá ficando quadrado").
+   * ContoBot as its official logo (the green piece it peeks from). Off, it is drawn whole as the other agents are: where
+   * the faces are round and alone (the rail, the owner, 24 November 2026: "o ContoBot cortou, tá ficando quadrado").
    */
   logo?: boolean;
 }
@@ -316,9 +316,8 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
 
 /**
  * One face for everyone. People show their photo, their pixel portrait or initials in a tile, with an optional
- * presence badge on the corner. Agents are their DougBot (IDENTIDADE.md): a glass piece drawn by code, its form
- * from its trade, its eyes saying its state; the Doug is a bot's head in a piece of green glass. An agent with a
- * photo shows it cut to its bot's shape. With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
+ * presence badge on the corner. Agents are ContoBot's felt mascots, in the form and color saved in their look
+ * (the rainbow for the right hand). With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
  * agent engine instead.
  */
 export function Avatar(props: AvatarProps & { ref?: Ref<HTMLSpanElement> }) {
@@ -514,8 +513,8 @@ function DrawnAvatar({
     >
       {bot ? (
         logo && spec.bot === "doug" && !imageUrl && !canDrawPortraits() ? (
-          // The Doug's own avatar is the official logo (docs/adr/doug-0055-redesign-vidro.md); where a canvas draws, the
-          // kit's Doug is that same green piece, alive (docs/adr/doug-0083-bot-alive.md).
+          // ContoBot's own avatar is the official rainbow logo; where a canvas draws, the kit's ContoBot is that same
+          // mark (docs/adr/doug-0083-bot-alive.md).
           <DougLogoImage className="ac-bot ac-bot--logo" />
         ) : imageUrl && !photoFailed ? (
           <BotPhoto
@@ -565,7 +564,7 @@ function DrawnAvatar({
       )}
       {presence && (
         // Pixels of 1 px on the small faces, 1.5 px from the profile cards' 56 px up. A bot's face says its state, and
-        // its dot says it to a glance across the list (DougBot, the owner's note of 2026-11-13).
+        // its dot says it to a glance across the list (ContoBot, the owner's note of 2026-11-13).
         <span className="ac-avatar__badge" title={presenceLabel}>
           <PresenceBadge presence={presence} size={size === "lg" || size === "xl" ? "lg" : "sm"} />
         </span>

@@ -74,7 +74,7 @@ describe("what other agents handed you (ADR 0034 addendum 2026-12-09)", () => {
     );
     const bob = await addMember(f.db, f.org.id, "member", "bob");
 
-    // The Doug's run (here @dev), asked by the owner, hands the findings to @junin agent to agent.
+    // ContoBot's run (here @dev), asked by the owner, hands the findings to @junin agent to agent.
     const asker = await devRunFor(f.owner.id, "@dev passa os erros do QA pro junin");
     const told = await f.tools?.invoke(asker, {
       toolUseId: "tu_note",
