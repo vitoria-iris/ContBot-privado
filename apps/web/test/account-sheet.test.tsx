@@ -56,6 +56,7 @@ describe("the phone's account sheet (phone.html's conta)", () => {
       "Pessoas e agentes",
       "Apps conectados",
       "IA e plano",
+      "Dispositivos",
     ]);
     expect(within(sheet).getByRole("button", { name: "Sair" })).toBeTruthy();
     // The mock's counts beside the workspace's rows: who is in it, the apps connected.

@@ -76,6 +76,9 @@ export function AccountSheet({
       label: t("places.settings.entry.usage"),
       count: fullest >= 0 ? `${Math.round(fullest)}%` : null,
     },
+    ...(can(org, "read")
+      ? [{ section: "devices", icon: "computer" as const, label: t("places.settings.entry.devices") }]
+      : []),
     ...(showsAdvanced(org)
       ? [{ section: "developer", icon: "settings" as const, label: t("places.settings.entry.developer") }]
       : []),

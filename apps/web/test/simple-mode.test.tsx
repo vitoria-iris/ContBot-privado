@@ -51,7 +51,15 @@ describe("an agent's page", () => {
 describe("the settings", () => {
   test("the five entries (docs/adr/doug-0055-redesign-vidro.md) and Governança (docs/adr/doug-0136), no Avançado; with no section named, Geral", async () => {
     const { router } = await go("settings", simple(seedState({ authConfig: { cloud: false } })));
-    expect(rows()).toEqual(["Geral", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano", "Sua conta"]);
+    expect(rows()).toEqual([
+      "Geral",
+      "Pessoas e agentes",
+      "Governança",
+      "Apps conectados",
+      "IA e plano",
+      "Dispositivos",
+      "Sua conta",
+    ]);
     expect(nav().querySelector('[aria-current="page"]')?.lastChild?.textContent).toBe("Geral");
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings`);
     expect(within(nav()).queryByRole("button", { name: "Avançado" })).toBeNull();

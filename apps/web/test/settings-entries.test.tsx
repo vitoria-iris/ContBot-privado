@@ -36,6 +36,7 @@ describe("the list", () => {
       "Governança",
       "Apps conectados",
       "IA e plano",
+      "Dispositivos",
       "Sua conta",
       "Desenvolvedor",
     ]);
@@ -47,7 +48,15 @@ describe("the list", () => {
     const state = seedState({ authConfig: { cloud: false } });
     if (state.me?.organizations[0]) state.me.organizations[0].chatPrefs = {};
     await go("settings/audit", state);
-    expect(rows()).toEqual(["Geral", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano", "Sua conta"]);
+    expect(rows()).toEqual([
+      "Geral",
+      "Pessoas e agentes",
+      "Governança",
+      "Apps conectados",
+      "IA e plano",
+      "Dispositivos",
+      "Sua conta",
+    ]);
     expect(marked()).toBe("Geral");
   });
 
@@ -60,6 +69,7 @@ describe("the list", () => {
       "Pessoas e agentes",
       "Apps conectados",
       "IA e plano",
+      "Dispositivos",
       "Sua conta",
       "Desenvolvedor",
     ]);
@@ -91,7 +101,7 @@ describe("every old address opens its new home", () => {
     ["skills", "Desenvolvedor", undefined],
     ["vault", "Apps conectados", "Senhas e acessos"],
     ["access", "Desenvolvedor", undefined],
-    ["devices", "Desenvolvedor", undefined],
+    ["devices", "Dispositivos", undefined],
     ["storage", "IA e plano", "Armazenamento"],
     ["import", "Pessoas e agentes", "Importar e exportar"],
     ["audit", "Desenvolvedor", undefined],

@@ -1387,6 +1387,7 @@ export const ptBRBoot = {
         members: "Pessoas e agentes",
         connectors: "Apps conectados",
         usage: "IA e plano",
+        devices: "Dispositivos",
         account: "Sua conta",
         developer: "Desenvolvedor",
         governance: "Governança",

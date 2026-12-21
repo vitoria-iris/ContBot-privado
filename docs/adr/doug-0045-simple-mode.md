@@ -604,3 +604,14 @@ conversation. The list was built from the direct messages that exist, so a membe
 
 The phone's own list still shows only the people with a conversation. Held by `apps/web/test/lab-people.test.tsx`,
 `packages/client/test/recent.test.ts` and `packages/engine/test/bug-reports.test.ts`.
+
+## Addendum 2026-12-21: Dispositivos on the settings list
+
+The devices screen (`/settings/devices`, the phone's `/settings/devices`) already existed and kept its permission
+(`read`). In a team's workspace it sat under Desenvolvedor, so with Modo Dev off it left the settings list and was hard
+to find from Configurações.
+
+`SIMPLE_SETTINGS` now lists `devices` after IA e plano, with Modo Dev on or off. The phone's settings screen and its
+account sheet list the same row (`computers`, the existing `/settings/devices`). Who may open it is unchanged: the
+section's `allowed` (`can(org, "read")`) still decides, and a person who cannot open it still sees the settings refuse
+the address. Desenvolvedor's computers row stays for who has Modo Dev on. A personal workspace already listed Devices.
