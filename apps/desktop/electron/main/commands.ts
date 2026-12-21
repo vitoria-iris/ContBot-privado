@@ -112,7 +112,6 @@ export function isAboutUrl(url: string): boolean {
     url === "https://agentes.chat" ||
     url === "https://agentes.chat/" ||
     url === "https://github.com/vitoria-iris/ContoBot" ||
-    url === "https://github.com/vitoria-iris/ContBot-privado" ||
     url === "https://github.com/DougBotAPP/dougbot"
   );
 }

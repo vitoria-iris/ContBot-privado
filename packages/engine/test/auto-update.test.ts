@@ -46,7 +46,7 @@ const deps = (now: Date): ServerUpdateDeps => ({
   filesDir: files,
   commit: OLD,
   image: undefined,
-  sourceUrl: "https://github.com/vitoria-iris/ContBot-privado",
+  sourceUrl: "https://github.com/vitoria-iris/ContoBot",
   fetch: neverFetch,
   now: () => now,
 });
