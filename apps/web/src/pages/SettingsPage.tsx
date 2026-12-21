@@ -470,7 +470,7 @@ function Settings({
   );
 }
 
-const isPlaceEntry = (id: string): id is (typeof SIMPLE_SETTINGS)[number] | typeof DEV_SETTINGS =>
+const isPlaceEntry = (id: string): id is Exclude<(typeof SIMPLE_SETTINGS)[number], "devices"> | typeof DEV_SETTINGS =>
   // Dispositivos keeps the section's own name (`settings.section.devices`), already translated.
   ((SIMPLE_SETTINGS as readonly string[]).includes(id) && id !== "devices") || id === DEV_SETTINGS;
 
