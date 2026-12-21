@@ -25,7 +25,7 @@ import { replyThreadOf } from "../runs";
 import { maskValues } from "../tool-detail";
 import { MAX_RESULT_CHARS } from "../tools/gateway";
 import { ALL_TOOLS, grantedScopeKeys, grantKey, holdsConnection } from "../tools/scopes";
-import type { ToolContext, ToolDefinition, ToolReload, ToolSource } from "../tools/types";
+import type { ToolContext, ToolDefinition, ToolReload, ToolSource, UnlistedWhy } from "../tools/types";
 import { CONNECTOR_CATALOG, type ConnectorTool, connectorScope, fillTitle } from "./catalog";
 import { sqlArgOf } from "./classify";
 import { composioFailure, composioServiceOf } from "./composio";
@@ -523,6 +523,9 @@ export function tolerantMcpFetch(base: FetchLike = fetch): FetchLike {
   };
 }
 
+/** A GitHub App connection with no installation that gives a token (none bound, all suspended, or no App here). */
+class NoGitHubAppToken extends Error {}
+
 /** Name the model sees for a connector tool: `github_merge_pull_request`. */
 export const exposedToolName = (connector: string, tool: string) =>
   `${connector}_${tool}`.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
@@ -799,12 +802,13 @@ export function createConnectorToolSource(
     return refreshTools(connection, key);
   }
 
-  async function listingForRun(connection: ConnectorConnection, loads?: PartLoads) {
+  async function listingForRun(connection: ConnectorConnection, loads?: PartLoads, failed?: (error: unknown) => void) {
     try {
       const listed = await serverTools(connection, Boolean(loads));
       if (!listed.length) loads?.report("apps", "missing");
       return listed;
     } catch (error) {
+      failed?.(error);
       const { kind } = mcpFailure(error, "open");
       loads?.report("apps", kind === "auth" ? "reconnect" : kind === "timeout" ? "timeout" : "unavailable");
       return null;
@@ -965,7 +969,7 @@ export function createConnectorToolSource(
       connection.authType === GITHUB_APP_AUTH
         ? await githubListingHeaders(deps, deps.githubApp, { db: deps.db, orgId: connection.orgId }, connection)
         : undefined;
-    if (auth === null) throw new Error("no installation of the GitHub App to list GitHub's tools with");
+    if (auth === null) throw new NoGitHubAppToken("no installation of the GitHub App to list GitHub's tools with");
     let timer: ReturnType<typeof setTimeout> | undefined;
     let late = false;
     let listed: McpTool[];
@@ -1387,7 +1391,8 @@ export function createConnectorToolSource(
       const keys = loads && run.connections.length ? await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId) : null;
       const lists = await Promise.all(
         run.connections.map((connection) => {
-          if (!loads || !keys) return toolsOf(connection, run, rows);
+          const unlisted = (why: UnlistedWhy) => ctx.unlistedConnection?.(connection.id, why);
+          if (!loads || !keys) return toolsOf(connection, run, rows, undefined, unlisted);
           // An app the agent cannot use must not raise a notice, even if another agent's listing is down.
           if (!keys.has(grantKey(null, ALL_TOOLS)) && !holdsConnection(keys, connection.id)) return [];
           if (connection.status === "needs_reconnect") {
@@ -1395,7 +1400,7 @@ export function createConnectorToolSource(
             return [];
           }
           // Leave room within the source deadline for the other connections' successful lists.
-          return loads.read("apps", () => toolsOf(connection, run, rows, loads), [], loads.timeoutMs * 0.8);
+          return loads.read("apps", () => toolsOf(connection, run, rows, loads, unlisted), [], loads.timeoutMs * 0.8);
         }),
       );
       return lists.flat();
@@ -1485,6 +1490,7 @@ export function createConnectorToolSource(
     run: Awaited<ReturnType<typeof usableConnections>>,
     rows: ConnectionToolRows,
     loads?: PartLoads,
+    unlisted?: (why: UnlistedWhy) => void,
   ): Promise<ToolDefinition[]> {
     if (isCustom(connection)) return customToolsOf(connection, run, rows, loads);
     const out: ToolDefinition[] = [];
@@ -1493,7 +1499,9 @@ export function createConnectorToolSource(
     if (!def || def.native || connection.status === "needs_reconnect") return out;
     const prefix = toolPrefixOfConnection(connection);
     const named = auditLabel(connection);
-    const listed = await listingForRun(connection, loads);
+    const listed = await listingForRun(connection, loads, (error) => {
+      if (error instanceof NoGitHubAppToken) unlisted?.("github_app");
+    });
     if (!listed) return out;
     const exposed = exposedToolNames(
       prefix,

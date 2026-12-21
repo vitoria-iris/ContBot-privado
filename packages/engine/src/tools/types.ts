@@ -25,6 +25,12 @@ export interface AheadRequest {
 /** `scheduled`: the agent never asks (ADR 0173), so nobody approves it: what the agent reads instead of waiting. */
 export type AheadOutcome = { ok: true; approval: ApprovalRow; scheduled?: string } | { ok: false; message: string };
 
+/**
+ * Why a connection listed no tools for a run, where its row alone doesn't say: a GitHub App connection with no
+ * installation that gives a token.
+ */
+export type UnlistedWhy = "github_app";
+
 /** Who is calling a tool: always an agent inside a run. */
 export interface ToolContext {
   /** Present only when the executor lists tools for a new message. Never on an invocation. */
@@ -33,6 +39,8 @@ export interface ToolContext {
   orgId: string;
   agentId: string;
   runId: string;
+  /** A connection that gave the run no tools, and why (`pendingConnectors` names it). */
+  unlistedConnection?(connectionId: string, why: UnlistedWhy): void;
   channelId: string;
   threadRootId: string;
   triggerMessageId: string;

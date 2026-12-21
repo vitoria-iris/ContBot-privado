@@ -587,7 +587,7 @@ import {
 import { type Approval, type InvokeResult, isSensitive, resultSize, type ToolGateway } from "./tools/gateway";
 import { toolKind } from "./tools/run-policy";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
-import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
+import type { ToolContext, ToolDefinition, ToolOutput, UnlistedWhy } from "./tools/types";
 import {
   actingCause,
   CONTINUE_AFTER_WORK_CAUSES,
@@ -2562,6 +2562,8 @@ async function executeRunInner(
   const loads = new PartLoads(transcript?.loadIssues);
   /** What the run's policy refused of the tools the agent's scopes grant: who is behind it held them back. */
   const heldBack: string[] = [];
+  const unlisted = new Map<string, UnlistedWhy>();
+  ctx.unlistedConnection = (connectionId, why) => unlisted.set(connectionId, why);
   // Where the workspace lets cheap API models run as OpenCode on the agent's computer, one that can moves there now
   // (docs/adr/doug-0109-cheap-models-lab-path.md); no query for any other agent.
   /** Whose AI the right hand's run thinks with (ADR 0137 §11); null for any other agent. */
@@ -3314,7 +3316,11 @@ async function executeRunInner(
       ? await prof.time("pending_connectors", () =>
           loads.read(
             "apps",
-            () => pendingConnectors(db, run.orgId, new Set(granted.map((t) => t.name)), run.agentId),
+            () =>
+              pendingConnectors(db, run.orgId, new Set(granted.map((t) => t.name)), run.agentId, {
+                heldBack,
+                unlisted,
+              }),
             [],
           ),
         )
