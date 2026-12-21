@@ -282,3 +282,22 @@ test("the pill says the model beside the logo, never the AI twice", () => {
   expect(pillWords("Claude · Opus 5.5", null, "Automático")).toBe("Claude/Opus 5.5");
   expect(pillWords("GPT-5", "OpenAI", "Automático")).toBe("GPT-5");
 });
+
+test("a new scanned model shows the Novo badge in the lab picker while existing models do not", async () => {
+  const state = labState();
+  state.extraModels = [
+    {
+      id: "claude-nova-6",
+      label: "Claude Nova 6",
+      provider: "anthropic",
+      inputUsdPerMTok: 2,
+      outputUsdPerMTok: 10,
+      isNew: true,
+    },
+  ];
+  const { panel } = await openPicker(state);
+  const fresh = within(panel).getByRole("option", { name: /Claude Nova 6/ });
+  expect(fresh.querySelector(".ac-chip")?.textContent).toBe("Novo");
+  const existing = within(panel).getByRole("option", { name: /Claude Sonnet 5\.5/ });
+  expect(existing.querySelector(".ac-chip")).toBeNull();
+});

@@ -154,10 +154,13 @@ const found = (provider: ScanResult["provider"], ...ids: string[]): ScanResult =
   seen: new Set(ids),
 });
 
+const SONNET = MODEL_CATALOG["claude-sonnet-5-5"];
+if (!SONNET) throw new Error("missing catalog fixture");
+
 const row = (id: string, extra: Partial<ScanRow> = {}): ScanRow => ({
   id,
   provider: "anthropic",
-  info: { ...MODEL_CATALOG["claude-sonnet-5-5"]!, label: id, scan: { firstSeenAt: NOW.toISOString() } },
+  info: { ...SONNET, label: id, scan: { firstSeenAt: NOW.toISOString() } },
   status: "active",
   firstSeenAt: new Date(NOW.getTime() - 5 * DAY).toISOString(),
   lastSeenAt: new Date(NOW.getTime() - DAY).toISOString(),
@@ -178,7 +181,8 @@ test("a model the catalog lacks enters, with the window the list gave it, and is
   expect(added?.info.cheap).toBeUndefined();
   expect(added?.info.serverSideFallback).toBe(false);
 
-  setScannedModels({ "claude-nova-6": added!.info });
+  if (!added) throw new Error("expected added row");
+  setScannedModels({ "claude-nova-6": added.info });
   expect(modelInfo("claude-nova-6")?.label).toBe("claude-nova-6");
   expect(listedModels().some(([id]) => id === "claude-nova-6")).toBe(true);
   expect(isNewModel("claude-nova-6", NOW.getTime())).toBe(true);
@@ -227,8 +231,9 @@ test("a retired model with a successor moves its choices there, and keeps pricin
   expect(out.added).toEqual(["claude-new-6"]);
   expect(out.moves).toEqual([{ from: "claude-old-5", to: "claude-new-6" }]);
 
-  const retired = out.rows.find((r) => r.id === "claude-old-5")!;
-  const fresh = out.rows.find((r) => r.id === "claude-new-6")!;
+  const retired = out.rows.find((r) => r.id === "claude-old-5");
+  const fresh = out.rows.find((r) => r.id === "claude-new-6");
+  if (!retired || !fresh) throw new Error("expected retired and fresh rows");
   setScannedModels(
     { "claude-new-6": fresh.info },
     { "claude-old-5": { ...retired.info, retired: { at: NOW.toISOString(), successor: "claude-new-6" } } },
@@ -286,14 +291,14 @@ test("a catalog model the maker retires is marked, never removed from the catalo
   const out = reconcileScan([], [list], NOW);
   expect(out.retired).toEqual(["gpt-6-sol"]);
   expect(out.moves).toEqual([{ from: "gpt-6-sol", to: "gpt-6.2-sol" }]);
-  expect(out.rows[0]?.info).toBe(MODEL_CATALOG["gpt-6-sol"]!);
+  expect(out.rows[0]?.info).toBe(MODEL_CATALOG["gpt-6-sol"]);
   expect(MODEL_CATALOG["gpt-6-sol"]).toBeDefined();
 });
 
 test("a retirement date still ahead is no retirement", () => {
   const list = found("anthropic", "claude-nova-6");
-  if (!list.ok) throw new Error("unreachable");
-  const out = reconcileScan([], [{ ...list, models: [{ ...list.models[0]!, retiresAt: "2027-01-28" }] }], NOW);
+  if (!list.ok || !list.models[0]) throw new Error("unreachable");
+  const out = reconcileScan([], [{ ...list, models: [{ ...list.models[0], retiresAt: "2027-01-28" }] }], NOW);
   expect(out.retired).toEqual([]);
   expect(out.rows[0]?.status).toBe("active");
 });

@@ -11,6 +11,7 @@ import {
   isCustomModel,
   isKnownProvider,
   isOpenRouterModel,
+  isRetiredModel,
   listedModels,
   type ModelInfo,
   modelInfo,
@@ -149,7 +150,7 @@ export async function modelInfoFor(db: Executor, model: string, orgId?: string):
 export async function pickerModels(db: Executor, orgIds: readonly string[] = []): Promise<[string, ModelInfo][]> {
   if (await openRouterInUse(db)) await ensureOpenRouterModels();
   for (const orgId of orgIds) await loadEndpointModels(db, orgId);
-  return [...listedModels(), ...orgIds.flatMap((orgId) => customModelsOf(orgId))];
+  return [...listedModels().filter(([id]) => !isRetiredModel(id)), ...orgIds.flatMap((orgId) => customModelsOf(orgId))];
 }
 
 /**

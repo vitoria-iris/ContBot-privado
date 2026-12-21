@@ -389,8 +389,10 @@ function LabPickerBody({
                             </svg>
                           )}
                         </span>
-                        <span className="mpl__model-name">{r.label}</span>
-                        {r.isNew && <Chip tone="info">{t("brain.picker.new")}</Chip>}
+                        <span className="mpl__model-head">
+                          <span className="mpl__model-name">{r.label}</span>
+                          {r.isNew && <Chip tone="info">{t("brain.picker.new")}</Chip>}
+                        </span>
                       </button>
                     );
                     if (!on || !effortOn || !tile) return row;

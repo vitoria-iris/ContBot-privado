@@ -11,7 +11,14 @@ import {
   type ScannedModel,
   setScannedModels,
 } from "@contobot/providers";
-import { loadModelCatalog, MODEL_SCAN_EVERY_MS, MODEL_SCAN_RETRY_MS, modelScanDue, scanModelCatalog } from "../src";
+import {
+  loadModelCatalog,
+  MODEL_SCAN_EVERY_MS,
+  MODEL_SCAN_RETRY_MS,
+  modelScanDue,
+  pickerModels,
+  scanModelCatalog,
+} from "../src";
 import { type Fixture, setup } from "./fixtures";
 
 const DAY = 86_400_000;
@@ -35,14 +42,14 @@ const source = (provider: CatalogSource["provider"], models: ScannedModel[] | Er
   },
 });
 
-let f: Fixture;
+let f!: Fixture;
 beforeEach(async () => {
   f = await setup();
   setScannedModels({}, {});
 });
 afterEach(async () => {
   setScannedModels({}, {});
-  await f.close();
+  await f?.close();
 });
 
 const stored = async (id: string) =>
@@ -159,8 +166,8 @@ test("a provider with no public list keeps its static catalog, and a failed list
   expect(summary.withoutList).toEqual(expect.arrayContaining(["deepseek", "minimax"]));
   expect(summary.providers.anthropic).toEqual({ ok: false, error: "the list answered 503" });
   expect(summary.added).toEqual(["gpt-7"]);
-  expect(modelInfo("deepseek-flash")).toBe(MODEL_CATALOG["deepseek-flash"]!);
-  expect(modelInfo("claude-sonnet-5-5")).toBe(MODEL_CATALOG["claude-sonnet-5-5"]!);
+  expect(modelInfo("deepseek-flash")).toBe(MODEL_CATALOG["deepseek-flash"]);
+  expect(modelInfo("claude-sonnet-5-5")).toBe(MODEL_CATALOG["claude-sonnet-5-5"]);
   expect(JSON.stringify(Object.keys(MODEL_CATALOG))).toBe(before);
   // The failed provider's picker is as it was.
   expect(listedModels().filter(([id]) => id.startsWith("claude-nova")).length).toBe(0);
@@ -212,7 +219,8 @@ test("the scan runs daily: once a day only, and only one of two processes tickin
 });
 
 test("a catalog model the maker retires is marked, and the catalog's own entry is never changed", async () => {
-  const entry = MODEL_CATALOG["gpt-6-sol"]!;
+  const entry = MODEL_CATALOG["gpt-6-sol"];
+  if (!entry) throw new Error("missing catalog entry");
   const summary = await scanModelCatalog(f.db, {
     force: true,
     now: NOW,
@@ -224,6 +232,7 @@ test("a catalog model the maker retires is marked, and the catalog's own entry i
   expect(MODEL_CATALOG["gpt-6-sol"]).toBe(entry);
   expect(modelInfo("gpt-6-sol")).toBe(entry);
   expect(resolveRetired("gpt-6-sol")).toBe("gpt-6.2-sol");
+  expect((await pickerModels(f.db)).some(([id]) => id === "gpt-6-sol")).toBe(false);
 });
 
 test("a row in the table that doesn't look like a model is ignored, not trusted", async () => {
