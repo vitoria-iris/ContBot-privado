@@ -134,7 +134,7 @@ import {
   useTeamTemplate,
   ValidationError,
 } from "@dougbot/engine";
-import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
+import { contextWindowOf, isNewModel, isRetiredModel, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
 import { learnedPlanModels } from "@dougbot/providers/plans";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
@@ -601,17 +601,21 @@ export function agentRoutes(deps: AppDeps) {
   const modelsView = async (userId: string) => ({
     defaultModel: NEW_AGENT_DEFAULTS.model,
     planModels: learnedPlanModels(),
-    models: (await pickerModels(db, await endpointOrgsOf(db, userId))).map(([id, m]) => ({
-      id,
-      label: m.label,
-      provider: m.provider,
-      contextWindow: contextWindowOf(id),
-      inputUsdPerMTok: pricesAt(m).input / 1000,
-      outputUsdPerMTok: pricesAt(m).output / 1000,
-      ...(m.pick !== undefined ? { pick: m.pick } : {}),
-      ...(m.tier ? { tier: m.tier } : {}),
-      ...pickerEndpoint(id, m),
-    })),
+    // A model its maker retired is no pick (docs/adr/doug-0217-daily-model-scan.md): its choices moved already.
+    models: (await pickerModels(db, await endpointOrgsOf(db, userId)))
+      .filter(([id]) => !isRetiredModel(id))
+      .map(([id, m]) => ({
+        id,
+        label: m.label,
+        provider: m.provider,
+        contextWindow: contextWindowOf(id),
+        inputUsdPerMTok: pricesAt(m).input / 1000,
+        outputUsdPerMTok: pricesAt(m).output / 1000,
+        ...(m.pick !== undefined ? { pick: m.pick } : {}),
+        ...(m.tier ? { tier: m.tier } : {}),
+        ...(isNewModel(id) ? { isNew: true as const } : {}),
+        ...pickerEndpoint(id, m),
+      })),
   });
 
   app.openapi(
@@ -622,7 +626,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: "Models agents can use, with prices",
       description:
-        "The catalog's models, then OpenRouter's (ADR 0087) while a workspace on this server has an OpenRouter key: its good picks first (`pick: true`), then the rest of its list (`pick: false`). Then the models of the signed-in person's workspaces' own endpoints (ADR 0146, `endpoint`).",
+        "The catalog's models, then the ones the daily scan of the makers' public lists learned (`isNew` for two weeks; a retired one is left out, docs/adr/doug-0217-daily-model-scan.md), then OpenRouter's (ADR 0087) while a workspace on this server has an OpenRouter key: its good picks first (`pick: true`), then the rest of its list (`pick: false`). Then the models of the signed-in person's workspaces' own endpoints (ADR 0146, `endpoint`).",
       responses: {
         200: json(
           z.object({

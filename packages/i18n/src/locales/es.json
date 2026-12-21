@@ -16570,6 +16570,7 @@
       "apiKey": "{{provider}} con clave de API",
       "refused": "Rechazado con esta clave",
       "textOnly": "Solo lee texto",
+      "new": "Nuevo",
       "search": "Buscar modelos",
       "account": "Cuenta",
       "connect": "Conectar una IA",

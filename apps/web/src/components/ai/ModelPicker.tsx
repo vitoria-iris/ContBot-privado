@@ -37,6 +37,7 @@ import { isRightHand } from "@dougbot/client/lib/right-hand";
 import {
   BrainIcon,
   Button,
+  Chip,
   cx,
   Dialog,
   EffortPixels,
@@ -529,7 +530,10 @@ function PickerBody({
                 onClick={() => void pick(r)}
               >
                 <span className="ac-menu__label">
-                  <span className="mp__model-name">{r.label}</span>
+                  <span className="mp__model-head">
+                    <span className="mp__model-name">{r.label}</span>
+                    {r.isNew && <Chip tone="info">{t("brain.picker.new")}</Chip>}
+                  </span>
                   {(r.auto || r.refused || r.textOnly) && (
                     <span className="ac-menu__desc">
                       {r.refused ? t("brain.picker.refused") : r.auto ? r.sub : t("brain.picker.textOnly")}

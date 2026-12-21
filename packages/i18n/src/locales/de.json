@@ -16060,6 +16060,7 @@
       "apiKey": "{{provider}} mit API-Schlüssel",
       "refused": "Mit diesem Schlüssel abgelehnt",
       "textOnly": "Liest nur Text",
+      "new": "Neu",
       "search": "Modelle suchen",
       "account": "Konto",
       "connect": "Eine KI verbinden",

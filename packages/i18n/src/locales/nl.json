@@ -16172,6 +16172,7 @@
       "apiKey": "{{provider}} met een API-sleutel",
       "refused": "Geweigerd voor deze sleutel",
       "textOnly": "Leest alleen tekst",
+      "new": "Nieuw",
       "search": "Modellen zoeken",
       "account": "Gebruikersaccount",
       "connect": "Een AI koppelen",

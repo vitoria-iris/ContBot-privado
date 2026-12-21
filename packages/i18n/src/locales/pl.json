@@ -17170,6 +17170,7 @@
       "apiKey": "{{provider}} z kluczem API",
       "refused": "Odrzucony dla tego klucza",
       "textOnly": "Czyta tylko tekst",
+      "new": "Nowy",
       "search": "Szukaj modeli",
       "account": "Konto",
       "connect": "Połącz AI",

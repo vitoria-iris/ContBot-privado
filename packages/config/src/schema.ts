@@ -194,6 +194,16 @@ export const envVars = {
     section: "Server",
     example: "ghcr.io/dougbotapp/dougbot:1.2.3",
   },
+  MODEL_SCAN: {
+    schema: z
+      .stringbool()
+      .transform((on) => (on ? "on" : "off") as "on" | "off")
+      .default("on"),
+    description:
+      'Once a day, read the public model lists of the makers this server talks to, so new models show up in the pickers (marked "New"), a model a maker retires leaves them and its choices move to the model named in its place, and each model carries its context window (docs/adr/doug-0217-daily-model-scan.md). The request carries nothing of this server. `off`: no scan; the models written in the catalog are all there is, and what a scan already learned stays.',
+    section: "Server",
+    example: "off",
+  },
   SERVER_UPDATE_CHECK: {
     schema: z
       .stringbool()

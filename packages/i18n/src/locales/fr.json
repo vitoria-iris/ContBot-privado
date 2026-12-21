@@ -16639,6 +16639,7 @@
       "apiKey": "{{provider}} avec une clé d'API",
       "refused": "Refusé avec cette clé",
       "textOnly": "Lit seulement du texte",
+      "new": "Nouveau",
       "search": "Rechercher des modèles",
       "account": "Compte",
       "connect": "Connecter une IA",

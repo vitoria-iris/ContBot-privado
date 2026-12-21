@@ -64,6 +64,7 @@ import {
   labelJudgmentTruths,
   labelRoutingOutcomes,
   listenForRunCancels,
+  loadModelCatalog,
   type MachineCaller,
   type MailDeps,
   type MarketplaceFeedSource,
@@ -107,6 +108,7 @@ import {
   revisitOpenWork,
   runAutomatically,
   runHomeWidgetRoutines,
+  scanModelCatalog,
   sendForgottenMarks,
   settleHouseAiCharges,
   signCheckpoints,
@@ -177,6 +179,8 @@ export function logJobFailure(log: Logger, job: OutboxJob, error: unknown, outco
 
 export interface WorkerDeps {
   db: Database;
+  /** `MODEL_SCAN=on` (the default): the daily scan of the makers' public model lists (docs/adr/doug-0217-daily-model-scan.md). */
+  modelScan?: boolean;
   /** Where the Marketplace's catalog over the internet comes from (docs/adr/doug-0151-marketplace-feed.md); null: none. */
   marketplaceFeed?: MarketplaceFeedSource | null;
   /**
@@ -426,6 +430,8 @@ export const WORKER_INTERVALS_MS = {
   rightHand: 10 * 60_000,
   /** The coding plans' public lists of models, each replica for itself: also at boot. */
   planModels: 3600_000,
+  /** Whether the daily model scan is due (one UPDATE claims it; the lists are read once a day) and what it learned is loaded. */
+  modelCatalog: 3600_000,
   /** Plans stuck at their limit, read again on their computers (each at most every 5 or 10 minutes). */
   planRechecks: 60_000,
   /** Phones whose setup sat on one step for 10 minutes, each reported once (`claimStuckPhoneSetups`). */
@@ -557,6 +563,24 @@ export function startWorkers(deps: WorkerDeps) {
     });
   }
   every("planModels", WORKER_INTERVALS_MS.planModels, () => refreshPlanModels());
+  if (deps.modelScan) {
+    every("modelCatalog", WORKER_INTERVALS_MS.modelCatalog, async () => {
+      const scan = await scanModelCatalog(db);
+      if (scan.ran) {
+        const failed = Object.entries(scan.providers)
+          .filter(([, r]) => !r.ok)
+          .map(([p]) => p);
+        log.info("model lists scanned", {
+          added: scan.added.length,
+          retired: scan.retired.length,
+          moved: scan.moved.reduce((n, m) => n + m.agents, 0),
+          ...(failed.length > 0 ? { failed } : {}),
+        });
+      }
+      // The replicas that didn't run the scan catch up with what it learned.
+      await loadModelCatalog(db);
+    });
+  }
   const machines = deps.machines;
   if (machines)
     every("planRechecks", WORKER_INTERVALS_MS.planRechecks, async () => {

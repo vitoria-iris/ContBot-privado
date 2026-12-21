@@ -113,6 +113,7 @@ import {
   isBlockedAddress,
   laneLimits,
   loadDougTeamTexts,
+  loadModelCatalog,
   memoryBudget,
   meterComposio,
   moveIssueComments,
@@ -811,6 +812,14 @@ async function boot(
   shareCacheInvalidations(adapters.pubsub);
   // OpenRouter's public model list (ADR 0087): read only while a workspace has an OpenRouter key.
   enableOpenRouterModels(fetch);
+  // What the daily model scan learned (docs/adr/doug-0217-daily-model-scan.md), loaded before the API serves a picker:
+  // a restart with the makers' lists down keeps the models and retirements of the last scan. A table that can't be
+  // read leaves the catalog as written, never the boot.
+  try {
+    await loadModelCatalog(database.db);
+  } catch (error) {
+    log.warn("the models a scan learned could not be loaded", { error });
+  }
   applyBootSwitches(config);
   enableAccountContacts(config.PUBLIC_URL, adapters.email);
   if (config.OPERATOR_API_TOKEN) {
@@ -983,6 +992,7 @@ async function boot(
       : undefined;
   const workers = startWorkers({
     db: database.db,
+    modelScan: config.MODEL_SCAN === "on",
     marketplaceFeed: marketplaceFeedSourceOf(config),
     ...(sandboxes ? { sandboxes } : {}),
     house: engine.house,

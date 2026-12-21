@@ -38838,6 +38838,9 @@
   "brain.picker.textOnly": {
     "value": "Reads text only"
   },
+  "brain.picker.new": {
+    "value": "New"
+  },
   "brain.picker.search": {
     "value": "Search models"
   },

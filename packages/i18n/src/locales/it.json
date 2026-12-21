@@ -16659,6 +16659,7 @@
       "apiKey": "{{provider}} con chiave API",
       "refused": "Rifiutato con questa chiave",
       "textOnly": "Legge solo testo",
+      "new": "Nuovo",
       "search": "Cerca modelli",
       "account": "Account di accesso",
       "connect": "Collega un'IA",

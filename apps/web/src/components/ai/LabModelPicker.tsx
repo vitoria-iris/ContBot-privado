@@ -22,6 +22,7 @@ import { isRightHand, thinksWithLine } from "@dougbot/client/lib/right-hand";
 import {
   BrainIcon,
   Button,
+  Chip,
   cx,
   EffortSlider,
   Icon,
@@ -389,6 +390,7 @@ function LabPickerBody({
                           )}
                         </span>
                         <span className="mpl__model-name">{r.label}</span>
+                        {r.isNew && <Chip tone="info">{t("brain.picker.new")}</Chip>}
                       </button>
                     );
                     if (!on || !effortOn || !tile) return row;
