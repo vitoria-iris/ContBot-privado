@@ -668,7 +668,31 @@ const policyFor = (
   creatorDecides = false,
   rightHand = false,
   consultation = false,
-) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand, consultation) : ALLOWED);
+  granted = false,
+) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand, consultation, granted) : ALLOWED);
+
+/**
+ * A widget's refresh may use a connected app's tool people let its agent run without asking (`toolPolicy`'s
+ * `granted`): an agent that never asks, or, where rules apply ("Só o que é arriscado"), an "Aprovar sempre" rule for
+ * the whole tool: never for one kept by its target, command, SQL or actions, a mailbox's, a merge or a deploy, nor
+ * for one that asks by choice.
+ */
+async function widgetGranted(
+  ctx: Pick<ToolContext, "db" | "orgId" | "agentId">,
+  authority: RunAuthority | null,
+  tool: ToolDefinition,
+  level: ApprovalsLevel,
+): Promise<boolean> {
+  if (!refreshesWidget(authority) || !tool.connectionId || asksByChoice(tool)) return false;
+  if (level === "never") return true;
+  const byTheCall =
+    tool.rememberTarget || tool.rememberCommand || tool.sqlReads || tool.actions || tool.scope.startsWith("mail:");
+  if (level !== "risky" || byTheCall || sensitiveByName(tool.name, tool.scope)) return false;
+  const at = { orgId: ctx.orgId, agentId: ctx.agentId, connectionId: tool.connectionId };
+  return (await coveringRules(ctx.db, at, { tool: tool.rememberAs ?? tool.name, actions: [] })) !== null;
+}
+
+const refreshesWidget = (authority: RunAuthority | null) => authority?.kind === "routine" && !!authority.brief?.widget;
 
 /** Whether the run is a routine of the right hand at `never`, the one case its policy reads that (ADR 9005 §7). */
 const rightHandRoutine = (ctx: ToolContext, authority: RunAuthority | null, level: string) =>
@@ -839,10 +863,13 @@ export function createToolGateway(deps: {
       askConsultationOf(ctx),
     ]);
     const hand = await rightHandRoutine(ctx, authority, level);
+    const widgetGrants = new Set<string>();
+    if (refreshesWidget(authority))
+      for (const t of all.values()) if (await widgetGranted(ctx, authority, t, level)) widgetGrants.add(t.name);
     return [...all.values()]
       .filter((t) => isAllowed(accessWithNeeds(keys, t).state))
       .flatMap((t) => {
-        const decision = policyFor(authority, t, level, decides, hand, consultation);
+        const decision = policyFor(authority, t, level, decides, hand, consultation, widgetGrants.has(t.name));
         if (decision.action !== "refuse") {
           const listed = asListed(t, decision, unaskedAtNever(level, t, authority));
           // The source's own words from the data catalog (docs/adr/doug-0152-data-foundation.md).
@@ -2001,6 +2028,7 @@ export function createToolGateway(deps: {
         decides,
         await rightHandRoutine(ctx, authority, level),
         consultation,
+        await widgetGranted(ctx, authority, tool, level),
       );
       // A one-off task's send its creator approved ahead for this very run goes the way an approved call goes (the
       // approval below is the one they gave); without that approval, it stays refused like any routine's.

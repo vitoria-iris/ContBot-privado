@@ -159,6 +159,11 @@ export const STUCK_ERROR = "stuck" as const;
 export const STALLED_ERROR = "stalled" as const;
 /** A run's error when its computer's disk is full (`saysDiskFull`): every turn there fails until someone frees space. */
 export const DISK_FULL = "disk_full" as const;
+/**
+ * A run's error when its computer's AI program started twice, each with a fresh tool token, without the tools of
+ * ContoBot (`claudeToolsMissing`): the program on that computer needs a restart or an update.
+ */
+export const COMPUTER_TOOLS = "computer_tools" as const;
 
 /** A run's error when its server stopped in the middle of a tool call (a deploy, a crash, a reboot). */
 export const INTERRUPTED_BY_RESTART = "Interrupted by a server restart";
@@ -393,6 +398,7 @@ export function runErrorDetail(error: string | null | undefined): {
     COMPUTER_BUSY,
     STUCK_ERROR,
     DISK_FULL,
+    COMPUTER_TOOLS,
     // A Codex turn on a Windows computer where MXC can't hold its commands (the runner's own words say what to do).
     "windows_sandbox",
   ];

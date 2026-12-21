@@ -1724,6 +1724,7 @@ export const ptBRRest = {
       mailSending: "O e-mail para {{email}} ainda está saindo.",
       declinedBy: "Recusado por {{name}}",
       declinedByYou: "Recusado por você",
+      alreadySo: "Já estava assim, nada a mudar",
       undo: "Desfazer",
       undone: "Desfeito",
       stale: "Desatualizado",
@@ -7766,6 +7767,8 @@ export const ptBRRest = {
         /** The computer's own program (the one that runs the agent's CLI there) failed; its code shows only on hover. */
         computer_failed: "O computador teve um problema e parou.",
         computer_timeout: "O computador demorou demais para responder.",
+        computer_tools:
+          "O programa de IA do computador abriu sem as ferramentas do DougBot, duas vezes. Reinicie o programa do DougBot nesse computador (ou atualize ele) e envie a mensagem de novo.",
         disk_full:
           "O disco deste computador está cheio. Apague arquivos de que você não precisa mais nele (um agente consegue fazer isso quando houver um pouco de espaço) ou peça a um admin para liberar espaço.",
         /** The agent's CLI on its computer (`brain`: Claude Code, Codex…) stopped on an error; `detail`: what it said. */
@@ -17108,7 +17111,15 @@ export const ptBRRest = {
       nameTaken: "Esse nome já está em uso. Escolha outro.",
       deleteName: "Digite o nome do grupo para apagar.",
       generalKept: "O #general não pode ser apagado.",
+      generalRename: "O #general não pode ser renomeado.",
       generalStays: "Todo mundo fica no #general.",
+      dmFixed: "Uma conversa direta não muda como um canal.",
+      rolesPrivate: "Só um canal privado pode ser limitado a funções. Torne o canal privado primeiro.",
+      rolesUnknown: "Uma dessas funções não está mais no workspace.",
+      rolesMax: "Um canal pode ser limitado a no máximo {{max}} funções.",
+      personUnknown: "Essa pessoa não está mais no workspace.",
+      permissionBoth: "Uma permissão pode ser liberada ou negada, não as duas coisas.",
+      overridesMax: "Um canal pode ter no máximo {{max}} exceções. Tire uma primeiro.",
       mcpUnreachable: "Não foi possível conectar ao servidor MCP. Confira o endereço e tente de novo.",
       notApproved: "Este serviço ainda não aprovou o DougBot.",
       alreadyInvited: "Essa pessoa já tem um convite.",

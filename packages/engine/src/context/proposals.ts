@@ -641,7 +641,7 @@ async function outdatedIds(db: Database, orgId: string, rows: Proposal[]) {
     if (r.target === "agent_role") return byId.get(r.agentId ?? "")?.role;
     return undefined;
   };
-  return new Set(
+  const out = new Set(
     open
       .filter((r) => {
         if (r.target !== "agent_settings" && byId.get(r.agentId ?? "")?.archivedAt) return true;
@@ -650,6 +650,12 @@ async function outdatedIds(db: Database, orgId: string, rows: Proposal[]) {
       })
       .map((r) => r.id),
   );
+  // Apps given or taken since: the grants it was made against moved.
+  for (const r of open) {
+    if (r.target !== "agent_access" || !r.agentId || out.has(r.id)) continue;
+    if (grantsHash(await replaceableGrants(db, orgId, r.agentId)) !== r.baseHash) out.add(r.id);
+  }
+  return out;
 }
 
 /**

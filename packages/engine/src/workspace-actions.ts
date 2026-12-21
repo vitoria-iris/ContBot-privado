@@ -225,6 +225,16 @@ export interface WorkspaceAction {
   ): Promise<Record<string, unknown> | undefined>;
 }
 
+/**
+ * The thing an action would change already is that way (someone made it since the card was posted, or another card
+ * did): a card applied then ends as stale (`decideWorkspaceAction`), never as an error its reader can't act on.
+ */
+class AlreadySoError extends ValidationError {
+  constructor(message: string) {
+    super(message, "action.already");
+  }
+}
+
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
 const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
@@ -421,7 +431,7 @@ const updateRoleAction: WorkspaceAction = {
     const updated = await updateRole(deps.db, actorId, orgId, role.id, patch, deps);
     const before = roleSnapshot(role, fields);
     const after = roleSnapshot(updated, fields);
-    if (same(before, after)) throw new ValidationError(`${role.name} already is like that`);
+    if (same(before, after)) throw new AlreadySoError(`${role.name} already is like that`);
     return { target: roleTarget(updated), words: { name: updated.name }, before, after };
   },
   async revert(deps, actorId, a, direction, changedSince) {
@@ -496,7 +506,7 @@ const moveRoleAction: WorkspaceAction = {
     const at = rest.indexOf(str(input.anchorId));
     if (at < 0) throw new NotFoundError("Role not found");
     const after = [...rest.slice(0, input.above ? at : at + 1), role.id, ...rest.slice(input.above ? at : at + 1)];
-    if (same(before, after)) throw new ValidationError(`${role.name} is already there`);
+    if (same(before, after)) throw new AlreadySoError(`${role.name} is already there`);
     await reorderRoles(deps.db, actorId, orgId, after, deps);
     return { target: roleTarget(role), words: { name: role.name }, before: { order: before }, after: { order: after } };
   },
@@ -643,7 +653,7 @@ const permissionHoldersAction: WorkspaceAction = {
       { everyone: Number(input.everyone), roles: roles.map(({ id, level }) => ({ id, level })) },
       deps,
     );
-    if (same(before, after)) throw new ValidationError("It already is like that");
+    if (same(before, after)) throw new AlreadySoError("It already is like that");
     return {
       target: { type: "workspace", id: orgId },
       words: rowWords(row),
@@ -694,7 +704,7 @@ const setMemberRolesAction: WorkspaceAction = {
     const take = list(input.remove);
     const before = await memberRoleIds(deps.db, orgId, userId);
     const next = [...new Set([...before, ...add])].filter((id) => !take.includes(id));
-    if (sameSet(before, next)) throw new ValidationError(`${str(input.name)} already has those roles`);
+    if (sameSet(before, next)) throw new AlreadySoError(`${str(input.name)} already has those roles`);
     await setMemberRoles(deps.db, actorId, orgId, userId, next, deps);
     const names = await roleNames(deps.db, orgId, [...add, ...take]);
     const pick = (ids: string[]) => ids.map((id) => ({ name: names.get(id) ?? "" }));
@@ -798,6 +808,10 @@ const channelPermissionsAction: WorkspaceAction = {
     const allow = input.clear === true ? [] : list(input.allow);
     const deny = input.clear === true ? [] : list(input.deny);
     if (input.clear !== true && allow.length + deny.length === 0) return "Say what to allow or deny, or clear.";
+    if (allow.some((k) => deny.includes(k))) return "A permission is either allowed or denied, never both.";
+    const now = await overrideNow(ctx.db, channel.id, target);
+    if (same(now, { allow: [...allow].sort(), deny: [...deny].sort() }))
+      return `#${channel.name} already has that exception: nothing to change.`;
     return {
       input: { channelId: channel.id, channel: channel.name, target, allow, deny },
       words: { channel: channel.name, who: target.name },
@@ -808,7 +822,7 @@ const channelPermissionsAction: WorkspaceAction = {
     const target = obj(input.target) as { type: "role" | "person"; id: string; name: string };
     const before = await overrideNow(deps.db, channelId, target);
     const after = { allow: list(input.allow).sort(), deny: list(input.deny).sort() };
-    if (same(before, after)) throw new ValidationError("That channel already has that exception");
+    if (same(before, after)) throw new AlreadySoError("That channel already has that exception");
     await setChannelOverride(deps.db, actorId, orgId, channelId, { target, ...after }, deps);
     return {
       target: { type: "channel", id: channelId, title: str(input.channel) },
@@ -931,7 +945,7 @@ const notificationsAction: WorkspaceAction = {
     const category = str(input.category) as NoticeCategory;
     const on = input.on === true;
     const before = (await noticePrefsView(deps.db, orgId, actorId)).categories.find((c) => c.id === category)?.on;
-    if (before === on) throw new ValidationError("Their notifications are already like that");
+    if (before === on) throw new AlreadySoError("Their notifications are already like that");
     await setNoticePref(deps.db, orgId, actorId, category, on);
     return {
       target: { type: "person", id: actorId },
@@ -989,7 +1003,7 @@ const timezoneAction: WorkspaceAction = {
   async run(deps, actorId, orgId, input) {
     const wanted = str(input.timezone) === "workspace" ? null : str(input.timezone);
     const before = await timezoneNow(deps.db, orgId, actorId);
-    if (before === wanted) throw new ValidationError("Their time zone already is that");
+    if (before === wanted) throw new AlreadySoError("Their time zone already is that");
     await updateMyProfile(deps.db, actorId, orgId, { timezone: wanted });
     await announceMembers(deps.pubsub, orgId);
     return {
@@ -1076,7 +1090,7 @@ const updateChannelAction: WorkspaceAction = {
       deps,
     );
     const after = channelSnapshot(updated);
-    if (same(before, after)) throw new ValidationError(`#${row.name} already is like that`);
+    if (same(before, after)) throw new AlreadySoError(`#${row.name} already is like that`);
     return { target: channelTarget(updated), words: { channel: updated.name }, before, after };
   },
   async revert(deps, actorId, a, direction, changedSince) {
@@ -1244,7 +1258,7 @@ const channelPeopleAction: WorkspaceAction = {
     const people = (v: unknown) => (Array.isArray(v) ? (v as { userId: string; name: string }[]) : []);
     const add = people(input.add).filter((p) => !seated.has(p.userId));
     const take = people(input.remove).filter((p) => seated.has(p.userId));
-    if (add.length + take.length === 0) throw new ValidationError(`#${str(input.channel)} already has them like that`);
+    if (add.length + take.length === 0) throw new AlreadySoError(`#${str(input.channel)} already has them like that`);
     for (const p of add) await addChannelMember(deps.db, actorId, orgId, channelId, { userId: p.userId }, deps);
     for (const p of take) await removeChannelMember(deps.db, actorId, orgId, channelId, { userId: p.userId }, deps);
     return {
@@ -1385,7 +1399,7 @@ const invitationRolesAction: WorkspaceAction = {
     const take = list(input.remove);
     const before = await invitationRoles(deps.db, row.id);
     const next = [...new Set([...before, ...add])].filter((id) => !take.includes(id));
-    if (sameSet(before, next)) throw new ValidationError(`The invitation of ${row.email} already gives those roles`);
+    if (sameSet(before, next)) throw new AlreadySoError(`The invitation of ${row.email} already gives those roles`);
     await updateInvitation(deps.db, actorId, orgId, row.id, { roleIds: next });
     const names = await roleNames(deps.db, orgId, [...add, ...take]);
     const pick = (ids: string[]) => ids.map((id) => ({ name: names.get(id) ?? "" }));
@@ -1916,7 +1930,7 @@ const updateWorkspaceAction: WorkspaceAction = {
     const pick = (o: Record<string, unknown>) => Object.fromEntries(fields.map((f) => [f, o[f]]));
     const before = pick(now as unknown as Record<string, unknown>);
     const after = pick(updated as unknown as Record<string, unknown>);
-    if (same(before, after)) throw new ValidationError("The workspace already is like that");
+    if (same(before, after)) throw new AlreadySoError("The workspace already is like that");
     return {
       target: { type: "workspace", id: orgId, title: updated.name },
       words: { name: updated.name },
@@ -1945,7 +1959,7 @@ const actionCheckAction: WorkspaceAction = {
   },
   async run(deps, actorId, orgId, input) {
     const now = await getOrgSettings(deps.db, actorId, orgId);
-    if (now.actionCheck === (input.on === true)) throw new ValidationError("It already is like that");
+    if (now.actionCheck === (input.on === true)) throw new AlreadySoError("It already is like that");
     await updateOrgSettings(deps.db, actorId, orgId, { actionCheck: input.on === true });
     return {
       target: { type: "workspace", id: orgId, title: now.name },
@@ -2343,6 +2357,8 @@ export interface WorkspaceActionCard {
     refused?: boolean;
     /** It changes whoever applies it (their own status…): only the person it was for does. */
     self?: boolean;
+    /** Dismissed because what it changes already was that way when someone applied it: nothing was done. */
+    stale?: boolean;
   };
   state: "pending" | "applied" | "dismissed";
   decidedByUserId: string | null;
@@ -2751,6 +2767,29 @@ export async function decideWorkspaceAction(
     return card;
   });
   const next = await deciding.catch(async (error: unknown) => {
+    // Already that way (done by hand, or by another card): the card ends there, saying so, with nothing done.
+    if (error instanceof AlreadySoError && decision === "apply") {
+      const stale: WorkspaceActionCard = {
+        ...found.card,
+        params: { ...found.card.params, stale: true },
+        state: "dismissed",
+        decidedByUserId: userId,
+        decidedAt: new Date().toISOString(),
+      };
+      const [row] = await deps.db
+        .update(messages)
+        .set({ meta: sql`jsonb_set(${messages.meta}, '{actionCard}', ${JSON.stringify(stale)}::jsonb)` })
+        .where(
+          and(
+            eq(messages.orgId, orgId),
+            eq(messages.id, messageId),
+            sql`${messages.meta}->'actionCard'->>'state' = 'pending'`,
+          ),
+        )
+        .returning({ id: messages.id });
+      if (!row) throw decided();
+      return stale;
+    }
     // A hold on the workspace or the agent refuses everyone alike and lifts: no reason to send the card on.
     const held =
       error instanceof OrgPausedError || error instanceof OrgDeletingError || error instanceof AgentHeldError;

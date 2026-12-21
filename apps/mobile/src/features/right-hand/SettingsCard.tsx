@@ -31,6 +31,7 @@ import {
   mayApplyCard,
 } from "@contobot/client/lib/action-cards";
 import { delegateLine } from "@contobot/client/lib/approval-words";
+import { errorText } from "@contobot/client/lib/errors";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { can } from "@contobot/client/lib/permissions";
 import {
@@ -43,6 +44,7 @@ import {
   settingLineText,
 } from "@contobot/client/lib/proposals";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { serverUrl } from "@/lib/server";
@@ -370,10 +372,16 @@ function WorkspaceActionView({
   const { orgId, org } = useOrg();
   const meId = useMeId();
   const dir = useDirectory();
-  const failed = useFailed();
   const when = useWhen();
   const decide = useDecideActionCard(orgId, { ...where, action: card.params.action });
   const undo = useAgentActions(orgId, where.channelId).undo;
+  const failed = useFailed();
+  // Why a tap was refused, on the card itself (as on the web), never only an alert that goes away.
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const act = (what: "apply" | "dismiss" | "ask") => {
+    setRefusal(null);
+    decide.mutate(what, { onError: (e) => setRefusal(errorText(t, e)) });
+  };
   const say = t as unknown as (key: string, values: Record<string, string | number>) => string;
   const sentence = say(actionCardKey(card), actionCardWords(card, t));
   const plain = sentence.replace(/<\/?b>/g, "");
@@ -397,8 +405,9 @@ function WorkspaceActionView({
     const undoable = receipt && !receipt.undoneAt && Date.parse(receipt.undoableUntil) > Date.now();
     const byMe = card.decidedByUserId === meId;
     const name = dir.memberById.get(card.decidedByUserId ?? "")?.name ?? "";
-    const who =
-      card.state === "applied"
+    const who = card.params.stale
+      ? t("rightHand.card.alreadySo")
+      : card.state === "applied"
         ? byMe
           ? t("rightHand.card.appliedByYou")
           : t("rightHand.card.appliedBy", { name })
@@ -430,7 +439,7 @@ function WorkspaceActionView({
           label={t(actionCardApplyKey(card))}
           disabled={decide.isPending}
           loading={decide.isPending && decide.variables === "apply"}
-          onPress={() => decide.mutate("apply", { onError: failed })}
+          onPress={() => act("apply")}
         />
       }
       secondary={
@@ -440,7 +449,7 @@ function WorkspaceActionView({
           wide
           label={t(mine ? "rightHand.card.dismiss" : "rightHand.card.decline")}
           disabled={decide.isPending}
-          onPress={() => decide.mutate("dismiss", { onError: failed })}
+          onPress={() => act("dismiss")}
         />
       }
     />
@@ -456,7 +465,7 @@ function WorkspaceActionView({
       icon="send"
       label={t("rightHand.action.ask")}
       loading={decide.isPending}
-      onPress={() => decide.mutate("ask", { onError: failed })}
+      onPress={() => act("ask")}
     />
   ) : null;
   return (
@@ -474,7 +483,15 @@ function WorkspaceActionView({
         title: plain,
         ...(detail ? { detail } : {}),
       }}
-      body={mail.length > 0 ? <CardMail rows={mail} /> : undefined}
+      body={
+        !answer && refusal ? (
+          <Text variant="footnote" tone="danger" accessibilityRole="alert">
+            {refusal}
+          </Text>
+        ) : mail.length > 0 ? (
+          <CardMail rows={mail} />
+        ) : undefined
+      }
       foot={decision ? <AskFoot>{decision}</AskFoot> : undefined}
     />
   );

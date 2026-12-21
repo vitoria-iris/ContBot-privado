@@ -514,6 +514,7 @@ import {
   type AgentRun,
   addRunStep,
   brainFailureText,
+  COMPUTER_TOOLS,
   cliFailureOf,
   cliFailureText,
   cliRefusedStart,
@@ -8385,6 +8386,16 @@ async function executeRunInner(
             }
             return waitForUsage({ code: "plan_limit", message: error.message, ...refusal });
           }
+          // Without our tools a second time, and nothing ran: the program on that computer needs a restart or an
+          // update, and the run says so (`computer_tools`).
+          if (
+            turnPlan.kind === "claude_code" &&
+            error instanceof BrainFailure &&
+            claudeToolsMissing(error.message) &&
+            transcript.toolsRetried &&
+            executed.length === 0
+          )
+            return fail(COMPUTER_TOOLS);
           // Claude Code started without our MCP server, so without its permission prompt: the first command that
           // needed one ended the turn, so it never ran, and the session keeps what ran before it. Once a run, the turn
           // goes again on that session after a moment, told what already ran (ADR 0032 addendum 2026-11-20).

@@ -249,6 +249,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
             w: 2,
             needsAi,
             wait: w.wait,
+            lastRun: w.lastRun ?? null,
           }}
         />
         {waiting?.code === "usage_pause" && w.canEdit ? (

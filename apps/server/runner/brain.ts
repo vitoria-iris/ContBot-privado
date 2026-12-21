@@ -1303,6 +1303,8 @@ export class ClaudeProcess {
   bridgeChangedAt = 0;
   /** Its shell timeout when a command sets none (`BASH_DEFAULT_TIMEOUT_MS` in its env, else the CLI's own). */
   readonly bashDefaultMs: number;
+  /** Started through cmd.exe (a `.cmd` launcher on Windows): the line it was handed, logged when it dies at once. */
+  readonly shellLine: string | null;
   /** Its API timeout (`API_TIMEOUT_MS` in its env), when set. */
   readonly apiTimeoutMs: number | undefined;
   /** Started with settings files of its own (no `--setting-sources`): their hooks and env time it too. */
@@ -1334,6 +1336,7 @@ export class ClaudeProcess {
     // the PATH (never in the agent's folder), a launcher through cmd.exe with every argument quoted (an empty
     // `--setting-sources` stays one).
     const run = cliSpawn(command.length ? command : ["claude"], args, env.PATH);
+    this.shellLine = run.windowsVerbatimArguments ? [run.file, ...run.args].join(" ") : null;
     const runEnv = run.env ? { ...env, ...run.env } : env;
     const timeouts = { ...runEnv, ...settingsEnv };
     const bashDefault = Number(timeouts.BASH_DEFAULT_TIMEOUT_MS);
@@ -3020,6 +3023,7 @@ export class BrainManager {
       }
       // Started without our MCP server: a moment for the bridge before the next process dials it.
       if (MCP_MISSING.test(live.proc.stderr)) await this.mcpPause();
+      this.logShellLine(live, ctx, Date.now() - live.proc.startedAt <= FAST_FAIL_MS);
       const resume = this.resumeFor(cwd, session, req, ctx, true);
       if (req.requireResume === true && !resume) {
         return errorEvent("session_not_found", "The CLI session is no longer on this computer.", true);
@@ -3264,6 +3268,7 @@ export class BrainManager {
     }
     if (live.proc.stderr.startsWith("ENOENT")) return this.cliMissing();
     const fast = Date.now() - live.proc.startedAt <= FAST_FAIL_MS;
+    this.logShellLine(live, ctx, fast);
     // Never into `--resume` on a delegated CLI: a transcript it doesn't own is what that answer may mean.
     if (mayRetryFlag && fast && WRONG_SESSION_FLAG.test(live.proc.stderr) && (resume || !ctx.delegated)) {
       if (req.requireResume === true && resume) {
@@ -3304,6 +3309,17 @@ export class BrainManager {
       `Claude Code ended without an answer (${live.proc.ended()})${line ? `: ${line}` : ""}`,
       false,
     );
+  }
+
+  /**
+   * A Claude Code started through cmd.exe that died at once: the line cmd.exe was handed goes to the log (masked), as
+   * cmd.exe's own words ("is not recognized as … operable program or batch file") don't say which part it couldn't run.
+   */
+  private logShellLine(live: Live, ctx: BrainTurnContext, fast: boolean) {
+    const line = live.proc.shellLine;
+    if (!line || !fast) return;
+    const shown = ctx.secrets?.redact ? ctx.secrets.redact(line) : line;
+    this.log(`[${ctx.agent.handle}] Claude Code ended at once (${live.proc.ended()}); cmd.exe was handed: ${shown}`);
   }
 
   private async spawn(

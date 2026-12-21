@@ -59,6 +59,7 @@ export function WidgetPeek({
     h: compact ? 1 : w.layout.h,
     needsAi: widgetNeedsAi(w),
     wait: w.wait,
+    lastRun: w.lastRun ?? null,
   };
   if (Platform.OS !== "ios") {
     return compact ? (

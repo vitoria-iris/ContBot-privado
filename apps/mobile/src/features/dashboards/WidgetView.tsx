@@ -6,12 +6,13 @@ import type {
   ListWidgetSpec,
   TextWidgetSpec,
   WidgetKind,
+  WidgetLastRun,
   WidgetSchedule,
   WidgetSpec,
   WidgetStatus,
   WidgetWait,
 } from "@contobot/client";
-import { widgetCardStatus } from "@contobot/client";
+import { widgetCardStatus, widgetLastRunText } from "@contobot/client";
 import type { ChartSpec } from "@contobot/client/lib/chart";
 import type { AgentColorName } from "@contobot/ui/agent/engine";
 import { smoothPath } from "@contobot/ui/sky/chart";
@@ -629,6 +630,8 @@ export interface WidgetCardData {
   needsAi?: boolean;
   /** What its refresh waits on: said in place of its sweep or "updating…". */
   wait?: WidgetWait | null;
+  /** Its latest slot when it didn't redo it (in line, or passed and why): said in the foot, as a wait is. */
+  lastRun?: WidgetLastRun | null;
 }
 
 /** The card's soft surface (no border, no shadow): its background, by theme. */
@@ -817,6 +820,21 @@ function WidgetFoot({ widget: w }: { widget: WidgetCardData }) {
         <LineIcon variant="caption" name="pause" size={13} color={c.muted} />
         <Text variant="caption" tone="muted" style={styles.grow}>
           {wait}
+        </Text>
+      </View>
+    );
+  // Its latest slot didn't redo it: the foot says so (and when), so a widget that stops updating never only looks old.
+  if (w.lastRun && w.status === "ok")
+    return (
+      <View style={styles.waitFoot}>
+        <LineIcon
+          variant="caption"
+          name={w.lastRun.status === "queued" ? "clock" : "pause"}
+          size={13}
+          color={c.muted}
+        />
+        <Text variant="caption" tone="muted" style={styles.grow}>
+          {widgetLastRunText(t, w.lastRun)} · {words.ago(w.lastRun.at)}
         </Text>
       </View>
     );
