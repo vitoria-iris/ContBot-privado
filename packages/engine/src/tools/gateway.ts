@@ -657,7 +657,7 @@ const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> =>
 
 /** Whether the run answers another agent's `ask_agent` consultation (ADR 0034). */
 const askConsultationOf = (ctx: ToolContext): Promise<boolean> =>
-  ctx.runId ? isAskConsultationRun(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(false);
+  ctx.runId ? isAskConsultationRun(ctx.db, ctx.orgId, ctx.runId, ctx.channelId) : Promise.resolve(false);
 
 const ALLOWED: PolicyDecision = { action: "allow" };
 const policyFor = (
