@@ -103,6 +103,8 @@ export interface UpdateNote {
   toLabel: string;
   /** The newest commits' subjects, one per line. */
   changes: string;
+  /** What to know about the Keychain's password at this restart (mac-signing.ts), when it will be asked. */
+  signing?: string;
 }
 
 const notePath = () => join(api().app.getPath("userData"), "contbot-update.json");
@@ -122,6 +124,7 @@ export function readUpdateNote(text: string): UpdateNote | null {
     const o = JSON.parse(text) as Record<string, unknown>;
     const fields = ["from", "to", "fromLabel", "toLabel", "changes"] as const;
     if (!fields.every((key) => typeof o[key] === "string")) return null;
+    if (o.signing !== undefined && typeof o.signing !== "string") return null;
     return o as unknown as UpdateNote;
   } catch {
     return null;
@@ -151,7 +154,7 @@ export function updateNotice(note: UpdateNote, running: string): { message: stri
     const changes = shortChanges(note.changes);
     return {
       message: `ContoBot atualizado para a versão ${note.toLabel}`,
-      detail: `Antes: ${note.fromLabel}.${changes ? `\n\nNovidades:\n${changes}` : ""}`,
+      detail: `Antes: ${note.fromLabel}.${changes ? `\n\nNovidades:\n${changes}` : ""}${note.signing ? `\n\n${note.signing}` : ""}`,
     };
   }
   if (running === note.from) {

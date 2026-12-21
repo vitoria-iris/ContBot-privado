@@ -5,6 +5,15 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { buildNumber, readableVersion, versionLabel } from "../shared/contbot-version";
+import {
+  expectedOutlook,
+  keychainOutlook,
+  LOCAL_IDENTITY,
+  readSignature,
+  type Signature,
+  signingAdvice,
+  signingIdentityState,
+} from "../shared/mac-signing";
 import { api } from "./api";
 import {
   cachedUpdate,
@@ -273,11 +282,19 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       await inform("Mova o ContoBot para Aplicativos e abra-o de lá para atualizar.");
       return false;
     }
+    // The Keychain trusts the app by its signature (mac-signing.ts): say now whether this restart will ask for the Mac's
+    // password, before minutes of building, since the build's own log is not seen from here.
+    const wantedIdentity = process.env.CONTBOT_SIGN_IDENTITY?.trim() || LOCAL_IDENTITY;
+    const installedSignature: Signature | null = await readSignature(installed).catch(() => null);
+    const identity = await signingIdentityState(wantedIdentity);
+    const expected = expectedOutlook(installedSignature, identity, wantedIdentity);
+    const warned = expected === "every-update";
     if (!unattended) {
+      const advice = signingAdvice(expected, identity, wantedIdentity);
       const answer = await dialog.showMessageBox({
         message: "Atualizar o ContoBot pela main do GitHub?",
-        detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.`,
-        buttons: ["Cancelar", "Atualizar"],
+        detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.${advice ? `\n\n${advice.message}.\n${advice.detail}` : ""}`,
+        buttons: ["Cancelar", warned ? "Atualizar assim mesmo" : "Atualizar"],
         cancelId: 0,
         defaultId: 0,
       });
@@ -311,6 +328,21 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     const next = join(stage, "ContBot.app");
     await command("/usr/bin/ditto", [built, next]);
     await command("/usr/bin/codesign", ["--verify", "--deep", "--strict", next]);
+    // What the build really signed with, read back from the app: a certificate that is missing or untrusted makes the
+    // build fall back to ad hoc without failing, and the next start would ask for the password again.
+    const nextSignature = await readSignature(next).catch((): Signature => ({ kind: "unsigned" }));
+    const outlook = keychainOutlook(installedSignature, nextSignature);
+    const advice = signingAdvice(outlook, identity, wantedIdentity);
+    if (!unattended && outlook === "every-update" && !warned && advice) {
+      const answer = await dialog.showMessageBox({
+        message: advice.message,
+        detail: `${advice.detail}\n\nA versão instalada foi mantida até você escolher.`,
+        buttons: ["Manter a versão atual", "Instalar mesmo assim"],
+        cancelId: 0,
+        defaultId: 0,
+      });
+      if (answer.response !== 1) return false;
+    }
     const plist = join(next, "Contents/Info.plist");
     if (
       (await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", plist])) !== sha ||
@@ -338,7 +370,14 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     helper.unref();
     stage = undefined;
     // Read by the next start (github-update-notice.ts): "ContBot atualizado para a versão …".
-    leaveUpdateNote({ from: current, to: sha, fromLabel: from, toLabel: to, changes });
+    leaveUpdateNote({
+      from: current,
+      to: sha,
+      fromLabel: from,
+      toLabel: to,
+      changes,
+      ...(advice ? { signing: `${advice.message}.\n${advice.detail}` } : {}),
+    });
     await stopChildrenBeforeUpdate();
     app.exit(0);
     return true;
