@@ -941,7 +941,13 @@ export function buildAppsMcpServer(deps: AppsToolDeps, p: AppPrincipal, version:
       }
       let list: MessageView[];
       try {
-        list = await listMessages(deps.db, p.userId, p.orgId, channelId, { threadId, before, limit: args.limit ?? 20 });
+        // A whole channel's: each thread's size and last reply, so news in an older thread shows.
+        list = await listMessages(deps.db, p.userId, p.orgId, channelId, {
+          threadId,
+          before,
+          limit: args.limit ?? 20,
+          includeReplies: !threadId,
+        });
       } catch (error) {
         if (error instanceof ForbiddenError) throw new NotFoundError("No channel with this id that you can read");
         throw error;
@@ -962,6 +968,7 @@ export function buildAppsMcpServer(deps: AppsToolDeps, p: AppPrincipal, version:
           truncated: truncated || (i > 0 && m.body.length > OLDER_MESSAGE_CHARS),
           attachments: attachmentsOf(deps, p.orgId, { meta: m.meta, channelId: m.channelId, id: m.id }),
           ...(via && typeof via.name === "string" ? { via: via.name } : {}),
+          ...(m.replies?.count ? { reply_count: m.replies.count, last_reply_at: m.replies.lastAt } : {}),
         };
       });
       return { channel_id: channelId, thread_id: threadId ?? null, messages: out.reverse() };

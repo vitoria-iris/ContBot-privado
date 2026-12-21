@@ -645,6 +645,7 @@ import { withWikiLinks } from "./wiki-links";
 import { movedNote, queuedNote, workMayStart, workStartsNote } from "./work-tools";
 import {
   dropWorkNotices,
+  endedWorkThread,
   endWork,
   liveWorksHere,
   moveToBackground,
@@ -2533,6 +2534,19 @@ async function executeRunInner(
   };
   /** Where a closing message goes: a work's report home (where it was asked), else where the run answers. */
   const workThread = () => (workHome ? workHome.homeThreadId : replyThreadId);
+  /**
+   * Where a closing message goes: as `workThread`, except that news for it (`meta.notice`: a timer it set, an answer it
+   * waited on) that woke it in the own thread of its agent's work that already reported goes on with that work: its
+   * closing message goes home too, where people read the report. Someone writing to it there is answered there.
+   */
+  const closingThread = async (tx: Executor) => {
+    if (workHome) return workHome.homeThreadId;
+    if (replyThreadId && (await endedWorkThread(tx, run, replyThreadId))) {
+      const woke = await getMessage(tx, run.orgId, run.triggerMessageId);
+      if (woke?.meta.notice) return null;
+    }
+    return replyThreadId;
+  };
   /** A work's report marks how the work ended: done, or not finished and why (`errorCode`). */
   const workEnd = (unfinished?: string) =>
     workHome
@@ -4597,14 +4611,15 @@ async function executeRunInner(
     const unfinished = code === "step_limit" ? "run.too_many_tool_calls" : code === "stuck" ? "run.stuck" : undefined;
     const held = t.held || t.heldWording;
     const { posted, done } = await db.transaction(async (tx) => {
-      const lead = held ? await post(tx, workThread(), held, withFallback(t, takeMemoryUpdates(t))) : null;
+      const thread = await closingThread(tx);
+      const lead = held ? await post(tx, thread, held, withFallback(t, takeMemoryUpdates(t))) : null;
       if (lead) {
         t.postedCount++;
         await addRunStep(tx, run, "message", { messageId: lead.id, held: true });
       }
       const m = await post(
         tx,
-        workThread(),
+        thread,
         text,
         withFallback(
           t,
@@ -6101,7 +6116,7 @@ async function executeRunInner(
       return fail(`brain_interrupted: ${why}`, { code: failure.code, detail: why });
     }
     const { reply, done } = await db.transaction(async (tx) => {
-      const m = await post(tx, workThread(), said ? `${said}\n\n${note}` : note, {
+      const m = await post(tx, await closingThread(tx), said ? `${said}\n\n${note}` : note, {
         ...(takeMemoryUpdates(t) ?? {}),
         brainInterrupted: { brain: from, code: failure.code, message: why, text: said, tools: executed },
         ...workEnd("run.brain_interrupted"),
@@ -9860,7 +9875,7 @@ async function executeRunInner(
         const message = text
           ? await post(
               tx,
-              workThread(),
+              await closingThread(tx),
               text,
               withFallback(t, withCode({ ...takeMemoryUpdates(t), ...ended, ...home }, code)),
             )
