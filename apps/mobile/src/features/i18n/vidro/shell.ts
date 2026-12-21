@@ -32,7 +32,7 @@ export const shellEn = {
     connectors: "Connected apps",
     usage: "AI and plan",
     developer: "Developer",
-    /** Doug-0045's `advanced` choice, renamed: in Geral, each person's own. */
+    /** ContoBot-0045's `advanced` choice, renamed: in Geral, each person's own. */
     devMode: "Dev mode",
     devModeOff: "Shows the technical settings: MCP connectors, keys, webhooks, computers, logs",
     devModeOn: "On for you. The other members stay in simple mode.",

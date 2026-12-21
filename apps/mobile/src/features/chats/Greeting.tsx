@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
 import { Button, CARD_PAD, Text } from "@/ui";
-import { DougLogo } from "@/ui/DougLogo";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { useCreateAgent } from "../agents/elsewhere";
 import { mayCreate } from "../new/logic";
 import { FirstUse } from "../shared/FirstUse";
@@ -10,7 +10,7 @@ import { useColors } from "../shared/hooks";
 import { useSurface } from "../shared/parts";
 
 /**
- * Conversas with nothing in it yet (no agent at all, rare: a new workspace has the Doug): DougBot's official logo, the
+ * Conversas with nothing in it yet (no agent at all, rare: a new workspace has the ContoBot): ContoBot's official logo, the
  * title, one line and one primary "Criar meu primeiro agente", which asks the right hand. No ready-made requests
  * under it (the redesign's rule 1: no suggestions to tap) and only the brand's colors. Who can't create agents gets
  * the place's line instead.
@@ -27,7 +27,7 @@ export function FirstAgentEmpty() {
     <View>
       <View style={[styles.empty, surface]}>
         <View style={styles.emptySky}>
-          <DougLogo size={78} />
+          <ContoLogo size={78} />
         </View>
         <Text variant="display2" style={styles.center} accessibilityRole="header">
           {t("mobile.chats.first.title")}

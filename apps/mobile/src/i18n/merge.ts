@@ -55,10 +55,10 @@ export function withMobileKeys(
   for (const [locale, namespaces] of Object.entries(resources)) {
     const code = isAppLocale(locale) ? locale : DEFAULT_LOCALE;
     const more = extra[code];
-    // DougBot: the app's own strings leave under this instance's name too (`brandTree`), as the shared ones do.
-    const mobile = brandTree(fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]));
+    // Shared JSON comes directly from Metro. Local strings already include the name and legal credit.
+    const mobile = fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]);
     const merged: Record<string, Strings> = {};
-    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...(strings as Strings), mobile };
+    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...brandTree(strings as Strings), mobile };
     out[locale] = merged;
   }
   return out;

@@ -69,7 +69,7 @@ const MUTED = "rgba(255,255,255,0.64)";
 const LINE = "rgba(255,255,255,0.12)";
 
 type Shape = IslandShape;
-/** The signature's name size at rest (its Doug 1.42× that: 21). */
+/** The signature's name size at rest (its ContoBot 1.42× that: 21). */
 const BRAND_SIZE = 15;
 /** The signature on the dark glass: the identity's ink on the dark stage. */
 const BRAND_INK = "#EDEDED";
@@ -90,7 +90,7 @@ const OUTER_CANVAS_H = 520;
 /**
  * The island on the phone (ADR 0071 §9): what reaches me while the app is open grows out of the camera's island (on
  * an iPhone with a notch it hangs from the notch; on other phones it drops from the top as a pill), with the face of
- * whoever called. On the tab roots it rests as DougBot's signature on frosted glass, out of the camera or the notch
+ * whoever called. On the tab roots it rests as ContoBot's signature on frosted glass, out of the camera or the notch
  * (`brandSpot`), and a notice grows out of that. A tap opens it with the whole
  * text and the answer right there; swiping it up puts it away. A notice leaves after a few seconds, and one waiting
  * on me shrinks beside the camera until I decide. While it is up, the system's banner stays away.

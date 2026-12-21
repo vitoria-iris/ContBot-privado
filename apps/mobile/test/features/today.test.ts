@@ -35,7 +35,7 @@ describe("what Conversas' closed Hoje says (the owner, 4 December 2026)", () => 
     const s = todaySummary({
       ...none,
       shown: ["decisions"],
-      stopped: ["Time Doug sem o material da casa"],
+      stopped: ["Time ContoBot sem o material da casa"],
       decisions: 2,
       open: true,
     });

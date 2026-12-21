@@ -473,7 +473,7 @@ function Routines({ lit }: { lit: boolean }) {
 
 /**
  * Agenda de hoje (the mockup's second page): how many things today holds, and the next one still to come, its time
- * and name over who it belongs to or what it is about ("10:00 Aurora" / "Doug faz a ata").
+ * and name over who it belongs to or what it is about ("10:00 Aurora" / "ContoBot faz a ata").
  */
 function Agenda({ lit }: { lit: boolean }) {
   const { t, i18n } = useTranslation();

@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} bir agentes.chat sunucusu değil. Adresi kontrol edin.",
       "needsHttps": "{{host}} adresinde HTTPS yok ve telefon uygulaması bunu gerektiriyor. Sunucuda yükleyiciyi yeniden çalıştırıp Tailscale veya bir alan adı seçin.",
       "serverTooOld": "{{host}} bu uygulamayla çalışmak için güncellenmeli.",
-      "appTooOld": "{{host}} sunucusunu kullanmak için DougBot uygulamasını güncelleyin.",
+      "appTooOld": "{{host}} sunucusunu kullanmak için ContoBot uygulamasını güncelleyin.",
       "down": {
         "line": "{{host}} yanıt vermedi.",
         "text": "Sunucu kapalı ya da ağınızın dışında olabilir. Tekrar açıldığında uygulama kendiliğinden açılır.",
@@ -85,31 +85,31 @@
       "settings": "Ayarlar'ı aç"
     },
     "qr": {
-      "title": "DougBot'u bilgisayarda kullanıyor musunuz?",
+      "title": "ContoBot'u bilgisayarda kullanıyor musunuz?",
       "scan": "QR kodunu tara",
       "where": "Bilgisayarda: fotoğrafınız › {{settings}} › {{pair}}",
       "email": "E-postayla giriş yap"
     },
     "where": {
-      "title": "Merhaba. DougBot’un nerede?",
+      "title": "Merhaba. ContoBot’un nerede?",
       "lead": "Sonra değiştirebilirsin.",
       "own": "Sunucum",
       "ownText": "Şirketinin sunucusu ya da senin kurduğun bir sunucu.",
       "tagline": "İnsanlar ve yapay zekâ ajanları birlikte çalışır.",
       "ownContinue": "{{host}} ile devam et",
       "ownOther": "Başka bir sunucu",
-      "cloud": "DougBot Cloud",
+      "cloud": "ContoBot Cloud",
       "cloudText": "Yalnızca davetle.",
-      "cloudSignIn": "DougBot Cloud'a giriş yap",
+      "cloudSignIn": "ContoBot Cloud'a giriş yap",
       "neither": "İkisi de yok mu?",
-      "cloudFor": "Davet edilenler ve DougBot ekibinin kurduğu şirketler için.",
-      "cloudOnly": "Şirketiniz DougBot ekibi tarafından kurulmadıysa ve davet edilmediyseniz, e-postanız burada çalışmaz.",
+      "cloudFor": "Davet edilenler ve ContoBot ekibinin kurduğu şirketler için.",
+      "cloudOnly": "Şirketiniz ContoBot ekibi tarafından kurulmadıysa ve davet edilmediyseniz, e-postanız burada çalışmaz.",
       "findQr": "QR kodu nerede?"
     }
   },
   "org": {
     "noneTitle": "Henüz bir çalışma alanında değilsiniz",
-    "noneSubtitle": "Ekibinizden birinden davet isteyin ya da DougBot'u kendi sunucunuzda çalıştırın.",
+    "noneSubtitle": "Ekibinizden birinden davet isteyin ya da ContoBot'u kendi sunucunuzda çalıştırın.",
     "openSite": "Web sitesini aç",
     "signOut": "Çıkış yap"
   },
@@ -199,12 +199,12 @@
       "1h": "1 saat sonra"
     },
     "prompt": {
-      "unlock": "DougBot kilidini {{method}} ile aç",
+      "unlock": "ContoBot kilidini {{method}} ile aç",
       "enable": "Uygulama kilidini açmak için {{method}} doğrulayın",
       "disable": "Uygulama kilidini kapatmak için kimliğinizi doğrulayın"
     },
     "lock": {
-      "title": "DougBot kilitli",
+      "title": "ContoBot kilitli",
       "enterPin": "Devam etmek için 6 haneli PIN kodunuzu girin.",
       "useBiometric": "Devam etmek için {{method}} ile kilidi açın.",
       "unlockWith": "{{method}} ile kilidi aç",
@@ -231,7 +231,7 @@
       "switchSub": "Biyometriyi kapatmadan önce bir PIN belirleyin."
     },
     "settings": {
-      "enable": "DougBot’u kilitle",
+      "enable": "ContoBot’u kilitle",
       "enableHint": "Bu uygulamayı yalnızca bu telefonda korur. Hem bulut hem de kendi sunucularınızda çalışır.",
       "methodSection": "Kilit açma yöntemi",
       "setPin": "Uygulama PIN’i belirle",
@@ -244,7 +244,7 @@
       "autoLockHint": "Uygulamadan ayrıldıktan ne kadar sonra tekrar kilitleneceği.",
       "privacySection": "Gizlilik",
       "privacyScreen": "Son uygulamalarda içeriği gizle",
-      "privacyScreenHint": "Uygulama değiştiricide DougBot’u bulanıklaştırır veya gizler ve Android’de ekran görüntüsünü engeller.",
+      "privacyScreenHint": "Uygulama değiştiricide ContoBot’u bulanıklaştırır veya gizler ve Android’de ekran görüntüsünü engeller.",
       "lockNow": "Uygulamayı şimdi kilitle"
     },
     "toast": {

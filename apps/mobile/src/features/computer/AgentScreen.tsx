@@ -456,7 +456,7 @@ export function AgentScreen({
   ) : null;
 
   // The screen's accents (its opening sky, the finger's spot and ring sideways, the trail) in the brand's lime, never
-  // the agent's own color: the agent shows in its face, the tools are DougBot's (rule 7).
+  // the agent's own color: the agent shows in its face, the tools are ContoBot's (rule 7).
   const color: AgentColorName = CORES_BOTS.verde;
   const tones = bodyTones(color);
   const opening = <Cover fill sky spinner color={color} text={t("agentComputer.state.opening", g)} />;

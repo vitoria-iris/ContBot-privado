@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { DB_FONTES } from "@/brand/tokens";
 import { Button, EmptyState, Icon, PULL_TINT, PullOrbit, SkeletonList, useTheme } from "@/ui";
-import { DougLogo } from "@/ui/DougLogo";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { GlassCard } from "@/ui/GlassCard";
 import { glassInk } from "@/ui/glass-look";
 import { router } from "@/ui/navigation";
@@ -233,7 +233,7 @@ const SOON_TINT = { dark: "rgba(156, 250, 5, 0.14)", light: "rgba(127, 216, 0, 0
 
 /**
  * Portal where the approval portal isn't this workspace's (the server keeps it for one workspace, ADR 9001 §18): what
- * it will be, in one glass card with the Doug, then "Em breve". No data and nothing to press, so no search either, and
+ * it will be, in one glass card with the ContoBot, then "Em breve". No data and nothing to press, so no search either, and
  * the tab carries no dot (`placeItems`). The owner's decision, the same on the web through the shared `portalHere`.
  */
 function PortalSoon({ title }: { title: string }) {
@@ -247,7 +247,7 @@ function PortalSoon({ title }: { title: string }) {
       <View style={styles.in}>
         <GlassCard radius={24} style={styles.soonCard}>
           <View accessible accessibilityLabel={`${line} ${soon}`} style={styles.soonBody}>
-            <DougLogo size={56} />
+            <ContoLogo size={56} />
             <RNText maxFontSizeMultiplier={1.4} style={[styles.soonLine, { color: ink.ink }]}>
               {line}
             </RNText>

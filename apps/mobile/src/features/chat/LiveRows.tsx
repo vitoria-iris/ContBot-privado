@@ -44,7 +44,7 @@ import Animated, {
 import { useLoop } from "@/agent/loop";
 import { useOrg } from "@/providers/org";
 import { CHROME_MAX_SCALE, haptics, Icon, PixelStop, Text, useReducedMotion, useTheme } from "@/ui";
-import { DougFace } from "@/ui/motion/DougFace";
+import { ContoFace } from "@/ui/motion/ContoFace";
 import { useLightMotion } from "@/ui/motion/light";
 import { AgentFace, AgentWho, Face } from "../shared/Face";
 import { useDirectory, useNow } from "../shared/hooks";
@@ -810,7 +810,7 @@ function RecordingBar({
 function HoppingBot({ agentId }: { agentId: string | null }) {
   const dir = useDirectory();
   const agent = agentId ? dir.anyAgent(agentId) : undefined;
-  const isDoug =
+  const showBrand =
     !agentId ||
     !agent ||
     isRightHand(agent) ||
@@ -832,8 +832,8 @@ function HoppingBot({ agentId }: { agentId: string | null }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {isDoug ? (
-        <DougFace size={12} art="head" face="thinking" alive />
+      {showBrand ? (
+        <ContoFace size={12} art="head" face="thinking" alive />
       ) : (
         <AgentFace agentId={agentId} size={12} mode="think" />
       )}
@@ -887,7 +887,7 @@ function TypingDot({
 }
 
 const styles = StyleSheet.create({
-  // Calm chat's agent at work: a compact borderless hopping Doug head and three small dots centered cleanly together.
+  // Calm chat's agent at work: a compact borderless hopping ContoBot head and three small dots centered cleanly together.
   calmBubble: {
     alignSelf: "flex-start",
     maxWidth: "100%",

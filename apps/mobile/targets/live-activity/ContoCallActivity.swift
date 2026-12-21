@@ -7,7 +7,7 @@ import WidgetKit
 /// look of docs/adr/doug-0021-lock-screen.md, addendum 2026-12-04): the agent's face, whether it talks or listens in
 /// green, the call's time in mono, a green wave and the microphone and end buttons. Never what was said: anyone can read
 /// a locked phone.
-struct DougCallActivity: Widget {
+struct ContoCallActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DougCallAttributes.self) { context in
       CallCard(context: context)
@@ -54,7 +54,7 @@ private struct CallCard: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 6) {
         Circle().fill(Palette.green).frame(width: 6, height: 6).shadow(color: Palette.green.opacity(dimmed ? 0 : 0.9), radius: 3)
-        (Text("call.label", tableName: "DougTalk") + Text(" · \(context.attributes.brand)"))
+        (Text("call.label", tableName: "ContoTalk") + Text(" · \(context.attributes.brand)"))
           .textCase(.uppercase)
           .font(.system(size: 10, weight: .semibold, design: .monospaced))
           .tracking(1.2)
@@ -170,7 +170,7 @@ private struct CallButtons: View {
             .background(Circle().fill(ink.plate))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("call.mute", tableName: "DougTalk"))
+        .accessibilityLabel(Text("call.mute", tableName: "ContoTalk"))
         Button(intent: DougCallEndIntent()) {
           Image(systemName: "xmark")
             .font(.system(size: 15, weight: .bold))
@@ -179,7 +179,7 @@ private struct CallButtons: View {
             .background(Circle().fill(Palette.error))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("call.end", tableName: "DougTalk"))
+        .accessibilityLabel(Text("call.end", tableName: "ContoTalk"))
       }
     }
   }

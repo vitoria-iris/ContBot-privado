@@ -18,7 +18,7 @@ import { AgentCallView } from "@/features/call/AgentCallView";
 import { ChatBackdrop } from "@/features/chat/ChatBackdrop";
 import { ChatTitle } from "@/features/chat/ChatTitle";
 import { ownBubble } from "@/features/chat/logic";
-import { DougIcon, DougPinnedCard, useDougWords } from "@/features/chats/DougPinnedCard";
+import { ContoIcon, ContoPinnedCard, useContoWords } from "@/features/chats/ContoPinnedCard";
 import { GlanceCard } from "@/features/chats/HomeGlance";
 import { CollapsibleSection } from "@/features/chats/HomeSection";
 import { ToolTile, WhatsAppMark } from "@/features/chats/HomeTools";
@@ -84,7 +84,7 @@ import {
   RevisaoVideo,
 } from "./revisao";
 import { TarefasEquipe, TarefasEquipeAberta, TarefasEquipeVazia, TarefasMinhas } from "./tarefas";
-import { TimeDougEmpresa, TimeDougQuem } from "./time-doug";
+import { TimeContoEmpresa, TimeContoQuem } from "./time-conto";
 import { ConversaOpcoes, Tudo } from "./tudo";
 import { WhatsAppConversa, WhatsAppLista } from "./whatsapp";
 
@@ -99,7 +99,7 @@ const bot = (name: string, role = "", photo?: string | null): AgentLookInput => 
   role,
   ...(photo ? { photo } : {}),
 });
-const DOUG = bot("Doug BOSS", "Chefe do time");
+const CONTO = bot("ContoBot BOSS", "Chefe do time");
 const ROSA = bot("ROSA", "Design");
 const SONY = bot("SONY", "Vídeo");
 const MARK = bot("MARK", "Marketing");
@@ -117,7 +117,7 @@ export function Tela({ tela }: { tela: string | undefined }) {
 
 function Indice() {
   return (
-    <Frame title="Prancha DougBot">
+    <Frame title="Prancha ContoBot">
       {Object.keys(TELAS).map((k) => (
         <Text key={k} variant="body">
           /{k}
@@ -277,7 +277,7 @@ export function TabBar({ on }: { on: string }) {
   );
 }
 
-/** The tabs' bar: its middle empty, DougBot's signature resting in the island above it (`ilha.tsx`). */
+/** The tabs' bar: its middle empty, ContoBot's signature resting in the island above it (`ilha.tsx`). */
 export function TabHeader() {
   return (
     <View style={styles.tabHeader}>
@@ -384,14 +384,14 @@ export function Inicio({
   over?: ReactNode;
 } = {}) {
   const { colors } = useTheme();
-  const w = useDougWords();
+  const w = useContoWords();
   const noop = () => {};
   return (
     <Frame tabs="chat" header={<TabHeader />} scrolledBy={scrolledBy} topInset={topInset} over={over}>
-      {/* Doug pinned on top (docs/adr/doug-0016-doug-pinned.md), the same card the app draws. */}
-      <DougPinnedCard
-        face={<DougIcon />}
-        name="Doug"
+      {/* ContoBot pinned on top (docs/adr/doug-0016-doug-pinned.md), the same card the app draws. */}
+      <ContoPinnedCard
+        face={<ContoIcon />}
+        name="ContoBot"
         status={w.waiting(2)}
         greeting=""
         working={5}
@@ -449,7 +449,7 @@ export function Inicio({
         <GroupRow
           name="Café Aurora"
           icon={foto("aurora")}
-          sub="Doug BOSS: aprovado, pode subir."
+          sub="ContoBot BOSS: aprovado, pode subir."
           time="09:30"
           compact
         />
@@ -467,13 +467,13 @@ export function Inicio({
   );
 }
 
-/** A call with Doug (docs/adr/doug-0006-live-voice.md): talking with captions, or ringing. */
+/** A call with ContoBot (docs/adr/doug-0006-live-voice.md): talking with captions, or ringing. */
 function Ligacao({ ringing = false }: { ringing?: boolean }) {
   const noop = () => {};
   return (
     <AgentCallView
-      name="Doug"
-      face={(size) => <AgentAvatar agent={DOUG} size={size} mode={ringing ? "idle" : "run"} name="Doug" />}
+      name="ContoBot"
+      face={(size) => <AgentAvatar agent={CONTO} size={size} mode={ringing ? "idle" : "run"} name="ContoBot" />}
       since="0:48"
       connecting={ringing}
       failed={null}
@@ -506,7 +506,7 @@ function Ligacao({ ringing = false }: { ringing?: boolean }) {
 }
 
 const TEAM: { a: AgentLookInput; mode: "idle" | "run" | "think" | "sleep"; state: string; expression?: "happy" }[] = [
-  { a: DOUG, mode: "idle", state: "Disponível" },
+  { a: CONTO, mode: "idle", state: "Disponível" },
   { a: ROSA, mode: "run", state: "Trabalhando" },
   { a: SONY, mode: "think", state: "Perguntando" },
   { a: MARK, mode: "idle", state: "Terminou", expression: "happy" },
@@ -516,18 +516,18 @@ const TEAM: { a: AgentLookInput; mode: "idle" | "run" | "think" | "sleep"; state
   { a: NOVO, mode: "idle", state: "Disponível" },
 ];
 
-/** Doug pinned in its states: nothing waiting with the greeting and nobody working, one agent, many and a long count. */
-function DougFixado() {
-  const w = useDougWords();
+/** ContoBot pinned in its states: nothing waiting with the greeting and nobody working, one agent, many and a long count. */
+function ContoFixado() {
+  const w = useContoWords();
   const noop = () => {};
   const card = (
     key: string,
     o: { left: AgentLookInput[]; right: AgentLookInput[]; more: number; waiting: number; greeting: string },
   ) => (
-    <DougPinnedCard
+    <ContoPinnedCard
       key={key}
-      face={<DougIcon />}
-      name="Doug"
+      face={<ContoIcon />}
+      name="ContoBot"
       status={o.waiting > 0 ? w.waiting(o.waiting) : w.nothingWaiting}
       greeting={o.greeting}
       working={o.left.length + o.right.length + o.more}
@@ -539,7 +539,7 @@ function DougFixado() {
     />
   );
   return (
-    <Frame title="Doug fixado">
+    <Frame title="ContoBot fixado">
       {card("calmo", { left: [], right: [], more: 0, waiting: 0, greeting: "Boa noite, Ana." })}
       {card("um", { left: [], right: [SONY], more: 0, waiting: 1, greeting: "" })}
       {card("muitos", { left: [ROSA, MARK], right: [SONY, JUNIN], more: 7, waiting: 12, greeting: "" })}
@@ -606,7 +606,7 @@ function Time() {
   return (
     <Frame title="O time">
       <View style={styles.grid}>
-        {[DOUG, ROSA, SONY, MARK, CHESS, KIARA, JUNIN, NOVO, LIA].map((a) => (
+        {[CONTO, ROSA, SONY, MARK, CHESS, KIARA, JUNIN, NOVO, LIA].map((a) => (
           <View key={a.name} style={styles.cell}>
             <AgentAvatar agent={a} size={96} name={a.name} />
             <BotName a={a} />
@@ -617,7 +617,7 @@ function Time() {
       <View style={[styles.grid, { paddingTop: 4 }]}>
         {estados.map(([mode, expression, label]) => (
           <View key={label} style={styles.cellSmall}>
-            <AgentAvatar agent={DOUG} size={56} mode={mode} {...(expression ? { expression } : {})} />
+            <AgentAvatar agent={CONTO} size={56} mode={mode} {...(expression ? { expression } : {})} />
             <AgentAvatar agent={ROSA} size={44} mode={mode} {...(expression ? { expression } : {})} />
             <Text variant="caption" tone="muted">
               {label}
@@ -628,7 +628,7 @@ function Time() {
       <GroupedHeader>Tamanhos</GroupedHeader>
       <View style={[styles.rowGap8, styles.pad, { alignItems: "flex-end" }]}>
         {[20, 32, 44, 60, 96].map((s) => (
-          <AgentAvatar key={s} agent={DOUG} size={s} />
+          <AgentAvatar key={s} agent={CONTO} size={s} />
         ))}
       </View>
       <View style={[styles.pad, { gap: 16, paddingTop: 16 }]}>
@@ -646,7 +646,7 @@ function Login() {
   return (
     <Frame scroll={false}>
       <View style={styles.authHero}>
-        <AgentAvatar agent={{ ...DOUG, name: "Doug" }} size={96} />
+        <AgentAvatar agent={{ ...CONTO, name: "ContoBot" }} size={96} />
       </View>
       <View style={styles.pad}>
         <Text variant="display" style={styles.center}>
@@ -712,11 +712,11 @@ function Servidor() {
   return (
     <Frame scroll={false}>
       <View style={styles.authHero}>
-        <AgentAvatar agent={{ ...DOUG, name: "Doug" }} size={96} mode="think" />
+        <AgentAvatar agent={{ ...CONTO, name: "ContoBot" }} size={96} mode="think" />
       </View>
       <View style={styles.pad}>
         <Text variant="display" style={styles.center}>
-          Onde fica o seu DougBot?
+          Onde fica o seu ContoBot?
         </Text>
         <Text variant="subhead" tone="muted" style={[styles.center, { marginTop: 8 }]}>
           O endereço do servidor do seu time.
@@ -857,7 +857,7 @@ function Chat({
 }
 
 function Dm({ tone, over }: { tone?: "light" | "strong"; over?: ReactNode } = {}) {
-  const accent = botColor(DOUG);
+  const accent = botColor(CONTO);
   return (
     <Chat
       dm
@@ -867,21 +867,21 @@ function Dm({ tone, over }: { tone?: "light" | "strong"; over?: ReactNode } = {}
       header={
         <ChatTitle
           buttons={2}
-          lead={<AgentAvatar agent={DOUG} size={32} />}
-          title="Doug BOSS"
+          lead={<AgentAvatar agent={CONTO} size={32} />}
+          title="ContoBot BOSS"
           subtitle="Chefe do time · disponível"
-          label="Doug BOSS"
+          label="ContoBot BOSS"
         />
       }
       msgs={[
-        { who: "eu", text: "Doug, como estão os grupos hoje?", time: "14:30" },
+        { who: "eu", text: "ContoBot, como estão os grupos hoje?", time: "14:30" },
         {
-          who: DOUG,
+          who: CONTO,
           text: "Tudo andando. A Café Aurora aprovou o corte e a SONY já está exportando o 1080p.",
           time: "14:31",
         },
         {
-          who: DOUG,
+          who: CONTO,
           text: "A ROSA tem uma dúvida sobre a capa do Vento Sul: te mando as duas opções aqui.",
           time: "14:31",
         },
@@ -907,7 +907,7 @@ function Grupo() {
         { who: SONY, text: "Subi a versão 2 do reels com a trilha nova.", mode: "run" },
         { who: ROSA, text: "Ficou ótimo. Ajustei o lettering para não cobrir a boca." },
         { who: "eu", text: "Perfeito, time. Pode publicar amanhã às 9h." },
-        { who: DOUG, text: "Agendado. Aviso aqui quando sair." },
+        { who: CONTO, text: "Agendado. Aviso aqui quando sair." },
       ]}
     />
   );
@@ -928,7 +928,7 @@ function ComposerTela() {
           placeholder="Mensagem"
           onSend={() => {}}
           onPlus={() => {}}
-          prefill={{ text: "Doug, prepara o resumo da semana para o cliente", at: 1 }}
+          prefill={{ text: "ContoBot, prepara o resumo da semana para o cliente", at: 1 }}
         />
         <Text variant="footnote" tone="muted">
           Com sugestões
@@ -1041,10 +1041,10 @@ function Busca() {
         />
       </View>
       <SECTION>Agentes</SECTION>
-      <AgentRow a={DOUG} sub="Chefe do time" />
+      <AgentRow a={CONTO} sub="Chefe do time" />
       <ListRow
-        leading={<AgentAvatar agent={bot("Doug Antigo", "Arquivo")} size={50} />}
-        title="Doug Antigo"
+        leading={<AgentAvatar agent={bot("ContoBot Antigo", "Arquivo")} size={50} />}
+        title="ContoBot Antigo"
         sub="Oculto na sua lista · a busca encontra"
         subLines={1}
         divider
@@ -1054,10 +1054,10 @@ function Busca() {
       <GroupRow name="Café Aurora" icon={foto("aurora")} sub="#cafe-aurora · 6 membros" time="" />
       <SECTION>Mensagens</SECTION>
       <ListRow
-        leading={<AgentAvatar agent={DOUG} size={50} />}
-        title="Doug BOSS em Café Aurora"
+        leading={<AgentAvatar agent={CONTO} size={50} />}
+        title="ContoBot BOSS em Café Aurora"
         time="09:30"
-        sub="…aprovado, pode subir. O Doug avisa quando sair."
+        sub="…aprovado, pode subir. O ContoBot avisa quando sair."
         subLines={2}
       />
     </Frame>
@@ -1088,10 +1088,10 @@ function Configuracoes() {
           <GroupedRow icon="globe" label="Idioma" value="Português (Brasil)" chevron onPress={() => {}} />
           <GroupedRow icon="sound" label="Sons" chevron onPress={() => {}} />
         </GroupedList>
-        <GroupedHeader>DougBot</GroupedHeader>
+        <GroupedHeader>ContoBot</GroupedHeader>
         <GroupedList>
           <GroupedRow icon="server" label="Servidor" value="dougbot.app" chevron onPress={() => {}} />
-          <GroupedRow icon="info" label="Sobre o DougBot" chevron onPress={() => {}} />
+          <GroupedRow icon="info" label="Sobre o ContoBot" chevron onPress={() => {}} />
         </GroupedList>
       </View>
     </Frame>
@@ -1145,7 +1145,7 @@ function Sobre() {
         <GroupedList>
           <GroupedRow label="Versão" value="0.1.0 (1)" />
           <GroupedRow
-            label="Código-fonte do DougBot"
+            label="Código-fonte do ContoBot"
             value="github.com/DougBotAPP/dougbot"
             chevron
             onPress={() => {}}
@@ -1178,7 +1178,7 @@ function Agente() {
         <GroupedHeader>Foto</GroupedHeader>
         <GroupedList>
           <GroupedRow icon="image" label="Enviar foto" chevron onPress={() => {}} />
-          <GroupedRow icon="agent" label="Usar avatar do DougBot" onPress={() => {}} />
+          <GroupedRow icon="agent" label="Usar avatar do ContoBot" onPress={() => {}} />
         </GroupedList>
         <GroupedFooter>A foto aparece no lugar do bot desenhado, para todo o time.</GroupedFooter>
         <GroupedHeader>Sem foto, o bot desenhado</GroupedHeader>
@@ -1196,8 +1196,8 @@ export const TELAS: Record<string, () => ReactNode> = {
   login: Login,
   servidor: Servidor,
   inicio: () => <Inicio />,
-  /** Doug pinned on Início in its states (docs/adr/doug-0016-doug-pinned.md). */
-  doug: DougFixado,
+  /** ContoBot pinned on Início in its states (docs/adr/doug-0016-doug-pinned.md). */
+  doug: ContoFixado,
   /** "Tudo": from Início's "Mais", from a conversation's "+", and choosing the pins. */
   tudo: () => <Tudo from="home" />,
   "tudo-conversa": () => <Tudo from="conversation" />,
@@ -1257,8 +1257,8 @@ export const TELAS: Record<string, () => ReactNode> = {
   "tarefas-equipe-aberta": TarefasEquipeAberta,
   "tarefas-equipe-vazia": TarefasEquipeVazia,
   "tarefas-minhas": TarefasMinhas,
-  "onboarding-empresa": TimeDougEmpresa,
-  "time-doug-quem": TimeDougQuem,
+  "onboarding-empresa": TimeContoEmpresa,
+  "time-doug-quem": TimeContoQuem,
   whatsapp: WhatsAppLista,
   "whatsapp-conversa": WhatsAppConversa,
   /** A group in bubbles with the app's own rows: two agents talking (the pair row, the reach lines). */

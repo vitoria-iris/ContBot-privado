@@ -118,7 +118,7 @@ test("the phone's steps are the web's, read from the workspace's data (ADR 0162,
   // The company's screen saves what it does and its site as the workspace's context; no files here.
   expect(flow).toContain("context: companyContext(t, company)");
   expect(flow).toContain("<CompanyFields value={company} onChange={setCompany} />");
-  // It lands in the conversation with the Doug, for everyone; "Conectar" opens connecting an AI over it.
+  // It lands in the conversation with the ContoBot, for everyone; "Conectar" opens connecting an AI over it.
   expect(flow).toContain("router.push(chatHref(dm?.channelId ?? generalChannelId));");
   expect(flow).toContain('if (connect) router.push("/connect-ai");');
 });

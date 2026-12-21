@@ -17,7 +17,7 @@ const HEIGHT = 46;
 const FILL_SPRING = { stiffness: 220, damping: 22, mass: 1 };
 
 /**
- * How much an agent thinks, a ramp of rounded bars (DougBot: no pixels), rising step by step, filled in the agent's color
+ * How much an agent thinks, a ramp of rounded bars (ContoBot: no pixels), rising step by step, filled in the agent's color
  * up to the chosen step, under the finger and on the UI thread, with a tick at each step; the step's name and what it means
  * follow. Drag or tap the ramp, or tap a name; it says the choice when let go. Still with reduced motion. `kind`: what
  * the agent thinks with (an API key takes fewer levels); `value` null: none chosen, the ramp stays empty.

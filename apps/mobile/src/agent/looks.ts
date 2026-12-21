@@ -8,17 +8,17 @@ export interface AgentLookInput {
   accessory?: string;
   /** Optional: keeps this agent's idle life out of step with the others. */
   id?: string;
-  /** Who it is, for its DougBot (`botDoAgente`: the identity's bot by name or handle, else a free bot by its trade). */
+  /** Who it is, for its ContoBot (`botDoAgente`: the identity's bot by name or handle, else a free bot by its trade). */
   name?: string;
   handle?: string;
   role?: string;
-  /** `right_hand`: the team's right hand (ADR 0137), drawn as Doug whatever its name. */
+  /** `right_hand`: the team's right hand (ADR 0137), drawn as ContoBot whatever its name. */
   builtin?: string | null;
   /** Its real photo (a backend path), shown instead of the drawing when it loads. */
   photo?: string | null;
   /** The photo animated in each state, a light GIF each (docs/adr/doug-0167-animated-agent-pictures.md). */
   photoMoods?: Partial<Record<"idle" | "working" | "waiting" | "sleeping", string>> | null;
-  /** The DougBot form picked for it: with one, the bot is drawn as picked (form, color, eyes, accessory). */
+  /** The ContoBot form picked for it: with one, the bot is drawn as picked (form, color, eyes, accessory). */
   shape?: string;
   /** A free figure of the kit picked for it, drawn instead of `shape`. */
   figure?: string;

@@ -153,13 +153,13 @@ describe("a conversation with a pinned message", () => {
     expect(src("features/chat/PinsSheet.tsx")).not.toMatch(/boxShadow|shadowOpacity|elevation/);
   });
 
-  test("no presence dot on a header's face (its line says it); the Doug's dot goes outside his logo's top corner", () => {
+  test("no presence dot on a header's face (its line says it); the ContoBot's dot goes outside his logo's top corner", () => {
     const screen = src("features/chat/ChatScreen.tsx");
     const lead = screen.indexOf("<AgentFace\n              agentId={dmAgentId}");
     expect(lead).toBeGreaterThan(0);
     expect(screen.slice(lead, screen.indexOf("/>", lead))).toContain("dot={false}");
     expect(screen).toContain("<Face who={{ type: dm.with.type, id: dm.with.id }} size={32} live={false} />");
-    expect(src("features/shared/Face.tsx")).toContain('corner={wearsDougLogo(look) ? "top" : "bottom"}');
+    expect(src("features/shared/Face.tsx")).toContain('corner={wearsContoLogo(look) ? "top" : "bottom"}');
   });
 
   test("the header is the system's bar: its edge or blur is the system's, never a layer of ours", () => {

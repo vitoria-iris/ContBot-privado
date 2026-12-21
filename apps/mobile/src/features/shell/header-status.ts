@@ -23,8 +23,8 @@ export const RECONNECT_SLIDE_DISTANCE = RECONNECT_BANNER_HEIGHT + RECONNECT_BANN
 export const RECONNECT_ENTER_SPRING = { mass: 1, damping: 22, stiffness: 260 } as const;
 export const RECONNECT_EXIT_MS = 220;
 export const RECONNECT_SHIMMER_MS = 1850;
-export const RECONNECT_DOUG_LOOP_MS = 1400;
-export const RECONNECT_DOUG_SIZE = 24;
+export const RECONNECT_CONTO_LOOP_MS = 1400;
+export const RECONNECT_CONTO_SIZE = 24;
 
 export const RECONNECT_BANNER_COLORS = {
   dark: {
@@ -45,7 +45,7 @@ export interface ReconnectBannerFrame {
   scale: number;
 }
 
-export interface ReconnectDougPose {
+export interface ReconnectContoPose {
   translateY: number;
   rotateDeg: number;
   scaleX: number;
@@ -90,8 +90,8 @@ export function reconnectBannerTransform(progress: number): ReconnectBannerFrame
   return { translateY, opacity, scale };
 }
 
-/** Playful mini-Doug walk/bob/look/blink pose driven on the UI thread across `[0, 1)`. */
-export function reconnectDougPose(phase: number, still = false): ReconnectDougPose {
+/** Playful mini-ContoBot walk/bob/look/blink pose driven on the UI thread across `[0, 1)`. */
+export function reconnectContoPose(phase: number, still = false): ReconnectContoPose {
   "worklet";
   if (still || !Number.isFinite(phase)) {
     return { translateY: 0, rotateDeg: 0, scaleX: 1, scaleY: 1, lookX: 0, lookY: 0, blink: 0 };

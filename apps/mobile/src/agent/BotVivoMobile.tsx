@@ -64,7 +64,7 @@ import { useLivePaused } from "./live";
 /** Below this size (inline mentions, tiny 14-18 pt receipts), bots stay crisp static kit SVGs. */
 export const MIN_LIVE_SIZE = 20;
 /**
- * Hero sizes (`>= 64 pt`, e.g. agent profile 84 pt, Doug profile, empty team) draw on a dedicated Skia `<Canvas>`
+ * Hero sizes (`>= 64 pt`, e.g. agent profile 84 pt, ContoBot profile, empty team) draw on a dedicated Skia `<Canvas>`
  * with GPU shaders and live Skia eye paths; smaller list/chat/header faces (`20..63 pt`) use `<BotLiveLayer>`
  * (cached static kit 0.3 shell + UI-thread Reanimated eye/badge layers, zero Skia `<Canvas>` surfaces in scrolling
  * lists) so a 200-conversation scroll holds 60 fps with zero dropped frames.
@@ -200,10 +200,10 @@ const BotLiveLayer = memo(function BotLiveLayer({
   id: string;
 }) {
   const clock = useBotClock(true);
-  const isDoug = spec.tipo === "cabeca";
+  const isRightHand = spec.tipo === "cabeca";
   const chapado = tier === "chapado";
   const estadoCode = estadoCodeOf(estado);
-  const olhoCode = isDoug ? 4 : olhoCodeOf(spec.olho);
+  const olhoCode = isRightHand ? 4 : olhoCodeOf(spec.olho);
   const pal = useMemo(() => kitPalette(spec.cor, estado === "dormindo", claro), [spec.cor, estado, claro]);
 
   // Keep state transition timestamp on the UI thread for work turns & asking pulses.
@@ -237,24 +237,24 @@ const BotLiveLayer = memo(function BotLiveLayer({
     };
   });
 
-  // Exact `quadro` + Doug `LUGAR` coordinate projection matching `dougbot-avatares.js` and `BotLiveSkia`.
+  // Exact `quadro` + ContoBot `LUGAR` coordinate projection matching `dougbot-avatares.js` and `BotLiveSkia`.
   const q = spec.quadro;
   const rostoScale = q.k * pxScale;
   const rostoOx = (50 - q.cx * q.k) * pxScale;
   const rostoOy = (50 - q.cy * q.k) * pxScale;
-  const perto = isDoug && size > 0 && size < PERTO_PX;
+  const perto = isRightHand && size > 0 && size < PERTO_PX;
   const lugar = perto ? LUGAR_DO_DOUG.perto : LUGAR_DO_DOUG.longe;
-  const eyeScale = isDoug ? lugar.k * rostoScale : rostoScale;
-  const eyeOx = isDoug ? rostoOx + (60 - 60 * lugar.k) * rostoScale : rostoOx;
-  const eyeOy = isDoug ? rostoOy + (lugar.y - 61.5 * lugar.k) * rostoScale : rostoOy;
+  const eyeScale = isRightHand ? lugar.k * rostoScale : rostoScale;
+  const eyeOx = isRightHand ? rostoOx + (60 - 60 * lugar.k) * rostoScale : rostoOx;
+  const eyeOy = isRightHand ? rostoOy + (lugar.y - 61.5 * lugar.k) * rostoScale : rostoOy;
 
-  const leftBaseX = isDoug ? OLHOS_DO_DOUG.x[0] : spec.x - spec.dx;
-  const rightBaseX = isDoug ? OLHOS_DO_DOUG.x[1] : spec.x + spec.dx;
-  const baseY = isDoug ? OLHOS_DO_DOUG.y : spec.y;
-  const ek = isDoug ? 1 : spec.ek;
-  const eyeInk = isDoug ? pal.olhoDoug : pal.tinta;
-  // Non-Doug sleeping eyelids are curved slits best kept in the cached SVG while the body breathes softly.
-  const keepStaticEyes = estado === "dormindo" && !isDoug;
+  const leftBaseX = isRightHand ? OLHOS_DO_DOUG.x[0] : spec.x - spec.dx;
+  const rightBaseX = isRightHand ? OLHOS_DO_DOUG.x[1] : spec.x + spec.dx;
+  const baseY = isRightHand ? OLHOS_DO_DOUG.y : spec.y;
+  const ek = isRightHand ? 1 : spec.ek;
+  const eyeInk = isRightHand ? pal.olhoDoug : pal.tinta;
+  // Non-ContoBot sleeping eyelids are curved slits best kept in the cached SVG while the body breathes softly.
+  const keepStaticEyes = estado === "dormindo" && !isRightHand;
 
   const leftEyeStyle = useAnimatedStyle(() => {
     "worklet";
@@ -460,12 +460,12 @@ const BotLiveSkia = memo(function BotLiveSkia({
     };
   }, [size]);
 
-  const isDoug = spec.tipo === "cabeca";
+  const isRightHand = spec.tipo === "cabeca";
   const olhoCode = olhoCodeOf(spec.olho);
-  const leftX = isDoug ? OLHOS_DO_DOUG.x[0] : spec.x - spec.dx;
-  const rightX = isDoug ? OLHOS_DO_DOUG.x[1] : spec.x + spec.dx;
-  const eyeY = isDoug ? OLHOS_DO_DOUG.y : spec.y;
-  const eyeEk = isDoug ? 1 : spec.ek;
+  const leftX = isRightHand ? OLHOS_DO_DOUG.x[0] : spec.x - spec.dx;
+  const rightX = isRightHand ? OLHOS_DO_DOUG.x[1] : spec.x + spec.dx;
+  const eyeY = isRightHand ? OLHOS_DO_DOUG.y : spec.y;
+  const eyeEk = isRightHand ? 1 : spec.ek;
 
   const leftEye = useDerivedValue(() => {
     "worklet";
@@ -515,7 +515,7 @@ const BotLiveSkia = memo(function BotLiveSkia({
   // Static cached Skia paths & matrices (computed once per figure/size).
   const bodyPath = useMemo(() => cachedPath(spec.corpo.d), [spec.corpo.d]);
   const platePath = useMemo(() => (spec.tela ? cachedPath(spec.tela.d) : null), [spec.tela]);
-  const headPath = useMemo(() => (isDoug ? cachedPath(CABECA) : null), [isDoug]);
+  const headPath = useMemo(() => (isRightHand ? cachedPath(CABECA) : null), [isRightHand]);
   const fone = spec.acessorio === "fone" ? (spec.fone ?? FONE_CLASSICO) : null;
   const foneArcPath = useMemo(() => (fone ? cachedPath(fone.arco) : null), [fone]);
   const foneCupPaths = useMemo(
@@ -545,18 +545,18 @@ const BotLiveSkia = memo(function BotLiveSkia({
       .scale(q.k, q.k);
   }, [spec.quadro, size]);
 
-  const perto = isDoug && size > 0 && size < PERTO_PX;
+  const perto = isRightHand && size > 0 && size < PERTO_PX;
   const dougHeadMatrix = useMemo(() => {
-    if (!isDoug) return null;
+    if (!isRightHand) return null;
     const l = perto ? LUGAR_DO_DOUG.perto : LUGAR_DO_DOUG.longe;
     return Skia.Matrix()
       .translate(60 - 60 * l.k, l.y - 61.5 * l.k)
       .scale(l.k, l.k);
-  }, [isDoug, perto]);
+  }, [isRightHand, perto]);
 
   const [bx, by, bw, bh] = spec.corpo.caixa;
   const [tx, ty, tw, th] = spec.tela?.caixa ?? [23, 31, 74, 70];
-  const eyeInk = isDoug ? pal.olhoDoug : pal.tinta;
+  const eyeInk = isRightHand ? pal.olhoDoug : pal.tinta;
 
   // Fallback to static SVG if Skia failed to parse the silhouette.
   const fallbackId = `fb${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -609,8 +609,8 @@ const BotLiveSkia = memo(function BotLiveSkia({
             </>
           )}
 
-          {/* Doug: centered glossy black head inside his green glass piece */}
-          {isDoug && headPath && dougHeadMatrix ? (
+          {/* ContoBot: centered glossy black head inside his green glass piece */}
+          {isRightHand && headPath && dougHeadMatrix ? (
             <Group matrix={dougHeadMatrix}>
               {chapado ? (
                 <Path path={headPath} color={TINTA} />
@@ -648,7 +648,7 @@ const BotLiveSkia = memo(function BotLiveSkia({
           ) : null}
 
           {/* Team figures & free bots: frosted glass plate + animated eyes + trade accessories */}
-          {!isDoug && platePath ? (
+          {!isRightHand && platePath ? (
             <>
               {chapado ? (
                 <Path path={platePath} color={pal.telaChapada} />

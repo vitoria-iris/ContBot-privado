@@ -704,7 +704,7 @@ describe("the app icon's number", () => {
   });
 });
 
-describe("Doug pinned on Início (docs/adr/doug-0016-doug-pinned.md)", () => {
+describe("ContoBot pinned on Início (docs/adr/doug-0016-doug-pinned.md)", () => {
   const dm = (id: string): ConversationRow => ({
     kind: "dm",
     key: `dm:${id}`,

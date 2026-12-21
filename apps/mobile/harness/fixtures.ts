@@ -1,6 +1,6 @@
 /**
  * The screen harness's sample workspace (harness/README.md): the redesign mockups' own fictional studio, Estúdio Farol
- * (Ana Ribeiro, the agents Doug, Rosa, Sony, Kiara and Junin, the clients Café Aurora, Vento Sul Imóveis and Ipê
+ * (Ana Ribeiro, the agents ContoBot, Rosa, Sony, Kiara and Junin, the clients Café Aurora, Vento Sul Imóveis and Ipê
  * Investimentos), so a screenshot of a real screen compares with its mockup on the same content. Times are relative to
  * now. Each answer names only what matters: the server completes the rest from the client's own types.
  */
@@ -122,7 +122,7 @@ const agent = (key: string, name: string, role: string, instructions: string, ex
 });
 
 export const AGENTS = [
-  agent("doug", "Doug", "Braço direito", "Coordena o time e resolve o que você pedir.", { builtin: "right_hand" }),
+  agent("doug", "ContoBot", "Braço direito", "Coordena o time e resolve o que você pedir.", { builtin: "right_hand" }),
   agent("rosa", "Rosa", "Design", "Faz as capas e posts do estúdio.", { reportsToAgentId: "a-doug" }),
   agent("sony", "Sony", "Vídeo", "Edita os vídeos e reels.", { reportsToAgentId: "a-doug" }),
   agent("kiara", "Kiara", "Financeiro", "Cuida das cobranças e do financeiro.", { reportsToAgentId: "a-doug" }),
@@ -152,7 +152,7 @@ export const PEOPLE = [
 
 // ── Conversations ────────────────────────────────────────────────────────────
 
-export const DM_DOUG = id(101);
+export const DM_CONTO = id(101);
 export const AURORA = id(201);
 export const VENTO = id(202);
 export const IPE = id(203);
@@ -199,8 +199,8 @@ export const CHANNELS = [
 
 export const DMS = [
   {
-    channelId: DM_DOUG,
-    with: { type: "agent", id: "a-doug", name: "Doug", handle: "doug" },
+    channelId: DM_CONTO,
+    with: { type: "agent", id: "a-doug", name: "ContoBot", handle: "doug" },
     lastMessage: {
       id: "m-dm-3",
       body: "Deixa comigo. Te mostro antes de mandar.",
@@ -214,7 +214,7 @@ export const DMS = [
 ];
 
 const MEMBERS: Record<string, { type: "person" | "agent"; id: string }[]> = {
-  [DM_DOUG]: [
+  [DM_CONTO]: [
     { type: "person", id: ME_ID },
     { type: "agent", id: "a-doug" },
   ],
@@ -322,7 +322,7 @@ export const APPROVALS = [
     id: APPROVAL_POST,
     runId: "r-rosa-1",
     agentId: "a-doug",
-    channelId: DM_DOUG,
+    channelId: DM_CONTO,
     threadId: null,
     messageId: "m-dm-1",
     tool: "instagram_post",
@@ -421,24 +421,24 @@ const msg = (
   meta,
   createdAt,
 });
-const DOUG: Author = { type: "agent", id: "a-doug" };
+const CONTO: Author = { type: "agent", id: "a-doug" };
 const ROSA: Author = { type: "agent", id: "a-rosa" };
 const SONY: Author = { type: "agent", id: "a-sony" };
 const ANA: Author = { type: "person", id: ME_ID };
 const LEO: Author = { type: "person", id: "u-leo" };
 
 export const MESSAGES: Record<string, ReturnType<typeof msg>[]> = {
-  [DM_DOUG]: [
+  [DM_CONTO]: [
     msg(
       "m-dm-0",
-      DM_DOUG,
-      DOUG,
+      DM_CONTO,
+      CONTO,
       "Bom dia, Ana. Enquanto você dormia a Rosa fez as capas do Café Aurora. Só preciso de um ok seu:",
       at(9, 20),
     ),
-    msg("m-dm-1", DM_DOUG, DOUG, "", at(9, 20), { approvalId: APPROVAL_POST, approval: { id: APPROVAL_POST } }),
-    msg("m-dm-2", DM_DOUG, ANA, "Pode. E monta o relatório da semana pros 3 clientes?", at(9, 22)),
-    msg("m-dm-3", DM_DOUG, DOUG, "Deixa comigo. Te mostro antes de mandar.", at(9, 24)),
+    msg("m-dm-1", DM_CONTO, CONTO, "", at(9, 20), { approvalId: APPROVAL_POST, approval: { id: APPROVAL_POST } }),
+    msg("m-dm-2", DM_CONTO, ANA, "Pode. E monta o relatório da semana pros 3 clientes?", at(9, 22)),
+    msg("m-dm-3", DM_CONTO, CONTO, "Deixa comigo. Te mostro antes de mandar.", at(9, 24)),
   ],
   [AURORA]: [
     msg("m-au-1", AURORA, ANA, "@Rosa 3 capas pro post de cacau e canela, estilo de outubro", at(9, 12)),
@@ -484,7 +484,7 @@ export const RUNS = [
   {
     runId: "r-doug-report",
     agentId: "a-doug",
-    channelId: DM_DOUG,
+    channelId: DM_CONTO,
     channelKind: "dm",
     channelName: null,
     threadId: null,
@@ -496,7 +496,7 @@ export const RUNS = [
       id: "w-report",
       title: "Relatório da semana",
       plan: { done: 2, total: 4 },
-      // The `passos` mockup's plan, in Doug's words, with what each step found or uses.
+      // The `passos` mockup's plan, in ContoBot's words, with what each step found or uses.
       steps: [
         { text: "Li os posts da semana", state: "done", detail: "18 posts em 3 contas" },
         { text: "Vi o que os clientes aprovaram", state: "done", detail: "94% de primeira" },
@@ -536,7 +536,7 @@ export const RUNS = [
 const channelOf = (cid: string) => CHANNELS.find((c) => c.id === cid);
 
 /**
- * `HARNESS_CLOUD=1`: the server says it is DougBot Cloud, as dougbot.app does, the app's default server: its sign-in only
+ * `HARNESS_CLOUD=1`: the server says it is ContoBot Cloud, as dougbot.app does, the app's default server: its sign-in only
  * signs in, and the first question's own-server door has no server of its own to go on to.
  */
 const cloud = process.env.HARNESS_CLOUD === "1";
@@ -553,12 +553,12 @@ export const FIXTURES: Fixture[] = [
     approvalPortal: true,
     approvalPortalEmbedded: true,
     zimMedia: true,
-    // Doug Wallet through DougBot's relay, as a self-hosted server (docs/adr/doug-0135-doug-wallet.md §2).
+    // ContoBot Wallet through ContoBot's relay, as a self-hosted server (docs/adr/doug-0135-doug-wallet.md §2).
     wallet: "relay",
     mobileErrorReports: null,
     errorReports: null,
   }),
-  // The server's check (`readInstance`): `name` is what a DougBot server answers, and its own
+  // The server's check (`readInstance`): `name` is what a ContoBot server answers, and its own
   // address is wherever this answers, so a second harness or a proxy in front of it is still "this server".
   fixed("GET", "/api/instance", (_m: RegExpMatchArray, url: URL) => ({
     name: "dougbot",

@@ -9,7 +9,7 @@ import { useTheme } from "./theme";
 export interface StatusBarBackdropProps {
   /**
    * The page's scroll offset: the backdrop comes in as the page moves, so what stands under the clock at rest (a sky,
-   * the Doug's logo) stays seen. Without it, always there (a page whose top is plain ground anyway).
+   * the ContoBot's logo) stays seen. Without it, always there (a page whose top is plain ground anyway).
    */
   scrolled?: SharedValue<number>;
   /** The ground's color (`#rrggbb`); the theme's page color by default. */

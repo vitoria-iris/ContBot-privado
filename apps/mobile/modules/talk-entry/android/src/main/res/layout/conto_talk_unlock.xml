@@ -1,5 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/doug_talk_unlock"
+    android:id="@+id/conto_talk_unlock"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FF070807"
@@ -16,7 +16,7 @@
       android:layout_height="wrap_content"
       android:layout_marginTop="16dp"
       android:gravity="center"
-      android:text="@string/doug_talk_unlock"
+      android:text="@string/conto_talk_unlock"
       android:textColor="#FFF4F6F2"
       android:textSize="17sp" />
 </LinearLayout>

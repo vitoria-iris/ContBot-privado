@@ -98,8 +98,8 @@ abstract class TalkDoorActivity(private val trusted: Boolean) : Activity() {
   private fun overLock() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setShowWhenLocked(true)
     else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
-    setContentView(R.layout.doug_talk_unlock)
-    findViewById<View>(R.id.doug_talk_unlock).setOnClickListener { askUnlock() }
+    setContentView(R.layout.conto_talk_unlock)
+    findViewById<View>(R.id.conto_talk_unlock).setOnClickListener { askUnlock() }
   }
 
   private fun stale() = SystemClock.elapsedRealtime() - openedAt > WAIT_MS

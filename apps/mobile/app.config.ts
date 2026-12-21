@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /**
- * DougBot's Expo config (the fork of agentes.chat by Codari Global, LLC, AGPL-3.0; identity in
+ * ContoBot's Expo config (the fork of agentes.chat by Codari Global, LLC, AGPL-3.0; identity in
  * identidade/dougbot-identidade). The app's Expo config. Builds: the "Android build" and "iOS build" workflows on GitHub Actions, or EAS (see
  * README.md). The native projects are made from this file by `expo prebuild` and never committed.
  * - `EXPO_PUBLIC_API_URL`: the server the app talks to by default (production: https://dougbot.app); people
@@ -175,7 +175,7 @@ export const APP_LINK_PATTERNS = [
   "/org/*/settings/computers/*",
   "/org/*/settings/devices/*",
 ];
-// DougBot's EAS project on expo.dev (not a secret: it only names the project). Empty until the owner runs `eas init`
+// ContoBot's EAS project on expo.dev (not a secret: it only names the project). Empty until the owner runs `eas init`
 // (TESTFLIGHT.md), which fills it in; `EAS_PROJECT_ID` in the environment wins.
 const DOUGBOT_EAS_PROJECT_ID = "da14fac0-0136-48a5-a4ab-f59280bf25d6";
 const projectId = process.env.EAS_PROJECT_ID || DOUGBOT_EAS_PROJECT_ID || undefined;
@@ -188,7 +188,7 @@ const BUNDLE_ID = `app.dougbot${suffix}`;
 const CAMERA_USE = "To take pictures for your conversations and your agents' photos, and to scan QR codes.";
 // Voice messages and voice calls share the microphone's text (expo-audio and react-native-webrtc both set it).
 const MICROPHONE_USE = "To record voice messages and to talk on voice calls.";
-// App lock (DougBot issue #711): Face ID prompt when unlocking the app on iPhone.
+// App lock (ContoBot issue #711): Face ID prompt when unlocking the app on iPhone.
 const FACE_ID_USE = `To unlock ${APP_NAME} with Face ID.`;
 
 /**
@@ -222,14 +222,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // Upright everywhere (the plugin below); only the agent's screen, in control, lies down (`useSideways`).
   orientation: "default",
   // The icon the app ships with (ADR 0179); the others a person may pick are added by ./plugins/with-app-icons.
-  // All of them are the Doug (scripts/app-icons.ts, scripts/brand-assets.ts; docs/adr/doug-0010-doug-app-icons.md).
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    // The icon in iOS's three appearances (scripts/brand-assets.ts draws them from the Doug's code): his black head
-    // on the green glass, his head in green glass on the stage for dark icons, and that picture in greys for the
-    // system to tint.
+    // Light, dark and tinted variants of the app icon.
     icon: {
       light: "./assets/images/icon.png",
       dark: "./assets/images/icon-dark.png",
@@ -265,8 +262,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // brings its own Firebase project.
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     ...(process.env.ANDROID_VERSION_CODE ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) } : {}),
-    // Two layers (the green glass, the Doug's head on it), so the launcher's mask and motion cut them like the iOS
-    // icon, and the one-colour layer a themed home screen tints. All drawn from his code (scripts/brand-assets.ts).
+    // Adaptive foreground, background and monochrome layers.
     adaptiveIcon: {
       foregroundImage: "./assets/images/adaptive-icon.png",
       backgroundImage: "./assets/images/adaptive-icon-background.png",
@@ -338,8 +334,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        // The first frame of the animated splash (src/features/launch/LaunchSplash.tsx): glossy black Doug head
-        // at `SPLASH_HEAD` (88 pt) on the Vidro Lima curtain (`#B8FA32`) in both themes, so the hand-over has zero cut.
+        // Match the animated splash at 88 pt on the same background.
         image: "./assets/images/splash-icon.png",
         imageWidth: 88,
         resizeMode: "contain",
@@ -406,9 +401,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       // extension takes the app's name and shares its URL scheme; it reaches phones only with a new native build.
       "expo-share-intent",
       {
-        // "Doug", not the app's name: the extension's target is named from it, and two targets both called "DougBot"
-        // made EAS sign the app with the extension's provisioning profile.
-        iosShareExtensionName: variant === "production" ? "Doug" : `Doug ${variant}`,
+        // A distinct target keeps EAS from signing the app with the extension profile.
+        iosShareExtensionName: variant === "production" ? "ContoBot Share" : `ContoBot Share ${variant}`,
         iosActivationRules: {
           NSExtensionActivationSupportsText: true,
           NSExtensionActivationSupportsWebURLWithMaxCount: 1,

@@ -19,10 +19,10 @@ import { DB_FONTES } from "@/brand/tokens";
 import { useAppActive } from "@/lib/useAppActive";
 import { useRealtime } from "@/providers/realtime";
 import { SCREEN_X, useReducedMotion, useTheme } from "@/ui";
-import { scopeSvgIds } from "@/ui/DougLogo";
+import { scopeSvgIds } from "@/ui/ContoLogo";
 import { specularGlassBox } from "@/ui/glass-look";
-import { type DougDrive, DougEyes, useDougEyes } from "@/ui/motion/DougFace";
-import { eyeInk, headArt } from "@/ui/motion/doug-art";
+import { type ContoDrive, ContoEyes, useContoEyes } from "@/ui/motion/ContoFace";
+import { eyeInk, headArt } from "@/ui/motion/conto-art";
 import { useStillMotion } from "@/ui/motion/still";
 import { CHROME_MAX_SCALE } from "@/ui/type-scale";
 import {
@@ -33,13 +33,13 @@ import {
   RECONNECT_BANNER_HEIGHT,
   RECONNECT_BANNER_RADIUS,
   RECONNECT_BANNER_TOP_GAP,
-  RECONNECT_DOUG_LOOP_MS,
-  RECONNECT_DOUG_SIZE,
+  RECONNECT_CONTO_LOOP_MS,
+  RECONNECT_CONTO_SIZE,
   RECONNECT_ENTER_SPRING,
   RECONNECT_EXIT_MS,
   RECONNECT_SHIMMER_MS,
   reconnectBannerTransform,
-  reconnectDougPose,
+  reconnectContoPose,
   reconnectShimmerOffset,
   shouldShowReconnectPill,
 } from "./header-status";
@@ -152,18 +152,18 @@ function ReconnectBanner({ visible, paused, onHidden }: { visible: boolean; paus
       return;
     }
     dougPhase.value = 0;
-    dougPhase.value = withRepeat(withTiming(1, { duration: RECONNECT_DOUG_LOOP_MS, easing: Easing.linear }), -1);
+    dougPhase.value = withRepeat(withTiming(1, { duration: RECONNECT_CONTO_LOOP_MS, easing: Easing.linear }), -1);
     return () => cancelAnimation(dougPhase);
   }, [visible, still, dougPhase]);
 
-  const pose = useDerivedValue(() => reconnectDougPose(dougPhase.value, still));
+  const pose = useDerivedValue(() => reconnectContoPose(dougPhase.value, still));
   const lookX = useDerivedValue(() => pose.value.lookX);
   const lookY = useDerivedValue(() => pose.value.lookY);
   const blink = useDerivedValue(() => pose.value.blink);
-  const drive: DougDrive = useMemo(() => ({ lookX, lookY, blink }), [lookX, lookY, blink]);
-  const eyes = useDougEyes({
+  const drive: ContoDrive = useMemo(() => ({ lookX, lookY, blink }), [lookX, lookY, blink]);
+  const eyes = useContoEyes({
     art: "head",
-    size: RECONNECT_DOUG_SIZE,
+    size: RECONNECT_CONTO_SIZE,
     face: "idle",
     alive: false,
     seed: 11,
@@ -223,10 +223,10 @@ function ReconnectBanner({ visible, paused, onHidden }: { visible: boolean; paus
         >
           <Animated.View style={[StyleSheet.absoluteFill, dougBodyStyle]}>
             <View style={StyleSheet.absoluteFill} shouldRasterizeIOS renderToHardwareTextureAndroid>
-              <SvgXml xml={headXml} width={RECONNECT_DOUG_SIZE} height={RECONNECT_DOUG_SIZE} />
+              <SvgXml xml={headXml} width={RECONNECT_CONTO_SIZE} height={RECONNECT_CONTO_SIZE} />
             </View>
             <Canvas style={StyleSheet.absoluteFill}>
-              <DougEyes eyes={eyes} ink={dougEyeInk} />
+              <ContoEyes eyes={eyes} ink={dougEyeInk} />
             </Canvas>
           </Animated.View>
         </View>
@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
     left: 0,
   },
   dougBox: {
-    width: RECONNECT_DOUG_SIZE,
-    height: RECONNECT_DOUG_SIZE,
+    width: RECONNECT_CONTO_SIZE,
+    height: RECONNECT_CONTO_SIZE,
   },
   label: {
     fontFamily: DB_FONTES.texto700,

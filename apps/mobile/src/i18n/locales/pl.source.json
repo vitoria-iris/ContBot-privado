@@ -129,7 +129,7 @@
     "value": "{{host}} needs an update to work with this app."
   },
   "auth.server.appTooOld": {
-    "value": "Update the DougBot app to use {{host}}."
+    "value": "Update the ContoBot app to use {{host}}."
   },
   "auth.server.down.line": {
     "value": "{{host}} didn't answer."
@@ -204,7 +204,7 @@
     "value": "Open Settings"
   },
   "auth.qr.title": {
-    "value": "Using DougBot on a computer?"
+    "value": "Using ContoBot on a computer?"
   },
   "auth.qr.scan": {
     "value": "Scan QR code"
@@ -216,7 +216,7 @@
     "value": "Sign in with email"
   },
   "auth.where.title": {
-    "value": "Hi. Where is your DougBot?"
+    "value": "Hi. Where is your ContoBot?"
   },
   "auth.where.lead": {
     "value": "You can change it later."
@@ -234,7 +234,7 @@
     "value": "You're not in a workspace yet"
   },
   "org.noneSubtitle": {
-    "value": "Ask someone on your team for an invitation, or run DougBot on a server of your own."
+    "value": "Ask someone on your team for an invitation, or run ContoBot on a server of your own."
   },
   "org.openSite": {
     "value": "Open the website"
@@ -381,22 +381,22 @@
     "value": "Another server"
   },
   "auth.where.cloud": {
-    "value": "DougBot Cloud"
+    "value": "ContoBot Cloud"
   },
   "auth.where.cloudText": {
     "value": "Invitation only."
   },
   "auth.where.cloudSignIn": {
-    "value": "Sign in to DougBot Cloud"
+    "value": "Sign in to ContoBot Cloud"
   },
   "auth.where.neither": {
     "value": "Have neither?"
   },
   "auth.where.cloudFor": {
-    "value": "For people invited there, and companies the DougBot team set up."
+    "value": "For people invited there, and companies the ContoBot team set up."
   },
   "auth.where.cloudOnly": {
-    "value": "If your company wasn't set up by the DougBot team and you weren't invited, your email won't work here."
+    "value": "If your company wasn't set up by the ContoBot team and you weren't invited, your email won't work here."
   },
   "auth.where.findQr": {
     "value": "Where's the QR code?"
@@ -438,7 +438,7 @@
     "value": "After 1 hour"
   },
   "appLock.prompt.unlock": {
-    "value": "Unlock DougBot with {{method}}"
+    "value": "Unlock ContoBot with {{method}}"
   },
   "appLock.prompt.enable": {
     "value": "Confirm {{method}} to turn on app lock"
@@ -447,7 +447,7 @@
     "value": "Confirm your identity to turn off app lock"
   },
   "appLock.lock.title": {
-    "value": "DougBot is locked"
+    "value": "ContoBot is locked"
   },
   "appLock.lock.enterPin": {
     "value": "Enter your 6-digit PIN to continue."
@@ -516,7 +516,7 @@
     "value": "Set a PIN before turning off biometrics."
   },
   "appLock.settings.enable": {
-    "value": "Lock DougBot"
+    "value": "Lock ContoBot"
   },
   "appLock.settings.enableHint": {
     "value": "Protects this app locally on this phone. Works on both cloud and self-hosted servers."
@@ -555,7 +555,7 @@
     "value": "Hide content in app switcher"
   },
   "appLock.settings.privacyScreenHint": {
-    "value": "Blurs or hides DougBot in recent apps and prevents screenshots on Android."
+    "value": "Blurs or hides ContoBot in recent apps and prevents screenshots on Android."
   },
   "appLock.settings.lockNow": {
     "value": "Lock app now"

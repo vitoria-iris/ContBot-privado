@@ -562,7 +562,7 @@ function Chat({
   const rightHandId = useMemo(() => dir.agents.find(isRightHand)?.id, [dir.agents]);
   const hiddenAgents = useHiddenAgents();
   const rowLook = useConversationLook(Boolean(dm) || thread.data?.channelKind === "dm");
-  // The conversation's accent: an agent's DM in its bot's own color (Doug's is the lime), everywhere else the lime.
+  // The conversation's accent: an agent's DM in its bot's own color (ContoBot's is the lime), everywhere else the lime.
   const accent = useMemo(() => (dmAgent ? botColor(agentLook(dmAgent)) : null), [dmAgent]);
   const rhythm = CHAT_RHYTHM[rowLook.style];
   const quiet = quietInset(rowLook);
@@ -1982,7 +1982,7 @@ function Chat({
         ? groupTitle(channel)
         : "";
   const agentsHere = (roster.data ?? []).filter((r) => r.type === "agent").length;
-  // Who is in a group, agents first, said in words: "Rosa, Sony, Doug e você" while it is small, how many otherwise.
+  // Who is in a group, agents first, said in words: "Rosa, Sony, ContoBot e você" while it is small, how many otherwise.
   const groupMembers = useMemo(
     () =>
       [...(roster.data ?? [])]
@@ -1995,7 +1995,7 @@ function Chat({
     () =>
       groupFacesOf(roster.data ?? [], {
         photo: Boolean(channel?.icon),
-        isDoug: (m) => isRightHand(dir.agentById.get(m.id)),
+        isRightHand: (m) => isRightHand(dir.agentById.get(m.id)),
       }),
     [roster.data, channel?.icon, dir.agentById],
   );
@@ -2387,7 +2387,7 @@ function Chat({
         t("issues.comment")
       : t("mobile.chat.reply")
     : dm || channel
-      ? // The redesign's field (`.cbar .ph`): "Fale com o Doug", "Fale com Café Aurora".
+      ? // The redesign's field (`.cbar .ph`): "Fale com o ContoBot", "Fale com Café Aurora".
         dm?.with.type === "agent"
         ? t("mobile.vidro.chat.talkToAgent", agentGrammar(dm.with.name))
         : t("mobile.vidro.chat.talkTo", { name: dm ? dm.with.name : channel ? groupTitle(channel) : "" })
@@ -3273,7 +3273,7 @@ function Chat({
           {hasPins ? (
             <PinnedLines channelId={channelId} threadId={threadId} onOpen={openPinsHere} onPick={goToPinHere} />
           ) : null}
-          {/* The Doug's own introduction is its profile's now (the redesign's conversation starts with the messages);
+          {/* The ContoBot's own introduction is its profile's now (the redesign's conversation starts with the messages);
               a new agent's setup list stays at the top of its DM until it is done. */}
           {dmAgent && start === "setup" ? <AgentSetupIntro agent={dmAgent} channelId={channelId} /> : null}
         </>

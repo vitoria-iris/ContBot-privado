@@ -48,7 +48,7 @@ import {
 } from "./logic";
 
 /*
- * Doug Wallet on the phone (docs/adr/doug-0135-doug-wallet.md §9), pushed from its card on Uso and from every "buy
+ * ContoBot Wallet on the phone (docs/adr/doug-0135-doug-wallet.md §9), pushed from its card on Uso and from every "buy
  * credits": the web's page in the phone's shape and glass. From the top: the balance as the screen's largest number,
  * what it is worth and how long it lasts, "Adicionar créditos" for who manages billing and the month's facts; what the
  * wallet paid this month as one bar and a row per service with its switch for who configures; the packs; the history

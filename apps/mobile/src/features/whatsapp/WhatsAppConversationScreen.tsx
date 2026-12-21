@@ -141,7 +141,7 @@ const KIND_ICONS: Record<string, IconName> = {
 
 /**
  * One WhatsApp conversation (docs/adr/doug-0001-whatsapp-numbers.md; addendum of docs/adr/doug-0034-whatsapp-files.md,
- * 2026-11-21) laid out and behaving as WhatsApp's own, in DougBot's colors: its bar with the contact's photo and name,
+ * 2026-11-21) laid out and behaving as WhatsApp's own, in ContoBot's colors: its bar with the contact's photo and name,
  * the wall, the day between days, theirs on the left and ours on the right with the tail on the first of each run,
  * the time and ticks inside, quotes, reactions, photos at their own shape, albums, videos that play here or full
  * screen, voice messages. Drag a bubble right to reply; hold it for reactions, copy, forward and delete. Files go

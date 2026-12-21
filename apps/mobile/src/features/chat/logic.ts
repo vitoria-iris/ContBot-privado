@@ -1390,7 +1390,7 @@ export function savedFilesOf(meta: Message["meta"] | null | undefined): number {
 
 /**
  * Which voice, session and agent-only controls belong in a conversation: person-to-person audio calls stay in every
- * conversation a person can participate in, while AI live voice, Doug's phone calls, conversation sessions ("Nova
+ * conversation a person can participate in, while AI live voice, ContoBot's phone calls, conversation sessions ("Nova
  * sessão" / "Sessões anteriores") and agent actions (mission, reminder, summary) only appear where a reachable agent
  * is present.
  */

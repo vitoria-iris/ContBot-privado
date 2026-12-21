@@ -6,10 +6,10 @@ export const logoFigure = () => parts.figure;
 export const logoGround = () => parts.ground;
 export const headArt = (_dark: boolean) => parts.figure;
 
-export type DougSurface = "auto" | "light" | "dark";
+export type ContoSurface = "auto" | "light" | "dark";
 
-/** Resolves whether `DougFace` draws its dark-stage green glass head (`true`) or light-surface glossy black head (`false`). */
-export function resolveDougDark(scheme: "light" | "dark", surface: DougSurface = "auto"): boolean {
+/** Select the surface theme for the animated mark. */
+export function resolveContoDark(scheme: "light" | "dark", surface: ContoSurface = "auto"): boolean {
   if (surface === "light") return false;
   if (surface === "dark") return true;
   return scheme === "dark";

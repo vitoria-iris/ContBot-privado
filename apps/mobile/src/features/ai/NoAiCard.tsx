@@ -176,7 +176,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
         }
       />
     );
-  // The Doug with nothing at all to think with (ADR doug-0003, addendum 2026-11-20): the cheapest way out first,
+  // The ContoBot with nothing at all to think with (ADR doug-0003, addendum 2026-11-20): the cheapest way out first,
   // OpenCode's free models on that plan's page, never over Sign in again.
   const cheap = (planLine ? fix !== null : mayConnect && !plan) ? cheapestWayOut(agent, meId, org, planLine) : null;
   const cheapest = cheap ? (
@@ -245,7 +245,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
 }
 
 /**
- * The house AI on the Doug's card (docs/adr/doug-0047-house-ai.md, `houseWayOut`), as the web's: "Turn on the reserve
+ * The house AI on the ContoBot's card (docs/adr/doug-0047-house-ai.md, `houseWayOut`), as the web's: "Turn on the reserve
  * AI" beside the other ways out, or where it is on and can't answer, why, with the way to credits. Its pill and line
  * are null where it doesn't apply; a component of its own so its queries run under the card's early returns.
  */

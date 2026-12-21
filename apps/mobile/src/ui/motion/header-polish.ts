@@ -63,7 +63,7 @@ half4 main(float2 p) {
   float s2 = smoothstep(0.0, 0.5, d2) * (1.0 - smoothstep(2.5, 3.0, d2));
   col = mix(col, uWeaveDark.rgb, uWeaveDark.a * s2);
 
-  // Dual-layer top-left green glow: crisp focal core behind the Doug logo + softer wash reaching the card below.
+  // Dual-layer top-left green glow: crisp focal core behind the ContoBot logo + softer wash reaching the card below.
   float visY = p.y - uOverscroll;
   float gx = p.x / max(uSize.x * 1.2, 1.0);
   float gy = max(visY, 0.0) / max(uVisibleH * 0.9, 1.0);
@@ -201,7 +201,7 @@ export function tabBarUnderGlowLayout(
 
 /**
  * Where the header's carbon backdrop sits for a scroll offset: up with the list as it scrolls, never down with a pull
- * (a negative offset), so a pull to refresh moves only the Doug.
+ * (a negative offset), so a pull to refresh moves only ContoBot.
  */
 export function backdropShift(offset: number): number {
   "worklet";

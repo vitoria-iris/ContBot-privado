@@ -6,7 +6,7 @@
  * - The intents and their strings come from targets/live-activity, whose extension compiles the same files.
  * - AppShortcuts.strings (Siri's phrases, from phrases.json) and the provider are the app's alone.
  * - The app's own entitlement to its group, `group.<bundle id>`: the intents read the agents and leave the press there
- *   (`DougTalk.defaults`), so the app says it itself and never relies on another plugin that happens to add it
+ *   (`ContoTalk.defaults`), so the app says it itself and never relies on another plugin that happens to add it
  *   (docs/adr/doug-0155-iphone-action-button-dictation.md).
  */
 const fs = require("node:fs");
@@ -14,13 +14,13 @@ const path = require("node:path");
 const { IOSConfig, withDangerousMod, withEntitlementsPlist, withXcodeProject } = require("expo/config-plugins");
 
 const SOURCES = [
-  "targets/live-activity/DougTalkIntents.swift",
-  "targets/live-activity/DougCallIntents.swift",
+  "targets/live-activity/ContoTalkIntents.swift",
+  "targets/live-activity/ContoCallIntents.swift",
   // The Live Activity's answer button (docs/adr/doug-0021-lock-screen.md, addendum 2026-12-04): run in the app.
-  "targets/live-activity/DougLiveIntents.swift",
-  "plugins/talk-shortcuts/DougTalkShortcuts.swift",
+  "targets/live-activity/ContoLiveIntents.swift",
+  "plugins/talk-shortcuts/ContoTalkShortcuts.swift",
 ];
-const STRINGS = ["targets/live-activity/DougTalk.xcstrings"];
+const STRINGS = ["targets/live-activity/ContoTalk.xcstrings"];
 /** Siri's phrases by language: AppShortcuts.strings, as a string catalog of them needs iOS 17. */
 const PHRASES = "plugins/talk-shortcuts/phrases.json";
 const CATALOG = "text.json.xcstrings";

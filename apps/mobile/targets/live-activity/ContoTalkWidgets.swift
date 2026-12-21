@@ -3,18 +3,18 @@ import SwiftUI
 import WidgetKit
 
 // Talk and Dictate on the lock screen and the home screen, and as controls (iOS 18)
-// (docs/adr/doug-0126-talk-from-the-button.md). A tap opens the app on a link this phone proves (`DougTalk.url`).
+// (docs/adr/doug-0126-talk-from-the-button.md). A tap opens the app on a link this phone proves (`ContoTalk.url`).
 
-struct DougTalkEntry: TimelineEntry {
+struct ContoTalkEntry: TimelineEntry {
   let date: Date
   let agentName: String?
 }
 
-struct DougTalkProvider: TimelineProvider {
-  private var entry: DougTalkEntry { DougTalkEntry(date: Date(), agentName: DougTalk.config?.agentName) }
-  func placeholder(in context: Context) -> DougTalkEntry { DougTalkEntry(date: Date(), agentName: nil) }
-  func getSnapshot(in context: Context, completion: @escaping (DougTalkEntry) -> Void) { completion(entry) }
-  func getTimeline(in context: Context, completion: @escaping (Timeline<DougTalkEntry>) -> Void) {
+struct ContoTalkProvider: TimelineProvider {
+  private var entry: ContoTalkEntry { ContoTalkEntry(date: Date(), agentName: ContoTalk.config?.agentName) }
+  func placeholder(in context: Context) -> ContoTalkEntry { ContoTalkEntry(date: Date(), agentName: nil) }
+  func getSnapshot(in context: Context, completion: @escaping (ContoTalkEntry) -> Void) { completion(entry) }
+  func getTimeline(in context: Context, completion: @escaping (Timeline<ContoTalkEntry>) -> Void) {
     // The app reloads it when the choice changes.
     completion(Timeline(entries: [entry], policy: .never))
   }
@@ -22,13 +22,13 @@ struct DougTalkProvider: TimelineProvider {
 
 private struct TalkFace: View {
   @Environment(\.widgetFamily) private var family
-  let entry: DougTalkEntry
+  let entry: ContoTalkEntry
   let symbol: String
   let title: LocalizedStringKey
   let mode: String?
 
   var body: some View {
-    content.widgetURL(DougTalk.url(mode: mode)).accessibilityLabel(Text(title, tableName: "DougTalk"))
+    content.widgetURL(ContoTalk.url(mode: mode)).accessibilityLabel(Text(title, tableName: "ContoTalk"))
   }
 
   @ViewBuilder private var content: some View {
@@ -46,7 +46,7 @@ private struct TalkFace: View {
       }
       .background(clear: true)
     case .accessoryInline:
-      Label { Text(title, tableName: "DougTalk") } icon: { Image(systemName: symbol) }
+      Label { Text(title, tableName: "ContoTalk") } icon: { Image(systemName: symbol) }
     default:
       VStack(alignment: .leading, spacing: 8) {
         Image(systemName: symbol).font(.system(size: 30, weight: .semibold)).foregroundStyle(Palette.green)
@@ -60,7 +60,7 @@ private struct TalkFace: View {
 
   private var words: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(title, tableName: "DougTalk").font(.system(size: 15, weight: .semibold)).lineLimit(2)
+      Text(title, tableName: "ContoTalk").font(.system(size: 15, weight: .semibold)).lineLimit(2)
       if let name = entry.agentName {
         Text(name).font(.system(size: 13)).opacity(0.7).lineLimit(1)
       }
@@ -81,24 +81,24 @@ extension View {
   }
 }
 
-struct DougTalkWidget: Widget {
+struct ContoTalkWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "DougTalk", provider: DougTalkProvider()) { entry in
+    StaticConfiguration(kind: "DougTalk", provider: ContoTalkProvider()) { entry in
       TalkFace(entry: entry, symbol: "waveform", title: "talk.title", mode: nil)
     }
-    .configurationDisplayName(Text("talk.title", tableName: "DougTalk"))
-    .description(Text("talk.description", tableName: "DougTalk"))
+    .configurationDisplayName(Text("talk.title", tableName: "ContoTalk"))
+    .description(Text("talk.description", tableName: "ContoTalk"))
     .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
   }
 }
 
-struct DougDictateWidget: Widget {
+struct ContoDictateWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "DougDictate", provider: DougTalkProvider()) { entry in
+    StaticConfiguration(kind: "DougDictate", provider: ContoTalkProvider()) { entry in
       TalkFace(entry: entry, symbol: "mic.fill", title: "dictate.title", mode: "dictate")
     }
-    .configurationDisplayName(Text("dictate.title", tableName: "DougTalk"))
-    .description(Text("dictate.description", tableName: "DougTalk"))
+    .configurationDisplayName(Text("dictate.title", tableName: "ContoTalk"))
+    .description(Text("dictate.description", tableName: "ContoTalk"))
     .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .systemSmall])
   }
 }
@@ -112,10 +112,10 @@ private struct ControlFace: View {
 
   var body: some View {
     Label {
-      if let name = agent?.name ?? DougTalk.config?.agentName {
+      if let name = agent?.name ?? ContoTalk.config?.agentName {
         Text(name)
       } else {
-        Text(title, tableName: "DougTalk")
+        Text(title, tableName: "ContoTalk")
       }
     } icon: {
       Image(systemName: symbol)
@@ -127,27 +127,27 @@ private struct ControlFace: View {
 /// names (docs/adr/doug-0155-iphone-action-button-dictation.md). Each may be set up for one agent; left empty it follows
 /// Atalhos. Pressing Dictate again while it records sends the message (the app's `pressWhileDictating`).
 @available(iOS 18.0, *)
-struct DougTalkControl: ControlWidget {
+struct ContoTalkControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     AppIntentControlConfiguration(kind: "DougTalkControl", intent: DougControlAgentIntent.self) { configuration in
       ControlWidgetButton(action: DougTalkIntent(agent: configuration.agent)) {
         ControlFace(agent: configuration.agent, title: "talk.title", symbol: "waveform")
       }
     }
-    .displayName(LocalizedStringResource("control.talk", defaultValue: "Talk to ContoBot", table: "DougTalk"))
-    .description(LocalizedStringResource("talk.description", defaultValue: "Opens the conversation with the agent already listening.", table: "DougTalk"))
+    .displayName(LocalizedStringResource("control.talk", defaultValue: "Talk to ContoBot", table: "ContoTalk"))
+    .description(LocalizedStringResource("talk.description", defaultValue: "Opens the conversation with the agent already listening.", table: "ContoTalk"))
   }
 }
 
 @available(iOS 18.0, *)
-struct DougDictateControl: ControlWidget {
+struct ContoDictateControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     AppIntentControlConfiguration(kind: "DougDictateControl", intent: DougControlAgentIntent.self) { configuration in
       ControlWidgetButton(action: DougDictateIntent(agent: configuration.agent)) {
         ControlFace(agent: configuration.agent, title: "dictate.title", symbol: "mic.fill")
       }
     }
-    .displayName(LocalizedStringResource("control.dictate", defaultValue: "Dictate to ContoBot", table: "DougTalk"))
-    .description(LocalizedStringResource("control.dictateDescription", defaultValue: "Starts a voice message to your agent. Press again to send it.", table: "DougTalk"))
+    .displayName(LocalizedStringResource("control.dictate", defaultValue: "Dictate to ContoBot", table: "ContoTalk"))
+    .description(LocalizedStringResource("control.dictateDescription", defaultValue: "Starts a voice message to your agent. Press again to send it.", table: "ContoTalk"))
   }
 }

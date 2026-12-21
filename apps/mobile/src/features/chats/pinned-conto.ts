@@ -2,21 +2,21 @@ import type { GlassRim } from "../../ui/glass-look";
 import type { Scheme } from "../../ui/palette";
 
 /**
- * Pure sizing, copy, visibility, and translucent Vidro Lima surface helpers for the pinned Doug card at the top of
+ * Pure sizing, copy, visibility, and translucent Vidro Lima surface helpers for the pinned ContoBot card at the top of
  * Conversas.
  */
 
-export const PINNED_DOUG_AVATAR = 36;
-export const PINNED_DOUG_MIN_HEIGHT = 58;
-export const PINNED_DOUG_RADIUS = 19;
+export const PINNED_CONTO_AVATAR = 36;
+export const PINNED_CONTO_MIN_HEIGHT = 58;
+export const PINNED_CONTO_RADIUS = 19;
 
-export interface PinnedDougWords {
+export interface PinnedContoWords {
   tag: string;
   quietFallback: string;
   pinnedCue: string;
 }
 
-const WORDS: Record<"pt" | "en", PinnedDougWords> = {
+const WORDS: Record<"pt" | "en", PinnedContoWords> = {
   pt: {
     tag: "Braço direito",
     quietFallback: "Pronto para ajudar no seu workspace",
@@ -29,17 +29,17 @@ const WORDS: Record<"pt" | "en", PinnedDougWords> = {
   },
 };
 
-export function pinnedDougWords(lang: string | undefined): PinnedDougWords {
+export function pinnedContoWords(lang: string | undefined): PinnedContoWords {
   return lang?.toLowerCase().startsWith("pt") ? WORDS.pt : WORDS.en;
 }
 
 /**
- * Controls when Doug stays pinned as the #1 card above the list:
+ * Controls when ContoBot stays pinned as the #1 card above the list:
  * - Always shown in `Todas` (default lab view) and in non-lab view whenever `hasPinnedRow` is true.
- * - In `Não lidas`, shown only when Doug has unread messages.
+ * - In `Não lidas`, shown only when ContoBot has unread messages.
  * - Hidden inside a specific custom category folder (`hasOpenFolder`), where only that category's chats belong.
  */
-export function shouldShowPinnedDoug(input: {
+export function shouldShowPinnedConto(input: {
   hasPinnedRow: boolean;
   pinnedUnread: number;
   lab: boolean;
@@ -53,7 +53,7 @@ export function shouldShowPinnedDoug(input: {
   return true;
 }
 
-export interface PinnedDougSurface {
+export interface PinnedContoSurface {
   tint: string;
   opaque: string;
   rim: GlassRim;
@@ -63,7 +63,7 @@ export interface PinnedDougSurface {
   badgeInk: string;
 }
 
-const SURFACES: Record<Scheme, PinnedDougSurface> = {
+const SURFACES: Record<Scheme, PinnedContoSurface> = {
   dark: {
     tint: "rgba(156, 250, 5, 0.11)",
     opaque: "#141615",
@@ -94,6 +94,6 @@ const SURFACES: Record<Scheme, PinnedDougSurface> = {
   },
 };
 
-export function pinnedDougSurface(scheme: Scheme): PinnedDougSurface {
+export function pinnedContoSurface(scheme: Scheme): PinnedContoSurface {
   return SURFACES[scheme];
 }

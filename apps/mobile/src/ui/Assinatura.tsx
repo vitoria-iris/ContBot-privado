@@ -9,13 +9,13 @@ import { useTheme } from "./theme";
 /** This build's own name, what a server with no client signs (ADR doug-0032). */
 const BUILD_NAME = BRAND_NAME;
 
-/** The first word's weight, 800: what the signature draws "Doug" in, and a client's name's first word too. */
+/** The first word's weight, 800: what the signature draws "Conto" in, and a client's name's first word too. */
 const BOLD = { fontFamily: DB_FONTES.titulo800, fontWeight: "800" } as const;
 /** The rest of the name, 500: the line's own weight, which "Bot" and a client's other words keep. */
 const LIGHT = { fontFamily: DB_FONTES.titulo500, fontWeight: "500" } as const;
 
 /**
- * A name in the signature's two weights. The build's own is the identity's markup, word for word: "Doug" 800 and "Bot"
+ * A name in the signature's two weights. The build's own is the identity's markup, word for word: "Conto" 800 and "Bot"
  * 500 inside the line that is drawn in 500. A client's name (ADR doug-0032) only keeps that split at its first space
  * ("Padaria" + " Aurora"), and a name of one word is all 800.
  */
@@ -39,8 +39,8 @@ function SignatureName({ name }: { name: string }) {
 }
 
 /**
- * DougBot's signature (IDENTIDADE.md §3): the Doug close up and the name, side by side, no box, no badge, no shadow.
- * The name is live text: "Doug" in Manrope 800 and "Bot" in Manrope 500, the same color, tracking −0.035em. The Doug
+ * ContoBot's signature (IDENTIDADE.md §3): the ContoBot close up and the name, side by side, no box, no badge, no shadow.
+ * The name is live text: "Conto" in Manrope 800 and "Bot" in Manrope 500, the same color, tracking −0.035em. The ContoBot
  * is 1.42× the name's size, 0.36× the size apart. On the dark stage both in #EDEDED, on light in ink (#0A0A0A).
  * Minimum 20 tall. `color` sets the ink on a ground of its own (the island's dark glass, in either theme).
  *

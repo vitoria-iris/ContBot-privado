@@ -171,7 +171,7 @@ describe("the screens guard what they draw", () => {
   test("a tab's pull and its content are each on their own", () => {
     const tab = read("../src/features/shell/TabScreen.tsx");
     // The pull is silent (an ornament failing never costs the screen its scroll), the content says so compactly.
-    expect(tab).toMatch(/<SectionErrorBoundary component="PullDoug"[^>]*silent>/);
+    expect(tab).toMatch(/<SectionErrorBoundary component="PullConto"[^>]*silent>/);
     expect(tab).toMatch(/<SectionErrorBoundary component="TabScreenContent"/);
     // And the tab bar and its own top bar stay outside both.
     expect(tab.indexOf("<TabTop")).toBeGreaterThan(tab.indexOf("TabScreenContent"));
@@ -183,7 +183,7 @@ describe("the screens guard what they draw", () => {
 
   test("the launch's animation failing leaves the splash and the curtain usable", () => {
     for (const file of ["../src/features/launch/LaunchSplash.tsx", "../src/features/launch/WorkspaceSwitch.tsx"]) {
-      expect(read(file)).toMatch(/<SectionErrorBoundary component="DougWalkStage" silent>/);
+      expect(read(file)).toMatch(/<SectionErrorBoundary component="ContoWalkStage" silent>/);
     }
   });
 

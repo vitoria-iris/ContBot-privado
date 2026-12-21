@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { svgDoBot } from "../src/brand/bots";
 import { CONTBOT_MARK, markWithLook } from "../src/brand/doug-icons.js";
+import type { featureKeysEn } from "../src/features/i18n/keys.en";
+import { FEATURES } from "../src/features/i18n/locales";
+import type { mobileEn } from "../src/i18n/keys.en";
+import { withMobileKeys } from "../src/i18n/merge";
 
 const read = (path: string) => readFileSync(join(import.meta.dir, "..", path), "utf8");
 
@@ -21,6 +25,22 @@ test("the right hand's face on the phone is the felt rainbow, never the kit's gr
 });
 
 test("native words name this product", () => {
-  for (const file of ["targets/live-activity/DougTalk.xcstrings", "plugins/carplay/words.json"])
+  for (const file of ["targets/live-activity/ContoTalk.xcstrings", "plugins/carplay/words.json"])
     expect(read(file)).not.toContain("DougBot");
+});
+
+test("welcome uses the build name on both screen sizes and in shared strings", () => {
+  const screen = read("src/features/auth/WhereChoice.tsx");
+  expect(screen).toContain("accessibilityLabel={BRAND_NAME}");
+  expect(screen).not.toContain("Doug");
+  for (const [locale, extra] of Object.entries(FEATURES)) {
+    const resources = withMobileKeys({ [locale]: { translation: { title: "DougBot" } } }, { [locale]: extra });
+    const strings = resources[locale]?.translation;
+    expect(strings?.title).toBe("ContoBot");
+    const mobile = strings?.mobile as typeof mobileEn & typeof featureKeysEn;
+    expect(mobile.auth.where.title).toContain("ContoBot");
+    expect(mobile.brand.basedOn).toContain("DougBot");
+    const copy = JSON.stringify(mobile, (key, value) => (key === "basedOn" ? undefined : value));
+    expect(copy).not.toMatch(/":\s*"[^"]*Doug/);
+  }
 });

@@ -21,7 +21,7 @@ export interface MarketplaceShown {
   operations: MarketplaceOperationView[];
   bots: MarketplaceBotView[];
   skills: MarketplaceSkillView[];
-  /** The Doug team's highlight goes where bots show, as on the web. */
+  /** The ContoBot team's highlight goes where bots show, as on the web. */
   doug: boolean;
   found: number;
 }
@@ -41,10 +41,10 @@ export function marketplaceShown(catalog: MarketplaceCatalogView | undefined, ta
   } satisfies MarketplaceShown;
 }
 
-type DougCard = ReturnType<typeof missingDougAgents>[number];
+type ContoCard = ReturnType<typeof missingDougAgents>[number];
 
-/** The Doug team's cards a search leaves, by name, @, role and line, as the web's highlight. */
-export const dougFound = (cards: readonly DougCard[], query: string) =>
+/** The ContoBot team's cards a search leaves, by name, @, role and line, as the web's highlight. */
+export const dougFound = (cards: readonly ContoCard[], query: string) =>
   query.trim() ? cards.filter((m) => matchesWords([m.name, m.handle, m.role, m.line].join(" "), query)) : [...cards];
 
 /** A bot that already has the skill, enabled by slug or given from the Marketplace. */

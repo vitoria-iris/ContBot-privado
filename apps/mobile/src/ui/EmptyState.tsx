@@ -8,7 +8,7 @@ import type { AgentLookInput } from "@/agent/looks";
 import { StickerCanvas } from "@/agent/StickerCanvas";
 import { Sky } from "@/sky/Sky";
 import { Icon, type IconName } from "./Icon";
-import { DougFace } from "./motion/DougFace";
+import { ContoFace } from "./motion/ContoFace";
 import { SCREEN_X } from "./rhythm";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
@@ -32,14 +32,14 @@ export interface EmptyStateProps {
   /** What the agent does. A wave plays once and holds, the other moods loop. */
   mood?: StickerMood;
   /**
-   * The Doug over the words, with this face (docs/adr/doug-0060-animations.md): `sleeping` where nothing waits on the
+   * The ContoBot over the words, with this face (docs/adr/doug-0060-animations.md): `sleeping` where nothing waits on the
    * person, `happy` when all is done, `thinking` while something is on its way. The default agent (`agent` with no look
-   * of its own) is the Doug too, his face from the mood.
+   * of its own) is the ContoBot too, his face from the mood.
    */
   doug?: DougFaceName;
 }
 
-/** The Doug's face for a sticker mood, where the default agent is drawn as him. */
+/** The ContoBot's face for a sticker mood, where the default agent is drawn as him. */
 export function dougFaceOfMood(mood: StickerMood): DougFaceName {
   if (mood === "celebrate" || mood === "love" || mood === "deal") return "happy";
   if (mood === "thinking") return "thinking";
@@ -47,11 +47,11 @@ export function dougFaceOfMood(mood: StickerMood): DougFaceName {
   return "idle";
 }
 
-/** The Doug's side over the words. */
-const DOUG_SIDE = { page: 88, panel: 72 } as const;
+/** The ContoBot's side over the words. */
+const CONTO_SIDE = { page: 88, panel: 72 } as const;
 
-/** The Doug comes up a little as the place shows empty (a fade with reduced motion: the system's setting). */
-const DOUG_IN = FadeInDown.duration(320).springify().damping(16).reduceMotion(ReduceMotion.System);
+/** The ContoBot comes up a little as the place shows empty (a fade with reduced motion: the system's setting). */
+const CONTO_IN = FadeInDown.duration(320).springify().damping(16).reduceMotion(ReduceMotion.System);
 
 /** The agent's side: whole multiples of the sticker's 64-cell grid at the phones' densities. */
 const AGENT_SIDE = { page: 128, panel: 96 } as const;
@@ -89,8 +89,8 @@ export function EmptyState({
   return (
     <View style={[styles.wrap, size === "page" && styles.page, inline && styles.inline]}>
       {face && !inline ? (
-        <Animated.View entering={DOUG_IN} style={styles.doug}>
-          <DougFace size={DOUG_SIDE[size === "panel" ? "panel" : "page"]} face={face} seed={7} />
+        <Animated.View entering={CONTO_IN} style={styles.doug}>
+          <ContoFace size={CONTO_SIDE[size === "panel" ? "panel" : "page"]} face={face} seed={7} />
         </Animated.View>
       ) : agent && !inline ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

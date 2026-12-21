@@ -55,7 +55,7 @@ export interface LargeTitleScreenProps {
    */
   collapsed?: boolean;
   /**
-   * DougBot's signature at the top of the screen (the tab roots): the island rests as it, out of the camera or the
+   * ContoBot's signature at the top of the screen (the tab roots): the island rests as it, out of the camera or the
    * notch, on frosted glass (`NoticeIsland`), and the bar's middle stays empty under it. The brand stays in sight on
    * every tab, and the large title under it names the screen.
    */

@@ -148,7 +148,7 @@ const agent = (name: string, role: string, brain: Agent["brain"], builtin?: "rig
     ...(builtin ? { builtin } : {}),
   }) as Agent;
 const AGENTS: Agent[] = [
-  agent("Doug", "coordena o time", { kind: "claude_code", model: "Opus 5.5" }, "right_hand"),
+  agent("ContoBot", "coordena o time", { kind: "claude_code", model: "Opus 5.5" }, "right_hand"),
   agent("ROSA", "apresentações", { kind: "claude_code", model: "Opus 5.5", account: "Claude Max" }),
   agent("SONY", "comercial", { kind: "codex", model: "GPT-5" }),
   agent("JUNIN", "redes sociais", { kind: "antigravity", model: "Gemini 3 Pro" }),

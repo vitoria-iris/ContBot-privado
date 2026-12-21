@@ -216,7 +216,7 @@ describe("the lists under the sky", () => {
     expect(displayCase("JUNIN")).toBe("Junin");
     expect(displayCase("ANA PAULA")).toBe("Ana Paula");
     expect(displayCase("QA")).toBe("QA");
-    expect(displayCase("Doug")).toBe("Doug");
+    expect(displayCase("ContoBot")).toBe("ContoBot");
     // Typed all in lower case: its capital, the rest as typed.
     expect(displayCase("junin")).toBe("Junin");
     expect(displayCase("ana paula")).toBe("Ana paula");

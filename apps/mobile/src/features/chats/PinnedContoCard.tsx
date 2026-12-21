@@ -28,14 +28,14 @@ import { useAgentWorkLine, usePresenceOf } from "../status/hooks";
 import { agentDmWorkDisplay, type ConversationRow } from "./logic";
 import type { AgentRowState } from "./now";
 import {
-  PINNED_DOUG_AVATAR,
-  PINNED_DOUG_MIN_HEIGHT,
-  PINNED_DOUG_RADIUS,
-  pinnedDougSurface,
-  pinnedDougWords,
-} from "./pinned-doug";
+  PINNED_CONTO_AVATAR,
+  PINNED_CONTO_MIN_HEIGHT,
+  PINNED_CONTO_RADIUS,
+  pinnedContoSurface,
+  pinnedContoWords,
+} from "./pinned-conto";
 
-export interface PinnedDougCardProps {
+export interface PinnedContoCardProps {
   row: Extract<ConversationRow, { kind: "dm" }>;
   agent?: AgentRowState;
   onStart?: (agentId: string) => void;
@@ -44,23 +44,23 @@ export interface PinnedDougCardProps {
 }
 
 /**
- * Compact green-tinted Liquid Glass card pinning the right-hand agent (Doug) as the #1 conversation at the top of
- * Conversas. Shows Doug's live avatar, "Braço direito" pin tag, 1-line live status or latest preview, short time,
+ * Compact green-tinted Liquid Glass card pinning the right-hand agent (ContoBot) as the #1 conversation at the top of
+ * Conversas. Shows ContoBot's live avatar, "Braço direito" pin tag, 1-line live status or latest preview, short time,
  * and lime unread pill.
  */
-export const PinnedDougCard = memo(function PinnedDougCard({
+export const PinnedContoCard = memo(function PinnedContoCard({
   row,
   agent,
   onStart,
   onHold,
   holdLabel,
-}: PinnedDougCardProps) {
+}: PinnedContoCardProps) {
   const { t, i18n } = useTranslation();
   const { scheme } = useTheme();
   const c = useColors();
   const ink = glassInk(scheme);
-  const surface = pinnedDougSurface(scheme);
-  const w = pinnedDougWords(i18n.language);
+  const surface = pinnedContoSurface(scheme);
+  const w = pinnedContoWords(i18n.language);
   const edge = usePlateEdge();
   const dir = useDirectory();
   const when = useWhen();
@@ -173,7 +173,7 @@ export const PinnedDougCard = memo(function PinnedDougCard({
           <AgentFace
             agentId={row.with.id}
             channelId={row.channelId || undefined}
-            size={PINNED_DOUG_AVATAR}
+            size={PINNED_CONTO_AVATAR}
             framed={false}
             mode={away ? "sleep" : working ? "run" : "idle"}
             {...(waitingOnMe ? { estado: "pedindo" as const } : {})}
@@ -250,10 +250,10 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   card: {
-    minHeight: PINNED_DOUG_MIN_HEIGHT,
+    minHeight: PINNED_CONTO_MIN_HEIGHT,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: PINNED_DOUG_RADIUS,
+    borderRadius: PINNED_CONTO_RADIUS,
     borderWidth: 1,
     overflow: "hidden",
     justifyContent: "center",

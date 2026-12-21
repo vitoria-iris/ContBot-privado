@@ -6,11 +6,11 @@ import { Button, Text, weights } from "@/ui";
 import { useColors } from "../shared/hooks";
 
 /**
- * The Doug team on a server that should offer it and can't for now
+ * The ContoBot team on a server that should offer it and can't for now
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): its card where the team would be, not to be picked,
  * saying why and with a way to try again. Never left out in silence, nor another team in its place.
  */
-export function DougUnavailable({
+export function ContoUnavailable({
   unavailable,
   asking,
   onRetry,

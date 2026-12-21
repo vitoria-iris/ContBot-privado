@@ -85,31 +85,31 @@
       "settings": "Instellingen openen"
     },
     "qr": {
-      "title": "Gebruik je DougBot al op een computer?",
+      "title": "Gebruik je ContoBot al op een computer?",
       "scan": "QR-code scannen",
       "where": "Op de computer: je foto › {{settings}} › {{pair}}",
       "email": "Inloggen met e-mail"
     },
     "where": {
-      "title": "Hoi. Waar staat je DougBot?",
+      "title": "Hoi. Waar staat je ContoBot?",
       "lead": "Je kunt dit later wijzigen.",
       "own": "Mijn server",
       "ownText": "Die van je bedrijf, of een die je hebt geïnstalleerd.",
       "tagline": "Waar mensen en AI-agents samenwerken.",
       "ownContinue": "Doorgaan op {{host}}",
       "ownOther": "Andere server",
-      "cloud": "DougBot Cloud",
+      "cloud": "ContoBot Cloud",
       "cloudText": "Alleen op uitnodiging.",
-      "cloudSignIn": "Inloggen bij DougBot Cloud",
+      "cloudSignIn": "Inloggen bij ContoBot Cloud",
       "neither": "Geen van beide?",
-      "cloudFor": "Voor wie is uitgenodigd en bedrijven die het DougBot-team heeft ingericht.",
-      "cloudOnly": "Als het DougBot-team je bedrijf niet heeft ingericht en je niet bent uitgenodigd, werkt je e-mail hier niet.",
+      "cloudFor": "Voor wie is uitgenodigd en bedrijven die het ContoBot-team heeft ingericht.",
+      "cloudOnly": "Als het ContoBot-team je bedrijf niet heeft ingericht en je niet bent uitgenodigd, werkt je e-mail hier niet.",
       "findQr": "Waar is de QR-code?"
     }
   },
   "org": {
     "noneTitle": "Je zit nog niet in een werkruimte",
-    "noneSubtitle": "Vraag iemand in je team om een uitnodiging, of draai DougBot op een eigen server.",
+    "noneSubtitle": "Vraag iemand in je team om een uitnodiging, of draai ContoBot op een eigen server.",
     "openSite": "De website openen",
     "signOut": "Uitloggen"
   },
@@ -199,12 +199,12 @@
       "1h": "Na 1 uur"
     },
     "prompt": {
-      "unlock": "DougBot ontgrendelen met {{method}}",
+      "unlock": "ContoBot ontgrendelen met {{method}}",
       "enable": "Bevestig {{method}} om app-vergrendeling in te schakelen",
       "disable": "Bevestig je identiteit om app-vergrendeling uit te schakelen"
     },
     "lock": {
-      "title": "DougBot is vergrendeld",
+      "title": "ContoBot is vergrendeld",
       "enterPin": "Voer je 6-cijferige pincode in om door te gaan.",
       "useBiometric": "Ontgrendel met {{method}} om door te gaan.",
       "unlockWith": "Ontgrendelen met {{method}}",
@@ -231,7 +231,7 @@
       "switchSub": "Stel een pincode in voordat je biometrie uitschakelt."
     },
     "settings": {
-      "enable": "DougBot vergrendelen",
+      "enable": "ContoBot vergrendelen",
       "enableHint": "Beveiligt deze app lokaal op deze telefoon. Werkt op zowel cloud- als zelf-gehoste servers.",
       "methodSection": "Ontgrendelmethode",
       "setPin": "App-pincode instellen",
@@ -244,7 +244,7 @@
       "autoLockHint": "Hoe lang na het verlaten van de app deze opnieuw vergrendelt.",
       "privacySection": "Privacy",
       "privacyScreen": "Inhoud verbergen in app-kiezer",
-      "privacyScreenHint": "Vervaagt of verbergt DougBot in recente apps en blokkeert screenshots op Android.",
+      "privacyScreenHint": "Vervaagt of verbergt ContoBot in recente apps en blokkeert screenshots op Android.",
       "lockNow": "App nu vergrendelen"
     },
     "toast": {

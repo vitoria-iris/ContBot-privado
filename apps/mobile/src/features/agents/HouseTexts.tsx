@@ -11,7 +11,7 @@ import { useSurface } from "../shared/parts";
 
 // A server that has the house's material by reference and not its text now
 // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): an agent's screens say so where they say "from the
-// Doug team", and its owner is told on Conversas.
+// ContoBot team", and its owner is told on Conversas.
 
 /** Why the house's text is away, on the screen of something made from it; null while it is here. */
 export function useHouseAwayHere(house: boolean | undefined): HouseAway | null {
@@ -28,7 +28,7 @@ export function useHouseLine(house: boolean | undefined) {
 }
 
 /**
- * The words of a row about the instructions of an agent made from the house's material, in a few: the Doug team's, or
+ * The words of a row about the instructions of an agent made from the house's material, in a few: the ContoBot team's, or
  * that they are away now (why is the screen's own note, `HouseAwayNote`). Null for any other agent.
  */
 export function useHouseRow(house: boolean | undefined) {

@@ -79,7 +79,7 @@ import { PushedHeader, successHaptic, tapHaptic } from "../shared/parts";
 import { voiceOptions } from "../shared/voice-options";
 import { openAgentEditors, useEditorsSummary } from "./AgentEditorsScreen";
 import { openAgentLook } from "./AgentLookScreen";
-import { openAgentPermissions, openAgentSkills, useAskDoug, useRemoveAgent } from "./elsewhere";
+import { openAgentPermissions, openAgentSkills, useAskRightHand, useRemoveAgent } from "./elsewhere";
 import { useHouseLine } from "./HouseTexts";
 import { openAgentInstructions } from "./InstructionsScreen";
 import { keyModelWords } from "./lite";
@@ -91,7 +91,7 @@ const AUDIENCE_MODES: readonly AudienceMode[] = ["everyone", "people", "owner"];
 
 /**
  * An agent's complete native settings screen: identity & look, instructions, AI, budget, permissions & approvals,
- * voice, audience, editors, memories, given rules, always-approved rules, Ask Doug, and archive/delete.
+ * voice, audience, editors, memories, given rules, always-approved rules, Ask ContoBot, and archive/delete.
  */
 export function AgentSettingsScreen({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -122,7 +122,7 @@ function AgentSettingsBody({ agent }: { agent: Agent }) {
   const toast = useToast();
   const failed = useErrorToast();
   const modelLabel = useModelLabel();
-  const askDoug = useAskDoug();
+  const askDoug = useAskRightHand();
   const usesApi = useWorkspaceUsesApi(orgId);
   const liveVoice = useLiveVoice(orgId).data;
   const roles = useRoles(orgId).data?.roles ?? [];

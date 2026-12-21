@@ -4,11 +4,11 @@ import { threadHome } from "../../src/features/chats/logic";
 // A thread or a mission in a DM says who it is with: the DM's channel has an internal name ("dm-…"), never shown.
 
 const SLUG = "dm-67c42512899b51b44308";
-const dms = [{ channelId: "c-1", with: { type: "agent" as const, id: "a-1", name: "Doug", handle: "doug" } }];
+const dms = [{ channelId: "c-1", with: { type: "agent" as const, id: "a-1", name: "ContoBot", handle: "doug" } }];
 
 test("a DM's thread says who it is with, never the channel's internal name", () => {
   const thread = { channelId: "c-1", channelKind: "dm" as const, channelName: SLUG };
-  expect(threadHome(thread, dms)).toEqual({ kind: "dm", name: "Doug" });
+  expect(threadHome(thread, dms)).toEqual({ kind: "dm", name: "ContoBot" });
   // Before the DMs are known: nobody's name, and still not the channel's.
   expect(threadHome(thread, undefined)).toEqual({ kind: "dm", name: "" });
 });

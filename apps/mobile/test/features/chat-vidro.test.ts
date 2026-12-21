@@ -134,7 +134,7 @@ describe("Nova sessão (the redesign's pencil)", () => {
   });
 
   test("an agent's header says what it does while any run of its works here, one an earlier session keeps too", () => {
-    // After the pencil Doug's report goes on in the session before (the server holds it): the new session shows no
+    // After the pencil ContoBot's report goes on in the session before (the server holds it): the new session shows no
     // working line for it, but the header keeps "montando o relatório"; reopened, the server holds nothing the session
     // carries, so its line is back too (#24's `openSession`).
     const screen = readFileSync(join(import.meta.dir, "../../src/features/chat/ChatScreen.tsx"), "utf8");

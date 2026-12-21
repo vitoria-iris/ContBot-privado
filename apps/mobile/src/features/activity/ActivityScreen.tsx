@@ -541,7 +541,7 @@ function AllClear() {
   // The last card decided: the clear page fades in where the cards were.
   return (
     <Animated.View entering={reduced ? undefined : FadeIn.duration(160)}>
-      {/* Nobody waiting on you: the Doug asleep (docs/adr/doug-0060-animations.md). */}
+      {/* Nobody waiting on you: the ContoBot asleep (docs/adr/doug-0060-animations.md). */}
       <EmptyState
         size="panel"
         doug="sleeping"

@@ -5,7 +5,7 @@ import type { ConversationRow } from "./logic";
 
 /*
  * Conversas as a chat app's list, the web's lab shape on the phone (docs/adr/doug-0045-simple-mode.md, addendum
- * 2026-11-26; docs/adr/doug-0070-native-chrome.md): one list, the Doug first, what the person pinned, then everything
+ * 2026-11-26; docs/adr/doug-0070-native-chrome.md): one list, the ContoBot first, what the person pinned, then everything
  * by its last message, newest on top, the person's own categories (`SidebarView.folders`) as chips over it. Pure, so
  * the order is unit-tested; the rules themselves are the web's (`@contobot/client/lib/lab-list`).
  */
@@ -34,11 +34,11 @@ export const pinnedKeys = (pins: SidebarPins) =>
   ]);
 
 /**
- * The list as WhatsApp's chats (the owner, 29 November 2026): no sections, the Doug first, what the person pinned,
+ * The list as WhatsApp's chats (the owner, 29 November 2026): no sections, the ContoBot first, what the person pinned,
  * then everything by its last message, newest on top. `rows` are the conversations (a DM row before a starter of the
  * same agent: the first of a key wins); `dougId` the right hand's agent id, always the first pinned row; `name` names a
  * row for the sort by name among those that never spoke. A category is a tab over the list: with `folderId` only its
- * conversations (the Doug among them only when the person put it there). The pinned rows keep the order the person
+ * conversations (the ContoBot among them only when the person put it there). The pinned rows keep the order the person
  * gave them on any device (`pinOrder`, `SidebarView.pinOrder`, the web's strip of faces); with none, as they were
  * pinned.
  */
@@ -75,7 +75,7 @@ export function labHome(
 
 /**
  * Excludes the right-hand agent row (`dougId`) from a lab home list when it is rendered separately in the pinned
- * card at the top of Conversas, so Doug never appears twice (in `pinned`, `rest`, or downstream `splitUnreadLab`).
+ * card at the top of Conversas, so ContoBot never appears twice (in `pinned`, `rest`, or downstream `splitUnreadLab`).
  */
 export function withoutPinnedLab(
   list: { pinned: readonly LabRow[]; rest: readonly LabRow[] },

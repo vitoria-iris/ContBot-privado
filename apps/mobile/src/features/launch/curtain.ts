@@ -24,13 +24,13 @@ export const CURTAIN = {
   hurryExitMs: 120,
   /** Soft handover fade from solid native #B8FA32 into the gradient curtain surface (ms). */
   handoverMs: 360,
-  /** Delay after JS mounts before Doug blinks once cleanly on stage (ms). */
+  /** Delay after JS mounts before ContoBot blinks once cleanly on stage (ms). */
   greetingBlinkDelayMs: 240,
   /** Static bottom corner radius baked into the curtain surface (clipped below viewport while idle). */
   heroRadius: 34,
-  /** Final subtle scale applied to Doug's head as the curtain slides up (`1 -> 0.84`). */
+  /** Final subtle scale applied to ContoBot's head as the curtain slides up (`1 -> 0.84`). */
   dougScaleEnd: 0.84,
-  /** Doug head size (pt), matching `expo-splash-screen` `imageWidth`. */
+  /** ContoBot head size (pt), matching `expo-splash-screen` `imageWidth`. */
   splashHead: 88,
 } as const;
 
@@ -60,13 +60,13 @@ export interface CurtainFrame {
   visibleBottomY: number;
   /** Opacity of the curtain surface (`1` at rest, `0` when finished). */
   curtainOpacity: number;
-  /** Opacity of Doug centered inside the curtain (`1` at rest, fades cleanly before reaching the status bar). */
+  /** Opacity of ContoBot centered inside the curtain (`1` at rest, fades cleanly before reaching the status bar). */
   contentOpacity: number;
   /** Opacity of the bottom status line (`1` at rest, fades promptly as exit begins). */
   statusOpacity: number;
-  /** Subtle scale of Doug's head during exit (`1 -> 0.84`, `1` on reduced motion). */
+  /** Subtle scale of ContoBot's head during exit (`1 -> 0.84`, `1` on reduced motion). */
   dougScale: number;
-  /** Doug's translation inside the curtain (his raise included): centered in the visible surface, never in the status bar. */
+  /** ContoBot's translation inside the curtain (his raise included): centered in the visible surface, never in the status bar. */
   dougTranslateY: number;
   /** True once `progress >= 1`. */
   done: boolean;
@@ -96,7 +96,7 @@ export function curtainFrame(
   targetHeight: number,
   hasHero: boolean,
   reduced: boolean,
-  minDougCenterY = 0,
+  minContoCenterY = 0,
   dougRaisedBy = 0,
 ): CurtainFrame {
   "worklet";
@@ -104,11 +104,11 @@ export function curtainFrame(
   const fullH = Math.max(1, finiteNum(screenHeight, 844));
   const totalH = fullH + CURTAIN.heroRadius;
   const targetH = Math.min(fullH, Math.max(0, finiteNum(targetHeight, 0)));
-  // How far above the middle Doug rests: raised over the server-down panel, and still so when the server comes back.
+  // How far above the middle ContoBot rests: raised over the server-down panel, and still so when the server comes back.
   const raised = Math.min(fullH / 2, Math.max(0, finiteNum(dougRaisedBy, 0)));
   const restCenterY = fullH / 2 - raised;
   const restTranslateY = raised > 0 ? -raised : 0;
-  const minCenterY = Math.min(restCenterY, Math.max(0, finiteNum(minDougCenterY, 0)));
+  const minCenterY = Math.min(restCenterY, Math.max(0, finiteNum(minContoCenterY, 0)));
 
   if (p <= 0) {
     return {
@@ -143,8 +143,8 @@ export function curtainFrame(
   const curtainTranslateY = -travel * p;
   const visibleBottomY = totalH + curtainTranslateY;
 
-  // Keep Doug centered inside the visible portion of the rising curtain (half the curtain's upward shift),
-  // clamped below `minCenterY` so Doug never translates into the top status bar.
+  // Keep ContoBot centered inside the visible portion of the rising curtain (half the curtain's upward shift),
+  // clamped below `minCenterY` so ContoBot never translates into the top status bar.
   const desiredScreenY = Math.max(minCenterY, restCenterY + 0.5 * curtainTranslateY);
   const dougTranslateY = desiredScreenY - (fullH / 2 + curtainTranslateY);
 

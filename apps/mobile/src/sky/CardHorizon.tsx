@@ -2,7 +2,7 @@ import type { AgentColorName } from "@contobot/ui/agent/engine";
 import type { StyleProp, ViewStyle } from "react-native";
 
 /**
- * Where the agents' dithered horizon rose at the foot of a card with room to spare. DougBot has no decorative
+ * Where the agents' dithered horizon rose at the foot of a card with room to spare. ContoBot has no decorative
  * horizon: it draws nothing (it was absolute, so nothing moves). The props stay for the callers.
  */
 export function CardHorizon(_props: {

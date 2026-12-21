@@ -390,7 +390,7 @@ export function notificationHref(
   if (n.kind === "org_standing") return isSafeId(s.agentId) ? `/agent/${s.agentId}` : null;
   // The month's Composio calls are counted in Uso.
   if (n.kind === "composio_limit") return "/usage";
-  // The Doug Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): its screen.
+  // The ContoBot Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): its screen.
   if (n.kind === "wallet_credits") return "/wallet";
   // AI governance notices open the governance screen (docs/adr/doug-0152-auditable-ai-governance.md).
   if (n.kind === "ai_governance") return "/settings/governance";

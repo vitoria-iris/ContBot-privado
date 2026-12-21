@@ -1,3 +1,3 @@
 <resources>
-  <style name="DougTalkEntry" parent="@android:style/Theme.Translucent.NoTitleBar" />
+  <style name="ContoTalkEntry" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>

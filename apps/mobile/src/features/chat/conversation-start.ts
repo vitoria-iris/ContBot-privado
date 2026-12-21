@@ -1,6 +1,6 @@
 /**
  * What the start of a conversation shows (pure, so it is unit-tested). A new session (the pencil) is empty: no
- * greeting, no checklist, no first-day message, only the faint logo of the Doug in his own conversation. The first
+ * greeting, no checklist, no first-day message, only the faint logo of the ContoBot in his own conversation. The first
  * session keeps the right hand's greeting and checklist, a new agent's checklist, the first-day message or a channel's
  * greeting, as before.
  */

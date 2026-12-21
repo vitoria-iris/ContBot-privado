@@ -7,7 +7,7 @@ import Foundation
 // the extension only needs to name it.
 
 /// What the app and its extensions share: the agents' names, the choice made in Atalhos, and the press left for the app.
-enum DougTalk {
+enum ContoTalk {
   static let pressed = Notification.Name("doug.talk.pressed")
 
   struct Agent: Codable {
@@ -67,9 +67,9 @@ enum DougTalk {
 /// An agent the person may pick in Shortcuts or name to Siri.
 struct DougAgentEntity: AppEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(
-    name: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "DougTalk")
+    name: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "ContoTalk")
   )
-  static let defaultQuery = DougAgentQuery()
+  static let defaultQuery = ContoAgentQuery()
 
   let id: String
   let name: String
@@ -79,17 +79,17 @@ struct DougAgentEntity: AppEntity {
     DisplayRepresentation(title: "\(name)", subtitle: "\(workspace)")
   }
 
-  static func id(of agent: DougTalk.Agent) -> String { "\(agent.place)|\(agent.orgId)|\(agent.id)" }
+  static func id(of agent: ContoTalk.Agent) -> String { "\(agent.place)|\(agent.orgId)|\(agent.id)" }
 
-  init(_ agent: DougTalk.Agent) {
+  init(_ agent: ContoTalk.Agent) {
     id = Self.id(of: agent)
     name = agent.name
     workspace = agent.workspace
   }
 }
 
-struct DougAgentQuery: EntityStringQuery {
-  private var all: [DougAgentEntity] { (DougTalk.config?.agents ?? []).map(DougAgentEntity.init) }
+struct ContoAgentQuery: EntityStringQuery {
+  private var all: [DougAgentEntity] { (ContoTalk.config?.agents ?? []).map(DougAgentEntity.init) }
 
   func entities(for identifiers: [DougAgentEntity.ID]) async throws -> [DougAgentEntity] {
     all.filter { identifiers.contains($0.id) }
@@ -104,16 +104,16 @@ struct DougAgentQuery: EntityStringQuery {
 
 /// "Falar com o agente": the way chosen in Atalhos (voice, unless the person picked dictation).
 struct DougTalkIntent: AppIntent {
-  static let title = LocalizedStringResource("talk.title", defaultValue: "Talk to Agent", table: "DougTalk")
+  static let title = LocalizedStringResource("talk.title", defaultValue: "Talk to Agent", table: "ContoTalk")
   static let description = IntentDescription(
     LocalizedStringResource(
-      "talk.description", defaultValue: "Opens the conversation with the agent already listening.", table: "DougTalk")
+      "talk.description", defaultValue: "Opens the conversation with the agent already listening.", table: "ContoTalk")
   )
   /// The microphone is the app's: it starts in front, and a locked iPhone asks for Face ID or the passcode first.
   static let openAppWhenRun = true
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
-  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "DougTalk"))
+  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "ContoTalk"))
   var agent: DougAgentEntity?
 
   init() {}
@@ -125,22 +125,22 @@ struct DougTalkIntent: AppIntent {
 
   @MainActor
   func perform() async throws -> some IntentResult {
-    DougTalk.press(mode: nil, agent: agent)
+    ContoTalk.press(mode: nil, agent: agent)
     return .result()
   }
 }
 
 /// "Ditar para o agente": the conversation, already recording a message.
 struct DougDictateIntent: AppIntent {
-  static let title = LocalizedStringResource("dictate.title", defaultValue: "Dictate to Agent", table: "DougTalk")
+  static let title = LocalizedStringResource("dictate.title", defaultValue: "Dictate to Agent", table: "ContoTalk")
   static let description = IntentDescription(
     LocalizedStringResource(
-      "dictate.description", defaultValue: "Opens the conversation already recording a message.", table: "DougTalk")
+      "dictate.description", defaultValue: "Opens the conversation already recording a message.", table: "ContoTalk")
   )
   static let openAppWhenRun = true
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
 
-  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "DougTalk"))
+  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "ContoTalk"))
   var agent: DougAgentEntity?
 
   init() {}
@@ -152,7 +152,7 @@ struct DougDictateIntent: AppIntent {
 
   @MainActor
   func perform() async throws -> some IntentResult {
-    DougTalk.press(mode: "dictate", agent: agent)
+    ContoTalk.press(mode: "dictate", agent: agent)
     return .result()
   }
 }
@@ -161,10 +161,10 @@ struct DougDictateIntent: AppIntent {
 /// agent it talks or dictates to. Left empty, it follows the choice in Atalhos (docs/adr/doug-0155-iphone-action-button-dictation.md).
 @available(iOS 18.0, *)
 struct DougControlAgentIntent: ControlConfigurationIntent {
-  static let title = LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "DougTalk")
+  static let title = LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "ContoTalk")
   static let isDiscoverable = false
 
-  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "DougTalk"))
+  @Parameter(title: LocalizedStringResource("talk.agent", defaultValue: "Agent", table: "ContoTalk"))
   var agent: DougAgentEntity?
 
   init() {}

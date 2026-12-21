@@ -18,18 +18,18 @@ import Animated, {
 } from "react-native-reanimated";
 import { SvgXml } from "react-native-svg";
 import { useLivePaused } from "@/agent/live";
-import { scopeSvgIds } from "../DougLogo";
+import { scopeSvgIds } from "../ContoLogo";
 import { useReducedMotion, useTheme } from "../theme";
-import { type DougSurface, eyeInk, eyeSteps, headArt, logoFigure, logoGround, resolveDougDark } from "./doug-art";
+import { type ContoSurface, eyeInk, eyeSteps, headArt, logoFigure, logoGround, resolveContoDark } from "./conto-art";
 import { useAppInFront, useLightMotion } from "./light";
 
-export type { DougSurface };
+export type { ContoSurface };
 
 /**
  * What a caller moves on the UI thread, on top of the face (pull to refresh, the launch): each optional, each read
  * every frame without a render.
  */
-export interface DougDrive {
+export interface ContoDrive {
   face?: SharedValue<DougFaceName>;
   /** −1 left … 1 right, −1 up … 1 down. */
   lookX?: SharedValue<number>;
@@ -44,9 +44,9 @@ export interface DougDrive {
   headOpacity?: SharedValue<number>;
 }
 
-export interface DougFaceProps {
+export interface ContoFaceProps {
   size: number;
-  /** The official logo (the green tile, the Doug peeking from its corner) or his head alone. */
+  /** The official logo (the green tile, the ContoBot peeking from its corner) or his head alone. */
   art?: DougArt;
   /** The face he makes (changes behind a quick blink). */
   face?: DougFaceName;
@@ -55,13 +55,13 @@ export interface DougFaceProps {
    * still picture. Reduced motion keeps him still whatever this says.
    */
   alive?: boolean;
-  drive?: DougDrive;
-  /** The logo's corner (default the app icon's share, as `DougLogo`). */
+  drive?: ContoDrive;
+  /** The logo's corner (default the app icon's share, as `ContoLogo`). */
   radius?: number;
   /** A seed so two faces on one screen don't blink together. */
   seed?: number;
   /** Surface contrast behind `art="head"`: `"auto"` follows app theme; `"light"` forces glossy black head + white eyes; `"dark"` forces green glass head. */
-  surface?: DougSurface;
+  surface?: ContoSurface;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -86,9 +86,9 @@ function allFinite(s: { x0: number; y0: number; cx: number; cy: number; x1: numb
 /**
  * His eyes, alive (docs/adr/doug-0060-animations.md): the face asked for (a prop, or a caller's shared value) changed
  * behind a squash, his own blinks when `alive`, the thinking drift, the sleeping breath, and what a caller drives.
- * Everything a Skia canvas needs to draw them (`DougEyes`), as UI-thread values.
+ * Everything a Skia canvas needs to draw them (`ContoEyes`), as UI-thread values.
  */
-export function useDougEyes({
+export function useContoEyes({
   art,
   size,
   face,
@@ -100,7 +100,7 @@ export function useDougEyes({
   size: number;
   face: DougFaceName;
   alive: boolean;
-  drive?: DougDrive;
+  drive?: ContoDrive;
   seed: number;
 }) {
   const reduced = useReducedMotion();
@@ -255,8 +255,8 @@ export function useDougEyes({
   return { leftPath, rightPath, leftWidth, rightWidth, leftSquash, rightSquash, matrix, breath, dHead };
 }
 
-/** The two eyes in a Skia canvas, as `useDougEyes` drives them, in `ink`. */
-export function DougEyes({ eyes, ink }: { eyes: ReturnType<typeof useDougEyes>; ink: string }) {
+/** The two eyes in a Skia canvas, as `useContoEyes` drives them, in `ink`. */
+export function ContoEyes({ eyes, ink }: { eyes: ReturnType<typeof useContoEyes>; ink: string }) {
   return (
     <Group matrix={eyes.matrix}>
       <Group transform={eyes.leftSquash}>
@@ -270,14 +270,14 @@ export function DougEyes({ eyes, ink }: { eyes: ReturnType<typeof useDougEyes>; 
 }
 
 /**
- * The Doug's face that moves (docs/adr/doug-0060-animations.md): the identity's own drawing, still, with his eyes drawn
+ * The ContoBot's face that moves (docs/adr/doug-0060-animations.md): the identity's own drawing, still, with his eyes drawn
  * over it by Skia from `@contobot/ui/motion/doug-face`, every change on the UI thread (Reanimated drives Skia's values
  * directly: no render, no JS loop). Idle he blinks now and then; the faces are idle, looking left or right, happy,
  * thinking, sleeping, surprised and a wink. One component for the launch, empty states and his avatar (pull to refresh
- * draws his head and these eyes in its own masked canvas, `PullDoug`). Hidden from screen readers (the place around it
+ * draws his head and these eyes in its own masked canvas, `PullConto`). Hidden from screen readers (the place around it
  * says what it means).
  */
-export const DougFace = memo(function DougFace({
+export const ContoFace = memo(function ContoFace({
   size,
   art = "logo",
   face = "idle",
@@ -287,9 +287,9 @@ export const DougFace = memo(function DougFace({
   seed = 1,
   surface = "auto",
   style,
-}: DougFaceProps) {
+}: ContoFaceProps) {
   const { scheme } = useTheme();
-  const dark = resolveDougDark(scheme, surface);
+  const dark = resolveContoDark(scheme, surface);
   const logo = art === "logo";
   // Each drawing's inner ids made its own: on the web every inline SVG shares one id space, and a screen kept under
   // another (the stack) would lend its gradients and clips to this one, painting nothing (`scopeSvgIds`).
@@ -297,7 +297,7 @@ export const DougFace = memo(function DougFace({
   const figure = useMemo(() => scopeSvgIds(logo ? logoFigure() : headArt(dark), `${scope}f`), [logo, dark, scope]);
   const ground = useMemo(() => (logo ? scopeSvgIds(logoGround(), `${scope}g`) : null), [logo, scope]);
   const ink = eyeInk(art, dark);
-  const eyes = useDougEyes({ art, size, face, alive, seed, ...(drive ? { drive } : {}) });
+  const eyes = useContoEyes({ art, size, face, alive, seed, ...(drive ? { drive } : {}) });
   const { breath, dHead } = eyes;
   const dHeadOpacity = drive?.headOpacity;
   const headStyle = useAnimatedStyle(() => ({
@@ -322,7 +322,7 @@ export const DougFace = memo(function DougFace({
           <SvgXml xml={figure} width={size} height={size} />
         </View>
         <Canvas style={StyleSheet.absoluteFill}>
-          <DougEyes eyes={eyes} ink={ink} />
+          <ContoEyes eyes={eyes} ink={ink} />
         </Canvas>
       </Animated.View>
     </View>

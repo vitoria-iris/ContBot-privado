@@ -417,7 +417,7 @@ export const glassInk = (scheme: Scheme) =>
 
 /**
  * Tokens for the static carbon-fiber + top-left green glow header backdrop on tab screens, in both themes.
- * Dark uses a deep neutral carbon (#0E100E) with a brand lime focal glow from the Doug logo corner; light uses a
+ * Dark uses a deep neutral carbon (#0E100E) with a brand lime focal glow from the ContoBot logo corner; light uses a
  * very soft cool-neutral carbon (#E5E8E2) with a fresh restrained brand green glow so all header text keeps AA.
  */
 export interface HeaderCarbonLook {

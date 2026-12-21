@@ -328,7 +328,7 @@ describe("voice messages always play", () => {
   });
 });
 
-describe("DougBot's look, WhatsApp's behavior", () => {
+describe("ContoBot's look, WhatsApp's behavior", () => {
   test("the conversation is the app's own: its stage, glass bubbles without tails, plain day lines, a glass field", () => {
     const screen = readFileSync(
       join(import.meta.dir, "../../src/features/whatsapp/WhatsAppConversationScreen.tsx"),

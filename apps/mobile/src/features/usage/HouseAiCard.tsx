@@ -13,7 +13,7 @@ import { UsageCard } from "./parts";
 
 /**
  * Uso: the house AI (docs/adr/doug-0047-house-ai.md), as the web's card in Configurações › Uso: the last stand-in of the
- * Doug and the WhatsApp agent when every AI of the workspace fails, paid in Doug Wallet's credits by the token (its "buy" opens the wallet, doug-0135 §9). Its switch
+ * ContoBot and the WhatsApp agent when every AI of the workspace fails, paid in ContoBot Wallet's credits by the token (its "buy" opens the wallet, doug-0135 §9). Its switch
  * and monthly limit for who configures the workspace, its state for everyone; nothing where the server has none.
  */
 export function HouseAiCard() {

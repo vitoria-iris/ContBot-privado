@@ -130,7 +130,7 @@ export const callBarRoom = (shown: boolean, statusTop: number) =>
 
 /**
  * Agents the caller may invite into an ongoing call (`canTalkTo` / audience rules + `talk_to_agents`), excluding
- * unlisted private agents and those already in the call, with the team's right hand (the Doug) first.
+ * unlisted private agents and those already in the call, with the team's right hand (the ContoBot) first.
  */
 export function inviteableCallAgents(
   agents: readonly Agent[],

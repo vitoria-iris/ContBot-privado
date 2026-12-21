@@ -4,7 +4,7 @@ import { mix } from "@contobot/ui/sky/math";
 
 /**
  * Pure Vidro geometry and tone helpers for mobile charts (no Bayer pixel dither): resolves the bot's own hex color
- * (or legacy sky palette name) to the stroke/fill/slices used by web DougBot (`tiles.ts` / `GlassRing`) and builds
+ * (or legacy sky palette name) to the stroke/fill/slices used by web ContoBot (`tiles.ts` / `GlassRing`) and builds
  * smooth vector SVG paths for Skia rings and area washes.
  */
 
@@ -13,7 +13,7 @@ const round2 = (n: number) => Number(n.toFixed(2));
 const resolveBaseColor = (accent: string | undefined): string =>
   accent && isHexColor(accent) ? accent : gradientOf((accent as AgentColorName | undefined) ?? "sky")[0];
 
-/** DougBot stroke and glass fill tones matching Web `widgetTones` (`packages/ui/src/widgets/tiles.ts`). */
+/** ContoBot stroke and glass fill tones matching Web `widgetTones` (`packages/ui/src/widgets/tiles.ts`). */
 export function chartGlassTones(
   accent: string | undefined,
   dark: boolean,

@@ -19,7 +19,7 @@ const connection = (id: string, connector: string, label: string, accountLabel: 
   ownerUserId: null,
 });
 
-/** Doug Wallet's view (docs/adr/doug-0135-doug-wallet.md §9): the mockup's month, a key of one's own on Transcrição. */
+/** ContoBot Wallet's view (docs/adr/doug-0135-doug-wallet.md §9): the mockup's month, a key of one's own on Transcrição. */
 const walletService = (id: string, over: Record<string, unknown> = {}) => ({
   id,
   served: true,

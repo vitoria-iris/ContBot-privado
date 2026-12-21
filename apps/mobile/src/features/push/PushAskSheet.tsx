@@ -7,7 +7,7 @@ import { SvgXml } from "react-native-svg";
 import { pushPermission } from "@/lib/push";
 import { usePush } from "@/providers/push";
 import { Button, SheetScreen, Text, useToast } from "@/ui";
-import { DOUG_LOGO_XML } from "@/ui/DougLogo";
+import { CONTO_LOGO_XML } from "@/ui/ContoLogo";
 import { AppIconPicture } from "../me/AppIconPage";
 import { APP_ICON_PICTURES, useAppIcon } from "../me/app-icon";
 import { useDirectory } from "../shared/hooks";
@@ -88,7 +88,7 @@ function Example({ title, body, time, opacity }: { title: string; body: string; 
     <View style={[styles.example, surface, { opacity }]}>
       {icon === "night" ? (
         <View style={styles.icon}>
-          <SvgXml xml={DOUG_LOGO_XML} width={34} height={34} />
+          <SvgXml xml={CONTO_LOGO_XML} width={34} height={34} />
         </View>
       ) : typeof icon === "string" ? (
         <Image source={APP_ICON_PICTURES[icon].light} style={styles.icon} />

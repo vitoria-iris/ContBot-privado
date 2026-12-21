@@ -23,7 +23,7 @@ const ME = "0198a4b2-0000-7000-8000-0000000000aa";
 const MARIANA = "0198a4b2-0000-7000-8000-0000000000ab";
 const SOCIAL = "0198a4b2-0000-7000-8000-0000000000c1";
 const SONY = "0198a4b2-0000-7000-8000-0000000000c2";
-const DOUG = "0198a4b2-0000-7000-8000-0000000000c3";
+const CONTO = "0198a4b2-0000-7000-8000-0000000000c3";
 const ROSA = "0198a4b2-0000-7000-8000-0000000000c4";
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
@@ -56,7 +56,7 @@ const agent = (id: string, name: string, handle: string, role: string, color: st
 const AGENTS = [
   agent(SOCIAL, "SOCIAL MEDIA ( CAFÉ AURORA )", "social", "Social media do Café Aurora", "violet"),
   agent(SONY, "SONY", "sony", "Vídeo", "sky"),
-  agent(DOUG, "Doug", "doug", "Chefe do time", "green"),
+  agent(CONTO, "ContoBot", "doug", "Chefe do time", "green"),
   agent(ROSA, "ROSA", "rosa", "Design", "rose"),
 ];
 const member = (userId: string, name: string, handle: string) => ({
@@ -96,7 +96,7 @@ const MESSAGES: Message[] = [
     agentRunId: "r2",
     meta: {
       reach: [
-        { agentId: DOUG, handle: "doug", reason: "not_in_channel", consultationId: "c2", outside: true },
+        { agentId: CONTO, handle: "doug", reason: "not_in_channel", consultationId: "c2", outside: true },
         { agentId: ROSA, handle: "rosa", reason: "not_in_channel", private: true, outside: true },
       ],
     },
@@ -176,7 +176,7 @@ const CONSULTATIONS = [
     kind: "note",
     runId: "r2",
     agentId: SOCIAL,
-    consultedAgentId: DOUG,
+    consultedAgentId: CONTO,
     consultedRunId: "r2d",
     status: "answered",
     waiting: null,

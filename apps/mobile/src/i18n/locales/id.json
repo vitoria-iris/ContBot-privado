@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} bukan server agentes.chat. Periksa alamatnya.",
       "needsHttps": "{{host}} belum memakai HTTPS, padahal aplikasi ponsel memerlukannya. Jalankan lagi pemasang di server lalu pilih Tailscale atau domain.",
       "serverTooOld": "{{host}} perlu diperbarui agar bisa dipakai dengan aplikasi ini.",
-      "appTooOld": "Perbarui aplikasi DougBot untuk memakai {{host}}.",
+      "appTooOld": "Perbarui aplikasi ContoBot untuk memakai {{host}}.",
       "down": {
         "line": "{{host}} tidak menjawab.",
         "text": "Mungkin sedang mati atau di luar jaringanmu. Aplikasi akan terbuka sendiri begitu server kembali.",
@@ -84,31 +84,31 @@
       "settings": "Buka Pengaturan"
     },
     "qr": {
-      "title": "Sudah memakai DougBot di komputer?",
+      "title": "Sudah memakai ContoBot di komputer?",
       "scan": "Pindai kode QR",
       "where": "Di komputer: fotomu › {{settings}} › {{pair}}",
       "email": "Masuk dengan email"
     },
     "where": {
-      "title": "Hai. Di mana DougBot-mu?",
+      "title": "Hai. Di mana ContoBot-mu?",
       "lead": "Bisa diubah nanti.",
       "own": "Server saya",
       "ownText": "Server perusahaanmu, atau yang kamu pasang sendiri.",
       "tagline": "Tempat orang dan agen AI bekerja bersama.",
       "ownContinue": "Lanjutkan di {{host}}",
       "ownOther": "Server lain",
-      "cloud": "DougBot Cloud",
+      "cloud": "ContoBot Cloud",
       "cloudText": "Hanya dengan undangan.",
-      "cloudSignIn": "Masuk ke DougBot Cloud",
+      "cloudSignIn": "Masuk ke ContoBot Cloud",
       "neither": "Belum punya?",
-      "cloudFor": "Untuk yang diundang dan perusahaan yang disiapkan tim DougBot.",
-      "cloudOnly": "Jika perusahaan Anda belum disiapkan oleh tim DougBot dan Anda tidak diundang, email Anda tidak akan berfungsi di sini.",
+      "cloudFor": "Untuk yang diundang dan perusahaan yang disiapkan tim ContoBot.",
+      "cloudOnly": "Jika perusahaan Anda belum disiapkan oleh tim ContoBot dan Anda tidak diundang, email Anda tidak akan berfungsi di sini.",
       "findQr": "Di mana kode QR-nya?"
     }
   },
   "org": {
     "noneTitle": "Kamu belum ada di ruang kerja mana pun",
-    "noneSubtitle": "Minta undangan dari seseorang di tim Anda, atau jalankan DougBot di server Anda sendiri.",
+    "noneSubtitle": "Minta undangan dari seseorang di tim Anda, atau jalankan ContoBot di server Anda sendiri.",
     "openSite": "Buka situs web",
     "signOut": "Keluar"
   },
@@ -198,12 +198,12 @@
       "1h": "Setelah 1 jam"
     },
     "prompt": {
-      "unlock": "Buka kunci DougBot dengan {{method}}",
+      "unlock": "Buka kunci ContoBot dengan {{method}}",
       "enable": "Konfirmasi {{method}} untuk mengaktifkan kunci aplikasi",
       "disable": "Konfirmasi identitas kamu untuk menonaktifkan kunci aplikasi"
     },
     "lock": {
-      "title": "DougBot terkunci",
+      "title": "ContoBot terkunci",
       "enterPin": "Masukkan PIN 6 digit untuk melanjutkan.",
       "useBiometric": "Buka kunci dengan {{method}} untuk melanjutkan.",
       "unlockWith": "Buka kunci dengan {{method}}",
@@ -230,7 +230,7 @@
       "switchSub": "Atur PIN terlebih dahulu sebelum mematikan biometrik."
     },
     "settings": {
-      "enable": "Kunci DougBot",
+      "enable": "Kunci ContoBot",
       "enableHint": "Melindungi aplikasi secara lokal di ponsel ini. Berfungsi di server cloud maupun self-hosted.",
       "methodSection": "Metode buka kunci",
       "setPin": "Atur PIN aplikasi",
@@ -243,7 +243,7 @@
       "autoLockHint": "Berapa lama setelah meninggalkan aplikasi sebelum terkunci kembali.",
       "privacySection": "Privasi",
       "privacyScreen": "Sembunyikan konten di pengalih aplikasi",
-      "privacyScreenHint": "Memburamkan atau menyembunyikan DougBot di aplikasi terbaru dan mencegah tangkapan layar di Android.",
+      "privacyScreenHint": "Memburamkan atau menyembunyikan ContoBot di aplikasi terbaru dan mencegah tangkapan layar di Android.",
       "lockNow": "Kunci aplikasi sekarang"
     },
     "toast": {

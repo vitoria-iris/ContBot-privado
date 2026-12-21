@@ -219,7 +219,7 @@ export interface ConstellationProps {
 
 /**
  * The sky in the redesign's language (docs/adr/doug-0057-redesign-vidro-celular.md): soft lines and round dots in the
- * brand's colors on the glass, the agents as their faces (the Doug as the logo), the tapped star ringed in lime, and
+ * brand's colors on the glass, the agents as their faces (the ContoBot as the logo), the tapped star ringed in lime, and
  * only a few names (`namedStars`), the rest shown when tapped. To explore, a world bigger than the window, dragged and
  * pinched; still, every star framed in the window with its names kept whole. Lines and dots are one Skia drawing made
  * once per map and selection; the moves are on the UI thread; faces, names and taps are views on top, so a screen

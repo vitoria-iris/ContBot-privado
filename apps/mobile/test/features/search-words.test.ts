@@ -10,10 +10,10 @@ describe("what the phone's search shows of a message", () => {
   test("a line the server wrote reads in the person's language, never its English body", async () => {
     const t = await translator("pt-BR");
     const hit = {
-      snippet: "Proposed a team from the «doug» template: Doug, Sony",
-      meta: { bodyCode: "team_proposal", bodyParams: { names: "Doug, Sony" } },
+      snippet: "Proposed a team from the «doug» template: ContoBot, Sony",
+      meta: { bodyCode: "team_proposal", bodyParams: { names: "ContoBot, Sony" } },
     };
-    expect(searchHitText(t, hit)).toBe("Propôs um time: Doug, Sony");
+    expect(searchHitText(t, hit)).toBe("Propôs um time: ContoBot, Sony");
   });
 
   test("every result's words go through it: none draws a hit's raw snippet", () => {

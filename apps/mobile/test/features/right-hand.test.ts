@@ -289,7 +289,7 @@ test("its wave moves, then ends on its still frame, so stopping shows no jump", 
 });
 
 test("its profile tells where its name comes from only while it keeps it, and only for the right hand", () => {
-  // The right hand's default name is the fork's (Doug), read from the one place that keeps it.
+  // The right hand's default name is the fork's (ContoBot), read from the one place that keeps it.
   const named = { ...lodi, name: RIGHT_HAND_DEFAULT.name };
   expect(tellsNameStory(named)).toBe(true);
   expect(tellsNameStory({ ...named, name: "Tuca" })).toBe(false);

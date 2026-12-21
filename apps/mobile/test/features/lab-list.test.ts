@@ -5,13 +5,13 @@ import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import { labHome, labKeyOf, pinnedKeys, splitUnreadLab, withoutPinnedLab } from "../../src/features/chats/lab-list";
 import { type ConversationRow, homeLayout, toggleHomeCollapsed } from "../../src/features/chats/logic";
 import {
-  PINNED_DOUG_AVATAR,
-  PINNED_DOUG_MIN_HEIGHT,
-  PINNED_DOUG_RADIUS,
-  pinnedDougSurface,
-  pinnedDougWords,
-  shouldShowPinnedDoug,
-} from "../../src/features/chats/pinned-doug";
+  PINNED_CONTO_AVATAR,
+  PINNED_CONTO_MIN_HEIGHT,
+  PINNED_CONTO_RADIUS,
+  pinnedContoSurface,
+  pinnedContoWords,
+  shouldShowPinnedConto,
+} from "../../src/features/chats/pinned-conto";
 import { groupSections, workspaceTree } from "../../src/features/chats/workspace-tree";
 
 const dm = (
@@ -55,7 +55,7 @@ describe("Conversas as one list (the web's lab shape)", () => {
     expect([...pinnedKeys({ agents: ["x"], people: ["y"], channels: ["z"] })]).toEqual(["a:x", "p:y", "c:z"]);
   });
 
-  test("the Doug first, then the pins, then everything by its last message, newest on top", () => {
+  test("the ContoBot first, then the pins, then everything by its last message, newest on top", () => {
     const rows = [
       dm("agent", "doug", "2026-11-20T10:00:00Z"),
       dm("agent", "ada", "2026-11-25T10:00:00Z"),
@@ -93,30 +93,42 @@ describe("Conversas as one list (the web's lab shape)", () => {
     expect([...empty.pinned, ...empty.rest]).toEqual([]);
   });
 
-  test("Conversas follows the web's rule for who gets it, drops the widgets, and pins Doug #1 above the list", () => {
+  test("Conversas follows the web's rule for who gets it, drops the widgets, and pins ContoBot #1 above the list", () => {
     const screen = readFileSync(join(import.meta.dir, "../../src/features/chats/ChatsScreen.tsx"), "utf8");
     expect(screen).toContain("const lab = labShape(org);");
     expect(screen).toMatch(
       /\{lab \? null :\s*\(\s*<SectionErrorBoundary component="HomeWidgets" screen="\/">\s*<HomeWidgets \/>\s*<\/SectionErrorBoundary>\s*\)\}/,
     );
-    expect(screen).toContain("shouldShowPinnedDoug(");
+    expect(screen).toContain("shouldShowPinnedConto(");
     expect(screen).toContain("withoutPinnedLab(");
-    expect(screen).toContain("<PinnedDougCard");
-    expect(screen.indexOf("<PinnedDougCard")).toBeLessThan(screen.indexOf("labView ? ("));
+    expect(screen).toContain("<PinnedContoCard");
+    expect(screen.indexOf("<PinnedContoCard")).toBeLessThan(screen.indexOf("labView ? ("));
     const menus = readFileSync(join(import.meta.dir, "../../src/features/chats/lab-menus.tsx"), "utf8");
     // The person's own categories, saved with their sidebar view, the same on every device.
     expect(menus).toContain("setView((now) => ({ ...now, folders: change(now.folders ?? []) }));");
   });
 
-  test("Doug stays pinned #1 above unread rows in Todas and is never duplicated below", () => {
+  test("ContoBot stays pinned #1 above unread rows in Todas and is never duplicated below", () => {
     expect(
-      shouldShowPinnedDoug({ hasPinnedRow: true, pinnedUnread: 0, lab: true, unreadOnly: false, hasOpenFolder: false }),
+      shouldShowPinnedConto({
+        hasPinnedRow: true,
+        pinnedUnread: 0,
+        lab: true,
+        unreadOnly: false,
+        hasOpenFolder: false,
+      }),
     ).toBe(true);
     expect(
-      shouldShowPinnedDoug({ hasPinnedRow: true, pinnedUnread: 3, lab: true, unreadOnly: false, hasOpenFolder: false }),
+      shouldShowPinnedConto({
+        hasPinnedRow: true,
+        pinnedUnread: 3,
+        lab: true,
+        unreadOnly: false,
+        hasOpenFolder: false,
+      }),
     ).toBe(true);
     expect(
-      shouldShowPinnedDoug({
+      shouldShowPinnedConto({
         hasPinnedRow: true,
         pinnedUnread: 0,
         lab: false,
@@ -125,16 +137,16 @@ describe("Conversas as one list (the web's lab shape)", () => {
       }),
     ).toBe(true);
     expect(
-      shouldShowPinnedDoug({ hasPinnedRow: true, pinnedUnread: 0, lab: true, unreadOnly: true, hasOpenFolder: false }),
+      shouldShowPinnedConto({ hasPinnedRow: true, pinnedUnread: 0, lab: true, unreadOnly: true, hasOpenFolder: false }),
     ).toBe(false);
     expect(
-      shouldShowPinnedDoug({ hasPinnedRow: true, pinnedUnread: 2, lab: true, unreadOnly: true, hasOpenFolder: false }),
+      shouldShowPinnedConto({ hasPinnedRow: true, pinnedUnread: 2, lab: true, unreadOnly: true, hasOpenFolder: false }),
     ).toBe(true);
     expect(
-      shouldShowPinnedDoug({ hasPinnedRow: true, pinnedUnread: 1, lab: true, unreadOnly: false, hasOpenFolder: true }),
+      shouldShowPinnedConto({ hasPinnedRow: true, pinnedUnread: 1, lab: true, unreadOnly: false, hasOpenFolder: true }),
     ).toBe(false);
     expect(
-      shouldShowPinnedDoug({
+      shouldShowPinnedConto({
         hasPinnedRow: false,
         pinnedUnread: 0,
         lab: true,
@@ -165,15 +177,15 @@ describe("Conversas as one list (the web's lab shape)", () => {
     expect(withoutPinnedLab(home, undefined)).toEqual(home);
   });
 
-  test("PinnedDougCard uses compact green-tinted Liquid Glass and TabScreen shrinks Conversas large title", () => {
-    expect(PINNED_DOUG_AVATAR).toBe(36);
-    expect(PINNED_DOUG_MIN_HEIGHT).toBeGreaterThanOrEqual(56);
-    expect(PINNED_DOUG_MIN_HEIGHT).toBeLessThanOrEqual(60);
-    expect(PINNED_DOUG_RADIUS).toBeGreaterThanOrEqual(18);
-    expect(PINNED_DOUG_RADIUS).toBeLessThanOrEqual(20);
+  test("PinnedContoCard uses compact green-tinted Liquid Glass and TabScreen shrinks Conversas large title", () => {
+    expect(PINNED_CONTO_AVATAR).toBe(36);
+    expect(PINNED_CONTO_MIN_HEIGHT).toBeGreaterThanOrEqual(56);
+    expect(PINNED_CONTO_MIN_HEIGHT).toBeLessThanOrEqual(60);
+    expect(PINNED_CONTO_RADIUS).toBeGreaterThanOrEqual(18);
+    expect(PINNED_CONTO_RADIUS).toBeLessThanOrEqual(20);
 
-    const dark = pinnedDougSurface("dark");
-    const light = pinnedDougSurface("light");
+    const dark = pinnedContoSurface("dark");
+    const light = pinnedContoSurface("light");
     expect(dark.tint).toBe("rgba(156, 250, 5, 0.11)");
     expect(light.tint).toBe("rgba(122, 200, 12, 0.14)");
     expect(dark.rim.borderTopColor).toBe("rgba(156, 250, 5, 0.28)");
@@ -182,7 +194,7 @@ describe("Conversas as one list (the web's lab shape)", () => {
     expect(light.rim.borderTopColor).not.toBe(light.rim.borderBottomColor);
 
     for (const lang of ["pt-BR", "en"]) {
-      const w = pinnedDougWords(lang);
+      const w = pinnedContoWords(lang);
       for (const text of [w.tag, w.quietFallback, w.pinnedCue]) {
         expect(text.length).toBeGreaterThan(0);
         expect(text).not.toContain(";");
@@ -191,13 +203,13 @@ describe("Conversas as one list (the web's lab shape)", () => {
       }
     }
 
-    const card = readFileSync(join(import.meta.dir, "../../src/features/chats/PinnedDougCard.tsx"), "utf8");
+    const card = readFileSync(join(import.meta.dir, "../../src/features/chats/PinnedContoCard.tsx"), "utf8");
     expect(card).toContain("<Glass");
     expect(card).toContain("liquid");
     expect(card).toContain("intensity={34}");
     expect(card).toContain("usePlateEdge()");
     expect(card).toContain("<AgentFace");
-    expect(card).toContain("size={PINNED_DOUG_AVATAR}");
+    expect(card).toContain("size={PINNED_CONTO_AVATAR}");
     expect(card).toContain("<PressScale");
     expect(card).toContain("to={0.98}");
     expect(card).toContain("contentStyle={styles.pressContent}");

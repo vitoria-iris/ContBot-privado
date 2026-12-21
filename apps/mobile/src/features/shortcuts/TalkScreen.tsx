@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signedInServers, usePlace } from "@/lib/server";
 import { useOrg } from "@/providers/org";
 import { Button, Text, useTheme } from "@/ui";
-import { DougFace } from "@/ui/motion/DougFace";
+import { ContoFace } from "@/ui/motion/ContoFace";
 import { router } from "@/ui/navigation";
 import { useCalls } from "../call/CallProvider";
 import { chatHref } from "../links/logic";
@@ -307,7 +307,7 @@ function Press({ n }: { n: string | undefined }) {
         { backgroundColor: c.bg, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
       ]}
     >
-      <DougFace face={shown === "confirm" ? "idle" : "surprised"} size={88} />
+      <ContoFace face={shown === "confirm" ? "idle" : "surprised"} size={88} />
       <View style={styles.text}>
         <Text variant="title2" style={styles.words} accessibilityRole="header">
           {noCredits?.title ?? t(`${k}.title`, { name })}

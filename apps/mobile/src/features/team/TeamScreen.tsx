@@ -57,7 +57,7 @@ export function TeamScreen() {
   const pull = usePullRefresh(() =>
     Promise.allSettled([team.refetch(), groups.refetch(), channels.refetch(), members.refetch()]),
   );
-  // The ready-made teams (the whole Doug team first where offered), for who may create agents: the page's main
+  // The ready-made teams (the whole ContoBot team first where offered), for who may create agents: the page's main
   // button while there is no team, a quiet one under the chart once there is.
   const [templates, setTemplates] = useState(false);
   const lodi = rightHandOf(dir.agents);

@@ -11,10 +11,10 @@ import type { AgentMode } from "@/agent/poses";
 import { useLaunched } from "@/features/launch/launched";
 import { uiThreadCaught } from "@/lib/ui-thread-errors";
 import { Sky, WorkspaceSky } from "@/sky/Sky";
-import { DougLogo } from "@/ui/DougLogo";
+import { ContoLogo } from "@/ui/ContoLogo";
 import { IconButton } from "../IconButton";
 import { StatusBarBackdrop } from "../StatusBarBackdrop";
-import { StageBlock, setStageLift, useStageRequest, useStageSpacer } from "../stage/DougStage";
+import { StageBlock, setStageLift, useStageRequest, useStageSpacer } from "../stage/ContoStage";
 import { HEADER_BIG_SHARE, headerBottom, type StageMood, type StageRequest, stageMood } from "../stage/stage-logic";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
@@ -32,7 +32,7 @@ const AGENT_OVERLAP = 8;
 const TOOLBAR = 42;
 
 /** The app's own agent, on the sky of every screen before the app. */
-const APP_AGENT: AgentLookInput = { color: "sky", eyes: "round", id: "doug", name: "Doug" };
+const APP_AGENT: AgentLookInput = { color: "sky", eyes: "round", id: "doug", name: "ContoBot" };
 
 /** The text of the screens before the app: centered under the agent (fields and buttons keep the width). */
 export const CENTER = { textAlign: "center" } as const;
@@ -91,7 +91,7 @@ export interface AuthScaffoldProps {
    */
   hero?: ReactNode;
   /**
-   * On the Doug's stage: the logo big (up to `LOGO_BIG`) and this in place of the title and subtitle (the first
+   * On the ContoBot's stage: the logo big (up to `LOGO_BIG`) and this in place of the title and subtitle (the first
    * question on a new phone, which opens on the brand).
    */
   brand?: ReactNode;
@@ -104,7 +104,7 @@ export interface AuthScaffoldProps {
  */
 export function AuthScaffold(props: AuthScaffoldProps) {
   // Another agent asking (the first run's right hand) or a team on the edge (an invitation's): their own sky. The rest
-  // is the Doug's, on his stage.
+  // is the ContoBot's, on his stage.
   const ownSky = props.hero !== undefined || (props.agent !== undefined && props.agent !== APP_AGENT);
   return ownSky ? <SkyScaffold {...props} /> : <StageScaffold {...props} />;
 }
@@ -175,7 +175,7 @@ function SkyScaffold({
             <View style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", marginBottom: -AGENT_OVERLAP }}>
               {hero ??
                 (agent === APP_AGENT ? (
-                  <DougLogo size={AGENT} />
+                  <ContoLogo size={AGENT} />
                 ) : (
                   <AgentAvatar agent={agent} size={AGENT} mode={agentMode} expression={expression} />
                 ))}
@@ -234,7 +234,7 @@ function SkyScaffold({
 }
 
 /**
- * The screen on the Doug's stage (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo sits in the room
+ * The screen on the ContoBot's stage (docs/adr/doug-0060-animations.md, addendum 2026-11-28): his logo sits in the room
  * the answer leaves at the top, sized to it, and every change (a step, the keyboard, the next screen) is the logo moving
  * and resizing with the answer riding under it. While the launch is still up the logo is in the middle of the screen,
  * where the launch's tile is, so the launch hands over to it and it then rises into place.

@@ -23,7 +23,7 @@ import type { TFunction } from "i18next";
 import type { IconName } from "@/ui";
 
 /*
- * Doug Wallet on the phone (docs/adr/doug-0135-doug-wallet.md §9), in words: what the wallet's screen and its card on
+ * ContoBot Wallet on the phone (docs/adr/doug-0135-doug-wallet.md §9), in words: what the wallet's screen and its card on
  * Uso say, from the view and the shared numbers (`@contobot/client` `wallet/logic.ts`: the rows, the worth, the pace,
  * the bonus). The words are the web's own `wallet.*`, so the two apps say the same thing. Pure, for the tests.
  */
@@ -32,7 +32,7 @@ import type { IconName } from "@/ui";
 export const WALLET_HREF = "/wallet";
 
 /**
- * Where a "buy credits" goes: Doug Wallet's screen, or Mídia (which keeps its own top-up) on a server from before the
+ * Where a "buy credits" goes: ContoBot Wallet's screen, or Mídia (which keeps its own top-up) on a server from before the
  * wallet (`creditsPlace`). Null where the server has no wallet, and where this phone adds no credits (`addable` false,
  * the iPhone app): the button isn't there at all.
  */

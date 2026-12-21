@@ -1,7 +1,7 @@
 /**
  * Expo config plugin: the app icons a person may pick on their phone (ADR 0179), besides the one the app ships with
  * (`ios.icon` and `android.adaptiveIcon` in app.config.ts). Their files are assets/app-icons/<id>/, written by
- * scripts/app-icons.ts from the Doug (DougBot); the ids are packages/client's `APP_ICONS` (a test keeps them equal).
+ * scripts/app-icons.ts from the ContoBot (ContoBot); the ids are packages/client's `APP_ICONS` (a test keeps them equal).
  * - iOS: one `AppIcon-<id>` set per icon in the asset catalog, in light, dark and tinted (iOS 18), named in
  *   ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES so the build lists them in Info.plist; the app switches with
  *   `setAlternateIconName` (modules/app-icon).
@@ -9,7 +9,7 @@
  *   (`.AppIcon<Id>`, only the shipped one on), each with its adaptive icon (back, front and one-color layers, and a
  *   PNG for Android 7); the app turns the picked one on and the others off.
  *
- * Besides those five, the icons a person makes (DougBot's: the Doug on a ground, in a color, with a face, facing or
+ * Besides those five, the icons a person makes (ContoBot's: the ContoBot on a ground, in a color, with a face, facing or
  * leaning in from the corner, docs/adr/doug-0010-doug-app-icons.md; `MADE`, 320 of them). A phone takes only icons its
  * build carries, so every combination is one more icon of the same two kinds. Their files are not in the repository:
  * scripts/made-icons.mjs draws them here from the identity's code (src/brand/doug-icons.js), once per version of it
@@ -34,7 +34,7 @@ const MADE = {
   faces: ["normal", "happy", "wink", "surprised", "unimpressed", "sad", "angry", "aside", "laugh", "asleep"],
   poses: ["front", "peek"],
 };
-/** `made-<ground>-<color>-<face>`, and `…-peek` for the leaning Doug, in the lists' order. */
+/** `made-<ground>-<color>-<face>`, and `…-peek` for the leaning ContoBot, in the lists' order. */
 const MADE_ICONS = MADE.poses.flatMap((pose) =>
   MADE.grounds.flatMap((ground) =>
     MADE.colors.flatMap((color) =>

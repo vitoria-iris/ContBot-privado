@@ -96,7 +96,7 @@ export function SocialButtons({
   const { t } = useTranslation();
   const config = useAuthConfig().data;
   const emails = config?.passwordReset === true;
-  // Google through DougBot's relay where the server has no Google client of its own (doug-0061, addendum 2026-12-07).
+  // Google through ContoBot's relay where the server has no Google client of its own (doug-0061, addendum 2026-12-07).
   const relay = googleThroughRelay(config);
   const requests = earlyAccessRequests(earlyAccess);
   const { scheme } = useTheme();

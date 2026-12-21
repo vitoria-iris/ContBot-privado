@@ -61,7 +61,7 @@ export function VoiceSettingsScreen() {
   const setLimit = useSetLiveVoiceLimit(orgId);
   const saveNotes = useSaveCallNotes(orgId);
   const agents = useAgents(orgId);
-  // Where Doug Wallet answers for GPT-Live, it says so first and the key becomes the advanced way (doug-0135 §9).
+  // Where ContoBot Wallet answers for GPT-Live, it says so first and the key becomes the advanced way (doug-0135 §9).
   const walletService = useWalletService("gpt-live");
 
   const [steps, setSteps] = useState(false);

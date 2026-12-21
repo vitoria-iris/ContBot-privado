@@ -17,9 +17,9 @@ import { CENTER } from "@/ui/auth/AuthScaffold";
 import { useColors } from "../shared/hooks";
 import { tapHaptic } from "../shared/parts";
 import {
+  CONTO_TEMPLATE,
   computerMembers,
   countText,
-  DOUG_TEMPLATE,
   hasAgents,
   keptHandles,
   memberTree,
@@ -30,21 +30,21 @@ import {
 } from "./logic";
 
 /*
- * The onboarding's Doug team screen (docs/adr/doug-0030-time-doug.md), the phone's own drawing of the web's team step
- * (docs/adr/doug-0042-onboarding-curto.md): who joins it, every agent checked, the Doug fixed. Plain borders and fills
+ * The onboarding's ContoBot team screen (docs/adr/doug-0030-time-doug.md), the phone's own drawing of the web's team step
+ * (docs/adr/doug-0042-onboarding-curto.md): who joins it, every agent checked, the ContoBot fixed. Plain borders and fills
  * only: no shadows on a repeated row.
  */
 
 /** The members the manager's HQ shows before "+N" opens the rest. */
 const HQ_PEEK = 3;
 
-/** The Doug team, made as the person checked it: the agents' list is read again before the step moves on. */
-export function useDougTeam(orgId: string) {
+/** The ContoBot team, made as the person checked it: the agents' list is read again before the step moves on. */
+export function useContoTeam(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ handles, locale }: { handles: readonly string[]; locale?: string }) =>
-      api.agents.applyTeamTemplate(orgId, DOUG_TEMPLATE, locale, handles),
+      api.agents.applyTeamTemplate(orgId, CONTO_TEMPLATE, locale, handles),
     onSuccess: async ({ channelId, state }) => {
       void qc.invalidateQueries({ queryKey: keys.messages(orgId, channelId) });
       if (state !== "created") return;
@@ -149,7 +149,7 @@ function MemberRow({
 }
 
 /**
- * "Quem entra no seu time?": every agent checked, the Doug fixed, the manager's HQ under it (three shown, "+N" opens
+ * "Quem entra no seu time?": every agent checked, the ContoBot fixed, the manager's HQ under it (three shown, "+N" opens
  * the rest) with each one's own check. Agents that work on a computer say so; the computer comes up when one of them
  * needs it, never as a step here (docs/adr/doug-0042-onboarding-curto.md).
  */
@@ -275,7 +275,7 @@ export function MembersStep({
   );
 }
 
-/** The reason a Doug team that was made with a step failed, or the request's own. */
+/** The reason a ContoBot team that was made with a step failed, or the request's own. */
 export const dougFailure = (
   t: Parameters<typeof teamFailureText>[0],
   out: { state: string; error?: Parameters<typeof teamFailureText>[1] | null },

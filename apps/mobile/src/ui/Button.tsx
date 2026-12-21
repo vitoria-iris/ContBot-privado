@@ -72,7 +72,7 @@ export function slopOf(height: number) {
 }
 
 /**
- * The green button: the screen's one main action (IDENTIDADE.md §4 "Verde: só o Doug e a ação principal"), the three
+ * The green button: the screen's one main action (IDENTIDADE.md §4 "Verde: só o ContoBot e a ação principal"), the three
  * greens top to bottom (`--db-verde-botao`) with ink on it, the same in both themes.
  */
 export function primaryLook(theme: Pick<Theme, "colors">) {

@@ -4,18 +4,18 @@ import { firstRunChoices, firstRunScreen, typedEmails } from "../../src/features
 const gallery = [
   { id: "agency", name: "Agência", sub: "Conteúdo e clientes", team: { agents: [{ name: "Rosa", handle: "rosa" }] } },
   { id: "store", name: "Loja", sub: "Vendas", team: { agents: [{ name: "Sony", handle: "sony" }] } },
-  { id: "doug", name: "Doug (old server)", sub: "", team: { agents: [] } },
+  { id: "doug", name: "ContoBot (old server)", sub: "", team: { agents: [] } },
 ];
 const doug = {
-  name: "Time Doug",
+  name: "Time ContoBot",
   sub: "Completo",
   members: [
-    { name: "Doug", handle: "doug", rightHand: true },
+    { name: "ContoBot", handle: "doug", rightHand: true },
     { name: "Ada", handle: "ada" },
   ],
 };
 
-test("the ready-made teams: the business's first and marked, else the Doug team whole first", () => {
+test("the ready-made teams: the business's first and marked, else the ContoBot team whole first", () => {
   const forStore = firstRunChoices(doug, gallery, "store");
   expect(forStore.map((c) => [c.id, c.recommended])).toEqual([
     ["store", true],
@@ -28,7 +28,7 @@ test("the ready-made teams: the business's first and marked, else the Doug team 
     ["agency", false],
     ["store", false],
   ]);
-  // The Doug team lists its agents without the Doug himself; a personal workspace gets the gallery alone.
+  // The ContoBot team lists its agents without the ContoBot himself; a personal workspace gets the gallery alone.
   expect(none[0]?.agents.map((a) => a.handle)).toEqual(["ada"]);
   expect(firstRunChoices(null, gallery, null).map((c) => c.id)).toEqual(["agency", "store"]);
 });

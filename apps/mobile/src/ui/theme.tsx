@@ -25,7 +25,7 @@ import {
 } from "./theme-pref";
 
 /**
- * The radii, DougBot's (IDENTIDADE.md §6: 8 small items, 12 buttons and fields, 16 rows and notices, 22 panels, 34
+ * The radii, ContoBot's (IDENTIDADE.md §6: 8 small items, 12 buttons and fields, 16 rows and notices, 22 panels, 34
  * windows). No pills: `full` stays only for what is round by nature (a face, a dot, a switch's knob).
  */
 const radii = {
@@ -66,7 +66,7 @@ export const boxShadow = (layers: readonly ShadowLayer[]) =>
  * Body and UI text use the system font (SF Pro / Roboto) through `Text` and `systemText`, with `weights`.
  */
 export const fonts = {
-  /** Manrope 800: titles, the name DougBot and the bots' names (DougBot's type, IDENTIDADE.md §5). */
+  /** Manrope 800: titles, the name ContoBot and the bots' names (ContoBot's type, IDENTIDADE.md §5). */
   display: DB_FONTES.titulo800,
   /** A rare hero number: Manrope 800 too (the dotted Doto was the old brand's). */
   dot: DB_FONTES.titulo800,

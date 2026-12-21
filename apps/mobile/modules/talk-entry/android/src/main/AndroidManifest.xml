@@ -8,7 +8,7 @@
         android:excludeFromRecents="true"
         android:launchMode="singleInstance"
         android:taskAffinity=""
-        android:theme="@style/DougTalkEntry" />
+        android:theme="@style/ContoTalkEntry" />
 
     <!-- The doors any app could knock on (an entry in the app list, the phone's assistant): the voice screen opens
          and waits for a tap. Reached only through the two aliases, both off until the person turns them on. -->
@@ -18,7 +18,7 @@
         android:excludeFromRecents="true"
         android:launchMode="singleInstance"
         android:taskAffinity=""
-        android:theme="@style/DougTalkEntry" />
+        android:theme="@style/ContoTalkEntry" />
 
     <!-- Samsung's side key opens an app from the launcher's list. The negative priority keeps this entry behind the
          app's own, which notifications and the system ask for (getLaunchIntentForPackage). -->
@@ -72,7 +72,7 @@
       </intent-filter>
       <meta-data
           android:name="android.appwidget.provider"
-          android:resource="@xml/doug_talk_widget" />
+          android:resource="@xml/conto_talk_widget" />
     </receiver>
   </application>
 </manifest>

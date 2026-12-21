@@ -9,7 +9,7 @@ import type { TFunction } from "i18next";
  * and its team (docs/adr/doug-0042-onboarding-curto.md); then its DM (ADR 0137). Pure: no React Native imports.
  */
 
-/** The two answers to "What will you use DougBot for?" (ADR 0159), in this order. */
+/** The two answers to "What will you use ContoBot for?" (ADR 0159), in this order. */
 export const PURPOSES = ["personal", "team"] as const satisfies readonly WorkspaceMode[];
 
 /**
@@ -90,11 +90,11 @@ export function orgNameFromEmail(email: string): string | null {
     .join(" ");
 }
 
-/** The Doug team's template id (docs/adr/doug-0030-time-doug.md): its card, apart from the gallery. */
-export const DOUG_TEMPLATE = "doug";
+/** The ContoBot team's template id (docs/adr/doug-0030-time-doug.md): its card, apart from the gallery. */
+export const CONTO_TEMPLATE = "doug";
 
 /**
- * The Doug template as the call with Doug answers it, when the server has one; an older server (no `doug`, or one with
+ * The ContoBot template as the call with ContoBot answers it, when the server has one; an older server (no `doug`, or one with
  * no members) has none and the old step shows.
  */
 export const dougOf = (
@@ -103,13 +103,13 @@ export const dougOf = (
   doug?.members && doug.members.length > 0 ? { ...doug, members: doug.members } : null;
 
 /**
- * The ready-made models ("Outro modelo pronto"): the gallery as it comes, which never holds the Doug team. A server
+ * The ready-made models ("Outro modelo pronto"): the gallery as it comes, which never holds the ContoBot team. A server
  * older than `?with=doug` may still list it, so it is dropped when it is there.
  */
-export const otherTemplates = (templates: readonly TeamTemplate[]) => templates.filter((x) => x.id !== DOUG_TEMPLATE);
+export const otherTemplates = (templates: readonly TeamTemplate[]) => templates.filter((x) => x.id !== CONTO_TEMPLATE);
 
 /**
- * The members the Doug team template lists as people to check: the right hand is fixed, the rest (the manager's
+ * The members the ContoBot team template lists as people to check: the right hand is fixed, the rest (the manager's
  * HQ under it) can be unchecked one by one. `top` are the rows of the list, `under` each one's reports.
  */
 export function memberTree(members: readonly DougTemplateMember[]) {
@@ -137,7 +137,7 @@ export const rightHandMember = (members: readonly DougTemplateMember[]): DougTem
 
 /**
  * "Quem entra" says how many agents the team adds: the right hand already exists, so it isn't counted and is named
- * apart ("15 agentes novos + o DOUG"); a template that names no right hand counts alone.
+ * apart ("15 agentes novos + o CONTO"); a template that names no right hand counts alone.
  */
 export const countText = (t: TFunction, adding: number, rightHand: string | null) =>
   rightHand
@@ -148,7 +148,7 @@ export const countText = (t: TFunction, adding: number, rightHand: string | null
 export const roleLine = (m: Pick<DougTemplateMember, "name" | "role">): string | null =>
   m.role.trim().toLocaleLowerCase() === m.name.trim().toLocaleLowerCase() ? null : m.role;
 
-/** An agent besides the right hand is needed: with only the Doug, the team would still be empty. */
+/** An agent besides the right hand is needed: with only the ContoBot, the team would still be empty. */
 export const hasAgents = (members: readonly DougTemplateMember[], kept: readonly string[]) =>
   members.some((m) => !m.rightHand && kept.includes(m.handle));
 
@@ -170,13 +170,13 @@ export interface FirstRunChoice {
   sub: string;
   agents: { name: string; handle: string }[];
   recommended: boolean;
-  /** Kept in code, shown as such: the Doug team that should make it is away on this server. */
+  /** Kept in code, shown as such: the ContoBot team that should make it is away on this server. */
   basic?: boolean;
 }
 
 /**
- * The ready-made teams, as the web's first run lists them: the Doug team whole first (a company's), then the gallery's
- * (a business's, or a personal workspace's own); the one for this business leads, marked "Recomendado", else the Doug
+ * The ready-made teams, as the web's first run lists them: the ContoBot team whole first (a company's), then the gallery's
+ * (a business's, or a personal workspace's own); the one for this business leads, marked "Recomendado", else the ContoBot
  * team. Pure, so the order is unit-tested.
  */
 export function firstRunChoices(
@@ -191,7 +191,7 @@ export function firstRunChoices(
   business: string | null,
 ): FirstRunChoice[] {
   const fromGallery = gallery
-    .filter((x) => x.id !== DOUG_TEMPLATE)
+    .filter((x) => x.id !== CONTO_TEMPLATE)
     .map((x) => ({
       id: x.id,
       name: x.name,
@@ -205,7 +205,7 @@ export function firstRunChoices(
     doug && doug.members.length > 0
       ? [
           {
-            id: DOUG_TEMPLATE,
+            id: CONTO_TEMPLATE,
             name: doug.name,
             sub: doug.sub,
             agents: doug.members.filter((m) => !m.rightHand).map((m) => ({ name: m.name, handle: m.handle })),

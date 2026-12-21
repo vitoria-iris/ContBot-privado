@@ -5,7 +5,7 @@ import type { ConversationRow } from "./logic";
 /*
  * The team's sectors in Conversas (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-09), the web's on the phone: a
  * sector (an agent group, ADR 0083) the person sees an agent of is a chip after Todas and Não lidas, its agents alone;
- * on Todas, under the Doug and the pinned rows, each sector is a part that opens and closes, then "Outras conversas".
+ * on Todas, under the ContoBot and the pinned rows, each sector is a part that opens and closes, then "Outras conversas".
  * The rules themselves are the web's (`@contobot/client/lib/lab-list`); what is here is how the phone keeps a part open
  * or closed, and what a closed part says. Pure, so it is unit-tested.
  */

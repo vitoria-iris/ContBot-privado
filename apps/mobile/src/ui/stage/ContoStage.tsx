@@ -14,7 +14,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DougFace } from "../motion/DougFace";
+import { ContoFace } from "../motion/ContoFace";
 import { shockwaveEnvelope, VIDRO_ORB_SHADER, warningShiftRgb } from "../motion/vidro-lima";
 import { getVidroEffect } from "../motion/vidro-skia";
 import { Text } from "../Text";
@@ -44,7 +44,7 @@ const FRAME_OPEN = 1.2;
 const DOWN_LOOK = 0.8;
 /** The status line's distance from the screen's bottom (over the home bar). */
 const STATUS_GAP = 32;
-/** The logo's corner, the app icon's share (as `DougFace` draws it). */
+/** The logo's corner, the app icon's share (as `ContoFace` draws it). */
 const LOGO_CORNER = Math.round(LOGO_BIG * 0.28);
 /** Aura canvas margin around `LOGO_BIG` for the caustic halo without hard clipping edges. */
 const AURA_PAD = 80;
@@ -158,7 +158,7 @@ export function useStageRequest(request: StageRequest | null, priority: number =
 }
 
 /**
- * The Doug's stage, drawn: his logo (the lime glass tile, the Doug peeking from its corner, his eyes alive) centered in
+ * The ContoBot's stage, drawn: his logo (the lime glass tile, the ContoBot peeking from its corner, his eyes alive) centered in
  * the room the screen leaves it at the top, sized to that room, with a soft lime light, and a cover's caption under
  * it. Nothing else: the screen's own background stays. Every screen that asks draws one (in its own layer, so it works
  * inside overlays too); they all draw the same state. Decoration: out of screen readers' way, captions excepted.
@@ -233,7 +233,7 @@ export function StageBlock() {
               ]}
             />
           )}
-          <DougFace
+          <ContoFace
             size={LOGO_BIG}
             art="logo"
             face={face}

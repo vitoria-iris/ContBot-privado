@@ -605,7 +605,7 @@ export function serverTrouble(input: {
 }
 
 /**
- * What the pinned Doug says on Início (docs/adr/doug-0016-doug-pinned.md): how many agents are working now and how
+ * What the pinned ContoBot says on Início (docs/adr/doug-0016-doug-pinned.md): how many agents are working now and how
  * many decisions wait on you. The waiting count is the same list Pendentes counts, so the two never disagree.
  */
 export function dougCardLine({ waiting, working }: { waiting: number; working: number }): {
@@ -616,7 +616,7 @@ export function dougCardLine({ waiting, working }: { waiting: number; working: n
 }
 
 /**
- * The agents around Doug on his pinned card: who works now besides him, each once, in the order their work came, at
+ * The agents around ContoBot on his pinned card: who works now besides him, each once, in the order their work came, at
  * most `max` shown (alternating right and left of his face, so it stays centered) and the rest counted as "+N".
  */
 export function dougCrew(
@@ -635,11 +635,11 @@ export function dougCrew(
 }
 
 /** The greeting goes before the card's one line only while both fit on it (a 390 phone's card holds about 40). */
-export const DOUG_LINE_ROOM = 40;
+export const CONTO_LINE_ROOM = 40;
 export const dougGreetingFits = (greeting: string, status: string) =>
-  greeting.length > 0 && greeting.length + 1 + status.length <= DOUG_LINE_ROOM;
+  greeting.length > 0 && greeting.length + 1 + status.length <= CONTO_LINE_ROOM;
 
-/** Agentes' rows without the right hand's conversation while Doug is pinned above the list. */
+/** Agentes' rows without the right hand's conversation while ContoBot is pinned above the list. */
 export function withoutPinnedAgent(rows: ConversationRow[], agentId: string | undefined): ConversationRow[] {
   if (!agentId) return rows;
   return rows.filter((r) => !(r.kind === "dm" && r.with.type === "agent" && r.with.id === agentId));

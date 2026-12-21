@@ -17,14 +17,14 @@ import {
 import { useMemo } from "react";
 import { PixelRatio, StyleSheet } from "react-native";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
-import { headArt, logoGround } from "./doug-art";
+import { headArt, logoGround } from "./conto-art";
 
 /**
- * The Doug walking into his tile on the phone (docs/adr/doug-0060-animations.md, addendum 2026-11-29): the frames of
+ * The ContoBot walking into his tile on the phone (docs/adr/doug-0060-animations.md, addendum 2026-11-29): the frames of
  * `@contobot/ui/motion/doug-walk` (worklets) drawn by one Skia canvas on the UI thread, the same frames the web's
- * `DougStage` draws. The tile is the square `tile` (points); everything is drawn in its units, so he walks and jumps
+ * `ContoStage` draws. The tile is the square `tile` (points); everything is drawn in its units, so he walks and jumps
  * around it. Outside the tile he is the green glass head; the part of him over the tile is black (clipped by it). The
- * art is the identity's, rasterized once per size (as `PullDoug`'s head): the logo's ground and his head without eyes,
+ * art is the identity's, rasterized once per size (as `PullConto`'s head): the logo's ground and his head without eyes,
  * his eyes drawn over it from `doug-face`.
  */
 
@@ -79,7 +79,7 @@ export interface StageBox {
   size: number;
 }
 
-export function DougWalkStage({
+export function ContoWalkStage({
   frame,
   tile,
   raise,

@@ -1,1 +1,1 @@
-export { DougLogo as LogoMark } from "./DougLogo";
+export { ContoLogo as LogoMark } from "./ContoLogo";

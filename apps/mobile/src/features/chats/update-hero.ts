@@ -335,7 +335,7 @@ export interface HeroOverscrollFrame {
 
 /**
  * UI-thread worklet mapping `TabScreen`'s negative pull-to-refresh `y` offset onto the `UpdateHero` card:
- * extends top lime glow cleanly with zero seam and makes Doug react happily past 26pt pull.
+ * extends top lime glow cleanly with zero seam and makes ContoBot react happily past 26pt pull.
  */
 export function heroOverscroll(y: number, reduced = false): HeroOverscrollFrame {
   "worklet";

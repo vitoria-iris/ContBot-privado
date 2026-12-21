@@ -5,7 +5,7 @@ import { useOpenCredits, useWalletOn } from "../wallet/hooks";
 import { voiceCreditsBody } from "./credits-words";
 
 /**
- * Voice messages off only because the workspace's Doug Wallet has no credits: what to say, and `add`, the way to add
+ * Voice messages off only because the workspace's ContoBot Wallet has no credits: what to say, and `add`, the way to add
  * them, for who may and only where this phone adds credits (never the iPhone, `useOpenCredits`). Null otherwise.
  */
 export function useVoiceCredits() {

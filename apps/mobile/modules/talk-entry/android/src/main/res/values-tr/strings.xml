@@ -4,6 +4,6 @@
   <string name="doug_talk_talk_long">Ajanınla konuş</string>
   <string name="doug_talk_dictate_long">Ajanına dikte et</string>
   <string name="doug_talk_icon_label">ContoBot Konuş</string>
-  <string name="doug_talk_widget_about">Tek dokunuşla ajanınla konuş veya ona dikte et.</string>
-  <string name="doug_talk_unlock">Konuşmak için kilidi aç</string>
+  <string name="conto_talk_widget_about">Tek dokunuşla ajanınla konuş veya ona dikte et.</string>
+  <string name="conto_talk_unlock">Konuşmak için kilidi aç</string>
 </resources>

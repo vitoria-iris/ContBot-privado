@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const read = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
-// Unified "Fale com o Doug" bar across web, desktop, and mobile: idle agent chats keep the quiet recording
+// Unified "Fale com o ContoBot" bar across web, desktop, and mobile: idle agent chats keep the quiet recording
 // microphone right beside the tactile lime live-voice waveform button at the end of the composer bar; typing text,
 // attaching files, or recording swaps cleanly without shifting layout, while human-only callable chats keep the handset.
 test("the conversation's header keeps human calls while agent live voice sits in the composer bar", () => {

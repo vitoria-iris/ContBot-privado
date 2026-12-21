@@ -3,8 +3,8 @@ import Constants from "expo-constants";
 /** Removes trailing slashes: "https://app.agentes.chat/" → "https://app.agentes.chat". */
 export const trimBase = (url: string) => url.replace(/\/+$/, "");
 
-/** DougBot's own server (dougbot.app), the default when the build names none. */
-export const DOUGBOT_SERVER = "https://dougbot.app";
+/** ContoBot's own server (dougbot.app), the default when the build names none. */
+export const DEFAULT_SERVER = "https://dougbot.app";
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; variant?: string };
 
@@ -12,13 +12,13 @@ const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; variant?
  * The build's server: `extra.apiUrl` from app.config.ts (env `EXPO_PUBLIC_API_URL` at build time). The person
  * can choose another one ("Seu servidor"); read the current one with `serverUrl()` (src/lib/server.ts).
  */
-export const API_URL = trimBase(extra.apiUrl ?? process.env.EXPO_PUBLIC_API_URL ?? DOUGBOT_SERVER);
+export const API_URL = trimBase(extra.apiUrl ?? process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_SERVER);
 
 /** "development" | "preview" | "production". */
 export const APP_VARIANT = extra.variant ?? "production";
 
 /**
- * The deep-link scheme the server trusts for the app (app.config.ts `scheme`: DougBot answers `dougbot://` and this
+ * The deep-link scheme the server trusts for the app (app.config.ts `scheme`: ContoBot answers `dougbot://` and this
  * one, kept so sign-in, OAuth returns and the server's QR codes keep working against an unchanged server).
  */
 export const SCHEME = "agenteschat";

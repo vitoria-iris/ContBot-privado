@@ -1,6 +1,6 @@
 /**
  * The screen harness's fixtures for the Marketplace (harness/README.md, docs/adr/doug-0114-marketplace-bots-skills.md):
- * one team for a project, two bots, two skills, and the Doug team's highlight with MARK and his traffic crew missing
+ * one team for a project, two bots, two skills, and the ContoBot team's highlight with MARK and his traffic crew missing
  * from the sample studio (ROSA is already on it).
  */
 import { type Fixture, get } from "../kit";
@@ -19,9 +19,9 @@ const member = (handle: string, name: string, role: string, line: string, report
   rightHand: false,
 });
 
-const DOUG = {
+const CONTO = {
   id: "doug",
-  name: "Time Doug",
+  name: "Time ContoBot",
   members: [
     member(
       "mark",
@@ -88,7 +88,7 @@ const CATALOG = {
       description: "",
       category: "sales",
       tags: [],
-      authorName: "DougBot",
+      authorName: "ContoBot",
       connectors: [],
       members: [
         {
@@ -138,7 +138,7 @@ const CATALOG = {
       instructions: "",
       knowledge: [{ kind: "rule", text: "", pinned: false }],
       skills: [{ slug: "cold-email", name: "Primeiro contato", description: "" }],
-      authorName: "DougBot",
+      authorName: "ContoBot",
       installedAgentId: null,
     },
     {
@@ -170,7 +170,7 @@ const CATALOG = {
       summary: "Escreve o primeiro e-mail para um lead, curto e com uma pergunta.",
       body: "",
       category: "sales",
-      authorName: "DougBot",
+      authorName: "ContoBot",
       installedSkillId: null,
       assignedAgentIds: [],
       usedByBots: [],
@@ -183,7 +183,7 @@ const CATALOG = {
       summary: "Monta a pauta de posts da semana a partir das datas e do que vendeu.",
       body: "",
       category: "marketing",
-      authorName: "DougBot",
+      authorName: "ContoBot",
       installed: true,
       installedSkillId: "s-pauta",
       assignedAgentIds: ["a-rosa"],
@@ -219,5 +219,5 @@ const CATALOG = {
 
 export const MARKETPLACE_FIXTURES: Fixture[] = [
   get("/marketplace", CATALOG),
-  get("/team-templates", { templates: [], doug: DOUG }),
+  get("/team-templates", { templates: [], doug: CONTO }),
 ];

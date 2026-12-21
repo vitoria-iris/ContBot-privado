@@ -101,7 +101,7 @@ export const badgeSide = (cell: number, ringed: boolean) => cell * 9 + (ringed ?
 /**
  * Where the badge's box goes from the face's box (`right` and `bottom`, or `top`), in points: its center on the
  * tile's own corner, outside the face (a tile's round corner leaves that point empty), never over the eyes. `top`:
- * the corner above, for a face that fills its bottom right (the Doug's official logo, whose head peeks there).
+ * the corner above, for a face that fills its bottom right (the ContoBot's official logo, whose head peeks there).
  */
 export function badgePlace(
   side: number,

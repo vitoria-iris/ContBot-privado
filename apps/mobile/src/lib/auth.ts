@@ -103,7 +103,7 @@ export async function signInWithBrowser(
 }
 
 /**
- * "Continue with Google" on a server with no Google client of its own, through DougBot's relay (docs/adr/
+ * "Continue with Google" on a server with no Google client of its own, through ContoBot's relay (docs/adr/
  * doug-0061-google-relay.md, addendum 2026-12-07). The system browser opens the server's relay start with this app's
  * challenge and a link back into it; the server leaves no session in that browser and comes back with a one-time code
  * (`phone_code`), traded here with the verifier as `signInWithBrowser`'s is. The answer's cookie is the session, kept

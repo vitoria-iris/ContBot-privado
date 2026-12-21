@@ -29,11 +29,11 @@ export function useStickerLive(id: string | undefined): boolean {
   return useSyncExternalStore(stage?.subscribe ?? noStage, () => Boolean(stage && id && stage.isLive(id)));
 }
 
-/** A sticker's look: the stored look plus, when the caller knows it, who the agent is (its DougBot). */
+/** A sticker's look: the stored look plus, when the caller knows it, who the agent is (its ContoBot). */
 export type StickerWho = StickerLook & Partial<Pick<AgentLookInput, "name" | "handle" | "role" | "id" | "shape">>;
 
 /**
- * Each mood as the DougBot says it: the state its eyes take (the Doug's own look where he has one) and how the piece
+ * Each mood as the ContoBot says it: the state its eyes take (the ContoBot's own look where he has one) and how the piece
  * moves. One loop is `ms` long and starts and ends at rest, so a sticker that stops never jumps.
  */
 const MOODS: Record<StickerMood, { estado: DougBotEstado; olhar: DougBotOlhar; ms: number }> = {
@@ -46,7 +46,7 @@ const MOODS: Record<StickerMood, { estado: DougBotEstado; olhar: DougBotOlhar; m
   dizzy: { estado: "ok", olhar: "de-lado", ms: 1400 },
 };
 
-/** The Doug when no agent is named (an empty place with nobody of its own). */
+/** The ContoBot when no agent is named (an empty place with nobody of its own). */
 const DEFAULT_WHO = { name: "doug" } as const;
 
 function StickerCanvasView({
@@ -162,7 +162,7 @@ function StickerCanvasView({
 }
 
 /**
- * An agent's sticker: its DougBot (the identity's bot for the agent, the Doug when nobody is named) saying the mood
+ * An agent's sticker: its ContoBot (the identity's bot for the agent, the ContoBot when nobody is named) saying the mood
  * with its eyes and a small motion of the whole piece, on the UI thread. No pixel art. While `live` it loops, out of
  * step with its neighbors by its seed; with reduced motion, on a screen that isn't showing or with the app in the
  * background it stands still. A sticker that plays once (`playFor`) ends at rest, so stopping shows no jump.

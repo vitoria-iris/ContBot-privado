@@ -5,16 +5,16 @@ import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { firstSignInStep, leavingServer, movedServer } from "../../src/features/auth/where";
 import { mobileEn } from "../../src/i18n/keys.en";
 import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
-import { offersDougWorkspace } from "../../src/lib/new-workspace";
+import { offersContoWorkspace } from "../../src/lib/new-workspace";
 
 const source = (file: string) => readFileSync(join(import.meta.dir, "../..", file), "utf8");
 
 /**
- * DougBot is launched self-hosted (docs/adr/doug-0060-animations.md, addenda 2026-12-05, 2026-12-06 and 2026-12-07):
- * the first question puts the QR code first, the one way into one's own server from here, and DougBot Cloud under it,
- * which only signs in who was invited there and the companies the DougBot team set up.
+ * ContoBot is launched self-hosted (docs/adr/doug-0060-animations.md, addenda 2026-12-05, 2026-12-06 and 2026-12-07):
+ * the first question puts the QR code first, the one way into one's own server from here, and ContoBot Cloud under it,
+ * which only signs in who was invited there and the companies the ContoBot team set up.
  */
-describe("Where is your DougBot? on the phone", () => {
+describe("Where is your ContoBot? on the phone", () => {
   const choice = source("src/features/auth/WhereChoice.tsx");
   const flow = source("src/features/auth/AuthFlow.tsx");
 
@@ -29,7 +29,7 @@ describe("Where is your DougBot? on the phone", () => {
     expect(choice).not.toMatch(/SocialButtons|AuthField/);
   });
 
-  test("DougBot Cloud is the quieter answer and says who it is for", () => {
+  test("ContoBot Cloud is the quieter answer and says who it is for", () => {
     expect(choice).toContain(
       '<Button variant="secondary" wide label={t("mobile.auth.where.cloudSignIn")} onPress={onCloud} />',
     );
@@ -72,7 +72,7 @@ describe("Where is your DougBot? on the phone", () => {
     expect(source("src/i18n/keys.pt-BR.ts")).toContain("nem você foi convidado, seu e-mail não vai funcionar aqui.");
   });
 
-  test("on DougBot Cloud the apps only sign in", () => {
+  test("on ContoBot Cloud the apps only sign in", () => {
     expect(flow).toContain("const makesAccounts = signUpHere(config.data?.cloud, access !== undefined);");
     expect(flow).toContain("go(lookUpStep(found, usable, makesAccounts));");
     expect(flow).toContain('t("auth.flow.emailLeadSignIn", { server: serverHost(server) })');
@@ -90,12 +90,12 @@ describe("Where is your DougBot? on the phone", () => {
       expect(existsSync(join(import.meta.dir, "../..", gone))).toBe(false);
   });
 
-  test("a new workspace on DougBot's server is offered only to who is signed in there", () => {
-    expect(offersDougWorkspace([])).toBe(false);
-    expect(offersDougWorkspace(["https://team.example.com"])).toBe(false);
-    expect(offersDougWorkspace(["https://team.example.com", CLOUD_SERVER])).toBe(true);
-    expect(offersDougWorkspace([`${CLOUD_SERVER}#u-2`])).toBe(true);
-    expect(source("src/features/me/WorkspacesPages.tsx")).toContain("{offersDougWorkspace(signedInServers()) ? (");
+  test("a new workspace on ContoBot's server is offered only to who is signed in there", () => {
+    expect(offersContoWorkspace([])).toBe(false);
+    expect(offersContoWorkspace(["https://team.example.com"])).toBe(false);
+    expect(offersContoWorkspace(["https://team.example.com", CLOUD_SERVER])).toBe(true);
+    expect(offersContoWorkspace([`${CLOUD_SERVER}#u-2`])).toBe(true);
+    expect(source("src/features/me/WorkspacesPages.tsx")).toContain("{offersContoWorkspace(signedInServers()) ? (");
   });
 });
 

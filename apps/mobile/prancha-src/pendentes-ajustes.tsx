@@ -52,7 +52,7 @@ const agent = (id: string, name: string, role: string, color: string) => ({
   photo: null,
 });
 const AGENTS = [
-  agent("a-doug", "Doug", "Chefe do time", "sky"),
+  agent("a-doug", "ContoBot", "Chefe do time", "sky"),
   agent("a-rosa", "ROSA", "Design", "rose"),
   agent("a-sony", "SONY", "Vídeo", "violet"),
   agent("a-mark", "MARK", "Marketing", "amber"),

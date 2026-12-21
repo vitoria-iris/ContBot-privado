@@ -580,7 +580,7 @@ function Details({ routine: r, refetch }: { routine: Routine; refetch: () => Pro
                 </LayoutAnimationConfig>
               </Animated.View>
             ) : runs.isError ? (
-              // Doug: a history that didn't load says so, with a retry, instead of "no runs yet".
+              // ContoBot: a history that didn't load says so, with a retry, instead of "no runs yet".
               <Block>
                 <Text variant="footnote" tone="muted">
                   {t("common.loadFailed")}

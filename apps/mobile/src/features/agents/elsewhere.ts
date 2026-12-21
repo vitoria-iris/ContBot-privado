@@ -15,10 +15,10 @@ import { genderOf } from "../shared/logic";
 import { showActionSheet } from "../shared/PickerSheet";
 
 /**
- * "Pedir ao Doug": opens the right hand's DM with `text` prefilled in the composer. If the workspace has no right
+ * "Pedir ao ContoBot": opens the right hand's DM with `text` prefilled in the composer. If the workspace has no right
  * hand, navigates natively to `fallbackHref ?? "/agent-new"`.
  */
-export function useAskDoug() {
+export function useAskRightHand() {
   const dir = useDirectory();
   const openDm = useOpenDm();
   const doug = rightHandOf(dir.agents);
@@ -102,7 +102,7 @@ export function useRemoveAgent(agentId: string, name: string, onRemoved: () => v
 export function useRaiseBudget() {
   const { t } = useTranslation();
   const dir = useDirectory();
-  const ask = useAskDoug();
+  const ask = useAskRightHand();
   return useCallback(
     (agentId: string) => {
       const name = dir.agentById.get(agentId)?.name ?? "";
@@ -118,7 +118,7 @@ export function useRaiseBudget() {
  */
 export function useCreateAgent() {
   const { t, i18n } = useTranslation();
-  const ask = useAskDoug();
+  const ask = useAskRightHand();
   return useCallback(
     (what?: string, site: { channel?: string } = {}) =>
       ask(

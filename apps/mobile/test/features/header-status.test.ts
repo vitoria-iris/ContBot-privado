@@ -6,10 +6,10 @@ import {
   headerStatusWords,
   RECONNECT_BANNER_COLORS,
   RECONNECT_BANNER_HEIGHT,
-  RECONNECT_DOUG_SIZE,
+  RECONNECT_CONTO_SIZE,
   RECONNECT_SLIDE_DISTANCE,
   reconnectBannerTransform,
-  reconnectDougPose,
+  reconnectContoPose,
   reconnectShimmerOffset,
   shouldShowReconnectPill,
 } from "../../src/features/shell/header-status";
@@ -75,13 +75,13 @@ describe("reconnect drop-down banner motion worklets", () => {
     }
   });
 
-  test("reconnectDougPose stays still when paused/reduced and animates hop, tilt, look, and blink when active", () => {
+  test("reconnectContoPose stays still when paused/reduced and animates hop, tilt, look, and blink when active", () => {
     const rest = { translateY: 0, rotateDeg: 0, scaleX: 1, scaleY: 1, lookX: 0, lookY: 0, blink: 0 };
-    expect(reconnectDougPose(0.25, true)).toEqual(rest);
-    expect(reconnectDougPose(Number.NaN, false)).toEqual(rest);
-    expect(reconnectDougPose(Number.POSITIVE_INFINITY, false)).toEqual(rest);
+    expect(reconnectContoPose(0.25, true)).toEqual(rest);
+    expect(reconnectContoPose(Number.NaN, false)).toEqual(rest);
+    expect(reconnectContoPose(Number.POSITIVE_INFINITY, false)).toEqual(rest);
 
-    const step = reconnectDougPose(0.25, false);
+    const step = reconnectContoPose(0.25, false);
     expect(step.translateY).toBeLessThan(0);
     expect(step.rotateDeg).toBeGreaterThan(0);
     expect(step.lookX).toBeGreaterThan(0);
@@ -89,11 +89,11 @@ describe("reconnect drop-down banner motion worklets", () => {
     expect(step.scaleY).toBeGreaterThan(1);
     expect(step.scaleX).toBeLessThan(1);
 
-    const blinkPose = reconnectDougPose(0.87, false);
+    const blinkPose = reconnectContoPose(0.87, false);
     expect(blinkPose.blink).toBeGreaterThan(0.9);
 
     for (const phase of [-1.25, 0, 0.25, 0.5, 0.75, 0.87, 3.4]) {
-      const pose = reconnectDougPose(phase, false);
+      const pose = reconnectContoPose(phase, false);
       expect(Object.values(pose).every((v) => Number.isFinite(v))).toBe(true);
     }
   });
@@ -114,7 +114,7 @@ describe("reconnect drop-down banner motion worklets", () => {
 
   test("lime banner ink keeps WCAG AAA contrast (>= 7:1) in dark and light themes", () => {
     expect(RECONNECT_BANNER_HEIGHT).toBe(36);
-    expect(RECONNECT_DOUG_SIZE).toBe(24);
+    expect(RECONNECT_CONTO_SIZE).toBe(24);
     for (const scheme of ["dark", "light"] as const) {
       const palette = RECONNECT_BANNER_COLORS[scheme];
       expect(palette.bg).toBe("#B8FA32");

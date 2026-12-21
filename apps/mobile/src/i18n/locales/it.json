@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} non è un server agentes.chat. Controlla l'indirizzo.",
       "needsHttps": "{{host}} non ha HTTPS, e l'app del telefono ne ha bisogno. Esegui di nuovo il programma di installazione sul server e scegli Tailscale o un dominio.",
       "serverTooOld": "{{host}} ha bisogno di un aggiornamento per funzionare con questa app.",
-      "appTooOld": "Aggiorna l'app DougBot per usare {{host}}.",
+      "appTooOld": "Aggiorna l'app ContoBot per usare {{host}}.",
       "down": {
         "line": "{{host}} non ha risposto.",
         "text": "Potrebbe essere offline o fuori dalla tua rete. L'app si apre da sola appena torna disponibile.",
@@ -85,31 +85,31 @@
       "settings": "Apri Impostazioni"
     },
     "qr": {
-      "title": "Usi già DougBot sul computer?",
+      "title": "Usi già ContoBot sul computer?",
       "scan": "Scansiona il codice QR",
       "where": "Sul computer: la tua foto › {{settings}} › {{pair}}",
       "email": "Accedi con l'email"
     },
     "where": {
-      "title": "Ciao. Dov’è il tuo DougBot?",
+      "title": "Ciao. Dov’è il tuo ContoBot?",
       "lead": "Puoi cambiarlo dopo.",
       "own": "Il mio server",
       "ownText": "Quello della tua azienda, o uno che hai installato.",
       "tagline": "Dove persone e agenti IA lavorano insieme.",
       "ownContinue": "Continua su {{host}}",
       "ownOther": "Altro server",
-      "cloud": "DougBot Cloud",
+      "cloud": "ContoBot Cloud",
       "cloudText": "Solo su invito.",
-      "cloudSignIn": "Accedi a DougBot Cloud",
+      "cloudSignIn": "Accedi a ContoBot Cloud",
       "neither": "Nessuno dei due?",
-      "cloudFor": "Per chi è stato invitato e per le aziende configurate dal team DougBot.",
-      "cloudOnly": "Se la tua azienda non è stata configurata dal team DougBot e non sei stato invitato, la tua email qui non funzionerà.",
+      "cloudFor": "Per chi è stato invitato e per le aziende configurate dal team ContoBot.",
+      "cloudOnly": "Se la tua azienda non è stata configurata dal team ContoBot e non sei stato invitato, la tua email qui non funzionerà.",
       "findQr": "Dov'è il codice QR?"
     }
   },
   "org": {
     "noneTitle": "Non sei ancora in uno spazio di lavoro",
-    "noneSubtitle": "Chiedi un invito a qualcuno del tuo team o esegui DougBot su un server tuo.",
+    "noneSubtitle": "Chiedi un invito a qualcuno del tuo team o esegui ContoBot su un server tuo.",
     "openSite": "Apri il sito",
     "signOut": "Esci"
   },
@@ -199,12 +199,12 @@
       "1h": "Dopo 1 ora"
     },
     "prompt": {
-      "unlock": "Sblocca DougBot con {{method}}",
+      "unlock": "Sblocca ContoBot con {{method}}",
       "enable": "Conferma {{method}} per attivare il blocco app",
       "disable": "Conferma la tua identità per disattivare il blocco app"
     },
     "lock": {
-      "title": "DougBot è bloccato",
+      "title": "ContoBot è bloccato",
       "enterPin": "Inserisci il tuo PIN a 6 cifre per continuare.",
       "useBiometric": "Sblocca con {{method}} per continuare.",
       "unlockWith": "Sblocca con {{method}}",
@@ -231,7 +231,7 @@
       "switchSub": "Imposta un PIN prima di disattivare la biometria."
     },
     "settings": {
-      "enable": "Blocca DougBot",
+      "enable": "Blocca ContoBot",
       "enableHint": "Protegge questa app localmente sul telefono. Funziona sia con server cloud che self-hosted.",
       "methodSection": "Metodo di sblocco",
       "setPin": "Imposta PIN dell’app",
@@ -244,7 +244,7 @@
       "autoLockHint": "Tempo dopo aver lasciato l’app prima che si blocchi di nuovo.",
       "privacySection": "Privacy",
       "privacyScreen": "Nascondi contenuti nelle app recenti",
-      "privacyScreenHint": "Sfoca o nasconde DougBot nel selettore app e impedisce gli screenshot su Android.",
+      "privacyScreenHint": "Sfoca o nasconde ContoBot nel selettore app e impedisce gli screenshot su Android.",
       "lockNow": "Blocca app ora"
     },
     "toast": {

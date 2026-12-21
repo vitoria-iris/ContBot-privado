@@ -5,7 +5,7 @@ import Foundation
 /// system runs a Live Activity's intent inside the app, so it is compiled there too (plugins/with-talk-shortcuts.js).
 @available(iOS 17.0, *)
 struct DougCallMuteIntent: LiveActivityIntent {
-  static let title = LocalizedStringResource("call.mute", defaultValue: "Microphone", table: "DougTalk")
+  static let title = LocalizedStringResource("call.mute", defaultValue: "Microphone", table: "ContoTalk")
   static let isDiscoverable = false
 
   init() {}
@@ -19,7 +19,7 @@ struct DougCallMuteIntent: LiveActivityIntent {
 
 @available(iOS 17.0, *)
 struct DougCallEndIntent: LiveActivityIntent {
-  static let title = LocalizedStringResource("call.end", defaultValue: "End", table: "DougTalk")
+  static let title = LocalizedStringResource("call.end", defaultValue: "End", table: "ContoTalk")
   static let isDiscoverable = false
 
   init() {}

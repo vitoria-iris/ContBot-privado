@@ -169,7 +169,7 @@ export interface ComposerProps {
   dictation?: { mic: ReactNode; overlay: ReactNode | null; active: boolean } | null;
   /**
    * The tactile lime live-voice button (`waveform`) at the field's end while nothing is typed and nothing records: sits
-   * beside the quiet microphone button so "Fale com o Doug" shows mic + live voice together.
+   * beside the quiet microphone button so "Fale com o ContoBot" shows mic + live voice together.
    */
   liveVoice?: { label: string; onPress: () => void } | null;
   /**
@@ -182,7 +182,7 @@ export interface ComposerProps {
 }
 
 /**
- * DougBot's conversation field, as the phone's board draws it (docs/adr/doug-0016-doug-pinned.md): a compact round
+ * ContoBot's conversation field, as the phone's board draws it (docs/adr/doug-0016-doug-pinned.md): a compact round
  * glass pill 50 tall, its round buttons 36 at 7 from every edge ("+", the microphone and live voice / send), 8 apart,
  * concentric with the capsule ends. On iOS 26 the pill is the system's Liquid Glass, as the bar's own buttons; a blur
  * under the theme's glass before it.

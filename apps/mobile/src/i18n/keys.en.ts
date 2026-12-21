@@ -37,7 +37,7 @@ export const mobileEn = {
       line: "Server: {{host}} ·",
       change: "Change",
       /** The question is the title; the keyboard's return key ("go") is the action. */
-      title: "Where is your DougBot?",
+      title: "Where is your ContoBot?",
       subtitle: "The address your team opens in the browser.",
       label: "Server address",
       placeholder: "team.yourteam.com",
@@ -60,12 +60,12 @@ export const mobileEn = {
       unreachableTailscale:
         "We can't reach {{host}}. It's on Tailscale: open the Tailscale app, connect and try again. Connected already? The computer it runs on may be asleep, or its app closed.",
       certificate: "The certificate of {{host}} isn't valid. Talk to whoever runs the server.",
-      notAgentes: "{{host}} isn't a DougBot server. Check the address.",
+      notAgentes: "{{host}} isn't a ContoBot server. Check the address.",
       /** A plain http address, typed or in a QR code: the app takes https only. */
       needsHttps:
         "{{host}} has no HTTPS, and the phone app needs it. Run the installer on the server again and choose Tailscale or a domain.",
       serverTooOld: "{{host}} needs an update to work with this app.",
-      appTooOld: "Update the DougBot app to use {{host}}.",
+      appTooOld: "Update the ContoBot app to use {{host}}.",
       down: {
         line: "{{host}} didn't answer.",
         text: "It may be down or outside your network. The app opens on its own once it's back.",
@@ -85,7 +85,7 @@ export const mobileEn = {
       confirm: "Connect",
       notNow: "Not now",
       checking: "Checking the server…",
-      notALink: "This link isn't from a DougBot server.",
+      notALink: "This link isn't from a ContoBot server.",
       tokenFailed: "The code expired or was already used. Sign in with your email, or show a new code on the computer.",
       tokenFailedStill:
         "The code expired or was already used. You're still signed in. Show a new code on the computer.",
@@ -96,7 +96,7 @@ export const mobileEn = {
       hint: "Point at the QR code on the computer",
       /** Under the camera: the address, for whoever has no code to scan. */
       typeAddress: "Type the address",
-      notOurs: "This QR code isn't from a DougBot server.",
+      notOurs: "This QR code isn't from a ContoBot server.",
       cameraTitle: "Use the camera",
       cameraText: "It's only used to read the QR code.",
       allow: "Allow camera",
@@ -104,7 +104,7 @@ export const mobileEn = {
     },
     /** Entrar's first screen: the computer's QR code brings the right server and the account. */
     qr: {
-      title: "Using DougBot on a computer?",
+      title: "Using ContoBot on a computer?",
       scan: "Scan QR code",
       /** `settings` and `pair`: the names the website shows (Settings, Open on your phone). */
       where: "On the computer: your photo › {{settings}} › {{pair}}",
@@ -112,28 +112,28 @@ export const mobileEn = {
     },
     /** The first question on a new phone, before the QR code and the e-mail (asked once). */
     where: {
-      title: "Hi. Where is your DougBot?",
+      title: "Hi. Where is your ContoBot?",
       lead: "You can change it later.",
       own: "My server",
       ownText: "Your company's, or one you installed.",
       tagline: "Where people and AI agents work together.",
-      /** The first question's answers: one's own server, and DougBot Cloud, which only takes who was invited. */
+      /** The first question's answers: one's own server, and ContoBot Cloud, which only takes who was invited. */
       ownContinue: "Continue on {{host}}",
       ownOther: "Another server",
-      cloud: "DougBot Cloud",
+      cloud: "ContoBot Cloud",
       cloudText: "Invitation only.",
-      cloudSignIn: "Sign in to DougBot Cloud",
+      cloudSignIn: "Sign in to ContoBot Cloud",
       neither: "Have neither?",
       /** Under the Cloud's button on the first question: who it is for. */
-      cloudFor: "For people invited there, and companies the DougBot team set up.",
+      cloudFor: "For people invited there, and companies the ContoBot team set up.",
       cloudOnly:
-        "If your company wasn't set up by the DougBot team and you weren't invited, your email won't work here.",
+        "If your company wasn't set up by the ContoBot team and you weren't invited, your email won't work here.",
       findQr: "Where's the QR code?",
     },
   },
   org: {
     noneTitle: "You're not in a workspace yet",
-    noneSubtitle: "Ask someone on your team for an invitation, or run DougBot on a server of your own.",
+    noneSubtitle: "Ask someone on your team for an invitation, or run ContoBot on a server of your own.",
     openSite: "Open the website",
     signOut: "Sign out",
   },
@@ -217,12 +217,12 @@ export const mobileEn = {
       "1h": "After 1 hour",
     },
     prompt: {
-      unlock: "Unlock DougBot with {{method}}",
+      unlock: "Unlock ContoBot with {{method}}",
       enable: "Confirm {{method}} to turn on app lock",
       disable: "Confirm your identity to turn off app lock",
     },
     lock: {
-      title: "DougBot is locked",
+      title: "ContoBot is locked",
       enterPin: "Enter your 6-digit PIN to continue.",
       useBiometric: "Unlock with {{method}} to continue.",
       unlockWith: "Unlock with {{method}}",
@@ -249,7 +249,7 @@ export const mobileEn = {
       switchSub: "Set a PIN before turning off biometrics.",
     },
     settings: {
-      enable: "Lock DougBot",
+      enable: "Lock ContoBot",
       enableHint: "Protects this app locally on this phone. Works on both cloud and self-hosted servers.",
       methodSection: "Unlock method",
       setPin: "Set app PIN",
@@ -262,7 +262,7 @@ export const mobileEn = {
       autoLockHint: "How long after leaving the app before it locks again.",
       privacySection: "Privacy",
       privacyScreen: "Hide content in app switcher",
-      privacyScreenHint: "Blurs or hides DougBot in recent apps and prevents screenshots on Android.",
+      privacyScreenHint: "Blurs or hides ContoBot in recent apps and prevents screenshots on Android.",
       lockNow: "Lock app now",
     },
     toast: {

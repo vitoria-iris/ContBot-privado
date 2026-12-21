@@ -166,7 +166,7 @@ describe("call bar while navigating and inviting agents mid-call", () => {
     expect(callLevel({ levels: { "person:me": 0.2, "person:bia": 0.8 } })).toBe(0.8);
   });
 
-  test("inviteableCallAgents respects talk_to_agents, canTalk, excludes unlisted & in-call, puts the Doug first", () => {
+  test("inviteableCallAgents respects talk_to_agents, canTalk, excludes unlisted & in-call, puts the ContoBot first", () => {
     const make = (over: Partial<Agent>): Agent =>
       ({
         id: "a",
@@ -184,7 +184,7 @@ describe("call bar while navigating and inviting agents mid-call", () => {
         ...over,
       }) as Agent;
     const ana = make({ id: "ana", name: "Ana", canTalk: true });
-    const doug = make({ id: "doug", name: "Doug", builtin: "right_hand", canTalk: true });
+    const doug = make({ id: "doug", name: "ContoBot", builtin: "right_hand", canTalk: true });
     const priv = make({ id: "priv", name: "Priv", canTalk: false });
     const hidden = make({ id: "hidden", name: "Hidden", listed: false });
     const all = [ana, priv, hidden, doug];
@@ -198,7 +198,7 @@ describe("call bar while navigating and inviting agents mid-call", () => {
 });
 
 describe("conversation controls: person-to-person calls stay, agent-only actions stay with agents", () => {
-  test("person DM keeps regular audio call, hides sessions, AI live voice, Doug phone calls and agent actions", () => {
+  test("person DM keeps regular audio call, hides sessions, AI live voice, ContoBot phone calls and agent actions", () => {
     expect(
       conversationControls({
         isThread: false,
@@ -238,7 +238,7 @@ describe("conversation controls: person-to-person calls stay, agent-only actions
     });
   });
 
-  test("reachable agent DM enables sessions, AI live voice, Doug phone calls and agent actions", () => {
+  test("reachable agent DM enables sessions, AI live voice, ContoBot phone calls and agent actions", () => {
     expect(
       conversationControls({
         isThread: false,
@@ -278,7 +278,7 @@ describe("conversation controls: person-to-person calls stay, agent-only actions
     });
   });
 
-  test("channel with agents enables live voice, sessions and agent actions; phone calls require Doug", () => {
+  test("channel with agents enables live voice, sessions and agent actions; phone calls require ContoBot", () => {
     expect(
       conversationControls({
         isThread: false,

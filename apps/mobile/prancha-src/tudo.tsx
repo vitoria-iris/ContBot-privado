@@ -108,7 +108,13 @@ export function Tudo({ from, editing = false }: { from: "conversation" | "home";
 /** The conversation's "…" over its DM (`ChannelOptions`): who it is, the quick tiles, the rest as a list. */
 export function ConversaOpcoes() {
   const { colors, shadows } = useTheme();
-  const doug = { color: "sky", eyes: "round", id: "Doug BOSS", name: "Doug BOSS", role: "Chefe do time" } as const;
+  const doug = {
+    color: "sky",
+    eyes: "round",
+    id: "ContoBot BOSS",
+    name: "ContoBot BOSS",
+    role: "Chefe do time",
+  } as const;
   return (
     <View style={StyleSheet.absoluteFill}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
@@ -120,7 +126,7 @@ export function ConversaOpcoes() {
           <View style={[styles.in, { gap: 16 }]}>
             <SheetTitle
               leading={<AgentAvatar agent={doug} size={36} />}
-              title="Doug BOSS"
+              title="ContoBot BOSS"
               subtitle="Chefe do time · disponível"
             />
             <QuickTiles

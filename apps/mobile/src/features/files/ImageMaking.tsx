@@ -7,7 +7,7 @@ export const IMAGE_EXPECTED_MS = 25_000;
 
 /**
  * Where a picture an agent is making will show, while it makes it (`makingImage`), as the web's `ImageMaking`: the
- * frame of a generated picture with the Doug in pixels filling with lime over "GERANDO SUA IMAGEM…" (`GenCard`, ADR
+ * frame of a generated picture with the ContoBot in pixels filling with lime over "GERANDO SUA IMAGEM…" (`GenCard`, ADR
  * doug-0011), until the reply takes its place with the picture. `color` is kept for the callers.
  */
 export function ImageMaking(_: { color?: AgentColorName }) {
