@@ -1,5 +1,6 @@
 import type { PubSub } from "@contobot/adapters";
 import { and, type Database, type Executor, eq, gte, inArray, isNull, lte, or, schema, sql } from "@contobot/db";
+import { clockHour } from "@contobot/i18n/format";
 import { localeInfo } from "@contobot/i18n/locale";
 import { currentHandles, getAgent } from "./agents";
 import { zonedParts, zonedTime } from "./cron";
@@ -308,7 +309,7 @@ const formatWhen = (d: Date, timeZone: string, locale: EmailLocale) =>
     year: "numeric",
     month: "short",
     day: "numeric",
-    hour: "numeric",
+    hour: clockHour(localeInfo(locale).intl),
     minute: "2-digit",
     timeZoneName: "short",
   }).format(d);

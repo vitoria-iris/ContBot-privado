@@ -1,3 +1,4 @@
+import { clockHour } from "@contobot/i18n/format";
 import { type AppLocale, localeInfo } from "@contobot/i18n/locale";
 /**
  * At most `max` UTF-16 units of `text`, never half of a pair (an emoji) at the end: Postgres refuses jsonb that
@@ -114,9 +115,12 @@ export function dayAndTime(at: Date, timeZone: string, locale: AppLocale) {
   const tag = localeInfo(locale).intl;
   return {
     day: new Intl.DateTimeFormat(tag, { timeZone, dateStyle: "long" }).format(at),
-    time: new Intl.DateTimeFormat(tag, { timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(
-      at,
-    ),
+    time: new Intl.DateTimeFormat(tag, {
+      timeZone,
+      hour: clockHour(tag),
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(at),
   };
 }
 
