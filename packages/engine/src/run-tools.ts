@@ -806,8 +806,19 @@ async function allBridgeTools(
   const asked = catalog?.queries || catalog?.names ? await deps.tools.reach(ctx, catalog) : null;
   const tools = asked?.tools ?? (await (catalog ? deps.tools.granted(ctx) : deps.tools.list(ctx)));
   const lacks = asked ? { notes: asked.notes, why: asked.why } : nothing;
-  // Our own tools before the connectors': a cap on the list (`MCP_TOOLS_MAX`) only ever drops connector tools.
-  const ordered = [...tools.filter((t) => !t.connectionId), ...tools.filter((t) => t.connectionId)];
+  // Discovery tools (`find_tools`/`use_tool` and each connector's `*_find_tools`/`*_use_tool`) and up-front controls
+  // go first so a cap on the list (`MCP_TOOLS_MAX`) never drops them; then our own tools, then direct connector tools.
+  const isPriority = (t: ToolDefinition) =>
+    Boolean(directoryRole(t)) ||
+    t.name === ON_DEMAND_FIND ||
+    t.name === ON_DEMAND_USE ||
+    isSayNow(t.name) ||
+    isSetGoal(t.name);
+  const ordered = [
+    ...tools.filter((t) => isPriority(t)),
+    ...tools.filter((t) => !isPriority(t) && !t.connectionId),
+    ...tools.filter((t) => !isPriority(t) && t.connectionId),
+  ];
   const authority = run ? await runAuthorityById(deps.db, run.orgId, run.id) : null;
   // The line before slow work (ADR 0207) and the goal of the work (doug-0042) are in hand from the first round, never
   // behind a computer brain's tool search.

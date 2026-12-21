@@ -70262,5 +70262,17 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
+  },
+  "connectors.can.elevenlabs.1": {
+    "value": "See voices, agents and their conversations"
+  },
+  "connectors.can.elevenlabs.2": {
+    "value": "Make speech and set up voice agents"
+  },
+  "connectors.can.elevenlabs.ask": {
+    "value": "Deleting an agent always asks for your approval"
+  },
+  "connectors.descriptions.elevenlabs": {
+    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
   }
 }
