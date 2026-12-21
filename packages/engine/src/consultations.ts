@@ -241,7 +241,7 @@ export function createAskAgentToolSource(
   const tool: ToolDefinition = {
     name: ASK_AGENT_TOOL,
     description:
-      "Ask another agent of the organization something, e.g. a dev agent asking @infra how staging is deployed. It answers privately, with its own tools and knowledge, for the same person you are helping. The call returns at once; its answer reaches you later as a message here (you are woken with it even after your turn ended): don't ask again meanwhile; do what you can yourself and tell the person what you asked and found so far. For what another agent knows or can do for this task (its role says so); not for what you can do yourself, never to ask a person (ask_user). Never relay to an agent what the person already asked it directly (it got the message too); if it is already on it here, you are told so: wait for its answer. Write the question so it stands alone: the other agent doesn't see this conversation. To hand an agent work, use tell_agent.",
+      "Ask another agent of the organization something, e.g. a dev agent asking @infra how staging is deployed. Ask only for expertise you lack with full context (they can't see this chat); never repeat a request they already received. Returns immediately and wakes you with their reply. Use ask_user for people, tell_agent for full hand-offs.",
     scope: "",
     inputSchema: {
       type: "object",

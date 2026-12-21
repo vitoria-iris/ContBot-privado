@@ -110,7 +110,7 @@ import { BROWSER_CONNECTOR_FIRST, browserFirst, browserOpens, connectorFirst } f
 import {
   type BlockedTool,
   closestTool,
-  compactSchema,
+  fullCompactSchema,
   HARNESS_PREFIX,
   presentTools,
   queryNames,
@@ -1196,7 +1196,7 @@ export function createToolGateway(deps: {
     const problems = validateJson(tool.inputSchema, input);
     if (problems.length > 0) {
       return no(
-        `Invalid arguments: ${problems.join("; ")}\nInput schema of ${tool.name}: ${compactSchema(tool.inputSchema)}`,
+        `Invalid arguments: ${problems.join("; ")}\nInput schema of ${tool.name}: ${fullCompactSchema(tool.inputSchema)}`,
       );
     }
     // The routine's run is nobody's: it never sends a credential (ADR 0053 §3).
@@ -1744,11 +1744,18 @@ export function createToolGateway(deps: {
       }
       // A search that names an app whose listing failed: listed again before it answers, or told why it has no tools.
       let appsNotes: string[] = [];
-      if (FIND_TOOLS.test(call.name) && !all.has(call.name) && typeof call.input?.query === "string") {
-        const queries = [call.input.query];
-        const apps = await askedApps(ctx, all, { queries, names: [] });
-        all = apps.all;
-        appsNotes = appNotes(apps, queries);
+      if (FIND_TOOLS.test(call.name) && !all.has(call.name)) {
+        const queries = [
+          ...(typeof call.input?.query === "string" && call.input.query.trim() ? [call.input.query.trim()] : []),
+          ...(Array.isArray(call.input?.queries)
+            ? call.input.queries.map((q) => (typeof q === "string" ? q.trim() : "")).filter((q) => q.length > 0)
+            : []),
+        ].slice(0, 5);
+        if (queries.length > 0) {
+          const apps = await askedApps(ctx, all, { queries, names: [] });
+          all = apps.all;
+          appsNotes = appNotes(apps, queries);
+        }
       }
       let directoryTool: ToolDefinition | undefined;
       let unknownInDirectory: string | null = null;
@@ -1785,7 +1792,6 @@ export function createToolGateway(deps: {
       // A mission task's call through the bridge has no run (ADR 0032): nothing to record steps on.
       const record: typeof addRunStep = (db, run, kind, data) =>
         ctx.runId ? addRunStep(db, run, kind, data) : Promise.resolve();
-      const viaDirectory = call !== requested;
       let tool = unknownInDirectory ? undefined : (all.get(call.name) ?? directoryTool);
       if (tool && !tool.connectionId) call = { ...call, input: withOwnFields(tool, call.input) };
       // What the live chip shows (the short label of a built-in tool, never a connector's input; the app and its
@@ -2081,9 +2087,9 @@ export function createToolGateway(deps: {
       }
       const problems = validateJson(tool.inputSchema, call.input);
       if (problems.length > 0) {
-        // Through a directory the model never saw the schema up front: show it, so the next call can be right.
+        // Always include the complete typed schema on validation failure so the model fixes every field in 1 hop.
         const listed = asListed(tool, decision, never);
-        const schemaHint = viaDirectory ? `\nInput schema of ${tool.name}: ${compactSchema(listed.inputSchema)}` : "";
+        const schemaHint = `\nInput schema of ${tool.name}: ${fullCompactSchema(listed.inputSchema)}`;
         // Everything the call lacks in one answer: told one field at a time, a model swaps one for the other.
         const needsWhy = whyMissing ? `. ${WHY_REFUSAL}` : "";
         return finish({

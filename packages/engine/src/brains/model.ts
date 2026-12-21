@@ -5,6 +5,7 @@ import { turnNotes } from "../context";
 import { cutOldToolSteps } from "../context-budget";
 import type { GatewayResult, ModelGateway } from "../gateway";
 import { type PrefixHashes, prefixHashes } from "../prompt-prefix";
+import { apiToolSchema } from "../tools/directory";
 import {
   type CutReply,
   continuationMessages,
@@ -88,7 +89,7 @@ export class ModelBrain implements Brain {
     const specs: ToolSpec[] = turn.tools.map((t) => ({
       name: t.name,
       description: t.description,
-      inputSchema: t.inputSchema,
+      inputSchema: apiToolSchema(t.inputSchema),
       ...(t.stable ? { stable: true } : {}),
     }));
     return {
