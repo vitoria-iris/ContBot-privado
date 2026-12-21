@@ -387,6 +387,10 @@ export const Credential = z
       .optional()
       .openapi({ description: "A workspace's own endpoint (`custom`, ADR 0146): its address, API and models." }),
     keyHint: z.string().openapi({ description: "Last 4 characters of the key. The key itself is never returned." }),
+    contextWindows: z.record(z.string(), z.number().int()).optional().openapi({
+      description:
+        "Not on an endpoint: the context window in tokens of each model this key opens, by model id, as the catalog and the daily model scan hold them.",
+    }),
     workspaceIdHint: z
       .string()
       .nullable()
@@ -1208,6 +1212,10 @@ export const Model = z
     }),
     tier: ModelTier.optional().openapi({
       description: "The size Automático uses it for on its provider's key, by default.",
+    }),
+    isNew: z.literal(true).optional().openapi({
+      description:
+        "The daily scan of the makers' public lists found it less than 14 days ago (docs/adr/doug-0218-daily-model-scan.md): the pickers mark it \"New\". Absent: it isn't new.",
     }),
     endpoint: z
       .object({ credentialId: z.uuid(), name: z.string() })

@@ -49,7 +49,7 @@ export const openRouterApiFor = (region?: keyof typeof OPENROUTER_REGIONS) =>
   region ? OPENROUTER_REGIONS[region] : OPENROUTER_API;
 
 /** OpenRouter's app attribution: the product's name and site, never a self-hosted server's own address. */
-const ATTRIBUTION = { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" };
+export const ATTRIBUTION = { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" };
 
 /** An OpenRouter model id (`z-ai/glm-5.3`, `~z-ai/glm-latest`): the catalog's ids have a slash only on Command Code's. */
 export const isOpenRouterModel = (model: string) =>
@@ -137,7 +137,7 @@ const higher = (a: TokenPrices, b: TokenPrices): TokenPrices => ({
  * A model's prices, erring high: an override for long prompts becomes `longContext` (the lowest threshold, the
  * dearest prices), and any other (a time of day, weekdays) is folded in by taking each price's highest.
  */
-function pricingOf(raw: Raw): Pick<ModelInfo, "prices" | "longContext"> | undefined {
+export function pricingOf(raw: Raw): Pick<ModelInfo, "prices" | "longContext"> | undefined {
   const pricing = obj(raw.pricing);
   const base = pricing && pricesOf(pricing);
   if (!pricing || !base) return undefined;

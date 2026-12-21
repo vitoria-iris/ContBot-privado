@@ -133,6 +133,10 @@ export interface ModelInfo {
   unpriced?: true;
   /** A workspace endpoint's name (ADR 0146), which the pickers group its models under. */
   endpoint?: string;
+  /** Learned by the daily scan of the makers' public lists (`catalog-scan.ts`), not written in this file. */
+  scan?: { firstSeenAt: string; createdAt?: string };
+  /** The maker stopped offering it; `successor` is the model its choices moved to, when the list named one. */
+  retired?: { at: string; successor?: string };
 }
 
 /** The sizes "Automático" chooses between: a fast cheap model, the everyday one, the strongest. */
@@ -845,6 +849,50 @@ export function setListedModels(models: Record<string, ModelInfo>) {
 }
 
 /**
+ * What the daily scan of the makers' public lists learned (`catalog-scan.ts`): models the static catalog doesn't
+ * have, in memory beside it. A catalog id is never shadowed: the catalog is the fallback every failed scan keeps.
+ */
+let scanned = new Map<string, ModelInfo>();
+/**
+ * Models a maker stopped offering, kept so a call still running (or an old row of usage) can be priced. A catalog
+ * model can be here too, marked retired on a copy: the catalog entry itself is never touched or removed.
+ */
+let retiredModels = new Map<string, ModelInfo>();
+
+/** Replaces what the scan learned: the models now offered beyond the catalog, and the ones retired. */
+export function setScannedModels(active: Record<string, ModelInfo>, retired: Record<string, ModelInfo> = {}) {
+  scanned = new Map(Object.entries(active).filter(([id]) => !Object.hasOwn(MODEL_CATALOG, id)));
+  retiredModels = new Map(Object.entries(retired));
+}
+
+/** Days a model carries the "New" mark in the pickers, counted from the day the scan first saw it. */
+export const NEW_MODEL_DAYS = 14;
+
+/** Whether the pickers mark it "New": the scan learned it less than `NEW_MODEL_DAYS` ago and it is not retired. */
+export function isNewModel(model: string, now = Date.now()): boolean {
+  const info = modelInfo(model);
+  const first = info?.scan && !retiredModels.has(model) ? Date.parse(info.scan.firstSeenAt) : Number.NaN;
+  return Number.isFinite(first) && now - first < NEW_MODEL_DAYS * 86_400_000;
+}
+
+/** Whether the maker stopped offering it: the pickers leave it out, a run that already has it still prices. */
+export const isRetiredModel = (model: string) => retiredModels.has(model);
+
+/**
+ * The model a retired one's choices move to: its successor, followed while that is retired too, or the model itself
+ * when it is not retired, has no successor or the chain does not end in a model we can price.
+ */
+export function resolveRetired(model: string): string {
+  let at = model;
+  for (let hops = 0; hops < 5; hops++) {
+    const next = retiredModels.get(at)?.retired?.successor;
+    if (!next || next === model || !modelInfo(next)) break;
+    at = next;
+  }
+  return at;
+}
+
+/**
  * A workspace's own endpoint's models (ADR 0146), by organization, under ids `custom:<credentialId>:<model>`: the
  * credential in the id keeps two workspaces' models (and the catalog's ids) apart. Never in `listedModels`.
  */
@@ -906,16 +954,17 @@ export const customModelsOf = (orgId: string): [string, ModelInfo][] => [...(cus
 export const customModelOf = (orgId: string, id: string) => custom.get(orgId)?.get(id);
 
 /**
- * A model of the catalog, of a list read at run time or of an endpoint loaded in this process (also one removed
- * since, for the cost of a call still running); undefined for any other id.
+ * A model of the catalog, of the scan's, of a list read at run time or of an endpoint loaded in this process (also one
+ * removed or retired since, for the cost of a call still running); undefined for any other id.
  */
 export function modelInfo(model: string): ModelInfo | undefined {
   if (Object.hasOwn(MODEL_CATALOG, model)) return MODEL_CATALOG[model];
-  return isCustomModel(model) ? lastKnown.get(model) : listed.get(model);
+  if (isCustomModel(model)) return lastKnown.get(model);
+  return scanned.get(model) ?? listed.get(model) ?? retiredModels.get(model);
 }
 
-/** Every model: the catalog's, then the listed ones in their list's order. */
-export const listedModels = (): [string, ModelInfo][] => [...Object.entries(MODEL_CATALOG), ...listed];
+/** Every model: the catalog's, then the ones the scan learned, then the listed ones in their list's order. */
+export const listedModels = (): [string, ModelInfo][] => [...Object.entries(MODEL_CATALOG), ...scanned, ...listed];
 
 /** What may stand before a model's id in a provider's words ("models/gemini-…", "zai-org/GLM-…"). */
 const MODEL_PATH = "(?:(?:models|google|anthropic|openai|deepseek|zai-org|z-ai|moonshotai|minimax|xiaomi|meta)/)*";

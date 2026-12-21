@@ -552,6 +552,24 @@ describe("the model picker: the agent's AI changed in place", () => {
       "auto",
       "claude-sonnet-5-5",
     ]);
+    const withNew = modelChoices(
+      [
+        ...MODELS,
+        {
+          id: "claude-nova-6",
+          label: "Claude Nova 6",
+          provider: "anthropic",
+          inputUsdPerMTok: 2,
+          outputUsdPerMTok: 10,
+          isNew: true,
+        },
+      ],
+      [{ id: "k0", provider: "anthropic" } as never],
+      false,
+    );
+    const apiRows = modelPickerModels(t, "pt-BR", view, keys, undefined, withNew, "auto");
+    expect(apiRows.find((r) => r.value === "claude-nova-6")?.isNew).toBe(true);
+    expect(apiRows.find((r) => r.value === "claude-sonnet-5-5")?.isNew).toBeUndefined();
   });
 
   test("a pick saves the model in place, switches the plan or account, or moves onto the API", () => {

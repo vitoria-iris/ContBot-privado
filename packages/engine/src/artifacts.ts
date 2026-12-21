@@ -1062,7 +1062,7 @@ async function agentReaches(
 ) {
   if (a.conversationChannelId && a.conversationChannelId === actor.channelId) return true;
   if (!a.channelId) return a.share === "everyone" || (a.createdByType === "agent" && a.createdById === actor.agentId);
-  if (!(await agentSearchChannels(db, orgId, actor.agentId, actor.channelId, { files: true })).includes(a.channelId)) {
+  if (!(await agentSearchChannels(db, orgId, actor.agentId, actor.channelId)).includes(a.channelId)) {
     const person = await runPerson(db, orgId, actor.runId ?? undefined);
     if (person !== null && (await requesterSharedChannels(db, orgId, actor.agentId, person)).includes(a.channelId))
       return true;
@@ -1196,7 +1196,7 @@ async function agentRefusal(db: Database, actor: Extract<ArtifactActor, { type: 
   }
   const nobody = (await runPerson(db, orgId, actor.runId ?? undefined))
     ? ""
-    : " Nobody is behind this run, so you only reach this conversation, public channels you are in and what the whole workspace sees in the Drive.";
+    : " Nobody is behind this run (a routine or work scheduled for later), so you only reach files of the conversation you report to, public channels you are in, the Drive files you made and what the whole workspace sees in the Drive. Say so in one short sentence in the language of the conversation (never paste this text), without its name or what it holds, and offer the way out: whoever sees it attaches it in the conversation you report to. Never suggest sharing it with the whole workspace for this.";
   return new NotFoundError(
     `File not found: ${id} is no file you can open from here. The id may be wrong, or the file is in a conversation out of your reach.${nobody} Copy the whole id from list_artifacts or an "(attached files: …)" line, never from memory. If that isn't it, say so and ask someone who sees the file to attach it here or put it in the Drive. This id won't work again.`,
   );
@@ -2318,7 +2318,7 @@ async function artifactScope(db: Database, actor: ArtifactActor, orgId: string, 
       eq(artifacts.conversationChannelId, actor.channelId),
     );
     dm = await agentsDmReads(db, orgId, actor.channelId, () => readerOfRun(db, orgId, actor.runId));
-    visible = await agentSearchChannels(db, orgId, actor.agentId, actor.channelId, { files: true });
+    visible = await agentSearchChannels(db, orgId, actor.agentId, actor.channelId);
     if (await agentRoom(db, orgId, actor.channelId)) ownRoom = madeInRoomSql(actor.channelId);
     if (filters.requesterUserId) {
       const shared = await requesterSharedChannels(db, orgId, actor.agentId, filters.requesterUserId);

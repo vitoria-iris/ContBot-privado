@@ -1150,6 +1150,8 @@ export interface Credential {
   provider: string;
   label: string;
   keyHint: string;
+  /** Not on an endpoint: the context window in tokens of each model this key opens, by model id. */
+  contextWindows?: Record<string, number>;
   /** Last characters of the Anthropic workspace the key is scoped to, if set. */
   workspaceIdHint?: string | null;
   /** `custom` (ADR 0146): the endpoint's address, API and models. */
@@ -1909,6 +1911,8 @@ export interface Model {
   tier?: ModelTier;
   /** A workspace endpoint's model (ADR 0146): whose credential, under what name. */
   endpoint?: { credentialId: string; name: string };
+  /** The daily scan of the makers' public lists found it in the last two weeks: the picker marks it "New". */
+  isNew?: boolean;
   /** No prices known: its calls cost 0, so a budget can't count money for it. */
   unpriced?: boolean;
 }
@@ -9786,6 +9790,10 @@ export interface RunUsageList {
 export interface RunUsageDetail {
   run: RunUsage;
   calls: {
+    provider?: string;
+    account?: { label: string; plan: string | null; workspace: string | null };
+    resumed?: boolean;
+    route?: "limit" | "ceiling" | "near" | "extra" | "provider" | "reserve" | "restart" | "afterWait";
     at: string;
     turn: number | null;
     model: string | null;

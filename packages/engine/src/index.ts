@@ -2,6 +2,7 @@ export * from "./access";
 export * from "./account-contacts";
 export {
   accountRoleOf,
+  ceilingWindow,
   isAccountRunOrigin,
   isMachineAccountRole,
   normalizeAccountPolicy,
@@ -11,7 +12,6 @@ export {
   readAccountPolicy,
   readAgentBrainChain,
   usedPercentOf,
-  windowResetsAtOf,
 } from "./account-policy";
 export * from "./admin-asks";
 export * from "./admin-commands";
@@ -474,6 +474,7 @@ export * from "./mission-tools";
 export * from "./mission-worktree";
 export * from "./missions";
 export * from "./missions-engine";
+export * from "./model-catalog";
 export { forgetSpentModels } from "./model-quota";
 export * from "./net-guard";
 export * from "./no-ai";

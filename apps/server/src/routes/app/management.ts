@@ -102,7 +102,7 @@ import {
   WORKSPACE_MODES,
   WORKSPACE_TOOLS,
 } from "@contobot/engine";
-import { contextWindowOf, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@contobot/providers";
+import { contextWindowOf, isNewModel, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@contobot/providers";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,
@@ -1662,6 +1662,7 @@ export function managementRoutes(deps: AppDeps) {
                 tier: ModelTier.optional().openapi({
                   description: "The size Automático uses it for on its provider's key, by default.",
                 }),
+                isNew: Model.shape.isNew,
                 endpoint: Model.shape.endpoint,
                 unpriced: Model.shape.unpriced,
               }),
@@ -1694,6 +1695,7 @@ export function managementRoutes(deps: AppDeps) {
             outputUsdPerMTok: pricesAt(m).output / 1000,
             ...(m.pick !== undefined ? { pick: m.pick } : {}),
             ...(m.tier ? { tier: m.tier } : {}),
+            ...(isNewModel(id) ? { isNew: true as const } : {}),
             ...pickerEndpoint(id, m),
           })),
           providers: providerIds.map((id) => ({

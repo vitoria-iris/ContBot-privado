@@ -87,12 +87,22 @@ export type ContinuationVerdict = "done" | "continue" | "ask" | "untried" | "sec
  * this is: from the second on it gave up again after trying more, so it is told to change tool family in order
  * (ADR 0097 addendum 2026-11-20) instead of repeating what `tried` shows.
  */
-export function untriedNudge(means: string[], tried: string[], round = 1, instinct = false) {
+export function untriedNudge(
+  means: string[],
+  tried: string[],
+  round = 1,
+  instinct = false,
+  tools?: ReadonlySet<string>,
+) {
   const have = means.length > 0 ? means.join("; ") : "your tools and find_tools";
+  // A CLI brain whose own sandbox is read-only says so as if it were the agent's limit: run_code is the way past it.
+  const runCode = tools?.has("run_code")
+    ? "Asked to run a command or change a file? You have run_code: do it with run_code yourself, within your permissions, and never call your session read-only unless run_code refused for that. "
+    : "";
   const first = instinct
     ? "Use the ones that fit, what you have first: the browser, the web and code on your computer before asking anyone to connect an app; when a search or a page gives nothing or is blocked, change the words, the source or the tool."
     : "Use the ones that fit; when a search or a page gives nothing or is blocked, change the words, the source or the tool.";
-  return `You ended saying you couldn't, but you still have ways to try. Your means: ${have}. Already tried:\n${triedBlock(tried)}\n${round >= 2 ? (instinct ? INSTINCT_ESCALATION : ESCALATION) : first} Missing an access or a login? Look in the workspace first (your memory, search_context for who signed in or holds it) and ask the teammate who has it. ${SAFETY_FINAL} ${HAND_OVER_STEP} If no way is left at all, say what you tried and the one step a person must do.`;
+  return `You ended saying you couldn't, but you still have ways to try. Your means: ${have}. Already tried:\n${triedBlock(tried)}\n${runCode}${round >= 2 ? (instinct ? INSTINCT_ESCALATION : ESCALATION) : first} Missing an access or a login? Look in the workspace first (your memory, search_context for who signed in or holds it) and ask the teammate who has it. ${SAFETY_FINAL} ${HAND_OVER_STEP} If no way is left at all, say what you tried and the one step a person must do.`;
 }
 
 /** The later untried nudges: the families of tools in order, the first one `tried` doesn't show yet. */
@@ -756,7 +766,7 @@ export interface TurnEnd {
   /** The judgment; null when the workspace has no judge. */
   verdict: (() => Promise<ContinuationVerdict>) | null;
   /** What an `untried` turn is reminded of (`untriedNudge`): its means and what it tried, filled by `verdict`. */
-  evidence?: { means: string[]; tried: string[] };
+  evidence?: { means: string[]; tried: string[]; tools?: string[] };
   /** The goal the run set itself (`set_goal`): a nudge to go on reminds it of its checks (`goalReminder`). */
   goal?: RunGoal;
   /** Instinct mode (docs/adr/doug-0080-instinct-mode.md): the untried nudge tries what the agent has first. */
@@ -937,6 +947,7 @@ async function answerTurnEnd(t: TurnEnd): Promise<TurnEndDecision> {
           t.evidence?.tried ?? [],
           (t.state.untried ?? 0) + 1,
           t.instinct === true,
+          t.evidence?.tools ? new Set(t.evidence.tools) : undefined,
         ),
       };
     return { outcome: "done", rule: "untried_cap", verdict, ...stalled };

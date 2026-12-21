@@ -42,12 +42,12 @@ import {
 import { ownPoolModel, PLAN_CRITICAL, planFull, planState, usageForModel } from "@contobot/ui/plan-state";
 import {
   accountRoleOf,
+  ceilingWindow,
   type PolicyViolationKind,
   policyViolation,
   readAccountPolicy,
   readAgentBrainChain,
   usedPercentOf,
-  windowResetsAtOf,
 } from "../account-policy";
 import type { Agent } from "../agents";
 import { bindSession, boundSession } from "../cli-session/bindings";
@@ -259,6 +259,7 @@ export function bindingReset(usage: PlanUsage | null | undefined, now = Date.now
   if (!usage) return null;
   const { until } = planState(usage, now);
   if (until) return Date.parse(until);
+  if (planFull(usage, now)) return null;
   const at = Date.parse(usage.at);
   const first = Math.min(
     ...usage.windows.map((w) => (w.resetsAt ? Date.parse(w.resetsAt) : Number.NaN)).filter((r) => r > at),
@@ -290,6 +291,10 @@ function planLimitNow(key: string, usage: PlanUsage | null | undefined, now: num
   const cached = seen && (seen.until !== null ? seen.until > now : now - seen.seen < UNKNOWN_LIMIT_MS) ? seen : null;
   const stored = storedPlanLimit(usage, now);
   if (!cached && !stored) return null;
+  // A turn may report the five-hour reset while a stored weekly window is also full.
+  if (stored && usage && planFull(usage, now)) {
+    return { until: stored.until === null ? null : Math.max(stored.until, cached?.until ?? 0) };
+  }
   return { until: cached?.until ?? stored?.until ?? null };
 }
 
@@ -474,6 +479,7 @@ export function policyUnavailability(
   now: number,
   kind: BrainKind,
   model?: string | null,
+  ceiling?: number | null,
 ): BrainUnavailability {
   if (violation === "paused") {
     return { code: "plan_limit", message: `The account "${account.label}" is paused in ContoBot.` };
@@ -487,11 +493,12 @@ export function policyUnavailability(
   if (violation === "model") {
     return { code: "plan_limit", message: `The account "${account.label}" does not allow model "${model ?? ""}".` };
   }
-  const resetsAt = windowResetsAtOf(usage, now, kind, model);
+  const window = ceilingWindow(usage, ceiling, now, kind, model);
   return {
     code: "plan_limit",
     message: `The account "${account.label}" reached its ContoBot usage ceiling.`,
-    ...(resetsAt ? { resetsAt } : {}),
+    ...(window?.resetsAt ? { resetsAt: window.resetsAt } : {}),
+    ...(window && ceiling ? { ceiling: { percent: ceiling, window: window.kind } } : {}),
   };
 }
 
@@ -510,6 +517,7 @@ export interface BrainUnavailability {
   code: string;
   message: string;
   resetsAt?: string;
+  ceiling?: { percent: number; window: string };
   /** A `plan_limit` that is one model's (`refusalScope`), not the account's. */
   scope?: ModelScope;
 }
@@ -944,6 +952,7 @@ export async function standInAccount(
   now = Date.now(),
   /** The model its turns run (`handsOver`): one on Antigravity's other pool is judged by that pool alone. */
   model?: string | null,
+  context?: Pick<ChainContext, "origin" | "agentId">,
 ): Promise<BrainAccount | undefined> {
   if (!accountStandIns || kind === "model" || own.status !== "active") return undefined;
   const { machineAccounts, machines } = schema;
@@ -977,7 +986,7 @@ export async function standInAccount(
   const failed = (id: string) => Boolean(providerFailureHeld(accountFailureKey(machineId, kind, id), now));
   const usage = (r: (typeof rows)[number]) => r.usage as PlanUsage | null;
   const mineViolates =
-    policyViolation(mine, { model: model ?? null }, usedPercentOf(usage(mine), now, kind, model)) !== null;
+    policyViolation(mine, { ...context, model: model ?? null }, usedPercentOf(usage(mine), now, kind, model)) !== null;
   if (!handsOver(key(own.id), usage(mine), now, kind, model) && !failed(own.id) && !mineViolates) return undefined;
   const others = rows.filter(
     (r) =>
@@ -986,7 +995,7 @@ export async function standInAccount(
       r.serves === mine.serves &&
       (r.provider ?? null) === (mine.provider ?? null) &&
       accountRoleOf(r.accountRole) === "queue" &&
-      policyViolation(r, { model: model ?? null }, usedPercentOf(usage(r), now, kind, model)) === null &&
+      policyViolation(r, { ...context, model: model ?? null }, usedPercentOf(usage(r), now, kind, model)) === null &&
       !failed(r.id),
   );
   // One under the line first; with none, and `own` at its very limit (or failed), one that still has any room.
@@ -1108,6 +1117,8 @@ export function clearUnlocked() {
  * and only on a brain whose CLI keeps it to our tools (`locksForRightHand`).
  */
 export interface ChainContext {
+  /** Eligible reserves skipped at their limit still participate in the next wake-up, under their own model. */
+  onLimited?: (id: string, model?: string | null) => void;
   origin?: AccountRunOrigin;
   agentId?: string;
   chain?: AgentBrainChain | null;
@@ -1245,19 +1256,20 @@ export async function chainStandIn(
   if (order.length === 0) return undefined;
   const past = (r: (typeof rows)[number], candKind: BrainKind, candModel?: string | null) => {
     const usage = r.usage as PlanUsage | null;
+    const violation = policyViolation(
+      r,
+      { origin: context?.origin, agentId: context?.agentId, model: candModel },
+      usedPercentOf(usage, now, candKind, candModel),
+    );
+    if (violation && violation !== "ceiling") return true;
     if (
-      policyViolation(
-        r,
-        {
-          ...(context?.origin ? { origin: context.origin } : {}),
-          ...(context?.agentId ? { agentId: context.agentId } : {}),
-          model: candModel ?? null,
-        },
-        usedPercentOf(usage, now, candKind, candModel),
-      ) !== null
+      context?.onLimited &&
+      (violation === "ceiling" || planLimitOf(machineId, candKind, r.id, usage, now, candModel))
     ) {
+      context.onLimited(r.id, candModel);
       return true;
     }
+    if (violation) return true;
     return (
       handsOver(limitKey(machineId, candKind, r.id), usage, now, candKind, candModel) ||
       Boolean(providerFailureHeld(accountFailureKey(machineId, candKind, r.id), now))
@@ -1879,7 +1891,15 @@ export async function resolveBrain(
       : null;
   const policyBlock =
     violation && account
-      ? policyUnavailability(violation, account, accountState.usage, nowMs, kind, checkedModel)
+      ? policyUnavailability(
+          violation,
+          account,
+          accountState.usage,
+          nowMs,
+          kind,
+          checkedModel,
+          accountState.policy?.maxWindowPercent,
+        )
       : null;
   let unavailable: BrainUnavailability | null =
     (isRightHand(agent) && agent.brainAccountId ? await rightHandPlanRefusal(deps.db, agent, run, status) : null) ??
@@ -1979,7 +1999,7 @@ export async function resolveBrain(
             session: { id: "", resume: false, machineId: targetMachineId, cwd: "" },
           },
           [account.id],
-          { forPerson: person },
+          { forPerson: person, origin },
         )
       ).plan,
     );

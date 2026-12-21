@@ -175,6 +175,44 @@ describe("ask_agent", () => {
     );
   });
 
+  test("the consulted run has no tool that posts on its own; its answer goes back to the asker, which relays it", async () => {
+    const listed: { dm: boolean; tools: string[]; system: string }[] = [];
+    const reply = consultReply(() => answer("Staging deploys with deploy.sh"));
+    f = await setup({
+      askAgent: true,
+      chatTools: true,
+      sayNow: true,
+      reply: (req) => {
+        listed.push({
+          dm: inAgentDm(req),
+          tools: (req.tools ?? []).map((t) => t.name),
+          system: systemText(req.system),
+        });
+        return reply(req);
+      },
+    });
+    const infra = await addInfra();
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "*" }]);
+    await grantScopes(f.db, f.org.id, infra.id, [{ connectionId: null, scope: "*" }]);
+    await post("@dev how do we deploy to staging?");
+    await drainOutbox(f.db, f.handlers);
+
+    const consulted = listed.filter((l) => l.dm);
+    const asker = listed.filter((l) => !l.dm);
+    expect(consulted.length).toBeGreaterThan(0);
+    for (const l of consulted) {
+      expect(l.tools).not.toContain("post_message");
+      expect(l.tools).not.toContain("say_now");
+      expect(l.tools).toContain("send_dm");
+      expect(l.system).toContain("which relays it to");
+    }
+    // A run a person started keeps them.
+    expect(asker[0]?.tools).toContain("post_message");
+    expect(asker[0]?.tools).toContain("say_now");
+    const timeline = await listMessages(f.db, f.owner.id, f.org.id, f.general.id);
+    expect(timeline.at(-1)?.body).toBe("Relaying: Staging deploys with deploy.sh");
+  });
+
   test("a consulted agent's approval shows where the person asked, not in the agents' DM", async () => {
     const github = fakeGithub();
     f = await setup({
