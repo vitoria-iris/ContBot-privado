@@ -20,6 +20,20 @@ export function fromNow(at: Date, now = Date.now()) {
   return hours < 48 ? `in ${hours} h` : `in ${Math.round(hours / 24)} days`;
 }
 
+/**
+ * "16:24", or "3 Jan at 16:24" when `at` is 20 hours away or more, in `timeZone` (an unknown zone throws), for the
+ * English the agents read.
+ */
+export function untilClock(at: Date, now: Date, timeZone = "UTC") {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    ...(at.getTime() - now.getTime() < 20 * 3600_000 ? {} : { day: "numeric", month: "short" }),
+  }).format(at);
+}
+
 /** "Ana, Bia and Caio", for the English the agents read. */
 export const andList = (xs: string[]) =>
   xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;

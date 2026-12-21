@@ -10,7 +10,7 @@ import { deliverNotice, publishDelivery } from "./delivery";
 import { eligibleChannelAgents } from "./dispatch";
 import { isAgentOnlyDm } from "./dms";
 import { publishChannelEvent, publishMessageCreated } from "./events";
-import { cutMarked, cutText } from "./format";
+import { cutMarked, cutText, untilClock } from "./format";
 import { linkIssueToWork, setWorkIssueState } from "./issues";
 import { deliverLive, renderSteered } from "./live-steer";
 import { messageLink } from "./message-links";
@@ -280,6 +280,34 @@ export interface WorkView {
   retrying?: boolean;
 }
 
+/** Why a work's run is parked on usage (`USAGE_WAIT_CODES`), as the agent reads it. */
+const PAUSED_ON = new Map([
+  ["plan_limit", "at its plan's limit"],
+  ["budget", "at your monthly budget"],
+  ["usage_pause", "near its plan's limit"],
+]);
+
+/**
+ * A work whose run is parked on usage reads nothing new until it goes on: why and until when, in the agent's words.
+ * `room`: a run of its agent thinking now can do the work instead. At a hard limit (a plan's, the budget) what that run
+ * thinks with has room, or it would be parked too; near a plan's limit replies go on there, but long work pauses alike.
+ */
+function workPause(run: { status: string; code?: string | null; resetsAt?: string | null }, now = new Date()) {
+  const why = run.status === "waiting_input" ? PAUSED_ON.get(run.code ?? "") : undefined;
+  if (!why) return null;
+  const reset = Date.parse(run.resetsAt ?? "");
+  return {
+    words: `paused ${why}${Number.isFinite(reset) ? ` until ${untilClock(new Date(reset), now)} UTC` : " (no reset time known)"}`,
+    room: run.code !== "usage_pause",
+  };
+}
+
+/** `workPause` of a run's row: its wait is kept on its transcript. */
+function pauseOfRun(run: Pick<AgentRun, "status" | "transcript">, now = new Date()) {
+  const wait = (run.transcript as { waitingForBrain?: { code?: string; resetsAt?: string } } | null)?.waitingForBrain;
+  return workPause({ status: run.status, ...wait }, now);
+}
+
 /** Views of these works (by id), with their current runs' sub-states. */
 export async function workViews(db: Executor, orgId: string, ids: string[]): Promise<Map<string, WorkView>> {
   const out = new Map<string, WorkView>();
@@ -415,7 +443,7 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
         state =
           run.code === "work_queue"
             ? "queued"
-            : run.code === "usage_pause" || run.code === "plan_limit" || run.code === "budget"
+            : PAUSED_ON.has(run.code ?? "")
               ? "paused"
               : run.waitingMachineId || run.code
                 ? "waiting_computer"
@@ -1571,6 +1599,7 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
   const list = await liveWorksHere(db, run);
   if (list.length === 0) return null;
   const now = new Date();
+  const paused: NonNullable<ReturnType<typeof workPause>>[] = [];
   const lines = (
     await Promise.all(
       list.map(async (w) => {
@@ -1640,11 +1669,14 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
           return line ? [`${ago(now, st.createdAt)}: ${line}`] : [];
         });
         const doing = lately.length ? ` Latest steps: ${lately.join("; ")}.` : "";
-        const waitingOn = current ? await waitsInWords(db, current).catch(() => null) : null;
+        // Parked on usage, it says until when; any other wait, what it waits on.
+        const pause = current ? pauseOfRun(current, now) : null;
+        if (pause) paused.push(pause);
+        const waitingOn = current && !pause ? await waitsInWords(db, current).catch(() => null) : null;
         const stopped = waitingOn
           ? ` STOPPED now, waiting on ${waitingOn}: nothing moves until then. Say so if asked; never say it is working.`
           : "";
-        return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : `${minutes} min in`}).${stopped}${plan}${told}${doing}`;
+        return `- work_id ${w.id}: ${w.title ? `"${w.title}"` : "(untitled)"} (${w.status === "queued" ? "waiting in line" : (pause?.words ?? `${minutes} min in`)}).${stopped}${plan}${told}${doing}`;
       }),
     )
   ).filter((line): line is string => line !== null);
@@ -1654,6 +1686,11 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
     "You are already working on this in the background (each one reports here by itself when it ends):",
     ...lines,
     `A person's message here comes to you, not to the work, which keeps running: answer it now. A question about the work (how it goes, what it covers, what it found): answer from the lines above, plainly, without starting that work again. If the message changes the work (a correction, a narrower or wider scope, more detail) or asks for a next step once it is done, pass it on with ${STEER_WORK_TOOL} and tell them in one short line what it answers: the work takes it on, or, from someone who didn't ask for the work, it runs once the work ends or is stopped, as them. Never say you will do it yourself later: this turn ends here. To stop one, ${STOP_WORK_TOOL}. Anything else, answer it normally here. Never poll or wait for your own work.`,
+    ...(paused.length
+      ? [
+          `A paused work reads nothing new until it goes on: never say it takes something on now.${paused.some((p) => p.room) ? ` If what they ask can't wait, do it here in this run and stop that work with ${STOP_WORK_TOOL}.` : ""}`,
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -1663,13 +1700,17 @@ export async function workBrief(db: Executor, run: Pick<AgentRun, "orgId" | "age
  * never reaches the work, which acts on its asker's access: it waits on the work's anchor (`heldAsks`) and its end
  * gives them a follow-up of their own, with their own access (`queueWorkFollowUp`). `kept`: their names. A work stopped
  * on something a message moves (a Connect card, help in its browser, another agent) goes on and reads it, as when a
- * person writes to a waiting run (`onMessageWhileWaiting`); `waitingOn`: what still holds it, in words.
+ * person writes to a waiting run (`onMessageWhileWaiting`); `waitingOn`: what still holds it, in words. `paused`: the
+ * work's run is parked on usage (`workPause`), so it reads them only when it goes on.
  */
 export async function steerWork(
   deps: { db: Database; pubsub?: PubSub },
   from: Pick<AgentRun, "id" | "orgId" | "agentId" | "channelId" | "triggerMessageId" | "pendingMessageIds">,
   workId: string,
-): Promise<{ ok: true; delivered: number; kept: string[]; waitingOn: string | null } | { ok: false; reason: string }> {
+): Promise<
+  | { ok: true; delivered: number; kept: string[]; waitingOn: string | null; paused: ReturnType<typeof workPause> }
+  | { ok: false; reason: string }
+> {
   const [work] = await deps.db
     .select()
     .from(agentWorks)
@@ -1763,7 +1804,7 @@ export async function steerWork(
   }
   const [after] = await deps.db.select().from(agentRuns).where(eq(agentRuns.id, target.id));
   const waitingOn = after ? await waitsInWords(deps.db, after).catch(() => null) : null;
-  return { ok: true, delivered, kept: [...kept], waitingOn };
+  return { ok: true, delivered, kept: [...kept], waitingOn, paused: pauseOfRun(after ?? target) };
 }
 
 /** The current run of a work, for `stop_work` (its stop goes through `cancelRun`, for whoever may). */
