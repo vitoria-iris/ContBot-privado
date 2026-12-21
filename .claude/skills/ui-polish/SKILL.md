@@ -224,6 +224,15 @@ The conversations sidebar (the owner's pass of 8 December 2026, docs/adr/doug-00
     tempo…", its words hidden) leaves the conversation once its line goes (`silentWorkAnchor`, web and phone).
     Geometry rule `hollowbubble` and `packages/client/test/reply-details.test.ts` hold it.
 
+An email is an email (20 December 2026)
+90. A request to send an email shows as the email, whichever app sends it (a mailbox, Resend, Gmail through Composio):
+    subject, sender (a face, the name over the address), to, then its files as tiles with type and size over its words, and a line when the words speak of an
+    attachment and none goes (`EmailFiles`, web and phone, the chat's card too). A file's glyph is of its name's first
+    line. A request's dialog uses the window's sides: what it will do in the wide column, with all about the request (why,
+    where, until when) in a narrow one beside it, parted by its own room, its top clear of the notice island. How it got there is one quiet line that opens on a click, never a card of its own. A time ahead is said by `upcomingAt`, never `whenAt` ("agora").
+    `apps/web/test/approval-email.test.tsx`, `packages/engine/test/connector-email.test.ts` and
+    `packages/client/test/approval-email.test.ts` hold it.
+
 No machine words
 53. No raw markup or server English reaches a person. An agent's line in an answer line's shape that draws nothing
     (`::block[…]`) never shows (`withoutStrayDirectives`), and a schedule is said by the apps in the reader's words

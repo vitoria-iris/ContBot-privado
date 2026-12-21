@@ -2,6 +2,7 @@ import type { Agent, Approval, ConnectorDef } from "@contobot/client";
 import { useCatalog, useCustomServers, useDecideApproval, useDecideApprovals } from "@contobot/client";
 import { APPROVAL_REASON_MAX, approveAllScope } from "@contobot/client/lib/approval-card";
 import { useApprovalDraftsState } from "@contobot/client/lib/approval-draft";
+import { fromMailbox } from "@contobot/client/lib/approval-email";
 import { approvalAction, approvalRisk } from "@contobot/client/lib/approval-kind";
 import { CODE_APPROVAL_TOOLS } from "@contobot/client/lib/approval-lead";
 import { approvalCode, approvalReadsOnly, approvalValues } from "@contobot/client/lib/approval-words";
@@ -70,7 +71,7 @@ export function useApprovalVias(list: readonly Pick<Approval, "connector">[]): (
   );
   return (approval) => {
     // An email goes through a mailbox, not a catalog connector ("email" has no entry): the box and its provider.
-    if (approval.email)
+    if (approval.email && fromMailbox(approval))
       return { kind: "mail", name: approval.email.mailbox, account: approval.email.provider, def: null };
     if (!approval.connector) return { kind: "own", name: t("approvals.panel.builtIn"), account: null, def: null };
     // A server connected by address (`custom:{connectionId}`): its own name, and its preset's icon when it has one.

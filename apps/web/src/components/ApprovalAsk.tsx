@@ -10,6 +10,7 @@ import {
   runKeys,
 } from "@contobot/client/lib/approval-card";
 import { editableOf, useApprovalDraft } from "@contobot/client/lib/approval-draft";
+import { fromMailbox } from "@contobot/client/lib/approval-email";
 import { aheadPhase, approvalEndedAt } from "@contobot/client/lib/approval-kind";
 import { approvalLead, approvalLeadRest, CODE_APPROVAL_TOOLS } from "@contobot/client/lib/approval-lead";
 import { approvalOriginShort, approvalWords } from "@contobot/client/lib/approval-origin";
@@ -46,6 +47,7 @@ import { AheadLine, ApproveAlways, CancelAhead } from "@/components/ApprovalItem
 import { DraftSteps, draftSteps } from "@/components/ApprovalSteps";
 import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { hasOwnMark } from "@/components/connector-icon";
+import { EmailFiles } from "@/components/EmailFiles";
 import { useOrg } from "@/components/org-context";
 import { PostDraftsAsk } from "@/components/PostDraftCards";
 import { inlineWords, Markdown } from "@/lib/markdown";
@@ -83,7 +85,7 @@ export function useApprovalGlance(approval: Approval) {
     : [approvalPlace(approval), via.kind === "connector" ? via.name : null].filter(Boolean).join(" · ") || undefined;
   // On the card, where it acts only for a connector and only what the title doesn't say (`whereOnCard`): its mark at the
   // text's size before the place, else its name in the words. The app's own tools and a mailbox: nothing.
-  const card = approval.email
+  const card = fromMailbox(approval)
     ? { card: null, marked: false }
     : whereOnCard(approvalPlace(approval), title, {
         kind: via.kind === "connector" ? "connector" : via.kind === "mail" ? "mail" : "builtin",
@@ -349,6 +351,7 @@ function ApprovalPreview({ approval }: { approval: Approval }) {
     <div className="rq-mail">
       <b className="rq-mail__subject">{email.subject || t("approval.email.noSubject")}</b>
       <span className="rq-mail__to">{email.to.join(", ")}</span>
+      <EmailFiles email={email} />
       {email.body && <p className="rq-mail__body">{email.body}</p>}
     </div>
   );
