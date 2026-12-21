@@ -1,5 +1,5 @@
 {
-  "name": "dougbot",
+  "name": "contobot",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -8,9 +8,9 @@
     "clients"
   ],
   "scripts": {
-    "dev": "bun run --filter '@dougbot/server' --filter '@dougbot/web' dev",
-    "start": "bun run --filter '@dougbot/server' start",
-    "build": "bun run --filter '@dougbot/web' build && bun run --filter '@dougbot/server' build",
+    "dev": "bun run --filter '@contobot/server' --filter '@contobot/web' dev",
+    "start": "bun run --filter '@contobot/server' start",
+    "build": "bun run --filter '@contobot/web' build && bun run --filter '@contobot/server' build",
     "test": "bun test",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
@@ -26,13 +26,13 @@
     "mobile:check": "bash apps/mobile/scripts/build-gate.sh",
     "mobile:harness": "bash apps/mobile/harness/up.sh",
     "db:generate": "cd packages/db && bunx drizzle-kit generate --name",
-    "docs:env": "bun run --filter '@dougbot/config' docs",
+    "docs:env": "bun run --filter '@contobot/config' docs",
     "i18n:missing": "bun scripts/i18n.ts missing",
     "i18n:apply": "bun scripts/i18n.ts apply",
     "i18n:status": "bun scripts/i18n.ts status",
-    "doug-team:build": "bun packages/engine/scripts/doug-team-build.ts",
-    "doug-team:texts": "bun packages/engine/scripts/doug-team-texts.ts",
-    "doug-team:seal": "bun packages/engine/scripts/doug-team-seal.ts",
+    "contobot-team:build": "bun packages/engine/scripts/doug-team-build.ts",
+    "contobot-team:texts": "bun packages/engine/scripts/doug-team-texts.ts",
+    "contobot-team:seal": "bun packages/engine/scripts/doug-team-seal.ts",
     "audio-bank:build": "bun packages/engine/scripts/audio-bank-build.ts",
     "audio-bank:upload": "bun scripts/audio-bank-upload.ts",
     "report:autonomy": "bun --env-file=.env apps/server/scripts/autonomy-report.ts",
@@ -57,7 +57,7 @@
     "eval:media": "bun --env-file=.env packages/engine/eval/media/run.ts",
     "eval:web-fetch": "bun --env-file=.env packages/engine/eval/web-fetch.ts",
     "eval:routing": "bun --env-file=.env packages/engine/eval/routing.ts",
-    "eval:doug": "bun --env-file=.env packages/engine/eval/doug-bench.ts",
+    "eval:contobot": "bun --env-file=.env packages/engine/eval/doug-bench.ts",
     "eval:brain-floor": "bun apps/server/scripts/brain-floor.ts"
   },
   "devDependencies": {

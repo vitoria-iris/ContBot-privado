@@ -1,24 +1,24 @@
-import type { Agent, AgentBrain } from "@dougbot/client";
-import { keys, useAgentBrain, useApi } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
+import type { Agent, AgentBrain } from "@contobot/client";
+import { keys, useAgentBrain, useApi } from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
 import {
   type EffortLevel,
   effortLevelsOf,
   effortOf,
   effortTextOf,
   modelSetsEffort,
-} from "@dougbot/client/lib/brain-advanced";
+} from "@contobot/client/lib/brain-advanced";
 import {
   mayChangeAi,
   mayPickModel,
   modelPickerModels,
   modelPickerUndo,
   type PickerAccount,
-} from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { isAuto, providerLabel } from "@dougbot/client/lib/providers";
-import { isRightHand, thinksWithLine } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client/lib/brain-picker";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { planMeterText } from "@contobot/client/lib/plan-usage";
+import { isAuto, providerLabel } from "@contobot/client/lib/providers";
+import { isRightHand, thinksWithLine } from "@contobot/client/lib/right-hand";
 import {
   BrainIcon,
   Button,
@@ -32,7 +32,7 @@ import {
   planLevel,
   planLine,
   UsageRing,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

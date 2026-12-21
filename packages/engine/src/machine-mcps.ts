@@ -9,8 +9,8 @@ import {
   type CliMcpTurnPolicy,
   type CliMcpWriteResult,
   parseCliMcpSnapshot,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import type { MachineCaller } from "./machine-hub";

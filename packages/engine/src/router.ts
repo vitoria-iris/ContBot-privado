@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -13,7 +13,7 @@ import {
   ne,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import {
   cheapModelOf,
   endpointFailed,
@@ -23,7 +23,7 @@ import {
   modelProvider,
   ProviderError,
   routerModelOf,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import type { AiStatusDeps } from "./ai-status";
 import { audienceSql } from "./audience";
 import { TYPING_GRACE_MS, typesInApp, typingLogFor } from "./burst";

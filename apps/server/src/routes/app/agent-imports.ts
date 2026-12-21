@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   ARTIFACT_LIMITS,
   applyImport,
@@ -12,7 +12,7 @@ import {
   NOTE_KINDS,
   readGithubImport,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";

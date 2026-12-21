@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { and, desc, eq, gte, isNull, schema, sql } from "@contobot/db";
 import { recordAudit } from "../../../audit";
 import { cutText } from "../../../format";
 import {

@@ -9,7 +9,7 @@ import {
   type TextLook,
   textLook,
   themeOf,
-} from "@dougbot/live";
+} from "@contobot/live";
 import { imageSize } from "../image-size";
 import { zip } from "../zip";
 import { type ChartMark, chartMarks } from "./chart-draw";

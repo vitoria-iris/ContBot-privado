@@ -1,5 +1,5 @@
-import type { CalendarEvent, CalendarRange, SeriesScope } from "@dougbot/client";
-import { useCalendar, useCalendarAction, useReminderAction, useRoutines } from "@dougbot/client";
+import type { CalendarEvent, CalendarRange, SeriesScope } from "@contobot/client";
+import { useCalendar, useCalendarAction, useReminderAction, useRoutines } from "@contobot/client";
 import {
   addDays,
   addMinutes,
@@ -20,12 +20,12 @@ import {
   upcomingItems,
   viewDays,
   viewRange,
-} from "@dougbot/client/lib/calendar";
-import { errorText } from "@dougbot/client/lib/errors";
-import { dateOnly, formatTime, joinNames, toYmd } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { runPixelStatus, runPixels } from "@dougbot/client/lib/routine-view";
-import { browserTimezone } from "@dougbot/client/lib/routines";
+} from "@contobot/client/lib/calendar";
+import { errorText } from "@contobot/client/lib/errors";
+import { dateOnly, formatTime, joinNames, toYmd } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { runPixelStatus, runPixels } from "@contobot/client/lib/routine-view";
+import { browserTimezone } from "@contobot/client/lib/routines";
 import {
   ApprovalCard,
   Button,
@@ -41,7 +41,7 @@ import {
   Segmented,
   Toolbar,
   useDelayed,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
@@ -63,7 +63,7 @@ import { useOpenParam } from "@/lib/open-param";
 import { useToast } from "@/lib/toast";
 import "./calendar.css";
 
-export { mondayOf } from "@dougbot/client/lib/calendar";
+export { mondayOf } from "@contobot/client/lib/calendar";
 
 const VIEWS: CalendarView[] = ["day", "week", "month", "agenda"];
 /** A linked event's day goes with it when its details close. */

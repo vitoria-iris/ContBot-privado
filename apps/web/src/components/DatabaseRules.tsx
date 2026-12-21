@@ -1,7 +1,7 @@
-import type { DatabaseConnection, DatabasePolicy } from "@dougbot/client";
-import { useDatabaseTables, useServerDatabases } from "@dougbot/client";
-import { DATABASE_TIMEOUTS, splitColumns, splitDatabaseNames, tableRuleNames } from "@dougbot/client/lib/databases";
-import { CheckboxPill, Field, Input, Segmented } from "@dougbot/ui";
+import type { DatabaseConnection, DatabasePolicy } from "@contobot/client";
+import { useDatabaseTables, useServerDatabases } from "@contobot/client";
+import { DATABASE_TIMEOUTS, splitColumns, splitDatabaseNames, tableRuleNames } from "@contobot/client/lib/databases";
+import { CheckboxPill, Field, Input, Segmented } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AddressList } from "@/components/AddressList";

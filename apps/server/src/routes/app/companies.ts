@@ -22,7 +22,7 @@ import {
   setCompanyClientCode,
   setCompanyNotes,
   setCompanyStatus,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";

@@ -9,7 +9,7 @@
  * anything new: it draws the lists the app already loads.
  */
 
-import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@dougbot/client";
+import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@contobot/client";
 import {
   RECENT_PREFETCH,
   runningAgents,
@@ -26,11 +26,11 @@ import {
   useVideoReviews,
   useWhatsApp,
   useWorkspaceFolders,
-} from "@dougbot/client";
-import { canTalk, hiddenAgentIds } from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { formatTime } from "@dougbot/client/lib/format";
-import { GROUP_MARK } from "@dougbot/client/lib/group-faces";
+} from "@contobot/client";
+import { canTalk, hiddenAgentIds } from "@contobot/client/lib/audience";
+import { channelTitle } from "@contobot/client/lib/channel-name";
+import { formatTime } from "@contobot/client/lib/format";
+import { GROUP_MARK } from "@contobot/client/lib/group-faces";
 import {
   addFolder,
   bySector,
@@ -47,16 +47,16 @@ import {
   sectorsWith,
   sectorTab,
   setFolderItems,
-} from "@dougbot/client/lib/lab-list";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { railSplit } from "@dougbot/client/lib/rail-pages";
-import { sidebarPeople } from "@dougbot/client/lib/recent";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { pinOfKey, placeAmong } from "@dougbot/client/lib/sidebar-view";
-import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { whatsappShown, whatsappWaiting } from "@dougbot/client/lib/whatsapp-shown";
+} from "@contobot/client/lib/lab-list";
+import { previewBody } from "@contobot/client/lib/message-body";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
+import { railSplit } from "@contobot/client/lib/rail-pages";
+import { sidebarPeople } from "@contobot/client/lib/recent";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { pinOfKey, placeAmong } from "@contobot/client/lib/sidebar-view";
+import { badgeCount, looksUnread } from "@contobot/client/lib/unread";
+import { whatsappShown, whatsappWaiting } from "@contobot/client/lib/whatsapp-shown";
 import {
   Avatar,
   Button,
@@ -83,7 +83,7 @@ import {
   TIP_HOLD_MS,
   TIP_HOLD_SLOP,
   useAfterSkeleton,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   type CSSProperties,

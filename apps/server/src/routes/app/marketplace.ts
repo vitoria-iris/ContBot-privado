@@ -32,7 +32,7 @@ import {
   syncOrgMarketplaceInstalls,
   TooManyError,
   unshareMarketplaceListing,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { sessionUser } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";

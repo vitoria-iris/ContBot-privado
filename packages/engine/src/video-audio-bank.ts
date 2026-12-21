@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute, join, normalize, relative } from "node:path";
-import { and, type Database, eq, or, schema } from "@dougbot/db";
+import { and, type Database, eq, or, schema } from "@contobot/db";
 import { z } from "zod";
 import { getAgentCached } from "./agents";
 import { assertPublicHttpsUrl, type ResolveHost } from "./net-guard";

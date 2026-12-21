@@ -1,5 +1,5 @@
-import type { ErrorReporter, PubSub, SearchIndexResolver } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, inArray, isNull, lt, schema } from "@dougbot/db";
+import type { ErrorReporter, PubSub, SearchIndexResolver } from "@contobot/adapters";
+import { and, type Database, desc, eq, gte, inArray, isNull, lt, schema } from "@contobot/db";
 import { cutText, cutTextEnd } from "../format";
 import type { ModelGateway } from "../gateway";
 import { createLlmJudge, type Judge } from "../judge";

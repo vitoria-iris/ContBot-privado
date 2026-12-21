@@ -1,4 +1,4 @@
-import { cx } from "@dougbot/ui";
+import { cx } from "@contobot/ui";
 import {
   type CSSProperties,
   forwardRef,

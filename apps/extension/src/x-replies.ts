@@ -1,11 +1,11 @@
 /*
- * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the person replies to a post on X mentioning
- * DougBot's account ("@dougbotapp resume isso"), the reply goes up on X as usual, and the extension sends the post, the
- * posts above it and the ask to the workspace's X agent, whose answer waits in the side panel. Nothing from DougBot
+ * Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md): the person replies to a post on X mentioning
+ * the product's account on X ("@dougbotapp resume isso": the handle the server hands out, the original project's today), the reply goes up on X as usual, and the extension sends the post, the
+ * posts above it and the ask to the workspace's X agent, whose answer waits in the side panel. Nothing from ContoBot
  * shows on X. Pure rules here, shared by the content script on x.com, the service worker and the tests.
  */
 
-/** DougBot's accounts on X: a reply that mentions one of them is a call to the X agent. */
+/** The accounts on X a reply can call (the original project's handle, until ContoBot has its own): a reply that mentions one of them is a call to the X agent. */
 export const X_HANDLES = ["dougbotapp"] as const;
 
 /** Where the content script runs, once the person allowed it (an optional host permission). */
@@ -46,7 +46,7 @@ export interface XReply {
 
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 
-/** Whether a reply's text mentions one of DougBot's accounts (`@dougbotapp`, never `@dougbotappfan` or an e-mail). */
+/** Whether a reply's text mentions one of those accounts (`@dougbotapp`, never `@dougbotappfan` or an e-mail). */
 export function mentionsDougBot(text: string, handles: readonly string[] = X_HANDLES): boolean {
   return handles.some((h) => new RegExp(`(^|[^A-Za-z0-9_@.])@${h}(?![A-Za-z0-9_])`, "i").test(text));
 }

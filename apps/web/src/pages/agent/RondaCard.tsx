@@ -8,13 +8,13 @@ import {
   useRonda,
   useRoutineAction,
   useSetRonda,
-} from "@dougbot/client";
-import { managesRoutinesOf } from "@dougbot/client/lib/audience";
-import { nextLabel } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { modelChoices } from "@dougbot/client/lib/providers";
-import { runOutcome } from "@dougbot/client/lib/routine-view";
-import { Button, Card, Select, SettingNote, SettingRow } from "@dougbot/ui";
+} from "@contobot/client";
+import { managesRoutinesOf } from "@contobot/client/lib/audience";
+import { nextLabel } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { modelChoices } from "@contobot/client/lib/providers";
+import { runOutcome } from "@contobot/client/lib/routine-view";
+import { Button, Card, Select, SettingNote, SettingRow } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { ModelSelect, modelOptions } from "@/components/AgentFields";
 import { useOrg } from "@/components/org-context";

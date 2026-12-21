@@ -1,5 +1,5 @@
-import { isSafeRule, PERMISSION_WAIT_MS, TASK_LIMITS, type TaskDenial } from "@dougbot/adapters";
-import { type Executor, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import { isSafeRule, PERMISSION_WAIT_MS, TASK_LIMITS, type TaskDenial } from "@contobot/adapters";
+import { type Executor, rowsOf, type SQL, schema, sql } from "@contobot/db";
 
 const { missionEvents, missions } = schema;
 

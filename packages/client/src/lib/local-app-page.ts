@@ -35,7 +35,7 @@ const THEME_CSS = `:root{--ink:#151514;--muted:#5c5c58;--raised:#fff;--line:rgba
 html[data-theme=dark]{--ink:#efefec;--muted:#a3a39e;--raised:#1c1c1b;--line:rgba(255,255,255,.12);color-scheme:dark}`;
 
 const BRIDGE_JS = `(() => {
-  const b = window.__dougbotBoot || {};
+  const b = window.__contobotBoot || window.__dougbotBoot || {};
   const token = String(b.token || "");
   document.documentElement.dataset.theme = b.theme === "dark" ? "dark" : "light";
   let lastEngaged = 0;
@@ -45,14 +45,14 @@ const BRIDGE_JS = `(() => {
 
   const noteEngaged = () => {
     lastEngaged = Date.now();
-    try { parent.postMessage({ dougbotApp: 1, token, type: "engaged" }, "*"); } catch {}
+    try { parent.postMessage({ contobotApp: 1, token, type: "engaged" }, "*"); } catch {}
   };
   window.addEventListener("pointerdown", noteEngaged, true);
   window.addEventListener("keydown", noteEngaged, true);
 
   window.addEventListener("message", (ev) => {
     const m = ev.data;
-    if (!m || typeof m !== "object" || m.dougbotAppHost !== 1 || m.token !== token) return;
+    if (!m || typeof m !== "object" || (m.contobotAppHost !== 1 && m.dougbotAppHost !== 1) || m.token !== token) return;
     if (m.type === "theme" && (m.theme === "light" || m.theme === "dark")) {
       document.documentElement.dataset.theme = m.theme;
       for (const fn of themeListeners) {
@@ -74,7 +74,7 @@ const BRIDGE_JS = `(() => {
     const engaged = Date.now() - lastEngaged < 10000;
     pending.set(id, { resolve, reject });
     try {
-      parent.postMessage({ dougbotApp: 1, token, type: "rpc", id, method, params: params || {}, engaged }, "*");
+      parent.postMessage({ contobotApp: 1, token, type: "rpc", id, method, params: params || {}, engaged }, "*");
     } catch (e) {
       pending.delete(id);
       reject(e);
@@ -90,19 +90,21 @@ const BRIDGE_JS = `(() => {
       return () => themeListeners.delete(fn);
     },
     ready() {
-      try { parent.postMessage({ dougbotApp: 1, token, type: "ready" }, "*"); } catch {}
+      try { parent.postMessage({ contobotApp: 1, token, type: "ready" }, "*"); } catch {}
     },
     state: Object.freeze({
-      get: (key) => rpc("dougbot/state/get", { key }).then((r) => (r ? r.value : null)),
-      set: (key, value) => rpc("dougbot/state/set", { key, value }),
-      keys: () => rpc("dougbot/state/keys", {}).then((r) => (r && Array.isArray(r.keys) ? r.keys : [])),
+      get: (key) => rpc("contobot/state/get", { key }).then((r) => (r ? r.value : null)),
+      set: (key, value) => rpc("contobot/state/set", { key, value }),
+      keys: () => rpc("contobot/state/keys", {}).then((r) => (r && Array.isArray(r.keys) ? r.keys : [])),
     }),
     connectors: Object.freeze({
-      list: () => rpc("dougbot/connectors/list", {}).then((r) => (r && Array.isArray(r.connectors) ? r.connectors : [])),
-      call: (connector, tool, args) => rpc("dougbot/connectors/call", { connector, tool, args: args || {} }),
+      list: () => rpc("contobot/connectors/list", {}).then((r) => (r && Array.isArray(r.connectors) ? r.connectors : [])),
+      call: (connector, tool, args) => rpc("contobot/connectors/call", { connector, tool, args: args || {} }),
     }),
   });
 
+  Object.defineProperty(window, "contobot", { value: api, enumerable: true, configurable: false });
+  // Legacy alias so already-installed Mini-Apps referencing window.dougbot keep working.
   Object.defineProperty(window, "dougbot", { value: api, enumerable: true, configurable: false });
   if (!window.agentes) {
     const listeners = new Set();
@@ -129,7 +131,7 @@ const BRIDGE_JS = `(() => {
 export function localAppPage(html: string, host: LocalAppHostConfig): string {
   const { fontFace, ...boot } = host;
   const json = JSON.stringify(boot).replace(/</g, "\\u003c");
-  const head = `<meta name="viewport" content="width=device-width,initial-scale=1"><style>${fontFace ?? ""}${THEME_CSS}</style><script>window.__dougbotBoot=${json};</script><script>${BRIDGE_JS}</script>`;
+  const head = `<meta name="viewport" content="width=device-width,initial-scale=1"><style>${fontFace ?? ""}${THEME_CSS}</style><script>window.__contobotBoot=${json};</script><script>${BRIDGE_JS}</script>`;
   return isolatedPage(html, head);
 }
 
@@ -137,7 +139,7 @@ export function localAppPage(html: string, host: LocalAppHostConfig): string {
 export function parseLocalAppMessage(raw: unknown, token: string): LocalAppFrameMessage | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const m = raw as Record<string, unknown>;
-  if (m.dougbotApp !== 1 || m.token !== token) return null;
+  if ((m.contobotApp !== 1 && m.dougbotApp !== 1) || m.token !== token) return null;
   if (m.type === "ready") return { type: "ready" };
   if (m.type === "engaged") return { type: "engaged" };
   if (m.type === "rpc") {

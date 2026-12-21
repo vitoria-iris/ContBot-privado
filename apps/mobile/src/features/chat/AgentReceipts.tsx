@@ -8,15 +8,15 @@ import {
   useApi,
   useReactions,
   useSteerState,
-} from "@dougbot/client";
-import { listNames } from "@dougbot/client/lib/activity";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@dougbot/client/lib/errors";
-import { sentAtLine } from "@dougbot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { deciderOf, everyoneLineOf } from "@dougbot/client/lib/routing";
-import { helpUrl } from "@dougbot/client/lib/server";
+} from "@contobot/client";
+import { listNames } from "@contobot/client/lib/activity";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@contobot/client/lib/errors";
+import { sentAtLine } from "@contobot/client/lib/format";
+import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
+import { helpUrl } from "@contobot/client/lib/server";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

@@ -1,4 +1,4 @@
-import { and, asc, count, type Database, desc, eq, schema, sql } from "@dougbot/db";
+import { and, asc, count, type Database, desc, eq, schema, sql } from "@contobot/db";
 import { ConflictError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import {
   checkFeedContent,

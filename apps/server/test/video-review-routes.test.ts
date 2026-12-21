@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { createFileArtifact, sendForReview } from "@dougbot/engine";
+import { eq, schema } from "@contobot/db";
+import { createFileArtifact, sendForReview } from "@contobot/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

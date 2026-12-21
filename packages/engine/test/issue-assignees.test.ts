@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, EXTRA_COLUMNS, eq, schema, sql } from "@dougbot/db";
+import { and, EXTRA_COLUMNS, eq, schema, sql } from "@contobot/db";
 import {
   agentArchiveDependencies,
   archiveAgent,

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, MACHINE_STATS_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, MACHINE_STATS_PROTOCOL } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   buildTelemetryReport,
   createMachineHub,

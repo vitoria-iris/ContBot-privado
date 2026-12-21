@@ -1,5 +1,5 @@
 import { expoClient } from "@better-auth/expo/client";
-import type { SignInProvider } from "@dougbot/client";
+import type { SignInProvider } from "@contobot/client";
 import { createAuthClient } from "better-auth/react";
 import { getRandomBytes } from "expo-crypto";
 import * as Linking from "expo-linking";

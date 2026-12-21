@@ -1,5 +1,5 @@
-import { reviewLinksIn, useApi, useVideoReviews } from "@dougbot/client";
-import { showsAsPost } from "@dougbot/client/lib/instagram-post";
+import { reviewLinksIn, useApi, useVideoReviews } from "@contobot/client";
+import { showsAsPost } from "@contobot/client/lib/instagram-post";
 import { Image } from "expo-image";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";

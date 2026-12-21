@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
+import { type ModelRequest, systemText } from "@contobot/providers";
 import {
   AGENT_CONDUCT_POLICY,
   type AgentRun,

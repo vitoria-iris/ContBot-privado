@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { SpeechEngine } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import type { SpeechEngine } from "@contobot/adapters";
+import { and, desc, eq, schema } from "@contobot/db";
 import {
   ARCHIVE_REVIEW_TOOL,
   addReviewNote,

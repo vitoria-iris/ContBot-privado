@@ -1,4 +1,4 @@
-import { type SQL, schema, sql } from "@dougbot/db";
+import { type SQL, schema, sql } from "@contobot/db";
 
 const { messages } = schema;
 type MessageOrigin = schema.MessageOrigin;

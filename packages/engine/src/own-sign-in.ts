@@ -1,5 +1,5 @@
-import { OWN_SIGN_IN_SALT } from "@dougbot/adapters";
-import type { schema } from "@dougbot/db";
+import { OWN_SIGN_IN_SALT } from "@contobot/adapters";
+import type { schema } from "@contobot/db";
 import { sha256 } from "./crypto";
 
 /*

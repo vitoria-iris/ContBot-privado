@@ -20,8 +20,8 @@ import { chmod, lchown, lstat, mkdir, readdir, rm, writeFile } from "node:fs/pro
 import { get } from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { claudeLoopback, validClaudeQuery } from "@dougbot/adapters/claude-loopback";
-import { AGENT_WORKER_HOMES, GROK_ACCOUNT_HOMES } from "@dougbot/adapters/command-policy";
+import { claudeLoopback, validClaudeQuery } from "@contobot/adapters/claude-loopback";
+import { AGENT_WORKER_HOMES, GROK_ACCOUNT_HOMES } from "@contobot/adapters/command-policy";
 import {
   ACCOUNT_KINDS,
   ACCOUNT_LOGIN_TTL_MS,
@@ -52,9 +52,9 @@ import {
   type RunnerAccountInfo,
   TOKEN_RECHECK_MS,
   type WireSecretBox,
-} from "@dougbot/adapters/machine-protocol";
-import { cutAtWord, errorLineOf, redactCommon } from "@dougbot/adapters/redact";
-import { generateSecretKeyPair, openSecret, redactSecrets } from "@dougbot/adapters/secret-box";
+} from "@contobot/adapters/machine-protocol";
+import { cutAtWord, errorLineOf, redactCommon } from "@contobot/adapters/redact";
+import { generateSecretKeyPair, openSecret, redactSecrets } from "@contobot/adapters/secret-box";
 import {
   type CodingPlan,
   GEMINI_ENTERPRISE_PROVIDER,
@@ -64,7 +64,7 @@ import {
   planKeyFits,
   planModel,
   planOf,
-} from "@dougbot/providers/plans";
+} from "@contobot/providers/plans";
 import { type Launcher, PROBE_AGENT_UID } from "./agent-users";
 import {
   AGY_FILE_TOKEN_ENV,

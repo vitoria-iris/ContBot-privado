@@ -1,4 +1,4 @@
-import type { BrowserBatchCommand } from "@dougbot/adapters";
+import type { BrowserBatchCommand } from "@contobot/adapters";
 import {
   type ActTarget,
   type InputTraits,

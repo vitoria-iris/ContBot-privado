@@ -1,4 +1,4 @@
-import type { AgentAppearance } from "@dougbot/ui/boot";
+import type { AgentAppearance } from "@contobot/ui/boot";
 import {
   createContext,
   lazy,

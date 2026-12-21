@@ -305,12 +305,12 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
 
   test("the window's own details: the system line, the server, the last 40 lines of window.log", () => {
     const log = Array.from({ length: 50 }, (_, n) => `${n + 1} 0.6.0 step ${n + 1}\n`).join("");
-    const text = windowDetails("DougBot 0.6.0 · macOS 15.1", "https://chat.example.com", log);
-    expect(text.startsWith("DougBot 0.6.0 · macOS 15.1\nserver: https://chat.example.com\n")).toBe(true);
+    const text = windowDetails("ContoBot 0.6.0 · macOS 15.1", "https://chat.example.com", log);
+    expect(text.startsWith("ContoBot 0.6.0 · macOS 15.1\nserver: https://chat.example.com\n")).toBe(true);
     // The last 40 lines only.
     expect(text).toContain("11 0.6.0 step 11");
     expect(text).not.toContain("\n10 0.6.0 step 10");
-    expect(windowDetails("DougBot 0.6.0 · macOS 15.1", "", "").endsWith("window.log:\n\n")).toBe(true);
+    expect(windowDetails("ContoBot 0.6.0 · macOS 15.1", "", "").endsWith("window.log:\n\n")).toBe(true);
   });
 
   test("a retry clears the web cache and nothing the person signed in with or typed", () => {
@@ -337,11 +337,11 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
 
   test("the cover page asks the shell through the cover's own bridge only", () => {
     const main = read(join(COVER, "main.ts"));
-    expect(main).toContain("__dougbotCover?: CoverBridge");
+    expect(main).toContain("__contobotCover?: CoverBridge");
     expect(main).toContain(
       'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"))',
     );
-    expect(main).not.toMatch(/__dougbotElectron|__TAURI_INTERNALS__|@tauri-apps/);
+    expect(main).not.toMatch(/__contobotElectron|__TAURI_INTERNALS__|@tauri-apps/);
   });
 });
 

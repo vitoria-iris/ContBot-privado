@@ -1,5 +1,5 @@
-import type { PortalCardReview, PortalColumn, PortalLabel } from "@dougbot/client";
-import { Chip, Icon } from "@dougbot/ui";
+import type { PortalCardReview, PortalColumn, PortalLabel } from "@contobot/client";
+import { Chip, Icon } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 

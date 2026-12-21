@@ -1,8 +1,8 @@
-import { type TrashedArtifact, useArtifactTrash } from "@dougbot/client";
-import { daysLeft } from "@dougbot/client/lib/drive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { Button, Chip, Dialog, DialogFooter, EmptyState, Icon } from "@dougbot/ui";
+import { type TrashedArtifact, useArtifactTrash } from "@contobot/client";
+import { daysLeft } from "@contobot/client/lib/drive";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
+import { Button, Chip, Dialog, DialogFooter, EmptyState, Icon } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

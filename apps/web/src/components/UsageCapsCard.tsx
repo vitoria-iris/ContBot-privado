@@ -9,11 +9,11 @@ import {
   useSetUsageCaps,
   useUsageCaps,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { upcomingAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { upcomingAt } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { usageShown } from "@contobot/client/lib/plan-usage";
 import {
   CAP_FIELDS,
   capFormFromLimits,
@@ -26,8 +26,8 @@ import {
   parseCapForm,
   sameCapForm,
   type UsageCapFormValues,
-} from "@dougbot/client/lib/usage-caps";
-import { Alert, Button, Card, CardFooter, CardHeader, Field, Input, Locked, Meter, Segmented } from "@dougbot/ui";
+} from "@contobot/client/lib/usage-caps";
+import { Alert, Button, Card, CardFooter, CardHeader, Field, Input, Locked, Meter, Segmented } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

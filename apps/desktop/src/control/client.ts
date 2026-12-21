@@ -15,7 +15,7 @@ import {
   type ControlOut,
   type ControlReplies,
   type ControlRequest,
-} from "@dougbot/adapters/runner-control";
+} from "@contobot/adapters/runner-control";
 
 export type HelloLine = Extract<ControlOut, { type: "hello" }>;
 

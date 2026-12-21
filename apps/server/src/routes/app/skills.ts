@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   agentMadeSkills,
   agentSkillList,
@@ -34,8 +34,8 @@ import {
   updateSkill,
   updateSkillFromSource,
   ValidationError,
-} from "@dougbot/engine";
-import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
+} from "@contobot/engine";
+import { SKILL_ZIP_BASE64_CHARS } from "@contobot/tokens/skills";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";

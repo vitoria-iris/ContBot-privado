@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@contobot/adapters";
+import { and, eq, schema, sql } from "@contobot/db";
 import {
   type Brain,
   createJobHandlers,

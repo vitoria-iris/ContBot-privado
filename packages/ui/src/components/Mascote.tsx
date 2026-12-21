@@ -6,7 +6,7 @@ import {
   type MascotShape,
   mascotOf,
   RAINBOW_ARCS,
-} from "@dougbot/tokens/look";
+} from "@contobot/tokens/look";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../cx";
 
@@ -17,7 +17,7 @@ export {
   MASCOT_SHAPES,
   type MascotShape,
   mascotOf,
-} from "@dougbot/tokens/look";
+} from "@contobot/tokens/look";
 
 /**
  * The mascot for one of the upstream's drawn bots (`DougBotOpcoes`: a house bot by name, or a free form), where no

@@ -19,13 +19,13 @@ import {
   useTaskConversation,
   useThreadMessages,
   useWhatsAppChatAgent,
-} from "@dougbot/client";
-import { approvalCardItems } from "@dougbot/client/lib/approval-card";
-import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
+} from "@contobot/client";
+import { approvalCardItems } from "@contobot/client/lib/approval-card";
+import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@contobot/client/lib/approval-lead";
+import { approvalOriginWords } from "@contobot/client/lib/approval-origin";
+import { approvalTitle } from "@contobot/client/lib/approval-words";
+import { appCreatedLine } from "@contobot/client/lib/apps";
+import { channelTitle } from "@contobot/client/lib/channel-name";
 import {
   approvalAsks,
   type DecisionFilter,
@@ -33,14 +33,14 @@ import {
   inDecisionFilter,
   matchesQuery,
   notificationTexts,
-} from "@dougbot/client/lib/decisions";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { errorText, restrictionLine } from "@dougbot/client/lib/errors";
-import { daysBetween, formatShortDate, formatTime, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar, isFeminineName } from "@dougbot/client/lib/grammar";
-import { plainLine } from "@dougbot/client/lib/markdown";
-import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@dougbot/client/lib/media";
-import { latestText } from "@dougbot/client/lib/message-body";
+} from "@contobot/client/lib/decisions";
+import { deviceNoticeOf } from "@contobot/client/lib/devices";
+import { errorText, restrictionLine } from "@contobot/client/lib/errors";
+import { daysBetween, formatShortDate, formatTime, namesText } from "@contobot/client/lib/format";
+import { agentGrammar, isFeminineName } from "@contobot/client/lib/grammar";
+import { plainLine } from "@contobot/client/lib/markdown";
+import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@contobot/client/lib/media";
+import { latestText } from "@contobot/client/lib/message-body";
 import {
   allItems,
   askersOf,
@@ -62,12 +62,12 @@ import {
   WIDGET_NOTICES,
   widgetNoticeOf,
   workspaceHeadline,
-} from "@dougbot/client/lib/notifications";
-import { usageLimitLine } from "@dougbot/client/lib/person-usage";
-import { routineNotificationWords } from "@dougbot/client/lib/routine-view";
-import { secretNoticeLine } from "@dougbot/client/lib/secret-requests";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { usageCapNoticeLine } from "@dougbot/client/lib/usage-caps";
+} from "@contobot/client/lib/notifications";
+import { usageLimitLine } from "@contobot/client/lib/person-usage";
+import { routineNotificationWords } from "@contobot/client/lib/routine-view";
+import { secretNoticeLine } from "@contobot/client/lib/secret-requests";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { usageCapNoticeLine } from "@contobot/client/lib/usage-caps";
 import {
   Button,
   Chip,
@@ -89,7 +89,7 @@ import {
   prefersReducedMotion,
   Segmented,
   Spinner,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import {

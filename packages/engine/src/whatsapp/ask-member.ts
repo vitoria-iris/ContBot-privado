@@ -1,7 +1,7 @@
-import { bareJid } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import { bareJid } from "@contobot/adapters";
+import { and, eq, schema, sql } from "@contobot/db";
+import { appLocale } from "@contobot/i18n/locale";
+import { parseBlockSpec } from "@contobot/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact } from "../artifacts";
 import { openPersonAgentDm } from "../dms";
 import { ConflictError, NotFoundError } from "../errors";

@@ -114,7 +114,7 @@ try {
   let welcome: Target | null = null;
   for (let until = Date.now() + 90_000; !welcome && Date.now() < until; ) {
     for (const page of await pages(port)) {
-      if ((await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window")) === "welcome") {
+      if ((await evaluate(page, "window.__contobotElectron && window.__contobotElectron.window")) === "welcome") {
         welcome = page;
         break;
       }
@@ -128,7 +128,7 @@ try {
     welcome,
     `(() => {
       window.__setupCheck = { state: 'running' };
-      window.__dougbotElectron
+      window.__contobotElectron
         .invoke('local_server_install', { choice: { name: 'Setup Check', email: 'setup-check@example.com', reach: false, usage: false } })
         .then(() => { window.__setupCheck = { state: 'done' }; },
               (e) => { window.__setupCheck = { state: 'failed', why: String(e && e.message || e) }; });
@@ -148,7 +148,7 @@ try {
   for (const page of await pages(port)) {
     const text = await evaluate(
       page,
-      "window.__dougbotElectron ? window.__dougbotElectron.invoke('local_server_diagnostics').catch((e) => '(refused) ' + e) : null",
+      "window.__contobotElectron ? window.__contobotElectron.invoke('local_server_diagnostics').catch((e) => '(refused) ' + e) : null",
     );
     if (typeof text === "string") {
       details = text;

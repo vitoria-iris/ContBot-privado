@@ -1,5 +1,5 @@
-import { decodeEntities } from "@dougbot/adapters";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
+import { decodeEntities } from "@contobot/adapters";
+import type { AnswerCard } from "@contobot/ui/answer/cards";
 import { fetchWebPicture, type WebPictureDeps } from "./live/web-pictures";
 import { assertPublicHttpsUrl, outboundFetch } from "./net-guard";
 
@@ -25,7 +25,7 @@ const MISS_TTL_MS = 10 * 60_000;
 const HIT_TTL_MS = 6 * 60 * 60_000;
 const PAGE_BYTES = 512 * 1024;
 const PAGE_TIMEOUT_MS = 8_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; ContoBot; +https://dougbot.app)";
+const USER_AGENT = "Mozilla/5.0 (compatible; ContoBot; +https://contobot.com.br)";
 
 type Held = { picture: AnswerPicture | null; at: number };
 const cache = new Map<string, Held>();

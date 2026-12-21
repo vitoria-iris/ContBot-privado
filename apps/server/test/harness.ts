@@ -29,10 +29,10 @@ import {
   type WhatsAppGateway,
   type ZimMedia,
   type ZimMediaTransport,
-} from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@contobot/adapters";
+import { testConfig } from "@contobot/config";
+import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   createEmbeddedApprovalPortal,
   createFakeJudge,
@@ -47,10 +47,10 @@ import {
   type MeetingHubDeps,
   type ResolveHost,
   type ToolSource,
-} from "@dougbot/engine";
-import type { ClientOverrides } from "@dougbot/modules";
-import { PROVIDER_IDS } from "@dougbot/providers";
-import { createFakeEmbeddings, createFakeProvider } from "@dougbot/providers/testing";
+} from "@contobot/engine";
+import type { ClientOverrides } from "@contobot/modules";
+import { PROVIDER_IDS } from "@contobot/providers";
+import { createFakeEmbeddings, createFakeProvider } from "@contobot/providers/testing";
 import { createApp } from "../src/app";
 import { type AppleTokenRevoker, createAuth } from "../src/auth";
 import { buildEngine } from "../src/engine";

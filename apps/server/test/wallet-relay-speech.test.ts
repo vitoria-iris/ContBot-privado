@@ -13,8 +13,8 @@ import {
   VOICE_OUT_MODEL,
   VOICE_OUT_NANO_USD_PER_CHAR,
   WalletRelayError,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   acceptVoiceClip,
   createBlobStoreResolver,
@@ -29,7 +29,7 @@ import {
   transcribeVoiceClip,
   VOICE_MAX_BYTES,
   voiceOn,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { whatsappVoiceOut } from "../src/routes/app/context";
 import type { WalletRelaySpeechDeps } from "../src/routes/wallet-relay/speech";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";

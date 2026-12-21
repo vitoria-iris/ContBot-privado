@@ -1,6 +1,6 @@
-import { useApplyTeamTemplate, useDougTemplate, useDougUnavailable } from "@dougbot/client";
-import { missingDougAgents } from "@dougbot/client/lib/team-plan";
-import { Button, Card, Chip, GroupHeading, matchesWords } from "@dougbot/ui";
+import { useApplyTeamTemplate, useDougTemplate, useDougUnavailable } from "@contobot/client";
+import { missingDougAgents } from "@contobot/client/lib/team-plan";
+import { Button, Card, Chip, GroupHeading, matchesWords } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

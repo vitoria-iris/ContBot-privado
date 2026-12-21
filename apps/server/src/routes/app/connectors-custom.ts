@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   acceptCustomSuggestion,
   CONNECTOR_EVENTS,
@@ -18,7 +18,7 @@ import {
   saveCustomTools,
   ValidationError,
   withComposio,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { imageFile } from "../../http/image-file";
 import {

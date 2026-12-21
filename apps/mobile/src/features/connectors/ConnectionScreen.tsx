@@ -4,7 +4,7 @@ import {
   useCustomServerAction,
   useCustomServers,
   useRenameConnection,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   accountUnchecked,
   type ConnectedItem,
@@ -12,11 +12,11 @@ import {
   connectionActs,
   itemName,
   reconnectAddsText,
-} from "@dougbot/client/lib/connected";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { appAccountsText } from "@dougbot/client/lib/github-app";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorBrand } from "@dougbot/client/lib/scopes";
+} from "@contobot/client/lib/connected";
+import { knownErrorText } from "@contobot/client/lib/errors";
+import { appAccountsText } from "@contobot/client/lib/github-app";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorBrand } from "@contobot/client/lib/scopes";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

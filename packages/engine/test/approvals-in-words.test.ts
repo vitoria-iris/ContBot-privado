@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createMemoryPubSub } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createMemoryPubSub } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   createApprovalGrantToolSource,
   createChannel,

@@ -1,6 +1,6 @@
-import { useAuthConfig } from "@dougbot/client";
-import { workspaceLabel, workspaceNotes, workspaceOpens } from "@dougbot/client/lib/deletion";
-import { supportLineOf, suspendedText } from "@dougbot/client/lib/errors";
+import { useAuthConfig } from "@contobot/client";
+import { workspaceLabel, workspaceNotes, workspaceOpens } from "@contobot/client/lib/deletion";
+import { supportLineOf, suspendedText } from "@contobot/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EmailError, type EmailSender, type PubSub } from "@dougbot/adapters";
+import { EmailError, type EmailSender, type PubSub } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -15,13 +15,13 @@ import {
   ne,
   schema,
   sql,
-} from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import { BRAND_NAME, brandText } from "@dougbot/i18n/brand";
-import { formatMoneyUsd } from "@dougbot/i18n/format";
-import { appLocale, localeInfo } from "@dougbot/i18n/locale";
-import { deepMerge } from "@dougbot/i18n/tree";
-import { nanoUsdToUsd } from "@dougbot/providers";
+} from "@contobot/db";
+import { serverText } from "@contobot/i18n";
+import { BRAND_NAME, brandText } from "@contobot/i18n/brand";
+import { formatMoneyUsd } from "@contobot/i18n/format";
+import { appLocale, localeInfo } from "@contobot/i18n/locale";
+import { deepMerge } from "@contobot/i18n/tree";
+import { nanoUsdToUsd } from "@contobot/providers";
 import { z } from "zod";
 import { notifiedIds } from "./approvals";
 import { isComputerBrain, planName } from "./brains/types";

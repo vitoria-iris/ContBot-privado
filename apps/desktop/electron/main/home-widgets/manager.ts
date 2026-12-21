@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { release } from "node:os";
-import { applyHomeWidgetStateOps } from "@dougbot/ui/home-widgets";
+import { applyHomeWidgetStateOps } from "@contobot/ui/home-widgets";
 import type {
   DesktopWidgetInfo,
   WidgetActionResponse,
@@ -519,7 +519,7 @@ async function handleUnauthorized(runtime: Runtime): Promise<void> {
   entry.queue = [];
   entry.answer = null;
   entry.questionCount = 0;
-  runtime.error = "Sessão expirada · Entre novamente no DougBot";
+  runtime.error = "Sessão expirada · Entre novamente no ContoBot";
   saveEntry(entry);
   push(runtime);
   logWidget({
@@ -542,7 +542,7 @@ async function handleUnauthorized(runtime: Runtime): Promise<void> {
       return;
     }
     if (answer.status === 200) {
-      runtime.error = "Reconecte este widget no DougBot";
+      runtime.error = "Reconecte este widget no ContoBot";
       push(runtime);
     }
   } catch {
@@ -638,7 +638,7 @@ export async function addToDesktop(
     },
     { timeoutMs: 8_000 },
   );
-  if (answer.status === 401) throw "Sessão expirada · Entre novamente no DougBot";
+  if (answer.status === 401) throw "Sessão expirada · Entre novamente no ContoBot";
   if (answer.status === 404) throw "Widget não encontrado";
   if (answer.status === 403) throw "Sem permissão para adicionar este widget";
   if (answer.status !== 201 || !isRecord(answer.body)) throw "Não foi possível adicionar à área de trabalho";
@@ -711,7 +711,7 @@ async function setActiveEntry(
     { paused: !active },
     { timeoutMs: 8_000 },
   );
-  if (answer.status === 401) throw "Sessão expirada · Entre novamente no DougBot";
+  if (answer.status === 401) throw "Sessão expirada · Entre novamente no ContoBot";
   if (answer.status === 403) throw "Sem permissão para alterar este widget";
   if (answer.status === 404) throw "Instalação não encontrada · adicione o widget de novo";
   if (answer.status !== 200) throw "Não foi possível alterar o widget agora";
@@ -783,7 +783,7 @@ async function removeEntry(entry: StoredWidget): Promise<void> {
     undefined,
     { timeoutMs: 8_000 },
   );
-  if (answer.status === 401) throw "Sessão expirada · Entre novamente no DougBot";
+  if (answer.status === 401) throw "Sessão expirada · Entre novamente no ContoBot";
   if (answer.status !== 200 && answer.status !== 404) throw "Não foi possível remover da área de trabalho agora";
   const body = isRecord(answer.body) ? answer.body : {};
   const runtime = runtimes.get(key);
@@ -815,7 +815,7 @@ async function deleteEntry(entry: StoredWidget): Promise<void> {
     undefined,
     { timeoutMs: 8_000 },
   );
-  if (answer.status === 401) throw "Sessão expirada · Entre novamente no DougBot";
+  if (answer.status === 401) throw "Sessão expirada · Entre novamente no ContoBot";
   if (answer.status !== 200 && answer.status !== 404) throw "Não foi possível apagar o widget agora";
   const runtime = runtimes.get(key);
   if (runtime) stopRuntime(runtime, true);
@@ -943,7 +943,7 @@ export async function askWidget(key: string, rawQuestion: unknown): Promise<Widg
     }
     if (answer.status === 401) {
       await handleUnauthorized(runtime);
-      throw runtime.error ?? "Sessão expirada · Entre novamente no DougBot";
+      throw runtime.error ?? "Sessão expirada · Entre novamente no ContoBot";
     }
     if (answer.status === 404) {
       handleDeleted(runtime);
@@ -1036,7 +1036,7 @@ export async function runWidgetAction(
     }
     if (answer.status === 401) {
       await handleUnauthorized(runtime);
-      throw runtime.error ?? "Sessão expirada · Entre novamente no DougBot";
+      throw runtime.error ?? "Sessão expirada · Entre novamente no ContoBot";
     }
     if (answer.status === 404) {
       handleDeleted(runtime);

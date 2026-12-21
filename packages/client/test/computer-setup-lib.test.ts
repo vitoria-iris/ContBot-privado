@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { serverText } from "@dougbot/i18n";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+import { serverText } from "@contobot/i18n";
+import { LOCALE_CODES } from "@contobot/i18n/locale";
 import { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { ApiError } from "../src/api/http";
@@ -510,7 +510,7 @@ describe("the workspace's standing in words (ADR 0056 §8)", () => {
       "standing.agentPaused",
     );
     // On ContoBot Cloud, the hold's kind and how to contest it; a run's values say "true".
-    const email = '{"email":"legal@dougbot.app"}';
+    const email = '{"email":"contato@contobot.com.br"}';
     expect(restrictionLine(t, "run.agent_paused", { kind: "network", cloud: "true" })).toBe(
       `standing.cloud.agentNetwork ${email}`,
     );

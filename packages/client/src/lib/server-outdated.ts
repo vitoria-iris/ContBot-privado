@@ -1,4 +1,4 @@
-import { appDocsUrl } from "@dougbot/i18n/docs";
+import { appDocsUrl } from "@contobot/i18n/docs";
 import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "../api/types";
 
 /**

@@ -261,13 +261,13 @@ async function quit(run: Run): Promise<boolean> {
     for (const page of await pages(run.port)) {
       if (page.url.startsWith(url)) continue;
       // A page listed a moment ago may be gone by now (the cover closes once it has faded): it isn't the popover.
-      const label = await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window").catch(
+      const label = await evaluate(page, "window.__contobotElectron && window.__contobotElectron.window").catch(
         () => null,
       );
       if (label !== "popover") continue;
       const answer = await evaluate(
         page,
-        "window.__dougbotElectron.invoke('quit_app').then(() => 'ok', (e) => 'refused ' + (e && e.message || e))",
+        "window.__contobotElectron.invoke('quit_app').then(() => 'ok', (e) => 'refused ' + (e && e.message || e))",
       );
       console.log(`  quit_app: ${String(answer)}`);
       asked = true;

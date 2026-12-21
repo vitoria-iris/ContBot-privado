@@ -5,7 +5,7 @@
 # logo: svgs/dougbot.svg
 # port: 3000
 #
-# DougBot on Coolify: the app, Postgres with pgvector, and the services every Docker install runs
+# ContoBot on Coolify: the app, Postgres with pgvector, and the services every Docker install runs
 # (the repository's docker-compose.yml): the WhatsApp gateway and the meeting bot, on with nothing
 # to set, their keys falling back to the database password.
 #
@@ -134,7 +134,7 @@ services:
       - WEBHOOK_FILES=false
       - EVENT_IGNORE_STATUS=true
       - CONNECT_ON_STARTUP=true
-      - OS_NAME=${WHATSAPP_DEVICE_NAME:-DougBot}
+      - OS_NAME=${WHATSAPP_DEVICE_NAME:-ContoBot}
       - CLIENT_NAME=evolution
       - LOGTYPE=console
       - WADEBUG=INFO

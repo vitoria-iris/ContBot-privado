@@ -12,7 +12,7 @@ export const waitlistEntries = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     email: text().notNull(),
-    /** The language of the invitation email (a code of `@dougbot/i18n/locale`). */
+    /** The language of the invitation email (a code of `@contobot/i18n/locale`). */
     locale: text().notNull().default("en"),
     /** Where they joined from ("landing"). */
     source: text().notNull().default("landing"),
@@ -52,7 +52,7 @@ export const partnerWaitlistEntries = pgTable(
     name: text().notNull(),
     /** As sent: E.164 from the page's country picker ("+5511912345678"), or as typed on a page without it. */
     whatsapp: text().notNull(),
-    /** The page's language (a code of `@dougbot/i18n/locale`). */
+    /** The page's language (a code of `@contobot/i18n/locale`). */
     locale: text().notNull().default("en"),
     /** Where they joined from ("partners", the partner page). */
     source: text().notNull().default("partners"),

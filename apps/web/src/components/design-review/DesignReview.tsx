@@ -10,7 +10,7 @@ import {
   type VideoReviewNote,
   type VideoReviewNoteKind,
   voiceFailure,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   editorPage,
   type FrameCommand,
@@ -18,10 +18,10 @@ import {
   type FrameMessage,
   type LayerInfo,
   type LayerPatch,
-} from "@dougbot/client/lib/design-bridge";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
-import { portalClientName } from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/design-bridge";
+import { relativeTime } from "@contobot/client/lib/format";
+import { PAGE_SANDBOX } from "@contobot/client/lib/isolated-page";
+import { portalClientName } from "@contobot/client/lib/portal";
 import {
   Button,
   Chip,
@@ -33,7 +33,7 @@ import {
   Segmented,
   Spinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

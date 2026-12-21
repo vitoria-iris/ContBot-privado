@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { useIsFocused, usePathname, useScrollToTop } from "expo-router";
 import { type ReactElement, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

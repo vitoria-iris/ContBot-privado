@@ -158,7 +158,7 @@ export type ActivityKind =
   | "publishingMarketplace"
   | "usingTool";
 
-/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@dougbot/adapters`). */
+/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@contobot/adapters`). */
 export const PERMISSION_TOOL = "permission_prompt";
 
 export interface Activity {

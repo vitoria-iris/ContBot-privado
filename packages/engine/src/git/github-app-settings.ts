@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { type Database, type Executor, eq, schema } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { type Database, type Executor, eq, schema } from "@contobot/db";
 import { type AuditEntry, auditEveryOrg } from "../audit";
 import { deriveSecret, openSecret, sealSecret } from "../crypto";
 import { ConflictError, ValidationError } from "../errors";

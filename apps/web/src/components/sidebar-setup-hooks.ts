@@ -1,7 +1,7 @@
-import type { SidebarItem } from "@dougbot/client";
-import { useAuthConfig, usePortalOverview } from "@dougbot/client";
-import { portalHere } from "@dougbot/client/lib/sidebar-items";
-import type { IconName } from "@dougbot/ui";
+import type { SidebarItem } from "@contobot/client";
+import { useAuthConfig, usePortalOverview } from "@contobot/client";
+import { portalHere } from "@contobot/client/lib/sidebar-items";
+import type { IconName } from "@contobot/ui";
 import { useOrgIfAny } from "./org-context";
 
 /** The tools at the top of the sidebar: the page each opens and its icon. */

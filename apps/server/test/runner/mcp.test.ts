@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -14,12 +14,16 @@ import {
   parseRunnerFrame,
   parseServerFrame,
   type RunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
+import { agySessionScratchDirs } from "../../runner/brain-antigravity";
+import { codexSessionScratchDirs } from "../../runner/brain-codex";
 import {
   ALWAYS_LOADED,
   claudeMcpConfig,
   claudePermissionSettings,
   cleanRules,
+  FOLDER_PATH_PREFIX,
+  GENERATED_IMAGES_FOLDER,
   handleMcpMessage,
   ipcCall,
   MCP_CUT_OFF,
@@ -29,6 +33,8 @@ import {
   mcpImageContent,
   missionExecutorArgs,
   missionFolderRules,
+  resolveTaskPath,
+  resolveUploadFilePath,
   runMcpServer,
 } from "../../runner/mcp";
 import { agentWorkspace } from "../../runner/paths";
@@ -1068,3 +1074,177 @@ test.skipIf(!posix)("a daemon that closes after taking a request gets a read aga
   expect(await call("get_context")).toMatchObject({ ok: false, transient: true });
   expect(taken).toEqual(["report", "get_context", "get_context"]);
 });
+
+const PNG_BYTES = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test.skipIf(!posix)(
+  "session scratch staging translates connected AI images into the agent folder and keeps existing files intact",
+  async () => {
+    const runnerHome = tempDir("mcp-runner-home-");
+    const agentFolder = tempDir("mcp-agent-folder-");
+    const worktree = path.join(agentFolder, ".worktrees", "mission-1");
+    dirs.push(runnerHome, agentFolder);
+    mkdirSync(worktree, { recursive: true });
+    writeFileSync(path.join(runnerHome, "config.json"), JSON.stringify({ token: "runner-secret" }));
+
+    const accountHome = path.join(runnerHome, "accounts", "antigravity", "acct-1");
+    const sessionA = path.join(accountHome, ".gemini", "antigravity", "brain", "session-a");
+    const sessionB = path.join(accountHome, ".gemini", "antigravity", "brain", "session-b");
+    const siblingPrefix = path.join(accountHome, ".gemini", "antigravity", "brain", "session-a-extra");
+    const oauthDir = path.join(accountHome, ".gemini", "antigravity-cli");
+    mkdirSync(sessionA, { recursive: true });
+    mkdirSync(sessionB, { recursive: true });
+    mkdirSync(siblingPrefix, { recursive: true });
+    mkdirSync(oauthDir, { recursive: true });
+
+    const oauthToken = path.join(oauthDir, "antigravity-oauth-token");
+    writeFileSync(oauthToken, JSON.stringify({ access_token: "secret" }));
+    const scratchPng = path.join(sessionA, "mascot.png");
+    const otherSessionPng = path.join(sessionB, "other.png");
+    const siblingPng = path.join(siblingPrefix, "sibling.png");
+    writeFileSync(scratchPng, PNG_BYTES);
+    writeFileSync(otherSessionPng, PNG_BYTES);
+    writeFileSync(siblingPng, PNG_BYTES);
+
+    // Pre-existing file with the same basename in agentFolder/generated-images must never be overwritten.
+    const existingGenDir = path.join(agentFolder, GENERATED_IMAGES_FOLDER);
+    mkdirSync(existingGenDir, { recursive: true });
+    const existingMascot = path.join(existingGenDir, "mascot.png");
+    writeFileSync(existingMascot, Buffer.from("keep-me"));
+
+    const info: McpTaskInfo = {
+      token: "secret-token-1",
+      missionId: "m1",
+      running: true,
+      cwd: worktree,
+      folder: agentFolder,
+      scratchDirs: agySessionScratchDirs(accountHome, "session-a"),
+      runnerHome,
+      serverToken: SERVER_TOKEN,
+    };
+    const { b, frames } = bridge(info);
+    b.attach((f) => {
+      frames.push(f);
+      if (f.type === "mcp.call") {
+        queueMicrotask(() => b.result({ type: "mcp.result", callId: f.callId, ok: true, text: "uploaded" }));
+      }
+    });
+
+    // 1. File from THIS session's scratch folder via upload_artifact -> staged into agentFolder/generated-images/
+    const fromScratch = await b.handle({
+      taskId: TASK,
+      token: "secret-token-1",
+      tool: "upload_artifact",
+      args: { path: scratchPng },
+    });
+    expect(fromScratch).toEqual({ ok: true, text: "uploaded" });
+    const call1 = frames[0] as Extract<RunnerFrame, { type: "mcp.call" }>;
+    expect(call1.args.path).toBe(`${FOLDER_PATH_PREFIX}${GENERATED_IMAGES_FOLDER}/mascot-2.png`);
+    expect(readFileSync(path.join(existingGenDir, "mascot-2.png")).equals(PNG_BYTES)).toBe(true);
+    // Existing file and original scratch file are preserved.
+    expect(readFileSync(existingMascot, "utf8")).toBe("keep-me");
+    expect(existsSync(scratchPng)).toBe(true);
+
+    // 2. File from THIS session's scratch folder via upload_file -> staged & translated to relative agent path.
+    const viaUploadFile = await b.handle({
+      taskId: TASK,
+      token: "secret-token-1",
+      tool: "upload_file",
+      args: { path: scratchPng },
+    });
+    expect(viaUploadFile).toEqual({ ok: true, text: "uploaded" });
+    const call2 = frames[1] as Extract<RunnerFrame, { type: "mcp.call" }>;
+    expect(call2.args.path).toBe(`${GENERATED_IMAGES_FOLDER}/mascot-3.png`);
+    expect(readFileSync(path.join(existingGenDir, "mascot-3.png")).equals(PNG_BYTES)).toBe(true);
+
+    // 3. File already inside the agent folder -> accepted directly without copying.
+    const alreadyInFolder = await b.handle({
+      taskId: TASK,
+      token: "secret-token-1",
+      tool: "upload_artifact",
+      args: { path: existingMascot },
+    });
+    expect(alreadyInFolder).toEqual({ ok: true, text: "uploaded" });
+    const call3 = frames[2] as Extract<RunnerFrame, { type: "mcp.call" }>;
+    expect(call3.args.path).toBe(`${FOLDER_PATH_PREFIX}${GENERATED_IMAGES_FOLDER}/mascot.png`);
+
+    const alreadyInFolderUpload = await b.handle({
+      taskId: TASK,
+      token: "secret-token-1",
+      tool: "upload_file",
+      args: { path: existingMascot },
+    });
+    expect(alreadyInFolderUpload).toEqual({ ok: true, text: "uploaded" });
+    const call4 = frames[3] as Extract<RunnerFrame, { type: "mcp.call" }>;
+    expect(call4.args.path).toBe(`${GENERATED_IMAGES_FOLDER}/mascot.png`);
+
+    // 4. Cross-session isolation: another session's scratch dir and sibling prefix are refused.
+    for (const tool of ["upload_artifact", "upload_file"] as const) {
+      expect(
+        await b.handle({ taskId: TASK, token: "secret-token-1", tool, args: { path: otherSessionPng } }),
+      ).toMatchObject({ ok: false, error: expect.stringContaining("outside your folder") });
+      expect(await b.handle({ taskId: TASK, token: "secret-token-1", tool, args: { path: siblingPng } })).toMatchObject(
+        { ok: false, error: expect.stringContaining("outside your folder") },
+      );
+    }
+
+    // 5. Runner home, credentials, path traversal and external paths are refused.
+    const traversal = path.join(sessionA, "..", "..", "..", "antigravity-cli", "antigravity-oauth-token");
+    for (const bad of [path.join(runnerHome, "config.json"), oauthToken, traversal, runnerHome]) {
+      for (const tool of ["upload_artifact", "upload_file"] as const) {
+        expect(await b.handle({ taskId: TASK, token: "secret-token-1", tool, args: { path: bad } })).toMatchObject({
+          ok: false,
+          error: expect.stringContaining("outside your folder"),
+        });
+      }
+    }
+    expect(
+      await b.handle({ taskId: TASK, token: "secret-token-1", tool: "upload_artifact", args: { path: "/etc/passwd" } }),
+    ).toMatchObject({ ok: false, error: expect.stringContaining("outside your folder") });
+
+    // 6. Symlink escaping scratch dir, hidden files and secret filenames inside scratch dir are refused.
+    const symlinkEscape = path.join(sessionA, "escape.png");
+    symlinkSync(oauthToken, symlinkEscape);
+    const hiddenFile = path.join(sessionA, ".env");
+    writeFileSync(hiddenFile, "SECRET=1");
+    const secretName = path.join(sessionA, "credentials.json");
+    writeFileSync(secretName, "{}");
+    for (const bad of [symlinkEscape, hiddenFile, secretName]) {
+      for (const tool of ["upload_artifact", "upload_file"] as const) {
+        expect(await b.handle({ taskId: TASK, token: "secret-token-1", tool, args: { path: bad } })).toMatchObject({
+          ok: false,
+          error: expect.stringContaining("outside your folder"),
+        });
+      }
+    }
+
+    // Only the 4 valid uploads were relayed.
+    expect(frames).toHaveLength(4);
+  },
+);
+
+test.skipIf(!posix)(
+  "defense in depth: runner home or credential dirs can never act as scratchDirs; session id helpers reject traversal",
+  () => {
+    const runnerHome = tempDir("mcp-unsafe-home-");
+    const agentFolder = tempDir("mcp-unsafe-agent-");
+    dirs.push(runnerHome, agentFolder);
+    const configFile = path.join(runnerHome, "config.json");
+    writeFileSync(configFile, "{}");
+    const pngInHome = path.join(runnerHome, "stray.png");
+    writeFileSync(pngInHome, PNG_BYTES);
+    const info = { cwd: agentFolder, folder: agentFolder, scratchDirs: [runnerHome], runnerHome };
+    expect(resolveTaskPath(pngInHome, info)).toBeNull();
+    expect(resolveUploadFilePath(pngInHome, info)).toBeNull();
+    // Session directory helpers reject path traversal and unsafe characters.
+    expect(agySessionScratchDirs(runnerHome, "../escape")).toEqual([]);
+    expect(agySessionScratchDirs(runnerHome, "a/b")).toEqual([]);
+    expect(codexSessionScratchDirs(runnerHome, "../escape")).toEqual([]);
+    expect(codexSessionScratchDirs(runnerHome, "thread-1")).toEqual([
+      path.join(runnerHome, "generated_images", "thread-1"),
+    ]);
+  },
+);

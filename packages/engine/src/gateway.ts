@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ErrorReporter, KeyWrapper, PlatformCredentials, PubSub, SearchKind } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, isNull, lt, rowsOf, schema, sql } from "@dougbot/db";
+import type { ErrorReporter, KeyWrapper, PlatformCredentials, PubSub, SearchKind } from "@contobot/adapters";
+import { and, type Database, desc, type Executor, eq, gte, isNull, lt, rowsOf, schema, sql } from "@contobot/db";
 import {
   costNanoUsd,
   customModelOf,
@@ -35,7 +35,7 @@ import {
   promptChars,
   type SystemPrompt,
   type ToolSpec,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import { type Agent, getAgent } from "./agents";
 import { openRouterRegionOf } from "./ai-privacy";
 import { caches } from "./cache";

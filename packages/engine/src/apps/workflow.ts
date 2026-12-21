@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, type Database, desc, eq, inArray, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, inArray, schema, sql } from "@contobot/db";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { loadAgentStatuses } from "../agent-status";

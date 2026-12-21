@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, asc, eq, isNull, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { and, asc, eq, isNull, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   createSkillToolSource,
   createToolGateway,

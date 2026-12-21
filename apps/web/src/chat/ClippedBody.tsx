@@ -1,5 +1,5 @@
-import { fullMessagesOf } from "@dougbot/client/lib/chat-look";
-import { LONG_MESSAGE } from "@dougbot/client/lib/message-length";
+import { fullMessagesOf } from "@contobot/client/lib/chat-look";
+import { LONG_MESSAGE } from "@contobot/client/lib/message-length";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useChannelActions } from "@/components/channel-actions";

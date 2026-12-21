@@ -1,5 +1,5 @@
-import { ApiError } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { ApiError } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import type { TFunction } from "i18next";
 
 /**

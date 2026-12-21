@@ -11,10 +11,10 @@ import {
   useMakeInviteLink,
   usePeople,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { useHeldWhile } from "@contobot/client/lib/hold";
 import {
   INVITE_LINK_DEFAULTS,
   INVITE_LINK_TTL,
@@ -24,14 +24,14 @@ import {
   plainLink,
   type RefusedPick,
   sameChoices,
-} from "@dougbot/client/lib/invite-start";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { membersFull } from "@dougbot/client/lib/limits";
-import { overLimitText } from "@dougbot/client/lib/message-length";
-import { aiStateOf, onlyOwnerReplies } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/invite-start";
+import { sendsEmail } from "@contobot/client/lib/join-requests";
+import { membersFull } from "@contobot/client/lib/limits";
+import { overLimitText } from "@contobot/client/lib/message-length";
+import { aiStateOf, onlyOwnerReplies } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { playSound } from "@contobot/client/lib/sounds";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

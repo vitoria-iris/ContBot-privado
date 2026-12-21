@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@dougbot/client";
+import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@contobot/client";
 import { LOAD_WAIT_MS, loadOutcome } from "../../src/features/voice/playback-rules";
 import {
   ALBUM_MIN,

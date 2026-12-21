@@ -1,6 +1,6 @@
-import { peerColor } from "@dougbot/live";
-import type { Peer } from "@dougbot/live/awareness";
-import { gradientOf } from "@dougbot/ui/agent/engine";
+import { peerColor } from "@contobot/live";
+import type { Peer } from "@contobot/live/awareness";
+import { gradientOf } from "@contobot/ui/agent/engine";
 import type { TFunction } from "i18next";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";

@@ -5,8 +5,8 @@ import {
   ComposioSignatureError,
   type ComposioWebhookEvent,
   WhatsAppGatewayError,
-} from "@dougbot/adapters";
-import { agentMailRelayServing, connectorOAuthApps } from "@dougbot/config";
+} from "@contobot/adapters";
+import { agentMailRelayServing, connectorOAuthApps } from "@contobot/config";
 import {
   addGitHubRepoHook,
   ConflictError,
@@ -48,7 +48,7 @@ import {
   webhookSetup,
   whatsappHookKnown,
   whatsappStickerFile,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../http/client-ip";
 import { apiError } from "../http/errors";

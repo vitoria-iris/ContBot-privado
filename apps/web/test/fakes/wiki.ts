@@ -4,9 +4,9 @@
  * `…/rename`, `…/history`, `…/versions/{n}`, `…/append`, `GET …/wiki/graph`,
  * `GET …/wiki/search?q=`. A stale `baseVersion` → 409 `version_conflict`.
  */
-import type { ApiClient, WikiAuthor, WikiBacklink, WikiPage, WikiPageSummary, WikiVersion } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { resolveWikiLink, wikiLinksIn, wikiSlug } from "@dougbot/client/lib/wiki";
+import type { ApiClient, WikiAuthor, WikiBacklink, WikiPage, WikiPageSummary, WikiVersion } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import { resolveWikiLink, wikiLinksIn, wikiSlug } from "@contobot/client/lib/wiki";
 import { clone, type MockContext, MockNotFoundError, minutesAgo, mockId, perOrg } from "./context";
 
 interface Stored {

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AppNotification } from "@dougbot/client";
+import type { AppNotification } from "@contobot/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { desktopNotice } from "@/lib/desktop";

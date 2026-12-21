@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, migrationsFolder, rowsOf, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { eq, migrationsFolder, rowsOf, schema, sql } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { systemText } from "@contobot/providers";
 import {
   addChannelMember,
   consolidateItem,

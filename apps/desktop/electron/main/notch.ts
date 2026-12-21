@@ -14,7 +14,7 @@
  * taken away, a resolution or the notch's topology changing) uses Electron's own `screen` events: no polling.
  */
 import { join } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { BrowserWindow } from "electron";
 import { api } from "./api";
 import { register } from "./ipc";

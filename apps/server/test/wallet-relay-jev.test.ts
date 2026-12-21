@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { WalletRelayError } from "@contobot/adapters";
+import { schema } from "@contobot/db";
 import {
   createDougWallet,
   createJevJudge,
@@ -10,7 +10,7 @@ import {
   jevCostOf,
   registerWalletRelay,
   relayWalletKey,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   imageSizeOf,
   JEV_HOLD_RULES,

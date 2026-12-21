@@ -1,9 +1,9 @@
-import type { Mission } from "@dougbot/client";
-import { useChannels, useMissionList } from "@dougbot/client";
-import { formatShortDate, relativeTime } from "@dougbot/client/lib/format";
-import { isOpenMission, missionCells, missionCellTitles, waitingText } from "@dougbot/client/lib/missions";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, EmptyState, GroupHeading, Icon, Menu } from "@dougbot/ui";
+import type { Mission } from "@contobot/client";
+import { useChannels, useMissionList } from "@contobot/client";
+import { formatShortDate, relativeTime } from "@contobot/client/lib/format";
+import { isOpenMission, missionCells, missionCellTitles, waitingText } from "@contobot/client/lib/missions";
+import { can } from "@contobot/client/lib/permissions";
+import { Button, EmptyState, GroupHeading, Icon, Menu } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

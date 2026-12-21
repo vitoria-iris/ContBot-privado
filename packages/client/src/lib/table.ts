@@ -1,4 +1,4 @@
-import { plainInline } from "@dougbot/ui/markdown";
+import { plainInline } from "@contobot/ui/markdown";
 import { siteName } from "./sites";
 
 /**

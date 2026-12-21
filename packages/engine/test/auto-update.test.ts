@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   autoUpdateDue,
   autoUpdateSchedule,
@@ -46,7 +46,7 @@ const deps = (now: Date): ServerUpdateDeps => ({
   filesDir: files,
   commit: OLD,
   image: undefined,
-  sourceUrl: "https://github.com/vitoria-iris/ContBot-privado",
+  sourceUrl: "https://github.com/vitoria-iris/ContoBot",
   fetch: neverFetch,
   now: () => now,
 });

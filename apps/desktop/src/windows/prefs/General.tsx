@@ -1,5 +1,5 @@
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { Button, Dialog, DialogFooter, Input, Select, Switch } from "@dougbot/ui";
+import type { AppLocale } from "@contobot/i18n/locale";
+import { Button, Dialog, DialogFooter, Input, Select, Switch } from "@contobot/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import { adminIds, approverIds, notifyComposioLimit } from "../src";
 import { maySql, memberKeysSql, memberRankSql } from "../src/permissions";
 import { addMember, type Fixture, setup } from "./fixtures";

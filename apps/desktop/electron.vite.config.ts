@@ -32,7 +32,7 @@ export default defineConfig({
   main: {
     // The workspace's own packages are bundled in (they ship as source); every other dependency stays a `require`.
     plugins: [
-      externalizeDepsPlugin({ exclude: ["@dougbot/adapters", "@dougbot/client", "@dougbot/i18n", "@dougbot/ui"] }),
+      externalizeDepsPlugin({ exclude: ["@contobot/adapters", "@contobot/client", "@contobot/i18n", "@contobot/ui"] }),
     ],
     build: {
       outDir: "out/main",

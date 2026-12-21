@@ -1,5 +1,5 @@
-import { bareJid, isGroupJid, jidPhone, type WhatsAppGroupInfo } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+import { bareJid, isGroupJid, jidPhone, type WhatsAppGroupInfo } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { caches } from "../cache";

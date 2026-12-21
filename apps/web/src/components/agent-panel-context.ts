@@ -1,4 +1,4 @@
-import type { AgentTab } from "@dougbot/client/lib/agent-edit";
+import type { AgentTab } from "@contobot/client/lib/agent-edit";
 import { createContext, useContext } from "react";
 
 /**

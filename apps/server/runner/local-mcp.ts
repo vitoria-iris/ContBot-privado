@@ -9,8 +9,8 @@ import {
   type LocalMcpServerInfo,
   type LocalMcpTurn,
   localMcpNameOk,
-} from "@dougbot/adapters/machine-protocol";
-import { parseSecretBox, redactSecrets } from "@dougbot/adapters/secret-box";
+} from "@contobot/adapters/machine-protocol";
+import { parseSecretBox, redactSecrets } from "@contobot/adapters/secret-box";
 import { readSmallJson } from "./json-file";
 import { type ChildProcess, spawn } from "./spawn";
 import { type RunnerVault, VaultOpening } from "./vault";

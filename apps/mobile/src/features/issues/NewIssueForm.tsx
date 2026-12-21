@@ -6,12 +6,12 @@ import {
   useIssueAction,
   useIssueColumns,
   useIssueProjects,
-} from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { pickableProjects } from "@dougbot/client/lib/issue-projects";
-import { assigneeNames, PRIORITIES } from "@dougbot/client/lib/issues";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { EVERYONE } from "@dougbot/client/lib/who-sees";
+} from "@contobot/client";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { pickableProjects } from "@contobot/client/lib/issue-projects";
+import { assigneeNames, PRIORITIES } from "@contobot/client/lib/issues";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { EVERYONE } from "@contobot/client/lib/who-sees";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

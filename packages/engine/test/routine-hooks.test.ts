@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   buildRunContext,
   createRoutine,

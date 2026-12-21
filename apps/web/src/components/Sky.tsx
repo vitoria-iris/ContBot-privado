@@ -1,6 +1,6 @@
-import type { Agent, Message } from "@dougbot/client";
-import { useOverview } from "@dougbot/client";
-import { joinNames, whenAt } from "@dougbot/client/lib/format";
+import type { Agent, Message } from "@contobot/client";
+import { useOverview } from "@contobot/client";
+import { joinNames, whenAt } from "@contobot/client/lib/format";
 import {
   type AgentColor,
   agentGradient,
@@ -29,7 +29,7 @@ import {
   starAt,
   workspaceInk,
   workspaceTones,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -585,7 +585,7 @@ const WORKSPACE_SKY_PX = 4;
 /**
  * The workspace's sky behind its header (the sidebar's top) and, in the Mac app, the title bar above it as one
  * sky: the Cloud's is day with pixel clouds drifting by, a server of one's own the same sky at dusk with a few
- * stars (`@dougbot/ui` sky/workspace). Both parts read one field over their joint height and the same clouds
+ * stars (`@contobot/ui` sky/workspace). Both parts read one field over their joint height and the same clouds
  * and stars (from the clock), so they meet without a seam.
  */
 export function WorkspaceSky({ part, rail = false }: { part: "bar" | "side"; rail?: boolean }) {

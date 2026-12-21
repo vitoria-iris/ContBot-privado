@@ -11,7 +11,7 @@ import {
   useMembers,
   useSkillAction,
   useSkills,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   actionCardOf,
   connectAppDone,
@@ -19,16 +19,16 @@ import {
   installSkillDone,
   inviteDone,
   skillUpdateState,
-} from "@dougbot/client/lib/action-cards";
-import { APP_PAGES, appPagePath } from "@dougbot/client/lib/app-pages";
-import { slotText } from "@dougbot/client/lib/calendar";
-import { connectedItems } from "@dougbot/client/lib/connected";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { hostOf } from "@dougbot/client/lib/import/shared";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
+} from "@contobot/client/lib/action-cards";
+import { APP_PAGES, appPagePath } from "@contobot/client/lib/app-pages";
+import { slotText } from "@contobot/client/lib/calendar";
+import { connectedItems } from "@contobot/client/lib/connected";
+import { errorText } from "@contobot/client/lib/errors";
+import { joinNames } from "@contobot/client/lib/format";
+import { hostOf } from "@contobot/client/lib/import/shared";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorName } from "@contobot/client/lib/scopes";
+import { calmChat, simpleScreens } from "@contobot/client/lib/simple-mode";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { webPathOpensHere } from "@/lib/store";

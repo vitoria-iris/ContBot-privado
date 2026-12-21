@@ -9,7 +9,7 @@ import {
   StorageError,
   type StorageHost,
   StorageHostError,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   asc,
@@ -25,7 +25,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { openSecret, randomToken, sealSecret, sha256 } from "./crypto";

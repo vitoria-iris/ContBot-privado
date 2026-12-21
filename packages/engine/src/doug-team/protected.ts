@@ -11,7 +11,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { PartLoads } from "../part-loads";
 import { DOUG_RIGHT_HAND, dougAgent, dougAgents, dougSkills } from "./index";
 import { dougSkillHere, dougTeamAwaySince, dougTeamTexts, dougTeamTextsLoaded, onDougTeamTexts } from "./texts";

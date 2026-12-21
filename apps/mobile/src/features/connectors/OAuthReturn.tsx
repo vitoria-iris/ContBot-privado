@@ -5,9 +5,9 @@ import {
   useCatalog,
   useCompleteGitHubApp,
   useCompleteOAuth,
-} from "@dougbot/client";
-import { connectedItems, outcomeText } from "@dougbot/client/lib/connected";
-import { knownErrorText, oauthReturnText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { connectedItems, outcomeText } from "@contobot/client/lib/connected";
+import { knownErrorText, oauthReturnText } from "@contobot/client/lib/errors";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef } from "react";

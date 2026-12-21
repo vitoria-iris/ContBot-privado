@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createMemoryBlobStore, type PortalCard } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createMemoryBlobStore, type PortalCard } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   cardReviews,
   clientPortalPage,

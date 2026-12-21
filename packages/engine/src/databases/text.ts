@@ -1,4 +1,4 @@
-import type { DatabaseRows } from "@dougbot/adapters";
+import type { DatabaseRows } from "@contobot/adapters";
 import { cutText } from "../format";
 import { neutralizeUntrusted } from "../untrusted";
 

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, like, lt, or, schema } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, like, lt, or, schema } from "@contobot/db";
 import { caches } from "./cache";
 import { currentSessionTitle } from "./conversation-sessions";
 import { openDm, personAgentDmKey } from "./dms";
@@ -131,7 +131,7 @@ export async function openBugReport(
  * The repository the desk's agent fixes, and whose pull requests the page lists. Read without a key while it is
  * public; a private one answers only with `BUG_REPORTS_GITHUB_TOKEN`, else every pull request reads `unknown`.
  */
-export const BUG_REPORTS_REPO = "DougBotAPP/dougbot";
+export const BUG_REPORTS_REPO = "vitoria-iris/ContoBot";
 
 /**
  * A pull request the agent opened for the person, as the page lists it (docs/adr/doug-0064-report-a-bug.md, addendum

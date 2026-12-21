@@ -5,7 +5,7 @@ import {
   pinnedOwner,
   setTelemetryEnabled,
   telemetryState,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { ClientVitalsReport, clientVitals } from "../../client-vitals";
 import { telemetryFacts } from "../../telemetry";

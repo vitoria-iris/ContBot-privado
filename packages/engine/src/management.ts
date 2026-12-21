@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gte, inArray, isNull, lt, schema, sql } from "@dougbot/db";
-import { MODEL_TIERS, type ModelTier } from "@dougbot/providers";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, gte, inArray, isNull, lt, schema, sql } from "@contobot/db";
+import { MODEL_TIERS, type ModelTier } from "@contobot/providers";
 import { othersPersonalTools } from "./agent-audit";
 import { getAgent } from "./agents";
 import { decidableBySql } from "./approvals";

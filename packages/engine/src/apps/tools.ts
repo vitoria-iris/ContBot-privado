@@ -5,9 +5,9 @@ import {
   type GifProvider,
   type PubSub,
   type RateLimiter,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/adapters";
+import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
   type AuthInfo,
   type CallToolResult,

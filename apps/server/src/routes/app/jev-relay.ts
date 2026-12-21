@@ -1,4 +1,4 @@
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   ConflictError,
   grantJevTrial,
@@ -6,7 +6,7 @@ import {
   jevTrialOf,
   NotFoundError,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, requireSession, security } from "./context";

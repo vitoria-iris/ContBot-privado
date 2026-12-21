@@ -1,5 +1,5 @@
-import { type PubSub, REMOTE_PAUSE_PROTOCOL } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import { type PubSub, REMOTE_PAUSE_PROTOCOL } from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ForbiddenError, ValidationError } from "./errors";

@@ -1,6 +1,6 @@
-import type { RateLimiter, ZimMedia, ZimMediaTransport } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
+import type { RateLimiter, ZimMedia, ZimMediaTransport } from "@contobot/adapters";
+import type { Config } from "@contobot/config";
+import type { Database } from "@contobot/db";
 import {
   type DougWallet,
   isUuid,
@@ -8,7 +8,7 @@ import {
   type WalletCharges,
   type WalletRelayInstallation,
   type WalletServiceId,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { apiError } from "../../http/errors";

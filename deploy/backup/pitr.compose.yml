@@ -1,0 +1,121 @@
+# Continuous backup of the database and restore to any moment, with WAL-G (docs/adr/doug-0217-continuous-backup-pitr.md).
+# Off unless it is named in COMPOSE_FILE in .env beside BACKUP_MODE=pitr:
+#
+#   COMPOSE_FILE=docker-compose.yml:deploy/backup/pitr.compose.yml
+#   BACKUP_MODE=pitr
+#   COMPOSE_PROFILES=...,backup
+#
+# What it changes, and nothing else: the `postgres` service runs an image of the same Postgres with WAL-G added
+# (deploy/backup/Dockerfile.pitr, built from this checkout) and ships every WAL segment to the backup bucket; the
+# `backup-pitr` service takes the base backups, keeps them and restores; `postgres-restored` (profile `restore`) is
+# where a restore is opened and looked at before anything is replaced. The dumps of the `backup` service go on as they
+# are. SELF_HOSTING.md, Backups and restore, has the steps, the first start included: archiving begins when
+# Postgres restarts on the new image.
+#
+# A compose override replaces a service's `command`, so the Postgres flags of docker-compose.yml are repeated in
+# `postgres` below (deploy/backup/pitr.test.ts holds them equal).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
+# How WAL-G reaches the bucket: the S3_* settings of the dumps, under its own folder (BACKUP_PITR_PREFIX) so the dumps'
+# retention, which lists the bucket's top level, never touches it. With BACKUP_AGE_RECIPIENT set, the dumps leave
+# encrypted, and so must the WAL: it needs BACKUP_PITR_KEY, a key of 32 bytes in hex (openssl rand -hex 32).
+x-walg-env: &walg-env
+  WALG_S3_PREFIX: "s3://${S3_BACKUP_BUCKET:?set S3_BACKUP_BUCKET to the bucket of the backups}/${BACKUP_PITR_PREFIX:-wal-g}"
+  AWS_ACCESS_KEY_ID: "${S3_ACCESS_KEY_ID:-}"
+  AWS_SECRET_ACCESS_KEY: "${S3_SECRET_ACCESS_KEY:-}"
+  AWS_ENDPOINT: "${S3_ENDPOINT:-}"
+  AWS_REGION: "${S3_REGION:-auto}"
+  AWS_S3_FORCE_PATH_STYLE: "true"
+  WALG_LIBSODIUM_KEY: "${BACKUP_PITR_KEY:-${BACKUP_AGE_RECIPIENT:+${BACKUP_PITR_KEY:?BACKUP_AGE_RECIPIENT is set, so the WAL must be encrypted too: set BACKUP_PITR_KEY to a key of 32 bytes in hex (openssl rand -hex 32)}}}"
+  WALG_LIBSODIUM_KEY_TRANSFORM: hex
+
+x-pitr-image: &pitr-image
+  image: "${POSTGRES_PITR_IMAGE:-contbot-postgres-pitr:local}"
+  build:
+    context: ./deploy/backup
+    dockerfile: Dockerfile.pitr
+
+services:
+  postgres:
+    <<: *pitr-image
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-128MB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-4MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-64MB}
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push "%p"
+      # A segment that isn't full is shipped after this many seconds, so the most a lost server takes with it is
+      # about this long of writes.
+      - -c
+      - archive_timeout=${BACKUP_PITR_ARCHIVE_TIMEOUT:-300}
+    environment:
+      <<: *walg-env
+
+  backup-pitr:
+    <<: *pitr-image
+    logging: *logging
+    profiles: ["backup"]
+    # The database's own user: the only one that reads its data directory (0700), which the base backup walks.
+    user: postgres
+    entrypoint: ["/usr/local/bin/pitr.sh"]
+    command: []
+    environment:
+      <<: *walg-env
+      BACKUP_MODE: "${BACKUP_MODE:-dump}"
+      BACKUP_HOURS: "${BACKUP_HOURS:-}"
+      BACKUP_BASE_HOURS: "${BACKUP_BASE_HOURS:-}"
+      BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-}"
+      BACKUP_AGE_RECIPIENT: "${BACKUP_AGE_RECIPIENT:-}"
+      PGHOST: postgres
+      PGUSER: "${POSTGRES_USER:-dougbot}"
+      PGPASSWORD: "${POSTGRES_PASSWORD}"
+      PGDATABASE: "${POSTGRES_DB:-dougbot}"
+    volumes:
+      # Read only: a base backup reads the data directory and writes nothing there.
+      - pgdata:/var/lib/postgresql:ro
+      # The lock of the base backup, shared with every one-off run of this service.
+      - backup-state:/var/lib/backup-state
+      # Where a restore goes, a new volume: the database's own is never written by it.
+      - pgdata-restored:/restore
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # The server a restore is opened on, before anything is replaced: `docker compose --profile restore up -d
+  # postgres-restored`. It reads the bucket's WAL (read only) up to the moment asked, opens there and does not archive.
+  postgres-restored:
+    <<: *pitr-image
+    logging: *logging
+    profiles: ["restore"]
+    command: ["postgres", "-c", "archive_mode=off", "-c", "shared_buffers=${POSTGRES_SHARED_BUFFERS:-128MB}"]
+    shm_size: 256mb
+    environment:
+      <<: *walg-env
+      PGDATA: /restore/data
+      POSTGRES_USER: "${POSTGRES_USER:-dougbot}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:-dougbot}"
+    volumes:
+      - pgdata-restored:/restore
+    restart: "no"
+
+volumes:
+  backup-state:
+  pgdata-restored:

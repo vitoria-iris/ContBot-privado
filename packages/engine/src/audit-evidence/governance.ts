@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, gte, inArray, lt, schema } from "@dougbot/db";
+import { and, asc, type Database, eq, gte, inArray, lt, schema } from "@contobot/db";
 import {
   aiInventory,
   getAccessReview,

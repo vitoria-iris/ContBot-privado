@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyHomeWidgetStateOps } from "@dougbot/ui/home-widgets";
+import { applyHomeWidgetStateOps } from "@contobot/ui/home-widgets";
 import { setCookieJar } from "../../electron/main/cookies";
 import * as manager from "../../electron/main/home-widgets/manager";
 import { WidgetStore } from "../../electron/main/home-widgets/store";
@@ -386,7 +386,7 @@ describe("desktop widget surfaces", () => {
     expect(state.snapshot).toBeNull();
     expect(state.state).toEqual({});
     expect(state.queueCount).toBe(0);
-    expect(state.error).toBe("Sessão expirada · Entre novamente no DougBot");
+    expect(state.error).toBe("Sessão expirada · Entre novamente no ContoBot");
     expect(new WidgetStore().get(ORG, WIDGET)?.snapshot).toBeNull();
 
     // Deleted elsewhere: the runtime snapshot answers 404, closing the surface and forgetting the local entry.

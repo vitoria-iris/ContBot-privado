@@ -1,5 +1,5 @@
-import type { HelpBlock } from "@dougbot/i18n/help";
-import { Logo, Select } from "@dougbot/ui";
+import type { HelpBlock } from "@contobot/i18n/help";
+import { Logo, Select } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

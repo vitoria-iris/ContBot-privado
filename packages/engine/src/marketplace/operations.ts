@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, eq, inArray, schema } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, eq, inArray, schema } from "@contobot/db";
 import { archiveAgent } from "../agents";
 import { recordAudit } from "../audit";
 import { caches } from "../cache";

@@ -1,7 +1,7 @@
-import type { MachineOs } from "@dougbot/client";
-import { useMachines } from "@dougbot/client";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { Chip, ComputerIcon, Icon } from "@dougbot/ui";
+import type { MachineOs } from "@contobot/client";
+import { useMachines } from "@contobot/client";
+import { computerKind } from "@contobot/client/lib/machines";
+import { Chip, ComputerIcon, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { CommandBlock } from "@/components/command-block";
 import { useOrg } from "@/components/org-context";

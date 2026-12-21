@@ -1,4 +1,4 @@
-import type { AgentQuestion, MemoryUpdate, Proposal, SecretRequest, SecretToVaultInput } from "@dougbot/client";
+import type { AgentQuestion, MemoryUpdate, Proposal, SecretRequest, SecretToVaultInput } from "@contobot/client";
 import {
   keys,
   useCardProposals,
@@ -6,12 +6,12 @@ import {
   useDecideProposals,
   useModelLabel,
   useSaveSecretToVault,
-} from "@dougbot/client";
-import { choiceKey, choiceLetter, questionParts, questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { formatTime, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import { messagePath } from "@dougbot/client/lib/message-links";
+} from "@contobot/client";
+import { choiceKey, choiceLetter, questionParts, questionWaitsOn } from "@contobot/client/lib/agent-questions";
+import { formatTime, whenAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { MAX_MESSAGE_LENGTH } from "@contobot/client/lib/message-length";
+import { messagePath } from "@contobot/client/lib/message-links";
 import {
   appLabel,
   cardDecidedBy,
@@ -28,8 +28,8 @@ import {
   rowStatus,
   settingLineText,
   staleCount,
-} from "@dougbot/client/lib/proposals";
-import { sealSecret, secretAad } from "@dougbot/client/lib/secret-box";
+} from "@contobot/client/lib/proposals";
+import { sealSecret, secretAad } from "@contobot/client/lib/secret-box";
 import {
   latestSecret,
   secretClosedBy,
@@ -37,9 +37,9 @@ import {
   secretPurpose,
   secretRefusalKey,
   secretValueProblem,
-} from "@dougbot/client/lib/secret-requests";
-import { secretEndedAt, secretOutcome } from "@dougbot/client/lib/secret-words";
-import { calmChat, labShape } from "@dougbot/client/lib/simple-mode";
+} from "@contobot/client/lib/secret-requests";
+import { secretEndedAt, secretOutcome } from "@contobot/client/lib/secret-words";
+import { calmChat, labShape } from "@contobot/client/lib/simple-mode";
 import {
   Button,
   Chip,
@@ -52,7 +52,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

@@ -1,6 +1,6 @@
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { checkServerLatest, isAgentesCloud, serverCheckDue } from "@dougbot/engine";
+import type { Config } from "@contobot/config";
+import type { Database } from "@contobot/db";
+import { checkServerLatest, isAgentesCloud, serverCheckDue } from "@contobot/engine";
 import type { Logger } from "./logger";
 
 /** How often the server looks whether the day's check is due (the check itself is once a day, kept in the database). */

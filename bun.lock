@@ -11,17 +11,17 @@
       },
     },
     "apps/desktop": {
-      "name": "@dougbot/desktop",
+      "name": "@contobot/desktop",
       "version": "0.8.26",
       "dependencies": {
         "electron-updater": "6.8.11",
         "koffi": "3.3.5",
       },
       "devDependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/client": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "@electron/fuses": "1.8.0",
         "@fontsource-variable/inter": "^5.3.0",
         "@fontsource-variable/manrope": "^5.3.0",
@@ -43,22 +43,22 @@
       },
     },
     "apps/extension": {
-      "name": "@dougbot/extension",
+      "name": "@contobot/extension",
       "version": "0.3.10",
     },
     "apps/mobile": {
-      "name": "@dougbot/mobile",
+      "name": "@contobot/mobile",
       "version": "0.0.0",
       "dependencies": {
         "@bacons/apple-targets": "5.0.0",
         "@better-auth/expo": "^1.7.10",
         "@config-plugins/react-native-webrtc": "15.0.2",
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/client": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/live": "workspace:*",
+        "@contobot/tokens": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "@expo-google-fonts/inter": "^0.4.2",
         "@expo-google-fonts/jetbrains-mono": "^0.4.1",
         "@expo-google-fonts/manrope": "^0.4.3",
@@ -136,22 +136,22 @@
       },
     },
     "apps/server": {
-      "name": "@dougbot/server",
+      "name": "@contobot/server",
       "version": "0.1.2",
       "dependencies": {
         "@better-auth/expo": "^1.7.7",
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/config": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/engine": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/modules": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/setup": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/client": "workspace:*",
+        "@contobot/config": "workspace:*",
+        "@contobot/db": "workspace:*",
+        "@contobot/engine": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/live": "workspace:*",
+        "@contobot/modules": "workspace:*",
+        "@contobot/providers": "workspace:*",
+        "@contobot/setup": "workspace:*",
+        "@contobot/tokens": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "@hono/zod-openapi": "^1.6.3",
         "@scalar/hono-api-reference": "^0.12.9",
         "better-auth": "^1.7.7",
@@ -167,14 +167,14 @@
       },
     },
     "apps/web": {
-      "name": "@dougbot/web",
+      "name": "@contobot/web",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/client": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/live": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "@fontsource-variable/inter": "^5.3.0",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
         "@fontsource-variable/manrope": "^5.3.0",
@@ -221,18 +221,18 @@
       },
     },
     "clients": {
-      "name": "@dougbot/clients",
+      "name": "@contobot/clients",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/modules": "workspace:*",
+        "@contobot/modules": "workspace:*",
       },
     },
     "packages/adapters": {
-      "name": "@dougbot/adapters",
+      "name": "@contobot/adapters",
       "version": "0.0.0",
       "dependencies": {
         "@1password/sdk": "0.5.0",
-        "@dougbot/db": "workspace:*",
+        "@contobot/db": "workspace:*",
         "@noble/ciphers": "^2.4.0",
         "@noble/hashes": "^2.4.0",
         "@sentry/core": "10.76.2",
@@ -249,14 +249,14 @@
       },
     },
     "packages/client": {
-      "name": "@dougbot/client",
+      "name": "@contobot/client",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/live": "workspace:*",
+        "@contobot/providers": "workspace:*",
+        "@contobot/tokens": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "lib0": "0.2.120",
         "y-protocols": "1.0.7",
         "yaml": "^2.9.1",
@@ -275,17 +275,17 @@
       },
     },
     "packages/config": {
-      "name": "@dougbot/config",
+      "name": "@contobot/config",
       "version": "0.0.0",
       "dependencies": {
         "zod": "^4.6.5",
       },
     },
     "packages/db": {
-      "name": "@dougbot/db",
+      "name": "@contobot/db",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/config": "workspace:*",
+        "@contobot/config": "workspace:*",
         "@electric-sql/pglite": "0.5.8",
         "@electric-sql/pglite-pgvector": "0.0.9",
         "@electric-sql/pglite-tools": "0.4.8",
@@ -297,16 +297,16 @@
       },
     },
     "packages/engine": {
-      "name": "@dougbot/engine",
+      "name": "@contobot/engine",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/db": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/live": "workspace:*",
+        "@contobot/providers": "workspace:*",
+        "@contobot/tokens": "workspace:*",
+        "@contobot/ui": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.1",
         "@modelcontextprotocol/server": "2.3.1",
         "@resvg/resvg-wasm": "2.6.2",
@@ -322,14 +322,14 @@
       },
     },
     "packages/i18n": {
-      "name": "@dougbot/i18n",
+      "name": "@contobot/i18n",
       "version": "0.0.0",
       "devDependencies": {
         "i18next": "^26.4.2",
       },
     },
     "packages/live": {
-      "name": "@dougbot/live",
+      "name": "@contobot/live",
       "version": "0.0.0",
       "dependencies": {
         "fractional-indexing": "4.0.0",
@@ -346,19 +346,19 @@
       },
     },
     "packages/modules": {
-      "name": "@dougbot/modules",
+      "name": "@contobot/modules",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/config": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/providers": "workspace:*",
+        "@contobot/adapters": "workspace:*",
+        "@contobot/config": "workspace:*",
+        "@contobot/db": "workspace:*",
+        "@contobot/providers": "workspace:*",
         "@hono/zod-openapi": "^1.6.3",
         "zod": "^4.6.5",
       },
     },
     "packages/providers": {
-      "name": "@dougbot/providers",
+      "name": "@contobot/providers",
       "version": "0.0.0",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.133.0",
@@ -366,9 +366,10 @@
       },
     },
     "packages/setup": {
-      "name": "@dougbot/setup",
+      "name": "@contobot/setup",
       "version": "0.1.1",
       "bin": {
+        "contobot-setup": "dist/index.js",
         "agentes-setup": "dist/index.js",
       },
       "dependencies": {
@@ -377,15 +378,15 @@
       },
     },
     "packages/tokens": {
-      "name": "@dougbot/tokens",
+      "name": "@contobot/tokens",
       "version": "0.0.0",
     },
     "packages/ui": {
-      "name": "@dougbot/ui",
+      "name": "@contobot/ui",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
+        "@contobot/i18n": "workspace:*",
+        "@contobot/tokens": "workspace:*",
         "radix-ui": "^1.8.1",
         "uqr": "0.1.3",
       },
@@ -617,41 +618,41 @@
 
     "@config-plugins/react-native-webrtc": ["@config-plugins/react-native-webrtc@15.0.2", "", { "peerDependencies": { "expo": ">=56" } }, "sha512-sH4T7Z4P2RowV91k9CEwEr0unn+396NBexxCNZwRXuJXwguDU1qZWpE6fcwN0730B8uiS83F7+CLTyhpC7qRHQ=="],
 
-    "@dougbot/adapters": ["@dougbot/adapters@workspace:packages/adapters"],
+    "@contobot/adapters": ["@contobot/adapters@workspace:packages/adapters"],
 
-    "@dougbot/client": ["@dougbot/client@workspace:packages/client"],
+    "@contobot/client": ["@contobot/client@workspace:packages/client"],
 
-    "@dougbot/clients": ["@dougbot/clients@workspace:clients"],
+    "@contobot/clients": ["@contobot/clients@workspace:clients"],
 
-    "@dougbot/config": ["@dougbot/config@workspace:packages/config"],
+    "@contobot/config": ["@contobot/config@workspace:packages/config"],
 
-    "@dougbot/db": ["@dougbot/db@workspace:packages/db"],
+    "@contobot/db": ["@contobot/db@workspace:packages/db"],
 
-    "@dougbot/desktop": ["@dougbot/desktop@workspace:apps/desktop"],
+    "@contobot/desktop": ["@contobot/desktop@workspace:apps/desktop"],
 
-    "@dougbot/engine": ["@dougbot/engine@workspace:packages/engine"],
+    "@contobot/engine": ["@contobot/engine@workspace:packages/engine"],
 
-    "@dougbot/extension": ["@dougbot/extension@workspace:apps/extension"],
+    "@contobot/extension": ["@contobot/extension@workspace:apps/extension"],
 
-    "@dougbot/i18n": ["@dougbot/i18n@workspace:packages/i18n"],
+    "@contobot/i18n": ["@contobot/i18n@workspace:packages/i18n"],
 
-    "@dougbot/live": ["@dougbot/live@workspace:packages/live"],
+    "@contobot/live": ["@contobot/live@workspace:packages/live"],
 
-    "@dougbot/mobile": ["@dougbot/mobile@workspace:apps/mobile"],
+    "@contobot/mobile": ["@contobot/mobile@workspace:apps/mobile"],
 
-    "@dougbot/modules": ["@dougbot/modules@workspace:packages/modules"],
+    "@contobot/modules": ["@contobot/modules@workspace:packages/modules"],
 
-    "@dougbot/providers": ["@dougbot/providers@workspace:packages/providers"],
+    "@contobot/providers": ["@contobot/providers@workspace:packages/providers"],
 
-    "@dougbot/server": ["@dougbot/server@workspace:apps/server"],
+    "@contobot/server": ["@contobot/server@workspace:apps/server"],
 
-    "@dougbot/setup": ["@dougbot/setup@workspace:packages/setup"],
+    "@contobot/setup": ["@contobot/setup@workspace:packages/setup"],
 
-    "@dougbot/tokens": ["@dougbot/tokens@workspace:packages/tokens"],
+    "@contobot/tokens": ["@contobot/tokens@workspace:packages/tokens"],
 
-    "@dougbot/ui": ["@dougbot/ui@workspace:packages/ui"],
+    "@contobot/ui": ["@contobot/ui@workspace:packages/ui"],
 
-    "@dougbot/web": ["@dougbot/web@workspace:apps/web"],
+    "@contobot/web": ["@contobot/web@workspace:apps/web"],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 
@@ -1087,7 +1088,7 @@
 
     "@react-native/asset-utils": ["@react-native/asset-utils@0.88.2", "", {}, "sha512-pgCxATgFs5rR7f61ZluwEIW4WDc3qH9HlFqY9NxBO02SgoO9pfhMG/RmDu3TlVLprsfXGLb5hStbd2VEnnARCg=="],
 
-    "@react-native/babel-plugin-codegen": ["@react-native/babel-plugin-codegen@0.88.1", "", { "dependencies": { "@babel/traverse": "^7.29.0", "@react-native/codegen": "0.88.1" } }, "sha512-2r7aeE3dXu3hawHNYHgazWQl9MJNjcnA/gxLApFK2gPMxBCLiQOHVUSaemDQz4mKPs5svulbhtDehxo6LzTzpQ=="],
+    "@react-native/babel-plugin-codegen": ["@react-native/babel-plugin-codegen@0.88.2", "", { "dependencies": { "@babel/traverse": "^7.29.0", "@react-native/codegen": "0.88.2" } }, "sha512-YtJCKfzFnGKOAGRrJhNTvs/eRlD+Fs8TIB74mWl9ZWWdM6rrfebaYb/PtNvqK8ZpwvBpJk9UROw3HCNup9UFYg=="],
 
     "@react-native/babel-preset": ["@react-native/babel-preset@0.88.0", "", { "dependencies": { "@babel/core": "^7.25.2", "@babel/plugin-proposal-export-default-from": "^7.24.7", "@babel/plugin-syntax-dynamic-import": "^7.8.3", "@babel/plugin-syntax-export-default-from": "^7.24.7", "@babel/plugin-syntax-nullish-coalescing-operator": "^7.8.3", "@babel/plugin-syntax-optional-chaining": "^7.8.3", "@babel/plugin-transform-async-generator-functions": "^7.25.4", "@babel/plugin-transform-async-to-generator": "^7.24.7", "@babel/plugin-transform-block-scoping": "^7.25.0", "@babel/plugin-transform-class-properties": "^7.25.4", "@babel/plugin-transform-classes": "^7.25.4", "@babel/plugin-transform-destructuring": "^7.24.8", "@babel/plugin-transform-flow-strip-types": "^7.25.2", "@babel/plugin-transform-for-of": "^7.24.7", "@babel/plugin-transform-modules-commonjs": "^7.24.8", "@babel/plugin-transform-named-capturing-groups-regex": "^7.24.7", "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7", "@babel/plugin-transform-optional-catch-binding": "^7.24.7", "@babel/plugin-transform-optional-chaining": "^7.24.8", "@babel/plugin-transform-private-methods": "^7.24.7", "@babel/plugin-transform-private-property-in-object": "^7.24.7", "@babel/plugin-transform-react-display-name": "^7.24.7", "@babel/plugin-transform-react-jsx": "^7.25.2", "@babel/plugin-transform-react-jsx-self": "^7.24.7", "@babel/plugin-transform-react-jsx-source": "^7.24.7", "@babel/plugin-transform-regenerator": "^7.24.7", "@babel/plugin-transform-runtime": "^7.24.7", "@babel/plugin-transform-typescript": "^7.25.2", "@babel/plugin-transform-unicode-regex": "^7.24.7", "@react-native/babel-plugin-codegen": "0.88.0", "babel-plugin-transform-flow-enums": "^0.0.2", "flow-parser": "0.327.0", "react-refresh": "^0.14.0" } }, "sha512-iMfAHhFGNegnReSY6CYaWHncvyDwHq8olRs0zp9nRRApMAoCiLyfo1dwL/f39qt/MreD6xIqUs9SrTPYWobY6g=="],
 
@@ -1487,7 +1488,7 @@
 
     "babel-plugin-transform-flow-enums": ["babel-plugin-transform-flow-enums@0.0.2", "", { "dependencies": { "@babel/plugin-syntax-flow": "^7.12.1" } }, "sha512-g4aaCrDDOsWjbm0PUUeVnkcVd6AKJsVc/MbnPhEotEpkeJQP6b8nzewohQi7+QS8UyPehOhGWn0nOwjvWpmMvQ=="],
 
-    "babel-preset-expo": ["babel-preset-expo@58.0.26", "", { "dependencies": { "@babel/generator": "^7.20.5", "@babel/helper-module-imports": "^7.25.9", "@babel/plugin-proposal-decorators": "^7.12.9", "@babel/plugin-proposal-export-default-from": "^7.24.7", "@babel/plugin-syntax-dynamic-import": "^7.8.3", "@babel/plugin-syntax-export-default-from": "^7.24.7", "@babel/plugin-syntax-nullish-coalescing-operator": "^7.8.3", "@babel/plugin-syntax-optional-chaining": "^7.8.3", "@babel/plugin-transform-async-generator-functions": "^7.25.4", "@babel/plugin-transform-async-to-generator": "^7.24.7", "@babel/plugin-transform-block-scoping": "^7.25.0", "@babel/plugin-transform-class-properties": "^7.25.4", "@babel/plugin-transform-class-static-block": "^7.27.1", "@babel/plugin-transform-classes": "^7.25.4", "@babel/plugin-transform-destructuring": "^7.24.8", "@babel/plugin-transform-export-namespace-from": "^7.25.9", "@babel/plugin-transform-flow-strip-types": "^7.25.2", "@babel/plugin-transform-for-of": "^7.24.7", "@babel/plugin-transform-logical-assignment-operators": "^7.24.7", "@babel/plugin-transform-modules-commonjs": "^7.24.8", "@babel/plugin-transform-named-capturing-groups-regex": "^7.24.7", "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7", "@babel/plugin-transform-object-rest-spread": "^7.24.7", "@babel/plugin-transform-optional-catch-binding": "^7.24.7", "@babel/plugin-transform-optional-chaining": "^7.24.8", "@babel/plugin-transform-parameters": "^7.24.7", "@babel/plugin-transform-private-methods": "^7.24.7", "@babel/plugin-transform-private-property-in-object": "^7.24.7", "@babel/plugin-transform-react-display-name": "^7.24.7", "@babel/plugin-transform-react-jsx": "^7.28.6", "@babel/plugin-transform-react-jsx-development": "^7.27.1", "@babel/plugin-transform-react-pure-annotations": "^7.27.1", "@babel/plugin-transform-runtime": "^7.24.7", "@babel/plugin-transform-typescript": "^7.25.2", "@babel/plugin-transform-unicode-regex": "^7.24.7", "@babel/preset-typescript": "^7.23.0", "@react-native/babel-plugin-codegen": "0.88.1", "babel-plugin-react-compiler": "^1.0.0", "babel-plugin-react-native-web": "~0.21.4", "babel-plugin-syntax-hermes-parser": "^0.36.0", "babel-plugin-transform-flow-enums": "^0.0.2", "debug": "^4.3.4" }, "peerDependencies": { "@babel/runtime": "^7.20.0", "expo": "*", "expo-widgets": "^58.0.29", "react-refresh": ">=0.14.0 <1.0.0" }, "optionalPeers": ["@babel/runtime", "expo", "expo-widgets"] }, "sha512-ZCH0nRF6T5Txn2r7FqY66xcYN2ni80WzH3snBA0pFGHZpMeSgaADnb5jJmPGEnWKcb7p34ViGFf17jXoFQ1zGg=="],
+    "babel-preset-expo": ["babel-preset-expo@58.0.29", "", { "dependencies": { "@babel/generator": "^7.20.5", "@babel/helper-module-imports": "^7.25.9", "@babel/plugin-proposal-decorators": "^7.12.9", "@babel/plugin-proposal-export-default-from": "^7.24.7", "@babel/plugin-syntax-dynamic-import": "^7.8.3", "@babel/plugin-syntax-export-default-from": "^7.24.7", "@babel/plugin-syntax-nullish-coalescing-operator": "^7.8.3", "@babel/plugin-syntax-optional-chaining": "^7.8.3", "@babel/plugin-transform-async-generator-functions": "^7.25.4", "@babel/plugin-transform-async-to-generator": "^7.24.7", "@babel/plugin-transform-block-scoping": "^7.25.0", "@babel/plugin-transform-class-properties": "^7.25.4", "@babel/plugin-transform-class-static-block": "^7.27.1", "@babel/plugin-transform-classes": "^7.25.4", "@babel/plugin-transform-destructuring": "^7.24.8", "@babel/plugin-transform-export-namespace-from": "^7.25.9", "@babel/plugin-transform-flow-strip-types": "^7.25.2", "@babel/plugin-transform-for-of": "^7.24.7", "@babel/plugin-transform-logical-assignment-operators": "^7.24.7", "@babel/plugin-transform-modules-commonjs": "^7.24.8", "@babel/plugin-transform-named-capturing-groups-regex": "^7.24.7", "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7", "@babel/plugin-transform-object-rest-spread": "^7.24.7", "@babel/plugin-transform-optional-catch-binding": "^7.24.7", "@babel/plugin-transform-optional-chaining": "^7.24.8", "@babel/plugin-transform-parameters": "^7.24.7", "@babel/plugin-transform-private-methods": "^7.24.7", "@babel/plugin-transform-private-property-in-object": "^7.24.7", "@babel/plugin-transform-react-display-name": "^7.24.7", "@babel/plugin-transform-react-jsx": "^7.28.6", "@babel/plugin-transform-react-jsx-development": "^7.27.1", "@babel/plugin-transform-react-pure-annotations": "^7.27.1", "@babel/plugin-transform-runtime": "^7.24.7", "@babel/plugin-transform-typescript": "^7.25.2", "@babel/plugin-transform-unicode-regex": "^7.24.7", "@babel/preset-typescript": "^7.23.0", "@react-native/babel-plugin-codegen": "0.88.2", "babel-plugin-react-compiler": "^1.0.0", "babel-plugin-react-native-web": "~0.21.4", "babel-plugin-syntax-hermes-parser": "^0.36.0", "babel-plugin-transform-flow-enums": "^0.0.2", "debug": "^4.3.4" }, "peerDependencies": { "@babel/runtime": "^7.20.0", "expo": "*", "expo-widgets": "^58.0.32", "react-refresh": ">=0.14.0 <1.0.0" }, "optionalPeers": ["@babel/runtime", "expo", "expo-widgets"] }, "sha512-y+WdXRb2XrxXEtZ4NqMftV+amwfrzN+2Ok/OhHL6W89aZEdn9HXCoTrRVyU4sXRAJ6P/wy2B5Jzr/YPExkksCA=="],
 
     "badgin": ["badgin@1.2.3", "", {}, "sha512-NQGA7LcfCpSzIbGRbkgjgdWkjy7HI+Th5VLxTJfW5EeaAf3fnS+xWQaQOCYiny+q6QSvxqoSO04vCx+4u++EJw=="],
 
@@ -3019,8 +3020,6 @@
 
     "@jest/types/@types/node": ["@types/node@26.6.5", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg=="],
 
-    "@react-native/babel-plugin-codegen/@react-native/codegen": ["@react-native/codegen@0.88.1", "", { "dependencies": { "@babel/core": "^7.25.2", "@babel/parser": "^7.29.0", "flow-parser": "0.327.0", "invariant": "^2.2.4", "nullthrows": "^1.1.1", "tinyglobby": "^0.2.15", "yargs": "^17.6.2" } }, "sha512-URPgPhnsxqeQSLyTRVzhZZ8iNXtZdR1Jop6lqaQacymvl3byghXisNIRR1YyG6PbXUfzPan5Jmz/kPhUUsZ2Yw=="],
-
     "@react-native/babel-preset/@react-native/babel-plugin-codegen": ["@react-native/babel-plugin-codegen@0.88.0", "", { "dependencies": { "@babel/traverse": "^7.29.0", "@react-native/codegen": "0.88.0" } }, "sha512-leGEnCcS7Q0hTxvzvhNtr8zGQpI1gfWqXjzC4UedsFmNMv6kIo4s70o0XbtM30ZXbpfWe4BcSC8NKWuak5sI4A=="],
 
     "@react-native/community-cli-plugin/commander": ["commander@12.1.0", "", {}, "sha512-Vw8qHK3bZM9y/P10u3Vib8o/DdkvA2OtPtZvD871QKjy74Wj1WSKFILMPRPSdUSx5RFK1arlJzEtA4PkFgnbuA=="],
@@ -3116,8 +3115,6 @@
     "electron-updater/fs-extra": ["fs-extra@10.1.0", "", { "dependencies": { "graceful-fs": "^4.2.0", "jsonfile": "^6.0.1", "universalify": "^2.0.0" } }, "sha512-oRXApq54ETRj4eMiFzGnHWGy+zo5raudjuxN0b8H7s/RU2oW0Wvsx9O0ACRN/kRq9E8Vu/ReskGB5o3ji+FzHQ=="],
 
     "electron-winstaller/fs-extra": ["fs-extra@7.0.1", "", { "dependencies": { "graceful-fs": "^4.1.2", "jsonfile": "^4.0.0", "universalify": "^0.1.0" } }, "sha512-YJDaCJZEnBmcbw13fvdAM9AwNOJwOzrE4pqMqBq5nFiEqXUqHwlK4B+3pUw6JNvfSPtX05xFHtYy/1ni01eGCw=="],
-
-    "expo/babel-preset-expo": ["babel-preset-expo@58.0.29", "", { "dependencies": { "@babel/generator": "^7.20.5", "@babel/helper-module-imports": "^7.25.9", "@babel/plugin-proposal-decorators": "^7.12.9", "@babel/plugin-proposal-export-default-from": "^7.24.7", "@babel/plugin-syntax-dynamic-import": "^7.8.3", "@babel/plugin-syntax-export-default-from": "^7.24.7", "@babel/plugin-syntax-nullish-coalescing-operator": "^7.8.3", "@babel/plugin-syntax-optional-chaining": "^7.8.3", "@babel/plugin-transform-async-generator-functions": "^7.25.4", "@babel/plugin-transform-async-to-generator": "^7.24.7", "@babel/plugin-transform-block-scoping": "^7.25.0", "@babel/plugin-transform-class-properties": "^7.25.4", "@babel/plugin-transform-class-static-block": "^7.27.1", "@babel/plugin-transform-classes": "^7.25.4", "@babel/plugin-transform-destructuring": "^7.24.8", "@babel/plugin-transform-export-namespace-from": "^7.25.9", "@babel/plugin-transform-flow-strip-types": "^7.25.2", "@babel/plugin-transform-for-of": "^7.24.7", "@babel/plugin-transform-logical-assignment-operators": "^7.24.7", "@babel/plugin-transform-modules-commonjs": "^7.24.8", "@babel/plugin-transform-named-capturing-groups-regex": "^7.24.7", "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7", "@babel/plugin-transform-object-rest-spread": "^7.24.7", "@babel/plugin-transform-optional-catch-binding": "^7.24.7", "@babel/plugin-transform-optional-chaining": "^7.24.8", "@babel/plugin-transform-parameters": "^7.24.7", "@babel/plugin-transform-private-methods": "^7.24.7", "@babel/plugin-transform-private-property-in-object": "^7.24.7", "@babel/plugin-transform-react-display-name": "^7.24.7", "@babel/plugin-transform-react-jsx": "^7.28.6", "@babel/plugin-transform-react-jsx-development": "^7.27.1", "@babel/plugin-transform-react-pure-annotations": "^7.27.1", "@babel/plugin-transform-runtime": "^7.24.7", "@babel/plugin-transform-typescript": "^7.25.2", "@babel/plugin-transform-unicode-regex": "^7.24.7", "@babel/preset-typescript": "^7.23.0", "@react-native/babel-plugin-codegen": "0.88.2", "babel-plugin-react-compiler": "^1.0.0", "babel-plugin-react-native-web": "~0.21.4", "babel-plugin-syntax-hermes-parser": "^0.36.0", "babel-plugin-transform-flow-enums": "^0.0.2", "debug": "^4.3.4" }, "peerDependencies": { "@babel/runtime": "^7.20.0", "expo": "*", "expo-widgets": "^58.0.32", "react-refresh": ">=0.14.0 <1.0.0" }, "optionalPeers": ["@babel/runtime", "expo", "expo-widgets"] }, "sha512-y+WdXRb2XrxXEtZ4NqMftV+amwfrzN+2Ok/OhHL6W89aZEdn9HXCoTrRVyU4sXRAJ6P/wy2B5Jzr/YPExkksCA=="],
 
     "expo-modules-autolinking/commander": ["commander@7.2.0", "", {}, "sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw=="],
 
@@ -3464,8 +3461,6 @@
     "expo-share-intent/@expo/config-plugins/semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
     "expo-share-intent/@expo/config-plugins/xcode": ["xcode@3.0.1", "", { "dependencies": { "simple-plist": "^1.1.0", "uuid": "^7.0.3" } }, "sha512-kCz5k7J7XbJtjABOvkc5lJmkiDh8VhjVCGNiqdKCscmVpdVUpEAyXv1xmCLkQJ5dsHqx3IPO4XW+NTDhU/fatA=="],
-
-    "expo/babel-preset-expo/@react-native/babel-plugin-codegen": ["@react-native/babel-plugin-codegen@0.88.2", "", { "dependencies": { "@babel/traverse": "^7.29.0", "@react-native/codegen": "0.88.2" } }, "sha512-YtJCKfzFnGKOAGRrJhNTvs/eRlD+Fs8TIB74mWl9ZWWdM6rrfebaYb/PtNvqK8ZpwvBpJk9UROw3HCNup9UFYg=="],
 
     "filelist/minimatch/brace-expansion": ["brace-expansion@2.1.8", "", { "dependencies": { "balanced-match": "^1.0.0" } }, "sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig=="],
 

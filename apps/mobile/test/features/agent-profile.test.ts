@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import type { AgentAccess, AgentForYouItem, AgentWork, Memory, OrgSummary, PlanUsage } from "@dougbot/client";
-import { listsAgent, mailLossText, widenQuestion } from "@dougbot/client/lib/audience";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { planLine } from "@dougbot/ui/plan-state";
+import type { AgentAccess, AgentForYouItem, AgentWork, Memory, OrgSummary, PlanUsage } from "@contobot/client";
+import { listsAgent, mailLossText, widenQuestion } from "@contobot/client/lib/audience";
+import { planMeterText } from "@contobot/client/lib/plan-usage";
+import { planLine } from "@contobot/ui/plan-state";
 import { heldWords, monthShare, TEAM_ORDER, teamNowOf, todayRows } from "../../src/features/agents/lite";
 import {
   aiValue,

@@ -1,4 +1,4 @@
-import type { PageAnnotation, PageRef, PageViewport } from "@dougbot/client/lib/page-ref";
+import type { PageAnnotation, PageRef, PageViewport } from "@contobot/client/lib/page-ref";
 import { useSyncExternalStore } from "react";
 
 /**

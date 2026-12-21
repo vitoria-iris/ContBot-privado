@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { HOVER_CLOSE_MS, mentionQuery } from "@dougbot/ui";
+import { HOVER_CLOSE_MS, mentionQuery } from "@contobot/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,

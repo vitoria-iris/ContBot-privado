@@ -1,4 +1,4 @@
-import type { Peer } from "@dougbot/live/awareness";
+import type { Peer } from "@contobot/live/awareness";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PeerCursor } from "../PeerCursor";
 import { PeerTag, peerWorking, usePeerLooks } from "../peers";

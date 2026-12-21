@@ -5,15 +5,15 @@ import {
   CHROME_NEEDED,
   CHROMIUM_LINUX,
   CHROMIUM_NEEDED,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   APPARMOR_DIR,
   APPARMOR_USERNS_FILE,
   PASTA_NAMED_ERE,
   PASTA_PROFILE,
   PASTA_PROFILE_NAME,
-} from "@dougbot/setup/src/box";
-import { TERM_SH } from "@dougbot/setup/src/term-sh";
+} from "@contobot/setup/src/box";
+import { TERM_SH } from "@contobot/setup/src/term-sh";
 import { BOX_APT_PACKAGES } from "./box-plan";
 import { DEFAULT_AGENT_UID_RANGE, SYSTEM_RUNNER_HOME } from "./config";
 import { WINDOWS_TASK } from "./service";

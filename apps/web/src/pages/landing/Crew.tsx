@@ -1,4 +1,4 @@
-import { BotFace, type DougBotNome, type DougBotOpcoes, Icon } from "@dougbot/ui";
+import { BotFace, type DougBotNome, type DougBotOpcoes, Icon } from "@contobot/ui";
 import { type CSSProperties, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { smooth, useScrollFrame } from "./motion";
@@ -8,7 +8,7 @@ const CREW: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "
 const BOTS = Object.fromEntries(CREW.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
 /** The names stay the identity's own in every language. */
 const NAMES: Record<DougBotNome, string> = {
-  doug: "Doug",
+  doug: "ContoBot",
   rosa: "Rosa",
   sony: "Sony",
   mark: "Mark",

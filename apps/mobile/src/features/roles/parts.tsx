@@ -1,7 +1,7 @@
-import type { OrgRole, Person } from "@dougbot/client";
-import { ApiError, useApi, usePeople, useRoles, useSetMemberRoles } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { everyoneOf, roleName } from "@dougbot/client/lib/roles";
+import type { OrgRole, Person } from "@contobot/client";
+import { ApiError, useApi, usePeople, useRoles, useSetMemberRoles } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { everyoneOf, roleName } from "@contobot/client/lib/roles";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";

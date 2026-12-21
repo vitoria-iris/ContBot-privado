@@ -5,7 +5,7 @@ import {
   sectorPills,
   showSectorCard,
   withoutFinance,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, requireSession, routineConnectorDeps, security } from "./context";

@@ -1,5 +1,5 @@
-import { oauthReturnText } from "@dougbot/client/lib/errors";
-import { appNameOf } from "@dougbot/client/lib/tool-labels";
+import { oauthReturnText } from "@contobot/client/lib/errors";
+import { appNameOf } from "@contobot/client/lib/tool-labels";
 import type { TFunction } from "i18next";
 import type { ToastStore } from "./toast";
 

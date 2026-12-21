@@ -1,6 +1,6 @@
-import { nextFrame } from "@dougbot/client";
-import type { LiveRoom } from "@dougbot/client/live";
-import { useLiveDocVersion } from "@dougbot/client/live";
+import { nextFrame } from "@contobot/client";
+import type { LiveRoom } from "@contobot/client/live";
+import { useLiveDocVersion } from "@contobot/client/live";
 import {
   type DeckView,
   deckTheme,
@@ -9,7 +9,7 @@ import {
   SLIDE_W,
   type SlideView,
   slideIdsOf,
-} from "@dougbot/live/slides";
+} from "@contobot/live/slides";
 import { useEffect, useMemo } from "react";
 import type * as Y from "yjs";
 

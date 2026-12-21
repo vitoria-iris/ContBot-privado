@@ -1,4 +1,4 @@
-import { grantedTo, SHARED_COMPUTER_PROTOCOL, sharedFolderOf } from "@dougbot/adapters";
+import { grantedTo, SHARED_COMPUTER_PROTOCOL, sharedFolderOf } from "@contobot/adapters";
 import {
   and,
   asc,
@@ -13,10 +13,10 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { isAppLocale, localeInfo } from "@dougbot/i18n/locale";
-import type { ModelMessage, SystemBlock } from "@dougbot/providers";
+} from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { isAppLocale, localeInfo } from "@contobot/i18n/locale";
+import type { ModelMessage, SystemBlock } from "@contobot/providers";
 import { agentStyleLine, agentStyleOf, isAgentStyle } from "./agent-style";
 import type { Agent } from "./agents";
 import { readerOf, readerOfMessage } from "./agents-dm-reads";

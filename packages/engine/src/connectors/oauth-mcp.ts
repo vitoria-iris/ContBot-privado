@@ -1,5 +1,5 @@
-import { and, type Database, eq, inArray, isNull, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { and, type Database, eq, inArray, isNull, schema } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { openSecret, sealSecret } from "../crypto";
 import { ValidationError } from "../errors";
 import { oneLine } from "../mail/text";

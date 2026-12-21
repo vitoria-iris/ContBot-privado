@@ -1,4 +1,4 @@
-import type { BotKitState } from "@dougbot/client/lib/bot-state";
+import type { BotKitState } from "@contobot/client/lib/bot-state";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";

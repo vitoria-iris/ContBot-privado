@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { EXTRA_COLUMNS, schema, sql } from "@dougbot/db";
+import { EXTRA_COLUMNS, schema, sql } from "@contobot/db";
 import {
   AUTO_REPLY_DEFAULTS,
   interpolateQuickReply,

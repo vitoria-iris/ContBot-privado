@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ServerUpdate } from "@dougbot/client";
-import { keys } from "@dougbot/client";
+import type { ServerUpdate } from "@contobot/client";
+import { keys } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { resetOutdatedHidden } from "@/components/ServerOutdated";
 import { resetServerUpdateFlow, updaterCommand } from "@/components/ServerUpdate";

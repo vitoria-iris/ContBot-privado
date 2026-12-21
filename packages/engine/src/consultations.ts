@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -16,12 +16,12 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { waitSinceIn } from "./agent-work";
 import { currentHandles } from "./agents";
 import { type AiStatusDeps, agentAiState } from "./ai-status";
 import { canTalkTo, speakerFor, viaAgent } from "./audience";
-import { runAuthorityById } from "./authority";
+import { runAuthorityById, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { type BrakeOutcome, brakeWakes, callableAgents, LATER_JOB, notCallableText } from "./brakes";
 import { canceledBy, stopRun } from "./cancel";
@@ -49,6 +49,7 @@ import { MAX_HANDOFF_LINKS, refusedAtLimit } from "./stretch";
 import { channelReaderSql } from "./task-access";
 import { noAgentText } from "./team";
 import { incidentReader } from "./team-incident-reader";
+import { onceInListing } from "./tools/listing-memo";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
 import { untrustedBlock } from "./untrusted";
 import { checkUsageCap, formatUsageCapMessage } from "./usage-caps";
@@ -2687,6 +2688,28 @@ async function stopUnwantedRun(
   if (!run || isTerminal(run.status)) return null;
   const stopped = await stopRun(deps, orgId, run, "dm", actor).catch(() => null);
   return stopped && { run, previous: stopped.previousStatus };
+}
+
+/**
+ * Whether `runId` answers another agent's `ask_agent` consultation (`kind = 'question'`, ADR 0034).
+ * Notes handed off with `tell_agent` (`kind = 'note'`) and all normal runs return false.
+ */
+export function isAskConsultationRun(db: Executor, orgId: string, runId: string): Promise<boolean> {
+  if (!UUID.test(runId)) return Promise.resolve(false);
+  return onceInListing(`askConsultation:${orgId}:${runId}`, async () => {
+    const [row] = await db
+      .select({ id: agentConsultations.id })
+      .from(agentConsultations)
+      .where(
+        and(
+          eq(agentConsultations.orgId, orgId),
+          eq(agentConsultations.targetRunId, runId),
+          eq(agentConsultations.kind, "question"),
+        ),
+      )
+      .limit(1);
+    return Boolean(row);
+  });
 }
 
 /**

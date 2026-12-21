@@ -1,5 +1,5 @@
-import { useRemoveAgentPhoto, useSetAgentPhoto } from "@dougbot/client";
-import { Button, type PhotoMood } from "@dougbot/ui";
+import { useRemoveAgentPhoto, useSetAgentPhoto } from "@contobot/client";
+import { Button, type PhotoMood } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

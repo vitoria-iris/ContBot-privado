@@ -1,5 +1,5 @@
-import type { ToolDecision } from "@dougbot/client";
-import { formatInt } from "@dougbot/client/lib/format";
+import type { ToolDecision } from "@contobot/client";
+import { formatInt } from "@contobot/client/lib/format";
 import {
   bySubject,
   countLevels,
@@ -9,7 +9,7 @@ import {
   type ReviewTool,
   SENSITIVE_LEVELS,
   subjectLabel,
-} from "@dougbot/client/lib/tool-review";
+} from "@contobot/client/lib/tool-review";
 import {
   AskPixels,
   HappyAgent,
@@ -21,7 +21,7 @@ import {
   type ToolLevelKind,
   ToolLevelStrip,
   ToolLevelSwatch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useDeferredValue, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

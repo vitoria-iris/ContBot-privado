@@ -1,5 +1,5 @@
-import { startInFlight } from "@dougbot/adapters/in-flight";
-import { and, type Database, type Executor, eq, inArray, type SQL, schema, sql } from "@dougbot/db";
+import { startInFlight } from "@contobot/adapters/in-flight";
+import { and, type Database, type Executor, eq, inArray, type SQL, schema, sql } from "@contobot/db";
 import { runAutomatically } from "./audit-chain";
 import { errorNumber } from "./errors";
 import { percentile } from "./format";

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, type Database, eq, gte, isNull, schema, sql } from "@contobot/db";
 import { getAgent } from "../agents";
 import { audienceError, canTalkTo, speakerOf } from "../audience";
 import { UUID } from "../authority";

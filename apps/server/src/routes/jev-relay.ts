@@ -1,5 +1,5 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { RateLimiter } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import {
   authenticateJevTrial,
   callJev,
@@ -11,7 +11,7 @@ import {
   jevRelayRequest,
   redeemJevTrialTicket,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";

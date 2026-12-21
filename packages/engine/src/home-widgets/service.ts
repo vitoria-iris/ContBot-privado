@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, asc, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, asc, desc, type Executor, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import {
   applyHomeWidgetStateOps,
   BLANK_HOME_WIDGET_SPEC,
@@ -17,7 +17,7 @@ import {
   manifestWidens,
   maskPrivateState,
   validateHomeWidgetSpec,
-} from "@dougbot/ui/home-widgets";
+} from "@contobot/ui/home-widgets";
 import { recordAudit } from "../audit";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { publishUserEvent } from "../events";

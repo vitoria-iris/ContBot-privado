@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { grantScopes, type ToolSource } from "@dougbot/engine";
+import { schema } from "@contobot/db";
+import { grantScopes, type ToolSource } from "@contobot/engine";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 const server = { connectionId: "" };

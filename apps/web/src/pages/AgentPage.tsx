@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AgentDetail, AgentInput, AgentSkill } from "@dougbot/client";
+import type { Agent, AgentAudience, AgentDetail, AgentInput, AgentSkill } from "@contobot/client";
 import {
   keys,
   useAgentAccess,
@@ -12,9 +12,9 @@ import {
   useRuns,
   useSettings,
   useUpdateAgent,
-} from "@dougbot/client";
-import { type Level, levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { groupOf, NO_GROUP } from "@dougbot/client/lib/agent-groups";
+} from "@contobot/client";
+import { type Level, levelsOf, resourcesOf } from "@contobot/client/lib/access-levels";
+import { groupOf, NO_GROUP } from "@contobot/client/lib/agent-groups";
 import {
   audienceOf,
   audiencePatch,
@@ -25,20 +25,20 @@ import {
   editsAgent,
   managesAgent,
   seesDetails,
-} from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { overLimitText, tooLongToSend } from "@dougbot/client/lib/message-length";
-import { can } from "@dougbot/client/lib/permissions";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isAuto } from "@dougbot/client/lib/providers";
-import { type RepoChoice, repoChoiceOf, repoListOf, reposText } from "@dougbot/client/lib/repos";
-import { isRightHand, tellsNameStory } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { overLimitText, tooLongToSend } from "@contobot/client/lib/message-length";
+import { can } from "@contobot/client/lib/permissions";
+import { pendingOnAgent } from "@contobot/client/lib/proposals";
+import { isAuto } from "@contobot/client/lib/providers";
+import { type RepoChoice, repoChoiceOf, repoListOf, reposText } from "@contobot/client/lib/repos";
+import { isRightHand, tellsNameStory } from "@contobot/client/lib/right-hand";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   colorKey,
@@ -56,7 +56,7 @@ import {
   PageHeader,
   TabPanel,
   Tabs,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

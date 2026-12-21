@@ -29,9 +29,9 @@ import {
   createPostgresBlobStore,
   createPostgresSearchResolver,
   envPlatformCredentials,
-} from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase, type Database, ensureMessagePartitions, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { loadConfig } from "@contobot/config";
+import { createDatabase, type Database, ensureMessagePartitions, eq, schema } from "@contobot/db";
 import {
   APP_SCOPES,
   addChannelMember,
@@ -44,8 +44,8 @@ import {
   drainOutbox,
   enableCaches,
   postPersonMessage,
-} from "@dougbot/engine";
-import { createAnthropicProvider } from "@dougbot/providers";
+} from "@contobot/engine";
+import { createAnthropicProvider } from "@contobot/providers";
 import { createAuth } from "../src/auth";
 import { buildEngine } from "../src/engine";
 import { createLogger } from "../src/logger";

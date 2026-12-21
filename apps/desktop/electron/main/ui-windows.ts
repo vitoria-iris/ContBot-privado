@@ -11,7 +11,7 @@
  *    up only hides it: the setup goes on (Cancel stops it).
  */
 import { join } from "node:path";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { BrowserWindow, Rectangle } from "electron";
 import { api } from "./api";
 import { show as showAppIcon } from "./app-icon";

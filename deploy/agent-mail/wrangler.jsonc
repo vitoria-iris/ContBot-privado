@@ -1,4 +1,4 @@
-// DougBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
+// ContoBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
 // `install.sh` fills `DOUGBOT_URL`, makes the `PENDING` bucket and sets the `DOUGBOT_SECRET` secret.
 {
   "name": "dougbot-agent-mail",

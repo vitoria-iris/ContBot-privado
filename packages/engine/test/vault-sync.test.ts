@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { VaultSourceError } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { VaultSourceError } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   connectVaultSource,
   createJobHandlers,

@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/ui",
+  "name": "@contobot/ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,10 +11,12 @@
     "./boot": "./src/boot.ts",
     "./styles.css": "./src/styles/index.css",
     "./lab-tokens.css": "./src/styles/lab-tokens.css",
-    "./dougbot-tokens.css": "./src/styles/dougbot-tokens.css",
+    "./contobot-tokens.css": "./src/styles/contobot-tokens.css",
+    "./dougbot-tokens.css": "./src/styles/contobot-tokens.css",
     "./home-widgets.css": "./src/styles/home-widgets.css",
     "./home-widgets/icons": "./src/home-widgets/icons.ts",
-    "./doug.css": "./src/styles/doug.css",
+    "./contobot.css": "./src/styles/contobot.css",
+    "./doug.css": "./src/styles/contobot.css",
     "./vidro.css": "./src/styles/vidro.css",
     "./contbot.css": "./src/styles/contbot.css",
     "./testing": "./testing/index.ts",
@@ -105,8 +107,8 @@
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
-    "@dougbot/i18n": "workspace:*",
-    "@dougbot/tokens": "workspace:*",
+    "@contobot/i18n": "workspace:*",
+    "@contobot/tokens": "workspace:*",
     "radix-ui": "^1.8.1",
     "uqr": "0.1.3"
   },

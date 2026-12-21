@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { MachineRequest } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { MachineRequestError } from "@dougbot/engine";
+import type { MachineRequest } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { MachineRequestError } from "@contobot/engine";
 import { inspectElementExpression, parseInspectReply } from "../runner/browser-inspect";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 

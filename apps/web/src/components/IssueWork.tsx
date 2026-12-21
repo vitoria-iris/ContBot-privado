@@ -1,13 +1,13 @@
-import { type Message, useIssue } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
+import { type Message, useIssue } from "@contobot/client";
+import { formatTime } from "@contobot/client/lib/format";
 import {
   type HandedTask,
   handedTasksOf,
   type IssueWorkRef,
   issueTakenOf,
   STATUS_ICON,
-} from "@dougbot/client/lib/issues";
-import { Chip, EventPill, Icon } from "@dougbot/ui";
+} from "@contobot/client/lib/issues";
+import { Chip, EventPill, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

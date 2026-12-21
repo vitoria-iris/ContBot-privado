@@ -5,10 +5,10 @@
  * the runner with the link and waits for its maker to let it in on the web. Both show what agents can do here as
  * switches, and on a Mac go on to `Prepare` (its permissions) once paired.
  */
-import type { OsPermission } from "@dougbot/adapters/machine-protocol";
-import type { DeviceAudience } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Checkbox, Icon, type IconName, ProviderLogo, Select, Switch } from "@dougbot/ui";
+import type { OsPermission } from "@contobot/adapters/machine-protocol";
+import type { DeviceAudience } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Checkbox, Icon, type IconName, ProviderLogo, Select, Switch } from "@contobot/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../app";

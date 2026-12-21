@@ -1,6 +1,6 @@
-import type { ConnectorDef } from "@dougbot/client";
-import { CONNECTOR_MARK, OWN_MARK, SERVER_ICON } from "@dougbot/client/lib/connected";
-import { initialsOf } from "@dougbot/ui";
+import type { ConnectorDef } from "@contobot/client";
+import { CONNECTOR_MARK, OWN_MARK, SERVER_ICON } from "@contobot/client/lib/connected";
+import { initialsOf } from "@contobot/ui";
 import { type CSSProperties, useState } from "react";
 
 /**

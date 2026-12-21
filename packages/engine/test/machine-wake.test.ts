@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, orgTopic } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, orgTopic } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
 import {
   callWhenBack,
   computerBackSoon,

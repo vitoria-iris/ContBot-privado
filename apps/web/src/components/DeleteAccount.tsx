@@ -1,4 +1,4 @@
-import { type DeletionProofInput, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@dougbot/client";
+import { type DeletionProofInput, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@contobot/client";
 import {
   type AccountDeletionLine,
   accountDeletionLines,
@@ -6,11 +6,11 @@ import {
   deletionDueFrom,
   workspaceLabel,
   workspaceNotes,
-} from "@dougbot/client/lib/deletion";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { Alert, Button, Dialog, DialogBody, DialogFooter, Icon, type IconName, Locked } from "@dougbot/ui";
+} from "@contobot/client/lib/deletion";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { settingUp } from "@contobot/client/lib/guards";
+import { Alert, Button, Dialog, DialogBody, DialogFooter, Icon, type IconName, Locked } from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";

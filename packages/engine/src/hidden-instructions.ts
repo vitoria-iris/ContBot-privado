@@ -7,8 +7,8 @@ import {
   htmlToText,
   replaceSpans,
   withoutCode,
-} from "@dougbot/adapters";
-import { siteOf } from "@dougbot/ui/answer/cards";
+} from "@contobot/adapters";
+import { siteOf } from "@contobot/ui/answer/cards";
 
 /**
  * Hidden instructions for AI agents in a web page (ADR 0117, addendum "the people are told"). Outside text is already

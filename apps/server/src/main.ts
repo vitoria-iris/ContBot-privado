@@ -7,8 +7,8 @@
  * (`docker compose run --rm agentes telemetry`) prints the next usage report
  * and sends nothing.
  */
-import { loadConfig } from "@dougbot/config";
-import { createDatabase, eq, or, schema } from "@dougbot/db";
+import { loadConfig } from "@contobot/config";
+import { createDatabase, eq, or, schema } from "@contobot/db";
 import {
   adminMachineKey,
   bugInviteUrl,
@@ -20,13 +20,13 @@ import {
   reattachWalletRelay,
   revokeBugInvites,
   walletRelayCredentials,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createLogger } from "./logger";
 import { installationKeyWrappers, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
 
 if (process.argv[2] === "setup") {
-  const { main } = await import("@dougbot/setup/src/cli");
+  const { main } = await import("@contobot/setup/src/cli");
   const code = await main(process.argv.slice(3), { image: true });
   // Once stdout has drained: a piped `--json` result arrives whole.
   await new Promise((resolve) => process.stdout.write("", resolve));

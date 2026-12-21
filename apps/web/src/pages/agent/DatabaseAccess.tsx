@@ -1,8 +1,8 @@
-import type { AgentDatabase, DatabaseConnection, DatabasePolicy } from "@dougbot/client";
-import { useAgentDatabases, useDatabases, useSetAgentDatabase } from "@dougbot/client";
-import type { Level } from "@dougbot/client/lib/access-levels";
-import { databaseRulesCount, defaultDatabasePolicy } from "@dougbot/client/lib/databases";
-import { Alert, Button, Card } from "@dougbot/ui";
+import type { AgentDatabase, DatabaseConnection, DatabasePolicy } from "@contobot/client";
+import { useAgentDatabases, useDatabases, useSetAgentDatabase } from "@contobot/client";
+import type { Level } from "@contobot/client/lib/access-levels";
+import { databaseRulesCount, defaultDatabasePolicy } from "@contobot/client/lib/databases";
+import { Alert, Button, Card } from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LevelRow, RulesToggle } from "@/components/AccessLevels";

@@ -1,7 +1,7 @@
-import type { PortalClientsList } from "@dougbot/client";
-import { useApi, useAuthConfig } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalLink } from "@dougbot/client/lib/portal";
+import type { PortalClientsList } from "@contobot/client";
+import { useApi, useAuthConfig } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { portalLink } from "@contobot/client/lib/portal";
 import { useQuery } from "@tanstack/react-query";
 import { useOrg } from "@/components/org-context";
 

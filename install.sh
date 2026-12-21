@@ -1,5 +1,5 @@
 #!/bin/sh
-# DougBot installer: a self-hosted DougBot on this computer, in one command.
+# ContoBot installer: a self-hosted ContoBot on this computer, in one command.
 #
 #   curl -fsSL https://dougbot.app/install | sh
 #   curl -fsSL https://dougbot.app/install | sh -s -- --plan      prints what it would do, does nothing
@@ -34,7 +34,7 @@ main() {
   COMPOSE_VERSION=5.5.1
   MIN_COMPOSE=2.23.1
   INSTALL_URL=https://dougbot.app/install
-  # DougBot's image is public (since 2026-11-23; the repository stays by invitation, docs/adr/doug-0044-dougbot-official-repo.md):
+  # The original project's image is public (since 2026-11-23; the repository stays by invitation, docs/adr/doug-0044-dougbot-official-repo.md):
   # nobody signs in to pull it. 1 asks for a GitHub token first, as when the image was private; --github still signs in.
   REGISTRY=ghcr.io
   REGISTRY_PRIVATE=0
@@ -61,7 +61,7 @@ main() {
       ;;
   esac
   PLAN=0 YES=0 DIR='' DIR_FLAG='' OUT=1 COMPUTER='' prev=''
-  GITHUB_LOGIN=${DOUGBOT_GITHUB:-}
+  GITHUB_LOGIN=${CONTOBOT_GITHUB:-${DOUGBOT_GITHUB:-}}
   n=$#
   while [ "$n" -gt 0 ]; do
     arg=$1
@@ -75,10 +75,10 @@ main() {
       --plan | --dry-run) PLAN=1 ;;
       --yes | -y) YES=1 ;;
       --native)
-        die "$(pick "This installer can't run DougBot without Docker yet (--native)." \
-          "Este instalador ainda não roda o DougBot sem Docker (--native).")" \
-          "$(pick "On a Mac or Windows, the DougBot app runs it without Docker: open the app and it starts on that computer. Or use Docker: Docker Desktop, OrbStack or Colima on a Mac. On Linux, this installer sets it up." \
-            "No Mac e no Windows, o app do DougBot roda sem Docker: abra o app e ele começa naquele computador. Ou use o Docker: Docker Desktop, OrbStack ou Colima no Mac. No Linux, este instalador prepara tudo.")"
+        die "$(pick "This installer can't run ContoBot without Docker yet (--native)." \
+          "Este instalador ainda não roda o ContoBot sem Docker (--native).")" \
+          "$(pick "On a Mac or Windows, the ContoBot app runs it without Docker: open the app and it starts on that computer. Or use Docker: Docker Desktop, OrbStack or Colima on a Mac. On Linux, this installer sets it up." \
+            "No Mac e no Windows, o app do ContoBot roda sem Docker: abra o app e ele começa naquele computador. Ou use o Docker: Docker Desktop, OrbStack ou Colima no Mac. No Linux, este instalador prepara tudo.")"
         ;;
       --dir)
         [ "$n" -gt 0 ] || die "$(pick "--dir needs a folder, like --dir /srv/dougbot." \
@@ -145,8 +145,8 @@ main() {
       BUN_SHA256=c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510
       ;;
     *)
-      die "$(pick "DougBot installs on macOS or Linux, on x64 or arm64, and this is $OS on $ARCH." \
-        "O DougBot é instalado em macOS ou Linux, em x64 ou arm64, e este computador é $OS em $ARCH.")" \
+      die "$(pick "ContoBot installs on macOS or Linux, on x64 or arm64, and this is $OS on $ARCH." \
+        "O ContoBot é instalado em macOS ou Linux, em x64 ou arm64, e este computador é $OS em $ARCH.")" \
         "$(pick "On Windows, run it in WSL 2. Elsewhere, the manual steps: $GUIDE" \
           "No Windows, rode dentro do WSL 2. Em outros sistemas, siga o passo a passo manual: $GUIDE")"
       ;;
@@ -239,13 +239,13 @@ main() {
   fi
 
   if [ -z "$DIR" ]; then
-    # DougBot's folder; one installed before the rename keeps its own (docs/adr/doug-0044-dougbot-official-repo.md).
+    # ContoBot's folder; one installed before the rename keeps its own (docs/adr/doug-0044-dougbot-official-repo.md).
     if [ "$IS_ROOT" = 1 ]; then DIR=/opt/dougbot OLD_DIR=/opt/agentes; else DIR=$HOME/dougbot OLD_DIR=$HOME/agentes; fi
     if [ ! -f "$DIR/.env" ] && dougbot_folder "$OLD_DIR"; then
       DIR=$OLD_DIR
     elif [ -f "$OLD_DIR/.env" ] && ! dougbot_folder "$OLD_DIR"; then
-      t_step "$(pick "$OLD_DIR is an install of agentes.chat, the original project: it stays as it is, and DougBot goes in $DIR" \
-        "$OLD_DIR é uma instalação do agentes.chat, o projeto original: ela fica como está, e o DougBot vai para $DIR")"
+      t_step "$(pick "$OLD_DIR is an install of agentes.chat, the original project: it stays as it is, and ContoBot goes in $DIR" \
+        "$OLD_DIR é uma instalação do agentes.chat, o projeto original: ela fica como está, e o ContoBot vai para $DIR")"
     fi
   fi
   case $DIR in /*) ;; *) DIR=$PWD/$DIR ;; esac
@@ -253,8 +253,8 @@ main() {
   registry_login
 
   SETUP=''
-  # AGENTES_INSTALL_SETUP: its name before DougBot's, still read.
-  LOCAL_SETUP=${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}
+  # AGENTES_INSTALL_SETUP: its name before ContoBot's, still read.
+  LOCAL_SETUP=${CONTOBOT_INSTALL_SETUP:-${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}}
   if [ -n "$LOCAL_SETUP" ]; then
     case $LOCAL_SETUP in /*) ;; *) LOCAL_SETUP=$PWD/$LOCAL_SETUP ;; esac
     [ -f "$LOCAL_SETUP" ] ||
@@ -303,7 +303,7 @@ main() {
 # reads it (LC_ALL, LC_MESSAGES, LANG): English for a locale of another language, Portuguese for a Portuguese one and
 # for one that names none (unset, C, POSIX). The setup chooses the same way (packages/setup/src/lang.ts).
 choose_language() {
-  LANG_ASKED=${LANG_FLAG:-${DOUGBOT_SETUP_LANG:-${DOUGBOT_LANG:-}}}
+  LANG_ASKED=${LANG_FLAG:-${CONTOBOT_SETUP_LANG:-${DOUGBOT_SETUP_LANG:-${CONTOBOT_LANG:-${DOUGBOT_LANG:-}}}}}
   case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
     '' | C | C.* | POSIX | POSIX.* | [Pp][Tt]*) SAY=pt ;;
     *) SAY=en ;;
@@ -327,7 +327,7 @@ pick() {
   if [ "$SAY" = pt ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
 }
 
-# Signs Docker in to DougBot's registry with a GitHub token (--github, DOUGBOT_GITHUB, or asked for while the image is
+# Signs Docker in to the original project's registry with a GitHub token (--github, DOUGBOT_GITHUB, or asked for while the image is
 # private), once: Docker keeps it in this user's ~/.docker/config.json for every pull after, updates included.
 registry_login() {
   if [ "$REGISTRY_PRIVATE" != 1 ] && [ -z "$GITHUB_LOGIN" ]; then return 0; fi
@@ -343,8 +343,8 @@ registry_login() {
     done <"$HOME/.docker/config.json"
   fi
   if [ -z "$GITHUB_LOGIN" ] && [ "$TTY" = /dev/tty ] && [ "$PLAN" = 0 ]; then
-    t_info "$(pick "DougBot's image is for invited people: your GitHub user and a token with read:packages (github.com/settings/tokens)" \
-      "A imagem do DougBot é para convidados: informe o seu usuário do GitHub e um token com read:packages (github.com/settings/tokens)")"
+    t_info "$(pick "The original project's image is for invited people: your GitHub user and a token with read:packages (github.com/settings/tokens)" \
+      "A imagem do projeto de origem é para convidados: informe o seu usuário do GitHub e um token com read:packages (github.com/settings/tokens)")"
     printf '%s  %s ' "$T_B" "$(pick "GitHub user:" "Usuário do GitHub:")" >/dev/tty
     read -r gh_user </dev/tty || gh_user=''
     printf '%s  %s ' "$T_B" "$(pick "Token (not shown):" "Token (não aparece):")" >/dev/tty
@@ -357,8 +357,8 @@ registry_login() {
   case $GITHUB_LOGIN in
     ?*:?*) ;;
     *)
-      die "$(pick "DougBot's image needs a GitHub sign-in, and none was given." \
-        "A imagem do DougBot precisa de uma entrada do GitHub, e nenhuma foi informada.")" \
+      die "$(pick "The original project's image needs a GitHub sign-in, and none was given." \
+        "A imagem do projeto de origem precisa de uma entrada do GitHub, e nenhuma foi informada.")" \
         "$(pick "Run this again with --github you:ghp_… (a token with read:packages), or sign in yourself: docker login $REGISTRY" \
           "Rode de novo com --github voce:ghp_… (um token com read:packages), ou entre você mesmo: docker login $REGISTRY")"
       ;;
@@ -371,24 +371,24 @@ registry_login() {
     t_tail "$WORK/login.log"
     die "$(pick "GitHub didn't accept that user and token for $REGISTRY." \
       "O GitHub não aceitou esse usuário e token no $REGISTRY.")" \
-      "$(pick "Check that the token has read:packages and that your account was invited to DougBot, then run this again." \
-        "Confira se o token tem read:packages e se a sua conta foi convidada para o DougBot, e rode de novo.")"
+      "$(pick "Check that the token has read:packages and that your account was invited to the original project (ContoBot), then run this again." \
+        "Confira se o token tem read:packages e se a sua conta foi convidada para o projeto de origem (ContoBot), e rode de novo.")"
   }
   GITHUB_LOGIN=''
   t_step "$(pick "Docker signed in to $REGISTRY" "Docker conectado ao $REGISTRY")"
 }
 
 usage() {
-  printf '%s\n' "$(pick "DougBot installer: a self-hosted DougBot on this computer, in one command.
+  printf '%s\n' "$(pick "ContoBot installer: a self-hosted ContoBot on this computer, in one command.
 
 Usage: curl -fsSL https://dougbot.app/install | sh -s -- [options] [setup options]
        sh install.sh [options] [setup options]
 
-  --dir <folder>      Where DougBot lives: /opt/dougbot as root, ~/dougbot otherwise.
+  --dir <folder>      Where ContoBot lives: /opt/dougbot as root, ~/dougbot otherwise.
   --lang <pt|en>      The language of this installer and the setup. Without it: DOUGBOT_LANG, else this
                       computer's locale, Portuguese when the locale names none.
   --github <user:token>
-                      Signs Docker in to DougBot's registry with your GitHub user and a token
+                      Signs Docker in to the original project's registry with your GitHub user and a token
                       that reads packages (read:packages); DOUGBOT_GITHUB does the same. Not
                       needed: the image is public.
   --yes               Start or install Docker without asking first: on Linux with Docker's own
@@ -405,16 +405,16 @@ Every other option goes to the setup, like --network local or --email skip (the 
 without it, this runs itself again with sudo. The guide: $GUIDE
 
 DOUGBOT_INSTALL_SETUP=<file> runs that build of the setup instead of the published one." \
-    "Instalador do DougBot: o seu próprio DougBot neste computador, com um comando só.
+    "Instalador do ContoBot: o seu próprio ContoBot neste computador, com um comando só.
 
 Uso: curl -fsSL https://dougbot.app/install | sh -s -- [opções] [opções do assistente]
      sh install.sh [opções] [opções do assistente]
 
-  --dir <pasta>       Onde o DougBot fica: /opt/dougbot como root, ~/dougbot nos outros casos.
+  --dir <pasta>       Onde o ContoBot fica: /opt/dougbot como root, ~/dougbot nos outros casos.
   --lang <pt|en>      O idioma deste instalador e do assistente. Sem a opção: DOUGBOT_LANG, senão o
                       idioma deste computador, e português quando ele não diz nenhum.
   --github <usuario:token>
-                      Conecta o Docker ao repositório do DougBot com o seu usuário do GitHub e um
+                      Conecta o Docker ao repositório do projeto de origem com o seu usuário do GitHub e um
                       token que lê pacotes (read:packages); DOUGBOT_GITHUB faz o mesmo. Não é
                       necessário: a imagem é pública.
   --yes               Liga ou instala o Docker sem perguntar antes: no Linux, com o script do
@@ -551,8 +551,8 @@ linux_docker() {
   else
     t_gap
     t_ask "$(pick "Docker isn't installed. Install it now with Docker's own script (get.docker.com)?" \
-      "O DougBot precisa do Docker, um programa gratuito que ainda não está aqui. Instalar agora com o script do próprio Docker (get.docker.com)?")" ||
-      die "$(pick "DougBot runs on Docker here." "Aqui o DougBot roda em cima do Docker.")" \
+      "O ContoBot precisa do Docker, um programa gratuito que ainda não está aqui. Instalar agora com o script do próprio Docker (get.docker.com)?")" ||
+      die "$(pick "ContoBot runs on Docker here." "Aqui o ContoBot roda em cima do Docker.")" \
         "$(pick "Install Docker yourself ($DOCKER_DOCS) and run this again." \
           "Instale o Docker você mesmo ($DOCKER_DOCS) e rode de novo.")"
   fi
@@ -678,8 +678,8 @@ mac_compose() {
     return 0
   fi
   if [ -n "$have" ]; then
-    c_what=$(pick "Compose $have is older than the $MIN_COMPOSE DougBot needs." \
-      "O Compose $have é mais antigo que o $MIN_COMPOSE que o DougBot precisa.")
+    c_what=$(pick "Compose $have is older than the $MIN_COMPOSE ContoBot needs." \
+      "O Compose $have é mais antigo que o $MIN_COMPOSE que o ContoBot precisa.")
   else
     c_what=$(pick "This Mac's Docker has no Compose." "O Docker deste Mac não tem o Compose.")
   fi
@@ -744,10 +744,10 @@ mac_start() {
 mac_colima() {
   agree "$(pick "This Mac has no Docker. Install Colima (Docker's engine, open source, no window) with Homebrew and start it?" \
     "Este Mac não tem o Docker. Instalar o Colima (o motor do Docker, de código aberto, sem janela) pelo Homebrew e ligar?")" \
-    "$(pick "This installer runs DougBot on Docker, and this Mac doesn't have it." \
-      "Este instalador roda o DougBot em cima do Docker, e este Mac não tem o Docker.")" \
-    "$(pick "Install Docker Desktop, OrbStack or Colima, start it, and run this again (--yes installs Colima with Homebrew). Or, with no Docker, open the DougBot app: Use your own server, then Run DougBot on this Mac." \
-      "Instale o Docker Desktop, o OrbStack ou o Colima, abra e rode de novo (com --yes o Colima é instalado pelo Homebrew). Ou, sem Docker, abra o app do DougBot e escolha rodar o DougBot neste Mac.")"
+    "$(pick "This installer runs ContoBot on Docker, and this Mac doesn't have it." \
+      "Este instalador roda o ContoBot em cima do Docker, e este Mac não tem o Docker.")" \
+    "$(pick "Install Docker Desktop, OrbStack or Colima, start it, and run this again (--yes installs Colima with Homebrew). Or, with no Docker, open the ContoBot app: Use your own server, then Run ContoBot on this Mac." \
+      "Instale o Docker Desktop, o OrbStack ou o Colima, abra e rode de novo (com --yes o Colima é instalado pelo Homebrew). Ou, sem Docker, abra o app do ContoBot e escolha rodar o ContoBot neste Mac.")"
   find_brew
   if [ "$PLAN" = 1 ]; then
     t_step "$(pick "No Docker: installing Colima with Homebrew and starting it, once you say yes (--yes doesn't ask)" \
@@ -801,8 +801,8 @@ compose_plugin() {
   fi
   if [ "$PLAN" = 0 ]; then
     if [ -n "$have" ]; then
-      t_warn "$(pick "Compose $have is older than the $MIN_COMPOSE DougBot needs" \
-        "O Compose $have é mais antigo que o $MIN_COMPOSE que o DougBot precisa")"
+      t_warn "$(pick "Compose $have is older than the $MIN_COMPOSE ContoBot needs" \
+        "O Compose $have é mais antigo que o $MIN_COMPOSE que o ContoBot precisa")"
     fi
   elif [ -n "$have" ]; then
     t_step "$(pick "Compose $have is older than $MIN_COMPOSE: installing Compose $COMPOSE_VERSION (SHA-256 checked) in $plugins" \
@@ -869,7 +869,7 @@ as_root() {
   while IFS= read -r line; do
     name=${line#export }
     name=${name#declare -x }
-    case $name in DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
+    case $name in CONTOBOT_SETUP_*=* | CONTOBOT_INSTALL_SETUP=* | DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
   done <<NAMES
 $(export -p)
 NAMES
@@ -883,8 +883,8 @@ NAMES
   exit "$status"
 }
 
-# Whether $1 is a DougBot install from before the rename, which keeps its folder: one the original project (agentes.chat)
-# made names that project's image in its compose file, and DougBot never opens its database (the two migration histories
+# Whether $1 is a ContoBot install from before the rename, which keeps its folder: one the original project (agentes.chat)
+# made names that project's image in its compose file, and ContoBot never opens its database (the two migration histories
 # split in 2026-11), so it is left as it is (docs/adr/doug-0044-dougbot-official-repo.md, addendum of 2026-12-08).
 dougbot_folder() {
   [ -f "$1/.env" ] || return 1
@@ -902,7 +902,8 @@ dougbot_folder() {
 is_installer() {
   [ -f "$1" ] || return 1
   { IFS= read -r _ && IFS= read -r second; } <"$1" || return 1
-  [ "$second" = "# DougBot installer: a self-hosted DougBot on this computer, in one command." ]
+  [ "$second" = "# ContoBot installer: a self-hosted ContoBot on this computer, in one command." ] ||
+    [ "$second" = "# ContoBot installer: a self-hosted ContoBot on this computer, in one command." ]
 }
 
 get_bun() {
@@ -948,7 +949,7 @@ get_bun() {
 }
 
 # --- term.sh: packages/setup/src/term-sh.ts, kept equal by a test ---
-# The DougBot look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
+# The ContoBot look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
 # terminal can't take it (no color with NO_COLOR or TERM=dumb, ASCII marks and no logo on the Linux console), and
 # no line, logo or animation when the output isn't a terminal (cloud-init, CI, the setup reading it). Only
 # function definitions, so a download cut short runs nothing.
@@ -1068,12 +1069,12 @@ t_end() {
 # t_intro TITLE: the logo where it fits, then ┌ and the badge, and the line from here on. A log gets the title.
 t_intro() {
   if [ "$T_FRAME" = 0 ]; then
-    printf 'DougBot %s\n' "$1" >&"$T_FD"
+    printf 'ContoBot %s\n' "$1" >&"$T_FD"
     return 0
   fi
   if [ "$T_UNI" = 1 ] && [ "$T_COLS" -ge 64 ]; then t_logo; fi
-  t_b=DougBot
-  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE DougBot $C_OFF"; fi
+  t_b=ContoBot
+  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE ContoBot $C_OFF"; fi
   T_OPEN=1
   t_style
   # The title beside the badge's columns, its wrap under the line.
@@ -1085,17 +1086,17 @@ t_intro() {
   printf '%s\n' "$T_B" >&"$T_FD"
 }
 
-# The logo. The mark: the Doug's head on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-4 are its
-# greens (deep to light), w its eyes and . nothing. Beside it, "DougBot" in pixels as term.ts's wordLines draws it,
-# "Bot" muted. Two rows of pixels make one line of ▀▄█.
+# The logo. The mark: the ContoBot rainbow on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-3 are its
+# arches (coral, yellow, teal, lavender), w its eyes and . nothing. Beside it, "ContoBot" in pixels as term.ts's
+# wordLines draws it, "Bot" muted. Two rows of pixels make one line of ▀▄█.
 t_logo() {
   printf '\n' >&"$T_FD"
-  set -- .....4343... ....434343.. '▄▄▄▄                    ' '▄▄▄▄         ▄' \
-    .....434343. ....3232323. '█   █  ▄▄▄  ▄   ▄  ▄▄▄▄ ' '█   █  ▄▄▄  ▄█▄▄' \
-    ..232323232. .1212121212. '█   █ █   █ █   █ █   █ ' '█▀▀▀▄ █   █  █' \
-    .21ww21ww21. .12ww12ww12. '█   █ █   █ █   █ █   █ ' '█   █ █   █  █' \
-    .10ww10ww10. .0101010101. '▀▀▀▀   ▀▀▀   ▀▀▀▀  ▀▀▀█ ' '▀▀▀▀   ▀▀▀    ▀▀' \
-    .0000000000. ...000000... '                   ▀▀▀' ''
+  set -- ............ .....00..... ' ▄▄▄               ▄         ' '▄▄▄▄         ▄' \
+    ..00000000.. .0001111000. '█   ▀  ▄▄▄  ▄▄▄▄  ▄█▄▄  ▄▄▄  ' '█   █  ▄▄▄  ▄█▄▄' \
+    .0111221110. 001222222100 '█     █   █ █   █  █   █   █ ' '█▀▀▀▄ █   █  █' \
+    011233332110 011233332110 '█   ▄ █   █ █   █  █   █   █ ' '█   █ █   █  █' \
+    01123ww32110 011233332110 ' ▀▀▀   ▀▀▀  ▀   ▀   ▀▀  ▀▀▀  ' '▀▀▀▀   ▀▀▀    ▀▀' \
+    0.12333321.0 ............ '' ''
   while [ $# -ge 4 ]; do
     t_top=$1 t_bot=$2 t_doug=$3 t_botw=$4
     shift 4
@@ -1149,19 +1150,20 @@ t_tone() {
   case $T_DEPTH in
     24)
       case $2 in
-        0) t_n='62;120;0' ;; 1) t_n='100;180;0' ;; 2) t_n='132;228;7' ;; 3) t_n='156;250;5' ;;
-        4) t_n='197;255;82' ;; *) t_n='10;10;10' ;;
+        0) t_n='244;128;110' ;; 1) t_n='245;192;71' ;; 2) t_n='79;191;168' ;; 3 | 4) t_n='142;143;224' ;;
+        *) t_n='11;36;38' ;;
       esac
       t_n="$1;2;$t_n"
       ;;
     256)
-      case $2 in 0) t_n=64 ;; 1) t_n=70 ;; 2) t_n=112 ;; 3) t_n=118 ;; 4) t_n=155 ;; *) t_n=16 ;; esac
+      case $2 in 0) t_n=209 ;; 1) t_n=221 ;; 2) t_n=79 ;; 3 | 4) t_n=104 ;; *) t_n=16 ;; esac
       t_n="$1;5;$t_n"
       ;;
     *)
-      # Green for the deep tones, bright green for the light ones, black for the eyes.
+      # Bright red, bright yellow, cyan, bright blue for the rainbow arches, black for the eyes.
       case $1$2 in
-        380 | 381) t_n=32 ;; 38w) t_n=30 ;; 38?) t_n=92 ;; 480 | 481) t_n=42 ;; 48w) t_n=40 ;; *) t_n=102 ;;
+        380) t_n=91 ;; 381) t_n=93 ;; 382) t_n=36 ;; 383 | 384) t_n=94 ;; 38w) t_n=30 ;;
+        480) t_n=101 ;; 481) t_n=103 ;; 482) t_n=46 ;; 483 | 484) t_n=104 ;; *) t_n=40 ;;
       esac
       ;;
   esac

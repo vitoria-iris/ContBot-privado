@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, isNotNull, isNull, ne, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, isNotNull, isNull, ne, schema, sql } from "@contobot/db";
 import { isRoutineRoomKey } from "../routine-brief";
 import { goalOf } from "../run-goal";
 import { replyThreadOf } from "../runs";

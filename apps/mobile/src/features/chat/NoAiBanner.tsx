@@ -1,6 +1,6 @@
-import { useAiStatus } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { mayConnectAi, noAiStatusKey } from "@dougbot/client/lib/no-ai";
+import { useAiStatus } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { mayConnectAi, noAiStatusKey } from "@contobot/client/lib/no-ai";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";

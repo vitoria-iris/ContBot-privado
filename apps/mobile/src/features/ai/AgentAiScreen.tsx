@@ -1,5 +1,5 @@
-import type { AgentBrain, AgentBrainInput, BrainScope, MachineAccount } from "@dougbot/client";
-import { keys, useAgentBrain, useAiAccounts, useApi, useMachines, useModels } from "@dougbot/client";
+import type { AgentBrain, AgentBrainInput, BrainScope, MachineAccount } from "@contobot/client";
+import { keys, useAgentBrain, useAiAccounts, useApi, useMachines, useModels } from "@contobot/client";
 import {
   accountChoices,
   offersSignInAgain,
@@ -7,18 +7,18 @@ import {
   ownSignInName,
   signedOutWhy,
   signInOf,
-} from "@dougbot/client/lib/ai-accounts";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { brainLine, thinksWith } from "@dougbot/client/lib/brain";
-import { advancedContents, modelSetsEffort, viewSpeedFits } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiChoiceOf, planOfKind } from "@dougbot/client/lib/no-ai";
-import { modelLimitText } from "@dougbot/client/lib/plan-usage";
-import { brainPlan, geminiPersonal, isPlanId, planFreeHint, planOf } from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto, providerLabel } from "@dougbot/client/lib/providers";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { limitOffers, planState } from "@dougbot/ui/plan-state";
+} from "@contobot/client/lib/ai-accounts";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { brainLine, thinksWith } from "@contobot/client/lib/brain";
+import { advancedContents, modelSetsEffort, viewSpeedFits } from "@contobot/client/lib/brain-advanced";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { aiChoiceOf, planOfKind } from "@contobot/client/lib/no-ai";
+import { modelLimitText } from "@contobot/client/lib/plan-usage";
+import { brainPlan, geminiPersonal, isPlanId, planFreeHint, planOf } from "@contobot/client/lib/plans";
+import { apiProviderOf, isAuto, providerLabel } from "@contobot/client/lib/providers";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { limitOffers, planState } from "@contobot/ui/plan-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

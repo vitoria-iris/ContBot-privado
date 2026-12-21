@@ -1,7 +1,7 @@
-import { brandName, brandText } from "@dougbot/i18n/brand";
-import { BRAND_SITE, docsUrl } from "@dougbot/i18n/docs";
-import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@dougbot/i18n/help";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { brandName, brandText } from "@contobot/i18n/brand";
+import { BRAND_SITE, docsUrl } from "@contobot/i18n/docs";
+import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@contobot/i18n/help";
+import type { AppLocale } from "@contobot/i18n/locale";
 import { lineLocale } from "./requester";
 import type { ToolDefinition, ToolSource } from "./tools/types";
 

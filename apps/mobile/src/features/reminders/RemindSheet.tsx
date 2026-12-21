@@ -1,5 +1,5 @@
-import { ApiError, type Message, type ReminderInput, useReminderAction } from "@dougbot/client";
-import { textOrMedia } from "@dougbot/client/lib/media";
+import { ApiError, type Message, type ReminderInput, useReminderAction } from "@contobot/client";
+import { textOrMedia } from "@contobot/client/lib/media";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

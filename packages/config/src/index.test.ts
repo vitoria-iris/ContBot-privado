@@ -154,6 +154,47 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...bare, CONTBOT_SECRET: "short" })).toThrow(/CONTBOT_SECRET/);
   });
 
+  test("CONTOBOT_* env vars work and fall back to legacy DOUG_* / DOUGBOT_* names", () => {
+    const secret = "f".repeat(48);
+    const { AGENTES_SECRET: _, ...bare } = valid;
+    const fromNew = loadConfig({
+      ...bare,
+      CONTOBOT_SECRET: secret,
+      CONTOBOT_COMPOSE_SERVICE: "contobot",
+      CONTOBOT_COMMIT: "abcdef1234567",
+      CONTOBOT_BUILT_AT: "2026-12-20T12:00:00Z",
+      CONTOBOT_IMAGE: "contbot:local",
+      CONTOBOT_TEAM_TEXTS: "off",
+      CONTOBOT_CLIENT_CODE: "064",
+    });
+    expect(fromNew.CONTBOT_SECRET).toBe(secret);
+    expect(fromNew.CONTOBOT_SECRET).toBe(secret);
+    expect(fromNew.DOUGBOT_SECRET).toBe(secret);
+    expect(fromNew.CONTOBOT_COMPOSE_SERVICE).toBe("contobot");
+    expect(fromNew.DOUG_COMPOSE_SERVICE).toBe("contobot");
+    expect(fromNew.CONTOBOT_COMMIT).toBe("abcdef1234567");
+    expect(fromNew.DOUG_COMMIT).toBe("abcdef1234567");
+    expect(fromNew.CONTOBOT_BUILT_AT).toBe("2026-12-20T12:00:00Z");
+    expect(fromNew.DOUG_BUILT_AT).toBe("2026-12-20T12:00:00Z");
+    expect(fromNew.CONTOBOT_IMAGE).toBe("contbot:local");
+    expect(fromNew.DOUGBOT_IMAGE).toBe("contbot:local");
+    expect(fromNew.CONTOBOT_TEAM_TEXTS).toBe("off");
+    expect(fromNew.DOUG_TEAM_TEXTS).toBe("off");
+    expect(fromNew.CONTOBOT_CLIENT_CODE).toBe("064");
+    expect(fromNew.DOUG_CLIENT_CODE).toBe("064");
+
+    const fromLegacy = loadConfig({
+      ...bare,
+      DOUGBOT_SECRET: secret,
+      DOUG_COMPOSE_SERVICE: "dougbot",
+      DOUG_COMMIT: "1234567abcdef",
+      DOUG_CLIENT_CODE: "001",
+    });
+    expect(fromLegacy.CONTOBOT_COMPOSE_SERVICE).toBe("dougbot");
+    expect(fromLegacy.CONTOBOT_COMMIT).toBe("1234567abcdef");
+    expect(fromLegacy.CONTOBOT_CLIENT_CODE).toBe("001");
+  });
+
   test("rejects a short secret and a non-postgres URL", () => {
     expect(() => loadConfig({ ...valid, AGENTES_SECRET: "short" })).toThrow(/CONTBOT_SECRET/);
     expect(() => loadConfig({ ...valid, DATABASE_URL: "mysql://x" })).toThrow(/DATABASE_URL/);

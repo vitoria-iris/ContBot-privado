@@ -1,4 +1,4 @@
-import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@dougbot/adapters";
+import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@contobot/adapters";
 import {
   clearWhatsAppBrain,
   createKanbanCardFromWhatsAppChat,
@@ -70,7 +70,7 @@ import {
   whatsappMessageFileOnDisk,
   whatsappMessageThumb,
   whatsappPortalClients,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { servedFile } from "../../http/byte-range";

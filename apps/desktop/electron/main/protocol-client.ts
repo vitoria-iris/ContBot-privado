@@ -47,8 +47,8 @@ export function entryText(command: readonly string[]): string {
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=DougBot",
-    "Comment=DougBot, where people and AI agents work together.",
+    "Name=ContoBot",
+    "Comment=ContoBot, um espaço para pessoas e agentes de IA trabalharem juntos.",
     `Exec=${exec}`,
     "Icon=dougbot",
     "Terminal=false",

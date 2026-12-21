@@ -5,8 +5,8 @@ import {
   MailAuthError,
   type MailPoller,
   type MailSummary,
-} from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, lt, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNull, lt, or, schema, sql } from "@contobot/db";
 import { countComposio } from "../connector-usage";
 import { markComposioAccountBroken } from "../connectors/composio";
 import { NotFoundError } from "../errors";

@@ -1,5 +1,5 @@
-import { type LateReply, sessionOfRun, sessionTitle, useSessionMessages, useSessions } from "@dougbot/client";
-import { serverBody } from "@dougbot/client/lib/message-body";
+import { type LateReply, sessionOfRun, sessionTitle, useSessionMessages, useSessions } from "@contobot/client";
+import { serverBody } from "@contobot/client/lib/message-body";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";

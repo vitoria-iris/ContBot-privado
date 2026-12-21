@@ -13,8 +13,8 @@ import {
   VOICE_OUT_NANO_USD_PER_CHAR,
   type VoiceOut,
   type VoiceOutModel,
-} from "@dougbot/adapters";
-import { VOICE_MAX_BYTES, WALLET_SPEECH_MAX_TERMS } from "@dougbot/engine";
+} from "@contobot/adapters";
+import { VOICE_MAX_BYTES, WALLET_SPEECH_MAX_TERMS } from "@contobot/engine";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import {

@@ -12,9 +12,9 @@ import {
   STREAM_LIMITS,
   type Unsubscribe,
   userTopic,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Config } from "@contobot/config";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import {
   activityAudience,
   adminChannelSql,
@@ -47,7 +47,7 @@ import {
   requireProfileWatcher,
   taskReaderSql,
   touchLastSeen,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Auth, SessionUser } from "../auth";
 import type { Logger } from "../logger";
 import { allowedOrigins, requestOriginAllowed } from "../routes/app/context";

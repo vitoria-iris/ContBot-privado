@@ -1,6 +1,6 @@
-import type { BlockChange, useBlockValues } from "@dougbot/client";
-import { Button, Field, Icon, Input, Segmented, Textarea } from "@dougbot/ui";
-import type { BlockViewPart, ChecklistStatus, StudioVoter } from "@dougbot/ui/blocks/spec";
+import type { BlockChange, useBlockValues } from "@contobot/client";
+import { Button, Field, Icon, Input, Segmented, Textarea } from "@contobot/ui";
+import type { BlockViewPart, ChecklistStatus, StudioVoter } from "@contobot/ui/blocks/spec";
 import { type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 

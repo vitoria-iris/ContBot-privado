@@ -1,16 +1,16 @@
-import type { AppNotification } from "@dougbot/client";
-import { useApprovals, useChannels, useNotificationAction, useNotificationReply } from "@dougbot/client";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
-import { type IslandItem, islandLead, noticeLine } from "@dougbot/client/lib/island";
-import { mediaWord } from "@dougbot/client/lib/media";
+import type { AppNotification } from "@contobot/client";
+import { useApprovals, useChannels, useNotificationAction, useNotificationReply } from "@contobot/client";
+import { approvalTitle } from "@contobot/client/lib/approval-words";
+import { type IslandItem, islandLead, noticeLine } from "@contobot/client/lib/island";
+import { mediaWord } from "@contobot/client/lib/media";
 import {
   opensConnectAi,
   opensOnComputer,
   openTarget,
   quickReply,
   waitingCardOf,
-} from "@dougbot/client/lib/notifications";
-import { Button, CountBadge, cx, Icon, Kbd, Locked, prefersReducedMotion } from "@dougbot/ui";
+} from "@contobot/client/lib/notifications";
+import { Button, CountBadge, cx, Icon, Kbd, Locked, prefersReducedMotion } from "@contobot/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   type FormEvent,

@@ -1,4 +1,4 @@
-import { endpointFailed } from "@dougbot/providers/catalog";
+import { endpointFailed } from "@contobot/providers/catalog";
 import type { TFunction } from "i18next";
 import type { ApiClient } from "../api/client";
 import type {

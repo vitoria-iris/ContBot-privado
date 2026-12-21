@@ -5,8 +5,8 @@ import {
   createMemoryBlobStore,
   type PortalItem,
   type PortalJob,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   clientPortalPage,
   createEmbeddedApprovalPortal,

@@ -1,6 +1,6 @@
-import { usePrefetchMessages } from "@dougbot/client";
-import { formatInt } from "@dougbot/client/lib/format";
-import { previewBody } from "@dougbot/client/lib/message-body";
+import { usePrefetchMessages } from "@contobot/client";
+import { formatInt } from "@contobot/client/lib/format";
+import { previewBody } from "@contobot/client/lib/message-body";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";

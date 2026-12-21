@@ -1,4 +1,4 @@
-import { ZimMediaError, type ZimMediaTransport, zimMediaHmacTransport } from "@dougbot/adapters";
+import { ZimMediaError, type ZimMediaTransport, zimMediaHmacTransport } from "@contobot/adapters";
 import {
   authenticateWalletRelay,
   isUuid,
@@ -7,7 +7,7 @@ import {
   WALLET_RELAY_LIMITS,
   WALLET_SERVICES,
   walletRelayRequestAllowed,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Context } from "hono";
 import { requestLimitIp } from "../../http/client-ip";
 import { walletRelayAiHints, walletRelayAiRoutes } from "./ai";

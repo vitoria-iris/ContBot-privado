@@ -1,6 +1,16 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { EventEmitter } from "node:events";
-import { chmodSync, existsSync, readFileSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  constants,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { createConnection, createServer, type Server, type Socket } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -12,13 +22,14 @@ import {
   type CommandProfile,
   type CommandScope,
   INLINE_CODE_DENY_RULES,
+  isSecretRead,
   localVerdict,
   MISSION_DENY_RULES,
   PUSH_ASK_RULES,
   SECRET_BASH_DENY_RULES,
   SECRET_READ_DENY_RULES,
   unaskedMessage,
-} from "@dougbot/adapters/command-policy";
+} from "@contobot/adapters/command-policy";
 import {
   isSafeRule,
   MCP_ARGS_MAX_CHARS,
@@ -31,11 +42,12 @@ import {
   PERMISSION_WAIT_MS,
   type RunnerFrame,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { commandApproval, lonePush, pushesOwnBranches, pushThroughProxy } from "./command-gate";
 import { RUNNER_VERSION } from "./errors";
 import { type LocalSpawn, serveLocal } from "./local-mcp";
 import { RUNNER_COMMAND } from "./names";
+import { isInside } from "./paths";
 
 /**
  * The local `agentes` MCP server of a mission task (protocol 5, ADR 0029).
@@ -69,6 +81,14 @@ export interface McpTaskInfo {
   /** Where the task runs (absolute) and its agent's folder (absolute): paths the executor gives are resolved here. */
   cwd?: string;
   folder?: string;
+  /**
+   * Session-scoped scratch directories belonging only to this session (never the runner home or any credential
+   * directory). Regular files placed here by a connected AI session can be staged into the agent's folder
+   * (`generated-images/`) when uploaded to the Drive.
+   */
+  scratchDirs?: readonly string[];
+  /** The runner home (absolute): never opened for uploads outside a session's own `scratchDirs`. */
+  runnerHome?: string;
   /** The agent's secrets masked (ADR 0027): nothing the executor sends leaves the machine with them. */
   redact?: (text: string) => string;
   /**
@@ -160,28 +180,168 @@ export function redactDeep(value: unknown, redact: (text: string) => string): un
 /** Paths in the agent's folder but outside the task's own folder travel with this prefix (the server resolves it). */
 export const FOLDER_PATH_PREFIX = "@folder/";
 
+/** Where files staged from a session's own scratch folder land inside the agent's folder. */
+export const GENERATED_IMAGES_FOLDER = "generated-images";
+
+const CREDENTIAL_MARKERS = [
+  "config.json",
+  "auth.json",
+  "provider.json",
+  "antigravity-oauth-token",
+  "accounts",
+  "secrets",
+] as const;
+
+function insideDir(root: string | undefined, abs: string): string | null {
+  if (!root) return null;
+  const rel = path.relative(path.resolve(root), abs);
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel)) ? rel.split(path.sep).join("/") : null;
+}
+
+function tryReal(dir: string | undefined): string | undefined {
+  if (!dir) return undefined;
+  try {
+    return realpathSync(dir);
+  } catch {
+    return path.resolve(dir);
+  }
+}
+
+function isUnsafeScratchRoot(realScratch: string, runnerHome?: string): boolean {
+  if (path.dirname(realScratch) === realScratch) return true;
+  if (runnerHome) {
+    const realHome = tryReal(runnerHome);
+    if (realHome && (realScratch === realHome || isInside(realScratch, realHome))) return true;
+  }
+  return CREDENTIAL_MARKERS.some((marker) => existsSync(path.join(realScratch, marker)));
+}
+
+function safeCopyName(raw: string): string {
+  const base = path
+    .basename(raw)
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^\.+/, "");
+  return base && base !== "." && base !== ".." ? base.slice(0, 120) : "file";
+}
+
 /**
- * A path the executor gave (`upload_artifact`, `request_review`), as the
- * server expects it: relative to the task's folder; an absolute one inside
- * the task's folder becomes relative, one elsewhere in the agent's folder
- * gets `@folder/`, anything outside is refused (null).
+ * Copies a regular file from one of THIS session's `scratchDirs` into `<targetRoot>/generated-images/` without
+ * moving, deleting or overwriting any existing file. Rejects symlinks leaving the scratch directory, hidden files,
+ * secret filenames and credential directories. Returns the absolute path of the copy, or null.
  */
-export function resolveTaskPath(given: string, info: Pick<McpTaskInfo, "cwd" | "folder">): string | null {
+function stageScratchFile(
+  abs: string,
+  info: Pick<McpTaskInfo, "cwd" | "folder" | "scratchDirs" | "runnerHome">,
+): string | null {
+  const targetRoot = info.folder ?? info.cwd;
+  if (!targetRoot || !info.scratchDirs?.length) return null;
+  let realFile: string | null = null;
+  for (const scratchDir of info.scratchDirs) {
+    if (!scratchDir) continue;
+    const lexicalRel = insideDir(scratchDir, abs);
+    if (!lexicalRel) continue;
+    try {
+      const realScratch = realpathSync(scratchDir);
+      if (!statSync(realScratch).isDirectory()) continue;
+      if (isUnsafeScratchRoot(realScratch, info.runnerHome)) continue;
+      const resolved = realpathSync(abs);
+      const realRel = insideDir(realScratch, resolved);
+      if (!realRel) continue;
+      const parts = realRel.split("/");
+      if (parts.some((part) => part.startsWith("."))) continue;
+      if (isSecretRead(realRel)) continue;
+      if (!statSync(resolved).isFile()) continue;
+      realFile = resolved;
+      break;
+    } catch {}
+  }
+  if (!realFile) return null;
+  try {
+    const realTarget = realpathSync(targetRoot);
+    if (!statSync(realTarget).isDirectory()) return null;
+    const destDir = path.join(realTarget, GENERATED_IMAGES_FOLDER);
+    mkdirSync(destDir, { recursive: true });
+    const realDestDir = realpathSync(destDir);
+    if (!isInside(realTarget, realDestDir) || !statSync(realDestDir).isDirectory()) return null;
+    const safe = safeCopyName(realFile);
+    const ext = path.extname(safe);
+    const stem = ext ? safe.slice(0, -ext.length) : safe;
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const candidate =
+        attempt === 0 ? safe : `${stem}-${attempt < 4 ? attempt + 1 : randomBytes(3).toString("hex")}${ext}`;
+      const dest = path.join(realDestDir, candidate);
+      try {
+        copyFileSync(realFile, dest, constants.COPYFILE_EXCL);
+        return dest;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === "EEXIST") continue;
+        return null;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A path the executor gave (`upload_artifact`, `request_review`, `complete_mission`), as the server expects it:
+ * relative to the task's folder; an absolute one inside the task's folder becomes relative, one elsewhere in the
+ * agent's folder gets `@folder/`, a regular file inside this session's own scratch folder is staged into the agent's
+ * folder (`generated-images/`) and translated, and anything outside is refused (null).
+ */
+export function resolveTaskPath(
+  given: string,
+  info: Pick<McpTaskInfo, "cwd" | "folder" | "scratchDirs" | "runnerHome">,
+): string | null {
   const p = given.trim();
   if (!p) return p;
   const absolute = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p);
   if (!absolute) return p;
   const abs = path.resolve(p);
-  const inside = (root: string | undefined) => {
-    if (!root) return null;
-    const rel = path.relative(root, abs);
-    return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel)) ? rel.split(path.sep).join("/") : null;
-  };
-  const inCwd = inside(info.cwd);
+  const inCwd = insideDir(info.cwd, abs);
   if (inCwd !== null) return inCwd || ".";
-  const inFolder = inside(info.folder);
+  const inFolder = insideDir(info.folder, abs);
   if (inFolder !== null) return `${FOLDER_PATH_PREFIX}${inFolder}`;
+  const staged = stageScratchFile(abs, info);
+  if (!staged) return null;
+  const stagedInCwd = insideDir(tryReal(info.cwd), staged);
+  if (stagedInCwd !== null) return stagedInCwd || ".";
+  const stagedInFolder = insideDir(tryReal(info.folder), staged);
+  if (stagedInFolder !== null) return `${FOLDER_PATH_PREFIX}${stagedInFolder}`;
   return null;
+}
+
+/**
+ * Resolves `upload_file`'s `path` when uploading from this computer: relative paths stay as given; absolute paths
+ * inside the agent's folder become relative to it; regular files inside this session's own `scratchDirs` are staged
+ * into `<folder>/generated-images/`; any other path inside `runnerHome` is refused (null); paths outside `runnerHome`
+ * pass through for the runner's `resolveToRead` (which enforces allowed folders and refuses everything else).
+ */
+export function resolveUploadFilePath(
+  given: string,
+  info: Pick<McpTaskInfo, "cwd" | "folder" | "scratchDirs" | "runnerHome">,
+): string | null {
+  const p = given.trim();
+  if (!p) return p;
+  const absolute = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p);
+  if (!absolute) return p;
+  const abs = path.resolve(p);
+  const folder = info.folder ?? info.cwd;
+  const inFolder = insideDir(folder, abs);
+  if (inFolder !== null) return inFolder || ".";
+  const staged = stageScratchFile(abs, info);
+  if (staged) {
+    const rel = insideDir(tryReal(folder), staged);
+    if (rel !== null) return rel || ".";
+  }
+  if (info.runnerHome) {
+    if (insideDir(info.runnerHome, abs) !== null) return null;
+    const realHome = tryReal(info.runnerHome);
+    const realAbs = tryReal(abs);
+    if (realHome && realAbs && insideDir(realHome, realAbs) !== null) return null;
+  }
+  return p;
 }
 
 const PATH_ARGS: Record<string, "path" | "paths"> = {
@@ -566,6 +726,11 @@ export class McpBridge {
         out.push(resolved);
       }
       args.paths = out;
+    } else if (tool === "upload_file" && typeof args.path === "string" && !args.computer) {
+      const resolved = resolveUploadFilePath(args.path, info);
+      if (resolved === null)
+        return { ok: false, error: `${args.path} is outside your folder: copy it into your folder first.` };
+      args.path = resolved;
     }
     // Not connected right now (the runner restarting, a reconnect): the call waits for the
     // connection, bounded by its own timeout, instead of being refused.
@@ -1587,7 +1752,7 @@ const readOnlyShell = () => READ_ONLY_COMMANDS.flatMap((c) => [`Bash(${c})`, `Ba
 const gitC = (rules: string[]) =>
   rules.flatMap((r) => (r.startsWith("Bash(git ") ? [r, r.replace("Bash(git ", "Bash(git -C * ")] : [r]));
 
-/** The deny list (`MISSION_DENY_RULES` in @dougbot/adapters/command-policy, shared with the server). */
+/** The deny list (`MISSION_DENY_RULES` in @contobot/adapters/command-policy, shared with the server). */
 export const DENY_RULES = MISSION_DENY_RULES;
 
 /**

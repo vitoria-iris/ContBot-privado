@@ -1,11 +1,11 @@
-import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@dougbot/client";
-import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@dougbot/client";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { fallbackSummary } from "@dougbot/client/lib/agent-fallback";
-import { autonomyWords, setupOutcome } from "@dougbot/client/lib/agent-setup";
-import { signInPlan } from "@dougbot/client/lib/ai-accounts";
-import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@dougbot/client/lib/audience";
-import { thinksWith } from "@dougbot/client/lib/brain";
+import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@contobot/client";
+import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@contobot/client";
+import type { BrainScreen } from "@contobot/client/lib/agent-edit";
+import { fallbackSummary } from "@contobot/client/lib/agent-fallback";
+import { autonomyWords, setupOutcome } from "@contobot/client/lib/agent-setup";
+import { signInPlan } from "@contobot/client/lib/ai-accounts";
+import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@contobot/client/lib/audience";
+import { thinksWith } from "@contobot/client/lib/brain";
 import {
   type Advanced,
   advancedDefaults,
@@ -14,17 +14,17 @@ import {
   effortTextOf,
   isAdvancedDefault,
   modelSetsEffort,
-} from "@dougbot/client/lib/brain-advanced";
-import { brainModelLine, brainPickText, fixedModelDefaultEffort } from "@dougbot/client/lib/brain-picker";
-import { contextSize } from "@dougbot/client/lib/context-limits";
-import { keyRefusal } from "@dougbot/client/lib/errors";
-import { namesText, rosterText } from "@dougbot/client/lib/format";
-import { brainTool, installableCli } from "@dougbot/client/lib/machines";
-import { type AiChoice, planMark } from "@dougbot/client/lib/no-ai";
-import { usageWhen } from "@dougbot/client/lib/plan-usage";
-import { geminiPersonal, isPlanId, planFreeHint, signInProviderOf } from "@dougbot/client/lib/plans";
-import { AUTO, isAuto, modelOnKey, providerLabel } from "@dougbot/client/lib/providers";
-import { sceneTeam } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client/lib/brain-advanced";
+import { brainModelLine, brainPickText, fixedModelDefaultEffort } from "@contobot/client/lib/brain-picker";
+import { contextSize } from "@contobot/client/lib/context-limits";
+import { keyRefusal } from "@contobot/client/lib/errors";
+import { namesText, rosterText } from "@contobot/client/lib/format";
+import { brainTool, installableCli } from "@contobot/client/lib/machines";
+import { type AiChoice, planMark } from "@contobot/client/lib/no-ai";
+import { usageWhen } from "@contobot/client/lib/plan-usage";
+import { geminiPersonal, isPlanId, planFreeHint, signInProviderOf } from "@contobot/client/lib/plans";
+import { AUTO, isAuto, modelOnKey, providerLabel } from "@contobot/client/lib/providers";
+import { sceneTeam } from "@contobot/client/lib/right-hand";
 import {
   AvatarStack,
   Button,
@@ -38,7 +38,7 @@ import {
   ProviderLogo,
   planState,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";

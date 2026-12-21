@@ -1,4 +1,4 @@
-import { brandWords } from "@dougbot/i18n/brand";
+import { brandWords } from "@contobot/i18n/brand";
 
 /**
  * The video review screens' words (docs/adr/doug-0007-video-review.md), for the web and the phone alike. This feature

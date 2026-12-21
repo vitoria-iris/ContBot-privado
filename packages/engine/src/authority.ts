@@ -1,4 +1,4 @@
-import { and, type Executor, eq, gte, inArray, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, gte, inArray, schema, sql } from "@contobot/db";
 import { caches, cachesEnabled } from "./cache";
 import { ownTyped } from "./message-origin";
 import { getMembership } from "./organizations";

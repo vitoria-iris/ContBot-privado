@@ -1,5 +1,5 @@
-import type { MediaLedgerRow, MediaPack, MediaTopup } from "@dougbot/adapters";
-import { type Database, schema, sql } from "@dougbot/db";
+import type { MediaLedgerRow, MediaPack, MediaTopup } from "@contobot/adapters";
+import { type Database, schema, sql } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { ForbiddenError, ValidationError } from "../errors";

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createZimMediaOver, WalletRelayError, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
-import { loadConfig, testConfig } from "@dougbot/config";
-import { schema } from "@dougbot/db";
-import { createWalletCharges, relayWalletKey, setWalletRelayBlocked, WALLET_RELAY_LIMITS } from "@dougbot/engine";
+import { createZimMediaOver, WalletRelayError, type ZimMedia, ZimMediaError } from "@contobot/adapters";
+import { loadConfig, testConfig } from "@contobot/config";
+import { schema } from "@contobot/db";
+import { createWalletCharges, relayWalletKey, setWalletRelayBlocked, WALLET_RELAY_LIMITS } from "@contobot/engine";
 import { walletModeOf } from "../src/start";
 import { createWalletRelayPair, INSTALLATION_URL, type WalletRelayPair } from "./wallet-relay-harness";
 

@@ -167,7 +167,7 @@ export function takeTexts(
   out: string,
   roster = ROSTER,
   rules = IMAGE_RULES,
-  sealKey = process.env.DOUG_TEAM_SEAL_KEY,
+  sealKey = process.env.CONTOBOT_TEAM_SEAL_KEY ?? process.env.DOUG_TEAM_SEAL_KEY,
 ) {
   mkdirSync(out, { recursive: true });
   chmodSync(out, 0o755);

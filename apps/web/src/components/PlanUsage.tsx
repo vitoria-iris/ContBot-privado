@@ -1,14 +1,14 @@
-import type { AiAccounts, PlanAccountInfo, PlanAccountUsage, PlanServes, PlanUseKind } from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useModels, usePlanUsage } from "@dougbot/client";
-import { breakableEmail, removableLogins } from "@dougbot/client/lib/ai-accounts";
-import type { SlottedAccount } from "@dougbot/client/lib/ai-cockpit";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@dougbot/client/lib/format";
-import { accountKinds, kindFacts, loginIdsOf } from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { AUTO, apiProviderOf } from "@dougbot/client/lib/providers";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import type { AiAccounts, PlanAccountInfo, PlanAccountUsage, PlanServes, PlanUseKind } from "@contobot/client";
+import { keys, useAiAccounts, useApi, useModels, usePlanUsage } from "@contobot/client";
+import { breakableEmail, removableLogins } from "@contobot/client/lib/ai-accounts";
+import type { SlottedAccount } from "@contobot/client/lib/ai-cockpit";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@contobot/client/lib/format";
+import { accountKinds, kindFacts, loginIdsOf } from "@contobot/client/lib/plan-usage";
+import { planName } from "@contobot/client/lib/plans";
+import { AUTO, apiProviderOf } from "@contobot/client/lib/providers";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   agentGradient,
@@ -30,7 +30,7 @@ import {
   planLine,
   Segmented,
   Select,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useId, useState } from "react";

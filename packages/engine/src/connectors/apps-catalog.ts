@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@contobot/db";
 import { orgMailAccounts } from "../mail/accounts";
 import { CONNECTOR_CATALOG } from "./catalog";
 import { activeConnections } from "./connections";

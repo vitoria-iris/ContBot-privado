@@ -61,12 +61,12 @@ import {
   typingThrottle,
   unmarkStopping,
   useApi,
-} from "@dougbot/client";
-import { type AgentUnavailableEvent, isAgentUnavailable } from "@dougbot/client/lib/audience";
-import { newerBlockState } from "@dougbot/client/lib/blocks";
-import { deviceWaitEventOf } from "@dougbot/client/lib/devices";
-import { isReturnLine } from "@dougbot/client/lib/notices";
-import { playSound } from "@dougbot/client/lib/sounds";
+} from "@contobot/client";
+import { type AgentUnavailableEvent, isAgentUnavailable } from "@contobot/client/lib/audience";
+import { newerBlockState } from "@contobot/client/lib/blocks";
+import { deviceWaitEventOf } from "@contobot/client/lib/devices";
+import { isReturnLine } from "@contobot/client/lib/notices";
+import { playSound } from "@contobot/client/lib/sounds";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { clearChannelStreams, publishChannelStreams } from "@/agent/bot-live-state";

@@ -5,7 +5,7 @@ import {
   type AgentColor,
   MASCOT_PALETTE,
   MASCOT_SHAPES,
-} from "@dougbot/tokens/look";
+} from "@contobot/tokens/look";
 import type { CSSProperties } from "react";
 import { gradientOf } from "../agent/gradients";
 
@@ -28,7 +28,7 @@ export {
   mascotOf,
   normalizeAppearance,
   pickedLook,
-} from "@dougbot/tokens/look";
+} from "@contobot/tokens/look";
 
 /**
  * A random look ("Sortear"): ContBot's felt mascot form and color (plus legacy ContoBot fields for older clients),

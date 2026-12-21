@@ -1,6 +1,6 @@
 /**
- * The look every DougBot command line shares: the logo, a line down the left with a mark per step,
- * spinners and questions. The setup uses it, and so does the runner (`@dougbot/setup/src/term`); the
+ * The look every ContoBot command line shares: the logo, a line down the left with a mark per step,
+ * spinners and questions. The setup uses it, and so does the runner (`@contobot/setup/src/term`); the
  * installers draw the same marks in POSIX sh (term-sh.ts).
  *
  * It degrades on its own: no color with NO_COLOR, FORCE_COLOR=0 or TERM=dumb (Node's and Bun's
@@ -131,52 +131,51 @@ const MARKS = {
 };
 
 /**
- * The Doug's green for links, commands and the active marks: #3f7f00 in 24-bit, about 4.9:1 on a white terminal and
+ * The brand's green for links, commands and the active marks: #3f7f00 in 24-bit, about 4.9:1 on a white terminal and
  * 4.3:1 on a black one; xterm 64 (#5f8700) in 256 colors; the theme's green in 16.
  */
 const ACCENT: Record<Depth, string> = { 24: "38;2;63;127;0", 8: "38;5;64", 4: "32", 1: "" };
-/** The badge: the Doug's ink on his green (#0a0a0a on #9cfa05), whatever the terminal's background. */
+/** The badge: the brand's ink on its green (#0a0a0a on #9cfa05), whatever the terminal's background. */
 const BADGE: Record<Depth, string> = { 24: "48;2;156;250;5;38;2;10;10;10", 8: "48;5;118;38;5;16", 4: "102;30", 1: "" };
 
 /**
- * The logo's mark: the Doug's head (the drawer's `CABECA`, apps/mobile/src/brand/dougbot-avatar.js) on a 12×12
- * grid, its two eyes cut out: 0–4 the head's greens (deep to light, lighter at the top), w its eyes, . outside it.
- * A literal, since this package is MIT and the drawer isn't: packages/ui/test/logo-mark.test.ts rebuilds it from
- * the head's path and compares.
+ * The logo's mark: the ContoBot rainbow (apps/web/public/contbot.svg) on a 12×12 grid, its two eyes cut out:
+ * 0–3 the rainbow arches (coral, yellow, teal, lavender), w its eyes, . outside it.
+ * A literal, since this package is MIT: packages/ui/test/logo-mark.test.ts rebuilds it from contbot.svg's geometry
+ * and compares.
  */
 export const LOGO_MARK = [
-  ".....4343...",
-  "....434343..",
-  ".....434343.",
-  "....3232323.",
-  "..232323232.",
-  ".1212121212.",
-  ".21ww21ww21.",
-  ".12ww12ww12.",
-  ".10ww10ww10.",
-  ".0101010101.",
-  ".0000000000.",
-  "...000000...",
+  "............",
+  ".....00.....",
+  "..00000000..",
+  ".0001111000.",
+  ".0111221110.",
+  "001222222100",
+  "011233332110",
+  "011233332110",
+  "01123ww32110",
+  "011233332110",
+  "0.12333321.0",
+  "............",
 ];
 
-/** The wordmark: "DougBot" in pixels, capitals 8 pixels tall, x-height 6, one-pixel strokes; "Bot" drawn muted. */
+/** The wordmark: "ContoBot" in pixels, capitals 8 pixels tall, x-height 6, one-pixel strokes; "Bot" drawn muted. */
 const GLYPHS: Record<string, string[]> = {
-  D: ["", "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", "####.", "", "", ""],
+  C: ["", ".###.", "#...#", "#....", "#....", "#....", "#....", "#...#", ".###.", "", "", ""],
   B: ["", "####.", "#...#", "#...#", "####.", "#...#", "#...#", "#...#", "####.", "", "", ""],
   o: ["", "", "", ".###.", "#...#", "#...#", "#...#", "#...#", ".###.", "", "", ""],
-  u: ["", "", "", "#...#", "#...#", "#...#", "#...#", "#...#", ".####", "", "", ""],
-  g: ["", "", "", ".####", "#...#", "#...#", "#...#", "#...#", ".####", "....#", ".###.", ""],
+  n: ["", "", "", "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "", "", ""],
   t: ["", ".#..", ".#..", "####", ".#..", ".#..", ".#..", ".#..", "..##", "", "", ""],
 };
-const WORD = "DougBot";
-/** Where "Bot" starts in the word's columns: "Doug" and the gap after it. */
-const MUTED_FROM = [..."Doug"].reduce((n, ch) => n + Math.max(...(GLYPHS[ch] ?? [""]).map((r) => r.length)) + 1, 0);
+const WORD = "ContoBot";
+/** Where "Bot" starts in the word's columns: "Conto" and the gap after it. */
+const MUTED_FROM = [..."Conto"].reduce((n, ch) => n + Math.max(...(GLYPHS[ch] ?? [""]).map((r) => r.length)) + 1, 0);
 
-/** The Doug's greens (deep to light, the identity's #84e407, #9cfa05 and #c5ff52 among them), then his eyes' ink. */
-const TONE_RGB = ["62;120;0", "100;180;0", "132;228;7", "156;250;5", "197;255;82", "10;10;10"];
-const TONE_256 = [64, 70, 112, 118, 155, 16];
-/** 16 colors: green for the deep tones, bright green for the light ones, black for the eyes. */
-const TONE_16 = [2, 2, 10, 10, 10, 0];
+/** The ContoBot rainbow's colors (#f4806e, #f5c047, #4fbfa8, #8e8fe0), then its eyes' ink (#0b2426). */
+const TONE_RGB = ["244;128;110", "245;192;71", "79;191;168", "142;143;224", "142;143;224", "11;36;38"];
+const TONE_256 = [209, 221, 79, 104, 104, 16];
+/** 16 colors: bright red, bright yellow, cyan, bright blue for the arches, black for the eyes. */
+const TONE_16 = [9, 11, 6, 12, 12, 0];
 
 /** The SGR parameter for tone `t` (0–4, 5 the eyes) as foreground (38) or background (48). */
 function toneSgr(depth: Depth, t: number, layer: 38 | 48): string {
@@ -214,7 +213,7 @@ function wordRows(word: string): string[] {
 }
 
 /**
- * The word's pixels as lines of ▀▄█, two pixel rows per line: "Doug" (its trailing spaces kept unless "Bot" has
+ * The word's pixels as lines of ▀▄█, two pixel rows per line: "ContoBot" (its trailing spaces kept unless "Bot" has
  * nothing on that line) and "Bot" (trimmed). The POSIX copy in term-sh.ts carries these strings as they are.
  */
 export function wordLines(): [string, string][] {
@@ -232,7 +231,7 @@ export function wordLines(): [string, string][] {
   return lines;
 }
 
-/** The logo's lines (57 columns): the Doug's head beside "DougBot", "Bot" muted. */
+/** The logo's lines (62 columns): the ContoBot rainbow beside "ContoBot", "Bot" muted. */
 export function logoLines(depth: Depth): string[] {
   const words = wordLines();
   const lines: string[] = [];
@@ -242,15 +241,15 @@ export function logoLines(depth: Depth): string[] {
     let mark = "";
     for (let x = 0; x < top.length; x++)
       mark += halfBlock(depth, toneOf(top[x] as string), toneOf(bottom[x] as string));
-    const [doug, bot] = words[y / 2] as [string, string];
+    const [conto, bot] = words[y / 2] as [string, string];
     const reset = depth === 1 ? "" : "\x1b[0m";
     const muted = !bot ? "" : depth === 1 ? bot : `\x1b[2m${bot}\x1b[0m`;
-    lines.push(`  ${mark}${reset}   ${doug}${muted}`);
+    lines.push(`  ${mark}${reset}   ${conto}${muted}`);
   }
   return lines;
 }
 
-export const LOGO_WIDTH = 57;
+export const LOGO_WIDTH = 62;
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: the colors' escapes are what it leaves out
 const SGR = /\x1b\[[0-9;]*m/g;
@@ -547,9 +546,9 @@ export function createTerm(o: TermOptions = {}) {
     /** The logo where it fits, then ┌ and the badge; nothing when the frame is the parent's. */
     intro(title: string, logo = true) {
       if (inherited) return;
-      if (!tty) return say([`DougBot ${title}`]);
+      if (!tty) return say([`ContoBot ${title}`]);
       if (logo && unicode && width >= LOGO_WIDTH + 1) say(["", ...logoLines(depth), ""]);
-      const badge = depth > 1 ? `\x1b[${BADGE[depth]}m DougBot \x1b[0m` : "DougBot";
+      const badge = depth > 1 ? `\x1b[${BADGE[depth]}m ContoBot \x1b[0m` : "ContoBot";
       say([...wrap(`${badge} ${title}`, width - 3).map((l, i) => lineOf(i === 0 ? dim(S.start) : bar(), l)), bar()]);
       gapped = true;
     },

@@ -4,8 +4,8 @@ import {
   createFakeEmailSender,
   createMemoryBlobStore,
   type MailAccountRef,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { type RelaySim, startRelaySim } from "../../adapters/test/agent-mail-relay-sim";
 import {
   agentMailRelayCredentials,

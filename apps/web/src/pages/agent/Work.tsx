@@ -1,4 +1,4 @@
-import type { BrainKind, Machine } from "@dougbot/client";
+import type { BrainKind, Machine } from "@contobot/client";
 import {
   DESKTOP_TOOL_SCOPE,
   profilesApply,
@@ -11,12 +11,12 @@ import {
   useModels,
   useSetComputerTarget,
   useUpdateAgentBrowserSettings,
-} from "@dougbot/client";
-import { saveLevels } from "@dougbot/client/lib/access-levels";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { ownSignInName } from "@dougbot/client/lib/ai-accounts";
-import { effortOf } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
+} from "@contobot/client";
+import { saveLevels } from "@contobot/client/lib/access-levels";
+import type { BrainScreen } from "@contobot/client/lib/agent-edit";
+import { ownSignInName } from "@contobot/client/lib/ai-accounts";
+import { effortOf } from "@contobot/client/lib/brain-advanced";
+import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@contobot/client/lib/computer";
 import {
   allowsInApp,
   commandInReason,
@@ -24,13 +24,13 @@ import {
   computerState,
   machineReasonText,
   toolOnCommand,
-} from "@dougbot/client/lib/machines";
-import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto } from "@dougbot/client/lib/providers";
-import { cleanSite, SITE } from "@dougbot/client/lib/sites";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/machines";
+import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@contobot/client/lib/no-ai";
+import { can as canDo } from "@contobot/client/lib/permissions";
+import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@contobot/client/lib/plans";
+import { apiProviderOf, isAuto } from "@contobot/client/lib/providers";
+import { cleanSite, SITE } from "@contobot/client/lib/sites";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   ComputerPortrait,
@@ -46,7 +46,7 @@ import {
   OptionList,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

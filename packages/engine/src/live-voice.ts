@@ -1,5 +1,5 @@
-import { type KeyWrapper, MAX_NOTIFY_BYTES, type PubSub, type ZimMedia } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { type KeyWrapper, MAX_NOTIFY_BYTES, type PubSub, type ZimMedia } from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, lt, or, schema, sql } from "@contobot/db";
 import {
   CREDIT_NANO_USD,
   DEFAULT_GEMINI_VOICE,
@@ -27,7 +27,7 @@ import {
   liveVoiceChoices,
   liveVoiceCost,
   liveVoiceFor,
-} from "@dougbot/providers/live-voice";
+} from "@contobot/providers/live-voice";
 import { type Agent, getAgent } from "./agents";
 import type { ArtifactDeps } from "./artifacts";
 import { audienceSql } from "./audience";

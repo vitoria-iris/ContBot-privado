@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client/boot";
-import { createHumanCheck, type HumanAction, type HumanCheck } from "@dougbot/client/lib/human-check";
+import { useAuthConfig } from "@contobot/client/boot";
+import { createHumanCheck, type HumanAction, type HumanCheck } from "@contobot/client/lib/human-check";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

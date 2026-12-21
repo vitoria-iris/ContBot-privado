@@ -1,6 +1,6 @@
 /**
  * Provider-neutral model interface. Only the Model Gateway
- * (`@dougbot/engine`, `createModelGateway`) calls it: no other code talks
+ * (`@contobot/engine`, `createModelGateway`) calls it: no other code talks
  * to a model, and API keys never leave the backend.
  */
 

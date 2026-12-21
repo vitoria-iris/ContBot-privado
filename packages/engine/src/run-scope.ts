@@ -1,4 +1,4 @@
-import { type SQL, sql } from "@dougbot/db";
+import { type SQL, sql } from "@contobot/db";
 import type { AgentRun } from "./runs";
 
 /**

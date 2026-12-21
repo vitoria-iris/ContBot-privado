@@ -1,8 +1,8 @@
-import type { Availability, MemberPresence } from "@dougbot/client";
-import { useAiAccounts, useApi, useAuthConfig, useMe } from "@dougbot/client";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { AVAILABILITIES, presenceOfAvailability, statusEndNote } from "@dougbot/client/lib/presence";
-import { setSupportCameFrom, supportContactOf } from "@dougbot/client/lib/support";
+import type { Availability, MemberPresence } from "@contobot/client";
+import { useAiAccounts, useApi, useAuthConfig, useMe } from "@contobot/client";
+import { workspaceNotes } from "@contobot/client/lib/deletion";
+import { AVAILABILITIES, presenceOfAvailability, statusEndNote } from "@contobot/client/lib/presence";
+import { setSupportCameFrom, supportContactOf } from "@contobot/client/lib/support";
 import {
   Avatar,
   CountChip,
@@ -16,7 +16,7 @@ import {
   MenuSeparator,
   MenuSub,
   PresenceBadge,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -40,7 +40,7 @@ import { MyFace } from "./ProfilePhoto";
 import { useSaveStatus } from "./save-status";
 import { announceSwitch, openElsewhere, useWorkspaceLook } from "./WorkspaceSwitcher";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("@contobot/ui").then((m) => ({ default: m.ProviderLogo })));
 
 const LazyProfileDialog = lazy(() => import("./AccountSettings").then((m) => ({ default: m.ProfileDialog })));
 const LazyEmailDialog = lazy(() => import("./AccountSettings").then((m) => ({ default: m.EmailDialog })));

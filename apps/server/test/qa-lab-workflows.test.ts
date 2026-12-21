@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   clearPlanLimits,
   clearProviderFailures,
@@ -19,8 +19,8 @@ import {
   steerFramedAsUser,
   steerNoteFor,
   withoutSteerNote,
-} from "@dougbot/engine";
-import { ProviderError } from "@dougbot/providers";
+} from "@contobot/engine";
+import { ProviderError } from "@contobot/providers";
 import { renderSteered } from "../../../packages/engine/src/live-steer";
 import { PERSON_CARD_TOOLS } from "../runner/mcp";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";

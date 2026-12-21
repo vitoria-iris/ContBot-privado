@@ -1,6 +1,6 @@
-import { instanceQuery, useApi } from "@dougbot/client";
-import { LICENSE_URL } from "@dougbot/client/lib/about";
-import { shownAddress } from "@dougbot/client/lib/sites";
+import { instanceQuery, useApi } from "@contobot/client";
+import { LICENSE_URL } from "@contobot/client/lib/about";
+import { shownAddress } from "@contobot/client/lib/sites";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -10,9 +10,11 @@ import { Page } from "./parts";
 
 /**
  * DougBot's own source (AGPL-3.0 §13: whoever uses it over a network is offered the source); the server's
- * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@dougbot/client/lib/about`.
+ * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@contobot/client/lib/about`.
  */
-export const DOUGBOT_SOURCE_URL = "https://github.com/vitoria-iris/ContBot-privado";
+export const CONTOBOT_SOURCE_URL = "https://github.com/vitoria-iris/ContoBot";
+/** Legacy export alias. */
+export const DOUGBOT_SOURCE_URL = CONTOBOT_SOURCE_URL;
 
 const link = (href: string) => (
   <Text variant="footnote" accessibilityRole="link" style={styles.link} onPress={() => openLink(href)} />

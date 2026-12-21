@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { type ApiClient, type ConversationSession, latestOfChains, type Message } from "@dougbot/client";
-import { fakeMicrophone } from "@dougbot/ui/testing";
+import { type ApiClient, type ConversationSession, latestOfChains, type Message } from "@contobot/client";
+import { fakeMicrophone } from "@contobot/ui/testing";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { createFakeAuth } from "./fake-auth";

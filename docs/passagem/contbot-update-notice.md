@@ -4,7 +4,7 @@ Branch criada a partir de `origin/main` em `ce230d595d` ("Desktop: number ContBo
 
 ## Objetivo
 
-Deixar claro para a pessoa, no app desktop do ContBot, quando há uma versão nova e quando a atualização terminou. A atualização é a de "ContBot › Atualizar pela main do GitHub…" (`apps/desktop/electron/main/github-update.ts`), que monta o app a partir da `main` de `vitoria-iris/ContBot-privado` e o troca em `/Applications`.
+Deixar claro para a pessoa, no app desktop do ContBot, quando há uma versão nova e quando a atualização terminou. A atualização é a de "ContBot › Atualizar pela main do GitHub…" (`apps/desktop/electron/main/github-update.ts`), que monta o app a partir da `main` de `vitoria-iris/ContoBot` e o troca em `/Applications`.
 
 1. Um aviso na barra lateral do app de que há atualização disponível.
 2. Um sinal de que a montagem está em andamento (ela leva minutos e não tinha janela própria).

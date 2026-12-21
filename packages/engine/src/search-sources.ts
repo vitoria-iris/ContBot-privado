@@ -1,5 +1,5 @@
-import type { SearchDocument, SearchKind } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { SearchDocument, SearchKind } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 
 /**
  * What each kind of source registers for the search index, apart from `search.ts`: the modules that register import

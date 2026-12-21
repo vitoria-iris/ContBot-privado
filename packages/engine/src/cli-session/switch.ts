@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import { requireAgentManager } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

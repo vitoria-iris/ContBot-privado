@@ -7,9 +7,9 @@ import {
   createComposioRelayClient,
   createFakeComposioClient,
   createMemoryRateLimiter,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   acceptCustomSuggestion,
   appsCatalog,

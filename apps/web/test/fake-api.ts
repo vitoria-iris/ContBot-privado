@@ -129,21 +129,21 @@ import type {
   WorkspaceFolderItem,
   WorkspaceGuardrailsConfig,
   WorkspaceLimits,
-} from "@dougbot/client";
-import { ApiError, type MachineMcpsView, withFolderChanged, withItemPlaced, withToggle } from "@dougbot/client";
-import { moveInGroups } from "@dougbot/client/lib/agent-groups";
-import { answersOthers, audienceOf, listsAllAgents } from "@dougbot/client/lib/audience";
-import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
-import { DOUG_TEMPLATE } from "@dougbot/client/lib/doug-team";
-import { ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
-import { freeHandle, takenHandles } from "@dougbot/client/lib/new-agent";
-import { stepIndex } from "@dougbot/client/lib/onboarding";
-import type { PlanModel } from "@dougbot/client/lib/plans";
-import { type LodiPrefs, lodiPrefsOf } from "@dougbot/client/lib/right-hand-prefs";
-import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@dougbot/client/lib/roles";
-import { sidebarItemOrder, sidebarSections } from "@dougbot/client/lib/sidebar-items";
-import { type UnreadThreads, unreadThreadsOf } from "@dougbot/client/lib/unread";
-import { driveFolder, isSecretFile } from "@dougbot/ui/names";
+} from "@contobot/client";
+import { ApiError, type MachineMcpsView, withFolderChanged, withItemPlaced, withToggle } from "@contobot/client";
+import { moveInGroups } from "@contobot/client/lib/agent-groups";
+import { answersOthers, audienceOf, listsAllAgents } from "@contobot/client/lib/audience";
+import type { ChatPrefs } from "@contobot/client/lib/chat-look";
+import { DOUG_TEMPLATE } from "@contobot/client/lib/doug-team";
+import { ISSUES_VIEW_DEFAULT } from "@contobot/client/lib/issues-view";
+import { freeHandle, takenHandles } from "@contobot/client/lib/new-agent";
+import { stepIndex } from "@contobot/client/lib/onboarding";
+import type { PlanModel } from "@contobot/client/lib/plans";
+import { type LodiPrefs, lodiPrefsOf } from "@contobot/client/lib/right-hand-prefs";
+import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@contobot/client/lib/roles";
+import { sidebarItemOrder, sidebarSections } from "@contobot/client/lib/sidebar-items";
+import { type UnreadThreads, unreadThreadsOf } from "@contobot/client/lib/unread";
+import { driveFolder, isSecretFile } from "@contobot/ui/names";
 import { createFakeAccess } from "./fakes/access";
 import { createFakeApps, type FakeApps } from "./fakes/apps";
 import { createMockArtifacts } from "./fakes/artifacts";
@@ -458,7 +458,7 @@ export interface FakeState {
   }[];
   calls: { method: string; args: unknown[] }[];
   /** What archiving an agent would leave (doug-0209); an error fails the read. None by default. */
-  archiveDependencies?: import("@dougbot/client/lib/agent-archive").AgentArchiveDependencies | ApiError;
+  archiveDependencies?: import("@contobot/client/lib/agent-archive").AgentArchiveDependencies | ApiError;
   context?: string;
   defaultCredentialId?: string | null;
   /** The workspace default agent budget (US$); 50 when unset. */

@@ -1,4 +1,4 @@
-import type { AgentBrain, BrainKind, MachineAccount, MachineAccountKind, PlanUsage } from "@dougbot/client";
+import type { AgentBrain, BrainKind, MachineAccount, MachineAccountKind, PlanUsage } from "@contobot/client";
 import {
   useAiAccounts,
   useComputerSetup,
@@ -6,7 +6,7 @@ import {
   useModels,
   usePlatformKey,
   useSettings,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   type AccountChoice,
   accountAbout,
@@ -21,12 +21,12 @@ import {
   ownSignInTitle,
   signInOf,
   withLogin,
-} from "@dougbot/client/lib/ai-accounts";
-import { advancedContents, effortOf, viewSpeedFits } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf, setupView } from "@dougbot/client/lib/computer";
-import { contextChoices, isContextLimit } from "@dougbot/client/lib/context-limits";
-import { holdText } from "@dougbot/client/lib/errors";
-import { firstName, namesText } from "@dougbot/client/lib/format";
+} from "@contobot/client/lib/ai-accounts";
+import { advancedContents, effortOf, viewSpeedFits } from "@contobot/client/lib/brain-advanced";
+import { computerNameOf, setupView } from "@contobot/client/lib/computer";
+import { contextChoices, isContextLimit } from "@contobot/client/lib/context-limits";
+import { holdText } from "@contobot/client/lib/errors";
+import { firstName, namesText } from "@contobot/client/lib/format";
 import {
   type AiChoice,
   aiChoiceOf,
@@ -38,8 +38,8 @@ import {
   planOfAccount,
   planOfKind,
   unsupportedGate,
-} from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/no-ai";
+import { can as canDo } from "@contobot/client/lib/permissions";
 import {
   brainModelChoice,
   brainModelChoices,
@@ -47,10 +47,17 @@ import {
   PLAN_IDS,
   planModel as planModelOf,
   planOf,
-} from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto, keyLine, keySource, modelChoices, offeredChoices } from "@dougbot/client/lib/providers";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Icon, type IconName, ProviderLogo, planState } from "@dougbot/ui";
+} from "@contobot/client/lib/plans";
+import {
+  apiProviderOf,
+  isAuto,
+  keyLine,
+  keySource,
+  modelChoices,
+  offeredChoices,
+} from "@contobot/client/lib/providers";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { Icon, type IconName, ProviderLogo, planState } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { modelOptions as apiModelOptions, DEFAULT_KEY } from "@/components/AgentFields";
 import type { HaveItem } from "@/components/arrival/ConnectHave";

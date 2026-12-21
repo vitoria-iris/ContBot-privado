@@ -1,8 +1,8 @@
-import { useDesktopLatest } from "@dougbot/client";
-import { latestDownloadHref } from "@dougbot/client/lib/machines";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { DOCS_SITE, MAUSBOT_SITE } from "@dougbot/i18n/docs";
+import { useDesktopLatest } from "@contobot/client";
+import { latestDownloadHref } from "@contobot/client/lib/machines";
+import { PHONE_STORES } from "@contobot/client/lib/phone-stores";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { DOCS_SITE, MAUSBOT_SITE } from "@contobot/i18n/docs";
 import {
   Avatar,
   BotFace,
@@ -13,7 +13,7 @@ import {
   Icon,
   Logo,
   ProviderLogo,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ const TEAM: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "
 const BOTS = Object.fromEntries(TEAM.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
 /** The names stay the identity's own in every language. */
 const NAMES: Record<DougBotNome, string> = {
-  doug: "Doug",
+  doug: "ContoBot",
   rosa: "Rosa",
   sony: "Sony",
   mark: "Mark",
@@ -528,7 +528,7 @@ function AppWindow() {
             <ChatLine face={<Avatar kind="person" name="Ana" size="md" />} name="Ana" text={t(`${k}.ask` as never)} />
             <ChatLine
               face={<BotFace bot={BOTS.doug} guess={36} className="cl-msg__bot" />}
-              name="Doug"
+              name="ContoBot"
               text={t(`${k}.plan` as never)}
             />
             <ChatLine

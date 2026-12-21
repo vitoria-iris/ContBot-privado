@@ -6,8 +6,8 @@ import {
   type ServerFrame,
   TASK_ACCOUNTS_PROTOCOL,
   type TaskExecutor,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   createAgent,
   createMachineHub,

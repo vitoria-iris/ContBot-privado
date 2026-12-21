@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { CustomServer, CustomTool } from "@dougbot/client";
-import type { AccessResource } from "@dougbot/client/lib/access-levels";
-import type { ConnectedItem } from "@dougbot/client/lib/connected";
+import type { CustomServer, CustomTool } from "@contobot/client";
+import type { AccessResource } from "@contobot/client/lib/access-levels";
+import type { ConnectedItem } from "@contobot/client/lib/connected";
 import {
   matchTool,
   partsOf,
@@ -13,7 +13,7 @@ import {
   reviewToolsOf,
   subjectLabel,
   toolName,
-} from "@dougbot/client/lib/tool-review";
+} from "@contobot/client/lib/tool-review";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { useState } from "react";

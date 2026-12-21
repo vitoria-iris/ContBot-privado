@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_BROWSER_SHA256, agentBrowserUrl } from "../../../packages/adapters/src/machine-protocol";
 import { buildNumber, CLONE_FOLDERS, contbotVersion } from "../electron/shared/contbot-version";
+import { LOCAL_IDENTITY, readSignature, SIGNING_STEPS, signingIdentityState } from "../electron/shared/mac-signing";
 import pkg from "../package.json";
 
 if (process.platform !== "darwin" || process.arch !== "arm64") throw new Error("Use um Mac Apple Silicon.");
@@ -85,19 +86,42 @@ run([...bun, "scripts/verify-preload.ts"]);
 // The signing identity. Chromium keeps the cookie key in the Keychain item "ContBot Safe Storage", and the Keychain
 // trusts the app by its signature: an ad hoc one is the binary's own hash, new with every build, so each build or
 // "Atualizar ContBot" asked for the Mac password again. A fixed certificate (CONTBOT_SIGN_IDENTITY, else a
-// "ContBot Local" self-signed code signing certificate the person made once in Keychain Access) keeps one identity
-// across builds. Without one the build stays ad hoc; the certificate is never made here.
-const LOCAL_IDENTITY = "ContBot Local";
-const signIdentity = (() => {
-  const named = process.env.CONTBOT_SIGN_IDENTITY?.trim();
-  if (named) return named;
-  const found = Bun.spawnSync(["/usr/bin/security", "find-identity", "-v", "-p", "codesigning"], { stderr: "ignore" });
-  if (found.exitCode === 0 && found.stdout.toString().includes(`"${LOCAL_IDENTITY}"`)) return LOCAL_IDENTITY;
-  console.warn(
-    `Aviso: nenhum certificado "${LOCAL_IDENTITY}" encontrado; o app sai com assinatura ad hoc e vai pedir a senha das Chaves ("ContBot Safe Storage") depois de cada build.`,
+// "ContBot Local" self-signed code signing certificate the person made once in Keychain Access, and trusted for code
+// signing) keeps one identity across builds. Without one the build stays ad hoc and says so; the certificate is never
+// made here. `--require-signature` turns that into a failure instead of a warning.
+const requireSignature = process.argv.includes("--require-signature");
+const named = process.env.CONTBOT_SIGN_IDENTITY?.trim();
+const wanted = named || LOCAL_IDENTITY;
+const state = await signingIdentityState(wanted);
+// electron-builder signs only with an identity `security find-identity -v` lists, and when it can't find the one it
+// was told to use it warns and builds unsigned, which on Apple Silicon ends ad hoc. So a name that was asked for and
+// isn't valid stops the build here, instead of quietly becoming ad hoc.
+if (named && state !== "valid")
+  throw new Error(
+    `CONTBOT_SIGN_IDENTITY="${named}" não está entre as identidades válidas do Mac (security find-identity -v -p codesigning).`,
   );
-  return "-";
-})();
+const signIdentity = state === "valid" ? wanted : "-";
+const adhocWarning = (reason: string) =>
+  [
+    "",
+    "================ ATENÇÃO: ASSINATURA AD HOC ================",
+    reason,
+    "Sem um certificado fixo, ao reiniciar depois de instalar este build o Mac pede a senha de login (item",
+    '"ContBot Safe Storage" das Chaves) a cada atualização.',
+    "",
+    "Para parar de ser pedida, uma vez só:",
+    SIGNING_STEPS,
+    "============================================================",
+    "",
+  ].join("\n");
+if (signIdentity === "-") {
+  const reason =
+    state === "untrusted"
+      ? `O certificado "${wanted}" existe, mas não é confiável para assinar código (security find-identity -v não o lista).`
+      : `Nenhum certificado "${wanted}" encontrado.`;
+  if (requireSignature) throw new Error(adhocWarning(reason));
+  console.warn(adhocWarning(reason));
+}
 console.log(`Assinando com: ${signIdentity === "-" ? "ad hoc" : signIdentity}`);
 // Keep Apple's release signing settings untouched. Only this generated config is local.
 const config = Bun.YAML.parse(readFileSync("electron-builder.yml", "utf8")) as {
@@ -132,3 +156,20 @@ run([
   "--publish",
   "never",
 ]);
+// What was really signed, read back from the app: the build's own claim ("Assinando com") is not the proof.
+const builtApp = join(desktop, "release/mac-arm64/ContBot.app");
+const signature = await readSignature(builtApp);
+if (signature.kind === "certificate") {
+  console.log(`Assinatura conferida: certificado "${signature.authority}"; requisito: ${signature.requirement}`);
+  console.log(
+    `Confira no Mac: codesign -dr - /Applications/ContBot.app (deve mostrar "certificate leaf", não "cdhash").`,
+  );
+} else {
+  const message = adhocWarning(
+    signIdentity === "-"
+      ? "Este build ficou com assinatura ad hoc, como avisado acima."
+      : `Este build devia estar assinado com "${signIdentity}", mas o app saiu ${signature.kind === "adhoc" ? "ad hoc" : "sem assinatura"}.`,
+  );
+  console.warn(message);
+  if (requireSignature || signIdentity !== "-") throw new Error("O build não saiu com a assinatura esperada.");
+}

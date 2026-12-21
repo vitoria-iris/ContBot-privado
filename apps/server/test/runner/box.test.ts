@@ -15,7 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { parseBoxStatus } from "@dougbot/setup/src/box";
+import { parseBoxStatus } from "@contobot/setup/src/box";
 import {
   allowedBefore,
   allowFolder,

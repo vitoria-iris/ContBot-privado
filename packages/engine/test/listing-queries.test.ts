@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { countQueries } from "@dougbot/db";
+import { countQueries } from "@contobot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";

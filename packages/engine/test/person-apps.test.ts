@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { type MachineRequest, PERSON_APPS_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { type MachineRequest, PERSON_APPS_PROTOCOL } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   actArgs,
   appsText,

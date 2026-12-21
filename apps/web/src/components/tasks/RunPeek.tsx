@@ -1,8 +1,8 @@
-import type { LiveRun, ManagedTask } from "@dougbot/client";
-import { TASK_MANAGER_POLL_MS, useTaskManager, useTaskSteps } from "@dougbot/client";
-import { todayStart } from "@dougbot/client/lib/task-manager";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Popover } from "@dougbot/ui";
+import type { LiveRun, ManagedTask } from "@contobot/client";
+import { TASK_MANAGER_POLL_MS, useTaskManager, useTaskSteps } from "@contobot/client";
+import { todayStart } from "@contobot/client/lib/task-manager";
+import { formatDuration } from "@contobot/client/lib/work";
+import { Popover } from "@contobot/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, AgentSpinner } from "@/components/AgentAvatar";

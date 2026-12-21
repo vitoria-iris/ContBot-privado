@@ -1,4 +1,4 @@
-import type { ScreenKind } from "@dougbot/adapters";
+import type { ScreenKind } from "@contobot/adapters";
 import {
   observeSnapshot,
   type ScreenAction,

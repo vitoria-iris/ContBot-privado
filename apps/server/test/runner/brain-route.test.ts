@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   type BrainRouteRequest,
@@ -8,7 +8,7 @@ import {
   MACHINE_PROTOCOL_VERSION,
   PLAN_IMAGE_PROTOCOL,
   ROUTE_PROTOCOL,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { BrainManager } from "../../runner/brain";
 import {
   AGY_IMAGE_AGENT,
@@ -23,12 +23,15 @@ import {
   codexRouteArgs,
   jsonInText,
   newestLuna,
+  PLAN_IMAGES_FOLDER,
   pictureInEvents,
   pictureType,
   planImagePrompt,
   routeWithPlan,
+  savePlanImage,
 } from "../../runner/brain-route";
 import { handleRequest, NEW_WORK_OPS, OP_ROUTES } from "../../runner/handlers";
+import { resolveTaskPath, resolveUploadFilePath } from "../../runner/mcp";
 import { errorCode, removeDirs, tempDir, withContainersClient } from "./helpers";
 
 const dirs: string[] = [];
@@ -501,3 +504,101 @@ test.skipIf(!posix)(
     ).toBe("bad_request");
   },
 );
+
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test.skipIf(!posix)(
+  "plan image route saves a copy into the agent's generated-images folder while preserving existing files and Drive upload accepts it",
+  async () => {
+    const { deps } = folders();
+    const agentFolder = tempDir("route-agent-folder-");
+    dirs.push(agentFolder);
+    // An existing file in generated-images must stay intact.
+    const existingDir = path.join(agentFolder, PLAN_IMAGES_FOLDER);
+    mkdirSync(existingDir, { recursive: true });
+    const existingFile = path.join(existingDir, "existing.png");
+    writeFileSync(existingFile, TINY_PNG);
+
+    const reply = await routeWithPlan(
+      request({ kind: "codex", account: ACCOUNT, prompt: "a blue lighthouse", schema: {}, image: { aspect: "1:1" } }),
+      { ...deps, folder: agentFolder },
+    );
+    if ("busy" in reply) throw new Error("busy");
+    expect(reply.image?.contentType).toBe("image/png");
+    const created = readdirSync(existingDir).filter((name) => name !== "existing.png");
+    expect(created).toHaveLength(1);
+    const createdName = created[0] as string;
+    expect(createdName).toMatch(/^image-\d{14}-codex-[0-9a-f]{6}\.png$/);
+    const savedRel = `${PLAN_IMAGES_FOLDER}/${createdName}`;
+    const savedAbs = path.join(agentFolder, savedRel);
+    expect(existsSync(savedAbs)).toBe(true);
+    expect(readFileSync(savedAbs).equals(Buffer.from(reply.image?.base64 ?? "", "base64"))).toBe(true);
+    expect(existsSync(existingFile)).toBe(true);
+    expect(readFileSync(existingFile).equals(TINY_PNG)).toBe(true);
+    // Both Drive upload path resolvers accept the saved file inside the agent's folder.
+    const info = { cwd: agentFolder, folder: agentFolder };
+    expect(resolveTaskPath(savedAbs, info)).toBe(savedRel);
+    expect(resolveUploadFilePath(savedAbs, info)).toBe(savedRel);
+  },
+);
+
+test.skipIf(!posix)("Gemini plan image route saves a copy into the agent's folder via savePlanImage", async () => {
+  const { home, tmp } = folders();
+  const agentFolder = tempDir("route-agy-folder-");
+  const fakeBin = tempDir("route-agy-bin-");
+  dirs.push(agentFolder, fakeBin);
+  // Seed a minimal Antigravity sign-in in the account folder.
+  const agyDir = path.join(home, ".gemini", "antigravity-cli");
+  mkdirSync(agyDir, { recursive: true });
+  writeFileSync(path.join(agyDir, "antigravity-oauth-token"), JSON.stringify({ access_token: "tok" }));
+  writeFileSync(path.join(agyDir, "settings.json"), JSON.stringify({ auth: { type: "oauth-personal" } }));
+  // Fake agy script that writes a PNG into its own temporary home/brain scratch directory.
+  const script = path.join(fakeBin, "fake-agy-image.mjs");
+  writeFileSync(
+    script,
+    [
+      'import { mkdirSync, writeFileSync } from "node:fs";',
+      'import path from "node:path";',
+      'const brain = path.join(process.env.HOME, ".gemini", "antigravity", "brain", "conv-1");',
+      "mkdirSync(brain, { recursive: true });",
+      `writeFileSync(path.join(brain, "mascot.png"), Buffer.from(${JSON.stringify(TINY_PNG.toString("base64"))}, "base64"));`,
+      'process.stdout.write(JSON.stringify({ event: "init", init: { model: "gemini-image" } }) + "\\n");',
+      'process.stdout.write(JSON.stringify({ event: "step_update", step_update: { step_type: "agent_response", state: "DONE", text_delta: "done", usage: { input_tokens: 120, output_tokens: 20, cache_read_tokens: 0 } } }) + "\\n");',
+    ].join("\n"),
+  );
+  const reply = await routeWithPlan(
+    request({ kind: "antigravity", account: ACCOUNT, prompt: "a pixel shield", schema: {}, image: { aspect: "1:1" } }),
+    {
+      accounts: { accountDir: () => home },
+      agyCommand: [process.execPath, script],
+      platform: "linux",
+      tmpDir: tmp,
+      folder: agentFolder,
+    },
+  );
+  if ("busy" in reply) throw new Error("busy");
+  expect(reply.image?.contentType).toBe("image/png");
+  const genDir = path.join(agentFolder, PLAN_IMAGES_FOLDER);
+  const created = readdirSync(genDir);
+  expect(created).toHaveLength(1);
+  expect(created[0]).toMatch(/^image-\d{14}-antigravity-[0-9a-f]{6}\.png$/);
+  const savedAbs = path.join(genDir, created[0] as string);
+  expect(existsSync(savedAbs)).toBe(true);
+  expect(readFileSync(savedAbs).equals(TINY_PNG)).toBe(true);
+  // Temp route dir is removed afterwards while the agent's copy remains.
+  expect(readdirSync(tmp)).toEqual([]);
+});
+
+test.skipIf(!posix)("savePlanImage refuses symlinked generated-images escaping the agent folder", () => {
+  const agentFolder = tempDir("route-symlink-agent-");
+  const outside = tempDir("route-symlink-outside-");
+  dirs.push(agentFolder, outside);
+  symlinkSync(outside, path.join(agentFolder, PLAN_IMAGES_FOLDER));
+  expect(savePlanImage(agentFolder, { base64: TINY_PNG.toString("base64"), contentType: "image/png" }, "codex")).toBe(
+    null,
+  );
+  expect(readdirSync(outside)).toEqual([]);
+});

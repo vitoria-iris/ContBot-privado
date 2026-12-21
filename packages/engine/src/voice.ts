@@ -1,6 +1,6 @@
-import type { BlobStoreResolver, PubSub, SpeechEngine } from "@dougbot/adapters";
-import { firstWords, speechEnginesFor, typingTopic } from "@dougbot/adapters";
-import { and, asc, count, type Database, desc, eq, gt, gte, isNull, lt, ne, schema, sql } from "@dougbot/db";
+import type { BlobStoreResolver, PubSub, SpeechEngine } from "@contobot/adapters";
+import { firstWords, speechEnginesFor, typingTopic } from "@contobot/adapters";
+import { and, asc, count, type Database, desc, eq, gt, gte, isNull, lt, ne, schema, sql } from "@contobot/db";
 import { requireChannelAccess } from "./channels";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishTyping, publishUserEvent } from "./events";

@@ -1,9 +1,9 @@
-import type { Artifact, ArtifactContent, ArtifactKind } from "@dougbot/client";
-import { ApiError, isLiveFileKind, keys } from "@dougbot/client";
-import { fileName } from "@dougbot/client/lib/artifacts";
-import { artifactPlace } from "@dougbot/client/lib/drive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogFooter, type IconName, Menu } from "@dougbot/ui";
+import type { Artifact, ArtifactContent, ArtifactKind } from "@contobot/client";
+import { ApiError, isLiveFileKind, keys } from "@contobot/client";
+import { fileName } from "@contobot/client/lib/artifacts";
+import { artifactPlace } from "@contobot/client/lib/drive";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogFooter, type IconName, Menu } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

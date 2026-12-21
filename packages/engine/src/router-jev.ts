@@ -1,4 +1,4 @@
-import { usdToNanoUsd } from "@dougbot/providers";
+import { usdToNanoUsd } from "@contobot/providers";
 import { cutText } from "./format";
 import { type JevKeySource, JevOffError, jevUsableFor, jevWayFor } from "./jev-key";
 import {

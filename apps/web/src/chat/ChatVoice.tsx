@@ -1,7 +1,7 @@
-import type { Message, MessageVoice } from "@dougbot/client";
-import { VOICE_WAITING, voiceLocalUrl } from "@dougbot/client";
-import { voiceAudioGone, voiceAudioUrl, voiceExpired, voiceParts } from "@dougbot/client/lib/voice";
-import { Icon, VoicePlayer } from "@dougbot/ui";
+import type { Message, MessageVoice } from "@contobot/client";
+import { VOICE_WAITING, voiceLocalUrl } from "@contobot/client";
+import { voiceAudioGone, voiceAudioUrl, voiceExpired, voiceParts } from "@contobot/client/lib/voice";
+import { Icon, VoicePlayer } from "@contobot/ui";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

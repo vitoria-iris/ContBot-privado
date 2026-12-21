@@ -1,6 +1,6 @@
-import type { DesktopRelease } from "@dougbot/client";
-import { latestDownloadHref, platformOf } from "@dougbot/client/lib/machines";
-import { Button, Icon } from "@dougbot/ui";
+import type { DesktopRelease } from "@contobot/client";
+import { latestDownloadHref, platformOf } from "@contobot/client/lib/machines";
+import { Button, Icon } from "@contobot/ui";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { type DesktopDownload, DownloadButtons, useBuildName, useDesktopDownloads } from "@/components/devices/parts";

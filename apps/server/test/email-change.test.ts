@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, like, schema } from "@dougbot/db";
-import { undoEmailChange } from "@dougbot/engine";
+import { eq, like, schema } from "@contobot/db";
+import { undoEmailChange } from "@contobot/engine";
 import {
   type Browser,
   browser,

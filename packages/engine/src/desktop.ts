@@ -7,8 +7,8 @@ import {
   STREAM_CLOSE,
   STREAM_LIMITS,
   type StreamRequest,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gt, inArray, isNull, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, gt, inArray, isNull, schema } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import {

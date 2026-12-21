@@ -9,8 +9,8 @@ import {
   type PlanUsage,
   type PlanWindow,
   type PlanWindowKind,
-} from "@dougbot/adapters/machine-protocol";
-import { type PlanId, planOf } from "@dougbot/providers/plans";
+} from "@contobot/adapters/machine-protocol";
+import { type PlanId, planOf } from "@contobot/providers/plans";
 import { endTree } from "./exec";
 import { cliSpawn } from "./executors";
 import { type ChildProcess, spawn } from "./spawn";

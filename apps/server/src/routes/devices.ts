@@ -1,4 +1,4 @@
-import { OS_PERMISSIONS, pairAddress } from "@dougbot/adapters";
+import { OS_PERMISSIONS, pairAddress } from "@contobot/adapters";
 import {
   approveDeviceJoin,
   cancelWifiPairing,
@@ -22,7 +22,7 @@ import {
   wifiIphones,
   wifiPairingState,
   xcodeFix,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import {

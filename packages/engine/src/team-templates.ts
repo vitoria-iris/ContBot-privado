@@ -1,7 +1,7 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, eq, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import type { PubSub } from "@contobot/adapters";
+import { and, asc, type Database, eq, isNull, schema, sql } from "@contobot/db";
+import { serverText } from "@contobot/i18n";
+import type { AppLocale } from "@contobot/i18n/locale";
 import { takenHandles } from "./agents";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import type { AgentAppearance } from "./appearance";
@@ -32,7 +32,7 @@ import { isPersonalWorkspace } from "./workspace-mode";
 
 /**
  * "See team templates" (ADR 0137 §10): the business types, each ContoBot team made with the agents that business needs
- * (`dougPicksFor`, docs/adr/doug-0051-team-by-business.md), its words in `@dougbot/i18n` (`teamTemplates.*`, every
+ * (`dougPicksFor`, docs/adr/doug-0051-team-by-business.md), its words in `@contobot/i18n` (`teamTemplates.*`, every
  * language). A server without ContoBot team's texts (a self-hosted one, docs/adr/doug-0063-protected-house-material.md
  * §5) makes each business a small team of agents kept in code instead (`BUSINESS_TEAMS`), so no card it shows fails.
  * "Create the team" makes it at once, as the right hand's team card in its created state.

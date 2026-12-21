@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AuditExportQuery, AuditQuery, AuditRow } from "@dougbot/client";
-import { AUDIT_SHOWS, auditDetailEntries, auditDlp, auditQueryOf, auditRangeFrom } from "@dougbot/client/lib/audit";
+import type { AuditExportQuery, AuditQuery, AuditRow } from "@contobot/client";
+import { AUDIT_SHOWS, auditDetailEntries, auditDlp, auditQueryOf, auditRangeFrom } from "@contobot/client/lib/audit";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { AUDIT_SEARCH_WAIT_MS } from "@/components/Audit";

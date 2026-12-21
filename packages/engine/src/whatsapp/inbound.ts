@@ -12,8 +12,8 @@ import {
   type WhatsAppMessage,
   whatsappFileMessage,
   whatsappWaveOf,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, asc, type Database, desc, eq, inArray, or, schema, sql } from "@contobot/db";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { can, getMembership } from "../organizations";
 import { enqueue } from "../outbox";

@@ -11,11 +11,11 @@ import {
   useModelLabel,
   useTeamWeekPrefs,
   useWaitingOnMe,
-} from "@dougbot/client";
-import { clockAt, formatUsd, joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { teamWeekOn, teamWeekWhen } from "@dougbot/client/lib/right-hand-prefs";
+} from "@contobot/client";
+import { clockAt, formatUsd, joinNames } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { teamWeekOn, teamWeekWhen } from "@contobot/client/lib/right-hand-prefs";
 import {
   appliesInBulk,
   skipsAlone,
@@ -32,7 +32,7 @@ import {
   teamWeekTitleKey,
   waitingNowOf,
   withWaitingNow,
-} from "@dougbot/client/lib/team-week";
+} from "@contobot/client/lib/team-week";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

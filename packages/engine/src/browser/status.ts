@@ -1,5 +1,5 @@
-import { BROWSER_PROTOCOL } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import { BROWSER_PROTOCOL } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import type { MachineCaller, MachineStatus } from "../machine-hub";
 import { REMOVED_COMPUTER_MESSAGE } from "../machines";

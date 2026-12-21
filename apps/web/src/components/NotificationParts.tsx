@@ -1,23 +1,23 @@
-import { type AppNotification, type NotificationActor, useApprovals } from "@dougbot/client";
-import { aiGovernanceLine } from "@dougbot/client/lib/ai-governance-notice";
-import { approvalDoing } from "@dougbot/client/lib/approval-words";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { formatUsd, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import { type AppNotification, type NotificationActor, useApprovals } from "@contobot/client";
+import { aiGovernanceLine } from "@contobot/client/lib/ai-governance-notice";
+import { approvalDoing } from "@contobot/client/lib/approval-words";
+import { appCreatedLine } from "@contobot/client/lib/apps";
+import { WORKSPACE_COMPUTER_KIND } from "@contobot/client/lib/computer";
+import { deviceNoticeOf } from "@contobot/client/lib/devices";
+import { formatUsd, namesText } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   askersOf,
   channelOf,
   runFailedGroupOf,
   widgetNoticeOf,
   workspaceHeadline,
-} from "@dougbot/client/lib/notifications";
-import type { Words } from "@dougbot/client/lib/routine-view";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { teamWatchLine } from "@dougbot/client/lib/team-watch";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Avatar, ComputerIcon, cx, Icon } from "@dougbot/ui";
+} from "@contobot/client/lib/notifications";
+import type { Words } from "@contobot/client/lib/routine-view";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { teamWatchLine } from "@contobot/client/lib/team-watch";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Avatar, ComputerIcon, cx, Icon } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";

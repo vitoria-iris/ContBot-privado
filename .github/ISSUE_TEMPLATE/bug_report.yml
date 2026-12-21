@@ -14,7 +14,7 @@ body:
     attributes:
       label: Deployment
       options:
-        - dougbot.app
+        - Hosted by the ContoBot team
         - Self-hosted
         - Not applicable
     validations:

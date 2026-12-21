@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ActiveRun, ApiClient, LiveRun } from "@dougbot/client";
+import type { ActiveRun, ApiClient, LiveRun } from "@contobot/client";
 import {
   ApiError,
   applyChannelEvent,
@@ -12,8 +12,8 @@ import {
   QUIET_AFTER_MS,
   reconcileRuns,
   steerStore,
-} from "@dougbot/client";
-import { elapsedParts } from "@dougbot/client/lib/activity";
+} from "@contobot/client";
+import { elapsedParts } from "@contobot/client/lib/activity";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { blockRowByRun, nextSlots, rowShows, SLOT_HOLD_MS, sameSlots, waitingLast } from "@/chat/run-slots";
 import { createStreamsStore, reconcileChannelRuns } from "@/realtime/context";

@@ -1,5 +1,5 @@
-import type { ApprovalEmail } from "@dougbot/client";
-import { Icon } from "@dougbot/ui";
+import type { ApprovalEmail } from "@contobot/client";
+import { Icon } from "@contobot/ui";
 import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useReveal } from "@/hooks/useReveal";

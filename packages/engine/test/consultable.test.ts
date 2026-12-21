@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   answersAgentsOnly,
   approverIds,

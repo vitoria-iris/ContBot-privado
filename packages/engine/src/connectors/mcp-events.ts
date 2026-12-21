@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, type Database, eq, gt, isNotNull, isNull, lte, or, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { and, type Database, eq, gt, isNotNull, isNull, lte, or, schema, sql } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/transport.js";

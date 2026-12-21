@@ -1,4 +1,4 @@
-import type { Config } from "@dougbot/config";
+import type { Config } from "@contobot/config";
 import {
   AUTO_UPDATE_TIME,
   AUTO_UPDATE_ZONE,
@@ -11,7 +11,7 @@ import {
   type ServerUpdateDeps,
   serverUpdateView,
   setAutoUpdateSchedule,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { installMode } from "../../telemetry";
 import { type AppDeps, createAppRouter, errors, json, requireSession, security } from "./context";

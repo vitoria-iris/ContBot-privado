@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Config } from "@dougbot/config";
+import type { Config } from "@contobot/config";
 import {
   callJev,
   JEV_RELAY_LIMITS,
@@ -10,7 +10,7 @@ import {
   jevCostOf,
   jevRelayRequest,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import {

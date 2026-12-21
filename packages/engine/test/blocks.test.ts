@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import type { BlockSpec } from "@dougbot/ui/blocks/spec";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import type { BlockSpec } from "@contobot/ui/blocks/spec";
 import {
   addChannelMember,
   BLOCK_MANUAL,

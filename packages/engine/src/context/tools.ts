@@ -15,8 +15,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import type { ContentBlock, ModelMessage } from "@dougbot/providers";
+} from "@contobot/db";
+import type { ContentBlock, ModelMessage } from "@contobot/providers";
 import { resolveApps } from "../access";
 import { recordAgentActions } from "../agent-actions";
 import { agentsByHandle, handleOf } from "../agents";

@@ -1,11 +1,11 @@
-import { useSetMyStatus } from "@dougbot/client";
+import { useSetMyStatus } from "@contobot/client";
 import {
   AVAILABILITIES,
   clearsText,
   presenceOfAvailability,
   STATUS_SUGGESTIONS,
   UNTIL_CHOICES,
-} from "@dougbot/client/lib/presence";
+} from "@contobot/client/lib/presence";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";

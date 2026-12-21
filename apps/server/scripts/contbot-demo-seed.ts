@@ -7,8 +7,8 @@
 // Logos: DOUG_LOGOS, by default the `logos` folder beside the clone.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPostgresBlobStore } from "@dougbot/adapters";
-import { and, createDatabase, eq, schema } from "@dougbot/db";
+import { createPostgresBlobStore } from "@contobot/adapters";
+import { and, createDatabase, eq, schema } from "@contobot/db";
 import {
   createAgent,
   createChannel,
@@ -17,7 +17,7 @@ import {
   openPersonAgentDm,
   setAvatar,
   setChannelIcon,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 
 /**
  * The ContoBot team (identidade/dougbot-identidade, §7) and a few free bots, with the trades that pick their forms, and
@@ -301,7 +301,7 @@ async function seedTeam() {
 // The photos, as the app's photo endpoints store them (the platform files in Postgres when no S3 nor FILES_DIR is set,
 // as in this pilot's .env): the groups' logos and shown names, and the person's photo (a provisional one).
 async function seedPhotos() {
-  const logos = process.env.DOUG_LOGOS ?? join(import.meta.dir, "../../../../logos");
+  const logos = process.env.CONTOBOT_LOGOS ?? process.env.DOUG_LOGOS ?? join(import.meta.dir, "../../../../logos");
   const blobs = process.env.FILES_DIR ? null : createPostgresBlobStore(db);
   if (!blobs) throw new Error("this seed writes the photos to Postgres: unset FILES_DIR");
   const png = (file: string) => ({

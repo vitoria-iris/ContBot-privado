@@ -116,7 +116,7 @@ describe("the words", () => {
     expect(COMPUTER_PROBLEMS.off.fix).toStartWith("Rode docker compose up -d");
     expect(tailscaleKeyProblem("abc")).toStartWith("isso não é uma chave do Tailscale");
     expect(diskProblem(1536, 6144, "linux").error).toBe(
-      "Falta espaço em disco: o Docker tem 1,5 GB livres, e baixar o DougBot precisa de uns 6,0 GB.",
+      "Falta espaço em disco: o Docker tem 1,5 GB livres, e baixar o ContoBot precisa de uns 6,0 GB.",
     );
     expect(envHeader()).toContain(GUIDE_URL);
     const machine = { platform: "linux", arch: "x64", root: true, systemd: true, bpf: true, apt: true };
@@ -165,7 +165,7 @@ describe("the words", () => {
       "PUBLIC_URL: http://localhost:3000",
       "e-mail: nenhum por enquanto (configure SMTP_URL ou MILLIONSEND_API_KEY depois)",
       "computador dos agentes: não é esta máquina (ligue um depois em Configurações › Dispositivos)",
-      "estatísticas de uso: enviadas ao DougBot (TELEMETRY=on)",
+      "estatísticas de uso: enviadas ao ContoBot (TELEMETRY=on)",
       "compose: baixar o docker-compose.yml de https://dougbot.app/install/docker-compose.yml",
       "ligar: docker compose up -d e esperar o /api/health",
       "fim: o endereço e o que fazer depois",

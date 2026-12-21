@@ -903,7 +903,7 @@ export const ACCOUNT_BLOCKED = "ACCOUNT_BLOCKED";
 export { ACCOUNT_NOT_LINKED, EARLY_ACCESS_OTHER_EMAIL };
 
 /** Where a restriction on ContoBot Cloud is contested. */
-export const LEGAL_EMAIL = "legal@dougbot.app";
+export const LEGAL_EMAIL = "contato@contobot.com.br";
 
 /** The reason agentes.chat Cloud's automatic hold is set with: it reads as the review line, never "on hold: review". */
 const REVIEW_REASON = "review";

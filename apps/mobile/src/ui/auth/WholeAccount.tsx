@@ -1,4 +1,4 @@
-import { accountOutOfReach } from "@dougbot/client/lib/deletion";
+import { accountOutOfReach } from "@contobot/client/lib/deletion";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Button } from "../Button";

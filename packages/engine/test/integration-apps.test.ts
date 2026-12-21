@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter, verifyStandardWebhook } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter, verifyStandardWebhook } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   archiveThread,
   authenticateIntegrationApp,

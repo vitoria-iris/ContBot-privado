@@ -9,7 +9,7 @@ import {
   reachableFromInternet,
   revokeGrant,
   TOKEN_EXPIRY_DAYS,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { signedInLately } from "../../auth";
 import { apiError, errorResponse } from "../../http/errors";

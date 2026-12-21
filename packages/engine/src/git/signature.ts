@@ -1,5 +1,5 @@
-import { and, asc, type Database, type Executor, eq, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
+import { and, asc, type Database, type Executor, eq, schema } from "@contobot/db";
+import { serverText } from "@contobot/i18n";
 import { getAgentCached } from "../agents";
 import { accountablePerson, runAuthorityById } from "../authority";
 import { emailLocale } from "../email";
@@ -16,7 +16,7 @@ const { accounts, organizationMembers, organizationSettings, users } = schema;
  */
 
 /** The agents' address in their own line: GitHub shows the account that verified it, ContoBot's. */
-export const AGENT_CO_AUTHOR_EMAIL = "noreply@dougbot.app";
+export const AGENT_CO_AUTHOR_EMAIL = "noreply@contobot.com.br";
 
 /** Where the line starts in a body, so an edit can replace it. */
 export const SIGNATURE_MARK = "<!-- agentes.chat -->";

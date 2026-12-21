@@ -1,6 +1,6 @@
-import type { ErrorTags } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, lte, ne, or, schema, sql } from "@dougbot/db";
-import { modelInfo } from "@dougbot/providers";
+import type { ErrorTags } from "@contobot/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, lte, ne, or, schema, sql } from "@contobot/db";
+import { modelInfo } from "@contobot/providers";
 import { recordAgentActions } from "../agent-actions";
 import { steeredByOthers } from "../authority";
 import { isChannelIsolated } from "../channel-policies";

@@ -21,8 +21,8 @@ import {
   SECRET_MESSAGE,
   secretRead,
   TASK_LIMITS,
-} from "@dougbot/adapters";
-import { type Executor, rowsOf, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { type Executor, rowsOf, schema, sql } from "@contobot/db";
 import { getAgent } from "./agents";
 import { addApprovalRules, COMMAND_RULE_TOOL, coveringRules, decidesAgentApprovals } from "./approval-rules";
 import { recordAudit } from "./audit";

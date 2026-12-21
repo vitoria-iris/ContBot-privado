@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { MediaGeneration, MediaModel, ZimMedia } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { MediaGeneration, MediaModel, ZimMedia } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   agentMonthSpent,
   createMediaGenerationToolSource,

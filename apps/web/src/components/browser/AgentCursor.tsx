@@ -8,8 +8,8 @@ import {
   glidePoint,
   glideStart,
   pointerAtRest,
-} from "@dougbot/client";
-import { gradientOf } from "@dougbot/ui";
+} from "@contobot/client";
+import { gradientOf } from "@contobot/ui";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";

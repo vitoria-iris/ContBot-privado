@@ -1,7 +1,7 @@
-import type { McpEventFilter, McpEventSubscription, Routine } from "@dougbot/client";
-import { useConnections, useRoutineMcpEventAction, useRoutineMcpEvents } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, Field, Icon, Input, Segmented, Select, Textarea } from "@dougbot/ui";
+import type { McpEventFilter, McpEventSubscription, Routine } from "@contobot/client";
+import { useConnections, useRoutineMcpEventAction, useRoutineMcpEvents } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Chip, Field, Icon, Input, Segmented, Select, Textarea } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

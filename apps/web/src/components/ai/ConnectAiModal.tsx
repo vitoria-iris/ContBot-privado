@@ -1,4 +1,4 @@
-import type { Credential, MachineAccount } from "@dougbot/client";
+import type { Credential, MachineAccount } from "@contobot/client";
 import {
   keys,
   useAddCredential,
@@ -8,13 +8,13 @@ import {
   useCredentials,
   useMachines,
   useModels,
-} from "@dougbot/client";
-import { accountTitle, listsExisting } from "@dougbot/client/lib/ai-accounts";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { namesText, rosterText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { accountTitle, listsExisting } from "@contobot/client/lib/ai-accounts";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
+import { errorText, keyRefusal } from "@contobot/client/lib/errors";
+import { namesText, rosterText } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   type AgentAi,
   type AiChoice,
@@ -37,10 +37,10 @@ import {
   planOfAccount,
   planTitle,
   signsInOnce,
-} from "@dougbot/client/lib/no-ai";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { planOf } from "@dougbot/client/lib/plans";
-import { keyThinks, providerGuess, providerLabel } from "@dougbot/client/lib/providers";
+} from "@contobot/client/lib/no-ai";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
+import { planOf } from "@contobot/client/lib/plans";
+import { keyThinks, providerGuess, providerLabel } from "@contobot/client/lib/providers";
 import {
   isRightHand,
   rightHandOf,
@@ -50,8 +50,8 @@ import {
   sceneTeam,
   settleSavedKey,
   thinksWithLine,
-} from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   AvatarStack,
   Button,
@@ -66,7 +66,7 @@ import {
   Select,
   SettingNote,
   Spinner,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

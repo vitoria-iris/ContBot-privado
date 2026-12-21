@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { type Database, eq, like, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { type Database, eq, like, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import { desktopChallenge } from "../src/desktop-sign-in";
 import {
   type GoogleClaims,

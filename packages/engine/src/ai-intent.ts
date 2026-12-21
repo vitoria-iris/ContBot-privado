@@ -1,4 +1,4 @@
-import { isKnownProvider, PROVIDERS } from "@dougbot/providers";
+import { isKnownProvider, PROVIDERS } from "@contobot/providers";
 import { cutText } from "./format";
 import type { Judge, JudgeAnswer } from "./judge";
 

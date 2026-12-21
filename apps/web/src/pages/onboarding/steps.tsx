@@ -1,10 +1,10 @@
-import type { Agent } from "@dougbot/client";
-import { useRoutines } from "@dougbot/client";
-import type { PlanOffer } from "@dougbot/client/lib/billing";
-import { firstJob } from "@dougbot/client/lib/onboarding";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Chip, HintLine, Icon, Spinner } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { useRoutines } from "@contobot/client";
+import type { PlanOffer } from "@contobot/client/lib/billing";
+import { firstJob } from "@contobot/client/lib/onboarding";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { Button, Chip, HintLine, Icon, Spinner } from "@contobot/ui";
 import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOpenBilling } from "@/components/BillingLinkButton";

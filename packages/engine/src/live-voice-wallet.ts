@@ -1,5 +1,5 @@
-import type { WalletRelayClient, ZimMedia } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNotNull, isNull, lt, schema, sql } from "@dougbot/db";
+import type { WalletRelayClient, ZimMedia } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, isNotNull, isNull, lt, schema, sql } from "@contobot/db";
 import {
   GEMINI_LIVE_MODEL,
   GEMINI_LIVE_URL,
@@ -13,7 +13,7 @@ import {
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@contobot/providers/live-voice";
 import type { OpenHouseSocket, OpenSideband, SidebandSocket } from "./live-voice";
 import { GEMINI_INPUT_MIME, geminiUsageTokens } from "./live-voice-gemini";
 import { HOUSE_INSTRUCTIONS_MAX_CHARS, WORK_TOOL } from "./live-voice-house";

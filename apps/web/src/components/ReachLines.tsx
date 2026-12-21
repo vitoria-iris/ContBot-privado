@@ -6,7 +6,7 @@ import {
   useAddChannelMember,
   useChannels,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   audienceWith,
   audienceWithMe,
@@ -14,12 +14,12 @@ import {
   modeOf,
   opensOthersPlan,
   widenQuestion,
-} from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ReachEntry, reachKey, reachOf, reachOpens } from "@dougbot/client/lib/reach";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { Button, Dialog, DialogFooter, Icon } from "@dougbot/ui";
+} from "@contobot/client/lib/audience";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { type ReachEntry, reachKey, reachOf, reachOpens } from "@contobot/client/lib/reach";
+import { calmChat } from "@contobot/client/lib/simple-mode";
+import { Button, Dialog, DialogFooter, Icon } from "@contobot/ui";
 import { type SyntheticEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ConsultPairRow, useConsultById } from "@/components/ConsultGroup";

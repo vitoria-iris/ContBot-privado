@@ -1,5 +1,5 @@
-import type { MarketplaceSkillView } from "@dougbot/client";
-import { Button, Card, Chip, Icon } from "@dougbot/ui";
+import type { MarketplaceSkillView } from "@contobot/client";
+import { Button, Card, Chip, Icon } from "@contobot/ui";
 import { SourceChip, Tags } from "./parts";
 import { categoryName, useMarketplaceWords } from "./words";
 

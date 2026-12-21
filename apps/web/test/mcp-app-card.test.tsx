@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ArtifactDetail, Message } from "@dougbot/client";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
+import type { ArtifactDetail, Message } from "@contobot/client";
+import { PAGE_SANDBOX } from "@contobot/client/lib/isolated-page";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

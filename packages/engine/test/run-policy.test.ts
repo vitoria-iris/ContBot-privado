@@ -1,15 +1,20 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   addChannelMember,
   approvalView,
   bridgeToolsFor,
+  createAgent,
   createChannel,
   createMissionRunToolSource,
   createToolGateway,
   createWebToolSource,
+  drainOutbox,
   grantScopes,
   insertMessage,
+  openDm,
+  postPersonMessage,
   type RoutineAccess,
   type RoutineBrief,
   type RunAuthority,
@@ -309,6 +314,57 @@ describe("run policy table", () => {
       expect(decide(person, tool)).toBe("allow");
     }
     expect(toolPolicy(person, builtIn("hand_off"))).toEqual({ action: "refuse", reason: REFUSALS.handOffOnly });
+  });
+
+  test("ask_agent consultation run refuses only built-in post_message and say_now, keeping every other tool", () => {
+    const authorities: RunAuthority[] = [
+      person,
+      unattended,
+      reportWoke,
+      { kind: "unattended", personId: null, reason: "app", appId: "app_1" },
+    ];
+    for (const authority of authorities) {
+      for (const level of ["always", "risky", "never"] as const) {
+        expect(toolPolicy(authority, builtIn("post_message"), level, false, false, true)).toEqual({
+          action: "refuse",
+          reason: REFUSALS.consultationPostMessage,
+        });
+        expect(toolPolicy(authority, builtIn("say_now"), level, false, false, true)).toEqual({
+          action: "refuse",
+          reason: REFUSALS.consultationSayNow,
+        });
+      }
+    }
+    // Connected app tools sharing those names are not affected.
+    expect(toolPolicy(person, app("post_message", "custom:conn_1:write"), "risky", false, false, true)).toEqual({
+      action: "allow",
+    });
+    expect(toolPolicy(person, app("say_now", "custom:conn_1:write"), "risky", false, false, true)).toEqual({
+      action: "allow",
+    });
+    // Every other built-in and connected tool keeps its exact normal decision.
+    for (const tool of [
+      builtIn("send_dm"),
+      builtIn("ask_agent"),
+      builtIn("tell_agent"),
+      builtIn("react"),
+      builtIn("ask_user"),
+      builtIn("create_issue", "issues:write"),
+      builtIn("list_issues", "issues:read"),
+      builtIn("web_search"),
+      builtIn("permission_prompt"),
+      app("github_create_issue", "github:issues.write"),
+    ]) {
+      expect(toolPolicy(person, tool, "risky", false, false, true)).toEqual(
+        toolPolicy(person, tool, "risky", false, false, false),
+      );
+    }
+    // Normal runs (consultation = false) keep both post_message and say_now.
+    expect(toolPolicy(person, builtIn("post_message"), "risky", false, false, false)).toEqual({ action: "allow" });
+    expect(toolPolicy(person, builtIn("say_now"), "risky", false, false, false)).toEqual({ action: "allow" });
+    expect(toolPolicy(routine("act"), builtIn("post_message"), "risky", false, false, false)).toEqual({
+      action: "allow",
+    });
   });
 
   test("why: added to the schema as required, taken out of the input, too short is no reason", () => {
@@ -854,5 +910,174 @@ describe("why: required on every call that asks a person", () => {
       requestedForUserId: null,
       why: WHY,
     });
+  });
+});
+
+describe("ask_agent consultation run hides post_message and say_now", () => {
+  test("hides post_message and say_now only on ask_agent runs, keeps all other tools, and leaves normal/routine/tell_agent runs unchanged", async () => {
+    const requestsByRun: { prompt: string; tools: string[] }[] = [];
+    f = await setup({
+      chatTools: true,
+      sayNow: true,
+      react: true,
+      askUser: true,
+      handOff: true,
+      issueTools: true,
+      scheduleTools: true,
+      askAgent: true,
+      toolSources: [appSource],
+      reply: (req: ModelRequest) => {
+        const last = JSON.stringify(req.messages.at(-1)?.content);
+        requestsByRun.push({ prompt: last, tools: (req.tools ?? []).map((t) => t.name) });
+        if (last.includes("tool_result")) return { chunks: ["Pedi ao Nino."] };
+        if (last.includes("consulta o nino")) {
+          return {
+            chunks: [],
+            toolUses: [{ name: "ask_agent", input: { agent: "@nino", question: "Qual o status do estoque?" } }],
+          };
+        }
+        if (last.includes("avisa o nino")) {
+          return {
+            chunks: [],
+            toolUses: [{ name: "tell_agent", input: { agent: "@nino", message: "Atualize o estoque." } }],
+          };
+        }
+        return { chunks: ["Status: done\nResult: Estoque em dia (120 itens).\nEvidence: none"] };
+      },
+    });
+    const nino = await createAgent(
+      f.db,
+      f.owner.id,
+      f.org.id,
+      { name: "Nino", handle: "nino", role: "Estoque", credentialId: f.credential.id },
+      { model: "claude-sonnet-5-5" },
+    );
+    await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "*" }]);
+    await grantScopes(f.db, f.org.id, nino.id, [{ connectionId: null, scope: "*" }]);
+    const deps = { db: f.db, pubsub: f.pubsub };
+
+    // 1. ask_agent consultation run: @dev asks @nino.
+    await postPersonMessage(deps, f.owner.id, f.org.id, f.general.id, { body: "@dev consulta o nino" });
+    await drainOutbox(f.db, f.handlers);
+
+    const [consultRow] = await f.db
+      .select()
+      .from(schema.agentConsultations)
+      .where(and(eq(schema.agentConsultations.orgId, f.org.id), eq(schema.agentConsultations.kind, "question")));
+    if (!consultRow?.targetRunId) throw new Error("expected an ask_agent consultation run");
+    const [consultRun] = await f.db
+      .select()
+      .from(schema.agentRuns)
+      .where(eq(schema.agentRuns.id, consultRow.targetRunId));
+    if (!consultRun) throw new Error("missing consultation run");
+
+    // The asking agent's normal channel request listed both post_message and say_now; the consulted run listed neither.
+    const askerReq = requestsByRun.find((r) => r.prompt.includes("consulta o nino"));
+    const consultedReq = requestsByRun.find((r) => r.prompt.includes("Qual o status do estoque?"));
+    expect(askerReq?.tools).toContain("post_message");
+    expect(askerReq?.tools).toContain("say_now");
+    expect(consultedReq?.tools).not.toContain("post_message");
+    expect(consultedReq?.tools).not.toContain("say_now");
+
+    const ctxOf = (run: typeof consultRun): ToolContext => ({
+      db: f.db,
+      orgId: run.orgId,
+      agentId: run.agentId,
+      runId: run.id,
+      channelId: run.channelId,
+      threadRootId: run.threadRootId,
+      triggerMessageId: run.triggerMessageId,
+      ...(run.background ? { background: true } : {}),
+    });
+
+    const consultCtx = ctxOf(consultRun);
+    const consultTools = (await tools().list(consultCtx)).map((t) => t.name).sort();
+    const consultBridge = (
+      await bridgeToolsFor(
+        { db: f.db, pubsub: f.pubsub, tools: tools() },
+        { orgId: f.org.id, agentId: nino.id, runId: consultRun.id, machineId: "" },
+      )
+    )
+      .map((t) => t.name)
+      .sort();
+    expect(consultTools).not.toContain("post_message");
+    expect(consultTools).not.toContain("say_now");
+    expect(consultBridge).toEqual(consultTools);
+
+    // Direct calls to post_message or say_now on the consultation run are refused and post nothing.
+    expect(await call(consultCtx, "post_message", { channel: "general", text: "Estoque ok" })).toMatchObject({
+      type: "result",
+      output: { isError: true, content: REFUSALS.consultationPostMessage, data: { code: "tool.not_allowed" } },
+    });
+    expect(await call(consultCtx, "say_now", { text: "Já vou olhar o estoque." })).toMatchObject({
+      type: "result",
+      output: { isError: true, content: REFUSALS.consultationSayNow, data: { code: "tool.not_allowed" } },
+    });
+    const ninoPostsInGeneral = await f.db
+      .select()
+      .from(schema.messages)
+      .where(and(eq(schema.messages.channelId, f.general.id), eq(schema.messages.authorAgentId, nino.id)));
+    expect(ninoPostsInGeneral).toHaveLength(0);
+
+    // Consultation hiding does not mark the run as read-only (`heldBack`) in the context step.
+    const consultSteps = await f.db
+      .select({ data: schema.agentRunSteps.data })
+      .from(schema.agentRunSteps)
+      .where(and(eq(schema.agentRunSteps.runId, consultRun.id), eq(schema.agentRunSteps.kind, "context")));
+    expect(consultSteps.some((s) => "heldBack" in s.data)).toBe(false);
+
+    // 2. Normal person DM run of the same agent: exact diff vs consultation run is strictly post_message & say_now.
+    const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: nino.id });
+    const dmTrigger = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: dm.id,
+      author: { type: "person", userId: f.owner.id },
+      body: "oi nino",
+    });
+    const [dmRun] = await f.db
+      .insert(schema.agentRuns)
+      .values({
+        orgId: f.org.id,
+        agentId: nino.id,
+        channelId: dm.id,
+        threadRootId: dmTrigger.id,
+        triggerMessageId: dmTrigger.id,
+        trigger: "dm",
+        hop: 1,
+      })
+      .returning();
+    if (!dmRun) throw new Error("no dm run");
+    const dmTools = (await tools().list(ctxOf(dmRun))).map((t) => t.name).sort();
+    expect(dmTools).toContain("post_message");
+    expect(dmTools).toContain("say_now");
+    const removed = dmTools.filter((name) => !consultTools.includes(name));
+    expect(removed).toEqual(["post_message", "say_now"]);
+    const added = consultTools.filter((name) => !dmTools.includes(name));
+    expect(added).toEqual([]);
+
+    // 3. tell_agent hand-off run (kind = "note") is not an ask_agent consultation and keeps both tools.
+    await postPersonMessage(deps, f.owner.id, f.org.id, f.general.id, { body: "@dev avisa o nino" });
+    await drainOutbox(f.db, f.handlers);
+    const [noteRow] = await f.db
+      .select()
+      .from(schema.agentConsultations)
+      .where(and(eq(schema.agentConsultations.orgId, f.org.id), eq(schema.agentConsultations.kind, "note")));
+    if (!noteRow?.targetRunId) throw new Error("expected a tell_agent note run");
+    const [noteRun] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, noteRow.targetRunId));
+    if (!noteRun) throw new Error("missing note run");
+    const noteTools = (await tools().list(ctxOf(noteRun))).map((t) => t.name);
+    expect(noteTools).toContain("post_message");
+    expect(noteTools).toContain("say_now");
+
+    // 4. Normal channel run and routine run continue as before.
+    const channelRun = await runAs("person");
+    const channelTools = (await tools().list(channelRun.ctx)).map((t) => t.name);
+    expect(channelTools).toContain("post_message");
+    expect(channelTools).toContain("say_now");
+
+    const routineRun = await runAs("act");
+    const routineTools = (await tools().list(routineRun.ctx)).map((t) => t.name);
+    expect(routineTools).toContain("post_message");
+    expect(routineTools).not.toContain("say_now");
   });
 });

@@ -1,7 +1,7 @@
 /**
- * DougBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
+ * ContoBot agents' mailboxes: the Cloudflare Email Worker (docs/adr/doug-0134-agent-mailbox.md).
  *
- * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the DougBot server
+ * Every message sent to the domain (Email Routing's catch-all points here) goes, untouched, to the ContoBot server
  * as one signed request: `POST {DOUGBOT_URL}/api/webhooks/agent-mail`, the raw message as the body. The server keeps
  * it, and wakes the agent whose address it is. This Worker keeps nothing but a message the server couldn't take yet
  * (in the `PENDING` R2 bucket, tried again every few minutes for three days).
@@ -37,20 +37,22 @@ export async function sign(secret, timestamp, delivery, to, body) {
  * large) or `failed` (try again later: the server is down, or the secrets don't match yet).
  */
 export async function deliver(env, { delivery, to, from, raw }, fetcher = fetch) {
-  if (!env.DOUGBOT_URL || !env.DOUGBOT_SECRET) return "failed";
+  const url = env.CONTOBOT_URL || env.DOUGBOT_URL;
+  const secret = env.CONTOBOT_SECRET || env.DOUGBOT_SECRET;
+  if (!url || !secret) return "failed";
   const timestamp = String(Math.floor(Date.now() / 1000));
   let res;
   try {
-    res = await fetcher(`${env.DOUGBOT_URL.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
+    res = await fetcher(`${url.replace(/\/$/, "")}/api/webhooks/agent-mail`, {
       method: "POST",
       headers: {
         "content-type": "message/rfc822",
-        "user-agent": "dougbot-agent-mail/1",
+        "user-agent": "contobot-agent-mail/1",
         "x-agent-mail-timestamp": timestamp,
         "x-agent-mail-delivery": delivery,
         "x-agent-mail-to": to,
         "x-agent-mail-from": from ?? "",
-        "x-agent-mail-signature": await sign(env.DOUGBOT_SECRET, timestamp, delivery, to, raw),
+        "x-agent-mail-signature": await sign(secret, timestamp, delivery, to, raw),
       },
       body: raw,
     });
@@ -125,6 +127,6 @@ export default {
 
   /** Only says it runs: nothing is read here. */
   async fetch() {
-    return new Response("DougBot agent mail\n", { headers: { "content-type": "text/plain" } });
+    return new Response("ContoBot agent mail\n", { headers: { "content-type": "text/plain" } });
   },
 };

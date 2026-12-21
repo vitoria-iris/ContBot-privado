@@ -11,14 +11,14 @@ import {
   useApproval,
   useBrowserHandoff,
   useCardProposals,
-} from "@dougbot/client";
-import { agentProposalOf, proposalStatus } from "@dougbot/client/lib/action-cards";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { askKindWords } from "@dougbot/client/lib/approval-words";
-import { capitalize } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isOpen, messageProposalCards, proposalTarget, proposerOf } from "@dougbot/client/lib/proposals";
-import { secretLabel } from "@dougbot/client/lib/secret-requests";
+} from "@contobot/client";
+import { agentProposalOf, proposalStatus } from "@contobot/client/lib/action-cards";
+import { questionWaitsOn } from "@contobot/client/lib/agent-questions";
+import { askKindWords } from "@contobot/client/lib/approval-words";
+import { capitalize } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { isOpen, messageProposalCards, proposalTarget, proposerOf } from "@contobot/client/lib/proposals";
+import { secretLabel } from "@contobot/client/lib/secret-requests";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   type ComponentRef,

@@ -1,4 +1,4 @@
-import { widgetIcons } from "@dougbot/ui/home-widgets/icons";
+import { widgetIcons } from "@contobot/ui/home-widgets/icons";
 
 // One controller per mounted tab. The shadow root isolates the declarative widget markup
 // from workspace styles and keeps input, focus and scrolling inside the tab.
@@ -171,7 +171,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     );
   }
   function desktopInvoke(kind, args) {
-    if (!desktopBridge()) return Promise.reject(new Error("DougBot desktop indisponível"));
+    if (!desktopBridge()) return Promise.reject(new Error("ContoBot desktop indisponível"));
     return window.__TAURI_INTERNALS__.invoke("this_mac", { request: Object.assign({ kind: kind }, args || {}) });
   }
   function desktopWidgetFor(id) {
@@ -268,7 +268,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       body =
         '<p class="addbox__note">' +
         icon("monitor") +
-        "<span>Use este widget numa janela própria do DougBot no desktop, com estado sincronizado.</span></p>" +
+        "<span>Use este widget numa janela própria do ContoBot no desktop, com estado sincronizado.</span></p>" +
         '<div class="added"><button type="button" class="dw-btn dw-btn--primary" data-act="dw-add" data-id="' +
         esc(w.id) +
         '"' +
@@ -282,7 +282,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       '<section class="homecard desktopcard" aria-label="Área de trabalho do computador">' +
       '<div class="homecard__head"><span class="homecard__ico">' +
       icon("monitor") +
-      '</span><div><h3 class="homecard__title">Área de trabalho do computador</h3><p class="homecard__sub">App DougBot no desktop · ' +
+      '</span><div><h3 class="homecard__title">Área de trabalho do computador</h3><p class="homecard__sub">App ContoBot no desktop · ' +
       (dw ? (dw.active ? "ativo" : "desativado") : "não adicionado") +
       '</p></div><span class="scope-tag">Desktop</span></div>' +
       body +
@@ -396,7 +396,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       app.innerHTML =
         '<div class="app"><div class="maincol"><main class="main" tabindex="-1"><div class="page"><div class="chat-empty"><span class="chat-empty__mark" aria-hidden="true">' +
         logoMark(40) +
-        '</span><h1 class="chat-empty__title">Sessão expirada</h1><p class="chat-empty__sub">Entre de novo no DougBot para sincronizar seus widgets.</p><a class="dw-btn dw-btn--primary" href="' +
+        '</span><h1 class="chat-empty__title">Sessão expirada</h1><p class="chat-empty__sub">Entre de novo no ContoBot para sincronizar seus widgets.</p><a class="dw-btn dw-btn--primary" href="' +
         back +
         '">Entrar novamente</a></div></div></main></div></div>';
     }
@@ -831,7 +831,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         tone: "err",
         icon: "alert",
         title: "Computador indisponível",
-        reason: "O computador do DougBot não respondeu. Os dados mostrados são os últimos salvos.",
+        reason: "O computador do ContoBot não respondeu. Os dados mostrados são os últimos salvos.",
         action: "refresh",
       };
     }
@@ -1398,7 +1398,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     return true;
   }
 
-  // ---------- i18n: 14 idiomas do DougBot, com fallback por string ----------
+  // ---------- i18n: 14 idiomas do ContoBot, com fallback por string ----------
   const UI_LOCALES = ["en", "pt-BR", "es", "fr", "de", "it", "nl", "ja", "ko", "zh-Hans", "id", "tr", "pl", "ru"];
   function normLocale(raw) {
     const tag = String(raw || "")
@@ -1434,7 +1434,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Countdown",
       "Widget · Só você": "Widget · Only you",
       "Editar visualmente": "Edit visually",
-      "Diga ao DougBot o que mudar": "Tell DougBot what to change",
+      "Diga ao ContoBot o que mudar": "Tell ContoBot what to change",
       "Adicionar à Tela de Início": "Add to Home Screen",
       "Permitir acesso?": "Allow access?",
       Permitir: "Allow",
@@ -1451,7 +1451,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Cancel",
       Exemplo: "Example",
       "Estado local": "Local state",
-      "Perguntar ao DougBot": "Ask DougBot",
+      "Perguntar ao ContoBot": "Ask ContoBot",
       Perguntar: "Ask",
       "Perguntar aos pedidos": "Ask the orders",
       "Limite de 5 widgets": "5-widget limit",
@@ -1461,7 +1461,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Synced",
       "Offline · último salvo": "Offline · last saved",
       "Sessão expirada": "Session expired",
-      "Entre de novo no DougBot para sincronizar seus widgets.": "Sign in to DougBot again to sync your widgets.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.": "Sign in to ContoBot again to sync your widgets.",
       "Entrar novamente": "Sign in again",
       "Pular para o conteúdo": "Skip to content",
       "Abrir menu": "Open menu",
@@ -1471,7 +1471,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Grande: "Large",
       "Extra grande (iOS 27+)": "Extra large (iOS 27+)",
       "Só você vê · exemplo": "Only you see it · example",
-      "Voltar ao DougBot": "Back to DougBot",
+      "Voltar ao ContoBot": "Back to ContoBot",
       "Fechar painel do widget": "Close widget panel",
       "Voltar para a conversa": "Back to chat",
       "Opções do widget": "Widget options",
@@ -1497,8 +1497,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Voltar ao chat": "Back to chat",
       "Perguntar sobre este widget": "Ask about this widget",
       "Fechar resposta": "Close answer",
-      "Resposta do DougBot": "DougBot answer",
-      "RESPOSTA DO DOUGBOT": "DOUGBOT ANSWER",
+      "Resposta do ContoBot": "ContoBot answer",
+      "RESPOSTA DO CONTOBOT": "CONTOBOT ANSWER",
       Hoje: "Today",
       "Falta 1": "1 left",
       Faltam: "Left",
@@ -1547,7 +1547,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Cuenta regresiva",
       "Widget · Só você": "Widget · Solo tú",
       "Editar visualmente": "Editar visualmente",
-      "Diga ao DougBot o que mudar": "Dile a DougBot qué cambiar",
+      "Diga ao ContoBot o que mudar": "Dile a ContoBot qué cambiar",
       "Adicionar à Tela de Início": "Añadir a la pantalla de inicio",
       "Permitir acesso?": "¿Permitir acceso?",
       Permitir: "Permitir",
@@ -1565,7 +1565,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Cancelar",
       Exemplo: "Ejemplo",
       "Estado local": "Estado local",
-      "Perguntar ao DougBot": "Preguntar a DougBot",
+      "Perguntar ao ContoBot": "Preguntar a ContoBot",
       Perguntar: "Preguntar",
       "Perguntar aos pedidos": "Preguntar a los pedidos",
       "Limite de 5 widgets": "Límite de 5 widgets",
@@ -1573,8 +1573,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Sincronizado",
       "Offline · último salvo": "Sin conexión · último guardado",
       "Sessão expirada": "Sesión expirada",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Inicia sesión de nuevo en DougBot para sincronizar tus widgets.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Inicia sesión de nuevo en ContoBot para sincronizar tus widgets.",
       "Entrar novamente": "Iniciar sesión de nuevo",
       "Pular para o conteúdo": "Saltar al contenido",
       "Abrir menu": "Abrir menú",
@@ -1585,7 +1585,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Extra grande (iOS 27+)",
       "Só você vê · exemplo": "Solo tú lo ves · ejemplo",
       "Tentar de novo": "Intentar de nuevo",
-      "Voltar ao DougBot": "Volver a DougBot",
+      "Voltar ao ContoBot": "Volver a ContoBot",
     },
     fr: {
       "Nova conversa": "Nouvelle conversation",
@@ -1607,7 +1607,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Compte à rebours",
       "Widget · Só você": "Widget · Vous seul",
       "Editar visualmente": "Modifier visuellement",
-      "Diga ao DougBot o que mudar": "Dites à DougBot quoi changer",
+      "Diga ao ContoBot o que mudar": "Dites à ContoBot quoi changer",
       "Adicionar à Tela de Início": "Ajouter à l’écran d’accueil",
       "Permitir acesso?": "Autoriser l’accès ?",
       Permitir: "Autoriser",
@@ -1625,7 +1625,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Annuler",
       Exemplo: "Exemple",
       "Estado local": "État local",
-      "Perguntar ao DougBot": "Demander à DougBot",
+      "Perguntar ao ContoBot": "Demander à ContoBot",
       Perguntar: "Demander",
       "Perguntar aos pedidos": "Demander aux commandes",
       "Limite de 5 widgets": "Limite de 5 widgets",
@@ -1633,8 +1633,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Synchronisé",
       "Offline · último salvo": "Hors ligne · dernier enregistré",
       "Sessão expirada": "Session expirée",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Reconnectez-vous à DougBot pour synchroniser vos widgets.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Reconnectez-vous à ContoBot pour synchroniser vos widgets.",
       "Entrar novamente": "Se reconnecter",
       "Pular para o conteúdo": "Aller au contenu",
       "Abrir menu": "Ouvrir le menu",
@@ -1645,7 +1645,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Très grand (iOS 27+)",
       "Só você vê · exemplo": "Vous seul le voyez · exemple",
       "Tentar de novo": "Réessayer",
-      "Voltar ao DougBot": "Retour à DougBot",
+      "Voltar ao ContoBot": "Retour à ContoBot",
     },
     de: {
       "Nova conversa": "Neuer Chat",
@@ -1667,7 +1667,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Countdown",
       "Widget · Só você": "Widget · Nur für dich",
       "Editar visualmente": "Visuell bearbeiten",
-      "Diga ao DougBot o que mudar": "Sag DougBot, was sich ändern soll",
+      "Diga ao ContoBot o que mudar": "Sag ContoBot, was sich ändern soll",
       "Adicionar à Tela de Início": "Zum Startbildschirm hinzufügen",
       "Permitir acesso?": "Zugriff erlauben?",
       Permitir: "Erlauben",
@@ -1685,7 +1685,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Abbrechen",
       Exemplo: "Beispiel",
       "Estado local": "Lokaler Zustand",
-      "Perguntar ao DougBot": "DougBot fragen",
+      "Perguntar ao ContoBot": "ContoBot fragen",
       Perguntar: "Fragen",
       "Perguntar aos pedidos": "Bestellungen fragen",
       "Limite de 5 widgets": "Limit von 5 Widgets",
@@ -1693,8 +1693,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Synchronisiert",
       "Offline · último salvo": "Offline · zuletzt gespeichert",
       "Sessão expirada": "Sitzung abgelaufen",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Melde dich erneut bei DougBot an, um deine Widgets zu synchronisieren.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Melde dich erneut bei ContoBot an, um deine Widgets zu synchronisieren.",
       "Entrar novamente": "Erneut anmelden",
       "Pular para o conteúdo": "Zum Inhalt springen",
       "Abrir menu": "Menü öffnen",
@@ -1705,7 +1705,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Extra groß (iOS 27+)",
       "Só você vê · exemplo": "Nur du siehst es · Beispiel",
       "Tentar de novo": "Erneut versuchen",
-      "Voltar ao DougBot": "Zurück zu DougBot",
+      "Voltar ao ContoBot": "Zurück zu ContoBot",
     },
     it: {
       "Nova conversa": "Nuova chat",
@@ -1727,7 +1727,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Conto alla rovescia",
       "Widget · Só você": "Widget · Solo tuo",
       "Editar visualmente": "Modifica visivamente",
-      "Diga ao DougBot o que mudar": "Di’ a DougBot cosa cambiare",
+      "Diga ao ContoBot o que mudar": "Di’ a ContoBot cosa cambiare",
       "Adicionar à Tela de Início": "Aggiungi alla schermata iniziale",
       "Permitir acesso?": "Consentire l’accesso?",
       Permitir: "Consenti",
@@ -1745,7 +1745,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Annulla",
       Exemplo: "Esempio",
       "Estado local": "Stato locale",
-      "Perguntar ao DougBot": "Chiedi a DougBot",
+      "Perguntar ao ContoBot": "Chiedi a ContoBot",
       Perguntar: "Chiedi",
       "Perguntar aos pedidos": "Chiedi agli ordini",
       "Limite de 5 widgets": "Limite di 5 widget",
@@ -1753,8 +1753,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Sincronizzato",
       "Offline · último salvo": "Offline · ultimo salvataggio",
       "Sessão expirada": "Sessione scaduta",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Accedi di nuovo a DougBot per sincronizzare i widget.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Accedi di nuovo a ContoBot per sincronizzare i widget.",
       "Entrar novamente": "Accedi di nuovo",
       "Pular para o conteúdo": "Vai al contenuto",
       "Abrir menu": "Apri menu",
@@ -1765,7 +1765,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Extra grande (iOS 27+)",
       "Só você vê · exemplo": "Solo tu lo vedi · esempio",
       "Tentar de novo": "Riprova",
-      "Voltar ao DougBot": "Torna a DougBot",
+      "Voltar ao ContoBot": "Torna a ContoBot",
     },
     nl: {
       "Nova conversa": "Nieuw gesprek",
@@ -1787,7 +1787,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Aftellen",
       "Widget · Só você": "Widget · Alleen jij",
       "Editar visualmente": "Visueel bewerken",
-      "Diga ao DougBot o que mudar": "Zeg DougBot wat er moet veranderen",
+      "Diga ao ContoBot o que mudar": "Zeg ContoBot wat er moet veranderen",
       "Adicionar à Tela de Início": "Toevoegen aan startscherm",
       "Permitir acesso?": "Toegang toestaan?",
       Permitir: "Toestaan",
@@ -1805,7 +1805,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Annuleren",
       Exemplo: "Voorbeeld",
       "Estado local": "Lokale staat",
-      "Perguntar ao DougBot": "Vraag DougBot",
+      "Perguntar ao ContoBot": "Vraag ContoBot",
       Perguntar: "Vragen",
       "Perguntar aos pedidos": "Vraag de bestellingen",
       "Limite de 5 widgets": "Limiet van 5 widgets",
@@ -1813,8 +1813,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Gesynchroniseerd",
       "Offline · último salvo": "Offline · laatst opgeslagen",
       "Sessão expirada": "Sessie verlopen",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Meld je opnieuw aan bij DougBot om je widgets te synchroniseren.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Meld je opnieuw aan bij ContoBot om je widgets te synchroniseren.",
       "Entrar novamente": "Opnieuw inloggen",
       "Pular para o conteúdo": "Naar inhoud",
       "Abrir menu": "Menu openen",
@@ -1825,7 +1825,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Extra groot (iOS 27+)",
       "Só você vê · exemplo": "Alleen jij ziet het · voorbeeld",
       "Tentar de novo": "Opnieuw proberen",
-      "Voltar ao DougBot": "Terug naar DougBot",
+      "Voltar ao ContoBot": "Terug naar ContoBot",
     },
     ja: {
       "Nova conversa": "新しいチャット",
@@ -1847,7 +1847,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "カウントダウン",
       "Widget · Só você": "ウィジェット · 自分のみ",
       "Editar visualmente": "見た目を編集",
-      "Diga ao DougBot o que mudar": "DougBot に変更内容を伝える",
+      "Diga ao ContoBot o que mudar": "ContoBot に変更内容を伝える",
       "Adicionar à Tela de Início": "ホーム画面に追加",
       "Permitir acesso?": "アクセスを許可しますか？",
       Permitir: "許可",
@@ -1865,7 +1865,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "キャンセル",
       Exemplo: "サンプル",
       "Estado local": "ローカル状態",
-      "Perguntar ao DougBot": "DougBot に質問",
+      "Perguntar ao ContoBot": "ContoBot に質問",
       Perguntar: "質問",
       "Perguntar aos pedidos": "注文に質問",
       "Limite de 5 widgets": "ウィジェット5個の上限",
@@ -1873,8 +1873,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "同期済み",
       "Offline · último salvo": "オフライン · 最後の保存",
       "Sessão expirada": "セッション切れ",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "DougBot に再ログインしてウィジェットを同期してください。",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "ContoBot に再ログインしてウィジェットを同期してください。",
       "Entrar novamente": "再ログイン",
       "Pular para o conteúdo": "本文へ",
       "Abrir menu": "メニューを開く",
@@ -1885,7 +1885,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "特大（iOS 27+）",
       "Só você vê · exemplo": "自分のみ表示 · サンプル",
       "Tentar de novo": "再試行",
-      "Voltar ao DougBot": "DougBot に戻る",
+      "Voltar ao ContoBot": "ContoBot に戻る",
     },
     ko: {
       "Nova conversa": "새 대화",
@@ -1907,7 +1907,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "카운트다운",
       "Widget · Só você": "위젯 · 나만 보기",
       "Editar visualmente": "시각적으로 편집",
-      "Diga ao DougBot o que mudar": "DougBot에게 변경할 내용 말하기",
+      "Diga ao ContoBot o que mudar": "ContoBot에게 변경할 내용 말하기",
       "Adicionar à Tela de Início": "홈 화면에 추가",
       "Permitir acesso?": "접근을 허용할까요?",
       Permitir: "허용",
@@ -1925,7 +1925,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "취소",
       Exemplo: "예시",
       "Estado local": "로컬 상태",
-      "Perguntar ao DougBot": "DougBot에게 질문",
+      "Perguntar ao ContoBot": "ContoBot에게 질문",
       Perguntar: "질문",
       "Perguntar aos pedidos": "주문에 질문",
       "Limite de 5 widgets": "위젯 5개 제한",
@@ -1933,7 +1933,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "동기화됨",
       "Offline · último salvo": "오프라인 · 마지막 저장",
       "Sessão expirada": "세션 만료",
-      "Entre de novo no DougBot para sincronizar seus widgets.": "DougBot에 다시 로그인해 위젯을 동기화하세요.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.": "ContoBot에 다시 로그인해 위젯을 동기화하세요.",
       "Entrar novamente": "다시 로그인",
       "Pular para o conteúdo": "본문으로 건너뛰기",
       "Abrir menu": "메뉴 열기",
@@ -1944,7 +1944,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "특대형(iOS 27+)",
       "Só você vê · exemplo": "나만 보기 · 예시",
       "Tentar de novo": "다시 시도",
-      "Voltar ao DougBot": "DougBot으로 돌아가기",
+      "Voltar ao ContoBot": "ContoBot으로 돌아가기",
     },
     "zh-Hans": {
       "Nova conversa": "新对话",
@@ -1966,7 +1966,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "倒计时",
       "Widget · Só você": "小组件 · 仅自己可见",
       "Editar visualmente": "可视化编辑",
-      "Diga ao DougBot o que mudar": "告诉 DougBot 要改什么",
+      "Diga ao ContoBot o que mudar": "告诉 ContoBot 要改什么",
       "Adicionar à Tela de Início": "添加到主屏幕",
       "Permitir acesso?": "允许访问？",
       Permitir: "允许",
@@ -1984,7 +1984,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "取消",
       Exemplo: "示例",
       "Estado local": "本地状态",
-      "Perguntar ao DougBot": "问 DougBot",
+      "Perguntar ao ContoBot": "问 ContoBot",
       Perguntar: "提问",
       "Perguntar aos pedidos": "询问订单",
       "Limite de 5 widgets": "5 个小组件上限",
@@ -1992,7 +1992,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "已同步",
       "Offline · último salvo": "离线 · 上次保存",
       "Sessão expirada": "会话已过期",
-      "Entre de novo no DougBot para sincronizar seus widgets.": "请重新登录 DougBot 以同步小组件。",
+      "Entre de novo no ContoBot para sincronizar seus widgets.": "请重新登录 ContoBot 以同步小组件。",
       "Entrar novamente": "重新登录",
       "Pular para o conteúdo": "跳到内容",
       "Abrir menu": "打开菜单",
@@ -2003,7 +2003,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "超大（iOS 27+）",
       "Só você vê · exemplo": "仅自己可见 · 示例",
       "Tentar de novo": "重试",
-      "Voltar ao DougBot": "返回 DougBot",
+      "Voltar ao ContoBot": "返回 ContoBot",
     },
     id: {
       "Nova conversa": "Percakapan baru",
@@ -2025,7 +2025,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Hitungan mundur",
       "Widget · Só você": "Widget · Hanya Anda",
       "Editar visualmente": "Edit visual",
-      "Diga ao DougBot o que mudar": "Beri tahu DougBot apa yang diubah",
+      "Diga ao ContoBot o que mudar": "Beri tahu ContoBot apa yang diubah",
       "Adicionar à Tela de Início": "Tambahkan ke layar utama",
       "Permitir acesso?": "Izinkan akses?",
       Permitir: "Izinkan",
@@ -2043,7 +2043,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Batal",
       Exemplo: "Contoh",
       "Estado local": "Status lokal",
-      "Perguntar ao DougBot": "Tanya DougBot",
+      "Perguntar ao ContoBot": "Tanya ContoBot",
       Perguntar: "Tanya",
       "Perguntar aos pedidos": "Tanya pesanan",
       "Limite de 5 widgets": "Batas 5 widget",
@@ -2051,8 +2051,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Tersinkron",
       "Offline · último salvo": "Luring · terakhir disimpan",
       "Sessão expirada": "Sesi berakhir",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Masuk lagi ke DougBot untuk menyinkronkan widget Anda.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Masuk lagi ke ContoBot untuk menyinkronkan widget Anda.",
       "Entrar novamente": "Masuk lagi",
       "Pular para o conteúdo": "Lewati ke konten",
       "Abrir menu": "Buka menu",
@@ -2063,7 +2063,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Ekstra besar (iOS 27+)",
       "Só você vê · exemplo": "Hanya Anda yang lihat · contoh",
       "Tentar de novo": "Coba lagi",
-      "Voltar ao DougBot": "Kembali ke DougBot",
+      "Voltar ao ContoBot": "Kembali ke ContoBot",
     },
     tr: {
       "Nova conversa": "Yeni sohbet",
@@ -2085,7 +2085,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Geri sayım",
       "Widget · Só você": "Widget · Yalnızca sen",
       "Editar visualmente": "Görsel olarak düzenle",
-      "Diga ao DougBot o que mudar": "DougBot’a neyin değişeceğini söyle",
+      "Diga ao ContoBot o que mudar": "ContoBot’a neyin değişeceğini söyle",
       "Adicionar à Tela de Início": "Ana ekrana ekle",
       "Permitir acesso?": "Erişime izin verilsin mi?",
       Permitir: "İzin ver",
@@ -2103,7 +2103,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "İptal",
       Exemplo: "Örnek",
       "Estado local": "Yerel durum",
-      "Perguntar ao DougBot": "DougBot’a sor",
+      "Perguntar ao ContoBot": "ContoBot’a sor",
       Perguntar: "Sor",
       "Perguntar aos pedidos": "Siparişlere sor",
       "Limite de 5 widgets": "5 widget sınırı",
@@ -2111,8 +2111,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Eşitlendi",
       "Offline · último salvo": "Çevrimdışı · son kayıt",
       "Sessão expirada": "Oturum süresi doldu",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Widget’larını eşitlemek için DougBot’a tekrar giriş yap.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Widget’larını eşitlemek için ContoBot’a tekrar giriş yap.",
       "Entrar novamente": "Tekrar giriş yap",
       "Pular para o conteúdo": "İçeriğe geç",
       "Abrir menu": "Menüyü aç",
@@ -2123,7 +2123,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Ekstra büyük (iOS 27+)",
       "Só você vê · exemplo": "Yalnızca sen görürsün · örnek",
       "Tentar de novo": "Tekrar dene",
-      "Voltar ao DougBot": "DougBot’a dön",
+      "Voltar ao ContoBot": "ContoBot’a dön",
     },
     pl: {
       "Nova conversa": "Nowa rozmowa",
@@ -2145,7 +2145,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Odliczanie",
       "Widget · Só você": "Widget · Tylko dla Ciebie",
       "Editar visualmente": "Edytuj wizualnie",
-      "Diga ao DougBot o que mudar": "Powiedz DougBotowi, co zmienić",
+      "Diga ao ContoBot o que mudar": "Powiedz ContoBotowi, co zmienić",
       "Adicionar à Tela de Início": "Dodaj do ekranu głównego",
       "Permitir acesso?": "Zezwolić na dostęp?",
       Permitir: "Zezwól",
@@ -2163,7 +2163,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Anuluj",
       Exemplo: "Przykład",
       "Estado local": "Stan lokalny",
-      "Perguntar ao DougBot": "Zapytaj DougBota",
+      "Perguntar ao ContoBot": "Zapytaj ContoBota",
       Perguntar: "Zapytaj",
       "Perguntar aos pedidos": "Zapytaj o zamówienia",
       "Limite de 5 widgets": "Limit 5 widgetów",
@@ -2171,8 +2171,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Zsynchronizowano",
       "Offline · último salvo": "Offline · ostatnio zapisane",
       "Sessão expirada": "Sesja wygasła",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Zaloguj się ponownie do DougBota, aby zsynchronizować widgety.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Zaloguj się ponownie do ContoBota, aby zsynchronizować widgety.",
       "Entrar novamente": "Zaloguj ponownie",
       "Pular para o conteúdo": "Przejdź do treści",
       "Abrir menu": "Otwórz menu",
@@ -2183,7 +2183,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Bardzo duży (iOS 27+)",
       "Só você vê · exemplo": "Tylko Ty widzisz · przykład",
       "Tentar de novo": "Spróbuj ponownie",
-      "Voltar ao DougBot": "Wróć do DougBota",
+      "Voltar ao ContoBot": "Wróć do ContoBota",
     },
     ru: {
       "Nova conversa": "Новый чат",
@@ -2205,7 +2205,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Contagem regressiva": "Обратный отсчёт",
       "Widget · Só você": "Виджет · Только вы",
       "Editar visualmente": "Изменить визуально",
-      "Diga ao DougBot o que mudar": "Скажите DougBot, что изменить",
+      "Diga ao ContoBot o que mudar": "Скажите ContoBot, что изменить",
       "Adicionar à Tela de Início": "Добавить на главный экран",
       "Permitir acesso?": "Разрешить доступ?",
       Permitir: "Разрешить",
@@ -2223,7 +2223,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Cancelar: "Отмена",
       Exemplo: "Пример",
       "Estado local": "Локальное состояние",
-      "Perguntar ao DougBot": "Спросить DougBot",
+      "Perguntar ao ContoBot": "Спросить ContoBot",
       Perguntar: "Спросить",
       "Perguntar aos pedidos": "Спросить о заказах",
       "Limite de 5 widgets": "Лимит 5 виджетов",
@@ -2231,8 +2231,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       Sincronizado: "Синхронизировано",
       "Offline · último salvo": "Офлайн · последнее сохранение",
       "Sessão expirada": "Сессия истекла",
-      "Entre de novo no DougBot para sincronizar seus widgets.":
-        "Войдите в DougBot снова, чтобы синхронизировать виджеты.",
+      "Entre de novo no ContoBot para sincronizar seus widgets.":
+        "Войдите в ContoBot снова, чтобы синхронизировать виджеты.",
       "Entrar novamente": "Войти снова",
       "Pular para o conteúdo": "К содержанию",
       "Abrir menu": "Открыть меню",
@@ -2243,7 +2243,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "Extra grande (iOS 27+)": "Очень большой (iOS 27+)",
       "Só você vê · exemplo": "Видно только вам · пример",
       "Tentar de novo": "Повторить",
-      "Voltar ao DougBot": "Назад в DougBot",
+      "Voltar ao ContoBot": "Назад в ContoBot",
     },
   };
   Object.assign(UI.en, {
@@ -2279,8 +2279,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "The routine pauses when you disable or remove the last active installation.",
     "Adicionar ao iPhone": "Add to iPhone",
     "Adicionar à Tela de Início": "Add to Home Screen",
-    "Adicione 'Widgets' do DougBot à Tela de Início e escolha este widget.":
-      "Add DougBot 'Widgets' to the Home Screen and choose this widget.",
+    "Adicione 'Widgets' do ContoBot à Tela de Início e escolha este widget.":
+      "Add ContoBot 'Widgets' to the Home Screen and choose this widget.",
     "Adicione um bloco da paleta.": "Add a block from the palette.",
     "Agenda do trabalho": "Work calendar",
     "Agenda revogada": "Calendar revoked",
@@ -2382,7 +2382,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     Disponível: "Available",
     "Ditado por voz": "Voice dictation",
     "Dormir 8 h": "Sleep 8 h",
-    "DougBot · Atalhos": "DougBot · Shortcuts",
+    "ContoBot · Atalhos": "ContoBot · Shortcuts",
     "Editar visualmente": "Edit visually",
     "Editor visual": "Visual editor",
     Em: "In",
@@ -2392,7 +2392,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Erro de reconhecimento": "Recognition error",
     "Erro no servidor": "Server error",
     "Escolha este widget na folha": "Choose this widget on the sheet",
-    "Escolha o DougBot": "Choose DougBot",
+    "Escolha o ContoBot": "Choose ContoBot",
     "Escolha um tamanho": "Choose a size",
     Escuro: "Dark",
     "Estado guardado": "State kept",
@@ -2463,8 +2463,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "O que houve e a saída, em ícone e uma linha.": "What happened and the way out, as an icon and one line.",
     "O que o simulador cobre": "What the simulator covers",
     "O que vem do chat": "What comes from chat",
-    "O que você digita no widget fica guardado na sua conta DougBot e sincroniza entre aparelhos.":
-      "What you type in the widget is saved in your DougBot account and syncs across devices.",
+    "O que você digita no widget fica guardado na sua conta ContoBot e sincroniza entre aparelhos.":
+      "What you type in the widget is saved in your ContoBot account and syncs across devices.",
     "Offline · erro · limite": "Offline · error · limit",
     "Offline · fila": "Offline · queue",
     Padar: "Bakery",
@@ -2491,8 +2491,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Permissão revogada": "Permission revoked",
     Permissões: "Permissions",
     "Permita o acesso para atualizar este widget.": "Allow access to update this widget.",
-    "Permita só se confiar neste widget. Ele pode rodar mesmo com o DougBot fechado.":
-      "Allow only if you trust this widget. It can run even when DougBot is closed.",
+    "Permita só se confiar neste widget. Ele pode rodar mesmo com o ContoBot fechado.":
+      "Allow only if you trust this widget. It can run even when ContoBot is closed.",
     Permitida: "Granted",
     Permitir: "Allow",
     "Permitir acesso?": "Allow access?",
@@ -2583,11 +2583,11 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Texto selecionado": "Selected text",
     "Texto · título · “Contador de água”": "Text · title · “Water counter”",
     Tinta: "Ink",
-    "Toda conversa iniciada por um atalho é uma conversa normal do DougBot: conta nos limites normais de uso e no orçamento do workspace.":
-      "Every chat started from a shortcut is a normal DougBot chat: it counts toward normal usage limits and the workspace budget.",
+    "Toda conversa iniciada por um atalho é uma conversa normal do ContoBot: conta nos limites normais de uso e no orçamento do workspace.":
+      "Every chat started from a shortcut is a normal ContoBot chat: it counts toward normal usage limits and the workspace budget.",
     "Toque em + a cada copo": "Tap + for each glass",
-    "Toque em + para digitar um item. No Android, o texto fica na sua conta DougBot.":
-      "Tap + to type an item. On Android, the text stays in your DougBot account.",
+    "Toque em + para digitar um item. No Android, o texto fica na sua conta ContoBot.":
+      "Tap + to type an item. On Android, the text stays in your ContoBot account.",
     "Toque em Adicionar Widget": "Tap Add Widget",
     "Toque em Editar": "Tap Edit",
     "Toque em um atalho para abrir o fluxo · exemplo": "Tap a shortcut to open the flow · example",
@@ -2619,8 +2619,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Voz negada ou erro:": "Voice denied or error:",
     "Voz:": "Voice:",
     "Widget colocado na Tela de Início": "Widget placed on Home Screen",
-    "Widget fixo do DougBot com Nova conversa, Câmera e Voz, fora do limite de 5. Exemplo simulado.":
-      "DougBot fixed widget with New chat, Camera and Voice, outside the 5 limit. Simulated example.",
+    "Widget fixo do ContoBot com Nova conversa, Câmera e Voz, fora do limite de 5. Exemplo simulado.":
+      "ContoBot fixed widget with New chat, Camera and Voice, outside the 5 limit. Simulated example.",
     "Widget nativo, redimensionar e digitar por folha ficam com o time dos apps.":
       "Native widget, resizing and sheet typing stay with the apps team.",
     "Widget pausado": "Widget paused",
@@ -2656,12 +2656,12 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Android de exemplo com o widget de atalhos": "Example Android with shortcuts widget",
     "Arraste para reordenar": "Drag to reorder",
     "Chave técnica": "Technical key",
-    "Conversa com o DougBot": "Chat with DougBot",
-    "Câmera — atalho do DougBot": "Camera — DougBot shortcut",
-    "Diga ao DougBot o que mudar": "Tell DougBot what to change",
+    "Conversa com o ContoBot": "Chat with ContoBot",
+    "Câmera — atalho do ContoBot": "Camera — ContoBot shortcut",
+    "Diga ao ContoBot o que mudar": "Tell ContoBot what to change",
     "O que quer mudar?": "What would you change?",
     "Ditar mensagem (exemplo)": "Dictate message (example)",
-    "Ditar mudança para o DougBot (exemplo)": "Dictate change to DougBot (example)",
+    "Ditar mudança para o ContoBot (exemplo)": "Dictate change to ContoBot (example)",
     Enviar: "Send",
     "Enviar mudança": "Send change",
     "Ex.: Placar do jogo": "E.g.: Game score",
@@ -2669,9 +2669,9 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Fechar painel do widget": "Close widget panel",
     "Mais opções": "More options",
     "Mais seções": "More sections",
-    "Mensagem para o DougBot": "Message to DougBot",
-    "Navegação do DougBot": "DougBot navigation",
-    "Nova conversa — atalho do DougBot": "New chat — DougBot shortcut",
+    "Mensagem para o ContoBot": "Message to ContoBot",
+    "Navegação do ContoBot": "ContoBot navigation",
+    "Nova conversa — atalho do ContoBot": "New chat — ContoBot shortcut",
     "Opções do widget": "Widget options",
     "Padrão visual de erro": "Error visual pattern",
     "Papel de parede de exemplo": "Example wallpaper",
@@ -2693,8 +2693,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     "Tem widget": "Has widget",
     "Tema claro": "Light theme",
     "Usar tema claro": "Use light theme",
-    "Voz — atalho do DougBot": "Voice — DougBot shortcut",
-    "Widget fixo de atalhos do DougBot (exemplo)": "DougBot fixed shortcuts widget (example)",
+    "Voz — atalho do ContoBot": "Voice — ContoBot shortcut",
+    "Widget fixo de atalhos do ContoBot (exemplo)": "ContoBot fixed shortcuts widget (example)",
     "Widget sem nome · exemplo": "Unnamed widget · example",
     "iPhone de exemplo": "Example iPhone",
     "Últimos 7 dias: 5, 7, 8, 6, 8, 5 e 4 copos": "Last 7 days: 5, 7, 8, 6, 8, 5 and 4 glasses",
@@ -2702,8 +2702,8 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       "The data shown is the last saved. Adjust the budget to resume.",
     "Sem orçamento para atualizar": "No budget to update",
     "Computador indisponível": "Computer unavailable",
-    "O computador do DougBot não respondeu. Os dados mostrados são os últimos salvos.":
-      "The DougBot computer did not respond. The data shown is the last saved.",
+    "O computador do ContoBot não respondeu. Os dados mostrados são os últimos salvos.":
+      "The ContoBot computer did not respond. The data shown is the last saved.",
     "Reconecte o app conectado para atualizar. Os dados mostrados estão desatualizados.":
       "Reconnect the connected app to update. The data shown is outdated.",
     "Limite do plano atingido": "Plan limit reached",
@@ -2754,7 +2754,15 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
   function currentLocale() {
     return normLocale(HW.locale);
   }
+  // Texts that still name the product by its old name (a template written before the rename) read under the current one.
+  const currentName = (text) =>
+    text == null
+      ? text
+      : String(text)
+          .replace(/DougBot/g, "ContoBot")
+          .replace(/DOUGBOT/g, "CONTOBOT");
   function localized(raw) {
+    raw = currentName(raw);
     const loc = currentLocale();
     if (loc === "pt-BR") return raw;
     const dict = UI[loc] || {};
@@ -3027,7 +3035,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       bgTitle: "Deixar este widget usar o conector em segundo plano, sem perguntar a cada vez?",
       bgConnector: "Planilha de pedidos · só leitura",
       bgService: "planilha.exemplo.com",
-      bgWarn: "Permita só se confiar neste widget. Ele pode rodar mesmo com o DougBot fechado.",
+      bgWarn: "Permita só se confiar neste widget. Ele pode rodar mesmo com o ContoBot fechado.",
     },
   };
 
@@ -4112,7 +4120,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         "</button>" +
         '<span class="wz-answer__tag">' +
         icon("sparkle") +
-        "Resposta do DougBot</span>" +
+        "Resposta do ContoBot</span>" +
         "<p>" +
         esc(
           w.answerText ||
@@ -4131,11 +4139,11 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         (askLimit && !w.askOpen ? " disabled" : "") +
         ">" +
         icon("sparkle") +
-        (askLimit && !w.askOpen ? "Limite de 30 hoje" : "Perguntar ao DougBot") +
+        (askLimit && !w.askOpen ? "Limite de 30 hoje" : "Perguntar ao ContoBot") +
         "</button>"
       : '<span class="wz-btn wz-btn--sm wz-btn--pill wz-btn--static">' +
         icon("sparkle") +
-        "Perguntar ao DougBot</span>";
+        "Perguntar ao ContoBot</span>";
     if (size === "p") {
       return (
         '<div class="wz-reuniao-p"><span class="wz-time">Em ' +
@@ -4420,7 +4428,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         "</button>" +
         '<span class="wz-answer__tag">' +
         icon("sparkle") +
-        "Resposta do DougBot</span>" +
+        "Resposta do ContoBot</span>" +
         "<p>" +
         esc(
           w.answerText ||
@@ -4612,7 +4620,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       out +=
         '<p class="wz-foot">' +
         icon("pencil") +
-        "<span>Toque em + para digitar um item. No Android, o texto fica na sua conta DougBot.</span></p>";
+        "<span>Toque em + para digitar um item. No Android, o texto fica na sua conta ContoBot.</span></p>";
     return out;
   }
 
@@ -5144,7 +5152,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       '<div class="workspace' +
       (showPanel ? " has-panel" : "") +
       '">' +
-      '<section class="chatpane" aria-label="Conversa com o DougBot">' +
+      '<section class="chatpane" aria-label="Conversa com o ContoBot">' +
       chatInnerHTML(conv) +
       "</section>" +
       (showPanel
@@ -5302,7 +5310,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         out += androidAddHTML(w);
       } else if (plat === "iphone") {
         out +=
-          '<div class="ios-card"><div class="ios-card__txt"><b>Adicionar ao iPhone</b><span>Adicione \'Widgets\' do DougBot à Tela de Início e escolha este widget.</span></div><a class="dw-btn dw-btn--outline dw-btn--sm" href="#/ios/' +
+          '<div class="ios-card"><div class="ios-card__txt"><b>Adicionar ao iPhone</b><span>Adicione \'Widgets\' do ContoBot à Tela de Início e escolha este widget.</span></div><a class="dw-btn dw-btn--outline dw-btn--sm" href="#/ios/' +
           esc(w.id) +
           '">' +
           icon("phone") +
@@ -5320,7 +5328,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
           ? dwRes.active
             ? "Ativo neste computador"
             : "Desativado neste computador"
-          : "Use o widget numa janela própria do DougBot.") +
+          : "Use o widget numa janela própria do ContoBot.") +
         '</span></div><button type="button" class="dw-btn dw-btn--outline dw-btn--sm" data-act="' +
         (dwRes ? "dw-focus" : "dw-add") +
         '" data-id="' +
@@ -5524,7 +5532,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       '">' +
       icon("plus") +
       "</button>" +
-      '<textarea id="chat-input" class="composer__input" rows="1" placeholder="Peça um widget…" aria-label="Mensagem para o DougBot" data-chat-input>' +
+      '<textarea id="chat-input" class="composer__input" rows="1" placeholder="Peça um widget…" aria-label="Mensagem para o ContoBot" data-chat-input>' +
       esc(draft) +
       "</textarea>" +
       '<button type="submit" class="sendbtn" data-chat-send aria-label="Enviar"' +
@@ -5621,7 +5629,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       icon("pencil") +
       "<span>Editar visualmente</span></button>" +
       '<form class="chg" data-page-form autocomplete="off">' +
-      '<input id="page-change" class="chg__input" type="text" placeholder="O que quer mudar?" aria-label="Diga ao DougBot o que mudar" data-page-input value="' +
+      '<input id="page-change" class="chg__input" type="text" placeholder="O que quer mudar?" aria-label="Diga ao ContoBot o que mudar" data-page-input value="' +
       esc(d) +
       '">' +
       '<button type="submit" class="sendbtn" data-page-send aria-label="Enviar mudança"' +
@@ -5991,7 +5999,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         androidHomeMock(w, sel, { mini: true }) +
         '<div class="ahome-mini__side"><b>Tela de Início · exemplo</b><span>Widget ' +
         sel.replace("x", "×") +
-        ' com o rótulo DougBot.</span><a class="dw-btn dw-btn--outline dw-btn--sm" href="#/android/' +
+        ' com o rótulo ContoBot.</span><a class="dw-btn dw-btn--outline dw-btn--sm" href="#/android/' +
         esc(w.id) +
         '">' +
         icon("phone") +
@@ -6033,7 +6041,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         : "") +
       widgetHtml +
       "</div>" +
-      '<p class="ahome__cap" aria-hidden="true">DougBot · Widgets</p>' +
+      '<p class="ahome__cap" aria-hidden="true">ContoBot · Widgets</p>' +
       '<div class="a-tiles" aria-hidden="true">' +
       tiles +
       '<span class="apptile"></span><span class="apptile"></span><span class="apptile"></span><span class="apptile"></span></div>' +
@@ -6060,7 +6068,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       '" data-android-input>' +
       '<p class="asheet__note">' +
       icon("lock") +
-      "<span>Só você vê este texto; ele fica na sua conta DougBot.</span></p>" +
+      "<span>Só você vê este texto; ele fica na sua conta ContoBot.</span></p>" +
       '<button type="submit" class="dw-btn dw-btn--primary dw-btn--block">Enviar</button>' +
       "</form>" +
       '<div class="akbd" aria-hidden="true">' +
@@ -6103,13 +6111,13 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       icon("phone") +
       '</span><div><h4 class="homecard__title" id="ic-h-' +
       esc(w.id) +
-      '">iPhone</h4><p class="homecard__sub">Adicione \'Widgets\' do DougBot à Tela de Início e escolha este widget.</p></div></div>' +
+      '">iPhone</h4><p class="homecard__sub">Adicione \'Widgets\' do ContoBot à Tela de Início e escolha este widget.</p></div></div>' +
       '<div class="iosmini">' +
       '<div class="phone phone--ios iosmini__phone"><div class="phone__screen wp-1">' +
       phoneStatusHTML() +
       '<div class="homescreen"><div class="iosmini__w">' +
       renderW(w, { size: "p", interactive: false }) +
-      '</div><p class="ahome__cap" aria-hidden="true">DougBot</p>' +
+      '</div><p class="ahome__cap" aria-hidden="true">ContoBot</p>' +
       '<div class="appgrid" aria-hidden="true"><span class="apptile"></span><span class="apptile"></span><span class="apptile"></span><span class="apptile"></span></div></div>' +
       '<div class="dock" aria-hidden="true"><span class="dock__tile dock__tile--logo">' +
       logoMark(22) +
@@ -6309,7 +6317,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       desc: "No menu que abriu, escolha Adicionar Widget.",
       hotspot: "Adicionar Widget",
     },
-    { key: "app", title: "Escolha o DougBot", desc: "Na lista de apps, toque em DougBot.", hotspot: "DougBot" },
+    { key: "app", title: "Escolha o ContoBot", desc: "Na lista de apps, toque em ContoBot.", hotspot: "ContoBot" },
     {
       key: "widgets",
       title: "Deslize até Widgets no tamanho desejado",
@@ -6325,13 +6333,13 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     {
       key: "choose",
       title: "Escolha este widget na folha",
-      desc: "A folha mostra “Widgets / DougBot / Peça ao DougBot para criar um. / Widget: {nome}”. Toque em Escolher.",
+      desc: "A folha mostra “Widgets / ContoBot / Peça ao ContoBot para criar um. / Widget: {nome}”. Toque em Escolher.",
       hotspot: "Escolher",
     },
     {
       key: "done",
       title: "Widget colocado na Tela de Início",
-      desc: "Pronto: o widget aparece na Tela de Início com o nome DougBot embaixo (referência do app).",
+      desc: "Pronto: o widget aparece na Tela de Início com o nome ContoBot embaixo (referência do app).",
       hotspot: "",
     },
   ];
@@ -6343,7 +6351,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       '<div class="iosmini__w">' +
       renderW(w, { size: "p", interactive: false }) +
       "</div>" +
-      '<p class="ahome__cap" aria-hidden="true">DougBot</p>' +
+      '<p class="ahome__cap" aria-hidden="true">ContoBot</p>' +
       '<div class="appgrid" aria-hidden="true"><span class="apptile"></span><span class="apptile"></span><span class="apptile"></span><span class="apptile"></span></div>' +
       (extra || "") +
       "</div>" +
@@ -6392,7 +6400,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
           .join("") +
         '<li><button type="button" class="ios-app ios-app--hot ios-hot" data-act="ios-next"><span class="ios-app__ico ios-app__ico--mark">' +
         logoMark(26) +
-        "</span><span><b>DougBot</b><small>Widgets</small></span>" +
+        "</span><span><b>ContoBot</b><small>Widgets</small></span>" +
         icon("right") +
         "</button></li>" +
         ["Relógio", "Lembretes"]
@@ -6403,11 +6411,11 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
       inner =
         '<div class="ios-picker"><div class="ios-picker__head"><span class="ios-picker__title">Widgets</span><span class="ios-picker__app">' +
         logoMark(18) +
-        "DougBot</span></div>" +
+        "ContoBot</span></div>" +
         '<div class="ios-wcard"><div class="ios-wcard__preview">' +
         renderW(w, { size: "p", interactive: false }) +
         "</div>" +
-        '<div class="ios-wcard__txt"><b>Widgets</b><span>Peça ao DougBot para criar um.</span><span>Widget: ' +
+        '<div class="ios-wcard__txt"><b>Widgets</b><span>Peça ao ContoBot para criar um.</span><span>Widget: ' +
         esc(w.name) +
         "</span></div></div>" +
         (step === 4
@@ -6427,7 +6435,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         '</button><b>Widgets</b><span class="iconbtn" aria-hidden="true"></span></div>' +
         '<div class="ios-sheet__app">' +
         logoMark(30) +
-        "<div><b>DougBot</b><span>Peça ao DougBot para criar um.</span></div></div>" +
+        "<div><b>ContoBot</b><span>Peça ao ContoBot para criar um.</span></div></div>" +
         '<div class="ios-sheet__row"><span>Widget</span><b>' +
         esc(w.name) +
         "</b></div>" +
@@ -6439,7 +6447,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         '<div class="homescreen"><div class="iosmini__w">' +
         renderW(w, { size: "p", interactive: false }) +
         "</div>" +
-        '<p class="ahome__cap" aria-hidden="true">DougBot</p>' +
+        '<p class="ahome__cap" aria-hidden="true">ContoBot</p>' +
         '<span class="ios-added" role="status">' +
         icon("check") +
         "Adicionado à Tela de Início</span>" +
@@ -6655,7 +6663,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         '<input class="inp" id="typing-input" type="text" placeholder="Tomate, queijo, pão" autocomplete="off">' +
         '<p class="field__help" style="margin-top:6px">' +
         icon("lock") +
-        " Só você vê este texto; ele fica na sua conta DougBot.</p>" +
+        " Só você vê este texto; ele fica na sua conta ContoBot.</p>" +
         '<div class="modal__actions"><button type="button" class="dw-btn dw-btn--outline" data-act="close-modal">Cancelar</button><button type="submit" class="dw-btn dw-btn--primary">' +
         icon("send") +
         "Enviar</button></div>" +
@@ -6859,7 +6867,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
     if (manifest?.ai) row("sparkle", "Uso de IA", `Até ${w.questionLimit} perguntas por dia sobre este widget.`);
     if (manifest?.actions?.length) row("shield", "Ações", manifest.actions.join(" · "));
     if (q.bg === "1" || c?.bgTitle)
-      row("clock", "Permissão em segundo plano", "O widget pode atualizar os dados mesmo com o DougBot fechado.");
+      row("clock", "Permissão em segundo plano", "O widget pode atualizar os dados mesmo com o ContoBot fechado.");
     const actions = granted
       ? '<button type="button" class="dw-btn dw-btn--outline" data-act="permit-revoke">Revogar permissão</button>'
       : `<button type="button" class="dw-btn dw-btn--primary" data-act="permit-allow">${icon("shield")}Permitir</button>
@@ -6870,7 +6878,7 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
         <button type="button" class="iconbtn" data-act="permit-close" aria-label="Fechar">${icon("x")}</button></div>
         ${w.example ? '<div class="sheet__chips"><span class="chip">Exemplo</span></div>' : ""}
         <div class="perm-list">${items.join("")}</div>
-        <p class="sheet__note">${icon("info")}O que você digita no widget fica guardado na sua conta DougBot e sincroniza entre aparelhos.</p>
+        <p class="sheet__note">${icon("info")}O que você digita no widget fica guardado na sua conta ContoBot e sincroniza entre aparelhos.</p>
         <div class="sheet__actions sheet__actions--row">${actions}</div>
     </dialog>`;
   }
@@ -8718,7 +8726,11 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
   });
 
   listen(window, "message", (e) => {
-    if (e.data?.__dougbotDesktop !== true || e.data.type !== "home-widgets-changed") return;
+    if (
+      (e.data?.__contobotDesktop !== true && e.data?.__dougbotDesktop !== true) ||
+      e.data.type !== "home-widgets-changed"
+    )
+      return;
     refreshDesktopWidgets();
     if (HW.booted && navigator.onLine && !HW.sessionExpired && !HW.flagOff) reconcileFromServer(true);
   });

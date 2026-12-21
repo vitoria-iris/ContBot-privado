@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeGifs, type GifProvider, GifProviderError } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { createFakeGifs, type GifProvider, GifProviderError } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   addChannelMember,
   createAgent,

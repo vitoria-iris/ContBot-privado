@@ -1,9 +1,9 @@
-import type { AiAccounts } from "@dougbot/client";
-import { useAccountAssignment } from "@dougbot/client/lib/account-assignment";
-import { accountLogin, accountTitle } from "@dougbot/client/lib/ai-accounts";
-import { errorText } from "@dougbot/client/lib/errors";
-import { namesText } from "@dougbot/client/lib/format";
-import { shownName } from "@dougbot/client/lib/shown-name";
+import type { AiAccounts } from "@contobot/client";
+import { useAccountAssignment } from "@contobot/client/lib/account-assignment";
+import { accountLogin, accountTitle } from "@contobot/client/lib/ai-accounts";
+import { errorText } from "@contobot/client/lib/errors";
+import { namesText } from "@contobot/client/lib/format";
+import { shownName } from "@contobot/client/lib/shown-name";
 import { usePreventRemove } from "expo-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

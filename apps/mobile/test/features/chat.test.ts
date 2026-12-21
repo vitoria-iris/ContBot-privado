@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { LiveConsult, LiveRun, LiveWork, Message, RunConsultation, SecretRequest } from "@dougbot/client";
-import { activitySentence, barElapsed, barFaces, barWords, facesOf } from "@dougbot/client/lib/activity";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { runAround, runPosition } from "@dougbot/client/lib/chat";
-import { consultBlocksNearEnd, consultsForLine } from "@dougbot/client/lib/consult-group";
-import { formatInt } from "@dougbot/client/lib/format";
-import { issueTakenOf, issueWorkOf } from "@dougbot/client/lib/issues";
+import type { LiveConsult, LiveRun, LiveWork, Message, RunConsultation, SecretRequest } from "@contobot/client";
+import { activitySentence, barElapsed, barFaces, barWords, facesOf } from "@contobot/client/lib/activity";
+import { questionWaitsOn } from "@contobot/client/lib/agent-questions";
+import { runAround, runPosition } from "@contobot/client/lib/chat";
+import { consultBlocksNearEnd, consultsForLine } from "@contobot/client/lib/consult-group";
+import { formatInt } from "@contobot/client/lib/format";
+import { issueTakenOf, issueWorkOf } from "@contobot/client/lib/issues";
 import {
   latestSecret,
   secretClosedBy,
@@ -14,9 +14,9 @@ import {
   secretRequestOf,
   secretValueProblem,
   secretWhere,
-} from "@dougbot/client/lib/secret-requests";
-import { secretOutcome } from "@dougbot/client/lib/secret-words";
-import { toolCalls, toolNow, toolPhrase, toolWhy } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/secret-requests";
+import { secretOutcome } from "@contobot/client/lib/secret-words";
+import { toolCalls, toolNow, toolPhrase, toolWhy } from "@contobot/client/lib/work";
 import {
   AGENT_WORDS_MIN,
   aboutFits,

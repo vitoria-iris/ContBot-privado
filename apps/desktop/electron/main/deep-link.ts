@@ -32,7 +32,8 @@ const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const INFO_TIMEOUT_MS = 10_000;
 const INFO_BODY_MAX = 64 * 1024;
 
-const isOurs = (scheme: string): boolean => scheme === `${SCHEME}:` || scheme === `${LEGACY_SCHEME}:`;
+const isOurs = (scheme: string): boolean =>
+  scheme === `${SCHEME}:` || scheme === "contobot:" || scheme === "dougbot:" || scheme === `${LEGACY_SCHEME}:`;
 
 /** One of ours, of a size a link can be. */
 export const accept = (url: URL): boolean => isOurs(url.protocol) && url.href.length <= MAX_LINK;

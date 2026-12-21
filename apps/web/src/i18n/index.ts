@@ -1,7 +1,7 @@
-import { type LocaleState, useLocaleSync } from "@dougbot/client/lib/locale-sync";
-import { resources } from "@dougbot/i18n";
-import { BRAND_NAME, brandName, brandTree } from "@dougbot/i18n/brand";
-import { defaultLoadStrings, loadBootStrings, loadRestStrings, loadStrings } from "@dougbot/i18n/load";
+import { type LocaleState, useLocaleSync } from "@contobot/client/lib/locale-sync";
+import { resources } from "@contobot/i18n";
+import { BRAND_NAME, brandName, brandTree } from "@contobot/i18n/brand";
+import { defaultLoadStrings, loadBootStrings, loadRestStrings, loadStrings } from "@contobot/i18n/load";
 import {
   type AppLocale,
   appLocale,
@@ -10,7 +10,7 @@ import {
   LOCALE_CODES,
   localeInfo,
   readyLocales,
-} from "@dougbot/i18n/locale";
+} from "@contobot/i18n/locale";
 import i18n, { type i18n as I18n, type InitOptions } from "i18next";
 import { useEffect, useState } from "react";
 import { initReactI18next, useTranslation } from "react-i18next";

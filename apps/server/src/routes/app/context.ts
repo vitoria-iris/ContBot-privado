@@ -1,6 +1,6 @@
-import { type Adapters, createElevenLabsVoiceOut, createMetaCloudGateway, type VoiceOut } from "@dougbot/adapters";
-import { type Config, connectorOAuthApps } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
+import { type Adapters, createElevenLabsVoiceOut, createMetaCloudGateway, type VoiceOut } from "@contobot/adapters";
+import { type Config, connectorOAuthApps } from "@contobot/config";
+import type { Database } from "@contobot/db";
 import {
   type AiStatusDeps,
   type ArtifactDeps,
@@ -21,8 +21,8 @@ import {
   requireAgentDetails,
   type WhatsAppHearDeps,
   withComposio,
-} from "@dougbot/engine";
-import type { ClientOverrides } from "@dougbot/modules";
+} from "@contobot/engine";
+import type { ClientOverrides } from "@contobot/modules";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { createMiddleware } from "hono/factory";
 import { type Auth, type SessionUser, sessionUser, signInPageUrl } from "../../auth";

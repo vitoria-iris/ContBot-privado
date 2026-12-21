@@ -1,5 +1,5 @@
-import type { Me } from "@dougbot/client";
-import { CLOUD_SERVER } from "@dougbot/client/lib/server";
+import type { Me } from "@contobot/client";
+import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { useSyncExternalStore } from "react";
 import { serverOf } from "./server-choice";
 

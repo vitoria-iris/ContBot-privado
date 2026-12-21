@@ -1,7 +1,7 @@
-import type { Artifact, ArtifactContent, ArtifactLiveContent } from "@dougbot/client";
-import { documentPreview, parsePatch } from "@dougbot/client/lib/artifacts";
-import { fileIcon, previewKind } from "@dougbot/client/lib/files";
-import { daysBetween } from "@dougbot/client/lib/format";
+import type { Artifact, ArtifactContent, ArtifactLiveContent } from "@contobot/client";
+import { documentPreview, parsePatch } from "@contobot/client/lib/artifacts";
+import { fileIcon, previewKind } from "@contobot/client/lib/files";
+import { daysBetween } from "@contobot/client/lib/format";
 
 /**
  * The Drive on the phone: the type chips, the sections by day

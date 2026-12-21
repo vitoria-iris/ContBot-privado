@@ -5,8 +5,8 @@ import {
   WalletRelayError,
   WalletRelayIdentityError,
   WalletRelayUnreachableError,
-} from "@dougbot/adapters";
-import { asc, type Database, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { asc, type Database, schema } from "@contobot/db";
 import {
   type DougTeamTexts,
   type DougTeamTrouble,
@@ -17,7 +17,7 @@ import {
   protectHouseMaterial,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Logger } from "./logger";
 
 export const dougTextsCounts = (texts: DougTeamTexts) => ({

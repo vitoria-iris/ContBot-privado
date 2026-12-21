@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   abandonComposioOAuth,
   acceptCustomSuggestion,
@@ -41,7 +41,7 @@ import {
   uninstallInstallation,
   ValidationError,
   withComposio,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { sessionUser } from "../../auth";
 import { isExpectedError } from "../../http/errors";

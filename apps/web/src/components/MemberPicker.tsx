@@ -1,5 +1,5 @@
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { Checkbox, InfoHint, SearchField, Token, TokenList } from "@dougbot/ui";
+import { listsAgent } from "@contobot/client/lib/audience";
+import { Checkbox, InfoHint, SearchField, Token, TokenList } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

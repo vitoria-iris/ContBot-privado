@@ -1,5 +1,5 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, lt, ne, schema, sql } from "@dougbot/db";
+import type { RateLimiter } from "@contobot/adapters";
+import { and, type Database, eq, isNotNull, isNull, lt, ne, schema, sql } from "@contobot/db";
 import { randomToken, safeEqual, sha256 } from "../crypto";
 
 const { walletRelayInstallations: installations } = schema;

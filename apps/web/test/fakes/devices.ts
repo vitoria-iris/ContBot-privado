@@ -23,8 +23,8 @@ import type {
   WifiIphone,
   WifiPairing,
   XcodeFixView,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import { clone } from "./context";
 
 export interface FakeDevices {

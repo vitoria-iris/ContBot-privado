@@ -1,4 +1,4 @@
-import { planState } from "@dougbot/ui/plan-state";
+import { planState } from "@contobot/ui/plan-state";
 import type { AiAccounts, AiCockpitAgent, MachineAccount } from "../api/types";
 
 export const MAX_ASSIGNMENTS = 100;

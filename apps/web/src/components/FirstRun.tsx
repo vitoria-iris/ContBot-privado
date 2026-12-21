@@ -1,4 +1,4 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@contobot/client";
 import {
   useAgentBrain,
   useAuthConfig,
@@ -8,13 +8,13 @@ import {
   useInviteMany,
   useMessages,
   useUpdateSettings,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { sendingNews } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorName } from "@dougbot/client/lib/scopes";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { sendingNews } from "@contobot/client/lib/join-requests";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorName } from "@contobot/client/lib/scopes";
 import {
   beatRow,
   type FirstRunStep,
@@ -25,7 +25,7 @@ import {
   firstRunRow,
   firstRunRowState,
   firstRunSayKey,
-} from "@dougbot/client/lib/setup-checklist";
+} from "@contobot/client/lib/setup-checklist";
 import {
   aboutYouContext,
   answerAfter,
@@ -33,9 +33,9 @@ import {
   type LifeArea,
   lifeAreaTemplate,
   readAboutYou,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Field, Icon, type IconName, Input, Locked } from "@dougbot/ui";
+} from "@contobot/client/lib/team-plan";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { Button, Field, Icon, type IconName, Input, Locked } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { safeRedirect } from "@dougbot/client/lib/guards";
+import { safeRedirect } from "@contobot/client/lib/guards";
 import {
   aesGcmDecrypt,
   aesGcmEncrypt,
@@ -15,8 +15,8 @@ import {
   pinnedOwner,
   requirePermission,
   ValidationError,
-} from "@dougbot/engine";
-import { nanoUsdToUsd } from "@dougbot/providers";
+} from "@contobot/engine";
+import { nanoUsdToUsd } from "@contobot/providers";
 import { createRoute, z } from "@hono/zod-openapi";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { apiError, errorResponse } from "../../http/errors";

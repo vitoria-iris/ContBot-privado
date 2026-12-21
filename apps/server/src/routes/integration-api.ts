@@ -1,4 +1,4 @@
-import { retryInSeconds } from "@dougbot/adapters";
+import { retryInSeconds } from "@contobot/adapters";
 import {
   appChannels,
   assertAppMayWork,
@@ -11,7 +11,7 @@ import {
   postAsApp,
   readAsApp,
   TooManyError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";

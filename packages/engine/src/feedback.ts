@@ -1,5 +1,5 @@
-import type { BlobStore, EmailSender, InlinePart } from "@dougbot/adapters";
-import { and, count, type Database, type Executor, eq, gt, inArray, isNull, lt, schema } from "@dougbot/db";
+import type { BlobStore, EmailSender, InlinePart } from "@contobot/adapters";
+import { and, count, type Database, type Executor, eq, gt, inArray, isNull, lt, schema } from "@contobot/db";
 import { randomToken, sha256 } from "./crypto";
 import { rethrowEmailError } from "./email";
 import { NotFoundError, TooManyError, ValidationError } from "./errors";

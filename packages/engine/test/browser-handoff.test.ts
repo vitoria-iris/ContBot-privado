@@ -5,9 +5,9 @@ import {
   createFakePushSender,
   type MachineRequest,
   type RealtimeEvent,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   BROWSER_HANDOFF_TOPIC,
   BROWSER_SCOPE,

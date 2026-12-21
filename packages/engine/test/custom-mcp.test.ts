@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { and, countQueries, eq, schema, sql } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { and, countQueries, eq, schema, sql } from "@contobot/db";
+import { runMigration } from "@contobot/db/testing";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";

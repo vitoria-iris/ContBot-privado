@@ -1,6 +1,6 @@
-import type { PortalState } from "@dougbot/client";
-import { clockAt } from "@dougbot/client/lib/format";
-import { Alert } from "@dougbot/ui";
+import type { PortalState } from "@contobot/client";
+import { clockAt } from "@contobot/client/lib/format";
+import { Alert } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useNow } from "@/hooks/useNow";
 

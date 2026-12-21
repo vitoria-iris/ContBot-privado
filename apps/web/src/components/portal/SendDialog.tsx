@@ -1,6 +1,6 @@
-import type { PortalCard, PortalCardFile, PortalJob, PortalType } from "@dougbot/client";
-import { usePortalJob, useSendForApproval } from "@dougbot/client";
-import { previewKindOfName } from "@dougbot/client/lib/files";
+import type { PortalCard, PortalCardFile, PortalJob, PortalType } from "@contobot/client";
+import { usePortalJob, useSendForApproval } from "@contobot/client";
+import { previewKindOfName } from "@contobot/client/lib/files";
 import {
   PORTAL_SEND_FILES,
   PORTAL_TYPES,
@@ -8,7 +8,7 @@ import {
   portalErrorText,
   portalSendInitial,
   portalSendProblem,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import {
   Button,
   Chip,
@@ -22,7 +22,7 @@ import {
   PixelSpinner,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,4 +1,4 @@
-import type { Executor } from "@dougbot/db";
+import type { Executor } from "@contobot/db";
 import { enqueue } from "./outbox";
 import type { ScheduleRule } from "./rrule";
 

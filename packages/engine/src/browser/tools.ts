@@ -27,9 +27,9 @@ import {
   VAULT_TYPE_REFUSALS,
   vaultAad,
   vaultRuleLabel,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, isNull, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/adapters";
+import { and, type Database, desc, eq, isNull, schema, sql } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { getAgentCached } from "../agents";
 import { channelBrowserVerdict } from "../channel-policies";
 import {

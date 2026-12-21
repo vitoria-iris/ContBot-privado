@@ -212,9 +212,10 @@ const read = (name: string) => {
   if (!path || !existsSync(path)) throw new Error(`${name} must name a file with the right hand's system text`);
   return readFileSync(path, "utf8");
 };
+const benchHouse = process.env.CONTOBOT_BENCH_HOUSE ?? process.env.DOUG_BENCH_HOUSE;
 const house =
-  process.env.DOUG_BENCH_HOUSE && existsSync(process.env.DOUG_BENCH_HOUSE)
-    ? `\n\n# Your instructions\n${readFileSync(process.env.DOUG_BENCH_HOUSE, "utf8").replace(/^---[\s\S]*?---\n/, "")}`
+  benchHouse && existsSync(benchHouse)
+    ? `\n\n# Your instructions\n${readFileSync(benchHouse, "utf8").replace(/^---[\s\S]*?---\n/, "")}`
     : "";
 const BENCH_NOTE =
   "\n\n# This session\nYou work on this computer's folder (a small shop in TypeScript, `bun test` runs its tests). The workspace's own tools (tasks, messages to other agents, the Drive) aren't here: deliver the work itself in your reply.";
@@ -302,7 +303,8 @@ const GRADES = [
   "4: complete, correct and ready to use, at the length the request deserves",
 ];
 
-const runsDir = process.env.DOUG_BENCH_RUNS_DIR ?? join(tmpdir(), "doug-bench-runs");
+const runsDir =
+  process.env.CONTOBOT_BENCH_RUNS_DIR ?? process.env.DOUG_BENCH_RUNS_DIR ?? join(tmpdir(), "contobot-bench-runs");
 mkdirSync(runsDir, { recursive: true });
 
 interface Result {

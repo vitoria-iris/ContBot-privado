@@ -1,6 +1,6 @@
-import { useArtifact, useMediaOverview } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { keepWhole } from "@dougbot/client/lib/format";
+import { useArtifact, useMediaOverview } from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { keepWhole } from "@contobot/client/lib/format";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { type ReactNode, useEffect, useRef, useState } from "react";

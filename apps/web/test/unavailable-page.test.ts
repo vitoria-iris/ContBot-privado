@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { LOCALE_CODES } from "@contobot/i18n/locale";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
 /** The page Caddy serves while the app is down (docker-compose.yml carries a copy, packages/setup tests it). */
 const PAGE = readFileSync(join(import.meta.dir, "../public/unavailable.html"), "utf8");
-const TOKENS = readFileSync(join(import.meta.dir, "../../../packages/ui/src/styles/dougbot-tokens.css"), "utf8");
+const TOKENS = readFileSync(join(import.meta.dir, "../../../packages/ui/src/styles/contobot-tokens.css"), "utf8");
 
 interface Env {
   /** Path, query and hash the page stands in for. */

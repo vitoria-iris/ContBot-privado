@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { RateLimiter } from "@dougbot/adapters";
-import { and, type Database, eq, gt, like, lte, type SQL, schema, sql } from "@dougbot/db";
+import type { RateLimiter } from "@contobot/adapters";
+import { and, type Database, eq, gt, like, lte, type SQL, schema, sql } from "@contobot/db";
 import { google, verifyGoogleIdToken } from "better-auth/social-providers";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";

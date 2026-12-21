@@ -1,5 +1,5 @@
-import type { WorkLine } from "@dougbot/client/lib/agent-work";
-import { cx } from "@dougbot/ui";
+import type { WorkLine } from "@contobot/client/lib/agent-work";
+import { cx } from "@contobot/ui";
 import { useRef } from "react";
 import { useFitStep } from "@/hooks/useFitStep";
 

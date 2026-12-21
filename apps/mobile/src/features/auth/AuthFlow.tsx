@@ -1,7 +1,7 @@
-import { invitationQuery, type SignInOptions, useApi, useAuthConfig } from "@dougbot/client";
-import { type HumanAction, humanCheckHeaders, withHumanCheck } from "@dougbot/client/lib/human-check";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import { invitationQuery, type SignInOptions, useApi, useAuthConfig } from "@contobot/client";
+import { type HumanAction, humanCheckHeaders, withHumanCheck } from "@contobot/client/lib/human-check";
+import { legalLinkFor } from "@contobot/client/lib/legal-links";
+import { CLOUD_SERVER, serverHost } from "@contobot/client/lib/server";
 import {
   emailTypoFix,
   isEmail,
@@ -9,8 +9,8 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/text";
-import { DOWNLOAD_URL } from "@dougbot/i18n/docs";
+} from "@contobot/client/lib/text";
+import { DOWNLOAD_URL } from "@contobot/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";

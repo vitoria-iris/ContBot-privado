@@ -7,7 +7,7 @@ import type {
   IssuePriority,
   IssueStatus,
   IssuesView,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   keys,
   useIssue,
@@ -18,10 +18,10 @@ import {
   useIssuesView,
   useSetIssuesView,
   useTaskUnread,
-} from "@dougbot/client";
-import { dueLabel, dueTone, joinNames, namesText, stoppedLine } from "@dougbot/client/lib/format";
-import { githubLinkLabel } from "@dougbot/client/lib/github-link";
-import { NO_PROJECT, projectOfFilter } from "@dougbot/client/lib/issue-projects";
+} from "@contobot/client";
+import { dueLabel, dueTone, joinNames, namesText, stoppedLine } from "@contobot/client/lib/format";
+import { githubLinkLabel } from "@contobot/client/lib/github-link";
+import { NO_PROJECT, projectOfFilter } from "@contobot/client/lib/issue-projects";
 import {
   clampColumnWidth,
   ISSUE_COLUMN_WIDTHS,
@@ -32,9 +32,9 @@ import {
   PRIORITY_ORDER,
   sortIssues,
   withColumnWidth,
-} from "@dougbot/client/lib/issues-view";
-import { can } from "@dougbot/client/lib/permissions";
-import { shownSteps } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/issues-view";
+import { can } from "@contobot/client/lib/permissions";
+import { shownSteps } from "@contobot/client/lib/work";
 import {
   AvatarStack,
   Button,
@@ -58,7 +58,7 @@ import {
   SearchField,
   Toolbar,
   WorkSweep,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {

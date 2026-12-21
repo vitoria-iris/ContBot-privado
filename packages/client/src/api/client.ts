@@ -1,5 +1,5 @@
-import type { AppLocale } from "@dougbot/i18n/locale";
-import type { PlanModel } from "@dougbot/providers/plans";
+import type { AppLocale } from "@contobot/i18n/locale";
+import type { PlanModel } from "@contobot/providers/plans";
 import type { CalibrationApi } from "../calibration/api";
 import type { CliMcpsApi } from "../cli-mcps/api";
 import type {

@@ -1,5 +1,5 @@
 /**
- * In-page top-layer notch (status, Parar and approvals) and green edge glow for tabs controlled by DougBot agents.
+ * In-page top-layer notch (status, Parar and approvals) and green edge glow for tabs controlled by ContoBot agents.
  *
  * Design principles:
  * - Closed Shadow Root on a `popover="manual"` host (top layer, no `id` attribute) so page CSS and
@@ -17,22 +17,22 @@
 import { DOUG_LOGO_SVG } from "../../../../packages/ui/src/brand/doug-logo.gen";
 
 type PageStatusPayload =
-  | { __dougbotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
+  | { __contobotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
   | {
-      __dougbotPageStatus: 1;
+      __contobotPageStatus: 1;
       mode: "approval";
       agentName: string;
       label: string;
       approveText: string;
       declineText: string;
     }
-  | { __dougbotPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
-  | { __dougbotPageStatus: 1; mode: "clear" };
+  | { __contobotPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
+  | { __contobotPageStatus: 1; mode: "clear" };
 
 (() => {
-  const g = window as unknown as { __dougbotPageStatusInstalled?: boolean };
-  if (g.__dougbotPageStatusInstalled) return;
-  g.__dougbotPageStatusInstalled = true;
+  const g = window as unknown as { __contobotPageStatusInstalled?: boolean };
+  if (g.__contobotPageStatusInstalled) return;
+  g.__contobotPageStatusInstalled = true;
 
   const SELF_ORIGIN = chrome.runtime.getURL("");
   const FOREIGN_FRAME_SELECTOR = 'iframe[src^="chrome-extension://"]';
@@ -49,7 +49,7 @@ type PageStatusPayload =
 
   const SYSTEM_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-  // DougBot's green (`--db-verde`, packages/ui/src/styles/dougbot-tokens.css): the notch and the glow say "an agent is
+  // ContoBot's green (`--db-verde`, packages/ui/src/styles/dougbot-tokens.css): the notch and the glow say "an agent is
   // here" in the product's own color. The notch is always dark, like the hardware it borrows its shape from.
   const GREEN = "156, 250, 5";
 
@@ -272,7 +272,7 @@ type PageStatusPayload =
         inset 0 0 44px rgba(${GREEN}, 0.55),
         inset 0 0 150px rgba(${GREEN}, 0.24);
     }
-    /* Pixels along the edges, over the glow: square dots of the Doug green, in steps that thin out inward. */
+    /* Pixels along the edges, over the glow: square dots of the ContoBot green, in steps that thin out inward. */
     .glow--working::after,
     .glow--approval::after {
       content: "";
@@ -347,7 +347,7 @@ type PageStatusPayload =
   }
 
   const send = (reply: { approved: boolean } | { stop: true }) => {
-    void chrome.runtime.sendMessage({ __dougbotPageStatusReply: 1, ...reply }).catch(() => undefined);
+    void chrome.runtime.sendMessage({ __contobotPageStatusReply: 1, ...reply }).catch(() => undefined);
   };
 
   /** A button that answers only to the person's own click. */
@@ -365,7 +365,7 @@ type PageStatusPayload =
     return btn;
   }
 
-  /** The DougBot mark: the official logo (the app icon's own drawing), inline so a page's CSS and network can't touch it. */
+  /** The ContoBot mark: the official logo (the app icon's own drawing), inline so a page's CSS and network can't touch it. */
   function mark() {
     const box = document.createElement("span");
     box.className = "mark";
@@ -373,9 +373,9 @@ type PageStatusPayload =
     return box;
   }
 
-  /** The notch's top line: the mark, DougBot, a breathing dot and what is happening, then one control. */
-  /** The mark, a bold name (the agent's while it works, else DougBot), the dot and the words. */
-  function topRow(status: string, control?: HTMLElement, name = "DougBot") {
+  /** The notch's top line: the mark, ContoBot, a breathing dot and what is happening, then one control. */
+  /** The mark, a bold name (the agent's while it works, else ContoBot), the dot and the words. */
+  function topRow(status: string, control?: HTMLElement, name = "ContoBot") {
     const row = document.createElement("div");
     row.className = "row";
     const brand = document.createElement("span");
@@ -406,7 +406,7 @@ type PageStatusPayload =
     if (up) {
       const words = up.querySelector(".status");
       if (words && words.textContent !== statusText) words.textContent = statusText;
-      up.setAttribute("aria-label", `DougBot · ${agentName}`);
+      up.setAttribute("aria-label", `ContoBot · ${agentName}`);
       return;
     }
     currentMode = "working";
@@ -416,7 +416,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "status");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `ContoBot · ${agentName}`);
     notch.appendChild(
       topRow(
         statusText,
@@ -435,7 +435,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "dialog");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `ContoBot · ${agentName}`);
     const ask = document.createElement("p");
     ask.className = "ask";
     ask.textContent = label;
@@ -466,7 +466,7 @@ type PageStatusPayload =
     vignette = null;
   }
 
-  // ── The agent's cursor: a Doug-green arrow with what it is doing, gliding to each point before the click lands ──
+  // ── The agent's cursor: a green arrow with what it is doing, gliding to each point before the click lands ──
   // Its own top-layer host, closed and click-through, so the page can't restyle it and the click goes to the page.
   let cursorHost: HTMLElement | null = null;
   let cursorBox: HTMLElement | null = null;
@@ -544,7 +544,7 @@ type PageStatusPayload =
   chrome.runtime.onMessage.addListener((raw) => {
     if (!raw || typeof raw !== "object") return;
     const msg = raw as Partial<PageStatusPayload>;
-    if (msg.__dougbotPageStatus !== 1) return;
+    if (msg.__contobotPageStatus !== 1) return;
     if (msg.mode === "working" && typeof msg.agentName === "string") {
       renderWorking(
         msg.agentName,

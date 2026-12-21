@@ -7,8 +7,8 @@ import {
   MailAuthError,
   MailError,
   type RateLimiter,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import {
   authenticateComposioRelay,
   type ComposioRelayDeps,
@@ -26,7 +26,7 @@ import {
   relayListTools,
   relayRequestAllowed,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";

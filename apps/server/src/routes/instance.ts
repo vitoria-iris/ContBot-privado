@@ -5,7 +5,7 @@ import {
   dougTextsState,
   isAgentesCloud,
   serverLatest,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { authUiConfig, signupOpen } from "../auth";
 import { marketplaceFeedSourceOf } from "../marketplace-feed";
@@ -37,7 +37,7 @@ const InstanceResponse = z
     sourceUrl: z.string().openapi({
       description:
         "Where to get this server's source code (AGPL-3.0 section 13): `SOURCE_URL`, or with `SOURCE_ARCHIVE=on` the address of this server's own source archive.",
-      example: "https://github.com/vitoria-iris/ContBot-privado",
+      example: "https://github.com/vitoria-iris/ContoBot",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
     signup: z.enum(["open", "invite"]).openapi({ description: "`invite`: only people with an invitation sign up." }),

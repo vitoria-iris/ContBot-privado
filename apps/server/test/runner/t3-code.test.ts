@@ -13,7 +13,7 @@ import {
   parseServerFrame,
   T3_CODE_ALLOWED_TOOLS,
   T3_CODE_PROTOCOL,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import type { AccountFolders, AccountGrant } from "../../runner/accounts";
 import { AGENT_USERS_FILE, type AgentUser } from "../../runner/agent-users";
 import { readStoredConfig, writeConfig } from "../../runner/config";

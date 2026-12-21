@@ -8,7 +8,7 @@ import {
   agentDesktopUrl,
   MACHINE_OPS,
   parseRunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   APPS_STOP_MS,
   AppControl,

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, inArray, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { and, eq, inArray, schema, sql } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   addChannelMember,
   createAgent,
@@ -128,7 +128,7 @@ test("post_message: from a DM to #general with the file (as a copy); only channe
   });
 });
 
-test("post_message from a consulted agent: never where an agent that asked it answers", async () => {
+test("post_message from a handed-off agent (tell_agent): never where an agent that handed it off answers", async () => {
   f = await setup({
     chatTools: true,
     askAgent: true,
@@ -136,7 +136,8 @@ test("post_message from a consulted agent: never where an agent that asked it an
       const last = JSON.stringify(req.messages.at(-1)?.content);
       if (last.includes("tool_result")) return { chunks: ["Pedi."] };
       if (last.includes("pede pro nino")) {
-        return { chunks: [], toolUses: [{ name: "ask_agent", input: { agent: "@nino", question: "Faz as fotos" } }] };
+        const message = last.includes("banners") ? "Faz os banners" : "Faz as fotos";
+        return { chunks: [], toolUses: [{ name: "tell_agent", input: { agent: "@nino", message } }] };
       }
       return { chunks: ["ok"] };
     },
@@ -191,7 +192,7 @@ test("post_message from a consulted agent: never where an agent that asked it an
 
   // A second request, from #fotos, as when it joins the run still at work (`startOrJoinRun`): that run answers
   // both, and posts in neither place.
-  await say("@dev pede pro nino as fotos", fotos.id);
+  await say("@dev pede pro nino os banners", fotos.id);
   const requests = await f.db.select().from(schema.agentConsultations).orderBy(schema.agentConsultations.createdAt);
   expect(requests).toHaveLength(2);
   await f.db

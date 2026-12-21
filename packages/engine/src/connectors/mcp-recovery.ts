@@ -1,4 +1,4 @@
-import { MailError, OutboundAddressError } from "@dougbot/adapters";
+import { MailError, OutboundAddressError } from "@contobot/adapters";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { SseError } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";

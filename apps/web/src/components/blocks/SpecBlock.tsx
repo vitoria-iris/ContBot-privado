@@ -1,8 +1,8 @@
-import { type BlockChange, newClientId, useBlockAct, useBlockReply, useBlockValues, useMe } from "@dougbot/client";
-import { blockOpenWeb } from "@dougbot/client/lib/block-open";
-import type { ChartSpec } from "@dougbot/client/lib/chart";
-import { formatTime } from "@dougbot/client/lib/format";
-import { Button, Field, Icon, Input, Segmented, Switch, Textarea, widgetTones } from "@dougbot/ui";
+import { type BlockChange, newClientId, useBlockAct, useBlockReply, useBlockValues, useMe } from "@contobot/client";
+import { blockOpenWeb } from "@contobot/client/lib/block-open";
+import type { ChartSpec } from "@contobot/client/lib/chart";
+import { formatTime } from "@contobot/client/lib/format";
+import { Button, Field, Icon, Input, Segmented, Switch, Textarea, widgetTones } from "@contobot/ui";
 import {
   type BlockOpen,
   type BlockViewPart,
@@ -16,7 +16,7 @@ import {
   parseBlockSpec,
   type SlideEdit,
   viewBlock,
-} from "@dougbot/ui/blocks/spec";
+} from "@contobot/ui/blocks/spec";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -101,7 +101,7 @@ const keptOf = (key: string) => {
 /**
  * A live block drawn by the app itself (ADR 0113): the parts the agent described, with the app's own controls, over
  * the state everyone in the conversation shares. Nothing the agent wrote runs here: its words reach the screen only
- * as text, and its formulas are read by our interpreter (`@dougbot/ui/blocks/spec`).
+ * as text, and its formulas are read by our interpreter (`@contobot/ui/blocks/spec`).
  */
 export function SpecBlock({
   id,

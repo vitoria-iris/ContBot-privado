@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
   ApprovalCard,
   Avatar,
@@ -49,8 +49,8 @@ import {
   Toolbar,
   UsageRing,
   WidgetCard,
-} from "@dougbot/ui";
-import type { WidgetSpec, WidgetStatus } from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui";
+import type { WidgetSpec, WidgetStatus } from "@contobot/ui/widgets/spec";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -197,11 +197,16 @@ export function GalleryPage() {
           <div className="row db-galeria__doug">
             <Avatar
               kind="agent"
-              name="Doug"
+              name="ContoBot"
               who={{ name: "doug", handle: "doug" }}
               style={{ width: 120, height: 120 }}
             />
-            <Avatar kind="agent" name="Doug" who={{ name: "doug", handle: "doug" }} style={{ width: 44, height: 44 }} />
+            <Avatar
+              kind="agent"
+              name="ContoBot"
+              who={{ name: "doug", handle: "doug" }}
+              style={{ width: 44, height: 44 }}
+            />
             <Logo size={22} />
           </div>
         </div>

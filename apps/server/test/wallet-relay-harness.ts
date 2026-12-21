@@ -7,10 +7,10 @@ import {
   type RateLimiter,
   type WalletRelayClient,
   type ZimMedia,
-} from "@dougbot/adapters";
-import { type Config, testConfig } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@contobot/adapters";
+import { type Config, testConfig } from "@contobot/config";
+import type { Database } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   createDougWallet,
   createLocalKeyWrapper,
@@ -20,7 +20,7 @@ import {
   type WalletCharges,
   type WalletServiceId,
   walletRelayCredentials,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Hono } from "hono";
 import { createLogger } from "../src/logger";
 import { walletRelayRoutes } from "../src/routes/wallet-relay";

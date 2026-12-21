@@ -1,7 +1,7 @@
-import { LogoWord } from "@dougbot/ui/boot";
-import { DougStage } from "@dougbot/ui/components/DougStage";
-import { DougBye, DougCarry, DougReady, DougTheme } from "@dougbot/ui/components/doug-scenes";
-import { SWITCH } from "@dougbot/ui/motion/doug-walk";
+import { LogoWord } from "@contobot/ui/boot";
+import { DougStage } from "@contobot/ui/components/DougStage";
+import { DougBye, DougCarry, DougReady, DougTheme } from "@contobot/ui/components/doug-scenes";
+import { SWITCH } from "@contobot/ui/motion/doug-walk";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

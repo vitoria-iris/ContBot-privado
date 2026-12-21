@@ -1,6 +1,6 @@
-import { type Message, useBlockedPeople } from "@dougbot/client";
-import { fromBlocked } from "@dougbot/client/lib/safety";
-import { Button } from "@dougbot/ui";
+import { type Message, useBlockedPeople } from "@contobot/client";
+import { fromBlocked } from "@contobot/client/lib/safety";
+import { Button } from "@contobot/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "./org-context";

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { resetServerUpdateCache, UPDATE_COMMAND } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_COMMAND } from "@contobot/engine";
 import { startServerUpdateCheck } from "../src/server-update-check";
 import { browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 

@@ -1,9 +1,9 @@
-import type { OrgRole, OrgRoles, Person, RoleMailLoss } from "@dougbot/client";
-import { useApi, useSetMemberRoles } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { can } from "@dougbot/client/lib/permissions";
-import { isBelow, PEOPLE_SEARCH_FROM, peopleWith, roleLock, roleName } from "@dougbot/client/lib/roles";
+import type { OrgRole, OrgRoles, Person, RoleMailLoss } from "@contobot/client";
+import { useApi, useSetMemberRoles } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { useHeldWhile } from "@contobot/client/lib/hold";
+import { can } from "@contobot/client/lib/permissions";
+import { isBelow, PEOPLE_SEARCH_FROM, peopleWith, roleLock, roleName } from "@contobot/client/lib/roles";
 import {
   Avatar,
   Button,
@@ -18,7 +18,7 @@ import {
   Locked,
   SearchField,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

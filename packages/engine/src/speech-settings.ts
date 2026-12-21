@@ -14,8 +14,8 @@ import {
   type VoiceOut,
   VoiceOutError,
   WalletRelayError,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
 import { openSecret, sealSecret } from "./crypto";
 import { ValidationError } from "./errors";
 import type { DougWallet } from "./wallet/doug-wallet";

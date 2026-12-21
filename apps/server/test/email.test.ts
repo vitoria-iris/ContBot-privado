@@ -2,8 +2,8 @@ import { afterEach, expect, test } from "bun:test";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { eq, schema } from "@dougbot/db";
-import { emailArtFor } from "@dougbot/engine";
+import { eq, schema } from "@contobot/db";
+import { emailArtFor } from "@contobot/engine";
 import { createApp } from "../src/app";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -200,11 +200,11 @@ test("a server people outside can't reach attaches the pictures to each email", 
   await t.drain();
   const sent = t.email.sent.at(-1);
   expect(sent?.subject).toBe("Confirme seu e-mail no ContoBot");
-  expect(sent?.html).toContain('src="cid:doug-logo-ink-2@dougbot.app"');
+  expect(sent?.html).toContain('src="cid:doug-logo-ink-2@contobot.com.br"');
   expect(sent?.html).not.toContain(`${ORIGIN}/email/`);
   expect(sent?.inline?.map((p) => [p.cid, p.filename, p.contentType])).toEqual([
-    ["doug-logo-ink-2@dougbot.app", "doug-logo-ink-2.png", "image/png"],
-    ["doug-logo-bone-2@dougbot.app", "doug-logo-bone-2.png", "image/png"],
+    ["doug-logo-ink-2@contobot.com.br", "doug-logo-ink-2.png", "image/png"],
+    ["doug-logo-bone-2@contobot.com.br", "doug-logo-bone-2.png", "image/png"],
   ]);
 });
 

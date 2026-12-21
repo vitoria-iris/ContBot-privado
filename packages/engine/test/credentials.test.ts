@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
-import { customModelId, ProviderError } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { runMigration } from "@contobot/db/testing";
+import { customModelId, ProviderError } from "@contobot/providers";
 import {
   checkCredential,
   createAgent,

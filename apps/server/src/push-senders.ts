@@ -5,8 +5,8 @@ import {
   createPhonePushSender,
   type LiveActivitySender,
   type PushSender,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
+} from "@contobot/adapters";
+import type { Config } from "@contobot/config";
 
 /** The config a server's own phone credentials come from. */
 type PushConfig = Pick<

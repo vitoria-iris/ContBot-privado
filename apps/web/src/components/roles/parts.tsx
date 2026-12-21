@@ -1,8 +1,8 @@
-import type { OrgRole, Person } from "@dougbot/client";
-import { useChannels } from "@dougbot/client";
-import { joinNames, namesText } from "@dougbot/client/lib/format";
-import type { RoleTab } from "@dougbot/client/lib/roles";
-import { Avatar, Chip, ChipButton, RoleMark, Tip } from "@dougbot/ui";
+import type { OrgRole, Person } from "@contobot/client";
+import { useChannels } from "@contobot/client";
+import { joinNames, namesText } from "@contobot/client/lib/format";
+import type { RoleTab } from "@contobot/client/lib/roles";
+import { Avatar, Chip, ChipButton, RoleMark, Tip } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useTranslation } from "react-i18next";

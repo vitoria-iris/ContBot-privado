@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, type RealtimeEvent } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { channelTopic, type RealtimeEvent } from "@contobot/adapters";
+import { and, eq, rowsOf, schema, sql } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   asPersonRequest,
   canceledBy,

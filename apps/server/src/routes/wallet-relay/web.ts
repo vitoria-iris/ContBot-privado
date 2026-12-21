@@ -8,7 +8,7 @@ import {
   privateServerAllowed,
   type ResolveHost,
   type WalletServiceId,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Context } from "hono";
 import {
   relayError,

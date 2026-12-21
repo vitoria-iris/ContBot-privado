@@ -1,8 +1,8 @@
-import { useChannels, useRoles } from "@dougbot/client";
-import type { InviteLists, RefusedPick } from "@dougbot/client/lib/invite-start";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { everyoneOf, sortRoles } from "@dougbot/client/lib/roles";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { useChannels, useRoles } from "@contobot/client";
+import type { InviteLists, RefusedPick } from "@contobot/client/lib/invite-start";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { everyoneOf, sortRoles } from "@contobot/client/lib/roles";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

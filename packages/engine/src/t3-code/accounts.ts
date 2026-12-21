@@ -1,5 +1,5 @@
-import { isAccountKind, T3_CODE_LIMITS, type T3CodeAccountRef } from "@dougbot/adapters/machine-protocol";
-import { and, type Database, type Executor, eq, schema, sql } from "@dougbot/db";
+import { isAccountKind, T3_CODE_LIMITS, type T3CodeAccountRef } from "@contobot/adapters/machine-protocol";
+import { and, type Database, type Executor, eq, schema, sql } from "@contobot/db";
 
 const { machineAccounts } = schema;
 

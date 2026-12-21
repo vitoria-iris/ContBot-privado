@@ -6,9 +6,9 @@ import {
   type MergeDone,
   PERMISSION_TOOL,
   type PubSub,
-} from "@dougbot/adapters";
-import { startInFlight } from "@dougbot/adapters/in-flight";
-import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { startInFlight } from "@contobot/adapters/in-flight";
+import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import { ADMIN_TOOL } from "../admin-commands";
 import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubject } from "../agent-audit";
 import { getAgentCached } from "../agents";
@@ -45,7 +45,7 @@ import { undecidedToolsOf } from "../connectors/custom";
 import { missingConnectors, type ServerCatalog } from "../connectors/listing";
 import { exposedToolName } from "../connectors/mcp";
 import { diagnosisOf } from "../connectors/mcp-recovery";
-import { answersAgentsOnly, consultationOrigin } from "../consultations";
+import { answersAgentsOnly, consultationOrigin, isAskConsultationRun } from "../consultations";
 import { recordOutcome } from "../context/outcomes";
 import { sha256 } from "../crypto";
 import {
@@ -125,6 +125,7 @@ import {
   approvalOrigin,
   DEFAULT_APPROVALS_LEVEL,
   effectiveApprovalsLevel,
+  isConsultationHidden,
   opensPullRequest,
   opensPullRequestName,
   type PolicyDecision,
@@ -653,6 +654,10 @@ async function costOf(ctx: ToolContext, name: string, input: Record<string, unkn
 const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> =>
   ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(null);
 
+/** Whether the run answers another agent's `ask_agent` consultation (ADR 0034). */
+const askConsultationOf = (ctx: ToolContext): Promise<boolean> =>
+  ctx.runId ? isAskConsultationRun(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(false);
+
 const ALLOWED: PolicyDecision = { action: "allow" };
 const policyFor = (
   authority: RunAuthority | null,
@@ -660,7 +665,8 @@ const policyFor = (
   level = DEFAULT_APPROVALS_LEVEL,
   creatorDecides = false,
   rightHand = false,
-) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand) : ALLOWED);
+  consultation = false,
+) => (authority ? toolPolicy(authority, tool, level, creatorDecides, rightHand, consultation) : ALLOWED);
 
 /** Whether the run is a routine of the right hand at `never`, the one case its policy reads that (ADR 9005 §7). */
 const rightHandRoutine = (ctx: ToolContext, authority: RunAuthority | null, level: string) =>
@@ -822,25 +828,27 @@ export function createToolGateway(deps: {
     known?: Map<string, ToolDefinition>,
     heldBack?: string[],
   ): Promise<ToolDefinition[]> {
-    const [keys, all, level, decides, catalog] = await Promise.all([
+    const [keys, all, level, decides, catalog, consultation] = await Promise.all([
       grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
       known ?? allTools(ctx),
       effectiveApprovalsLevel(ctx.db, ctx, authority),
       creatorDecides(ctx, authority),
       getDataCatalog(ctx.db, ctx.orgId),
+      askConsultationOf(ctx),
     ]);
     const hand = await rightHandRoutine(ctx, authority, level);
     return [...all.values()]
       .filter((t) => isAllowed(accessWithNeeds(keys, t).state))
       .flatMap((t) => {
-        const decision = policyFor(authority, t, level, decides, hand);
+        const decision = policyFor(authority, t, level, decides, hand, consultation);
         if (decision.action !== "refuse") {
           const listed = asListed(t, decision, unaskedAtNever(level, t, authority));
           // The source's own words from the data catalog (docs/adr/doug-0152-data-foundation.md).
           const note = catalogToolNote(catalogEntryOf(catalog, t.connectionId));
           return [note ? { ...listed, description: `${listed.description}${note}` } : listed];
         }
-        heldBack?.push(t.name);
+        // Consultation runs omit `post_message` and `say_now` by design, not as an authority read-only restriction.
+        if (!(consultation && isConsultationHidden(t))) heldBack?.push(t.name);
         return [];
       })
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -859,9 +867,10 @@ export function createToolGateway(deps: {
     authority: RunAuthority | null,
     all: Map<string, ToolDefinition>,
   ): Promise<BlockedTool[]> {
-    const [keys, missing] = await Promise.all([
+    const [keys, missing, consultation] = await Promise.all([
       grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
       missingPermissions(ctx),
+      askConsultationOf(ctx),
     ]);
     const offered = new Map(missing.map((m) => [m.id, m]));
     return [...all.values()].flatMap((tool): BlockedTool[] => {
@@ -871,7 +880,11 @@ export function createToolGateway(deps: {
         ...(isAllowed(own) ? [] : [tool.connectionId ? `connector:${tool.connectionId}` : tool.scope]),
         ...(needs && !isAllowed(needs.state) ? [needs.scope] : []),
       ];
-      if (lacks.length === 0 || policyFor(authority, tool).action === "refuse") return [];
+      if (
+        lacks.length === 0 ||
+        policyFor(authority, tool, DEFAULT_APPROVALS_LEVEL, false, false, consultation).action === "refuse"
+      )
+        return [];
       if (own === "denied" || needs?.state === "denied") return [{ tool, permissions: null }];
       const asked = lacks.flatMap((id) => offered.get(id) ?? []);
       // A connector the agent holds with less access than this tool needs: only an admin changes that.
@@ -1955,6 +1968,7 @@ export function createToolGateway(deps: {
       if (tool.sensitive && tool.asksNobody?.(call.input)) tool = { ...tool, sensitive: false };
       const builtIn = isBuiltIn(tool);
       const decides = level === "risky" && (await creatorDecides(ctx, authority));
+      const consultation = isConsultationHidden(tool) ? await askConsultationOf(ctx) : false;
       // A call that only looks is judged as at the default level: an agent that always asks asks for changes.
       const policyDecision = policyFor(
         authority,
@@ -1962,6 +1976,7 @@ export function createToolGateway(deps: {
         tool.looksOnly?.(call.input) ? DEFAULT_APPROVALS_LEVEL : level,
         decides,
         await rightHandRoutine(ctx, authority, level),
+        consultation,
       );
       // A one-off task's send its creator approved ahead for this very run goes the way an approved call goes (the
       // approval below is the one they gave); without that approval, it stays refused like any routine's.

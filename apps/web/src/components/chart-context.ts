@@ -1,4 +1,4 @@
-import type { AgentColor } from "@dougbot/ui/boot";
+import type { AgentColor } from "@contobot/ui/boot";
 import { createContext } from "react";
 
 /**

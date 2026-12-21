@@ -1,6 +1,6 @@
-import { useInviteLinks, useMakeInviteLink } from "@dougbot/client";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { Button, Icon, Input, SwapLabel } from "@dougbot/ui";
+import { useInviteLinks, useMakeInviteLink } from "@contobot/client";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { Button, Icon, Input, SwapLabel } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { LoadingLine } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";

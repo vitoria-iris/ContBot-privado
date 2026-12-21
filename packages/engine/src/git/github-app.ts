@@ -1,5 +1,5 @@
 import { createSign } from "node:crypto";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 
 const { githubAppInstallations } = schema;
 

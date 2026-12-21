@@ -9,9 +9,9 @@ import {
   type SteerPhase,
   type SteerState,
   steerWords,
-} from "@dougbot/client";
-import { listNames } from "@dougbot/client/lib/activity";
-import { isEventLine } from "@dougbot/client/lib/notices";
+} from "@contobot/client";
+import { listNames } from "@contobot/client/lib/activity";
+import { isEventLine } from "@contobot/client/lib/notices";
 import type { TFunction } from "i18next";
 
 /**

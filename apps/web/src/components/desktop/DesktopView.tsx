@@ -1,4 +1,4 @@
-import type { DesktopMode, DesktopViewState, Edition, Machine } from "@dougbot/client";
+import type { DesktopMode, DesktopViewState, Edition, Machine } from "@contobot/client";
 import {
   ApiError,
   askControlWords,
@@ -12,11 +12,11 @@ import {
   handoffWantsWords,
   useBrowserHandoffMutations,
   useDesktopStatus,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { quoteExcerpt } from "@dougbot/client/lib/reply";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { Button, cx, Icon, InfoHint } from "@dougbot/ui";
+} from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { quoteExcerpt } from "@contobot/client/lib/reply";
+import { useSeat } from "@contobot/client/lib/seat-context";
+import { Button, cx, Icon, InfoHint } from "@contobot/ui";
 import type RFB from "@novnc/novnc";
 import { type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

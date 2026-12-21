@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeZimMedia, type FakeZimMedia, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeZimMedia, type FakeZimMedia, type ZimMedia, ZimMediaError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   CREDIT_NANO_USD,
   HOUSE_VOICE_NANO_USD_PER_TOKEN,
   LIVE_VOICE_MODEL,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@contobot/providers/live-voice";
 import {
   createDougWallet,
   createRelayVoice,

@@ -1,4 +1,4 @@
-import type { Config } from "@dougbot/config";
+import type { Config } from "@contobot/config";
 import {
   authenticateWalletRelay,
   isUuid,
@@ -10,14 +10,14 @@ import {
   type RelayVoiceRefusal,
   relayWalletKey,
   walletRelayRequestAllowed,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   GEMINI_LIVE_MODEL,
   geminiVoiceCostForSeconds,
   HOUSE_VOICE_MODEL,
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
-} from "@dougbot/providers/live-voice";
+} from "@contobot/providers/live-voice";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayHints, walletRelayRouter } from "./kit";
 import { WALLET_RELAY_PHONE_AUDIO_PATH } from "./phone";
 

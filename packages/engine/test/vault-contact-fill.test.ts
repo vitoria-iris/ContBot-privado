@@ -1,6 +1,6 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { userTopic } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   ASK_PERSON_TOOL,
   addRunStep,

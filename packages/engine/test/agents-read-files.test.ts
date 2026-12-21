@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { and, eq, schema, sql } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
 import {
   addChannelMember,
   addFileVersion,

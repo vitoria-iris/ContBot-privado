@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createTestDatabase } from "@contobot/db/testing";
 import {
   checkServerLatest,
   readServerLatest,

@@ -2,9 +2,9 @@ import type { EventEmitter } from "node:events";
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import type { AgentScope, BrainEffort } from "@dougbot/adapters/machine-protocol";
-import { isAccountId } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@contobot/adapters/command-policy";
+import type { AgentScope, BrainEffort } from "@contobot/adapters/machine-protocol";
+import { isAccountId } from "@contobot/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,
@@ -96,6 +96,17 @@ export interface AntigravityBrainTurnRequest {
 
 /** Where our session → conversation ids live in the runner home. */
 export const antigravityChatsFile = (runnerHome: string) => path.join(runnerHome, "brain", "antigravity-chats.json");
+
+const SAFE_AGY_CONVERSATION_ID = /^[a-zA-Z0-9_-]{1,128}$/;
+
+/** Session-scoped scratch/artifact directories for one Antigravity conversation (never the account or runner home). */
+export function agySessionScratchDirs(accountHome: string, conversationId: string): string[] {
+  if (!SAFE_AGY_CONVERSATION_ID.test(conversationId)) return [];
+  return [
+    path.join(accountHome, ".gemini", "antigravity", "brain", conversationId),
+    path.join(accountHome, ".gemini", "antigravity-cli", "brain", conversationId),
+  ];
+}
 
 /** The env name our bridge's run id comes through (`agentes-runner mcp` with no `--run` reads it). */
 export const AGY_RUN_ENV = "AGENTES_MCP_RUN";
@@ -403,6 +414,8 @@ export interface AntigravityTurnOptions {
   printOnly?: boolean;
   /** Tests: the ACP turn's timings. */
   acpTiming?: { wakeWaitMs?: number; wakeSettleMs?: number; silenceMs?: number; exitGraceMs?: number };
+  /** Called with this session's own scratch directories once its conversation id is known. */
+  onScratchDirs?: (dirs: readonly string[]) => void;
 }
 
 /** Runs one Antigravity turn and emits its events; ends with exactly one `done` or `error`. Never throws. */
@@ -431,6 +444,8 @@ export async function runAntigravityTurn(input: AntigravityTurnInput, opts: Anti
     );
   }
   const chatKey = codexThreadKey(input.sessionId, input.account.id);
+  const existingChat = opts.chats.get(chatKey);
+  if (!input.chat && existingChat) opts.onScratchDirs?.(agySessionScratchDirs(input.account.home, existingChat));
   const base: NodeJS.ProcessEnv = {
     ...withoutContainers(input.chat ? withoutSignIns(process.env) : process.env),
     ...(opts.env ?? {}),
@@ -541,7 +556,10 @@ export async function runAntigravityTurn(input: AntigravityTurnInput, opts: Anti
           killTree(child, "SIGKILL");
           return;
         }
-        if (id) opts.chats.set(chatKey, id);
+        if (id) {
+          opts.chats.set(chatKey, id);
+          if (!input.chat) opts.onScratchDirs?.(agySessionScratchDirs(input.account.home, id));
+        }
         return;
       }
       if (ev.event === "result") {
@@ -719,6 +737,8 @@ export interface AntigravityBrainContext {
   noOwnSignIn?: boolean;
   /** Tests: the computer's own Gemini sign-in (`ownAgySignIn`). */
   ownSignIn?: typeof ownAgySignIn;
+  /** Called with this session's own scratch directories once its conversation id is known. */
+  onScratchDirs?: (dirs: readonly string[]) => void;
 }
 
 const chatStores = new Map<string, CodexThreads>();
@@ -835,6 +855,7 @@ export async function handleAntigravityBrainTurn(
         ...(ctx.bin ? { bin: ctx.bin } : {}),
         ...(ctx.spawn ? { spawn: ctx.spawn } : {}),
         ...(ctx.platform ? { platform: ctx.platform } : {}),
+        ...(ctx.onScratchDirs && !chat ? { onScratchDirs: ctx.onScratchDirs } : {}),
       },
     );
   } finally {

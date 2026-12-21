@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CLOUD_SERVER } from "@dougbot/client/lib/server";
+import { CLOUD_SERVER } from "@contobot/client/lib/server";
 import { firstSignInStep, leavingServer, movedServer } from "../../src/features/auth/where";
 import { mobileEn } from "../../src/i18n/keys.en";
 import { mobilePtBR } from "../../src/i18n/keys.pt-BR";

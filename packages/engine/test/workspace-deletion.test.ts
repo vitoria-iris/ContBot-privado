@@ -9,9 +9,9 @@ import {
   orgTopic,
   type ServerFrame,
   STREAM_CLOSE,
-} from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@contobot/adapters";
+import { and, eq, rowsOf, schema, sql } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
 import { Glob } from "bun";
 import {
   agentBrainSummaries,

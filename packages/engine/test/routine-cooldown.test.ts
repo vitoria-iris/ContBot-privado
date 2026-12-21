@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@contobot/adapters";
+import { asc, eq, schema } from "@contobot/db";
 import {
   closeRoutineRun,
   createRoutine,

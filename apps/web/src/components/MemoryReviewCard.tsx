@@ -3,9 +3,9 @@ import {
   type SkillLearningMode,
   useMemoryReview,
   useSetMemoryReview,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Field, Segmented, SettingNote } from "@dougbot/ui";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, Field, Segmented, SettingNote } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

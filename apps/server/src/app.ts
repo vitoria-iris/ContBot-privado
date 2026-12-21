@@ -1,9 +1,9 @@
 import { isIP } from "node:net";
 import { join } from "node:path";
-import { agentMailRelayServing } from "@dougbot/config";
-import { MisconfiguredError, sharedMarketplaceItem, shareUrl } from "@dougbot/engine";
-import { isHelpSlug } from "@dougbot/i18n/help";
-import type { ClientOverrides, DougBotModule, Edition, ModuleContext } from "@dougbot/modules";
+import { agentMailRelayServing } from "@contobot/config";
+import { MisconfiguredError, sharedMarketplaceItem, shareUrl } from "@contobot/engine";
+import { isHelpSlug } from "@contobot/i18n/help";
+import type { ClientOverrides, DougBotModule, Edition, ModuleContext } from "@contobot/modules";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
 import { requestId } from "hono/request-id";

@@ -11,10 +11,10 @@ import {
   useSetInstinctMode,
   useSettings,
   useSkills,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { DEV_ROWS, devModeOn } from "@dougbot/client/lib/simple-mode";
-import { Dialog, DialogBody, Icon, type IconName, Menu, MenuRadioGroup, Switch } from "@dougbot/ui";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { DEV_ROWS, devModeOn } from "@contobot/client/lib/simple-mode";
+import { Dialog, DialogBody, Icon, type IconName, Menu, MenuRadioGroup, Switch } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useId, useState } from "react";

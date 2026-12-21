@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type Channel } from "@dougbot/client";
-import { joinable } from "@dougbot/client/lib/channel-access";
-import { audienceKind, audienceOfKind, whoSeesLabel } from "@dougbot/client/lib/who-sees";
+import { ApiError, type Channel } from "@contobot/client";
+import { joinable } from "@contobot/client/lib/channel-access";
+import { audienceKind, audienceOfKind, whoSeesLabel } from "@contobot/client/lib/who-sees";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { act, cleanup } from "@testing-library/react";
 import type { TFunction } from "i18next";

@@ -1,4 +1,4 @@
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import { createRoutine, executeRoutineRun, queueRoutineRun, type RoutineInput } from "../src";
 import type { Fixture } from "./fixtures";
 

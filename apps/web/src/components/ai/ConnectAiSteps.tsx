@@ -1,4 +1,4 @@
-import type { BrainScope, Credential, Edition, MachineAccount, MachineAccountKind } from "@dougbot/client";
+import type { BrainScope, Credential, Edition, MachineAccount, MachineAccountKind } from "@contobot/client";
 import {
   keys,
   useAgentBrain,
@@ -8,8 +8,8 @@ import {
   useMachinePause,
   useMachines,
   useModels,
-} from "@dougbot/client";
-import { useAccountDestination } from "@dougbot/client/lib/account-assignment";
+} from "@contobot/client";
+import { useAccountDestination } from "@contobot/client/lib/account-assignment";
 import {
   type AccountChoice,
   accountAbout,
@@ -18,8 +18,8 @@ import {
   groupPlans,
   ownSignInLower,
   signInPlan,
-} from "@dougbot/client/lib/ai-accounts";
-import { answersOthers, audienceOf } from "@dougbot/client/lib/audience";
+} from "@contobot/client/lib/ai-accounts";
+import { answersOthers, audienceOf } from "@contobot/client/lib/audience";
 import {
   computerEdition,
   computerName,
@@ -27,12 +27,12 @@ import {
   managedNamed,
   setupView,
   statusRestatesChip,
-} from "@dougbot/client/lib/computer";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, holdText, keyRefusal } from "@dougbot/client/lib/errors";
-import { NAMES_SHOWN, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { brainTool, installableCli, isPaused, machineTitle } from "@dougbot/client/lib/machines";
+} from "@contobot/client/lib/computer";
+import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
+import { errorText, holdText, keyRefusal } from "@contobot/client/lib/errors";
+import { NAMES_SHOWN, namesText } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { brainTool, installableCli, isPaused, machineTitle } from "@contobot/client/lib/machines";
 import {
   type AiChoice,
   ALL_AGENTS,
@@ -56,8 +56,8 @@ import {
   planPickText,
   planTitle,
   signsInOnce,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
 import {
   geminiPersonal,
   isPlanId,
@@ -65,7 +65,7 @@ import {
   planReplies,
   providerFitsChoice,
   signInProviderOf,
-} from "@dougbot/client/lib/plans";
+} from "@contobot/client/lib/plans";
 import {
   keyLine,
   keyLooksValid,
@@ -75,9 +75,9 @@ import {
   type ProviderId,
   providerLabel,
   providerOf,
-} from "@dougbot/client/lib/providers";
-import { agentOnKey, isRightHand, rightHandOnKey, thinksWithLine } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/providers";
+import { agentOnKey, isRightHand, rightHandOnKey, thinksWithLine } from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   type AgentAppearance,
   AvatarStack,
@@ -98,8 +98,8 @@ import {
   Select,
   SettingNote,
   Spinner,
-} from "@dougbot/ui";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@contobot/ui";
+import { matchesWords } from "@contobot/ui/search";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";

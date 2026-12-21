@@ -1,7 +1,9 @@
 #!/bin/sh
 # The `backup` service of docker-compose.yml: every day at 03:00 UTC (or every BACKUP_INTERVAL_HOURS
-# hours from then), a backup of the instance to an S3-compatible bucket, deleting backups older than
-# BACKUP_RETENTION_DAYS (14 by default). With BACKUP_AGE_RECIPIENT set, an age public key, every part
+# hours from then, or at the times of BACKUP_HOURS), a backup of the instance to an S3-compatible bucket, deleting
+# backups older than BACKUP_RETENTION_DAYS (14 by default). With BACKUP_MODE=pitr the daily dump goes on as it is and
+# the database also ships its WAL to the bucket, for a restore to a moment (deploy/backup/pitr.sh,
+# docs/adr/doug-0217-continuous-backup-pitr.md). With BACKUP_AGE_RECIPIENT set, an age public key, every part
 # is encrypted to it before it leaves the server, and the bucket alone is not enough to read it. Settings
 # and the restore (deploy/backup/restore.sh): https://dougbot.app/docs/install-on-a-server#backups
 #   backup.sh             the schedule (what the service runs)
@@ -14,6 +16,8 @@
 # (agentes-<stamp>.evogo_auth.dump, …), the files volume at BACKUP_FILES_DIR (agentes-<stamp>.files.tar.gz)
 # and, with BACKUP_SECRET=on and an age key only, the master secret (agentes-<stamp>.secret.age).
 set -eu
+# The times of day of BACKUP_HOURS, beside this script.
+. "$(dirname "$0")/schedule.sh"
 
 if [ -z "${S3_BACKUP_BUCKET:-}" ]; then
   echo "backup: off, S3_BACKUP_BUCKET is not set (https://dougbot.app/docs/install-on-a-server#backups)" >&2
@@ -33,6 +37,14 @@ export RCLONE_S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY:-}"
 export RCLONE_S3_NO_CHECK_BUCKET=true
 bucket=":s3:${S3_BACKUP_BUCKET}"
 tmp=${TMPDIR:-/tmp}
+mode=${BACKUP_MODE:-dump}
+case $mode in
+  dump | pitr) ;;
+  *)
+    echo "backup: BACKUP_MODE=${mode} is neither dump nor pitr, so dumps alone" >&2
+    mode=dump
+    ;;
+esac
 
 # This service's backups only, at the top of the bucket: anything else there is left alone. Every part
 # counts, encrypted (.age) or not, so a bucket that switches encryption keeps its retention.
@@ -64,6 +76,36 @@ upload() {
   rclone copyto "$file" "${bucket}/${name}" || return 1
   rm "$file"
   echo "backup: ${name} uploaded"
+}
+
+# BACKUP_MODE=pitr: the dumps are the same, and the database is also meant to ship its WAL (the compose file of
+# deploy/backup/pitr.compose.yml). Says whether it does and when the last segment left, so a dump never reads as a
+# restore to a moment that isn't there. Never fails the dump: the dump is still the backup it always was.
+pitr_status() {
+  [ "$mode" = pitr ] || return 0
+  if ! state=$(psql "$DATABASE_URL" -tAqF '|' -c "select current_setting('archive_mode'), current_setting('archive_command'), coalesce(last_archived_time::text, 'never'), coalesce(last_failed_time > coalesce(last_archived_time, '-infinity'), false), failed_count from pg_stat_archiver"); then
+    echo "backup: BACKUP_MODE=pitr, but couldn't read whether the database archives its WAL" >&2
+    return 0
+  fi
+  archive_mode=${state%%|*}
+  rest=${state#*|}
+  archive_command=${rest%%|*}
+  rest=${rest#*|}
+  last_ok=${rest%%|*}
+  rest=${rest#*|}
+  failing=${rest%%|*}
+  failures=${rest#*|}
+  case $archive_mode:$archive_command in
+    on:*wal-g*wal-push* | always:*wal-g*wal-push*) ;;
+    *)
+      echo "backup: BACKUP_MODE=pitr, but the database isn't shipping its WAL (archive_mode=${archive_mode}): add deploy/backup/pitr.compose.yml to COMPOSE_FILE and recreate postgres (SELF_HOSTING.md, Backups and restore)" >&2
+      return 0
+      ;;
+  esac
+  echo "backup: WAL archiving is on, last segment shipped at ${last_ok}"
+  if [ "$failing" = t ]; then
+    echo "backup: the last WAL segment failed to ship, ${failures} failures so far: see docker compose logs postgres" >&2
+  fi
 }
 
 case "${1:-}" in
@@ -121,6 +163,7 @@ case "${1:-}" in
     fi
 
     dumps delete --min-age "${BACKUP_RETENTION_DAYS:-14}d"
+    pitr_status
     if [ "$failed" -gt 0 ]; then
       echo "backup: agentes-${stamp} is missing $failed part(s), see above" >&2
       exit 1
@@ -134,25 +177,44 @@ case "${1:-}" in
     exec rclone cat "${bucket}/${2:?usage: backup.sh fetch NAME}"
     ;;
   "")
-    hours=${BACKUP_INTERVAL_HOURS:-24}
-    case $hours in
-      *[!0-9]* | 0*)
-        echo "backup: BACKUP_INTERVAL_HOURS=${hours} is not a whole number of hours, so one dump a day" >&2
-        hours=24
-        ;;
-    esac
+    if [ -n "${BACKUP_HOURS:-}" ] && slots=$(slots_of "$BACKUP_HOURS"); then
+      # The times of BACKUP_HOURS, each day. A dump at start unless the last one is younger than the widest wait
+      # between two of them plus 2 hours, for the same reason as below.
+      if [ -n "${BACKUP_INTERVAL_HOURS:-}" ]; then
+        echo "backup: BACKUP_HOURS and BACKUP_INTERVAL_HOURS are both set: the times of BACKUP_HOURS win" >&2
+      fi
+      hours=$(widest_gap_hours "$slots")
+      period=
+    else
+      if [ -n "${BACKUP_HOURS:-}" ]; then
+        echo "backup: BACKUP_HOURS=${BACKUP_HOURS} is not a list of times, so the schedule of BACKUP_INTERVAL_HOURS (a dump a day at 03:00 UTC by default)" >&2
+      fi
+      slots=
+      hours=${BACKUP_INTERVAL_HOURS:-24}
+      case $hours in
+        *[!0-9]* | 0*)
+          echo "backup: BACKUP_INTERVAL_HOURS=${hours} is not a whole number of hours, so one dump a day" >&2
+          hours=24
+          ;;
+      esac
+      period=$((hours * 3600))
+    fi
     # A dump at start, unless the last one is younger than the interval plus 2 hours: each restart or
     # upgrade would take another, and a migration waits for a dump to finish. A listing that fails
     # counts as none.
     if [ -z "$(dumps lsf --files-only --max-age "$((hours + 2))h" || true)" ]; then
       "$0" now || echo "backup: failed, next try at the next scheduled dump" >&2
     fi
-    period=$((hours * 3600))
     while :; do
       now=$(date -u +%s)
-      # At 03:00 UTC and every period from then. In the background, so a stop signal ends the wait at
-      # once instead of after the sleep.
-      sleep $((period - (now - 10800) % period)) &
+      if [ -n "$slots" ]; then
+        wait_for=$(seconds_until "$now" "$slots")
+      else
+        # At 03:00 UTC and every period from then.
+        wait_for=$((period - (now - 10800) % period))
+      fi
+      # In the background, so a stop signal ends the wait at once instead of after the sleep.
+      sleep "$wait_for" &
       wait $!
       "$0" now || echo "backup: failed, next try at the next scheduled dump" >&2
     done

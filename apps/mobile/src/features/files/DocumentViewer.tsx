@@ -1,7 +1,7 @@
-import { type ArtifactDetail, isLiveFileKind, useApi, useArtifact } from "@dougbot/client";
-import { formatJson, highlightCode } from "@dougbot/client/lib/code";
-import { isJsonFile } from "@dougbot/client/lib/files";
-import { usePreviewGivesWay, VIEW_WAIT_MS } from "@dougbot/client/lib/preview-wait";
+import { type ArtifactDetail, isLiveFileKind, useApi, useArtifact } from "@contobot/client";
+import { formatJson, highlightCode } from "@contobot/client/lib/code";
+import { isJsonFile } from "@contobot/client/lib/files";
+import { usePreviewGivesWay, VIEW_WAIT_MS } from "@contobot/client/lib/preview-wait";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useMemo, useState } from "react";

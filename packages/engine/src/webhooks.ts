@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, type Database, desc, eq, isNull, schema } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { and, type Database, desc, eq, isNull, schema } from "@contobot/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { activeConnections, type ConnectorDeps } from "./connectors/connections";

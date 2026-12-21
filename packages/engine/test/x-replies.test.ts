@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import { archiveAgent, createAgent, NEW_AGENT_DEFAULTS } from "../src/agents";
 import { getXReplies, setUpXReplies, turnOffXReplies, X_AGENT } from "../src/x-replies";
 import { addMember, everyoneWithout, type Fixture, setup } from "./fixtures";

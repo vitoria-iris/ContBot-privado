@@ -1,9 +1,9 @@
-import type { ConnectedApp, PersonalToken } from "@dougbot/client";
-import { useAppActions, useApps } from "@dougbot/client";
-import { APP_CLIENTS, QUICK_APP_CLIENTS } from "@dougbot/client/lib/app-clients";
-import { appFacts, appMark, isAppsEmpty, tokenFacts } from "@dougbot/client/lib/apps";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { ConnectedApp, PersonalToken } from "@contobot/client";
+import { useAppActions, useApps } from "@contobot/client";
+import { APP_CLIENTS, QUICK_APP_CLIENTS } from "@contobot/client/lib/app-clients";
+import { appFacts, appMark, isAppsEmpty, tokenFacts } from "@contobot/client/lib/apps";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { errorText } from "@contobot/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

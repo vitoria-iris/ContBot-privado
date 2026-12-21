@@ -1,5 +1,5 @@
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import { Button, isApple, Locked, onScreenKeyboard, overLimit, Textarea } from "@dougbot/ui";
+import { MAX_MESSAGE_LENGTH } from "@contobot/client/lib/message-length";
+import { Button, isApple, Locked, onScreenKeyboard, overLimit, Textarea } from "@contobot/ui";
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTextLimit } from "@/hooks/useTextLimit";

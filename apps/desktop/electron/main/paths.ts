@@ -36,7 +36,7 @@ function findAppRoot(from: string): string {
   for (let dir = from; ; dir = dirname(dir)) {
     try {
       const name = (JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name?: unknown }).name;
-      if (name === "@dougbot/desktop") return dir;
+      if (name === "@contobot/desktop") return dir;
     } catch {
       // Not this folder.
     }
@@ -178,5 +178,8 @@ export const isLinux = (): boolean => !isMac() && !isWindows();
  */
 export function inspectorBuild(): boolean {
   const s = current();
-  return s.env.DOUGBOT_INSPECTOR === "1" || existsSync(join(s.resources ?? join(s.appRoot, "resources"), "inspector"));
+  return (
+    (s.env.CONTOBOT_INSPECTOR ?? s.env.DOUGBOT_INSPECTOR) === "1" ||
+    existsSync(join(s.resources ?? join(s.appRoot, "resources"), "inspector"))
+  );
 }

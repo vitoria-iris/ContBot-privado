@@ -1,4 +1,4 @@
-import { type Database, eq, schema } from "@dougbot/db";
+import { type Database, eq, schema } from "@contobot/db";
 import { changesBetween, UPDATE_COMMAND, type UpdateHowTo, updateGuideUrl, updateHowTo } from "./server-update";
 
 /**

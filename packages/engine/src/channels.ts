@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -13,7 +13,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { resolveChannelAgentAsks } from "./admin-asks";
 import { managesAgent, REACH_COLUMNS } from "./audience";
 import { caches } from "./cache";

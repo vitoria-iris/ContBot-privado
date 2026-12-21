@@ -4,9 +4,9 @@ import type {
   DatabaseConnection,
   DatabasePolicy,
   DatabaseProvider,
-} from "@dougbot/client";
-import { keys, useAgentDatabases, useAgents, useDatabaseAction, useServerDatabases } from "@dougbot/client";
-import type { Level } from "@dougbot/client/lib/access-levels";
+} from "@contobot/client";
+import { keys, useAgentDatabases, useAgents, useDatabaseAction, useServerDatabases } from "@contobot/client";
+import type { Level } from "@contobot/client/lib/access-levels";
 import {
   activeGrantCount,
   DATABASE_PROVIDER_URLS,
@@ -20,8 +20,8 @@ import {
   POSTGRES_MARK,
   readOnlyRoleSql,
   widensDatabaseScope,
-} from "@dougbot/client/lib/databases";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@contobot/client/lib/databases";
+import { relativeTime } from "@contobot/client/lib/format";
 import {
   Alert,
   Button,
@@ -38,7 +38,7 @@ import {
   Segmented,
   Select,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
-import { joinDrafts, tooLongText, tooLongToSend } from "@dougbot/client/lib/message-length";
-import { applyFormat, FORMAT_KINDS, type FormatKind } from "@dougbot/ui/format";
+import { joinDrafts, tooLongText, tooLongToSend } from "@contobot/client/lib/message-length";
+import { applyFormat, FORMAT_KINDS, type FormatKind } from "@contobot/ui/format";
 import { Canvas, Circle, Group, Path, Skia, vec } from "@shopify/react-native-skia";
 import { GlassView } from "expo-glass-effect";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";

@@ -24,7 +24,7 @@ import {
   DESKTOP_SIZE,
   type MachineReplies,
   type RunnerDesktopInfo,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import type { Launcher } from "./agent-users";
 import { BROWSER_SOCKET, closeBrowser, serveBrowser } from "./desktop-browser";
 import {

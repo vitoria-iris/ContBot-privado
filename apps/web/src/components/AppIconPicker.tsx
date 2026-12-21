@@ -1,5 +1,5 @@
-import { APP_ICONS, appIconNameKey } from "@dougbot/client/lib/app-icons";
-import { type AgentAppearance, Dialog, DialogBody } from "@dougbot/ui";
+import { APP_ICONS, appIconNameKey } from "@contobot/client/lib/app-icons";
+import { type AgentAppearance, Dialog, DialogBody } from "@contobot/ui";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -19,8 +19,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, wri
 import os from "node:os";
 import { join, resolve, win32 } from "node:path";
 import { format, parseArgs } from "node:util";
-import { exeName, sidecarDirs } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { exeName, sidecarDirs } from "@contobot/adapters";
+import { loadConfig } from "@contobot/config";
 import {
   createDatabase,
   DatabaseIntegrityError,
@@ -35,10 +35,10 @@ import {
   PgMajorMismatchError,
   pgliteUrl,
   restorePglite,
-} from "@dougbot/db";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine";
-import { INSTALL_DOCS_URL } from "@dougbot/i18n/help";
-import { envEntries, upsertEnv } from "@dougbot/setup/src/lib";
+} from "@contobot/db";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@contobot/engine";
+import { INSTALL_DOCS_URL } from "@contobot/i18n/help";
+import { envEntries, upsertEnv } from "@contobot/setup/src/lib";
 import { expandHome } from "../runner/config";
 import { acquireLock, type LockResult } from "../runner/lock";
 import { RotatingFile } from "../runner/logfile";

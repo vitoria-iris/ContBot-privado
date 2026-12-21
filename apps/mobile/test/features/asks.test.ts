@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { LiveRun, SecretRequest } from "@dougbot/client";
-import { firstChange } from "@dougbot/client/lib/proposals";
+import type { LiveRun, SecretRequest } from "@contobot/client";
+import { firstChange } from "@contobot/client/lib/proposals";
 import {
   APPROVAL_TTL_MS,
   AskStore,

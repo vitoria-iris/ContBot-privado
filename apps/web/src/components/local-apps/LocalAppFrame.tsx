@@ -1,8 +1,8 @@
-import type { LocalAppDocument } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { LOCAL_APP_FRAME_SANDBOX, localAppPage, parseLocalAppMessage } from "@dougbot/client/lib/local-app-page";
-import { Spinner } from "@dougbot/ui";
+import type { LocalAppDocument } from "@contobot/client";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { LOCAL_APP_FRAME_SANDBOX, localAppPage, parseLocalAppMessage } from "@contobot/client/lib/local-app-page";
+import { Spinner } from "@contobot/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageUrl } from "@/components/artifacts/HtmlFrame";
@@ -69,7 +69,7 @@ export function LocalAppFrame({
     try {
       frameRef.current?.contentWindow?.postMessage(
         {
-          dougbotAppHost: 1,
+          contobotAppHost: 1,
           token,
           type: "theme",
           theme: dark ? "dark" : "light",
@@ -110,8 +110,8 @@ export function LocalAppFrame({
             (res) => {
               if (!alive) return;
               const payload = res.ok
-                ? { dougbotAppHost: 1, token, type: "rpc:res", id: msg.id, ok: true, result: res.result }
-                : { dougbotAppHost: 1, token, type: "rpc:res", id: msg.id, ok: false, error: res.error };
+                ? { contobotAppHost: 1, token, type: "rpc:res", id: msg.id, ok: true, result: res.result }
+                : { contobotAppHost: 1, token, type: "rpc:res", id: msg.id, ok: false, error: res.error };
               try {
                 frameRef.current?.contentWindow?.postMessage(payload, "*");
               } catch {
@@ -125,7 +125,7 @@ export function LocalAppFrame({
               try {
                 frameRef.current?.contentWindow?.postMessage(
                   {
-                    dougbotAppHost: 1,
+                    contobotAppHost: 1,
                     token,
                     type: "rpc:res",
                     id: msg.id,

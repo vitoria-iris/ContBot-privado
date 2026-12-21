@@ -12,6 +12,8 @@ export {
   parseGoogleBundles,
 } from "./connectors";
 export {
+  CONTOBOT_EXTENSION_ID,
+  CONTOBOT_STORE_EXTENSION_ID,
   type Config,
   DOUGBOT_EXTENSION_ID,
   DOUGBOT_STORE_EXTENSION_ID,
@@ -21,11 +23,13 @@ export {
 } from "./schema";
 
 /**
- * ContoBot's own servers: their legal pages are their own, and their mail goes out from them. `dougbot.app` is this
- * instance's; the `agentes.chat` hosts stay for a server still on the project this one comes from, whose mail keeps
- * that domain.
+ * Official hosted servers: their legal pages are their own, and their mail goes out from them. `contobot.com.br` is
+ * ContoBot's; `dougbot.app` and `agentes.chat` stay for servers on earlier hostnames.
  */
 const OFFICIAL_HOSTS = new Set([
+  "contobot.com.br",
+  "app.contobot.com.br",
+  "www.contobot.com.br",
   "dougbot.app",
   "app.dougbot.app",
   "www.dougbot.app",
@@ -42,7 +46,7 @@ const mailDomainOf = (hostname: string) => {
 
 /**
  * ContoBot: the name a person reads as the sender. This package imports no other of the workspace, so it holds the
- * name as text; `BRAND_NAME` in `@dougbot/i18n/brand` is the one to change, and a test keeps the two equal
+ * name as text; `BRAND_NAME` in `@contobot/i18n/brand` is the one to change, and a test keeps the two equal
  * (`apps/server/test/brand.test.ts`).
  */
 export const BRAND_NAME = "ContoBot";
@@ -65,6 +69,19 @@ export class ConfigError extends Error {
   }
 }
 
+/** Canonical ContoBot env vars paired with their legacy DougBot env names (read when the new name is unset). */
+const ENV_ALIASES = [
+  ["CONTOBOT_COMPOSE_SERVICE", "DOUG_COMPOSE_SERVICE"],
+  ["CONTOBOT_COMMIT", "DOUG_COMMIT"],
+  ["CONTOBOT_BUILT_AT", "DOUG_BUILT_AT"],
+  ["CONTOBOT_IMAGE", "DOUGBOT_IMAGE"],
+  ["CONTOBOT_TEAM_TEXTS", "DOUG_TEAM_TEXTS"],
+  ["CONTOBOT_TEAM_TEXTS_TOKEN", "DOUG_TEAM_TEXTS_TOKEN"],
+  ["CONTOBOT_TEAM_TEXTS_KEY", "DOUG_TEAM_TEXTS_KEY"],
+  ["CONTOBOT_CRAFT_RELAY_KEY", "DOUG_CRAFT_RELAY_KEY"],
+  ["CONTOBOT_CLIENT_CODE", "DOUG_CLIENT_CODE"],
+] as const;
+
 /**
  * Parses and validates configuration from environment variables.
  * Throws `ConfigError` listing every problem at once, so a self-hoster can fix
@@ -73,14 +90,22 @@ export class ConfigError extends Error {
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   // Treat empty strings as unset so `FOO=` in a .env file falls back to the default.
   const raw = Object.fromEntries(Object.keys(envVars).map((key) => [key, env[key] === "" ? undefined : env[key]]));
-  // The master secret's ContBot name first, then the names an older install's .env has: one value, read as all three.
-  const secretNames = (["CONTBOT_SECRET", "DOUGBOT_SECRET", "AGENTES_SECRET"] as const).filter((key) => raw[key]);
+  // Sync canonical CONTOBOT_* env vars with their legacy DOUG_* / DOUGBOT_* aliases (CONTOBOT_* wins when both are set).
+  for (const [canonical, legacy] of ENV_ALIASES) {
+    const value = raw[canonical] ?? raw[legacy];
+    raw[canonical] = value;
+    raw[legacy] = value;
+  }
+  // The master secret's ContBot/ContoBot name first, then the names an older install's .env has: one value, read as all four.
+  const secretNames = (["CONTBOT_SECRET", "CONTOBOT_SECRET", "DOUGBOT_SECRET", "AGENTES_SECRET"] as const).filter(
+    (key) => raw[key],
+  );
   if (new Set(secretNames.map((key) => raw[key])).size > 1) {
     throw new ConfigError([
       `${secretNames.join(" and ")} are set to different values: keep CONTBOT_SECRET with the value this server has always used and remove the others`,
     ]);
   }
-  raw.CONTBOT_SECRET ??= raw.DOUGBOT_SECRET ?? raw.AGENTES_SECRET;
+  raw.CONTBOT_SECRET ??= raw.CONTOBOT_SECRET ?? raw.DOUGBOT_SECRET ?? raw.AGENTES_SECRET;
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ConfigError(
@@ -93,6 +118,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   const config: Config = {
     ...result.data,
+    CONTOBOT_SECRET: result.data.CONTBOT_SECRET,
     DOUGBOT_SECRET: result.data.CONTBOT_SECRET,
     AGENTES_SECRET: result.data.CONTBOT_SECRET,
   };
@@ -260,7 +286,7 @@ export function testConfig(overrides: Record<string, string> = {}): Config {
   return loadConfig({
     NODE_ENV: "test",
     DATABASE_URL: "postgres://unused/test",
-    DOUGBOT_SECRET: "test-secret-".padEnd(48, "x"),
+    CONTBOT_SECRET: "test-secret-".padEnd(48, "x"),
     PUBLIC_URL: "http://localhost:3000",
     ...overrides,
   });

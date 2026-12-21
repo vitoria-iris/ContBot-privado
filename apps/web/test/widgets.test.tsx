@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Dashboard, DashboardLayoutInput, Widget, WidgetSpec } from "@dougbot/client";
-import { box, place } from "@dougbot/ui/testing";
+import type { Dashboard, DashboardLayoutInput, Widget, WidgetSpec } from "@contobot/client";
+import { box, place } from "@contobot/ui/testing";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,

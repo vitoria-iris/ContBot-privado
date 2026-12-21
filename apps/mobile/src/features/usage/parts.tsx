@@ -1,4 +1,4 @@
-import type { PlanAccountInfo, PlanUsage } from "@dougbot/client";
+import type { PlanAccountInfo, PlanUsage } from "@contobot/client";
 import {
   accountName,
   accountOwner,
@@ -7,9 +7,9 @@ import {
   type MeterWindow,
   planMeterText,
   planModelUsage,
-} from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { mixHex } from "@dougbot/ui/agent/engine";
+} from "@contobot/client/lib/plan-usage";
+import { planName } from "@contobot/client/lib/plans";
+import { mixHex } from "@contobot/ui/agent/engine";
 import {
   PLAN_ALMOST,
   PLAN_TONE,
@@ -19,7 +19,7 @@ import {
   planState,
   planWindows,
   renewals,
-} from "@dougbot/ui/plan-state";
+} from "@contobot/ui/plan-state";
 import { Canvas, createPicture, Picture, Skia } from "@shopify/react-native-skia";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,7 +30,7 @@ import { useColors } from "../shared/hooks";
 /*
  * The usage views' pieces (ADR 0063), as the web draws them (`PlanMeter`, `UsageDays`, `PlanUsage.tsx`): a plan's
  * windows as bars, an account's head, a month day by day. The words come from the shared
- * `@dougbot/client/lib/plan-usage`.
+ * `@contobot/client/lib/plan-usage`.
  */
 
 type MeterUsage = { windows: readonly MeterWindow[]; limited?: boolean; at: string };

@@ -1,9 +1,9 @@
-import { useAuthConfig, useIssues, useMe, useOverview } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
-import { howToAlert, latestLabel } from "@dougbot/client/lib/server-outdated";
-import { setSupportCameFrom, supportContactOf } from "@dougbot/client/lib/support";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { isAppLocale, localeInfo, readyLocales } from "@dougbot/i18n/locale";
+import { useAuthConfig, useIssues, useMe, useOverview } from "@contobot/client";
+import { showsAbout } from "@contobot/client/lib/about";
+import { howToAlert, latestLabel } from "@contobot/client/lib/server-outdated";
+import { setSupportCameFrom, supportContactOf } from "@contobot/client/lib/support";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
+import { isAppLocale, localeInfo, readyLocales } from "@contobot/i18n/locale";
 import Constants from "expo-constants";
 import { usePathname } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";

@@ -1,12 +1,12 @@
-import type { ArtifactKind } from "@dougbot/client";
-import { ARTIFACT_KINDS } from "@dougbot/client/lib/artifact-kinds";
+import type { ArtifactKind } from "@contobot/client";
+import { ARTIFACT_KINDS } from "@contobot/client/lib/artifact-kinds";
 import {
   DRIVE_GROUPS,
   DRIVE_SORTS,
   type DriveGroup,
   type DriveSort,
   type DriveWho,
-} from "@dougbot/client/lib/drive-constants";
+} from "@contobot/client/lib/drive-constants";
 import { createFileRoute } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import { openSearch } from "@/lib/open-param";

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 
 /**
  * How a computer too old for something gets its update, said to the agent that tells the person. The workspace's own

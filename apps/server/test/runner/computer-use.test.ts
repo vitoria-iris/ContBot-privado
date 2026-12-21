@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
-import { COMPUTER_USE_RECENT_MS, COMPUTER_USE_STOP_MS, COMPUTER_USE_STOPPED } from "@dougbot/adapters/machine-protocol";
-import type { ControlJob } from "@dougbot/adapters/runner-control";
+import {
+  COMPUTER_USE_RECENT_MS,
+  COMPUTER_USE_STOP_MS,
+  COMPUTER_USE_STOPPED,
+} from "@contobot/adapters/machine-protocol";
+import type { ControlJob } from "@contobot/adapters/runner-control";
 import { ComputerUseStops, computerUseOf, gated } from "../../runner/computer-use";
 import { MacDesktopManager } from "../../runner/mac-desktop";
 

@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { watchSight } from "@dougbot/ui";
+import { watchSight } from "@contobot/ui";
 import { focusManager } from "@tanstack/react-query";
 import { bindPollingToSight } from "@/lib/sight-polling";
 

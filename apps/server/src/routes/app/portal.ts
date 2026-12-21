@@ -8,7 +8,7 @@ import {
   PORTAL_STATUSES,
   PORTAL_TYPES,
   type PortalCard,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   AFTER_APPROVE,
   approveForClient,
@@ -74,7 +74,7 @@ import {
   upsertPortalClient,
   verifyDonePortalJob,
   withoutFinance,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

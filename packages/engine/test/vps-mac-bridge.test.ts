@@ -4,8 +4,8 @@ import {
   MAC_DESKTOP_PROTOCOL,
   type MachineRequest,
   type ServerFrame,
-} from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, desc, eq, schema } from "@contobot/db";
 import {
   BROWSER_SCOPE,
   createBrowserToolSource,

@@ -1,5 +1,5 @@
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@contobot/db";
 import {
   checkOpenRouterKey,
   customModelId,
@@ -19,7 +19,7 @@ import {
   type ProviderId,
   parseCustomModel,
   refreshOpenRouterModels,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";

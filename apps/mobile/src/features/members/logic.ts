@@ -10,7 +10,7 @@ import type {
   Member,
   OrgRole,
   Person,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   daysBetween,
   formatInt,
@@ -20,7 +20,7 @@ import {
   namesText,
   relativeTime,
   timeLeft,
-} from "@dougbot/client/lib/format";
+} from "@contobot/client/lib/format";
 import {
   changedLists,
   INVITE_LINK_TTL,
@@ -31,12 +31,12 @@ import {
   invitePickable,
   inviteStart,
   type LinkChoices,
-} from "@dougbot/client/lib/invite-start";
-import { askedLabel, emailNotOut, sendingNews } from "@dougbot/client/lib/join-requests";
-import { personalHelperRole, personalRoleKey } from "@dougbot/client/lib/personal-view";
-import { everyoneOf, grants, isEveryone, rolesOf, sortRoles } from "@dougbot/client/lib/roles";
-import { addressesIn } from "@dougbot/client/lib/text";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@contobot/client/lib/invite-start";
+import { askedLabel, emailNotOut, sendingNews } from "@contobot/client/lib/join-requests";
+import { personalHelperRole, personalRoleKey } from "@contobot/client/lib/personal-view";
+import { everyoneOf, grants, isEveryone, rolesOf, sortRoles } from "@contobot/client/lib/roles";
+import { addressesIn } from "@contobot/client/lib/text";
+import { matchesWords } from "@contobot/ui/search";
 import type { TFunction } from "i18next";
 import { channelGroups, channelMatches } from "../roles/logic";
 import type { InviteDraft } from "./draft";

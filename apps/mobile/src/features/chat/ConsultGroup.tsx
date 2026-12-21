@@ -5,8 +5,8 @@ import {
   type RunConsultation,
   useConsultationConversation,
   useConsultations,
-} from "@dougbot/client";
-import { handoffAsk } from "@dougbot/client/lib/agent-work";
+} from "@contobot/client";
+import { handoffAsk } from "@contobot/client/lib/agent-work";
 import {
   asExchanges,
   type ConsultLineState,
@@ -18,10 +18,10 @@ import {
   openableConsultation,
   pairItemOf,
   type RelayedAnswer,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@dougbot/client/lib/consultations";
-import { joinNames, namesText } from "@dougbot/client/lib/format";
-import type { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client/lib/consult-group";
+import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@contobot/client/lib/consultations";
+import { joinNames, namesText } from "@contobot/client/lib/format";
+import type { agentGrammar } from "@contobot/client/lib/grammar";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useContext, useEffect, useMemo, useState } from "react";

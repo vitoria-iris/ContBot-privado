@@ -1,4 +1,4 @@
-import type { LearnedSkill, Memory, Proposal } from "@dougbot/client";
+import type { LearnedSkill, Memory, Proposal } from "@contobot/client";
 import {
   ApiError,
   useDecideProposal,
@@ -7,14 +7,14 @@ import {
   useMemoryAction,
   useProposals,
   useSkillAction,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine, pendingOnAgent, proposalTitle, proposalWhy } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { can } from "@contobot/client/lib/permissions";
+import { memoryLine, pendingOnAgent, proposalTitle, proposalWhy } from "@contobot/client/lib/proposals";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   Alert,
   Button,
@@ -35,7 +35,7 @@ import {
   Segmented,
   Textarea,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

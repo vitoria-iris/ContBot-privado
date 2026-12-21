@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, schema } from "@dougbot/db";
-import type { EmbeddingProvider } from "@dougbot/providers";
-import { createFakeEmbeddings } from "@dougbot/providers/testing";
+import { asc, schema } from "@contobot/db";
+import type { EmbeddingProvider } from "@contobot/providers";
+import { createFakeEmbeddings } from "@contobot/providers/testing";
 import {
   createApiKeyConnection,
   createConnectorToolSource,

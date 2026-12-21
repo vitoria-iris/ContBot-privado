@@ -1,5 +1,5 @@
-import type { WalletRelayClient, ZimMedia } from "@dougbot/adapters";
-import { and, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import type { WalletRelayClient, ZimMedia } from "@contobot/adapters";
+import { and, type Executor, eq, isNull, schema, sql } from "@contobot/db";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

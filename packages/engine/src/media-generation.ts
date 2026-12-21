@@ -11,8 +11,8 @@ import {
   type MediaRequestMode,
   type ZimMedia,
   ZimMediaError,
-} from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, isNull, lt, ne, or, schema, sql } from "@contobot/db";
 import { getAgentCached } from "./agents";
 import {
   type ArtifactActor,

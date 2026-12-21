@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ApprovalPortal, createFakeApprovalPortal, type PortalCard } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { type ApprovalPortal, createFakeApprovalPortal, type PortalCard } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   addChannelMember,
   createAgent,

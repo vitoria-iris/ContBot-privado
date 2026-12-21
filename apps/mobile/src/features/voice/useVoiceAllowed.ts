@@ -1,4 +1,4 @@
-import { keys, useApi } from "@dougbot/client";
+import { keys, useApi } from "@contobot/client";
 import { useQuery } from "@tanstack/react-query";
 
 /**

@@ -1,6 +1,6 @@
-import type { LocalApp } from "@dougbot/client";
-import { useUpdateLocalApp } from "@dougbot/client";
-import { Button, Card, Chip, Input, Menu, MenuItem, MenuSeparator } from "@dougbot/ui";
+import type { LocalApp } from "@contobot/client";
+import { useUpdateLocalApp } from "@contobot/client";
+import { Button, Card, Chip, Input, Menu, MenuItem, MenuSeparator } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { desktopHasLocalApps, type LocalAppInstalledEntry } from "@/lib/desktop";

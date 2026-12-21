@@ -1,4 +1,4 @@
-import { Avatar, BotFace, type DougBotOpcoes, Icon } from "@dougbot/ui";
+import { Avatar, BotFace, type DougBotOpcoes, Icon } from "@contobot/ui";
 import { type CSSProperties, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsAppMark } from "@/components/whatsapp/WhatsAppMark";

@@ -8,10 +8,10 @@ import {
   type WalletView,
   walletRows,
   walletUnreached,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { walletEmptyText } from "@dougbot/client/lib/wallet-words";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
+import { walletEmptyText } from "@contobot/client/lib/wallet-words";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { DB_FONTES } from "@/brand/tokens";

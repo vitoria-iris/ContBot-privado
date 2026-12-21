@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MCP_APP_LIMITS, MCP_APP_PROTOCOL, type McpAppInfo } from "@dougbot/ui/mcp-apps";
+import { MCP_APP_LIMITS, MCP_APP_PROTOCOL, type McpAppInfo } from "@contobot/ui/mcp-apps";
 import { PAGE_CSP, PAGE_SANDBOX } from "../src/lib/isolated-page";
 import {
   createMcpAppBridge,

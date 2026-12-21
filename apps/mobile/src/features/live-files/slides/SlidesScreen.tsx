@@ -1,7 +1,7 @@
-import { type ArtifactDetail, isLiveFileKind, type LivePresent, useArtifact } from "@dougbot/client";
-import { type LiveRoom, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import type { Peer } from "@dougbot/live/awareness";
+import { type ArtifactDetail, isLiveFileKind, type LivePresent, useArtifact } from "@contobot/client";
+import { type LiveRoom, useLivePeers } from "@contobot/client/live";
+import { LOCAL } from "@contobot/live";
+import type { Peer } from "@contobot/live/awareness";
 import {
   deleteSlides,
   duplicateSlide,
@@ -10,7 +10,7 @@ import {
   setHidden,
   setTheme,
   type ThemeId,
-} from "@dougbot/live/slides";
+} from "@contobot/live/slides";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, type FlatListInstance, StyleSheet, useWindowDimensions, View } from "react-native";

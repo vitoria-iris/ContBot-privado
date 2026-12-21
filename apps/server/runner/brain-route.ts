@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { EventEmitter } from "node:events";
 import {
   existsSync,
@@ -5,6 +6,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   unlinkSync,
@@ -24,7 +26,7 @@ import {
   ROUTE_MODELS,
   ROUTE_TIMEOUT_MAX_MS,
   ROUTE_TIMEOUT_MS,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   type AccountFolders,
   type AccountGrant,
@@ -44,6 +46,7 @@ import { usageOf } from "./brain-antigravity";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { AGY_BIN, resolveCommand } from "./executors";
+import { isInside } from "./paths";
 import { endProcessGroupOnExit, PROVIDER_PROCESS_GROUP } from "./process-group";
 import { type ChildProcess, spawn } from "./spawn";
 
@@ -239,6 +242,8 @@ export interface RouteDeps {
     launch(): Promise<{ command: string[]; env: NodeJS.ProcessEnv; cwd: string }>;
   };
   signal?: AbortSignal;
+  /** The agent's own folder (real path): plan pictures are also saved under `generated-images/` here. */
+  folder?: string;
   /** Tests: the CLIs, the time limit and where temporary folders go. */
   claudeCommand?: string[];
   codexCommand?: string[];
@@ -396,6 +401,53 @@ async function codexRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string; 
 /** An aspect the request may name. */
 const ASPECT = /^\d{1,2}:\d{1,2}$/;
 const PICTURE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp"]);
+/** Where pictures generated on a plan are saved in the agent's folder (matching `CODEX_IMAGES_FOLDER`). */
+export const PLAN_IMAGES_FOLDER = "generated-images";
+const PICTURE_EXT_BY_TYPE: Record<string, string> = {
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/webp": ".webp",
+};
+
+/**
+ * Saves a copy of a generated plan picture into `<folder>/generated-images/` without overwriting existing files
+ * (docs/adr/doug-0159-images-from-a-plan.md). Refuses symlink escapes outside `folder`. Returns the relative path
+ * inside `folder`, or null if it could not be saved safely.
+ */
+export function savePlanImage(
+  folder: string,
+  image: { base64: string; contentType: string },
+  kind: "codex" | "antigravity",
+): string | null {
+  const ext = PICTURE_EXT_BY_TYPE[image.contentType];
+  if (!ext) return null;
+  try {
+    const realFolder = realpathSync(folder);
+    if (!statSync(realFolder).isDirectory()) return null;
+    const dir = path.join(realFolder, PLAN_IMAGES_FOLDER);
+    mkdirSync(dir, { recursive: true });
+    const realDir = realpathSync(dir);
+    if (!isInside(realFolder, realDir) || !statSync(realDir).isDirectory()) return null;
+    const bytes = Buffer.from(image.base64, "base64");
+    if (bytes.byteLength === 0 || bytes.byteLength > PLAN_IMAGE_MAX_BYTES) return null;
+    const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const suffix = randomBytes(3).toString("hex");
+      const name = `image-${stamp}-${kind}-${suffix}${ext}`;
+      const dest = path.join(realDir, name);
+      try {
+        writeFileSync(dest, bytes, { flag: "wx" });
+        return `${PLAN_IMAGES_FOLDER}/${name}`;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === "EEXIST") continue;
+        return null;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 /** What the model reads: the picture asked for, nothing else to do. The description is the agent's own words. */
 export function planImagePrompt(prompt: string, aspect?: string): string {
@@ -545,7 +597,14 @@ async function codexImage(req: BrainRouteRequest, o: RouteDeps & { dir: string; 
   const files = picturesSince(path.join(codexHome, "generated_images"), started - 1000);
   const image = takePicture(files, pictureInEvents(run.stdout));
   if (!image) throw new RunnerError("internal", `Codex made no picture${planImageWhy(run.stdout) ?? run.why(started)}`);
-  return { json: {}, model: "codex", usage: codexRouteUsage(run.stdout), durationMs: Date.now() - started, image };
+  if (o.folder) savePlanImage(o.folder, image, "codex");
+  return {
+    json: {},
+    model: "codex",
+    usage: codexRouteUsage(run.stdout),
+    durationMs: Date.now() - started,
+    image,
+  };
 }
 
 /** Why a plan drew nothing, when its events say (a plan's image limit, a refusal), in its own words, short. */
@@ -709,6 +768,7 @@ async function agyRoute(req: BrainRouteRequest, deps: RouteDeps, account: string
       );
       const image = takePicture(picturesSince(dir, started - 1000, 10));
       if (!image) throw new RunnerError("internal", `Gemini made no picture${run.why(started)}`);
+      if (deps.folder) savePlanImage(deps.folder, image, "antigravity");
       const said = agyRouteAnswer(`${run.stdout}`, model);
       return {
         json: {},

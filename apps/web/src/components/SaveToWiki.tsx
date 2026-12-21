@@ -1,5 +1,5 @@
-import { useWikiAction, useWikiTree } from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, Locked, SearchField } from "@dougbot/ui";
+import { useWikiAction, useWikiTree } from "@contobot/client";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, Locked, SearchField } from "@contobot/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,8 +1,8 @@
-import { ApiError, newClientId, useAiStatus, useApi, useAuthConfig } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { ApiError, newClientId, useAiStatus, useApi, useAuthConfig } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatBytes } from "@contobot/client/lib/files";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
 import {
   Button,
   Checkbox,
@@ -16,7 +16,7 @@ import {
   overLimit,
   PixelSpinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

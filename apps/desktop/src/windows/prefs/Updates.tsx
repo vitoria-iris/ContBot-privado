@@ -1,7 +1,7 @@
-import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@dougbot/client/lib/about";
-import { originOf } from "@dougbot/client/lib/server";
-import { DOCS_SITE } from "@dougbot/i18n/docs";
-import { Button } from "@dougbot/ui";
+import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@contobot/client/lib/about";
+import { originOf } from "@contobot/client/lib/server";
+import { DOCS_SITE } from "@contobot/i18n/docs";
+import { Button } from "@contobot/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { readableVersion } from "../../../electron/shared/contbot-version";

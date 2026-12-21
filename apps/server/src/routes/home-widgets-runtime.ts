@@ -6,8 +6,8 @@ import {
   snapshotForToken,
   syncStateForToken,
   ValidationError,
-} from "@dougbot/engine";
-import { HOME_WIDGET_LIMITS } from "@dougbot/ui/home-widgets";
+} from "@contobot/engine";
+import { HOME_WIDGET_LIMITS } from "@contobot/ui/home-widgets";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { requestLimitIp } from "../http/client-ip";

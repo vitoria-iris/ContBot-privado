@@ -1,5 +1,5 @@
-import { cleanChart, SLIDE_CHART_LIMITS, type SlideChart } from "@dougbot/live/slides";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented } from "@dougbot/ui";
+import { cleanChart, SLIDE_CHART_LIMITS, type SlideChart } from "@contobot/live/slides";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChartView } from "@/components/ChartBlock";

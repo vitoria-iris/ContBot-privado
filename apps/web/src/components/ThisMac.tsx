@@ -1,5 +1,5 @@
-import { useConfirmDevice, useMe } from "@dougbot/client";
-import { Button, SettingNote } from "@dougbot/ui";
+import { useConfirmDevice, useMe } from "@contobot/client";
+import { Button, SettingNote } from "@contobot/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

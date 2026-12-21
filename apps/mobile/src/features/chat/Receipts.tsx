@@ -1,5 +1,5 @@
-import { type AgentAction, type Message, useApi } from "@dougbot/client";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
+import { type AgentAction, type Message, useApi } from "@contobot/client";
+import { actionCardOf } from "@contobot/client/lib/action-cards";
 import {
   hookToCopy,
   invitationToCopy,
@@ -8,10 +8,10 @@ import {
   receiptPieces,
   receiptRows,
   receiptUnder,
-} from "@dougbot/client/lib/actions";
-import { managesRoutinesOf } from "@dougbot/client/lib/audience";
-import { handedTasksOf } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/actions";
+import { managesRoutinesOf } from "@contobot/client/lib/audience";
+import { handedTasksOf } from "@contobot/client/lib/issues";
+import { can } from "@contobot/client/lib/permissions";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type GestureResponderEvent, Pressable, StyleSheet, View } from "react-native";

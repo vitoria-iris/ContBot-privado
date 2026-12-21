@@ -1,5 +1,5 @@
-import type { Presence, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, schema } from "@dougbot/db";
+import type { Presence, PubSub } from "@contobot/adapters";
+import { and, type Database, eq, schema } from "@contobot/db";
 import { ValidationError } from "./errors";
 import { publishOrgEvent } from "./events";
 import { rerouteApprovals } from "./notification-producers";

@@ -15,8 +15,8 @@ import {
   isAppsCommand,
   type OsPermission,
   type RunnerTerminalInfo,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlAppUse } from "@dougbot/adapters/runner-control";
+} from "@contobot/adapters/machine-protocol";
+import type { ControlAppUse } from "@contobot/adapters/runner-control";
 import { RunnerError } from "./errors";
 import { spawn } from "./spawn";
 

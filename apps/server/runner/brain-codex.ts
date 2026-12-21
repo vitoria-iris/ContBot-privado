@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { type CommandProfile, shellWords } from "@dougbot/adapters/command-policy";
+import { type CommandProfile, shellWords } from "@contobot/adapters/command-policy";
 import {
   type AgentScope,
   type BrainCompactionStatus,
@@ -18,7 +18,7 @@ import {
   isBrainIdleTier,
   isContextTokens,
   type ProviderFailureCause,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,
@@ -509,6 +509,14 @@ export const codexThreadKey = (sessionId: string, account?: string) =>
 /** Where the threads live in the runner home. */
 export const codexThreadsFile = (runnerHome: string) => path.join(runnerHome, "brain", "codex-threads.json");
 
+const SAFE_CODEX_THREAD_ID = /^[a-zA-Z0-9_-]{1,128}$/;
+
+/** Session-scoped generated-images directory for one Codex thread (never `$CODEX_HOME` or the runner home). */
+export function codexSessionScratchDirs(codexHome: string, threadId: string): string[] {
+  if (!SAFE_CODEX_THREAD_ID.test(threadId)) return [];
+  return [path.join(codexHome, "generated_images", threadId)];
+}
+
 /**
  * Codex `-c` overrides for the run's MCP bridge (values are TOML; JSON
  * strings and arrays are valid TOML). Stdio: `agentes-runner mcp --run
@@ -991,6 +999,8 @@ export interface CodexTurnOptions {
    * messages mid-turn); when it can't, `codex exec` runs it as before.
    */
   app?: CodexAppRunner;
+  /** Called with this session's own scratch directories once its thread id is known. */
+  onScratchDirs?: (dirs: readonly string[]) => void;
 }
 
 /** What one Codex turn needs (either mode). */
@@ -1121,6 +1131,7 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
     opts.emit({ type: "error", code, message, ...(retryable ? { retryable } : {}) });
   const threadKey = codexThreadKey(input.sessionId, input.account?.id);
   const thread = opts.threads.get(threadKey);
+  if (!input.chat && thread) opts.onScratchDirs?.(codexSessionScratchDirs(codexHomeOf(input.account), thread));
   if (input.requireResume && !thread) {
     return fail("session_not_found", "The CLI session is no longer on this computer.", true);
   }
@@ -1206,7 +1217,10 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
       }
     }
     for (const event of mapper.line(line)) opts.emit(event);
-    if (mapper.thread) opts.threads.set(threadKey, mapper.thread);
+    if (mapper.thread) {
+      opts.threads.set(threadKey, mapper.thread);
+      if (!input.chat) opts.onScratchDirs?.(codexSessionScratchDirs(codexHomeOf(input.account), mapper.thread));
+    }
   });
   child.stdin?.on("error", () => {});
   // Windows: a new thread's instructions lead its first prompt (`codexTurnArgs` leaves them off the command line).
@@ -1297,6 +1311,8 @@ export interface CodexBrainContext {
   /** Protocol 15: the app-server processes (live steering); without it every turn is `codex exec`. */
   app?: CodexAppRunner;
   spawn?: Spawn;
+  /** Called with this session's own scratch directories once its thread id is known. */
+  onScratchDirs?: (dirs: readonly string[]) => void;
 }
 
 const threadStores = new Map<string, CodexThreads>();
@@ -1409,6 +1425,7 @@ export async function handleCodexBrainTurn(
         ...(ctx.bin ? { bin: ctx.bin } : {}),
         ...(ctx.app ? { app: ctx.app } : {}),
         ...(ctx.spawn ? { spawn: ctx.spawn } : {}),
+        ...(ctx.onScratchDirs && !chat ? { onScratchDirs: ctx.onScratchDirs } : {}),
       },
     );
   } finally {

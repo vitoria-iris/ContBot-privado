@@ -4,7 +4,7 @@
  * Preferences, the first run and the iPhone setup. Directional specular `border-box` bevels (explicit dark and `#ffffff`
  * light specular tokens), tactile lime highlights and generous inner clearance.
  *
- * The kit's components here still read the glass tokens (`--vd-*`, @dougbot/ui/vidro.css, imported by styles.css):
+ * The kit's components here still read the glass tokens (`--vd-*`, @contobot/ui/vidro.css, imported by styles.css):
  * they are mapped below so controls across every native window match web and mobile.
  */
 

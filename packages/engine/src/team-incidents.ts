@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -13,8 +13,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import type { appLocale } from "@dougbot/i18n/locale";
+} from "@contobot/db";
+import type { appLocale } from "@contobot/i18n/locale";
 import { type Agent, currentHandles, getAgent, getAgentCached } from "./agents";
 import { canTalkTo, seesAgentDetails, speakerFor } from "./audience";
 import { recordAudit } from "./audit";

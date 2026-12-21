@@ -1,8 +1,8 @@
-import { ApiError, type Approval, useApproval, useChannels } from "@dougbot/client";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalDetail } from "@dougbot/client/lib/approval-review";
-import { approvalWaitsFor, requesterDecidesLine } from "@dougbot/client/lib/approval-words";
-import { upcomingAt, whenAt } from "@dougbot/client/lib/format";
+import { ApiError, type Approval, useApproval, useChannels } from "@contobot/client";
+import { approvalOriginWords } from "@contobot/client/lib/approval-origin";
+import { approvalDetail } from "@contobot/client/lib/approval-review";
+import { approvalWaitsFor, requesterDecidesLine } from "@contobot/client/lib/approval-words";
+import { upcomingAt, whenAt } from "@contobot/client/lib/format";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

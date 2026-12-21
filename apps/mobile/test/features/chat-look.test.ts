@@ -6,8 +6,8 @@ import {
   mineOnRight,
   openAtOf,
   textSizeOf,
-} from "@dougbot/client/lib/chat-look";
-import { AGENT_GRADIENTS, type AgentColorName, contrastOf, gradientOf, mixHex } from "@dougbot/ui/agent/engine";
+} from "@contobot/client/lib/chat-look";
+import { AGENT_GRADIENTS, type AgentColorName, contrastOf, gradientOf, mixHex } from "@contobot/ui/agent/engine";
 import {
   BUBBLES_EDGE,
   BUBBLES_FACE,

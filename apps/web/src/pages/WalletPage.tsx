@@ -18,12 +18,12 @@ import {
   walletRows,
   walletUnreached,
   walletWorthBrl,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, formatTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { walletEmptyText } from "@dougbot/client/lib/wallet-words";
-import { Button, Card, CardHeader, cx, EmptyState, Icon, type IconName, Meter, PageHeader, Switch } from "@dougbot/ui";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate, formatTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { walletEmptyText } from "@contobot/client/lib/wallet-words";
+import { Button, Card, CardHeader, cx, EmptyState, Icon, type IconName, Meter, PageHeader, Switch } from "@contobot/ui";
 import { Link, useSearch } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type CSSProperties, useEffect, useRef } from "react";
@@ -428,7 +428,7 @@ function HistoryCard({ history }: { history: WalletHistory }) {
   );
 }
 
-/** Route body kept with `WalletPage` so the route file avoids pulling `@dougbot/client` into the initial entry. */
+/** Route body kept with `WalletPage` so the route file avoids pulling `@contobot/client` into the initial entry. */
 export function WalletRouteView() {
   const reach = useWalletReach();
   return walletUnreached(reach.data) ? <WalletUnreachedPage {...reach} /> : <WalletPage />;

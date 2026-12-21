@@ -2,7 +2,8 @@ import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig } from "@dougbot/config";
+import { loadConfig } from "@contobot/config";
+import { brandText } from "../../../packages/i18n/src/brand";
 import { en } from "../../../packages/i18n/src/en";
 import { HELP, INSTALL_PAGE } from "../../../packages/i18n/src/help";
 import { ptBR } from "../../../packages/i18n/src/pt-BR";
@@ -329,7 +330,7 @@ describe("the setup reads the agents' computer the way the runner writes it", ()
 
   test("the usage statistics question says what the web app's switch says, in each language", () => {
     const asked = (words: { label: string; help: string }) =>
-      `${words.label}: ${words.help.charAt(0).toLowerCase()}${words.help.slice(1)}`;
+      brandText(`${words.label}: ${words.help.charAt(0).toLowerCase()}${words.help.slice(1)}`);
     expect(TELEMETRY_TEXT.join(" ")).toBe(asked(en.settings.telemetry));
     expect(TEXTS.pt.telemetry.text.join(" ")).toBe(asked(ptBR.settings.telemetry));
   });

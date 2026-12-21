@@ -3,16 +3,16 @@ import {
   useGovernanceOverview,
   useSetAgentPause,
   useSetWorkspacePause,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
 import {
   activeGuardrailPoliciesCount,
   canOpenGovernance,
   isWorkspacePaused,
   neverAskAgentsCount,
-} from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/governance";
+import { can } from "@contobot/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import {

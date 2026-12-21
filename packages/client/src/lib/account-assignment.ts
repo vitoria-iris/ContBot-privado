@@ -1,4 +1,4 @@
-import { matchesWords } from "@dougbot/ui/search";
+import { matchesWords } from "@contobot/ui/search";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useAiCockpit, useBatchAiCockpit } from "../api/feature-queries";

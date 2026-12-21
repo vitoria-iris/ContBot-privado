@@ -11,9 +11,9 @@ import {
   type PushSender,
   type RealtimeEvent,
   userTopic,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { LOCALE_CODES } from "@contobot/i18n/locale";
 import { unplainLeaves } from "../../i18n/test/plain-marks";
 import {
   addChannelMember,

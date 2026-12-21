@@ -1,4 +1,4 @@
-import { cx, useScrollSides } from "@dougbot/ui";
+import { cx, useScrollSides } from "@contobot/ui";
 import { type ReactNode, useRef } from "react";
 
 /**

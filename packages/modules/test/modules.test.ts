@@ -7,10 +7,10 @@ import {
   createMemoryPubSub,
   createMemoryRateLimiter,
   noPlatformCredentials,
-} from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { createFakeProvider } from "@dougbot/providers/testing";
+} from "@contobot/adapters";
+import { testConfig } from "@contobot/config";
+import type { Database } from "@contobot/db";
+import { createFakeProvider } from "@contobot/providers/testing";
 import { type DougBotModule, resolveAdapters } from "../src";
 
 const defaults: Adapters = {
@@ -70,7 +70,7 @@ test("no modules: defaults unchanged", async () => {
 });
 
 test("vault sources merge by kind; null turns them off (ADR 0144)", async () => {
-  const s = (kind: string) => ({ kind }) as unknown as import("@dougbot/adapters").VaultSource;
+  const s = (kind: string) => ({ kind }) as unknown as import("@contobot/adapters").VaultSource;
   const base = { ...defaults, vaultSources: { a: s("a"), b: s("b") } };
   const r = await resolveAdapters(
     [{ name: "m", adapters: () => ({ vaultSources: { b: s("b2"), c: s("c") } }) }],

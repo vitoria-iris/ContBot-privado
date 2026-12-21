@@ -1,8 +1,8 @@
-import type { Message, TeamCheck } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { targetKind, teamChecksOf } from "@dougbot/client/lib/team-checks";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Icon, type IconName } from "@dougbot/ui";
+import type { Message, TeamCheck } from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { targetKind, teamChecksOf } from "@contobot/client/lib/team-checks";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Icon, type IconName } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "./org-context";

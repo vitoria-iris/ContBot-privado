@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { setWalletRelayBlocked, walletRelayInstallationFacts } from "@dougbot/engine";
+import { WalletRelayError } from "@contobot/adapters";
+import { schema } from "@contobot/db";
+import { setWalletRelayBlocked, walletRelayInstallationFacts } from "@contobot/engine";
 import {
   WALLET_RELAY_CRAFT_LIMIT,
   WALLET_RELAY_CRAFT_TOTAL,

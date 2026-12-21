@@ -9,8 +9,8 @@ import {
   type PubSub,
   type SecretRequest,
   type ServerFrame,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@contobot/adapters";
+import type { Database } from "@contobot/db";
 import {
   confirmDeviceCode,
   grantScopes,

@@ -1,7 +1,7 @@
-import { type AccountMachine, type OrgSummary, useAccountMachines, useLinkMachine } from "@dougbot/client";
-import { otherComputers } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import { type AccountMachine, type OrgSummary, useAccountMachines, useLinkMachine } from "@contobot/client";
+import { otherComputers } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";

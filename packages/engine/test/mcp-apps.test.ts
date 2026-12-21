@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { MCP_APP_LIMITS, MCP_APP_MIME, MCP_UI_EXTENSION } from "@dougbot/ui/mcp-apps";
+import { eq, schema } from "@contobot/db";
+import type { ModelRequest } from "@contobot/providers";
+import { MCP_APP_LIMITS, MCP_APP_MIME, MCP_UI_EXTENSION } from "@contobot/ui/mcp-apps";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {

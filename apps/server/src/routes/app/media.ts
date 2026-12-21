@@ -1,4 +1,4 @@
-import { MEDIA_MODE_PATTERN, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
+import { MEDIA_MODE_PATTERN, type ZimMedia, ZimMediaError } from "@contobot/adapters";
 import {
   can,
   catalogModeNames,
@@ -16,7 +16,7 @@ import {
   uploadMediaRef,
   ValidationError,
   workspaceReturnPath,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

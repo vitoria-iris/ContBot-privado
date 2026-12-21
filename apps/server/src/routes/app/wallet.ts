@@ -1,5 +1,5 @@
-import { ZimMediaError } from "@dougbot/adapters";
-import { setWalletService, WALLET_SERVICES, walletHistory, walletView } from "@dougbot/engine";
+import { ZimMediaError } from "@contobot/adapters";
+import { setWalletService, WALLET_SERVICES, walletHistory, walletView } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

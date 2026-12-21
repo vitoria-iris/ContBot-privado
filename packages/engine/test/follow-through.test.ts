@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { type ModelRequest, ProviderError, systemText, textOf } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { orgTopic } from "@contobot/adapters";
+import { and, eq, schema, sql } from "@contobot/db";
+import { type ModelRequest, ProviderError, systemText, textOf } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
 import {
   agentStatuses,
   askAgentToImplement,

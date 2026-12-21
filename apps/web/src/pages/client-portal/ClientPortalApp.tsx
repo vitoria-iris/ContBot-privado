@@ -1,4 +1,4 @@
-import { postAspect, tallPost } from "@dougbot/client/lib/instagram-post";
+import { postAspect, tallPost } from "@contobot/client/lib/instagram-post";
 import {
   Button,
   Card,
@@ -12,7 +12,7 @@ import {
   Segmented,
   useVoiceRecorder,
   type VoiceTake,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { IG, IgActions, IgAvatar, IgCaption, IgGlyph, IgHead } from "@/components/instagram/InstagramPost";
 import { PortalRequestError } from "./api";

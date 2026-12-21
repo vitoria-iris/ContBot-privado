@@ -9,8 +9,8 @@ import {
   refuseMoreUsage,
   requestMoreUsage,
   setPersonLimits,
-} from "@dougbot/engine";
-import { nanoUsdToUsd, usdToNanoUsd } from "@dougbot/providers";
+} from "@contobot/engine";
+import { nanoUsdToUsd, usdToNanoUsd } from "@contobot/providers";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

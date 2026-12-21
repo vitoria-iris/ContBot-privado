@@ -1,4 +1,4 @@
-import type { BrowserHandoff, Machine, ScopeGrant } from "@dougbot/client";
+import type { BrowserHandoff, Machine, ScopeGrant } from "@contobot/client";
 import {
   agentStateOfRun,
   BROWSER_TOOL_SCOPE,
@@ -7,10 +7,10 @@ import {
   useApi,
   useBrowserHandoffMutations,
   usesBrowser,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { canReduceAccess, commandInReason, machineReasonText } from "@dougbot/client/lib/machines";
-import { Button, Card, CardHeader, Chip, Icon } from "@dougbot/ui";
+} from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { canReduceAccess, commandInReason, machineReasonText } from "@contobot/client/lib/machines";
+import { Button, Card, CardHeader, Chip, Icon } from "@contobot/ui";
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -8,17 +8,17 @@ import {
   useRemoveGitHubApp,
   useRemoveGitHubAppSettings,
   useStartGitHubAppManifest,
-} from "@dougbot/client";
-import { GITHUB_APP_AUTH } from "@dougbot/client/lib/connected";
-import { knownErrorText, oauthReturnText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { GITHUB_APP_AUTH } from "@contobot/client/lib/connected";
+import { knownErrorText, oauthReturnText } from "@contobot/client/lib/errors";
 import {
   githubAppPanel,
   installationReach,
   missingEventsText,
   removedText,
   removeInstallationText,
-} from "@dougbot/client/lib/github-app";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/github-app";
+import { can } from "@contobot/client/lib/permissions";
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
 import { openLink } from "@/lib/open-link";

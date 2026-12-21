@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { channelTopic, orgTopic, type PubSub, userTopic } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, gte, lt, schema } from "@dougbot/db";
+import { channelTopic, orgTopic, type PubSub, userTopic } from "@contobot/adapters";
+import { and, type Database, desc, eq, gt, gte, lt, schema } from "@contobot/db";
 import { PROTOCOL_VERSION_META_KEY } from "@modelcontextprotocol/server";
 import { requireChannelAccess } from "../channels";
 import { ForbiddenError, NotFoundError } from "../errors";

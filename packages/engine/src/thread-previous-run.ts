@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, lt, ne, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, lt, ne, schema, sql } from "@contobot/db";
 import { type ThreadAutoPick, threadAutoPick } from "./auto-model";
 import { inChannelRun, inSessionOf } from "./run-scope";
 import { replyThreadOf } from "./runs";

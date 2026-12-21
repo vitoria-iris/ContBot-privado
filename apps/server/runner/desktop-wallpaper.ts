@@ -1,7 +1,8 @@
-import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@dougbot/adapters/machine-protocol";
-import { normalizeAppearance } from "@dougbot/tokens/look";
-import { kitFaceSpec, kitSvg } from "@dougbot/ui/brand/bot-kit";
-import { botDoAgente, corDoBot } from "@dougbot/ui/brand/dougbot-time";
+import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@contobot/adapters/machine-protocol";
+import { normalizeAppearance } from "@contobot/tokens/look";
+import { kitFaceSpec, kitSvg } from "@contobot/ui/brand/bot-kit";
+import { botDoAgente, corDoBot } from "@contobot/ui/brand/dougbot-time";
+import { CONTBOT_MARK } from "../../mobile/src/brand/doug-icons.js";
 import WALLPAPER_BASE64 from "./assets/desktop-wallpaper.png.b64" with { type: "text" };
 import { pageLocale, WALLPAPER_WORDS } from "./page-words";
 import { xmlEscape } from "./xml";
@@ -86,6 +87,15 @@ function botOn(agent: WallpaperAgent, cx: number, floor: number, size: number, i
     // Only what the app's look allows: anything else draws as no pick.
     look: agent.look ? normalizeAppearance(agent.look) : null,
   });
+  if (bot.bot === "doug") {
+    const h = Math.round(size * 0.84);
+    const y = floor - h * (80 / 84);
+    return {
+      color: "#4fbfa8",
+      middle: y + h / 2,
+      svg: `<svg x="${n(cx - size / 2)}" y="${n(y)}" width="${size}" height="${h}" viewBox="0 0 100 84" aria-hidden="true">${CONTBOT_MARK}</svg>`,
+    };
+  }
   const spec = kitFaceSpec(bot);
   const [, top, , height] = spec.corpo.caixa;
   const { k, cy } = spec.quadro;

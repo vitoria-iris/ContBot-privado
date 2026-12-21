@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { zip } from "@dougbot/engine";
-import { SYSTEM } from "@dougbot/live";
+import { zip } from "@contobot/engine";
+import { SYSTEM } from "@contobot/live";
 import * as Y from "yjs";
 import { apiBodyMax } from "../src/http/body-limit";
 import { readsOffice } from "../src/routes/app/live-engine";

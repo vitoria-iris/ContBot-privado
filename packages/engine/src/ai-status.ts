@@ -1,5 +1,5 @@
-import { and, asc, type Executor, eq, inArray, isNull, ne, schema } from "@dougbot/db";
-import { ensureOpenRouterModels, isAutoModel, routerModelOf } from "@dougbot/providers";
+import { and, asc, type Executor, eq, inArray, isNull, ne, schema } from "@contobot/db";
+import { ensureOpenRouterModels, isAutoModel, routerModelOf } from "@contobot/providers";
 import { policyViolation, readAgentBrainChain, usedPercentOf } from "./account-policy";
 import type { Agent } from "./agents";
 import { type AutoLine, autoLine, autoModelFor, autoProvider } from "./auto-model";

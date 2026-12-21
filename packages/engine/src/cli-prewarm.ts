@@ -1,6 +1,6 @@
-import { BRAIN_PREWARM_PROTOCOL } from "@dougbot/adapters/machine-protocol";
-import type { Database } from "@dougbot/db";
-import { and, desc, eq, gt, inArray, isNull, ne, schema, sql } from "@dougbot/db";
+import { BRAIN_PREWARM_PROTOCOL } from "@contobot/adapters/machine-protocol";
+import type { Database } from "@contobot/db";
+import { and, desc, eq, gt, inArray, isNull, ne, schema, sql } from "@contobot/db";
 import type { MachineHub } from "./machine-hub";
 
 /**

@@ -1,5 +1,5 @@
-import { type ArtifactRef, newClientId } from "@dougbot/client";
-import { VOICE_MAX_MS, VOICE_MIN_MS, voiceClock } from "@dougbot/client/lib/voice";
+import { type ArtifactRef, newClientId } from "@contobot/client";
+import { VOICE_MAX_MS, VOICE_MIN_MS, voiceClock } from "@contobot/client/lib/voice";
 import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
 import { useQueryClient } from "@tanstack/react-query";
 import {

@@ -6,7 +6,7 @@
  * per workspace, and a call that others' holds leave no room for waits for them. So together they pass a cap by at
  * most the last call, as one call alone can.
  */
-import { and, type Database, eq, gt, lte, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gt, lte, schema, sql } from "@contobot/db";
 import { UsageCapExceededError } from "./errors";
 import {
   anyLimits,

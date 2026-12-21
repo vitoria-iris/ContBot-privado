@@ -7,9 +7,9 @@ import {
   useDataFoundation,
   useMembers,
   useSetDataCatalogEntry,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { DATA_CLASSIFICATIONS, dictionaryOf, formatDictionary, retentionOf } from "@dougbot/client/lib/governance";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { DATA_CLASSIFICATIONS, dictionaryOf, formatDictionary, retentionOf } from "@contobot/client/lib/governance";
 import {
   Button,
   Card,
@@ -21,7 +21,7 @@ import {
   Select,
   SettingNote,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

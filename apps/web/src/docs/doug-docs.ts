@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
   type HelpBlock,
   type HelpDocument,
@@ -7,10 +7,10 @@ import {
   helpDocument,
   helpInline,
   isHelpSlug,
-} from "@dougbot/i18n/help";
+} from "@contobot/i18n/help";
 
 /**
- * DougBot's own docs (`/docs`): the help pages this repository already holds (`@dougbot/i18n/help`), shown under
+ * DougBot's own docs (`/docs`): the help pages this repository already holds (`@contobot/i18n/help`), shown under
  * DougBot's name. The pages' text stays as the original project wrote it, in every language, so its updates keep
  * arriving: the name is swapped as a page is read (`brandProse`), and the one page that says where the work comes
  * from (`open-source`, the attribution the NOTICE asks for) is written here.
@@ -61,10 +61,10 @@ const NAME = /agentes\.chat/g;
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
 /**
- * A setup package on npm (`npx @dougbot/setup`) and the other project's container registry: DougBot publishes
+ * A setup package on npm (`npx @contobot/setup`) and the other project's container registry: DougBot publishes
  * neither (its image is `ghcr.io/dougbotapp/dougbot`, for invited people), so those blocks stay out.
  */
-const THEIRS = /@dougbot\/|ghcr\.io\/agentes-chat\//;
+const THEIRS = /@(?:contobot|dougbot)\/|ghcr\.io\/agentes-chat\//;
 const ours = (block: HelpBlock) => !THEIRS.test(typeof block === "string" ? block : "code" in block ? block.code : "");
 
 /** Words a person reads: the product's name becomes DougBot. */

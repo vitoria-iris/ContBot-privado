@@ -10,11 +10,11 @@ import type {
   RoutineReport,
   RoutineTarget,
   RoutineTargetInput,
-} from "@dougbot/client";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import type { RunStatus } from "@dougbot/client/lib/calendar";
-import { pausedFix, type RoutineFix, runPixels } from "@dougbot/client/lib/routine-view";
-import { matchesRoutineKind } from "@dougbot/client/lib/routines";
+} from "@contobot/client";
+import { createsRoutinesFor } from "@contobot/client/lib/audience";
+import type { RunStatus } from "@contobot/client/lib/calendar";
+import { pausedFix, type RoutineFix, runPixels } from "@contobot/client/lib/routine-view";
+import { matchesRoutineKind } from "@contobot/client/lib/routines";
 import type { IconName } from "@/ui";
 import { defaultRule, fromApiRule, onceAt, onceRule, type RecurrenceRule, toApiRule } from "./rule";
 
@@ -88,7 +88,7 @@ export function routineTitle(r: Pick<Routine, "name" | "prompt"> & Partial<Pick<
 }
 
 /** Every N minutes for a routine kept as a cron (`*\/N * * * *`, no rule); null otherwise. */
-export { everyMinutes } from "@dougbot/client/lib/cron-words";
+export { everyMinutes } from "@contobot/client/lib/cron-words";
 
 // ── The list ────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, schema } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { and, type Database, eq, isNotNull, schema } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { caches } from "../cache";
 import { openSecret } from "../crypto";

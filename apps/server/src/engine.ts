@@ -14,9 +14,9 @@ import {
   type SpeechFetch,
   STREAM_CLOSE,
   type StorageHost,
-} from "@dougbot/adapters";
-import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
+} from "@contobot/adapters";
+import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@contobot/config";
+import type { Database } from "@contobot/db";
 import {
   AGENT_PICTURE_JOB,
   AntigravityBrain,
@@ -236,9 +236,9 @@ import {
   withJudgeFallback,
   withJudgmentLog,
   withoutFinance,
-} from "@dougbot/engine";
-import { createOpenAIEmbeddings, createVoyageEmbeddings, type ModelProvider, modelInfo } from "@dougbot/providers";
-import { LIVE_VOICE_NANO_USD_PER_SECOND } from "@dougbot/providers/live-voice";
+} from "@contobot/engine";
+import { createOpenAIEmbeddings, createVoyageEmbeddings, type ModelProvider, modelInfo } from "@contobot/providers";
+import { LIVE_VOICE_NANO_USD_PER_SECOND } from "@contobot/providers/live-voice";
 import { type AppleTokenRevoker, appleTokenRevoker } from "./auth";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
 import { peopleUrl } from "./people-url";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, createMemoryBlobStore, userTopic, type ZimMedia } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { channelTopic, createMemoryBlobStore, userTopic, type ZimMedia } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   callerIdEligibility,
   clearHouseLineCache,

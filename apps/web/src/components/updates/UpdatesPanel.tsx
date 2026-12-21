@@ -6,8 +6,8 @@ import {
   changeWords,
   dayMark,
   unseenChanges,
-} from "@dougbot/client/lib/changelog";
-import { Button, Icon, type IconName } from "@dougbot/ui";
+} from "@contobot/client/lib/changelog";
+import { Button, Icon, type IconName } from "@contobot/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

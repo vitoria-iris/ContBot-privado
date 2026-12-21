@@ -1,4 +1,4 @@
-import type { ConversationKey } from "@dougbot/client/lib/lab-list";
+import type { ConversationKey } from "@contobot/client/lib/lab-list";
 import { useLocalSearchParams } from "expo-router";
 import { CategoryEditScreen } from "@/features/chats/CategoryEditScreen";
 

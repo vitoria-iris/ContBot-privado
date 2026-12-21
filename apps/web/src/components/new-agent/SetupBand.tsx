@@ -1,8 +1,8 @@
-import type { Agent } from "@dougbot/client";
-import { useCatalog } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { type AgentColor, Icon, PixelSky, ProviderLogo, playAgentReaction, prefersReducedMotion } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { useCatalog } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { connectorName } from "@contobot/client/lib/scopes";
+import { type AgentColor, Icon, PixelSky, ProviderLogo, playAgentReaction, prefersReducedMotion } from "@contobot/ui";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
