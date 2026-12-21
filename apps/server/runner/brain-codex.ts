@@ -72,6 +72,10 @@ import { type ChildProcess, execFile, spawn } from "./spawn";
  * - Codex picks its thread id (`thread.started`): our session id → that
  *   thread lives in `<runner home>/brain/codex-threads.json`. A runner that
  *   lost it starts a new thread (with the instructions again).
+ * - On a resumed thread `turn.completed` usage is the thread's total so far
+ *   (exec counts from zero at its start, the thread's earlier turns included):
+ *   the turn's own is the difference from the total the last turn reported,
+ *   kept per thread in `<runner home>/brain/codex-usage.json`.
  * - Events: `agent_message` (exec has no deltas: the last completed one is
  *   the answer, sent whole as one `text_delta`, `last.txt` when the stream had
  *   none), `command_execution` / `file_change` (`tool_call` already executed,
@@ -509,6 +513,18 @@ export const codexThreadKey = (sessionId: string, account?: string) =>
 /** Where the threads live in the runner home. */
 export const codexThreadsFile = (runnerHome: string) => path.join(runnerHome, "brain", "codex-threads.json");
 
+/** Each Codex thread's usage totals (input, cached input, output) as `codex exec` last reported them. */
+export const codexUsageFile = (runnerHome: string) => path.join(runnerHome, "brain", "codex-usage.json");
+
+function storedTotals(text: string | undefined): number[] | undefined {
+  try {
+    const v = JSON.parse(text ?? "") as unknown;
+    return Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number") ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const SAFE_CODEX_THREAD_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 
 /** Session-scoped generated-images directory for one Codex thread (never `$CODEX_HOME` or the runner home). */
@@ -835,7 +851,13 @@ export class CodexEventMapper {
   }
 
   constructor(
-    private readonly opts: { cwd: string; model?: string; redact?: (text: string) => string } = { cwd: "" },
+    private readonly opts: {
+      cwd: string;
+      model?: string;
+      redact?: (text: string) => string;
+      /** Thread id → its totals so far (`codexUsageFile`): a resumed thread's usage becomes the turn's own. */
+      usage?: CodexThreads;
+    } = { cwd: "" },
   ) {}
 
   private clean(text: string) {
@@ -871,15 +893,21 @@ export class CodexEventMapper {
       case "turn.completed": {
         this.completed = true;
         const u = (ev.usage ?? {}) as Record<string, unknown>;
+        const total = [num(u.input_tokens), num(u.cached_input_tokens), num(u.output_tokens)];
+        const before = this.thread ? storedTotals(this.opts.usage?.get(this.thread)) : undefined;
+        if (this.thread) this.opts.usage?.set(this.thread, JSON.stringify(total));
+        // A new thread, or totals lower than last time (Codex counts again from zero): the reported usage is the turn's.
+        const [input = 0, cached = 0, output = 0] =
+          before && total.every((n, i) => n >= (before[i] ?? 0)) ? total.map((n, i) => n - (before[i] ?? 0)) : total;
         return [
           {
             type: "usage",
-            input: num(u.input_tokens),
-            output: num(u.output_tokens),
+            input,
+            output,
             source: "plan",
             ...(this.opts.model ? { model: this.opts.model } : {}),
             // Codex counts cached input inside `input_tokens`.
-            ...(num(u.cached_input_tokens) > 0 ? { cacheRead: num(u.cached_input_tokens) } : {}),
+            ...(cached > 0 ? { cacheRead: cached } : {}),
           },
         ];
       }
@@ -970,6 +998,8 @@ export class CodexEventMapper {
 
 export interface CodexTurnOptions {
   threads: CodexThreads;
+  /** `codex exec`'s usage totals per thread (`codexUsageFile`). */
+  usage: CodexThreads;
   /** A scratch folder for this turn (`last.txt`); removed afterwards. */
   workDir: string;
   emit: (event: CodexBrainEvent) => void;
@@ -1170,6 +1200,7 @@ async function runCodexExec(input: CodexTurnInput, opts: CodexTurnOptions, versi
     cwd: input.cwd,
     ...(input.model ? { model: input.model } : {}),
     ...(opts.redact ? { redact: opts.redact } : {}),
+    usage: opts.usage,
   });
 
   const launch = codexLaunch(args, {
@@ -1300,6 +1331,7 @@ export interface CodexBrainContext {
   /** The stdio MCP bridge: the daemon socket and how to start `agentes-runner mcp`. */
   mcp?: { socketPath: string; command: string[] };
   threads?: CodexThreads;
+  usage?: CodexThreads;
   codexVersion?: () => string | undefined;
   bin?: string;
   /** Protocol 10: folders allowed for the agent besides its own (real paths). */
@@ -1378,6 +1410,9 @@ export async function handleCodexBrainTurn(
   const file = codexThreadsFile(ctx.runnerHome);
   const threads = ctx.threads ?? threadStores.get(file) ?? new CodexThreads(file);
   threadStores.set(file, threads);
+  const usageFile = codexUsageFile(ctx.runnerHome);
+  const usage = ctx.usage ?? threadStores.get(usageFile) ?? new CodexThreads(usageFile);
+  threadStores.set(usageFile, usage);
   try {
     await runCodexTurn(
       {
@@ -1415,6 +1450,7 @@ export async function handleCodexBrainTurn(
       },
       {
         threads,
+        usage,
         workDir: path.join(ctx.runnerHome, "brain", "turns", req.runId),
         emit: scope.emit,
         signal: scope.signal,
