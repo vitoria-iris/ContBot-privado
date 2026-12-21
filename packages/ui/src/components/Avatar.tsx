@@ -316,9 +316,8 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
 
 /**
  * One face for everyone. People show their photo, their pixel portrait or initials in a tile, with an optional
- * presence badge on the corner. Agents are their ContoBot (IDENTIDADE.md): a glass piece drawn by code, its form
- * from its trade, its eyes saying its state; ContoBot is a bot's head in a piece of green glass. An agent with a
- * photo shows it cut to its bot's shape. With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
+ * presence badge on the corner. Agents are ContoBot's felt mascots, in the form and color saved in their look
+ * (the rainbow for the right hand). With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
  * agent engine instead.
  */
 export function Avatar(props: AvatarProps & { ref?: Ref<HTMLSpanElement> }) {
@@ -514,8 +513,8 @@ function DrawnAvatar({
     >
       {bot ? (
         logo && spec.bot === "doug" && !imageUrl && !canDrawPortraits() ? (
-          // ContoBot's own avatar is the official logo (docs/adr/doug-0055-redesign-vidro.md); where a canvas draws, the
-          // kit's ContoBot is that same green piece, alive (docs/adr/doug-0083-bot-alive.md).
+          // ContoBot's own avatar is the official rainbow logo; where a canvas draws, the kit's ContoBot is that same
+          // mark (docs/adr/doug-0083-bot-alive.md).
           <DougLogoImage className="ac-bot ac-bot--logo" />
         ) : imageUrl && !photoFailed ? (
           <BotPhoto

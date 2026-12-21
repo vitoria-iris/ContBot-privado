@@ -310,7 +310,7 @@ describe("the agent's tones", () => {
     const vars = widgetTileVars("amber", false) as unknown as Record<string, string>;
     expect(vars["--wg-s"]).toBe(light.stroke);
     expect(vars["--wg-f"]).toBe(light.fill);
-    // The tile is pixel art: only while the brand draws it. DougBot's is the color as a flat wash of glass.
+    // The tile is pixel art: only while the brand draws it. ContoBot's is the color as a flat wash of glass.
     if (!PIXEL_ART) {
       expect(vars["--wg-tile"]).toBe(glassTile(light.fill));
       expect(vars["--wg-tile"]).not.toContain("svg");
@@ -324,7 +324,7 @@ describe("the agent's tones", () => {
     expect(ditherTile(light.fill)).toBe(vars["--wg-tile"] as string);
   });
 
-  test("DougBot: a bot's own color is the fill, its line darker on a light page; nothing is drawn in cells", () => {
+  test("ContoBot: a bot's own color is the fill, its line darker on a light page; nothing is drawn in cells", () => {
     if (PIXEL_ART) return;
     expect(widgetTones("#9CFA05", true)).toEqual({ stroke: "#9CFA05", fill: "#9CFA05" });
     const light = widgetTones("#9CFA05", false);

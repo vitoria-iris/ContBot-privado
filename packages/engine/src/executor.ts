@@ -4959,7 +4959,7 @@ async function executeRunInner(
       const fromName = display(home, from?.createdBy !== ownerId ? from?.name : null);
       const toName = display(to, next.lenderName);
       const [code, why] = options.localCeiling
-        ? (["plan_account_moved_ceiling", "reached the cap set in DougBot"] as const)
+        ? (["plan_account_moved_ceiling", "reached the cap set in ContoBot"] as const)
         : cause === "line"
           ? (["plan_account_moved_line", "is near its limit"] as const)
           : cause === "extra"
@@ -6574,7 +6574,7 @@ async function executeRunInner(
                     : ceiling
                       ? [
                           known ? "plan_ceiling_wait" : "plan_ceiling_wait_unknown",
-                          `The ${name} account reached the ${ceiling.percent}% usage cap set in DougBot. I'll retry when usage drops below the cap.`,
+                          `The ${name} account reached the ${ceiling.percent}% usage cap set in ContoBot. I'll retry when usage drops below the cap.`,
                         ]
                       : u.chain
                         ? [

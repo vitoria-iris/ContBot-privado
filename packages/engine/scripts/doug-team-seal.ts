@@ -82,7 +82,8 @@ if (import.meta.main) {
   } catch (error) {
     // The sealed format's errors and the file system's codes never carry the content; JSON's parser quotes it.
     const e = error as { name?: string; code?: string; message?: string };
-    const own = e.name === "SealedBundleError" || /^(nothing at |The Doug team's texts )/.test(e.message ?? "");
+    const own =
+      e.name === "SealedBundleError" || /^(nothing at |(?:The Doug|ContoBot) team's texts )/.test(e.message ?? "");
     const said = own ? e.message : e.code ? `error ${e.code}` : "not a bundle of the texts";
     console.error(`failed: ${said}`);
     process.exit(1);

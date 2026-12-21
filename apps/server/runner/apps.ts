@@ -95,7 +95,7 @@ const TAKES_TEXT: ReadonlySet<AppsCommand> = new Set(["type", "set-value"]);
 const READS: ReadonlySet<AppsCommand> = new Set(["list-apps", "list-windows", "snapshot", "find", "get", "is"]);
 
 /** ContoBot itself (and agentes.chat), by display name, bundle id (`app.dougbot.desktop`) or executable. */
-const OURS = /dougbot|agentes/i;
+const OURS = /contobot|contbot|dougbot|agentes/i;
 /**
  * The person's web browsers, by the names `list-apps` and `launch` take (macOS, Windows, Linux) and bundle ids. Our web
  * app runs in them signed in as the person, and its tab titles don't name us ("#general · Acme"), so a window title
@@ -104,7 +104,7 @@ const OURS = /dougbot|agentes/i;
 const BROWSERS =
   /chrome|chromium|safari|firefox|microsoft edge|msedge|edgemac|\bbrave\b|\bopera\b|vivaldi|\barc\b|thebrowser|\borion\b|zen browser|app\.zen|duckduckgo|yandex|tor browser|waterfox|librewolf|floorp|thorium|sidekick|sigmaos|epiphany|falkon|midori|konqueror|\bcomet\b|chatgpt atlas|iexplore|internet explorer/i;
 /** A window showing our web app where its title still names us (the default tab title, a page's own). */
-const OUR_WINDOW = /dougbot|agentes\.chat/i;
+const OUR_WINDOW = /contobot|contbot|dougbot|agentes\.chat/i;
 const REF = /^@([a-z0-9]{1,40}):e\d{1,6}$/;
 const ACT_TIMEOUT_MS = 60_000;
 /** `launch` waits up to 30 s for the app on its own. */

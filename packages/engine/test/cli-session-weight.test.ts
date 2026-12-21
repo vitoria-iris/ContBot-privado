@@ -251,7 +251,7 @@ test("an agent with its computer's browser, in a routine's run: the browser list
   expect(report.tools.chars).toBeLessThanOrEqual(CEILING.browser.tools);
 });
 
-test("ContoBot: what its first turn sends", async () => {
+test("the Doug: what its first turn sends", async () => {
   const { report } = await weigh({ doug: true, computer: true });
   expect(report.systemChars).toBeLessThanOrEqual(CEILING.doug.system);
   expect(report.tools.chars).toBeLessThanOrEqual(CEILING.doug.tools);

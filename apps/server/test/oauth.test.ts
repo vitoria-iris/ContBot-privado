@@ -68,7 +68,7 @@ describe("discovery", () => {
         authorization_servers: [ORIGIN],
         scopes_supported: ["read", "write", "manage"],
         bearer_methods_supported: ["header"],
-        resource_name: "DougBot",
+        resource_name: "ContoBot",
         resource_documentation: `${ORIGIN}/docs/apps-de-ia`,
       });
     }

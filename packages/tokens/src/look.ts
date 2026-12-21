@@ -34,7 +34,7 @@ export type AgentAccessory = (typeof AGENT_ACCESSORIES)[number] | (typeof AGENT_
 const ALL_ACCESSORIES: readonly AgentAccessory[] = [...AGENT_ACCESSORIES, ...AGENT_BOT_ACCESSORIES];
 
 /**
- * The ContoBot's forms (`DougBotForma`). An appearance with a `shape` was picked for the bot: it draws that form, color,
+ * The ContoBot's forms (the avatar kit's form names). An appearance with a `shape` was picked for the bot: it draws that form, color,
  * eyes and accessory; without one, the bot comes from the agent's trade and name (`botDoAgente`).
  */
 export const AGENT_SHAPES = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"] as const;

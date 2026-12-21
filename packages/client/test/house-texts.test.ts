@@ -28,7 +28,7 @@ describe("the house's texts away", () => {
       return { pt: ptBR.dougTeam.away[key], en: en.dougTeam.away[key] };
     };
     expect(said("waiting", "relay_unreachable").pt).toBe(
-      "O Time ContoBot está sem as instruções e habilidades da casa porque este servidor não consegue se conectar ao catálogo. Ele continua tentando.",
+      "O Time Doug está sem as instruções e habilidades da casa porque este servidor não consegue se conectar ao catálogo. Ele continua tentando.",
     );
     expect(said("waiting", "relay_refused").pt).toContain("continua tentando");
     expect(said("refused", "relay_refused").pt).not.toContain("continua tentando");

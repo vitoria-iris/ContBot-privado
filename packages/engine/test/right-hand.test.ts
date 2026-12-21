@@ -57,7 +57,7 @@ test("every workspace comes with one right hand, ContoBot, owned by its owner", 
   const [lodi, ...more] = await rightHandOf(f.org.id);
   expect(more).toEqual([]);
   expect(lodi).toMatchObject({
-    name: "Doug",
+    name: "ContoBot",
     handle: "doug",
     model: "auto",
     ownerUserId: f.owner.id,

@@ -128,7 +128,7 @@ async function baseWorkspace(): Promise<string> {
   await ensureRightHand(db, orgId);
   await db
     .update(schema.agents)
-    .set({ name: "Doug", handle: "doug", role: "Chefe de operações" })
+    .set({ name: "ContoBot", handle: "doug", role: "Chefe de operações" })
     .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.builtin, RIGHT_HAND)));
   const team: Record<string, string> = {};
   for (const [name, handle, role] of [

@@ -215,7 +215,7 @@ type Wait = {
   plan?: string;
 };
 
-test("the weekly DougBot ceiling parks the run until the week resets, even below the provider limit", async () => {
+test("the weekly ContoBot ceiling parks the run until the week resets, even below the provider limit", async () => {
   const { fx, ids, machineId } = await world();
   const weekly = iso(3 * 86400_000);
   await setStandInOrder(fx, fx.owner.id, fx.org.id, [ids.claude]);
