@@ -344,3 +344,35 @@ From a QA report (issue #414) of a person's reminders made from the chat (`sched
    starts no run (`handOn`). Background work whose run passed closes without a "Concluído" line (`endWork`). Help in the
    browser that nobody gave, or any wait of a run a person stopped, is written for the agent and starts no run once that
    run is over (`resumeRunWithResult`).
+
+## Addendum 2026-12-19: ssh's own files and names find leaves out are no secret; a secret's refusal names it (§3)
+
+Agents reach a person's own servers with ssh from their computer, often through a config file (`ssh -F ~/.ssh/config
+host 'cat ~/notes/plan.md'`). The whole `~/.ssh` folder was a secret, so naming its config, its `known_hosts` or a
+public key refused the command, and setting a connection up (`mkdir -p ~/.ssh`, `ssh-keyscan host >> ~/.ssh/known_hosts`)
+was refused too.
+
+1. **In `~/.ssh`, `config`, `known_hosts` (and `known_hosts.old`) and `*.pub` are ordinary files**, for every check that
+   reads `SECRET_PATH` or the credential stores (`secretRead`, `badActorReason`, `badActorCode`, missions'
+   `forbiddenReason`). A public key is no secret anywhere (`id_ed25519.pub`). Any other file in the folder stays a
+   secret whatever its name (a key may be called `deploy`), and so does `authorized_keys`: a write there lets another
+   machine sign in. Inside a command sent to another machine, such a file ends where the command goes on
+   (`'cat ~/.ssh/config; ls'`).
+2. **The folder itself** may be made, listed and given a mode outside a mission (`mkdir`, `ls`, `stat`, `chmod` without
+   `-R`). Copying, archiving or reading it whole stays refused.
+3. **A name `find` leaves out is a pattern, not a file read** (`find /srv ! -iname '*token*' ! -iname '*.env*'`, `-not
+   -name`): an agent that keeps secrets out of its search was refused for naming them. A name test of `find` itself
+   (behind `sudo` and launchers too) whose polarity, read through every `!`, `-not` and negated group, is negative is
+   left out of the check (`! ! -name x` and `! ( ! -name x )` look for `x`, so they still count). Only an expression
+   of primaries whose values are known is read; with any other (`-exec`, `-fprintf`, an unknown one) nothing is left
+   out. With an action of its own (`-print`, `-prune`), a name with an `-o`, `,` or `-prune` after it counts again
+   (`! -name K -o -print` prints `K` alone; `! -name K -prune` searches inside `K` alone), and every name counts again
+   when an action sits inside a group (`! ( -name K -print )` prints `K` alone). In `~/.ssh`, a `*.pub` name holds no
+   parentheses, braces or commas, so a glob alternation (`@(a.pub|key)`) never passes for a public key.
+4. **A secret's refusal says what it refused and how to go on**: the word that named it (`The secret it names:
+   ~/.aws/credentials.`), that ssh, scp and sftp use a key given with `-i` without showing it, that the public ssh files
+   may be read, and that a value the work needs is asked of the person with `request_secret`. The rest of the
+   refusal is unchanged (carry on with the rest of the work).
+
+Claude Code's own deny rules (`SECRET_BASH_DENY_RULES`, `SECRET_READ_DENY_RULES`) still name the whole folder, as their
+patterns can't leave a file out; `run_code` runs these commands.
