@@ -10,12 +10,12 @@ const { accounts, organizationMembers, organizationSettings, users } = schema;
 
 /**
  * What an agent writes on GitHub says whose agent it is (ADR 0156): every body ends with one line naming the agent and
- * the person it works for ("Theo, agente de Ana no DougBot", in the workspace owner's language), and commits
+ * the person it works for ("Theo, agente de Ana no ContoBot", in the workspace owner's language), and commits
  * credit that person (`Co-authored-by`) when they linked GitHub to sign in, never with their email. Every commit also
  * ends with the agent's own line (`agentCoAuthor`), unless a person asked an agent to turn it off for the workspace.
  */
 
-/** The agents' address in their own line: GitHub shows the account that verified it, DougBot's. */
+/** The agents' address in their own line: GitHub shows the account that verified it, ContoBot's. */
 export const AGENT_CO_AUTHOR_EMAIL = "noreply@dougbot.app";
 
 /** Where the line starts in a body, so an edit can replace it. */
@@ -123,7 +123,7 @@ async function githubLogin(http: GitHubHttp, id: string, token?: string | null) 
     .fetch(`${http.apiUrl}/user/${id}`, {
       headers: {
         accept: "application/vnd.github+json",
-        "user-agent": "DougBot",
+        "user-agent": "ContoBot",
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
     })

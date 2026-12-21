@@ -20,7 +20,7 @@ afterEach(async () => {
 const links = (answer: string) => [...answer.matchAll(/^Link: (\S+)$/gm)].map((m) => m[1]);
 
 describe("product_help: the help pages for agents", () => {
-  test("finds the sections a question is about, with their public DougBot links, at most three", () => {
+  test("finds the sections a question is about, with their public ContoBot links, at most three", () => {
     const vps = productHelp("connect a VPS server", "en", "cloud");
     expect(links(vps)[0]).toBe("https://dougbot.app/docs/computers#web");
     expect(vps).toContain("**A server or VPS**");
@@ -35,7 +35,7 @@ describe("product_help: the help pages for agents", () => {
     );
   });
 
-  test("a page keeps the search to it, and links between pages become public DougBot addresses", () => {
+  test("a page keeps the search to it, and links between pages become public ContoBot addresses", () => {
     const answer = productHelp("Devin sign-in per agent", "en", "cloud", "ai-plans");
     expect(links(answer).every((l) => l?.startsWith("https://dougbot.app/docs/ai-plans#"))).toBe(true);
     expect(answer).toContain("(https://dougbot.app/docs/workspace-computer)");
@@ -47,7 +47,7 @@ describe("product_help: the help pages for agents", () => {
 
     const download = productHelp("download mac pc", "en", "selfhost", "run-on-your-computer");
     expect(download).toContain("https://dougbot.app/download");
-    expect(download).toContain("DougBot");
+    expect(download).toContain("ContoBot");
     expect(download).not.toContain("agentes.chat");
 
     const keepOn = productHelp("Mac mini spare PC laptop", "en", "selfhost", "run-on-your-computer");
@@ -55,7 +55,7 @@ describe("product_help: the help pages for agents", () => {
     expect(keepOn).not.toContain("](#keep-on)");
   });
 
-  test("only the pages of the server's edition, with DougBot branding and no upstream-only install blocks", () => {
+  test("only the pages of the server's edition, with ContoBot branding and no upstream-only install blocks", () => {
     const cloud = links(productHelp("install the server with Docker", "en", "cloud"));
     expect(cloud.some((l) => l?.includes("/install-on-a-server"))).toBe(false);
     const selfhost = productHelp("install the server with Docker", "en", "selfhost");
@@ -141,8 +141,8 @@ describe("product_help: the help pages for agents", () => {
     expect(denied).toMatchObject({ type: "result", output: { isError: true } });
   });
 
-  test("the prompt's line uses DougBot, offers the screen only with its tool, and names where a VPS goes", () => {
-    expect(productHelpGuidance(true)).toContain("DougBot");
+  test("the prompt's line uses ContoBot, offers the screen only with its tool, and names where a VPS goes", () => {
+    expect(productHelpGuidance(true)).toContain("ContoBot");
     expect(productHelpGuidance(true)).not.toContain("agentes.chat");
     expect(productHelpGuidance(true)).toContain("`offer_open_page`");
     expect(productHelpGuidance(false)).not.toContain("offer_open_page");

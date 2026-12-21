@@ -44,7 +44,7 @@ test("the public site on dougbot.app, showing its own landing, takes that page's
   expect((await anon("/api/waitlist/confirm", { json: { token }, origin })).status).toBe(200);
 });
 
-test("DougBot's own servers with no landing take no list without LANDING_URL", async () => {
+test("ContoBot's own servers with no landing take no list without LANDING_URL", async () => {
   await t.close();
   t = await createTestServer({ env: { PUBLIC_URL: "https://agentes.chat" } });
   expect((await browser(t)("/api/waitlist", { json: { email: "ana@acme.com" } })).status).toBe(404);
@@ -81,7 +81,7 @@ test("joining emails a confirmation link (through the outbox, in their language)
   expect(t.email.sent).toEqual([]); // never inline in the request
   await t.drain();
   expect(t.email.sent.map((m) => [m.to, m.subject])).toEqual([
-    [["ana@acme.com"], "Confirm your spot on the DougBot waiting list"],
+    [["ana@acme.com"], "Confirm your spot on the ContoBot waiting list"],
   ]);
   expect(t.email.sent[0]?.html).toContain('lang="en"');
   expect(t.email.sent[0]?.text).toContain(`${LANDING}/?confirm=`);
@@ -159,7 +159,7 @@ test("no locale means English, and the email is in English", async () => {
   const [row] = await t.db.select().from(schema.waitlistEntries);
   expect(row?.locale).toBe("en");
   await t.drain();
-  expect(t.email.sent[0]?.subject).toBe("Confirm your spot on the DougBot waiting list");
+  expect(t.email.sent[0]?.subject).toBe("Confirm your spot on the ContoBot waiting list");
   expect(t.email.sent[0]?.html).toContain('lang="en"');
 });
 

@@ -326,7 +326,7 @@ export function platformCapJudge(
   db: Database,
   jev: Judge,
   /**
-   * Whether the workspace's Jev is still paid past its cap: by its Doug Wallet (docs/adr/doug-0135-doug-wallet.md
+   * Whether the workspace's Jev is still paid past its cap: by its ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md
    * §8.4, `JevKey.paysPastCap`). Absent: Jev stops at the cap.
    */
   paysPastCap?: (orgId: string) => Promise<boolean>,

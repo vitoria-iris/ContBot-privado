@@ -196,18 +196,18 @@ export interface WorkerDeps {
   voice?: VoiceDeps;
   /** The house AI (docs/adr/doug-0047-house-ai.md): its calls the wallet didn't take are charged again. */
   house?: HouseAi | null;
-  /** Doug Wallet's metered calls not yet charged (docs/adr/doug-0135-doug-wallet.md §6); null: not a direct server. */
+  /** ContoBot Wallet's metered calls not yet charged (docs/adr/doug-0135-doug-wallet.md §6); null: not a direct server. */
   walletCharges?: WalletCharges | null;
   /** The voice sessions the wallet relay carries: the ones a restart lost, and charges not yet taken (§8.2, §8.3). */
   walletRelayVoice?: { sweep(): Promise<number> } | null;
   /** This server runs the wallet relay: registrations never used are forgotten after a day (§5). */
   walletRelayServe?: boolean;
   /**
-   * Calls on DougBot's house line through the wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
+   * Calls on ContoBot's house line through the wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
    * what the calling service reported there is read back; null: this server has no relay line.
    */
   phoneRelay?: PhoneDeps | null;
-  /** Agents' mailboxes on DougBot's mail relay (doug-0134 addendum 2026-12-11): their mail is taken from it; null: not. */
+  /** Agents' mailboxes on ContoBot's mail relay (doug-0134 addendum 2026-12-11): their mail is taken from it; null: not. */
   agentMailRelay?: AgentMailAdapter | null;
   /** This server runs the mail relay: the store its queue's sources are in, purged hourly; null: it doesn't. */
   agentMailRelayServe?: { blobs: BlobStore } | null;
@@ -279,7 +279,7 @@ const TICK_CAUSES: Record<string, AuditCause> = {
   routines: { type: "routine", id: null },
 };
 
-/** How often a server on DougBot's mail relay tells it every address it holds (and at its first look). */
+/** How often a server on ContoBot's mail relay tells it every address it holds (and at its first look). */
 const AGENT_MAIL_RECONCILE_MS = 6 * 3600_000;
 
 /**
@@ -352,7 +352,7 @@ export const WORKER_INTERVALS_MS = {
   listWeeks: 6 * 3600_000,
   /** House AI calls the wallet didn't take when made (docs/adr/doug-0047-house-ai.md). */
   houseAiCharges: 10 * 60_000,
-  /** Doug Wallet's metered calls, summed per wallet and service into one charge (docs/adr/doug-0135-doug-wallet.md §6). */
+  /** ContoBot Wallet's metered calls, summed per wallet and service into one charge (docs/adr/doug-0135-doug-wallet.md §6). */
   walletCharges: 20_000,
   walletRelayVoice: 60_000,
   walletRelayRegistrations: 3600_000,
@@ -362,7 +362,7 @@ export const WORKER_INTERVALS_MS = {
    */
   phoneRelayPoll: 2_000,
   /**
-   * Agents' mailboxes on DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): the mail
+   * Agents' mailboxes on ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): the mail
    * waiting there is taken by then. One SQL look first: with no mailbox, nothing is asked of the relay.
    */
   agentMailRelaySync: 5_000,
@@ -728,7 +728,7 @@ export function startWorkers(deps: WorkerDeps) {
     // Long work whose run ended without closing it (a crash between the two) gets its end, once (ADR 0121 §7).
     const closed = await reconcileWorks({ db, pubsub: deps.pubsub });
     if (closed > 0) log.warn("background works closed by the sweep", { works: closed });
-    // Active non-background runs idle past 20 minutes fail as stalled and alert Doug cleanly.
+    // Active non-background runs idle past 20 minutes fail as stalled and alert ContoBot cleanly.
     const { stalled } = await sweepStalledRuns({ db, pubsub: deps.pubsub });
     if (stalled.length > 0) log.warn("stalled runs failed and reported", { stalled });
   });
@@ -753,7 +753,7 @@ export function startWorkers(deps: WorkerDeps) {
   if (walletCharges) {
     every("walletCharges", WORKER_INTERVALS_MS.walletCharges, async () => {
       const sent = await walletCharges.settle();
-      if (sent.batches > 0) log.info("Doug Wallet charges sent", sent);
+      if (sent.batches > 0) log.info("ContoBot Wallet charges sent", sent);
     });
   }
 
@@ -929,7 +929,7 @@ export function startWorkers(deps: WorkerDeps) {
     if (swept > 0) log.info("unconfirmed widget tests deleted", { swept });
   });
 
-  // Douggy Widgets routines (docs/adr/doug-0191-douggy-widgets.md): due refreshes only; paused and deleted ones skip.
+  // ContoBot Widgets routines (docs/adr/doug-0191-douggy-widgets.md): due refreshes only; paused and deleted ones skip.
   every("homeWidgets", 60_000, async () => {
     const result = await runHomeWidgetRoutines({
       db,

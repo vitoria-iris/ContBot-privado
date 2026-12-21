@@ -42,11 +42,11 @@ export const AGENT_LOOK = {
     "party",
     "flower",
     "scarf",
-    // Drawn only by the DougBot (IDENTIDADE.md §6): a tie and keys.
+    // Drawn only by the ContoBot (IDENTIDADE.md §6): a tie and keys.
     "tie",
     "keys",
   ],
-  // The DougBot's forms: a look with a shape was picked for the bot and draws as picked (packages/tokens/src/look.ts).
+  // The ContoBot's forms: a look with a shape was picked for the bot and draws as picked (packages/tokens/src/look.ts).
   shapes: ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"],
   // The avatar kit's free figures and the body's materials (packages/tokens/src/look.ts, `AGENT_FIGURES`,
   // `AGENT_MATERIALS`): a figure draws instead of the shape, a material holds for any look.

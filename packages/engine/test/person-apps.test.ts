@@ -111,7 +111,7 @@ test("offered on a connected computer whose runner serves the person's apps, wit
   expect(await a.names()).toEqual([]);
 });
 
-test("apps_list never exposes DougBot (or agentes.chat) even if listed", async () => {
+test("apps_list never exposes ContoBot (or agentes.chat) even if listed", async () => {
   const a = await appsSetup();
   const r = await a.invoke("apps_list", {});
   if (r.type !== "result") throw new Error("expected a result");
@@ -194,7 +194,7 @@ test("the CLI's refusals in the agent's words", async () => {
   expect(r.output.isError).toBe(true);
   expect(r.output.content).toContain("Accessibility");
   expect(r.output.content).toContain("Ana's Mac");
-  expect(r.output.content).toContain("DougBot");
+  expect(r.output.content).toContain("ContoBot");
 });
 
 test("words that send, pay, publish or delete, in the apps' languages", () => {

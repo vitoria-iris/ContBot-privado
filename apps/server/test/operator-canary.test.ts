@@ -126,7 +126,7 @@ const KEPT: Record<string, string[]> = {
   claude_auth_settings: ["method", "rollout"],
   connector_usage_days: ["connector", "via", "tool"],
   composio_usage_days: ["toolkit", "action"],
-  // DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the host an installation gave, its
+  // ContoBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the host an installation gave, its
   // version, the month its calls count, and the toolkits it used.
   composio_relay_installations: ["public_url", "version", "month"],
   composio_relay_usage_days: ["toolkit"],
@@ -328,7 +328,7 @@ beforeAll(async () => {
     },
     { id: Bun.randomUUIDv7(), orgId, tokenHash: "canary-token-hash-waiting", label: null },
   ]);
-  // An installation on DougBot's connector relay, with an account and a day of use.
+  // An installation on ContoBot's connector relay, with an account and a day of use.
   const relayId = Bun.randomUUIDv7();
   await db.insert(schema.composioRelayInstallations).values({
     id: relayId,

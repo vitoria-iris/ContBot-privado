@@ -7,7 +7,7 @@ import { listedText, voiceOf } from "./voice";
 
 /** Same rule as the server (`replyExcerpt`): one line of plain words, ~200 characters. */
 export function quoteExcerpt(body: string, max = 200): string {
-  // Doug: cut on a whole character, never half of an emoji.
+  // ContoBot: cut on a whole character, never half of an emoji.
   return clipWhole(plainLine(body), max);
 }
 

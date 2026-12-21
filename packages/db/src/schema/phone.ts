@@ -6,7 +6,7 @@ import { organizations } from "./tenancy";
 /**
  * A person's phone line (docs/adr/doug-0035-phone-calls.md): the address of the calling service that dials a number and
  * carries the call to a voice, and its token, sealed like provider keys (ADR 0007), never returned, shown by its last 4
- * characters. A workspace owner's own, one per person, not per workspace: the Doug of every workspace they own calls
+ * characters. A workspace owner's own, one per person, not per workspace: ContoBot of every workspace they own calls
  * through it. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const phoneLines = pgTable("phone_lines", {
@@ -79,7 +79,7 @@ export const phoneCalls = pgTable(
     recordingMime: text(),
     endedAt: timestamp({ withTimezone: true }),
     /**
-     * A call on the house line through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
+     * A call on the house line through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
      * the last of the relay's events this server has applied, so a restart never applies one twice. Null on every
      * other call.
      */
@@ -90,7 +90,7 @@ export const phoneCalls = pgTable(
 
 /**
  * A person's own phone number (docs/adr/doug-0055-redesign-vidro.md, "Me ligue"): asked once, the first time they ask the
- * Doug to call them, and kept on their account for every workspace, so the next "Me ligue" just calls. E.164. Theirs
+ * ContoBot to call them, and kept on their account for every workspace, so the next "Me ligue" just calls. E.164. Theirs
  * alone: only they read or change it, and a call to it still goes through the workspace's phone rules. Created by
  * `EXTRA_COLUMNS`.
  */
@@ -107,7 +107,7 @@ export const personPhones = pgTable("person_phones", {
   verifyHookHash: text(),
   verifyExpiresAt: timestamp({ withTimezone: true }),
   /**
-   * A check of the number on the house line through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum
+   * A check of the number on the house line through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum
    * 2026-12-11): the relay's id for it and the workspace it was asked in, so the workers read its outcome there.
    */
   verifyRelayId: uuid(),
@@ -116,7 +116,7 @@ export const personPhones = pgTable("person_phones", {
 });
 
 /**
- * DougBot's wallet relay placing calls on its house line for other installations (docs/adr/doug-0135-doug-wallet.md,
+ * ContoBot's wallet relay placing calls on its house line for other installations (docs/adr/doug-0135-doug-wallet.md,
  * addendum 2026-12-11). One row per call: whose installation and workspace asked (`remote_org_id`, never a workspace of
  * this server), the wallet that pays, what the calling service reports to (`hook_hash`, the SHA-256 of the one-use
  * secret in the relay's own hook address) and what was held and charged. Created by `EXTRA_COLUMNS`.

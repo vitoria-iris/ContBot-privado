@@ -252,7 +252,7 @@ export function createT3CodeToolSource(deps: T3CodeToolSourceDeps): ToolSource {
     {
       name: "t3_status",
       description:
-        "Ensure T3 Code is running for this agent, mirror authorized DougBot AI accounts into it, and inspect synced providers/capabilities.",
+        "Ensure T3 Code is running for this agent, mirror authorized ContoBot AI accounts into it, and inspect synced providers/capabilities.",
       inputSchema: {
         type: "object",
         properties: {
@@ -295,7 +295,7 @@ export function createT3CodeToolSource(deps: T3CodeToolSourceDeps): ToolSource {
     {
       name: "t3_capabilities",
       description:
-        "List available providers, providerInstanceIds, models, and runtime options synced into T3 Code from the person's DougBot accounts.",
+        "List available providers, providerInstanceIds, models, and runtime options synced into T3 Code from the person's ContoBot accounts.",
       inputSchema: {
         type: "object",
         properties: {

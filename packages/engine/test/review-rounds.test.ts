@@ -59,7 +59,7 @@ function fakePortal() {
   } as unknown as ApprovalPortal;
 }
 
-/** `meta`: Doug's number is of Meta's Cloud API, on a server with no gateway (an install with no Docker). */
+/** `meta`: ContoBot's number is of Meta's Cloud API, on a server with no gateway (an install with no Docker). */
 async function world(options: { meta?: boolean } = {}) {
   const gateway = createFakeWhatsAppGateway();
   const whatsapp: WhatsAppDeps = {
@@ -103,7 +103,7 @@ async function world(options: { meta?: boolean } = {}) {
       threadId: at.rootId,
     });
   };
-  // Doug's number, connected, with the editor's group among its conversations.
+  // ContoBot's number, connected, with the editor's group among its conversations.
   const account = options.meta
     ? (
         await createMetaWhatsAppAccount(whatsapp, f.owner.id, f.org.id, {

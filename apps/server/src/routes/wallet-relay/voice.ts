@@ -157,7 +157,7 @@ export function walletRelayVoiceSockets(deps: WalletRelayDeps) {
     if (found === "unauthorized") return unauthorized();
     if (found === "blocked")
       return Response.json(
-        { error: { code: "blocked", message: "This installation is cut off from DougBot's wallet relay" } },
+        { error: { code: "blocked", message: "This installation is cut off from ContoBot's wallet relay" } },
         { status: 403 },
       );
     const allowed = await walletRelayRequestAllowed(deps.rateLimiter, found.id);

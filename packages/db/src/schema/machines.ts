@@ -210,7 +210,7 @@ export type AccountRunOrigin = (typeof ACCOUNT_RUN_ORIGINS)[number];
 
 /** Per-account guardrails stored on `machine_accounts.policy` (`docs/adr/doug-0171-surgical-plan-control.md`). */
 export interface MachineAccountPolicy {
-  /** Hard usage ceiling (10..100) inside DougBot; null/undefined = no custom ceiling. */
+  /** Hard usage ceiling (10..100) inside ContoBot; null/undefined = no custom ceiling. */
   maxWindowPercent?: number | null;
   /** Run origins allowed on this account; null/undefined = all origins allowed. */
   allowedOrigins?: AccountRunOrigin[] | null;

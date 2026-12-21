@@ -636,7 +636,7 @@ export type ChannelEvent =
       sessionId: string;
       segment: MeetingSegmentView;
     }
-  /** A Doug phone call progressed, transcribed a line, was taken over, or ended (docs/adr/doug-0035-phone-calls.md). */
+  /** A ContoBot phone call progressed, transcribed a line, was taken over, or ended (docs/adr/doug-0035-phone-calls.md). */
   | { type: "phone.call"; channelId: string; call: PhoneCallView }
   /**
    * A thread's state, title or context changed (ADR 0029). `thread` is the

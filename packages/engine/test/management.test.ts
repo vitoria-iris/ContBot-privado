@@ -198,7 +198,7 @@ describe("agents, runs and usage", () => {
       approvalsWaitingForMe: 0,
     });
     expect(overview).not.toHaveProperty("myAgentsSpendNanoUsd");
-    // A call on the house voice the workspace's Doug Wallet paid is its own spend: it shows in the total.
+    // A call on the house voice the workspace's ContoBot Wallet paid is its own spend: it shows in the total.
     await recordLiveVoiceUsage(f.db, {
       orgId: f.org.id,
       agentId: f.agent.id,

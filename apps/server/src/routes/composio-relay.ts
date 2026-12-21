@@ -41,7 +41,7 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 export interface ComposioRelayRouteDeps {
   db: Database;
-  /** DougBot's own Composio client (`COMPOSIO_API_KEY`). */
+  /** ContoBot's own Composio client (`COMPOSIO_API_KEY`). */
   client: ComposioClient;
   rateLimiter: RateLimiter;
   keyWrappers: () => KeyWrapper[];
@@ -53,7 +53,7 @@ export interface ComposioRelayRouteDeps {
 type Vars = { Variables: { installation: RelayInstallation } };
 
 /**
- * DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md), mounted at `/api/composio-relay/v1` only
+ * ContoBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md), mounted at `/api/composio-relay/v1` only
  * on a server with `COMPOSIO_RELAY_SERVE` and its own `COMPOSIO_API_KEY`. Server to server, JSON only, no session or
  * CSRF: installations register on their own and then call with `Authorization: Bearer <instanceId>.<secret>`. Each
  * route is one method of the Composio client, answered with the same shape; refusals use the API's error shape, whose
@@ -98,7 +98,7 @@ export function composioRelayRoutes(deps: ComposioRelayRouteDeps) {
     );
     if (who === "unauthorized") return apiError(c, 401, "unauthorized", "Unknown installation or wrong secret");
     if (who === "blocked")
-      return apiError(c, 403, "blocked", "This installation is cut off from DougBot's connector relay");
+      return apiError(c, 403, "blocked", "This installation is cut off from ContoBot's connector relay");
     c.set("installation", who);
     try {
       await relayRequestAllowed(relay, who);
@@ -160,13 +160,13 @@ function refusal(c: Context, error: unknown, installation: RelayInstallation, lo
   if (error instanceof ComposioActionError) {
     return apiError(c, 422, "action_failed", error.message, { retryable: error.retryable });
   }
-  // DougBot's own project: a key refused or a cap of ours is never the installation's to fix.
+  // ContoBot's own project: a key refused or a cap of ours is never the installation's to fix.
   if (error instanceof ComposioKeyError || error instanceof ComposioLimitError) {
-    log?.error("connector relay: Composio refused DougBot's project", {
+    log?.error("connector relay: Composio refused ContoBot's project", {
       instanceId: installation.id,
       error: error.message,
     });
-    return apiError(c, 503, "upstream_failed", "DougBot's connector relay can't reach its apps right now", {
+    return apiError(c, 503, "upstream_failed", "ContoBot's connector relay can't reach its apps right now", {
       retryable: true,
     });
   }

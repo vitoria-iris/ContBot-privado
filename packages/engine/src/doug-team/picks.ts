@@ -2,7 +2,7 @@ import { DOUG_RIGHT_HAND, offeredDougAgents } from "./index";
 
 /**
  * The business types a company's workspace picks from (the onboarding's first step and the gallery), each a template
- * that makes the Doug team with the agents that business needs (docs/adr/doug-0051-team-by-business.md). The other
+ * that makes ContoBot team with the agents that business needs (docs/adr/doug-0051-team-by-business.md). The other
  * agents stay in the list, unchecked, a tap away.
  */
 export const BUSINESSES = [
@@ -22,7 +22,7 @@ export type Business = (typeof BUSINESSES)[number];
 const TRAFFIC = () =>
   offeredDougAgents().flatMap((a) => (a.handle === "mark" || a.team === "trafego" ? [a.handle] : []));
 
-/** Each business's agents by handle, besides the DOUG, who is always there; `all` is every one. */
+/** Each business's agents by handle, besides ContoBot, who is always there; `all` is every one. */
 const PICKS: Record<Business, "all" | readonly (string | typeof TRAFFIC)[]> = {
   agency: "all",
   store: [TRAFFIC, "rosa", "social-media", "chess", "joao", "kiara"],
@@ -35,7 +35,7 @@ const PICKS: Record<Business, "all" | readonly (string | typeof TRAFFIC)[]> = {
   creator: ["sony", "social-media", "chess", "nina"],
 };
 
-/** The handles a business's Doug team is made with, the DOUG first, in the material's order. */
+/** The handles a business's ContoBot team is made with, ContoBot first, in the material's order. */
 export function dougPicksFor(business: Business): string[] {
   const all = offeredDougAgents().map((a) => a.handle);
   const pick = PICKS[business];

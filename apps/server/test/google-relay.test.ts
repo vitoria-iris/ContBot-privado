@@ -14,7 +14,7 @@ import {
 import { browser, createTestServer, type TestServer } from "./harness";
 
 /**
- * Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
+ * Google sign-in through ContoBot's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
  * return, the ticket traded once) and a server signing in through it under its own sign-up rules.
  */
 
@@ -94,7 +94,7 @@ const redeem = (app: Broker, body: Record<string, unknown>, origin = SERVER) =>
     body: JSON.stringify(body),
   });
 
-describe("the relay on DougBot's site", () => {
+describe("the relay on ContoBot's site", () => {
   let db: Database;
   let close: () => Promise<void>;
   beforeEach(async () => {

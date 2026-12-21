@@ -18,7 +18,7 @@ export function setMessageLinkBase(publicUrl: string) {
 export const appPageLink = (orgId: string, path: string) => `${base}/org/${orgId}${path}`;
 
 /**
- * The Cloud's domains: an address under either is our own app wherever this server runs. `dougbot.app` is DougBot's
+ * The Cloud's domains: an address under either is our own app wherever this server runs. `dougbot.app` is ContoBot's
  * own (the apps' `CLOUD_SERVER`); `agentes.chat` stays for a server still on the project this one comes from.
  */
 const PRODUCT_HOSTS = ["dougbot.app", "agentes.chat"] as const;
@@ -28,7 +28,7 @@ const LOOPBACK = /^(localhost|127(\.\d+){3}|\[::1\])$/;
 
 /**
  * Whether an address or a sentence names our own app: this server's address (`PUBLIC_URL`, unless loopback), or
- * DougBot and its subdomains. An email address on those domains (an agent's own mailbox) doesn't count; a URL's
+ * ContoBot and its subdomains. An email address on those domains (an agent's own mailbox) doesn't count; a URL's
  * `user@` does not hide its host, nor do width forms or an ideographic full stop (browsers read them as dots).
  */
 export function namesOwnApp(text: string): boolean {

@@ -1,6 +1,6 @@
 /**
  * GIF search (ADR 0091). Optional: the server has it only with a GIPHY key, `GIPHY_API_KEY` or, on a server that
- * isn't DougBot's own, the one the installation's owner adds in Settings (`createKeyedGifs`); without one the
+ * isn't ContoBot's own, the one the installation's owner adds in Settings (`createKeyedGifs`); without one the
  * app shows no GIF tab and agents send only their own stickers. The key never leaves the server, and neither does
  * the provider's address: the app loads every GIF through the server (`media`), so a viewer's browser never talks
  * to it.
@@ -429,7 +429,7 @@ export function createKeyedGifs(
   options: GiphyOptions & {
     key: () => string | null;
     /**
-     * GIFs while the installation has no key of its own: DougBot's wallet relay (`createRelayedGifs`,
+     * GIFs while the installation has no key of its own: ContoBot's wallet relay (`createRelayedGifs`,
      * docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11). A key, from `GIPHY_API_KEY` or Settings, always wins.
      */
     fallback?: GifProvider | null;
@@ -479,7 +479,7 @@ function relayedGif(raw: unknown): Gif | null {
 }
 
 /**
- * GIF search through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), for an
+ * GIF search through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), for an
  * installation without a GIPHY key: free, bounded per installation at the relay, and the relay keeps its key and
  * GIPHY's addresses to itself, as this server keeps them from the app. `available()` never waits: it reads the relay's
  * last `GET services` (`capabilities.gifs`), asked again behind the scenes at most once a minute, and false until it
@@ -516,7 +516,7 @@ export function createRelayedGifs(options: {
   /** One call to the relay; null when it says there is no such GIF (404). Anything but an answer throws. */
   async function call(path: string, params: Record<string, string | number | undefined>): Promise<Response | null> {
     const org = await orgIdProvider();
-    if (!org) throw new GifProviderError("This server has no workspace to ask DougBot's relay for");
+    if (!org) throw new GifProviderError("This server has no workspace to ask ContoBot's relay for");
     const query = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") query.set(k, String(v));
     const qs = query.toString();
@@ -524,7 +524,7 @@ export function createRelayedGifs(options: {
     try {
       res = await relay.request(`gifs/${path}${qs ? `?${qs}` : ""}`, { org, timeoutMs: RELAY_TIMEOUT_MS });
     } catch (error) {
-      throw new GifProviderError(`DougBot's relay didn't answer: ${error instanceof Error ? error.name : "error"}`);
+      throw new GifProviderError(`ContoBot's relay didn't answer: ${error instanceof Error ? error.name : "error"}`);
     }
     if (res.status === 404) {
       await res.body?.cancel().catch(() => undefined);
@@ -534,7 +534,7 @@ export function createRelayedGifs(options: {
     }
     if (!res.ok) {
       await res.body?.cancel().catch(() => undefined);
-      throw new GifProviderError(`DougBot's relay answered ${res.status}`, res.status);
+      throw new GifProviderError(`ContoBot's relay answered ${res.status}`, res.status);
     }
     return res;
   }

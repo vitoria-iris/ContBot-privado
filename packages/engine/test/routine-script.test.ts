@@ -152,7 +152,7 @@ test("a partial failure or cancellation stops the script without throwing away g
   expect(calls).toEqual(["one", "two"]);
 });
 
-test("Doug uses the default on his own schedule and decides each report separately", async () => {
+test("ContoBot uses the default on his own schedule and decides each report separately", async () => {
   let reports = 0;
   f = await setup({
     rightHand: true,
@@ -169,7 +169,7 @@ test("Doug uses the default on his own schedule and decides each report separate
     },
   });
   const agentId = await rightHandId(f.db, f.org.id);
-  if (!agentId) throw new Error("Missing Doug");
+  if (!agentId) throw new Error("Missing ContoBot");
   const routine = await channelRoutine(f, {
     agentId,
     target: { type: "dm" },
@@ -242,7 +242,7 @@ test("a native search is tied to one account and cannot resolve to a different c
   ).toBeNull();
 });
 
-test("Doug delivers both current task values exactly once with the same provider logic before and after reuse", async () => {
+test("ContoBot delivers both current task values exactly once with the same provider logic before and after reuse", async () => {
   let requests = 0;
   f = await setup({
     rightHand: true,
@@ -276,7 +276,7 @@ test("Doug delivers both current task values exactly once with the same provider
     },
   });
   const agentId = await rightHandId(f.db, f.org.id);
-  if (!agentId) throw new Error("Missing Doug");
+  if (!agentId) throw new Error("Missing ContoBot");
   const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId });
   const deps = routineDeps(f);
   const owner = { type: "person" as const, userId: f.owner.id };

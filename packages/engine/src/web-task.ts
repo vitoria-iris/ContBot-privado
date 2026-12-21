@@ -35,11 +35,11 @@ import { contactForPlan, FORM_FIELD_WORDS, maySeeVault, runHasVaultContact, type
 export type { BrowserLink, BrowserReply } from "./browser/surface";
 
 /**
- * The Doug's `web_task` (docs/adr/doug-0062-doug-server-browser.md): it says what to do on the web in words, and a
+ * ContoBot's `web_task` (docs/adr/doug-0062-doug-server-browser.md): it says what to do on the web in words, and a
  * fast navigator does it, round by round. Each round the navigator (a fast model on OpenRouter, Mercury first, through
- * the Model Gateway on the Doug's budget) reads the page and writes the steps it can plan on it; the screen layer runs
+ * the Model Gateway on ContoBot's budget) reads the page and writes the steps it can plan on it; the screen layer runs
  * them (ADR 0054), with Jev finding each target in words and checking each `expect`; the report and the page go back
- * to the navigator, until it says the task is done or can't be. Where the Doug has its place on the workspace's
+ * to the navigator, until it says the task is done or can't be. Where ContoBot has its place on the workspace's
  * computer for this run (ADR 0175) the steps run in that browser, with its sign-ins; anywhere else they run in the
  * server's own browser (`ServerBrowser`), one per person who asked, or the workspace's shared one.
  */
@@ -59,12 +59,12 @@ export interface WebTaskDeps {
   judge: Judge;
   /**
    * Jev may look at images (its vision model) for the workspace: the fallback for a target the page's text lacks.
-   * Per workspace, since its Doug Wallet may pay Jev (docs/adr/doug-0135-doug-wallet.md §8.4).
+   * Per workspace, since its ContoBot Wallet may pay Jev (docs/adr/doug-0135-doug-wallet.md §8.4).
    */
   vision?: (orgId: string) => boolean;
-  /** The server's browser; absent: `web_task` runs only where the Doug has a seat. */
+  /** The server's browser; absent: `web_task` runs only where ContoBot has a seat. */
   serverBrowser?: ServerBrowser | null;
-  /** The Doug's browser on the workspace's computer (`createBrowserToolSource(...).seatLink`). */
+  /** ContoBot's browser on the workspace's computer (`createBrowserToolSource(...).seatLink`). */
   seatLink?: (ctx: ToolContext) => Promise<SeatBrowserLink>;
   /** OpenRouter models, fastest first (`NAVIGATOR_MODELS`). */
   models: readonly string[];
@@ -75,7 +75,7 @@ export interface WebTaskDeps {
 }
 
 /**
- * Where a navigator task runs besides `web_task`'s own browsers: the person's tab beside their DougBot panel
+ * Where a navigator task runs besides `web_task`'s own browsers: the person's tab beside their ContoBot panel
  * (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09) gives its surface, its target cache scope and its words.
  */
 export interface NavigatorPlace {
@@ -99,7 +99,7 @@ export interface Navigator {
 
 /**
  * Mercury on Inception's own API: the navigator's first model where the server has `INCEPTION_API_KEY`, or where
- * DougBot's wallet relay runs it (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11).
+ * ContoBot's wallet relay runs it (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11).
  */
 export const MERCURY_NAVIGATOR = NAVIGATOR_MERCURY_MODEL;
 
@@ -223,7 +223,7 @@ export function createWebTaskToolSource(deps: WebTaskDeps): ToolSource & { navig
   const now = deps.now ?? Date.now;
   const targets = deps.targets ?? createTargetCache();
 
-  /** Where this run's plan goes: the Doug's seat when it has one now, else the server's browser for its person. */
+  /** Where this run's plan goes: ContoBot's seat when it has one now, else the server's browser for its person. */
   async function browserFor(
     ctx: ToolContext,
   ): Promise<{ ok: true; link: BrowserLink; scope: string; where: string } | { ok: false; text: string }> {
@@ -502,7 +502,7 @@ export function createWebTaskToolSource(deps: WebTaskDeps): ToolSource & { navig
     name: "web_task",
     navigator,
     async tools(ctx) {
-      // The Doug's alone: other agents have their own browser on their computer.
+      // ContoBot's alone: other agents have their own browser on their computer.
       if (!isRightHand(await getAgentCached(ctx.db, ctx.orgId, ctx.agentId))) return [];
       if (!deps.serverBrowser && !deps.seatLink) return [];
       const granted = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);

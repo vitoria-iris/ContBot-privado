@@ -129,7 +129,7 @@ export const readsOutside = (c: RunCall) =>
 
 /**
  * How far what a run learns is trusted (ADR 0120): high only with a person behind it whose request they typed in
- * DougBot's own apps (`typedPersonBehindCall`, ADR 0250: not one posted with a token, WhatsApp, Approval Portal, or
+ * ContoBot's own apps (`typedPersonBehindCall`, ADR 0250: not one posted with a token, WhatsApp, Approval Portal, or
  * bridged in) and no outside content read so far (the web, a page, mail, a connected app, a computer brain's own
  * fetches, a screen, or a conversation relaying any of these: `runReadOutside`, ADR 0117). Everything else stays low:
  * data, never shared, never promoted.

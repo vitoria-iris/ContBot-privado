@@ -1,5 +1,5 @@
 /**
- * Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): the declarative home widget contract (`HomeWidgetSpec` v1)
+ * ContoBot Widgets (docs/adr/doug-0191-douggy-widgets.md): the declarative home widget contract (`HomeWidgetSpec` v1)
  * shared by the server, the agent tools, the web editor and the native app path. No code from an agent reaches a
  * device: only this validated JSON, its state and a snapshot of data.
  */

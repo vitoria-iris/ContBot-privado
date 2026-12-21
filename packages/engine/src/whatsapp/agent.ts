@@ -1151,7 +1151,7 @@ export async function answerWhatsAppChat(
       ? { ...found.chat, memberUserId: null }
       : found.chat;
   const gateway = gatewayOrNull(deps, account);
-  // A member on a number with the Doug on for the team talks with the Doug (docs/adr/doug-0043-doug-on-whatsapp.md);
+  // A member on a number with ContoBot on for the team talks with ContoBot (docs/adr/doug-0043-doug-on-whatsapp.md);
   // anyone else with the number's agent.
   const answererId = config
     ? groupAnswerer(config, account)

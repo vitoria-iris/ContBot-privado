@@ -3,7 +3,7 @@ import { isolatedPage, PAGE_SANDBOX } from "./isolated-page";
 /**
  * Sandboxed runtime HTML & bridge injected into installed Mini-Apps (docs/adr/doug-0133-mini-apps.md).
  * Adapted from OpenMausBot (`shared/app-frame/bridge.ts` & `document.ts`, Copyright 2026 Milind Soni and OpenMausBot
- * contributors, Apache-2.0) and layered over DougBot's `isolatedPage` (`PAGE_CSP`, `PAGE_SANDBOX`).
+ * contributors, Apache-2.0) and layered over ContoBot's `isolatedPage` (`PAGE_CSP`, `PAGE_SANDBOX`).
  */
 
 export const LOCAL_APP_FRAME_SANDBOX = PAGE_SANDBOX;

@@ -150,7 +150,7 @@ export interface EmptyStateProps {
   size?: "page" | "panel" | "inline";
   /** The agent standing over the words, in its light: a place's own agent's look, or `true` for the default one. */
   agent?: AgentAppearance | true;
-  /** Who that agent is, for its DougBot (`brand/dougbot-time.ts`); left out, the Doug. */
+  /** Who that agent is, for its ContoBot (`brand/dougbot-time.ts`); left out, ContoBot. */
   who?: AgenteParaBot;
   /** What the agent does. A wave plays once and holds, the other moods loop. */
   mood?: StickerMood;
@@ -176,7 +176,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   const stands = agent && size !== "inline";
   const look = agent === true ? undefined : agent;
-  // The Doug himself (no other agent's look or name): his head peeking over the edge, asleep until the pointer moves
+  // ContoBot himself (no other agent's look or name): his head peeking over the edge, asleep until the pointer moves
   // (docs/adr/doug-0060-animations.md, addendum 2026-11-30).
   const doug = stands && agent === true && !who;
   return (

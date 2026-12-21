@@ -119,7 +119,7 @@ export async function enrichWhatsAppAudio(
 export const WHATSAPP_AGENT_JOB = "whatsapp.agent_reply";
 
 /**
- * Whether anyone answers a new message in this conversation: the number's agent, or the Doug for a member of the
+ * Whether anyone answers a new message in this conversation: the number's agent, or ContoBot for a member of the
  * team when the number has it on (`teamDougHere`, docs/adr/doug-0043-doug-on-whatsapp.md).
  */
 async function someoneAnswers(
@@ -153,7 +153,7 @@ export const WHATSAPP_GROUP_SESSION_MINUTES = 30;
 
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
-/** Whether `text` says `name` as a word of its own ("Doug, me ajuda", "valeu doug"), whatever its accents and case. */
+/** Whether `text` says `name` as a word of its own ("ContoBot, me ajuda", "valeu doug"), whatever its accents and case. */
 export function namesAgent(text: string, name: string) {
   const wanted = plain(name).trim();
   if (wanted.length < 2) return false;

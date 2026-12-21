@@ -809,7 +809,7 @@ describe("the person's own T3 Code (ADR doug-0137 addendum 2026-12-13)", () => {
     const res = await mgr.call(ctx, { tool: "t3_thread_list", arguments: {}, accounts });
     expect(res.ok).toBe(true);
     expect(spawns).toBe(0);
-    expect(pairings).toEqual([{ baseDir, label: "DougBot agents" }]);
+    expect(pairings).toEqual([{ baseDir, label: "ContoBot agents" }]);
     expect(existsSync(path.join(baseDir, "userdata", "settings.json"))).toBe(false);
     expect(existsSync(path.join(ws, ".t3-code"))).toBe(false);
 

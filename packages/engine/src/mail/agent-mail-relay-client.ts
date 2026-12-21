@@ -22,7 +22,7 @@ const { instanceAgentMailRelay, mailAccounts } = schema;
 const SECRET_AAD = "instance-agent-mail-relay";
 
 /**
- * This installation's identity at DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), in
+ * This installation's identity at ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), in
  * the `instance_agent_mail_relay` row (id 1), the secret sealed with the installation's key as the connector relay's
  * is. Credentials from another relay (`url` changed) or that can never open read as none, so the client registers
  * again; a key service that doesn't answer now is an error to retry. The relay's last info (its domain, whether it
@@ -103,7 +103,7 @@ function relayRefusal(error: unknown): never {
     if (error.code === "workspace_taken")
       throw new ConflictError("No free address for this workspace's name", "agent_mail.address_taken");
     if (error.status === 403)
-      throw new ForbiddenError("DougBot's mail relay has turned this server away", "agent_mail.relay_blocked");
+      throw new ForbiddenError("ContoBot's mail relay has turned this server away", "agent_mail.relay_blocked");
     if (error.status === 400) throw new ValidationError(error.message, "agent_mail.invalid_address");
     if (error.status === 429 || error.status >= 500) throw new AgentMailRelayUnreachableError(error.message);
   }
@@ -128,7 +128,7 @@ export interface AgentMailRelaySync {
 }
 
 /**
- * `MailAdapters.agentMail` on DougBot's mail relay: the same mailboxes, tools and routines as with a domain of one's own,
+ * `MailAdapters.agentMail` on ContoBot's mail relay: the same mailboxes, tools and routines as with a domain of one's own,
  * at the relay's domain. Addresses are claimed there before they are kept here and let go there when they go; the mail
  * waiting there is taken by the workers' tick (`syncInbox`) and kept here like the Worker's (`storeAgentMailMessage`);
  * replies go out through the relay. Until the relay has answered once, mailboxes read as off (`ready`).
@@ -199,8 +199,8 @@ export function createRelayedAgentMailAdapter(deps: RelayedAgentMailDeps): Agent
         blocked
           ? agentMailRelayBlockedError()
           : info
-            ? new MailError("DougBot's mail relay isn't sending email right now: try again later", true)
-            : new MailError("This server hasn't heard from DougBot's mail relay yet: try again in a minute", true),
+            ? new MailError("ContoBot's mail relay isn't sending email right now: try again later", true)
+            : new MailError("This server hasn't heard from ContoBot's mail relay yet: try again in a minute", true),
     }),
     ready,
     async claimWorkspace(orgId, input) {

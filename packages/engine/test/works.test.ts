@@ -463,7 +463,7 @@ test("the safety net: a slow tool past the time moves the run by itself, and the
   expect(report?.threadId).toBeNull();
 });
 
-test("a message from the person's DougBot panel in Chrome: long work goes on in the conversation to its end", async () => {
+test("a message from the person's ContoBot panel in Chrome: long work goes on in the conversation to its end", async () => {
   const slow: ToolSource = {
     name: "slow",
     tools: async () => [

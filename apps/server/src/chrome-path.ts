@@ -5,7 +5,7 @@ import path from "node:path";
 /**
  * The Chrome the server's own browsers start (docs/adr/doug-0062-doug-server-browser.md, docs/adr/doug-0113-firecrawl-local.md)
  * on every system the server runs on: the image (Linux), the desktop app's server on macOS and Windows, and the native
- * build on any of them. One order for both, so the Doug's browser and Firecrawl Local find the same one.
+ * build on any of them. One order for both, so ContoBot's browser and Firecrawl Local find the same one.
  */
 
 export interface FindChromeOptions {

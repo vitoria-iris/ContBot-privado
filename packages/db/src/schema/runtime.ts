@@ -392,7 +392,7 @@ export const usageRecords = pgTable(
      * platform model key paid (`credentialId` null), `platform` for internal
      * services on this server's own keys (Jev, with its TypeSafe key), and
      * `plan` for a computer brain's plan, `house` for the house AI and `wallet`
-     * for a house service the workspace paid from Doug Wallet
+     * for a house service the workspace paid from ContoBot Wallet
      * (docs/adr/doug-0135-doug-wallet.md §7), which the platform cap never
      * counts. Org usage reports keep `platform` rows apart.
      */

@@ -21,7 +21,7 @@ export {
 
 /**
  * The mascot for one of the upstream's drawn bots (`DougBotOpcoes`: a house bot by name, or a free form), where no
- * agent's saved look is at hand (the landing pages, a still fallback): the rainbow for the Doug, else a form picked
+ * agent's saved look is at hand (the landing pages, a still fallback): the rainbow for ContoBot, else a form picked
  * from who it is, in its default color. Where the agent is known, `mascotOfWho` reads its saved mascot instead.
  */
 export function mascotOfBot(bot: {

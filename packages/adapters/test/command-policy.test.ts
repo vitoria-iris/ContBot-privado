@@ -502,7 +502,7 @@ describe("secrets are refused to every read tool", () => {
     expect(secretRead("Bash", { command: "cat ~/.ssh/id_rsa" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "head < .env" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "ls -la ~/.agentes-runner" }, scope)).toBe(true);
-    // Its home under DougBot's names (apps/server/runner/names.ts), the same secret.
+    // Its home under ContoBot's names (apps/server/runner/names.ts), the same secret.
     expect(secretRead("Bash", { command: "ls -la ~/.dougbot-runner" }, scope)).toBe(true);
     expect(secretRead("Read", { file_path: "/home/dougbot/.dougbot-runner/config.json" }, scope)).toBe(true);
     expect(secretRead("Bash", { command: "cat /home/dougbot/.dougbot-runner/accounts/x/auth.json" }, scope)).toBe(true);

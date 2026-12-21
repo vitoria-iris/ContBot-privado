@@ -16,7 +16,7 @@ export interface WalletPricing {
 }
 
 /**
- * What the engine sees of Doug Wallet: the one question every feature asks before using a house service (`ready`),
+ * What the engine sees of ContoBot Wallet: the one question every feature asks before using a house service (`ready`),
  * then, on a `direct` server, it calls the provider with the house key and charges (`charges.charge`); on a `relay`
  * server it calls the relay (`relay.request`).
  */

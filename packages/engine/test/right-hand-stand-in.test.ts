@@ -23,7 +23,7 @@ import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 
 /*
- * ADR 0137 §7, amended 2026-11-15, and ADR doug-0003, addendum 2026-11-20, item 7: the Doug (the team's right hand)
+ * ADR 0137 §7, amended 2026-11-15, and ADR doug-0003, addendum 2026-11-20, item 7: ContoBot (the team's right hand)
  * never stays without an AI while the workspace has one. A plan signed in on the workspace's own computer wins without
  * anyone choosing it; while its plan can't think, another plan of the person's on an online computer answers, else the
  * workspace's API key, with one line under the reply. Only with neither, its no-AI card.
@@ -89,7 +89,7 @@ async function world() {
   return { fx, pair, laptop, joao, account, lodi, lines, cards };
 }
 
-test("a computer's own sign-in only, plus a key: the Doug answers on the key, shows ready, and says why once in 6h", async () => {
+test("a computer's own sign-in only, plus a key: ContoBot answers on the key, shows ready, and says why once in 6h", async () => {
   const { fx, lodi, lines, cards } = await world();
   // Its brain left on a plan with no account behind it: that names no computer, so it can't think there.
   await fx.db
@@ -117,7 +117,7 @@ test("a computer's own sign-in only, plus a key: the Doug answers on the key, sh
   expect(run).toMatchObject({ status: "done", brain: "model" });
   expect(turns).toBe(0);
   expect(await cards(dm.id)).toEqual([]);
-  // Through the Model Gateway: the key's use is recorded for the workspace and the Doug.
+  // Through the Model Gateway: the key's use is recorded for the workspace and ContoBot.
   const usage = await fx.db.select().from(schema.usageRecords).where(eq(schema.usageRecords.agentId, agent.id));
   expect(usage.length).toBeGreaterThan(0);
   expect(usage.every((u) => u.orgId === fx.org.id)).toBe(true);

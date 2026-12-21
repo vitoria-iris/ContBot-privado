@@ -141,7 +141,7 @@ export function useDeleteMarketplaceListing(orgId: string) {
   });
 }
 
-/** Sends a listing to every DougBot server's Marketplace, once the feed's reviewers approve it. */
+/** Sends a listing to every ContoBot server's Marketplace, once the feed's reviewers approve it. */
 export function useSendMarketplaceToFeed(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();

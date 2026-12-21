@@ -43,7 +43,7 @@ const server = (mail: "sent" | "failed") => ({
   },
 });
 
-/** The Doug answers `ask` in pt-BR: one `workspace_action` call with `input`, then `reply`. */
+/** ContoBot answers `ask` in pt-BR: one `workspace_action` call with `input`, then `reply`. */
 async function doug(ask: string, input: Record<string, unknown>, reply: string, mail: "sent" | "failed" = "sent") {
   f = await setup({
     rightHand: true,
@@ -399,7 +399,7 @@ describe("a later question about an invitation whose email didn't go", () => {
     saveContact: async () => {},
   });
 
-  /** Helena invited by card with the mail server refusing, then the owner (or `by`) asks the Doug `question`. */
+  /** Helena invited by card with the mail server refusing, then the owner (or `by`) asks ContoBot `question`. */
   async function asks(question: string, answer: string, mail: "retrying" | "failed", by?: "member") {
     const prompts: string[] = [];
     f = await setup({

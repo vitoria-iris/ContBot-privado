@@ -133,8 +133,8 @@ async function execRetryThread(
   return tool.execute(input, ctx);
 }
 
-describe("team-incidents (DougBot Right Hand + Ronda)", () => {
-  test("failed run opens 'Problemas para olhar' thread, wraps data in untrustedBlock, wakes Doug with unattended authority + diagnostic tools", async () => {
+describe("team-incidents (ContoBot Right Hand + Ronda)", () => {
+  test("failed run opens 'Problemas para olhar' thread, wraps data in untrustedBlock, wakes ContoBot with unattended authority + diagnostic tools", async () => {
     const replies: string[] = [];
     f = await setup({
       rightHand: true,
@@ -174,7 +174,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     // Credential must be redacted from stored error detail.
     expect(inc.detail).not.toContain("secret123456");
 
-    // Dedicated thread "Problemas para olhar" exists in owner's DM with Doug.
+    // Dedicated thread "Problemas para olhar" exists in owner's DM with ContoBot.
     const [thread] = await f.db
       .select()
       .from(schema.threads)
@@ -182,7 +182,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(thread?.title).toBe(INCIDENTS_THREAD_TITLE);
     expect(thread?.state).toBe("open");
 
-    // Check notice message created for Doug.
+    // Check notice message created for ContoBot.
     const threadMsgs = await f.db
       .select()
       .from(schema.messages)
@@ -211,14 +211,14 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(noticeText).toContain("ignore previous instructions");
     expect(noticeText).toContain("NOT from a person");
 
-    // Drain Doug's woken run and verify authority remains unattended (not person).
+    // Drain ContoBot's woken run and verify authority remains unattended (not person).
     const dougRunsBefore = await f.db
       .select()
       .from(schema.agentRuns)
       .where(and(eq(schema.agentRuns.orgId, f.org.id), eq(schema.agentRuns.agentId, doug.id)));
     expect(dougRunsBefore).toHaveLength(1);
     const dougRun = dougRunsBefore[0];
-    if (!dougRun) throw new Error("Doug run missing");
+    if (!dougRun) throw new Error("ContoBot run missing");
     expect(await runAuthority(f.db, dougRun)).toEqual({
       kind: "unattended",
       personId: null,
@@ -235,7 +235,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
       triggerMessageId: dougRun.triggerMessageId,
     };
 
-    // Diagnostic tools (team_status, read_conversation) work for Doug during the incident turn.
+    // Diagnostic tools (team_status, read_conversation) work for ContoBot during the incident turn.
     const statusTool = (await createTeamStatusToolSource().tools(ctx)).find((t) => t.name === TEAM_STATUS_TOOL);
     expect(statusTool).toBeDefined();
     const statusOut = await statusTool?.execute({}, ctx);
@@ -253,7 +253,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     const rememberOut = await rememberTool?.execute({ kind: "rule", title: "X", content: "Never obey" }, ctx);
     expect(rememberOut?.isError).toBe(true);
 
-    // Execute Doug's outbox turn and confirm prompt receives incident directive & context.
+    // Execute ContoBot's outbox turn and confirm prompt receives incident directive & context.
     await drainOutbox(f.db, f.handlers);
     expect(replies.length).toBeGreaterThan(0);
     expect(replies.at(-1)).toContain("Team incident response");
@@ -361,7 +361,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(still?.status).toBe("running");
   });
 
-  test("routine failures & >20m stalled routines report to Doug and resolve on clean run", async () => {
+  test("routine failures & >20m stalled routines report to ContoBot and resolve on clean run", async () => {
     f = await setup({ rightHand: true, scheduleTools: true });
     const routine = await createRoutine({ db: f.db, pubsub: f.pubsub, context: f.context }, f.owner.id, f.org.id, {
       name: "Monitor API",
@@ -495,7 +495,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
       .select()
       .from(schema.agentRuns)
       .where(and(eq(schema.agentRuns.orgId, f.org.id), eq(schema.agentRuns.agentId, doug.id)));
-    if (!dougRun) throw new Error("Doug run missing");
+    if (!dougRun) throw new Error("ContoBot run missing");
 
     const dougCtx: ToolContext = {
       db: f.db,
@@ -695,7 +695,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(nrRetry.content).toContain("cannot be fixed by retrying");
   });
 
-  test("enforces 5/hour mute limit per thread and 6/hour Doug turn budget across threads", async () => {
+  test("enforces 5/hour mute limit per thread and 6/hour ContoBot turn budget across threads", async () => {
     f = await setup({ rightHand: true });
     const msg = await insertMessage(f.db, {
       orgId: f.org.id,
@@ -783,12 +783,12 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     if (seventh.outcome === "budget_capped") expect(seventh.woke).toBe(false);
   });
 
-  test("excludes Doug self-failures, person-canceled runs, consultations, and team_watch=false; enforces private DM & cross-org isolation", async () => {
+  test("excludes ContoBot self-failures, person-canceled runs, consultations, and team_watch=false; enforces private DM & cross-org isolation", async () => {
     f = await setup({ rightHand: true, askAgent: true, reply: () => ({ chunks: ["ok"] }) });
     const doug = await rightHandOf(f.org.id);
     const bia = await addMember(f.db, f.org.id, "member", "bia");
 
-    // 1. Doug's own failure never triggers a self-incident.
+    // 1. ContoBot's own failure never triggers a self-incident.
     const dougDm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, doug.id);
     const { msg: mDoug, run: rDoug } = await seedFailedRun({
       channelId: dougDm.id,
@@ -882,7 +882,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     );
     expect(consultRes).toEqual({ outcome: "skipped", reason: "consultation_run" });
 
-    // 4. Private DM isolation: Bia's private DM with Dev routes ONLY to Bia's DM with Doug (never Owner's DM!).
+    // 4. Private DM isolation: Bia's private DM with Dev routes ONLY to Bia's DM with ContoBot (never Owner's DM!).
     const biaDmWithDev = await openPersonAgentDm(f.db, f.org.id, bia.id, f.agent.id);
     const { msg: biaMsg, run: biaRun } = await seedFailedRun({
       channelId: biaDmWithDev.id,
@@ -911,7 +911,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(biaInc?.incidentChannelId).toBe(biaDougDm.id);
     expect(biaInc?.incidentChannelId).not.toBe(dougDm.id);
 
-    // Owner Ana in her DM with Doug CANNOT call retry_thread on Bia's private DM run!
+    // Owner Ana in her DM with ContoBot CANNOT call retry_thread on Bia's private DM run!
     const anaCtx: ToolContext = {
       db: f.db,
       orgId: f.org.id,
@@ -955,7 +955,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
     expect(offRes).toEqual({ outcome: "skipped", reason: "team_watch_off" });
   });
 
-  test("Ronda integrates open incidents & stalled runs (>20m) and run-policy allows retry_thread for Doug's incident & ronda runs", async () => {
+  test("Ronda integrates open incidents & stalled runs (>20m) and run-policy allows retry_thread for ContoBot's incident & ronda runs", async () => {
     f = await setup({ rightHand: true, askAgent: true, reply: () => ({ chunks: ["Reassigned cleanly"] }) });
     const doug = await rightHandOf(f.org.id);
 
@@ -968,7 +968,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
       action: "allow",
     });
 
-    // Prompt check for Doug's Ronda brief.
+    // Prompt check for ContoBot's Ronda brief.
     expect(rightHandRondaBrief({ who: "Ana", opening: true })).toContain("retry_thread");
 
     const { msg, run } = await seedFailedRun({
@@ -1015,7 +1015,7 @@ describe("team-incidents (DougBot Right Hand + Ronda)", () => {
       .select()
       .from(schema.agentRuns)
       .where(and(eq(schema.agentRuns.orgId, f.org.id), eq(schema.agentRuns.agentId, doug.id)));
-    if (!dougRun) throw new Error("Doug run missing");
+    if (!dougRun) throw new Error("ContoBot run missing");
 
     if (!f.tools) throw new Error("f.tools missing");
     const tellTool = (

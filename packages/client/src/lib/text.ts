@@ -104,7 +104,7 @@ export function jwtEmail(token: string): string | undefined {
 }
 
 /**
- * The names the app's service has had in a compose file: today's, and the one of an install made before the DougBot
+ * The names the app's service has had in a compose file: today's, and the one of an install made before the ContoBot
  * name (`LEGACY_APP_SERVICE` in the setup).
  */
 export const APP_SERVICE_NAMES = ["dougbot", "agentes"] as const;

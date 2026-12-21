@@ -61,7 +61,7 @@ export interface BotEyeRect {
   w: number;
   h: number;
   r: number;
-  /** Rotation in radians (used for Doug's -5° pill). */
+  /** Rotation in radians (used for ContoBot's -5° pill). */
   rot: number;
   /** Curve endpoints for arc/slit strokes (`kind` 1 or 2). */
   x0: number;
@@ -368,7 +368,7 @@ export function botPoseAt(
 }
 
 /**
- * Computes one eye's Skia-ready geometry in the face's local coordinate system (`rosto` space, or Doug head's 120 box).
+ * Computes one eye's Skia-ready geometry in the face's local coordinate system (`rosto` space, or ContoBot head's 120 box).
  * Every returned field is guaranteed finite.
  */
 export function botEyeGeometry(

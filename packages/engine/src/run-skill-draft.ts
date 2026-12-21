@@ -103,7 +103,7 @@ interface AppInfo {
   readOnly?: boolean;
 }
 
-/** Known app prefixes to display labels (OpenMausBot apps table + DougBot connectors). */
+/** Known app prefixes to display labels (OpenMausBot apps table + ContoBot connectors). */
 export const APP_META: Readonly<Record<string, AppInfo>> = {
   github: { label: "GitHub" },
   linear: { label: "Linear" },

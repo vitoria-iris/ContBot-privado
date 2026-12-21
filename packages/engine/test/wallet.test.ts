@@ -37,7 +37,7 @@ import {
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-// Doug Wallet's engine (docs/adr/doug-0135-doug-wallet.md): the relay's identity and namespacing, the passthrough's
+// ContoBot Wallet's engine (docs/adr/doug-0135-doug-wallet.md): the relay's identity and namespacing, the passthrough's
 // allowlist, charges that never get lost, the one question every feature asks, and the wallet's page.
 
 let f: Fixture | null = null;
@@ -648,7 +648,9 @@ describe("the wallet's page (§9)", () => {
     const deps = { db: f.db, wallet };
     const member = await addMember(f.db, f.org.id, "member");
     await expect(setWalletService(deps, member.id, f.org.id, "jev", false)).rejects.toThrow();
-    await expect(setWalletService(deps, f.owner.id, f.org.id, "claude", false)).rejects.toThrow("Not a Doug Wallet");
+    await expect(setWalletService(deps, f.owner.id, f.org.id, "claude", false)).rejects.toThrow(
+      "Not a ContoBot Wallet",
+    );
     const off = await setWalletService(deps, f.owner.id, f.org.id, "jev", false);
     expect(off.services.find((s) => s.id === "jev")).toMatchObject({ on: false, paidBy: "none" });
     await setWalletService(deps, f.owner.id, f.org.id, "jev", false);

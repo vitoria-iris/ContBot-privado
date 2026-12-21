@@ -46,7 +46,7 @@ const InstanceResponse = z
     }),
     cloud: z.boolean().openapi({
       description:
-        "One of DougBot's own servers (`PUBLIC_URL` on DougBot): `/terms` and `/privacy` (English) and `/termos` and `/privacidade` (Portuguese) are DougBot's own documents there by default. Any other server serves DougBot's own at the same addresses when it names its company, or sends them to its `TERMS_URL` and `PRIVACY_URL`. No server shows another project's contract.",
+        "One of ContoBot's own servers (`PUBLIC_URL` on ContoBot): `/terms` and `/privacy` (English) and `/termos` and `/privacidade` (Portuguese) are ContoBot's own documents there by default. Any other server serves ContoBot's own at the same addresses when it names its company, or sends them to its `TERMS_URL` and `PRIVACY_URL`. No server shows another project's contract.",
     }),
     testflight: z
       .object({
@@ -65,7 +65,7 @@ const InstanceResponse = z
     }),
     dougTeamUnavailable: z.enum(DOUG_TEAM_TROUBLES).optional().openapi({
       description:
-        "Why this server can't offer the Doug team for now, read by the installer (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Absent: it can, or it was never given the team.",
+        "Why this server can't offer ContoBot team for now, read by the installer (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Absent: it can, or it was never given the team.",
     }),
     houseTexts: z
       .object({
@@ -79,7 +79,7 @@ const InstanceResponse = z
       .optional()
       .openapi({
         description:
-          "Where the house's texts (the Doug team's instructions and house skills) stand on this server: `ready`; `waiting`, the server still asking; or `refused`, until something changes and it restarts (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Absent: it was never given them.",
+          "Where the house's texts (ContoBot team's instructions and house skills) stand on this server: `ready`; `waiting`, the server still asking; or `refused`, until something changes and it restarts (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Absent: it was never given them.",
       }),
     firecrawlLocal: z.boolean().openapi({
       description:
@@ -87,7 +87,7 @@ const InstanceResponse = z
     }),
     marketplaceFeed: z.boolean().openapi({
       description:
-        "Bots and skills published here can go to DougBot's shared Marketplace, on every server (docs/adr/doug-0151-marketplace-feed.md): this server reads the feed or serves it.",
+        "Bots and skills published here can go to ContoBot's shared Marketplace, on every server (docs/adr/doug-0151-marketplace-feed.md): this server reads the feed or serves it.",
     }),
     personalComputer: z.boolean().openapi({
       description:
@@ -118,7 +118,7 @@ const route = createRoute({
   tags: ["System"],
   summary: "What this server is",
   description:
-    "Public, nothing secret. The phone and desktop apps check it before using a server: that it is DougBot, on an API they speak, and how people sign in.",
+    "Public, nothing secret. The phone and desktop apps check it before using a server: that it is ContoBot, on an API they speak, and how people sign in.",
   responses: { 200: { description: "OK", content: { "application/json": { schema: InstanceResponse } } } },
 });
 
@@ -200,9 +200,9 @@ const latestRoute = createRoute({
   method: "get",
   path: "/server/latest",
   tags: ["System"],
-  summary: "The newest DougBot server",
+  summary: "The newest ContoBot server",
   description:
-    "Only on DougBot's own site, which runs the newest server: what it runs, and how a self-hosted server updates to it (docs/adr/doug-0071-outdated-server-notice.md). Self-hosted servers ask it once a day (`SERVER_UPDATE_CHECK`). 404 on any other server, or one whose image doesn't say its commit.",
+    "Only on ContoBot's own site, which runs the newest server: what it runs, and how a self-hosted server updates to it (docs/adr/doug-0071-outdated-server-notice.md). Self-hosted servers ask it once a day (`SERVER_UPDATE_CHECK`). 404 on any other server, or one whose image doesn't say its commit.",
   request: {
     query: z.object({
       from: z
@@ -214,11 +214,11 @@ const latestRoute = createRoute({
   },
   responses: {
     200: { description: "OK", content: { "application/json": { schema: ServerLatest } } },
-    404: { description: "Not DougBot's own site" },
+    404: { description: "Not ContoBot's own site" },
   },
 });
 
-/** `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md): DougBot's own site only. */
+/** `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md): ContoBot's own site only. */
 export function registerServerLatest(api: OpenAPIHono, deps: AppDeps, options: { fetch?: typeof fetch } = {}) {
   api.use("/server/latest", async (c, next) => {
     await next();

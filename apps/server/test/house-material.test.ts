@@ -4,7 +4,7 @@ import { copiesHouseMaterial, dougAgent, dougSkills, houseInstructions } from "@
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /*
- * The Doug team's material, used and never handed over (docs/adr/doug-0063-protected-house-material.md): with the whole
+ * ContoBot team's material, used and never handed over (docs/adr/doug-0063-protected-house-material.md): with the whole
  * team made, an agent that loaded a house skill and tried to post a template, every GET of the app's API (from its own
  * OpenAPI document) answers the owner with nothing that copies the material.
  */
@@ -36,7 +36,7 @@ function getPaths(spec: { paths: Record<string, Record<string, unknown>> }, ids:
   return out;
 }
 
-test("no GET of the app's API hands the Doug team's material over, nor does a run that loaded it", async () => {
+test("no GET of the app's API hands ContoBot team's material over, nor does a run that loaded it", async () => {
   expect(SLUG && dougSkills().has(SLUG)).toBeTruthy();
   t = await createTestServer({
     reply: (req) => {

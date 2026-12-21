@@ -60,7 +60,7 @@ test("a personal workspace (ADR 0159): made with its mode, its templates are for
   const gallery = (await (await api("/team-templates?locale=en")).json()) as {
     templates: { id: string; team: { agents: { channel: string }[]; newChannels: string[] } }[];
   };
-  // The areas of a personal workspace, and no Doug team: an app asks for it apart (docs/adr/doug-0030-time-doug.md).
+  // The areas of a personal workspace, and no ContoBot team: an app asks for it apart (docs/adr/doug-0030-time-doug.md).
   expect(gallery.templates.map((x) => x.id)).toEqual(["life", "health", "studies", "home", "travel", "freelance"]);
   const personal = gallery.templates;
   expect(personal.every((x) => x.team.newChannels.length === 0)).toBe(true);
@@ -73,7 +73,7 @@ test("a personal workspace (ADR 0159): made with its mode, its templates are for
   expect(agents.filter((a) => !a.builtin).map((a) => a.handle)).toEqual(expect.arrayContaining(["clara", "duda"]));
 });
 
-test("the Doug team over HTTP (docs/adr/doug-0030-time-doug.md): the chosen agents, the brand step, then done", async () => {
+test("ContoBot team over HTTP (docs/adr/doug-0030-time-doug.md): the chosen agents, the brand step, then done", async () => {
   t = await createTestServer();
   const owner = browser(t);
   await signUp(owner, "doug@example.com");
@@ -90,7 +90,7 @@ test("the Doug team over HTTP (docs/adr/doug-0030-time-doug.md): the chosen agen
       }
     ).organizations.find((o) => o.id === orgId);
 
-  // The gallery holds business types only; the Doug team comes apart, to an app that asks (`?with=doug`), with every
+  // The gallery holds business types only; ContoBot team comes apart, to an app that asks (`?with=doug`), with every
   // agent listed, the right hand among them and marked as such.
   const gallery = (await (await api("/team-templates?locale=pt-BR")).json()) as {
     templates: { id: string }[];
@@ -171,7 +171,7 @@ test("an app that knows nothing of the brand step finishes the onboarding; the b
   };
   expect(me.organizations.find((o) => o.id === orgId)?.onboarding).toBeUndefined();
   // Done, the step no longer "waits" (`pending` means the onboarding still awaits it); the brand is still saved by the
-  // same route, and the DOUG asks for it in the DM.
+  // same route, and ContoBot asks for it in the DM.
   expect((await (await api("/brand")).json()) as { pending: boolean; brand: unknown }).toMatchObject({
     pending: false,
     brand: null,
@@ -181,7 +181,7 @@ test("an app that knows nothing of the brand step finishes the onboarding; the b
   expect(((await saved.json()) as { pending: boolean }).pending).toBe(false);
 });
 
-test("the Doug team is read by every member, personal workspaces too (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-09)", async () => {
+test("ContoBot team is read by every member, personal workspaces too (docs/adr/doug-0051-team-by-business.md, addendum 2026-12-09)", async () => {
   t = await createTestServer();
   const owner = browser(t);
   await signUp(owner, "lead@example.com");

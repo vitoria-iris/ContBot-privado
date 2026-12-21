@@ -4,7 +4,7 @@ const { messages } = schema;
 type MessageOrigin = schema.MessageOrigin;
 
 /**
- * The one rule for whose words a message carries (ADR 0250): text a person typed in DougBot's own apps (`app`)
+ * The one rule for whose words a message carries (ADR 0250): text a person typed in ContoBot's own apps (`app`)
  * carrying no outside mark is their own. Everything else (posted with a token or by an AI app via `mcp`, bridged from
  * `surface`, relayed from `whatsapp` or submitted from the external `portal`, written by the server, or written before
  * origins were recorded) is content agents may read and answer, never the source of a lasting rule, a memory in
@@ -25,7 +25,7 @@ export const ownTypedSql = (alias?: string): SQL => {
 };
 
 /**
- * Origins that carry text from beyond DougBot's own apps under a person's name: the prompt marks such a message as
+ * Origins that carry text from beyond ContoBot's own apps under a person's name: the prompt marks such a message as
  * relayed.
  */
 const RELAYED: ReadonlySet<MessageOrigin> = new Set(["mcp", "surface", "whatsapp", "portal"]);

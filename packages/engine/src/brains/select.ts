@@ -476,7 +476,7 @@ export function policyUnavailability(
   model?: string | null,
 ): BrainUnavailability {
   if (violation === "paused") {
-    return { code: "plan_limit", message: `The account "${account.label}" is paused in DougBot.` };
+    return { code: "plan_limit", message: `The account "${account.label}" is paused in ContoBot.` };
   }
   if (violation === "origin") {
     return { code: "plan_limit", message: `The account "${account.label}" does not allow this run origin.` };
@@ -490,7 +490,7 @@ export function policyUnavailability(
   const resetsAt = windowResetsAtOf(usage, now, kind, model);
   return {
     code: "plan_limit",
-    message: `The account "${account.label}" reached its DougBot usage ceiling.`,
+    message: `The account "${account.label}" reached its ContoBot usage ceiling.`,
     ...(resetsAt ? { resetsAt } : {}),
   };
 }
@@ -1710,7 +1710,7 @@ export async function resolveBrain(
   deps: {
     db: Executor;
     machines?: { status(machineId: string): Promise<MachineStatus | null> };
-    /** The API key's check, for the Doug's last stand-in on it (`rightHandStandIn`); absent: no key stands in. */
+    /** The API key's check, for ContoBot's last stand-in on it (`rightHandStandIn`); absent: no key stands in. */
     gateway?: Pick<ModelGateway, "hasModelCredential">;
   },
   given: Agent,
@@ -1945,7 +1945,7 @@ export async function resolveBrain(
       }
     }
   }
-  // The Doug's plan can't think now: another plan that serves the person, on a computer online now, thinks for it, else
+  // ContoBot's plan can't think now: another plan that serves the person, on a computer online now, thinks for it, else
   // the workspace's key (ADR 0137 §7, amended 2026-11-15; ADR doug-0003, addendum 2026-11-20, item 7). Not while its
   // computer is coming back (`computerBackSoon` waits for it, as `agentAiState` says): one in standby, which the run
   // wakes, or one gone less than the outage grace (a server restart, its runner redialing).
@@ -2110,7 +2110,7 @@ export async function resolveBrain(
 }
 
 /**
- * The run's thread is a session of the DougBot panel (doug-0079, addendum 2026-12-11): a conversation of its own, so it
+ * The run's thread is a session of the ContoBot panel (doug-0079, addendum 2026-12-11): a conversation of its own, so it
  * never resumes the CLI session of the conversation it sits in.
  */
 async function panelSessionRoot(db: Executor, run: { orgId: string; threadRootId: string }): Promise<boolean> {

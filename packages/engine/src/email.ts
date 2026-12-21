@@ -560,7 +560,7 @@ function withoutQuery(url: string): string {
 
 /**
  * One email's content: our words in the subject, preheader, headline and buttons; what people typed or
- * agents wrote only in the body, made inert. `sender`: the self-hosted server's host, or null on DougBot.
+ * agents wrote only in the body, made inert. `sender`: the self-hosted server's host, or null on ContoBot.
  */
 function docOf(t: EmailTemplate, sender: string | null): EmailDoc {
   const lang = emailLocale(t.locale);
@@ -1272,7 +1272,7 @@ export function renderEmail(
   const sender = URL.canParse(art.home) && !isAgentesCloud(art.home) ? new URL(art.home).host : null;
   const doc = docOf(t, sender);
   const { html, text, ...rest } = renderDoc(doc, art);
-  // DougBot: every email leaves under this instance's name, whatever a word merged from the original project says
+  // ContoBot: every email leaves under this instance's name, whatever a word merged from the original project says
   // (`brandText` leaves addresses alone: a link, a sender's host and a picture's source stay as they are).
   return {
     subject: brandText(doc.subject),

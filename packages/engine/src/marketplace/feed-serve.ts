@@ -15,7 +15,7 @@ import {
 import { newShareId, SHARE_ID_PATTERN } from "./share-id";
 
 /**
- * The serving side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md), on DougBot's own site
+ * The serving side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md), on ContoBot's own site
  * (`MARKETPLACE_FEED_SERVE`): the queue of listings other servers send, the people's review through the operator API,
  * and the feed built from what they approved.
  */

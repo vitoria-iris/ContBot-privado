@@ -1,5 +1,5 @@
 /**
- * Seals the Doug team's texts for an image or a server that should not hold them readable
+ * Seals ContoBot team's texts for an image or a server that should not hold them readable
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md):
  *
  *   bun packages/engine/scripts/doug-team-seal.ts seal <in.json|folder> <out.enc> [--key <key>]

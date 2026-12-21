@@ -90,6 +90,35 @@ describe("this instance's name (ContoBot)", () => {
   });
 });
 
+describe("the name inside a compound or with a case ending", () => {
+  test("a hyphen that glues a noun on is a word a person reads", () => {
+    expect(brandText("Öffne die DougBot-App. Dein DougBot-Konto.")).toBe(
+      "Öffne die ContoBot-App. Dein ContoBot-Konto.",
+    );
+    expect(brandText("Het Doug-team en het DougBot-abonnement")).toBe("Het ContoBot-team en het ContoBot-abonnement");
+    expect(brandText("Doug-Teams, Doug-Wallet-Credits")).toBe("ContoBot-Teams, ContoBot-Wallet-Credits");
+    // A hyphen and a digit, or a hyphen and a path, is a file or a version, not a compound.
+    expect(brandText("DougBot-1.2.dmg and DougBot-/x")).toBe("DougBot-1.2.dmg and DougBot-/x");
+  });
+
+  test("Polish and German endings keep the name's ending", () => {
+    expect(brandText("Nie znalazłem tego adresu w DougBocie.")).toBe("Nie znalazłem tego adresu w ContoBocie.");
+    expect(brandText("Rola DOUGA czeka. Proszę Douga o połączenia z Dougiem.")).toBe(
+      "Rola ContoBota czeka. Proszę ContoBota o połączenia z ContoBotem.",
+    );
+    expect(brandText("Aplikacja DougBota i DougBotem")).toBe("Aplikacja ContoBota i ContoBotem");
+    expect(brandText("Live-Stimme und Dougs Telefonleitung")).toBe("Live-Stimme und ContoBots Telefonleitung");
+  });
+
+  test("no string of any language leaves naming the product by its old name", () => {
+    const old = /(^|[^\w@./:-])(?:DougBot|Doug|DOUG)(?!\w*_)\w*/;
+    for (const code of LOCALE_CODES) {
+      const named = leaves(STRINGS[code]).filter(([path, text]) => !kept(path) && old.test(text));
+      expect({ code, named: named.map(([path]) => path) }).toEqual({ code, named: [] });
+    }
+  });
+});
+
 describe("the upstream's mascot by name", () => {
   test("reads as the product's name, never inside a word, an address or a lowercase handle", () => {
     expect(brandText("O Time Doug e a Doug Wallet")).toBe(`O Time ${BRAND_NAME} e a ${BRAND_NAME} Wallet`);

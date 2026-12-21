@@ -238,7 +238,7 @@ describe("event cooldown", () => {
         authorType: "person",
         authorUserId: f.owner.id,
         body: "oi",
-        // typed in DougBot's own app: only such a request may set a routine (ADR 0250)
+        // typed in ContoBot's own app: only such a request may set a routine (ADR 0250)
         origin: "app",
       })
       .returning();

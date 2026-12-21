@@ -133,7 +133,7 @@ describe("when it comes", () => {
     await setLodiPrefs(f.db, f.org.id, f.owner.id, { off: true });
     expect(await enqueueTeamWeeks(f.db, new Date(at.getTime() + 7 * DAY))).toBe(0);
     await setLodiPrefs(f.db, f.org.id, f.owner.id, { off: false });
-    // No agent but Doug: no team, no card.
+    // No agent but ContoBot: no team, no card.
     await f.db.update(schema.agents).set({ archivedAt: new Date() }).where(eq(schema.agents.id, f.agent.id));
     expect(await enqueueTeamWeeks(f.db, new Date(at.getTime() + 7 * DAY))).toBe(0);
   });
@@ -216,7 +216,7 @@ describe("the card", () => {
     return { m, card };
   };
 
-  test("posted in the admin's DM with Doug from stored data, each fix a row, once a week", async () => {
+  test("posted in the admin's DM with ContoBot from stored data, each fix a row, once a week", async () => {
     f = await setup({ rightHand: true });
     const { lodi, lia, parent } = await busyWeek(f);
     const id = await postTeamWeek({ db: f.db, pubsub: f.pubsub }, f.org.id, {
@@ -313,7 +313,7 @@ describe("the card", () => {
     ).toBeNull();
   });
 
-  test("rows apply as whoever clicks: the budget with Undo on the card, a routine, Doug asked, the task's agent told", async () => {
+  test("rows apply as whoever clicks: the budget with Undo on the card, a routine, ContoBot asked, the task's agent told", async () => {
     f = await setup({ rightHand: true });
     const { lodi, dm, parent } = await busyWeek(f);
     const id = (await postTeamWeek({ db: f.db, pubsub: f.pubsub }, f.org.id, {
@@ -348,7 +348,7 @@ describe("the card", () => {
     expect(routine?.rule).toMatchObject({ freq: "daily", times: ["18:00"], timezone: ZONE });
     await expect(actOnTeamWeek(deps, f.owner.id, f.org.id, id, { rowId: row("routine").id })).rejects.toThrow();
 
-    // Doug asked for an agent, as the person, in their DM with it.
+    // ContoBot asked for an agent, as the person, in their DM with it.
     await actOnTeamWeek(deps, f.owner.id, f.org.id, id, {
       rowId: row("unanswered").id,
       text: "Proponha um agente para as perguntas de #general.",
@@ -409,7 +409,7 @@ describe("the card", () => {
     expect(receipt?.kind).toBe("agent.settings_changed");
   });
 
-  test("telling Doug to stop it: set_team_week, for the person behind the run", async () => {
+  test("telling ContoBot to stop it: set_team_week, for the person behind the run", async () => {
     f = await setup({ rightHand: true });
     const lodi = await lodiOf(f);
     const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, lodi.id);
@@ -1345,7 +1345,7 @@ describe("Resumo do dia", () => {
     expect(card.stats.waiting).toBe(4);
   });
 
-  test("asked of Doug: set_team_week moves it for the person behind the run", async () => {
+  test("asked of ContoBot: set_team_week moves it for the person behind the run", async () => {
     f = await setup({ rightHand: true });
     const bia = await addMember(f.db, f.org.id, "member", "bia");
     const lodi = await lodiOf(f);
@@ -1378,7 +1378,7 @@ describe("Resumo do dia", () => {
   });
 });
 
-test("what Doug posts unasked is on by default and named on its page in every language", () => {
+test("what ContoBot posts unasked is on by default and named on its page in every language", () => {
   expect(LODI_PREFS_DEFAULTS).toMatchObject({ weekOff: false, dayOff: false });
   for (const [code, strings] of Object.entries(STRINGS)) {
     const words = strings as { teamWeek?: { settings?: { label?: string; dayLabel?: string } } };

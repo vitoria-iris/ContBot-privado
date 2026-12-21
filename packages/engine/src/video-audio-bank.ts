@@ -142,7 +142,7 @@ export interface AudioBankOptions {
   /** `SONY_AUDIO_BANK_DIR`: a folder on this server with `index.json`. */
   dir?: string | undefined;
   resolveHost?: ResolveHost | undefined;
-  /** Custom search backend (e.g. S3 bucket on this server, or DougBot's wallet relay on self-host). */
+  /** Custom search backend (e.g. S3 bucket on this server, or ContoBot's wallet relay on self-host). */
   /** `orgId`: the workspace the agent searches for (the relay asks for one of the installation's workspaces). */
   search?:
     | ((

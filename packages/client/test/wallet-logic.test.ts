@@ -18,7 +18,7 @@ import {
   walletWorthBrl,
 } from "../src/index";
 
-// Doug Wallet's page in numbers (docs/adr/doug-0135-doug-wallet.md §9), shared by the web and the phone.
+// ContoBot Wallet's page in numbers (docs/adr/doug-0135-doug-wallet.md §9), shared by the web and the phone.
 
 const s = (id: WalletServiceView["id"], over: Partial<WalletServiceView> = {}): WalletServiceView => ({
   id,

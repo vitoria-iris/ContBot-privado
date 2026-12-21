@@ -15,8 +15,8 @@ import {
 import { addMember, type Fixture, setup } from "./fixtures";
 
 /*
- * The brand asked for in the Doug's conversation (docs/adr/doug-0042-onboarding-curto.md): no screen of the onboarding
- * asks for it any more, so the Doug asks and saves it with `save_brand`, as the person, while the team has none.
+ * The brand asked for in ContoBot's conversation (docs/adr/doug-0042-onboarding-curto.md): no screen of the onboarding
+ * asks for it any more, so ContoBot asks and saves it with `save_brand`, as the person, while the team has none.
  */
 
 let f: Fixture;
@@ -26,7 +26,7 @@ afterEach(async () => {
   await current?.close();
 });
 
-/** A workspace with the Doug team, its onboarding finished the way the apps finish it now: with no brand. */
+/** A workspace with ContoBot team, its onboarding finished the way the apps finish it now: with no brand. */
 async function dougTeam() {
   f = await setup({ rightHand: true });
   await f.db.update(schema.organizations).set({ onboardedAt: null }).where(eq(schema.organizations.id, f.org.id));
@@ -35,7 +35,7 @@ async function dougTeam() {
   expect(await saveOnboarding(f.db, f.owner.id, f.org.id, { finished: true })).toMatchObject({ finished: true });
 }
 
-/** A run of the Doug for `userId`, from their message in its DM. */
+/** A run of ContoBot for `userId`, from their message in its DM. */
 async function dougRun(userId: string, body = "Oi") {
   const doug = (await rightHandId(f.db, f.org.id)) as string;
   const dm = await openPersonAgentDm(f.db, f.org.id, userId, doug);
@@ -57,8 +57,8 @@ async function dougRun(userId: string, body = "Oi") {
   return { doug, ctx };
 }
 
-describe("save_brand, the Doug's", () => {
-  test("listed to the Doug alone, in a person's run, for who manages the agents, while the team has no brand", async () => {
+describe("save_brand, ContoBot's", () => {
+  test("listed to ContoBot alone, in a person's run, for who manages the agents, while the team has no brand", async () => {
     await dougTeam();
     const source = createBrandToolSource({ pubsub: f.pubsub });
     const owner = await dougRun(f.owner.id);
@@ -89,7 +89,7 @@ describe("save_brand, the Doug's", () => {
         { db: f.db },
         { orgId: f.org.id, agent: { id: doug, name: "Doug", handle: "doug" }, personId: f.owner.id, inDm: true },
       );
-    // The Doug asks for it in the conversation, never sending the person to a screen.
+    // ContoBot asks for it in the conversation, never sending the person to a screen.
     expect(await prompt()).toContain("save it with save_brand");
     const saved = await tool.execute(
       { company: "Padaria Aurora", tones: ["proximo"], tone: "Fala como vizinho", instagram: "@aurora" },

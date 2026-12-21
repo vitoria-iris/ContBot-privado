@@ -124,7 +124,7 @@ if (process.argv[2] === "admin-key") {
   process.exit(0);
 }
 
-// Doug Wallet's identity at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5, "Identity"). On DougBot's
+// ContoBot Wallet's identity at ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5, "Identity"). On ContoBot's
 // site, `main.ts wallet-relay-reattach <installation id> <its registered address>` gives that installation a new secret
 // and prints `<id>.<secret>` once, after what the operator must have checked; on the installation,
 // `main.ts wallet-relay-attach <id>.<secret>` stores it sealed in place of whatever was stored, with the key wrappers
@@ -182,7 +182,7 @@ if (process.argv[2] === "wallet-relay-attach") {
   const config = loadConfig();
   if (dot <= 0 || config.WALLET_RELAY_URL === "off") {
     process.stderr.write(
-      "Give <id>.<secret> as DougBot's operator printed it, on a server with the wallet relay on.\n",
+      "Give <id>.<secret> as ContoBot's operator printed it, on a server with the wallet relay on.\n",
     );
     process.exit(1);
   }

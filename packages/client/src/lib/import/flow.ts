@@ -70,7 +70,7 @@ type PromptApp = (typeof EXPORT_PROMPT_APPS)[number]["app"];
 /**
  * The source cards, the most used apps first, then our own export, agentes.chat's and any other app. Grok Bot and
  * ChatGPT dots answer `EXPORT_PROMPT` on cards of their own. OpenBot has no card: its files are still
- * read, and land on any other app's. agentes.chat, the project DougBot is based on, is a product of its own today
+ * read, and land on any other app's. agentes.chat, the project ContoBot is based on, is a product of its own today
  * but writes the same bundle as our export, so its card reads the same file (`bundleOrigin`'s `picked`).
  */
 export const IMPORT_CARDS = [

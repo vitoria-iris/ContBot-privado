@@ -12,13 +12,13 @@ import type { WebWallet } from "./web-wallet";
  * and `::map[p1,p2]`. Google Places (`GOOGLE_PLACES_API_KEY`) when the server has its key: ratings, reviews, photos,
  * open now. Otherwise OpenStreetMap's Nominatim, which needs no key and gives names, addresses, positions and sites
  * (a place's picture is then its site's own, read by `answer-images`). With no key of its own, Google Places paid by
- * the workspace's Doug Wallet through DougBot's relay comes before Nominatim (docs/adr/doug-0135-doug-wallet.md §8.7).
+ * the workspace's ContoBot Wallet through ContoBot's relay comes before Nominatim (docs/adr/doug-0135-doug-wallet.md §8.7).
  */
 export const PLACE_SEARCH_TOOL = "place_search";
 
 export interface PlaceToolDeps {
   googlePlacesKey?: string | null;
-  /** Doug Wallet through DougBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7), with no Google key of one's own. */
+  /** ContoBot Wallet through ContoBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7), with no Google key of one's own. */
   wallet?: WebWallet | null;
   fetch?: (url: string, init?: RequestInit) => Promise<Response>;
   usage?: {
@@ -41,11 +41,11 @@ export interface PlaceToolDeps {
 export type FoundPlace = Omit<AnswerCard, "id" | "kind">;
 
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = "DougBot/1.0 (+https://dougbot.app)";
+const USER_AGENT = "ContoBot/1.0 (+https://dougbot.app)";
 /** Google's Text Search (Pro fields) per call, in billionths of a dollar: what the usage row says it cost. */
 export const GOOGLE_TEXT_SEARCH_NANO_USD = 35_000_000;
 
-/** The fields asked of Google's Text Search, here and at Doug Wallet's relay. */
+/** The fields asked of Google's Text Search, here and at ContoBot Wallet's relay. */
 export const GOOGLE_FIELDS = [
   "places.id",
   "places.displayName",
@@ -194,17 +194,18 @@ export function createPlaceToolSource(deps: PlaceToolDeps = {}): ToolSource {
   };
 
   /**
-   * Google Places through Doug Wallet's relay, which answers Google's own JSON (docs/adr/doug-0135-doug-wallet.md §8.7).
+   * Google Places through ContoBot Wallet's relay, which answers Google's own JSON (docs/adr/doug-0135-doug-wallet.md §8.7).
    * A refusal or an outage fails like Google's own key would, and Nominatim goes next.
    */
   const viaWallet = async (query: string, limit: number, language: string, ctx: ToolContext) => {
     const wallet = deps.wallet;
-    if (!wallet || !(await wallet.usable(ctx.orgId, "places"))) throw new Error("Doug Wallet doesn't pay for it here");
+    if (!wallet || !(await wallet.usable(ctx.orgId, "places")))
+      throw new Error("ContoBot Wallet doesn't pay for it here");
     const res = await wallet.call(ctx.orgId, "places", "places/search", {
       body: { query, limit, language },
       timeoutMs: TIMEOUT_MS + 5000,
     });
-    if (!res) throw new Error("Doug Wallet couldn't pay for it now");
+    if (!res) throw new Error("ContoBot Wallet couldn't pay for it now");
     if (!res.ok) {
       await res.body?.cancel().catch(() => undefined);
       throw new Error(`answered ${res.status}`);

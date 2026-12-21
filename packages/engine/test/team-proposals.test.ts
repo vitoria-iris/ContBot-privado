@@ -315,10 +315,10 @@ describe("the team card", () => {
     expect(card.params.newChannels).toEqual([]);
   });
 
-  test("each agent of the team is born with the goal the Doug inferred, and without one no card goes up", async () => {
+  test("each agent of the team is born with the goal ContoBot inferred, and without one no card goes up", async () => {
     f = await setup({ rightHand: true });
     const ctx = await lodiRun(f, f.owner.id, "Só o Bruno");
-    // Through the gateway as it is, with no goal filled in for it: the schema sends it back to the Doug.
+    // Through the gateway as it is, with no goal filled in for it: the schema sends it back to ContoBot.
     const bare = await gatewayOf(f).invoke(ctx, { toolUseId: "tu_bare", name: PROPOSE_TEAM_TOOL, input: TEAM });
     expect(bare.type === "result" && bare.output.isError).toBe(true);
     const iara = { goal: "Nenhum cliente sem resposta no fim do dia", done_when: ["Toda mensagem do dia respondida"] };
@@ -495,7 +495,7 @@ describe("the team card", () => {
     const out = await call(f, ctx, PROPOSE_TEAM_TOOL, { ...TEAM, weekly_check: false });
     expect(out.isError).toBe(true);
     expect(out.content).toContain("#financeiro");
-    // A business's template is the Doug team (docs/adr/doug-0051-team-by-business.md): its HQ channel takes a free name.
+    // A business's template is ContoBot team (docs/adr/doug-0051-team-by-business.md): its HQ channel takes a free name.
     await f.db.insert(schema.channels).values({
       orgId: f.org.id,
       name: "qg-financeiro",
@@ -524,10 +524,10 @@ describe("the team card", () => {
 });
 
 describe("team templates", () => {
-  test("each business, in the person's language, the Doug team with that business's agents", async () => {
+  test("each business, in the person's language, ContoBot team with that business's agents", async () => {
     f = await setup({ rightHand: true });
     const list = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
-    // The businesses, and no Doug team of its own, which one app asks for apart (docs/adr/doug-0030-time-doug.md).
+    // The businesses, and no ContoBot team of its own, which one app asks for apart (docs/adr/doug-0030-time-doug.md).
     expect(list.map((t) => t.id)).toEqual([...BUSINESS_TEMPLATES]);
     expect(TEAM_TEMPLATES).toEqual([...BUSINESS_TEMPLATES, ...PERSONAL_TEMPLATES]);
     const software = list.find((t) => t.id === "software");
@@ -559,7 +559,7 @@ describe("team templates", () => {
     const pubsub = { ...f.pubsub, publish: async (_topic: string, e: unknown) => void heard.push(e as never) };
     const used = await useTeamTemplate({ db: f.db, pubsub }, f.owner.id, f.org.id, "clinic", "pt-BR");
     expect(used).toMatchObject({ state: "created", error: null });
-    // The Doug team, with a clinic's agents: who works on a computer comes back for the notice.
+    // ContoBot team, with a clinic's agents: who works on a computer comes back for the notice.
     expect((used as { needsComputer?: { handle: string }[] }).needsComputer?.map((a) => a.handle)).toEqual([
       "rosa",
       "kiara",
@@ -630,8 +630,8 @@ describe("team templates", () => {
   });
 });
 
-describe("the Doug team's own card (docs/adr/doug-0030-time-doug.md)", () => {
-  /** A team card the bot proposes, forced to the Doug team's template as a forged one would be. */
+describe("ContoBot team's own card (docs/adr/doug-0030-time-doug.md)", () => {
+  /** A team card the bot proposes, forced to ContoBot team's template as a forged one would be. */
   async function forgedDougCard(fx: Fixture, userId: string) {
     const lodi = await lodiOf(fx);
     const dm = await openPersonAgentDm(fx.db, fx.org.id, userId, lodi.id);
@@ -639,7 +639,7 @@ describe("the Doug team's own card (docs/adr/doug-0030-time-doug.md)", () => {
       { db: fx.db, pubsub: fx.pubsub },
       { orgId: fx.org.id, channelId: dm.id, threadId: null, agentId: lodi.id, runId: null, hop: 0 },
       {
-        lead: "O Time Doug para a Acme.",
+        lead: "O Time ContoBot para a Acme.",
         agents: [
           {
             name: "ROSA",
@@ -667,7 +667,7 @@ describe("the Doug team's own card (docs/adr/doug-0030-time-doug.md)", () => {
     return card.id;
   }
 
-  test("Criar o time refuses a card of the Doug team: it is made by its own path, and the card goes denied", async () => {
+  test("Criar o time refuses a card of ContoBot team: it is made by its own path, and the card goes denied", async () => {
     f = await setup({ rightHand: true });
     const id = await forgedDougCard(f, f.owner.id);
     const made = await createTeam({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, id);
@@ -683,7 +683,7 @@ describe("the Doug team's own card (docs/adr/doug-0030-time-doug.md)", () => {
     expect(live.map((a) => a.handle).sort()).toEqual(["dev", "doug"].sort());
   });
 
-  test("a step that fails takes the Doug card to denied, with its reason, never leaving it pending", async () => {
+  test("a step that fails takes ContoBot card to denied, with its reason, never leaving it pending", async () => {
     f = await setup({ rightHand: true });
     // A private channel somebody else made takes the QG's name: the team can't name it, and the card says why.
     const other = await addMember(f.db, f.org.id, "admin", "bia");

@@ -77,7 +77,7 @@ export function confettiPiece(i: number, ms: number): { x: number; y: number; ro
   };
 }
 
-/** The success toast's nod: the Doug dips his head once (points) as it comes in. */
+/** The success toast's nod: ContoBot dips his head once (points) as it comes in. */
 export function toastNod(ms: number): number {
   "worklet";
   if (ms <= 0 || ms >= 420) return 0;

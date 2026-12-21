@@ -23,7 +23,7 @@ export {
 } from "./clients";
 
 /**
- * Which build of DougBot is running.
+ * Which build of ContoBot is running.
  * - `selfhost`: the open-source server, started by `apps/server/src/main.ts`.
  * - `cloud`: our hosted service: this same server, with Cloud-only behavior
  *   switched on by environment variables (ADR 0002 §5).

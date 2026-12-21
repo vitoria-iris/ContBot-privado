@@ -194,7 +194,7 @@ export const REPLY_EXCERPT_LENGTH = 200;
 
 /** One line of a message for a quote: its plain words, ~200 chars. */
 export function replyExcerpt(body: string, max = REPLY_EXCERPT_LENGTH): string {
-  // Doug: cut on a whole character, as the apps' `quoteExcerpt` does.
+  // ContoBot: cut on a whole character, as the apps' `quoteExcerpt` does.
   return clipWhole(plainLine(body, max), max);
 }
 
@@ -636,7 +636,7 @@ export interface NewMessage {
   body: string;
   meta?: Record<string, unknown>;
   /**
-   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in DougBot's own
+   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in ContoBot's own
    * apps): whatever posts one from anywhere else (a token, an AI app, WhatsApp, the Approval Portal, a bridge, the
    * server itself) says so here.
    */
@@ -810,7 +810,7 @@ export async function insertMessageWithRuns(
   // A quote reply's quoted message (`replyRefFor` wrote it, never the client).
   const quotedId = person ? (input.meta?.replyTo as ReplyRef | undefined)?.messageId : undefined;
   const quotedMessageId = quotedId && UUID.test(quotedId) ? quotedId : null;
-  // Only a person's reply answers an agent's question. Typed in DougBot's own apps, where the question is a card, only a
+  // Only a person's reply answers an agent's question. Typed in ContoBot's own apps, where the question is a card, only a
   // quote of that card answers it (docs/adr/doug-0152-task-scoped-cards.md): any other message is a new request and the
   // card waits for its own answer. Where no card shows (WhatsApp, a bridged chat, an AI app), the person's next words
   // there still answer it.
@@ -1564,7 +1564,7 @@ export async function postPersonMessage(
      */
     page?: PageRefInput | null;
     /**
-     * Typed in the DougBot panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
+     * Typed in the ContoBot panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
      * 2026-12-07): stored as `meta.fromBrowser`, read by the agent as "do this turn's web work in their browser".
      */
     fromBrowser?: boolean;
@@ -1574,7 +1574,7 @@ export async function postPersonMessage(
      */
     tabLink?: string;
     /**
-     * Starts a session of the DougBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): only with
+     * Starts a session of the ContoBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): only with
      * `fromBrowser` and on a new message (no `threadId`), stored as `meta.panelSession`; the session is the thread under
      * it.
      */
@@ -1589,7 +1589,7 @@ export async function postPersonMessage(
      * as `meta.qa`, read by the agent as "test what this names in their browser, then report" (`qaModeLine`).
      */
     qa?: boolean;
-    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in DougBot's own apps. */
+    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in ContoBot's own apps. */
     origin?: "app" | "mcp" | "surface" | "whatsapp" | "portal";
   },
   /**
@@ -1631,7 +1631,7 @@ export async function postPersonMessage(
   }
   const comment = input.comment && liveRef ? OPEN_COMMENT : null;
   const page = input.page ? cleanPageRef(input.page) : null;
-  // Only what the person typed in DougBot's own apps can say it came from their browser.
+  // Only what the person typed in ContoBot's own apps can say it came from their browser.
   const fromBrowser = input.fromBrowser === true && (input.origin ?? "app") === "app";
   const qa = fromBrowser && input.qa === true;
   const tabLink =

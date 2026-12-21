@@ -18,7 +18,7 @@ const {
 } = schema;
 
 /**
- * DougBot's mail relay, the relay's side (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), on the server
+ * ContoBot's mail relay, the relay's side (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), on the server
  * that has a mail domain and Worker of its own and runs the relay (`AGENT_MAIL_RELAY_SERVE`, dougbot.app). A
  * self-hosted installation without a domain registers here on its own (no account), reserves a workspace part for each
  * of its workspaces and the addresses under it, takes the mail the Worker handed over for them from a queue, and sends
@@ -203,7 +203,7 @@ export async function claimRelayWorkspace(
           .where(eq(relayWorkspaces.installationId, installation.id));
         if ((count?.n ?? 0) >= AGENT_MAIL_RELAY_MAX_WORKSPACES)
           throw new ForbiddenError(
-            `An installation holds at most ${AGENT_MAIL_RELAY_MAX_WORKSPACES} workspaces at DougBot's mail relay`,
+            `An installation holds at most ${AGENT_MAIL_RELAY_MAX_WORKSPACES} workspaces at ContoBot's mail relay`,
             "workspace_limit",
           );
         const [row] = await tx

@@ -50,7 +50,7 @@ export interface PhoneDeps {
   /** Blob storage for call recordings; absent in minimal setups. */
   blobs?: BlobStoreResolver | null;
   /**
-   * DougBot's house line through its wallet relay, on a server without `PHONE_SERVICE_URL` that reaches the wallet
+   * ContoBot's house line through its wallet relay, on a server without `PHONE_SERVICE_URL` that reaches the wallet
    * through it (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): the relay places and meters the call, and the
    * workers read what the calling service reported from it (`pollRelayPhoneCalls`). An owner's own line still wins.
    */
@@ -58,7 +58,7 @@ export interface PhoneDeps {
   log?: { warn(message: string, extra?: Record<string, unknown>): void };
 }
 
-/** The house line at DougBot's wallet relay, as an installation reaches it. */
+/** The house line at ContoBot's wallet relay, as an installation reaches it. */
 export interface PhoneRelay {
   /** The relay's base (`WalletRelayClient.url`): the line is known here as `<url>/phone`. */
   url: string;
@@ -194,7 +194,7 @@ async function probeRelayLine(deps: PhoneDeps, orgId: string): Promise<HouseProb
 const relayLineUrl = (relay: PhoneRelay) => `${relay.url.replace(/\/+$/, "")}/phone`;
 
 /**
- * DougBot's house line through the wallet relay, for a server with no house line of its own: while the relay serves
+ * ContoBot's house line through the wallet relay, for a server with no house line of its own: while the relay serves
  * it, or (`evenIfOff`) for a call already placed on it.
  */
 async function relayLine(deps: PhoneDeps, orgId: string, evenIfOff = false): Promise<ResolvedLine | null> {
@@ -294,7 +294,7 @@ async function probeHouseLine(deps: PhoneDeps): Promise<HouseProbe | null> {
  * A line is a person's (`phone_lines`, owner override) or the built-in house line (`PHONE_SERVICE_URL`).
  */
 export interface PhoneLineView {
-  /** `ok`: the Doug here may call (via an owner's line or the built-in house line). `off`: none configured. */
+  /** `ok`: ContoBot here may call (via an owner's line or the built-in house line). `off`: none configured. */
   state: "off" | "ok";
   /** Which line is active here (`owner` overrides `house`). */
   source: PhoneLineSource;
@@ -319,7 +319,7 @@ export interface PhoneLineView {
 
 interface ResolvedLine {
   source: "owner" | "house";
-  /** `relay`: DougBot's house line through its wallet relay, for the workspace `orgId` (addendum 2026-12-11). */
+  /** `relay`: ContoBot's house line through its wallet relay, for the workspace `orgId` (addendum 2026-12-11). */
   via?: "relay";
   orgId?: string;
   userId: string | null;
@@ -404,7 +404,7 @@ async function openCallLine(
       capabilities: probe?.capabilities ?? [],
     };
   }
-  // A call on DougBot's house line through the relay goes on there, served now or not.
+  // A call on ContoBot's house line through the relay goes on there, served now or not.
   if (!call.lineUserId && !deps.houseLine && deps.relay) return relayLine(deps, call.orgId, true);
   return openLine(deps, call.orgId, call.requestedBy);
 }
@@ -602,7 +602,7 @@ export async function savePhoneLine(
   return phoneLineView(deps, userId, orgId);
 }
 
-/** Removes the person's own line: the Doug of the workspaces they own falls back to the house line if present. */
+/** Removes the person's own line: ContoBot of the workspaces they own falls back to the house line if present. */
 export async function removePhoneLine(deps: PhoneDeps, userId: string, orgId: string) {
   await requireOwner(deps, userId, orgId);
   await deps.db.delete(schema.phoneLines).where(eq(schema.phoneLines.userId, userId));
@@ -873,7 +873,7 @@ export async function placePhoneCall(
         ok: false,
         reason: "no_credits",
         message:
-          "Not enough credits for a call in the workspace's Doug Wallet. Tell the person to add credits in the Doug Wallet.",
+          "Not enough credits for a call in the workspace's ContoBot Wallet. Tell the person to add credits in ContoBot Wallet.",
       };
     if (ready !== "ready")
       return {
@@ -1006,7 +1006,7 @@ export async function placePhoneCall(
         ok: false,
         reason: "no_credits",
         message:
-          "Not enough credits for a call in the workspace's Doug Wallet. Tell the person to add credits in the Doug Wallet.",
+          "Not enough credits for a call in the workspace's ContoBot Wallet. Tell the person to add credits in ContoBot Wallet.",
       };
     if (line.via === "relay" && (res?.status === 503 || !res))
       return {
@@ -1120,7 +1120,7 @@ export function createPhoneToolSource(deps: PhoneDeps | null): ToolSource {
     name: "phone",
     async tools(ctx) {
       if (!deps || !ctx.runId || ctx.background) return [];
-      // Only the workspace's Doug (its right hand) calls, for its owners and administrators, when a line is available.
+      // Only the workspace's ContoBot (its right hand) calls, for its owners and administrators, when a line is available.
       if ((await rightHandId(ctx.db, ctx.orgId)) !== ctx.agentId) return [];
       const person = await runPerson(ctx.db, ctx.orgId, ctx.runId).catch(() => null);
       if (!(await mayAskForCalls(deps, ctx.orgId, person))) return [];
@@ -1132,7 +1132,7 @@ export function createPhoneToolSource(deps: PhoneDeps | null): ToolSource {
 
 // ─── A person asks for a call ────────────────────────────────────────────────
 
-/** Whom a person asks the Doug to call: themselves ("Me ligue") or someone else ("Ligar para alguém"). */
+/** Whom a person asks ContoBot to call: themselves ("Me ligue") or someone else ("Ligar para alguém"). */
 export const CALL_TARGETS = ["me", "other"] as const;
 export type CallTarget = (typeof CALL_TARGETS)[number];
 /** What the person writes the call is for. */
@@ -1183,9 +1183,9 @@ export async function saveMyPhoneNumber(deps: Pick<PhoneDeps, "db" | "now">, use
   return number;
 }
 
-/** What the apps need before they offer a call: whether the Doug here may call for this person, and their number. */
+/** What the apps need before they offer a call: whether ContoBot here may call for this person, and their number. */
 export interface PhoneCallReadiness {
-  /** `ready`: the Doug can call now. `no_line`: no owner connected a line and no house line exists. `not_allowed`: only owners and admins ask. */
+  /** `ready`: ContoBot can call now. `no_line`: no owner connected a line and no house line exists. `not_allowed`: only owners and admins ask. */
   state: "ready" | "no_line" | "not_allowed";
   /** Whether this person may connect a custom line here (an owner). */
   canSetUp: boolean;
@@ -1304,7 +1304,7 @@ export async function phoneCallView(
 }
 
 /**
- * A person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro.md): "Me ligue" calls their own number (given
+ * A person asks their ContoBot for a call (docs/adr/doug-0055-redesign-vidro.md): "Me ligue" calls their own number (given
  * now, and kept, or the one kept before), "Ligar para alguém" the number they give.
  */
 export async function requestPhoneCall(
@@ -1337,7 +1337,7 @@ export async function requestPhoneCall(
     if (!about) throw new ValidationError("Say what the call is for", "phone.about_needed");
   }
   const agentId = await rightHandId(deps.db, orgId);
-  if (!agentId) throw new ValidationError("This workspace has no Doug", "phone.no_doug");
+  if (!agentId) throw new ValidationError("This workspace has no ContoBot", "phone.no_doug");
   let channelId: string;
   if (input.channelId) {
     channelId = (await requireChannelAccess(deps.db, userId, orgId, input.channelId)).channel.id;
@@ -1354,7 +1354,7 @@ export async function requestPhoneCall(
   const name = input.target === "me" ? who : (input.name ?? "").trim().slice(0, 120);
   const brief =
     input.target === "me"
-      ? `${who} asked you, their Doug, to call them now.${about ? ` What they want to talk about: ${about}` : " Ask what they need and help them."}`
+      ? `${who} asked you, their ContoBot, to call them now.${about ? ` What they want to talk about: ${about}` : " Ask what they need and help them."}`
       : `${who} asked you to call ${name || "this person"}. What the call is for: ${about}`;
   const placed = await placePhoneCall(deps, {
     orgId,

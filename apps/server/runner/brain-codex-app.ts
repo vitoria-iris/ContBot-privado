@@ -1195,7 +1195,7 @@ export class CodexAppServers implements CodexAppRunner {
       await client.request(
         "initialize",
         {
-          clientInfo: { name: "agentes_runner", title: "DougBot runner", version: "1" },
+          clientInfo: { name: "agentes_runner", title: "ContoBot runner", version: "1" },
           capabilities: {
             experimentalApi: false,
             requestAttestation: false,
@@ -1778,7 +1778,7 @@ export class CodexAppServers implements CodexAppRunner {
     return (tool: string, args: Record<string, unknown>): Promise<IpcReply> =>
       socketPath
         ? ipcCall(socketPath, { taskId: live.id, token, tool, args })
-        : Promise.resolve({ ok: false, error: "This computer can't ask DougBot (no local endpoint)." });
+        : Promise.resolve({ ok: false, error: "This computer can't ask ContoBot (no local endpoint)." });
   }
 
   private canReleaseSync(live: AppLive, quietLimitMs = WORK_HOLD_QUIET_MS): boolean {

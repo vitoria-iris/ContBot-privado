@@ -145,7 +145,7 @@ async function teamAgent(
 
 /**
  * The studio: the installation's portal with two clients, Café Aurora's weekly lists (this week, next week, its
- * materials and its finance), the Doug team's CHESS, Rosa, Sony and Mark, and the #cafe-aurora conversation.
+ * materials and its finance), ContoBot team's CHESS, Rosa, Sony and Mark, and the #cafe-aurora conversation.
  */
 async function studio(options: { judge?: "jev" | "none" | Judge; team?: "doug" | "custom" } = {}) {
   f = await setup();
@@ -593,7 +593,7 @@ describe("4. a cut's review goes on the reel's card", () => {
   });
 });
 
-describe("5. a team of its own, with no Doug team names", () => {
+describe("5. a team of its own, with no ContoBot team names", () => {
   for (const judged of ["jev", "none"] as const) {
     test(`carousel to @designer-ana and reels to @editor-lucas (${judged === "jev" ? "Jev" : "rules alone"})`, async () => {
       const s = await studio({ team: "custom", judge: judged });

@@ -366,7 +366,7 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
         "content-type": "application/json",
         accept: "text/event-stream",
         authorization: `Bearer ${providerKey}`,
-        ...(mercury ? {} : { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" }),
+        ...(mercury ? {} : { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "ContoBot" }),
       },
       body,
     );
@@ -407,7 +407,7 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
 }
 
 /**
- * Both routes take streamed calls only (every call DougBot's own adapters send them streams): a whole answer has no
+ * Both routes take streamed calls only (every call ContoBot's own adapters send them streams): a whole answer has no
  * headers until the provider is done, and a stream's bytes are what lets the relay read the provider's answer to its
  * end on its own.
  */
@@ -436,7 +436,7 @@ function lifetime() {
 /** 402 `no_credit`, with what the wallet can still spend. */
 async function noCredit(c: Context<WalletRelayEnv>, deps: WalletRelayDeps) {
   const left = (await deps.charges.available(c.get("wallet"))) ?? 0;
-  return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this", {
+  return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this", {
     balance: Math.max(0, Math.floor(left)),
   });
 }

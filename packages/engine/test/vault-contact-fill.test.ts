@@ -39,7 +39,7 @@ import { runAskedBy, type VaultFixture, vaultSetup } from "./vault-fixtures";
 
 /**
  * Vault contacts filled into forms before anyone is asked (ADR 0144 §12): the agent's browser, the person's own and
- * the Doug's `web_task`; who may use which contact; and the question held once until the Vault was looked at.
+ * ContoBot's `web_task`; who may use which contact; and the question held once until the Vault was looked at.
  */
 
 setDefaultTimeout(30_000);
@@ -273,7 +273,7 @@ test("who may fill which contact: its owner, a team audience, the agents it is s
   expect(await contactForPlan(v.deps, await run(v.ana.id), personal.id)).toContain('"See the Vault" is off');
 });
 
-/** The Doug and a run of it on what Ana wrote, in her own DM with it or in a channel. */
+/** ContoBot and a run of it on what Ana wrote, in her own DM with it or in a channel. */
 async function dougRuns() {
   await ensureRightHand(v.f.db, v.f.org.id);
   const [doug] = await v.f.db
@@ -353,7 +353,7 @@ function linkOf(form: ReturnType<typeof fakeForm>): BrowserLink {
   };
 }
 
-test("web_task fills from the contact the Doug names, never from one the navigator picks, and reports the gap", async () => {
+test("web_task fills from the contact ContoBot names, never from one the navigator picks, and reports the gap", async () => {
   v = await vaultSetup();
   const mine = await saveContact(v.ana.id, "Ana's details", "personal");
   const brunos = await saveContact(v.bruno.id, "Bruno's details", "personal", { fullName: "Bruno Lima" });

@@ -1,7 +1,7 @@
 import type { WalletHistory, WalletServiceId, WalletServiceView, WalletView } from "./types";
 
 /*
- * Doug Wallet's page in numbers (docs/adr/doug-0135-doug-wallet.md §9), pure, for the web and the phone: the month's
+ * ContoBot Wallet's page in numbers (docs/adr/doug-0135-doug-wallet.md §9), pure, for the web and the phone: the month's
  * rows and their bar, what a credit is worth in reais, how long the balance lasts at the month's pace, each pack's
  * bonus, the price rule and the last top-up. No words here: each app says them with `wallet.*`.
  */
@@ -91,7 +91,7 @@ export function walletRows(view: Pick<WalletView, "services" | "month">): Wallet
 
 /**
  * What the wallet's words may name as paid, in the order they are said, each with the services that make it true: the
- * navigator is the Doug's own affair and names nothing.
+ * navigator is ContoBot's own affair and names nothing.
  */
 export const WALLET_OFFERS = [
   { id: "media", services: ["media"] },
@@ -201,7 +201,7 @@ export { hasWallet, walletUnreached };
 /** How often the wallet's page asks again while the server hasn't reached the wallet. */
 export const WALLET_UNREACHED_ASK_MS = 30_000;
 
-/** Where a "buy credits" leads: Doug Wallet's page, or Mídia (with its own top-up) on a server from before the wallet. */
+/** Where a "buy credits" leads: ContoBot Wallet's page, or Mídia (with its own top-up) on a server from before the wallet. */
 export type CreditsPlace = "wallet" | "media";
 
 /**

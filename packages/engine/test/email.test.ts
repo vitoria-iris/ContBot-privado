@@ -406,8 +406,8 @@ describe("the look", () => {
   test("the join code: first in the subject, large in a well, alone on its line, and no button", () => {
     const sample = EMAIL_SAMPLES["join_code.en"] as Extract<EmailTemplate, { kind: "join_code" }>;
     for (const [locale, subject, body] of [
-      ["en", "482913 is your DougBot code", "Type this code on the page to ask to join"],
-      ["pt-BR", "482913 é seu código do DougBot", "Digite este código na página para pedir para entrar na"],
+      ["en", "482913 is your ContoBot code", "Type this code on the page to ask to join"],
+      ["pt-BR", "482913 é seu código do ContoBot", "Digite este código na página para pedir para entrar na"],
     ] as const) {
       const e = renderEmail({ ...sample, locale, orgName: "Acme evil.com" }, art);
       expect(e.subject).toBe(subject);
@@ -421,41 +421,41 @@ describe("the look", () => {
     }
   });
 
-  test("without EMAIL_FROM, the sender is DougBot at this server's host", () => {
-    expect(defaultEmailFrom("https://dougbot.app")).toBe("DougBot <ping@dougbot.app>");
-    expect(defaultEmailFrom("https://chat.acme.com:8443/")).toBe("DougBot <ping@chat.acme.com>");
+  test("without EMAIL_FROM, the sender is ContoBot at this server's host", () => {
+    expect(defaultEmailFrom("https://dougbot.app")).toBe("ContoBot <ping@dougbot.app>");
+    expect(defaultEmailFrom("https://chat.acme.com:8443/")).toBe("ContoBot <ping@chat.acme.com>");
   });
 
-  test("the footer says who sent it: DougBot, or a self-hosted server by its host", () => {
-    expect(renderEmail(verify, emailArtAt("https://agentes.chat")).text).toContain("\nSent by DougBot.\n");
+  test("the footer says who sent it: ContoBot, or a self-hosted server by its host", () => {
+    expect(renderEmail(verify, emailArtAt("https://agentes.chat")).text).toContain("\nSent by ContoBot.\n");
     expect(renderEmail(verify, emailArtAt("https://chat.acme.com/")).text).toContain(
-      "\nSent by the DougBot server at chat.acme.com.\n",
+      "\nSent by the ContoBot server at chat.acme.com.\n",
     );
     expect(renderEmail({ ...verify, locale: "pt-BR" }, emailArtAt("https://chat.acme.com")).text).toContain(
-      "Enviado pelo servidor do DougBot em chat.acme.com.",
+      "Enviado pelo servidor do ContoBot em chat.acme.com.",
     );
   });
 
   test("on a narrow screen the host moves to the next line whole, with the word before it, never split at a hyphen", () => {
     const box = emailArtAt("https://192-0-2-10.sslip.io");
     expect(renderEmail(verify, box).html).toContain(
-      'Sent by the DougBot server <span style="display:inline-block">at 192-0-2-10.sslip.io.</span></p>',
+      'Sent by the ContoBot server <span style="display:inline-block">at 192-0-2-10.sslip.io.</span></p>',
     );
     expect(renderEmail({ ...verify, locale: "pt-BR" }, box).html).toContain(
-      'Enviado pelo servidor do DougBot <span style="display:inline-block">em 192-0-2-10.sslip.io.</span></p>',
+      'Enviado pelo servidor do ContoBot <span style="display:inline-block">em 192-0-2-10.sslip.io.</span></p>',
     );
-    expect(renderEmail(verify, box).text).toContain("\nSent by the DougBot server at 192-0-2-10.sslip.io.\n");
+    expect(renderEmail(verify, box).text).toContain("\nSent by the ContoBot server at 192-0-2-10.sslip.io.\n");
     // Too long to share a 320 px line with the word before it, which would split it again or leave the word alone on
     // a line: it moves down alone.
     for (const host of ["ec2-203-0-113-25.compute-1.amazonaws.com", "agentes.consultoriaempresarialpaulista.com.br"]) {
       const far = emailArtAt(`https://${host}`);
       expect(renderEmail(verify, far).html).toContain(
-        `Sent by the DougBot server at <span style="display:inline-block">${host}.</span></p>`,
+        `Sent by the ContoBot server at <span style="display:inline-block">${host}.</span></p>`,
       );
       expect(renderEmail({ ...verify, locale: "pt-BR" }, far).html).toContain(
-        `Enviado pelo servidor do DougBot em <span style="display:inline-block">${host}.</span></p>`,
+        `Enviado pelo servidor do ContoBot em <span style="display:inline-block">${host}.</span></p>`,
       );
-      expect(renderEmail(verify, far).text).toContain(`\nSent by the DougBot server at ${host}.\n`);
+      expect(renderEmail(verify, far).text).toContain(`\nSent by the ContoBot server at ${host}.\n`);
     }
   });
 
@@ -480,7 +480,7 @@ describe("the look", () => {
     const html = (id: string) => renderEmail(EMAIL_SAMPLES[id] as EmailTemplate, art).html;
     expect(html("verify_email.pt-BR")).toContain(`pode ignorar ${nobr}este e-mail.</span></p>`);
     expect(html("join_request.pt-BR")).toContain(`e pediu ${nobr}para entrar.</span></p>`);
-    expect(html("join_code.en")).toContain(`Souza Bakery ${nobr}on DougBot.</span></p>`);
+    expect(html("join_code.en")).toContain(`Souza Bakery ${nobr}on ContoBot.</span></p>`);
     // A name in bold moves down with its period, still bold.
     expect(html("join_code.en")).toContain(
       `to ask to join ${nobr}<b class="ink" style="font-weight:600;color:#0a0a0a">Souza Bakery</b>.</span></p>`,
@@ -566,7 +566,7 @@ describe("the computer ready email's button: its first step", () => {
 
 describe("the picture over the headline", () => {
   const ready = EMAIL_SAMPLES["computer_ready-ai.en"] as Extract<EmailTemplate, { kind: "computer_ready" }>;
-  /** The team a workspace with no agents shows: the identity's first four, the Doug first. */
+  /** The team a workspace with no agents shows: the identity's first four, ContoBot first. */
   const TEAM = ["bot-doug-2.png 44×44", "bot-rosa-1.png 44×44", "bot-sony-1.png 44×44", "bot-mark-1.png 44×44"];
   /** The pictures between the card's top and the headline, in order: file, size and alt text. */
   const scene = (t: EmailTemplate) => {
@@ -584,7 +584,7 @@ describe("the picture over the headline", () => {
         { name: "Rosa", handle: "rosa" },
         // A name of its own, the team's handle.
         { name: "Financeiro", handle: "chess" },
-        // The team's right hand is the Doug, whatever it is called.
+        // The team's right hand is ContoBot, whatever it is called.
         { name: "Braço direito", handle: "bd", builtin: "right_hand" },
         { name: "Sony" },
       ]),
@@ -629,7 +629,7 @@ describe("the picture over the headline", () => {
       const pictures = scene(sample);
       const has = withCrew.has(id) || id.startsWith("early_access") || id.startsWith("computer_ready");
       expect({ id, shows: pictures.length > 0 }).toEqual({ id, shows: has });
-      // The Doug's picture has a version of its own (`DOUG_ART`): his drawing changed, the other bots' did not.
+      // ContoBot's picture has a version of its own (`DOUG_ART`): his drawing changed, the other bots' did not.
       for (const picture of pictures) expect(picture).toMatch(/^bot-(doug-2|[a-z0-9-]+-1)\.png 44×44$/);
     }
     expect(scene(EMAIL_SAMPLES["early_access.en"] as EmailTemplate)).toEqual(TEAM);
@@ -724,7 +724,7 @@ describe("where the pictures come from", () => {
   test("linked from this server's /email/, with the web font", () => {
     const { html, inline } = renderEmail(EMAIL_SAMPLES["verify_email.en"] as EmailTemplate, art);
     expect(html).toContain('src="https://x.test/email/doug-logo-ink-2.png"');
-    expect(html).toContain('alt="DougBot"');
+    expect(html).toContain('alt="ContoBot"');
     expect(html).toContain("src:url('https://x.test/email/inter-latin.woff2')");
     expect(html).toContain("src:url('https://x.test/email/manrope-latin.woff2')");
     expect(html).toContain('<a href="https://x.test" target="_blank"');
@@ -816,7 +816,7 @@ describe("where the pictures come from", () => {
 describe("jobs queued before this look", () => {
   test("old payloads, with no language or new fields, still render (in English, every language's fallback)", () => {
     const e = renderEmail({ kind: "verify_email", url: "u" });
-    expect(e.subject).toBe("Confirm your email for DougBot");
+    expect(e.subject).toBe("Confirm your email for ContoBot");
     expect(e.html).toContain('<html lang="en"');
     const old: EmailTemplate[] = [
       { kind: "invitation", orgName: "Acme", inviterName: "", url: "https://x/invite/t", role: "member" },

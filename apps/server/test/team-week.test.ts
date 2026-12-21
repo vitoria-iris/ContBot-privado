@@ -10,7 +10,7 @@ import {
 } from "@dougbot/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
-/** Doug's weekly card (ADR 0137 §9) over HTTP: my own schedule, and a row applied as me, never as someone else. */
+/** ContoBot's weekly card (ADR 0137 §9) over HTTP: my own schedule, and a row applied as me, never as someone else. */
 
 let t: TestServer;
 beforeEach(async () => {

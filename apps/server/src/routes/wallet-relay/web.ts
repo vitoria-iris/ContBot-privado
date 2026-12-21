@@ -27,7 +27,7 @@ import {
  *
  * Every route: the workspace in `x-dougbot-org`, the call's price held against its wallet before anything is sent (§6:
  * 402 `no_credit` when the wallet can't cover it, so calls at once never spend the same credits), the call made with
- * the house key in the shape DougBot's own tools make it, the answer in the provider's own shape (so the installation
+ * the house key in the shape ContoBot's own tools make it, the answer in the provider's own shape (so the installation
  * reads it with the parser it uses for a key of its own), the provider's cost charged beside it by `charges.charge`
  * under the call's own key, and the hold let go once that charge is written. An address is checked here against the
  * same public-address guard the tools use, never trusting the installation's; options are capped and pinned; a
@@ -111,9 +111,9 @@ export function crawlFollowDelay(ageMs: number): number {
 }
 /**
  * The most crawls the relay follows at once, for every installation together (per relay process, like Jev's budget):
- * each is up to 15 pages on the account DougBot's own workspaces scrape with, which Firecrawl serves on a plan's few
+ * each is up to 15 pages on the account ContoBot's own workspaces scrape with, which Firecrawl serves on a plan's few
  * concurrent browsers (25 on its Standard plan), so ten keep at most 150 of the installations' pages queued ahead of
- * DougBot's own scrapes and at most two status reads a second on the key. A crawl past it is refused before anything
+ * ContoBot's own scrapes and at most two status reads a second on the key. A crawl past it is refused before anything
  * is held or sent (503, retryable): the installation's tools then read the pages another way.
  */
 export const WALLET_RELAY_CRAWLS_AT_ONCE = 10;
@@ -219,7 +219,7 @@ export function walletRelayWebRoutes(deps: WalletRelayDeps) {
     if (held === "unknown") return walletUnknown(c);
     if (held === "short") {
       const left = await deps.charges.available(wallet);
-      return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this", {
+      return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this", {
         balance: Math.max(0, Math.floor(left ?? 0)),
       });
     }
@@ -275,7 +275,7 @@ export function walletRelayWebRoutes(deps: WalletRelayDeps) {
     const problem = await guarded(url);
     if (problem) return relayError(c, 400, "url_refused", problem);
     if (PRICED_APART.test(new URL(url).hostname.replace(/\.+$/, "")))
-      return relayError(c, 400, "url_refused", "This site isn't read through Doug Wallet");
+      return relayError(c, 400, "url_refused", "This site isn't read through ContoBot Wallet");
     return url;
   }
 

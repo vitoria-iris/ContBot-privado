@@ -23,7 +23,7 @@ export const repliesInThreadSql = (channelId: string, threadId: string | null, p
     and rc.kind = 'channel' and rc.reply_in_threads))`;
 
 /**
- * A session of the DougBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11) is a conversation of its
+ * A session of the ContoBot panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11) is a conversation of its
  * own: the first message typed in it (`meta.panelSession`) is the root of a thread the agent answers in, later ones are
  * its replies. Its runs answer in that thread, never join a run of the conversation or of another session, read only
  * the thread, and never resume the conversation's CLI session.
@@ -65,7 +65,7 @@ export type Arrival =
   /** In the thread under `thread`: a reply there, or a message a run hands on into it (`placeAfter`). */
   | { thread: string | SQL }
   /**
-   * New in the main timeline, from `userId`. `several`: it calls other agents too. `tabLink`: typed in the DougBot
+   * New in the main timeline, from `userId`. `several`: it calls other agents too. `tabLink`: typed in the ContoBot
    * panel on that tab (`meta.tabLink`, docs/adr/doug-0079-person-browser.md, addendum 2026-12-11).
    */
   | { main: { userId: string | null; several: boolean | SQL; tabLink?: string | null; panelSession?: boolean } }

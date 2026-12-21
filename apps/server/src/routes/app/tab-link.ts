@@ -28,7 +28,7 @@ const LinkId = z.string().regex(/^[\w-]{8,64}$/);
 const CallParams = OrgParams.extend({ callId: z.uuid().openapi({ param: { name: "callId", in: "path" } }) });
 
 /**
- * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the app inside the DougBot
+ * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the app inside the ContoBot
  * extension's side panel says the panel is open (and whether agents may act there), reads the calls agents send it
  * and posts the panel's answers. Every route is the signed-in person's own: a link and a call belong to one person.
  */
@@ -49,7 +49,7 @@ export function tabLinkRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/tab-link",
       tags,
       security,
-      summary: "The DougBot panel is open in this person's browser",
+      summary: "The ContoBot panel is open in this person's browser",
       description: `Sent by the app in the browser extension's panel every ${TAB_LINK_BEAT_MS / 1000} seconds while it is open; a link lives ${TAB_LINK_MS / 1000} seconds after its last beat. \`allowed\`: the person lets agents act in that window now.`,
       request: {
         params: OrgParams,
@@ -81,7 +81,7 @@ export function tabLinkRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/tab-link",
       tags,
       security,
-      summary: "The DougBot panel closed",
+      summary: "The ContoBot panel closed",
       request: { params: OrgParams, body: body(z.object({ linkId: LinkId })) },
       responses: { ...noContent, ...errors },
     }),
@@ -98,7 +98,7 @@ export function tabLinkRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/panel-sessions",
       tags,
       security,
-      summary: "The person's latest sessions of the DougBot panel",
+      summary: "The person's latest sessions of the ContoBot panel",
       description:
         "Each session is the thread under the first message typed in a panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): who answers it, whether its agent works (`working`) or waits on the person (`waiting`), and the panel it was typed in (`tabLink`). Newest activity first; only the caller's own.",
       request: { params: OrgParams },

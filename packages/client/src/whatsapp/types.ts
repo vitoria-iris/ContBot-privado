@@ -128,7 +128,7 @@ export interface WhatsAppAccount {
   /** The number answers with an AI of its own (`brain` calls); false: with its agent's. Absent on older servers. */
   ownAi?: boolean;
   /**
-   * The team talks with the workspace's Doug on this number (docs/adr/doug-0043-doug-on-whatsapp.md). Absent on older
+   * The team talks with the workspace's ContoBot on this number (docs/adr/doug-0043-doug-on-whatsapp.md). Absent on older
    * servers: the choice isn't offered there.
    */
   teamDoug?: boolean;

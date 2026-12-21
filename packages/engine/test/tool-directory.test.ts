@@ -409,7 +409,7 @@ test("a write tool with read access is refused plainly: it exists, who can chang
   expect(executed).toEqual([]);
 });
 
-// A person told the Doug to put an agent on a WhatsApp number and it answered it had no such tool: `workspace_action`
+// A person told ContoBot to put an agent on a WhatsApp number and it answered it had no such tool: `workspace_action`
 // is deferred, and neither its description nor its group named WhatsApp, so a search for it never found it.
 test("a search for a WhatsApp number's agent finds the right hand's workspace_action, and its group says so", () => {
   const action = workspaceActionTool({ cardsLeft: async () => null, hopOf: async () => 0 });

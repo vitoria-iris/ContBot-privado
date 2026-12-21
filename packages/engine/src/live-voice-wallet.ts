@@ -21,10 +21,10 @@ import { refusedForGood, type WalletCharges } from "./wallet/charges";
 import { isUuid } from "./wallet/relay";
 
 /**
- * The voices through Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3).
+ * The voices through ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3).
  *
- * The relay's side (`createRelayVoice`, on DougBot's own server with `WALLET_RELAY_SERVE=on`): the house voice's socket,
- * which passes to the model only the frames DougBot's own `houseSession` sends, in its shapes and at its pace, and
+ * The relay's side (`createRelayVoice`, on ContoBot's own server with `WALLET_RELAY_SERVE=on`): the house voice's socket,
+ * which passes to the model only the frames ContoBot's own `houseSession` sends, in its shapes and at its pace, and
  * bills the larger of the time the session ran (less the spans the installation said it was muted, while the voice
  * wasn't answering) and what its answers cost the house; and GPT-Live sessions on the house's OpenAI key, which it
  * creates and watches on its own sideband, billed at least the wall-clock time they ran, and watched again after a
@@ -38,7 +38,7 @@ import { isUuid } from "./wallet/relay";
 
 const { walletRelaySessions: sessions } = schema;
 
-/** The relay's bounds: it serves only the shapes DougBot's own apps send. */
+/** The relay's bounds: it serves only the shapes ContoBot's own apps send. */
 export const RELAY_VOICE_LIMITS = {
   /** The longest session of any kind (a call's own limit). */
   maxSeconds: 60 * 60,
@@ -90,7 +90,7 @@ const OUTPUT_AUDIO_EVENTS = new Set(["response.output_audio.delta", "response.au
 const PCM_BYTES_PER_SECOND = HOUSE_VOICE_SAMPLE_RATE * 2;
 /**
  * The installation's word that its microphone is muted or not (a call, ADR doug-0006): never sent to the model. While
- * muted and the voice isn't answering, the time isn't billed, as on DougBot's own site, and its audio isn't passed.
+ * muted and the voice isn't answering, the time isn't billed, as on ContoBot's own site, and its audio isn't passed.
  */
 export const RELAY_MUTE = "relay.input_audio.mute";
 export const RELAY_UNMUTE = "relay.input_audio.unmute";
@@ -281,7 +281,7 @@ export type HouseFrame =
   | { kind: "command"; command: "answer" | "settings" | "item" };
 
 /**
- * Only what DougBot's own `houseSession` sends the model (docs/adr/doug-0135-doug-wallet.md §8.2): the microphone
+ * Only what ContoBot's own `houseSession` sends the model (docs/adr/doug-0135-doug-wallet.md §8.2): the microphone
  * (`input_audio_buffer.append`), the session's settings (`session.update`, its own fields only: no text output, no
  * other model), a line of text or a delegated work's answer (`conversation.item.create`), an answer asked for
  * (`response.create`, nothing in it), and the installation's mute and unmute. Anything else is refused: no honest
@@ -377,7 +377,7 @@ function geminiSetupAllowed(setup: Record<string, unknown>): boolean {
 }
 
 /**
- * Only what DougBot's own `geminiSession` sends Gemini Live (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
+ * Only what ContoBot's own `geminiSession` sends Gemini Live (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11):
  * the setup, first and once (audio answers in one prebuilt voice, the work tool alone; the relay pins the model), the
  * microphone at 16 kHz or its end, a user's text turn, and a tool's answer. Anything else is refused: no honest
  * installation sends it. `setup` comes back with the relay's model in it.
@@ -461,7 +461,7 @@ const tokens = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v
 
 /**
  * What one answer of the house voice cost the house, in nano-USD, from the usage the model reports in its
- * `response.done` (priced as `houseVoiceCost` prices it on DougBot's own site); 0 for any other frame or one without.
+ * `response.done` (priced as `houseVoiceCost` prices it on ContoBot's own site); 0 for any other frame or one without.
  */
 export function houseAnswerCost(data: string): number {
   if (!data.includes('"response.done"')) return 0;
@@ -632,7 +632,7 @@ export function createRelayVoice(deps: RelayVoiceDeps) {
       if ((await openFor(tx, input.wallet)) >= RELAY_VOICE_LIMITS.openPerWallet)
         return refusal(429, "too_many", "Too many voice sessions open for this workspace");
       if (available < input.perMinute)
-        return refusal(402, "no_credit", "The workspace's Doug Wallet has no credits for a minute", {
+        return refusal(402, "no_credit", "The workspace's ContoBot Wallet has no credits for a minute", {
           balance: Math.max(0, Math.floor(available)),
         });
       const maxSeconds = Math.max(1, Math.min(input.cap, Math.floor((available / input.perMinute) * 60)));
@@ -842,7 +842,7 @@ export function createRelayVoice(deps: RelayVoiceDeps) {
   /**
    * The installation's socket opened: the model's opens with the house key, the installation's frames pass only in the
    * shapes and at the pace `houseSession` sends them (anything else ends the session), the model's pass as they are.
-   * It is billed at least as DougBot's own site bills it (`openHouseRelay`): every second from the model's socket
+   * It is billed at least as ContoBot's own site bills it (`openHouseRelay`): every second from the model's socket
    * opening to the end, less the spans the installation said it was muted while the voice wasn't answering, and never
    * less than the audio that crossed either way (sent faster than real time, it still costs its length). And never less
    * than what its answers cost the house: the provider bills by token, the context it reads included, so each
@@ -1437,7 +1437,7 @@ export function createRelayVoice(deps: RelayVoiceDeps) {
   }): Promise<RelayVoiceRefusal | { ok: true; status: number; body: string; maxSeconds: number }> {
     if (!deps.openaiKey) return refusal(404, "service_off", "This relay has no GPT-Live");
     const asked = parseGptLiveRequest(input.body);
-    if (!asked) return refusal(400, "invalid_request", "That isn't a GPT-Live session DougBot's apps open");
+    if (!asked) return refusal(400, "invalid_request", "That isn't a GPT-Live session ContoBot's apps open");
     const perMinute = await perMinuteOfGptLive();
     const made = await reserveSession({
       installationId: input.installationId,

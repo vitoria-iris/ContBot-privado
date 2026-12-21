@@ -3,10 +3,10 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { type DougTeamTexts, textsOfBundle } from "./texts";
 
 /**
- * The Doug team's texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the bundle
+ * ContoBot team's texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the bundle
  * (`{ agents, skills, skillFiles? }`) as JSON, gzipped and encrypted with AES-256-GCM, so the published image can carry
  * the house craft without carrying it readable. The server opens it in memory at boot with `DOUG_TEAM_TEXTS_KEY`, or
- * with the key DougBot's wallet relay hands a registered installation; nothing opened is written anywhere.
+ * with the key ContoBot's wallet relay hands a registered installation; nothing opened is written anywhere.
  *
  *   [magic "DOUGCRAFT1", 10 bytes][version 0x01][iv, 12 bytes][GCM tag, 16 bytes][ciphertext]
  *

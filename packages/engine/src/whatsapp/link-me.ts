@@ -30,8 +30,8 @@ export const WHATSAPP_LINK_CODE_MINUTES = 15;
 /** Letters and digits nobody misreads on a phone (no 0/O, 1/I/L). */
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
-/** A code as typed or pasted: `DOUG-` and its six characters, anywhere in the message, any case. */
-const CODE_IN_TEXT = new RegExp(`\\bDOUG-([${ALPHABET}]{${CODE_LENGTH}})\\b`, "i");
+/** A code as typed or pasted: `CONTO-` (or the older `ContoBot-`) and its six characters, anywhere in the message, any case. */
+const CODE_IN_TEXT = new RegExp(`\\b(?:CONTO|ContoBot)-([${ALPHABET}]{${CODE_LENGTH}})\\b`, "i");
 
 /** What the claim reads and answers with; without a gateway or keys it links and stays silent. */
 type LinkDeps = Pick<WhatsAppDeps, "db" | "pubsub"> &
@@ -54,7 +54,7 @@ export async function makeWhatsAppLinkCode(db: Database, orgId: string, userId: 
       .insert(schema.verifications)
       .values({ id: randomUUID(), identifier: keyOf(orgId, code), value: userId, expiresAt });
   });
-  return { code: `DOUG-${code}`, expiresAt };
+  return { code: `CONTO-${code}`, expiresAt };
 }
 
 const DONE = {

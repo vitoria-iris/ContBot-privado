@@ -40,7 +40,7 @@ const houseSlug = () => {
   return slug;
 };
 
-/** The Doug team made with ROSA, one of its house skills given a reference file, and a run of ROSA's. */
+/** ContoBot team made with ROSA, one of its house skills given a reference file, and a run of ROSA's. */
 async function rosaRun() {
   const slug = houseSlug();
   setDougTeamTexts({

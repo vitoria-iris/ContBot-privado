@@ -69,8 +69,8 @@ export function whatsappThinker(agent: Agent, setting: WhatsAppBrainSetting | nu
 
 /**
  * What thinks when `agent` answers on this number, ready for `thinkOnce`. Any agent: itself with the number's AI in
- * place of its own (`whatsappThinker`). The Doug is on no computer of its own (`thinkingAgent`): its stored row names
- * a plan but no machine, and a person's own AI (§11) lives apart from it. Read raw, a Doug moved to a Claude plan never
+ * place of its own (`whatsappThinker`). ContoBot is on no computer of its own (`thinkingAgent`): its stored row names
+ * a plan but no machine, and a person's own AI (§11) lives apart from it. Read raw, a ContoBot moved to a Claude plan never
  * reached it on WhatsApp and answered on the workspace's key, or not at all. So it thinks as in the app: the AI of the
  * first of the number's people who chose one (`ownAiPerson`), else the workspace's, on the computer where that plan is
  * signed in; a plan that answers only its owner leaves its seat to the stand-ins when that owner isn't who it serves.

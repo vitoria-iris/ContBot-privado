@@ -17,7 +17,7 @@ export interface VoiceOut {
   voices(): Promise<VoiceOutOption[]>;
   /**
    * `text` in `voice`, as an MP3, on `model` (default `VOICE_OUT_MODEL`). `orgId`: the workspace it is for, which a
-   * voice paid by its Doug Wallet needs (docs/adr/doug-0135-doug-wallet.md §8.6); a key's own voice ignores it.
+   * voice paid by its ContoBot Wallet needs (docs/adr/doug-0135-doug-wallet.md §8.6); a key's own voice ignores it.
    */
   speak(input: {
     voice: string;

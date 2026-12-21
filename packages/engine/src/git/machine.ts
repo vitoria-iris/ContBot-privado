@@ -118,7 +118,7 @@ export async function machineGitSetup(
   return {
     proxy: { base: gitProxyBase(deps.git.publicUrl, orgId, connection.id), token },
     author: bot
-      ? { name: `${agent.name} (DougBot)`, email: bot.email }
+      ? { name: `${agent.name} (ContoBot)`, email: bot.email }
       : { name: `${agent.name} (${BRAND_NAME})`, email: agentCommitEmail(deps.git.publicUrl, agent.handle) },
     agent: scope ?? { id: agent.id, handle: agent.handle, name: agent.name },
   };

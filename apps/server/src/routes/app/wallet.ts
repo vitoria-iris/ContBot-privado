@@ -5,7 +5,7 @@ import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
-const tags = ["Doug Wallet"];
+const tags = ["ContoBot Wallet"];
 
 const off = errorResponse("This server has no wallet (`wallet.off`)");
 const unavailable = errorResponse("The wallet didn't answer (`wallet.unavailable`)");
@@ -79,7 +79,7 @@ const ServiceParams = OrgParams.extend({
 });
 
 /**
- * Doug Wallet (docs/adr/doug-0135-doug-wallet.md §9): one prepaid wallet for every paid service that isn't an agent's
+ * ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §9): one prepaid wallet for every paid service that isn't an agent's
  * brain, its services switched per workspace, and its history. Top-ups stay at `POST …/media/topups`.
  */
 export function walletRoutes(deps: AppDeps) {

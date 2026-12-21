@@ -110,7 +110,11 @@ const folderIn = (policy: MailPolicy, folder: string | undefined) =>
 /** Why a message is outside what the agent may read; null = inside. */
 export function messageRefusal(policy: MailPolicy, m: MailSummary, now: Date): string | null {
   const inside = m.folders ?? (m.folder ? [m.folder] : []);
-  if (policy.folders.length > 0 && !policy.folders.includes(ALL_MAIL) && !policy.folders.some((f) => inside.includes(f))) {
+  if (
+    policy.folders.length > 0 &&
+    !policy.folders.includes(ALL_MAIL) &&
+    !policy.folders.some((f) => inside.includes(f))
+  ) {
     return `Not allowed: this agent may only read mail in the folders ${shown(policy.folders)}.`;
   }
   if (policy.senders.length > 0 && (!m.from || !matchesAddressRules(policy.senders, m.from.address))) {
@@ -284,7 +288,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
   /**
    * One send's idempotency key: the run, the mailbox and the exact message (verb, From, recipients, subject, text, the
    * message it answers, its files). A timeout says "temporary; you may retry later", and the model's retry is a new
-   * tool call with the same message: with the same key, a sender that takes one (MillionSend, DougBot's mail relay)
+   * tool call with the same message: with the same key, a sender that takes one (MillionSend, ContoBot's mail relay)
    * sends it once even when the first try went out and only its answer was lost.
    */
   function sendKey(runId: string, accountId: string, verb: string, input: Record<string, unknown>, p: Planned) {

@@ -24,7 +24,7 @@ import {
 } from "./kit";
 
 /**
- * DougBot's house phone line at the wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), for an
+ * ContoBot's house phone line at the wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11), for an
  * installation without `PHONE_SERVICE_URL`: the relay places each call on its own calling service, sized by what the
  * workspace's wallet can pay and held against it until the call's charge is written, the same rules a call on this
  * server's own line has (docs/adr/doug-0035-phone-calls.md). The calling service reports to the relay at one-use
@@ -512,7 +512,7 @@ export function walletRelayPhoneRoutes(deps: WalletRelayDeps) {
     });
     if (!reserved) return walletUnknown(c);
     if (reserved.seconds < PHONE_MIN_SECONDS)
-      return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for a call", {
+      return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for a call", {
         balance: Math.max(0, Math.floor(reserved.available)),
         perMinute,
       });

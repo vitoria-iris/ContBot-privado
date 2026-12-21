@@ -6,7 +6,7 @@ import { ApiError } from "../api/http";
 import { WALLET_UNREACHED_ASK_MS, walletUnreached } from "./logic";
 import type { WalletServiceId, WalletView } from "./types";
 
-/** Doug Wallet (docs/adr/doug-0135-doug-wallet.md §9): the balance, what it pays here and its history. */
+/** ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §9): the balance, what it pays here and its history. */
 
 export const walletKeys = {
   all: (orgId: string) => ["org", orgId, "wallet"] as const,

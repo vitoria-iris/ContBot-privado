@@ -205,7 +205,7 @@ export interface StreamOptions {
   organization?: string;
   project?: string;
   /**
-   * A workspace's own endpoint the call goes to (`custom` provider, ADR 0146), or DougBot's wallet relay serving a house
+   * A workspace's own endpoint the call goes to (`custom` provider, ADR 0146), or ContoBot's wallet relay serving a house
    * key in the provider's own shape (the reserve AI and the navigator, docs/adr/doug-0135-doug-wallet.md §8.5).
    */
   endpoint?: Endpoint;

@@ -52,7 +52,7 @@ const rightHandOf = async (orgId: string) =>
     .from(schema.agents)
     .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.builtin, RIGHT_HAND)));
 
-test("every workspace comes with one right hand, Doug, owned by its owner", async () => {
+test("every workspace comes with one right hand, ContoBot, owned by its owner", async () => {
   f = await setup({ rightHand: true });
   const [lodi, ...more] = await rightHandOf(f.org.id);
   expect(more).toEqual([]);
@@ -215,10 +215,10 @@ test("its prompt says what the person may do, and shows only the agents they may
   const prompt = (personId: string) =>
     rightHandPrompt({ db: f.db }, { orgId: f.org.id, agent: lodi, personId, inDm: true });
   const owner = await prompt(f.owner.id);
-  expect(owner).toContain("You are Doug (@doug)");
+  expect(owner).toContain("You are ContoBot (@doug)");
   expect(owner).toContain("an owner of this workspace");
   expect(owner).toContain(AI_PLAN_ANSWER);
-  expect(AI_PLAN_ANSWER).toContain("DougBot supports signing the agents in with a person's own plan");
+  expect(AI_PLAN_ANSWER).toContain("ContoBot supports signing the agents in with a person's own plan");
   expect(AI_PLAN_ANSWER).not.toContain("agentes.chat");
   expect(AI_PLAN_ANSWER).toContain("never say their use is or isn't allowed");
   // The facts on plans and sign-ins live on the help page, never copied here.

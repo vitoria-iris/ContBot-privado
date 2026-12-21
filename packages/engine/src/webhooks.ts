@@ -260,7 +260,7 @@ export async function addGitHubRepoHook(
           authorization: `Bearer ${token}`,
           accept: "application/vnd.github+json",
           "content-type": "application/json",
-          "user-agent": "DougBot",
+          "user-agent": "ContoBot",
         },
         ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       });

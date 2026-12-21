@@ -42,7 +42,7 @@ const Installation = z
   .openapi("OperatorComposioRelayInstallation");
 
 /**
- * DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the self-hosted installations that reach
+ * ContoBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the self-hosted installations that reach
  * Composio through this server, what each costs, and the switch that cuts one off. Counts, ids and hosts only.
  */
 export function registerOperatorComposioRelay(api: OpenAPIHono, deps: OperatorDeps) {
@@ -53,9 +53,9 @@ export function registerOperatorComposioRelay(api: OpenAPIHono, deps: OperatorDe
       method: "get",
       path: "/composio-relay/installations",
       tags,
-      summary: "Installations using DougBot's connector relay, with their Composio use",
+      summary: "Installations using ContoBot's connector relay, with their Composio use",
       description:
-        "Most recently seen first. Their use per toolkit over `[from, to]` (UTC days): tool runs, failed ones, accounts made and events forwarded, which DougBot's Composio project pays. Empty on a server that doesn't run the relay.",
+        "Most recently seen first. Their use per toolkit over `[from, to]` (UTC days): tool runs, failed ones, accounts made and events forwarded, which ContoBot's Composio project pays. Empty on a server that doesn't run the relay.",
       request: {
         query: z.object({
           from: z.string().openapi({ description: "The first UTC day, YYYY-MM-DD.", example: "2026-11-01" }),
@@ -84,9 +84,9 @@ export function registerOperatorComposioRelay(api: OpenAPIHono, deps: OperatorDe
       method: "put",
       path: "/composio-relay/installations/{installationId}/standing",
       tags,
-      summary: "Cut an installation off DougBot's connector relay, or let it back",
+      summary: "Cut an installation off ContoBot's connector relay, or let it back",
       description:
-        "Cut off, its requests are refused (`blocked`) and Composio's events for it are dropped; its agents read that the relay no longer serves it. `forget` also deletes its Composio accounts at DougBot's project (never revoked at the provider), so no token of it stays there: letting it back then needs its people to connect again.",
+        "Cut off, its requests are refused (`blocked`) and Composio's events for it are dropped; its agents read that the relay no longer serves it. `forget` also deletes its Composio accounts at ContoBot's project (never revoked at the provider), so no token of it stays there: letting it back then needs its people to connect again.",
       request: {
         params: z.object({ installationId: z.uuid() }),
         body: body(z.object({ blocked: z.boolean(), forget: z.boolean().optional() })),

@@ -366,7 +366,7 @@ export function createWalletCharges(deps: {
             if (error instanceof ZimMediaError && error.status === 404) {
               if (!saidNoMeter) {
                 saidNoMeter = true;
-                deps.log?.warn("Doug Wallet: the wallet service has no usage meter yet; charges wait for it", {
+                deps.log?.warn("ContoBot Wallet: the wallet service has no usage meter yet; charges wait for it", {
                   batches: batches.length,
                 });
               }
@@ -379,14 +379,14 @@ export function createWalletCharges(deps: {
                 .update(walletCharges)
                 .set({ failedAt: new Date(now()) })
                 .where(eq(walletCharges.batchId, batchId));
-              deps.log?.warn("Doug Wallet: the wallet service refused a batch of charges; it is parked", {
+              deps.log?.warn("ContoBot Wallet: the wallet service refused a batch of charges; it is parked", {
                 service: batch.service,
                 status: error.status,
                 error: error.message,
               });
               continue;
             }
-            deps.log?.warn("Doug Wallet: a batch of charges wasn't taken; it goes again with the same key", {
+            deps.log?.warn("ContoBot Wallet: a batch of charges wasn't taken; it goes again with the same key", {
               service: batch.service,
               error: error instanceof Error ? error.message : String(error),
             });
@@ -395,7 +395,7 @@ export function createWalletCharges(deps: {
           }
         }
       } catch (error) {
-        deps.log?.warn("Doug Wallet: charging failed", {
+        deps.log?.warn("ContoBot Wallet: charging failed", {
           error: error instanceof Error ? error.message : String(error),
         });
       }

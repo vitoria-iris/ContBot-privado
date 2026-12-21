@@ -14,7 +14,7 @@ import { type Fixture, setup } from "./fixtures";
 
 /*
  * The team says hi in #general once it can work (ADR 0162): when the first plan starts, or when a template team is
- * made where no plan is waited for. One line each, Doug first, no model call, no run, no notification.
+ * made where no plan is waited for. One line each, ContoBot first, no model call, no run, no notification.
  */
 
 let f: Fixture;
@@ -55,14 +55,14 @@ const hellos = async () => {
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     .map((m) => ({ name: names.get(m.agentId ?? ""), body: m.body }));
 };
-// A business's template is the Doug team with that business's agents (docs/adr/doug-0051-team-by-business.md):
+// A business's template is ContoBot team with that business's agents (docs/adr/doug-0051-team-by-business.md):
 // customer care starts with MAX and KIARA.
 const makeTeam = () => useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "support", "pt-BR");
 const SOCIAL = "Oi. Calendário e redes ficam comigo, e nada sai sem autorização.";
 const KIARA = "Oi. Invoices e cobranças ficam comigo, sempre com o seu ok antes de enviar.";
 
 describe("after the first plan", () => {
-  test("Doug, then each template agent in order, one line each in #general, with no run and no notification", async () => {
+  test("ContoBot, then each template agent in order, one line each in #general, with no run and no notification", async () => {
     f = await setup({ rightHand: true });
     await hold("payment");
     await makeTeam();
@@ -97,7 +97,7 @@ describe("after the first plan", () => {
     expect(notified).toHaveLength(0);
   });
 
-  test("while nothing here thinks, Doug asks for an AI instead of starting the work: the plan brings none", async () => {
+  test("while nothing here thinks, ContoBot asks for an AI instead of starting the work: the plan brings none", async () => {
     f = await setup({ rightHand: true });
     await f.db
       .update(schema.providerCredentials)
@@ -180,7 +180,7 @@ describe("with no plan to wait for", () => {
       },
       { name: "KIARA", body: "Hi. Invoices and collections are on me, always with your ok before sending." },
     ]);
-    // The Doug team is made once: another business's template later is refused, and nobody greets again.
+    // ContoBot team is made once: another business's template later is refused, and nobody greets again.
     await expect(
       useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "store", "en"),
     ).rejects.toMatchObject({ code: "doug_team.made" });

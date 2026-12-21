@@ -276,7 +276,7 @@ describe("OpenRouter adapter (Chat Completions, scripted transport)", () => {
     expect(req?.url).toBe("https://openrouter.ai/api/v1/chat/completions");
     expect(req?.headers.get("authorization")).toBe("Bearer or-test-key");
     expect(req?.headers.get("http-referer")).toBe("https://dougbot.app");
-    expect(req?.headers.get("x-openrouter-title")).toBe("DougBot");
+    expect(req?.headers.get("x-openrouter-title")).toBe("ContoBot");
     expect(req?.body).toMatchObject({
       model: "~z-ai/glm-latest",
       max_tokens: 900,

@@ -51,7 +51,7 @@ import { composioRelayOn, meetingBridgeOf, walletModeOf } from "../src/start";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**
- * What every way of running DougBot gets, held against DougBot's own server (OVH): the Docker install on a VPS
+ * What every way of running ContoBot gets, held against ContoBot's own server (OVH): the Docker install on a VPS
  * (`docker-compose.yml` and `packages/setup`), the managed clients (`deploy/swas`), Coolify, the desktop app's server on
  * a Mac and on Windows, the terminal's native package and the phone app. Each one is read from the files that ship it
  * (compose files, the image, the installer's constants) and run through the server's own helpers (`loadConfig`, the
@@ -181,7 +181,7 @@ function containerEnv(file: string, service: string, dotenv: Record<string, stri
   return env;
 }
 
-/** Every DougBot relay the server would use with nothing set, read from its config. */
+/** Every ContoBot relay the server would use with nothing set, read from its config. */
 function relaysOn(config: Config) {
   return {
     agentMail: agentMailModeOf(config),
@@ -255,7 +255,7 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
   return { config, compose: c };
 }
 
-// ─── OVH: DougBot's own server ──────────────────────────────────────────────
+// ─── OVH: ContoBot's own server ──────────────────────────────────────────────
 
 /** A real Ed25519 key in the form the feed signs with, and a Firebase account in the form the push relay reads. */
 const feedKey = () =>
@@ -267,7 +267,7 @@ const FIREBASE = JSON.stringify({
   private_key: "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n",
 });
 
-/** DougBot's own server: the wallet service and the agent mail domain of its own, a house key for every service. */
+/** ContoBot's own server: the wallet service and the agent mail domain of its own, a house key for every service. */
 const OVH_ENV = {
   ZIM_MEDIA_URL: "https://wallet.test",
   ZIM_MEDIA_SECRET: "w".repeat(32),
@@ -309,7 +309,7 @@ const OVH_ENV = {
 const typesafe = (async () =>
   Response.json({ answers: { ok: { noul: 1 } }, model: "jev-1.14" })) as unknown as typeof fetch;
 
-describe("OVH, DougBot's own server", () => {
+describe("OVH, ContoBot's own server", () => {
   test("its own mail domain and wallet win: direct, and the mail relay served with no setting of its own", () => {
     const config = loadConfig({
       NODE_ENV: "production",
@@ -424,7 +424,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
   /** The .env the setup writes on a first run for this machine only. */
   const firstRun = () => ({ ...secretEntries(null), ...wayIn(null, "local", null).entries });
 
-  test("the image runs in production, so every DougBot relay is on by default", () => {
+  test("the image runs in production, so every ContoBot relay is on by default", () => {
     expect(text("Dockerfile")).toMatch(/^ENV NODE_ENV=production\b/m);
     for (const file of [
       "docker-compose.yml",
@@ -441,7 +441,7 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     expect(Object.keys(dotenv).sort()).toEqual(["CONTBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
     const { compose: c } = assertDockerParity("docker-compose.yml", "dougbot", dotenv);
     expect(c.services.dougbot?.image).toBe("${DOUGBOT_IMAGE:-contbot:local}");
-    // The optional services are pulled from DougBot's own images, the same ones the setup puts back in a .env.
+    // The optional services are pulled from ContoBot's own images, the same ones the setup puts back in a .env.
     expect(c.services.backup?.image).toBe(`\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}`);
     expect(c.services.speech?.image).toBe(`\${DOUGBOT_SPEECH_IMAGE:-${SERVICE_IMAGES.DOUGBOT_SPEECH_IMAGE}}`);
     // A fresh .env names no image, so nothing of it is rewritten on the next run.
@@ -700,7 +700,7 @@ describe("the desktop app's server on Windows (native.ts + launchEnv)", () => {
     expect(loadConfig({ ...base, ...env })).toMatchObject({ FIRECRAWL_LOCAL: "on", FFMPEG_PATH: `${bin}\\ffmpeg.exe` });
   });
 
-  test("the Doug's browser gets Windows' own folders inside its own, and none of the server's secrets", () => {
+  test("ContoBot's browser gets Windows' own folders inside its own, and none of the server's secrets", () => {
     const dir = "C:\\Users\\ana\\AppData\\Local\\Temp\\dougbot-browser";
     const env = agentBrowserEnv({
       dir,
@@ -900,7 +900,7 @@ describe("the phone app (apps/mobile): an agent's own mailbox", () => {
 
 // ─── what a server's own always wins over ──────────────────────────────────
 
-describe("precedence: what a server or a workspace has of its own always wins over DougBot's relay", () => {
+describe("precedence: what a server or a workspace has of its own always wins over ContoBot's relay", () => {
   const base = {
     NODE_ENV: "production",
     DATABASE_URL: "postgres://dougbot@postgres:5432/dougbot",

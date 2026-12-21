@@ -65,8 +65,8 @@ describe("a run parked on a spent quota is not a provider that is down", () => {
       await i18n.init({ lng: code, resources: { [code]: resource } });
       const t = i18n.t.bind(i18n) as TFunction;
       const now = Date.parse("2026-12-03T12:00:00.000Z");
-      const line = quotaText(t, code, { until }, { count: 1, names: "Doug" }, now);
-      const unknown = quotaText(t, code, {}, { count: 1, names: "Doug" }, now);
+      const line = quotaText(t, code, { until }, { count: 1, names: "ContoBot" }, now);
+      const unknown = quotaText(t, code, {}, { count: 1, names: "ContoBot" }, now);
       for (const words of [line, unknown, quotaText(t, code, { until }, undefined, now), quotaText(t, code, {})]) {
         expect({ code, words }).not.toEqual({ code, words: expect.stringContaining("receipts.") });
         expect(words).not.toContain("{{");
@@ -76,8 +76,8 @@ describe("a run parked on a spent quota is not a provider that is down", () => {
     const i18n = i18next.createInstance();
     await i18n.init({ lng: "pt-BR", resources: { "pt-BR": resources["pt-BR"] } });
     const t = i18n.t.bind(i18n) as TFunction;
-    const names = { count: 1, names: "Doug" };
-    expect(quotaText(t, "pt-BR", {}, names)).toBe("Doug: o limite de uso da IA acabou · tenta de novo sozinho");
+    const names = { count: 1, names: "ContoBot" };
+    expect(quotaText(t, "pt-BR", {}, names)).toBe("ContoBot: o limite de uso da IA acabou · tenta de novo sozinho");
     expect(quotaText(t, "pt-BR", { until }, names, Date.parse(until) - 60_000)).toContain("acabou · volta ");
   });
 });

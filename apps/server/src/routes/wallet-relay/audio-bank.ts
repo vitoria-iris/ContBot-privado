@@ -107,7 +107,7 @@ export function createS3AudioBankSearcher(
 }
 
 /**
- * Doug Audio Bank at the wallet relay (`POST /api/wallet-relay/v1/audio-bank/search`): registered installations
+ * ContoBot Audio Bank at the wallet relay (`POST /api/wallet-relay/v1/audio-bank/search`): registered installations
  * that aren't blocked search recorded SFX and tracks for one of their workspaces (`requireOrg`, as every paid route)
  * and receive presigned URLs, good for `AUDIO_BANK_SIGNED_URL_TTL_SEC`, for direct download. Free, and bounded per
  * installation: `WALLET_RELAY_AUDIO_BANK_LIMIT` searches a minute and `WALLET_RELAY_AUDIO_BANK_DAILY` sounds a day;

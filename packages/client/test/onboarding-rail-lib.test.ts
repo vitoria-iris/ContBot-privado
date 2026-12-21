@@ -157,7 +157,7 @@ describe("the onboarding's rail (ADR 0162, four steps since docs/adr/doug-0042-o
     expect(at("context", "")).toBe("name");
     // Left on the old import ("import"), with what it does said: the team step.
     expect(at("import", "Loja online")).toBe("team");
-    // Left on the brand ("brand"), its team made: the AI step; the brand is asked in the Doug's conversation.
+    // Left on the brand ("brand"), its team made: the AI step; the brand is asked in ContoBot's conversation.
     expect(at("brand", "Loja online", 15)).toBe("ai");
     // Left on the plan step once shown ("computer"), paid: still on the rail, answered, then the AI.
     expect(

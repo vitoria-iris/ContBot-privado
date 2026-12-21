@@ -12,7 +12,7 @@ const MAX_SECTIONS = 3;
 
 /**
  * Blocks and addresses specific to the upstream project (mirror of `apps/web/src/docs/doug-docs.ts`):
- * - `THEIRS`: npm setup package (`@dougbot/`) or upstream registry image that DougBot does not publish;
+ * - `THEIRS`: npm setup package (`@dougbot/`) or upstream registry image that ContoBot does not publish;
  * - `INSTALL`: upstream installer URL replaced by this brand's `/install`.
  */
 const THEIRS = /@dougbot\/|ghcr\.io\/agentes-chat\//;

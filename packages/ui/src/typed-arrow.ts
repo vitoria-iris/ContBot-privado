@@ -1,5 +1,5 @@
 /**
- * Doug: "->" typed in the composer becomes "→" as the ">" lands, the way a writing app does it.
+ * ContoBot: "->" typed in the composer becomes "→" as the ">" lands, the way a writing app does it.
  * Only for a keystroke at the caret (never a paste or a whole new value), and never inside code:
  * an inline `code span` or a ``` fence keeps its "->" as typed.
  */

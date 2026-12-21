@@ -124,9 +124,9 @@ export interface ResolveChannelLeadInput {
  * - Always `null` when `channel_lead_mode === 'off'`, `channel.kind !== 'channel'`, or `channel.leadMode === 'none'`.
  * - An explicit lead (`lead_mode === 'agent'`) must be active, not on operator hold, not `outOfOffice`, a channel
  *   member (or the right hand), within `audienceSql` for `authorUserId`, and have usable AI.
- * - Conditional Doug default (`lead_mode === 'inherit'` + `channel_lead_mode === 'doug_default'`) never takes private
- *   channels (unless Doug is already an explicit member), DMs, `task`/`file` channels, people-only channels, single-
- *   specialist channels, or channels where `authorUserId` is outside Doug's audience or Doug lacks usable AI.
+ * - Conditional ContoBot default (`lead_mode === 'inherit'` + `channel_lead_mode === 'doug_default'`) never takes private
+ *   channels (unless ContoBot is already an explicit member), DMs, `task`/`file` channels, people-only channels, single-
+ *   specialist channels, or channels where `authorUserId` is outside ContoBot's audience or ContoBot lacks usable AI.
  * - Any unavailability degrades cleanly to `null` (plain router); a channel never stalls waiting on a lead.
  */
 export async function resolveChannelLead(db: Database, input: ResolveChannelLeadInput): Promise<string | null> {
@@ -219,7 +219,7 @@ export async function resolveChannelLead(db: Database, input: ResolveChannelLead
   const dougId = await rightHandId(db, input.orgId);
   if (!dougId) return null;
 
-  // Determine active agent members in this channel (and whether Doug is an explicit member).
+  // Determine active agent members in this channel (and whether ContoBot is an explicit member).
   const memberRows = await db
     .select({ agentId: channelMembers.agentId })
     .from(channelMembers)
@@ -235,14 +235,14 @@ export async function resolveChannelLead(db: Database, input: ResolveChannelLead
   const memberAgentIds = new Set(memberRows.flatMap((r) => (r.agentId ? [r.agentId] : [])));
   const dougIsMember = memberAgentIds.has(dougId);
 
-  // Private channels never auto-adopt Doug unless Doug is already an explicit member.
+  // Private channels never auto-adopt ContoBot unless ContoBot is already an explicit member.
   if (policy.visibility !== "public" && !dougIsMember) return null;
 
-  // Count distinct active agents besides Doug (using provided candidates when available, else active members).
+  // Count distinct active agents besides ContoBot (using provided candidates when available, else active members).
   const pool = input.candidates ? input.candidates.map((c) => c.id) : [...memberAgentIds];
   const otherAgents = new Set(pool.filter((id) => id !== dougId));
 
-  // People-only channels (0 agents) and single-specialist channels (1 specialist, Doug not a member) never adopt Doug.
+  // People-only channels (0 agents) and single-specialist channels (1 specialist, ContoBot not a member) never adopt ContoBot.
   if (otherAgents.size === 0) return null;
   if (otherAgents.size === 1 && !dougIsMember) return null;
 

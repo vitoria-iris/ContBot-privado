@@ -279,7 +279,7 @@ const Account = z
     }),
     teamDoug: z.boolean().openapi({
       description:
-        "The team talks with the workspace's Doug on this number: a member's messages go to their own conversation with it, with all it can do there; everyone else stays with the number's agent or its people.",
+        "The team talks with the workspace's ContoBot on this number: a member's messages go to their own conversation with it, with all it can do there; everyone else stays with the number's agent or its people.",
     }),
     provider: z.enum(["evolution", "meta"]).openapi({
       description: "What carries it: the server's gateway (`evolution`) or Meta's own Cloud API.",
@@ -514,7 +514,7 @@ export function whatsappRoutes(deps: AppDeps) {
             teamDoug: z
               .boolean()
               .optional()
-              .openapi({ description: "Talk with the Doug on this number. 400 `whatsapp.no_doug` without one." }),
+              .openapi({ description: "Talk with ContoBot on this number. 400 `whatsapp.no_doug` without one." }),
           }),
         ),
       },
@@ -1117,7 +1117,7 @@ export function whatsappRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       await requirePermission(wa.db, c.get("user").id, orgId, "manage_connectors");
-      // A voice paid by the workspace's Doug Wallet is on only while it can pay (docs/adr/doug-0135-doug-wallet.md §8.6).
+      // A voice paid by the workspace's ContoBot Wallet is on only while it can pay (docs/adr/doug-0135-doug-wallet.md §8.6).
       const spoken = wa.voiceOut && (!wa.voiceOut.availableFor || (await wa.voiceOut.availableFor(orgId)));
       if (!wa.voiceOut || !spoken) return c.json({ on: false, default: DEFAULT_VOICE_OUT, voices: [] }, 200);
       try {

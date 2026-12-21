@@ -1,5 +1,5 @@
 /**
- * Comprehensive End-to-End Quality Parity Benchmark: Direct Claude Code vs DougBot Before vs DougBot After.
+ * Comprehensive End-to-End Quality Parity Benchmark: Direct Claude Code vs ContoBot Before vs ContoBot After.
  *
  * Covers two independent tracks using the real `claude` CLI:
  *   1. `rosa` track: Natural creative direction & luxury-jewelry HTML/PDF moodboard brief (no step-by-step recipe)
@@ -382,7 +382,7 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
       {
         track,
         id: "dougbot-before-auto",
-        label: "DougBot Before Automático (sonnet / medium)",
+        label: "ContoBot Before Automático (sonnet / medium)",
         model: "sonnet",
         effort: "medium",
         disableSlashCommands: true,
@@ -401,7 +401,7 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
             {
               track,
               id: "dougbot-before-fable",
-              label: "DougBot Before Fable 5.2 (fable / medium)",
+              label: "ContoBot Before Fable 5.2 (fable / medium)",
               model: "fable",
               effort: "medium",
               disableSlashCommands: true,
@@ -420,7 +420,7 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
       {
         track,
         id: "dougbot-after-auto",
-        label: "DougBot After Automático (opus / high)",
+        label: "ContoBot After Automático (opus / high)",
         model: "opus",
         effort: "high",
         toolsFlag: POST_FIX_BUILTIN_TOOLS.join(","),
@@ -436,7 +436,7 @@ function buildArms(trackFilter: TrackId | "all"): ArmSpec[] {
       {
         track,
         id: "dougbot-after-fable",
-        label: "DougBot After Fable 5.2 (fable / high)",
+        label: "ContoBot After Fable 5.2 (fable / high)",
         model: "fable",
         effort: "high",
         toolsFlag: POST_FIX_BUILTIN_TOOLS.join(","),

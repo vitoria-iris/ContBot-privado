@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Glob } from "bun";
 
 /*
- * The Doug team's material is the house's craft with no client's data (docs/adr/doug-0030-time-doug.md): every file of
+ * ContoBot team's material is the house's craft with no client's data (docs/adr/doug-0030-time-doug.md): every file of
  * src/doug-team/ is read and refused when it holds an email address, a phone number, an address outside GitHub, or a
  * name of the house's clients, people, companies and projects. The names are kept here only as SHA-256 hashes of the
  * word, or of two words in a row, in lower case with no accents, so this test publishes none of them.
@@ -127,7 +127,7 @@ function dougTeamBlocks(text: string) {
   return blocks;
 }
 
-describe("the Doug team's material", () => {
+describe("ContoBot team's material", () => {
   test("holds no email, phone, outside address or denied name", async () => {
     const files = [...new Glob("**/*").scanSync({ cwd: DIR, onlyFiles: true })].sort();
     expect(files.length).toBeGreaterThan(60);
@@ -150,7 +150,7 @@ describe("the Doug team's material", () => {
   test("what the user sees of it — the dougTeam words and the ADR — holds none of it either", async () => {
     const root = join(import.meta.dir, "../../..");
     const hits: string[] = [];
-    // The i18n files hold example addresses for the whole app; only the Doug team's block is the material's words.
+    // The i18n files hold example addresses for the whole app; only ContoBot team's block is the material's words.
     // en and pt-BR are split in a first-screen part and the rest (Core Web Vitals): scan every part, so no block hides
     // in a file this list forgot.
     const files = ["en", "pt-BR"].flatMap((lang) => [
@@ -167,7 +167,7 @@ describe("the Doug team's material", () => {
         await scan(file, block, hits, file);
       }
     }
-    // The scan saw the Doug team's words at all (a list of files that holds none would pass empty).
+    // The scan saw ContoBot team's words at all (a list of files that holds none would pass empty).
     expect(blocks).toBeGreaterThanOrEqual(2);
     await scan(
       "docs/adr/doug-0030-time-doug.md",

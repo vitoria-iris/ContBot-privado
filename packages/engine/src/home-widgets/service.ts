@@ -1817,7 +1817,7 @@ export async function runHomeWidgetAction(
     return {
       ok: false,
       status: "pending_approval",
-      message: "This action needs approval in the DougBot app before it runs.",
+      message: "This action needs approval in the ContoBot app before it runs.",
     };
   }
   if (action.requiresConfirm && input.confirm !== true) {

@@ -93,7 +93,7 @@ export interface Judge {
   /** Who answers with no workspace in mind (the installation's key). */
   name: string;
   /**
-   * Who answers for one workspace now: Jev may answer one workspace (paid by its Doug Wallet) and not another
+   * Who answers for one workspace now: Jev may answer one workspace (paid by its ContoBot Wallet) and not another
    * (docs/adr/doug-0135-doug-wallet.md §8.4). Absent: `name`.
    */
   nameFor?(orgId: string): string;
@@ -201,7 +201,7 @@ export function createJevJudge(options: {
           inputTokens,
           outputTokens: body.usage?.output_tokens ?? 0,
           costNanoUsd,
-          // A workspace's Doug Wallet paid it: never the platform's (docs/adr/doug-0135-doug-wallet.md §7).
+          // A workspace's ContoBot Wallet paid it: never the platform's (docs/adr/doug-0135-doug-wallet.md §7).
           ...(way.billedTo === "wallet" ? { billedTo: "wallet" as const } : {}),
         })
         .catch(() => {});

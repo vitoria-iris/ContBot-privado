@@ -1,5 +1,5 @@
 /**
- * `agentes-server`: DougBot with nothing else to install (native mode, ADR 0060 §2). One program
+ * `agentes-server`: ContoBot with nothing else to install (native mode, ADR 0060 §2). One program
  * whose database is built in (PGlite: `DATABASE_URL=pglite:///<folder>`), keeping everything in one
  * folder, `--data` (`~/.agentes` by default):
  *
@@ -23,13 +23,13 @@ import { exeName, sidecarDirs } from "@dougbot/adapters";
 import { loadConfig } from "@dougbot/config";
 import {
   createDatabase,
-  DatabaseInUseError,
   DatabaseIntegrityError,
-  MigrationMismatchError,
+  DatabaseInUseError,
   dumpPglite,
   folderLockFile,
   folderVersion,
   isEmptyFolder,
+  MigrationMismatchError,
   PG_MAJOR,
   PGLITE_VERSION,
   PgMajorMismatchError,
@@ -57,7 +57,16 @@ import { EXIT_OTHER_BUILD, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
 import { version } from "./version";
 
-export const EXIT = { ok: 0, error: 1, locked: 3, upgrade: 4, port: 5, otherBuild: EXIT_OTHER_BUILD, integrity: 7, repair: 8 } as const;
+export const EXIT = {
+  ok: 0,
+  error: 1,
+  locked: 3,
+  upgrade: 4,
+  port: 5,
+  otherBuild: EXIT_OTHER_BUILD,
+  integrity: 7,
+  repair: 8,
+} as const;
 /** The ports a new folder may take, first free one first; not 3000, which the Docker install and dev tools use. */
 export const NATIVE_PORTS = { first: 4310, last: 4329 } as const;
 const LOCK_FILE = "server.lock";
@@ -68,11 +77,11 @@ const LOCK_FILE = "server.lock";
  */
 const PACKAGE = resolve(import.meta.dir, "..", "..");
 
-const USAGE = `agentes-server ${version}: DougBot on this computer, with its database built in.
+const USAGE = `agentes-server ${version}: ContoBot on this computer, with its database built in.
 
 Usage:
   agentes-server [--data <folder>] [--until-stdin-ends]
-      Runs DougBot until it's stopped (Ctrl-C, or the end of stdin with --until-stdin-ends).
+      Runs ContoBot until it's stopped (Ctrl-C, or the end of stdin with --until-stdin-ends).
       The folder (default ~/.agentes) keeps everything. A new one gets its settings, in .env, the
       first time.
   agentes-server migrate [--data <folder>]
@@ -118,7 +127,7 @@ export function nativeFiles(dir: string) {
 /** Where a restore builds the new database, and where it waits once complete, before taking `db`'s place. */
 const restoreFolders = (db: string) => ({ building: `${db}.new`, complete: `${db}.restored` });
 
-const ENV_HEADER = `# DougBot on this computer, with its database built in (agentes-server). The guide:
+const ENV_HEADER = `# ContoBot on this computer, with its database built in (agentes-server). The guide:
 # ${INSTALL_DOCS_URL}. CONTBOT_SECRET encrypts the keys stored in the database: it
 # travels with the folder in a backup, and changing it makes them unreadable.
 `;
@@ -177,7 +186,7 @@ export async function nativeEnv(
 
 /**
  * What native mode turns on by itself on every system: Firecrawl Local (off with a log line when its program isn't
- * here, docs/adr/doug-0113-firecrawl-local.md), the Doug's browser's folder in Windows' own temporary folder, and the
+ * here, docs/adr/doug-0113-firecrawl-local.md), ContoBot's browser's folder in Windows' own temporary folder, and the
  * programs a package or the desktop app carries in a `bin/` beside the running program (`agent-browser`,
  * `firecrawl-local`, ffmpeg): that folder goes first on the PATH and each one found is named. What the folder's
  * `.env` or the environment already says wins.
@@ -345,7 +354,7 @@ async function run(dir: string, untilStdinEnds = false, repair = false): Promise
     if (error instanceof PgMajorMismatchError) return fail(EXIT.upgrade, error.message);
     if (error instanceof DatabaseInUseError) return fail(EXIT.locked, error.message);
     if ((error as { code?: string }).code === "EADDRINUSE") return fail(EXIT.port, `Port ${port} is taken.`);
-    return fail(EXIT.error, `DougBot didn't start: ${error instanceof Error ? error.message : String(error)}`);
+    return fail(EXIT.error, `ContoBot didn't start: ${error instanceof Error ? error.message : String(error)}`);
   }
   process.once("exit", () => rmSync(files.ready, { force: true }));
   writeAtomic(
@@ -445,7 +454,12 @@ async function check(dir: string): Promise<number> {
     await checkNativeDatabase(db);
   } catch (error) {
     if (error instanceof DatabaseInUseError) throw error;
-    const code = error instanceof MigrationMismatchError ? (error.kind === "other_build" ? EXIT.otherBuild : EXIT.error) : EXIT.integrity;
+    const code =
+      error instanceof MigrationMismatchError
+        ? error.kind === "other_build"
+          ? EXIT.otherBuild
+          : EXIT.error
+        : EXIT.integrity;
     console.log(JSON.stringify({ ok: false, error: code === EXIT.integrity ? "integrity" : "migration" }));
     return fail(code, String(error));
   }
@@ -499,7 +513,7 @@ export function serviceDefinition(dir: string, manager: "systemd" | "launchd"): 
   return {
     unit: "agentes-server",
     label: "chat.agentes.server",
-    description: "DougBot",
+    description: "ContoBot",
     program: [join(PACKAGE, "bin", "agentes-server")],
     args: ["--data", dir],
     env: [[SERVICE_ENV, manager]],
@@ -534,11 +548,11 @@ function service(action: string | undefined, dir: string): number {
   }
   if (action !== "install") return fail(EXIT.error, USAGE);
   const [launcher = ""] = d.program;
-  if (!existsSync(launcher)) return fail(EXIT.error, `Install DougBot first: ${launcher} isn't there.`);
+  if (!existsSync(launcher)) return fail(EXIT.error, `Install ContoBot first: ${launcher} isn't there.`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   if (process.platform === "darwin") {
     if (!startLaunchAgent(d, { print })) return EXIT.error;
-    print(`DougBot starts at login now. Its log: ${nativeFiles(dir).log}`);
+    print(`ContoBot starts at login now. Its log: ${nativeFiles(dir).log}`);
     return EXIT.ok;
   }
   if (!systemdUserAvailable()) {
@@ -548,7 +562,7 @@ function service(action: string | undefined, dir: string): number {
   // Without it, systemd stops the person's services when they log out, and starts them only at their login.
   const user = os.userInfo().username;
   const linger = Bun.spawnSync(["loginctl", "enable-linger", user], { stdout: "ignore", stderr: "ignore" });
-  print(`DougBot starts with this computer now. Its log: ${nativeFiles(dir).log}`);
+  print(`ContoBot starts with this computer now. Its log: ${nativeFiles(dir).log}`);
   if (linger.exitCode !== 0) print(`To keep it running after you log out, run as root: loginctl enable-linger ${user}`);
   return EXIT.ok;
 }

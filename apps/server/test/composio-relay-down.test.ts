@@ -1,4 +1,4 @@
-/** A self-hosted server reaches some apps only through DougBot's relay: when it gives no answer, the person reads why. */
+/** A self-hosted server reaches some apps only through ContoBot's relay: when it gives no answer, the person reads why. */
 import { expect, test } from "bun:test";
 import { ComposioRelayUnreachableError, createComposioRelayClient } from "@dougbot/adapters";
 import { Hono } from "hono";

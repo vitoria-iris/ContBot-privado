@@ -3,7 +3,7 @@ import type { Agent, HouseTexts, HouseTextsCause } from "../api/types";
 import { can } from "./permissions";
 
 /**
- * A server given the house's texts (the Doug team's instructions and house skills) that doesn't have them now
+ * A server given the house's texts (ContoBot team's instructions and house skills) that doesn't have them now
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): what an agent made from them, its page and its owner
  * are told.
  */

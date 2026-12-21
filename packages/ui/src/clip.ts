@@ -1,9 +1,9 @@
 /**
- * Doug: cutting text people read (previews, push and notification lines, quoted replies, names) on whole characters.
+ * ContoBot: cutting text people read (previews, push and notification lines, quoted replies, names) on whole characters.
  * A plain `slice` can stop inside an emoji: half of a surrogate pair shows as "�", and half of a joined emoji
  * (a family, a flag, a skin tone) shows as a different one. These cut between graphemes, what a reader calls a letter.
  */
-// Doug: the phone's engine (Hermes) has no `Intl.Segmenter`, and this module loads there through the chat's quotes,
+// ContoBot: the phone's engine (Hermes) has no `Intl.Segmenter`, and this module loads there through the chat's quotes,
 // so nothing may throw on load: without the API a cut only keeps surrogate pairs whole (a joined emoji may lose a part).
 const GRAPHEMES =
   typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"

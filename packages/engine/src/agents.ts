@@ -1120,7 +1120,7 @@ export const agentView = (a: Agent) => ({
   role: a.role,
   instructions: a.instructions,
   skipCommonInstructions: a.skipCommonInstructions,
-  /** It runs with a Doug template, whose text only the server reads (docs/adr/doug-0063-protected-house-material.md). */
+  /** It runs with a ContoBot template, whose text only the server reads (docs/adr/doug-0063-protected-house-material.md). */
   houseInstructions: a.houseTemplate !== null,
   model: a.model,
   ownerUserId: a.ownerUserId,

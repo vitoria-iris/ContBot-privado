@@ -77,7 +77,7 @@ export const SUPPORT_DRAFT_WORDS: SupportDraftWords = {
 };
 
 /**
- * The message "Peça ajuda ao Doug" leaves in the right hand's DM: what a person would say, the facts whoever answers
+ * The message "Peça ajuda ao ContoBot" leaves in the right hand's DM: what a person would say, the facts whoever answers
  * needs (this server's version, the installation's code when it has one, the page they came from), then the ask that
  * makes the agent call `contact_support` and send it in their name.
  */

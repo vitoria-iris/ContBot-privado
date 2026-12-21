@@ -219,7 +219,7 @@ export interface JobDeps extends RunExecutorDeps {
   email?: EmailSender;
   /** Where feedback's pictures and videos are kept (jobs `feedback.send`, `feedback.file.purge`). */
   feedbackBlobs?: BlobStore;
-  /** How a feedback reaches the DougBot team's inbox (ADR 0160 §13); the network's own by default. */
+  /** How a feedback reaches the ContoBot team's inbox (ADR 0160 §13); the network's own by default. */
   feedbackFetch?: typeof fetch;
   /** Where emails get their pictures (`emailArtFor`); absent: from each link's own server. */
   emailArt?: EmailArt;
@@ -282,7 +282,7 @@ export interface JobDeps extends RunExecutorDeps {
     mentionThreshold?: number;
     /** Replaces the core small-model step (e.g. an optional external classifier). */
     strategy?: RouterStrategy;
-    /** TypeSafe Jev as the chain's first step: the installation's key, else each workspace's Doug Wallet (`forOrg`). */
+    /** TypeSafe Jev as the chain's first step: the installation's key, else each workspace's ContoBot Wallet (`forOrg`). */
     jev?: { key: JevKeySource; timeoutMs?: number; fetch?: typeof fetch; baseURL?: string };
     /**
      * The author's own plan as a step (ADR 0074 §3): the computers it picks on, and this server's address. Off
@@ -356,7 +356,7 @@ export function messageRouter(deps: JobDeps): RouterDeps | null {
     quietByTyping: router.quietByTyping,
     pubsub: deps.pubsub,
     // Jev bills the platform: past the workspace's platform AI for the month, only @mentions start agents, unless its
-    // Doug Wallet pays its Jev from there (docs/adr/doug-0135-doug-wallet.md §8.4).
+    // ContoBot Wallet pays its Jev from there (docs/adr/doug-0135-doug-wallet.md §8.4).
     ...(jev
       ? {
           platformCapReached: async (orgId: string) =>
@@ -368,7 +368,7 @@ export function messageRouter(deps: JobDeps): RouterDeps | null {
 
 /**
  * Whether Jev picks for the workspace now: a key its owner sees working (a limit, an outage or a slow answer don't
- * count), else its Doug Wallet paying it (docs/adr/doug-0135-doug-wallet.md §8.4).
+ * count), else its ContoBot Wallet paying it (docs/adr/doug-0135-doug-wallet.md §8.4).
  */
 async function jevPicks(key: JevKeySource | undefined, orgId: string): Promise<boolean> {
   if (!key) return false;
@@ -1283,7 +1283,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     [TEAM_HELLO_JOB]: async (job) => {
       await sayTeamHello(deps, orgOf(job), job.payload);
     },
-    // The Doug team's third-party skills, from their public links (docs/adr/doug-0030-time-doug.md).
+    // ContoBot team's third-party skills, from their public links (docs/adr/doug-0030-time-doug.md).
     [DOUG_TEAM_SKILLS_JOB]: async (job) => {
       if (!deps.skills) throw new PermanentJobError("no skill store configured");
       const out = await installDougSkills(deps.skills, orgOf(job), job.payload);

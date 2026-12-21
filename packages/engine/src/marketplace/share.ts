@@ -41,7 +41,7 @@ import type {
  * workspace of theirs through the same import as the Marketplace's. What the link shows is the listing's snapshot, the
  * same checked one publishing made (no private memory, no personal or house skill, nothing secret-like).
  *
- * Where this server reads the Marketplace feed, the link lives on the feed's site (DougBot's own, for every server, Cloud
+ * Where this server reads the Marketplace feed, the link lives on the feed's site (ContoBot's own, for every server, Cloud
  * or self-hosted): the listing goes there as an unlisted item with the same id (docs/adr/doug-0151-marketplace-feed.md,
  * addendum 2026-12-10), and any server resolves `/s/<shareId>` from its own listings first, then through the feed. With
  * no feed, or the feed out of reach, the link is this server's own.
@@ -406,7 +406,7 @@ function feedBase(shareId: string, item: MarketplaceFeedItem, installCount: numb
 
 /**
  * What a link shows: one of this server's listings first (while its workspace is open), else the feed's item of that
- * id (DougBot's site keeps every server's links). Null for a link that is wrong, ended or out of reach now.
+ * id (ContoBot's site keeps every server's links). Null for a link that is wrong, ended or out of reach now.
  */
 export async function sharedMarketplaceItem(deps: ShareDeps, shareId: string): Promise<SharedMarketplaceItem | null> {
   const { db } = deps;

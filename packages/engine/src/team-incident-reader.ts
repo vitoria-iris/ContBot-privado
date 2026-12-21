@@ -6,7 +6,7 @@ const { agents, channelMembers, channels, messages, organizationMembers } = sche
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Instructions appended to Doug (the Right Hand) during a `team_incident` response turn.
+ * Instructions appended to ContoBot (the Right Hand) during a `team_incident` response turn.
  */
 export const RIGHT_HAND_INCIDENT_PROMPT = [
   "# Team incident response",
@@ -19,7 +19,7 @@ export const RIGHT_HAND_INCIDENT_PROMPT = [
 ].join("\n");
 
 /**
- * Verifies whether the active tool call is running inside Doug's (the Right Hand's) `team_incident` turn
+ * Verifies whether the active tool call is running inside ContoBot's (the Right Hand's) `team_incident` turn
  * in the accountable person's 1:1 DM. Unlike `rightHandReader`, this returns the accountable person ONLY for
  * incident-scoped diagnostics (`team_status`, `read_conversation`, `tell_agent`, `retry_thread`) while leaving
  * `runAuthority` at `unattended` so untrusted incident reports cannot write memory, touch Vault, or act as a person.

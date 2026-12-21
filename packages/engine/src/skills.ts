@@ -275,7 +275,7 @@ export interface SkillView {
   /** A personal skill's person; null: the team's. */
   ownerUserId: string | null;
   locked: boolean;
-  /** A Doug house skill: `body` is only the workspace's own additions (docs/adr/doug-0063-protected-house-material.md). */
+  /** A ContoBot house skill: `body` is only the workspace's own additions (docs/adr/doug-0063-protected-house-material.md). */
   house: boolean;
   useCount: number;
   lastUsedAt: string | null;
@@ -875,7 +875,7 @@ async function githubGet(
   for (let hop = 0; ; hop++) {
     const at = await assertPublicHttpsUrl(next, deps.resolveHost);
     if (!GITHUB_HOSTS.has(at.hostname)) throw new ValidationError("Only GitHub URLs can be imported for now");
-    const headers: Record<string, string> = { accept, "user-agent": "DougBot" };
+    const headers: Record<string, string> = { accept, "user-agent": "ContoBot" };
     const authenticated = Boolean(token) && at.origin === GITHUB_API;
     if (authenticated) headers.authorization = `Bearer ${token}`;
     const res = await http(at.toString(), {

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**
- * The routes of "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md) and of asking the Doug for a phone call
+ * The routes of "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md) and of asking ContoBot for a phone call
  * (docs/adr/doug-0055-redesign-vidro.md), as the web and the phone app call them.
  */
 

@@ -8,7 +8,7 @@ import { RIGHT_HAND, rightHandPermanent } from "./right-hand";
 const { agents } = schema;
 
 /**
- * DougBot (ADR 0137 addendum 2026-11-13): an agent of the team becomes the workspace's right hand, keeping its
+ * ContoBot (ADR 0137 addendum 2026-11-13): an agent of the team becomes the workspace's right hand, keeping its
  * instructions, memories, skills, scopes and connections (they are its row's), and the built-in one it replaces goes
  * the normal way of a deleted agent (ADR 0082: a tombstone with its name). One transaction moves the mark (the old one
  * loses it first: `agents_one_right_hand` allows one per workspace) and who reported to the old one; the deletion

@@ -49,7 +49,7 @@ export const openRouterApiFor = (region?: keyof typeof OPENROUTER_REGIONS) =>
   region ? OPENROUTER_REGIONS[region] : OPENROUTER_API;
 
 /** OpenRouter's app attribution: the product's name and site, never a self-hosted server's own address. */
-const ATTRIBUTION = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
+const ATTRIBUTION = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "ContoBot" };
 
 /** An OpenRouter model id (`z-ai/glm-5.3`, `~z-ai/glm-latest`): the catalog's ids have a slash only on Command Code's. */
 export const isOpenRouterModel = (model: string) =>
@@ -672,7 +672,7 @@ export function createOpenRouterProvider(
           false,
           403,
         );
-      // OpenRouter's calls on a key that names its own address: DougBot's wallet relay serving the navigator
+      // OpenRouter's calls on a key that names its own address: ContoBot's wallet relay serving the navigator
       // (docs/adr/doug-0135-doug-wallet.md §8.5), which answers in OpenRouter's own shape, its cost included.
       const relayed = !compatible && endpoint?.style === "openai" ? endpoint.baseURL : undefined;
       // A catalog provider's calls on a key that names its own address: the relay serving Mercury, the navigator's first

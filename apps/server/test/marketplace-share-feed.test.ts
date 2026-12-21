@@ -6,9 +6,9 @@ import { marketplaceFeedSourceOf } from "../src/marketplace-feed";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /**
- * A bot shared by link from a self-hosted server lives on DougBot's site (docs/adr/doug-0151-marketplace-feed.md,
+ * A bot shared by link from a self-hosted server lives on ContoBot's site (docs/adr/doug-0151-marketplace-feed.md,
  * addendum 2026-12-10): public with no reviewer, out of the catalog, opened and added from any other server, reported
- * to the site's operator, and ended by its publisher. One test server plays DougBot's site, two others self-hosted ones.
+ * to the site's operator, and ended by its publisher. One test server plays ContoBot's site, two others self-hosted ones.
  */
 
 const servers: TestServer[] = [];
@@ -35,7 +35,7 @@ async function workspace(server: TestServer, email: string, name: string) {
   return { person, orgId: made.organization.id, user };
 }
 
-test("a self-hosted server's link lives on DougBot's site: public, unlisted, added elsewhere, reported and ended", async () => {
+test("a self-hosted server's link lives on ContoBot's site: public, unlisted, added elsewhere, reported and ended", async () => {
   const keys = keyPair();
   const site = await createTestServer({
     // People review the catalog here; a link alone needs nobody.
@@ -66,7 +66,7 @@ test("a self-hosted server's link lives on DougBot's site: public, unlisted, add
     { model: "claude-sonnet-5-5" },
   );
 
-  // "Copiar link" on the self-hosted server: the address is DougBot's site's.
+  // "Copiar link" on the self-hosted server: the address is ContoBot's site's.
   const shared = await ana.person(`/api/app/organizations/${ana.orgId}/marketplace/share`, {
     json: { agentId: agent.id },
   });
@@ -85,7 +85,7 @@ test("a self-hosted server's link lives on DougBot's site: public, unlisted, add
   ).json()) as { shareId: string };
   expect(again.shareId).toBe(link.shareId);
 
-  // On DougBot's site anyone opens it; the feed itself never lists it.
+  // On ContoBot's site anyone opens it; the feed itself never lists it.
   const page = await site.app.request(`/api/app/marketplace-share/${link.shareId}`);
   expect(page.status).toBe(200);
   expect(((await page.json()) as { name: string }).name).toBe("Recepção");

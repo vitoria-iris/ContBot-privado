@@ -321,7 +321,7 @@ test("ceiling (maxWindowPercent), isolated/paused roles, standInModel, and nextA
     run.threadRootId,
   );
   expect(resolvedPaused.unavailable?.code).toBe("plan_limit");
-  expect(resolvedPaused.unavailable?.message).toContain("paused in DougBot");
+  expect(resolvedPaused.unavailable?.message).toContain("paused in ContoBot");
   const aiPaused = await agentAiState(
     { db: f.db, gateway: f.gateway, machines: { status: async (id) => statusOf(id) } },
     pinnedAgent,

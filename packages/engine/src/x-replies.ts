@@ -9,9 +9,9 @@ import { publishMachineAgentsChanged } from "./machines";
 import { can, getMembership, requirePermission } from "./organizations";
 
 /**
- * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md). A person replies to a post on X mentioning
- * DougBot's account; the reply goes up on X as usual, and DougBot's Chrome extension, which saw it, sends the post and
- * the posts above it to the workspace's X agent, whose answer waits in the side panel. Nothing from DougBot shows on
+ * Replies on X that call ContoBot (docs/adr/doug-0148-x-replies.md). A person replies to a post on X mentioning
+ * ContoBot's account; the reply goes up on X as usual, and ContoBot's Chrome extension, which saw it, sends the post and
+ * the posts above it to the workspace's X agent, whose answer waits in the side panel. Nothing from ContoBot shows on
  * X: no X account is connected and the agent has no way to post there.
  *
  * Here: which agent that is (`organization_settings.x_replies_agent_id`) and setting it up, the agent made once with
@@ -20,7 +20,7 @@ import { can, getMembership, requirePermission } from "./organizations";
 
 const { organizationSettings } = schema;
 
-/** DougBot's accounts on X: a reply that mentions one calls the X agent (the extension's `X_HANDLES`). */
+/** ContoBot's accounts on X: a reply that mentions one calls the X agent (the extension's `X_HANDLES`). */
 export const X_REPLY_HANDLES = ["dougbotapp"] as const;
 
 /** The X agent as it is made: its name, the handle it asks for, its role and what it reads on every run. */
@@ -45,7 +45,7 @@ export const X_AGENT = {
 export interface XRepliesView {
   /** The workspace's X agent; null when it isn't set up (or its agent was deleted or archived). */
   agent: { id: string; name: string; handle: string } | null;
-  /** DougBot's accounts on X that a reply mentions. */
+  /** ContoBot's accounts on X that a reply mentions. */
   handles: string[];
   /** Whether you may set it up: makes an agent, so `create_agents`. */
   canSetUp: boolean;

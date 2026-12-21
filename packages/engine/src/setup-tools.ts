@@ -253,7 +253,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * A catalog connector or one-click MCP server by its id, its name ("GitHub", "google-drive") or what it does when a
  * preset answers to that (`McpPreset.aliases`: "geração de mídia"). With `server`, as this
- * server's "Conectar um app" lists it, whether it connects here (`soon`: its vendor hasn't approved DougBot).
+ * server's "Conectar um app" lists it, whether it connects here (`soon`: its vendor hasn't approved ContoBot).
  */
 export function catalogConnector(
   name: string,
@@ -891,7 +891,7 @@ export function createSetupToolSource(deps: {
           if (listed && !listed.available) {
             return {
               content: listed.soon
-                ? `${listed.label} doesn't let DougBot connect in one click yet. If it gives an API key, ask the person for its MCP server's https address and pass it as \`url\` (the dialog asks for the key).`
+                ? `${listed.label} doesn't let ContoBot connect in one click yet. If it gives an API key, ask the person for its MCP server's https address and pass it as \`url\` (the dialog asks for the key).`
                 : `${unavailableWhy(listed.label, connectsViaComposio(listed.id, deps.catalog))} Tell the person exactly this.`,
               isError: true,
             };

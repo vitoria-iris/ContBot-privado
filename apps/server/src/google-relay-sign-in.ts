@@ -11,7 +11,7 @@ import { isAppLink, issuePhoneCode, REFUSAL_CODE } from "./phone-browser-sign-in
 import { RELAY_CALLBACK_PATH } from "./routes/google-relay";
 
 /**
- * "Continue with Google" on a server with no Google client of its own, through DougBot's site
+ * "Continue with Google" on a server with no Google client of its own, through ContoBot's site
  * (docs/adr/doug-0061-google-relay.md; the site's side is `routes/google-relay.ts`):
  *
  * 1. `GET /api/auth/google-relay/start?redirect=<app path>` makes a state and a PKCE verifier, keeps both sealed in a

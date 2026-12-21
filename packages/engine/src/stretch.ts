@@ -83,7 +83,7 @@ export type StretchStop = { reason: "runs" | "spend"; limit: number };
  * 2 or more (the ones agents or their events started; a person's message starts hop 1) against `STRETCH.runs`, or
  * `STRETCH.unattendedRuns` when nobody asked for the work (an agent wrote the stretch's first message, or it is a
  * routine's brief: what a routine's run starts counts like its report's); and this agent's spend on its own such
- * runs, billed to the workspace (its keys or its Doug Wallet, `WORKSPACE_SPEND`: a plan costs it nothing), against
+ * runs, billed to the workspace (its keys or its ContoBot Wallet, `WORKSPACE_SPEND`: a plan costs it nothing), against
  * `STRETCH.budgetShare` of its monthly budget.
  * A wake-up on `triggerId` that already has its run (a redelivered event) is never held.
  */

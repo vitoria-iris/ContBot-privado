@@ -166,7 +166,7 @@ describe("what isn't a person's message to keep", () => {
 });
 
 describe("the agents a new person meets first", () => {
-  test("Doug in its own DM keeps the message, and no model is called", async () => {
+  test("ContoBot in its own DM keeps the message, and no model is called", async () => {
     f = await setup({ rightHand: true, reply: () => ({ chunks: ["On it."] }) });
     await hold("payment");
     const used = await useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "store", "en");
@@ -306,7 +306,7 @@ describe("the team before paying", () => {
     expect(await f.db.select().from(schema.agentRuns)).toHaveLength(0);
     expect(f.provider.calls).toHaveLength(0);
     const team = await f.db.select({ name: schema.agents.name }).from(schema.agents);
-    // A store's template is the Doug team with a store's agents (docs/adr/doug-0051-team-by-business.md).
+    // A store's template is ContoBot team with a store's agents (docs/adr/doug-0051-team-by-business.md).
     expect(team.map((a) => a.name)).toEqual(expect.arrayContaining(["MARK", "ROSA", "MAX", "KIARA"]));
   });
 

@@ -30,7 +30,7 @@ import { pruneWalletRelayPhone, WALLET_RELAY_PHONE_ORPHAN_SECONDS } from "../src
 import { type WalletVoiceSocketData, walletRelayVoiceSockets } from "../src/routes/wallet-relay/voice";
 import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
-// The house services a self-hosted server gets from DougBot's wallet relay as DougBot's own server has them
+// The house services a self-hosted server gets from ContoBot's wallet relay as ContoBot's own server has them
 // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): GIFs, Mercury as the navigator, Gemini Live and the house
 // phone line, each end to end between an installation's client and the relay's routes.
 

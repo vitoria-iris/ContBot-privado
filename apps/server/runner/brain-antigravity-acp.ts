@@ -70,11 +70,11 @@ export const AGY_WAKE_SETTLE_MS = 2500;
 
 /**
  * Prepended once when an ACP session resumes after its previous turn ended cleanly (`doug-0095` §5), so a model
- * reading Antigravity's internal restart notice does not assume DougBot restarted or re-send delegated team work.
+ * reading Antigravity's internal restart notice does not assume ContoBot restarted or re-send delegated team work.
  */
 export const ANTIGRAVITY_SESSION_RELOAD_NOTE = [
   "<dougbot_session_reload>",
-  "DougBot stopped the idle process of this session and loaded the session again. No server restarted. If a notice says that your subagents and background tasks stopped because of a server restart: DougBot, your teammates and the tasks that you gave them with DougBot tools still run, and their replies still come to you. Do not send those tasks again. Start again only your own background work that you still need and that no longer runs.",
+  "ContoBot stopped the idle process of this session and loaded the session again. No server restarted. If a notice says that your subagents and background tasks stopped because of a server restart: ContoBot, your teammates and the tasks that you gave them with ContoBot tools still run, and their replies still come to you. Do not send those tasks again. Start again only your own background work that you still need and that no longer runs.",
   "</dougbot_session_reload>",
 ].join("\n");
 

@@ -37,7 +37,7 @@ describe("a group's face", () => {
     expect(groupFaces([bia, rosa], { photo: false })).toEqual([]);
   });
 
-  test("two agents, the team's before the Doug, people never", () => {
+  test("two agents, the team's before ContoBot, people never", () => {
     expect(groupFaces([bia, doug, rosa, sony], { photo: false, isDoug })).toEqual([rosa, sony]);
     expect(groupFaces([doug, bia, rosa], { photo: false, isDoug })).toEqual([rosa, doug]);
     expect(groupFaces([doug, bia, rosa], { photo: false, isDoug })).toHaveLength(GROUP_FACES);

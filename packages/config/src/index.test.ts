@@ -76,7 +76,7 @@ describe("loadConfig", () => {
     expect([selfHosted.TERMS_URL, selfHosted.PRIVACY_URL]).toEqual([undefined, undefined]);
   });
 
-  test("a server that names its company links DougBot's own pages, each unless it sets its own address", () => {
+  test("a server that names its company links ContoBot's own pages, each unless it sets its own address", () => {
     const named = { ...valid, PUBLIC_URL: "https://chat.example.com", LEGAL_COMPANY_NAME: "Padaria Aurora Ltda." };
     const own = loadConfig(named);
     expect([own.TERMS_URL, own.PRIVACY_URL]).toEqual([
@@ -97,8 +97,8 @@ describe("loadConfig", () => {
 
   test("agentes.chat's own servers send from ping@agentes.chat, whichever of its addresses they are at", () => {
     for (const site of ["https://app.agentes.chat", "https://agentes.chat"]) {
-      // DougBot: the name a person reads is this instance's; the address stays the servers' own.
-      expect(loadConfig({ ...valid, PUBLIC_URL: site }).EMAIL_FROM).toBe("DougBot <ping@agentes.chat>");
+      // ContoBot: the name a person reads is this instance's; the address stays the servers' own.
+      expect(loadConfig({ ...valid, PUBLIC_URL: site }).EMAIL_FROM).toBe("ContoBot <ping@agentes.chat>");
     }
     const set = loadConfig({ ...valid, PUBLIC_URL: "https://app.agentes.chat", EMAIL_FROM: "ops@agentes.chat" });
     expect(set.EMAIL_FROM).toBe("ops@agentes.chat");
@@ -130,7 +130,7 @@ describe("loadConfig", () => {
     }
   });
 
-  test("the master secret under DougBot's name, or an older install's AGENTES_SECRET: one value", () => {
+  test("the master secret under ContoBot's name, or an older install's AGENTES_SECRET: one value", () => {
     const secret = "d".repeat(48);
     const { AGENTES_SECRET: _, ...bare } = valid;
     expect(loadConfig({ ...bare, DOUGBOT_SECRET: secret }).AGENTES_SECRET).toBe(secret);

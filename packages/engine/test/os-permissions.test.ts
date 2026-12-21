@@ -66,7 +66,7 @@ test("a command that failed for want of a permission tells the agent it waits on
   const provider = createMachineSandboxProvider(f.machineHub as MachineHub, { id: f.agent.id, handle: "dev" });
   const refused = await provider.exec(paired.machineId, { command: "ls ~/Desktop", timeoutSeconds: 30 });
   expect(refused.stderr).toBe(
-    "ls: Desktop: Operation not permitted\nWaiting for the person to allow Full Disk Access on MacBook: the DougBot app there is asking them now. Don't ask them in chat and don't run it again: you'll be told here once it is allowed, then run the same command again. Say in one line what it is waiting on. Don't look for a way around it.",
+    "ls: Desktop: Operation not permitted\nWaiting for the person to allow Full Disk Access on MacBook: the ContoBot app there is asking them now. Don't ask them in chat and don't run it again: you'll be told here once it is allowed, then run the same command again. Say in one line what it is waiting on. Don't look for a way around it.",
   );
   const fine = await provider.exec(paired.machineId, { command: "echo ok", timeoutSeconds: 30 });
   expect(fine.stderr).toBe("");

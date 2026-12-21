@@ -124,9 +124,9 @@ function domainError(error: unknown): [ContentfulStatusCode, string, string, Rec
       { ...(error.provider ? { provider: error.provider } : {}), ...(cause ? { cause } : {}) },
     ];
   }
-  // An app that connects through DougBot's relay, when the relay gives no answer. A 503, as above.
+  // An app that connects through ContoBot's relay, when the relay gives no answer. A 503, as above.
   if (error instanceof ComposioRelayUnreachableError) return [503, "composio.relay_unreachable", error.message];
-  // An agent's mailbox on DougBot's mail relay, when the relay gives no answer (doug-0134 addendum 2026-12-11).
+  // An agent's mailbox on ContoBot's mail relay, when the relay gives no answer (doug-0134 addendum 2026-12-11).
   if (error instanceof AgentMailRelayUnreachableError) return [503, "agent_mail.relay_unreachable", error.message];
   if (error instanceof MissingCredentialError) {
     // `provider`: the one whose key is missing, when the message names it (the app says it in the person's words).

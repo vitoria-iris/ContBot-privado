@@ -812,7 +812,7 @@ describe("who you are and the rules, by talking (doug-0043 addendum 2026-12-08)"
     // Nobody behind the run: no code.
     expect((await linkMe.execute({}, ctxFor({ runId: Bun.randomUUIDv7() }))).isError).toBe(true);
     const made = await linkMe.execute({}, ctx);
-    const code = /DOUG-[A-Z0-9]{6}/.exec(made.content)?.[0];
+    const code = /CONTO-[A-Z0-9]{6}/.exec(made.content)?.[0];
     if (!code) throw new Error("no code");
     expect(made.content).toContain("+5511911112222");
 
@@ -888,7 +888,7 @@ describe("who you are and the rules, by talking (doug-0043 addendum 2026-12-08)"
     const ctx = await runBy(admin.id);
     const names = (await createWhatsAppToolSource(deps).tools(ctx)).map((t) => t.name);
     expect(names).toEqual(["whatsapp_link_me", "whatsapp_number_rules"]);
-    // "Quero falar com você pelo WhatsApp": the team talks with the Doug there, the number's agent untouched.
+    // "Quero falar com você pelo WhatsApp": the team talks with ContoBot there, the number's agent untouched.
     const numberRules = await toolOf(deps, ctx, "whatsapp_number_rules");
     expect(numberRules.description).toContain("set_whatsapp_agent");
     expect((await numberRules.execute({ teamDoug: true }, ctx)).isError).toBeFalsy();
@@ -946,7 +946,7 @@ describe("who you are and the rules, by talking (doug-0043 addendum 2026-12-08)"
     expect(system.map((b) => b.text).join("\n")).toContain("# Your WhatsApp");
   });
 
-  test("a member's first message from their phone: the Doug asks them in the app, and a yes notes it", async () => {
+  test("a member's first message from their phone: ContoBot asks them in the app, and a yes notes it", async () => {
     f = await setup({ reply });
     const { deps, gateway, post } = await number();
     const withDrive = { ...deps, artifacts: f.artifactDeps };

@@ -3,7 +3,7 @@ import { and, eq, schema } from "@dougbot/db";
 import { createAgent, makeRightHand, RIGHT_HAND, RIGHT_HAND_DEFAULTS, rightHandId } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-/** DougBot (ADR 0137 addendum 2026-11-13): the team's own chief becomes the right hand; the built-in one goes. */
+/** ContoBot (ADR 0137 addendum 2026-11-13): the team's own chief becomes the right hand; the built-in one goes. */
 
 let f: Fixture;
 afterEach(async () => {
@@ -24,7 +24,7 @@ describe("makeRightHand", () => {
       f.db,
       f.owner.id,
       orgId,
-      { name: "Doug BOSS", handle: "boss", role: "Chefe de operações", instructions: "Cobre prazos toda sexta." },
+      { name: "ContoBot BOSS", handle: "boss", role: "Chefe de operações", instructions: "Cobre prazos toda sexta." },
       { model: "auto" },
     );
     await f.db.insert(schema.contextItems).values({
@@ -70,7 +70,7 @@ describe("makeRightHand", () => {
       f.db,
       f.owner.id,
       f.org.id,
-      { name: "Doug BOSS", handle: "boss", role: "Chefe", instructions: "x" },
+      { name: "ContoBot BOSS", handle: "boss", role: "Chefe", instructions: "x" },
       { model: "auto" },
     );
     const bob = await addMember(f.db, f.org.id, "member", "bob");

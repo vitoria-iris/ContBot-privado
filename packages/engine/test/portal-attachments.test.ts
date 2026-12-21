@@ -42,7 +42,7 @@ import { addMember, type Fixture, setup } from "./fixtures";
 import { connectedComputer } from "./machine-fixtures";
 
 /**
- * Every team agent (ROSA, CHESS, SONY, Doug...) can inspect portal cards (active, sent, done, archived or deleted)
+ * Every team agent (ROSA, CHESS, SONY, ContoBot...) can inspect portal cards (active, sent, done, archived or deleted)
  * and workspace tasks, see all their attachments (card files, review files, task attachments, task conversation files),
  * and read/download/share those attachments — while private tasks, private DMs/channels and finance cards stay private.
  */

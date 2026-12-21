@@ -1097,7 +1097,7 @@ export function Composer({
           pickedSlash.current = null;
           setDismissed(null);
         }
-        // Doug: "->" typed becomes "→" (outside code), the caret right after it.
+        // ContoBot: "->" typed becomes "→" (outside code), the caret right after it.
         const arrow = typedArrow(value, e.target.value, e.target.selectionStart ?? 0);
         if (arrow) {
           caretAfter.current = arrow.start;

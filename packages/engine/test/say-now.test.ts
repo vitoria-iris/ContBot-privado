@@ -495,7 +495,7 @@ describe("the tool", () => {
     expect(line.threadId).toBeNull();
     expect(result.data).toEqual({ saidNow: { text: LINE, messageId: line.id, main: true } });
     expect(await runById(run.id)).toMatchObject({ replyInThread: false, threadRootId: run.triggerMessageId });
-    // DougBot keeps one say_now line per run: a second call explains it already told them.
+    // ContoBot keeps one say_now line per run: a second call explains it already told them.
     expect(await sayNow(run, "Já estou nos números.")).toMatchObject({
       content: expect.stringContaining("Already told them"),
     });

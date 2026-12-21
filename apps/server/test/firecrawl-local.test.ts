@@ -194,7 +194,7 @@ test("one that never answers is ended, and the server goes on without it", async
   expect(alive(fake.started()[0]?.pid as number)).toBe(false);
 }, 20_000);
 
-test("the Chromium: the one set, else the Doug's browser's, else one on the PATH", () => {
+test("the Chromium: the one set, else ContoBot's browser's, else one on the PATH", () => {
   const fake = fakeBin();
   expect(findFirecrawlChrome(fake.bin)).toBe(fake.bin);
   const which = spyOn(Bun, "which").mockImplementation((name) => (name === "chromium" ? "/x/chromium" : null));

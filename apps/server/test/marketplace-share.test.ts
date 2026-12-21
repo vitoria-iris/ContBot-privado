@@ -85,7 +85,7 @@ test("a bot's link is read without a session and added to another person's works
 
 test("the link's page carries its own preview, escaped", () => {
   const html =
-    '<html lang="en"><head><title>DougBot</title><meta name="description" content="x" /><meta property="og:url" content="https://dougbot.app/" /><meta property="og:title" content="a" /><meta property="og:description" content="b" /><meta name="twitter:title" content="c" /><meta name="twitter:description" content="d" /></head></html>';
+    '<html lang="en"><head><title>ContoBot</title><meta name="description" content="x" /><meta property="og:url" content="https://dougbot.app/" /><meta property="og:title" content="a" /><meta property="og:description" content="b" /><meta name="twitter:title" content="c" /><meta name="twitter:description" content="d" /></head></html>';
   const out = withSharedPreview(html, { title: 'Bot "<x>"', description: "Faz & acontece", url: "https://a.test/s/1" });
   expect(out).toContain("<title>Bot &quot;&lt;x&gt;&quot;</title>");
   expect(out).toContain('<meta property="og:title" content="Bot &quot;&lt;x&gt;&quot;" />');

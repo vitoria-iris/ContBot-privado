@@ -61,7 +61,7 @@ export interface RouterCase {
     | "lead";
   /** Workspace channel lead mode for this case (default: 'off'). */
   leadMode?: "off" | "explicit" | "doug_default";
-  /** Private channel (no automatic Doug lead unless explicitly added). */
+  /** Private channel (no automatic ContoBot lead unless explicitly added). */
   private?: boolean;
   /** Message released from an agent's run (`ROUTE_RELEASED_JOB`, ADR 0112). */
   forSomeoneElse?: boolean;

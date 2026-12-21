@@ -16,7 +16,7 @@ import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
- * Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): private, owner-scoped home widgets with a declarative spec,
+ * ContoBot Widgets (docs/adr/doug-0191-douggy-widgets.md): private, owner-scoped home widgets with a declarative spec,
  * version history, synced state, installation tokens and short-lived answers. Tables are created idempotently at
  * boot by `EXTRA_COLUMNS` in `packages/db/src/client.ts`, outside the upstream migration journal.
  */

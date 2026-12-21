@@ -244,7 +244,7 @@ export function createMcpAppBridge(app: McpAppInfo, host: () => McpAppHost, now:
       send: [
         result(id, {
           protocolVersion: MCP_APP_PROTOCOL,
-          hostInfo: { name: "DougBot", version: "1" },
+          hostInfo: { name: "ContoBot", version: "1" },
           hostCapabilities: { openLinks: {}, message: { text: {} } },
           hostContext: {
             theme: seen.theme,

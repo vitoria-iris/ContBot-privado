@@ -78,7 +78,7 @@ describe("a link opened in a browser that the API refuses: our page, same status
       text: "Ele pode ter sido apagado ou estar só numa conversa em que você não está. Peça a quem enviou para compartilhar com você pelo botão Compartilhar do arquivo.",
       action: ["http://localhost:3000/", "Abrir o ContBot"],
     });
-    // The product's look: its signature (the Doug, drawn in the page, and the name) on DougBot's dark ground.
+    // The product's look: its signature (ContoBot, drawn in the page, and the name) on ContoBot's dark ground.
     expect(html).toContain('<span class="logo" role="img" aria-label="ContBot"><svg ');
     expect(html).toContain('<span aria-hidden="true"><b>ContBot</b></span>');
     expect(html).not.toContain('class="sky"');

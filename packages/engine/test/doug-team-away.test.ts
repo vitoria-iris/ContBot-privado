@@ -18,7 +18,7 @@ import { TEST_DOUG_TEAM_TEXTS } from "./doug-team-texts";
 import { type Fixture, setup } from "./fixtures";
 
 /*
- * A server that made the Doug team and doesn't have the house's texts now
+ * A server that made ContoBot team and doesn't have the house's texts now
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the agent is told what it is without. Untold, one
  * whose editing skill was away opened another and said it was that one.
  */

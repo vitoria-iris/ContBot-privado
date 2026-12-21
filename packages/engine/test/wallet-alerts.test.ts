@@ -12,7 +12,7 @@ import {
 import { renderPush } from "../src/push-messages";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-// The Doug Wallet's low and empty notices (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): once per crossing,
+// ContoBot Wallet's low and empty notices (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): once per crossing,
 // to who may top it up, re-armed by a top-up over the line.
 
 let f: Fixture | null = null;
@@ -185,10 +185,10 @@ describe("DougWallet.ready tells the alerts", () => {
 
 test("the push says it in the person's language, with what is left", () => {
   expect(renderPush("pt-BR", { kind: "wallet_credits", waiting: true, status: "low", credits: 32 })).toEqual({
-    title: "Seus créditos da Doug Wallet estão acabando (restam 32)",
+    title: "Seus créditos da ContoBot Wallet estão acabando (restam 32)",
     body: "Ligações, imagens e o resto seguem enquanto houver saldo. A recarga fica na página Carteira.",
   });
   expect(renderPush("en", { kind: "wallet_credits", waiting: true, status: "empty" }).title).toBe(
-    "Your Doug Wallet credits ran out",
+    "Your ContoBot Wallet credits ran out",
   );
 });

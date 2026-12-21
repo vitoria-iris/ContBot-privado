@@ -69,7 +69,7 @@ export function pickSkills(picked: ReadonlySet<string>, paths: string[], on: boo
 
 /**
  * Where a skill came from, as its chip says it (`skills.source.*`): "GitHub" for github.com links, "Link" for other
- * addresses, "Enviada", "Criada aqui". A Doug team house skill says whose it is: nobody here wrote it.
+ * addresses, "Enviada", "Criada aqui". A ContoBot team house skill says whose it is: nobody here wrote it.
  */
 export const skillSourceKey = (s: Pick<Skill, "source" | "sourceUrl" | "house">) =>
   s.house ? "house" : s.source === "url" ? (/github\.com/i.test(s.sourceUrl ?? "") ? "github" : "url") : s.source;

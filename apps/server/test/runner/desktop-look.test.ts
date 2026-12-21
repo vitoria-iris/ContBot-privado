@@ -626,7 +626,7 @@ test("the keeper: its source, its settings and its autostart entry, so it starts
     [
       "[Desktop Entry]",
       "Type=Application",
-      "Name=DougBot",
+      "Name=ContoBot",
       "Comment=Lists the windows open on this desktop, to open them again after its computer restarted or moved",
       `Exec=python3 -I ${home}/.local/share/agentes/keeper.py ${home}/.local/share/agentes/keeper.json`,
       "NoDisplay=true",
@@ -731,7 +731,7 @@ test("the agent's own wallpaper where gdk-pixbuf reads SVG: whose computer, in i
   expect(lookId(home, o)).not.toBe(
     lookId(home, look({ ...o, bot: { ...bot, look: { ...bot.look, color: "#7a5cff" } } })),
   );
-  // The team's right hand is the Doug, whatever its name: his green.
+  // The team's right hand is ContoBot, whatever its name: his green.
   const doug = textOf(
     home,
     look({ svg: true, agent: { handle: "rh", name: "Ana" }, bot: { rightHand: true } }),

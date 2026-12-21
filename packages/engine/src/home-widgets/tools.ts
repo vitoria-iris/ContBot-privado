@@ -28,7 +28,7 @@ async function personOf(ctx: ToolContext): Promise<string | null> {
 }
 
 /**
- * Agents' Douggy Widgets tools (docs/adr/doug-0191-douggy-widgets.md): private widgets for the person behind the run.
+ * Agents' ContoBot Widgets tools (docs/adr/doug-0191-douggy-widgets.md): private widgets for the person behind the run.
  * State and permissions stay in the server; background runs may only refresh data (`update_home_widget`), never
  * widen a manifest or execute a write action.
  */
@@ -38,7 +38,7 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
       {
         name: "list_home_widgets",
         description:
-          "List the Douggy Widgets (home screen widgets) the person behind this run owns in this workspace, with revision, status, permission and schedule. Read only.",
+          "List the ContoBot Widgets (home screen widgets) the person behind this run owns in this workspace, with revision, status, permission and schedule. Read only.",
         scope: "",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
         async execute(_input, c) {
@@ -46,13 +46,13 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
             const userId = await personOf(c);
             if (!userId) return refusal("Não há uma pessoa por trás desta execução para listar widgets.");
             const list = await listHomeWidgets({ ...deps, db: c.db }, userId, c.orgId);
-            if (list.length === 0) return { content: "A pessoa ainda não tem Douggy Widgets." };
+            if (list.length === 0) return { content: "A pessoa ainda não tem ContoBot Widgets." };
             const lines = list.map(
               (w) =>
                 `- ${w.title} (id ${w.id}, ${w.spec.kind ?? "local"}, v${w.specRev}, ${w.status}, permissão ${w.permission}, rotina ${w.schedule})`,
             );
             return {
-              content: `Douggy Widgets (${list.length}/${HOME_WIDGET_LIMITS.widgets}):\n${lines.join("\n")}`,
+              content: `ContoBot Widgets (${list.length}/${HOME_WIDGET_LIMITS.widgets}):\n${lines.join("\n")}`,
               data: { widgets: list },
             };
           } catch (error) {
@@ -63,7 +63,7 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
       {
         name: "create_home_widget",
         description:
-          "Create a private Douggy Widget for the person behind this run from a built-in template (placar, reuniao, agua, pedidos, mercado, contagem, habitos) or an explicit HomeWidgetSpec v1. Validates the spec, enforces the 5-widget limit and records version 1. Limit 5 per person; no sharing.",
+          "Create a private ContoBot Widget for the person behind this run from a built-in template (placar, reuniao, agua, pedidos, mercado, contagem, habitos) or an explicit HomeWidgetSpec v1. Validates the spec, enforces the 5-widget limit and records version 1. Limit 5 per person; no sharing.",
         scope: "",
         inputSchema: {
           type: "object",
@@ -111,7 +111,7 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
                 errorCode: error.code,
               });
               return refusal(
-                `Limite de ${HOME_WIDGET_LIMITS.widgets} Douggy Widgets atingido. Apague um widget em Widgets para criar outro.`,
+                `Limite de ${HOME_WIDGET_LIMITS.widgets} ContoBot Widgets atingido. Apague um widget em Widgets para criar outro.`,
               );
             }
             return failed(error);
@@ -121,7 +121,7 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
       {
         name: "change_home_widget",
         description:
-          "Change a Douggy Widget's spec, title or prompt for the person behind this run. Saving creates a new revision (history keeps 20); state and data are preserved. Widening the manifest (new connector, host, AI or write action) waits for the person's permission and keeps the previous revision active until they allow it; narrowing applies at once.",
+          "Change a ContoBot Widget's spec, title or prompt for the person behind this run. Saving creates a new revision (history keeps 20); state and data are preserved. Widening the manifest (new connector, host, AI or write action) waits for the person's permission and keeps the previous revision active until they allow it; narrowing applies at once.",
         scope: "",
         inputSchema: {
           type: "object",
@@ -182,7 +182,7 @@ export function createHomeWidgetToolSource(deps: HomeWidgetDeps): ToolSource {
       {
         name: "update_home_widget",
         description:
-          "Refresh a Douggy Widget's data from its routine or question run: validated against dataSchema, snapshot <= 32 KiB. Never changes layout or permissions and never posts to chat. Use failed for a failure reason.",
+          "Refresh a ContoBot Widget's data from its routine or question run: validated against dataSchema, snapshot <= 32 KiB. Never changes layout or permissions and never posts to chat. Use failed for a failure reason.",
         scope: "",
         inputSchema: {
           type: "object",

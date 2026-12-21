@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContoBot"><title>ContoBot</title>
+  <path fill="#f4806e" d="M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"/>
+  <path fill="#f5c047" d="M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"/>
+  <path fill="#4fbfa8" d="M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z"/>
+  <path fill="#8e8fe0" d="M35 80l0-22a15 15 0 0 1 30 0l0 22z"/>
+  <ellipse fill="#0b2426" cx="44.8" cy="63" rx="2.8" ry="3.5"/>
+  <ellipse fill="#0b2426" cx="55.2" cy="63" rx="2.8" ry="3.5"/>
+</svg>

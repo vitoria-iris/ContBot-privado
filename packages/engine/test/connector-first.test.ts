@@ -198,7 +198,7 @@ test("a customer's site on a service's domain isn't the service", async () => {
 
 test("a service this server can't connect goes as today", async () => {
   const ctx = await world();
-  // Its vendor hasn't approved DougBot yet (`soon`): a key is the way in.
+  // Its vendor hasn't approved ContoBot yet (`soon`): a key is the way in.
   expect(await ask(ctx, { ...KEY, name: "ASANA_TOKEN", purpose: "Read the tasks" })).toBe(CARD);
 });
 

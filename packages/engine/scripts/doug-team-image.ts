@@ -1,5 +1,5 @@
 /**
- * The image's half of the Doug team's texts (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03):
+ * The image's half of ContoBot team's texts (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03):
  *
  *   bun packages/engine/scripts/doug-team-image.ts <in> <out>   the build: `<in>/texts.json` into `<out>`
  *   bun packages/engine/scripts/doug-team-image.ts --check      the same verdict on a bundle from stdin
@@ -148,7 +148,7 @@ export function refusalOf(raw: string, roster = ROSTER, rules = IMAGE_RULES): st
   return null;
 }
 
-const WITHOUT = "WARNING: doug team: this image goes WITHOUT the Doug team";
+const WITHOUT = "WARNING: doug team: this image goes WITHOUT ContoBot team";
 
 const SEALED = "doug team: this image carries its sealed texts";
 

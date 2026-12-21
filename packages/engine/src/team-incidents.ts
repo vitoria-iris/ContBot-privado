@@ -59,7 +59,7 @@ const {
   users,
 } = schema;
 
-/** Dedicated thread opened in Doug's DM with the accountable person for agent/routine failures and stalls. */
+/** Dedicated thread opened in ContoBot's DM with the accountable person for agent/routine failures and stalls. */
 export const INCIDENTS_THREAD_TITLE = "Problemas para olhar";
 
 /** Anti-loop bounds (inspired by OpenMausBot docs/team-incidents.md). */
@@ -209,7 +209,7 @@ async function resolveAccountablePerson(
 }
 
 /**
- * Opens or reuses the dedicated "Problemas para olhar" thread inside Doug's 1:1 DM with `personId`.
+ * Opens or reuses the dedicated "Problemas para olhar" thread inside ContoBot's 1:1 DM with `personId`.
  */
 export async function ensureIncidentsThread(
   tx: Executor,
@@ -462,7 +462,7 @@ export type ReportTeamIncidentResult =
   | { outcome: "skipped"; reason: string };
 
 /**
- * Records a team incident and alerts Doug (the Right Hand) in `"Problemas para olhar"`,
+ * Records a team incident and alerts ContoBot (the Right Hand) in `"Problemas para olhar"`,
  * enforcing privacy isolation, non-retryable fault classification, 2-retry cap, 5/hr mute limit,
  * and 6/hr woken-turn budget. Never throws into caller cleanup paths.
  */
@@ -496,7 +496,7 @@ export async function reportTeamIncident(
       .where(and(eq(agents.orgId, input.orgId), eq(agents.builtin, "right_hand"), isNull(agents.archivedAt)));
     if (!rightHand) return { outcome: "skipped", reason: "no_right_hand" };
 
-    // Never report Doug's own failures back to Doug (prevents self-loop).
+    // Never report ContoBot's own failures back to ContoBot (prevents self-loop).
     if (input.targetAgentId === rightHand.id) return { outcome: "skipped", reason: "self_incident" };
 
     const targetAgent = await getAgentCached(db, input.orgId, input.targetAgentId);
@@ -531,7 +531,7 @@ export async function reportTeamIncident(
       if (existing) return { outcome: "skipped", reason: "duplicate_run" };
     }
 
-    // Privacy isolation: a failure inside a person's private 1:1 DM routes ONLY to that person's DM with Doug.
+    // Privacy isolation: a failure inside a person's private 1:1 DM routes ONLY to that person's DM with ContoBot.
     let preferred = input.preferredUserId ?? null;
     if (channel.kind === "dm" && !isRoutineRoomKey(channel.dmKey)) {
       const dmUser = await soleReader(db, channel.id, targetAgent.id);
@@ -612,7 +612,7 @@ export async function reportTeamIncident(
       const hourlyTurns = budget?.wokeCount ?? 0;
       const incidentId = Bun.randomUUIDv7();
 
-      // Hard limit: 5 incidents in 1 hour for the same thread -> mute without waking Doug or posting.
+      // Hard limit: 5 incidents in 1 hour for the same thread -> mute without waking ContoBot or posting.
       if (recentCount >= INCIDENT_HARD_LIMIT) {
         await tx.insert(teamIncidents).values({
           id: incidentId,
@@ -883,7 +883,7 @@ export interface RetryThreadInput {
 }
 
 /**
- * Resumes a stopped/failed teammate thread (or failed routine run) on behalf of Doug (Right Hand),
+ * Resumes a stopped/failed teammate thread (or failed routine run) on behalf of ContoBot (Right Hand),
  * preserving conversation context, files, issue linkage, and computer brain session while enforcing
  * all anti-loop, isolation, completion, and non-retryable guards.
  */
@@ -894,7 +894,7 @@ export async function retryThread(
 ): Promise<ToolOutput> {
   const { db } = ctx;
   if (!(await isRightHandId(db, ctx.orgId, ctx.agentId))) {
-    return refuse("Only Doug (the team's right hand) can retry another agent's thread.");
+    return refuse("Only ContoBot (the team's right hand) can retry another agent's thread.");
   }
 
   let targetAgent: Agent | null = null;
@@ -946,7 +946,7 @@ export async function retryThread(
   }
   if (!channelId) return refuse("Provide `channel_id` (or `run_id`) of the thread to retry.");
 
-  // Never retry Doug's own incident thread.
+  // Never retry ContoBot's own incident thread.
   const [incRoot] = requestedThreadId
     ? await db
         .select({ meta: messages.meta })

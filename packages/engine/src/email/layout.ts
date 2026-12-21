@@ -47,7 +47,7 @@ export interface Look {
   name?: string;
   handle?: string | null;
   role?: string | null;
-  /** `right_hand`: the team's right hand (ADR 0137), the Doug whatever its name. */
+  /** `right_hand`: the team's right hand (ADR 0137), ContoBot whatever its name. */
   builtin?: string | null;
   color?: string;
   eyes?: string;
@@ -91,7 +91,7 @@ export interface EmailArt {
 
 /**
  * The pictures' version, in their file names: a changed drawing gets a new name, since Gmail's image proxy caches by
- * name and the emails already sent keep theirs. The Doug's pictures have a version of their own: his drawing changed
+ * name and the emails already sent keep theirs. ContoBot's pictures have a version of their own: his drawing changed
  * (a bot's head where his portrait was) while the other bots' did not.
  */
 const ART = "1";
@@ -123,16 +123,16 @@ const botOf = (look: Look) =>
       builtin: look.builtin,
     }),
   );
-/** The team a picture shows when the workspace has no agents yet: the identity's first four, the Doug first. */
+/** The team a picture shows when the workspace has no agents yet: the identity's first four, ContoBot first. */
 export const ONBOARDING_CREW: readonly Look[] = DougBot.ORDEM.slice(0, 4).map((name) => ({ name }));
 /**
- * The signature (the Doug close up and the name) in ink on a rounded tile of the page's colour: unseen on our light
+ * The signature (ContoBot close up and the name) in ink on a rounded tile of the page's colour: unseen on our light
  * page, and the name still reads where a client darkens the page but not the picture (the Gmail apps, Gmail with other
  * accounts, classic Outlook), or inverts the picture too. In bone for our own dark design.
  */
 export const LOGO_INK = `doug-logo-ink-${DOUG_ART}.png`;
 export const LOGO_BONE = `doug-logo-bone-${DOUG_ART}.png`;
-/** The Doug alone: the picture of a browser notification (`apps/web/public/sw.js`). */
+/** ContoBot alone: the picture of a browser notification (`apps/web/public/sw.js`). */
 export const MARK = `doug-mark-${DOUG_ART}.png`;
 /** Every picture an email may show, as the web app serves them (`apps/web/public/email/`). */
 export const EMAIL_PICTURES = [LOGO_INK, LOGO_BONE, ...EMAIL_BOTS.map(botFile)];
@@ -141,13 +141,13 @@ const FONTS = [
   ["Inter", "inter-latin.woff2", "100 900"],
   ["Manrope", "manrope-latin.woff2", "200 800"],
 ] as const;
-/** The signature as shown, in px: `name` is the name's size, which the Doug and the space between follow. */
+/** The signature as shown, in px: `name` is the name's size, which ContoBot and the space between follow. */
 export const LOGO = { width: 158, height: 36, name: 24, alt: "ContoBot" } as const;
 
 /**
  * The identity's colours (`packages/ui/src/styles/dougbot-tokens.css`), as the app's kit reads them
  * (`packages/ui/src/styles/doug.css`): the light stage and the dark one. Solid colours only: classic Outlook has no
- * rgba. The green is the Doug's and the main action's alone, the same in both.
+ * rgba. The green is ContoBot's and the main action's alone, the same in both.
  */
 const L = {
   page: "#f4f6f2",

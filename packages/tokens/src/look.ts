@@ -26,7 +26,7 @@ export const AGENT_ACCESSORIES = [
   "scarf",
 ] as const;
 /**
- * What only the DougBot draws (IDENTIDADE.md §6), not the pixel engine: a tie and keys. Allowed beside
+ * What only the ContoBot draws (IDENTIDADE.md §6), not the pixel engine: a tie and keys. Allowed beside
  * `AGENT_ACCESSORIES`; the pixel engine draws nothing for them.
  */
 export const AGENT_BOT_ACCESSORIES = ["tie", "keys"] as const;
@@ -34,7 +34,7 @@ export type AgentAccessory = (typeof AGENT_ACCESSORIES)[number] | (typeof AGENT_
 const ALL_ACCESSORIES: readonly AgentAccessory[] = [...AGENT_ACCESSORIES, ...AGENT_BOT_ACCESSORIES];
 
 /**
- * The DougBot's forms (`DougBotForma`). An appearance with a `shape` was picked for the bot: it draws that form, color,
+ * The ContoBot's forms (`DougBotForma`). An appearance with a `shape` was picked for the bot: it draws that form, color,
  * eyes and accessory; without one, the bot comes from the agent's trade and name (`botDoAgente`).
  */
 export const AGENT_SHAPES = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"] as const;

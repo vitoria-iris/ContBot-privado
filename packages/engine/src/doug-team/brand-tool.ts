@@ -9,8 +9,8 @@ import { BRAND_TONES, brandMissing, saveBrand } from "./brand";
 
 /**
  * The brand asked for in the conversation (docs/adr/doug-0042-onboarding-curto.md, which takes the brand out of the
- * onboarding): the workspace's Doug writes what the person told it with `save_brand`, the same `saveBrand` the old
- * step called, as that person (who manages the agents, as `PUT …/brand` asks). Listed only to the Doug, in a run a
+ * onboarding): the workspace's ContoBot writes what the person told it with `save_brand`, the same `saveBrand` the old
+ * step called, as that person (who manages the agents, as `PUT …/brand` asks). Listed only to ContoBot, in a run a
  * person started, while the team has no brand yet (`brandMissing`). Once saved it goes: the brand is then the
  * workspace skill "Marca <empresa>", changed where skills are.
  */

@@ -24,8 +24,8 @@ export type JevState = "off" | "unchecked" | "ok" | "invalid" | "no_credit" | "r
 export type JevShownState = "off" | "ok" | "invalid" | "no_credit";
 
 /**
- * Where Jev is called and paid: TypeSafe's own API, OpenRouter with an OpenRouter key (ADR 0073 §9), or DougBot's
- * relay during the courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), paid by DougBot.
+ * Where Jev is called and paid: TypeSafe's own API, OpenRouter with an OpenRouter key (ADR 0073 §9), or ContoBot's
+ * relay during the courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), paid by ContoBot.
  */
 export type JevVia = "typesafe" | "openrouter" | "relay";
 
@@ -38,7 +38,7 @@ export const jevViaOf = (key: string): JevVia =>
 
 /** Who answered, in an error's words. */
 const whoOf = (via: JevVia) =>
-  via === "openrouter" ? "OpenRouter" : via === "relay" ? "DougBot's Jev relay" : "TypeSafe";
+  via === "openrouter" ? "OpenRouter" : via === "relay" ? "ContoBot's Jev relay" : "TypeSafe";
 
 /**
  * Jev's name on OpenRouter: the aliases go to `~typesafe/jev-latest`, which also answers images and boxes there
@@ -54,9 +54,9 @@ const OPENROUTER_REGION_URLS: Record<OpenRouterRegion, string> = {
   us: "https://us.openrouter.ai",
 };
 /** OpenRouter's attribution: the product, never a self-hosted server's own address (as for its models, ADR 0087 §5). */
-const OPENROUTER_HEADERS = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
+const OPENROUTER_HEADERS = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "ContoBot" };
 
-/** The courtesy week this installation holds: the DougBot account it is tied to and when it ends. */
+/** The courtesy week this installation holds: the ContoBot account it is tied to and when it ends. */
 export interface JevTrialHold {
   email: string;
   endsAt: string;
@@ -76,7 +76,7 @@ export interface JevKeyView {
   /** Whether the owner may start one: the relay is on (`JEV_RELAY_URL`), no key is in the environment, none started. */
   trialOffered: boolean;
   /**
-   * Nothing of the installation's is set and Doug Wallet is what answers Jev here, each workspace paying its own calls
+   * Nothing of the installation's is set and ContoBot Wallet is what answers Jev here, each workspace paying its own calls
    * (docs/adr/doug-0135-doug-wallet.md §8.4).
    */
   wallet: boolean;
@@ -121,8 +121,8 @@ export interface JevKey {
 
 /**
  * One call's way to Jev and who pays it (docs/adr/doug-0135-doug-wallet.md §8.4): the installation's key or week
- * (`platform`, as before the wallet), or the workspace's Doug Wallet, with the server's own key on a `direct` server or
- * through DougBot's wallet relay.
+ * (`platform`, as before the wallet), or the workspace's ContoBot Wallet, with the server's own key on a `direct` server or
+ * through ContoBot's wallet relay.
  */
 export interface JevWay {
   billedTo: "platform" | "wallet";
@@ -195,7 +195,7 @@ const CHECK_TIMEOUT_MS = 5000;
 const WALLET_READY_MS = 15_000;
 /** A workspace whose wallet ran out waits this long before it is asked again. */
 const WALLET_EMPTY_SKIP_MS = 60_000;
-/** The extra wait a call through DougBot's wallet relay gets: one more hop. */
+/** The extra wait a call through ContoBot's wallet relay gets: one more hop. */
 const RELAY_HOP_MS = 1500;
 const CREDIT_WORDS = /credit|balance|billing|payment|funds/i;
 // A key is printable ASCII. Anything else, like a pasted curly quote or zero-width space, fails in fetch before the
@@ -336,7 +336,7 @@ export async function jevMonth(db: Database, now = new Date()) {
     .where(
       and(
         eq(usageRecords.provider, "typesafe"),
-        // What a workspace's Doug Wallet paid isn't the key's account's (docs/adr/doug-0135-doug-wallet.md §8.4).
+        // What a workspace's ContoBot Wallet paid isn't the key's account's (docs/adr/doug-0135-doug-wallet.md §8.4).
         ne(usageRecords.billedTo, "wallet"),
         gte(usageRecords.createdAt, monthStartUtc(now)),
       ),
@@ -372,7 +372,7 @@ export function createJevKey(deps: {
   baseURL?: string;
   /** `JEV_RELAY_URL`: where the courtesy week calls; null or undefined when it is off (or this server is the relay). */
   relayUrl?: string | null;
-  /** Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): what answers a workspace where the installation has no key. */
+  /** ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): what answers a workspace where the installation has no key. */
   wallet?: DougWallet | null;
   /** A `direct` server: whether the workspace used up its platform AI this month (`platformCapReached`). */
   platformCap?: (orgId: string) => Promise<boolean>;
@@ -489,7 +489,7 @@ export function createJevKey(deps: {
     else if (s === "down" && ++downs >= DOWNS_TO_SKIP) skipUntil = t + DOWN_SKIP_MS;
   }
 
-  // ── Doug Wallet, per workspace (docs/adr/doug-0135-doug-wallet.md §8.4) ──────────────────────────────────────
+  // ── ContoBot Wallet, per workspace (docs/adr/doug-0135-doug-wallet.md §8.4) ──────────────────────────────────────
   const wallet = deps.wallet ?? null;
   /** Each workspace's last `ready` answer, and when an empty wallet skips it until. */
   const orgs = new Map<
@@ -559,7 +559,7 @@ export function createJevKey(deps: {
     },
   });
 
-  /** A `relay` server's way: TypeSafe's request through DougBot's wallet relay, which calls and charges. */
+  /** A `relay` server's way: TypeSafe's request through ContoBot's wallet relay, which calls and charges. */
   const relayWay = (orgId: string): JevWay | null => {
     const relay = wallet?.relay;
     if (!relay) return null;
@@ -579,7 +579,7 @@ export function createJevKey(deps: {
         } catch (error) {
           // A deadline we set says the request was slow, not that the relay is down.
           if (!/TimeoutError|AbortError/.test(String(error))) relayReport("down");
-          throw new Error("DougBot's wallet relay didn't answer");
+          throw new Error("ContoBot's wallet relay didn't answer");
         }
         if (res.ok) {
           relayReport("ok");
@@ -597,7 +597,7 @@ export function createJevKey(deps: {
           relayReport("rate_limited", seconds > 0 ? seconds * 1000 : undefined);
         } else if (res.status >= 500 || res.status === 401 || res.status === 403) relayReport("down");
         // A 400 is the request's own fault: it says nothing about the relay or the wallet.
-        throw new Error(`DougBot's wallet relay answered ${res.status}`);
+        throw new Error(`ContoBot's wallet relay answered ${res.status}`);
       },
       paid: async () => {},
     };

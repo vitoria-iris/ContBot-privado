@@ -84,7 +84,7 @@ export async function summaryModelReady(
 
 /**
  * Content from outside the org (webhooks, system notices) is untrusted, and so is an agent's message
- * relaying what it read outside (`meta.readOutside`, ADR 0117), and a person's message they didn't type in DougBot's
+ * relaying what it read outside (`meta.readOutside`, ADR 0117), and a person's message they didn't type in ContoBot's
  * apps (`ownTyped`, ADR 0250: a token's, an AI app's, WhatsApp, Approval Portal, a bridge): memory built from it
  * stays low trust.
  */

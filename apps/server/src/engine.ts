@@ -269,7 +269,7 @@ export interface EngineOptions {
   onTiming?(name: string, ms: number, attrs: Record<string, unknown>): void;
   /** Tests: fake TypeSafe transport. */
   jevFetch?: typeof fetch;
-  /** Where DougBot's connector relay hands Composio's events on (tests); default: public addresses only. */
+  /** Where ContoBot's connector relay hands Composio's events on (tests); default: public addresses only. */
   composioRelayFetch?: typeof fetch;
   /** Where an integration app's webhooks go (ADR 0251; tests); default: public addresses only. */
   integrationFetch?: typeof fetch;
@@ -308,7 +308,7 @@ export interface EngineOptions {
   };
   /** Error reports (ADR 0104) for failures nothing logs: learning's (`reportLearnFailure`). */
   errors?: ErrorReporter;
-  /** The Doug's browser on this server (docs/adr/doug-0062-doug-server-browser.md); absent: none. */
+  /** ContoBot's browser on this server (docs/adr/doug-0062-doug-server-browser.md); absent: none. */
   serverBrowser?: ServerBrowser | null;
   /** Firecrawl Local on this server (docs/adr/doug-0113-firecrawl-local.md); absent: none. */
   firecrawlLocal?: { readonly url: string } | null;
@@ -324,9 +324,9 @@ export function buildEngine(o: EngineOptions) {
   const keyWrappers = [adapters.keyWrapper, ...adapters.legacyKeyWrappers];
   const metaGateway = whatsappMeta(o.http);
   // The wallet a house key's service may charge (docs/adr/doug-0135-doug-wallet.md §2): only the one this server reaches
-  // itself. Through DougBot's wallet relay a server never charges; the relay meters what it serves.
+  // itself. Through ContoBot's wallet relay a server never charges; the relay meters what it serves.
   const directWallet = adapters.zimMedia && adapters.zimMedia.mode !== "relay" ? adapters.zimMedia : null;
-  // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §6, §7): the metered calls' charges where this server reaches the
+  // ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §6, §7): the metered calls' charges where this server reaches the
   // wallet itself, and the one wallet every house service asks before it answers.
   const walletCharges: WalletCharges | null = directWallet
     ? createWalletCharges({ db, media: directWallet, ...(o.log ? { log: o.log } : {}) })
@@ -409,7 +409,7 @@ export function buildEngine(o: EngineOptions) {
           }
         : undefined);
   // The house AI (docs/adr/doug-0047-house-ai.md): with the server's DeepSeek key and the credit wallet, or on a server
-  // that reaches the wallet through DougBot's relay, through the relay while it serves it (doug-0135 §8.5). Doug
+  // that reaches the wallet through ContoBot's relay, through the relay while it serves it (doug-0135 §8.5). ContoBot
   // Wallet's switch for it stops it too.
   const relayModels = dougWallet?.relay ? walletRelayModelAccess(dougWallet.relay) : null;
   const houseWalletOn = dougWallet ? (orgId: string) => dougWallet.on(orgId, "house-ai") : undefined;
@@ -439,8 +439,8 @@ export function buildEngine(o: EngineOptions) {
     providers: o.modelProviders,
     platformCredentials: adapters.platformCredentials,
     house,
-    // The Doug's navigator (docs/adr/doug-0062-doug-server-browser.md): the server's OpenRouter key for it, else the
-    // workspace's, else, on a server on DougBot's wallet relay, the relay paid by the workspace's wallet (doug-0135 §8.5).
+    // ContoBot's navigator (docs/adr/doug-0062-doug-server-browser.md): the server's OpenRouter key for it, else the
+    // workspace's, else, on a server on ContoBot's wallet relay, the relay paid by the workspace's wallet (doug-0135 §8.5).
     navigatorKey: config.NAVIGATOR_OPENROUTER_KEY ?? null,
     navigatorInceptionKey: config.INCEPTION_API_KEY ?? null,
     navigatorRelay:
@@ -455,7 +455,7 @@ export function buildEngine(o: EngineOptions) {
           }
         : null,
     // On a `direct` server the server's navigator key is paid by each workspace's wallet (doug-0135 §8.5, addendum
-    // 2026-12-09): the extension's and the Doug's navigator run on Doug · Automático without a key of the workspace's.
+    // 2026-12-09): the extension's and ContoBot's navigator run on ContoBot · Automático without a key of the workspace's.
     navigatorWallet:
       dougWallet && walletCharges && (config.NAVIGATOR_OPENROUTER_KEY || config.INCEPTION_API_KEY)
         ? {
@@ -500,9 +500,9 @@ export function buildEngine(o: EngineOptions) {
     keyWrappers,
     envKey: config.TYPESAFE_API_KEY,
     fetch: o.jevFetch,
-    // DougBot's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md): never through this server itself.
+    // ContoBot's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md): never through this server itself.
     relayUrl: jevRelayOn(config) ? config.JEV_RELAY_URL : null,
-    // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): each workspace's wallet answers where the installation has no
+    // ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): each workspace's wallet answers where the installation has no
     // key of its own, and on a `direct` server pays a workspace's Jev past its platform cap.
     wallet: dougWallet,
     ...(directWallet ? { platformCap: (orgId: string) => platformCapReached(db, orgId) } : {}),
@@ -546,7 +546,7 @@ export function buildEngine(o: EngineOptions) {
     );
   }
   // Screenshots go only to Jev's vision model: with a fake judge (tests) nothing looks at them.
-  // Per workspace: its Doug Wallet may pay Jev where the installation has no key (docs/adr/doug-0135-doug-wallet.md §8.4).
+  // Per workspace: its ContoBot Wallet may pay Jev where the installation has no key (docs/adr/doug-0135-doug-wallet.md §8.4).
   const vision = o.judge ? undefined : (orgId: string) => jevKey.forOrg(orgId).usable();
   // Nothing is judged for a workspace on hold or suspended: Jev bills the server, not the workspace.
   context.judge = standingJudge(db, context.judge);
@@ -585,7 +585,7 @@ export function buildEngine(o: EngineOptions) {
     keyWrappers,
     publicUrl: config.PUBLIC_URL,
     // The house voice is paid from the same credits as Mídia (ADR doug-0011), where this server reaches the wallet
-    // itself; through DougBot's wallet relay the relay's own house line places and charges the call (`relay` below).
+    // itself; through ContoBot's wallet relay the relay's own house line places and charges the call (`relay` below).
     media: directWallet,
     // A call paid in credits reserves its limit as a voice session does (docs/adr/doug-0135-doug-wallet.md §6).
     charges: directWallet ? (dougWallet?.charges ?? null) : null,
@@ -593,7 +593,7 @@ export function buildEngine(o: EngineOptions) {
       config.PHONE_SERVICE_URL && config.PHONE_SERVICE_SECRET
         ? { url: config.PHONE_SERVICE_URL.replace(/\/+$/, ""), token: config.PHONE_SERVICE_SECRET }
         : null,
-    // DougBot's house line through the wallet relay, for a server without one of its own that reaches the wallet
+    // ContoBot's house line through the wallet relay, for a server without one of its own that reaches the wallet
     // through the relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11).
     relay: (() => {
       const relayClient = dougWallet?.mode === "relay" ? dougWallet.relay : null;
@@ -703,7 +703,7 @@ export function buildEngine(o: EngineOptions) {
     },
     log: o.log,
   };
-  // The Meetings hub (docs/adr/doug-0127-meetings-hub.md): each person's agenda from DougBot's calendar and their
+  // The Meetings hub (docs/adr/doug-0127-meetings-hub.md): each person's agenda from ContoBot's calendar and their
   // connected calendars, scheduling, and the meeting bot's auto-join. Works without the bridge (no joining then).
   const meetingsHub: MeetingHubDeps = {
     db,
@@ -809,7 +809,7 @@ export function buildEngine(o: EngineOptions) {
     sources: adapters.vaultSources ?? {},
     pubsub: adapters.pubsub,
   };
-  // Web search, page reading and places paid by Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.7): through DougBot's
+  // Web search, page reading and places paid by ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.7): through ContoBot's
   // relay on a server with no key of its own for them; on a server with the house keys they stay the operator's.
   const webWallet = createWebWallet(dougWallet);
   {
@@ -855,8 +855,8 @@ export function buildEngine(o: EngineOptions) {
     vault,
     artifacts,
   });
-  // The Doug's `web_task` (docs/adr/doug-0062-doug-server-browser.md): a fast navigator plans, Jev finds and checks,
-  // in the Doug's seat when it has one for the run, else in the server's own browser.
+  // ContoBot's `web_task` (docs/adr/doug-0062-doug-server-browser.md): a fast navigator plans, Jev finds and checks,
+  // in ContoBot's seat when it has one for the run, else in the server's own browser.
   const webTask = createWebTaskToolSource({
     gateway,
     judge: context.judge,
@@ -865,7 +865,7 @@ export function buildEngine(o: EngineOptions) {
     seatLink: (ctx) => browserTools.seatLink(ctx),
     vault,
     // Mercury first where the server has Inception's key, then OpenRouter's list (doug-0062, addendum 2026-12-09); on
-    // DougBot's wallet relay, Mercury first too, where the relay runs it (doug-0135, addendum 2026-12-11): a call with
+    // ContoBot's wallet relay, Mercury first too, where the relay runs it (doug-0135, addendum 2026-12-11): a call with
     // no way to Mercury goes on to the next model.
     models: [
       ...(config.INCEPTION_API_KEY || relayModels ? [MERCURY_NAVIGATOR] : []),
@@ -1039,14 +1039,14 @@ export function buildEngine(o: EngineOptions) {
       createDesignReviewToolSource(videoReviews),
       // The workspace's WhatsApp numbers, read and written by their agent and the people on them, as the same person
       // who answers there (docs/adr/doug-0004-whatsapp-bridge.md): listed only for an agent that may see one.
-      // The workspace's Doug calls a phone, with approval, through an owner's line (docs/adr/doug-0035-phone-calls.md).
+      // The workspace's ContoBot calls a phone, with approval, through an owner's line (docs/adr/doug-0035-phone-calls.md).
       createPhoneToolSource(phone),
       // External meeting bot controls (docs/adr/doug-0126-meeting-bot.md): listed only when `MEETING_BRIDGE_URL` is set.
       createMeetingToolSource(meetings),
       // The Meetings hub for agents (docs/adr/doug-0127-meetings-hub.md): list, schedule, move and cancel meetings,
       // and search past ones (phase 3).
       createMeetingHubToolSource(meetingsHub),
-      // The brand asked for in the Doug's conversation, no longer a screen of the onboarding (docs/adr/doug-0042).
+      // The brand asked for in ContoBot's conversation, no longer a screen of the onboarding (docs/adr/doug-0042).
       createBrandToolSource({ pubsub: adapters.pubsub }),
       // With no gateway too: a number of Meta's own Cloud API needs none.
       createWhatsAppToolSource({
@@ -1194,7 +1194,7 @@ export function buildEngine(o: EngineOptions) {
       browserTools,
       webTask,
       // Reading the web, for every agent and run (ADR 0109): a search service when configured, else Brave paid by the
-      // workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.7), else the agent's own browser, else
+      // workspace's ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §8.7), else the agent's own browser, else
       // DuckDuckGo's HTML page.
       createWebToolSource({
         braveKey: config.BRAVE_SEARCH_API_KEY,
@@ -1229,7 +1229,7 @@ export function buildEngine(o: EngineOptions) {
       ...(config.PERSON_APPS_ENABLED
         ? [createPersonAppsToolSource({ machines: { hub: machineHub }, enabled: true })]
         : []),
-      // The person's own Chrome beside their DougBot panel (docs/adr/doug-0079-person-browser.md): only while it is
+      // The person's own Chrome beside their ContoBot panel (docs/adr/doug-0079-person-browser.md): only while it is
       // open, and only in a run that person is behind.
       createPersonBrowserToolSource({
         pubsub: adapters.pubsub,
@@ -1474,10 +1474,10 @@ export function buildEngine(o: EngineOptions) {
     envOnly: isAgentesCloud(config.PUBLIC_URL),
     fetch: o.speechFetch,
     envEngines: speechEnvEngines,
-    // Last in the chain, through DougBot's relay and paid by each workspace's Doug Wallet (doug-0135 §8.6).
+    // Last in the chain, through ContoBot's relay and paid by each workspace's ContoBot Wallet (doug-0135 §8.6).
     walletEngine: dougWallet?.mode === "relay" ? createWalletSpeechEngine(dougWallet) : null,
   });
-  // Doug Wallet's speech (doug-0135 §8.6): what the relay serves other installations, and the wallet page's hooks.
+  // ContoBot Wallet's speech (doug-0135 §8.6): what the relay serves other installations, and the wallet page's hooks.
   walletRelayServices.speech = {
     engines: () => speechEnvEngines,
     voiceOut: config.ELEVENLABS_API_KEY ? whatsappVoiceOut(config.ELEVENLABS_API_KEY) : null,
@@ -1513,7 +1513,7 @@ export function buildEngine(o: EngineOptions) {
         }
       : null,
   };
-  // The voices through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3): the installation's side.
+  // The voices through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3): the installation's side.
   const relayVoice = dougWallet?.mode === "relay" && dougWallet.relay ? createRelayVoiceClient(dougWallet.relay) : null;
   const houseVoice: HouseVoiceDeps | null =
     config.EMPIRIO_API_KEY && directWallet
@@ -1540,7 +1540,7 @@ export function buildEngine(o: EngineOptions) {
     keyWrappers,
     openSideband: bunSideband,
     // The house voice (docs/adr/doug-0036-house-voice.md): with the server's Empirio key and the credit wallet, or
-    // through DougBot's wallet relay where it lists it (docs/adr/doug-0135-doug-wallet.md §8.2).
+    // through ContoBot's wallet relay where it lists it (docs/adr/doug-0135-doug-wallet.md §8.2).
     house: houseVoice,
     // Gemini Live (docs/adr/doug-0157-gemini-live-voice.md): on every server, with each workspace's Gemini key, and the
     // server's own `LIVE_VOICE_GEMINI_KEY` for workspaces without one.
@@ -1548,7 +1548,7 @@ export function buildEngine(o: EngineOptions) {
       apiKey: config.LIVE_VOICE_GEMINI_KEY || null,
       model: config.GEMINI_LIVE_MODEL ?? null,
       open: bunGeminiSocket,
-      // With neither, on a server on DougBot's wallet relay: the relay's Gemini Live, paid by the workspace's wallet
+      // With neither, on a server on ContoBot's wallet relay: the relay's Gemini Live, paid by the workspace's wallet
       // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11).
       relay:
         relayVoice && dougWallet
@@ -1781,7 +1781,7 @@ export function buildEngine(o: EngineOptions) {
     avatarGif: createFfmpegAvatarGif(),
     observeWallet: media.observeWallet ?? null,
   });
-  // DougBot's connector relay hands Composio's events on to the installation they are for, only at public addresses
+  // ContoBot's connector relay hands Composio's events on to the installation they are for, only at public addresses
   // (docs/adr/doug-0072-connectors-via-dougbot.md).
   handlers[COMPOSIO_RELAY_FORWARD_JOB] = composioRelayForwardHandler({
     db,
@@ -1849,7 +1849,7 @@ export function buildEngine(o: EngineOptions) {
     house,
     /** The fixed Brazilian IP, for its settings' routes (docs/adr/doug-0075-ip-fixo.md). */
     fixedIp,
-    /** Doug Wallet, for its routes and the wallet relay's (docs/adr/doug-0135-doug-wallet.md); null: no wallet. */
+    /** ContoBot Wallet, for its routes and the wallet relay's (docs/adr/doug-0135-doug-wallet.md); null: no wallet. */
     wallet,
     /** The metered calls to charge, for the workers' tick; null where this server doesn't reach the wallet itself. */
     walletCharges,
@@ -1879,7 +1879,7 @@ function providedStorage(config: Config, host?: StorageHost): StorageDeps["provi
 }
 
 /**
- * Whether this installation may use DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md): the
+ * Whether this installation may use ContoBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md): the
  * relay not turned off and not this server itself. A key of its own still wins on every call.
  */
 export function jevRelayOn(

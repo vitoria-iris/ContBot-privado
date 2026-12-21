@@ -20,7 +20,7 @@ import {
 } from "../src/routes/wallet-relay/jev";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// Jev at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.4): an installation's workspace pays its Jev from
+// Jev at ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.4): an installation's workspace pays its Jev from
 // its own wallet, the relay calls with its own key and charges what the call cost, beside the answer.
 
 let pair: WalletRelayPair | null = null;
@@ -125,7 +125,7 @@ describe("POST jev/systemone", () => {
 
   test("a malformed request is the installation's: 400 and nothing charged", async () => {
     const { ts, pair: p } = await pairWith({ credits: 100, answer: () => ({ status: 422 }) });
-    // Refused before Jev: not a request DougBot's features send.
+    // Refused before Jev: not a request ContoBot's features send.
     const bad = await systemOne(p, { model: "gpt-9", questions: {} });
     expect(bad.status).toBe(400);
     expect(ts.calls).toEqual([]);
@@ -261,7 +261,7 @@ describe("one installation never turns Jev off for the others", () => {
     });
   }
 
-  test("a relayed 5xx never turns Jev off for DougBot's own workspaces", async () => {
+  test("a relayed 5xx never turns Jev off for ContoBot's own workspaces", async () => {
     let fail = true;
     const { ts, pair: p, key } = await pairWith({ credits: 100, answer: () => ({ status: fail ? 503 : 200 }) });
     for (let i = 0; i < 3; i++) expect((await systemOne(p)).status).toBe(503);
@@ -300,7 +300,7 @@ describe("one installation never turns Jev off for the others", () => {
     expect(ts.calls).toHaveLength(1);
   });
 
-  test("only the models DougBot's features send are relayed", async () => {
+  test("only the models ContoBot's features send are relayed", async () => {
     const { ts, pair: p } = await pairWith({ credits: 100 });
     const res = await systemOne(p, { ...REQUEST, model: "jev-1.14" });
     expect(res.status).toBe(400);
@@ -381,7 +381,7 @@ describe("a Jev call holds the most it can cost (§8.4)", () => {
     expect(cjk).toBeGreaterThan(9000);
   });
 
-  test("an image counts by its own dimensions, and only JPEGs and PNGs a DougBot feature sends pass", () => {
+  test("an image counts by its own dimensions, and only JPEGs and PNGs a ContoBot feature sends pass", () => {
     const base = jevRequestMostTokens(REQUEST);
     const image = jpegHeader(3840, 2160).toString("base64");
     const one = jevRequestMostTokens({ ...REQUEST, assets: { s: { data_base64: image, format: "jpeg" } } });

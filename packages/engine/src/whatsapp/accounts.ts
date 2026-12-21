@@ -124,7 +124,7 @@ export interface WhatsAppAccountView {
   agentStyle: WhatsAppAgentStyle;
   /** The number answers with an AI of its own (`whatsapp/brain.ts`); false: with its agent's. */
   ownAi: boolean;
-  /** The team talks with the Doug on this number (`teamDougHere`, docs/adr/doug-0043-doug-on-whatsapp.md). */
+  /** The team talks with ContoBot on this number (`teamDougHere`, docs/adr/doug-0043-doug-on-whatsapp.md). */
   teamDoug: boolean;
   /** What carries the number: the gateway, or Meta's own Cloud API. */
   provider: WhatsAppAccountRow["provider"];
@@ -146,7 +146,7 @@ export interface WhatsAppAccountView {
 }
 
 /**
- * The Doug answers this conversation (docs/adr/doug-0043-doug-on-whatsapp.md): the number has it on for the team and
+ * ContoBot answers this conversation (docs/adr/doug-0043-doug-on-whatsapp.md): the number has it on for the team and
  * the contact is a member of the workspace. Not in a group: a group is no one person. Everyone else stays with the
  * number's own rule (its agent, or only people).
  */
@@ -578,10 +578,10 @@ export async function updateWhatsAppAccount(
     set.agentMode = input.agentMode;
   }
   if (input.teamDoug !== undefined) {
-    if (typeof input.teamDoug !== "boolean") throw new ValidationError("The Doug is on or off");
-    // Only a workspace that has its Doug (an archived one answers nobody).
+    if (typeof input.teamDoug !== "boolean") throw new ValidationError("ContoBot is on or off");
+    // Only a workspace that has its ContoBot (an archived one answers nobody).
     if (input.teamDoug && !(await rightHandId(deps.db, orgId))) {
-      throw new ValidationError("This workspace has no Doug", "whatsapp.no_doug");
+      throw new ValidationError("This workspace has no ContoBot", "whatsapp.no_doug");
     }
     set.teamDoug = input.teamDoug;
   }

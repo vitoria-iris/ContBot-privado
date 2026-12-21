@@ -31,7 +31,7 @@ import {
 import { TEST_DOUG_TEAM_TEXTS } from "./doug-team-texts";
 
 /*
- * The Doug team's texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the envelope, a skill's
+ * ContoBot team's texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the envelope, a skill's
  * other files served from memory and fingerprinted, the boot's loader, the image's build and the source offered. The
  * texts are the tests' stand-ins, never the real ones.
  */
@@ -372,7 +372,7 @@ describe("the image's build", () => {
   test("a texts.enc that isn't sealed is refused, without quoting it", () => {
     const done = build({ enc: Buffer.from(SECRET_LINE) });
     expect(done.carried).toBe(false);
-    expect(done.verdict).toContain("WITHOUT the Doug team: .doug-texts/texts.enc refused: it is not a sealed bundle");
+    expect(done.verdict).toContain("WITHOUT ContoBot team: .doug-texts/texts.enc refused: it is not a sealed bundle");
     expect(done.verdict).not.toContain("segredo");
     expect(done.enc).toBeNull();
   });

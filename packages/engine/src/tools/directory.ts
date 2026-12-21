@@ -460,7 +460,7 @@ export function toolGroupKey(tool: Pick<ToolDefinition, "scope" | "connectionId"
 export const CORE_GROUPS: ReadonlySet<string> = new Set(["", "context", "memory", "skills"]);
 /**
  * `vault_list` too (ADR 0144): an agent looks in the Vault before it asks a person for a password, a key or an address.
- * And the Doug's `web_task` (docs/adr/doug-0062-doug-server-browser.md), listed to it alone: a website's task is what
+ * And ContoBot's `web_task` (docs/adr/doug-0062-doug-server-browser.md), listed to it alone: a website's task is what
  * it is asked most, so it is in hand from the first turn, never behind a search for tools.
  */
 const CORE_TOOLS: ReadonlySet<string> = new Set([
@@ -468,12 +468,12 @@ const CORE_TOOLS: ReadonlySet<string> = new Set([
   "search_wiki",
   "vault_list",
   "web_task",
-  // The Doug's door to every screen of the app (ADR 0137 amendment of 2026-11-07), listed to it alone: what a person
+  // ContoBot's door to every screen of the app (ADR 0137 amendment of 2026-11-07), listed to it alone: what a person
   // tells it in its DM to change is in hand from the first turn. Behind a search it depended on the tool-groups judge,
   // which on a server without Jev (a small model, `TOOL_GROUPS_TIMEOUT_MS`) often answers too late, and a self-hosted
-  // Doug told to put an agent on a WhatsApp number said it had no such tool.
+  // ContoBot told to put an agent on a WhatsApp number said it had no such tool.
   "workspace_action",
-  // The person's own browser (docs/adr/doug-0079-person-browser.md): offered only while their DougBot panel is open
+  // The person's own browser (docs/adr/doug-0079-person-browser.md): offered only while their ContoBot panel is open
   // beside the page, so in hand from the first turn when it is.
   "person_browser_task",
   "person_browser_read",
@@ -527,7 +527,7 @@ export const DASHBOARD_TOOLS: ReadonlySet<string> = new Set([
   "share_dashboard",
 ]);
 const DASHBOARD_GROUP = "dashboards";
-/** Douggy Widgets (docs/adr/doug-0191-douggy-widgets.md): built-in, listed only when `HOME_WIDGETS` is on. */
+/** ContoBot Widgets (docs/adr/doug-0191-douggy-widgets.md): built-in, listed only when `HOME_WIDGETS` is on. */
 export const HOME_WIDGET_TOOLS: ReadonlySet<string> = new Set([
   "list_home_widgets",
   "create_home_widget",
@@ -607,7 +607,8 @@ const GROUP_LABELS: Record<string, string> = {
     "More of the conversation (reading a channel or a message by its link, stickers, your status, reply style, threads, adding agents to channels, the agents' directory, stopping delegated work, your usage, instruction changes, your own settings, the agents' line on commits, feedback on this app)",
   drive: "Files (Drive)",
   [DASHBOARD_GROUP]: "Dashboards and widgets (numbers and charts kept up to date, boards to share)",
-  [HOME_WIDGET_GROUP]: "Douggy Widgets (private home screen widgets: list, create from a template, change and refresh)",
+  [HOME_WIDGET_GROUP]:
+    "ContoBot Widgets (private home screen widgets: list, create from a template, change and refresh)",
   [LIVE_FILES_GROUP]: "Live spreadsheets, slides, canvases and documents, and pictures in them",
   issues: "Issues",
   [KANBAN_GROUP]: "Boards (quadros: strategic schedules, CRM pipelines and action boards as lists of cards)",
@@ -817,9 +818,9 @@ export const HOW_TO_GET: Record<MissingConnector["state"], (label: string) => st
   not_given: () =>
     "Connected in this workspace but not given to you: an admin gives you access on your page, in Tools and access (in Portuguese, Ferramentas e acesso).",
   unavailable: () =>
-    "Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or DougBot's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.",
+    "Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or ContoBot's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.",
   soon: () =>
-    "Not open to DougBot yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).",
+    "Not open to ContoBot yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).",
   needs_reconnect: () =>
     "Connected in this workspace but needs reconnecting: an admin clicks Reconnect on its row in Settings › Connected apps (in Portuguese, Configurações › Apps conectados › Reconectar).",
 };
@@ -1026,7 +1027,7 @@ export function turnMeans(names: ReadonlySet<string>, teammates: string[] = [], 
     );
   if (names.has("person_browser_do"))
     out.push(
-      "the person's own Chrome beside their DougBot panel (`person_browser_*`): the page in front of them and the sites they are signed in to, for what they ask you to do there",
+      "the person's own Chrome beside their ContoBot panel (`person_browser_*`): the page in front of them and the sites they are signed in to, for what they ask you to do there",
     );
   if (names.has("run_code")) out.push("your computer's terminal (`run_code`): commands, scripts, files");
   if (names.has("vault_list"))

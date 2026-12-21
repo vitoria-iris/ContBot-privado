@@ -81,7 +81,7 @@ import { phoneBrowserSignIn, phoneFlowStarted } from "./phone-browser-sign-in";
 
 /**
  * Sign-in for people, built on Better Auth (ADR 0006):
- * Better Auth owns users, sessions, passwords and social sign-in; DougBot
+ * Better Auth owns users, sessions, passwords and social sign-in; ContoBot
  * owns organizations, memberships, roles and invitations
  * (`@dougbot/engine` organizations). Agents are not users.
  * See docs/adr/0006-auth-and-tenancy.md.
@@ -202,7 +202,7 @@ export function createAuth(deps: {
       phoneBrowserSignIn(),
       desktopSignIn(),
       ownerSignIn({ db, config, log, mint: (adapter, userId) => mintSignIn(adapter, `${FOR_USER}${userId}`) }),
-      // Google through DougBot's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
+      // Google through ContoBot's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
       googleRelaySignIn({
         config,
         http: deps.http,
@@ -1270,7 +1270,7 @@ export function authUiConfig(config: Config) {
       github: Boolean(config.GITHUB_CLIENT_ID && config.GITHUB_CLIENT_SECRET),
       apple: appleConfigured(config),
     },
-    // "Continue with Google" through DougBot's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
+    // "Continue with Google" through ContoBot's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
     // `/api/auth/google-relay/start`. Apart from `google`, which the phone and the Mac app read as Google's own flow.
     googleRelay: googleRelayOrigin(config) !== null,
     termsUrl: config.TERMS_URL ?? null,

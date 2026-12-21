@@ -160,13 +160,13 @@ import { createModelProviders, enableOpenRouterModels } from "@dougbot/providers
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";
-import { startDailyUpdate } from "./daily-update";
 import {
   type DougTextsFromRelay,
   dougTextsCounts,
   dougTextsWithoutSource,
   unlockDougTextsThroughRelay,
-} from "./doug-texts-unlock";
+} from "./contbot-texts-unlock";
+import { startDailyUpdate } from "./daily-update";
 import { buildEngine } from "./engine";
 import { startFirecrawlLocal } from "./firecrawl-local";
 import { startFreezeWatch } from "./freeze-watch";
@@ -238,7 +238,7 @@ export function applyBootSwitches(config: Config) {
 }
 
 /**
- * Boots a DougBot server: config → database → migrations → adapters
+ * Boots a ContoBot server: config → database → migrations → adapters
  * (core defaults, then module overrides) → HTTP + WebSocket → workers.
  * Shared by the self-hosted entrypoint (`src/main.ts`) and any entrypoint
  * that adds public modules (ADR 0002); only `modules` differ.
@@ -424,7 +424,7 @@ async function boot(
   const customized = await clientCustomizations(config, log);
   const client = customized.client;
   if (customized.module) modules = [...modules, customized.module];
-  log.info("starting DougBot", { version: release, edition, config: redactConfig(config) });
+  log.info("starting ContoBot", { version: release, edition, config: redactConfig(config) });
   // TMPDIR on the files' disk (docker-compose.yml): its folder, before anything writes a temp file there.
   const temp = await prepareTempDir(config.FILES_DIR).catch((error: unknown) => {
     log.warn("temp folder not ready: files written to it will fail", { error: String(error) });
@@ -454,7 +454,7 @@ async function boot(
     );
   }
 
-  // The Doug team's texts, kept out of the repository (docs/adr/doug-0063-protected-house-material.md): before the
+  // ContoBot team's texts, kept out of the repository (docs/adr/doug-0063-protected-house-material.md): before the
   // database steps, which turn rows made before into references to them. Without them the team is not offered.
   // Sealed texts (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md) open with `DOUG_TEAM_TEXTS_KEY`, on the
   // relay's own server with the key it hands out, else with the relay's unlock once its client exists (below).
@@ -468,7 +468,7 @@ async function boot(
   if (withoutSource === "relay_off") {
     setDougTeamTrouble("relay_off");
     log.warn(
-      "this server has no Doug team texts and no wallet relay to fetch them from (WALLET_RELAY_URL): the team is not offered",
+      "this server has no ContoBot team texts and no wallet relay to fetch them from (WALLET_RELAY_URL): the team is not offered",
       { cause: "relay_off" },
     );
   } else if (withoutSource) dougTextsAwaitRelay = withoutSource;
@@ -479,7 +479,7 @@ async function boot(
         key: config.DOUG_TEAM_TEXTS_KEY ?? config.DOUG_CRAFT_RELAY_KEY,
       });
       setDougTeamTexts(texts);
-      log.info("Doug team texts loaded", dougTextsCounts(texts));
+      log.info("ContoBot team texts loaded", dougTextsCounts(texts));
     } catch (error) {
       if (error instanceof SealedTextsNeedKeyError && walletModeOf(config) === "relay") dougTextsAwaitRelay = dougTexts;
       else {
@@ -487,8 +487,8 @@ async function boot(
         setDougTeamTrouble(cause);
         log.error(
           cause === "relay_off"
-            ? "the Doug team's texts are sealed and this server has no key and no wallet relay (DOUG_TEAM_TEXTS_KEY, WALLET_RELAY_URL): the team is not offered"
-            : "the Doug team's texts could not be read: the team is not offered",
+            ? "ContoBot team's texts are sealed and this server has no key and no wallet relay (DOUG_TEAM_TEXTS_KEY, WALLET_RELAY_URL): the team is not offered"
+            : "ContoBot team's texts could not be read: the team is not offered",
           { cause, error },
         );
       }
@@ -567,7 +567,7 @@ async function boot(
       });
     else {
       setDougTeamTrouble("relay_off");
-      log.error("the Doug team's texts are sealed and no key opens them: the team is not offered", {
+      log.error("ContoBot team's texts are sealed and no key opens them: the team is not offered", {
         cause: "relay_off",
       });
     }
@@ -630,8 +630,8 @@ async function boot(
     // External meeting bot (docs/adr/doug-0126-meeting-bot.md), behind `MEETING_BRIDGE_URL` + `MEETING_BRIDGE_KEY`, which
     // the compose file sets in every install (addendum 2026-12-10).
     meeting: meetingBridgeOf(config, log),
-    // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): the credit wallet signed straight with the Zim Mídia service's
-    // address and secret (`direct`), else the same calls through DougBot's wallet relay (`relay`), else none.
+    // ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §2): the credit wallet signed straight with the Zim Mídia service's
+    // address and secret (`direct`), else the same calls through ContoBot's wallet relay (`relay`), else none.
     zimMedia:
       walletMode === "direct"
         ? createZimMedia({ url: config.ZIM_MEDIA_URL as string, secret: config.ZIM_MEDIA_SECRET as string })
@@ -661,21 +661,21 @@ async function boot(
   log.info("platform file storage", { kind: defaults.platformBlobs.kind });
   log.info("transactional email", { sender: defaults.email.id });
   log.info("mail for agents", {
-    composio: config.COMPOSIO_API_KEY ? "own key" : defaults.mail?.composio ? "DougBot's connector relay" : "off",
+    composio: config.COMPOSIO_API_KEY ? "own key" : defaults.mail?.composio ? "ContoBot's connector relay" : "off",
     imap: Boolean(defaults.mail?.imap),
   });
   if (composioRelayOn(config)) {
     // Said at every boot, so whoever runs the server knows what leaves it and how to stop it.
     log.info(
-      "Apps through Composio (Instagram, Gmail, Drive, Slack…) go through DougBot's connector relay: their sign-ins are held in DougBot's Composio project and each call's arguments and answer pass through it, which keeps only counts. COMPOSIO_RELAY_URL=off turns it off; COMPOSIO_API_KEY uses a Composio project of your own.",
+      "Apps through Composio (Instagram, Gmail, Drive, Slack…) go through ContoBot's connector relay: their sign-ins are held in ContoBot's Composio project and each call's arguments and answer pass through it, which keeps only counts. COMPOSIO_RELAY_URL=off turns it off; COMPOSIO_API_KEY uses a Composio project of your own.",
       { relay: new URL(config.COMPOSIO_RELAY_URL).host },
     );
   }
-  log.info("Doug Wallet", { mode: walletMode });
+  log.info("ContoBot Wallet", { mode: walletMode });
   if (walletMode === "relay") {
     // Said at every boot, so whoever runs the server knows what leaves it and how to stop it (doug-0135 §7, §10).
     log.info(
-      "Doug Wallet goes through DougBot's wallet relay: each workspace's credits, top-ups and the paid services that aren't an agent's brain (images and videos, the fixed IP and the house services) pass through DougBot's site, which keeps only what each call cost. Registering sends this server's PUBLIC_URL and version. WALLET_RELAY_URL=off turns it off.",
+      "ContoBot Wallet goes through ContoBot's wallet relay: each workspace's credits, top-ups and the paid services that aren't an agent's brain (images and videos, the fixed IP and the house services) pass through ContoBot's site, which keeps only what each call cost. Registering sends this server's PUBLIC_URL and version. WALLET_RELAY_URL=off turns it off.",
       { relay: new URL(config.WALLET_RELAY_URL).host },
     );
   }
@@ -732,7 +732,7 @@ async function boot(
   if (overridden.length > 0) log.info("adapters overridden by modules", { overridden });
   resolved = adapters;
   // Agents' own mailboxes (docs/adr/doug-0134-agent-mailbox.md), with the email sender and file store modules left: at
-  // this server's own domain, or at DougBot's mail relay where it has none (addendum 2026-12-11).
+  // this server's own domain, or at ContoBot's mail relay where it has none (addendum 2026-12-11).
   const agentMailMode = agentMailModeOf(config);
   if (config.AGENT_MAIL_DOMAIN && config.AGENT_MAIL_SECRET && adapters.mail) {
     adapters.mail.agentMail = createAgentMailAdapter({
@@ -750,7 +750,7 @@ async function boot(
     });
   } else if (agentMailMode === "relay" && adapters.mail) {
     if (config.AGENT_MAIL_DOMAIN || config.AGENT_MAIL_SECRET)
-      log.warn("AGENT_MAIL_DOMAIN and AGENT_MAIL_SECRET go together: agents' mailboxes use DougBot's mail relay", {});
+      log.warn("AGENT_MAIL_DOMAIN and AGENT_MAIL_SECRET go together: agents' mailboxes use ContoBot's mail relay", {});
     // Registered on first use and asked only while some agent has a mailbox: a server that boots offline still starts,
     // and the mailboxes come on once the relay answers.
     adapters.mail.agentMail = createRelayedAgentMailAdapter({
@@ -837,7 +837,7 @@ async function boot(
   if (missing.length > 0) {
     log.warn("emails' pictures not found: they won't show", { dir: join(webDir, "email"), missing });
   }
-  // The Doug's browser on this server (docs/adr/doug-0062-doug-server-browser.md): off without agent-browser or Chrome.
+  // ContoBot's browser on this server (docs/adr/doug-0062-doug-server-browser.md): off without agent-browser or Chrome.
   // Its pages may leave through the workspace's fixed IP (docs/adr/doug-0075-ip-fixo.md), read once the engine exists.
   let fixedIpOf: ReturnType<typeof buildEngine>["fixedIp"] | null = null;
   const serverBrowser = await startServerBrowser(config, log, {
@@ -1057,7 +1057,7 @@ async function boot(
     if (routes.length > 0) log.info("http route timings", { minutes: 10, routes });
   }, ROUTE_TIMINGS_EVERY_MS);
   routeTimingsTimer.unref?.();
-  // Whether a newer DougBot server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
+  // Whether a newer ContoBot server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
   const serverCheck = worker ? null : startServerUpdateCheck({ db: database.db, config, log });
   // The daily update at the hour the owner set (docs/adr/doug-0174-contbot-daily-update.md).
   const dailyUpdate = worker ? null : startDailyUpdate({ db: database.db, config, log });
@@ -1333,7 +1333,7 @@ async function boot(
     // Browser tabs, left open so they saw those runs finish, reconnect to the next instance.
     await server?.stop(true);
     for (const module of modules) await module.onStop?.();
-    // The Doug's Chromes close with the server; their profiles stay for the next one.
+    // ContoBot's Chromes close with the server; their profiles stay for the next one.
     await serverBrowser?.close().catch(() => undefined);
     await firecrawlLocal?.close().catch(() => undefined);
     await adapters.pubsub.close?.();
@@ -1409,7 +1409,7 @@ export async function prepareDatabase(database: DatabaseHandle, log: Logger, mig
   }
   if (before === "fresh") await check(false);
   await ensureMessagePartitions(database.db);
-  // The Doug team's material out of rows made before it was kept by reference (docs/adr/doug-0063-protected-house-material.md).
+  // ContoBot team's material out of rows made before it was kept by reference (docs/adr/doug-0063-protected-house-material.md).
   const protectedNow = await protectHouseMaterial(database.db);
   if (protectedNow.agents + protectedNow.skills > 0) log.info("house material kept by reference", protectedNow);
 }
@@ -1500,9 +1500,9 @@ function webPushSender(config: Config, db: Database, wrappers: () => KeyWrapper[
 }
 
 /**
- * GIF search (ADR 0091): on DougBot's own servers GIPHY only with `GIPHY_API_KEY`; elsewhere a provider that
+ * GIF search (ADR 0091): on ContoBot's own servers GIPHY only with `GIPHY_API_KEY`; elsewhere a provider that
  * follows the installation's key (`GIPHY_API_KEY`, or the one its owner adds in Settings), there while it has one,
- * and on a server on DougBot's wallet relay, the relay's GIFs while it has none (docs/adr/doug-0135-doug-wallet.md,
+ * and on a server on ContoBot's wallet relay, the relay's GIFs while it has none (docs/adr/doug-0135-doug-wallet.md,
  * addendum 2026-12-11).
  */
 function gifProvider(
@@ -1538,7 +1538,7 @@ function firstWorkspace(db: Database): () => Promise<string | null> {
 }
 
 /**
- * Whether this server reaches Composio's apps through DougBot's connector relay: no key of its own, the relay not
+ * Whether this server reaches Composio's apps through ContoBot's connector relay: no key of its own, the relay not
  * turned off, and the relay not this server itself (docs/adr/doug-0072-connectors-via-dougbot.md).
  */
 export function composioRelayOn(
@@ -1572,8 +1572,8 @@ export function meetingBridgeOf(
 const MEETING_KEY_MIN = 16;
 
 /**
- * How this server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct` with the wallet service's
- * address and secret; else `relay` through DougBot's wallet relay, unless it is turned off or is this server itself;
+ * How this server reaches ContoBot Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct` with the wallet service's
+ * address and secret; else `relay` through ContoBot's wallet relay, unless it is turned off or is this server itself;
  * else `off`.
  */
 export function walletModeOf(
@@ -1611,7 +1611,7 @@ function mailAdapters(
         beforeToolCall,
       })
     : composioRelayOn(config)
-      ? // No key of its own: the same apps through DougBot's connector relay
+      ? // No key of its own: the same apps through ContoBot's connector relay
         // (docs/adr/doug-0072-connectors-via-dougbot.md), behind the same client.
         createComposioRelayClient({
           url: config.COMPOSIO_RELAY_URL,

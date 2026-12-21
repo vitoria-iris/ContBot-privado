@@ -106,7 +106,7 @@ export function voiceRoutes(deps: AppDeps) {
                 replyTo: z.uuid().optional(),
                 tabLink: z.uuid().optional().openapi({
                   description:
-                    "Said in the DougBot panel on that tab (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): its message comes from the browser, as a typed one with `fromBrowser`.",
+                    "Said in the ContoBot panel on that tab (docs/adr/doug-0079-person-browser.md, addendum 2026-12-11): its message comes from the browser, as a typed one with `fromBrowser`.",
                 }),
                 panelSession: z
                   .enum(["true"])
@@ -337,9 +337,9 @@ const SaveKey = z.object({
   model: z.string().trim().max(100).optional().openapi({ description: "`local`: the model it loads." }),
 });
 
-const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on DougBot itself.";
+const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on ContoBot itself.";
 
-/** Who turns voice into text on this server (ADR 0100): only its pinned owner, and never on DougBot's servers. */
+/** Who turns voice into text on this server (ADR 0100): only its pinned owner, and never on ContoBot's servers. */
 export function speechKeyRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);

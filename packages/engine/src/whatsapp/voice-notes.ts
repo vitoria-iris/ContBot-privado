@@ -51,7 +51,7 @@ export async function speaksNow(
   if (!deps.voiceOut || !account.agentVoiceNotes) return false;
   const text = input.text.trim();
   if (!text || text.length > WHATSAPP_VOICE_MAX_CHARS || writtenOnly(text)) return false;
-  // A voice paid by the workspace's Doug Wallet speaks only while it can pay (docs/adr/doug-0135-doug-wallet.md §8.6).
+  // A voice paid by the workspace's ContoBot Wallet speaks only while it can pay (docs/adr/doug-0135-doug-wallet.md §8.6).
   if (deps.voiceOut.availableFor && !(await deps.voiceOut.availableFor(account.orgId))) return false;
   const messages = schema.whatsappMessages;
   const recent = await deps.db

@@ -28,7 +28,7 @@ export const WALLET_RELAY_CRAFT_TTL_MS = 86_400_000;
 
 /**
  * The house craft's unlock (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the published image carries
- * the Doug team's texts sealed, and a registered installation that isn't cut off asks here, at boot, for the key that
+ * ContoBot team's texts sealed, and a registered installation that isn't cut off asks here, at boot, for the key that
  * opens them in its memory. Asked for one of its workspaces (`requireOrg`, as every paid route: a bare registration with
  * no workspace gets nothing, docs/adr/doug-0135-doug-wallet.md addendum 2026-12-05), held per installation and for
  * every installation together, and each unlock recorded on the installation's row (`noteCraftUnlock`: how many and

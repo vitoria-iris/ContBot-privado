@@ -2399,7 +2399,7 @@ export function createBrowserToolSource(
     loadPart: "computer",
     readPage,
     /**
-     * The agent's own browser on its computer for another tool's plan (the Doug's `web_task`,
+     * The agent's own browser on its computer for another tool's plan (ContoBot's `web_task`,
      * docs/adr/doug-0062-doug-server-browser.md): its link and where it runs, or why not, with `noComputer` when the
      * agent has no computer for this run at all (none, none of its own, no seat, offline) rather than one that refused.
      */

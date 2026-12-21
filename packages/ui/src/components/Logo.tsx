@@ -6,7 +6,7 @@ import { cx } from "../cx";
 /** Shared web asset for the ContBot signature and standalone mark. */
 export const DOUG_LOGO_URL = "/contbot.svg";
 
-/** The logo as a picture: the Doug's avatar everywhere and the product's mark. Decoration unless `label` says it. */
+/** The logo as a picture: ContoBot's avatar everywhere and the product's mark. Decoration unless `label` says it. */
 export function DougLogoImage({
   size,
   className,
@@ -96,7 +96,7 @@ const SignatureName = ({ name }: { name: string }) => {
 };
 
 /**
- * The signature's name alone, without the Doug beside it (the boot screens, where the Doug walks into his tile above
+ * The signature's name alone, without ContoBot beside it (the boot screens, where ContoBot walks into his tile above
  * it): the same two weights, following a client's name (ADR doug-0032).
  */
 export function LogoWord({ className, ...rest }: Omit<HTMLAttributes<HTMLSpanElement>, "children">) {

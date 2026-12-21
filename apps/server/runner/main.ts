@@ -1,5 +1,5 @@
 /**
- * agentes-runner: connects this computer to a DougBot organization
+ * agentes-runner: connects this computer to a ContoBot organization
  * (ADR 0025). Bundled to one file for Node.js 22+ and Bun:
  *   bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs
  * or compiled to one executable for the desktop app (ADR 0036), no runtime needed:
@@ -125,7 +125,7 @@ import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalsOption
 import { probeToolchains, TOOLCHAINS_FILE } from "./toolchains";
 import { runWorker } from "./worker";
 
-const HELP = `dougbot-runner ${RUNNER_VERSION}: connects this computer to DougBot${RUNNER_COMMAND === "dougbot-runner" ? "" : ` (${RUNNER_COMMAND} is the same command)`}
+const HELP = `dougbot-runner ${RUNNER_VERSION}: connects this computer to ContoBot${RUNNER_COMMAND === "dougbot-runner" ? "" : ` (${RUNNER_COMMAND} is the same command)`}
 
 Usage:
   dougbot-runner pair --server <url> [--dir <workspace>] [--name <name>] [--no-exec] [--new]
@@ -156,7 +156,7 @@ Usage:
       --state    where it keeps each organization's connection (default: the home, or <home>/host on a Mac)
       --no-exec  agents can't run commands here (Claude Code, Codex and the browser stay on)
   dougbot-runner host --once --server <url> --token-file <path> [--state <dir>] [--name <name>] [--rotate <orgId>]...
-      One sync for a program that runs the organizations' connections itself (the DougBot app):
+      One sync for a program that runs the organizations' connections itself (the ContoBot app):
       writes them, every tool off, as this computer's user (Linux included), starts nothing, and prints
       one JSON line: {"status", "homes": [{"orgId", "orgName", "machineId", "home", "new"}], "gone": [orgId]}.
       --state    where it writes them (default: the home, on a Mac too, where the app keeps its own)
@@ -295,7 +295,7 @@ const flagString = (p: Parsed, key: string) => {
 };
 
 const DESKTOP_MANAGED =
-  "This computer's connection is managed by the DougBot app. Use the app (it ships the runner and keeps it running).";
+  "This computer's connection is managed by the ContoBot app. Use the app (it ships the runner and keeps it running).";
 const HOST_MANAGED = `This connection is one organization's on this server's own computer: ${RUNNER_COMMAND} host keeps it (and its service). Turn it off for the organization on the site, in Settings > Computers.`;
 
 /**

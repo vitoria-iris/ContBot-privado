@@ -5,7 +5,7 @@
  * (`receiveAgentMail`) and is kept here (`agent_mail_messages`, the raw source in the platform's blob store); every
  * message is handed to the routines watching the mailbox, so the agent knows it arrived (`ingestMail`). Replies go out
  * through the server's email sender, as the mailbox's address. A server without a domain of its own gives the same
- * mailboxes at DougBot's mail relay (addendum 2026-12-11, `agent-mail-relay-client.ts`): the addresses are claimed
+ * mailboxes at ContoBot's mail relay (addendum 2026-12-11, `agent-mail-relay-client.ts`): the addresses are claimed
  * there, the mail is taken from there (`storeAgentMailMessage`) and replies go out through it.
  */
 import {
@@ -148,12 +148,12 @@ export interface AgentMailAdapterDeps {
   domain: string;
   secret: string;
   /**
-   * Why a send can't go out when the sender doesn't deliver, said as this server's mode has it: on DougBot's mail
+   * Why a send can't go out when the sender doesn't deliver, said as this server's mode has it: on ContoBot's mail
    * relay, the relay's words. Absent: this server's own sender, which a person sets up.
    */
   notSending?: () => MailError;
   /**
-   * Asked before a send reads whether the sender delivers: on DougBot's mail relay, that answer is the relay's, held in
+   * Asked before a send reads whether the sender delivers: on ContoBot's mail relay, that answer is the relay's, held in
    * this process only once it was asked (a worker, or a server just started, hasn't yet). It asks the relay if needed.
    */
   ready?: () => Promise<boolean>;
@@ -381,7 +381,7 @@ export type AgentMailReceipt =
  * `POST /api/webhooks/agent-mail`: one message from the Email Worker. The signature is checked first
  * (`AgentMailSignatureError`); then it is kept once per delivery, and every routine watching the mailbox is handed it,
  * which is how the agent learns a message arrived (a burst joins one run, `ingestMail`). A server whose mailboxes are
- * on DougBot's mail relay takes no Worker's message: its mail comes from the relay (`storeAgentMailMessage`).
+ * on ContoBot's mail relay takes no Worker's message: its mail comes from the relay (`storeAgentMailMessage`).
  */
 export async function receiveAgentMail(
   deps: { db: Database; mail?: MailAdapters | null; now?: () => Date },
@@ -397,7 +397,7 @@ export async function receiveAgentMail(
 
 /**
  * One raw message for an address of this server, whether the Worker posted it (`receiveAgentMail`) or this server took
- * it from DougBot's mail relay: kept once per delivery, its raw source in the blob store, and handed to every routine
+ * it from ContoBot's mail relay: kept once per delivery, its raw source in the blob store, and handed to every routine
  * watching the mailbox. `unknown`: no mailbox here has the address.
  */
 export async function storeAgentMailMessage(
@@ -491,7 +491,7 @@ async function tellRoutines(db: Database, row: MessageRow, now: Date): Promise<n
   return fired;
 }
 
-/** Whether any agent on this server has a mailbox: without one, nothing is asked of DougBot's mail relay. */
+/** Whether any agent on this server has a mailbox: without one, nothing is asked of ContoBot's mail relay. */
 export async function hasAgentMailboxes(db: Database): Promise<boolean> {
   const [row] = await db
     .select({ id: mailAccounts.id })
@@ -501,7 +501,7 @@ export async function hasAgentMailboxes(db: Database): Promise<boolean> {
   return Boolean(row);
 }
 
-// ── One name, one owner, on this server and DougBot's mail relay ────────────
+// ── One name, one owner, on this server and ContoBot's mail relay ────────────
 
 /**
  * Runs `fn` in a transaction holding the advisory lock of one name (a workspace part, an address): the check and the
@@ -613,7 +613,7 @@ async function workspaceMailName(db: Database, orgId: string, make: boolean): Pr
 }
 
 /**
- * The workspace's part on DougBot's mail relay (addendum 2026-12-11): the relay holds every installation's parts and
+ * The workspace's part on ContoBot's mail relay (addendum 2026-12-11): the relay holds every installation's parts and
  * its own workspaces', so it is the one that says. The part kept here is asked for first, and what the relay gives is
  * kept here once reserved (`make`). Showing it only (`make: false`): the part kept here, else what the relay would give.
  */
@@ -731,7 +731,7 @@ export async function agentMailboxView(
   const row = await mailboxRow(deps.db, orgId, agentId);
   const off = { available: false, domain: null, sends: false, suggested: null, workspacePart: null, mailbox: null };
   if (!on) return off;
-  // On DougBot's mail relay, until it has answered once (registered, its domain read): off for now, never an error.
+  // On ContoBot's mail relay, until it has answered once (registered, its domain read): off for now, never an error.
   if (on.ready && !(await on.ready())) return off;
   if (!row) {
     const [a] = await deps.db.select({ handle: agents.handle }).from(agents).where(eq(agents.id, agent.id));
@@ -821,7 +821,7 @@ export async function createAgentMailbox(
   if (!on) throw new NotFoundError("Agent mailboxes are off on this server", "agent_mail.off");
   if (await mailboxRow(deps.db, orgId, agentId))
     throw new ConflictError("This agent has a mailbox already", "agent_mail.exists");
-  // On DougBot's mail relay, the relay must have answered once: its domain is the addresses'.
+  // On ContoBot's mail relay, the relay must have answered once: its domain is the addresses'.
   if (on.ready && !(await on.ready())) throw new AgentMailRelayUnreachableError("no answer yet");
   const [a] = await deps.db
     .select({ handle: agents.handle, name: agents.name })
@@ -950,7 +950,7 @@ export async function removeAgentMailbox(
   });
   caches.scopes.delete(`${orgId}:${agentId}`);
   if (blobs) for (const k of kept) if (k.key) await blobs.delete(k.key).catch(() => {});
-  // Free again everywhere: on DougBot's mail relay, at once when it answers, else at the next reconcile.
+  // Free again everywhere: on ContoBot's mail relay, at once when it answers, else at the next reconcile.
   if (on?.releaseAddress) await on.releaseAddress(row.address).catch(() => {});
 }
 

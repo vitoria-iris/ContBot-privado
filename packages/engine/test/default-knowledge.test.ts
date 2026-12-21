@@ -201,7 +201,7 @@ describe("the skill tools", () => {
     const [loaded, file, update] = await toolResults();
     expect(loaded).toMatchObject({ name: "load_skill", isError: false });
     expect(loaded?.content).toContain('Built-in knowledge "web-scraping" loaded.');
-    expect(loaded?.content).toContain("## Integração com o DougBot");
+    expect(loaded?.content).toContain("## Integração com o ContoBot");
     // The model reads the whole guide, its last part included.
     const sent = f.provider.calls
       .flatMap((c) => c.request.messages.flatMap((m) => (typeof m.content === "string" ? [] : m.content)))

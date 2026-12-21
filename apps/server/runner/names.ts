@@ -1,5 +1,5 @@
 /**
- * The runner's names. A Linux computer the installer sets up now gets DougBot's (`install-script.ts`, `NAMES`): its
+ * The runner's names. A Linux computer the installer sets up now gets ContoBot's (`install-script.ts`, `NAMES`): its
  * file is `dougbot-runner.mjs`, its home `~/.dougbot-runner`, its command and service `dougbot-runner`. Every other
  * runner keeps the names it was installed under (system mode, a Mac, Windows, the desktop app and every computer
  * already connected), since its service, home and launcher have them and an update replaces only its file. The
@@ -9,7 +9,7 @@ import path from "node:path";
 
 export const DOUGBOT_BUNDLE = "dougbot-runner.mjs";
 
-/** Whether this runner runs under DougBot's names: its file is `DOUGBOT_BUNDLE`. */
+/** Whether this runner runs under ContoBot's names: its file is `DOUGBOT_BUNDLE`. */
 export const dougbotNames = (argv1: string | undefined = process.argv[1]) =>
   path.basename(argv1 ?? "") === DOUGBOT_BUNDLE;
 

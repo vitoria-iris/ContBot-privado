@@ -43,7 +43,7 @@ export const TWIN_PROFILE = [
   "voice",
   "liveCallNotes",
   "mediaReplies",
-  // The Doug template it runs with (docs/adr/doug-0063-protected-house-material.md): kept by every copy once one has it.
+  // ContoBot template it runs with (docs/adr/doug-0063-protected-house-material.md): kept by every copy once one has it.
   "houseTemplate",
 ] as const;
 type ProfileField = (typeof TWIN_PROFILE)[number];

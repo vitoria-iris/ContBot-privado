@@ -10,7 +10,7 @@ import {
   whatsAppHref,
 } from "../src/lib/support";
 
-/** Support under the account (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`) and the message "Peça ajuda ao Doug" opens with. */
+/** Support under the account (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`) and the message "Peça ajuda ao ContoBot" opens with. */
 
 const config = (over: Partial<AuthConfig>): AuthConfig =>
   ({ socialProviders: { google: false, github: false }, signupOpen: false, firstRun: false, ...over }) as AuthConfig;
@@ -71,29 +71,29 @@ test("a WhatsApp number goes as wa.me takes it: digits only", () => {
 describe("the message to the right hand", () => {
   test("names it, says what's wrong, carries the facts and asks the agent to send it", () => {
     const text = supportDraft({
-      agentName: "Doug",
+      agentName: "ContoBot",
       version: "1.2.3",
       clientCode: "064",
       page: "/org/abc/settings/roles",
       words: pt,
     });
     expect(text).toBe(
-      "Doug, preciso de ajuda com o sistema (versão do servidor 1.2.3, instalação 064, na página /org/abc/settings/roles): Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
+      "ContoBot, preciso de ajuda com o sistema (versão do servidor 1.2.3, instalação 064, na página /org/abc/settings/roles): Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
     );
   });
 
   test("an installation with no code and no page drops those facts, the sentence still reads", () => {
-    expect(supportDraft({ agentName: "Doug", version: "1.2.3", clientCode: null, page: null, words: pt })).toBe(
-      "Doug, preciso de ajuda com o sistema (versão do servidor 1.2.3): Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
+    expect(supportDraft({ agentName: "ContoBot", version: "1.2.3", clientCode: null, page: null, words: pt })).toBe(
+      "ContoBot, preciso de ajuda com o sistema (versão do servidor 1.2.3): Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
     );
-    expect(supportDraft({ agentName: "Doug", version: null, clientCode: null, page: null, words: pt })).toBe(
-      "Doug, preciso de ajuda com o sistema: Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
+    expect(supportDraft({ agentName: "ContoBot", version: null, clientCode: null, page: null, words: pt })).toBe(
+      "ContoBot, preciso de ajuda com o sistema: Manda isso para o suporte com a ferramenta contact_support, no meu nome.\n\n",
     );
   });
 
   test("with no words of its own a caller gets English, and the ask is still there", () => {
-    expect(supportDraft({ agentName: "Doug", version: "1.2.3", clientCode: "064", page: null })).toBe(
-      `${SUPPORT_DRAFT_WORDS.lead({ name: "Doug", facts: "server version 1.2.3, installation 064" })} ${SUPPORT_DRAFT_WORDS.ask}\n\n`,
+    expect(supportDraft({ agentName: "ContoBot", version: "1.2.3", clientCode: "064", page: null })).toBe(
+      `${SUPPORT_DRAFT_WORDS.lead({ name: "ContoBot", facts: "server version 1.2.3, installation 064" })} ${SUPPORT_DRAFT_WORDS.ask}\n\n`,
     );
   });
 
@@ -101,7 +101,7 @@ describe("the message to the right hand", () => {
     setSupportCameFrom("/org/abc/c/eng");
     expect(supportCameFrom()).toBe("/org/abc/c/eng");
     expect(
-      supportDraft({ agentName: "Doug", version: null, clientCode: null, page: supportCameFrom(), words: pt }),
+      supportDraft({ agentName: "ContoBot", version: null, clientCode: null, page: supportCameFrom(), words: pt }),
     ).toContain("na página /org/abc/c/eng");
     // Opened again from another page: that one.
     setSupportCameFrom("/org/abc/issues");

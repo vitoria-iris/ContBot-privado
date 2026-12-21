@@ -552,7 +552,7 @@ export const gmailTools: Record<string, NativeTool> = {
   },
 
   gmail_get_attachment: {
-    description: "Download a Gmail message attachment into DougBot Drive and return its file id and text preview.",
+    description: "Download a Gmail message attachment into ContoBot Drive and return its file id and text preview.",
     external: true,
     requiredOAuthScopes: requiredReadModify,
     input: {
@@ -581,7 +581,7 @@ export const gmailTools: Record<string, NativeTool> = {
       );
       if (!att.data) throw new NativeError("connector.refused", "Gmail returned an empty attachment.");
       if (!call.saveFile)
-        throw new NativeError("connector.failed", "DougBot Drive isn't available to save attachments.");
+        throw new NativeError("connector.failed", "ContoBot Drive isn't available to save attachments.");
       const bytes = decodeBase64Url(att.data);
       const filename = str(input.filename).trim() || meta?.filename || "attachment";
       const contentType = str(input.content_type).trim() || meta?.contentType || "application/octet-stream";

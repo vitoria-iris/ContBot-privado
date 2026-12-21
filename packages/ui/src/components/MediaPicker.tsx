@@ -305,7 +305,7 @@ export interface PickerAgent {
   id: string;
   name: string;
   appearance?: AgentAppearance;
-  /** Who it is, for its DougBot. */
+  /** Who it is, for its ContoBot. */
   who?: AgenteParaBot;
   /** Before its name: the app's own avatar of it. */
   avatar?: ReactNode;

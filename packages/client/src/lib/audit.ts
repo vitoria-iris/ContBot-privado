@@ -352,7 +352,7 @@ const AREAS = [
   "credential",
   "vault",
   "video_review",
-  // Doug Wallet's services, switched on and off (docs/adr/doug-0135-doug-wallet.md §9).
+  // ContoBot Wallet's services, switched on and off (docs/adr/doug-0135-doug-wallet.md §9).
   "wallet",
 ] as const;
 

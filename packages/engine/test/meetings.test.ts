@@ -379,10 +379,10 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     // Test settings update + platform kill-switch + stopOrgActiveMeetings
     await updateMeetingSettings(deps, ws.user.id, ws.org.id, {
       platforms: { microsoft_teams: false },
-      displayName: "DougBot (Custom)",
+      displayName: "ContoBot (Custom)",
     });
     const nextCfg = await meetingSettingsView(deps, ws.user.id, ws.org.id);
-    expect(nextCfg.displayName).toBe("DougBot Custom");
+    expect(nextCfg.displayName).toBe("ContoBot Custom");
     expect(nextCfg.platforms.microsoft_teams).toBe(false);
 
     const { session: s2 } = await startMeetingSession(deps, {
@@ -396,7 +396,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     expect(stopped).toBe(1);
     expect(bridge.leaveCalls).toContain(s2.id);
 
-    // Tool source exposes all 4 controls for Doug
+    // Tool source exposes all 4 controls for ContoBot
     const source = createMeetingToolSource(deps);
     expect(source.name).toBe("meetings");
   });
@@ -435,7 +435,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     expect((await start("xyz-abcd-efg")).session.id).not.toBe(session.id);
   });
 
-  test("the platform's own refusal reaches the Doug in words, never as someone turning the bot down", async () => {
+  test("the platform's own refusal reaches ContoBot in words, never as someone turning the bot down", async () => {
     const { db, ws, bridge, deps } = await setup([silentEngine]);
     const { session } = await startMeetingSession(deps, {
       orgId: ws.org.id,

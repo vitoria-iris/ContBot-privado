@@ -34,7 +34,7 @@ const CONNECTOR_PEDIDOS = {
   bgTitle: "Deixar este widget usar o conector em segundo plano, sem perguntar a cada vez?",
   bgConnector: "Planilha de pedidos · só leitura",
   bgService: "planilha.exemplo.com",
-  bgWarn: "Permita só se confiar neste widget. Ele pode rodar mesmo com o DougBot fechado.",
+  bgWarn: "Permita só se confiar neste widget. Ele pode rodar mesmo com o ContoBot fechado.",
 };
 
 const rawTemplates: HomeWidgetTemplate[] = [
@@ -110,7 +110,7 @@ const rawTemplates: HomeWidgetTemplate[] = [
       stateSchema: {},
       actions: {
         join: { kind: "open_url", label: "Entrar na chamada", url: "{{data.joinUrl}}" },
-        ask: { kind: "ask", label: "Perguntar ao DougBot", placeholder: "Pergunte sobre a reunião" },
+        ask: { kind: "ask", label: "Perguntar ao ContoBot", placeholder: "Pergunte sobre a reunião" },
       },
       blocks: [
         { id: "r1", type: "text", style: "title", text: "Próxima reunião" },

@@ -2288,7 +2288,7 @@ const isDecider = (membership: Member, needs: Permission | null) =>
 
 /**
  * An agent's own settings live in their own tools, not in this catalog: said wherever a search names an agent, since
- * "rename the agent" ranks the catalog's agent actions first and a Doug went from there to opening a page.
+ * "rename the agent" ranks the catalog's agent actions first and a ContoBot went from there to opening a page.
  */
 export const AGENT_SETTINGS_ELSEWHERE = `Not in this catalog: an agent's own name, look, model, AI account, budget, owner, who talks to it, channels, reply mode or skills are propose_settings_change; its instructions, role or apps are propose_instruction_change (find_tools loads either).`;
 

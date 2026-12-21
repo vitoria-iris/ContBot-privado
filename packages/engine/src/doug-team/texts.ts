@@ -1,8 +1,8 @@
 /**
- * The Doug team's texts (docs/adr/doug-0063-protected-house-material.md §5): each template's instructions and each house
+ * ContoBot team's texts (docs/adr/doug-0063-protected-house-material.md §5): each template's instructions and each house
  * skill's body. They are not in this repository: the roster (names, roles, routines, which skills, descriptions) is, in
  * `agents/*.md` and `skills/<slug>/SKILL.md` with no body, and the server gets the texts at boot from where
- * `DOUG_TEAM_TEXTS` says (`loadDougTeamTexts`). Without them the Doug team is not offered, and the apps say why
+ * `DOUG_TEAM_TEXTS` says (`loadDougTeamTexts`). Without them ContoBot team is not offered, and the apps say why
  * (`dougTeamTrouble`). No imports: the tests'
  * preload sets them too.
  */
@@ -27,7 +27,7 @@ const listeners = new Set<() => void>();
 export const dougTeamTexts = () => current;
 
 /**
- * Whether the Doug team can be made here: its texts were given, the right hand's among them (`doug`, the template the
+ * Whether ContoBot team can be made here: its texts were given, the right hand's among them (`doug`, the template the
  * team is led by). A bundle may lack others: those agents and skills are left out, the rest is offered.
  */
 export const dougTeamTextsLoaded = () => dougAgentHere("doug");
@@ -136,7 +136,7 @@ export function safeSkillFilePath(path: string) {
 export function textsOfBundle(value: unknown): DougTeamTexts {
   const o = (value ?? {}) as Record<string, unknown>;
   const map = (v: unknown, what: string) => {
-    if (!v || typeof v !== "object") throw new Error(`The Doug team's texts have no ${what}`);
+    if (!v || typeof v !== "object") throw new Error(`ContoBot team's texts have no ${what}`);
     const out: Record<string, string> = {};
     for (const [k, s] of Object.entries(v)) if (typeof s === "string") out[k] = bodyOf(s);
     return out;
@@ -144,11 +144,11 @@ export function textsOfBundle(value: unknown): DougTeamTexts {
   const texts: DougTeamTexts = { agents: map(o.agents, "agents"), skills: map(o.skills, "skills") };
   if (o.skillFiles === undefined || o.skillFiles === null) return texts;
   if (typeof o.skillFiles !== "object" || Array.isArray(o.skillFiles))
-    throw new Error("The Doug team's texts have skill files that are not by skill");
+    throw new Error("ContoBot team's texts have skill files that are not by skill");
   const skillFiles: Record<string, Record<string, string>> = {};
   for (const [slug, files] of Object.entries(o.skillFiles as Record<string, unknown>)) {
     if (!files || typeof files !== "object" || Array.isArray(files))
-      throw new Error("The Doug team's texts have a skill's files that are not by path");
+      throw new Error("ContoBot team's texts have a skill's files that are not by path");
     const kept: Record<string, string> = {};
     for (const [path, text] of Object.entries(files as Record<string, unknown>))
       if (typeof text === "string" && safeSkillFilePath(path)) kept[path] = text.replace(/\r\n?/g, "\n");

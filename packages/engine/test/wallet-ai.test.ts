@@ -18,7 +18,7 @@ import {
 import { type Fixture, setup } from "./fixtures";
 
 /*
- * docs/adr/doug-0135-doug-wallet.md §8.5: on a server that reaches Doug Wallet through DougBot's relay, the reserve AI
+ * docs/adr/doug-0135-doug-wallet.md §8.5: on a server that reaches ContoBot Wallet through ContoBot's relay, the reserve AI
  * and the navigator are model calls sent to the relay in their provider's own shape, with the installation's
  * credentials as the key; this server never charges. The reserve AI keeps its switch, its monthly limit and its place
  * (doug-0047), its month's credits are what the price list says for the tokens; the navigator comes last, after the
@@ -124,7 +124,7 @@ test("the reserve AI answers through the relay only while it is ready there, and
   state.balance = 0;
   forgetHouseBalances();
   expect(await houseAiState(fx.db, house, orgId)).toBe("empty");
-  // Doug Wallet's own switch stops it, and a relay that stopped serving it is no reserve AI.
+  // ContoBot Wallet's own switch stops it, and a relay that stopped serving it is no reserve AI.
   state.balance = 500;
   forgetHouseBalances();
   state.walletOn = false;

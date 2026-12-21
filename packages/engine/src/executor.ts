@@ -1007,7 +1007,7 @@ export interface Transcript {
    * behind it from then on (`authority.ts`, `steeredByOf`).
    */
   steeredBy?: string;
-  /** What `steeredBy` wrote wasn't typed in DougBot's apps (`ownTyped`, ADR 0250): they are behind it, relayed. */
+  /** What `steeredBy` wrote wasn't typed in ContoBot's apps (`ownTyped`, ADR 0250): they are behind it, relayed. */
   steeredRelayed?: true;
   /**
    * Near its tool-call cap it was told once to wrap up (`WRAP_UP_NOTE`, `WRAP_UP_REPLY_NOTE`): its final
@@ -4142,7 +4142,7 @@ async function executeRunInner(
   });
   if (brainPlan.standIn) {
     standInUsed = brainPlan.standIn;
-    // Another plan, else the workspace's key, thinks for the Doug (ADR doug-0003, addendum 2026-11-20, item 7): the
+    // Another plan, else the workspace's key, thinks for ContoBot (ADR doug-0003, addendum 2026-11-20, item 7): the
     // step says which and why, and its own line under the reply says it (`postStandInLine`), never a fallback note.
     const fallback = {
       from: brainOf(agent.brain),
@@ -5327,7 +5327,7 @@ async function executeRunInner(
   /**
    * The computer brain can't answer. At the run's start (`look`), a computer in standby is woken and waited for, and on
    * its first look one just gone too (`computerBackSoon`). Still away: the run waits for the computer (the API never
-   * stands in, ADR 0032's 2026-11-15 addendum, but for the Doug's key, ADR doug-0003 addendum 2026-11-20 item 7), or
+   * stands in, ADR 0032's 2026-11-15 addendum, but for ContoBot's key, ADR doug-0003 addendum 2026-11-20 item 7), or
    * (nothing to think with) it fails with `no_ai`. A computer with no
    * room for the turn (`busy`) is asked again every `COMPUTER_BUSY_RETRY_MS` until it runs.
    */
@@ -5436,7 +5436,7 @@ async function executeRunInner(
       });
       return "fallback";
     }
-    // The Doug on a plan (ADR 0137 §7, amended 2026-11-15; ADR doug-0003, addendum 2026-11-20, item 7): with no next
+    // ContoBot on a plan (ADR 0137 §7, amended 2026-11-15; ADR doug-0003, addendum 2026-11-20, item 7): with no next
     // account of the person it answers (above), the workspace's key takes the turn over when it can (its reply gets
     // one line saying so), else house AI (ADR doug-0047). Workspace key refusal still allows house AI (ADR doug-0094).
     const allStandInsRefused = Boolean(t.standInRefused || (t.keyStandInRefused && t.houseStandInRefused));
@@ -5726,7 +5726,7 @@ async function executeRunInner(
     standIn = null;
     delete t.fallback;
     delete t.house;
-    // Separate workspace-key refusal from house-AI refusal so a 401/402 on the workspace key still lets the Doug fall
+    // Separate workspace-key refusal from house-AI refusal so a 401/402 on the workspace key still lets ContoBot fall
     // back to house AI (ADR doug-0094).
     if (wasHouse) t.houseStandInRefused = true;
     else t.keyStandInRefused = true;
@@ -8194,7 +8194,7 @@ async function executeRunInner(
           const workedAfter = executed.length > 0 || (error instanceof BrainFailure && error.worked === true);
           if (workedAfter && !killed) {
             // Post-work failover for eligible provider failures (ADR doug-0094): carry structured work steps to the
-            // next account (same-CLI or cross-brain in `use_order`), or for the Doug to workspace key / house AI.
+            // next account (same-CLI or cross-brain in `use_order`), or for ContoBot to workspace key / house AI.
             if (CONTINUE_AFTER_WORK_CAUSES.has(turnCause) && fallbackMode !== "pinned" && !plan.missionId) {
               const prev = transcript.interruptedTurn;
               const steps = await capturedStepsSince(db, run.orgId, run.id, turnStepSeq, executedNow);
@@ -8225,7 +8225,7 @@ async function executeRunInner(
                   await saveTranscript(db, transcript);
                   continue;
                 }
-                // For the Doug only: when no computer account can continue, fall back to workspace key / house AI
+                // For ContoBot only: when no computer account can continue, fall back to workspace key / house AI
                 // carrying the work-steps handoff so completed actions are never repeated (ADR doug-0047, ADR doug-0094).
                 const allStandInsRefused = Boolean(
                   transcript.standInRefused || (transcript.keyStandInRefused && transcript.houseStandInRefused),

@@ -29,7 +29,7 @@ import {
 } from "../src/routes/wallet-relay/voice";
 import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
-// The voices through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3), end to end: an installation's
+// The voices through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3), end to end: an installation's
 // live voice opens its sessions at the relay over real sockets, the relay meters and charges them, and the installation
 // records what the relay charged.
 

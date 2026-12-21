@@ -23,7 +23,7 @@ import type { WalletRelayVoiceDeps } from "./voice";
 import type { WalletRelayWebDeps } from "./web";
 
 /**
- * What a service router of DougBot's wallet relay needs (docs/adr/doug-0135-doug-wallet.md §5), so each one is small:
+ * What a service router of ContoBot's wallet relay needs (docs/adr/doug-0135-doug-wallet.md §5), so each one is small:
  * who is calling and for which workspace's wallet, whether that wallet can pay, and the relay's refusals. Every router
  * gets the same `WalletRelayDeps`. Nothing of a request or an answer is logged or stored: only what a call cost, by
  * `charges.charge`.
@@ -152,7 +152,7 @@ export async function payable(c: Context<WalletRelayEnv>, credits = 1): Promise<
   const left = await charges.available(c.get("wallet"));
   if (left === null) return walletUnknown(c);
   if (left >= credits) return null;
-  return relayError(c, 402, "no_credit", "The workspace's Doug Wallet has no credits for this", {
+  return relayError(c, 402, "no_credit", "The workspace's ContoBot Wallet has no credits for this", {
     balance: Math.max(0, Math.floor(left)),
   });
 }

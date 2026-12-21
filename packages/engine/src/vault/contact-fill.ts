@@ -1,6 +1,6 @@
 /**
  * A Vault contact for a `fill_contact` step of a plan on a web page (ADR 0144 §12): the agent's browser, the person's
- * own, and the Doug's `web_task`. The same rule as every use of the Vault: "See the Vault" for the agent, and the
+ * own, and ContoBot's `web_task`. The same rule as every use of the Vault: "See the Vault" for the agent, and the
  * contact usable by this run (`vaultPersonOfRun` and `runAccess`), read again at the step that fills it. Its use is
  * recorded on the item and in the audit log once something was written, with the page's origin, never a value.
  */

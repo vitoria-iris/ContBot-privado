@@ -1,6 +1,6 @@
 /**
  * A name as the screens show it (docs/adr/doug-0055-redesign-vidro.md): a team's agents are often named in capitals
- * ("ROSA", the Doug team's habit), which the redesign shows as a name ("Rosa", "MAX" as "Max"). Only a name wholly in
+ * ("ROSA", ContoBot team's habit), which the redesign shows as a name ("Rosa", "MAX" as "Max"). Only a name wholly in
  * capitals of three letters or more changes (two, as "IA", read as an acronym); handles, mentions and the stored name
  * stay as they are.
  */

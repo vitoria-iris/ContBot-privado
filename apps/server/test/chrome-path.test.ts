@@ -71,7 +71,7 @@ test("Linux: the PATH's Chrome, Chromium, Edge or Brave, then the distribution's
   expect(on([])).toBeNull();
 });
 
-test("the operator's path first, then Firecrawl Local's own, then the Doug's browser's", () => {
+test("the operator's path first, then Firecrawl Local's own, then ContoBot's browser's", () => {
   const env = { FIRECRAWL_CHROME_PATH: "/opt/fc-chrome", AGENT_BROWSER_EXECUTABLE_PATH: "/opt/ab-chrome" };
   const all = machine(["/opt/set", "/opt/fc-chrome", FIRECRAWL_CHROMIUM_WRAPPER, "/opt/ab-chrome", MAC_CHROME]);
   const find = (o: Parameters<typeof findChromeExecutable>[0]) =>
@@ -81,7 +81,7 @@ test("the operator's path first, then Firecrawl Local's own, then the Doug's bro
   expect(find({ preferFirecrawlWrapper: true, env: { AGENT_BROWSER_EXECUTABLE_PATH: "/opt/ab-chrome" } })).toBe(
     FIRECRAWL_CHROMIUM_WRAPPER,
   );
-  // Firecrawl's own aren't the Doug's browser's.
+  // Firecrawl's own aren't ContoBot's browser's.
   expect(find({})).toBe("/opt/ab-chrome");
   expect(find({ env: { AGENT_BROWSER_EXECUTABLE_PATH: "/nowhere" } })).toBe(MAC_CHROME);
 });

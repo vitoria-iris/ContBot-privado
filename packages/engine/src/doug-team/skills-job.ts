@@ -20,7 +20,7 @@ export interface DougSkillsOutcome {
  */
 export class DougTeamNotReady extends ConflictError {
   constructor(readonly state: string | null) {
-    super(`The Doug team's card reads ${state ?? "nothing"}`, "doug_team.not_ready");
+    super(`ContoBot team's card reads ${state ?? "nothing"}`, "doug_team.not_ready");
   }
 }
 
@@ -31,7 +31,7 @@ const lasting = (error: unknown) =>
   error instanceof NotFoundError;
 
 /**
- * `doug_team.skills` (docs/adr/doug-0030-time-doug.md): one folder's third-party skills of a Doug team, installed from
+ * `doug_team.skills` (docs/adr/doug-0030-time-doug.md): one folder's third-party skills of a ContoBot team, installed from
  * their public links through the same path as Settings › Skills' "From a GitHub link" (`importSkillFromUrl`, read
  * once for the folder, then `importPickedSkills`), each given to the agents that list it, its license kept in its
  * `metadata` and its updates left off so a change upstream never reaches a prompt without review. A skill it made is
@@ -150,7 +150,7 @@ export async function installDougSkills(deps: SkillDeps, orgId: string, payload:
       made.set(item.slug, skill.id);
       if (!listed.has(skill.id)) fresh.add(skill.id);
       out.installed.push(item.slug);
-      // Marked as the Doug team's (its card's id), its license kept beside its own metadata, its updates off: an
+      // Marked as ContoBot team's (its card's id), its license kept beside its own metadata, its updates off: an
       // upstream change never reaches a prompt without review, and Desfazer finds it even if the job never ends.
       const [row] = await deps.db.select({ metadata: skills.metadata }).from(skills).where(eq(skills.id, skill.id));
       const meta = row?.metadata ?? {};

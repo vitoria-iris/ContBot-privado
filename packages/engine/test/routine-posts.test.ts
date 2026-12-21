@@ -94,7 +94,7 @@ test("a routine that posts again in the same place the same day adds to its firs
   expect((await messagesIn(f, f.general.id)).map((m) => m.body)).toEqual([`${said[0]}\n\n${said[1]}`, night]);
 });
 
-test("DougBot: same-day repeat does not fold into a post carrying structured routineReport or proactiveProposals", async () => {
+test("ContoBot: same-day repeat does not fold into a post carrying structured routineReport or proactiveProposals", async () => {
   const said = ["Relatório com cards.", "Segunda checagem com propostas.", "Terceira checagem."];
   let n = 0;
   f = await setup({

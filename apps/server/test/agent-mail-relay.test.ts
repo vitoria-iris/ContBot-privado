@@ -26,7 +26,7 @@ import {
 import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**
- * DougBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): two servers, one with its own agent
+ * ContoBot's mail relay (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): two servers, one with its own agent
  * mail domain that runs the relay, and one without, whose agents get their addresses there. The installation reaches
  * the relay only through `fetch`, bridged here to the relay's app.
  */

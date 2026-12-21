@@ -23,7 +23,7 @@ import { squareLogo } from "./square-image";
 /**
  * An agent's face made and brought to life (docs/adr/doug-0167-animated-agent-pictures.md). A person who may change an
  * agent's look writes what it looks like and Muse Images 1.0 draws a square portrait, paid from the workspace's wallet
- * (Doug Wallet). The portrait they pick becomes its photo. Then the photo is animated once per state the apps already
+ * (ContoBot Wallet). The portrait they pick becomes its photo. Then the photo is animated once per state the apps already
  * draw (available, at work, waiting on you, asleep): a short clip from the cheapest video model that starts on a given
  * frame, made into a light looping GIF on this server. The apps show the GIF of the state the agent is in, the photo
  * where there is none. Nothing lands in the Drive: these files sit beside the photo and leave with the agent's look.
@@ -58,7 +58,7 @@ const PORTRAIT_FRAME = "Square avatar picture: one character only, centered and 
 
 /**
  * The looks a person picks from; the rest of the portrait comes from the agent itself. `animated` is a person as a 3D
- * animated film draws one, `bot` the Doug's own figure (DougBot's logo: a black blob with white pill eyes on lime),
+ * animated film draws one, `bot` ContoBot's own figure (ContoBot's logo: a black blob with white pill eyes on lime),
  * `pixel` the 32×32 portraits people build for themselves (ADR 0166), so an agent drawn this way sits beside them.
  */
 export const PORTRAIT_STYLES = ["realistic", "animated", "bot", "pixel"] as const;

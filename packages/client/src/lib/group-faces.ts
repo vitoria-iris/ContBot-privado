@@ -1,6 +1,6 @@
 /**
  * A group's face where it has no photo (docs/adr/doug-0055-redesign-vidro.md, addendum of 21 November 2026): two of
- * its agents' faces, the team's before the Doug, else the "#". Never one face alone and never a person's: a single
+ * its agents' faces, the team's before ContoBot, else the "#". Never one face alone and never a person's: a single
  * face (Bia's initial "B" on #general, an iPhone QA of 6 December 2026) reads as a conversation with that one person.
  * The same in both themes, on the header and in the list, on the web and the phone.
  */

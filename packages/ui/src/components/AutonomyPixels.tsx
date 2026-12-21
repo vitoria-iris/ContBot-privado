@@ -120,7 +120,7 @@ export function drawAutonomy(
   }
 }
 
-/** How much a mission asks, as the Doug's face says it: asking always, at ease, or straight at work. */
+/** How much a mission asks, as ContoBot's face says it: asking always, at ease, or straight at work. */
 const AUTONOMY_MOOD = { always: "wow", low_risk_auto: "deal", never: "thinking" } as const;
 
 export function AutonomyPixels(props: {

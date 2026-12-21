@@ -154,7 +154,7 @@ export const useGenerateMedia = (orgId: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: MediaGenerateInput) => mediaOf(api).generate(orgId, input),
-    // A generation spends the wallet's credits: Doug Wallet's balance (the rail's too) follows.
+    // A generation spends the wallet's credits: ContoBot Wallet's balance (the rail's too) follows.
     onSettled: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: mediaKeys.all(orgId) }),
@@ -163,7 +163,7 @@ export const useGenerateMedia = (orgId: string) => {
   });
 };
 
-/** A top-up: the pack, or the pack and the page of this workspace the checkout comes back to (Doug Wallet's). */
+/** A top-up: the pack, or the pack and the page of this workspace the checkout comes back to (ContoBot Wallet's). */
 export const useMediaTopup = (orgId: string) => {
   const api = useApi();
   return useMutation({

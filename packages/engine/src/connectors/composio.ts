@@ -152,7 +152,7 @@ export function composioSession(
 }
 
 /**
- * This server isn't set up for Composio (no `COMPOSIO_API_KEY` and DougBot's connector relay off), or the connection has
+ * This server isn't set up for Composio (no `COMPOSIO_API_KEY` and ContoBot's connector relay off), or the connection has
  * no account there.
  */
 export class ComposioOffError extends MailError {
@@ -413,10 +413,10 @@ export async function composioFailure(
     );
   }
   if (error instanceof ComposioRelayRefusedError) {
-    deps.log?.warn("DougBot's connector relay refused this installation", { error: error.message });
+    deps.log?.warn("ContoBot's connector relay refused this installation", { error: error.message });
     return fail(
       error.code,
-      `DougBot's connector relay no longer serves this installation, so ${connection.label} can't be used now: whoever runs this server must set COMPOSIO_API_KEY (a Composio project of their own) or write to DougBot.`,
+      `ContoBot's connector relay no longer serves this installation, so ${connection.label} can't be used now: whoever runs this server must set COMPOSIO_API_KEY (a Composio project of their own) or write to ContoBot.`,
     );
   }
   if (error instanceof ComposioKeyError) {

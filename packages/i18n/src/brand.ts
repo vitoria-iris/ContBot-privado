@@ -80,14 +80,41 @@ const UPSTREAM_HYPHEN = /(^|[^\w@./:-])agentes-chat(?![\w/-]|\.\w)/g;
  * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`dougbot.app`)
  * never matches. The desktop recovery folder keeps its real name, `DougBot erased YYYY-MM-DD`.
  */
-const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot(?! erased\b)|ContBot)(?![\w/-]|\.\w)/g;
+const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot(?! erased\b)|ContBot)(?![\w/]|-[\d/-]|\.\w)/g;
 
 /**
  * The upstream's chief agent and mascot by its own name ("o Doug", "Time Doug", "Doug Wallet", "@Doug" in an example
  * chat), which this instance shows as its product's name: the name alone, never inside a longer word or an address
  * (`doug.md`, `dougbot.app`, a handle in lowercase), and never a client's name (only on this build's own name).
  */
-const MASCOT_WORD = /(^|[^\w./:-])(?:Doug|DOUG)(?![\w/-]|\.\w)/g;
+const MASCOT_WORD = /(^|[^\w./:-])(?:Doug|DOUG)(?![\w/]|-[\d/-]|\.\w)/g;
+
+/**
+ * The name with a case ending the language glues on (Polish `DougBota`, `DougBocie`, `DougBotem`, `Douga`, `Dougiem`;
+ * German `Dougs Telefonleitung`): the word stays inflected under our name, since a letter after the name would
+ * otherwise keep it out of the rename above. Only the endings the translations really write.
+ */
+const INFLECTED_WORD =
+  /(^|[^\w@./:-])(DougBocie|DOUGA|DougBot(?:a|owi|em|u)|Doug(?:a|iem|owi|u|s))(?![\w/]|-[\d/-]|\.\w)/g;
+
+/**
+ * The name with the ending `form` carried. Our own name ends in `Bot`, which Polish writes `Bocie` after a
+ * preposition; a client's name (free text) takes no case ending, only the German genitive `s`.
+ */
+const inflect = (name: string, form: string): string => {
+  if (form.endsWith("s") && form.startsWith("Doug") && form !== "DougBot") return `${name}s`;
+  if (name !== BRAND_NAME) return name;
+  if (form === "DougBocie") return `${name.slice(0, -1)}cie`;
+  if (form === "DOUGA") return `${name}a`;
+  if (form.startsWith("DougBot")) return `${name}${form.slice("DougBot".length)}`;
+  return `${name}${form.slice("Doug".length).replace(/^iem$/, "em")}`;
+};
+
+/** `text` with the inflected forms of the build's name, and of the mascot's when `mascot`, under `name`. */
+const withInflected = (text: string, name: string, mascot: boolean): string =>
+  text.replace(INFLECTED_WORD, (whole: string, before: string, form: string) =>
+    mascot || form.startsWith("DougBo") ? `${before}${inflect(name, form)}` : whole,
+  );
 
 /**
  * `pattern`'s matches replaced by `name`, the captured character before kept. A function, never a `$`-template: a
@@ -158,7 +185,8 @@ export function brandText(text: string): string {
     return out;
   };
   if (name === BRAND_NAME) {
-    const branded = text.includes(PREVIOUS_NAME) ? renamed(text, BRAND_WORD, name) : text;
+    const inflected = /Doug|DOUG/.test(text) ? withInflected(text, name, true) : text;
+    const branded = inflected.includes(PREVIOUS_NAME) ? renamed(inflected, BRAND_WORD, name) : inflected;
     const mascot = /Doug|DOUG/.test(branded) ? renamed(branded, MASCOT_WORD, name) : branded;
     return upstream(mascot);
   }
@@ -166,12 +194,13 @@ export function brandText(text: string): string {
   // keep their name whichever client reads them (ADR doug-0032 §3). A name of free text may carry a marker itself;
   // then the text takes the plain passes, exact once, and no phrase survives as a placeholder either.
   const vendor = heldOut(text);
+  const inflectedFor = (held: string) => (/Doug|DOUG/.test(held) ? withInflected(held, name, false) : held);
   const markers = vendor.held.includes(HELD) || text.includes(KEPT) || name.includes(KEPT);
   const brand = markers
     ? (text: string) => upstream(renamed(text, BRAND_WORD, name))
     : (text: string) => {
         const parts = text.split(name);
-        const branded = upstream(renamed(parts.join(KEPT), BRAND_WORD, name));
+        const branded = upstream(renamed(inflectedFor(parts.join(KEPT)), BRAND_WORD, name));
         return parts.length > 1 ? branded.split(KEPT).join(name) : branded;
       };
   return vendor.restore(brand(vendor.held));

@@ -17,7 +17,7 @@ const TUNNEL = "https://agentes.tail1234.ts.net";
 /** Everything the sign-in and app-write checks trust besides the extras, as a test server builds it. */
 const WITHOUT_EXTRAS = [ORIGIN, ...APP_SCHEMES, "exp://", "exp://**"];
 
-/** The DougBot panel in Chrome calls the app API from its own origin (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07). */
+/** The ContoBot panel in Chrome calls the app API from its own origin (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07). */
 const extensionOrigins = (s: TestServer) =>
   (s.config.BROWSER_EXTENSION_IDS ?? []).map((id) => `chrome-extension://${id}`);
 
