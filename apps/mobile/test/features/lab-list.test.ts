@@ -97,7 +97,7 @@ describe("Conversas as one list (the web's lab shape)", () => {
     const screen = readFileSync(join(import.meta.dir, "../../src/features/chats/ChatsScreen.tsx"), "utf8");
     expect(screen).toContain("const lab = labShape(org);");
     expect(screen).toMatch(
-      /\{lab \? null :\s*\(\s*<SectionErrorBoundary component="HomeWidgets" screen="\/">\s*<HomeWidgets \/>\s*<\/SectionErrorBoundary>\s*\)\}/,
+      /\{summary \?\s*\(\s*<SectionErrorBoundary component="HomeWidgets" screen="\/">\s*<HomeWidgets \/>\s*<\/SectionErrorBoundary>\s*\) : null\}/,
     );
     expect(screen).toContain("shouldShowPinnedConto(");
     expect(screen).toContain("withoutPinnedLab(");

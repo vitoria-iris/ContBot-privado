@@ -65,7 +65,7 @@ describe("a light Conversas", () => {
     expect(src("features/chats/ChatsScreen.tsx")).toContain("large={lab}");
   });
 
-  test("what waits is the top bar's bell with its count, pushed with its way back; the bar keeps four places", () => {
+  test("what waits is the top bar's bell with its count, pushed with its way back; five places hide the round search", () => {
     const tab = src("features/shell/TabScreen.tsx");
     expect(tab).toContain("<NoticesButton />");
     expect(tab).toContain("router.push(NOTICES_ROUTE)");
@@ -77,8 +77,8 @@ describe("a light Conversas", () => {
     expect(readFileSync(join(app, "(app)/_layout.tsx"), "utf8")).toContain(
       '<Stack.Screen name="activity" options={{ ...pushed, ...scrollUnder }} />',
     );
-    // Four places leave room for iOS 26's round search beside the bar.
-    expect(searchTabShown(true, PLACES.length)).toBe(true);
+    // Five places leave no room for iOS 26's round search beside the bar.
+    expect(searchTabShown(true, PLACES.length)).toBe(false);
   });
 
   test('categories: the kit\'s chips from the first day, so the "+" that makes one is in sight', () => {

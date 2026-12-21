@@ -53,7 +53,7 @@ export function PlacesTabBarBadges({
   }, [onPortalOn, portalOn]);
 
   useEffect(() => {
-    onCounts({ conversations, portal, review, tools: 0 });
+    onCounts({ home: 0, conversations, portal, review, tools: 0 });
   }, [onCounts, conversations, portal, review]);
 
   return null;

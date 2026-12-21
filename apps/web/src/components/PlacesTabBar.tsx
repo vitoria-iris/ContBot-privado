@@ -46,7 +46,7 @@ function useKeyboardOpen(enabled: boolean): boolean {
   return open;
 }
 
-const ZERO_COUNTS: Record<MobileTabId, number> = { conversations: 0, portal: 0, review: 0, tools: 0 };
+const ZERO_COUNTS: Record<MobileTabId, number> = { home: 0, conversations: 0, portal: 0, review: 0, tools: 0 };
 
 /**
  * The phone browser's floating iOS Liquid Glass tab bar: exact same four places, order, names, glyphs, and
@@ -63,6 +63,7 @@ export function PlacesTabBar() {
   const [portalOn, setPortalOn] = useState(true);
   const handleCounts = useCallback((next: Record<MobileTabId, number>) => {
     setCounts((prev) =>
+      prev.home === next.home &&
       prev.conversations === next.conversations &&
       prev.portal === next.portal &&
       prev.review === next.review &&

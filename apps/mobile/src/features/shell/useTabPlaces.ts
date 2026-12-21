@@ -18,7 +18,7 @@ export function useTabPlaces(): ResolvedPlace[] {
   const toSchedule = useToSchedule().items.length;
   const toReview = (useVideoReviews(useOrg().orgId).data ?? []).filter((r) => r.status === "in_review").length;
   const portalOn = usePortalOn();
-  return resolvedPlaces(t, { chats: unread, portal: toSchedule, review: toReview, tools: 0 }, portalOn);
+  return resolvedPlaces(t, { home: 0, chats: unread, portal: toSchedule, review: toReview, tools: 0 }, portalOn);
 }
 
 /**

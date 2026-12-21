@@ -8,7 +8,7 @@ import { prefersReducedMotion } from "../sky/engine";
  * house, checkmark.circle, bell, play.rectangle, square.grid.2x2). The bar holds four since
  * 4 December 2026: what waits on the person (`decisions`, `bell`) is the top bar's bell.
  */
-export type MobilePlaceGlyph = "chat" | "portal" | "decisions" | "bell" | "review" | "tools";
+export type MobilePlaceGlyph = "home" | "chat" | "portal" | "decisions" | "bell" | "review" | "tools";
 
 export interface MobileTabItem {
   id: string;
@@ -69,6 +69,18 @@ export function MobilePlaceIcon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {glyph === "home" &&
+        (active ? (
+          <>
+            <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
+            <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+          </>
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+          </>
+        ))}
       {glyph === "chat" &&
         (active ? (
           <>
