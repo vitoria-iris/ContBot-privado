@@ -1398,7 +1398,6 @@ export const enBoot = {
         members: "People and agents",
         connectors: "Connected apps",
         usage: "AI and plan",
-        devices: "Devices",
         account: "Your account",
         developer: "Developer",
         governance: "Governance",

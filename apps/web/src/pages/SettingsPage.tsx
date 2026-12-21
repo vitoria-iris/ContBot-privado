@@ -471,7 +471,8 @@ function Settings({
 }
 
 const isPlaceEntry = (id: string): id is (typeof SIMPLE_SETTINGS)[number] | typeof DEV_SETTINGS =>
-  (SIMPLE_SETTINGS as readonly string[]).includes(id) || id === DEV_SETTINGS;
+  // Dispositivos keeps the section's own name (`settings.section.devices`), already translated.
+  ((SIMPLE_SETTINGS as readonly string[]).includes(id) && id !== "devices") || id === DEV_SETTINGS;
 
 /** A section that stands on another one's page under its own heading: Plan and billing on AI and usage. */
 function SettingsPart({ id, children }: { id: "billing"; children: ReactNode }) {
