@@ -412,7 +412,7 @@ test("the person's app language is a line of the turn", async () => {
   const { system } = await buildRunContext(f.db, run, f.agent, { maxMessages: 10 });
   const line = system.find((b) => b.text.includes("app language ("));
   expect(line?.text).toBe(
-    "Match the person's message language (including English); app language (ja, Japanese) is fallback only.",
+    "Unless your instructions name a language, match the person's message language (including English); app language (ja, Japanese) is fallback only.",
   );
   expect((line as { turn?: boolean } | undefined)?.turn).toBe(true);
 });

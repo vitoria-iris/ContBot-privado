@@ -2359,7 +2359,7 @@ async function personNotes(
     .where(eq(users.id, authorUserId));
   const language =
     want.language && isAppLocale(row?.locale)
-      ? `Match the person's message language (including English); app language (${row.locale}, ${localeInfo(row.locale).english}) is fallback only.`
+      ? `Unless your instructions name a language, match the person's message language (including English); app language (${row.locale}, ${localeInfo(row.locale).english}) is fallback only.`
       : null;
   const style = want.style ? agentStyleLine(isAgentStyle(row?.style) ? row.style : null) : null;
   return [language, style].filter((l): l is string => l !== null);

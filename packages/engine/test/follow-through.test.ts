@@ -283,6 +283,36 @@ test("follow_up: a line now; at its time the agent wakes in the same thread with
   expect(notified).toContain(answer?.id);
 });
 
+for (const instructions of ["Always write your messages in Portuguese.", ""]) {
+  test(`a self-wake writes in the conversation's language, not its English note's${instructions ? ", and its instructions' language wins" : ""}`, async () => {
+    f = await setup({
+      followUps: true,
+      reply: (_request, call) =>
+        call === 1
+          ? {
+              chunks: ["O CI ainda está rodando."],
+              toolUses: [{ name: FOLLOW_UP_TOOL, input: { minutes: 30, note: "Check CI run 42.", about: "ver o CI" } }],
+            }
+          : { chunks: ["Terminou."] },
+    });
+    await f.db.update(schema.agents).set({ instructions }).where(eq(schema.agents.id, f.agent.id));
+    await f.db.update(schema.users).set({ locale: "en" }).where(eq(schema.users.id, f.owner.id));
+    await ask(f, "@dev o CI terminou?");
+    await drainOutbox(f.db, f.handlers);
+    await f.db.update(schema.outbox).set({ nextAttemptAt: new Date() }).where(eq(schema.outbox.kind, FOLLOW_UP_JOB));
+    await drainOutbox(f.db, f.handlers);
+
+    const woken = f.provider.calls.at(-1)?.request as ModelRequest;
+    expect(lastUserText(woken)).toContain("in the language you write to them in, never this note's");
+    const system = systemText(woken.system);
+    // The person's app is in English and the note is too: the rule says neither sets the language.
+    expect(system).toContain("Reply in your instructions' language, else the message's");
+    expect(system).toContain("unprompted, the people's;");
+    if (instructions) expect(system).toContain(`# Your instructions\n${instructions}`);
+    else expect(system).not.toContain("# Your instructions\n");
+  });
+}
+
 test("a follow-up a person asked for comes at its time even when the agent's last word was a side question", async () => {
   f = await setup({
     followUps: true,
@@ -1257,7 +1287,7 @@ describe("a reply that names its own tools to a person", () => {
     await cancelRun({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, parked?.id ?? "", { byAgentId: lodi.id });
     const [stopped] = (await agentMessages(f)).filter((m) => m.meta.canceled);
     expect(stopped?.meta.canceled).toEqual({ byUserId: f.owner.id, byAgentId: lodi.id, text: NAMED });
-    expect(stopped?.body).toBe(`${NAMED}\n\n_Stopped by ${lodi.name} for ${f.owner.name}._`);
+    expect(stopped?.body).toBe(`${NAMED}\n\n_Interrompido por ${lodi.name}._`);
   });
 
   test("stopped to read a message while parked, the held reply sits just before that message, with no stop said", async () => {
