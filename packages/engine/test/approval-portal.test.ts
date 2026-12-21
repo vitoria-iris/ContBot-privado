@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { type ApprovalPortal, ApprovalPortalError, createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
+import {
+  type ApprovalPortal,
+  ApprovalPortalError,
+  createFakeApprovalPortal,
+  type PortalItem,
+} from "@contobot/adapters";
 import {
   type ArtifactDeps,
   alreadyWithClient,

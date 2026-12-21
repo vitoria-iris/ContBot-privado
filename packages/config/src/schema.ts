@@ -70,14 +70,18 @@ function isOrigin(value: string): boolean {
   }
 }
 
-/** Claude model ids accepted as defaults. Prices live in `@dougbot/providers` (`MODEL_CATALOG`). */
+/** Claude model ids accepted as defaults. Prices live in `@contobot/providers` (`MODEL_CATALOG`). */
 const modelId = z.string().regex(/^[a-z0-9][a-z0-9.-]*$/, "must be a model id such as claude-sonnet-5-5");
 
-/** DougBot's own browser extension (apps/extension) loaded unpacked: the id the key in its manifest gives it. */
-export const DOUGBOT_EXTENSION_ID = "hildbhfekmjjhjfbhcjoofmmgnckbjnj";
+/** ContoBot's own browser extension (apps/extension) loaded unpacked: the id the key in its manifest gives it. */
+export const CONTOBOT_EXTENSION_ID = "hildbhfekmjjhjfbhcjoofmmgnckbjnj";
 
 /** The same extension installed from the Chrome Web Store, which gives it its own id (the store package has no key). */
-export const DOUGBOT_STORE_EXTENSION_ID = "faacnnilogpdgohkdemnppmmbfjnfkgf";
+export const CONTOBOT_STORE_EXTENSION_ID = "faacnnilogpdgohkdemnppmmbfjnfkgf";
+
+/** Legacy aliases kept for backwards compatibility with older callers. */
+export const DOUGBOT_EXTENSION_ID = CONTOBOT_EXTENSION_ID;
+export const DOUGBOT_STORE_EXTENSION_ID = CONTOBOT_STORE_EXTENSION_ID;
 
 export const envVars = {
   NODE_ENV: {
@@ -103,13 +107,21 @@ export const envVars = {
     section: "Server",
     example: "https://chat.example.com",
   },
+  CONTOBOT_COMPOSE_SERVICE: {
+    schema: z
+      .string()
+      .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/, "must be a compose service name, such as contobot or dougbot")
+      .optional(),
+    description:
+      "The app's service name in the compose file that runs it, which the apps name in the command that makes a new-password link on a server with no email (`docker compose run --rm <service> password-link <email>`, ADR 0158). `docker-compose.yml` sets it. Legacy alias: `DOUG_COMPOSE_SERVICE`.",
+    section: "Server",
+  },
   DOUG_COMPOSE_SERVICE: {
     schema: z
       .string()
       .regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/, "must be a compose service name, such as dougbot")
       .optional(),
-    description:
-      "The app's service name in the compose file that runs it, which the apps name in the command that makes a new-password link on a server with no email (`docker compose run --rm <service> password-link <email>`, ADR 0158). `docker-compose.yml` sets it. Unset (a compose file from before this, or no compose): the apps show the command under both names it has had, `dougbot` and `agentes`.",
+    description: "Legacy alias for `CONTOBOT_COMPOSE_SERVICE`, read when `CONTOBOT_COMPOSE_SERVICE` is unset.",
     section: "Server",
   },
   EXTRA_TRUSTED_ORIGINS: {
@@ -139,8 +151,8 @@ export const envVars = {
   BROWSER_EXTENSION_IDS: {
     schema: z
       .string()
-      // DougBot's own extension: from the Chrome Web Store, and unpacked from apps/extension (its manifest's key).
-      .default(`${DOUGBOT_STORE_EXTENSION_ID},${DOUGBOT_EXTENSION_ID}`)
+      // ContoBot's own extension: from the Chrome Web Store, and unpacked from apps/extension (its manifest's key).
+      .default(`${CONTOBOT_STORE_EXTENSION_ID},${CONTOBOT_EXTENSION_ID}`)
       .transform((value) =>
         value
           .split(",")
@@ -170,27 +182,48 @@ export const envVars = {
     section: "Server",
     example: "2026.10.31.4",
   },
-  DOUG_COMMIT: {
+  CONTOBOT_COMMIT: {
     schema: z
       .string()
       .regex(/^[0-9a-f]{7,40}$/, "must be a git commit")
       .optional(),
     description:
-      "The commit of the official repository this image was built from. The Dockerfile sets it from its `DOUG_COMMIT` build argument; set it by hand only on an image built without it. The owner's update button compares it with the newest published image (docs/adr/doug-0063-update-from-the-app.md). Unset: this server doesn't know its version, and any published image with a commit is offered as newer.",
+      "The commit of the repository this image was built from. The Dockerfile sets it from its `CONTOBOT_COMMIT` (or legacy `DOUG_COMMIT`) build argument. Legacy alias: `DOUG_COMMIT`.",
     section: "Server",
     example: "fd3e405a272758ed9d67a0b533b9da906cf3edfe",
   },
-  DOUG_BUILT_AT: {
+  DOUG_COMMIT: {
+    schema: z
+      .string()
+      .regex(/^[0-9a-f]{7,40}$/, "must be a git commit")
+      .optional(),
+    description: "Legacy alias for `CONTOBOT_COMMIT`, read when `CONTOBOT_COMMIT` is unset.",
+    section: "Server",
+    example: "fd3e405a272758ed9d67a0b533b9da906cf3edfe",
+  },
+  CONTOBOT_BUILT_AT: {
     schema: z.iso.datetime({ offset: true }).optional(),
     description:
-      "When the commit this image was built from was made (ISO 8601). The Dockerfile sets it from its `DOUG_BUILT_AT` build argument, beside `DOUG_COMMIT`. DougBot's own site names it as the newest server's date in `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md). Unset: no date.",
+      "When the commit this image was built from was made (ISO 8601). The Dockerfile sets it from its `CONTOBOT_BUILT_AT` (or legacy `DOUG_BUILT_AT`) build argument. Legacy alias: `DOUG_BUILT_AT`.",
     section: "Server",
     example: "2026-11-27T12:00:00Z",
   },
-  DOUGBOT_IMAGE: {
+  DOUG_BUILT_AT: {
+    schema: z.iso.datetime({ offset: true }).optional(),
+    description: "Legacy alias for `CONTOBOT_BUILT_AT`, read when `CONTOBOT_BUILT_AT` is unset.",
+    section: "Server",
+    example: "2026-11-27T12:00:00Z",
+  },
+  CONTOBOT_IMAGE: {
     schema: z.string().optional(),
     description:
-      "The image the compose file runs (`ghcr.io/dougbotapp/dougbot:latest` unset), which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version: the updater leaves it, and the notice of a newer server takes this line out in its command.",
+      "The image the compose file runs, which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version. Legacy alias: `DOUGBOT_IMAGE`.",
+    section: "Server",
+    example: "contbot:local",
+  },
+  DOUGBOT_IMAGE: {
+    schema: z.string().optional(),
+    description: "Legacy alias for `CONTOBOT_IMAGE`, read when `CONTOBOT_IMAGE` is unset.",
     section: "Server",
     example: "ghcr.io/dougbotapp/dougbot:1.2.3",
   },
@@ -200,7 +233,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      'Once a day, read the public model lists of the makers this server talks to, so new models show up in the pickers (marked "New"), a model a maker retires leaves them and its choices move to the model named in its place, and each model carries its context window (docs/adr/doug-0217-daily-model-scan.md). The request carries nothing of this server. `off`: no scan; the models written in the catalog are all there is, and what a scan already learned stays.',
+      'Once a day, read the public model lists of the makers this server talks to, so new models show up in the pickers (marked "New"), a model a maker retires leaves them and its choices move to the model named in its place, and each model carries its context window (docs/adr/doug-0218-daily-model-scan.md). The request carries nothing of this server. `off`: no scan; the models written in the catalog are all there is, and what a scan already learned stays.',
     section: "Server",
     example: "off",
   },
@@ -245,7 +278,7 @@ export const envVars = {
   },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
-    schema: z.url().default("https://github.com/vitoria-iris/ContBot-privado"),
+    schema: z.url().default("https://github.com/vitoria-iris/ContoBot"),
     description:
       'Where people get this server\'s source code, shown as "Source code" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. The ContBot repository is private. Offer a source archive or an accessible URL to users without repository access.',
     section: "Server",
@@ -344,9 +377,19 @@ export const envVars = {
   CONTBOT_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
-      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
+      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `CONTOBOT_SECRET`, `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
     section: "Security",
     example: "<output of openssl rand -base64 48>",
+    secret: true,
+  },
+  CONTOBOT_SECRET: {
+    schema: z
+      .string()
+      .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
+      .optional(),
+    description:
+      "Alias for `CONTBOT_SECRET`, read when `CONTBOT_SECRET` is unset. The server reads them as one value: never set them to different ones.",
+    section: "Security",
     secret: true,
   },
   DOUGBOT_SECRET: {
@@ -1089,31 +1132,55 @@ export const envVars = {
     section: "Connectors",
     secret: true,
   },
-  DOUG_TEAM_TEXTS: {
+  CONTOBOT_TEAM_TEXTS: {
     schema: z.string().min(1).optional(),
     description:
-      "Where this server gets the Doug team's texts at boot, optional (docs/adr/doug-0063-protected-house-material.md): each template's instructions and each house skill's body, which are not in the repository. An `https://` address answering the bundle as JSON (`{\"agents\": {handle: text}, \"skills\": {slug: text}}`, such as a private repository's raw file, read with `DOUG_TEAM_TEXTS_TOKEN`), a `.json` file of it, or a folder laid out as the material (`agents/<handle>.md`, `skills/<slug>/SKILL.md`). The texts stay in this server's memory and reach only the models' prompts. Unset (default): the file the image was built with (`/usr/local/share/dougbot/doug-team-texts.json`, public in the published image), so the published image offers the team; a server built without it fetches the sealed bundle from DougBot's wallet relay (`WALLET_RELAY_URL`) and opens it with the relay's key, and without the relay says the team is away (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-06). `off`: the Doug team is not offered, and nothing is said of it.",
+      "Where this server gets the house team's texts at boot, optional (docs/adr/doug-0063-protected-house-material.md). Legacy alias: `DOUG_TEAM_TEXTS`.",
+    section: "Connectors",
+    example: "https://raw.githubusercontent.com/acme/contobot-texts/main/texts.json",
+  },
+  DOUG_TEAM_TEXTS: {
+    schema: z.string().min(1).optional(),
+    description: "Legacy alias for `CONTOBOT_TEAM_TEXTS`, read when `CONTOBOT_TEAM_TEXTS` is unset.",
     section: "Connectors",
     example: "https://raw.githubusercontent.com/acme/doug-texts/main/texts.json",
   },
-  DOUG_TEAM_TEXTS_TOKEN: {
+  CONTOBOT_TEAM_TEXTS_TOKEN: {
     schema: z.string().min(1).optional(),
     description:
-      "Bearer token for an `https://` `DOUG_TEAM_TEXTS` (a read-only token of the private repository that holds them). It never leaves this server.",
+      "Bearer token for an `https://` `CONTOBOT_TEAM_TEXTS` (a read-only token of the private repository that holds them). It never leaves this server. Legacy alias: `DOUG_TEAM_TEXTS_TOKEN`.",
+    section: "Connectors",
+    secret: true,
+  },
+  DOUG_TEAM_TEXTS_TOKEN: {
+    schema: z.string().min(1).optional(),
+    description: "Legacy alias for `CONTOBOT_TEAM_TEXTS_TOKEN`, read when `CONTOBOT_TEAM_TEXTS_TOKEN` is unset.",
+    section: "Connectors",
+    secret: true,
+  },
+  CONTOBOT_TEAM_TEXTS_KEY: {
+    schema: z.string().min(1).optional(),
+    description:
+      "Key that opens the house team's texts when they come sealed, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). Legacy alias: `DOUG_TEAM_TEXTS_KEY`.",
     section: "Connectors",
     secret: true,
   },
   DOUG_TEAM_TEXTS_KEY: {
     schema: z.string().min(1).optional(),
+    description: "Legacy alias for `CONTOBOT_TEAM_TEXTS_KEY`, read when `CONTOBOT_TEAM_TEXTS_KEY` is unset.",
+    section: "Connectors",
+    secret: true,
+  },
+  CONTOBOT_CRAFT_RELAY_KEY: {
+    schema: z.string().min(1).optional(),
     description:
-      "Key that opens the Doug team's texts when they come sealed, optional (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a `DOUG_TEAM_TEXTS` file or address answering an encrypted house craft bundle (`DOUGCRAFT1`, made by `packages/engine/scripts/doug-team-seal.ts`), or the sealed file an image carries (`/usr/local/share/dougbot/doug-team-texts.enc`). 64 hex characters or a passphrase. The bundle is opened only in this server's memory; nothing opened is written. Unset (default): a sealed bundle is opened with the key DougBot's wallet relay hands this installation, and without the relay the Doug team is not offered.",
+      "The key the wallet relay hands registered installations to open the sealed house team texts, at `POST /api/wallet-relay/v1/craft/unlock`. Legacy alias: `DOUG_CRAFT_RELAY_KEY`.",
     section: "Connectors",
     secret: true,
   },
   DOUG_CRAFT_RELAY_KEY: {
     schema: z.string().min(1).optional(),
-    description:
-      "The key DougBot's wallet relay hands registered installations to open the sealed Doug team texts its published image carries (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), at `POST /api/wallet-relay/v1/craft/unlock`. Only on a server with `WALLET_RELAY_SERVE=on`: DougBot's own. Never logged. Unset (default): the relay answers `craft_unavailable`.",
+    description: "Legacy alias for `CONTOBOT_CRAFT_RELAY_KEY`, read when `CONTOBOT_CRAFT_RELAY_KEY` is unset.",
     section: "Connectors",
     secret: true,
   },
@@ -2126,13 +2193,22 @@ export const envVars = {
     section: "Operator",
     example: "+55 11 99999-0000",
   },
-  DOUG_CLIENT_CODE: {
+  CONTOBOT_CLIENT_CODE: {
     schema: z
       .string()
       .regex(/^\d{3}$/, "must be a three-digit client code such as 064")
       .optional(),
     description:
-      "This installation's client code, on a server a team runs for one client. The apps show it in Support, and an agent's `contact_support` and its email carry it, so whoever answers knows which installation to look at. It also names the client's folder under `clients/` of the source it was built from (`clients/064/`, ADR doug-0032): its `config.json` (today the product's name and the color the apps highlight; a color under 3:1 on either of the identity's stages is refused) and its `client.ts` (an `DougBotModule`) load at boot. A code with no such folder boots without overrides. Unset (default): no folder loads, and every server behaves the same.",
+      "This installation's client code, on a server a team runs for one client (`clients/<code>/`, ADR doug-0032). Legacy alias: `DOUG_CLIENT_CODE`.",
+    section: "Operator",
+    example: "064",
+  },
+  DOUG_CLIENT_CODE: {
+    schema: z
+      .string()
+      .regex(/^\d{3}$/, "must be a three-digit client code such as 064")
+      .optional(),
+    description: "Legacy alias for `CONTOBOT_CLIENT_CODE`, read when `CONTOBOT_CLIENT_CODE` is unset.",
     section: "Operator",
     example: "064",
   },
@@ -2465,10 +2541,11 @@ export const configSchema = z.object(
 );
 
 /**
- * `AGENTES_SECRET` and `DOUGBOT_SECRET` are always the master secret once loaded (`loadConfig` reads `CONTBOT_SECRET`,
- * or either older name, into all three): the code keeps the earlier names, so merges from upstream stay clean.
+ * `AGENTES_SECRET`, `DOUGBOT_SECRET` and `CONTOBOT_SECRET` are always the master secret once loaded (`loadConfig`
+ * reads `CONTBOT_SECRET`, or any alias, into all four): the code keeps the earlier names so existing installs stay compatible.
  */
-export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET" | "DOUGBOT_SECRET"> & {
+export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET" | "DOUGBOT_SECRET" | "CONTOBOT_SECRET"> & {
   AGENTES_SECRET: string;
+  CONTOBOT_SECRET: string;
   DOUGBOT_SECRET: string;
 };

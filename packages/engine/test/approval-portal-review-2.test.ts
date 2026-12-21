@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createFakeEmailSender, createMemoryBlobStore } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryBlobStore } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   announcePortalPost,
   clientDecision,

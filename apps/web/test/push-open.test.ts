@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
-import type { AppNotification } from "@dougbot/client";
-import { opensConnectAi, openTarget } from "@dougbot/client/lib/notifications";
+import type { AppNotification } from "@contobot/client";
+import { opensConnectAi, openTarget } from "@contobot/client/lib/notifications";
 import {
   dispatchPushOpen,
   fallbackTarget,

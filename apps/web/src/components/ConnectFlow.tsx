@@ -1,4 +1,4 @@
-import type { ConnectOutcome, ConnectorDef, CustomConnectStart, CustomServer, RequestHeader } from "@dougbot/client";
+import type { ConnectOutcome, ConnectorDef, CustomConnectStart, CustomServer, RequestHeader } from "@contobot/client";
 import {
   keys,
   useAgents,
@@ -13,7 +13,7 @@ import {
   useInstallGitHubApp,
   useRenameConnection,
   useStartOAuth,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   catalogToolClass,
   LEVELS,
@@ -23,9 +23,9 @@ import {
   resourcesOf,
   saveLevels,
   sharedLevel,
-} from "@dougbot/client/lib/access-levels";
-import { canEditAudience, managesAgent } from "@dougbot/client/lib/audience";
-import { composioConnectText } from "@dougbot/client/lib/composio";
+} from "@contobot/client/lib/access-levels";
+import { canEditAudience, managesAgent } from "@contobot/client/lib/audience";
+import { composioConnectText } from "@contobot/client/lib/composio";
 import {
   accountUnchecked,
   asksCount,
@@ -37,13 +37,13 @@ import {
   orgAccessChange,
   outcomeText,
   personalAllowed,
-} from "@dougbot/client/lib/connected";
-import { humanize, isHttpsUrl, sameServer } from "@dougbot/client/lib/custom-tools";
-import { errorText, oauthReturnText } from "@dougbot/client/lib/errors";
-import { safeRedirect } from "@dougbot/client/lib/guards";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { pastedOAuthReturn } from "@dougbot/client/lib/oauth-paste";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/connected";
+import { humanize, isHttpsUrl, sameServer } from "@contobot/client/lib/custom-tools";
+import { errorText, oauthReturnText } from "@contobot/client/lib/errors";
+import { safeRedirect } from "@contobot/client/lib/guards";
+import { useHeldWhile } from "@contobot/client/lib/hold";
+import { pastedOAuthReturn } from "@contobot/client/lib/oauth-paste";
+import { can } from "@contobot/client/lib/permissions";
 import {
   BLANK_HEADER,
   connectsWithoutKey,
@@ -56,9 +56,9 @@ import {
   MAX_REQUEST_HEADERS,
   savedHeadersLine,
   savedHeadersUnreadable,
-} from "@dougbot/client/lib/request-headers";
-import { connectorBrand, connectorDescription, connectorName } from "@dougbot/client/lib/scopes";
-import { partsOf, type ReviewTool, reviewDecisions, reviewToolsOf, toolName } from "@dougbot/client/lib/tool-review";
+} from "@contobot/client/lib/request-headers";
+import { connectorBrand, connectorDescription, connectorName } from "@contobot/client/lib/scopes";
+import { partsOf, type ReviewTool, reviewDecisions, reviewToolsOf, toolName } from "@contobot/client/lib/tool-review";
 import {
   Alert,
   Button,
@@ -76,7 +76,7 @@ import {
   OptionList,
   Segmented,
   Skeleton,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

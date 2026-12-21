@@ -1,8 +1,8 @@
-import { type ArtifactKind, useArtifact } from "@dougbot/client";
-import { KIND_ICON } from "@dougbot/client/lib/artifacts";
-import { fileIcon } from "@dougbot/client/lib/files";
-import { type FileLink, filePath } from "@dougbot/client/lib/message-links";
-import { Icon } from "@dougbot/ui";
+import { type ArtifactKind, useArtifact } from "@contobot/client";
+import { KIND_ICON } from "@contobot/client/lib/artifacts";
+import { fileIcon } from "@contobot/client/lib/files";
+import { type FileLink, filePath } from "@contobot/client/lib/message-links";
+import { Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useMaybeArtifactViewer } from "@/components/artifacts/ArtifactViewer";
 import { useOrg } from "@/components/org-context";

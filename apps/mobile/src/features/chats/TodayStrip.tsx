@@ -1,4 +1,4 @@
-import { usePortalOverview } from "@dougbot/client";
+import { usePortalOverview } from "@contobot/client";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, ScrollView, StyleSheet, View } from "react-native";

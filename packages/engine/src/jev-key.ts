@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, ne, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { and, type Database, type Executor, eq, gte, ne, schema, sql } from "@contobot/db";
 import { type AiPrivacySource, aiPrivacySource, type OpenRouterRegion, regionOfRoute } from "./ai-privacy";
 import { type AuditEntry, auditEveryOrg } from "./audit";
 import { openSecret, type SealedSecret, sealSecret } from "./crypto";
@@ -54,7 +54,7 @@ const OPENROUTER_REGION_URLS: Record<OpenRouterRegion, string> = {
   us: "https://us.openrouter.ai",
 };
 /** OpenRouter's attribution: the product, never a self-hosted server's own address (as for its models, ADR 0087 §5). */
-const OPENROUTER_HEADERS = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
+const OPENROUTER_HEADERS = { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" };
 
 /** The courtesy week this installation holds: the DougBot account it is tied to and when it ends. */
 export interface JevTrialHold {

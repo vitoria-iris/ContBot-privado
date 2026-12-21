@@ -1,4 +1,4 @@
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   addClientMark,
   CLIENT_ATTACHMENT_BYTES,
@@ -27,7 +27,7 @@ import {
   syncPortalTaskForItem,
   ValidationError,
   workRefusal,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { z } from "zod";

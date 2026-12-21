@@ -14620,7 +14620,7 @@ export const ptBRRest = {
       },
       inUse: "{{provider}} · {{bucket}}",
       inUseAt: "{{bucket}} em {{host}}",
-      /** A failed test step by its code (`stepErrorText` in `@dougbot/client/lib/storage`). */
+      /** A failed test step by its code (`stepErrorText` in `@contobot/client/lib/storage`). */
       stepError: {
         auth: "A chave de acesso ou a secreta não foi aceita.",
         permission: "A chave não tem permissão para esta etapa.",
@@ -20087,7 +20087,7 @@ export const ptBRRest = {
   },
   gallery: {
     title: "Galeria de componentes",
-    subtitle: "Só em desenvolvimento: os componentes de @dougbot/ui.",
+    subtitle: "Só em desenvolvimento: os componentes de @contobot/ui.",
   },
   builtinTools: {
     ask_user: {

@@ -6,9 +6,9 @@ import {
   orgTopic,
   type PubSub,
   type RealtimeEvent,
-} from "@dougbot/adapters";
-import { and, asc, eq, schema } from "@dougbot/db";
-import { agentClientId, agentOrigin, LIVE_LIMITS, SYSTEM } from "@dougbot/live";
+} from "@contobot/adapters";
+import { and, asc, eq, schema } from "@contobot/db";
+import { agentClientId, agentOrigin, LIVE_LIMITS, SYSTEM } from "@contobot/live";
 import * as encoding from "lib0/encoding";
 import * as Y from "yjs";
 import { createChannel, type LiveDocs, type LiveTiming, NotFoundError, ValidationError } from "../src";

@@ -1,6 +1,6 @@
-import type { ConnectLink } from "@dougbot/client";
-import { newComputerOf } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { ConnectLink } from "@contobot/client";
+import { newComputerOf } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";

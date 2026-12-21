@@ -4,9 +4,9 @@
  * the workspace), the part of the name or handle that matched, and the text after picking.
  */
 
-import type { Agent } from "@dougbot/client";
-import { channelQuery, insertChannelRef } from "@dougbot/client/lib/channel-refs";
-import { mentionReaches } from "@dougbot/client/lib/right-hand";
+import type { Agent } from "@contobot/client";
+import { channelQuery, insertChannelRef } from "@contobot/client/lib/channel-refs";
+import { mentionReaches } from "@contobot/client/lib/right-hand";
 
 /** Lowercase, accent-free: "João" → "joao" (same length for composed text). */
 export const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

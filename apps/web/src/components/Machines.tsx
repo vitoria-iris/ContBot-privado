@@ -1,4 +1,4 @@
-import type { Machine, MachineAccessReduce, MachinePause, MachineToolName } from "@dougbot/client";
+import type { Machine, MachineAccessReduce, MachinePause, MachineToolName } from "@contobot/client";
 import {
   profilesApply,
   useAllAgents,
@@ -9,10 +9,10 @@ import {
   useMachineAction,
   useMachines,
   useReduceMachineAccess,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt, joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt, joinNames, relativeTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   allowedFolders,
   allowsInApp,
@@ -26,10 +26,10 @@ import {
   machineTitle,
   sharedFolderFacts,
   sharedFolderOf,
-} from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { type Seat, SHARED_SEAT } from "@dougbot/client/lib/seat";
-import { SeatContext, useSeat } from "@dougbot/client/lib/seat-context";
+} from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { type Seat, SHARED_SEAT } from "@contobot/client/lib/seat";
+import { SeatContext, useSeat } from "@contobot/client/lib/seat-context";
 import {
   AvatarStack,
   Button,
@@ -51,7 +51,7 @@ import {
   MenuItem,
   MenuSeparator,
   ProviderLogo,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useMemo, useState } from "react";

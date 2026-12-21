@@ -1,9 +1,9 @@
-import { keys, useAuthConfig, useWorkspaceLimits } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { membersFull, membersFullText, membersFullWho, STORAGE_NEAR, storageLevel } from "@dougbot/client/lib/limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { Meter, SettingNote, SettingRow } from "@dougbot/ui";
+import { keys, useAuthConfig, useWorkspaceLimits } from "@contobot/client";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatBytes } from "@contobot/client/lib/files";
+import { membersFull, membersFullText, membersFullWho, STORAGE_NEAR, storageLevel } from "@contobot/client/lib/limits";
+import { can } from "@contobot/client/lib/permissions";
+import { Meter, SettingNote, SettingRow } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

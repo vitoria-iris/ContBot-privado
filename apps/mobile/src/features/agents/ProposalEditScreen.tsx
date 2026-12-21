@@ -1,8 +1,8 @@
-import { useAgentProposal, useCreateProposedAgent } from "@dougbot/client";
-import { proposalLines, proposalStatus } from "@dougbot/client/lib/action-cards";
-import { AGENT_HANDLE, cleanHandle } from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { useAgentProposal, useCreateProposedAgent } from "@contobot/client";
+import { proposalLines, proposalStatus } from "@contobot/client/lib/action-cards";
+import { AGENT_HANDLE, cleanHandle } from "@contobot/client/lib/new-agent";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";

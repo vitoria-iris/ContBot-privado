@@ -7,10 +7,10 @@ import {
   isInstallableCli,
   type RunnerExecutorInfo,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlStatus } from "@dougbot/adapters/runner-control";
-import { CLI_INSTALL_POLL_MS, GIT_FOR_WINDOWS_URL } from "@dougbot/client/lib/machines";
-import { Button, Chip, Dialog, DialogFooter, Icon, type IconName, InfoHint, ProviderLogo, Switch } from "@dougbot/ui";
+} from "@contobot/adapters/machine-protocol";
+import type { ControlStatus } from "@contobot/adapters/runner-control";
+import { CLI_INSTALL_POLL_MS, GIT_FOR_WINDOWS_URL } from "@contobot/client/lib/machines";
+import { Button, Chip, Dialog, DialogFooter, Icon, type IconName, InfoHint, ProviderLogo, Switch } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { DougTeamTemplate, DougTemplateMember, TeamTemplate } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import type { OnboardingStepId } from "@dougbot/client/lib/onboarding";
-import { browserTimezone } from "@dougbot/client/lib/routines";
+import type { DougTeamTemplate, DougTemplateMember, TeamTemplate } from "@contobot/client";
+import { ApiError } from "@contobot/client";
+import type { OnboardingStepId } from "@contobot/client/lib/onboarding";
+import { browserTimezone } from "@contobot/client/lib/routines";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { connectRequest } from "@/pages/onboarding/AiStep";

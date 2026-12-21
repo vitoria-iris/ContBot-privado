@@ -7,7 +7,7 @@ import type {
 } from "../../electron/shared/home-widgets";
 
 export function widgetBridge(): WidgetBridgeApi {
-  const bridge = (window as unknown as { __dougbotWidget?: WidgetBridgeApi }).__dougbotWidget;
+  const bridge = (window as unknown as { __contobotWidget?: WidgetBridgeApi }).__contobotWidget;
   if (!bridge) throw new Error("Widget bridge indisponível");
   return bridge;
 }

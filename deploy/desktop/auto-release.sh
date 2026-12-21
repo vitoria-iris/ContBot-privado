@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The desktop app follows production (docs/adr/doug-0104-desktop-electron.md, addendum 2026-12-06). The app carries the
-# server's own files ("Run DougBot on this computer"), so a build cut days ago runs an older DougBot than the site. Run
+# server's own files ("Run ContoBot on this computer"), so a build cut days ago runs an older ContoBot than the site. Run
 # by a timer on the machine that deploys (deploy/desktop/dougbot-desktop-auto.timer), this starts the Desktop
 # workflow's `auto` release when production runs code the newest desktop release doesn't carry:
 #

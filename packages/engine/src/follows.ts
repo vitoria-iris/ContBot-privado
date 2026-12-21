@@ -1,4 +1,4 @@
-import { and, type Executor, eq, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, rowsOf, type SQL, schema, sql } from "@contobot/db";
 
 const { threadFollows, messages } = schema;
 

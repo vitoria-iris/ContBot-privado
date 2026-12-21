@@ -346,6 +346,6 @@ describe.skipIf(!ready)("deploy/backup (real Postgres and S3)", () => {
 
 test("the backup image carries restore.sh beside backup.sh", () => {
   const dockerfile = readFileSync(join(root, "deploy/backup/Dockerfile"), "utf8");
-  expect(dockerfile).toContain("COPY --chmod=755 backup.sh restore.sh /usr/local/bin/");
+  expect(dockerfile).toContain("COPY --chmod=755 backup.sh restore.sh schedule.sh /usr/local/bin/");
   expect(existsSync(RESTORE)).toBe(true);
 });

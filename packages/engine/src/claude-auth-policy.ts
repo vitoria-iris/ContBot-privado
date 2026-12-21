@@ -1,5 +1,10 @@
-import { type AuthMethod, CLAUDE_AUTH_PROTOCOL, type ClaudeLoginMethod, claudeLoginMethodsOf } from "@dougbot/adapters";
-import { and, asc, count, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import {
+  type AuthMethod,
+  CLAUDE_AUTH_PROTOCOL,
+  type ClaudeLoginMethod,
+  claudeLoginMethodsOf,
+} from "@contobot/adapters";
+import { and, asc, count, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import { z } from "zod";
 import { ValidationError } from "./errors";
 

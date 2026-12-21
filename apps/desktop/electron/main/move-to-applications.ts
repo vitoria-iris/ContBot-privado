@@ -82,7 +82,7 @@ export async function offerMove(
     packaged: app.isPackaged,
     inApplications: app.isInApplicationsFolder(),
     execPath: process.execPath,
-    offerOff: process.env.DOUGBOT_MOVE_OFFER === "off",
+    offerOff: (process.env.CONTOBOT_MOVE_OFFER ?? process.env.DOUGBOT_MOVE_OFFER) === "off",
   };
   if (!needsMove(placement)) {
     asked = true;

@@ -1,5 +1,5 @@
-import { instanceQuery, meQuery, useApi, useClientLook, useMe } from "@dougbot/client/boot";
-import { setClientProductName } from "@dougbot/ui/boot";
+import { instanceQuery, meQuery, useApi, useClientLook, useMe } from "@contobot/client/boot";
+import { setClientProductName } from "@contobot/ui/boot";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";

@@ -9,8 +9,8 @@ import {
   MailAuthError,
   MailError,
   type PubSub,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@contobot/db";
 import { caches } from "../cache";
 import { randomToken, sha256 } from "../crypto";
 import { ConflictError, ValidationError } from "../errors";

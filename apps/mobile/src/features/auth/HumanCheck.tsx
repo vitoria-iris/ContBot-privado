@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client";
-import { createHumanCheck, type HumanAction, type HumanCheck } from "@dougbot/client/lib/human-check";
+import { useAuthConfig } from "@contobot/client";
+import { createHumanCheck, type HumanAction, type HumanCheck } from "@contobot/client/lib/human-check";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BackHandler, Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";

@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Artifact } from "@dougbot/client";
-import { onlyItsConversation, toggledSharing } from "@dougbot/client/lib/drive";
-import { filePath, parseFileLink } from "@dougbot/client/lib/message-links";
+import type { ApiClient, Artifact } from "@contobot/client";
+import { onlyItsConversation, toggledSharing } from "@contobot/client/lib/drive";
+import { filePath, parseFileLink } from "@contobot/client/lib/message-links";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, GENERAL_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

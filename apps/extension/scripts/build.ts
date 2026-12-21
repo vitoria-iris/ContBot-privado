@@ -129,8 +129,8 @@ if (!pageStatus.success) {
   process.exit(1);
 }
 await cp(join(here, "static"), dist, { recursive: true });
-// DougBot's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
-await cp(join(here, "../../packages/ui/src/styles/dougbot-tokens.css"), join(dist, "tokens.css"));
+// ContoBot's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
+await cp(join(here, "../../packages/ui/src/styles/contobot-tokens.css"), join(dist, "tokens.css"));
 // The glass's fine grain (docs/adr/doug-0055-redesign-vidro.md), the same tile the app lays over its gradients.
 await cp(join(here, "../../packages/ui/src/styles/vidro-grain.png"), join(dist, "vidro-grain.png"));
 await mkdir(join(dist, "fonts"), { recursive: true });

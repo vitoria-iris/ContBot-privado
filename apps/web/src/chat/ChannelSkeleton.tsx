@@ -1,4 +1,4 @@
-import { cx, Skeleton, SkeletonConversationRows, SkeletonGroup } from "@dougbot/ui/boot";
+import { cx, Skeleton, SkeletonConversationRows, SkeletonGroup } from "@contobot/ui/boot";
 import { useTranslation } from "react-i18next";
 import { NavToggle } from "@/components/nav-id";
 

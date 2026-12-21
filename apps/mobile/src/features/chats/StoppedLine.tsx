@@ -1,7 +1,7 @@
-import { useAiLimits } from "@dougbot/client";
-import { shownAiLimits } from "@dougbot/client/lib/ai-limits";
-import { namesText } from "@dougbot/client/lib/format";
-import { outageKey } from "@dougbot/client/lib/outages";
+import { useAiLimits } from "@contobot/client";
+import { shownAiLimits } from "@contobot/client/lib/ai-limits";
+import { namesText } from "@contobot/client/lib/format";
+import { outageKey } from "@contobot/client/lib/outages";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";

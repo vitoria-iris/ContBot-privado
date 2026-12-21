@@ -1,6 +1,6 @@
-import type { AuthMethod } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, isNull, lt, schema, sql } from "@dougbot/db";
-import { GEMINI_ENTERPRISE_PROVIDER, isPlanId } from "@dougbot/providers/plans";
+import type { AuthMethod } from "@contobot/adapters";
+import { and, type Database, desc, eq, gte, isNull, lt, schema, sql } from "@contobot/db";
+import { GEMINI_ENTERPRISE_PROVIDER, isPlanId } from "@contobot/providers/plans";
 import { z } from "zod";
 import { onLiveMachine } from "./claude-auth-policy";
 import { ANALYTICS_ROWS_MAX, analyticsRange, howMany } from "./connector-usage";

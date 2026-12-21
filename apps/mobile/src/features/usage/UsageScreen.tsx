@@ -1,4 +1,4 @@
-import type { OrgPlanUsage, PlanAccountUsage, PlanServes, PlanUseKind } from "@dougbot/client";
+import type { OrgPlanUsage, PlanAccountUsage, PlanServes, PlanUseKind } from "@contobot/client";
 import {
   keys,
   useAiAccounts,
@@ -9,11 +9,11 @@ import {
   useUpdateSettings,
   useUsageReport,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { composioUsageText, showsComposioUsage } from "@dougbot/client/lib/composio";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { formatPercent, formatShortDate, formatUsd, upperFirst } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { composioUsageText, showsComposioUsage } from "@contobot/client/lib/composio";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { formatPercent, formatShortDate, formatUsd, upperFirst } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import {
   accountKinds,
   accountName,
@@ -28,12 +28,12 @@ import {
   servesTerms,
   servesText,
   splitUsage,
-} from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { parseAmount } from "@dougbot/client/lib/text";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { gradientOf } from "@dougbot/ui/agent/engine";
-import { PLAN_ALMOST, planLevel, planLine } from "@dougbot/ui/plan-state";
+} from "@contobot/client/lib/plan-usage";
+import { planName } from "@contobot/client/lib/plans";
+import { parseAmount } from "@contobot/client/lib/text";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { gradientOf } from "@contobot/ui/agent/engine";
+import { PLAN_ALMOST, planLevel, planLine } from "@contobot/ui/plan-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

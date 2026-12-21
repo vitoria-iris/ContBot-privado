@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeMeetingBridge, MeetingBridgeError, type SpeechEngine, SpeechError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeMeetingBridge, MeetingBridgeError, type SpeechEngine, SpeechError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   activeMeetingContextLine,
   asksByChoice,

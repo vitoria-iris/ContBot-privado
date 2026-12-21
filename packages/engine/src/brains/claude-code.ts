@@ -21,10 +21,10 @@ import {
   SPEED_PROTOCOL,
   STEER_PROTOCOL,
   type WireBrainEvent,
-} from "@dougbot/adapters";
-import { type Database, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { autoContextFor } from "@dougbot/providers/context-limits";
+} from "@contobot/adapters";
+import { type Database, schema } from "@contobot/db";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { autoContextFor } from "@contobot/providers/context-limits";
 import { getAgentCached } from "../agents";
 import type { CodeSetup } from "../git/machine";
 import { type MachineCaller, MachineRequestError, type MachineStatus } from "../machine-hub";

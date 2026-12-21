@@ -1,6 +1,6 @@
-import { type AiRoute, useAiPrivacy, useSetAiPrivacy } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, InfoHint, OptionList, SettingNote, Switch } from "@dougbot/ui";
+import { type AiRoute, useAiPrivacy, useSetAiPrivacy } from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
+import { Card, CardHeader, InfoHint, OptionList, SettingNote, Switch } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { LoadingCards } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";

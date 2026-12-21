@@ -14621,7 +14621,7 @@ export const enRest = {
       },
       inUse: "{{provider}} · {{bucket}}",
       inUseAt: "{{bucket}} at {{host}}",
-      /** A failed test step by its code (`stepErrorText` in `@dougbot/client/lib/storage`). */
+      /** A failed test step by its code (`stepErrorText` in `@contobot/client/lib/storage`). */
       stepError: {
         auth: "The access key or the secret wasn't accepted.",
         permission: "The key isn't allowed to do this step.",
@@ -20213,7 +20213,7 @@ export const enRest = {
   },
   gallery: {
     title: "Component gallery",
-    subtitle: "Development only: the @dougbot/ui components.",
+    subtitle: "Development only: the @contobot/ui components.",
   },
   builtinTools: {
     ask_user: {

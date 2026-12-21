@@ -1,5 +1,5 @@
-import type { AiAccounts as AiAccountsView } from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useMachines } from "@dougbot/client";
+import type { AiAccounts as AiAccountsView } from "@contobot/client";
+import { keys, useAiAccounts, useApi, useMachines } from "@contobot/client";
 import {
   endsOnClaude,
   groupPlans,
@@ -9,13 +9,13 @@ import {
   signedOutWhy,
   stuckAtLimit,
   unusedCopies,
-} from "@dougbot/client/lib/ai-accounts";
-import { canAssignAccount } from "@dougbot/client/lib/ai-cockpit";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { joinNames } from "@dougbot/client/lib/format";
-import { isPlanId, planOf, signInProviderOf } from "@dougbot/client/lib/plans";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, SettingNote } from "@dougbot/ui";
+} from "@contobot/client/lib/ai-accounts";
+import { canAssignAccount } from "@contobot/client/lib/ai-cockpit";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { joinNames } from "@contobot/client/lib/format";
+import { isPlanId, planOf, signInProviderOf } from "@contobot/client/lib/plans";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, SettingNote } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

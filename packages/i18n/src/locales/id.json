@@ -21379,7 +21379,7 @@
   },
   "gallery": {
     "title": "Galeri komponen",
-    "subtitle": "Hanya untuk pengembangan: komponen @dougbot/ui."
+    "subtitle": "Hanya untuk pengembangan: komponen @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

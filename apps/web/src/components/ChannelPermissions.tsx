@@ -6,10 +6,10 @@ import {
   useChannelPermissions,
   useRoles,
   useSetChannelPermission,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { grants, isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { Avatar, Button, Icon, RoleMark, SearchSelect, Segmented } from "@dougbot/ui";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { grants, isEveryone, sortRoles } from "@contobot/client/lib/roles";
+import { Avatar, Button, Icon, RoleMark, SearchSelect, Segmented } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

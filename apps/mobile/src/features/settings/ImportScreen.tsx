@@ -5,7 +5,7 @@ import {
   keys,
   type MigrationBundle,
   useApi,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   applyInChunks,
   blockedItems,
@@ -18,11 +18,11 @@ import {
   itemId,
   kindsLine,
   picksOf,
-} from "@dougbot/client/lib/import/flow";
-import { parsePackage } from "@dougbot/client/lib/import/index";
-import { ImportError, importFileCap, TEXT_PATH } from "@dougbot/client/lib/import/shared";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { helpUrl } from "@dougbot/client/lib/server";
+} from "@contobot/client/lib/import/flow";
+import { parsePackage } from "@contobot/client/lib/import/index";
+import { ImportError, importFileCap, TEXT_PATH } from "@contobot/client/lib/import/shared";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
+import { helpUrl } from "@contobot/client/lib/server";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";

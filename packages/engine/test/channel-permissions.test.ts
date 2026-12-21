@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { orgTopic } from "@contobot/adapters";
+import { and, eq, rowsOf, schema, sql } from "@contobot/db";
 import {
   addChannelMember,
   CHANNEL_KEYS,

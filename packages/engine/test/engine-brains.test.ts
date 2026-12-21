@@ -6,8 +6,8 @@ import {
   MACHINE_PROTOCOL_VERSION,
   OPENCODE_ACP_PROTOCOL,
   orgTopic,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {

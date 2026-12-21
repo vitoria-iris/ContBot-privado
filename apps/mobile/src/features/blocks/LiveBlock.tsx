@@ -1,7 +1,7 @@
-import { type BlockChange, useArtifact, useBlockReply, useKeepBlock, useSharedBlock } from "@dougbot/client";
-import { type BlockEvent, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@dougbot/client/lib/blocks";
-import { clockHour } from "@dougbot/client/lib/format";
-import { chartRamp } from "@dougbot/ui/sky/chart";
+import { type BlockChange, useArtifact, useBlockReply, useKeepBlock, useSharedBlock } from "@contobot/client";
+import { type BlockEvent, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@contobot/client/lib/blocks";
+import { clockHour } from "@contobot/client/lib/format";
+import { chartRamp } from "@contobot/ui/sky/chart";
 import { randomUUID } from "expo-crypto";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";

@@ -49,7 +49,7 @@ export const openRouterApiFor = (region?: keyof typeof OPENROUTER_REGIONS) =>
   region ? OPENROUTER_REGIONS[region] : OPENROUTER_API;
 
 /** OpenRouter's app attribution: the product's name and site, never a self-hosted server's own address. */
-export const ATTRIBUTION = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
+export const ATTRIBUTION = { "HTTP-Referer": "https://contobot.com.br", "X-OpenRouter-Title": "ContoBot" };
 
 /** An OpenRouter model id (`z-ai/glm-5.3`, `~z-ai/glm-latest`): the catalog's ids have a slash only on Command Code's. */
 export const isOpenRouterModel = (model: string) =>

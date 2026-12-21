@@ -8,13 +8,13 @@ import type {
   LiveRef,
   LiveSelection,
   ThreadInfo,
-} from "@dougbot/client";
-import { fileConversationOf, useArtifact, useSetFileComment, useThreadMessages } from "@dougbot/client";
-import { KIND_ICON } from "@dougbot/client/lib/artifacts";
-import { artifactPlace } from "@dougbot/client/lib/drive";
-import { joinNames } from "@dougbot/client/lib/format";
-import type { OpenTarget } from "@dougbot/client/lib/notifications";
-import { Icon } from "@dougbot/ui";
+} from "@contobot/client";
+import { fileConversationOf, useArtifact, useSetFileComment, useThreadMessages } from "@contobot/client";
+import { KIND_ICON } from "@contobot/client/lib/artifacts";
+import { artifactPlace } from "@contobot/client/lib/drive";
+import { joinNames } from "@contobot/client/lib/format";
+import type { OpenTarget } from "@contobot/client/lib/notifications";
+import { Icon } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

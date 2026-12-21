@@ -1,4 +1,4 @@
-import type { BlobStoreResolver } from "@dougbot/adapters";
+import type { BlobStoreResolver } from "@contobot/adapters";
 import {
   and,
   type Database,
@@ -17,8 +17,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { type BlockSpec, blockSpecText, parseBlockSpec } from "@dougbot/ui/blocks/spec";
+} from "@contobot/db";
+import { type BlockSpec, blockSpecText, parseBlockSpec } from "@contobot/ui/blocks/spec";
 import { type AgentsDmReads, agentsDmReads, readerOf } from "../agents-dm-reads";
 import { runAuthorityById, UUID } from "../authority";
 import { blockShows } from "../block-state";

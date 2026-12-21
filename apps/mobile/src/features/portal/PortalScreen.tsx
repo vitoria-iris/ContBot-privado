@@ -1,6 +1,6 @@
-import type { PortalClientSummary, PortalPipelineEntry } from "@dougbot/client";
-import { isPortalOff, usePortalOverview, usePortalPipeline } from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
+import type { PortalClientSummary, PortalPipelineEntry } from "@contobot/client";
+import { isPortalOff, usePortalOverview, usePortalPipeline } from "@contobot/client";
+import { lowerFirst } from "@contobot/client/lib/format";
 import {
   isPortalProject,
   type PortalClientStatus,
@@ -11,7 +11,7 @@ import {
   portalStatusWaits,
   portalWhen,
   sortPortalClients,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useMemo, useState } from "react";

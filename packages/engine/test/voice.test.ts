@@ -7,8 +7,8 @@ import {
   SpeechError,
   type SpeechProviderId,
   typingTopic,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   acceptVoiceClip,
   createFileArtifact,

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { asc, eq, schema } from "@contobot/db";
+import { type ModelRequest, systemText } from "@contobot/providers";
 import {
   createReminder,
   createRoutine,

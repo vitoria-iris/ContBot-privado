@@ -1,6 +1,6 @@
-import { CLOUD_SERVER, checkServer, helpUrl, normalizeServer, serverHost } from "@dougbot/client/lib/server";
-import { DOWNLOAD_URL } from "@dougbot/i18n/docs";
-import { Button, Dialog, DialogBody, DialogFooter, Field, HostingScene, Icon, Input } from "@dougbot/ui";
+import { CLOUD_SERVER, checkServer, helpUrl, normalizeServer, serverHost } from "@contobot/client/lib/server";
+import { DOWNLOAD_URL } from "@contobot/i18n/docs";
+import { Button, Dialog, DialogBody, DialogFooter, Field, HostingScene, Icon, Input } from "@contobot/ui";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./hosting.css";

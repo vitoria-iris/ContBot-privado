@@ -37,7 +37,7 @@ side-by-side photos.
   seconds in and listening, `web/phone-agent-call.ts`, for the `voz` mockup). A build never sets it. The stack's own
   bar on the web is drawn at the iPhone's 44 under the status bar (`PushedHeader`), not the web's 64.
 - **The data** is `fixtures.ts`: the mockups' fictional studio (Estúdio Farol, Ana, Doug, Rosa, Sony, Kiara, Junin,
-  Café Aurora, Vento Sul, Ipê). `server.ts` answers every route `@dougbot/client` calls: what `fixtures.ts` names,
+  Café Aurora, Vento Sul, Ipê). `server.ts` answers every route `@contobot/client` calls: what `fixtures.ts` names,
   completed from the client's own types (`shapes.ts`), and every other route with an empty answer of the right shape
   (`defaults.ts`), so a screen nobody filled draws as an empty workspace, never as an error. Unknown routes are logged
   as `MISSING`.

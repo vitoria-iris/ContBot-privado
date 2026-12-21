@@ -8,14 +8,14 @@ import {
   useBlockPerson,
   useSetAgentStyle,
   useSetShowActivity,
-} from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { authErrorText, emailChangeRefusal, errorCode, errorText, REAUTH_SIGN_IN } from "@dougbot/client/lib/errors";
-import { CODE_LENGTH, typedCode } from "@dougbot/client/lib/join-requests";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { browserTimezone, isTimeZone, timezoneName, zoneDisplayName } from "@dougbot/client/lib/routines";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { isEmail } from "@dougbot/client/lib/text";
+} from "@contobot/client";
+import { formatTimeLeft } from "@contobot/client/lib/actions";
+import { authErrorText, emailChangeRefusal, errorCode, errorText, REAUTH_SIGN_IN } from "@contobot/client/lib/errors";
+import { CODE_LENGTH, typedCode } from "@contobot/client/lib/join-requests";
+import { legalLinkFor } from "@contobot/client/lib/legal-links";
+import { browserTimezone, isTimeZone, timezoneName, zoneDisplayName } from "@contobot/client/lib/routines";
+import { showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { isEmail } from "@contobot/client/lib/text";
 import {
   AffixInput,
   Alert,
@@ -36,7 +36,7 @@ import {
   Segmented,
   Switch,
   useNow,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";

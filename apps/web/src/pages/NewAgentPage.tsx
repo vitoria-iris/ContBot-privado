@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AgentProposal } from "@dougbot/client";
+import type { Agent, AgentAudience, AgentProposal } from "@contobot/client";
 import {
   ApiError,
   useAgentProposal,
@@ -19,9 +19,9 @@ import {
   useRoles,
   useSettings,
   useSkills,
-} from "@dougbot/client";
-import { LEVELS, type Level, saveLevels, sharedLevel } from "@dougbot/client/lib/access-levels";
-import { draftLevels, draftMailLevels } from "@dougbot/client/lib/action-cards";
+} from "@contobot/client";
+import { LEVELS, type Level, saveLevels, sharedLevel } from "@contobot/client/lib/access-levels";
+import { draftLevels, draftMailLevels } from "@contobot/client/lib/action-cards";
 import {
   autonomyName,
   autonomyWords,
@@ -29,8 +29,8 @@ import {
   type NewAgentStart,
   newAgentStart,
   newAgentStartText,
-} from "@dougbot/client/lib/agent-setup";
-import { thinksWith } from "@dougbot/client/lib/brain";
+} from "@contobot/client/lib/agent-setup";
+import { thinksWith } from "@contobot/client/lib/brain";
 import {
   type BrainPickOption,
   brainPickInput,
@@ -39,20 +39,20 @@ import {
   needsOwnSignIn,
   newPlanAccountOption,
   planAccountOption,
-} from "@dougbot/client/lib/brain-picker";
-import { type ConnectedItem, itemName, personalAllowed } from "@dougbot/client/lib/connected";
-import { errorText as failureText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { choiceOf, defaultPolicy, MAIL_ACTIONS, toMailLevel } from "@dougbot/client/lib/mail";
-import { overLimitText } from "@dougbot/client/lib/message-length";
-import { type PlanChoice as AiPlan, planOfKind } from "@dougbot/client/lib/no-ai";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { keeperKey } from "@dougbot/client/lib/personal-view";
-import { AUTO, apiProviderOf, isAuto, modelChoices, usableModels } from "@dougbot/client/lib/providers";
-import { scopeText } from "@dougbot/client/lib/scopes";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/brain-picker";
+import { type ConnectedItem, itemName, personalAllowed } from "@contobot/client/lib/connected";
+import { errorText as failureText } from "@contobot/client/lib/errors";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { joinNames } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { choiceOf, defaultPolicy, MAIL_ACTIONS, toMailLevel } from "@contobot/client/lib/mail";
+import { overLimitText } from "@contobot/client/lib/message-length";
+import { type PlanChoice as AiPlan, planOfKind } from "@contobot/client/lib/no-ai";
+import { addsAgentsTo, can } from "@contobot/client/lib/permissions";
+import { keeperKey } from "@contobot/client/lib/personal-view";
+import { AUTO, apiProviderOf, isAuto, modelChoices, usableModels } from "@contobot/client/lib/providers";
+import { scopeText } from "@contobot/client/lib/scopes";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   AffixInput,
   type AgentColor,
@@ -85,7 +85,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

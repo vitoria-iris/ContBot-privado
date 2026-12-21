@@ -1,4 +1,4 @@
-import { ACCOUNT_LOGIN_FAILURES } from "@dougbot/adapters";
+import { ACCOUNT_LOGIN_FAILURES } from "@contobot/adapters";
 import {
   accountLoginStatus,
   aiLimitAlertsFor,
@@ -21,7 +21,7 @@ import {
   setStandInOrder,
   takeBackPlan,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import {

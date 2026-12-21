@@ -24,8 +24,8 @@ import {
   type PublishMarketplaceBotInput,
   type PublishMarketplaceSkillInput,
   type SkillDetail,
-} from "@dougbot/client";
-import { matchesWords } from "@dougbot/ui";
+} from "@contobot/client";
+import { matchesWords } from "@contobot/ui";
 import { clone, type MockContext } from "./context";
 
 /** What the catalog holds of an item before this workspace's own state is added to it. */

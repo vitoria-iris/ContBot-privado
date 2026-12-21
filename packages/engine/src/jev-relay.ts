@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, type Database, eq, gt, isNull, like, lte, or, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gt, isNull, like, lte, or, schema, sql } from "@contobot/db";
 import { randomToken, safeEqual, sha256 } from "./crypto";
 import { ConflictError, ValidationError } from "./errors";
 

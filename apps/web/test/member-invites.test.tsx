@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, InvitationWithStatus, InviteLink, OrgRole } from "@dougbot/client";
-import { ApiError, NetworkError } from "@dougbot/client";
+import type { Agent, InvitationWithStatus, InviteLink, OrgRole } from "@contobot/client";
+import { ApiError, NetworkError } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { undoWindow } from "@/pages/InvitesPage";

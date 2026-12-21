@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { dougTeamTextsSource, isSealedBundle, noteCraftUnlock } from "@dougbot/engine";
+import { dougTeamTextsSource, isSealedBundle, noteCraftUnlock } from "@contobot/engine";
 import type { Context } from "hono";
 import { requestLimitIp } from "../../http/client-ip";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayEnv, walletRelayRouter } from "./kit";

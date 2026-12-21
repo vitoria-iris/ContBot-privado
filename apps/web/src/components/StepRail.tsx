@@ -1,4 +1,4 @@
-import { Icon } from "@dougbot/ui";
+import { Icon } from "@contobot/ui";
 import { useLayoutEffect, useRef } from "react";
 
 export interface RailStep {

@@ -1,5 +1,5 @@
-import { type PubSub, typingTopic } from "@dougbot/adapters";
-import { and, type Database, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { type PubSub, typingTopic } from "@contobot/adapters";
+import { and, type Database, eq, gte, isNull, schema, sql } from "@contobot/db";
 import type { Message } from "./messages";
 
 const { messages } = schema;

@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@dougbot/ui";
+import { prefersReducedMotion } from "@contobot/ui";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 /**

@@ -1,6 +1,6 @@
-import type { ArtifactDetail, ArtifactKind } from "@dougbot/client";
-import { fileIcon, previewKind, previewType } from "@dougbot/client/lib/files";
-import { filePath } from "@dougbot/client/lib/message-links";
+import type { ArtifactDetail, ArtifactKind } from "@contobot/client";
+import { fileIcon, previewKind, previewType } from "@contobot/client/lib/files";
+import { filePath } from "@contobot/client/lib/message-links";
 import { opensLive } from "../live-files/routes";
 
 /**

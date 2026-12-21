@@ -10,10 +10,10 @@ import {
   FAKE_COMPOSIO_SIGNATURE,
   MailAuthError,
   MailError,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { COMPOSIO_RELAY_FORWARD_JOB, createLocalKeyWrapper, setRelayInstallationBlocked } from "@dougbot/engine";
+} from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
+import { createTestDatabase } from "@contobot/db/testing";
+import { COMPOSIO_RELAY_FORWARD_JOB, createLocalKeyWrapper, setRelayInstallationBlocked } from "@contobot/engine";
 import { composioRelayRoutes } from "../src/routes/composio-relay";
 import { createTestServer, type TestServer } from "./harness";
 

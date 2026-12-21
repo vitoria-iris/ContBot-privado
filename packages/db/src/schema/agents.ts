@@ -97,7 +97,7 @@ export const providerCredentials = pgTable(
     orgId: uuid()
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    /** Provider id from `PROVIDERS` in `@dougbot/providers` (text, so new providers need no migration). */
+    /** Provider id from `PROVIDERS` in `@contobot/providers` (text, so new providers need no migration). */
     provider: text().notNull(),
     label: text().notNull(),
     /** `v1.<iv>.<ciphertext>.<tag>` of the API key, under the data key. */
@@ -214,7 +214,7 @@ export const agents = pgTable(
      * (docs/adr/doug-0063-protected-house-material.md).
      */
     houseTemplate: text(),
-    /** Model id from the catalog in `@dougbot/providers`. */
+    /** Model id from the catalog in `@contobot/providers`. */
     model: text().notNull(),
     /** Optional cap on concurrent non-main-DM tasks for this agent (default 4, ADR doug-0090). Created by `EXTRA_COLUMNS`. */
     taskLimit: integer(),

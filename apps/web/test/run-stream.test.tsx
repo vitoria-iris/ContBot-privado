@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
-import { applyChannelEvent, emptyStreams, runsInChannel, type StreamsState } from "@dougbot/client";
+import type { Message } from "@contobot/client";
+import { applyChannelEvent, emptyStreams, runsInChannel, type StreamsState } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

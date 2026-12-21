@@ -5,8 +5,8 @@ import {
   type SkillSuggestionMeta,
   useDismissSkillSuggestion,
   useSaveSkillSuggestion,
-} from "@dougbot/client";
-import { Button, Chip, Icon } from "@dougbot/ui";
+} from "@contobot/client";
+import { Button, Chip, Icon } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

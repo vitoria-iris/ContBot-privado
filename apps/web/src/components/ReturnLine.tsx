@@ -1,9 +1,9 @@
-import { type PendingReturn, useCancelFollowUp } from "@dougbot/client";
-import { markedPieces, markInk } from "@dougbot/client/lib/activity";
-import { returnClock, returnFaces, returnSentence, returnWhen } from "@dougbot/client/lib/agent-work";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, Icon, Popover, useNow } from "@dougbot/ui";
+import { type PendingReturn, useCancelFollowUp } from "@contobot/client";
+import { markedPieces, markInk } from "@contobot/client/lib/activity";
+import { returnClock, returnFaces, returnSentence, returnWhen } from "@contobot/client/lib/agent-work";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { Button, Icon, Popover, useNow } from "@contobot/ui";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";

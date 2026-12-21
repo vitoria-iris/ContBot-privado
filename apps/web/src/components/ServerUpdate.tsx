@@ -7,9 +7,9 @@ import {
   useRepairServerDatabase,
   useRequestServerUpdate,
   useServerUpdate,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { CLOUD_SERVER, originOf } from "@dougbot/client/lib/server";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { CLOUD_SERVER, originOf } from "@contobot/client/lib/server";
 import {
   canOneClickServerUpdate,
   databaseRepairOffered,
@@ -18,8 +18,8 @@ import {
   resolveServerUpdatePhase,
   type ServerUpdatePhase,
   versionLabel,
-} from "@dougbot/client/lib/server-outdated";
-import { Alert, Button, Dialog, DialogBody, DialogFooter, GroupHeading, Spinner } from "@dougbot/ui";
+} from "@contobot/client/lib/server-outdated";
+import { Alert, Button, Dialog, DialogBody, DialogFooter, GroupHeading, Spinner } from "@contobot/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

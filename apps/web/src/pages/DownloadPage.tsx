@@ -1,9 +1,9 @@
-import { instanceQuery, useDesktopLatest } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { latestDownloadHref, phoneOf } from "@dougbot/client/lib/machines";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { appPairsWith, serverHost } from "@dougbot/client/lib/server";
-import { Button, DougMark, Icon, Logo, ProviderLogo, Segmented } from "@dougbot/ui";
+import { instanceQuery, useDesktopLatest } from "@contobot/client";
+import { formatBytes } from "@contobot/client/lib/files";
+import { latestDownloadHref, phoneOf } from "@contobot/client/lib/machines";
+import { PHONE_STORES } from "@contobot/client/lib/phone-stores";
+import { appPairsWith, serverHost } from "@contobot/client/lib/server";
+import { Button, DougMark, Icon, Logo, ProviderLogo, Segmented } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";

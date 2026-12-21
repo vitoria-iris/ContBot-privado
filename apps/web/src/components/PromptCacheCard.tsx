@@ -1,8 +1,8 @@
-import type { PromptCache } from "@dougbot/client";
-import { useModels } from "@dougbot/client";
-import { formatPercent, formatTokensShort } from "@dougbot/client/lib/format";
-import { cachePercent, showsPromptCache } from "@dougbot/client/lib/prompt-cache";
-import { Card, CardHeader, Meter, Segmented } from "@dougbot/ui";
+import type { PromptCache } from "@contobot/client";
+import { useModels } from "@contobot/client";
+import { formatPercent, formatTokensShort } from "@contobot/client/lib/format";
+import { cachePercent, showsPromptCache } from "@contobot/client/lib/prompt-cache";
+import { Card, CardHeader, Meter, Segmented } from "@contobot/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 

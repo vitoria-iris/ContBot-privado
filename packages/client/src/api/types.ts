@@ -4,8 +4,8 @@
  */
 /** Types of the private web-app API (`/api/app/*`, apps/server/src/routes/app). */
 
-import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@dougbot/live";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
+import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@contobot/live";
+import type { AnswerCard } from "@contobot/ui/answer/cards";
 import type {
   ContentKind,
   PersistedPipelineExecution,
@@ -13,8 +13,8 @@ import type {
   PipelineAction,
   PipelineStage,
   PipelineStepView,
-} from "@dougbot/ui/blocks/pipeline";
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+} from "@contobot/ui/blocks/pipeline";
+import type { McpAppInfo } from "@contobot/ui/mcp-apps";
 import type { PhoneCall, PhoneLineSource } from "../conversation/types";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { RoleId } from "../lib/new-agent";
@@ -4831,7 +4831,7 @@ export type ArtifactContent =
   | { kind: "diagram"; mermaid: string }
   | { kind: "html"; html: string }
   /**
-   * Parts the apps draw (`spec`, checked and drawn by `@dougbot/ui/blocks/spec`), or the agent's own page (`html`),
+   * Parts the apps draw (`spec`, checked and drawn by `@contobot/ui/blocks/spec`), or the agent's own page (`html`),
    * which runs only when a person asks (ADR 0113). Exactly one of the two. With `app`, the `html` is a connected
    * server's view of one call (docs/adr/doug-0133-mcp-apps-inline-cards.md), run through `lib/mcp-apps`.
    */
@@ -4889,7 +4889,7 @@ export interface BlockState {
   rev: number;
 }
 
-/** A content block's next step (`@dougbot/ui/blocks/pipeline`): its kind, its stage and what approving it leads to. */
+/** A content block's next step (`@contobot/ui/blocks/pipeline`): its kind, its stage and what approving it leads to. */
 export type BlockPipelineContentKind = ContentKind;
 export type BlockPipelineStage = PipelineStage;
 export type BlockPipelineAction = PipelineAction;
@@ -8235,7 +8235,7 @@ export interface AccountLoginStart {
   expiresAt: string;
 }
 
-/** Why a sign-in ended on the computer (mirror of `ACCOUNT_LOGIN_FAILURES` in `@dougbot/adapters`). */
+/** Why a sign-in ended on the computer (mirror of `ACCOUNT_LOGIN_FAILURES` in `@contobot/adapters`). */
 export type AccountLoginFailure =
   | "not_installed"
   | "no_tty"

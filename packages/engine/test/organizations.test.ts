@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { EXTRA_COLUMNS, eq, schema, sql } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { EXTRA_COLUMNS, eq, schema, sql } from "@contobot/db";
+import { runMigration } from "@contobot/db/testing";
 import {
   acceptInvitation,
   ConflictError,

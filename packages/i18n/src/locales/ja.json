@@ -21280,7 +21280,7 @@
   },
   "gallery": {
     "title": "コンポーネントギャラリー",
-    "subtitle": "開発専用：@dougbot/ui のコンポーネント。"
+    "subtitle": "開発専用：@contobot/ui のコンポーネント。"
   },
   "builtinTools": {
     "ask_user": {

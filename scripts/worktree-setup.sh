@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepara uma worktree nova do ContBot (o T3 Code cria uma a cada conversa).
+# Prepara uma worktree nova do ContoBot (o T3 Code cria uma a cada conversa).
 # 1. Copia da pasta principal os arquivos locais que não vão para o Git (.env).
 # 2. Instala as dependências com o Bun.
 # Uso: bash scripts/worktree-setup.sh [pasta-da-worktree]
@@ -12,7 +12,7 @@ common_dir="$(git -C "$worktree" rev-parse --path-format=absolute --git-common-d
 main="$(dirname "$common_dir")"
 
 if [ "$worktree" = "$main" ]; then
-  echo "Esta é a pasta principal do ContBot; nada a fazer."
+  echo "Esta é a pasta principal do ContoBot; nada a fazer."
   exit 0
 fi
 

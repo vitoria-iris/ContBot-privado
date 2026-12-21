@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, userTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { extraUsageLeft, planBinding } from "@dougbot/ui/plan-state";
+import { MACHINE_PROTOCOL_VERSION, userTopic } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
+import { extraUsageLeft, planBinding } from "@contobot/ui/plan-state";
 import {
   addChannelMember,
   answerNow,

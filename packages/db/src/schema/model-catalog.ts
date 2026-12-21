@@ -3,7 +3,7 @@ import { check, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-
 
 /**
  * The models the daily scan of the makers' public lists learned beyond the static catalog, and the ones it saw retired
- * (docs/adr/doug-0217-daily-model-scan.md): one row per model id for the whole installation, no tenant's, so no
+ * (docs/adr/doug-0218-daily-model-scan.md): one row per model id for the whole installation, no tenant's, so no
  * `org_id`. Read at boot, so a restart keeps what a scan learned even if the lists are down. A retired catalog model
  * has a row too, marking it retired: the catalog's own entry is never changed. Created by `EXTRA_COLUMNS`, outside the
  * numbered migrations.
@@ -13,7 +13,7 @@ export const instanceModelCatalog = pgTable(
   {
     modelId: text().primaryKey(),
     provider: text().notNull(),
-    /** The model as `ModelInfo` in `@dougbot/providers` holds it (prices, window, limits). */
+    /** The model as `ModelInfo` in `@contobot/providers` holds it (prices, window, limits). */
     info: jsonb().notNull(),
     /** `active` or `retired`. */
     status: text().notNull().default("active"),

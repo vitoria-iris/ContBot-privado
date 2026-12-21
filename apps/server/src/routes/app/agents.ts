@@ -133,9 +133,9 @@ import {
   useDougTeam,
   useTeamTemplate,
   ValidationError,
-} from "@dougbot/engine";
-import { contextWindowOf, isNewModel, isRetiredModel, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
-import { learnedPlanModels } from "@dougbot/providers/plans";
+} from "@contobot/engine";
+import { contextWindowOf, isNewModel, isRetiredModel, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@contobot/providers";
+import { learnedPlanModels } from "@contobot/providers/plans";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -601,7 +601,7 @@ export function agentRoutes(deps: AppDeps) {
   const modelsView = async (userId: string) => ({
     defaultModel: NEW_AGENT_DEFAULTS.model,
     planModels: learnedPlanModels(),
-    // A model its maker retired is no pick (docs/adr/doug-0217-daily-model-scan.md): its choices moved already.
+    // A model its maker retired is no pick (docs/adr/doug-0218-daily-model-scan.md): its choices moved already.
     models: (await pickerModels(db, await endpointOrgsOf(db, userId)))
       .filter(([id]) => !isRetiredModel(id))
       .map(([id, m]) => ({
@@ -626,7 +626,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: "Models agents can use, with prices",
       description:
-        "The catalog's models, then the ones the daily scan of the makers' public lists learned (`isNew` for two weeks; a retired one is left out, docs/adr/doug-0217-daily-model-scan.md), then OpenRouter's (ADR 0087) while a workspace on this server has an OpenRouter key: its good picks first (`pick: true`), then the rest of its list (`pick: false`). Then the models of the signed-in person's workspaces' own endpoints (ADR 0146, `endpoint`).",
+        "The catalog's models, then the ones the daily scan of the makers' public lists learned (`isNew` for two weeks; a retired one is left out, docs/adr/doug-0218-daily-model-scan.md), then OpenRouter's (ADR 0087) while a workspace on this server has an OpenRouter key: its good picks first (`pick: true`), then the rest of its list (`pick: false`). Then the models of the signed-in person's workspaces' own endpoints (ADR 0146, `endpoint`).",
       responses: {
         200: json(
           z.object({
@@ -634,7 +634,7 @@ export function agentRoutes(deps: AppDeps) {
             defaultModel: z.string().openapi({ description: "What a new agent gets when no model is chosen: `auto`." }),
             planModels: z.record(z.string(), z.array(PlanModelOut)).openapi({
               description:
-                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@dougbot/providers/plans`.",
+                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@contobot/providers/plans`.",
             }),
           }),
         ),
@@ -2986,7 +2986,7 @@ export function agentRoutes(deps: AppDeps) {
             brain: BrainKind.optional(),
             model: z.string().max(80).nullable().optional().openapi({
               description:
-                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@dougbot/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
+                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@contobot/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
             }),
             fallback: z.boolean().optional().openapi({
               deprecated: true,

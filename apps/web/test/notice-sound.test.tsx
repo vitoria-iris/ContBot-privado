@@ -1,9 +1,9 @@
 import { afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { setSoundPlayer } from "@dougbot/client/lib/sounds";
+import { setSoundPlayer } from "@contobot/client/lib/sounds";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { installSounds, noticeSound, setNoticeSound, setSoundChoice, soundChoice } from "@/lib/sounds";
 import { STORAGE_KEYS } from "@/lib/storage";

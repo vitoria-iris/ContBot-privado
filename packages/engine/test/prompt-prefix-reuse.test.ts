@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { laidOut, type ModelRequest, systemText } from "@dougbot/providers";
+import { and, eq, schema } from "@contobot/db";
+import { laidOut, type ModelRequest, systemText } from "@contobot/providers";
 import { drainOutbox, openDm, postPersonMessage, runUsageDetail } from "../src";
 import { PROMPT_SECTIONS } from "../src/prompt-snapshots";
 import { type Fixture, setup } from "./fixtures";

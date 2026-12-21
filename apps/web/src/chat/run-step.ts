@@ -1,7 +1,7 @@
-import type { LiveRun } from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { layWords } from "@dougbot/client/lib/lay-words";
-import { barStep } from "@dougbot/client/lib/work";
+import type { LiveRun } from "@contobot/client";
+import { lowerFirst } from "@contobot/client/lib/format";
+import { layWords } from "@contobot/client/lib/lay-words";
+import { barStep } from "@contobot/client/lib/work";
 import type { TFunction } from "i18next";
 
 /**

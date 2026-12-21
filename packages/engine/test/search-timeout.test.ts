@@ -5,8 +5,8 @@ import {
   SEARCH_TIMEOUT_MS,
   type SearchIndexResolver,
   SearchTimeoutError,
-} from "@dougbot/adapters";
-import { type Database, rowsOf, sql } from "@dougbot/db";
+} from "@contobot/adapters";
+import { type Database, rowsOf, sql } from "@contobot/db";
 import { drainOutbox, postPersonMessage, searchVisible, ValidationError } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

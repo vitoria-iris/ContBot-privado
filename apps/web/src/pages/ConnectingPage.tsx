@@ -1,5 +1,5 @@
-import type { MachineAccountKind } from "@dougbot/client";
-import { Button, DougMark } from "@dougbot/ui";
+import type { MachineAccountKind } from "@contobot/client";
+import { Button, DougMark } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 
 import { AuthShell } from "@/components/AuthLayout";

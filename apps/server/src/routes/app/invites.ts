@@ -1,4 +1,4 @@
-import { nameIsPassword } from "@dougbot/client/lib/text";
+import { nameIsPassword } from "@contobot/client/lib/text";
 import {
   approveJoinRequest,
   askToJoin,
@@ -31,7 +31,7 @@ import {
   sha256,
   suggestPerson,
   turnOffInviteLink,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { hashPassword, mintUserSignIn, NAME_IS_PASSWORD, NAME_IS_PASSWORD_MESSAGE, sessionUser } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";

@@ -1,4 +1,4 @@
-import { type StatusInput, useSetMyStatus } from "@dougbot/client";
+import { type StatusInput, useSetMyStatus } from "@contobot/client";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

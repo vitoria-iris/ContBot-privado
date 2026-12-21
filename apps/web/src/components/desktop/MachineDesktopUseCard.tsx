@@ -1,6 +1,6 @@
-import type { Machine } from "@dougbot/client";
-import { commandInReason, machineReasonText, oneClickTerminal } from "@dougbot/client/lib/machines";
-import { Card, CardHeader, Chip, Icon } from "@dougbot/ui";
+import type { Machine } from "@contobot/client";
+import { commandInReason, machineReasonText, oneClickTerminal } from "@contobot/client/lib/machines";
+import { Card, CardHeader, Chip, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { MachineToolButtons, useToolOneClick } from "../devices/ToolOneClick";
 import { CommandBlock, TerminalFallback } from "../machine-bits";

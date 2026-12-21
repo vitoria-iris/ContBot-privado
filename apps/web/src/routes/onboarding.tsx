@@ -1,6 +1,6 @@
-import { meQuery, useMe } from "@dougbot/client/boot";
-import { isPaidReturn } from "@dougbot/client/lib/billing";
-import { settingUp } from "@dougbot/client/lib/guards";
+import { meQuery, useMe } from "@contobot/client/boot";
+import { isPaidReturn } from "@contobot/client/lib/billing";
+import { settingUp } from "@contobot/client/lib/guards";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { requireUser } from "@/app/guards";
 import { useServerLocale } from "@/i18n";

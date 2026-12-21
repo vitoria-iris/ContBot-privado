@@ -1,6 +1,6 @@
-import type { Channel, ThreadInfo } from "@dougbot/client";
-import { type PLACE_PATHS, type Place, placeOfPath } from "@dougbot/client/lib/places";
-import type { MobilePlaceGlyph, MobileTabItem } from "@dougbot/ui";
+import type { Channel, ThreadInfo } from "@contobot/client";
+import { type PLACE_PATHS, type Place, placeOfPath } from "@contobot/client/lib/places";
+import type { MobilePlaceGlyph, MobileTabItem } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { mobileTabBadge, onNoticesPage } from "./phone-places";
 

@@ -11,9 +11,9 @@ import {
   useMissionReviews,
   useRetryMissionWorktree,
   useThreadMission,
-} from "@dougbot/client";
-import { plainInline } from "@dougbot/client/lib/markdown";
-import { lastLines } from "@dougbot/client/lib/missions";
+} from "@contobot/client";
+import { plainInline } from "@contobot/client/lib/markdown";
+import { lastLines } from "@contobot/client/lib/missions";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";
 import {

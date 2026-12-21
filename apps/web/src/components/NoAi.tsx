@@ -1,10 +1,17 @@
-import type { Message } from "@dougbot/client";
-import { useAiStatus, useAuthConfig, useHouseAi, useMessages, useSetHouseAi, useThreadMessages } from "@dougbot/client";
-import { withoutApiKeys } from "@dougbot/client/lib/api-key-text";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import type { BillingHold } from "@dougbot/client/lib/billing";
-import { FIX_BRAIN_SCREEN, failedRunFix } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Message } from "@contobot/client";
+import {
+  useAiStatus,
+  useAuthConfig,
+  useHouseAi,
+  useMessages,
+  useSetHouseAi,
+  useThreadMessages,
+} from "@contobot/client";
+import { withoutApiKeys } from "@contobot/client/lib/api-key-text";
+import { managesAgent } from "@contobot/client/lib/audience";
+import type { BillingHold } from "@contobot/client/lib/billing";
+import { FIX_BRAIN_SCREEN, failedRunFix } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   aiStateOf,
   cheapestWayOut,
@@ -24,11 +31,11 @@ import {
   signInAgainPlan,
   standInKey,
   standInVia,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Chip, Dialog, DialogFooter, EventPill, EventPillAction, Icon, InfoHint } from "@dougbot/ui";
+} from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Button, Chip, Dialog, DialogFooter, EventPill, EventPillAction, Icon, InfoHint } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

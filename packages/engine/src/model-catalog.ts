@@ -1,4 +1,4 @@
-import { and, type Database, eq, isNull, lte, or, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, isNull, lte, or, schema, sql } from "@contobot/db";
 import {
   type CatalogSource,
   catalogSourceFor,
@@ -11,11 +11,11 @@ import {
   type ScanRow,
   scanSources,
   setScannedModels,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import { caches } from "./cache";
 
 /**
- * The daily scan of the makers' public model lists (docs/adr/doug-0217-daily-model-scan.md): new models enter the
+ * The daily scan of the makers' public model lists (docs/adr/doug-0218-daily-model-scan.md): new models enter the
  * pickers (marked "New" for `NEW_MODEL_DAYS`), a model a maker retires leaves them and its choices move to the model
  * the list named in its place, and each model carries the window its list gave. What a scan learns is kept in
  * `instance_model_catalog`, so a restart or a down list changes nothing; the static catalog in `catalog.ts` is what

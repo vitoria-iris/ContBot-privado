@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type Issue, type IssueWork } from "@dougbot/client";
-import { toYmd } from "@dougbot/client/lib/format";
+import { ApiError, type Issue, type IssueWork } from "@contobot/client";
+import { toYmd } from "@contobot/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { mondayOf } from "@/pages/CalendarPage";
 import { splitCriteria } from "@/pages/IssuesPage";

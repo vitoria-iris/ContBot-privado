@@ -1,7 +1,7 @@
-import { useArtifact } from "@dougbot/client";
-import { type ShapeView, strokePath } from "@dougbot/live/canvas";
-import type { RichDoc } from "@dougbot/live/rich";
-import type { TextLook } from "@dougbot/live/slides";
+import { useArtifact } from "@contobot/client";
+import { type ShapeView, strokePath } from "@contobot/live/canvas";
+import type { RichDoc } from "@contobot/live/rich";
+import type { TextLook } from "@contobot/live/slides";
 import { Image, type ImageSource } from "expo-image";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";

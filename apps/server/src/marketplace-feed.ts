@@ -1,5 +1,5 @@
-import type { Config } from "@dougbot/config";
-import { DOUGBOT_FEED_PUBLIC_KEY, type MarketplaceFeedSource } from "@dougbot/engine";
+import type { Config } from "@contobot/config";
+import { DOUGBOT_FEED_PUBLIC_KEY, type MarketplaceFeedSource } from "@contobot/engine";
 
 /**
  * Where this server's Marketplace feed comes from (docs/adr/doug-0151-marketplace-feed.md): its own database where it

@@ -9,7 +9,7 @@ const post = (handle: string, id: string, text: string) => ({
 });
 
 describe("replies on X (docs/adr/doug-0148-x-replies.md)", () => {
-  it("knows a mention of DougBot's account, never a longer handle, an e-mail or another account", () => {
+  it("knows a mention of the product's account on X, never a longer handle, an e-mail or another account", () => {
     expect(mentionsDougBot("@dougbotapp summarize this")).toBe(true);
     expect(mentionsDougBot("hey @DougBotApp, translate")).toBe(true);
     expect(mentionsDougBot("@alice @dougbotapp\nexplain")).toBe(true);

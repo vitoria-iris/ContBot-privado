@@ -2,8 +2,8 @@
  * Adaptado de agentes.chat (AGPL-3.0), packages/client/src/lib/ai-accounts.ts, commit 5ee4b6c.
  * Modificado para o ContBot em 2026-12-14.
  */
-import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@dougbot/providers/plans";
-import { planState } from "@dougbot/ui/plan-state";
+import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@contobot/providers/plans";
+import { planState } from "@contobot/ui/plan-state";
 import type { TFunction } from "i18next";
 import type {
   Agent,

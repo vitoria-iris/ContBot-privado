@@ -131,7 +131,7 @@ describe("deploy/publish-image.sh", () => {
       `Published ghcr.io/dougbotapp/dougbot:doug-${at.commit} and :latest for linux/amd64,linux/arm64.`,
     );
     expect(code).toBe(0);
-    expect(out).not.toContain("WITHOUT the Doug team");
+    expect(out).not.toContain("WITHOUT the ContoBot team");
     expect(calls[0]).toStartWith(check);
     expect(calls[0]).toContain("oven/bun:1.4.4 bun /engine/scripts/doug-team-image.ts --check");
     expect(calls.slice(1)).toEqual([
@@ -190,9 +190,9 @@ describe("deploy/publish-image.sh", () => {
     });
     const { code, out, calls } = at.publish();
     expect(code).toBe(0);
-    expect(out.split("WARNING: this image goes WITHOUT the Doug team:").length - 1).toBe(2);
+    expect(out.split("WARNING: this image goes WITHOUT the ContoBot team:").length - 1).toBe(2);
     expect(out).toContain(why);
-    expect(out.trim().split("\n").at(-1)).toContain("WITHOUT the Doug team");
+    expect(out.trim().split("\n").at(-1)).toContain("WITHOUT the ContoBot team");
     expect(calls.find((c) => c.startsWith("docker buildx build"))).toContain("--output type=image,push=true .");
     return calls;
   }
@@ -222,7 +222,7 @@ describe("deploy/publish-image.sh", () => {
     });
     const { code, out, calls } = at.publish();
     expect(code).toBe(0);
-    expect(out).not.toContain("WITHOUT the Doug team");
+    expect(out).not.toContain("WITHOUT the ContoBot team");
     expect(calls[0]).toStartWith(check);
   });
 

@@ -1,4 +1,4 @@
-import type { Agent, DatabaseConnection, MailAccount } from "@dougbot/client";
+import type { Agent, DatabaseConnection, MailAccount } from "@contobot/client";
 import {
   keys,
   useAgents,
@@ -17,9 +17,9 @@ import {
   useRenameConnection,
   useTakeConnectionOffAgent,
   useXReplies,
-} from "@dougbot/client";
-import { GMAIL_MODIFY_SCOPE, levelIn } from "@dougbot/client/lib/access-levels";
-import { composioUsageText, nearComposioLimit } from "@dougbot/client/lib/composio";
+} from "@contobot/client";
+import { GMAIL_MODIFY_SCOPE, levelIn } from "@contobot/client/lib/access-levels";
+import { composioUsageText, nearComposioLimit } from "@contobot/client/lib/composio";
 import {
   type ConnectedItem,
   connectedIds,
@@ -31,16 +31,16 @@ import {
   outcomeText,
   personalAllowed,
   reconnectAddsText,
-} from "@dougbot/client/lib/connected";
-import { sameServer } from "@dougbot/client/lib/custom-tools";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { appAccountsText, githubDisconnectNote } from "@dougbot/client/lib/github-app";
-import { choiceOf, mailboxName, newestAccount } from "@dougbot/client/lib/mail";
-import { ownerScopeOf } from "@dougbot/client/lib/owner-split";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorBrand } from "@dougbot/client/lib/scopes";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/connected";
+import { sameServer } from "@contobot/client/lib/custom-tools";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
+import { appAccountsText, githubDisconnectNote } from "@contobot/client/lib/github-app";
+import { choiceOf, mailboxName, newestAccount } from "@contobot/client/lib/mail";
+import { ownerScopeOf } from "@contobot/client/lib/owner-split";
+import { can } from "@contobot/client/lib/permissions";
+import { connectorBrand } from "@contobot/client/lib/scopes";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -59,7 +59,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -101,8 +101,8 @@ import {
   usageReport,
   WORKSPACE_MODES,
   WORKSPACE_TOOLS,
-} from "@dougbot/engine";
-import { contextWindowOf, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@dougbot/providers";
+} from "@contobot/engine";
+import { contextWindowOf, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@contobot/providers";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

@@ -9,7 +9,7 @@ import {
   type MailPreset,
   type MailProvider,
   type MailTestError,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import {
   and,
   asc,
@@ -24,7 +24,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@contobot/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { caches } from "../cache";

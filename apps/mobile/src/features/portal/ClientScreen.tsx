@@ -1,4 +1,4 @@
-import type { PortalItem, PortalPlan } from "@dougbot/client";
+import type { PortalItem, PortalPlan } from "@contobot/client";
 import {
   isPortalOff,
   usePortalBoard,
@@ -6,7 +6,7 @@ import {
   usePortalPlan,
   usePortalTasks,
   usePortalToSchedule,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   portalClientColors,
   portalClientLogos,
@@ -14,7 +14,7 @@ import {
   portalMonthName,
   portalPostedByMonth,
   portalTaskNumbers,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import { Stack } from "expo-router";
 import { type ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";

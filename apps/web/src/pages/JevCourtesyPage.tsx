@@ -1,8 +1,8 @@
-import { useGrantJevCourtesy, useJevCourtesy } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatFullDate } from "@dougbot/client/lib/format";
-import { courtesyAskOf } from "@dougbot/client/lib/jev-courtesy";
-import { Alert, Button, Card, EmptyState, Locked, ProviderLogo } from "@dougbot/ui";
+import { useGrantJevCourtesy, useJevCourtesy } from "@contobot/client";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { formatFullDate } from "@contobot/client/lib/format";
+import { courtesyAskOf } from "@contobot/client/lib/jev-courtesy";
+import { Alert, Button, Card, EmptyState, Locked, ProviderLogo } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

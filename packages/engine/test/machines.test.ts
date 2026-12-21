@@ -8,9 +8,9 @@ import {
   type ServerFrame,
   sealSecret,
   secretAad,
-} from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+} from "@contobot/adapters";
+import { and, eq, isNull, schema } from "@contobot/db";
+import { systemText } from "@contobot/providers";
 import {
   authenticateMachine,
   cancelRun,
@@ -1283,7 +1283,7 @@ describe("tools on a connected machine", () => {
         handle: "dev",
         name: "Dev",
         coder: true,
-        ...(r.op === "exec" ? { coAuthors: ["Co-authored-by: Dev <noreply@dougbot.app>"] } : {}),
+        ...(r.op === "exec" ? { coAuthors: ["Co-authored-by: Dev <noreply@contobot.com.br>"] } : {}),
       });
     }
     // A person asked to turn it off: the next command goes without it.

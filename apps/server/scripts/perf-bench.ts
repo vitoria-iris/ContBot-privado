@@ -33,7 +33,7 @@
 //   says, not a load anyone defined. Agents answer their @mentions and their DMs.
 import { cpus, freemem, loadavg, totalmem } from "node:os";
 import { monitorEventLoopDelay } from "node:perf_hooks";
-import type { ModelProvider, ModelRequest } from "@dougbot/providers";
+import type { ModelProvider, ModelRequest } from "@contobot/providers";
 import type { PGlite, QueryOptions, Transaction } from "@electric-sql/pglite";
 
 const ORIGIN = "http://localhost:3000";
@@ -212,12 +212,12 @@ async function serve(mode: Mode) {
   const plan = PLANS[mode];
   const blocked = guardNetwork();
   // Imported after the guard, so a module that keeps `fetch` when it loads keeps the guarded one.
-  const adaptersPkg = await import("@dougbot/adapters");
-  const { loadConfig } = await import("@dougbot/config");
-  const { ensureMessagePartitions, queryTotals } = await import("@dougbot/db");
-  const { createTestDatabase } = await import("@dougbot/db/testing");
-  const enginePkg = await import("@dougbot/engine");
-  const { PROVIDER_IDS } = await import("@dougbot/providers");
+  const adaptersPkg = await import("@contobot/adapters");
+  const { loadConfig } = await import("@contobot/config");
+  const { ensureMessagePartitions, queryTotals } = await import("@contobot/db");
+  const { createTestDatabase } = await import("@contobot/db/testing");
+  const enginePkg = await import("@contobot/engine");
+  const { PROVIDER_IDS } = await import("@contobot/providers");
   const { createApp } = await import("../src/app");
   const { createAuth } = await import("../src/auth");
   const { buildEngine } = await import("../src/engine");
@@ -504,11 +504,11 @@ async function serve(mode: Mode) {
   process.send?.({ type: "ready", port: server.port, fixture });
 }
 
-type Db = Awaited<ReturnType<typeof import("@dougbot/db/testing").createTestDatabase>>["db"];
+type Db = Awaited<ReturnType<typeof import("@contobot/db/testing").createTestDatabase>>["db"];
 
 /** Jobs due now or running. */
 async function busyJobs(db: Db) {
-  const { rowsOf, sql } = await import("@dougbot/db");
+  const { rowsOf, sql } = await import("@contobot/db");
   return rowsOf<{ n: number }>(
     await db.execute(sql`select count(*)::int as n from outbox
       where (status = 'pending' and next_attempt_at <= now()) or status = 'processing'`),
@@ -517,7 +517,7 @@ async function busyJobs(db: Db) {
 
 /** Jobs by status, and the ones due now. */
 async function outboxCounts(db: Db) {
-  const { rowsOf, sql } = await import("@dougbot/db");
+  const { rowsOf, sql } = await import("@contobot/db");
   const rows = rowsOf<{ status: string; n: number; due: number }>(
     await db.execute(sql`select status, count(*)::int as n,
       count(*) filter (where next_attempt_at <= now())::int as due from outbox group by status`),
@@ -614,7 +614,7 @@ async function seed(
   plan: Plan,
   settled: () => Promise<void>,
 ): Promise<Fixture> {
-  const { rowsOf, schema, sql } = await import("@dougbot/db");
+  const { rowsOf, schema, sql } = await import("@contobot/db");
   const next = random(7);
   const began = performance.now();
   const phase = (name: string) => console.error(`seed: ${name} at ${Math.round(performance.now() - began)} ms`);

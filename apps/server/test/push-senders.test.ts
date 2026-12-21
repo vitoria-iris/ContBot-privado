@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createFakePushSender } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { createFakePushSender } from "@contobot/adapters";
+import { loadConfig } from "@contobot/config";
 import {
   apnsKeyGaps,
   apnsKeyOf,

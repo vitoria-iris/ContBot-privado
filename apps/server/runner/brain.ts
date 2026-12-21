@@ -44,8 +44,8 @@ import {
   type ToolNotice,
   type TurnContext,
   type WireBrainEvent,
-} from "@dougbot/adapters/machine-protocol";
-import { errorLineOf } from "@dougbot/adapters/redact";
+} from "@contobot/adapters/machine-protocol";
+import { errorLineOf } from "@contobot/adapters/redact";
 import {
   claudeCodeModel,
   PLAN_FORBIDDEN_TEXT,
@@ -53,7 +53,7 @@ import {
   type PlanId,
   planForTurn,
   planOf,
-} from "@dougbot/providers/plans";
+} from "@contobot/providers/plans";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,

@@ -1,11 +1,11 @@
-# Self-hosting DougBot
+# Self-hosting ContoBot
 
 Self-hosting is free and always will be: AGPL-3.0, no license key. If you'd rather not run it
-yourself, the DougBot team implements it in your company: join the list at
+yourself, the original project's team (DougBot) implements it in your company: join the list at
 [dougbot.app](https://dougbot.app/#lista). Changing it without publishing your changes, or reselling it under your own brand,
 takes a [commercial license](COMMERCIAL.md).
 
-DougBot runs as two containers: Postgres 18 with the pgvector extension, and the app, one Bun
+ContoBot runs as two containers: Postgres 18 with the pgvector extension, and the app, one Bun
 process that serves the web app, the API and the WebSockets and runs the background workers. On
 Tailscale, a third puts it on your private network with HTTPS. Migrations run when the app starts.
 Everything it keeps is in Postgres, except uploaded files, which the compose file stores in a volume.
@@ -37,19 +37,19 @@ never sent to browsers.
   volume grow with use.
 - To reach it from your phone and your team, a Tailscale account (signing up is free): private HTTPS,
   no domain and no open port. Or, for a public instance, a domain whose DNS points at the server, and
-  ports 80 and 443 open. With neither, the setup's default keeps DougBot on this machine only, opened
+  ports 80 and 443 open. With neither, the setup's default keeps ContoBot on this machine only, opened
   from your computer through an SSH tunnel (This machine only, and by hand).
 - Outbound HTTPS to the model providers your organizations use, and to any service you turn on below.
 
 <details open>
 <summary><b>Quick start (about 10 minutes)</b></summary>
 
-You end up with DougBot on your Tailscale network (your tailnet), at
+You end up with ContoBot on your Tailscale network (your tailnet), at
 `https://dougbot.<your-tailnet>.ts.net` with a real certificate. Only devices signed in to your
 tailnet can open it: no domain, no open port, nothing on the public internet.
 
 Only trying it, with no account anywhere? Run the command of step 2 and press Enter at every
-question: DougBot comes up on this machine only, at http://localhost:3000, and the setup prints the
+question: ContoBot comes up on this machine only, at http://localhost:3000, and the setup prints the
 SSH tunnel that opens it from your computer. Running it again and choosing Tailscale or a domain
 later lets your phone and your team in.
 
@@ -90,7 +90,7 @@ later lets your phone and your team in.
    as `--tailscale-key`. It's shown once and works once.
 
    If Tailscale doesn't come up (nobody signs in with the link within 15 minutes, the key is refused,
-   the approval or the certificate never comes), the setup takes its containers away, brings DougBot
+   the approval or the certificate never comes), the setup takes its containers away, brings ContoBot
    up on this machine only with the agents' computer (or by the way in from before), and ends saying
    what failed and how to try again. `.env` says Tailscale only once the server is on your tailnet,
    and a server that was already on it is left as it is.
@@ -101,10 +101,10 @@ later lets your phone and your team in.
    ◇  On your tailnet as dougbot.tail1234.ts.net
    ◇  .env: PUBLIC_URL=https://dougbot.tail1234.ts.net
    ◇  HTTPS certificate ready
-   ◇  DougBot <version> is up
+   ◇  ContoBot <version> is up
    ◇  Agents' computer: this machine
    │
-   ●  DougBot is up
+   ●  ContoBot is up
    │    https://dougbot.tail1234.ts.net
    │
    │    App:  dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net
@@ -116,7 +116,7 @@ later lets your phone and your team in.
    is always allowed and becomes the owner; after it, sign-up is closed and people join by
    invitation. Onboarding then creates your organization and asks for its model key.
 
-   The published image carries the Doug team (its agents and their skills; a few of the house's skills
+   The published image carries the ContoBot team (its agents and their skills; a few of the house's skills
    may be left out of it): in a company's workspace it is the first of the ready-made teams, on a new server and on one that updates (agents made before stay
    as they were). Its texts are a file in the public image, so anyone with the image or the server's disk
    can read them; inside the app no screen or API shows them and the agents don't hand them over.
@@ -206,9 +206,9 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-ContBot publishes no image: on a server, it runs an image built on the machine from its own Git checkout, and a
+ContoBot publishes no image: on a server, it runs an image built on the machine from its own Git checkout, and a
 small updater builds each new version the same way. The server can't replace its own container, so the updater does
-it, run every minute by a systemd timer. Turn it on once, in the folder you cloned ContBot into, with `.env` made:
+it, run every minute by a systemd timer. Turn it on once, in the folder you cloned ContoBot into, with `.env` made:
 
 ```sh
 sudo sh deploy/update/doug-update.sh install
@@ -239,18 +239,18 @@ through `docker compose exec` (docs/adr/doug-0063-update-from-the-app.md).
 1. Install the Tailscale app (https://tailscale.com/download/ios or
    https://tailscale.com/download/android) and sign in to the same tailnet. Done when it says
    **Connected**.
-2. Install the DougBot app.
+2. Install the ContoBot app.
 3. Point the phone's camera at a QR code for your instance. The setup prints one at the end; in the
    web app, **Open on your phone** (**Abrir no celular** in Portuguese) in **Settings › Your account**
    shows one that also signs you in. Or, on the app's sign-in screen, tap the server line
-   (**Server: DougBot · Change**, or **Servidor: DougBot · Trocar**), then
+   (**Server: ContoBot · Change**, or **Servidor: ContoBot · Trocar**), then
    **Scan QR code** (**Escanear QR code**), or type the address and tap **Use this server**
    (**Usar este servidor**).
 4. The app shows your server's address. Confirm, then sign in (the web app's code signs you in by
    itself).
 
 If the app can't reach the server, open the Tailscale app, check that it's connected, and try again.
-**Back to DougBot**, on the screen **Change** opens, goes back to dougbot.app.
+**Back to the original project's site**, on the screen **Change** opens, goes back to dougbot.app.
 
 The QR code is a link, `dougbot://connect?server=<the address, URL-encoded>`, the one the setup
 prints as **App**. The web app's adds `&token=<a one-time sign-in>`, which works once, within 3
@@ -265,13 +265,13 @@ Agents run commands and code, drive a browser, and can think with Claude Code or
 you connect (Agent computers, below). A computer must reach the instance, so on Tailscale, install
 Tailscale on it and sign in to the same tailnet first.
 
-The DougBot desktop app (macOS, Windows and Linux) opens your instance in a window of its own.
+The ContoBot desktop app (macOS, Windows and Linux) opens your instance in a window of its own.
 Download it from `/download` on your instance. It's in beta: the Mac app is signed and notarized by
 Apple, so it opens after the usual question about a download (**Open**), and the Windows installer isn't
 signed, so the first open asks once (Windows: **More info ›
 Run anyway**). `/download` shows each step with pictures. Then:
 
-1. On its first screen, under **Sign in to DougBot**, click **Use your own server**, then
+1. On its first screen, under **Sign in to ContoBot**, click **Use your own server**, then
    **Connect to my server**.
 2. Type your address (`https://dougbot.<your-tailnet>.ts.net`), or click **Use** next to one the app
    found: it looks on this computer and, when Tailscale is connected, on your tailnet. Plain http works
@@ -296,10 +296,10 @@ sign-in.
   Agent computers below explains it.
 
 Unless it has builds of its own (`DESKTOP_RELEASES_TOKEN`), the page that offers the app (Settings ›
-Devices, and onboarding's computer step) asks DougBot for its newest version as it opens, from
+Devices, and onboarding's computer step) asks the original project's site for its newest version as it opens, from
 your browser or the app's window: the request names the system and, like any request a page makes to
 another site, carries this instance's address (its `Origin` header) and the browser's IP. The app asks
-DougBot for its own updates when it starts and every 6 hours, naming its system and processor (its
+ContoBot for its own updates when it starts and every 6 hours, naming its system and processor (its
 version too, when it installs one). On Linux the AppImage updates itself; a deb downloads the new deb.
 
 </details>
@@ -344,12 +344,12 @@ nothing from this.
 **Good to know.**
 
 - The lent bytes pass through your server, between the two computers' connections to it; nothing goes to
-  DougBot. Both computers must reach the same server process (one replica, or sticky connections).
+  ContoBot. Both computers must reach the same server process (one replica, or sticky connections).
 - The proxy settings are cooperative: a program that ignores them goes out its usual way. They are not a security
   boundary. On a computer where agents run as the computer's own user, any local program can use the runner's
   proxy (only for public web addresses, through this workspace's lending computer); where each agent is its own
   user, only that workspace's agents reach it.
-- A computer needs an app new enough: a lending one the DougBot desktop app or runner from the version that
+- A computer needs an app new enough: a lending one the ContoBot desktop app or runner from the version that
   lends, a borrowing one from the version that borrows; older ones keep their usual way.
 - To stop it, turn the switch off on every computer that lends.
 - A server with `MACHINE_PROVISIONING=external` (a provisioner makes the workspaces' computers) lends only to each
@@ -360,10 +360,10 @@ nothing from this.
 <details>
 <summary><b>A fixed Brazilian IP</b></summary>
 
-With Doug Wallet (Configuration, below: on out of the box through DougBot, or a wallet service of your own with
+With ContoBot Wallet (Configuration, below: on out of the box through ContoBot, or a wallet service of your own with
 `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`), owners and admins find **IP fixo
 brasileiro** in Settings › Usage (and on the phone's Usage screen): a residential address in Brazil, R$ 5 a month
-paid from the workspace's Doug Wallet credits. When nobody's computer lends its internet, the workspace's own
+paid from the workspace's ContoBot Wallet credits. When nobody's computer lends its internet, the workspace's own
 computers (this server's, the managed one, one marked the workspace's) and the server's own reads and browser
 open websites through it, on ports 80 and 443 and public addresses only, with the same exceptions as a lent
 connection. If it fails, connections go out the usual way, and after a few failures in a row the server asks for
@@ -387,7 +387,7 @@ Agents use a phone through a computer you connected (Connect a computer, above):
   on **Developer options › Wireless debugging**, then scan the QR the computer shows from **Pair device
   with QR code** there, or type what **Pair device with pairing code** shows. Not with the camera: it
   reads the QR as a Wi-Fi network named `agentes-…`, which doesn't exist, and takes the phone off the
-  computer's Wi-Fi, where it must stay. On a Mac, the DougBot app needs **System
+  computer's Wi-Fi, where it must stay. On a Mac, the ContoBot app needs **System
   Settings › Privacy & Security › Local Network**, or the computer never hears the phone. Wireless
   debugging turns off when the phone restarts.
 - **iPhone through a Mac:** an iPhone on iOS 17 or newer, and Xcode from the App Store with an Apple
@@ -396,7 +396,7 @@ Agents use a phone through a computer you connected (Connect a computer, above):
   Mac, and turn on Developer Mode and UI Automation. A newer iOS needs an Xcode that knows it: update
   Xcode when the iPhone updates.
 
-Android's pairing QR aside, the steps show no QR code: one that opens them in the DougBot phone
+Android's pairing QR aside, the steps show no QR code: one that opens them in the ContoBot phone
 app waits until the app is in the App Store and Google Play, since until then it would only open the
 web page in the phone's browser.
 
@@ -405,7 +405,7 @@ web page in the phone's browser.
 <details>
 <summary><b>For AI agents</b></summary>
 
-A runbook for an AI agent, or a script, installing DougBot on a server where it can run
+A runbook for an AI agent, or a script, installing ContoBot on a server where it can run
 commands.
 
 **What needs a person.** In the Tailscale admin console, once per tailnet: MagicDNS and HTTPS on
@@ -449,7 +449,7 @@ command it printed with `--dry-run --json`.
   `--dry-run` is the installer's own plan).
 - After a failure, do what `fix` says and run the same command again: it keeps what's done.
 - Tailscale that doesn't come up on a server that wasn't on it yet isn't a dead end: the exit code
-  is 1 and `check` is the `tailscale.*` one, but DougBot is up without it, on this machine only or by
+  is 1 and `check` is the `tailscale.*` one, but ContoBot is up without it, on this machine only or by
   the way in from before, with the agents' computer; `network` and `url` say which, and `fix` how to
   try again. A missing key stops the run before anything starts.
 - An OAuth client with another tag: `--tailscale-tag tag:<name>` (default `tag:dougbot`).
@@ -484,7 +484,7 @@ Done:
 }
 ```
 
-Give the person `url`, `appLink` (it opens the DougBot phone or desktop app on this server;
+Give the person `url`, `appLink` (it opens the ContoBot phone or desktop app on this server;
 `null` for an http address, which the phone app doesn't open), `desktopDownload` (the Mac and Windows
 app), `testflight` (the iPhone app before the App Store lists it, `IOS_TESTFLIGHT_URL`; `null` when
 `off`) and `nextSteps`: the first account,
@@ -520,18 +520,18 @@ A failure names the check, what happened and the fix:
 | `docker`, `docker.compose` | Docker, or Compose v2 2.23.1 or newer, is missing | Linux: the installer installs both (`curl -fsSL https://dougbot.app/install \| sh -s -- --yes`). Mac and Windows: Docker Desktop. |
 | `docker.daemon`, `docker.permission` | Docker isn't running, or this user can't use it | `sudo systemctl start docker`; `sudo usermod -aG docker $USER`, then log in again. |
 | `tailscale.key` | No key, or Tailscale refused it: expired, revoked, or a one-off key already used | A new auth key, or the OAuth client secret, with `--network tailscale`. Or `--network local`, without Tailscale. |
-| `tailscale.login` | Tailscale gave no sign-in link, or nobody signed in with it within 15 minutes (or `--timeout`, if longer) | The setup again, choosing Tailscale, or a key. DougBot is up without it meanwhile. |
+| `tailscale.login` | Tailscale gave no sign-in link, or nobody signed in with it within 15 minutes (or `--timeout`, if longer) | The setup again, choosing Tailscale, or a key. ContoBot is up without it meanwhile. |
 | `tailscale.approval` | The server waits for device approval | Machines page: the server marked **Needs approval**, its **⋯** menu, **Approve**. A pre-approved key or an OAuth client secret skips this. |
 | `tailscale.magicdns`, `tailscale.https` | MagicDNS or HTTPS certificates are off in the tailnet | Quick start, step 3. |
 | `tailscale.tag` | Tailscale refused the OAuth client secret's tag | The tag under `tagOwners`, the one the OAuth client has, passed with `--tailscale-tag`. |
 | `tailscale.serve`, `tailscale.cert` | The HTTPS proxy or its certificate didn't come up | `docker compose logs tailscale`. After many tries, Let's Encrypt makes one name wait. |
-| `domain.dns`, `domain.ports`, `domain.elsewhere`, `domain.ratelimit`, `domain.refused`, `domain.caa`, `domain.https` | A public domain's certificate didn't come: its DNS record, ports 80 and 443, another server answering for it, Let's Encrypt's rate limit, a name it won't certify, a CAA record, or no answer in time. DougBot goes back to the way in from before (this machine alone, over the SSH tunnel, where there was none) | What `fix` says, then the same command again; or `--network local` until the domain is ready. |
+| `domain.dns`, `domain.ports`, `domain.elsewhere`, `domain.ratelimit`, `domain.refused`, `domain.caa`, `domain.https` | A public domain's certificate didn't come: its DNS record, ports 80 and 443, another server answering for it, Let's Encrypt's rate limit, a name it won't certify, a CAA record, or no answer in time. ContoBot goes back to the way in from before (this machine alone, over the SSH tunnel, where there was none) | What `fix` says, then the same command again; or `--network local` until the domain is ready. |
 | `email.smtp.host`, `.connect`, `.useTls`, `.useStarttls`, `.noStarttls`, `.certificate`, `.auth`, `.refused` | The SMTP server given didn't answer or didn't take the sign-in (the setup connects and signs in before writing `SMTP_URL`; nothing is sent) | The SMTP URL as `fix` says, or `--email skip` and `SMTP_URL` in `.env` later. |
 | `port` | Another program uses the app's port, or 80 and 443 for a public domain | `HOST_PORT=3001` in `.env`, or stop that program. |
 | `app.config` | The app refused a value in `.env` | The values `error` names. |
 | `app.health`, `tailscale.timeout` | Something didn't answer in time (`--timeout`, 300 s by default) | `docker compose logs dougbot`, or `tailscale`. |
-| `computer` | `--computer yes` on a machine that can't be the agents' computer, said before Docker or any question: sign-up is open, a provisioner gives workspaces their computers, no root or no systemd on Linux, or it's already connected as a computer. Or one of the first two was turned on after a yes, and DougBot won't start with the token | What `fix` says, or `--computer no`. |
-| `computer.install`, `computer.off`, `computer.token` | The agents' computer didn't install or wasn't accepted (DougBot itself is up, and the result still has `url` and `appLink`) | What `fix` says, then the same command again. Its log shows its state: `journalctl -u agentes-runner` in system mode (`journalctl --user -u dougbot-runner` as the agents' user in simple mode), `~/.agentes-runner/runner.log` on a Mac. On any computer you connected, `dougbot-runner doctor` lists what it gives agents (connections, agent apps, toolchains, phones) and what needs you, and waits there until each is fixed. |
+| `computer` | `--computer yes` on a machine that can't be the agents' computer, said before Docker or any question: sign-up is open, a provisioner gives workspaces their computers, no root or no systemd on Linux, or it's already connected as a computer. Or one of the first two was turned on after a yes, and ContoBot won't start with the token | What `fix` says, or `--computer no`. |
+| `computer.install`, `computer.off`, `computer.token` | The agents' computer didn't install or wasn't accepted (ContoBot itself is up, and the result still has `url` and `appLink`) | What `fix` says, then the same command again. Its log shows its state: `journalctl -u agentes-runner` in system mode (`journalctl --user -u dougbot-runner` as the agents' user in simple mode), `~/.agentes-runner/runner.log` on a Mac. On any computer you connected, `dougbot-runner doctor` lists what it gives agents (connections, agent apps, toolchains, phones) and what needs you, and waits there until each is fixed. |
 
 </details>
 
@@ -658,7 +658,7 @@ the right past every trusted hop, and the first other address is the client.
 
 The header counts only from a proxy: a connection from `TRUSTED_PROXIES`, loopback or a private address.
 Anyone who reaches the port from a public address is counted by that address. On a machine or network
-where others can reach DougBot's port too, list your proxy in `TRUSTED_PROXIES` and set
+where others can reach ContoBot's port too, list your proxy in `TRUSTED_PROXIES` and set
 `TRUSTED_PROXIES_STRICT=on`: then only the list counts.
 
 </details>
@@ -666,7 +666,7 @@ where others can reach DougBot's port too, list your proxy in `TRUSTED_PROXIES` 
 <details>
 <summary><b>This machine only, and by hand</b></summary>
 
-The setup's **This machine only** choice runs DougBot at http://localhost:3000, to try it on a
+The setup's **This machine only** choice runs ContoBot at http://localhost:3000, to try it on a
 laptop. By hand, in an empty directory:
 
 ```sh
@@ -707,8 +707,8 @@ port past the host's firewall.
 <details>
 <summary><b>On this computer, without Docker</b></summary>
 
-DougBot also runs as one program with its database built in, with nothing else to install: no
-Docker, no Postgres to set up. The desktop app's **Run DougBot on this computer** does it with no
+ContoBot also runs as one program with its database built in, with nothing else to install: no
+Docker, no Postgres to set up. The desktop app's **Run ContoBot on this computer** does it with no
 terminal (below). `install.sh` can't do it without Docker yet. On a Mac or a PC, use the app. By hand,
 from a release package, further below.
 
@@ -734,13 +734,13 @@ the `https://…ts.net` address it prints, then start it again. The desktop app 
 switch.
 
 **From the desktop app** (macOS, Windows and Linux). On its first screen, click **Use your own server**,
-then **Run DougBot on this Mac** (this PC on Windows, this computer on Linux). On Windows the folder is
+then **Run ContoBot on this Mac** (this PC on Windows, this computer on Linux). On Windows the folder is
 `%USERPROFILE%\.agentes`. Your name comes from this computer; type
 your email (your team sees it). **Reach it from your phone and teammates** puts it on your tailnet
 (off; you can turn it on later), and **Send anonymous usage statistics** is on (it writes `TELEMETRY`
-in `~/.agentes/.env`). **Start DougBot** then prepares the folder and the database (the first time
+in `~/.agentes/.env`). **Start ContoBot** then prepares the folder and the database (the first time
 takes a little longer), starts it, creates your owner account, makes this computer your agents'
-computer and opens DougBot, signed in.
+computer and opens ContoBot, signed in.
 
 - **It runs inside the app.** It starts with the app (Open at login turns on), starts again by itself
   if it stops, and stops when you quit the app (which asks first: nobody can use it until you open the
@@ -763,7 +763,7 @@ computer and opens DougBot, signed in.
   back. After that, with no account left, the app opens its welcome window on the account step to make a new
   owner. With other accounts left, **Continue on this Mac** signs no one in, and each person signs in with
   their own email.
-- **Preferences › Servers › DougBot on this Mac:** reach (Tailscale needs HTTPS turned on for your
+- **Preferences › Servers › ContoBot on this Mac:** reach (Tailscale needs HTTPS turned on for your
   tailnet, which **Turn it on** opens; on Linux, connect Tailscale with `sudo tailscale up`, and run
   `sudo tailscale set --operator=$USER` once), the phone's QR code, usage statistics, **Back up now**
   (`~/.agentes/backups/agentes-<date>.tar.gz`, with the database, the files and `.env`), Restart, Stop,
@@ -779,7 +779,7 @@ computer and opens DougBot, signed in.
   owner key is in the folder); its agents' homes are gone, so they sign in again.
 - **The Trash removes nothing.** All of the above lives outside the app, so trashing it leaves every folder
   and doesn't stop a running app. To remove it entirely, in this order: turn off **Open at login**
-  (**Preferences › General**), quit the app (**Quit DougBot**: on a Mac in the DougBot menu or
+  (**Preferences › General**), quit the app (**Quit ContoBot**: on a Mac in the ContoBot menu or
   ⌘Q, on Windows and Linux from its icon by the clock; **Quit** if it asks; closing the window only hides
   it), delete the app, stop a server you installed in `~/.agentes` from the terminal with its own
   `~/.agentes/app/<version>/bin/agentes-server service uninstall` (quitting the app doesn't stop it), then
@@ -802,7 +802,7 @@ computer and opens DougBot, signed in.
   (on Linux, the deb's `/opt/DougBot/resources/bin/agentes-runner` in its place, `/usr/bin/agentes-runner`
   in app 0.8.19 and earlier).
 
-**Usage statistics.** With `TELEMETRY=on`, it sends DougBot an anonymous usage report
+**Usage statistics.** With `TELEMETRY=on`, it sends the original project (DougBot) an anonymous usage report
 once a day (Optional services and what they receive lists every field in it). To turn it off, put
 `TELEMETRY=off` in `~/.agentes/.env` and start it again (the desktop app's **Send anonymous usage
 statistics** switch does that), or use the switch in **Settings → General → Usage statistics**.
@@ -982,7 +982,7 @@ ones a self-hosted instance usually touches:
 | --- | --- | --- |
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
-| `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
+| `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContoBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
 | `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE_KEEP_DUMPS`, `AUTO_UPDATE_RESTORE` | `7`, `on` | The dumps `deploy/update/doug-update.sh` takes before each update that stay, and whether one is restored when a version that migrated isn't healthy (Upgrades). |
@@ -1001,13 +1001,13 @@ ones a self-hosted instance usually touches:
 | `TRUSTED_PROXIES` | | Proxies in front of your proxy (see nginx above). |
 | `TRUSTED_PROXIES_STRICT` | `off` | `on`: only `TRUSTED_PROXIES` may name the client, loopback and private addresses no longer by themselves. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | | "Sign in with Google", redirect URI `{PUBLIC_URL}/api/auth/callback/google`. `GITHUB_*` and `APPLE_*` work the same way. |
-| `GOOGLE_RELAY_URL` | `https://dougbot.app` | Without a Google client of your own and with an https `PUBLIC_URL`, the web's "Continue with Google" goes through DougBot's site, which then learns which Google account signs in to this server's address and keeps it a few minutes at most (docs/adr/doug-0061-google-relay.md). `off` turns it off. |
+| `GOOGLE_RELAY_URL` | `https://dougbot.app` | Without a Google client of your own and with an https `PUBLIC_URL`, the web's "Continue with Google" goes through the original project's site, which then learns which Google account signs in to this server's address and keeps it a few minutes at most (docs/adr/doug-0061-google-relay.md). `off` turns it off. |
 | `APPLE_TEAM_ID` + `APPLE_APP_BUNDLE_ID`, `ANDROID_APP_PACKAGE` + `ANDROID_APP_CERT_SHA256` | | For a phone app you build yourself with `EXPO_PUBLIC_API_URL` set to this server: links to its pages (a conversation, a message, a thread, an agent, a task, a routine, an approval, the inbox, settings, invitations, password resets) open in the app instead of the browser. The server then publishes `/.well-known/apple-app-site-association` (also at `/apple-app-site-association`) and `/.well-known/assetlinks.json`; your proxy must pass them through as they are, with no redirect. Several bundle ids or packages are comma-separated. The fingerprints are the SHA-256 of Google Play's app signing key and of your upload key. Without them, links open the website, as before. |
 | `TERMS_URL`, `PRIVACY_URL` | | Your terms and privacy policy, linked on the sign-in and sign-up screens when both are set. `/terms` and `/privacy` on this server go to them, or say it has none. |
-| `LANDING_URL` | | The DougBot landing page's address, which turns on its waiting list. Leave it unset. |
+| `LANDING_URL` | | The landing page's address, which turns on its waiting list. Leave it unset. |
 | `SMTP_URL` | | Email through your SMTP server: `smtps://user:password@smtp.example.com:465`, or `smtp://` for STARTTLS on 587, which is then required (`?requireTLS=false` at the end allows a relay without TLS on a trusted network). |
 | `MILLIONSEND_API_KEY`, `MILLIONSEND_API_URL` | `https://api.millionsend.com` for the URL | Email through a Resend-compatible API instead: MillionSend, your own MillionSend, or Resend (`https://api.resend.com`). |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO` | `DougBot <ping@HOST>`, HOST being the host of `PUBLIC_URL` | Sender of the app's emails. Its domain must be verified with your email provider. |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | `ContoBot <ping@HOST>`, HOST being the host of `PUBLIC_URL` | Sender of the app's emails. Its domain must be verified with your email provider. |
 | `EMAIL_ART` | `auto` | Where emails get their pictures (the logo, agents' faces): from this server's `/email/` when its address is public, else attached to each message. `attach` always attaches them, for a public address people outside still can't open (an access proxy, a VPN, an IP allowlist). |
 | `FILES_DIR` | `/data/files`, set by the compose file | Folder for uploaded files, on the `files` volume. |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | | Files in an S3-compatible bucket instead, when all four are set. `S3_REGION` (default `auto`); `S3_PATH_STYLE=true` for MinIO and Garage. |
@@ -1015,13 +1015,13 @@ ones a self-hosted instance usually touches:
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `LOG_FORMAT` | `json` | `gcp` for Google Cloud Logging (`severity` and `message`). |
 | `TELEMETRY` | `off` | `on` enables the anonymous usage report (Optional services and what they receive). |
-| `FEEDBACK_RELAY` | `true` | The apps' feedback form sends what a person writes to the DougBot team. `false`: no form (Optional services and what they receive). |
+| `FEEDBACK_RELAY` | `true` | The apps' feedback form sends what a person writes to the original project's team. `false`: no form (Optional services and what they receive). |
 | `TYPESAFE_API_KEY` | | Your TypeSafe key for Jev, or an OpenRouter key (`sk-or-…`) to call the same Jev through OpenRouter (AI: plans and keys). Wins over the key added in Settings → AI and usage. |
-| `JEV_RELAY_URL` | `https://dougbot.app` | Jev's courtesy week: 7 days of DougBot's Jev, once per DougBot account, while the owner connects their own key. `off` hides the offer. |
-| `COMPOSIO_API_KEY`, `COMPOSIO_WEBHOOK_SECRET` | | Your Composio project: Gmail and Outlook mailboxes and the services connected through Composio (below). Without it they go through DougBot's connector relay. |
-| `COMPOSIO_RELAY_URL` | `https://dougbot.app/api/composio-relay/v1` | DougBot's connector relay, used when `COMPOSIO_API_KEY` is unset; `off` turns it off. |
-| `WALLET_RELAY_URL` | `https://dougbot.app/api/wallet-relay/v1` | DougBot's wallet relay: Doug Wallet and the paid services that aren't an agent's brain (below), used when `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` are unset; `off` turns it off. |
-| `AGENT_MAIL_RELAY_URL` | `off` | Agents have no mailboxes of their own by default. `https://dougbot.app/api/agent-mail-relay/v1` gives them addresses at DougBot's mail domain, used when `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` are unset (works behind NAT: the server only calls out). |
+| `JEV_RELAY_URL` | `https://dougbot.app` | Jev's courtesy week: 7 days of the original project's Jev, once per DougBot account, while the owner connects their own key. `off` hides the offer. |
+| `COMPOSIO_API_KEY`, `COMPOSIO_WEBHOOK_SECRET` | | Your Composio project: Gmail and Outlook mailboxes and the services connected through Composio (below). Without it they go through the original project's connector relay. |
+| `COMPOSIO_RELAY_URL` | `https://dougbot.app/api/composio-relay/v1` | the original project's connector relay, used when `COMPOSIO_API_KEY` is unset; `off` turns it off. |
+| `WALLET_RELAY_URL` | `https://dougbot.app/api/wallet-relay/v1` | the original project's wallet relay: ContoBot Wallet and the paid services that aren't an agent's brain (below), used when `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` are unset; `off` turns it off. |
+| `AGENT_MAIL_RELAY_URL` | `off` | Agents have no mailboxes of their own by default. `https://dougbot.app/api/agent-mail-relay/v1` gives them addresses at the original project's mail domain, used when `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` are unset (works behind NAT: the server only calls out). |
 | `COMPOSIO_AUTH_CONFIGS`, `COMPOSIO_CALLS_PER_MONTH` | `0` for the cap (none) | Auth configs of your own per toolkit (`googledrive=ac_…`), and the Composio calls a workspace may make per month. |
 | `CONNECTOR_GOOGLE_CLIENT_ID`, `CONNECTOR_GOOGLE_CLIENT_SECRET` | | Direct Google Workspace OAuth app (Gmail, Google Calendar and Google Drive), redirect URI `{PUBLIC_URL}/api/app/connectors/oauth/callback`. Works without Composio or `GOOGLE_RELAY`. |
 | `CONNECTOR_GOOGLE_BUNDLES` | `calendar,drive,gmail` | Comma-separated bundles users may request (`calendar`, `drive`, `drive_file`, `gmail`). Use `drive_file` instead of `drive` to limit access to created/opened files. |
@@ -1039,7 +1039,7 @@ compose file runs here is published for arm64 except the `embeddings` profile's,
 `embeddings` and `speech` (4 GB and 4 CPUs) out. `deploy/profile-arm64.test.ts` checks the sums.
 
 On Oracle Cloud's Always Free tier, Oracle may reclaim a compute instance it considers idle: over 7 days, little
-CPU, network and (on Ampere A1) memory in use. A quiet DougBot can look like that. Upgrading the account to Pay As You
+CPU, network and (on Ampere A1) memory in use. A quiet ContoBot can look like that. Upgrading the account to Pay As You
 Go is the usual way out (resources within the free limits stay free); the thresholds and the free allowance change, so
 read Oracle's "Always Free Resources" page first. Either way keep the off-site backups on: they are what brings the
 workspace back on another server.
@@ -1098,13 +1098,13 @@ sign-in page then emails a link to the web app's reset page (`/reset-password`).
 
   It prints the link, which works once, for an hour. It works for any account on the server. The app shows this
   command under "Forgot my password", with the service name the compose file gives it (`DOUG_COMPOSE_SERVICE`, set by
-  `docker-compose.yml`; an install from before the DougBot name calls the service `agentes`). With a compose file that
+  `docker-compose.yml`; an install from before the ContoBot name calls the service `agentes`). With a compose file that
   doesn't say it, the app shows both: run the one whose name your compose file has. If you renamed the service, set
   `DOUG_COMPOSE_SERVICE` to your name under its `environment`.
 
-**WhatsApp numbers.** People who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations in the app. It runs on Evolution Go (Apache-2.0), a separate service that speaks WhatsApp Web: WhatsApp offers no API for an ordinary number, so a number can be banned for it. The compose file pulls DougBot's image of it, `ghcr.io/dougbotapp/whatsapp`, built from `deploy/whatsapp` and kept up to date with WhatsApp's changes (`WHATSAPP_GATEWAY_IMAGE` names another; a server that built `evolution-go:local` by hand from the older instructions should drop that line from `.env`, or the setup does it). It is on in every install with nothing to set: the compose file runs it and points the app at it (`WHATSAPP_GATEWAY_URL=http://whatsapp:8080`, `WHATSAPP_HOOK_URL=http://dougbot:3000`), and its key is `WHATSAPP_GATEWAY_KEY`, or else `POSTGRES_PASSWORD`, which the gateway already holds for its own databases; anything set in `.env` wins. Its two databases (`evogo_auth`, `evogo_users`) are made beside the app's on the same Postgres and hold the sessions: the `backup` service takes them with the app's (a dump of the app's database alone, by hand, leaves them out). The gateway's own volume, `whatsapp-data`, isn't backed up, so a number may still need a new QR code after a restore. No port is published, so only the app reaches it. The gateway keeps the sessions; the conversations are stored in the app's database, from the moment a number connects with what the phone sends of its earlier conversations when it is linked (how far back is WhatsApp's choice, and a conversation's older messages can be asked of the phone from the app). A number may have one of the workspace's agents answer it, turned on in the number's settings: it answers only someone who wrote, with that agent's own AI account and no tools, stays quiet for an hour in a conversation a person answered, and hands over to a person what it can't answer. `WHATSAPP_DEVICE_NAME` is what a phone lists under "Linked devices", and `WHATSAPP_MEMORY` (1g) the most memory it may take.
+**WhatsApp numbers.** People who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations in the app. It runs on Evolution Go (Apache-2.0), a separate service that speaks WhatsApp Web: WhatsApp offers no API for an ordinary number, so a number can be banned for it. The compose file pulls ContoBot's image of it, `ghcr.io/dougbotapp/whatsapp`, built from `deploy/whatsapp` and kept up to date with WhatsApp's changes (`WHATSAPP_GATEWAY_IMAGE` names another; a server that built `evolution-go:local` by hand from the older instructions should drop that line from `.env`, or the setup does it). It is on in every install with nothing to set: the compose file runs it and points the app at it (`WHATSAPP_GATEWAY_URL=http://whatsapp:8080`, `WHATSAPP_HOOK_URL=http://dougbot:3000`), and its key is `WHATSAPP_GATEWAY_KEY`, or else `POSTGRES_PASSWORD`, which the gateway already holds for its own databases; anything set in `.env` wins. Its two databases (`evogo_auth`, `evogo_users`) are made beside the app's on the same Postgres and hold the sessions: the `backup` service takes them with the app's (a dump of the app's database alone, by hand, leaves them out). The gateway's own volume, `whatsapp-data`, isn't backed up, so a number may still need a new QR code after a restore. No port is published, so only the app reaches it. The gateway keeps the sessions; the conversations are stored in the app's database, from the moment a number connects with what the phone sends of its earlier conversations when it is linked (how far back is WhatsApp's choice, and a conversation's older messages can be asked of the phone from the app). A number may have one of the workspace's agents answer it, turned on in the number's settings: it answers only someone who wrote, with that agent's own AI account and no tools, stays quiet for an hour in a conversation a person answered, and hands over to a person what it can't answer. `WHATSAPP_DEVICE_NAME` is what a phone lists under "Linked devices", and `WHATSAPP_MEMORY` (1g) the most memory it may take.
 
-**The meeting bot.** An agent joins a Google Meet or Microsoft Teams call to listen and take notes, as on DougBot's own servers (docs/adr/doug-0126-meeting-bot.md). It is on in every install with nothing to set: the compose file runs `meeting-egress` and `meeting-bot` (DougBot's images `ghcr.io/dougbotapp/meeting-egress` and `ghcr.io/dougbotapp/meeting-bot`, about 1.6 GB together on disk) and points the app at them (`MEETING_BRIDGE_URL=http://meeting-egress:8090`), with `MEETING_BRIDGE_KEY`, or else `POSTGRES_PASSWORD`, as their shared key; anything set in `.env` wins, and a key under 16 characters leaves the bot off with a line in the app's log. The bot's browser reaches only `meeting-egress`, which reaches the internet on the ports in `MEETING_EGRESS_PORTS` (80,443), and neither reaches the app or the database. Between calls they take a few megabytes; in a call the browser takes up to `MEETING_BOT_CPUS` (2) and `MEETING_BOT_MEMORY` (2g).
+**The meeting bot.** An agent joins a Google Meet or Microsoft Teams call to listen and take notes, as on the original project's own servers (docs/adr/doug-0126-meeting-bot.md). It is on in every install with nothing to set: the compose file runs `meeting-egress` and `meeting-bot` (the original project's images `ghcr.io/dougbotapp/meeting-egress` and `ghcr.io/dougbotapp/meeting-bot`, about 1.6 GB together on disk) and points the app at them (`MEETING_BRIDGE_URL=http://meeting-egress:8090`), with `MEETING_BRIDGE_KEY`, or else `POSTGRES_PASSWORD`, as their shared key; anything set in `.env` wins, and a key under 16 characters leaves the bot off with a line in the app's log. The bot's browser reaches only `meeting-egress`, which reaches the internet on the ports in `MEETING_EGRESS_PORTS` (80,443), and neither reaches the app or the database. Between calls they take a few megabytes; in a call the browser takes up to `MEETING_BOT_CPUS` (2) and `MEETING_BOT_MEMORY` (2g).
 
 Google Meet decides by itself whether to let a guest without an account ask to come in, and it can turn down every guest that comes from a given server. When that happens nobody in the call sees a request, and the bot's card says the platform refused it. What doesn't pass through that gate is a Google account of the bot's own:
 
@@ -1114,7 +1114,7 @@ Google Meet decides by itself whether to let a guest without an account ask to c
 
 The bot uses the account from its next Meet call on. Only the browser's cookies are kept, in the volume `meeting-account`, and nothing typed is stored. When Google ends the sign-in the bot goes back to being a guest: do step 2 again. `docker compose run --rm meeting-bot-sign-in bun sign-in.ts --forget` takes the account away.
 
-`deploy/update/doug-update.sh` updates the app alone, never the bot. To take a newer image of it, with nobody in a call: `docker compose pull meeting-egress meeting-bot && docker compose up -d --no-deps meeting-egress meeting-bot`. To run this repository's bot instead of DougBot's image, build it and name it in `.env`: `docker build -t contbot-meeting-bot:local deploy/meeting-bot`, `DOUGBOT_MEETING_BOT_IMAGE=contbot-meeting-bot:local`, then the `up` above without the `pull`.
+`deploy/update/doug-update.sh` updates the app alone, never the bot. To take a newer image of it, with nobody in a call: `docker compose pull meeting-egress meeting-bot && docker compose up -d --no-deps meeting-egress meeting-bot`. To run this repository's bot instead of the original project's image, build it and name it in `.env`: `docker build -t contbot-meeting-bot:local deploy/meeting-bot`, `DOUGBOT_MEETING_BOT_IMAGE=contbot-meeting-bot:local`, then the `up` above without the `pull`.
 
 **Changing an account's email** (Settings › Your account › Email). With email set up, the person types the new
 address, then a code sent to the current one, or signs in again when they can't open that inbox (or when the account
@@ -1125,9 +1125,9 @@ apps, removes the ways to sign in added since the change and clears the password
 one). Nobody can sign up with that address meanwhile. Without email the address changes at once, with no code or link,
 except one a sign-in provider confirmed, which needs email to change.
 
-**Voice messages.** People hold the microphone and send audio; agents read its words, and the audio's words stay hidden until someone opens them on that message. The microphone shows only with a speech engine, or, with none of the server's own, while the workspace has Doug Wallet credits (below). As the server's owner, pick a provider and paste its key in **Settings**, or set it in the environment: `ASSEMBLYAI_API_KEY`, `ELEVENLABS_API_KEY`, `SONIOX_API_KEY`, `GROQ_API_KEY`, `OPENAI_SPEECH_API_KEY` or `DEEPINFRA_API_KEY`, with `SPEECH_ENGINES` for the order they are tried. With any of these, the audio goes to that provider to become text. DeepInfra is the cheapest of them, with the same Whisper as Groq. `LOCAL_SPEECH_URL` points at a server of your own that speaks the OpenAI format (Speaches, a local Whisper or Parakeet), and the audio stays with you: `LOCAL_SPEECH_API_KEY` if it asks for a key, and `LOCAL_SPEECH_WARM=on` if it loads its model on demand and can start when someone presses the microphone (`POST <LOCAL_SPEECH_URL>/warm`). Every request to it names the workspace in `X-Agentes-Org`, and one that takes more than half a minute plus twice the recording goes to the next engine. A self-hosted server has no limit on minutes. Engines hear the language in the audio: the app's language goes only to Soniox, as a hint.
+**Voice messages.** People hold the microphone and send audio; agents read its words, and the audio's words stay hidden until someone opens them on that message. The microphone shows only with a speech engine, or, with none of the server's own, while the workspace has ContoBot Wallet credits (below). As the server's owner, pick a provider and paste its key in **Settings**, or set it in the environment: `ASSEMBLYAI_API_KEY`, `ELEVENLABS_API_KEY`, `SONIOX_API_KEY`, `GROQ_API_KEY`, `OPENAI_SPEECH_API_KEY` or `DEEPINFRA_API_KEY`, with `SPEECH_ENGINES` for the order they are tried. With any of these, the audio goes to that provider to become text. DeepInfra is the cheapest of them, with the same Whisper as Groq. `LOCAL_SPEECH_URL` points at a server of your own that speaks the OpenAI format (Speaches, a local Whisper or Parakeet), and the audio stays with you: `LOCAL_SPEECH_API_KEY` if it asks for a key, and `LOCAL_SPEECH_WARM=on` if it loads its model on demand and can start when someone presses the microphone (`POST <LOCAL_SPEECH_URL>/warm`). Every request to it names the workspace in `X-Agentes-Org`, and one that takes more than half a minute plus twice the recording goes to the next engine. A self-hosted server has no limit on minutes. Engines hear the language in the audio: the app's language goes only to Soniox, as a hint.
 
-**Voice messages on this machine.** The `speech` profile runs NVIDIA's Parakeet on this server, as DougBot's Cloud does: add `speech` to `COMPOSE_PROFILES` and set `LOCAL_SPEECH_URL=http://speech:8000/v1`, then `docker compose up -d`. The first pull is about 1 GB, its models included; once it has started, it needs no internet, and its network reaches only the app. Parakeet knows 25 European languages and picks the one spoken, once a language guess gives them together at least `SPEECH_LANGUAGE_MIN` (0.7); another language, an unsure guess, a recording it hears no words in, or one that arrives when every worker is taken, goes to the next engine at once, so give it one: `SPEECH_ENGINES=local,deepinfra` with `DEEPINFRA_API_KEY`, for example. Without one, a recording in another language goes out as audio with no words, and a busy server's wait for the job's retries; `SPEECH_LANGUAGE_MIN=0` then gives Parakeet every recording, unsure ones included. By default it takes up to 4 CPUs and 4 GB of memory (`SPEECH_CPUS`, `SPEECH_MEMORY`; Docker refuses more CPUs than the machine has, so set `SPEECH_CPUS=2` on a 2-CPU server), runs 2 recordings at once on 2 threads each (`SPEECH_WORKERS`, `SPEECH_THREADS`) and lets 4 more wait up to 3 seconds each (`SPEECH_QUEUE`, `SPEECH_WAIT_SECONDS`); a short note takes a few seconds. `LOCAL_SPEECH_API_KEY`, when set, is the key both sides use. The service runs `ghcr.io/dougbotapp/speech`, published with each version dougbot.app runs under `doug-<commit>` and `latest`, and `DOUGBOT_SPEECH_IMAGE` holds a version; from a checkout, `docker build -t dougbot-speech:local deploy/speech` builds it (downloading the models from Hugging Face), with `DOUGBOT_SPEECH_IMAGE=dougbot-speech:local`.
+**Voice messages on this machine.** The `speech` profile runs NVIDIA's Parakeet on this server, as the original project's cloud does: add `speech` to `COMPOSE_PROFILES` and set `LOCAL_SPEECH_URL=http://speech:8000/v1`, then `docker compose up -d`. The first pull is about 1 GB, its models included; once it has started, it needs no internet, and its network reaches only the app. Parakeet knows 25 European languages and picks the one spoken, once a language guess gives them together at least `SPEECH_LANGUAGE_MIN` (0.7); another language, an unsure guess, a recording it hears no words in, or one that arrives when every worker is taken, goes to the next engine at once, so give it one: `SPEECH_ENGINES=local,deepinfra` with `DEEPINFRA_API_KEY`, for example. Without one, a recording in another language goes out as audio with no words, and a busy server's wait for the job's retries; `SPEECH_LANGUAGE_MIN=0` then gives Parakeet every recording, unsure ones included. By default it takes up to 4 CPUs and 4 GB of memory (`SPEECH_CPUS`, `SPEECH_MEMORY`; Docker refuses more CPUs than the machine has, so set `SPEECH_CPUS=2` on a 2-CPU server), runs 2 recordings at once on 2 threads each (`SPEECH_WORKERS`, `SPEECH_THREADS`) and lets 4 more wait up to 3 seconds each (`SPEECH_QUEUE`, `SPEECH_WAIT_SECONDS`); a short note takes a few seconds. `LOCAL_SPEECH_API_KEY`, when set, is the key both sides use. The service runs `ghcr.io/dougbotapp/speech`, published with each version dougbot.app runs under `doug-<commit>` and `latest`, and `DOUGBOT_SPEECH_IMAGE` holds a version; from a checkout, `docker build -t dougbot-speech:local deploy/speech` builds it (downloading the models from Hugging Face), with `DOUGBOT_SPEECH_IMAGE=dougbot-speech:local`.
 
 Recordings are kept with your files, outside the Drive, for `VOICE_RETENTION_DAYS` (90 by default; 0 keeps them forever). A daily sweep then deletes the audio; the message and its words stay for agents and search, and the player says the recording is gone.
 
@@ -1154,17 +1154,17 @@ organization can also keep its files in a bucket of its own (**Settings → Stor
 app you register with the vendor, their variables set as `docs/social-apps-checklist.md` says, step by step; without
 them the service doesn't show as connectable.
 
-**Apps through Composio: on out of the box, through DougBot.** Google Drive, Google Calendar, Sheets
+**Apps through Composio: on out of the box, through the original project's relay.** Google Drive, Google Calendar, Sheets
 and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Instagram, Facebook Pages,
 LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business have no server that connects to us directly;
 Asana, Figma, Intercom, Dropbox and Square have one that doesn't let us in yet; Gmail and Outlook
 mailboxes for agents go the same way. They all connect through Composio, and with nothing set up your
-server reaches them through DougBot's connector relay on dougbot.app
+server reaches them through the original project's connector relay on dougbot.app
 (docs/adr/doug-0072-connectors-via-dougbot.md): it registers there on first use, no account needed,
-and DougBot's Composio project pays for the calls. People sign in on Composio's page with Composio's own
+and the original project's Composio project pays for the calls. People sign in on Composio's page with Composio's own
 app (in English, and the service's consent screen says "Composio"), with no key to paste, and come back
 to your server. **Privacy:** through the relay, those apps' sign-ins (their OAuth tokens) are held in
-DougBot's Composio project, and each tool call's arguments and answer pass through dougbot.app and
+the original project's Composio project, and each tool call's arguments and answer pass through dougbot.app and
 Composio; the relay keeps only counts. Each installation may make up to 20,000 calls a month through
 it (2,000 an hour, 60 new connections an hour). Composio's events for your accounts (new mail for
 routines, an expired account) are forwarded to `{PUBLIC_URL}/api/webhooks/composio`, signed, when your
@@ -1172,7 +1172,7 @@ server is reachable from the internet. `COMPOSIO_RELAY_URL=off` turns the relay 
 unavailable, and the agents say so and why).
 
 **Your own Composio project (optional).** With `COMPOSIO_API_KEY` set to the key of a project of yours
-at https://composio.dev, the same apps connect through your project instead of DougBot's, with no
+at https://composio.dev, the same apps connect through your project instead of the original project's relay, with no
 monthly limit of ours and nothing passing through dougbot.app. Accounts connected through the relay
 don't move to your project: reconnect them once. Composio bills your project per tool call; `COMPOSIO_CALLS_PER_MONTH` caps
 each workspace (0, the default, for none), and **Settings → Usage** shows each workspace its calls this
@@ -1185,18 +1185,18 @@ creator accounts only, and WhatsApp a WhatsApp Business account, whose id Compos
 Composio's own LinkedIn and YouTube apps share their rate limits and daily quota with all of Composio's
 customers: with heavy use, give them OAuth apps of your own in `COMPOSIO_AUTH_CONFIGS`.
 
-**Doug Wallet: on out of the box, through DougBot.** The only AI you plug in is your agents' brains
-(docs/adr/doug-0135-doug-wallet.md). Everything else is paid from Doug Wallet, a prepaid wallet of credits per
+**ContoBot Wallet: on out of the box, through the original project's relay.** The only AI you plug in is your agents' brains
+(docs/adr/doug-0135-doug-wallet.md). Everything else is paid from ContoBot Wallet, a prepaid wallet of credits per
 workspace: calls, voice rooms, Ouvir and voice samples, on the house voice or on GPT-Live; Jev, which picks who
 answers, judges and reads agents' screens; voice messages, dictation, audio and video files, meetings and WhatsApp
 voice notes turned into text, and the WhatsApp agent's own voice notes; web and image search on Brave, pages a plain
-read can't open and `web_map`/`web_crawl` on Firecrawl, and place search on Google; the reserve AI the Doug and the
+read can't open and `web_map`/`web_crawl` on Firecrawl, and place search on Google; the reserve AI the right hand and the
 WhatsApp agent answer with when every AI of the workspace fails (once the workspace turns it on); the planner of the
-Doug's `web_task`; images and videos (the Mídia page, `generate_image`, `generate_video`); and the fixed Brazilian IP
-(above). With nothing set up, your server reaches all of it through DougBot's wallet relay on dougbot.app: it
-registers there on first use, no account needed, and DougBot's own keys answer. A workspace pays in credits (what the
-provider charged plus 15%; 1,000 credits are US$ 1), which whoever manages its billing buys in **Doug Wallet**
-through Mercado Pago's checkout. Two things the relay doesn't serve for now: the house voice (DougBot's site keeps it
+the right hand's `web_task`; images and videos (the Mídia page, `generate_image`, `generate_video`); and the fixed Brazilian IP
+(above). With nothing set up, your server reaches all of it through the original project's wallet relay on dougbot.app: it
+registers there on first use, no account needed, and the original project's own keys answer. A workspace pays in credits (what the
+provider charged plus 15%; 1,000 credits are US$ 1), which whoever manages its billing buys in **ContoBot Wallet**
+through Mercado Pago's checkout. Two things the relay doesn't serve for now: the house voice (the original project's site keeps it
 off for other installations until the cost of a long call was measured, so calls go out on GPT-Live paid by the
 wallet, or on a key of your own), and PDFs through the wallet's page reader (a page read costs one credit by
 construction; a Firecrawl key or Firecrawl Local of your own reads them, and so does the plain read of a PDF's
@@ -1212,14 +1212,14 @@ agent's voice notes, `ELEVENLABS_API_KEY`; for search, `BRAVE_SEARCH_API_KEY` or
 Local (`FIRECRAWL_LOCAL=on`), `FIRECRAWL_API_KEY` or `FIRECRAWL_URL`; for places, `GOOGLE_PLACES_API_KEY`; for the
 navigator, `NAVIGATOR_OPENROUTER_KEY` or the workspace's OpenRouter key. The house voice, the reserve AI, images,
 videos and the fixed IP have no key of your own: they are the wallet's. Every service is on by default, and whoever
-may configure a workspace switches each one off in **Doug Wallet**; the house voice and the reserve AI keep their
+may configure a workspace switches each one off in **ContoBot Wallet**; the house voice and the reserve AI keep their
 monthly limits, and agents their media allowances. **Privacy:** through the relay, what a wallet-paid service needs
 passes through dougbot.app to its provider, and dougbot.app keeps nothing of it, only what each call cost per
 workspace: a generation's request, references and finished file, and the top-up's checkout; a call's audio, and for
 GPT-Live the agent's instructions and the session's setup; Jev's questions; recordings to transcribe and the text of
 the agent's voice notes; search terms, page addresses and place searches; the reserve AI's and the navigator's
 prompts. The table of what leaves the server says exactly what, and the server says so in its log at every start.
-`WALLET_RELAY_URL=off` turns the relay off: no Doug Wallet, and each service goes back to a key of your own or its
+`WALLET_RELAY_URL=off` turns the relay off: no ContoBot Wallet, and each service goes back to a key of your own or its
 free way.
 
 **Your wallet's identity: back it up.** A workspace's credits belong to the identity your server registered at
@@ -1228,23 +1228,23 @@ backup that carries the database and `.env` carries both; restore them together.
 identity it still holds, and when the relay refuses the one it has it says so in its log and reads the wallet as
 unavailable. If the identity is lost, or a backup from before the first registration is restored, the server
 registers a new one and its log says that the workspaces' earlier credits are under another identity. To get them
-back, write to DougBot with the server's address and the Mercado Pago payment id of a top-up: once that is checked
+back, write to the original project (see the support address on its site) with the server's address and the Mercado Pago payment id of a top-up: once that is checked
 you receive `<id>.<secret>`, which you store with `docker compose run --rm dougbot wallet-relay-attach
 <id>.<secret>` (the same command moves a server to another relay address on purpose).
 
-**On the phone.** The phone app shows Doug Wallet wherever the server has one. On Android, credits are added through
+**On the phone.** The phone app shows ContoBot Wallet wherever the server has one. On Android, credits are added through
 Mercado Pago's checkout in the app's own browser, from the wallet's screen and from Mídia, with no purchase inside the
 app. The iPhone app shows the balance alone: credits are added on the website, mobile Safari included.
 
-**Until the relay answers.** A server that never reached DougBot's wallet relay shows no wallet at all (no balance, no
+**Until the relay answers.** A server that never reached the original project's wallet relay shows no wallet at all (no balance, no
 page, no Mídia): nothing is promised that isn't there. The wallet appears by itself once the relay answers the
 server's first registration; from then on its page stays, and says so when the relay is away.
 
 **Your own wallet service (optional).** A server that runs a wallet service of its own sets `ZIM_MEDIA_URL` and
 `ZIM_MEDIA_SECRET` instead and reaches no relay: its house services are the keys in its own environment
 (`EMPIRIO_API_KEY` for the house voice, `LIVE_VOICE_OPENAI_KEY` for GPT-Live paid by the wallet,
-`HOUSE_AI_DEEPSEEK_KEY` for the reserve AI, and the keys above for the rest), as on DougBot's own site (the ADR's
-section 8 says who pays what there). `WALLET_RELAY_SERVE=on` is DougBot's own site's alone: it makes that server the
+`HOUSE_AI_DEEPSEEK_KEY` for the reserve AI, and the keys above for the rest), as on the original project's own site (the ADR's
+section 8 says who pays what there). `WALLET_RELAY_SERVE=on` is the original project's own site's alone: it makes that server the
 relay other installations reach.
 
 **Direct Google Workspace (optional).** To connect Gmail, Google Calendar and Google Drive directly without Composio
@@ -1373,12 +1373,12 @@ for another day, `--org <workspace id>` for one workspace).
 <details>
 <summary><b>Optional services and what they receive</b></summary>
 
-**The usage report.** ContBot defaults to `TELEMETRY=off`. With `TELEMETRY=on`, the instance sends DougBot anonymous usage statistics: counts such as people,
+**The usage report.** ContoBot defaults to `TELEMETRY=off`. With `TELEMETRY=on`, the instance sends the original project (DougBot) anonymous usage statistics: counts such as people,
 agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive, never
 messages, files, names or sites. The first goes about an hour after the server first starts, then one a
 day at that time, restarts or not (one that came due while the server was off goes about 10 minutes
 after it starts again), as JSON in a POST to `TELEMETRY_URL` (`https://painel.dougbot.app/v1/report`).
-It passes through Cloudflare, which sits in front of DougBot and decrypts it on the way.
+It passes through Cloudflare, which sits in front of dougbot.app and decrypts it on the way.
 A send that fails is tried again three times within about 2.5 hours, then dropped: the next day's
 report replaces it. These are all its fields:
 
@@ -1397,7 +1397,7 @@ report replaces it. These are all its fields:
 | `computers` | The computers connected to the server and seen in the last 30 days, with agents or not (this server's own, once for all the workspaces it serves, plus the ones people connected and one given by a provisioner), one line for each `kind` (`host`, `connected`, `managed`), `os`, `arch` and `size` (as above, or `null` when their runner is too old to say), with how many computers are alike (`count`), how many `agents` use them, their last day's `load` (as above, their averages averaged and the highest peaks, or `null` when none said how busy it got in the last day), and `browserTraffic`: what the agents' browsers on them sent and received over the last day, as their Chrome counts each request's headers and body (`upMb`, `downMb`, in MB), the `hours` counted and how many of the line's computers said (`computers`), `null` when none did. Only the agents' browsers are counted, never the rest of the computer. The 50 lines with the most computers. |
 | `lastDay.runs`, `lastDay.toolCalls` | Agent runs started, and tool calls they made, in the last 24 hours. |
 | `lastDay.desktopMinutes`, `lastDay.terminalMinutes` | Minutes people watched or controlled agents' desktops, and had terminals open, in the last 24 hours. |
-| `lastDay.models` | For each AI provider and model used in the last 24 hours (the 50 most used): `provider`, `model`, `calls`, `inputTokens` (cached ones included) and `outputTokens`. A model that isn't in DougBot's model list (a name someone typed, a deployment, a fine-tune) goes as `other`. |
+| `lastDay.models` | For each AI provider and model used in the last 24 hours (the 50 most used): `provider`, `model`, `calls`, `inputTokens` (cached ones included) and `outputTokens`. A model that isn't in ContoBot's model list (a name someone typed, a deployment, a fine-tune) goes as `other`. |
 
 It never holds messages, files, names, emails, hostnames, paths, prompts, IP addresses, the sites agents'
 browsers visit, or ids of workspaces, people or computers (the request itself comes from your server's
@@ -1413,7 +1413,7 @@ either way:
 
 **Feedback.** The apps have a feedback form (**Send feedback**, at the bottom of the sidebar), and an
 agent can send one when a person asks it to or agrees to its offer. Each one
-goes to the DougBot team, who make the app, and the form says so before the person sends it.
+goes to the original project's team, who make the app, and the form says so before the person sends it.
 Nothing goes by itself: only when someone presses **Send**, and only that message, as JSON in a POST to
 `FEEDBACK_URL` (`https://dougbot.app/api/feedback/inbox`), through Cloudflare like the usage
 report. It holds what the person wrote; their name and email address, to answer them; the workspace's
@@ -1421,11 +1421,11 @@ name and their role in it; the thing they reported and its words, when they righ
 it in; the screen they were on (its path, with its ids), the agent open and what it thinks with, the
 language, the browser, the window, the app's build and its last errors; the server's version; and up
 to three pictures they added (a video isn't offered). Never a conversation, and nothing that says which
-server it came from beyond the request's own address. DougBot mails it to its team and keeps no
+server it came from beyond the request's own address. The original project mails it to its team and keeps no
 copy on the server that received it. To turn it off, set `FEEDBACK_RELAY=false` in `.env` and start the
 server again: the apps show no form and agents can't send any.
 
-**Downloads and updates.** Installing and updating fetch files from DougBot, and those requests
+**Downloads and updates.** Installing and updating fetch files from the original project's site and registry, and those requests
 carry nothing about the instance beyond what any download does: the installer
 (`curl -fsSL https://dougbot.app/install`), the compose file the setup fetches into a folder that has
 none (`https://dougbot.app/install/docker-compose.yml`), the packages that run it without Docker
@@ -1435,9 +1435,9 @@ the desktop app's own updates: a check at start and every 6 hours
 one, `https://dougbot.app/api/desktop/update` (its version and package type too) and
 `/api/desktop/download/…`. The page that offers the app asks
 for its newest version from the browser (Connect a computer, above, says what that request carries).
-With `SERVER_UPDATE_CHECK` on (off by default in ContBot) the instance asks DougBot once a day which server version is the newest
+With `SERVER_UPDATE_CHECK` on (off by default in ContoBot) the instance asks the original project's site once a day which server version is the newest
 (`https://dougbot.app/api/server/latest?from=<its commit>`), carrying nothing else about it.
-Beyond that, the instance itself downloads nothing from DougBot. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
+Beyond that, the instance itself downloads nothing from the original project. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
 open, the newest image's description from its registry (`https://ghcr.io/v2/dougbotapp/dougbot/…`, without an account) and,
 when the owner opens the update, the list of changes from GitHub's public API
 (`https://api.github.com/repos/DougBotAPP/dougbot/compare/…`). Neither request carries anything about the instance
@@ -1463,19 +1463,19 @@ party only when you turn that service on:
 | Another provider (OpenAI- or Anthropic-compatible) | An organization's endpoint (Settings → AI and usage → Other provider) | What the other model providers receive, sent to the address the organization typed. When it is saved, the server also reads that address's model list and makes one small test call per model. |
 | OpenRouter | An organization's key | What the other model providers receive, passed on by OpenRouter to the model's own provider (the organization's OpenRouter privacy settings decide which may keep it). While a workspace has an OpenRouter key, the server also reads OpenRouter's public model list, with no key: about once an hour, and up to once a minute while agents' runs ask for a model the list lacks. |
 | OpenCode | Always on | Nothing of yours: the server reads OpenCode Go's public model list, with no key, at boot and about once an hour, so that plan's model picker stays current. If the list is out of reach, the picker uses the list built into this version. |
-| TypeSafe Jev | `TYPESAFE_API_KEY`, or the key the owner adds in **Settings → AI and usage** (the variable wins). Either way it is your own key, so TypeSafe bills your account; with an OpenRouter key (`sk-or-…`) the same requests go through OpenRouter, which passes them on to TypeSafe and bills your OpenRouter account. During Jev's courtesy week (no key yet, started by the owner), the same requests go through dougbot.app, which passes them on to TypeSafe on DougBot's key and keeps only a count. With neither, a workspace with Doug Wallet credits sends them through DougBot's wallet relay (below). | To pick which agent answers a message nobody @mentioned: the channel's name and topic, the message (up to 4,000 characters), recent messages (up to 800 each), and the name, role, description and tools of the channel's agents. To pick an agent's model or the tools it loads: its name, role and instructions (up to 1,500 characters), the message (up to 2,000) and recent messages (up to 400 each). Also the messages and memory items it is asked to judge (a request to stop, a hand-off, a permission change, whether to archive a memory), a long run's task and latest words with the tool calls and the start of the results it may set aside, a mission's commands it is asked to rate with the mission's goal and current step, the names and descriptions of a connector's tools, and, when a message meets no AI connected, that message (up to 4,000 characters), to tell whether it asks to connect one. On agents' computers, what is on the screen it is asked to look at: the page's address, its text and a screenshot. Without it, a small model on one of the organization's API keys picks and judges instead, each person's own plan picks for their own messages, and simple rules do the rest. Some memory and tool decisions go back to what they did before Jev, nothing guesses what to connect, and nothing is read from images. |
+| TypeSafe Jev | `TYPESAFE_API_KEY`, or the key the owner adds in **Settings → AI and usage** (the variable wins). Either way it is your own key, so TypeSafe bills your account; with an OpenRouter key (`sk-or-…`) the same requests go through OpenRouter, which passes them on to TypeSafe and bills your OpenRouter account. During Jev's courtesy week (no key yet, started by the owner), the same requests go through dougbot.app, which passes them on to TypeSafe on its key and keeps only a count. With neither, a workspace with ContoBot Wallet credits sends them through the original project's wallet relay (below). | To pick which agent answers a message nobody @mentioned: the channel's name and topic, the message (up to 4,000 characters), recent messages (up to 800 each), and the name, role, description and tools of the channel's agents. To pick an agent's model or the tools it loads: its name, role and instructions (up to 1,500 characters), the message (up to 2,000) and recent messages (up to 400 each). Also the messages and memory items it is asked to judge (a request to stop, a hand-off, a permission change, whether to archive a memory), a long run's task and latest words with the tool calls and the start of the results it may set aside, a mission's commands it is asked to rate with the mission's goal and current step, the names and descriptions of a connector's tools, and, when a message meets no AI connected, that message (up to 4,000 characters), to tell whether it asks to connect one. On agents' computers, what is on the screen it is asked to look at: the page's address, its text and a screenshot. Without it, a small model on one of the organization's API keys picks and judges instead, each person's own plan picks for their own messages, and simple rules do the rest. Some memory and tool decisions go back to what they did before Jev, nothing guesses what to connect, and nothing is read from images. |
 | Voyage AI, DeepInfra, OpenAI or another embeddings server | `EMBEDDINGS_PROVIDER=voyage` with `VOYAGE_API_KEY`, or `EMBEDDINGS_PROVIDER=openai` with `EMBEDDINGS_URL` | The text of what `EMBEDDINGS_KINDS` lists (memory items by default) as it is indexed, up to 8,000 characters each, and search queries. The `embeddings` profile keeps them on this machine. Without one, search is full-text only. |
-| Web search for agents | Always on: DuckDuckGo's HTML page with no key, unless `BRAVE_SEARCH_API_KEY` (Brave Search) or `SEARXNG_URL` (your own SearXNG) is set, or a workspace's Doug Wallet pays for Brave through DougBot's wallet relay (below); an agent with a browser on its computer searches there instead (Google, then Bing or DuckDuckGo) | The words an agent searches for (`web_search`). `web_fetch` opens the public pages an agent asks for, from this server: never an internal or private address. |
-| Reading, mapping and crawling pages (Firecrawl) | `FIRECRAWL_API_KEY` (hosted Firecrawl) or `FIRECRAWL_URL` (your own); off by default (docs/adr/doug-0068-firecrawl.md). Firecrawl Local, which the image ships and the compose file turns on in every install (`FIRECRAWL_LOCAL=off` turns it off, docs/adr/doug-0113-firecrawl-local.md), runs on this server and talks to no third party unless `FIRECRAWL_LOCAL_CLOUD` says so. With none of these, a workspace's Doug Wallet pays for the hosted Firecrawl through DougBot's wallet relay (below) | The address of a page `web_fetch` couldn't read itself (blocked, failed or empty), or of a site `web_map` or `web_crawl` couldn't reach from here. Pages this server read are never sent. With `FIRECRAWL_LOCAL_CLOUD=auto`, also the address of a page Firecrawl Local can't load. |
-| Composio | `COMPOSIO_API_KEY`, or through DougBot's connector relay (below) | Gmail and Outlook mailboxes for agents, and the services connected through it (Google Drive, Calendar, Sheets and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Asana, Figma, Intercom, Dropbox, Square, Instagram, Facebook, LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business): Composio holds those connections, and what agents read or write there passes through it, files included. IMAP mailboxes and the other connectors connect directly. |
-| DougBot connector relay | No `COMPOSIO_API_KEY`, unless `COMPOSIO_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then everything the server would send Composio (above): which app a person connects and the address their sign-in comes back to, and each tool call's arguments and answer (a post's caption and media links, an email's text), which the relay passes to DougBot's Composio project without keeping them. The apps' sign-ins are held in that project. The relay counts calls, connections and events per installation. |
-| DougBot wallet relay | No `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`, unless `WALLET_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then, with the workspace's id on each call, a workspace's balance, usage and top-ups (the pack, and the address Mercado Pago's checkout comes back to), and, for each service a workspace pays with credits and has no key of its own for: images and videos (the request, its reference files and the finished file, passed to the wallet service); the fixed IP's address and credentials (the websites themselves go through the proxy, never dougbot.app); a call's audio on the house voice; on GPT-Live, the session's setup (the agent's instructions, the browser's connection offer, a hashed id of the person) and its control messages; Jev's questions (as for TypeSafe Jev, above); recordings to transcribe, with their type, language and the workspace's names to listen for, and the text of the WhatsApp agent's voice notes; search terms, page addresses, crawls and place searches; and the reserve AI's and the navigator's requests (the conversation it answers, a page's task and what it saw). The relay passes each on to the wallet service or to the provider (Empirio Labs, OpenAI, TypeSafe, the speech engines, ElevenLabs, Brave, Firecrawl, Google, DeepSeek, OpenRouter) on DougBot's key without keeping it, and keeps only what each call cost, per workspace. |
-| DougBot mail relay | Off by default: only with `AGENT_MAIL_RELAY_URL` set and no `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET`, and only once someone opens an agent's mailbox | Once, to register the instance: its `PUBLIC_URL` and version. Then the workspace's id and name when its first address is made, each address made or removed, and, while the instance has a mailbox, a check every few seconds for mail. Messages to its agents' addresses wait at the relay (at most 7 days) until the instance takes them, then are deleted there. Replies an agent sends (recipients, subject, text, thread headers and attachments) pass through the relay to its email sender, which keeps nothing of them. |
+| Web search for agents | Always on: DuckDuckGo's HTML page with no key, unless `BRAVE_SEARCH_API_KEY` (Brave Search) or `SEARXNG_URL` (your own SearXNG) is set, or a workspace's ContoBot Wallet pays for Brave through the original project's wallet relay (below); an agent with a browser on its computer searches there instead (Google, then Bing or DuckDuckGo) | The words an agent searches for (`web_search`). `web_fetch` opens the public pages an agent asks for, from this server: never an internal or private address. |
+| Reading, mapping and crawling pages (Firecrawl) | `FIRECRAWL_API_KEY` (hosted Firecrawl) or `FIRECRAWL_URL` (your own); off by default (docs/adr/doug-0068-firecrawl.md). Firecrawl Local, which the image ships and the compose file turns on in every install (`FIRECRAWL_LOCAL=off` turns it off, docs/adr/doug-0113-firecrawl-local.md), runs on this server and talks to no third party unless `FIRECRAWL_LOCAL_CLOUD` says so. With none of these, a workspace's ContoBot Wallet pays for the hosted Firecrawl through the original project's wallet relay (below) | The address of a page `web_fetch` couldn't read itself (blocked, failed or empty), or of a site `web_map` or `web_crawl` couldn't reach from here. Pages this server read are never sent. With `FIRECRAWL_LOCAL_CLOUD=auto`, also the address of a page Firecrawl Local can't load. |
+| Composio | `COMPOSIO_API_KEY`, or through the original project's connector relay (below) | Gmail and Outlook mailboxes for agents, and the services connected through it (Google Drive, Calendar, Sheets and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Asana, Figma, Intercom, Dropbox, Square, Instagram, Facebook, LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business): Composio holds those connections, and what agents read or write there passes through it, files included. IMAP mailboxes and the other connectors connect directly. |
+| The original project's connector relay | No `COMPOSIO_API_KEY`, unless `COMPOSIO_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then everything the server would send Composio (above): which app a person connects and the address their sign-in comes back to, and each tool call's arguments and answer (a post's caption and media links, an email's text), which the relay passes to the original project's Composio project without keeping them. The apps' sign-ins are held in that project. The relay counts calls, connections and events per installation. |
+| The original project's wallet relay | No `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`, unless `WALLET_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then, with the workspace's id on each call, a workspace's balance, usage and top-ups (the pack, and the address Mercado Pago's checkout comes back to), and, for each service a workspace pays with credits and has no key of its own for: images and videos (the request, its reference files and the finished file, passed to the wallet service); the fixed IP's address and credentials (the websites themselves go through the proxy, never dougbot.app); a call's audio on the house voice; on GPT-Live, the session's setup (the agent's instructions, the browser's connection offer, a hashed id of the person) and its control messages; Jev's questions (as for TypeSafe Jev, above); recordings to transcribe, with their type, language and the workspace's names to listen for, and the text of the WhatsApp agent's voice notes; search terms, page addresses, crawls and place searches; and the reserve AI's and the navigator's requests (the conversation it answers, a page's task and what it saw). The relay passes each on to the wallet service or to the provider (Empirio Labs, OpenAI, TypeSafe, the speech engines, ElevenLabs, Brave, Firecrawl, Google, DeepSeek, OpenRouter) on its key without keeping it, and keeps only what each call cost, per workspace. |
+| The original project's mail relay | Off by default: only with `AGENT_MAIL_RELAY_URL` set and no `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET`, and only once someone opens an agent's mailbox | Once, to register the instance: its `PUBLIC_URL` and version. Then the workspace's id and name when its first address is made, each address made or removed, and, while the instance has a mailbox, a check every few seconds for mail. Messages to its agents' addresses wait at the relay (at most 7 days) until the instance takes them, then are deleted there. Replies an agent sends (recipients, subject, text, thread headers and attachments) pass through the relay to its email sender, which keeps nothing of them. |
 | MillionSend or Resend | `MILLIONSEND_API_KEY` | Each email the app sends: recipients, subject and body, links included. `SMTP_URL` uses your own mail server instead. |
-| DougBot push relay | A phone signed in to the instance: an Android phone unless `FIREBASE_SERVICE_ACCOUNT` is set, an iPhone unless `APNS_KEY` is, neither when `PUSH_SENDER` is `direct` or `off` | Once, to register the instance: its version. Then, for each push to that phone: its push token (FCM's or Apple's; for an iPhone also the app's bundle id), a title (up to 80 characters), a line of text (up to 180) and what the notification opens (ids of the workspace, conversation or request), which the relay passes to Firebase Cloud Messaging or to Apple without keeping them. |
+| The original project's push relay | A phone signed in to the instance: an Android phone unless `FIREBASE_SERVICE_ACCOUNT` is set, an iPhone unless `APNS_KEY` is, neither when `PUSH_SENDER` is `direct` or `off` | Once, to register the instance: its version. Then, for each push to that phone: its push token (FCM's or Apple's; for an iPhone also the app's bundle id), a title (up to 80 characters), a line of text (up to 180) and what the notification opens (ids of the workspace, conversation or request), which the relay passes to Firebase Cloud Messaging or to Apple without keeping them. |
 | Firebase Cloud Messaging (Google) | An Android phone signed in to the instance (through the relay above, or directly with `FIREBASE_SERVICE_ACCOUNT`) | For each push to that phone: its FCM token, the title, the line of text and what the notification opens. Directly, also a request signed with the service account's key, for an access token. |
 | Apple Push Notification service | An iPhone signed in to the instance (through the relay above, or directly with `APNS_KEY`) | For each push to that iPhone: its device token, the app's bundle id, the title, the line of text and what the notification opens. Directly, each request also carries a token signed with the APNs key, and a Live Activity's updates carry what it shows: the agent's name, role and line, the steps of its plan, its question and answers, and what it delivered (never through the relay). |
-| Your browser's push service (Google, Mozilla, Apple, Microsoft) | Someone turns on **Notifications in this browser** (`WEB_PUSH=off` hides it) | For each push to that browser: the notification encrypted to that browser (RFC 8291), which the push service can't read, the instance's public key, and a contact for the instance: `PUBLIC_URL` when it is a public https address, else the `EMAIL_FROM` address, else DougBot's site. |
+| Your browser's push service (Google, Mozilla, Apple, Microsoft) | Someone turns on **Notifications in this browser** (`WEB_PUSH=off` hides it) | For each push to that browser: the notification encrypted to that browser (RFC 8291), which the push service can't read, the instance's public key, and a contact for the instance: `PUBLIC_URL` when it is a public https address, else the `EMAIL_FROM` address, else the original project's site. |
 | A Sentry-compatible server you choose | `SENTRY_DSN`, `SENTRY_WEB_DSN`, `SENTRY_MOBILE_DSN` | Error reports, below. |
 | This server's public address | The setup, when a public domain is chosen | One request to `https://dougbot.app/install/ip`, which answers the address it came from, to show what to point the domain at. Out of reach, the setup reads the machine's own addresses. |
 | Tailscale | `COMPOSE_PROFILES=tailscale`, or the desktop app's **Reach it from your phone and teammates** | Its coordination server keeps the server's name, tailnet addresses and public keys, as for any device in your tailnet. Connections are encrypted end to end (WireGuard), through Tailscale's relays when no direct path exists; with Funnel, visitors' connections pass through Tailscale's servers, still encrypted to this server. The HTTPS certificate comes from Let's Encrypt, which publishes the server's name in the public Certificate Transparency log. |
@@ -1547,7 +1547,7 @@ There are two ways to set the app up:
     permissions: Members read, Projects read and write. Installable by any account.
 
 Then an admin of each workspace installs it on the repositories its agents may use: connecting GitHub offers
-**The DougBot app** first, and **GitHub repositories** in **Settings → Connectors** has **Install the DougBot
+**The ContoBot app** first, and **GitHub repositories** in **Settings → Connectors** has **Install the ContoBot
 app** (on the web and the phone). Each account it's installed on has **Manage on GitHub**, GitHub's page where that
 account's repositories are picked, and **Remove**, which also uninstalls the app from that GitHub account. Without a
 GitHub account connected, the app alone is the workspace's GitHub (**Connect a GitHub account** adds one). GitHub
@@ -1611,7 +1611,7 @@ Claude Code, Codex, OpenCode and the Antigravity CLI install from the app, with 
 is connected (on Windows, only Claude Code), or on the computer itself with
 `curl -fsSL <your server>/api/machines/install.sh | sh -s -- --requirements opencode,antigravity`, as root on Linux: they land
 in `/usr/local/bin`, which agents of any user see. Never install one as root with its vendor's own command: it goes to
-root's home, which no agent can read, and DougBot keeps saying it isn't there
+root's home, which no agent can read, and ContoBot keeps saying it isn't there
 (docs/adr/doug-0196-every-plan-installs-its-program.md). By hand, as the user that runs the runner: Cursor's with
 `curl https://cursor.com/install -fsS | bash` (it lands in `~/.local/bin`, which the runner's PATH must
 include), OpenCode's with `npm install -g @opencode/cli`, Grok Build with
@@ -1659,7 +1659,7 @@ allowance, as with Ubuntu's own profiles of this kind; `sudo apparmor_parser -R 
 /etc/apparmor.d/dougbot-pasta` takes it back, and the box with it. On the server's own computer the setup ends by saying
 what the box's check really found: on, or why it stayed off and the command to type.
 Commands run as the user that runs the runner, so give it a dedicated user or a VM.
-On a computer connected before the DougBot name, the `dougbot-runner` command is `agentes-runner`.
+On a computer connected before the ContoBot name, the `dougbot-runner` command is `agentes-runner`.
 `dougbot-runner tools disable commands` (or `claude`, `codex`, `cursor`, `opencode`, `grok`, `antigravity` or `devin`) turns a capability off on that
 computer, and `dougbot-runner folders allow <path>` shares a folder besides the agents' own.
 
@@ -1706,7 +1706,7 @@ of memory (under 1.5 GB free) or of displays (50) does it close the desktops nob
 least used first; each starts again at its next use. An agent's desktop stops when the agent leaves the
 computer (archived, or moved to another one).
 
-Each agent's desktop has the DougBot look: its wallpaper and a dock at the bottom center (the Doug,
+Each agent's desktop has the ContoBot look: its wallpaper and a dock at the bottom center (the ContoBot,
 which opens the apps menu, then Browser, Files and Terminal), one workspace and no desktop icons; its
 terminal's prompt shows the agent's name. Browser opens the agent's own browser on its desktop, the one
 it browses with, so a person who signs in to a site there signs the agent in (the first time, unless
@@ -1781,7 +1781,7 @@ agents too, except DNS: a database, an Ollama or a proxy you run there for them 
 `sudo dougbot-runner services allow tcp/11434` (also `list` and `remove`; it applies within 2 seconds).
 The address the runner connects to, when it is this computer's loopback (`http://127.0.0.1:3000`), the
 proxies the runner itself runs behind, and ports Docker publishes on the computer's other addresses
-(Caddy's 80 and 443) stay open. DougBot reached through something running natively on this
+(Caddy's 80 and 443) stay open. ContoBot reached through something running natively on this
 computer (`tailscale serve`, an nginx or a Caddy outside Docker) takes
 `sudo dougbot-runner services allow tcp/443` too, or agents can't push to its git. Container and VM
 networks on the computer are closed to agents, except ports published on an address other than
@@ -1914,13 +1914,13 @@ alone does not run the agents. Use HTTPS and keep the runner's private account s
 disk across restarts. The runner checks the sign-in and keeps the credentials there. Adding an account
 does not move agents. Assign the account to agents working on that computer.
 
-**This server as the agents' computer.** The machine DougBot runs on can be a computer too, for
+**This server as the agents' computer.** The machine ContoBot runs on can be a computer too, for
 the organizations the installation's first account made and is an owner or an admin of. The setup
 does it by default, after asking: on Linux each agent gets a user of its own with a screen (as root,
 with systemd built with `BPF_FRAMEWORK`: yes by default with apt-get and 4 GB of memory or more, no by
 default otherwise, saying why; where systemd lacks `BPF_FRAMEWORK`, as on Ubuntu, it offers **simple
 mode** instead: every agent works as one user, `dougbot` (`agentes` on a server set up before the
-DougBot name), made without sudo, so they see each other's
+ContoBot name), made without sudo, so they see each other's
 folders but not yours or the server's; its service is a user unit kept running with
 `loginctl enable-linger`, with its own copy of the token in `/home/dougbot/host-computer-token`),
 and on a Mac agents work as you, in folders of their own, with a browser, Claude Code and Codex, and
@@ -1928,7 +1928,7 @@ commands on unless you say no. It writes `HOST_COMPUTER_TOKEN` to `.env` and to
 `host-computer-token` beside it (readable by you only), installs what runs the agents there from the
 address the app is published on (`BIND_ADDRESS` and `HOST_PORT`), and waits for it to answer, up to
 90 seconds. Running the setup again leaves it running while it answers and is up to date, and sets it
-up again when DougBot brings a newer version. Answering no leaves `HOST_COMPUTER_TOKEN=` empty,
+up again when ContoBot brings a newer version. Answering no leaves `HOST_COMPUTER_TOKEN=` empty,
 so the setup doesn't ask again; `--computer yes` on a later run turns it on, and `--computer no`
 after a yes empties the token, removes `host-computer-token` and prints the command that removes the
 service. It's skipped, saying why and what to do instead, while sign-up is open (`ALLOW_SIGNUP=true`) or a provisioner gives
@@ -1969,7 +1969,7 @@ be set with `ALLOW_SIGNUP=true`, and a new token retires the old one's connectio
 restarts. Its agents reach the app at the address the runner connects to and the ports Docker publishes
 on public addresses (Caddy's 80 and 443), never Postgres or the containers' network; a service you run
 natively on this machine for them takes `sudo dougbot-runner services allow tcp/<port>` (`tcp/443` for
-DougBot behind a `tailscale serve`, an nginx or a Caddy outside Docker). The Kotlin compile daemon
+ContoBot behind a `tailscale serve`, an nginx or a Caddy outside Docker). The Kotlin compile daemon
 doesn't run there: the computer keeps the default uid range, and Kotlin compiles inside Gradle.
 
 The agent browser opens an offline new tab in its responsible person's language, with no outside request.
@@ -1986,7 +1986,7 @@ A computer on your server never measures or reports its public address: only a w
 stored encrypted with a key derived from `CONTBOT_SECRET`, never sent back to a browser, and every
 model call goes through the server, which records its usage and cost per agent.
 
-**Jev (optional).** Jev is a fast model by TypeSafe that DougBot asks small questions: who should
+**Jev (optional).** Jev is a fast model by TypeSafe that ContoBot asks small questions: who should
 answer a message nobody @mentioned, how a new memory relates to the old ones, where a button is on an
 agent's screen. With it, unmentioned messages are routed even when agents think only with plans,
 memory spots repeats said in other words, and agents find buttons from a description and on
@@ -1995,15 +1995,15 @@ asks once), or puts it in `.env` as `TYPESAFE_API_KEY`, which wins. It is stored
 provider keys and never sent back to a browser. TypeSafe bills your account: US$ 0.042 per million
 tokens read, about US$ 0.0001 per routed message. An OpenRouter key (`sk-or-…`) works too: the same
 Jev, called and billed through OpenRouter at the same price, and the open workspace's OpenRouter key
-can turn it on with one press. Without it, a workspace with Doug Wallet credits gets Jev from the wallet (Doug Wallet,
+can turn it on with one press. Without it, a workspace with ContoBot Wallet credits gets Jev from the wallet (ContoBot Wallet,
 above); else see https://dougbot.app/docs/jev#without.
 
 **Jev's courtesy week.** With no Jev key yet, the owner can press **Use 7 days free** on Jev's card:
 the browser goes to dougbot.app, where they sign in with a DougBot account (its email confirmed) and
-consent, and the server then calls Jev through DougBot's relay, on DougBot's key, for 7 days counted
-from that moment. Once per DougBot account and email address, never again after it ends. A line on
+consent, and the server then calls Jev through the original project's relay, on its key, for 7 days counted
+from that moment. Once per ContoBot account and email address, never again after it ends. A line on
 top of the app reminds the owner every day to connect their own key, and on day 8 Jev turns off here
-until they do, except for a workspace whose Doug Wallet pays it (routing goes on with the next step: a small model, a
+until they do, except for a workspace whose ContoBot Wallet pays it (routing goes on with the next step: a small model, a
 plan, the rules). A key of your
 own always wins over the week. **Privacy:** during the week, what Jev reads (see the table of what
 leaves the server) passes through dougbot.app to TypeSafe, and dougbot.app keeps only a count of
@@ -2060,12 +2060,12 @@ computer's backups: they hold sign-ins. The server's database never has them.
 <details>
 <summary><b>Upgrades</b></summary>
 
-A ContBot server updates through its updater (Updates from the app, above): every day at the hour set in the app, or
+A ContoBot server updates through its updater (Updates from the app, above): every day at the hour set in the app, or
 right away with `sudo sh deploy/update/doug-update.sh now`. The server the desktop app runs on a Mac updates with the
 app, at the same hour. Before each update the updater dumps the database into `backups/` (the last
 `AUTO_UPDATE_KEEP_DUMPS` kept, 7), and a dump that fails stops it; a version that migrated and isn't healthy has that
 dump restored before the version before comes back, the migrated database kept beside it as
-`<POSTGRES_DB>_rolled_back_<time>` (`AUTO_UPDATE_RESTORE=off` leaves the new version up instead). The manual steps below describe upstream DougBot installations.
+`<POSTGRES_DB>_rolled_back_<time>` (`AUTO_UPDATE_RESTORE=off` leaves the new version up instead). The manual steps below describe upstream ContoBot installations.
 
 By hand: download the compose file again with each release, since a release can change it, then pull and
 restart. Take it from the release's tag (here `v1.2.3`, the newest on the
@@ -2078,7 +2078,7 @@ docker compose up -d
 ```
 
 `https://dougbot.app/install/docker-compose.yml`, the one the setup downloads, is the file of the
-build DougBot runs, which follows `main` and can be ahead of the latest release.
+build ContoBot runs, which follows `main` and can be ahead of the latest release.
 
 Keep your settings in `.env` and never edit `docker-compose.yml`, so replacing it loses nothing.
 Anything a variable can't set goes in a `docker-compose.override.yml` beside it, which Compose merges
@@ -2225,7 +2225,7 @@ mkdir -p ~/dougbot && cp docker-compose.yml ~/dougbot/
 AGENTES_INSTALL_SETUP=$PWD/packages/setup/dist/index.js sh install.sh --dir ~/dougbot
 ```
 
-An image built from a checkout carries the Doug team only when the bundle prepared for the public image
+An image built from a checkout carries the ContoBot team only when the bundle prepared for the public image
 (its texts, which are not in the repository) is at `.doug-texts/texts.json` before the build (git
 ignores the folder). Without it, or with a file that is broken, incomplete or not prepared, the build
 goes on without the team and says why.
@@ -2262,7 +2262,10 @@ Cloudflare R2 or another S3-compatible store, and deletes backups older than `BA
 the WhatsApp gateway's databases (`agentes-<stamp>.evogo_auth.dump`, …), and the `files` volume (`agentes-<stamp>.files.tar.gz`; `BACKUP_FILES=off` leaves
 it out, and with files in an S3 bucket it is empty). With an age key (below) and `BACKUP_SECRET=on`, the
 master secret goes too, encrypted (`agentes-<stamp>.secret.age`); never without the key. To lose less than a day if the server is lost, dump more often:
-`BACKUP_INTERVAL_HOURS=6` dumps at 03:00, 09:00, 15:00 and 21:00 UTC, and `1` every hour. Each dump is
+`BACKUP_INTERVAL_HOURS=6` dumps at 03:00, 09:00, 15:00 and 21:00 UTC, and `1` every hour. Or pick the times yourself
+with `BACKUP_HOURS`, a list of UTC times of day: `BACKUP_HOURS=3,15` dumps at 03:00 and 15:00, `BACKUP_HOURS=02:30,14:30,22:00`
+at those times. It wins over `BACKUP_INTERVAL_HOURS`; a list with something that isn't a time (`25`, `3pm`) is
+refused in the log and the schedule goes on as it was. With neither set, it is still one dump a day at 03:00 UTC. Each dump is
 the whole database, so with hourly dumps a shorter `BACKUP_RETENTION_DAYS` keeps the bucket small. While
 a dump runs, an upgrade's migration that changes a table waits for it to end, and the app's requests to
 that table wait behind the migration: once a dump takes minutes, upgrade between dumps.
@@ -2381,6 +2384,93 @@ On Tailscale, the new server needs a key of its own: its login stays in the old 
 directory instead of the last `docker compose up -d`. It asks for an auth key (or takes
 `--tailscale-key`) and writes `PUBLIC_URL` again if the name changed.
 
+**Continuous backup and restore to a moment (optional).** A dump brings the database back as it was at the dump. With
+`BACKUP_MODE=pitr` the database also ships its write-ahead log (WAL) to the bucket as it writes, with
+[WAL-G](https://github.com/wal-g/wal-g), and a base backup is taken at the times of `BACKUP_HOURS`: a restore can then
+stop at any moment inside what the bucket holds, say five minutes before someone dropped a table, and the most a lost
+server takes with it is about `BACKUP_PITR_ARCHIVE_TIMEOUT` seconds (300 by default) of writes. The daily dumps go on
+exactly as they are, the same bucket and the same retention; the WAL and the base backups are under the bucket's
+`wal-g/` folder (`BACKUP_PITR_PREFIX`), which the dumps' cleanup never lists. Without `BACKUP_MODE`, or with
+`BACKUP_MODE=dump`, nothing here applies and nothing changes.
+
+It needs the backup bucket above and the checkout's `deploy/backup/` folder, because Postgres then runs from an image
+built there (the same Postgres, with WAL-G added; the data directory is the same one). In `.env`:
+
+```sh
+BACKUP_MODE=pitr
+COMPOSE_FILE=docker-compose.yml:deploy/backup/pitr.compose.yml
+COMPOSE_PROFILES=...,backup
+# Optional: the times of the dumps and of the base backups, UTC (03:00 by default); BACKUP_BASE_HOURS sets the
+# base backups' alone, since they weigh more than the WAL.
+BACKUP_HOURS=3,15
+```
+
+Then `docker compose up -d`. It builds the image (which downloads WAL-G, checked against its checksum) and
+**restarts Postgres** once, so archiving starts: do it between dumps and base backups, as for an upgrade. Check it:
+
+```sh
+docker compose run --rm backup-pitr status   # base backups, what is running, the span a restore can reach
+docker compose logs backup               # each dump now also says "WAL archiving is on, last segment shipped at ..."
+```
+
+The first base backup is taken at start, then at each time of `BACKUP_HOURS`. `BACKUP_RETENTION_DAYS` (14 by default)
+sets how many stay: that many days of base backups at the schedule's pace, and one more, with the WAL they need.
+Two base backups never run at once: a lock on a volume the service and every `docker compose run` of it share, so a
+scheduled one and one you start by hand, or two by hand, can't overlap; the one that finds it held says who holds it
+and exits with 75 (`status` shows it too), and the lock goes when its process does, whatever ended it. `docker compose
+run --rm backup-pitr base` takes one right away, for example before a risky change.
+
+If `BACKUP_AGE_RECIPIENT` is set, the dumps leave encrypted, so the WAL must too, and compose refuses to start until
+`BACKUP_PITR_KEY` holds a key of 32 bytes in hex (`openssl rand -hex 32`). Keep that key apart from the server like the
+age private key: WAL and base backups without it can't be read, by you either. Without `BACKUP_AGE_RECIPIENT` the WAL
+and base backups are compressed but not encrypted, so keep the bucket private.
+
+**Restore to a moment.** Nothing is deleted or overwritten: the restore goes into a new volume, a server is opened on it
+for you to look, and only then, if you choose, it replaces the live one, which is kept.
+
+```sh
+# 1. What can be reached, from the oldest base backup to the last WAL segment shipped.
+docker compose run --rm backup-pitr status
+# 2. The moment, in UTC unless it says a zone ('2026-12-20 14:30:00-03' is read in that zone). The live database
+#    keeps running and isn't touched.
+docker compose run --rm backup-pitr restore --to '2026-12-20 17:30:00'
+#    --latest takes every segment in the bucket instead of stopping at a moment.
+# 3. Open it, on its own server that doesn't archive, and look: it is the database as it was at that moment.
+docker compose --profile restore up -d --wait postgres-restored
+docker compose exec postgres-restored psql -U dougbot dougbot
+```
+
+The restore folder must be new and empty: a second `restore` into the same volume is refused rather than written over
+it. When you are done with a restored copy, `docker compose --profile restore rm -sf postgres-restored` and
+`docker volume rm <project>_pgdata-restored` (`docker volume ls` shows the name) free it, or `--dir` names another
+folder of the volume. The log's `Archive '00000002.history' does not exist` lines while it opens are normal.
+
+If it is the moment you wanted, **replace the live database** with it (the app stopped, so nothing writes in between).
+The old data directory is moved aside inside its volume, not deleted: delete it yourself once you are sure.
+
+```sh
+docker compose stop dougbot whatsapp backup-pitr postgres-restored postgres
+docker compose run --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+  --entrypoint sh -v pgdata:/live backup-pitr -c 'set -e
+    old=/live/18/docker.before-restore-$(date -u +%Y%m%d-%H%M%S)
+    mv /live/18/docker "$old" && cp -a /restore/data /live/18/docker && echo "the old data is kept at $old"'
+docker compose up -d --wait postgres
+docker compose run --rm backup-pitr base    # the new history needs a base backup of its own
+docker compose up -d
+```
+
+A restore to a moment brings back the whole Postgres of the compose file at that moment: the app's database and the
+WhatsApp gateway's two, which live on the same server. It doesn't bring the files volume or `DOUGBOT_SECRET`: those
+come from a dump's backup (Restore from the bucket, above). On a new server, bring the compose file, the `.env` (with
+`BACKUP_MODE`, `COMPOSE_FILE` and the bucket's settings) and the same checkout, run the same `restore`, and replace the
+live database as above. If the old server is still running, give the new one another `BACKUP_PITR_PREFIX` once it is
+up, so the two never write into one history.
+
+What to know before relying on it: WAL-G reads the data directory through a read-only mount of Postgres's volume, so
+the service and Postgres must run on one machine. The image is built from the checkout and isn't rebuilt by a `git
+pull`: after one that touches `deploy/backup/Dockerfile.pitr`, run `docker compose build postgres backup-pitr` and
+`docker compose up -d`.
+
 </details>
 
 <details>
@@ -2412,7 +2502,7 @@ newer, the packages, or the switch), as in Agent computers above.
 command are on that line. On the server's own computer, `sudo -iu dougbot /home/dougbot/.dougbot-runner/bin/dougbot-runner
 box status` runs the check again. "AppArmor" (Ubuntu 23.10 or newer; the log of a runner from before 2026-12-05 says
 `Couldn't configure user mappings`): `curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s --
---requirements box && sudo systemctl --user -M dougbot@ restart dougbot-runner`, or run the setup again. DougBot and the
+--requirements box && sudo systemctl --user -M dougbot@ restart dougbot-runner`, or run the setup again. ContoBot and the
 agents work without the box; their coding CLIs keep their own sandboxes.
 
 **An agent says "Google Chrome isn't installed on this computer".** Install Google Chrome there

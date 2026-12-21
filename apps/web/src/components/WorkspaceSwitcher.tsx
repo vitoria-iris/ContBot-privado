@@ -1,6 +1,6 @@
-import type { ApiClient } from "@dougbot/client";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { DougLogoImage, Icon } from "@dougbot/ui/boot";
+import type { ApiClient } from "@contobot/client";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { DougLogoImage, Icon } from "@contobot/ui/boot";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

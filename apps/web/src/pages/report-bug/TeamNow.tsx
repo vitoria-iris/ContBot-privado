@@ -1,5 +1,5 @@
-import { useApi } from "@dougbot/client";
-import { Icon } from "@dougbot/ui";
+import { useApi } from "@contobot/client";
+import { Icon } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 

@@ -35,9 +35,9 @@ import {
   useMediaOverview,
   useMediaQuote,
   useUploadMediaRef,
-} from "@dougbot/client";
-import { errorText, isGone } from "@dougbot/client/lib/errors";
-import { dayLabel } from "@dougbot/client/lib/format";
+} from "@contobot/client";
+import { errorText, isGone } from "@contobot/client/lib/errors";
+import { dayLabel } from "@contobot/client/lib/format";
 import {
   Button,
   Dialog,
@@ -55,7 +55,7 @@ import {
   Switch,
   Textarea,
   Tip,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

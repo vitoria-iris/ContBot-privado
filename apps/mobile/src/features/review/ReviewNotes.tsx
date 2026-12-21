@@ -4,8 +4,8 @@ import {
   useDeleteReviewNote,
   type VideoReviewAttachment,
   type VideoReviewNote,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";

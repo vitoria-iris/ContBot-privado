@@ -1,10 +1,10 @@
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import {
   isWidgetSchedule,
   validateWidgetSpec,
   WIDGET_SCHEDULE_CRON,
   type WidgetSchedule,
-} from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui/widgets/spec";
 import { getAgent } from "../agents";
 import { canTalkTo, speakerOf } from "../audience";
 import { nextCronTime } from "../cron";

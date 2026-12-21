@@ -15,8 +15,8 @@ import {
   browserNeeded,
   MACHINE_PROTOCOL_VERSION,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import { createTerm, type Spinner, type Term } from "@dougbot/setup/src/term";
+} from "@contobot/adapters/machine-protocol";
+import { createTerm, type Spinner, type Term } from "@contobot/setup/src/term";
 import {
   addFolder,
   ControlError,

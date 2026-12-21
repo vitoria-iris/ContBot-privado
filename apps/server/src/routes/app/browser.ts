@@ -1,4 +1,4 @@
-import { SCREEN_KINDS } from "@dougbot/adapters";
+import { SCREEN_KINDS } from "@contobot/adapters";
 import {
   ANNOTATION_FRAMEWORKS,
   cancelHandoff,
@@ -18,7 +18,7 @@ import {
   stopAgentBrowser,
   ValidationError,
   viewerSeat,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -1,11 +1,11 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { resetHeldPlaces } from "@dougbot/client";
-import { SHARED_SEAT } from "@dougbot/client/lib/seat";
-import { ConversationSeat } from "@dougbot/client/lib/seat-context";
+import { resetHeldPlaces } from "@contobot/client";
+import { SHARED_SEAT } from "@contobot/client/lib/seat";
+import { ConversationSeat } from "@contobot/client/lib/seat-context";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { BrowserCard } from "@/components/browser/BrowserCard";
 import { ADA_ID, createFakeApi, ENG_ID, fakeBrowserOf, LODI_ID, ORG_ID, seedState, withRightHand } from "./fake-api";

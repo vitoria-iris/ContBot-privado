@@ -1,6 +1,6 @@
-import { useArtifact } from "@dougbot/client";
-import { useLivePeers } from "@dougbot/client/live";
-import type { Peer } from "@dougbot/live/awareness";
+import { useArtifact } from "@contobot/client";
+import { useLivePeers } from "@contobot/client/live";
+import type { Peer } from "@contobot/live/awareness";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

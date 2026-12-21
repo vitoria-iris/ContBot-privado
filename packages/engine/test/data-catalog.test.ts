@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import { grantScopes, insertMessage, type ToolContext, type ToolDefinition, type ToolSource } from "../src";
 import {
   CATALOG_MASKED_AUDIT,

@@ -36,7 +36,7 @@ export interface DatabaseOptions {
 
 export interface DatabaseHandle {
   db: Database;
-  /** The postgres.js client, for LISTEN/NOTIFY (see `@dougbot/adapters`); null on PGlite (one process). */
+  /** The postgres.js client, for LISTEN/NOTIFY (see `@contobot/adapters`); null on PGlite (one process). */
   client: postgres.Sql | null;
   /**
    * A new postgres.js client for the pub/sub's LISTEN alone; null on PGlite. postgres.js keeps one LISTEN connection per
@@ -1571,7 +1571,7 @@ export const EXTRA_COLUMNS = [
     CONSTRAINT "instance_media_catalog_one_row" CHECK ("instance_media_catalog"."id" = 1)
   )`,
   // The models the daily scan of the makers' public lists learned, and when it last ran
-  // (docs/adr/doug-0217-daily-model-scan.md): no tenant's, so no `org_id`.
+  // (docs/adr/doug-0218-daily-model-scan.md): no tenant's, so no `org_id`.
   `CREATE TABLE IF NOT EXISTS "instance_model_catalog" (
     "model_id" text PRIMARY KEY NOT NULL,
     "provider" text NOT NULL,

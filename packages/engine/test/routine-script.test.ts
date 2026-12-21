@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { ProviderError, systemText } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { ProviderError, systemText } from "@contobot/providers";
 import { createIssue, drainOutbox, openDm, type ToolDefinition, updateIssue, updateRoutine } from "../src";
 import { updateGuardrailPolicies } from "../src/guardrails";
 import { rightHandId } from "../src/right-hand";

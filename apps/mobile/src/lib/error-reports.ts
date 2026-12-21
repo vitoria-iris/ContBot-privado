@@ -4,8 +4,8 @@ import {
   type ErrorReporter,
   type ErrorTags,
   noErrorReports,
-} from "@dougbot/adapters/error-reports";
-import type { ErrorReportsConfig } from "@dougbot/client";
+} from "@contobot/adapters/error-reports";
+import type { ErrorReportsConfig } from "@contobot/client";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { breadcrumbsForReport, getBreadcrumbs, lastContext } from "./breadcrumbs";

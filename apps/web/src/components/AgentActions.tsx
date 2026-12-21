@@ -1,6 +1,6 @@
-import type { AgentAction, Message } from "@dougbot/client";
-import { ApiError, useApi } from "@dougbot/client";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
+import type { AgentAction, Message } from "@contobot/client";
+import { ApiError, useApi } from "@contobot/client";
+import { actionCardOf } from "@contobot/client/lib/action-cards";
 import {
   actionErrorKey,
   hookToCopy,
@@ -11,13 +11,13 @@ import {
   receiptRows,
   receiptTip,
   receiptUnder,
-} from "@dougbot/client/lib/actions";
-import { managesRoutinesOf } from "@dougbot/client/lib/audience";
-import { relativeTime, toYmd } from "@dougbot/client/lib/format";
-import { handedTasksOf } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { cx, HOVERLESS, Icon, type IconName, Popover, useMatchMedia } from "@dougbot/ui";
+} from "@contobot/client/lib/actions";
+import { managesRoutinesOf } from "@contobot/client/lib/audience";
+import { relativeTime, toYmd } from "@contobot/client/lib/format";
+import { handedTasksOf } from "@contobot/client/lib/issues";
+import { can } from "@contobot/client/lib/permissions";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { cx, HOVERLESS, Icon, type IconName, Popover, useMatchMedia } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, type ReactNode, useState } from "react";

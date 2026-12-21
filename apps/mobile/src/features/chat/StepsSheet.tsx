@@ -1,6 +1,6 @@
-import type { LiveRun } from "@dougbot/client";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { toolPhrase } from "@dougbot/client/lib/work";
+import type { LiveRun } from "@contobot/client";
+import { simpleScreens } from "@contobot/client/lib/simple-mode";
+import { toolPhrase } from "@contobot/client/lib/work";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";

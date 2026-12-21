@@ -10,8 +10,8 @@ import type {
   ReactionCount,
   RunConsultation,
   TypingWho,
-} from "@dougbot/client";
-import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@dougbot/client/lib/action-cards";
+} from "@contobot/client";
+import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@contobot/client/lib/action-cards";
 import {
   type ActivityEntry,
   barEntries,
@@ -19,18 +19,18 @@ import {
   markedPieces,
   markInk,
   waitsForWords,
-} from "@dougbot/client/lib/activity";
-import { splitChannelRefs } from "@dougbot/client/lib/channel-refs";
-import type { ChatStyle, ChatTextSize } from "@dougbot/client/lib/chat-look";
-import type { RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { consultsForLine } from "@dougbot/client/lib/consult-group";
-import { agentsByAnyHandle } from "@dougbot/client/lib/directory";
-import { type GenerationLook, generationLookOf } from "@dougbot/client/lib/generation-look";
-import { loneIdRef, splitIdRefs } from "@dougbot/client/lib/id-refs";
-import { issueWorkOf } from "@dougbot/client/lib/issues";
-import { detailsAt, MENTION, plainLine, type TableAlign, tableAt } from "@dougbot/client/lib/markdown";
-import { messageMediaOf } from "@dougbot/client/lib/media";
-import { parseMessageLink } from "@dougbot/client/lib/message-links";
+} from "@contobot/client/lib/activity";
+import { splitChannelRefs } from "@contobot/client/lib/channel-refs";
+import type { ChatStyle, ChatTextSize } from "@contobot/client/lib/chat-look";
+import type { RelayedAnswer } from "@contobot/client/lib/consult-group";
+import { consultsForLine } from "@contobot/client/lib/consult-group";
+import { agentsByAnyHandle } from "@contobot/client/lib/directory";
+import { type GenerationLook, generationLookOf } from "@contobot/client/lib/generation-look";
+import { loneIdRef, splitIdRefs } from "@contobot/client/lib/id-refs";
+import { issueWorkOf } from "@contobot/client/lib/issues";
+import { detailsAt, MENTION, plainLine, type TableAlign, tableAt } from "@contobot/client/lib/markdown";
+import { messageMediaOf } from "@contobot/client/lib/media";
+import { parseMessageLink } from "@contobot/client/lib/message-links";
 import {
   answeredNotices,
   isAgentOnlyNotice,
@@ -41,16 +41,16 @@ import {
   noticeOf,
   noticeView,
   settledNotices,
-} from "@dougbot/client/lib/notices";
-import { replyOf } from "@dougbot/client/lib/reply";
-import { isRoutineCall, routineReplyOf } from "@dougbot/client/lib/routines";
-import { secretRequestOf } from "@dougbot/client/lib/secret-requests";
-import type { TableColumnKind } from "@dougbot/client/lib/table";
-import { usagePauseCardOf } from "@dougbot/client/lib/usage-pause";
-import { voiceOf } from "@dougbot/client/lib/voice";
-import { type AgentColorName, gradientOf, mentionTone, mixHex } from "@dougbot/ui/agent/engine";
-import { type AnswerDirective, parseAnswerDirective, shownWhileWriting } from "@dougbot/ui/answer/cards";
-import { opensWithBigNumber } from "@dougbot/ui/markdown";
+} from "@contobot/client/lib/notices";
+import { replyOf } from "@contobot/client/lib/reply";
+import { isRoutineCall, routineReplyOf } from "@contobot/client/lib/routines";
+import { secretRequestOf } from "@contobot/client/lib/secret-requests";
+import type { TableColumnKind } from "@contobot/client/lib/table";
+import { usagePauseCardOf } from "@contobot/client/lib/usage-pause";
+import { voiceOf } from "@contobot/client/lib/voice";
+import { type AgentColorName, gradientOf, mentionTone, mixHex } from "@contobot/ui/agent/engine";
+import { type AnswerDirective, parseAnswerDirective, shownWhileWriting } from "@contobot/ui/answer/cards";
+import { opensWithBigNumber } from "@contobot/ui/markdown";
 import type { TFunction } from "i18next";
 import { agentLook, previewOf } from "../shared/logic";
 import { continuesReply } from "./media";

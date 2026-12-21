@@ -1,6 +1,6 @@
-import type { PlanUsage } from "@dougbot/adapters";
-import { and, type Executor, eq, schema, sql } from "@dougbot/db";
-import { AUTO_MODEL } from "@dougbot/providers";
+import type { PlanUsage } from "@contobot/adapters";
+import { and, type Executor, eq, schema, sql } from "@contobot/db";
+import { AUTO_MODEL } from "@contobot/providers";
 import { policyViolation, usedPercentOf } from "../account-policy";
 import type { Agent } from "../agents";
 import type { MachineStatus } from "../machine-hub";

@@ -3,9 +3,9 @@ import {
   type LodiPrefsPatch,
   type TeamWeekPeriod,
   teamWeekOn,
-} from "@dougbot/client/lib/right-hand-prefs";
-import { dayText, hourText } from "@dougbot/client/lib/team-week";
-import { Button, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/right-hand-prefs";
+import { dayText, hourText } from "@contobot/client/lib/team-week";
+import { Button, Select } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 
 /**

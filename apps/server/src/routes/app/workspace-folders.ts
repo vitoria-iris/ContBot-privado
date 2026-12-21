@@ -6,7 +6,7 @@ import {
   updateWorkspaceFolder,
   WORKSPACE_FOLDER_NAME_MAX,
   type WorkspaceFolder as WorkspaceFolderRow,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

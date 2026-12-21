@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes DougBot's image, ghcr.io/dougbotapp/dougbot, for amd64 and arm64 at once, from the checkout this script is
+# Publishes the original project's image, ghcr.io/dougbotapp/dougbot (ContoBot publishes none), for amd64 and arm64 at once, from the checkout this script is
 # in, tagged doug-<commit> and latest (docs/adr/doug-0063-update-from-the-app.md). dougbot.app's update runs it after
 # the new build runs healthy there, in place of pushing the one-platform image it built for itself
 # (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-11-23).
@@ -11,7 +11,7 @@
 # builder of its own (docker-container driver, which publishes several platforms under one tag), made on the first
 # run. Docker must already be signed in to ghcr.io with a token that writes the package.
 #
-# The Doug team's texts, when .doug-texts/texts.json (not in git) is the bundle the cleaning made, go in the image.
+# The ContoBot team's texts, when .doug-texts/texts.json (not in git) is the bundle the cleaning made, go in the image.
 # Without it, or with a file the build refuses (broken, incomplete, the original), the image is published WITHOUT the
 # team and the run says so at the start and at the end.
 #
@@ -32,7 +32,7 @@ cd "$(dirname "$0")/.."
 commit=$(git rev-parse HEAD)
 built_at=$(git log -1 --format=%cI)
 
-# The Doug team's texts (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03, and
+# The ContoBot team's texts (docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03, and
 # docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md). The Dockerfile decides what goes in; this asks the same
 # check first, so the run can say it where it is read.
 no_team=""
@@ -51,7 +51,7 @@ else
 fi
 warn_no_team() {
   if [[ -n $no_team ]]; then
-    echo "WARNING: this image goes WITHOUT the Doug team: $no_team" >&2
+    echo "WARNING: this image goes WITHOUT the ContoBot team: $no_team" >&2
   fi
 }
 warn_no_team

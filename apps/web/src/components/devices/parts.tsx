@@ -1,9 +1,9 @@
-import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@dougbot/client";
-import { useDesktopLatest } from "@dougbot/client";
-import { type AudienceIcon, audienceWords, portraitOf, statusLook, statusPill } from "@dougbot/client/lib/devices";
-import { latestDownloadHref } from "@dougbot/client/lib/machines";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Avatar, Button, Chip, ComputerPortrait, Icon, Menu, MenuItem, PixelSpinner, ProviderLogo } from "@dougbot/ui";
+import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@contobot/client";
+import { useDesktopLatest } from "@contobot/client";
+import { type AudienceIcon, audienceWords, portraitOf, statusLook, statusPill } from "@contobot/client/lib/devices";
+import { latestDownloadHref } from "@contobot/client/lib/machines";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Avatar, Button, Chip, ComputerPortrait, Icon, Menu, MenuItem, PixelSpinner, ProviderLogo } from "@contobot/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

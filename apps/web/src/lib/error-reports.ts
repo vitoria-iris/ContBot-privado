@@ -1,5 +1,5 @@
-import type { ErrorReportsConfig } from "@dougbot/client";
-import { noAnswer } from "@dougbot/client/boot";
+import type { ErrorReportsConfig } from "@contobot/client";
+import { noAnswer } from "@contobot/client/boot";
 import { isNotFound, isRedirect } from "@tanstack/react-router";
 import { reloadingForNewVersion } from "./app-version";
 

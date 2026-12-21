@@ -1,9 +1,9 @@
-import { useAiLimits, usePrefetchMessages } from "@dougbot/client";
-import { threadWorkState, threadWorkTone, threadWorkWord, workTime } from "@dougbot/client/lib/agent-work";
-import { formatInt } from "@dougbot/client/lib/format";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { agentFaceWord } from "@dougbot/client/lib/presence";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { useAiLimits, usePrefetchMessages } from "@contobot/client";
+import { threadWorkState, threadWorkTone, threadWorkWord, workTime } from "@contobot/client/lib/agent-work";
+import { formatInt } from "@contobot/client/lib/format";
+import { previewBody } from "@contobot/client/lib/message-body";
+import { agentFaceWord } from "@contobot/client/lib/presence";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 import { memo, type ReactNode } from "react";

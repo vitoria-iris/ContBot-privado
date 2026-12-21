@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { orgTopic, type RealtimeEvent, userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { orgTopic, type RealtimeEvent, userTopic } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   addChannelMember,
   archiveChannel,

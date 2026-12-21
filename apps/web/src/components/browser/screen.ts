@@ -1,5 +1,5 @@
-import type { ScreenKind } from "@dougbot/client";
-import type { IconName } from "@dougbot/ui";
+import type { ScreenKind } from "@contobot/client";
+import type { IconName } from "@contobot/ui";
 import type { TFunction } from "i18next";
 
 /**

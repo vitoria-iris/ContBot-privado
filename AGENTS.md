@@ -1,4 +1,4 @@
-# DougBot
+# ContoBot
 
 Every coding agent (Codex, Gemini, OpenCode, Claude, any other) follows `CLAUDE.md` in this folder: read it whole before the first edit.
 

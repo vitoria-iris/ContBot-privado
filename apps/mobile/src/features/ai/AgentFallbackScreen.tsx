@@ -1,4 +1,4 @@
-import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "@dougbot/client";
+import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "@contobot/client";
 import {
   keys,
   useAgentBrain,
@@ -9,7 +9,7 @@ import {
   useMachines,
   useModels,
   usePlatformKey,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   AGENT_FALLBACK_MODES,
   AGENT_FALLBACKS_MAX,
@@ -22,12 +22,12 @@ import {
   moveFallbackSlot,
   removeFallbackSlot,
   slotUsesPaidApi,
-} from "@dougbot/client/lib/agent-fallback";
-import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@dougbot/client/lib/brain-advanced";
-import { errorText } from "@dougbot/client/lib/errors";
-import { planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { AUTO, apiProviderOf, isAuto, providerLabel } from "@dougbot/client/lib/providers";
+} from "@contobot/client/lib/agent-fallback";
+import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@contobot/client/lib/brain-advanced";
+import { errorText } from "@contobot/client/lib/errors";
+import { planLabel, planMark, planOfAccount } from "@contobot/client/lib/no-ai";
+import { can } from "@contobot/client/lib/permissions";
+import { AUTO, apiProviderOf, isAuto, providerLabel } from "@contobot/client/lib/providers";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

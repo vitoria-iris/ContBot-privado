@@ -20,10 +20,10 @@ import {
   type WhatsAppAgentMode,
   type WhatsAppPace,
   whatsappVoicePreviewUrl,
-} from "@dougbot/client";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import { freeHandle, handleForName } from "@dougbot/client/lib/new-agent";
-import { whatsappQr } from "@dougbot/client/lib/whatsapp-shown";
+} from "@contobot/client";
+import { agentThinks } from "@contobot/client/lib/brain";
+import { freeHandle, handleForName } from "@contobot/client/lib/new-agent";
+import { whatsappQr } from "@contobot/client/lib/whatsapp-shown";
 import {
   AccessDialog,
   type AccessSubject,
@@ -44,7 +44,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type BrainTarget, ModelPickerButton } from "@/components/ai/ModelPicker";

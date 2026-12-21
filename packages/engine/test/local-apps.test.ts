@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { BlockSpec } from "@dougbot/ui/blocks/spec";
+import type { BlockSpec } from "@contobot/ui/blocks/spec";
 import {
   addChannelMember,
   createArtifact,

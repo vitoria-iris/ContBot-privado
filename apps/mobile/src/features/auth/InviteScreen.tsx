@@ -7,10 +7,10 @@ import {
   useApi,
   useAuthConfig,
   useMe,
-} from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { errorCode, invitedErrorText } from "@dougbot/client/lib/errors";
-import { type HumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+} from "@contobot/client";
+import { formatTimeLeft } from "@contobot/client/lib/actions";
+import { errorCode, invitedErrorText } from "@contobot/client/lib/errors";
+import { type HumanCheck, withHumanCheck } from "@contobot/client/lib/human-check";
 import {
   ANSWER_POLL_MS,
   askView,
@@ -19,9 +19,9 @@ import {
   JOIN_NOTE_MAX,
   sendsEmail,
   typedCode,
-} from "@dougbot/client/lib/join-requests";
-import { emailTypoFix, isEmail } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/join-requests";
+import { emailTypoFix, isEmail } from "@contobot/client/lib/text";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

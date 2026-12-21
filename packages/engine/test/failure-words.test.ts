@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import type { ModelRequest } from "@dougbot/providers";
+import type { ModelRequest } from "@contobot/providers";
 import { drainOutbox, postPersonMessage } from "../src";
 import { CAPABILITIES_LIMIT, COMPUTER_TOOLS_NOTE } from "../src/capabilities";
 import { AGENT_CONDUCT_POLICY } from "../src/conduct-policy";

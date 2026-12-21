@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   completeComposioConnect,
   createImapAccount,
@@ -17,7 +17,7 @@ import {
   suggestMailAddresses,
   updateMailAccount,
   ValidationError,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";

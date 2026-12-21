@@ -1,6 +1,6 @@
-import type { DeckView, SlideView } from "@dougbot/live/slides";
-import { themeOf } from "@dougbot/live/slides";
-import { Button } from "@dougbot/ui";
+import type { DeckView, SlideView } from "@contobot/live/slides";
+import { themeOf } from "@contobot/live/slides";
+import { Button } from "@contobot/ui";
 import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fitScale } from "./geometry";

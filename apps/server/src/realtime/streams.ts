@@ -1,6 +1,6 @@
-import { isTerminalSize, STREAM_CLOSE, type StreamRequest } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
+import { isTerminalSize, STREAM_CLOSE, type StreamRequest } from "@contobot/adapters";
+import type { Config } from "@contobot/config";
+import type { Database } from "@contobot/db";
 import {
   type RunnerLink,
   SHARED_SEAT,
@@ -8,7 +8,7 @@ import {
   type StreamBroker,
   type StreamInput,
   type StreamSocket,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Auth } from "../auth";
 import { allowedOrigins } from "../routes/app/context";
 import { personUpgrade, UUID } from "./ws";

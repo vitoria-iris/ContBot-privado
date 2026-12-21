@@ -1,5 +1,5 @@
-import { type AuditRow, useAudit, useAuditRow } from "@dougbot/client";
-import { auditUnasked } from "@dougbot/client/lib/approvals-level";
+import { type AuditRow, useAudit, useAuditRow } from "@contobot/client";
+import { auditUnasked } from "@contobot/client/lib/approvals-level";
 import {
   AUDIT_HIDDEN,
   AUDIT_SHOWS,
@@ -25,10 +25,10 @@ import {
   auditValueText,
   auditWhere,
   TOOL_CALL,
-} from "@dougbot/client/lib/audit";
-import { humanize } from "@dougbot/client/lib/custom-tools";
-import { formatTime, whenAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/audit";
+import { humanize } from "@contobot/client/lib/custom-tools";
+import { formatTime, whenAt } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import type { TFunction } from "i18next";
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,7 +65,7 @@ const ANY_AGENT = "\u0000any";
  * Configurações › Auditoria on the phone (admins), as the web's: the log by day, a sentence per row (who, what),
  * the line under it (about what, who asked, where) and how it ended; shortcuts on top and an agent to narrow it to.
  * A row pushes its own screen with the reason, the approval or the secret, what was sent (secrets hidden), the
- * technical detail, and the conversation and the request to open. Words in `@dougbot/client/lib/audit`.
+ * technical detail, and the conversation and the request to open. Words in `@contobot/client/lib/audit`.
  */
 
 const FACE = 30;

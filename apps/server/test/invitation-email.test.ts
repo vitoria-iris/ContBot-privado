@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { EmailError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { EmailError } from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   type CatalogSource,
   isNewModel,
@@ -10,7 +10,7 @@ import {
   resolveRetired,
   type ScannedModel,
   setScannedModels,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import { loadModelCatalog, MODEL_SCAN_EVERY_MS, MODEL_SCAN_RETRY_MS, modelScanDue, scanModelCatalog } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

@@ -22051,7 +22051,7 @@
   },
   "gallery": {
     "title": "Componentengalerij",
-    "subtitle": "Alleen voor ontwikkeling: de componenten van @dougbot/ui."
+    "subtitle": "Alleen voor ontwikkeling: de componenten van @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

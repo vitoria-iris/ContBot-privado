@@ -4,9 +4,9 @@ import {
   useChannels,
   useConsultations,
   useExchangeConversation,
-} from "@dougbot/client";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { handoffAsk } from "@dougbot/client/lib/agent-work";
+} from "@contobot/client";
+import { questionWaitsOn } from "@contobot/client/lib/agent-questions";
+import { handoffAsk } from "@contobot/client/lib/agent-work";
 import {
   consultChoiceKey,
   consultChoiceOf,
@@ -14,12 +14,12 @@ import {
   consultLineState,
   consultOriginKey,
   openableConsultation,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject } from "@dougbot/client/lib/consultations";
-import { namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { secretRequestOf } from "@dougbot/client/lib/secret-requests";
-import { groupsWith } from "@dougbot/client/lib/timeline";
+} from "@contobot/client/lib/consult-group";
+import { consultSubject } from "@contobot/client/lib/consultations";
+import { namesText } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { secretRequestOf } from "@contobot/client/lib/secret-requests";
+import { groupsWith } from "@contobot/client/lib/timeline";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

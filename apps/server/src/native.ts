@@ -19,26 +19,26 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, wri
 import os from "node:os";
 import { join, resolve, win32 } from "node:path";
 import { format, parseArgs } from "node:util";
-import { exeName, sidecarDirs } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { exeName, sidecarDirs } from "@contobot/adapters";
+import { loadConfig } from "@contobot/config";
 import {
   createDatabase,
-  DatabaseInUseError,
   DatabaseIntegrityError,
-  MigrationMismatchError,
+  DatabaseInUseError,
   dumpPglite,
   folderLockFile,
   folderVersion,
   isEmptyFolder,
+  MigrationMismatchError,
   PG_MAJOR,
   PGLITE_VERSION,
   PgMajorMismatchError,
   pgliteUrl,
   restorePglite,
-} from "@dougbot/db";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine";
-import { INSTALL_DOCS_URL } from "@dougbot/i18n/help";
-import { envEntries, upsertEnv } from "@dougbot/setup/src/lib";
+} from "@contobot/db";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@contobot/engine";
+import { INSTALL_DOCS_URL } from "@contobot/i18n/help";
+import { envEntries, upsertEnv } from "@contobot/setup/src/lib";
 import { expandHome } from "../runner/config";
 import { acquireLock, type LockResult } from "../runner/lock";
 import { RotatingFile } from "../runner/logfile";
@@ -57,7 +57,16 @@ import { EXIT_OTHER_BUILD, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
 import { version } from "./version";
 
-export const EXIT = { ok: 0, error: 1, locked: 3, upgrade: 4, port: 5, otherBuild: EXIT_OTHER_BUILD, integrity: 7, repair: 8 } as const;
+export const EXIT = {
+  ok: 0,
+  error: 1,
+  locked: 3,
+  upgrade: 4,
+  port: 5,
+  otherBuild: EXIT_OTHER_BUILD,
+  integrity: 7,
+  repair: 8,
+} as const;
 /** The ports a new folder may take, first free one first; not 3000, which the Docker install and dev tools use. */
 export const NATIVE_PORTS = { first: 4310, last: 4329 } as const;
 const LOCK_FILE = "server.lock";
@@ -445,7 +454,12 @@ async function check(dir: string): Promise<number> {
     await checkNativeDatabase(db);
   } catch (error) {
     if (error instanceof DatabaseInUseError) throw error;
-    const code = error instanceof MigrationMismatchError ? (error.kind === "other_build" ? EXIT.otherBuild : EXIT.error) : EXIT.integrity;
+    const code =
+      error instanceof MigrationMismatchError
+        ? error.kind === "other_build"
+          ? EXIT.otherBuild
+          : EXIT.error
+        : EXIT.integrity;
     console.log(JSON.stringify({ ok: false, error: code === EXIT.integrity ? "integrity" : "migration" }));
     return fail(code, String(error));
   }

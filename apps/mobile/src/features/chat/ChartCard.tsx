@@ -1,5 +1,5 @@
-import { type ChartSpec, chartShares, chartTable, formatChartValue } from "@dougbot/client/lib/chart";
-import { linePoints } from "@dougbot/ui/sky/chart";
+import { type ChartSpec, chartShares, chartTable, formatChartValue } from "@contobot/client/lib/chart";
+import { linePoints } from "@contobot/ui/sky/chart";
 import {
   Canvas,
   Circle,

@@ -1,4 +1,4 @@
-import { eq, isNotNull, or, schema } from "@dougbot/db";
+import { eq, isNotNull, or, schema } from "@contobot/db";
 
 const { marketplaceListings } = schema;
 

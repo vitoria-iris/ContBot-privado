@@ -1,5 +1,5 @@
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { Icon } from "@dougbot/ui/boot";
+import { labShape } from "@contobot/client/lib/simple-mode";
+import { Icon } from "@contobot/ui/boot";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

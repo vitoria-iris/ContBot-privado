@@ -10,18 +10,18 @@ import type {
   Skill,
   StorageConfig,
   StoragePlatform,
-} from "@dougbot/client";
-import { type AccessResource, resourcesOf } from "@dougbot/client/lib/access-levels";
-import type { NoComputer } from "@dougbot/client/lib/computer";
-import { clockAt, formatInt, formatPercent, relativeTime } from "@dougbot/client/lib/format";
-import { canOpenGovernance } from "@dougbot/client/lib/governance";
-import { folderName, hostDescKey, isPaused } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ModeSwitchLine, personalSettingsHost, personalSettingsNav } from "@dougbot/client/lib/personal-view";
-import { zoneDisplayName } from "@dougbot/client/lib/routines";
-import { settingsNav, settingsTabs } from "@dougbot/client/lib/settings-nav";
-import { SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS } from "@dougbot/client/lib/simple-mode";
-import { skillSourceKey, skillWaitingChip } from "@dougbot/client/lib/skills";
+} from "@contobot/client";
+import { type AccessResource, resourcesOf } from "@contobot/client/lib/access-levels";
+import type { NoComputer } from "@contobot/client/lib/computer";
+import { clockAt, formatInt, formatPercent, relativeTime } from "@contobot/client/lib/format";
+import { canOpenGovernance } from "@contobot/client/lib/governance";
+import { folderName, hostDescKey, isPaused } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { type ModeSwitchLine, personalSettingsHost, personalSettingsNav } from "@contobot/client/lib/personal-view";
+import { zoneDisplayName } from "@contobot/client/lib/routines";
+import { settingsNav, settingsTabs } from "@contobot/client/lib/settings-nav";
+import { SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS } from "@contobot/client/lib/simple-mode";
+import { skillSourceKey, skillWaitingChip } from "@contobot/client/lib/skills";
 import type { TFunction } from "i18next";
 import type { IconName } from "@/ui";
 

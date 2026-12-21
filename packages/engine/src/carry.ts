@@ -1,5 +1,5 @@
-import type { KeyWrapper, PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, isNotNull, isNull, or, rowsOf, schema, sql } from "@dougbot/db";
+import type { KeyWrapper, PubSub } from "@contobot/adapters";
+import { and, asc, type Database, eq, inArray, isNotNull, isNull, or, rowsOf, schema, sql } from "@contobot/db";
 import { linkTwins } from "./agent-twins";
 import { type Agent, createAgent, NEW_AGENT_DEFAULTS, takenHandles } from "./agents";
 import { ownsOrManagesAgent } from "./audience";

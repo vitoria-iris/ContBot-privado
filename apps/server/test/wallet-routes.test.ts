@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedia } from "@dougbot/adapters";
-import { forgetMediaCatalog, WALLET_SERVICES } from "@dougbot/engine";
+import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedia } from "@contobot/adapters";
+import { forgetMediaCatalog, WALLET_SERVICES } from "@contobot/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // Doug Wallet's routes in the app (docs/adr/doug-0135-doug-wallet.md §9): the page any member reads, the switches of

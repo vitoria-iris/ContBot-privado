@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   composioConnectorsOf,
   connectOverHttp,
@@ -12,7 +12,7 @@ import {
   saveLocalApp,
   updateLocalApp,
   withComposio,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError } from "../../http/errors";

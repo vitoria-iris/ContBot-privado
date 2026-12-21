@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Resvg } from "@resvg/resvg-js";
 
 const mark = readFileSync("../web/public/contbot.svg", "utf8")

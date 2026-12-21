@@ -1,4 +1,4 @@
-import { type Database, eq, schema, sql } from "@dougbot/db";
+import { type Database, eq, schema, sql } from "@contobot/db";
 import { caches } from "./cache";
 
 const { issues, organizations, portalClients, portalClientSettings } = schema;

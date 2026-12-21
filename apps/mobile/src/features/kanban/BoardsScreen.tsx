@@ -1,4 +1,4 @@
-import { useKanbanBoards } from "@dougbot/client";
+import { useKanbanBoards } from "@contobot/client";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import { Button, EmptyState, GroupedList, GroupedRow, IconButton, SkeletonList } from "@/ui";

@@ -1,7 +1,7 @@
-import type { AccountLoginStart, AccountLoginStatus, MachineAccount, MachineAccountKind } from "@dougbot/client";
-import { keys, useAccountLogin, useAiAccounts, useApi, useMachines } from "@dougbot/client";
-import { accountTitle, reusableAccount, signInOf } from "@dougbot/client/lib/ai-accounts";
-import { errorCode, knownErrorText } from "@dougbot/client/lib/errors";
+import type { AccountLoginStart, AccountLoginStatus, MachineAccount, MachineAccountKind } from "@contobot/client";
+import { keys, useAccountLogin, useAiAccounts, useApi, useMachines } from "@contobot/client";
+import { accountTitle, reusableAccount, signInOf } from "@contobot/client/lib/ai-accounts";
+import { errorCode, knownErrorText } from "@contobot/client/lib/errors";
 import {
   beginLogin,
   freeDuplicate,
@@ -15,10 +15,10 @@ import {
   loginReadPasses,
   looksLikeSignInCode,
   otherThanHint,
-} from "@dougbot/client/lib/machines";
-import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@dougbot/client/lib/plans";
-import { accountCallbackAad, accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@dougbot/client/lib/secret-box";
-import { AffixInput, Button, cx, Icon, InfoHint, Locked, ProviderLogo, SettingNote, SwapLabel } from "@dougbot/ui";
+} from "@contobot/client/lib/machines";
+import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@contobot/client/lib/plans";
+import { accountCallbackAad, accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@contobot/client/lib/secret-box";
+import { AffixInput, Button, cx, Icon, InfoHint, Locked, ProviderLogo, SettingNote, SwapLabel } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

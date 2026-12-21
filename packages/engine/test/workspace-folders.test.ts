@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
+import { orgTopic } from "@contobot/adapters";
 import {
   archiveWorkspaceFolder,
   ConflictError,

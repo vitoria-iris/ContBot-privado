@@ -1,4 +1,4 @@
-import { type Agent, type Approval, type Member, useApprovalsDeciding, useDecideApproval } from "@dougbot/client";
+import { type Agent, type Approval, type Member, useApprovalsDeciding, useDecideApproval } from "@contobot/client";
 import {
   approvalLine,
   approvalRuns,
@@ -8,11 +8,11 @@ import {
   itemOwnWords,
   type LinePlace,
   runKeys,
-} from "@dougbot/client/lib/approval-card";
-import { editableOf, useApprovalDraft } from "@dougbot/client/lib/approval-draft";
-import { aheadPhase, approvalEndedAt } from "@dougbot/client/lib/approval-kind";
-import { approvalLead, approvalLeadRest, CODE_APPROVAL_TOOLS } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginShort, approvalWords } from "@dougbot/client/lib/approval-origin";
+} from "@contobot/client/lib/approval-card";
+import { editableOf, useApprovalDraft } from "@contobot/client/lib/approval-draft";
+import { aheadPhase, approvalEndedAt } from "@contobot/client/lib/approval-kind";
+import { approvalLead, approvalLeadRest, CODE_APPROVAL_TOOLS } from "@contobot/client/lib/approval-lead";
+import { approvalOriginShort, approvalWords } from "@contobot/client/lib/approval-origin";
 import {
   type ApprovalWarning,
   approvalChange,
@@ -20,7 +20,7 @@ import {
   approvalPlace,
   approvalWarning,
   whereOnCard,
-} from "@dougbot/client/lib/approval-review";
+} from "@contobot/client/lib/approval-review";
 import {
   aheadEndLine,
   approvalAskLine,
@@ -31,13 +31,13 @@ import {
   approvalWaitsFor,
   decisionOutcome,
   requesterDecidesLine,
-} from "@dougbot/client/lib/approval-words";
-import { changesWhenAsks } from "@dougbot/client/lib/approvals-level";
-import { daysBetween, formatTime, nextLabel, whenAt } from "@dougbot/client/lib/format";
-import { postDraftsOf } from "@dougbot/client/lib/post-drafts";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, cx, DougApprove, type IconName } from "@dougbot/ui";
-import { importantApproval } from "@dougbot/ui/motion/micro";
+} from "@contobot/client/lib/approval-words";
+import { changesWhenAsks } from "@contobot/client/lib/approvals-level";
+import { daysBetween, formatTime, nextLabel, whenAt } from "@contobot/client/lib/format";
+import { postDraftsOf } from "@contobot/client/lib/post-drafts";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Button, cx, DougApprove, type IconName } from "@contobot/ui";
+import { importantApproval } from "@contobot/ui/motion/micro";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

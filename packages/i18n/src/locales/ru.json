@@ -23202,7 +23202,7 @@
   },
   "gallery": {
     "title": "Галерея компонентов",
-    "subtitle": "Только для разработки: компоненты @dougbot/ui."
+    "subtitle": "Только для разработки: компоненты @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

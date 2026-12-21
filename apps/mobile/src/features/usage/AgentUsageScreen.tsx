@@ -1,5 +1,5 @@
-import type { AgentPlanUsage } from "@dougbot/client";
-import { useAgentPlanUsage, useApi } from "@dougbot/client";
+import type { AgentPlanUsage } from "@contobot/client";
+import { useAgentPlanUsage, useApi } from "@contobot/client";
 import {
   formatMonth,
   formatPercent,
@@ -7,10 +7,10 @@ import {
   formatTokensShort,
   formatUsd,
   joinNames,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { brandOf, noWindowsText, partedUsage, usageSourceName, usageSourcePart } from "@dougbot/client/lib/plan-usage";
-import { gradientOf } from "@dougbot/ui/agent/engine";
+} from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { brandOf, noWindowsText, partedUsage, usageSourceName, usageSourcePart } from "@contobot/client/lib/plan-usage";
+import { gradientOf } from "@contobot/ui/agent/engine";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

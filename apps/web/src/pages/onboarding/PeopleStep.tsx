@@ -1,8 +1,8 @@
-import type { BatchInviteResult } from "@dougbot/client";
-import { useAllInvitations, useInviteMany, useMembers, useRoles } from "@dougbot/client";
-import { sendingNews } from "@dougbot/client/lib/join-requests";
-import { everyoneOf, isEveryone, roleSummary, sortRoles } from "@dougbot/client/lib/roles";
-import { Button, Icon, Locked } from "@dougbot/ui";
+import type { BatchInviteResult } from "@contobot/client";
+import { useAllInvitations, useInviteMany, useMembers, useRoles } from "@contobot/client";
+import { sendingNews } from "@contobot/client/lib/join-requests";
+import { everyoneOf, isEveryone, roleSummary, sortRoles } from "@contobot/client/lib/roles";
+import { Button, Icon, Locked } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ChipAddress, ChipNote, ChipRole, chipsFrom, EmailChips } from "@/components/invite/EmailChips";

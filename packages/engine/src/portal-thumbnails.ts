@@ -1,6 +1,6 @@
-import type { BlobStore } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { and, asc, desc, eq, schema, sql } from "@dougbot/db";
+import type { BlobStore } from "@contobot/adapters";
+import type { Database } from "@contobot/db";
+import { and, asc, desc, eq, schema, sql } from "@contobot/db";
 import { type ArtifactDeps, artifactThumbnail, thumbKindOf } from "./artifacts";
 import { cachedPicture, makePicture, type Picture } from "./picture";
 

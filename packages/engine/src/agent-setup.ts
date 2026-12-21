@@ -1,7 +1,7 @@
-import { type BrainSpeed, isBrainSpeed } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { type ContextLimit, isAutoModel, isContextLimit } from "@dougbot/providers";
-import { type CodingPlan, planOf } from "@dougbot/providers/plans";
+import { type BrainSpeed, isBrainSpeed } from "@contobot/adapters";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@contobot/db";
+import { type ContextLimit, isAutoModel, isContextLimit } from "@contobot/providers";
+import { type CodingPlan, planOf } from "@contobot/providers/plans";
 import {
   type Agent,
   type AgentInput,

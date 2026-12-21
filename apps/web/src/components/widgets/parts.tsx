@@ -1,4 +1,4 @@
-import type { Widget, WidgetKind, WidgetWait } from "@dougbot/client";
+import type { Widget, WidgetKind, WidgetWait } from "@contobot/client";
 import {
   useDesktopStatus,
   useWidgetLacksAi,
@@ -7,11 +7,11 @@ import {
   widgetWaitFix,
   widgetWaiting,
   widgetWaitText,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { maySetAgentAi, noAiLockedLine, planKeyIntent } from "@dougbot/client/lib/no-ai";
-import { type AgentColor, Icon, PixelSpinner } from "@dougbot/ui";
+} from "@contobot/client";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { relativeTime } from "@contobot/client/lib/format";
+import { maySetAgentAi, noAiLockedLine, planKeyIntent } from "@contobot/client/lib/no-ai";
+import { type AgentColor, Icon, PixelSpinner } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import type { MouseEvent } from "react";

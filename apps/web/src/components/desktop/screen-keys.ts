@@ -1,4 +1,4 @@
-import { isApple } from "@dougbot/ui";
+import { isApple } from "@contobot/ui";
 import type RFB from "@novnc/novnc";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { liveCanvas } from "@/lib/canvas";

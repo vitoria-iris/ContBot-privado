@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { toBase64 } from "@dougbot/live";
+import { toBase64 } from "@contobot/live";
 import {
   createHttpApi,
   createLiveApi,

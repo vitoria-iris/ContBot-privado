@@ -1,5 +1,5 @@
-import { useAiAccounts, usePlanUsage } from "@dougbot/client";
-import { groupUsageAccounts } from "@dougbot/client/lib/plan-usage";
+import { useAiAccounts, usePlanUsage } from "@contobot/client";
+import { groupUsageAccounts } from "@contobot/client/lib/plan-usage";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

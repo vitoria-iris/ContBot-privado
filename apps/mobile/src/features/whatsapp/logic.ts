@@ -1,5 +1,5 @@
-import { ApiError, keys, useWhatsApp } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { ApiError, keys, useWhatsApp } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";

@@ -1,4 +1,4 @@
-import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, RAINBOW_ARCS } from "@dougbot/tokens/look";
+import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, RAINBOW_ARCS } from "@contobot/tokens/look";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { serverUrl } from "@/lib/server";

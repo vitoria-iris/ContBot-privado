@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { laidOut } from "@dougbot/providers";
+import { schema } from "@contobot/db";
+import { laidOut } from "@contobot/providers";
 import { drainOutbox, openDm, postPersonMessage } from "../src";
 import { type ContextBlock, HISTORY_ANCHOR_WINDOW } from "../src/context";
 import { freezePrompt, promptSectionsOf, withFrozenPrompt } from "../src/frozen-prompt";

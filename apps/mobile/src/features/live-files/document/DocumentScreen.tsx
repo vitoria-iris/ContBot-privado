@@ -1,7 +1,7 @@
-import { type ArtifactDetail, isLiveFileKind, nextFrame, useArtifact } from "@dougbot/client";
-import { type LiveRoom, useLiveDocVersion, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import type { Peer } from "@dougbot/live/awareness";
+import { type ArtifactDetail, isLiveFileKind, nextFrame, useArtifact } from "@contobot/client";
+import { type LiveRoom, useLiveDocVersion, useLivePeers } from "@contobot/client/live";
+import { LOCAL } from "@contobot/live";
+import type { Peer } from "@contobot/live/awareness";
 import {
   blockIndex,
   type DocBlock,
@@ -13,7 +13,7 @@ import {
   readBlock,
   readDocument,
   replaceBlocks,
-} from "@dougbot/live/document";
+} from "@contobot/live/document";
 import { Image } from "expo-image";
 import { memo, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

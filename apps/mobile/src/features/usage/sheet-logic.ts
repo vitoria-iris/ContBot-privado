@@ -1,7 +1,7 @@
-import type { AiLimit, MachineAccount, PlanAccountUsage } from "@dougbot/client";
-import { standInFor } from "@dougbot/client/lib/ai-panel";
-import { formatPercent } from "@dougbot/client/lib/format";
-import { type PlanLevel, planLevel, planState, planWindows } from "@dougbot/ui/plan-state";
+import type { AiLimit, MachineAccount, PlanAccountUsage } from "@contobot/client";
+import { standInFor } from "@contobot/client/lib/ai-panel";
+import { formatPercent } from "@contobot/client/lib/format";
+import { type PlanLevel, planLevel, planState, planWindows } from "@contobot/ui/plan-state";
 import type { TFunction } from "i18next";
 
 /*

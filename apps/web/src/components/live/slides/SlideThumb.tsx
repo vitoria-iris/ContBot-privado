@@ -1,5 +1,5 @@
-import { SLIDE_H, SLIDE_W, type SlideTheme, type SlideView, type ThemeId } from "@dougbot/live/slides";
-import { cx } from "@dougbot/ui";
+import { SLIDE_H, SLIDE_W, type SlideTheme, type SlideView, type ThemeId } from "@contobot/live/slides";
+import { cx } from "@contobot/ui";
 import { memo } from "react";
 import { Scaled, SlideBody, SlideImages, type SlideImageUrl, themeFrom } from "./render";
 

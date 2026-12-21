@@ -1,1 +1,1 @@
-export * from "@dougbot/tokens/names";
+export * from "@contobot/tokens/names";

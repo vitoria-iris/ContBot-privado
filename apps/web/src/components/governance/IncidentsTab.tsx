@@ -7,10 +7,10 @@ import {
   useAiIncidents,
   useFileAiIncident,
   useUpdateAiIncident,
-} from "@dougbot/client/lib/ai-governance";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/ai-governance";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import {
   Button,
   Card,
@@ -25,7 +25,7 @@ import {
   Input,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

@@ -1,7 +1,20 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lte, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lte,
+  schema,
+  sql,
+} from "@contobot/db";
 import { type AuditEntry, recordAudit } from "./audit";
 import { openSecret, sealSecret } from "./crypto";
 

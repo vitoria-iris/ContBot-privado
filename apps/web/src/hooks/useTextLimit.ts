@@ -1,5 +1,5 @@
-import { overLimitText, tooLongText } from "@dougbot/client/lib/message-length";
-import type { TextLimit } from "@dougbot/ui";
+import { overLimitText, tooLongText } from "@contobot/client/lib/message-length";
+import type { TextLimit } from "@contobot/ui";
 import type { ParseKeys } from "i18next";
 import { useTranslation } from "react-i18next";
 

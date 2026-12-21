@@ -1,4 +1,4 @@
-import { modelInfo } from "@dougbot/providers";
+import { modelInfo } from "@contobot/providers";
 
 /** `PROMPT_CACHE_TTL`: how long Claude's API keeps an API agent's prompt (docs/adr/0050-stable-prompt-prefix.md). */
 export type PromptCacheTtlSetting = "auto" | "1h" | "5m";

@@ -1,7 +1,7 @@
-import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@dougbot/adapters/machine-protocol";
-import { normalizeAppearance } from "@dougbot/tokens/look";
-import { kitFaceSpec, kitSvg } from "@dougbot/ui/brand/bot-kit";
-import { botDoAgente, corDoBot } from "@dougbot/ui/brand/dougbot-time";
+import { type AgentScope, DESKTOP_SIZE, type MachineAgent } from "@contobot/adapters/machine-protocol";
+import { normalizeAppearance } from "@contobot/tokens/look";
+import { kitFaceSpec, kitSvg } from "@contobot/ui/brand/bot-kit";
+import { botDoAgente, corDoBot } from "@contobot/ui/brand/dougbot-time";
 import { CONTBOT_MARK } from "../../mobile/src/brand/doug-icons.js";
 import WALLPAPER_BASE64 from "./assets/desktop-wallpaper.png.b64" with { type: "text" };
 import { pageLocale, WALLPAPER_WORDS } from "./page-words";

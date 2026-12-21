@@ -1,4 +1,4 @@
-import type { WidgetDetail, WidgetSchedule, WidgetUpdate } from "@dougbot/client";
+import type { WidgetDetail, WidgetSchedule, WidgetUpdate } from "@contobot/client";
 import {
   useAskWidgetChange,
   useBuildOnceAi,
@@ -6,10 +6,10 @@ import {
   useUpdateWidget,
   useWidget,
   widgetCardStatus,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { upcomingAt, whenAt } from "@dougbot/client/lib/format";
-import { plainInline } from "@dougbot/client/lib/markdown";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { upcomingAt, whenAt } from "@contobot/client/lib/format";
+import { plainInline } from "@contobot/client/lib/markdown";
 import {
   Button,
   Composer,
@@ -22,8 +22,8 @@ import {
   Spinner,
   Switch,
   WidgetCard,
-} from "@dougbot/ui";
-import { WIDGET_SCHEDULES } from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui";
+import { WIDGET_SCHEDULES } from "@contobot/ui/widgets/spec";
 import type { TFunction } from "i18next";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

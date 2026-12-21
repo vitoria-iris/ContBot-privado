@@ -6,7 +6,7 @@ import { expect, test } from "bun:test";
  * part keeps the green of its own theme, which is what keeps every other installation byte-for-byte the green it was.
  */
 
-const css = await Bun.file(new URL("../src/styles/doug.css", import.meta.url).pathname).text();
+const css = await Bun.file(new URL("../src/styles/contobot.css", import.meta.url).pathname).text();
 
 /** Every rule written exactly as `selector {` at the top level, its declarations: `html:root` is written more than once. */
 const rules = (selector: string) =>

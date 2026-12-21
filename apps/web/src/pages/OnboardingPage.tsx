@@ -9,13 +9,13 @@ import {
   useDougTemplate,
   useDougUnavailable,
   useTeamTemplates,
-} from "@dougbot/client";
-import { billingHoldOf } from "@dougbot/client/lib/billing";
-import { accountOutOfReach } from "@dougbot/client/lib/deletion";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { teamThinks } from "@dougbot/client/lib/no-ai";
+} from "@contobot/client";
+import { billingHoldOf } from "@contobot/client/lib/billing";
+import { accountOutOfReach } from "@contobot/client/lib/deletion";
+import { errorCode, errorText } from "@contobot/client/lib/errors";
+import { settingUp } from "@contobot/client/lib/guards";
+import { sendsEmail } from "@contobot/client/lib/join-requests";
+import { teamThinks } from "@contobot/client/lib/no-ai";
 import {
   type CompanyAnswers,
   companyContext,
@@ -23,12 +23,12 @@ import {
   type OnboardingStepId,
   railState,
   stepIndex,
-} from "@dougbot/client/lib/onboarding";
-import { finishOnboarding, isRightHand } from "@dougbot/client/lib/right-hand";
-import { browserTimezone } from "@dougbot/client/lib/routines";
-import { aboutContext, teamFailureText } from "@dougbot/client/lib/team-plan";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Avatar, Button, Field, Icon, Input, Locked, Logo, Menu, MenuItem, Textarea } from "@dougbot/ui";
+} from "@contobot/client/lib/onboarding";
+import { finishOnboarding, isRightHand } from "@contobot/client/lib/right-hand";
+import { browserTimezone } from "@contobot/client/lib/routines";
+import { aboutContext, teamFailureText } from "@contobot/client/lib/team-plan";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { Avatar, Button, Field, Icon, Input, Locked, Logo, Menu, MenuItem, Textarea } from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";

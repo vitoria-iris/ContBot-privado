@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { SearchSelect, type SelectOption } from "@dougbot/ui";
+import { SearchSelect, type SelectOption } from "@contobot/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { useState } from "react";
 

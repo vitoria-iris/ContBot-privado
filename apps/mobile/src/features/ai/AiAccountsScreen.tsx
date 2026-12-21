@@ -1,4 +1,4 @@
-import type { Agent, AiAccounts as AiAccountsView, Credential } from "@dougbot/client";
+import type { Agent, AiAccounts as AiAccountsView, Credential } from "@contobot/client";
 import {
   keys,
   useAiAccounts,
@@ -9,7 +9,7 @@ import {
   usePlatformKey,
   useSettings,
   useUpdateSettings,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   accountLogin,
   endsOnClaude,
@@ -18,19 +18,19 @@ import {
   onSeveralComputers,
   ownSignIns,
   stuckAtLimit,
-} from "@dougbot/client/lib/ai-accounts";
-import { canAssignAccount } from "@dougbot/client/lib/ai-cockpit";
-import { accountCards, accountCardTitle } from "@dougbot/client/lib/ai-panel";
-import { mayPickModel } from "@dougbot/client/lib/brain-picker";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey, settingsSectionTextKey } from "@dougbot/client/lib/personal-view";
-import { planOf, signInProviderOf } from "@dougbot/client/lib/plans";
-import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/ai-accounts";
+import { canAssignAccount } from "@contobot/client/lib/ai-cockpit";
+import { accountCards, accountCardTitle } from "@contobot/client/lib/ai-panel";
+import { mayPickModel } from "@contobot/client/lib/brain-picker";
+import { computerNameOf } from "@contobot/client/lib/computer";
+import { errorText, keyRefusal } from "@contobot/client/lib/errors";
+import { joinNames, relativeTime } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
+import { settingsSectionNameKey, settingsSectionTextKey } from "@contobot/client/lib/personal-view";
+import { planOf, signInProviderOf } from "@contobot/client/lib/plans";
+import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@contobot/client/lib/providers";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

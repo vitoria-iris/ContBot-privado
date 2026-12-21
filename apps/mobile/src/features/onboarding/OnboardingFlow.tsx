@@ -10,22 +10,22 @@ import {
   useDougUnavailable,
   useInviteMany,
   useTeamTemplates,
-} from "@dougbot/client";
-import { errorCode } from "@dougbot/client/lib/errors";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { sendingNews } from "@dougbot/client/lib/join-requests";
-import { teamThinks } from "@dougbot/client/lib/no-ai";
-import { type CompanyAnswers, companyContext, companyOf, railState, stepIndex } from "@dougbot/client/lib/onboarding";
-import { can } from "@dougbot/client/lib/permissions";
-import { finishOnboarding, isRightHand, RIGHT_HAND_DEFAULT } from "@dougbot/client/lib/right-hand";
+} from "@contobot/client";
+import { errorCode } from "@contobot/client/lib/errors";
+import { settingUp } from "@contobot/client/lib/guards";
+import { sendingNews } from "@contobot/client/lib/join-requests";
+import { teamThinks } from "@contobot/client/lib/no-ai";
+import { type CompanyAnswers, companyContext, companyOf, railState, stepIndex } from "@contobot/client/lib/onboarding";
+import { can } from "@contobot/client/lib/permissions";
+import { finishOnboarding, isRightHand, RIGHT_HAND_DEFAULT } from "@contobot/client/lib/right-hand";
 import {
   aboutContext,
   dougLeadHere,
   dougPickHandles,
   dougPickList,
   teamFailureText,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/team-plan";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

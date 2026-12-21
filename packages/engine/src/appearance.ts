@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { BlobStore, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import type { BlobStore, PubSub } from "@contobot/adapters";
+import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import {
   GEMINI_VOICES,
   HOUSE_VOICES,
@@ -8,9 +8,9 @@ import {
   isHouseVoice,
   isLiveVoice,
   LIVE_VOICES,
-} from "@dougbot/providers/live-voice";
-import { defaultMascotShape, MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape } from "@dougbot/tokens/look";
-import { ACESSORIOS_DO_PICKER, type AgenteParaBot, lookDoBot } from "@dougbot/ui/brand/dougbot-time";
+} from "@contobot/providers/live-voice";
+import { defaultMascotShape, MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape } from "@contobot/tokens/look";
+import { ACESSORIOS_DO_PICKER, type AgenteParaBot, lookDoBot } from "@contobot/ui/brand/dougbot-time";
 import { type Agent, getAgent } from "./agents";
 import { ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";

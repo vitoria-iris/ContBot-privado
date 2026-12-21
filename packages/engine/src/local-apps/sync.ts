@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, desc, eq, inArray, schema } from "@dougbot/db";
+import type { PubSub } from "@contobot/adapters";
+import { and, desc, eq, inArray, schema } from "@contobot/db";
 import type { ArtifactContent, ArtifactDeps } from "../artifacts";
 import { publishListChanged } from "../events";
 import { LOCAL_APP_HTML_MAX_BYTES, LOCAL_APP_VERSIONS, validateUses } from "./types";

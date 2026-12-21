@@ -1,4 +1,4 @@
-import { DougLogoImage, switchTheme } from "@dougbot/ui";
+import { DougLogoImage, switchTheme } from "@contobot/ui";
 import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,

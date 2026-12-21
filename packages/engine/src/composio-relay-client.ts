@@ -1,5 +1,5 @@
-import type { ComposioRelayCredentials, KeyWrapper } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import type { ComposioRelayCredentials, KeyWrapper } from "@contobot/adapters";
+import { type Database, eq, schema } from "@contobot/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "./crypto";
 
 const { instanceComposioRelay } = schema;

@@ -11,10 +11,10 @@ import {
   isLoopback,
   parseConnectLink,
   type ServerCheck,
-} from "@dougbot/client/lib/server";
-import { isEmail } from "@dougbot/client/lib/text";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { Avatar, Button, Chip, Field, Icon, Input, OptionList, Switch, useNow } from "@dougbot/ui";
+} from "@contobot/client/lib/server";
+import { isEmail } from "@contobot/client/lib/text";
+import { BRAND_NAME } from "@contobot/i18n/brand";
+import { Avatar, Button, Chip, Field, Icon, Input, OptionList, Switch, useNow } from "@contobot/ui";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";

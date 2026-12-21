@@ -1,5 +1,5 @@
-import type { ComputerDevice, DeviceAudience, Machine, PermissionNeed, PhoneDevice } from "@dougbot/client";
-import { useMachinePause, useMachines } from "@dougbot/client";
+import type { ComputerDevice, DeviceAudience, Machine, PermissionNeed, PhoneDevice } from "@contobot/client";
+import { useMachinePause, useMachines } from "@contobot/client";
 import {
   deviceName,
   findPhone,
@@ -14,12 +14,12 @@ import {
   shareInternetText,
   statusLook,
   statusSentence,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { isPaused, PAUSE_CHOICES, pauseChoiceText, pausedByText, pauseUntil } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt } from "@contobot/client/lib/format";
+import { isPaused, PAUSE_CHOICES, pauseChoiceText, pausedByText, pauseUntil } from "@contobot/client/lib/machines";
+import { can } from "@contobot/client/lib/permissions";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   Avatar,
@@ -37,7 +37,7 @@ import {
   ProviderLogo,
   Select,
   Switch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

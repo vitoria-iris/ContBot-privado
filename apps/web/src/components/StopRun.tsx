@@ -1,10 +1,10 @@
-import type { LiveRun, Message } from "@dougbot/client";
-import { ApiError, continuedRunIdOf, keys, useContinuedRun, workingSinceOf } from "@dougbot/client";
-import { activityVerb, toolActivity } from "@dougbot/client/lib/activity";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { PixelStop, Spinner } from "@dougbot/ui";
+import type { LiveRun, Message } from "@contobot/client";
+import { ApiError, continuedRunIdOf, keys, useContinuedRun, workingSinceOf } from "@contobot/client";
+import { activityVerb, toolActivity } from "@contobot/client/lib/activity";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { playSound } from "@contobot/client/lib/sounds";
+import { PixelStop, Spinner } from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";

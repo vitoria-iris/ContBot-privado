@@ -2,7 +2,7 @@
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/src/routes/app/schemas.ts, commit 5ee4b6c.
  * Modificado para o ContBot em 2026-12-14.
  */
-import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@dougbot/adapters";
+import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@contobot/adapters";
 import {
   AGENT_ACTION_KINDS,
   AGENT_FALLBACK_MODES,
@@ -20,9 +20,9 @@ import {
   STANDING_STATES,
   START_PAGES,
   WORKSPACE_MODES,
-} from "@dougbot/engine";
-import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@dougbot/providers";
-import { MASCOT_SHAPES } from "@dougbot/tokens/look";
+} from "@contobot/engine";
+import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@contobot/providers";
+import { MASCOT_SHAPES } from "@contobot/tokens/look";
 import { z } from "@hono/zod-openapi";
 
 /** Provenance and 3-way sync status for an agent or skill installed from the Marketplace (ADR doug-0114). */
@@ -1215,7 +1215,7 @@ export const Model = z
     }),
     isNew: z.literal(true).optional().openapi({
       description:
-        "The daily scan of the makers' public lists found it less than 14 days ago (docs/adr/doug-0217-daily-model-scan.md): the pickers mark it \"New\". Absent: it isn't new.",
+        "The daily scan of the makers' public lists found it less than 14 days ago (docs/adr/doug-0218-daily-model-scan.md): the pickers mark it \"New\". Absent: it isn't new.",
     }),
     endpoint: z
       .object({ credentialId: z.uuid(), name: z.string() })

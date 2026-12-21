@@ -1,6 +1,6 @@
-import type { ControlAgent, ControlStatus } from "@dougbot/adapters/runner-control";
-import { helpUrl } from "@dougbot/client/lib/server";
-import type { HelpSlug } from "@dougbot/i18n/help";
+import type { ControlAgent, ControlStatus } from "@contobot/adapters/runner-control";
+import { helpUrl } from "@contobot/client/lib/server";
+import type { HelpSlug } from "@contobot/i18n/help";
 import {
   type AgentState,
   Avatar,
@@ -12,7 +12,7 @@ import {
   Icon,
   type IconName,
   normalizeAppearance,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@contobot/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@contobot/db";
 import { reachableFromInternet } from "../apps/urls";
 import { type AuditEntry, recordAudit } from "../audit";
 import { actingFor, withAuditOperation } from "../audit-chain";

@@ -1,8 +1,8 @@
-import type { Proposal } from "@dougbot/client";
-import { ApiError, useDecideProposal, useDecideProposals, useProposals } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Proposal } from "@contobot/client";
+import { ApiError, useDecideProposal, useDecideProposals, useProposals } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { relativeTime, whenAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   isOpen,
   proposalTarget,
@@ -11,8 +11,8 @@ import {
   proposerOf,
   sortProposals,
   staleCount,
-} from "@dougbot/client/lib/proposals";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/proposals";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -26,7 +26,7 @@ import {
   Locked,
   PageHeader,
   Textarea,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

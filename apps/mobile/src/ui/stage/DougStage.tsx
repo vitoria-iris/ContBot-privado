@@ -1,4 +1,4 @@
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
+import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 import { Canvas, Circle, Fill, Shader } from "@shopify/react-native-skia";
 import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Dimensions, StyleSheet, useWindowDimensions, View } from "react-native";

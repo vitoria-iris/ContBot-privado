@@ -6,7 +6,7 @@ import {
   type CliInstall,
   type InstallableCli,
   isInstallableCli,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { killTree } from "./exec";
 import { envValue, findOnWindowsPath, isFile } from "./executors";
 import { CLAUDE_INSTALL_PS1_URL, CLAUDE_INSTALL_URL, CLI_TO_SH, CODEX_RELEASES, installScript } from "./install-script";

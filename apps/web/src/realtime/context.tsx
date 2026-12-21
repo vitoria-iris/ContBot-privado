@@ -13,7 +13,7 @@ import type {
   SecretRequest,
   ThreadInfo,
   VoiceDroppedEvent,
-} from "@dougbot/client";
+} from "@contobot/client";
 import {
   ApiError,
   applyBrowserHandoff,
@@ -94,17 +94,17 @@ import {
   unmarkStopping,
   useIssueLive,
   useSendWaiting,
-} from "@dougbot/client";
-import { type AgentUnavailableEvent, isAgentUnavailable } from "@dougbot/client/lib/audience";
-import { newerBlockState } from "@dougbot/client/lib/blocks";
-import { deviceWaitEventOf } from "@dougbot/client/lib/devices";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { formatPercent } from "@dougbot/client/lib/format";
-import { isReturnLine } from "@dougbot/client/lib/notices";
-import { nextMonthIso, usageWhen } from "@dougbot/client/lib/plan-usage";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { playSound, soundForEvent } from "@dougbot/client/lib/sounds";
-import { playAgentReaction } from "@dougbot/ui";
+} from "@contobot/client";
+import { type AgentUnavailableEvent, isAgentUnavailable } from "@contobot/client/lib/audience";
+import { newerBlockState } from "@contobot/client/lib/blocks";
+import { deviceWaitEventOf } from "@contobot/client/lib/devices";
+import { knownErrorText } from "@contobot/client/lib/errors";
+import { formatPercent } from "@contobot/client/lib/format";
+import { isReturnLine } from "@contobot/client/lib/notices";
+import { nextMonthIso, usageWhen } from "@contobot/client/lib/plan-usage";
+import { useSeat } from "@contobot/client/lib/seat-context";
+import { playSound, soundForEvent } from "@contobot/client/lib/sounds";
+import { playAgentReaction } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";

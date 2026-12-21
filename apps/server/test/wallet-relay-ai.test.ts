@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { ZimMediaError } from "@dougbot/adapters";
-import { schema, sql } from "@dougbot/db";
-import { HOUSE_AI_MODEL, relayWalletKey, settleRelayHouseAiCharges, walletRelayModelAccess } from "@dougbot/engine";
-import { createAnthropicProvider, PROVIDERS, type ProviderInfo } from "@dougbot/providers";
+import { ZimMediaError } from "@contobot/adapters";
+import { schema, sql } from "@contobot/db";
+import { HOUSE_AI_MODEL, relayWalletKey, settleRelayHouseAiCharges, walletRelayModelAccess } from "@contobot/engine";
+import { createAnthropicProvider, PROVIDERS, type ProviderInfo } from "@contobot/providers";
 import { estimatedTokens, SLOW_READER_BYTES, walletRelayAiSettled } from "../src/routes/wallet-relay/ai";
 import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet-relay-harness";
 

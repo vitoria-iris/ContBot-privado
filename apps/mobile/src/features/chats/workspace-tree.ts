@@ -1,4 +1,4 @@
-import { itemsOf, subfoldersOf, type WorkspaceFolder, type WorkspaceFolderTree } from "@dougbot/client";
+import { itemsOf, subfoldersOf, type WorkspaceFolder, type WorkspaceFolderTree } from "@contobot/client";
 import { labKeyOf } from "./lab-list";
 import type { ConversationRow, HomeBlock } from "./logic";
 

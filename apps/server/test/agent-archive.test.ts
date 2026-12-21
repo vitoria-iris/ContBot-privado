@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 // Archiving an agent with its outstanding work decided (docs/adr/doug-0209-archive-agent-dependencies.md).

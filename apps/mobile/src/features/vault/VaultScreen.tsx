@@ -1,6 +1,6 @@
-import { useVault, type VaultConnection, type VaultItem, type VaultOverview } from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { vaultNoAgents } from "@dougbot/client/lib/vault";
+import { useVault, type VaultConnection, type VaultItem, type VaultOverview } from "@contobot/client";
+import { joinNames } from "@contobot/client/lib/format";
+import { vaultNoAgents } from "@contobot/client/lib/vault";
 import { memo, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

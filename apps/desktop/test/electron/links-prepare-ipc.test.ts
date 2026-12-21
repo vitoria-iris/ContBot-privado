@@ -194,7 +194,7 @@ describe("what opens in the browser", () => {
     }
     expect(isAboutUrl("https://www.gnu.org/licenses/agpl-3.0.html")).toBe(true);
     expect(isAboutUrl("https://agentes.chat")).toBe(true);
-    expect(isAboutUrl("https://github.com/vitoria-iris/ContBot-privado")).toBe(true);
+    expect(isAboutUrl("https://github.com/vitoria-iris/ContoBot")).toBe(true);
     expect(isAboutUrl("https://github.com/DougBotAPP/dougbot")).toBe(true);
     expect(isAboutUrl("https://github.com/DougBotAPP/dougbot/issues")).toBe(false);
   });

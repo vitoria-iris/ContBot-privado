@@ -1,5 +1,5 @@
-import { createS3BlobStore } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
+import { createS3BlobStore } from "@contobot/adapters";
+import type { Config } from "@contobot/config";
 import {
   type AudioBankHit,
   type AudioBankIndex,
@@ -7,7 +7,7 @@ import {
   parseAudioBankIndex,
   searchAudioBank,
   toAudioBankHit,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import type { Context } from "hono";
 import { z } from "zod";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayEnv, walletRelayRouter } from "./kit";

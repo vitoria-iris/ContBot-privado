@@ -1,6 +1,6 @@
 /**
- * On x.com, once the person let DougBot read their replies there (docs/adr/doug-0148-x-replies.md): when they post a
- * reply that mentions DougBot's account, reads the post it answers and the posts above it from the page and hands them
+ * On x.com, once the person let ContoBot read their replies there (docs/adr/doug-0148-x-replies.md): when they post a
+ * reply that mentions the product's account on X, reads the post it answers and the posts above it from the page and hands them
  * to the service worker, which sends them to the workspace's X agent. It reads only at that moment, only the thread on
  * screen, and changes nothing on the page: the reply goes up on X as the person wrote it.
  *
@@ -9,9 +9,9 @@
 import { cleanXReply, mentionsDougBot, type XPost, xPostUrl } from "../x-replies";
 
 (() => {
-  const g = window as unknown as { __dougbotXRepliesInstalled?: boolean };
-  if (g.__dougbotXRepliesInstalled) return;
-  g.__dougbotXRepliesInstalled = true;
+  const g = window as unknown as { __contobotXRepliesInstalled?: boolean };
+  if (g.__contobotXRepliesInstalled) return;
+  g.__contobotXRepliesInstalled = true;
 
   const COMPOSER = '[data-testid^="tweetTextarea_"]';
   const SUBMIT = '[data-testid="tweetButton"], [data-testid="tweetButtonInline"]';
@@ -58,7 +58,7 @@ import { cleanXReply, mentionsDougBot, type XPost, xPostUrl } from "../x-replies
     const key = `${ask}\n${reply.posts[reply.posts.length - 1]?.url}`;
     if (key === last.key && Date.now() - last.at < 5_000) return;
     last = { key, at: Date.now() };
-    void chrome.runtime.sendMessage({ __dougbotXReply: 1, reply }).catch(() => undefined);
+    void chrome.runtime.sendMessage({ __contobotXReply: 1, reply }).catch(() => undefined);
   }
 
   /** The composer a submit button posts: the one in the same dialog, else the one nearest above it. */

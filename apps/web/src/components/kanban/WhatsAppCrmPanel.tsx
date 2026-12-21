@@ -6,9 +6,9 @@ import {
   useKanbanBoards,
   useLinkWhatsAppContact,
   useWhatsAppCrm,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, Field, Input, Select } from "@dougbot/ui";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Chip, Field, Input, Select } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

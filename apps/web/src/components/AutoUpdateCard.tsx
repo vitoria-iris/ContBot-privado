@@ -1,5 +1,5 @@
-import { useAutoUpdate, useSetAutoUpdate } from "@dougbot/client";
-import { Card, CardHeader, Field, Input, Switch } from "@dougbot/ui";
+import { useAutoUpdate, useSetAutoUpdate } from "@contobot/client";
+import { Card, CardHeader, Field, Input, Switch } from "@contobot/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

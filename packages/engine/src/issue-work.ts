@@ -1,6 +1,6 @@
-import { and, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { and, type Executor, eq, inArray, isNull, schema } from "@contobot/db";
+import { serverText } from "@contobot/i18n";
+import type { AppLocale } from "@contobot/i18n/locale";
 
 const { issues, artifacts } = schema;
 

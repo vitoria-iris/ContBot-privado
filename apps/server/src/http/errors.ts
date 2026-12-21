@@ -1,4 +1,4 @@
-import { AgentMailRelayUnreachableError, ComposioRelayUnreachableError } from "@dougbot/adapters";
+import { AgentMailRelayUnreachableError, ComposioRelayUnreachableError } from "@contobot/adapters";
 import {
   BudgetExceededError,
   ConflictError,
@@ -14,8 +14,8 @@ import {
   UnauthorizedError,
   UsageCapExceededError,
   ValidationError,
-} from "@dougbot/engine";
-import { ProviderError, providerCause } from "@dougbot/providers";
+} from "@contobot/engine";
+import { ProviderError, providerCause } from "@contobot/providers";
 import type { Hook } from "@hono/zod-openapi";
 import { z } from "@hono/zod-openapi";
 import type { Context, Env } from "hono";
@@ -86,7 +86,7 @@ export function validationHook<E extends Env>(): Hook<unknown, E, string, unknow
 }
 
 /**
- * The HTTP answer of a domain error from `@dougbot/engine`, or of a request Hono refused: [status, code, message,
+ * The HTTP answer of a domain error from `@contobot/engine`, or of a request Hono refused: [status, code, message,
  * params], or null for another.
  */
 function domainError(error: unknown): [ContentfulStatusCode, string, string, Record<string, unknown>?] | null {
@@ -145,7 +145,7 @@ function domainError(error: unknown): [ContentfulStatusCode, string, string, Rec
   return null;
 }
 
-/** Maps domain errors from `@dougbot/engine` to HTTP responses. Returns null for unknown errors. */
+/** Maps domain errors from `@contobot/engine` to HTTP responses. Returns null for unknown errors. */
 export function domainErrorResponse(error: unknown, c: Context) {
   const known = domainError(error);
   return known ? apiError(c, ...known) : null;

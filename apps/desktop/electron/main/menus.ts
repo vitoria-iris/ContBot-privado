@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 /**
  * The app's menus: the menu bar (with the servers it opens), the tray's own menu on Windows and Linux (tray.ts), and the
  * site's right-click menu when the person chose the system's look. The popover sends every label in the app's language

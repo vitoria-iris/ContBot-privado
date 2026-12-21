@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
+import { asc, eq, schema } from "@contobot/db";
 import {
   type ContentBlock,
   contextLimitsFor,
@@ -10,7 +10,7 @@ import {
   type ModelRequest,
   promptChars,
   systemText,
-} from "@dougbot/providers";
+} from "@contobot/providers";
 import {
   createFakeJudge,
   createJobHandlers,

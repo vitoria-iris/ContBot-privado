@@ -13,13 +13,13 @@ import {
   screenSteps,
   useApi,
   useBrowserHandoffActions,
-} from "@dougbot/client";
-import { liveSubLine } from "@dougbot/client/lib/agent-computer";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { computerName } from "@dougbot/client/lib/computer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { type AgentColorName, bodyTones } from "@dougbot/ui/agent/engine";
+} from "@contobot/client";
+import { liveSubLine } from "@contobot/client/lib/agent-computer";
+import { managesAgent } from "@contobot/client/lib/audience";
+import { computerName } from "@contobot/client/lib/computer";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
+import { type AgentColorName, bodyTones } from "@contobot/ui/agent/engine";
 import { Canvas, Fill, Shader, Skia } from "@shopify/react-native-skia";
 import * as Clipboard from "expo-clipboard";
 import { type ReactNode, useEffect, useRef, useState } from "react";

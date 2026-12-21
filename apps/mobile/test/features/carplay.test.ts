@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { LOCALES } from "@contobot/i18n/locale";
 import { createCallAudio } from "../../src/features/call/logic";
 import { type CarAgent, type CarCall, CarController, type CarDeps } from "../../src/features/carplay/controller";
 import { CAR_FACES } from "../../src/features/carplay/faces";

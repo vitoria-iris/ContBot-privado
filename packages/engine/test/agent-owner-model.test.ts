@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { MODEL_CATALOG } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { MODEL_CATALOG } from "@contobot/providers";
 import { updateAgent } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 

@@ -16,8 +16,8 @@ import {
   vaultRule,
   vaultRuleLabel,
   vaultRuleMatches,
-} from "@dougbot/adapters";
-import { and, type Executor, eq, inArray, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, type Executor, eq, inArray, schema } from "@contobot/db";
 import { recordAudit } from "../audit";
 import { UUID } from "../authority";
 import { SealedValueError } from "../crypto";

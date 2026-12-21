@@ -1,4 +1,4 @@
-import type { StorageConfig, StoragePlatform, StorageProvider, StorageTestResult } from "@dougbot/client";
+import type { StorageConfig, StoragePlatform, StorageProvider, StorageTestResult } from "@contobot/client";
 import {
   useSaveStorage,
   useStartMigration,
@@ -6,9 +6,9 @@ import {
   useStorageMigration,
   useTestStorage,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
 import {
   AWS_REGIONS,
   awsBucketPolicy,
@@ -21,7 +21,7 @@ import {
   storageFormOf,
   storageUsageLine,
   toS3Input,
-} from "@dougbot/client/lib/storage";
+} from "@contobot/client/lib/storage";
 import {
   Alert,
   Button,
@@ -43,7 +43,7 @@ import {
   RadioGroup,
   Select,
   SettingNote,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { StorageMeter } from "@/components/Limits";

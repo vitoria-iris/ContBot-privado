@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { type BrowserBatchCommand, exeName, findSidecar, type SidecarSources } from "@dougbot/adapters";
-import type { BrowserLink, BrowserReply, PageWork, ScreenImage, ServerBrowser } from "@dougbot/engine";
+import { type BrowserBatchCommand, exeName, findSidecar, type SidecarSources } from "@contobot/adapters";
+import type { BrowserLink, BrowserReply, PageWork, ScreenImage, ServerBrowser } from "@contobot/engine";
 import type { BrowserProxy } from "./proxy";
 
 /**

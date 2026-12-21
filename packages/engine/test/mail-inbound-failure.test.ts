@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeEmailSender, createMemoryBlobStore, type MailSummary } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryBlobStore, type MailSummary } from "@contobot/adapters";
+import { eq, schema, sql } from "@contobot/db";
 import {
   createAgentMailAdapter,
   createAgentMailbox,

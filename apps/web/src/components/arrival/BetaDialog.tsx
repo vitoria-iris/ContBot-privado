@@ -1,6 +1,6 @@
-import { useAuthConfig } from "@dougbot/client";
-import { rightHandOf, sceneTeam } from "@dougbot/client/lib/right-hand";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@dougbot/ui";
+import { useAuthConfig } from "@contobot/client";
+import { rightHandOf, sceneTeam } from "@contobot/client/lib/right-hand";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, type IconName } from "@contobot/ui";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

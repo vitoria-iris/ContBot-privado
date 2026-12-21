@@ -4,7 +4,7 @@
  * section. Clicking any item (or the edit button in the header) drills down into that single focused view inside the
  * same panel, with no second tabbed screen.
  */
-import type { Agent, AgentDetail } from "@dougbot/client";
+import type { Agent, AgentDetail } from "@contobot/client";
 import {
   useAgentAccess,
   useAgentBrain,
@@ -16,17 +16,17 @@ import {
   useProposals,
   useRuns,
   useUsage,
-} from "@dougbot/client";
-import { levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { fallbackSummary } from "@dougbot/client/lib/agent-fallback";
-import { audienceSummary, editorsSummary, opensDm, seesDetails } from "@dougbot/client/lib/audience";
-import { formatPercent, formatUsd } from "@dougbot/client/lib/format";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { brainAccount, exactAi, exactModelLine } from "@dougbot/client/lib/simple-mode";
-import { excerpt } from "@dougbot/client/lib/text";
-import { Button, Chip, Icon, type IconName, ProviderLogo } from "@dougbot/ui";
+} from "@contobot/client";
+import { levelsOf, resourcesOf } from "@contobot/client/lib/access-levels";
+import { fallbackSummary } from "@contobot/client/lib/agent-fallback";
+import { audienceSummary, editorsSummary, opensDm, seesDetails } from "@contobot/client/lib/audience";
+import { formatPercent, formatUsd } from "@contobot/client/lib/format";
+import { pendingOnAgent } from "@contobot/client/lib/proposals";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { shownName } from "@contobot/client/lib/shown-name";
+import { brainAccount, exactAi, exactModelLine } from "@contobot/client/lib/simple-mode";
+import { excerpt } from "@contobot/client/lib/text";
+import { Button, Chip, Icon, type IconName, ProviderLogo } from "@contobot/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

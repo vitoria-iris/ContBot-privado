@@ -46,7 +46,7 @@ describe("the source offer", () => {
   test("off: nothing under /source/, sourceUrl as always, and no screen is told of a download", async () => {
     t = await createTestServer({ env: { SOURCE_ARCHIVE: "off", DOUG_COMMIT: commit, SOURCE_ARCHIVE_DIR: dir } });
     for (const path of addresses) expect((await t.app.request(path)).status).toBe(404);
-    expect(await sourceUrl()).toBe("https://github.com/vitoria-iris/ContBot-privado");
+    expect(await sourceUrl()).toBe("https://github.com/vitoria-iris/ContoBot");
     expect(await sourceDownload()).toBeNull();
   });
 
@@ -142,6 +142,6 @@ describe("the source offer", () => {
   test("on without an archive of this commit: behaves as off", async () => {
     t = await createTestServer({ env: { SOURCE_ARCHIVE: "on", SOURCE_ARCHIVE_DIR: dir, DOUG_COMMIT: "b".repeat(40) } });
     expect((await t.app.request(`/source/${file}`)).status).toBe(404);
-    expect(await sourceUrl()).toBe("https://github.com/vitoria-iris/ContBot-privado");
+    expect(await sourceUrl()).toBe("https://github.com/vitoria-iris/ContoBot");
   });
 });

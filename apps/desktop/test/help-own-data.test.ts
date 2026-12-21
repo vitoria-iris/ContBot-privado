@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, sep } from "node:path";
-import { serverText } from "@dougbot/i18n";
-import { brandText } from "@dougbot/i18n/brand";
-import { HELP, type HelpBlock } from "@dougbot/i18n/help";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@contobot/i18n";
+import { brandText } from "@contobot/i18n/brand";
+import { HELP, type HelpBlock } from "@contobot/i18n/help";
+import type { AppLocale } from "@contobot/i18n/locale";
 import { APP_ID, orgsRoot, RUNNER_FOLDER, SERVER_FOLDER } from "../electron/main/paths";
 import { erasedFolder } from "../electron/main/server-folder";
 import { desktopStrings } from "../src/i18n";

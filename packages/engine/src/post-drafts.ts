@@ -1,4 +1,4 @@
-import { and, type Executor, inArray, schema } from "@dougbot/db";
+import { and, type Executor, inArray, schema } from "@contobot/db";
 import { CONNECTOR_CATALOG } from "./connectors/catalog";
 import { toolPrefixOfConnection } from "./connectors/connections";
 import { exposedToolName } from "./connectors/mcp";

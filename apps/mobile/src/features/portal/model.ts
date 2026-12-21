@@ -15,8 +15,8 @@ import type {
   PortalStatus,
   PortalType,
   PortalWeek,
-} from "@dougbot/client";
-import { previewKindOfName } from "@dougbot/client/lib/files";
+} from "@contobot/client";
+import { previewKindOfName } from "@contobot/client/lib/files";
 import {
   isPortalProject,
   PORTAL_BOARD_COLUMNS,
@@ -33,14 +33,14 @@ import {
   portalTimeOf,
   portalWallIn,
   zoneToday,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import type { IconName } from "@/ui/Icon";
 import type { Scheme } from "@/ui/palette";
 import type { PortalWords } from "./words";
 
 /**
  * The phone's approval portal (ADR 9001), pure: what each screen lists and in what order. The web's rules live in
- * `@dougbot/client/lib/portal`; this only shapes them for the phone's lists.
+ * `@contobot/client/lib/portal`; this only shapes them for the phone's lists.
  */
 
 /** A client as a route segment: the portal's slug, never anything that could leave the path. */
@@ -490,8 +490,8 @@ export function listSpan(cards: readonly { postOn: string | null }[]): { from: s
   return from && to ? { from, to } : null;
 }
 
-/** The date a card carried to another week takes: the web's and the phone's one rule (`@dougbot/client/lib/portal-week`). */
-export { weekMoveOf } from "@dougbot/client/lib/portal-week";
+/** The date a card carried to another week takes: the web's and the phone's one rule (`@contobot/client/lib/portal-week`). */
+export { weekMoveOf } from "@contobot/client/lib/portal-week";
 
 /** A day (`YYYY-MM-DD`, or with its time) as the card's badge says it: "3 dez", "3 Dec", with no dot or year. */
 export function shortDay(locale: string, date: string): string {

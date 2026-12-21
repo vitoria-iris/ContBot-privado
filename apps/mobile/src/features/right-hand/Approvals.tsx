@@ -1,6 +1,6 @@
-import type { RightHandApprovals, RightHandApprovalsInput } from "@dougbot/client";
-import { useRightHandApprovals, useSetRightHandApprovals } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
+import type { RightHandApprovals, RightHandApprovalsInput } from "@contobot/client";
+import { useRightHandApprovals, useSetRightHandApprovals } from "@contobot/client";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

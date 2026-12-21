@@ -1,4 +1,4 @@
-import type { Agent, MailAccount, MailConnectError, MailPolicy, MailProviders } from "@dougbot/client";
+import type { Agent, MailAccount, MailConnectError, MailPolicy, MailProviders } from "@contobot/client";
 import {
   keys,
   useAgentMail,
@@ -6,12 +6,12 @@ import {
   useMailAction,
   useMailProviders,
   useMailSuggestedAddresses,
-} from "@dougbot/client";
-import { LEVELS, type Level } from "@dougbot/client/lib/access-levels";
-import { canTalk, managesAgent } from "@dougbot/client/lib/audience";
-import { connectRoutineAgents } from "@dougbot/client/lib/connect-routines";
-import { errorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@contobot/client";
+import { LEVELS, type Level } from "@contobot/client/lib/access-levels";
+import { canTalk, managesAgent } from "@contobot/client/lib/audience";
+import { connectRoutineAgents } from "@contobot/client/lib/connect-routines";
+import { errorText, knownErrorText } from "@contobot/client/lib/errors";
+import { relativeTime } from "@contobot/client/lib/format";
 import {
   CUSTOM_PRESET,
   choiceOf,
@@ -33,7 +33,7 @@ import {
   onlyForOwner,
   setMailLevel,
   splitEmails,
-} from "@dougbot/client/lib/mail";
+} from "@contobot/client/lib/mail";
 import {
   Alert,
   Button,
@@ -50,7 +50,7 @@ import {
   Segmented,
   Select,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

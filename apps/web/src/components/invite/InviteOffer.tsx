@@ -1,10 +1,10 @@
-import type { Channel } from "@dougbot/client";
-import { useAuthConfig } from "@dougbot/client";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEmail } from "@dougbot/client/lib/text";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Icon } from "@dougbot/ui";
+import type { Channel } from "@contobot/client";
+import { useAuthConfig } from "@contobot/client";
+import { sendsEmail } from "@contobot/client/lib/join-requests";
+import { can } from "@contobot/client/lib/permissions";
+import { isEmail } from "@contobot/client/lib/text";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";

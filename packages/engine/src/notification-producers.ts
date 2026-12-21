@@ -1,6 +1,6 @@
-import { and, asc, eq, inArray, isNotNull, isNull, rowsOf, schema, sql } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
-import type { PlanModel } from "@dougbot/providers/plans";
+import { and, asc, eq, inArray, isNotNull, isNull, rowsOf, schema, sql } from "@contobot/db";
+import { appLocale } from "@contobot/i18n/locale";
+import type { PlanModel } from "@contobot/providers/plans";
 import { approvalActionTitle } from "./approval-action-title";
 import { approvalCardThreads, approvalOriginOf, notifiedIds } from "./approvals";
 import { agentManagerIds } from "./audience";

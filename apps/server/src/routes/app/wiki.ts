@@ -1,4 +1,4 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { connectorOAuthApps } from "@contobot/config";
 import {
   appendSourceToWiki,
   createPageFromSource,
@@ -38,7 +38,7 @@ import {
   type WikiDeps,
   wikiGraph,
   wikiTree,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";

@@ -16,8 +16,8 @@ import {
   useGithubAccess,
   useMembers,
   useStartOAuth,
-} from "@dougbot/client";
-import { composioConnectText } from "@dougbot/client/lib/composio";
+} from "@contobot/client";
+import { composioConnectText } from "@contobot/client/lib/composio";
 import {
   type ConnectedItem,
   connectedItems,
@@ -25,11 +25,11 @@ import {
   orgAccessChange,
   outcomeText,
   personalAllowed,
-} from "@dougbot/client/lib/connected";
-import { sameServer } from "@dougbot/client/lib/custom-tools";
-import { knownErrorText, oauthReturnText } from "@dougbot/client/lib/errors";
-import { ownerSplit } from "@dougbot/client/lib/owner-split";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client/lib/connected";
+import { sameServer } from "@contobot/client/lib/custom-tools";
+import { knownErrorText, oauthReturnText } from "@contobot/client/lib/errors";
+import { ownerSplit } from "@contobot/client/lib/owner-split";
+import { can } from "@contobot/client/lib/permissions";
 import {
   BLANK_HEADER,
   connectsWithoutKey,
@@ -38,10 +38,10 @@ import {
   headerRefused,
   headersToSend,
   savedHeadersUnreadable,
-} from "@dougbot/client/lib/request-headers";
-import { connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { reviewDecisions, reviewToolsOf } from "@dougbot/client/lib/tool-review";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/request-headers";
+import { connectorName, scopeText } from "@contobot/client/lib/scopes";
+import { reviewDecisions, reviewToolsOf } from "@contobot/client/lib/tool-review";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as WebBrowser from "expo-web-browser";

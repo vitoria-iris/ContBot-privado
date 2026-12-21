@@ -1,5 +1,5 @@
-import { eyeShape, eyeStroke } from "@dougbot/ui/motion/doug-face";
-import { type DougPose, WALK, type WalkFrame } from "@dougbot/ui/motion/doug-walk";
+import { eyeShape, eyeStroke } from "@contobot/ui/motion/doug-face";
+import { type DougPose, WALK, type WalkFrame } from "@contobot/ui/motion/doug-walk";
 import {
   BlurMask,
   Canvas,
@@ -21,7 +21,7 @@ import { headArt, logoGround } from "./doug-art";
 
 /**
  * The Doug walking into his tile on the phone (docs/adr/doug-0060-animations.md, addendum 2026-11-29): the frames of
- * `@dougbot/ui/motion/doug-walk` (worklets) drawn by one Skia canvas on the UI thread, the same frames the web's
+ * `@contobot/ui/motion/doug-walk` (worklets) drawn by one Skia canvas on the UI thread, the same frames the web's
  * `DougStage` draws. The tile is the square `tile` (points); everything is drawn in its units, so he walks and jumps
  * around it. Outside the tile he is the green glass head; the part of him over the tile is black (clipped by it). The
  * art is the identity's, rasterized once per size (as `PullDoug`'s head): the logo's ground and his head without eyes,

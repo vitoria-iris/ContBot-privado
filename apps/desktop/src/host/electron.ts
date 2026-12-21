@@ -1,4 +1,4 @@
-import { checkServer } from "@dougbot/client/lib/server";
+import { checkServer } from "@contobot/client/lib/server";
 import type { Candidate } from "../control/first-run";
 import type {
   KeepRunning,
@@ -42,7 +42,7 @@ interface ElectronBridge {
 }
 
 const bridge = (): ElectronBridge | undefined =>
-  typeof window === "undefined" ? undefined : (window as { __dougbotElectron?: ElectronBridge }).__dougbotElectron;
+  typeof window === "undefined" ? undefined : (window as { __contobotElectron?: ElectronBridge }).__contobotElectron;
 
 /** Running inside the Electron shell (not a plain browser). */
 export const inElectron = () => bridge() !== undefined;

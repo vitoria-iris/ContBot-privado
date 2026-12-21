@@ -1,9 +1,9 @@
-import type { Message } from "@dougbot/client";
-import { type DeviceWait, waitEndedText, waitText } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { ComputerIcon, EventPillAction, Icon, Menu, MenuItem, MenuNote, ProviderLogo } from "@dougbot/ui";
+import type { Message } from "@contobot/client";
+import { type DeviceWait, waitEndedText, waitText } from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { clockAt } from "@contobot/client/lib/format";
+import { computerKind } from "@contobot/client/lib/machines";
+import { ComputerIcon, EventPillAction, Icon, Menu, MenuItem, MenuNote, ProviderLogo } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useChannelActions } from "@/components/channel-actions";
 import { useOrg } from "@/components/org-context";

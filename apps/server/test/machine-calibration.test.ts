@@ -4,9 +4,9 @@ import {
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
-import { eq, schema } from "@dougbot/db";
-import { CALIBRATION_STALE_MS, calibrationText, machineCalibrationHandler } from "@dougbot/engine";
+} from "@contobot/adapters/machine-protocol";
+import { eq, schema } from "@contobot/db";
+import { CALIBRATION_STALE_MS, calibrationText, machineCalibrationHandler } from "@contobot/engine";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

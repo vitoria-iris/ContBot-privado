@@ -1,8 +1,8 @@
-import type { Agent } from "@dougbot/client";
-import { formatPercent } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import type { ArrowRoute, CanvasShapeKind, DrawTool } from "@dougbot/live/canvas";
-import { Button, Icon, type IconName, Kbd, Menu, MenuItem, useScrollSides } from "@dougbot/ui";
+import type { Agent } from "@contobot/client";
+import { formatPercent } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import type { ArrowRoute, CanvasShapeKind, DrawTool } from "@contobot/live/canvas";
+import { Button, Icon, type IconName, Kbd, Menu, MenuItem, useScrollSides } from "@contobot/ui";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

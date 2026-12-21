@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { Button } from "@dougbot/ui";
+import { Button } from "@contobot/ui";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { NavShortcutTip, navShortcut } from "@/components/DesktopTitleBar";
 

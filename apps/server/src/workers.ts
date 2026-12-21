@@ -7,8 +7,8 @@ import type {
   LiveActivitySender,
   PubSub,
   SandboxLauncher,
-} from "@dougbot/adapters";
-import { autovacuum, type Database, ensureMessagePartitions, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { autovacuum, type Database, ensureMessagePartitions, schema } from "@contobot/db";
 import {
   type ArtifactDeps,
   type AuditCause,
@@ -129,7 +129,7 @@ import {
   type VoiceDeps,
   type WalletCharges,
   wakeSnoozedNotifications,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
 
@@ -179,7 +179,7 @@ export function logJobFailure(log: Logger, job: OutboxJob, error: unknown, outco
 
 export interface WorkerDeps {
   db: Database;
-  /** `MODEL_SCAN=on` (the default): the daily scan of the makers' public model lists (docs/adr/doug-0217-daily-model-scan.md). */
+  /** `MODEL_SCAN=on` (the default): the daily scan of the makers' public model lists (docs/adr/doug-0218-daily-model-scan.md). */
   modelScan?: boolean;
   /** Where the Marketplace's catalog over the internet comes from (docs/adr/doug-0151-marketplace-feed.md); null: none. */
   marketplaceFeed?: MarketplaceFeedSource | null;

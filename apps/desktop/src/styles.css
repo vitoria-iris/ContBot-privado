@@ -1,15 +1,15 @@
 /* The desktop app's styles: fonts, the design system, and the app's own layout. Component visuals
-   come from @dougbot/ui. */
+   come from @contobot/ui. */
 @import "@fontsource-variable/onest/index.css";
 @import "@fontsource-variable/martian-mono/index.css";
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/manrope/index.css";
 @import "./fonts.css";
-@import "@dougbot/ui/styles.css";
+@import "@contobot/ui/styles.css";
 /* The web's look over the kit (docs/adr/doug-0055-redesign-vidro.md): Doug's identity, then the glass; the windows'
    own pieces are lab.css, loaded after this file (main.tsx). */
-@import "@dougbot/ui/doug.css";
-@import "@dougbot/ui/vidro.css";
+@import "@contobot/ui/contobot.css";
+@import "@contobot/ui/vidro.css";
 
 :root {
   --font-sans: "Onest Variable", Onest, system-ui, sans-serif;

@@ -23217,7 +23217,7 @@
   },
   "gallery": {
     "title": "Galeria komponentów",
-    "subtitle": "Tylko do developmentu: komponenty @dougbot/ui."
+    "subtitle": "Tylko do developmentu: komponenty @contobot/ui."
   },
   "builtinTools": {
     "ask_user": {

@@ -1,4 +1,4 @@
-import type { PortalBoard as Board, PortalCard, PortalCardReview, PortalCardState, PortalItem } from "@dougbot/client";
+import type { PortalBoard as Board, PortalCard, PortalCardReview, PortalCardState, PortalItem } from "@contobot/client";
 import {
   useArchivePortalItem,
   useDeletePortalCard,
@@ -6,8 +6,8 @@ import {
   useMovePortalCardState,
   usePortalArchived,
   useRestorePortalItem,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { can } from "@contobot/client/lib/permissions";
 import {
   PORTAL_BOARD_COLUMNS,
   PORTAL_STATUS_LOOK,
@@ -17,7 +17,7 @@ import {
   portalMovedAcross,
   portalScheduling,
   portalWhen,
-} from "@dougbot/client/lib/portal";
+} from "@contobot/client/lib/portal";
 import {
   Button,
   Chip,
@@ -29,7 +29,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

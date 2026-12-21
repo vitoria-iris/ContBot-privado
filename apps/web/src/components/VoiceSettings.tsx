@@ -1,7 +1,7 @@
-import type { SpeechKey, SpeechProvider } from "@dougbot/client";
-import { useRemoveSpeechKey, useSaveSpeechKey, useSettings, useSpeechKey, useUpdateSettings } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import type { SpeechKey, SpeechProvider } from "@contobot/client";
+import { useRemoveSpeechKey, useSaveSpeechKey, useSettings, useSpeechKey, useUpdateSettings } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
 import {
   Button,
   Card,
@@ -14,7 +14,7 @@ import {
   RadioGroup,
   SettingNote,
   Switch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

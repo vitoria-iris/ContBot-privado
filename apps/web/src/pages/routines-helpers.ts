@@ -1,10 +1,10 @@
-import type { Routine } from "@dougbot/client";
-import { useMailAccounts, useRoutineAction } from "@dougbot/client";
-import { cronSentence } from "@dougbot/client/lib/cron-words";
-import { errorText } from "@dougbot/client/lib/errors";
-import { toYmd } from "@dougbot/client/lib/format";
-import { type RoutineFix, routineChannelOf } from "@dougbot/client/lib/routine-view";
-import { browserTimezone, onceParts, timezoneName } from "@dougbot/client/lib/routines";
+import type { Routine } from "@contobot/client";
+import { useMailAccounts, useRoutineAction } from "@contobot/client";
+import { cronSentence } from "@contobot/client/lib/cron-words";
+import { errorText } from "@contobot/client/lib/errors";
+import { toYmd } from "@contobot/client/lib/format";
+import { type RoutineFix, routineChannelOf } from "@contobot/client/lib/routine-view";
+import { browserTimezone, onceParts, timezoneName } from "@contobot/client/lib/routines";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";
 import { connectorWhen } from "@/components/ConnectorTrigger";

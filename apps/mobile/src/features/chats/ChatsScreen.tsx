@@ -10,15 +10,15 @@ import {
   usePortalOverview,
   useServerUpdate,
   useWorkspaceFolders,
-} from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@dougbot/client/lib/lab-list";
-import { waitingComputerByAgent } from "@dougbot/client/lib/machine-outages";
-import { groupsAreClients } from "@dougbot/client/lib/portal";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { WORKING_POLL_MS } from "@dougbot/client/lib/working";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { canTalk } from "@contobot/client/lib/audience";
+import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@contobot/client/lib/lab-list";
+import { waitingComputerByAgent } from "@contobot/client/lib/machine-outages";
+import { groupsAreClients } from "@contobot/client/lib/portal";
+import { rightHandOf } from "@contobot/client/lib/right-hand";
+import { labShape } from "@contobot/client/lib/simple-mode";
+import { WORKING_POLL_MS } from "@contobot/client/lib/working";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";

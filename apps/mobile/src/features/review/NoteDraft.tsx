@@ -9,8 +9,8 @@ import {
   type VideoReviewAttachmentInput,
   type VideoReviewNoteKind,
   voiceFailure,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";

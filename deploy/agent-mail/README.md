@@ -1,10 +1,10 @@
 # Agents' mailboxes: the Cloudflare Email Worker
 
-Gives every agent of a DougBot server an address of its own (`vendas@agents.example.com`). Each message that arrives
+Gives every agent of a ContoBot server an address of its own (`vendas@agents.example.com`). Each message that arrives
 wakes the agent through its mailbox's routine. Why it works this way: [doug-0134](../../docs/adr/doug-0134-agent-mailbox.md).
 
 ```
-sender ──SMTP──▶ Cloudflare Email Routing (catch-all) ──▶ this Worker ──signed POST──▶ DougBot /api/webhooks/agent-mail
+sender ──SMTP──▶ Cloudflare Email Routing (catch-all) ──▶ this Worker ──signed POST──▶ ContoBot /api/webhooks/agent-mail
                                                              │ server down?
                                                              └──▶ R2 bucket, tried again every 5 minutes for 3 days
 ```

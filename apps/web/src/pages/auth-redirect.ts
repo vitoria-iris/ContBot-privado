@@ -1,5 +1,5 @@
-import type { Me } from "@dougbot/client";
-import { membershipIn } from "@dougbot/client/lib/guards";
+import type { Me } from "@contobot/client";
+import { membershipIn } from "@contobot/client/lib/guards";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 
 /**

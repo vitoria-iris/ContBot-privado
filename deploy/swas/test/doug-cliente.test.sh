@@ -238,7 +238,7 @@ fi
 confere "doug-cliente é executável" test -x "$SCRIPT"
 
 echo "Modelos"
-# Toda variável do cliente.env.example, menos as do DougBot e as do compose, existe no schema.
+# Toda variável do cliente.env.example, menos as do ContoBot e as do compose, existe no schema.
 SCHEMA=$REPO/packages/config/src/schema.ts
 MODELO=$SWAS/cliente.env.example
 desconhecidas=""

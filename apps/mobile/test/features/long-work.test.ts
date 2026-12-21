@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { AgentStatusLine, WorkView } from "@dougbot/client";
+import type { AgentStatusLine, WorkView } from "@contobot/client";
 import {
   autoUpdateText,
   blockedText,
@@ -11,9 +11,9 @@ import {
   workLineText,
   workStatusText,
   workWaitsOnPerson,
-} from "@dougbot/client/lib/long-work";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { workingNow } from "@dougbot/client/lib/working";
+} from "@contobot/client/lib/long-work";
+import { serverBody } from "@contobot/client/lib/message-body";
+import { workingNow } from "@contobot/client/lib/working";
 import { translator } from "./fixtures";
 
 const NOW = new Date("2026-11-02T15:00:00.000Z");

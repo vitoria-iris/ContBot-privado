@@ -1,4 +1,4 @@
-import type { OrgSettings } from "@dougbot/client";
+import type { OrgSettings } from "@contobot/client";
 import {
   keys,
   type Memory,
@@ -11,12 +11,12 @@ import {
   useSettings,
   useTeamMemories,
   useUpdateSettings,
-} from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client";
+import { settingsFrozen } from "@contobot/client/lib/deletion";
+import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
+import { can } from "@contobot/client/lib/permissions";
+import { memoryLine } from "@contobot/client/lib/proposals";
+import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";

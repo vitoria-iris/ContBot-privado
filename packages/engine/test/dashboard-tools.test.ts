@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { PubSub } from "@dougbot/adapters";
-import { type Database, eq, schema, sql } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import type { PubSub } from "@contobot/adapters";
+import { type Database, eq, schema, sql } from "@contobot/db";
+import { type ModelRequest, systemText } from "@contobot/providers";
+import type { FakeReply } from "@contobot/providers/testing";
 import {
   createDashboard,
   createDashboardToolSource,

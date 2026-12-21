@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, setDefaultTimeout, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@contobot/db";
 import {
   CONTENT_PIPELINE_JUDGE_KIND,
   createAgent,
@@ -9,8 +9,8 @@ import {
   type JudgeQuestion,
   upsertPortalClient,
   withJudgmentLog,
-} from "@dougbot/engine";
-import type { BlockPart, BlockSpec } from "@dougbot/ui/blocks/spec";
+} from "@contobot/engine";
+import type { BlockPart, BlockSpec } from "@contobot/ui/blocks/spec";
 import { PORTAL_SENDS_PER_PERSON } from "../src/routes/app/portal";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 

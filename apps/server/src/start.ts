@@ -50,8 +50,8 @@ import {
   postgresJsNotifier,
   type WalletRelayClient,
   type WebPushSender,
-} from "@dougbot/adapters";
-import { cgroupMemoryHeld, cpuBudget } from "@dougbot/adapters/host-stats";
+} from "@contobot/adapters";
+import { cgroupMemoryHeld, cpuBudget } from "@contobot/adapters/host-stats";
 import {
   agentMailModeOf,
   agentMailRelayServing,
@@ -60,7 +60,7 @@ import {
   composioAuthConfigs,
   loadConfig,
   redactConfig,
-} from "@dougbot/config";
+} from "@contobot/config";
 import {
   asc,
   checkDatabaseIntegrity,
@@ -71,7 +71,7 @@ import {
   ensureMessagePartitions,
   MigrationMismatchError,
   schema,
-} from "@dougbot/db";
+} from "@contobot/db";
 import {
   APP_JOB_KINDS,
   activeRunCount,
@@ -145,7 +145,7 @@ import {
   vapidSubject,
   walletRelayCredentials,
   widenDmHowTos,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   ClientConfigError,
   type ClientOverrides,
@@ -156,8 +156,8 @@ import {
   type ModuleContext,
   overridesOf,
   resolveAdapters,
-} from "@dougbot/modules";
-import { createModelProviders, enableOpenRouterModels } from "@dougbot/providers";
+} from "@contobot/modules";
+import { createModelProviders, enableOpenRouterModels } from "@contobot/providers";
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";
@@ -812,7 +812,7 @@ async function boot(
   shareCacheInvalidations(adapters.pubsub);
   // OpenRouter's public model list (ADR 0087): read only while a workspace has an OpenRouter key.
   enableOpenRouterModels(fetch);
-  // What the daily model scan learned (docs/adr/doug-0217-daily-model-scan.md), loaded before the API serves a picker:
+  // What the daily model scan learned (docs/adr/doug-0218-daily-model-scan.md), loaded before the API serves a picker:
   // a restart with the makers' lists down keeps the models and retirements of the last scan. A table that can't be
   // read leaves the catalog as written, never the boot.
   try {

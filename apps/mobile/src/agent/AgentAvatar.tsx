@@ -1,7 +1,7 @@
-import { type BotKitState, photoMoodOfState, resolveBotState } from "@dougbot/client/lib/bot-state";
-import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@dougbot/ui/agent/engine";
-import { kitFaceSpec } from "@dougbot/ui/brand/bot-kit";
-import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@dougbot/ui/sky/avatar";
+import { type BotKitState, photoMoodOfState, resolveBotState } from "@contobot/client/lib/bot-state";
+import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@contobot/ui/agent/engine";
+import { kitFaceSpec } from "@contobot/ui/brand/bot-kit";
+import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@contobot/ui/sky/avatar";
 import { Image as MovingImage } from "expo-image";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -77,7 +77,7 @@ export function agentFrame(
   const box = frame ? framedLayout(size, Boolean(accessory)) : agentLayout(size, Boolean(accessory));
   const rec = new RecordingContext();
   if (frame) {
-    // The tile's sky (`@dougbot/ui/sky/avatar`): a Bayer dither from the top tone to the bottom one.
+    // The tile's sky (`@contobot/ui/sky/avatar`): a Bayer dither from the top tone to the bottom one.
     const [top, bottom] = avatarSkyTones(agent.color, frame.dark);
     const n = avatarSkyCells(size * 2);
     const cell = size / n;

@@ -1,7 +1,7 @@
-import { everyoneWord, isEveryoneWord } from "@dougbot/client/lib/everyone";
-import { linkPill } from "@dougbot/client/lib/link-pills";
-import { parseFileLink, parseMessageLink } from "@dougbot/client/lib/message-links";
-import { linkSite, type TableCellRead, tableColumnKinds } from "@dougbot/client/lib/table";
+import { everyoneWord, isEveryoneWord } from "@contobot/client/lib/everyone";
+import { linkPill } from "@contobot/client/lib/link-pills";
+import { parseFileLink, parseMessageLink } from "@contobot/client/lib/message-links";
+import { linkSite, type TableCellRead, tableColumnKinds } from "@contobot/client/lib/table";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

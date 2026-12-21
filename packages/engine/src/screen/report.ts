@@ -1,4 +1,4 @@
-import type { ScreenKind } from "@dougbot/adapters";
+import type { ScreenKind } from "@contobot/adapters";
 import { FORM_FIELD_WORDS } from "../vault/contact-match";
 import {
   clipLines,

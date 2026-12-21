@@ -1,7 +1,7 @@
-import type { ArchivedChannel } from "@dougbot/client";
-import { useArchivedChannels } from "@dougbot/client";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { Button, Dialog, DialogBody, EmptyState, Icon } from "@dougbot/ui";
+import type { ArchivedChannel } from "@contobot/client";
+import { useArchivedChannels } from "@contobot/client";
+import { formatShortDate } from "@contobot/client/lib/format";
+import { Button, Dialog, DialogBody, EmptyState, Icon } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { useRestoreChannel } from "@/components/entity-menus";
 import { useOrg } from "@/components/org-context";

@@ -8,9 +8,9 @@ import {
   type VaultItemDetail,
   type VaultMatch,
   type VaultScope,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { canMoveVaultItem } from "@dougbot/client/lib/vault";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { canMoveVaultItem } from "@contobot/client/lib/vault";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

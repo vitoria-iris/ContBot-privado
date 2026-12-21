@@ -1,4 +1,4 @@
-import type { AppNotification, Mission, PortalItem, Routine } from "@dougbot/client";
+import type { AppNotification, Mission, PortalItem, Routine } from "@contobot/client";
 import {
   useAiStatus,
   useChannels,
@@ -11,11 +11,11 @@ import {
   useSetChatPrefs,
   useSetStart,
   useWorkingRuns,
-} from "@dougbot/client";
-import { canTalk, listsAgent } from "@dougbot/client/lib/audience";
-import { HOME_SECTIONS, type HomeSection } from "@dougbot/client/lib/chat-look";
-import { firstName, relativeTime, upcomingAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@contobot/client";
+import { canTalk, listsAgent } from "@contobot/client/lib/audience";
+import { HOME_SECTIONS, type HomeSection } from "@contobot/client/lib/chat-look";
+import { firstName, relativeTime, upcomingAt } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   HOME_ROWS,
   homeDone,
@@ -23,17 +23,17 @@ import {
   homeWaiting,
   homeWidgetFailures,
   upcomingRoutines,
-} from "@dougbot/client/lib/home";
-import { latestText } from "@dougbot/client/lib/message-body";
-import { waitingParts, waitingText } from "@dougbot/client/lib/missions";
-import { allItems, waitingCardOf, widgetNoticeOf } from "@dougbot/client/lib/notifications";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { dayPart } from "@dougbot/client/lib/welcome";
-import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@dougbot/client/lib/working";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader, Select } from "@dougbot/ui";
+} from "@contobot/client/lib/home";
+import { latestText } from "@contobot/client/lib/message-body";
+import { waitingParts, waitingText } from "@contobot/client/lib/missions";
+import { allItems, waitingCardOf, widgetNoticeOf } from "@contobot/client/lib/notifications";
+import { can } from "@contobot/client/lib/permissions";
+import { portalClientName } from "@contobot/client/lib/portal";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { dayPart } from "@contobot/client/lib/welcome";
+import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@contobot/client/lib/working";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader, Select } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@contobot/db";
 import {
   AGENT_CO_AUTHOR_EMAIL,
   addChannelMember,
@@ -42,7 +42,7 @@ describe("the line and the credit (ADR 0156)", () => {
     expect(creditedMessage("Fix\n\nRefs: #2", trailer)).toBe(`Fix\n\nRefs: #2\n${trailer}`);
     expect(creditedMessage(`Fix\n\n${trailer}`, trailer)).toBe(`Fix\n\n${trailer}`);
     // The agent's own line and the person's, each once, in any capitals, after the CLI's own.
-    const nick = "Co-authored-by: Nick <noreply@dougbot.app>";
+    const nick = "Co-authored-by: Nick <noreply@contobot.com.br>";
     const claude = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
     expect(creditedMessage("Fix", nick, trailer)).toBe(`Fix\n\n${nick}\n${trailer}`);
     expect(creditedMessage(`Fix\n\n${claude}`, nick, trailer)).toBe(`Fix\n\n${claude}\n${nick}\n${trailer}`);
@@ -50,12 +50,12 @@ describe("the line and the credit (ADR 0156)", () => {
   });
 
   test("the agent's own line: its name on one line at DougBot's address, its handle when nothing is left", () => {
-    expect(AGENT_CO_AUTHOR_EMAIL).toBe("noreply@dougbot.app");
-    expect(agentCoAuthor({ name: "Nick", handle: "nick" })).toBe("Co-authored-by: Nick <noreply@dougbot.app>");
+    expect(AGENT_CO_AUTHOR_EMAIL).toBe("noreply@contobot.com.br");
+    expect(agentCoAuthor({ name: "Nick", handle: "nick" })).toBe("Co-authored-by: Nick <noreply@contobot.com.br>");
     expect(agentCoAuthor({ name: "Li\na <x>\u0085\u2028", handle: "lia" })).toBe(
-      "Co-authored-by: Lia x <noreply@dougbot.app>",
+      "Co-authored-by: Lia x <noreply@contobot.com.br>",
     );
-    expect(agentCoAuthor({ name: " <> ", handle: "dev" })).toBe("Co-authored-by: dev <noreply@dougbot.app>");
+    expect(agentCoAuthor({ name: " <> ", handle: "dev" })).toBe("Co-authored-by: dev <noreply@contobot.com.br>");
   });
 
   test("a run's commits: the agent's line, then the person's credit; the agent's goes when the workspace turns it off", async () => {
@@ -65,7 +65,7 @@ describe("the line and the credit (ADR 0156)", () => {
       fetch: (async (_input: string | URL | Request) => Response.json({ login: "ana-gh" })) as typeof fetch,
     };
     const ctx = { orgId: f.org.id, agentId: f.agent.id };
-    const dev = "Co-authored-by: Dev <noreply@dougbot.app>";
+    const dev = "Co-authored-by: Dev <noreply@contobot.com.br>";
     expect(await runCoAuthors({ db: f.db, http }, ctx)).toEqual([dev]);
     await f.db
       .insert(schema.accounts)

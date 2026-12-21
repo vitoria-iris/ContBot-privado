@@ -1,7 +1,7 @@
-import { keys, type Me } from "@dougbot/client";
-import { errorCode, errorText, REAUTH_SIGN_IN } from "@dougbot/client/lib/errors";
-import { passwordState } from "@dougbot/client/lib/text";
-import { Alert, Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked } from "@dougbot/ui";
+import { keys, type Me } from "@contobot/client";
+import { errorCode, errorText, REAUTH_SIGN_IN } from "@contobot/client/lib/errors";
+import { passwordState } from "@contobot/client/lib/text";
+import { Alert, Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked } from "@contobot/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

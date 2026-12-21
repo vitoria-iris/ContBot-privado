@@ -5,12 +5,12 @@ import {
   useBlockReply,
   useKeepBlock,
   useSharedBlock,
-} from "@dougbot/client";
-import { type BlockEvent, type BlockHost, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@dougbot/client/lib/blocks";
-import { formatTime } from "@dougbot/client/lib/format";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
-import { Button, Menu, MenuItem, Spinner } from "@dougbot/ui";
-import { chartRamp } from "@dougbot/ui/sky/chart";
+} from "@contobot/client";
+import { type BlockEvent, type BlockHost, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@contobot/client/lib/blocks";
+import { formatTime } from "@contobot/client/lib/format";
+import { PAGE_SANDBOX } from "@contobot/client/lib/isolated-page";
+import { Button, Menu, MenuItem, Spinner } from "@contobot/ui";
+import { chartRamp } from "@contobot/ui/sky/chart";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArtifactViewer } from "@/components/artifacts/ArtifactViewer";

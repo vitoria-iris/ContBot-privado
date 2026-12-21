@@ -1,5 +1,5 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { RateLimiter } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import { namesLabel, namesOf } from "./approvals";
 import { getMembership } from "./organizations";
 import { personBehindCall } from "./requester";

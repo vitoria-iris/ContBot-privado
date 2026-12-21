@@ -1,4 +1,4 @@
-import { widgetIcons } from "@dougbot/ui/home-widgets/icons";
+import { widgetIcons } from "@contobot/ui/home-widgets/icons";
 
 // One controller per mounted tab. The shadow root isolates the declarative widget markup
 // from workspace styles and keeps input, focus and scrolling inside the tab.
@@ -8726,7 +8726,11 @@ export function mountWidgets(root, { orgId, userId, locale, logo, onView }) {
   });
 
   listen(window, "message", (e) => {
-    if (e.data?.__dougbotDesktop !== true || e.data.type !== "home-widgets-changed") return;
+    if (
+      (e.data?.__contobotDesktop !== true && e.data?.__dougbotDesktop !== true) ||
+      e.data.type !== "home-widgets-changed"
+    )
+      return;
     refreshDesktopWidgets();
     if (HW.booted && navigator.onLine && !HW.sessionExpired && !HW.flagOff) reconcileFromServer(true);
   });

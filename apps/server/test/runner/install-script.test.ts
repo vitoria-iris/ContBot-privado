@@ -22,10 +22,10 @@ import {
   CHROME_NEEDED,
   CHROMIUM_LINUX,
   CHROMIUM_NEEDED,
-} from "@dougbot/adapters/machine-protocol";
-import { PASTA_PROFILE } from "@dougbot/setup/src/box";
-import { lastLine, REQUIREMENTS as SETUP_REQUIREMENTS } from "@dougbot/setup/src/lib";
-import { TERM_SH } from "@dougbot/setup/src/term-sh";
+} from "@contobot/adapters/machine-protocol";
+import { PASTA_PROFILE } from "@contobot/setup/src/box";
+import { lastLine, REQUIREMENTS as SETUP_REQUIREMENTS } from "@contobot/setup/src/lib";
+import { TERM_SH } from "@contobot/setup/src/term-sh";
 import {
   AGY_EXE,
   AGY_PROFILE,

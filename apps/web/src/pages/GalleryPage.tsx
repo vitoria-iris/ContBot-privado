@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
   ApprovalCard,
   Avatar,
@@ -49,8 +49,8 @@ import {
   Toolbar,
   UsageRing,
   WidgetCard,
-} from "@dougbot/ui";
-import type { WidgetSpec, WidgetStatus } from "@dougbot/ui/widgets/spec";
+} from "@contobot/ui";
+import type { WidgetSpec, WidgetStatus } from "@contobot/ui/widgets/spec";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

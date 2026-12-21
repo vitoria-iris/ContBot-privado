@@ -2,9 +2,9 @@ import type { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import type { AgentScope, BrainEffort } from "@dougbot/adapters/machine-protocol";
-import { isAccountId } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@contobot/adapters/command-policy";
+import type { AgentScope, BrainEffort } from "@contobot/adapters/machine-protocol";
+import { isAccountId } from "@contobot/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,

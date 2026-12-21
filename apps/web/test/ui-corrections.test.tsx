@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
 import { join } from "node:path";
-import type { Message } from "@dougbot/client";
-import { markedPieces, markFaced, markInk } from "@dougbot/client/lib/activity";
-import { mentionsHandle } from "@dougbot/client/lib/markdown";
-import { apiProviderOf } from "@dougbot/client/lib/providers";
-import { splitAtNames, wordIndex } from "@dougbot/client/lib/text";
+import type { Message } from "@contobot/client";
+import { markedPieces, markFaced, markInk } from "@contobot/client/lib/activity";
+import { mentionsHandle } from "@contobot/client/lib/markdown";
+import { apiProviderOf } from "@contobot/client/lib/providers";
+import { splitAtNames, wordIndex } from "@contobot/client/lib/text";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { ActorWho, AgentAvatar, withAgentFace, withAgentFaces } from "@/components/AgentAvatar";

@@ -1,6 +1,6 @@
-import { authErrorText } from "@dougbot/client/lib/errors";
-import { passwordState } from "@dougbot/client/lib/text";
-import { Button, DougMark, Icon, Input, Locked } from "@dougbot/ui";
+import { authErrorText } from "@contobot/client/lib/errors";
+import { passwordState } from "@contobot/client/lib/text";
+import { Button, DougMark, Icon, Input, Locked } from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,7 @@
-import type { PlanCard, PortalJob, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@dougbot/client";
-import { keys, useMovePortalCard, usePortalJob, usePortalLists, useSavePortalCard } from "@dougbot/client";
-import { portalClientName, portalDayOf, portalOrderAt, portalPlaceAt, portalWhen } from "@dougbot/client/lib/portal";
-import { outsideWeek, type WeekMove, weekMoveFor } from "@dougbot/client/lib/portal-week";
+import type { PlanCard, PortalJob, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@contobot/client";
+import { keys, useMovePortalCard, usePortalJob, usePortalLists, useSavePortalCard } from "@contobot/client";
+import { portalClientName, portalDayOf, portalOrderAt, portalPlaceAt, portalWhen } from "@contobot/client/lib/portal";
+import { outsideWeek, type WeekMove, weekMoveFor } from "@contobot/client/lib/portal-week";
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ComponentRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";

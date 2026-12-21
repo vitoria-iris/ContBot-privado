@@ -1,7 +1,7 @@
-import { useTaskManager } from "@dougbot/client";
-import { markedPieces, markInk } from "@dougbot/client/lib/activity";
-import { taskTitle, todayStart } from "@dougbot/client/lib/task-manager";
-import type { WorkItem } from "@dougbot/client/lib/working";
+import { useTaskManager } from "@contobot/client";
+import { markedPieces, markInk } from "@contobot/client/lib/activity";
+import { taskTitle, todayStart } from "@contobot/client/lib/task-manager";
+import type { WorkItem } from "@contobot/client/lib/working";
 import { NativeTabs } from "expo-router/native-tabs";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";

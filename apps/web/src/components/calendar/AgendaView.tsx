@@ -1,6 +1,6 @@
-import { type CalItem, dayEntries, sameDay } from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
-import { Button, EmptyState } from "@dougbot/ui";
+import { type CalItem, dayEntries, sameDay } from "@contobot/client/lib/calendar";
+import { toYmd } from "@contobot/client/lib/format";
+import { Button, EmptyState } from "@contobot/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useRightHandLook } from "@/hooks/useRightHandLook";

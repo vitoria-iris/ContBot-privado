@@ -1,5 +1,5 @@
-import { type PhoneDevice, useLookForPhones } from "@dougbot/client";
-import { computerName } from "@dougbot/client/lib/computer";
+import { type PhoneDevice, useLookForPhones } from "@contobot/client";
+import { computerName } from "@contobot/client/lib/computer";
 import {
   ANDROID_SLOW_MS,
   ANDROID_UDEV,
@@ -11,10 +11,10 @@ import {
   type StepState,
   wifiPairLive,
   wifiPairText,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/devices";
+import { errorText } from "@contobot/client/lib/errors";
+import { computerKind } from "@contobot/client/lib/machines";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import * as Device from "expo-device";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

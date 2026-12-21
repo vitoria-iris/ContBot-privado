@@ -8,10 +8,10 @@ import {
   MISSION_PROTOCOL,
   OPENCODE_ACP_PROTOCOL,
   SPEED_PROTOCOL,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { MODEL_CATALOG } from "@dougbot/providers";
-import { CODING_PLANS, learnPlanModels, planOf } from "@dougbot/providers/plans";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
+import { MODEL_CATALOG } from "@contobot/providers";
+import { CODING_PLANS, learnPlanModels, planOf } from "@contobot/providers/plans";
 import {
   ConflictError,
   canTalkTo,

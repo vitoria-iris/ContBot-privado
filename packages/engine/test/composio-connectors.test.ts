@@ -8,8 +8,8 @@ import {
   FileTooLargeError,
   fakeMailAuthError,
   MailError,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   ARTIFACT_LIMITS,
   acceptCustomSuggestion,

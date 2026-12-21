@@ -7,10 +7,10 @@ import {
   archiveItemLabel,
   archiveOptions,
   pendingArchiveGroups,
-} from "@dougbot/client/lib/agent-archive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useAgentArchive } from "@dougbot/client/lib/use-agent-archive";
+} from "@contobot/client/lib/agent-archive";
+import { errorText } from "@contobot/client/lib/errors";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { useAgentArchive } from "@contobot/client/lib/use-agent-archive";
 import { useIsFocused } from "expo-router";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";

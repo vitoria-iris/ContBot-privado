@@ -1,6 +1,6 @@
-import { type ManagedTask, useStopTasks, useTaskManager } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { todayStart } from "@dougbot/client/lib/task-manager";
+import { type ManagedTask, useStopTasks, useTaskManager } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { todayStart } from "@contobot/client/lib/task-manager";
 import { useIsFocused } from "expo-router";
 import type { TFunction } from "i18next";
 import { useCallback, useMemo, useState } from "react";

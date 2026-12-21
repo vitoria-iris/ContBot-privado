@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { fakeMailAuthError } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { fakeMailAuthError } from "@contobot/adapters";
+import { and, eq, schema } from "@contobot/db";
 import {
   createFileArtifact,
   grantScopes,

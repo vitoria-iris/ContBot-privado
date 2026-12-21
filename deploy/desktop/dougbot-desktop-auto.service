@@ -2,7 +2,7 @@
 # push to the build repository: copy both files to ~/.config/systemd/user/, write BUILD_REPO=owner/repo in
 # ~/.config/dougbot-desktop-auto.env, then `systemctl --user enable --now dougbot-desktop-auto.timer`.
 [Unit]
-Description=DougBot desktop release when production moves
+Description=ContoBot desktop release when production moves
 After=network-online.target
 
 [Service]

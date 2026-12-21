@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, countQueries, eq, inArray, schema } from "@dougbot/db";
-import { listHomeWidgets, runHomeWidgetRoutines } from "@dougbot/engine";
+import { and, countQueries, eq, inArray, schema } from "@contobot/db";
+import { listHomeWidgets, runHomeWidgetRoutines } from "@contobot/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

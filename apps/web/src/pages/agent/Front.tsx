@@ -1,4 +1,4 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@contobot/client";
 import {
   addDm,
   useAgentAccess,
@@ -11,19 +11,19 @@ import {
   useProposals,
   useRuns,
   useTeam,
-} from "@dougbot/client";
-import { levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { workLine } from "@dougbot/client/lib/agent-work";
-import { canTalk, managesAgent, opensDm, seesDetails } from "@dougbot/client/lib/audience";
-import { formatPercent, formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
-import { agentFaceWord, agentStatusText } from "@dougbot/client/lib/presence";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { exactAi, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { supervisorOf } from "@dougbot/client/lib/team-views";
-import { excerpt } from "@dougbot/client/lib/text";
+} from "@contobot/client";
+import { levelsOf, resourcesOf } from "@contobot/client/lib/access-levels";
+import { workLine } from "@contobot/client/lib/agent-work";
+import { canTalk, managesAgent, opensDm, seesDetails } from "@contobot/client/lib/audience";
+import { formatPercent, formatTime } from "@contobot/client/lib/format";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { usageShown } from "@contobot/client/lib/plan-usage";
+import { agentFaceWord, agentStatusText } from "@contobot/client/lib/presence";
+import { pendingOnAgent } from "@contobot/client/lib/proposals";
+import { isRightHand } from "@contobot/client/lib/right-hand";
+import { exactAi, showsAdvanced } from "@contobot/client/lib/simple-mode";
+import { supervisorOf } from "@contobot/client/lib/team-views";
+import { excerpt } from "@contobot/client/lib/text";
 import {
   BrainIcon,
   Button,
@@ -36,8 +36,8 @@ import {
   MenuItem,
   Meter,
   ProviderLogo,
-} from "@dougbot/ui";
-import { planState } from "@dougbot/ui/plan-state";
+} from "@contobot/ui";
+import { planState } from "@contobot/ui/plan-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";

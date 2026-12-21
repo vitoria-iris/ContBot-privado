@@ -10,11 +10,11 @@ import type {
   WidgetSpec,
   WidgetStatus,
   WidgetWait,
-} from "@dougbot/client";
-import { widgetCardStatus } from "@dougbot/client";
-import type { ChartSpec } from "@dougbot/client/lib/chart";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
-import { smoothPath } from "@dougbot/ui/sky/chart";
+} from "@contobot/client";
+import { widgetCardStatus } from "@contobot/client";
+import type { ChartSpec } from "@contobot/client/lib/chart";
+import type { AgentColorName } from "@contobot/ui/agent/engine";
+import { smoothPath } from "@contobot/ui/sky/chart";
 import { Canvas, Circle, Path, Skia, LinearGradient as SkiaLinearGradient, vec } from "@shopify/react-native-skia";
 import { type ComponentRef, memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

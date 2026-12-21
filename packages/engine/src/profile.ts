@@ -1,5 +1,5 @@
-import type { BrainTurnTimings } from "@dougbot/adapters";
-import { countPart, currentQueryCount } from "@dougbot/db";
+import type { BrainTurnTimings } from "@contobot/adapters";
+import { countPart, currentQueryCount } from "@contobot/db";
 
 export interface StageTiming {
   stage: string;

@@ -1,4 +1,4 @@
-import { ApiError, useApi, useVideoReview, useVideoReviews, type VideoReview } from "@dougbot/client";
+import { ApiError, useApi, useVideoReview, useVideoReviews, type VideoReview } from "@contobot/client";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";

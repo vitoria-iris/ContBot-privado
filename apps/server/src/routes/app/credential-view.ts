@@ -1,5 +1,5 @@
-import { endpointPricesFromUsd, endpointPricesToUsd, type listCredentials } from "@dougbot/engine";
-import { contextWindowOf, isRetiredModel, listedModels } from "@dougbot/providers";
+import { endpointPricesFromUsd, endpointPricesToUsd, type listCredentials } from "@contobot/engine";
+import { contextWindowOf, isRetiredModel, listedModels } from "@contobot/providers";
 import type { z } from "@hono/zod-openapi";
 import { iso } from "./context";
 import type { EndpointModel } from "./schemas";
@@ -18,7 +18,7 @@ export const modelOut = ({ prices, ...m }: NonNullable<CredentialRow["endpoint"]
 
 /**
  * The context window, in tokens, of each model a key of this provider opens: the catalog's, and what the daily scan
- * learned (docs/adr/doug-0217-daily-model-scan.md). OpenRouter's long list is left to `GET /models`: its good picks only.
+ * learned (docs/adr/doug-0218-daily-model-scan.md). OpenRouter's long list is left to `GET /models`: its good picks only.
  */
 const contextWindowsOf = (provider: string) =>
   Object.fromEntries(

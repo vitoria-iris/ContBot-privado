@@ -1,7 +1,7 @@
-import type { Dashboard, Widget } from "@dougbot/client";
-import { useRemoveWidget } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogFooter } from "@dougbot/ui";
+import type { Dashboard, Widget } from "@contobot/client";
+import { useRemoveWidget } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { Button, Dialog, DialogFooter } from "@contobot/ui";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

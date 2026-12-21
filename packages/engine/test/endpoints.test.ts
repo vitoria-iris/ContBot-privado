@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { customModelId, MODEL_CATALOG, ProviderError } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { customModelId, MODEL_CATALOG, ProviderError } from "@contobot/providers";
 import {
   agentAiState,
   allowsPrivateEndpoints,

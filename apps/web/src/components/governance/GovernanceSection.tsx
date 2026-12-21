@@ -1,5 +1,5 @@
-import { useGovernanceOverview } from "@dougbot/client";
-import { Card, TabPanel, Tabs } from "@dougbot/ui";
+import { useGovernanceOverview } from "@contobot/client";
+import { Card, TabPanel, Tabs } from "@contobot/ui";
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

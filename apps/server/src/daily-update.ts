@@ -1,6 +1,6 @@
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { runDailyUpdate } from "@dougbot/engine";
+import type { Config } from "@contobot/config";
+import type { Database } from "@contobot/db";
+import { runDailyUpdate } from "@contobot/engine";
 import type { Logger } from "./logger";
 import { serverUpdateDeps, serverUpdateOffered } from "./routes/app/server-update";
 

@@ -4,14 +4,14 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import type { CommandProfile, CommandScope } from "@dougbot/adapters/command-policy";
+import type { CommandProfile, CommandScope } from "@contobot/adapters/command-policy";
 import {
   type BrainIdleTier,
   type BrainSteerReply,
   type BrainSteerRequest,
   brainIdleTierOf,
   isBrainEffort,
-} from "@dougbot/adapters/machine-protocol";
+} from "@contobot/adapters/machine-protocol";
 import { accountEnv, withoutContainers, yieldRoute } from "./accounts";
 import {
   CODEX_DIRECT_MCP_CONFIG,

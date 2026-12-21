@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
-import { createAgent, publishBotToMarketplace, refreshMarketplaceFeed } from "@dougbot/engine";
+import { eq, schema } from "@contobot/db";
+import { createAgent, publishBotToMarketplace, refreshMarketplaceFeed } from "@contobot/engine";
 import { createLogger } from "../src/logger";
 import { marketplaceFeedSourceOf } from "../src/marketplace-feed";
 import { createOperatorApp } from "../src/operator/app";

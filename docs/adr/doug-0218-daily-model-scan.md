@@ -1,4 +1,4 @@
-# doug-0217: The daily scan of the makers' public model lists
+# doug-0218: The daily scan of the makers' public model lists
 
 Status: accepted, 2026-12-20. This instance's own.
 

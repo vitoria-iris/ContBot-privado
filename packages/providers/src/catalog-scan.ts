@@ -2,7 +2,7 @@ import { MODEL_CATALOG, type ModelInfo, type ProviderId } from "./catalog";
 import { ATTRIBUTION, OPENROUTER_API, pricingOf } from "./openrouter";
 
 /**
- * The daily scan of the makers' public model lists (docs/adr/doug-0217-daily-model-scan.md): which models exist, how
+ * The daily scan of the makers' public model lists (docs/adr/doug-0218-daily-model-scan.md): which models exist, how
  * big their windows are and which ones the makers retire. Pure: this file reads a list and decides; the engine
  * (`packages/engine/src/model-catalog.ts`) keeps the answer in the database.
  *

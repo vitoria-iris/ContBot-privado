@@ -1,6 +1,6 @@
-import type { HouseAi } from "@dougbot/client";
-import { useHouseAi, useSetHouseAi } from "@dougbot/client";
-import { parseAmount } from "@dougbot/client/lib/text";
+import type { HouseAi } from "@contobot/client";
+import { useHouseAi, useSetHouseAi } from "@contobot/client";
+import { parseAmount } from "@contobot/client/lib/text";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

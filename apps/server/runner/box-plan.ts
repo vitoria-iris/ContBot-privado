@@ -13,11 +13,12 @@ import path from "node:path";
  */
 
 /** `off` turns the box off for one run (a unit's drop-in, a shell); `box off` writes `BOX_OFF_FILE` for good. */
-export const BOX_ENV = "DOUGBOT_RUNNER_BOX";
+export const BOX_ENV = "CONTOBOT_RUNNER_BOX";
+export const LEGACY_BOX_ENV = "DOUGBOT_RUNNER_BOX";
 /** Set by the box's launcher on the runner inside it: the launcher's pid on the computer, which holds the home's lock. */
-export const BOX_HOLDER_ENV = "DOUGBOT_BOX_HOLDER";
+export const BOX_HOLDER_ENV = "CONTOBOT_BOX_HOLDER";
 /** `stdin`: the launcher talks to the runner inside through its stdin (`stop`, `restart-when-idle`). */
-export const BOX_CONTROL_ENV = "DOUGBOT_BOX_CONTROL";
+export const BOX_CONTROL_ENV = "CONTOBOT_BOX_CONTROL";
 /** The box's own files, in the runner's home: read-only inside the box, so nothing in it can change what a start trusts. */
 export const BOX_DIR = "box";
 export const BOX_OFF_FILE = "off";
@@ -412,6 +413,7 @@ export function boxEnv(f: BoxFacts): Record<string, string> {
     XDG_RUNTIME_DIR: `/run/user/${f.uid}`,
     AGENTES_RUNNER_HOME: f.runnerHome,
     ...(f.service ? { AGENTES_RUNNER_SERVICE: f.service } : {}),
+    CONTOBOT_RUNNER_CONTAINED: "1",
     DOUGBOT_RUNNER_CONTAINED: "1",
     [BOX_HOLDER_ENV]: String(f.holder),
     ...(f.control ? { [BOX_CONTROL_ENV]: "stdin" } : {}),
@@ -622,7 +624,7 @@ const net = require("node:net");
 const { execFile } = require("node:child_process");
 const plan = ${JSON.stringify(plan)};
 const said = (key, list) => process.stderr.write(${JSON.stringify(PROBE_TAG)} + JSON.stringify({ [key]: list }) + "\\n");
-if (process.env.DOUGBOT_RUNNER_CONTAINED !== "1") process.exit(${PROBE_EXITS.marker});
+if (process.env.CONTOBOT_RUNNER_CONTAINED !== "1" && process.env.DOUGBOT_RUNNER_CONTAINED !== "1") process.exit(${PROBE_EXITS.marker});
 for (const [dir, code] of [[os.homedir(), ${PROBE_EXITS.home}], ["/tmp", ${PROBE_EXITS.tmp}]]) {
   try {
     const f = path.join(dir, ".box-probe-" + process.pid);

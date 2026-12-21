@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { escapeHtml } from "@dougbot/client/lib/text";
-import { connectorOAuthApps, githubAppConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
+import { escapeHtml } from "@contobot/client/lib/text";
+import { connectorOAuthApps, githubAppConfig } from "@contobot/config";
+import { eq, schema } from "@contobot/db";
 import {
   answerGitHubNotice,
   appOAuthRedirect,
@@ -34,8 +34,8 @@ import {
   requirePermission,
   startGitHubAppInstall,
   validGitHubAppSignature,
-} from "@dougbot/engine";
-import { serverText } from "@dougbot/i18n";
+} from "@contobot/engine";
+import { serverText } from "@contobot/i18n";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { sessionUser } from "../auth";
 import { apiError, errorResponse, isExpectedError } from "../http/errors";

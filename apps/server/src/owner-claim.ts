@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { nameIsPassword } from "@dougbot/client/lib/text";
-import type { Config } from "@dougbot/config";
-import { type Database, schema, sql } from "@dougbot/db";
-import { onUserCreated, pinnedOwner, recordSignUp, safeEqual, sha256 } from "@dougbot/engine";
+import { nameIsPassword } from "@contobot/client/lib/text";
+import type { Config } from "@contobot/config";
+import { type Database, schema, sql } from "@contobot/db";
+import { onUserCreated, pinnedOwner, recordSignUp, safeEqual, sha256 } from "@contobot/engine";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, formCsrfMiddleware } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";

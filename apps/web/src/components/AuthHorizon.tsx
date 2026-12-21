@@ -1,4 +1,4 @@
-import { PixelSky, type SkyOptions, softTones, spriteTone } from "@dougbot/ui";
+import { PixelSky, type SkyOptions, softTones, spriteTone } from "@contobot/ui";
 
 const S = Math.sin;
 const C = Math.cos;

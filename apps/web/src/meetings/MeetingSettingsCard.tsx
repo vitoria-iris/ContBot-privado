@@ -1,7 +1,7 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Button, Card, CardFooter, CardHeader, Chip, Field, Input, List, Segmented } from "@dougbot/ui";
+import { useApi } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatDuration } from "@contobot/client/lib/work";
+import { Button, Card, CardFooter, CardHeader, Chip, Field, Input, List, Segmented } from "@contobot/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";

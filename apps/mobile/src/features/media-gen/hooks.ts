@@ -4,7 +4,7 @@ import {
   type MediaGenerationView,
   mediaKeys,
   useApi,
-} from "@dougbot/client";
+} from "@contobot/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /**

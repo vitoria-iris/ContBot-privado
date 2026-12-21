@@ -1,9 +1,9 @@
-import type { Agent, Routine } from "@dougbot/client";
-import { useAgentDetail, useAgentSkills, useRoutines, useUpdateAgent, useUsage } from "@dougbot/client";
-import { audienceSummary, editorsMode, editorsOf, editorsSummary, modeOf } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatMonth, formatPercent, formatUsd, whenAt } from "@dougbot/client/lib/format";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { Agent, Routine } from "@contobot/client";
+import { useAgentDetail, useAgentSkills, useRoutines, useUpdateAgent, useUsage } from "@contobot/client";
+import { audienceSummary, editorsMode, editorsOf, editorsSummary, modeOf } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
+import { formatMonth, formatPercent, formatUsd, whenAt } from "@contobot/client/lib/format";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import {
   Avatar,
   Button,
@@ -16,7 +16,7 @@ import {
   Meter,
   PlanMeter,
   Switch,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createTestDatabase } from "@contobot/db/testing";
 import type { PGlite } from "@electric-sql/pglite";
 import {
   createMemoryPresence,

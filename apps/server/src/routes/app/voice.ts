@@ -1,4 +1,4 @@
-import { SPEECH_KEY_PROVIDERS } from "@dougbot/adapters";
+import { SPEECH_KEY_PROVIDERS } from "@contobot/adapters";
 import {
   acceptVoiceClip,
   dictateVoice,
@@ -14,7 +14,7 @@ import {
   voiceAllowed,
   voiceClipAudio,
   voiceOn,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

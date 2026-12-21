@@ -12,8 +12,8 @@ import {
   type S3Fetch,
   StorageError,
   singleStoreResolver,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@contobot/adapters";
+import { eq, schema } from "@contobot/db";
 import {
   agentPortalReader,
   createArtifact,

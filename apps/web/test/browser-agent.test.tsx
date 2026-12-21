@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { AgentBrowserSettings, BrowserHandoff } from "@dougbot/client";
-import { isBlankPage, openRefusalKey } from "@dougbot/client/lib/sites";
+import type { AgentBrowserSettings, BrowserHandoff } from "@contobot/client";
+import { isBlankPage, openRefusalKey } from "@contobot/client/lib/sites";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { agentSearch } from "@/lib/agent-edit";
 import { STORAGE_KEYS } from "@/lib/storage";

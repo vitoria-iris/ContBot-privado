@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { INSTALLABLE_CLIS } from "@dougbot/adapters/machine-protocol";
+import { INSTALLABLE_CLIS } from "@contobot/adapters/machine-protocol";
 import {
   CliInstaller,
   type CliInstallerOptions,

@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { RateLimiter } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
+import type { RateLimiter } from "@contobot/adapters";
+import type { Config } from "@contobot/config";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import type { Logger } from "./logger";

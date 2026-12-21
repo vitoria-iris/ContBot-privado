@@ -5,7 +5,7 @@
  * arrange it, by its menus or by hand (a row or a folder dragged onto a folder, or between two rows).
  */
 
-import type { Agent, Channel, Member } from "@dougbot/client";
+import type { Agent, Channel, Member } from "@contobot/client";
 import {
   folderAndBelow,
   holdsSubfolder,
@@ -21,9 +21,9 @@ import {
   type WorkspaceFolder,
   type WorkspaceFolderItemKind,
   type WorkspaceFolderTree,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can, makesAgents } from "@contobot/client/lib/permissions";
 import {
   Avatar,
   Button,
@@ -35,7 +35,7 @@ import {
   Icon,
   Input,
   MASCOT_DEFAULT_COLORS,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type DragEvent, lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

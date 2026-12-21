@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, DougTeamTemplate, DougTemplateMember, MarketplaceOperationView } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { Agent, DougTeamTemplate, DougTemplateMember, MarketplaceOperationView } from "@contobot/client";
+import { ApiError } from "@contobot/client";
 import { cleanup, fireEvent, within } from "@testing-library/react";
 import { tagsOf } from "@/components/marketplace/PublishMarketplaceDialog";
 import { marketplaceWords } from "@/components/marketplace/words";

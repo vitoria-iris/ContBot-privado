@@ -1,6 +1,6 @@
-import { type AgentColorName, gradientOf, isHexColor } from "@dougbot/ui/agent/engine";
-import { smoothPath } from "@dougbot/ui/sky/chart";
-import { mix } from "@dougbot/ui/sky/math";
+import { type AgentColorName, gradientOf, isHexColor } from "@contobot/ui/agent/engine";
+import { smoothPath } from "@contobot/ui/sky/chart";
+import { mix } from "@contobot/ui/sky/math";
 
 /**
  * Pure Vidro geometry and tone helpers for mobile charts (no Bayer pixel dither): resolves the bot's own hex color

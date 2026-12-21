@@ -1,4 +1,4 @@
-import { useAutoUpdate } from "@dougbot/client";
+import { useAutoUpdate } from "@contobot/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { inDesktopApp, thisMac } from "@/lib/desktop-env";

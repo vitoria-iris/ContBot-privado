@@ -1,6 +1,6 @@
-import { useClientLook } from "@dougbot/client";
-import { productName } from "@dougbot/client/lib/client-custom";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { useClientLook } from "@contobot/client";
+import { productName } from "@contobot/client/lib/client-custom";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Text as RNText, View } from "react-native";
 import { DB_FONTES } from "@/brand/tokens";
 import { LogoMark } from "./LogoMark";

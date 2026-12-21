@@ -1,8 +1,8 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { EventEmitter } from "node:events";
 import { connect, createServer, type Socket } from "node:net";
-import { dialUpstream, type EgressUpstream, upstreamFailures } from "@dougbot/adapters";
-import { publicHostAddress, type ResolveHost, resolveHostDns } from "@dougbot/engine";
+import { dialUpstream, type EgressUpstream, upstreamFailures } from "@contobot/adapters";
+import { publicHostAddress, type ResolveHost, resolveHostDns } from "@contobot/engine";
 
 /**
  * The only way out of the server's browser (docs/adr/doug-0062-doug-server-browser.md): an HTTP proxy on loopback

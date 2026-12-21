@@ -6,7 +6,7 @@ import {
   type T3CodeCallReply,
   type T3CodeStatusReply,
   type T3CodeToolName,
-} from "@dougbot/adapters";
+} from "@contobot/adapters";
 import { getAgentCached } from "../agents";
 import { recordAudit } from "../audit";
 import { ToolOffError } from "../errors";

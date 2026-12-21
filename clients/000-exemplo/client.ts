@@ -1,4 +1,4 @@
-import type { DougBotModule } from "@dougbot/modules";
+import type { DougBotModule } from "@contobot/modules";
 
 /**
  * A client's own code (ADR doug-0032), loaded at boot only for the server whose `DOUG_CLIENT_CODE` is this folder's.

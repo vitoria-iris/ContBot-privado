@@ -1,6 +1,6 @@
-import { type BrainEffort, type BrainSpeed, isBrainSpeed, type PubSub } from "@dougbot/adapters";
-import { type AgentBrainChain, and, asc, type Database, eq, isNull, schema, sql } from "@dougbot/db";
-import { type ContextLimit, isContextLimit } from "@dougbot/providers";
+import { type BrainEffort, type BrainSpeed, isBrainSpeed, type PubSub } from "@contobot/adapters";
+import { type AgentBrainChain, and, asc, type Database, eq, isNull, schema, sql } from "@contobot/db";
+import { type ContextLimit, isContextLimit } from "@contobot/providers";
 import { type RoutineBrainSetting, readAgentBrainChain, routineBrainOf } from "./account-policy";
 import { updateAgent } from "./agents";
 import { answersOthers, audienceOf, listsAgentTo, managesAgent } from "./audience";

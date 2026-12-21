@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { AgentBrain, MachineAccount, Message, Model, PlanUsage } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AgentBrain, MachineAccount, Message, Model, PlanUsage } from "@contobot/client";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 

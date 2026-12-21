@@ -1,6 +1,6 @@
-import { type Message, useAuthConfig, useFeedbackOffer, useMe, useSetChatPrefs } from "@dougbot/client";
-import { feedbackOfferFor } from "@dougbot/client/lib/feedback-offer";
-import { EventPillAction, Icon } from "@dougbot/ui";
+import { type Message, useAuthConfig, useFeedbackOffer, useMe, useSetChatPrefs } from "@contobot/client";
+import { feedbackOfferFor } from "@contobot/client/lib/feedback-offer";
+import { EventPillAction, Icon } from "@contobot/ui";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "./org-context";

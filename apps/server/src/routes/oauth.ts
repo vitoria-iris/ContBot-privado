@@ -1,4 +1,4 @@
-import { retryInSeconds } from "@dougbot/adapters";
+import { retryInSeconds } from "@contobot/adapters";
 import {
   APP_SCOPES,
   appPrincipal,
@@ -25,8 +25,8 @@ import {
   startAuthorization,
   TooManyError,
   touchGrant,
-} from "@dougbot/engine";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@contobot/engine";
+import { BRAND_NAME } from "@contobot/i18n/brand";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

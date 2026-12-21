@@ -1,6 +1,6 @@
-import type { ApiClient, LiveRoomLine, LiveVoiceRoom, RealtimeConnection } from "@dougbot/client";
-import type { FloorAgent } from "@dougbot/client/lib/live-floor";
-import { LiveHost, type Who, whoOf } from "@dougbot/client/lib/live-host";
+import type { ApiClient, LiveRoomLine, LiveVoiceRoom, RealtimeConnection } from "@contobot/client";
+import type { FloorAgent } from "@contobot/client/lib/live-floor";
+import { LiveHost, type Who, whoOf } from "@contobot/client/lib/live-host";
 import { type MediaStream, type MediaStreamTrack, mediaDevices, RTCPeerConnection } from "react-native-webrtc";
 import { callActive } from "./active";
 import { PhoneLeg } from "./leg";

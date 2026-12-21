@@ -1,4 +1,4 @@
-import { type Message, pendingGenerationsOf, useMediaGenerationsOf } from "@dougbot/client";
+import { type Message, pendingGenerationsOf, useMediaGenerationsOf } from "@contobot/client";
 import { useOrgId } from "../shared/hooks";
 import { GenCard, type GenSlide } from "./GenCard";
 import { IMAGE_EXPECTED_MS } from "./ImageMaking";

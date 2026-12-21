@@ -1,4 +1,4 @@
-import { BRAND_SITE, DOWNLOAD_URL } from "@dougbot/i18n/docs";
+import { BRAND_SITE, DOWNLOAD_URL } from "@contobot/i18n/docs";
 import { useSyncExternalStore } from "react";
 import { inDesktopApp, thisMac } from "./desktop-env";
 
@@ -28,7 +28,8 @@ export interface AppUpdateCard {
 export const NOTES_SHOWN = 3;
 /** "Depois" puts the card away this long; the next check after it shows it again. */
 export const LATER_MS = 24 * 60 * 60 * 1000;
-const LATER_KEY = "dougbot.appUpdate.later";
+const LATER_KEY = "contobot.appUpdate.later";
+const LEGACY_LATER_KEY = "dougbot.appUpdate.later";
 const CALL = "__agentesAppUpdate";
 const PROGRESS = "__agentesAppUpdateProgress";
 
@@ -79,7 +80,9 @@ interface Later {
 
 function readLater(): Later | null {
   try {
-    const raw = JSON.parse(localStorage.getItem(LATER_KEY) ?? "null") as unknown;
+    const raw = JSON.parse(
+      localStorage.getItem(LATER_KEY) ?? localStorage.getItem(LEGACY_LATER_KEY) ?? "null",
+    ) as unknown;
     if (raw && typeof raw === "object" && typeof (raw as Later).version === "string") return raw as Later;
   } catch {
     // Storage blocked or unreadable: the card shows.
@@ -89,8 +92,13 @@ function readLater(): Later | null {
 
 function writeLater(later: Later | null): void {
   try {
-    if (later) localStorage.setItem(LATER_KEY, JSON.stringify(later));
-    else localStorage.removeItem(LATER_KEY);
+    if (later) {
+      localStorage.setItem(LATER_KEY, JSON.stringify(later));
+      localStorage.removeItem(LEGACY_LATER_KEY);
+    } else {
+      localStorage.removeItem(LATER_KEY);
+      localStorage.removeItem(LEGACY_LATER_KEY);
+    }
   } catch {
     // Storage blocked: "Depois" lasts until the page reloads.
   }

@@ -1,5 +1,5 @@
-import type { Routine } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Routine } from "@contobot/client";
+import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   pausedFix,
   type RoutineFix,
@@ -8,7 +8,7 @@ import {
   runPixels,
   usageContinueBlock,
   usageContinueOffered,
-} from "@dougbot/client/lib/routine-view";
+} from "@contobot/client/lib/routine-view";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

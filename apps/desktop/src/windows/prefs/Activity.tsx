@@ -1,5 +1,5 @@
-import type { ActivityEntry } from "@dougbot/adapters/runner-control";
-import { Avatar, Button, Icon, Segmented } from "@dougbot/ui";
+import type { ActivityEntry } from "@contobot/adapters/runner-control";
+import { Avatar, Button, Icon, Segmented } from "@contobot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSnapshot, useStore } from "../../app";

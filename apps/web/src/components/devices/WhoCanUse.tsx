@@ -1,6 +1,6 @@
-import type { DeviceAudience } from "@dougbot/client";
-import { narrowsAudience } from "@dougbot/client/lib/devices";
-import { Icon, Select } from "@dougbot/ui";
+import type { DeviceAudience } from "@contobot/client";
+import { narrowsAudience } from "@contobot/client/lib/devices";
+import { Icon, Select } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AudiencePeoplePicker } from "@/components/AgentAudience";

@@ -1,7 +1,7 @@
-import { type PortalListKind, usePortalLists } from "@dougbot/client";
-import { portalErrorText } from "@dougbot/client/lib/portal";
-import { weekNotKept } from "@dougbot/client/lib/portal-week";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@dougbot/ui";
+import { type PortalListKind, usePortalLists } from "@contobot/client";
+import { portalErrorText } from "@contobot/client/lib/portal";
+import { weekNotKept } from "@contobot/client/lib/portal-week";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@contobot/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

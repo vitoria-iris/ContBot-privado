@@ -1,4 +1,4 @@
-import { type ModelBrand, modelBrand } from "@dougbot/client";
+import { type ModelBrand, modelBrand } from "@contobot/client";
 import "./model-mark.css";
 
 /**

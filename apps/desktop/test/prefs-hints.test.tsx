@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
@@ -741,7 +741,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
       async (el, _host, opened) => {
         const sourceBtn = buttonIn(el.querySelector(".dk-about") ?? el, "Source code");
         await act(async () => sourceBtn?.click());
-        expect(opened).toEqual(["https://github.com/vitoria-iris/ContBot-privado"]);
+        expect(opened).toEqual(["https://github.com/vitoria-iris/ContoBot"]);
       },
       {
         host: (host) => {

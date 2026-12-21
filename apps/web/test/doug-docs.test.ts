@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { HELP_PAGES, helpDocument, helpInline } from "@dougbot/i18n/help";
-import { readyLocales } from "@dougbot/i18n/locale";
+import { HELP_PAGES, helpDocument, helpInline } from "@contobot/i18n/help";
+import { readyLocales } from "@contobot/i18n/locale";
 import {
   ABOUT_SLUG,
   brandCode,
@@ -56,7 +56,7 @@ test("the installer's address is this server's, and a link between pages stays i
 test("the other project's package and image are in no page", () => {
   for (const { code } of readyLocales()) {
     const blocks = docPage("install-on-a-server", code).sections.flatMap((s) => s.blocks);
-    // The package (`@dougbot/…`), not the team's address (`dev@dougbot.app`).
+    // The package (`@contobot/…`), not the team's address (`dev@dougbot.app`).
     expect(JSON.stringify(blocks)).not.toMatch(/@dougbot\/|agentes-chat/);
     expect(blocks.some((b) => typeof b !== "string" && "code" in b && b.code.includes("/install | sh"))).toBe(true);
   }

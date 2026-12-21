@@ -1,5 +1,5 @@
-import type { ArtifactActor, ArtifactView, LiveDeps } from "@dougbot/engine";
-import * as engine from "@dougbot/engine";
+import type { ArtifactActor, ArtifactView, LiveDeps } from "@contobot/engine";
+import * as engine from "@contobot/engine";
 
 /**
  * Engine functions the live files' routes call that come with parts of their own: reading uploaded Office files and
@@ -8,7 +8,7 @@ import * as engine from "@dougbot/engine";
  * expect it), so a change on either side fails the typecheck. Asking an agent from inside a file (ADR 0196 §6) is
  * the engine's own `askAgentAbout`, imported as is.
  */
-export { askAgentAbout } from "@dougbot/engine";
+export { askAgentAbout } from "@contobot/engine";
 
 type Engine = typeof engine;
 type Later<K extends string, Expected> = K extends keyof Engine ? Engine[K] : Expected;

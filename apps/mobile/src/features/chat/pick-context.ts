@@ -1,4 +1,4 @@
-import type { Message } from "@dougbot/client";
+import type { Message } from "@contobot/client";
 import { createContext } from "react";
 
 /**

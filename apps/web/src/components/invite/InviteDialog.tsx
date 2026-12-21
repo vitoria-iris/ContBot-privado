@@ -1,5 +1,5 @@
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { can } from "@contobot/client/lib/permissions";
+import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   createContext,
   lazy,

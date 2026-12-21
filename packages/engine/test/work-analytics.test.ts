@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { summedCostNanoUsd } from "@dougbot/providers";
+import { eq, schema } from "@contobot/db";
+import { summedCostNanoUsd } from "@contobot/providers";
 import {
   createAgent,
   createOrganization,

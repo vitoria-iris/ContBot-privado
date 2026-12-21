@@ -1,7 +1,7 @@
-import type { VaultItem, VaultItemKind, VaultScope } from "@dougbot/client";
-import { useVault } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { VaultItem, VaultItemKind, VaultScope } from "@contobot/client";
+import { useVault } from "@contobot/client";
+import { relativeTime } from "@contobot/client/lib/format";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Button,
   EmptyState,
@@ -14,7 +14,7 @@ import {
   Segmented,
   Select,
   Toolbar,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

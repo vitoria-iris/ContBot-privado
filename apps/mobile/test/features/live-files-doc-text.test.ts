@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type DocBlock, type DocRun, documentBody, readDocument, writeDocument } from "@dougbot/live/document";
+import { type DocBlock, type DocRun, documentBody, readDocument, writeDocument } from "@contobot/live/document";
 import * as Y from "yjs";
 import {
   appendRuns,

@@ -1,6 +1,6 @@
-import { useRoster } from "@dougbot/client";
-import { groupFaces } from "@dougbot/client/lib/group-faces";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { useRoster } from "@contobot/client";
+import { groupFaces } from "@contobot/client/lib/group-faces";
+import { isRightHand } from "@contobot/client/lib/right-hand";
 import { useMemo } from "react";
 import { COMPACT_AVATAR } from "@/ui";
 import { AgentFace, Face } from "../shared/Face";

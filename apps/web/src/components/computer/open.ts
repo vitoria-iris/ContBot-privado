@@ -1,4 +1,4 @@
-import type { Seat } from "@dougbot/client/lib/seat";
+import type { Seat } from "@contobot/client/lib/seat";
 import { createContext, useContext } from "react";
 
 /**

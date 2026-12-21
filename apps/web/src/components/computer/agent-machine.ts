@@ -1,5 +1,5 @@
-import { useChannelMembers, useMachines } from "@dougbot/client";
-import { type ChannelComputer, channelComputers } from "@dougbot/client/lib/channel-machines";
+import { useChannelMembers, useMachines } from "@contobot/client";
+import { type ChannelComputer, channelComputers } from "@contobot/client/lib/channel-machines";
 import { useMemo } from "react";
 import { useOrg } from "@/components/org-context";
 

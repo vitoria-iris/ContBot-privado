@@ -13,12 +13,12 @@ import {
   useIssueAction,
   useIssueColumns,
   useTaskUnread,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { capitalize, dueLabel, relativeTime } from "@dougbot/client/lib/format";
-import { githubLinkLabel, isGithubLink } from "@dougbot/client/lib/github-link";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { webUrl } from "@dougbot/client/lib/guards";
+} from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { capitalize, dueLabel, relativeTime } from "@contobot/client/lib/format";
+import { githubLinkLabel, isGithubLink } from "@contobot/client/lib/github-link";
+import { agentGrammar } from "@contobot/client/lib/grammar";
+import { webUrl } from "@contobot/client/lib/guards";
 import {
   assigneeNames,
   canDeleteIssue,
@@ -27,9 +27,9 @@ import {
   isOpen,
   PRIORITIES,
   STATUSES,
-} from "@dougbot/client/lib/issues";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { shownSteps } from "@dougbot/client/lib/work";
+} from "@contobot/client/lib/issues";
+import { aiStateOf } from "@contobot/client/lib/no-ai";
+import { shownSteps } from "@contobot/client/lib/work";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";

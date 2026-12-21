@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { keys, type Message, openConversation } from "@dougbot/client";
-import { LiveQueryClient } from "@dougbot/client/lib/live-query-client";
+import { keys, type Message, openConversation } from "@contobot/client";
+import { LiveQueryClient } from "@contobot/client/lib/live-query-client";
 import { focusManager, QueryObserver } from "@tanstack/react-query";
 import { message } from "./fixtures";
 

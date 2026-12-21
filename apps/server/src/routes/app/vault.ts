@@ -1,4 +1,4 @@
-import { MAX_SECRET_BYTES, SECRET_NAME, VaultSourceError } from "@dougbot/adapters";
+import { MAX_SECRET_BYTES, SECRET_NAME, VaultSourceError } from "@contobot/adapters";
 import {
   connectVaultSource,
   createVaultItem,
@@ -18,7 +18,7 @@ import {
   ValidationError,
   type VaultDeps,
   VaultRefusal,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

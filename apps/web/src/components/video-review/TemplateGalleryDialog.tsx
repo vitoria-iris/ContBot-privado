@@ -1,5 +1,5 @@
-import { useVideoTemplates, type VideoTemplateView } from "@dougbot/client";
-import { Chip, Dialog, DialogBody, EmptyState, Spinner } from "@dougbot/ui";
+import { useVideoTemplates, type VideoTemplateView } from "@contobot/client";
+import { Chip, Dialog, DialogBody, EmptyState, Spinner } from "@contobot/ui";
 import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { useReviewWords } from "./words";

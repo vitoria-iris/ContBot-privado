@@ -1,7 +1,7 @@
 import { afterAll, beforeAll } from "bun:test";
-import type { ApiClient, SocketFactory } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { domWindow } from "@dougbot/ui/testing/dom";
+import type { ApiClient, SocketFactory } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { domWindow } from "@contobot/ui/testing/dom";
 import {
   createMemoryHistory,
   createRootRouteWithContext,

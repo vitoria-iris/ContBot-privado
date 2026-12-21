@@ -1,4 +1,4 @@
-# DougBot image: API, WebSocket, workers and the web app in one Bun process.
+# ContoBot image: API, WebSocket, workers and the web app in one Bun process.
 # Self-hosting runs it with docker-compose.yml; agentes.chat Cloud runs the same image.
 #
 # One Dockerfile for amd64 and arm64 (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-11-23). Bun runs only
@@ -11,14 +11,15 @@ COPY . .
 # The commit's export for the source offer is read by its own stage below and never ships as it is.
 RUN rm -rf .source-offer \
  && bun install --frozen-lockfile \
- && bun run --filter '@dougbot/web' build \
+ && bun run --filter '@contobot/web' build \
  && bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs \
- && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs \
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/contobot-runner.mjs
 # The runner under both its names (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
-# DougBot: the setup the installer runs, served at /install/setup.js so it matches this image
+# The setup the installer runs, served at /install/setup.js so it matches this image
 # (docs/adr/doug-0044-dougbot-official-repo.md).
 RUN bun build packages/setup/src/index.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/install/setup.js
-# The Doug team's texts, when the build context has them (`.doug-texts/texts.json`, never in git:
+# The ContoBot team's texts, when the build context has them (`.doug-texts/texts.json`, never in git:
 # docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-03): taken out of the code tree into /doug-texts.
 # Only the bundle the cleaning made goes in. Without a file, or with a broken, incomplete or original one, the image
 # carries none and the build goes on, saying why (also in doug-team-texts.status).
@@ -61,18 +62,19 @@ FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS source-offer
 WORKDIR /offer
 COPY scripts/source-offer.ts scripts/leak-names.ts tool/
 COPY .source-offer/ in/
+ARG CONTOBOT_COMMIT=""
 ARG DOUG_COMMIT=""
-RUN bun tool/source-offer.ts --in in --out out --commit "$DOUG_COMMIT"
+RUN bun tool/source-offer.ts --in in --out out --commit "${CONTOBOT_COMMIT:-$DOUG_COMMIT}"
 
 FROM oven/bun:1.4.4
-# DougBot: the published image belongs to the official repository, so whoever can read the repository can pull it
+# The image published by the original project belongs to its official repository, so whoever can read the repository can pull it
 # (docs/adr/doug-0044-dougbot-official-repo.md).
 LABEL org.opencontainers.image.source="https://github.com/DougBotAPP/dougbot"
 WORKDIR /app
 # ffmpeg makes the light copy of a video in review for phones (docs/adr/doug-0007-video-review.md); without it the
 # apps play the original.
 RUN apt-get update  && apt-get install -y --no-install-recommends ffmpeg  && rm -rf /var/lib/apt/lists/*
-# The Doug's browser on the server (docs/adr/doug-0062-doug-server-browser.md): Debian's Chromium and the pinned
+# The ContoBot's browser on the server (docs/adr/doug-0062-doug-server-browser.md): Debian's Chromium and the pinned
 # agent-browser release, checked against its SHA-256 (AGENT_BROWSER_VERSION and AGENT_BROWSER_SHA256 in
 # packages/adapters/src/machine-protocol.ts; a test holds them equal). SERVER_BROWSER=off leaves them unused.
 RUN apt-get update \
@@ -94,7 +96,7 @@ COPY --from=firecrawl-local /usr/local/cargo/bin/firecrawl-local /usr/local/bin/
 RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' > /usr/local/bin/firecrawl-chromium \
  && chmod 755 /usr/local/bin/firecrawl-chromium
 ENV FIRECRAWL_CHROME_PATH=/usr/local/bin/firecrawl-chromium
-# The Doug team's texts, outside /app and the web app: the server reads them at boot, no route serves them.
+# The ContoBot team's texts, outside /app and the web app: the server reads them at boot, no route serves them.
 COPY --from=build /doug-texts/ /usr/local/share/dougbot/
 # A named volume mounted on an empty image directory takes its owner: FILES_DIR in docker-compose.yml.
 RUN install -d -o bun -g bun /data/files
@@ -104,16 +106,20 @@ COPY --from=source-offer /offer/out /app/source-offer
 # base image already turns off Bun's transpiler cache (BUN_RUNTIME_TRANSPILER_CACHE_PATH=0).
 # The commit this image was built from (`--build-arg DOUG_COMMIT=$(git rev-parse HEAD)`): the owner's update button
 # compares it with the newest published image (docs/adr/doug-0063-update-from-the-app.md). Last, so it never costs the
-# layers above their cache. DOUG_BUILT_AT (`$(git log -1 --format=%cI)`) is that commit's date: DougBot's own site names it
+# layers above their cache. DOUG_BUILT_AT (`$(git log -1 --format=%cI)`) is that commit's date: the original project's own site names it
 # as the newest server's (docs/adr/doug-0071-outdated-server-notice.md).
+ARG CONTOBOT_COMMIT=""
+ARG CONTOBOT_BUILT_AT=""
 ARG DOUG_COMMIT=""
 ARG DOUG_BUILT_AT=""
 ENV NODE_ENV=production \
     WEB_DIR=/app/apps/web/dist \
     SOURCE_ARCHIVE_DIR=/app/source-offer \
     PORT=3000 \
-    DOUG_COMMIT=$DOUG_COMMIT \
-    DOUG_BUILT_AT=$DOUG_BUILT_AT
+    CONTOBOT_COMMIT=${CONTOBOT_COMMIT:-$DOUG_COMMIT} \
+    CONTOBOT_BUILT_AT=${CONTOBOT_BUILT_AT:-$DOUG_BUILT_AT} \
+    DOUG_COMMIT=${CONTOBOT_COMMIT:-$DOUG_COMMIT} \
+    DOUG_BUILT_AT=${CONTOBOT_BUILT_AT:-$DOUG_BUILT_AT}
 USER bun
 EXPOSE 3000
 # Often while it starts, so a deploy knows within seconds (--start-interval, which takes Docker 25 to build; an older one runs the image without it); once a

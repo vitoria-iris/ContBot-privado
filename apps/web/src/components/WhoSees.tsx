@@ -1,7 +1,7 @@
-import type { Issue } from "@dougbot/client";
-import { useIssueAction } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import type { Issue } from "@contobot/client";
+import { useIssueAction } from "@contobot/client";
+import { errorText } from "@contobot/client/lib/errors";
+import { can } from "@contobot/client/lib/permissions";
 import {
   type AudienceChoice,
   type AudienceKind,
@@ -9,8 +9,8 @@ import {
   audienceOfKind,
   pickedOf,
   whoSeesLabel,
-} from "@dougbot/client/lib/who-sees";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@contobot/client/lib/who-sees";
+import { modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
@@ -22,7 +22,7 @@ import {
   Input,
   Locked,
   OptionCard,
-} from "@dougbot/ui";
+} from "@contobot/ui";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

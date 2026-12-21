@@ -6,7 +6,7 @@ import {
   PARTNER_ANSWER_MAX_CHARS,
   PARTNER_ANSWER_MAX_PICKS,
   WAITLIST_LOCALES,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { requestLimitIp } from "../http/client-ip";

@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { claudeLoopback, validClaudeQuery } from "@dougbot/adapters/claude-loopback";
+import { claudeLoopback, validClaudeQuery } from "@contobot/adapters/claude-loopback";
 
 type Result = { query: string } | { fallback: string };
 

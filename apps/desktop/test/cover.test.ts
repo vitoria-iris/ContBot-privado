@@ -337,11 +337,11 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
 
   test("the cover page asks the shell through the cover's own bridge only", () => {
     const main = read(join(COVER, "main.ts"));
-    expect(main).toContain("__dougbotCover?: CoverBridge");
+    expect(main).toContain("__contobotCover?: CoverBridge");
     expect(main).toContain(
       'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"))',
     );
-    expect(main).not.toMatch(/__dougbotElectron|__TAURI_INTERNALS__|@tauri-apps/);
+    expect(main).not.toMatch(/__contobotElectron|__TAURI_INTERNALS__|@tauri-apps/);
   });
 });
 

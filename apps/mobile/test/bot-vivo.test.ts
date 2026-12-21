@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { emptyStreams, type LiveRun, type StreamsState } from "@dougbot/client";
-import { type EstadoDoKit, kitFaceSpec, kitSvg } from "@dougbot/ui/brand/bot-kit";
-import { botEyeGeometry, botPoseAt, botSeed } from "@dougbot/ui/motion/bot-motion";
+import { emptyStreams, type LiveRun, type StreamsState } from "@contobot/client";
+import { type EstadoDoKit, kitFaceSpec, kitSvg } from "@contobot/ui/brand/bot-kit";
+import { botEyeGeometry, botPoseAt, botSeed } from "@contobot/ui/motion/bot-motion";
 import {
   assignMobileBotBudget,
   type BotTier,

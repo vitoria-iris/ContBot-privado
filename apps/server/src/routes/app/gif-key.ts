@@ -1,4 +1,4 @@
-import { type GifKey, isAgentesCloud, NotFoundError, pinnedOwner, ValidationError } from "@dougbot/engine";
+import { type GifKey, isAgentesCloud, NotFoundError, pinnedOwner, ValidationError } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, requireSession, security } from "./context";

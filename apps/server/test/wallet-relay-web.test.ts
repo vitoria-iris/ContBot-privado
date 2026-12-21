@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { WalletRelayError } from "@contobot/adapters";
+import { schema } from "@contobot/db";
 import {
   BRAVE_SEARCH_NANO_USD,
   createDougWallet,
@@ -11,7 +11,7 @@ import {
   relayWalletKey,
   resetAnswerIds,
   type ToolContext,
-} from "@dougbot/engine";
+} from "@contobot/engine";
 import {
   crawlFollowDelay,
   WALLET_RELAY_CRAWLS_AT_ONCE,

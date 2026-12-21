@@ -7,11 +7,11 @@ import type {
   OrgRoles,
   Person,
   RowHolders,
-} from "@dougbot/client";
-import { audienceAdmits, audienceOf, audiencePatch, modeOf } from "@dougbot/client/lib/audience";
-import { accessInput, accessOf } from "@dougbot/client/lib/channel-access";
-import { namesText } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@contobot/client";
+import { audienceAdmits, audienceOf, audiencePatch, modeOf } from "@contobot/client/lib/audience";
+import { accessInput, accessOf } from "@contobot/client/lib/channel-access";
+import { namesText } from "@contobot/client/lib/format";
+import { can } from "@contobot/client/lib/permissions";
 import {
   areaRows,
   COMPUTER_KEYS,
@@ -26,8 +26,8 @@ import {
   rowState,
   sortRoles,
   withRow,
-} from "@dougbot/client/lib/roles";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@contobot/client/lib/roles";
+import { matchesWords } from "@contobot/ui/search";
 import type { TFunction } from "i18next";
 
 /*

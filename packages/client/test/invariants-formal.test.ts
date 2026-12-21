@@ -10,7 +10,7 @@ import {
   product,
   record,
   tuple,
-} from "@dougbot/ui/testing/property";
+} from "@contobot/ui/testing/property";
 import { QueryClient } from "@tanstack/react-query";
 import {
   BOOT_PART_NAMES,
