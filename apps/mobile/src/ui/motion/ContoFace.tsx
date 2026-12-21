@@ -46,7 +46,7 @@ export interface ContoDrive {
 
 export interface ContoFaceProps {
   size: number;
-  /** The official logo (the green tile, the ContoBot peeking from its corner) or his head alone. */
+  /** The full app mark or its foreground alone. */
   art?: DougArt;
   /** The face he makes (changes behind a quick blink). */
   face?: DougFaceName;

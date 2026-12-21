@@ -1258,7 +1258,7 @@ export const TELAS: Record<string, () => ReactNode> = {
   "tarefas-equipe-vazia": TarefasEquipeVazia,
   "tarefas-minhas": TarefasMinhas,
   "onboarding-empresa": TimeContoEmpresa,
-  "time-doug-quem": TimeContoQuem,
+  "time-conto-quem": TimeContoQuem,
   whatsapp: WhatsAppLista,
   "whatsapp-conversa": WhatsAppConversa,
   /** A group in bubbles with the app's own rows: two agents talking (the pair row, the reach lines). */

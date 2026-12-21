@@ -11,7 +11,7 @@ import { AuthScaffold } from "@/ui/auth/AuthScaffold";
 
 /*
  * The onboarding's company and ContoBot team screens on the board (docs/adr/doug-0042-onboarding-curto.md): the app's own
- * components over sample data, one address each (`/onboarding-empresa`, `/time-doug-quem`), to be looked at in a
+ * components over sample data, one address each (`/onboarding-empresa`, `/time-conto-quem`), to be looked at in a
  * browser.
  */
 
@@ -36,7 +36,7 @@ const member = (
 });
 
 const MEMBERS: DougTemplateMember[] = [
-  member("doug", "CONTO", "Braço direito · gerente da operação", { rightHand: true }),
+  member("doug", "ContoBot", "Braço direito · gerente da operação", { rightHand: true }),
   member("rosa", "ROSA", "Diretora de arte"),
   member("sony", "SONY", "Vídeo e motion", { needsComputer: true }),
   member("mark", "MARK", "Líder do QG de Tráfego", { qg: "trafego" }),

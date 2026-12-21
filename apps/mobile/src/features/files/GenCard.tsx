@@ -1,6 +1,6 @@
 import { useMediaOverview } from "@contobot/client";
 import {
-  CONTO_SHUT_ROW,
+  DOUG_SHUT_ROW,
   ditherPass,
   dougCells,
   dougPlace,
@@ -355,7 +355,7 @@ function waitRects(width: number, height: number, words: readonly PixelChar[] | 
   const head = [...dougCells("h"), ...dougCells("e")].map(cellRect);
   const eyes = dougCells("e").map(cellRect);
   const shut = dougCells("e")
-    .filter(([, j]) => j === CONTO_SHUT_ROW)
+    .filter(([, j]) => j === DOUG_SHUT_ROW)
     .map(cellRect);
   const px = GEN_SCENE.fontPx;
   const letters: Rect[] = [];

@@ -55,8 +55,9 @@ export function withMobileKeys(
   for (const [locale, namespaces] of Object.entries(resources)) {
     const code = isAppLocale(locale) ? locale : DEFAULT_LOCALE;
     const more = extra[code];
-    // Shared JSON comes directly from Metro. Local strings already include the name and legal credit.
-    const mobile = fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]);
+    // Keep the mobile About credit verbatim. Shared JSON comes straight from Metro, before branding.
+    const { brand, ...copy } = fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]);
+    const mobile = brand ? { ...brandTree(copy), brand } : brandTree(copy);
     const merged: Record<string, Strings> = {};
     for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...brandTree(strings as Strings), mobile };
     out[locale] = merged;

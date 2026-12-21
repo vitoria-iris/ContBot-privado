@@ -609,7 +609,7 @@ const BotLiveSkia = memo(function BotLiveSkia({
             </>
           )}
 
-          {/* ContoBot: centered glossy black head inside his green glass piece */}
+          {/* Right-hand avatar layer */}
           {isRightHand && headPath && dougHeadMatrix ? (
             <Group matrix={dougHeadMatrix}>
               {chapado ? (

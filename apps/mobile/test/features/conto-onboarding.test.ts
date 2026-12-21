@@ -35,7 +35,7 @@ const member = (handle: string, over: Partial<DougTemplateMember> = {}): DougTem
 });
 
 const MEMBERS = [
-  member("doug", { rightHand: true }),
+  member("doug", { name: "ContoBot", rightHand: true }),
   member("rosa"),
   member("sony", { needsComputer: true }),
   member("mark", { qg: "trafego", channel: "qg-trafego" }),
@@ -136,7 +136,7 @@ test("the count says the new agents and the ContoBot apart: it already exists an
   const pt = await translator("pt-BR");
   const en = await translator("en");
   const adding = newMembers(MEMBERS, keptHandles(MEMBERS, new Set()));
-  // Eight members, the CONTO among them: seven agents join, the right hand is named, not counted.
+  // Eight members, the ContoBot among them: seven agents join, the right hand is named, not counted.
   expect(adding.map((m) => m.handle)).toEqual([
     "rosa",
     "sony",
@@ -146,12 +146,12 @@ test("the count says the new agents and the ContoBot apart: it already exists an
     "estrategista",
     "solto",
   ]);
-  expect(rightHandMember(MEMBERS)?.name).toBe("CONTO");
-  const count = countText(pt, adding.length, "CONTO");
-  expect(count).toBe("7 agentes novos + o CONTO");
-  expect(en("mobile.dougOnb.countNew", { count: 1, name: "CONTO" })).toBe("1 new agent + CONTO");
+  expect(rightHandMember(MEMBERS)?.name).toBe("ContoBot");
+  const count = countText(pt, adding.length, "ContoBot");
+  expect(count).toBe("7 agentes novos + o ContoBot");
+  expect(en("mobile.dougOnb.countNew", { count: 1, name: "ContoBot" })).toBe("1 new agent + ContoBot");
   // One: the singular form, not "1 agentes".
-  expect(pt("mobile.dougOnb.countNew", { count: 1, name: "CONTO" })).toBe("1 agente novo + o CONTO");
+  expect(pt("mobile.dougOnb.countNew", { count: 1, name: "ContoBot" })).toBe("1 agente novo + o ContoBot");
   // A template that names no right hand counts alone, as before.
   expect(countText(pt, 3, null)).toBe("3 agentes");
   expect(rightHandMember([member("a"), member("b")])).toBeNull();
@@ -191,7 +191,7 @@ test("small lines reach a finger's 44: the HQ's more, a company file's remove", 
 test("these two screens' own style sheets hold to the review's rules: no boxShadow, no absolute, no unguarded global", () => {
   // Only the two files of this change are read: what a row draws through the kit (`AgentAvatar`, `AuthField`,
   // `OptionTile`, `Button`) is the kit's, with its own plate and shadow, and this test says nothing about it.
-  const files = ["doug.tsx", "logic.ts"];
+  const files = ["conto.tsx", "logic.ts"];
   for (const name of files) {
     const source = readFileSync(new URL(`../../src/features/onboarding/${name}`, import.meta.url), "utf8");
     expect({ name, boxShadow: /boxShadow/.test(source) }).toEqual({ name, boxShadow: false });

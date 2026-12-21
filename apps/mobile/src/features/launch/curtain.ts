@@ -28,9 +28,9 @@ export const CURTAIN = {
   greetingBlinkDelayMs: 240,
   /** Static bottom corner radius baked into the curtain surface (clipped below viewport while idle). */
   heroRadius: 34,
-  /** Final subtle scale applied to ContoBot's head as the curtain slides up (`1 -> 0.84`). */
+  /** Final subtle scale applied to the mark as the curtain slides up (`1 -> 0.84`). */
   dougScaleEnd: 0.84,
-  /** ContoBot head size (pt), matching `expo-splash-screen` `imageWidth`. */
+  /** Mark size (pt), matching `expo-splash-screen` `imageWidth`. */
   splashHead: 88,
 } as const;
 
@@ -64,7 +64,7 @@ export interface CurtainFrame {
   contentOpacity: number;
   /** Opacity of the bottom status line (`1` at rest, fades promptly as exit begins). */
   statusOpacity: number;
-  /** Subtle scale of ContoBot's head during exit (`1 -> 0.84`, `1` on reduced motion). */
+  /** Subtle scale of the mark during exit (`1 -> 0.84`, `1` on reduced motion). */
   dougScale: number;
   /** ContoBot's translation inside the curtain (his raise included): centered in the visible surface, never in the status bar. */
   dougTranslateY: number;

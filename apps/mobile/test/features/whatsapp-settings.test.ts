@@ -18,7 +18,7 @@ const style = { waitSeconds: 8, pace: "natural" as const, messages: 2, quietMinu
 const saved = (over: Partial<WhatsAppAccount> = {}): WhatsAppAccount =>
   ({
     id: "n1",
-    label: "CONTO",
+    label: "ContoBot",
     status: "connected",
     phone: "5511999990001",
     agentId: "ag1",

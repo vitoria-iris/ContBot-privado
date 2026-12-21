@@ -1995,7 +1995,7 @@ function Chat({
     () =>
       groupFacesOf(roster.data ?? [], {
         photo: Boolean(channel?.icon),
-        isRightHand: (m) => isRightHand(dir.agentById.get(m.id)),
+        isDoug: (m) => isRightHand(dir.agentById.get(m.id)),
       }),
     [roster.data, channel?.icon, dir.agentById],
   );

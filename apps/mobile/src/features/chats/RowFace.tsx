@@ -71,7 +71,7 @@ export function ChannelFace({
     () =>
       groupFaces(roster.data ?? [], {
         photo: Boolean(icon),
-        isRightHand: (m) => isRightHand(dir.agentById.get(m.id)),
+        isDoug: (m) => isRightHand(dir.agentById.get(m.id)),
       }),
     [roster.data, icon, dir.agentById],
   );
