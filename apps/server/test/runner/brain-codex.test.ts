@@ -5,6 +5,7 @@ import path from "node:path";
 import { type MachineRequest, parseBrainEvent } from "@contobot/adapters";
 import {
   CODEX_CHAT_CONFIG,
+  CODEX_CHAT_NOTE,
   CODEX_CHAT_OFF,
   type CodexBrainEvent,
   CodexEventMapper,
@@ -15,6 +16,7 @@ import {
   codexChatBreach,
   codexContextOverride,
   codexEffort,
+  codexInstructions,
   codexMcpDisabledOf,
   codexProfileOf,
   codexRefusal,
@@ -947,6 +949,17 @@ test("a chat turn has no sub-agents: the catalog's collaboration tools are off",
   const work = codexTurnArgs({ cwd: "/c", lastFile: "/l.txt", runId: RUN, mcp: {} });
   expect(overrides(chat)).toContain("agents.enabled=false");
   expect(overrides(work)).not.toContain("agents.enabled=false");
+});
+
+test("a chat turn with run_code is told Codex's read-only sandbox is no limit of the agent's; one without isn't", () => {
+  const tools = "read_file run_code web_search";
+  expect(codexInstructions("You are Ada.", true, tools)).toBe(`You are Ada.\n\n${CODEX_CHAT_NOTE}`);
+  expect(codexInstructions("", true, tools)).toBe(CODEX_CHAT_NOTE);
+  expect(CODEX_CHAT_NOTE).toContain("run_code");
+  // Run code or the computer's Commands off: the turn really runs no commands. A work turn never carries the note.
+  expect(codexInstructions("You are Ada.", true, "read_file web_search")).toBe("You are Ada.");
+  expect(codexInstructions("You are Ada.", true)).toBe("You are Ada.");
+  expect(codexInstructions("You are Ada.", false, tools)).toBe("You are Ada.");
 });
 
 test("a chat turn's kill: anything but the model's words or our bridge's calls", () => {

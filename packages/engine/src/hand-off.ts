@@ -1009,7 +1009,7 @@ async function holdUntried(deps: HandOffDeps, ctx: ToolContext, text: string): P
   // Held once at most, even with turns left under the progress-gated ceiling (ADR 0097 addendum 2026-11-20): a
   // report is the routine's last act, and a second hold would leave it with nothing posted.
   if (holds > 0 || used >= CONTINUE.routineMaxPerRun) return null;
-  const { request, means, tried } = await runEvidence(deps, ctx, run);
+  const { request, means, tried, names } = await runEvidence(deps, ctx, run);
   const goal = goalOf((t as { goal?: unknown }).goal);
   const verdict = await continuationVerdict(deps.judge, {
     orgId: ctx.orgId,
@@ -1028,7 +1028,7 @@ async function holdUntried(deps: HandOffDeps, ctx: ToolContext, text: string): P
     continuation: { outcome: "continue", rule: "untried", verdict, held: HAND_OFF_TOOL, count: used + 1 },
     nudged: "untried",
   });
-  return `Not posted yet. ${untriedNudge(means, tried)} Then call hand_off again: that one posts.`;
+  return `Not posted yet. ${untriedNudge(means, tried, 1, false, names)} Then call hand_off again: that one posts.`;
 }
 
 /**

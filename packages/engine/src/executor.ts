@@ -4376,9 +4376,10 @@ async function executeRunInner(
    * computer's own tools on a computer brain) and every call it tried (`triedCalls`). An `untried` nudge names them.
    */
   const evidenceFor = (t: Transcript) => {
-    const evidence = { means: [] as string[], tried: [] as string[] };
+    const evidence = { means: [] as string[], tried: [] as string[], tools: [] as string[] };
     const gather = async () => {
       const names = new Set([...granted, ...tools].map((x) => x.name));
+      evidence.tools = [...names];
       const auth =
         reachesTeammates(names) || (plan.kind !== "model" && !isRightHand(agent))
           ? await runAuthority(db, { ...run, transcript: t as unknown as Record<string, unknown> }).catch(() => null)

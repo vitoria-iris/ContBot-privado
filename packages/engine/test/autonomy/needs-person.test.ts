@@ -183,6 +183,14 @@ describe("a step that needs the person is never a blocker", () => {
     expect(d.nudge).toContain("`browser_ask_person`");
   });
 
+  test("the untried nudge names run_code for a command or a file change when the run has it", () => {
+    const tried = ['list_files {"path":"reports"} → ok'];
+    const nudge = untriedNudge([], tried, 1, false, new Set(["run_code", "web_search"]));
+    expect(nudge).toContain("Asked to run a command or change a file? You have run_code");
+    expect(nudge).toContain("never call your session read-only unless run_code refused for that");
+    expect(untriedNudge([], tried, 1, false, new Set(["web_search"]))).not.toContain("run_code");
+  });
+
   const capture = () => {
     const asked: { questions: Record<string, { criteria: Record<string, string> }> }[] = [];
     const judge = {
