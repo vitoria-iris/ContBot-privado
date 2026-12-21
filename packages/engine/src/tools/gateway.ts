@@ -101,6 +101,7 @@ import {
   type TeamCheck,
 } from "../team-actions";
 import { carriesCredential, promptAnswer, toolCommand, toolDetail } from "../tool-detail";
+import { reuseUnchangedRead } from "../unchanged-read";
 import { untrustedBlock } from "../untrusted";
 import { isWhatsAppWeb, WHATSAPP_PAGE_FIRST, whatsappPageWay } from "../whatsapp/web-first";
 import { workHomePlace } from "../works";
@@ -1874,18 +1875,30 @@ export function createToolGateway(deps: {
        * tool itself answered (not a gateway refusal).
        */
       const finish = async (output: ToolOutput, outcome?: AuditOutcome, ran = false) => {
+        // The full result stays for outbound tracking and a routine's digest; the model may get a short note instead
+        // when this run already received the same file, page or excerpt.
+        const seen = output;
+        if (ran) {
+          output = reuseUnchangedRead({
+            runId: ctx.runId,
+            tool: call.name,
+            input: call.input,
+            toolUseId: call.toolUseId,
+            output,
+          });
+        }
         // A result read from outside marks the run (`runReadOutside`, ADR 0117), an error too: its text came from there.
-        const outside = ran && tool && readsOutsideText(tool, output) ? { outside: true } : null;
+        const outside = ran && tool && readsOutsideText(tool, seen) ? { outside: true } : null;
         const data = output.data || outside ? { ...output.data, ...outside } : null;
-        recordRead(ctx.runId, call.name, output.content, output.data, call.input);
+        recordRead(ctx.runId, call.name, seen.content, seen.data, call.input);
         await record(ctx.db, step, "tool_result", {
           toolUseId: call.toolUseId,
           name: call.name,
           isError: output.isError === true,
           content: shown(output.shownContent ?? output.content),
           ...resultSize(output.content),
-          ...(routineRead && ran && !dlpFound && !output.isError && !output.images?.length
-            ? { routineRead, routineDigest: sha256(output.content) }
+          ...(routineRead && ran && !dlpFound && !seen.isError && !seen.images?.length
+            ? { routineRead, routineDigest: sha256(seen.content) }
             : {}),
           // Pictures put before the model: what a run's usage detail counts (docs/adr/0063-usage-views.md).
           ...(output.images?.length ? { images: output.images.length } : {}),
