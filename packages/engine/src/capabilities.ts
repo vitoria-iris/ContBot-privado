@@ -500,7 +500,7 @@ function delegationLine(names: ReadonlySet<string>, compact: boolean): string {
 /**
  * One taxonomy of what is kept and where (docs/adr/doug-0142-agent-instructions-clarity-and-architecture.md §3),
  * naming only the tools the run holds: a fact or a preference is memory, a task's rule is its skill, a method is a
- * how-to, a general rule for the agent is its instructions.
+ * how-to, a general rule for the agent is its instructions, and a correction of either is fixed at its source (ADR 0120).
  */
 function persistenceLine(names: ReadonlySet<string>, compact: boolean): string {
   const q = (n: string) => (compact ? n : `\`${n}\``);
@@ -517,6 +517,17 @@ function persistenceLine(names: ReadonlySet<string>, compact: boolean): string {
     );
   if (names.has("save_how_to")) parts.push(`how you got something working → ${q("save_how_to")} before you answer`);
   if (names.has("edit_instructions")) parts.push(`a general rule for how you work → ${q("edit_instructions")}`);
+  // A correction of something already written is fixed where it is written: a note kept beside it loses to it.
+  const sources = [
+    names.has("propose_instruction_change")
+      ? `${q("propose_instruction_change")} with the exact old text in \`replaces\``
+      : "",
+    names.has("update_skill") ? q("update_skill") : "",
+  ].filter(Boolean);
+  if (sources.length > 0)
+    parts.push(
+      `a lasting correction of what your instructions or a skill say → fix it there, now (${sources.join(", or ")})`,
+    );
   return parts.length > 0 ? `- What to keep, one place each: ${parts.join("; ")}. Never a secret.` : "";
 }
 
