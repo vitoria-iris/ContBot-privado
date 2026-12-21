@@ -42,6 +42,7 @@ import {
   siblingModels,
   type ToolImage,
   textOf,
+  toolLimitOf,
   withoutModelNames,
 } from "@contobot/providers";
 import {
@@ -566,8 +567,10 @@ import { carriesCredential, cliErrorWords, maskCredentials, maskCredentialsExcep
 import { noteToolHunt, TOOL_HUNT_NOTE, type ToolHuntState } from "./tool-hunt";
 import { chooseToolGroups, keptToolGroups, recentForJudge, type ToolGroupChoice } from "./tool-loading";
 import {
+  capTools,
   directoryRole,
   EVERY_TOOL,
+  groupsWithin,
   isCore,
   isStableTool,
   LIVE_FILE_TOOLS,
@@ -2645,6 +2648,23 @@ async function executeRunInner(
     t.toolGroups = [];
     tools = presentTools(granted, isSensitive, ctx.loadedGroups);
   };
+  /** The groups this run lists since its tools were cut to a provider's cap (`fewerTools`); null: never cut. */
+  let capped: readonly string[] | null = null;
+  /**
+   * The run's tools within `max`, a provider's cap on tools per request: the last groups behind `find_tools`
+   * (`groupsWithin`), for this turn and the next ones, and a hard cut when the core tools alone are over.
+   */
+  const fewerTools = (max: number) => {
+    const groups = groupsWithin(granted, isSensitive, ctx.loadedGroups, max);
+    if (groups !== ctx.loadedGroups) {
+      capped = groups ?? [];
+      ctx.loadedGroups = capped;
+      if (transcript) transcript.toolGroups = [...capped];
+      tools = presentTools(granted, isSensitive, ctx.loadedGroups);
+    }
+    tools = capTools(tools, max);
+    return tools;
+  };
   const trigger = triggerRows[0];
   if (fresh && trigger)
     deps.onTiming?.("trigger_to_claim_ms", claimedAt - trigger.createdAt.getTime(), { runId: run.id });
@@ -3462,6 +3482,10 @@ async function executeRunInner(
       prof.time("rules", () => loads.read("memory", () => rulesForRun(db, run, agent), { text: "", itemIds: [] })),
     ]);
     await prof.time("judging", async () => judging);
+    // A model whose API takes fewer tools per request than this run would list (`toolLimitOf`): the last groups wait
+    // behind `find_tools`, the same in every turn (`ctx.loadedGroups`) and when the run resumes (`toolGroups`).
+    const toolCap = every ? null : toolLimitOf(agent.model);
+    if (toolCap && tools.length > toolCap) fewerTools(toolCap);
     const issueId = context.issueId;
     if (issueId) later(() => linkRunToIssue({ db, pubsub: deps.pubsub }, run, issueId));
     const system: ContextBlock[] = [...context.system];
@@ -3601,6 +3625,7 @@ async function executeRunInner(
       model: agent.model,
       tools: tools.map((t) => t.name),
       ...(toolChoice ? { toolGroups: toolChoice } : {}),
+      ...(capped ? { toolsCapped: { max: toolCap, groups: capped } } : {}),
       memoryItems: memory.itemIds,
       // The memory holdout's arm (ADR 0167): its scorecard compares the two.
       memoryArm: memoryArmOf(run.id),
@@ -3631,7 +3656,13 @@ async function executeRunInner(
       system: stableFirst(system),
       messages: context.messages,
       notesAt: context.messages.length - 1,
-      ...(toolChoice ? { toolGroups: toolChoice.groups } : every ? { toolGroups: [EVERY_TOOL] } : {}),
+      ...(capped
+        ? { toolGroups: [...capped] }
+        : toolChoice
+          ? { toolGroups: toolChoice.groups }
+          : every
+            ? { toolGroups: [EVERY_TOOL] }
+            : {}),
       ...(tools.some((t) => t.name === PASS_TOOL) ? { passListed: true } : {}),
       promptKey: sha256(
         JSON.stringify([
@@ -4471,7 +4502,7 @@ async function executeRunInner(
   /** The run's executed calls less those repeating one that already worked (`repeatedCalls`): what a nudge must grow. */
   const workDone = async (t: Transcript) =>
     (t.executedCalls ?? 0) - (t.executedCalls ? await repeatedCalls(db, run).catch(() => 0) : 0);
-  let brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript);
+  let brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript, fewerTools);
   /**
    * What the key stands in for since this claim's stand-in for the right hand, until it answers a turn: the plan and
    * the tools it listed, taken back if the key is refused first (`backToOwnBrain`).
@@ -4949,7 +4980,7 @@ async function executeRunInner(
             ? "limit"
             : "provider";
     if (plan.kind !== fromKind) {
-      brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript, fewerTools);
       if (plan.kind !== "claude_code") onDemandForOtherBrain(t);
       await recordRunBrain(db, run.id, plan.kind);
       run = { ...run, brain: plan.kind };
@@ -5148,7 +5179,7 @@ async function executeRunInner(
         ...(plan.missionId ? { missionId: plan.missionId } : {}),
         ...(nextEffort ? { effort: nextEffort } : {}),
       };
-      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, fewerTools);
       onDemandForOtherBrain(t);
       if (run.brain !== "model") {
         await recordRunBrain(db, run.id, "model");
@@ -5189,7 +5220,7 @@ async function executeRunInner(
         cwd: "",
       },
     };
-    brain = createBrain(deps, thinker, run, nextSlot.kind, turnToken, () => transcript as Transcript);
+    brain = createBrain(deps, thinker, run, nextSlot.kind, turnToken, () => transcript as Transcript, fewerTools);
     if (nextSlot.kind !== "claude_code") onDemandForOtherBrain(t);
     if (run.brain !== nextSlot.kind) {
       await recordRunBrain(db, run.id, nextSlot.kind);
@@ -5307,7 +5338,7 @@ async function executeRunInner(
       thinker = candidateThinker;
       if (cand.house) t.house = true;
       t.failedOver = true;
-      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, fewerTools);
       await saveTranscript(db, t);
       later(() =>
         addRunStep(db, run, "context", {
@@ -5554,7 +5585,7 @@ async function executeRunInner(
       await leaveLine();
       t.labFallback = true;
       plan = { kind: "model", ...(plan.missionId ? { missionId: plan.missionId } : {}) };
-      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, fewerTools);
       onDemandForOtherBrain(t);
       await saveTranscript(db, t);
       await recordRunBrain(db, run.id, "model");
@@ -5604,7 +5635,7 @@ async function executeRunInner(
         ...(plan.missionId ? { missionId: plan.missionId } : {}),
         ...(autoEffort ? { effort: autoEffort } : {}),
       };
-      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, fewerTools);
       onDemandForOtherBrain(t);
       await saveTranscript(db, t);
       await recordRunBrain(db, run.id, "model");
@@ -6422,7 +6453,7 @@ async function executeRunInner(
     }).catch(() => null);
     if (!next || next.kind === "model" || next.kind === from || next.unavailable || next.missionId) return false;
     plan = next;
-    brain = createBrain(deps, thinker, run, next.kind, turnToken, () => transcript as Transcript);
+    brain = createBrain(deps, thinker, run, next.kind, turnToken, () => transcript as Transcript, fewerTools);
     if (next.kind !== "claude_code") onDemandForOtherBrain(t);
     t.lockedStandIn = { from, to: next.kind };
     await saveTranscript(db, t);
@@ -8423,7 +8454,15 @@ async function executeRunInner(
                     };
                     const autoEffort = isAutoModel(agent.model) ? transcript.autoModel?.effort : undefined;
                     plan = { kind: "model", ...(autoEffort ? { effort: autoEffort } : {}) };
-                    brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+                    brain = createBrain(
+                      deps,
+                      thinker,
+                      run,
+                      "model",
+                      turnToken,
+                      () => transcript as Transcript,
+                      fewerTools,
+                    );
                     onDemandForOtherBrain(transcript);
                     appendUserText(transcript, handoffPrompt);
                     await saveTranscript(db, transcript);
@@ -9337,7 +9376,15 @@ async function executeRunInner(
                       ...(plan.missionId ? { missionId: plan.missionId } : {}),
                       ...(autoEffort ? { effort: autoEffort } : {}),
                     };
-                    brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+                    brain = createBrain(
+                      deps,
+                      thinker,
+                      run,
+                      "model",
+                      turnToken,
+                      () => transcript as Transcript,
+                      fewerTools,
+                    );
                     onDemandForOtherBrain(t);
                     await recordRunBrain(db, run.id, "model");
                     run = { ...run, brain: "model" };
@@ -9876,6 +9923,8 @@ function createBrain(
   kind: BrainKind,
   token: { current: string },
   transcript: () => Transcript,
+  /** The run's tools within a cap a provider refused a request over (`ModelBrainOptions.fewerTools`). */
+  fewerTools?: (max: number) => ToolDefinition[],
 ): Brain {
   const factory = deps.brains?.[kind];
   if (factory) return factory(agent, run, { mcpToken: () => token.current });
@@ -9899,6 +9948,7 @@ function createBrain(
     // Where it answers, as a computer brain's session counts it: its thread, or the channel it answers in.
     session: brainSessionId(agent.id, replyThreadOf(run) ?? run.channelId, "model"),
     cacheTtl: promptCacheTtl(deps.promptCacheTtl, run.background),
+    ...(fewerTools ? { fewerTools } : {}),
   });
 }
 
