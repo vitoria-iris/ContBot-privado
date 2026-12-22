@@ -45,6 +45,7 @@ import { AGENT_GOAL_PROPERTIES } from "./run-goal";
 import { bodyCode } from "./run-tools";
 import { REPORT_SCHEMA, SCHEDULE_INPUT } from "./schedule-tools";
 import { deletes, type WantedLine } from "./settings-proposals";
+import { AGENT_SKILLS_PER_SAVE } from "./skills";
 import { noAgentText } from "./team";
 import { OFFER_ANSWERS_TOOL, PROPOSE_TEAM_SCHEMA_PERSONAL, PROPOSE_TEAM_TOOL, teamTools } from "./team-proposals";
 import { SET_TEAM_WEEK_TOOL } from "./team-week";
@@ -1749,13 +1750,14 @@ const CHANGE_PROPERTIES = {
   add_skills: {
     type: "array",
     items: { type: "string", minLength: 1, maxLength: 80 },
-    maxItems: 20,
-    description: "Skills to turn on for it, by name as the Skills screen lists them.",
+    maxItems: AGENT_SKILLS_PER_SAVE,
+    description:
+      "Skills to turn on for it, by name as the Skills screen lists them: all of them in one call, however many.",
   },
   remove_skills: {
     type: "array",
     items: { type: "string", minLength: 1, maxLength: 80 },
-    maxItems: 20,
+    maxItems: AGENT_SKILLS_PER_SAVE,
     description: "Skills to turn off for it.",
   },
   name: { type: "string", minLength: 1, maxLength: 80 },
