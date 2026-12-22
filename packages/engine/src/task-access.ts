@@ -66,10 +66,20 @@ export const conversationReaderSql = (channelId: SQL, userId: SQL) =>
 /**
  * Whether `userId` reads the channel `channelId`, by the rule of `requireChannelAccess` and `readableChannelIds`: a
  * member, an administrator in a channel (public or private, never a DM), who sees the task of a task's conversation,
- * or who reads the file of a live file's conversation (`depth`: see `FILE_CONVERSATION_DEPTH`).
+ * or who reads the file of a live file's conversation (`depth`: see `FILE_CONVERSATION_DEPTH`). `kind`: the
+ * channel's, where the caller has its row: a conversation only its members read is asked about members alone (the rest
+ * is a page of SQL, most of a small statement's planning).
  */
-export const channelReaderSql = (channelId: SQL, userId: SQL, depth = FILE_CONVERSATION_DEPTH): SQL => sql`(exists (
-    select 1 from ${channelMembers} rm where rm.channel_id = ${channelId} and rm.user_id = ${userId})
+export const channelReaderSql = (
+  channelId: SQL,
+  userId: SQL,
+  depth = FILE_CONVERSATION_DEPTH,
+  kind?: (typeof channels.$inferSelect)["kind"],
+): SQL => {
+  const member = sql`exists (
+    select 1 from ${channelMembers} rm where rm.channel_id = ${channelId} and rm.user_id = ${userId})`;
+  if (kind === "dm" || kind === "code") return member;
+  return sql`(${member}
   or exists (select 1 from ${channels} rc where rc.id = ${channelId}
     and ((rc.kind = 'channel' and ${maySql(sql`rc.org_id`, userId, "administrator")})
       or (rc.kind = 'task' and ${taskReaderSql(channelId, userId)})${
@@ -78,6 +88,7 @@ export const channelReaderSql = (channelId: SQL, userId: SQL, depth = FILE_CONVE
       or (rc.kind = 'file' and ${fileConversationReaderSql(sql`rc.id`, userId, depth - 1)})`
           : sql``
       })))`;
+};
 
 /** The people of `orgId` who read the channel `channelId` (`channelReaderSql`), as a subquery of `user_id`. */
 export const channelReadersSql = (orgId: SQL, channelId: SQL) => sql`(select cr.user_id from organization_members cr

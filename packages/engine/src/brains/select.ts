@@ -1440,6 +1440,8 @@ async function sessionUsed(db: Executor, run: AgentRun, kind: BrainKind, session
         eq(usageRecords.orgId, run.orgId),
         eq(usageRecords.agentId, run.agentId),
         eq(usageRecords.provider, kind),
+        // Its workspace too: the index of sessions starts with it, and without it every usage row of the agent is read.
+        eq(agentRuns.orgId, run.orgId),
         eq(agentRuns.brainSessionId, sessionId),
       ),
     )

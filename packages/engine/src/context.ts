@@ -11,6 +11,7 @@ import {
   notInArray,
   or,
   rowsOf,
+  type SQL,
   schema,
   sql,
 } from "@contobot/db";
@@ -48,7 +49,7 @@ import { inSessionSql, sessionWindowAt } from "./conversation-sessions";
 import { widgetRunContext } from "./dashboards/refresh-context";
 import { withMatchingDefaultKnowledge } from "./default-knowledge";
 import { deviceRoster, osName, switchesOff } from "./device-resolve";
-import { isAgentOnlyDm } from "./dms";
+import { isAgentOnlyDm, personAgentDmKey } from "./dms";
 import { DOUG_RIGHT_HAND } from "./doug-team";
 import { agentInstructions, HOUSE_SECRECY, houseAwayBlock, houseInstructions } from "./doug-team/protected";
 import { cutText, stringsOf } from "./format";
@@ -1178,52 +1179,80 @@ export async function buildRunContext(
   const quotedId = typeof quoted === "string" ? quoted : null;
   // A channel's conversations: its main timeline (runs asked there answer there) and each thread.
   const sameConversation = flat ? inChannelRun(sql`r`) : sql`r.thread_root_id = ${run.threadRootId}::uuid`;
-  const actionRows = rowsOf<ActionRow>(
-    await db.execute(sql`with here_readers as materialized ${channelReadersOfKindSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`, channel.kind)}
-      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
-        join agents a on a.id = r.agent_id
-        join channels c on c.id = r.channel_id
-        where r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid
-          ${
-            // A new session starts fresh: what was done here before it is in its summary and memory, not here.
-            session ? sql`and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``
-          }
-          ${
-            channel.kind !== "channel"
-              ? sql``
-              : quotedId
-                ? sql`and (${sameConversation} or r.id = (select q.agent_run_id from messages q
-                    where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid))`
-                : sql`and ${sameConversation}`
-          }
-          and r.id <> ${run.id}::uuid and s.kind = 'tool_result'
-        order by s.created_at desc limit 40)
-      union all
-      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
+  // Each part reads the steps of its latest runs only, found through the runs' own indexes, and sorts them before
+  // looking inside `data` (often stored out of line). `offset 0` keeps the sort and filter apart.
+  const RECENT_RUNS_READ = 50;
+  const readsElsewhere = !!workedFor && !options.routine && !background;
+  const ownRuns = sql`r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid and ${
+    channel.kind === "channel" && !flat
+      ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
+      : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
+  }${session ? sql` and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`;
+  // In their own DM with the agent the person it works for is the only reader, and a member of every conversation read.
+  const othersRead = !workedFor || channel.dmKey !== personAgentDmKey(workedFor, agent.id);
+  const elsewhereRuns = sql`,
+      ${othersRead ? sql`here_readers as materialized ${channelReadersOfKindSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`, channel.kind)},` : sql``}
+      elsewhere_runs as materialized (
+        select r.id from agent_runs r
         join channels c on c.id = r.channel_id
         where r.org_id = ${run.orgId}::uuid and r.agent_id = ${agent.id}::uuid
           and r.created_at > now() - interval '14 days'
-          and ${workedFor && !options.routine && !background ? sql`true` : sql`false`}
-          and s.kind = 'tool_result'
-          and coalesce(s.data->>'name', '') not in (${sql.join(
-            QUIET_TOOLS.map((n) => sql`${n}`),
-            sql`, `,
-          )})
-          and coalesce((s.data->>'isError')::boolean, false) = false
           and not (r.channel_id = ${run.channelId}::uuid
             ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`})
           and exists (select 1 from channel_members m
             where m.channel_id = r.channel_id and m.user_id = ${workedFor ?? ""})
-          -- Everyone who reads here reads the reply (administrators outside a channel too): what stayed in a DM or a
-          -- private channel shows only if they all read it there too. Where the person is a member, a channel or a DM:
-          -- their two rules alone (memberConversationReaderSql), as here this conversation's kind's alone.
-          and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
-            select 1 from here_readers h where not ${memberConversationReaderSql("c", sql`h.user_id`)}))
-        order by s.created_at desc limit 30)`),
+          ${
+            // Everyone who reads here reads the reply (administrators outside a channel too): what stayed in a DM or a
+            // private channel shows only if they all read it there too.
+            othersRead
+              ? sql`and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
+            select 1 from here_readers h where not ${memberConversationReaderSql("c", sql`h.user_id`)}))`
+              : sql``
+          }
+        order by r.created_at desc limit ${RECENT_RUNS_READ}),
+      elsewhere_steps as materialized (
+        select s.run_id, s.kind, s.data, s.created_at from elsewhere_runs er
+        join agent_run_steps s on s.run_id = er.id
+        where s.kind = 'tool_result'
+        order by s.created_at desc)`;
+  const elsewhereSteps = (limit: number, which: SQL) => sql`
+      union all
+      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id
+        from (select * from elsewhere_steps s where ${which} order by s.created_at desc limit ${limit}) s
+        join agent_runs r on r.id = s.run_id
+        join channels c on c.id = r.channel_id)`;
+  const actionRows = rowsOf<ActionRow>(
+    await db.execute(sql`with here_runs as materialized (
+        (select r.id from agent_runs r where ${ownRuns}
+          order by r.created_at desc limit ${RECENT_RUNS_READ})
+        ${
+          channel.kind === "channel" && quotedId
+            ? sql`union select r.id from messages q join agent_runs r on r.id = q.agent_run_id
+                where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid
+                  and r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid
+                  ${session ? sql`and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`
+            : sql``
+        })${readsElsewhere ? elsewhereRuns : sql``}
+      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id
+        from (select * from (select s.run_id, s.kind, s.data, s.created_at from here_runs hr
+              join agent_run_steps s on s.run_id = hr.id
+              where s.kind = 'tool_result' order by s.created_at desc offset 0) s
+            order by s.created_at desc limit 40) s
+        join agent_runs r on r.id = s.run_id
+        join agents a on a.id = r.agent_id
+        join channels c on c.id = r.channel_id)
+      ${
+        readsElsewhere
+          ? elsewhereSteps(
+              30,
+              sql`coalesce(s.data->>'name', '') not in (${sql.join(
+                QUIET_TOOLS.map((n) => sql`${n}`),
+                sql`, `,
+              )})
+              and coalesce((s.data->>'isError')::boolean, false) = false`,
+            )
+          : sql``
+      }`),
   );
   // A result read from outside never shows here (ADR 0117): only that the tool read it.
   const firstLine = (d: { content?: unknown; data?: { outside?: unknown } }) =>
