@@ -497,6 +497,9 @@ import type {
   SandboxSettings,
   SandboxSettingsInput,
   SaveRunSkillInput,
+  ScheduledMessage,
+  ScheduledMessageInput,
+  ScheduledMessagePatch,
   ScheduleOrOnceParse,
   ScopeGrant,
   ScreenKind,
@@ -1913,6 +1916,19 @@ export interface ApiClient {
     setComment(orgId: string, messageId: string, state: FileComment["state"]): Promise<FileComment>;
     /** The returns agents set in a conversation, still to come, the soonest first (`[]` while the server lacks it). */
     followUps(orgId: string, channelId: string): Promise<PendingReturn[]>;
+    /** Your own scheduled messages here: pending soonest first, then recent history. */
+    scheduledMessages(orgId: string, channelId: string, options?: { threadId?: string }): Promise<ScheduledMessage[]>;
+    /** At `scheduledAt` (future, at most a year ahead) you post this message in this channel or thread. */
+    scheduleMessage(orgId: string, channelId: string, input: ScheduledMessageInput): Promise<ScheduledMessage>;
+    /** Changes a pending scheduled message of yours. 409 `scheduled_message.not_scheduled` once sent/canceled. */
+    updateScheduledMessage(
+      orgId: string,
+      channelId: string,
+      scheduledMessageId: string,
+      patch: ScheduledMessagePatch,
+    ): Promise<ScheduledMessage>;
+    /** Cancels one of your pending scheduled messages. 409 `scheduled_message.not_scheduled` once sent/canceled. */
+    cancelScheduledMessage(orgId: string, channelId: string, scheduledMessageId: string): Promise<ScheduledMessage>;
     /**
      * Cancels a return (`messageId`, its line): the person it is for, the agent's owner or an admin (403
      * `follow_up.not_yours` otherwise); 409 `follow_up.not_pending` once it came.

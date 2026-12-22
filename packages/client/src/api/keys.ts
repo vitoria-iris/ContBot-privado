@@ -74,6 +74,8 @@ export const keys = {
   channelPermissions: (orgId: string, channelId: string) =>
     ["org", orgId, "channel", channelId, "permissions"] as const,
   messages: (orgId: string, channelId: string) => ["org", orgId, "channel", channelId, "messages"] as const,
+  scheduledMessages: (orgId: string, channelId: string) =>
+    ["org", orgId, "channel", channelId, "scheduled-messages"] as const,
   /** A channel's older pages loaded on scroll-up: outside the channel's key, which holds only message lists. */
   olderPages: (orgId: string, channelId: string) => ["org", orgId, "older-pages", channelId] as const,
   thread: (orgId: string, channelId: string, rootId: string) =>

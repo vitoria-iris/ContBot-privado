@@ -50,6 +50,9 @@ import type {
   Organization,
   Person,
   RosterMember,
+  ScheduledMessage,
+  ScheduledMessageInput,
+  ScheduledMessagePatch,
   ServerTelemetry,
   ServerUpdate,
   SidebarView,
@@ -314,6 +317,30 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         getRealtimeSeedHooks().seedMessages?.(channelId, [message]);
         return message;
       },
+      scheduledMessages: async (orgId, channelId, options = {}) =>
+        (
+          await request<{ scheduledMessages: ScheduledMessage[] }>(
+            `${org(orgId)}/channels/${enc(channelId)}/scheduled-messages`,
+            { query: { threadId: options.threadId } },
+          )
+        ).scheduledMessages,
+      scheduleMessage: (orgId, channelId, input: ScheduledMessageInput) =>
+        request<ScheduledMessage>(`${org(orgId)}/channels/${enc(channelId)}/scheduled-messages`, { json: input }),
+      updateScheduledMessage: (
+        orgId: string,
+        channelId: string,
+        scheduledMessageId: string,
+        patch: ScheduledMessagePatch,
+      ) =>
+        request<ScheduledMessage>(
+          `${org(orgId)}/channels/${enc(channelId)}/scheduled-messages/${enc(scheduledMessageId)}`,
+          { method: "PATCH", json: patch },
+        ),
+      cancelScheduledMessage: (orgId: string, channelId: string, scheduledMessageId: string) =>
+        request<ScheduledMessage>(
+          `${org(orgId)}/channels/${enc(channelId)}/scheduled-messages/${enc(scheduledMessageId)}`,
+          { method: "DELETE" },
+        ),
     }),
     dms: {
       list: async (orgId) => (await request<{ dms: DirectMessage[] }>(`${org(orgId)}/dms`)).dms,

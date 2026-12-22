@@ -662,6 +662,25 @@
     "removeFile": "{{name}} kaldır",
     "tooManyFiles": "Mesaj başına en fazla {{max}} dosya.",
     "reminder": "Hatırlatıcı",
+    "schedule": {
+      "open": "Mesaj zamanla",
+      "title": "Mesaj zamanla",
+      "sub": "Seçilen zamanda bu sohbette sizin adınıza gönderilir.",
+      "message": "Mesaj",
+      "placeholder": "Ne gönderilsin?",
+      "when": "Tarih ve saat",
+      "timezone": "Saat dilimi",
+      "submit": "Zamanla",
+      "listLabel": "Zamanlanmış mesajlarınız",
+      "empty": "Burada henüz zamanlanmış mesaj yok.",
+      "new": "Yeni mesaj",
+      "status": {
+        "scheduled": "Zamanlandı",
+        "sent": "Gönderildi",
+        "failed": "Başarısız",
+        "canceled": "İptal edildi"
+      }
+    },
     "reactions": "Tepkiler",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Önceki mesajlar yükleniyor…",
@@ -6112,6 +6131,20 @@
       "groupWorkspace": "Tüm çalışma alanı için",
       "groupAdmins": "yalnızca yöneticiler"
     },
+    "connect": {
+      "mine": "Yalnızca {{name}} ile konuşmanız için (Sizin YZ). Kendi planı olmayanlar çalışma alanı YZ'sini kullanır.",
+      "workspace": "Kendi planı olmadan {{name}} ile konuşanlar içindir. Konuşmanız Sizin YZ ile kalır.",
+      "key": "API anahtarı çalışma alanınındır. Kendi planınız yoksa konuşmanız da o anahtarı kullanır.",
+      "pick": "Bu YZ kimin için",
+      "pickMine": "Konuşmanız",
+      "pickWorkspace": "Kendi planı olmayanlar",
+      "noComputer": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Ana ajanın kendi bilgisayarı yoktur.",
+      "noComputerAdmin": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Bilgisayar yoksa API anahtarı kullanın.",
+      "noComputerPhone": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Plan o bilgisayarı, programı ve oturumu ister.",
+      "noComputerPhoneAdmin": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Bilgisayar yoksa bir yönetici API anahtarı ekleyebilir.",
+      "locked": "{{computer}} üzerinde plana yalnızca {{name}} girer. {{name}} kişisinden isteyin veya kendi bilgisayarınızı bağlayın.",
+      "offline": "{{computer}} kapalı. Açın, bu adım buradan devam eder."
+    },
     "computerYours": "Çalışma alanının bilgisayarındaki sana ait yer. Yalnızca sen izleyebilir veya kontrol edebilirsin.",
     "computerYoursShort": "Size ait alan",
     "computerNoneShort": "Bilgisayar yok",
@@ -6298,20 +6331,6 @@
       "invite_people_made_one": "<b>{{emails}}</b> için davet oluşturuldu.",
       "invite_people_made_other": "<b>{{emails}}</b> için davetler oluşturuldu.",
       "remove_ai_key": "\"{{name}}\" API anahtarını sil."
-    },
-    "connect": {
-      "mine": "Yalnızca {{name}} ile konuşmanız için (Sizin YZ). Kendi planı olmayanlar çalışma alanı YZ'sini kullanır.",
-      "workspace": "Kendi planı olmadan {{name}} ile konuşanlar içindir. Konuşmanız Sizin YZ ile kalır.",
-      "key": "API anahtarı çalışma alanınındır. Kendi planınız yoksa konuşmanız da o anahtarı kullanır.",
-      "pick": "Bu YZ kimin için",
-      "pickMine": "Konuşmanız",
-      "pickWorkspace": "Kendi planı olmayanlar",
-      "noComputer": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Ana ajanın kendi bilgisayarı yoktur.",
-      "noComputerAdmin": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Bilgisayar yoksa API anahtarı kullanın.",
-      "noComputerPhone": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Plan o bilgisayarı, programı ve oturumu ister.",
-      "noComputerPhoneAdmin": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Bilgisayar yoksa bir yönetici API anahtarı ekleyebilir.",
-      "locked": "{{computer}} üzerinde plana yalnızca {{name}} girer. {{name}} kişisinden isteyin veya kendi bilgisayarınızı bağlayın.",
-      "offline": "{{computer}} kapalı. Açın, bu adım buradan devam eder."
     }
   },
   "rolesPage": {
@@ -17422,6 +17441,11 @@
         "2": "Görsel, video, ses ve pazarlama içeriği üret",
         "ask": "Kredi harcayan her şey önce onayını ister"
       },
+      "elevenlabs": {
+        "1": "Sesleri, ajanları ve konuşmalarını gör",
+        "2": "Konuşma üret ve sesli ajanları ayarla",
+        "ask": "Bir ajanı silmek her zaman onayını ister"
+      },
       "semrush": {
         "1": "Anahtar kelime, alan adı ve geri bağlantı araştırır"
       },
@@ -17538,11 +17562,6 @@
         "2": "Google Drive dosyalarını ara, oku, dışa aktar, yükle ve düzenle",
         "3": "Dahil edilip ajan başına açıldığında Gmail'de oku, taslak oluştur, düzenle ve yanıtla",
         "ask": "Dış davetler, etkinlik silme, Drive paylaşımı ve e-posta gönderimi onay ister"
-      },
-      "elevenlabs": {
-        "1": "Sesleri, ajanları ve konuşmalarını gör",
-        "2": "Konuşma üret ve sesli ajanları ayarla",
-        "ask": "Bir ajanı silmek her zaman onayını ister"
       }
     },
     "connectedList": "Bağlı",
@@ -17697,6 +17716,7 @@
       "millionsend": "E-posta kampanyaları, listeler ve kişiler.",
       "frameio": "Dosyalar, sürümler, yorumlar ve inceleme bağlantıları.",
       "zimstudio": "Zim Studio kredisiyle ödenen görseller, videolar, sesler ve pazarlama içerikleri.",
+      "elevenlabs": "ElevenLabs kredisiyle ödenen sesler, konuşma ve sesli ajanlar.",
       "semrush": "Anahtar kelime, alan adı ve geri bağlantı verileri.",
       "ahrefs": "Anahtar kelime, geri bağlantı ve site verileri.",
       "wix": "Siteler, CMS, mağazalar ve rezervasyonlar.",
@@ -17719,8 +17739,7 @@
       "telegram": "Size ait bir Telegram botu: sohbetleri, grupları ve kanalları.",
       "x": "X hesabınızdaki gönderiler: yazma, bahsetmeleri okuma ve arama.",
       "threads": "Threads hesabınızdaki gönderiler ve yanıtlar.",
-      "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar.",
-      "elevenlabs": "ElevenLabs kredisiyle ödenen sesler, konuşma ve sesli ajanlar."
+      "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar."
     },
     "needsApp": "Bu sunucunun henüz bir {{name}} uygulaması yok: sunucuyu yöneten kişi {{name}}'de bir uygulama kaydeder ve değişkenlerini ayarlar (docs/social-apps-checklist.md)."
   },

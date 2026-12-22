@@ -204,6 +204,7 @@ export const RESET_ERASES = [
   "channel_members",
   "channel_permission_overrides",
   "channel_reads",
+  "scheduled_messages",
   "messages",
   // A conversation's sessions and their summaries (docs/adr/doug-0056-conversation-sessions.md) go with its messages,
   // before its channel.

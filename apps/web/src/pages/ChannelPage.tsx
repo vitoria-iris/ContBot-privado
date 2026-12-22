@@ -442,6 +442,7 @@ import {
 } from "@/components/RequestCard";
 import { RetryRunActions } from "@/components/RetryRun";
 import { ReturnLine } from "@/components/ReturnLine";
+import { ScheduledMessagesButton } from "@/components/ScheduledMessages";
 import { SidePanel } from "@/components/SidePanel";
 import { ActivitySky, ChannelWelcome, chartColorOf, colorOf } from "@/components/Sky";
 import { isStoppable, useContinueRun, useStopRun, useWasContinued } from "@/components/StopRun";
@@ -3798,6 +3799,7 @@ function ChannelView({
                                 <AskDock registry={askRegistry} asks={pendingAsks} onSee={seeAsk} onShown={setDocked} />
                                 <ChannelComposerDock
                                   bridgeRef={draftBridgeRef}
+                                  orgId={org.id}
                                   userId={me.user.id}
                                   channelId={channel.id}
                                   threadId={thread?.id}
@@ -4279,6 +4281,7 @@ const EMPTY_AGENTS: Agent[] = [];
 /** Isolates draft state from `ChannelView` so keystrokes only re-render the composer dock. */
 const ChannelComposerDock = memo(function ChannelComposerDock({
   bridgeRef,
+  orgId,
   userId,
   channelId,
   threadId,
@@ -4304,6 +4307,7 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   composerProps,
 }: {
   bridgeRef: RefObject<{ get: () => string; set: Dispatch<SetStateAction<string>> }>;
+  orgId: string;
   userId: string;
   channelId: string;
   threadId?: string;
@@ -4410,6 +4414,15 @@ const ChannelComposerDock = memo(function ChannelComposerDock({
   return (
     <Composer
       {...composerProps}
+      tool={
+        <ScheduledMessagesButton
+          orgId={orgId}
+          channelId={channelId}
+          threadId={threadId}
+          draft={draft}
+          disabled={locked || Boolean(composerProps.disabled)}
+        />
+      }
       header={header}
       pills={pills}
       sendBlocked={uploading || failedFiles || tooLong}

@@ -683,6 +683,25 @@
     "removeFile": "Rimuovi {{name}}",
     "tooManyFiles": "Fino a {{max}} file per messaggio.",
     "reminder": "Promemoria",
+    "schedule": {
+      "open": "Programma messaggio",
+      "title": "Programma un messaggio",
+      "sub": "Verrà inviato a tuo nome in questa conversazione all'orario scelto.",
+      "message": "Messaggio",
+      "placeholder": "Cosa vuoi inviare?",
+      "when": "Data e ora",
+      "timezone": "Fuso orario",
+      "submit": "Programma",
+      "listLabel": "I tuoi messaggi programmati",
+      "empty": "Nessun messaggio programmato qui.",
+      "new": "Nuovo messaggio",
+      "status": {
+        "scheduled": "Programmato",
+        "sent": "Inviato",
+        "failed": "Non riuscito",
+        "canceled": "Annullato"
+      }
+    },
     "reactions": "Reazioni",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Caricamento dei messaggi precedenti…",
@@ -6432,6 +6451,20 @@
       "groupWorkspace": "Per tutto il workspace",
       "groupAdmins": "solo admin"
     },
+    "connect": {
+      "mine": "Solo per la tua conversazione con {{name}} (La tua IA). Chi non ha un piano proprio usa l'IA del workspace.",
+      "workspace": "Per chi parla con {{name}} senza un piano proprio. La tua conversazione resta con La tua IA.",
+      "key": "Una chiave API è del workspace. Senza un piano tuo, anche la tua conversazione usa quella chiave.",
+      "pick": "Per chi è questa IA",
+      "pickMine": "La tua conversazione",
+      "pickWorkspace": "Chi non ha un piano proprio",
+      "noComputer": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. L'agente principale non ha un computer proprio.",
+      "noComputerAdmin": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. Senza computer, usa una chiave API.",
+      "noComputerPhone": "Apri DougBot sul computer, collegalo e torna qui. Il piano richiede quel computer con il programma e l'accesso.",
+      "noComputerPhoneAdmin": "Apri DougBot sul computer, collegalo e torna qui. Senza computer, un admin può aggiungere una chiave API.",
+      "locked": "Solo {{name}} accede al piano su {{computer}}. Chiedilo a {{name}}, o collega un computer tuo.",
+      "offline": "{{computer}} è spento. Accendilo e questo passo continua da qui."
+    },
     "computerYours": "Il tuo spazio sul computer del workspace. Solo tu puoi guardarlo o controllarlo.",
     "computerYoursShort": "Il tuo spazio",
     "computerNoneShort": "Nessun computer",
@@ -6629,20 +6662,6 @@
       "invite_people_made_many": "Inviti creati per <b>{{emails}}</b>.",
       "invite_people_made_other": "Inviti creati per <b>{{emails}}</b>.",
       "remove_ai_key": "Elimina la chiave API «{{name}}»."
-    },
-    "connect": {
-      "mine": "Solo per la tua conversazione con {{name}} (La tua IA). Chi non ha un piano proprio usa l'IA del workspace.",
-      "workspace": "Per chi parla con {{name}} senza un piano proprio. La tua conversazione resta con La tua IA.",
-      "key": "Una chiave API è del workspace. Senza un piano tuo, anche la tua conversazione usa quella chiave.",
-      "pick": "Per chi è questa IA",
-      "pickMine": "La tua conversazione",
-      "pickWorkspace": "Chi non ha un piano proprio",
-      "noComputer": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. L'agente principale non ha un computer proprio.",
-      "noComputerAdmin": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. Senza computer, usa una chiave API.",
-      "noComputerPhone": "Apri DougBot sul computer, collegalo e torna qui. Il piano richiede quel computer con il programma e l'accesso.",
-      "noComputerPhoneAdmin": "Apri DougBot sul computer, collegalo e torna qui. Senza computer, un admin può aggiungere una chiave API.",
-      "locked": "Solo {{name}} accede al piano su {{computer}}. Chiedilo a {{name}}, o collega un computer tuo.",
-      "offline": "{{computer}} è spento. Accendilo e questo passo continua da qui."
     }
   },
   "rolesPage": {
@@ -18108,6 +18127,11 @@
         "2": "Creare immagini, video, voci e contenuti di marketing",
         "ask": "Tutto ciò che consuma crediti chiede prima la tua approvazione"
       },
+      "elevenlabs": {
+        "1": "Vedere voci, agenti e le loro conversazioni",
+        "2": "Generare voce e configurare agenti vocali",
+        "ask": "Eliminare un agente richiede sempre la tua approvazione"
+      },
       "semrush": {
         "1": "Analizzare parole chiave, domini e backlink"
       },
@@ -18224,11 +18248,6 @@
         "2": "Cerca, leggi, esporta, carica e modifica file di Google Drive",
         "3": "Leggi, prepara bozze, organizza e rispondi in Gmail quando incluso e abilitato per agente",
         "ask": "Invitare esterni, eliminare eventi, condividere file su Drive e inviare email chiede approvazione"
-      },
-      "elevenlabs": {
-        "1": "Vedere voci, agenti e le loro conversazioni",
-        "2": "Generare voce e configurare agenti vocali",
-        "ask": "Eliminare un agente richiede sempre la tua approvazione"
       }
     },
     "connectedList": "Collegati",
@@ -18388,6 +18407,7 @@
       "millionsend": "Campagne email, liste e contatti.",
       "frameio": "File, versioni, commenti e link di revisione.",
       "zimstudio": "Immagini, video, voci e contenuti di marketing, pagati con i crediti di Zim Studio.",
+      "elevenlabs": "Voci, sintesi vocale e agenti vocali, pagati con crediti ElevenLabs.",
       "semrush": "Dati su parole chiave, domini e backlink.",
       "ahrefs": "Dati su parole chiave, backlink e siti.",
       "wix": "Siti, CMS, negozi e prenotazioni.",
@@ -18410,8 +18430,7 @@
       "telegram": "Un tuo bot di Telegram: le sue chat, i gruppi e i canali.",
       "x": "I post del tuo account X: scrivere, leggere le menzioni e cercare.",
       "threads": "Post e risposte sul tuo account Threads.",
-      "tiktok": "Il tuo profilo e i tuoi video TikTok, e video inviati alle bozze.",
-      "elevenlabs": "Voci, sintesi vocale e agenti vocali, pagati con crediti ElevenLabs."
+      "tiktok": "Il tuo profilo e i tuoi video TikTok, e video inviati alle bozze."
     },
     "needsApp": "Questo server non ha ancora un'app {{name}}: chi lo gestisce ne registra una su {{name}} e imposta le sue variabili (docs/social-apps-checklist.md)."
   },

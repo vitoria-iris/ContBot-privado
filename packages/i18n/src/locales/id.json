@@ -640,6 +640,25 @@
     "removeFile": "Hapus {{name}}",
     "tooManyFiles": "Maksimal {{max}} file per pesan.",
     "reminder": "Pengingat",
+    "schedule": {
+      "open": "Jadwalkan pesan",
+      "title": "Jadwalkan pesan",
+      "sub": "Pesan ini akan dikirim atas nama Anda di percakapan ini pada waktu yang dipilih.",
+      "message": "Pesan",
+      "placeholder": "Apa yang ingin dikirim?",
+      "when": "Tanggal dan waktu",
+      "timezone": "Zona waktu",
+      "submit": "Jadwalkan",
+      "listLabel": "Pesan terjadwal Anda",
+      "empty": "Belum ada pesan terjadwal di sini.",
+      "new": "Pesan baru",
+      "status": {
+        "scheduled": "Terjadwal",
+        "sent": "Terkirim",
+        "failed": "Gagal",
+        "canceled": "Dibatalkan"
+      }
+    },
     "reactions": "Reaksi",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Memuat pesan sebelumnya…",
@@ -5917,6 +5936,20 @@
       "groupWorkspace": "Untuk seluruh workspace",
       "groupAdmins": "khusus admin"
     },
+    "connect": {
+      "mine": "Hanya untuk percakapan Anda dengan {{name}} (AI Anda). Orang tanpa paket sendiri memakai AI workspace.",
+      "workspace": "Untuk orang yang berbicara dengan {{name}} tanpa paket sendiri. Percakapan Anda tetap memakai AI Anda.",
+      "key": "Kunci API milik workspace. Tanpa paket sendiri, percakapan Anda juga memakai kunci itu.",
+      "pick": "AI ini untuk siapa",
+      "pickMine": "Percakapan Anda",
+      "pickWorkspace": "Orang tanpa paket sendiri",
+      "noComputer": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Agen utama tidak punya komputer sendiri.",
+      "noComputerAdmin": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Tanpa komputer, gunakan kunci API.",
+      "noComputerPhone": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Paket membutuhkan komputer itu beserta program dan masuknya.",
+      "noComputerPhoneAdmin": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Tanpa komputer, admin dapat menambahkan kunci API.",
+      "locked": "Hanya {{name}} yang masuk ke paket di {{computer}}. Minta {{name}}, atau hubungkan komputer Anda sendiri.",
+      "offline": "{{computer}} mati. Nyalakan, lalu langkah ini berlanjut dari sini."
+    },
     "computerYours": "Tempat Anda sendiri di komputer workspace. Hanya Anda yang bisa melihat atau mengendalikannya.",
     "computerYoursShort": "Ruangmu sendiri",
     "computerNoneShort": "Tanpa komputer",
@@ -6092,20 +6125,6 @@
       "invite_people_sent_other": "Undangan terkirim ke <b>{{emails}}</b>.",
       "invite_people_made_other": "Undangan dibuat untuk <b>{{emails}}</b>.",
       "remove_ai_key": "Hapus kunci API \"{{name}}\"."
-    },
-    "connect": {
-      "mine": "Hanya untuk percakapan Anda dengan {{name}} (AI Anda). Orang tanpa paket sendiri memakai AI workspace.",
-      "workspace": "Untuk orang yang berbicara dengan {{name}} tanpa paket sendiri. Percakapan Anda tetap memakai AI Anda.",
-      "key": "Kunci API milik workspace. Tanpa paket sendiri, percakapan Anda juga memakai kunci itu.",
-      "pick": "AI ini untuk siapa",
-      "pickMine": "Percakapan Anda",
-      "pickWorkspace": "Orang tanpa paket sendiri",
-      "noComputer": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Agen utama tidak punya komputer sendiri.",
-      "noComputerAdmin": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Tanpa komputer, gunakan kunci API.",
-      "noComputerPhone": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Paket membutuhkan komputer itu beserta program dan masuknya.",
-      "noComputerPhoneAdmin": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Tanpa komputer, admin dapat menambahkan kunci API.",
-      "locked": "Hanya {{name}} yang masuk ke paket di {{computer}}. Minta {{name}}, atau hubungkan komputer Anda sendiri.",
-      "offline": "{{computer}} mati. Nyalakan, lalu langkah ini berlanjut dari sini."
     }
   },
   "rolesPage": {
@@ -16969,6 +16988,11 @@
         "2": "Buat gambar, video, suara, dan materi pemasaran",
         "ask": "Semua yang memakai kredit selalu minta persetujuanmu dulu"
       },
+      "elevenlabs": {
+        "1": "Lihat suara, agen, dan percakapan mereka",
+        "2": "Buat suara dan atur agen suara",
+        "ask": "Menghapus agen selalu meminta persetujuan Anda"
+      },
       "semrush": {
         "1": "Meriset kata kunci, domain, dan backlink"
       },
@@ -17085,11 +17109,6 @@
         "2": "Cari, baca, ekspor, unggah, dan edit file Google Drive",
         "3": "Baca, buat draf, atur, dan balas Gmail saat disertakan dan diaktifkan per agen",
         "ask": "Mengundang pihak luar, menghapus acara, berbagi Drive, dan mengirim email meminta persetujuan"
-      },
-      "elevenlabs": {
-        "1": "Lihat suara, agen, dan percakapan mereka",
-        "2": "Buat suara dan atur agen suara",
-        "ask": "Menghapus agen selalu meminta persetujuan Anda"
       }
     },
     "connectedList": "Terhubung",
@@ -17239,6 +17258,7 @@
       "millionsend": "Kampanye email, daftar, dan kontak.",
       "frameio": "File, versi, komentar, dan tautan review.",
       "zimstudio": "Gambar, video, suara, dan materi pemasaran, dibayar dengan kredit Zim Studio.",
+      "elevenlabs": "Suara, ucapan, dan agen suara, dibayar dengan kredit ElevenLabs.",
       "semrush": "Data kata kunci, domain, dan backlink.",
       "ahrefs": "Data kata kunci, backlink, dan situs.",
       "wix": "Situs, CMS, toko, dan pemesanan.",
@@ -17261,8 +17281,7 @@
       "telegram": "Bot Telegram milik Anda: obrolan, grup, dan kanalnya.",
       "x": "Postingan di akun X Anda: menulis, membaca sebutan, dan mencari.",
       "threads": "Postingan dan balasan di akun Threads Anda.",
-      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda.",
-      "elevenlabs": "Suara, ucapan, dan agen suara, dibayar dengan kredit ElevenLabs."
+      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda."
     },
     "needsApp": "Server ini belum punya aplikasi {{name}}: pengelolanya mendaftarkan satu di {{name}} dan mengatur variabelnya (docs/social-apps-checklist.md)."
   },

@@ -683,6 +683,25 @@
     "removeFile": "Retirer {{name}}",
     "tooManyFiles": "Jusqu'à {{max}} fichiers par message.",
     "reminder": "Rappel",
+    "schedule": {
+      "open": "Programmer un message",
+      "title": "Programmer un message",
+      "sub": "Il sera envoyé en votre nom dans cette conversation à l'heure choisie.",
+      "message": "Contenu du message",
+      "placeholder": "Que faut-il envoyer ?",
+      "when": "Date et heure",
+      "timezone": "Fuseau horaire",
+      "submit": "Programmer",
+      "listLabel": "Vos messages programmés",
+      "empty": "Aucun message programmé ici pour l'instant.",
+      "new": "Nouveau message",
+      "status": {
+        "scheduled": "Programmé",
+        "sent": "Envoyé",
+        "failed": "Échec",
+        "canceled": "Annulé"
+      }
+    },
     "reactions": "Réactions",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Chargement des messages précédents…",
@@ -6414,6 +6433,20 @@
       "groupWorkspace": "Pour tout le workspace",
       "groupAdmins": "admins uniquement"
     },
+    "connect": {
+      "mine": "Uniquement pour votre conversation avec {{name}} (Votre IA). Les personnes sans offre personnelle utilisent l'IA du workspace.",
+      "workspace": "Pour les personnes qui parlent à {{name}} sans offre personnelle. Votre conversation garde Votre IA.",
+      "key": "Une clé d'API appartient au workspace. Sans offre personnelle, votre conversation utilise aussi cette clé.",
+      "pick": "Pour qui est cette IA",
+      "pickMine": "Votre conversation",
+      "pickWorkspace": "Les personnes sans offre personnelle",
+      "noComputer": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. L'agent principal n'a pas d'ordinateur à lui.",
+      "noComputerAdmin": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. Sans ordinateur, utilisez une clé d'API.",
+      "noComputerPhone": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. L'offre a besoin de cet ordinateur avec le programme et la connexion.",
+      "noComputerPhoneAdmin": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. Sans ordinateur, un admin peut ajouter une clé d'API.",
+      "locked": "Seul {{name}} connecte l'offre sur {{computer}}. Demandez à {{name}}, ou connectez un ordinateur à vous.",
+      "offline": "{{computer}} est éteint. Allumez-le et cette étape continue d'ici."
+    },
     "computerYours": "Votre propre espace sur l'ordinateur du workspace. Vous seul pouvez le regarder ou le contrôler.",
     "computerYoursShort": "Votre propre espace",
     "computerNoneShort": "Pas d'ordinateur",
@@ -6611,20 +6644,6 @@
       "invite_people_made_many": "Invitations créées pour <b>{{emails}}</b>.",
       "invite_people_made_other": "Invitations créées pour <b>{{emails}}</b>.",
       "remove_ai_key": "Supprimer la clé API « {{name}} »."
-    },
-    "connect": {
-      "mine": "Uniquement pour votre conversation avec {{name}} (Votre IA). Les personnes sans offre personnelle utilisent l'IA du workspace.",
-      "workspace": "Pour les personnes qui parlent à {{name}} sans offre personnelle. Votre conversation garde Votre IA.",
-      "key": "Une clé d'API appartient au workspace. Sans offre personnelle, votre conversation utilise aussi cette clé.",
-      "pick": "Pour qui est cette IA",
-      "pickMine": "Votre conversation",
-      "pickWorkspace": "Les personnes sans offre personnelle",
-      "noComputer": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. L'agent principal n'a pas d'ordinateur à lui.",
-      "noComputerAdmin": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. Sans ordinateur, utilisez une clé d'API.",
-      "noComputerPhone": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. L'offre a besoin de cet ordinateur avec le programme et la connexion.",
-      "noComputerPhoneAdmin": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. Sans ordinateur, un admin peut ajouter une clé d'API.",
-      "locked": "Seul {{name}} connecte l'offre sur {{computer}}. Demandez à {{name}}, ou connectez un ordinateur à vous.",
-      "offline": "{{computer}} est éteint. Allumez-le et cette étape continue d'ici."
     }
   },
   "rolesPage": {
@@ -18092,6 +18111,11 @@
         "2": "Créer des images, des vidéos, des voix et des contenus marketing",
         "ask": "Tout ce qui dépense des crédits demande d'abord votre accord"
       },
+      "elevenlabs": {
+        "1": "Voir les voix, les agents et leurs conversations",
+        "2": "Générer de la voix et configurer des agents vocaux",
+        "ask": "La suppression d’un agent demande toujours votre autorisation"
+      },
       "semrush": {
         "1": "Rechercher des mots-clés, domaines et backlinks"
       },
@@ -18208,11 +18232,6 @@
         "2": "Rechercher, lire, exporter, envoyer et modifier des fichiers Google Drive",
         "3": "Lire, rédiger, trier et répondre dans Gmail lorsque c'est inclus et activé par agent",
         "ask": "Inviter des externes, supprimer des événements, partager sur Drive et envoyer des e-mails demandent accord"
-      },
-      "elevenlabs": {
-        "1": "Voir les voix, les agents et leurs conversations",
-        "2": "Générer de la voix et configurer des agents vocaux",
-        "ask": "La suppression d’un agent demande toujours votre autorisation"
       }
     },
     "connectedList": "Connectés",
@@ -18372,6 +18391,7 @@
       "millionsend": "Campagnes e-mail, listes et contacts.",
       "frameio": "Fichiers, versions, commentaires et liens de relecture.",
       "zimstudio": "Images, vidéos, voix et contenus marketing, payés en crédits Zim Studio.",
+      "elevenlabs": "Voix, synthèse vocale et agents vocaux, payés en crédits ElevenLabs.",
       "semrush": "Données sur les mots-clés, domaines et backlinks.",
       "ahrefs": "Données sur les mots-clés, backlinks et sites.",
       "wix": "Sites, CMS, boutiques et réservations.",
@@ -18394,8 +18414,7 @@
       "telegram": "Un bot Telegram à vous : ses discussions, groupes et canaux.",
       "x": "Les posts de votre compte X : écrire, lire les mentions et chercher.",
       "threads": "Les posts et réponses de votre compte Threads.",
-      "tiktok": "Votre profil et vos vidéos TikTok, et des vidéos envoyées à vos brouillons.",
-      "elevenlabs": "Voix, synthèse vocale et agents vocaux, payés en crédits ElevenLabs."
+      "tiktok": "Votre profil et vos vidéos TikTok, et des vidéos envoyées à vos brouillons."
     },
     "needsApp": "Ce serveur n'a pas encore d'app {{name}} : la personne qui l'administre en enregistre une chez {{name}} et définit ses variables (docs/social-apps-checklist.md)."
   },

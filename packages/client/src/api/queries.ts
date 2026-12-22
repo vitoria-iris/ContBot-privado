@@ -178,6 +178,8 @@ import type {
   RowHolders,
   RunUsageQuery,
   S3Input,
+  ScheduledMessageInput,
+  ScheduledMessagePatch,
   SetUsageCapsInput,
   SetupStep,
   SidebarItem,
@@ -2728,6 +2730,53 @@ export function postMessageMutation(
       );
     },
   });
+}
+
+/** Your scheduled messages in a channel; pass `threadId` for one thread, none for all. */
+export function useScheduledMessages(
+  orgId: string,
+  channelId: string,
+  options: { threadId?: string; enabled?: boolean } = {},
+) {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...keys.scheduledMessages(orgId, channelId), options.threadId ?? null],
+    queryFn: () => api.chat.scheduledMessages(orgId, channelId, { threadId: options.threadId }),
+    enabled: (options.enabled ?? true) && Boolean(channelId),
+  });
+}
+
+export function useScheduleMessage(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ScheduledMessageInput) => api.chat.scheduleMessage(orgId, channelId, input),
+    onSuccess: () => cacheScheduledMessage(qc, orgId, channelId),
+  });
+}
+
+export function useUpdateScheduledMessage(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: ScheduledMessagePatch }) =>
+      api.chat.updateScheduledMessage(orgId, channelId, id, patch),
+    onSuccess: () => cacheScheduledMessage(qc, orgId, channelId),
+  });
+}
+
+export function useCancelScheduledMessage(orgId: string, channelId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.chat.cancelScheduledMessage(orgId, channelId, id),
+    onSuccess: () => cacheScheduledMessage(qc, orgId, channelId),
+  });
+}
+
+/** Refreshes every scheduled-message list cached for the channel after a change. */
+export function cacheScheduledMessage(qc: QueryClient, orgId: string, channelId: string) {
+  void qc.invalidateQueries({ queryKey: keys.scheduledMessages(orgId, channelId) });
 }
 
 /** How long a send waits for the server's answer before it counts as unanswered (`answerWithin`). */

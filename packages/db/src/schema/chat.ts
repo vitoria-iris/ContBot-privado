@@ -423,6 +423,53 @@ export const messagePins = pgTable(
  * (`insertMessageWithRuns`); old rows are pruned (`pruneMessageClientIds`). No foreign key to the
  * partitioned `messages`.
  */
+export const scheduledMessageStatusEnum = pgEnum("scheduled_message_status", [
+  "scheduled",
+  "sent",
+  "failed",
+  "canceled",
+]);
+
+/**
+ * A message a person asked to send later in a conversation. The outbox job delivers it with `postPersonMessage`;
+ * `deliveryToken` is the deterministic `clientId` base (`sched-<token>`) so retries never duplicate it.
+ */
+export const scheduledMessages = pgTable(
+  "scheduled_messages",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: uuid().notNull(),
+    threadId: uuid(),
+    authorUserId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text().notNull(),
+    scheduledAt: timestamp({ withTimezone: true }).notNull(),
+    timezone: text().notNull(),
+    status: scheduledMessageStatusEnum().notNull().default("scheduled"),
+    revision: integer().notNull().default(1),
+    deliveryToken: uuid().notNull().defaultRandom(),
+    /** Set just before delivery starts; edits and cancellation are refused once set. */
+    sendingAt: timestamp({ withTimezone: true }),
+    sentMessageId: uuid(),
+    sentAt: timestamp({ withTimezone: true }),
+    failureCode: text(),
+    failureMessage: text(),
+    canceledAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ columns: [t.orgId, t.channelId], foreignColumns: [channels.orgId, channels.id] }).onDelete("cascade"),
+    index().on(t.orgId, t.authorUserId, t.status, t.scheduledAt),
+    index().on(t.orgId, t.channelId, t.authorUserId, t.status, t.scheduledAt),
+    index().on(t.orgId, t.scheduledAt).where(sql`${t.status} = 'scheduled'`),
+  ],
+);
+
 export const messageClientIds = pgTable(
   "message_client_ids",
   {
