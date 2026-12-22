@@ -3045,7 +3045,7 @@ export function agentRoutes(deps: AppDeps) {
       const input = c.req.valid("json");
       let saveResult = { changed: true, machineRelevant: true };
       const view = await setAgentBrain(
-        { db },
+        { db, pubsub: adapters.pubsub },
         c.get("user").id,
         orgId,
         agentId,

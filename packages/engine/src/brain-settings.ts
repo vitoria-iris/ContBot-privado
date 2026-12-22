@@ -129,6 +129,7 @@ import {
   machinePause,
   mayBeHomeFor,
   publishMachineAgentsChanged,
+  setAgentComputerTarget,
 } from "./machines";
 import {
   agentMissionApproval,
@@ -680,6 +681,7 @@ async function brainAccounts(
 
 interface BrainDeps {
   db: Database;
+  pubsub?: PubSub;
 }
 
 /**
@@ -1688,7 +1690,18 @@ export async function setAgentBrain(
   const { admin, membership } = access;
   if (access.scope === "mine") return setPersonalBrain(deps, userId, orgId, access.agent, input, options.onResult);
   const rightHand = isRightHand(access.agent);
-  const agent = await settingsAgent(deps.db, access.agent, userId, input.account);
+  const asked = isBrainKind(input.brain) ? input.brain : brainOf(access.agent.brain);
+  // Moved there only once the save's checks pass (`homeOnAccount` below); until then it is read as if it were there.
+  const home =
+    !rightHand && !access.agent.machineId && typeof input.account === "string" && input.account
+      ? await accountHome(deps.db, orgId, input.account, asked)
+      : null;
+  const agent = await settingsAgent(
+    deps.db,
+    home ? { ...access.agent, machineId: home.id } : access.agent,
+    userId,
+    input.account,
+  );
   const from = brainOf(agent.brain);
   if (input.brain !== undefined && !isBrainKind(input.brain)) {
     throw new ValidationError("Choose model, claude_code, codex or cursor", "brain.invalid");
@@ -1836,6 +1849,7 @@ export async function setAgentBrain(
       : (changed && isComputerBrain(brain)) || newPlan
         ? false
         : agent.planForOthers;
+  if (home) await homeOnAccount(deps, userId, orgId, agentId, home);
   // Choosing a model its plan refused for this key (switched off there) asks the plan again: the next turn tries it.
   const picked = typeof input.model === "string" ? planModelById(input.model) : undefined;
   if (account && picked) {
@@ -2127,6 +2141,52 @@ export async function setAgentBrain(
   ]);
   options.onResult?.({ changed: true, machineRelevant });
   return view(shown, shownMachine, machines, fresh, userId, fallbackViews);
+}
+
+/** The computer a plan's account of the brain asked lives on; null for an account of another brain, or none. */
+async function accountHome(db: Database, orgId: string, accountId: string, brain: BrainKind) {
+  const { machineAccounts, machines } = schema;
+  const [home] = await db
+    .select({ id: machines.id, kind: machines.kind, accountKind: machineAccounts.kind })
+    .from(machineAccounts)
+    .innerJoin(machines, eq(machines.id, machineAccounts.machineId))
+    .where(and(eq(machineAccounts.orgId, orgId), eq(machineAccounts.id, accountId)));
+  return home && home.accountKind === brain ? { id: home.id, kind: home.kind } : null;
+}
+
+/**
+ * An agent with no computer given a plan's account: a plan's panel signs it in on a computer the person may give the
+ * agent (`withHomeComputer` in the apps), and the agent moves there. On one of the workspace's own computers (host,
+ * managed) the workspace's other agents with none that the person may move there go too, as when the server's own
+ * computer joins (`joined` in host-computer.ts); a person's own connected computer homes only the agent they chose.
+ */
+async function homeOnAccount(
+  deps: BrainDeps,
+  userId: string,
+  orgId: string,
+  agentId: string,
+  home: { id: string; kind: string },
+) {
+  await setAgentComputerTarget(deps, userId, orgId, agentId, home.id, { wakeWaits: false });
+  if (home.kind !== "host" && home.kind !== "managed") return;
+  const { agents } = schema;
+  const others = await deps.db
+    .select({ id: agents.id })
+    .from(agents)
+    .where(
+      and(
+        eq(agents.orgId, orgId),
+        isNull(agents.machineId),
+        isNull(agents.archivedAt),
+        isNull(agents.builtin),
+        ne(agents.id, agentId),
+      ),
+    );
+  for (const other of others) {
+    await setAgentComputerTarget(deps, userId, orgId, other.id, home.id).catch((error: unknown) => {
+      if (!(error instanceof ForbiddenError)) throw error;
+    });
+  }
 }
 
 /**

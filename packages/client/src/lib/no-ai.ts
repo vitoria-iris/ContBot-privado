@@ -705,6 +705,57 @@ export const gateRechecks = (gate: PlanGate, edition: Edition | null) =>
     !gate.overdue &&
     (gate.reason === "not_reported" || (edition === "cloud" && gate.reason !== "tool_off")));
 
+/**
+ * How long the server's own computer may take to connect the first time: its runner asks for its token every minute
+ * (`agentes-runner host`), the desktop app at once when the site tells it of a new workspace and every five minutes
+ * otherwise. Past this, it is offline like any other computer.
+ */
+export const HOST_CONNECT_WAIT_MS = 5 * 60_000;
+
+/**
+ * The server's own computer (ADR 0060 §3), added with a new workspace and not connected yet: its row exists before the
+ * runner here gets its token, so a plan's panel says it is connecting, with its steps waiting, instead of offline.
+ */
+export const hostConnecting = (
+  gate: PlanGate,
+  machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined,
+  now = Date.now(),
+) => gate.state === "offline" && hostJoining(machine, now);
+
+const hostJoining = (machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined, now: number) =>
+  machine?.kind === "host" && machine.lastSeenAt === null && now - Date.parse(machine.createdAt) < HOST_CONNECT_WAIT_MS;
+
+/**
+ * A self-hosted agent with no computer, as its plan's panel reads it: on a computer of the workspace the person may
+ * give it (`brain.machines`) and add accounts to, an online one first, then the server's own still connecting
+ * (`hostConnecting`, before its token reaches the runner, while the agent has none), then an offline one. Saving the
+ * account moves the agent there (`setAgentBrain`). Anything else is returned as it is.
+ */
+export function withHomeComputer(
+  brain: AgentBrain | undefined,
+  computers: readonly AiComputer[] | undefined,
+  machines: readonly Pick<Machine, "id" | "kind" | "lastSeenAt" | "createdAt">[] | undefined,
+  edition: Edition | null,
+  now = Date.now(),
+): AgentBrain | undefined {
+  if (!brain || brain.computer || edition !== "selfhost") return brain;
+  const addable = (id: string) => computers?.some((c) => c.machineId === id && c.canAdd) === true;
+  const joining = (id: string) =>
+    hostJoining(
+      machines?.find((m) => m.id === id),
+      now,
+    );
+  const home =
+    brain.machines.find((m) => m.online && addable(m.machineId)) ??
+    brain.machines.find((m) => joining(m.machineId)) ??
+    brain.machines.find((m) => addable(m.machineId));
+  if (!home) return brain;
+  const { options, ...computer } = home;
+  // Whoever reads an agent's brain view manages or owns it, so an account they may add there is one for it.
+  const supported = addable(home.machineId);
+  return { ...brain, computer, options, accountsSupported: supported, canManageAccounts: supported };
+}
+
 /** The Cloud's line per reason a plan can't sign in on the workspace's computer (`aiAccounts.connect.needsCloud.*`). */
 const CLOUD_REASON = {
   no_computer: "preparing",

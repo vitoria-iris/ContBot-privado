@@ -56,6 +56,7 @@ import {
   planPickText,
   planTitle,
   signsInOnce,
+  withHomeComputer,
 } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import {
@@ -162,7 +163,8 @@ export function usePlanGates(
   const setupQ = useComputerSetup(orgId);
   const edition = computerEdition(setupQ.data);
   const setup = setupView(setupQ.data, setupQ.dataUpdatedAt);
-  const view = brain.data;
+  const machines = useMachines(orgId, asks, poll);
+  const view = withHomeComputer(brain.data, ai.data?.computers, machines.data, edition);
   const row = ai.data?.computers.find((c) => c.machineId === view?.computer?.machineId);
   const liveMachine = machines.data?.find((m) => m.id === view?.computer?.machineId);
   // Once ready, the workspace's computer is every agent's: a view from before that still has none is asked again
