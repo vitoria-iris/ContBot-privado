@@ -6059,6 +6059,20 @@
       "invite_people_sent_other": "已向 <b>{{emails}}</b> 发送邀请。",
       "invite_people_made_other": "已为 <b>{{emails}}</b> 创建邀请。",
       "remove_ai_key": "删除 API 密钥“{{name}}”。"
+    },
+    "connect": {
+      "mine": "只用于你与 {{name}} 的对话（你的 AI）。没有自己套餐的人使用工作区的 AI。",
+      "workspace": "用于没有自己套餐、与 {{name}} 对话的人。你的对话仍使用你的 AI。",
+      "key": "API 密钥属于工作区。如果你没有自己的套餐，你的对话也会使用该密钥。",
+      "pick": "这个 AI 给谁用",
+      "pickMine": "你的对话",
+      "pickWorkspace": "没有自己套餐的人",
+      "noComputer": "套餐需要一台已开机、已安装程序并已登录的电脑。主代理没有自己的电脑。",
+      "noComputerAdmin": "套餐需要一台已开机、已安装程序并已登录的电脑。没有电脑时，请使用 API 密钥。",
+      "noComputerPhone": "在电脑上打开 DougBot，连接后再回到这里。套餐需要那台电脑、程序和登录。",
+      "noComputerPhoneAdmin": "在电脑上打开 DougBot，连接后再回到这里。没有电脑时，管理员可以添加 API 密钥。",
+      "locked": "只有 {{name}} 能在 {{computer}} 上登录该套餐。请 {{name}} 操作，或连接你自己的电脑。",
+      "offline": "{{computer}} 已关机。打开后，这一步会从这里继续。"
     }
   },
   "rolesPage": {

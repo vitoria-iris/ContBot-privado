@@ -14,6 +14,7 @@ import type {
 } from "../api/types";
 import { CUSTOM_PROVIDER } from "./endpoints";
 import { agentGrammar } from "./grammar";
+import type { PlanGate } from "./no-ai";
 import { keyName, keyThinks, modelOnKey, providerLabel, savedKeyReach } from "./providers";
 import { isRightHand, rightHandOf } from "./right-hand-id";
 import { answerAfter } from "./team-plan";
@@ -97,6 +98,46 @@ export const thinksWithLine = (t: TFunction, scope: BrainScope | undefined, agen
   scope
     ? t(`rightHand.saved.${scope}`, { ...agentGrammar(agent), label })
     : t("aiAccounts.done.savedAgent", { agent, label });
+
+/**
+ * Which of the right hand's two AIs a Connect dialog is for (ADR 0137 §11). Opened from "Sua IA" or from the
+ * conversation, `mine`; from "IA de quem não tem plano próprio", `workspace`. Any other agent ignores it.
+ */
+export const rightHandConnectScope = (
+  agent: Pick<Agent, "builtin"> | undefined,
+  asked?: BrainScope,
+): BrainScope | undefined => (agent && isRightHand(agent) ? (asked ?? "mine") : undefined);
+
+/** `scope` on a brain save, only for the right hand: the API defaults to `mine` when it is left out. */
+export const withBrainScope = <T extends object>(
+  input: T,
+  scope: BrainScope | undefined,
+): T & { scope?: BrainScope } => (scope ? { ...input, scope } : input);
+
+/** The Connect dialog's one line: which of the two AIs this connection sets, and what the other one is. */
+export const rightHandConnectNote = (t: TFunction, scope: BrainScope, name: Record<string, unknown>) =>
+  t(scope === "workspace" ? "rightHand.connect.workspace" : "rightHand.connect.mine", name);
+
+/**
+ * Why a plan can't sign in for the right hand, with the next step. The right hand has no computer of its own: the
+ * plan runs on the computer where the account is signed in. `base` is the usual line for any other agent.
+ */
+export function rightHandPlanWait(
+  t: TFunction,
+  gate: PlanGate,
+  base: string,
+  opts: { phone?: boolean; mayAddKey: boolean; pairer?: string; computer: string },
+): string {
+  if (gate.state === "missing") {
+    if (opts.phone)
+      return t(opts.mayAddKey ? "rightHand.connect.noComputerPhoneAdmin" : "rightHand.connect.noComputerPhone");
+    return t(opts.mayAddKey ? "rightHand.connect.noComputerAdmin" : "rightHand.connect.noComputer");
+  }
+  if (gate.state === "locked" && gate.who === "computer")
+    return t("rightHand.connect.locked", { name: opts.pairer ?? "", computer: opts.computer });
+  if (gate.state === "offline") return t("rightHand.connect.offline", { computer: opts.computer });
+  return base;
+}
 
 /**
  * The right hand on a workspace key, web and phone: the workspace's AI goes to its API key, the key is pinned, with one

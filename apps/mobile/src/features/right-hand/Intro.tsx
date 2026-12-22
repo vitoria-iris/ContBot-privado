@@ -142,7 +142,7 @@ export function RightHandIntro({ agent, channelId, waveFrom }: { agent: Agent; c
                       size="card"
                       wide
                       label={t("rightHand.intro.connect.action")}
-                      onPress={() => openConnectAi({ agentId: agent.id })}
+                      onPress={() => openConnectAi({ agentId: agent.id, scope: "mine" })}
                     />
                   }
                 />

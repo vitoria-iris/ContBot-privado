@@ -5996,6 +5996,20 @@
       "invite_people_sent_other": "<b>{{emails}}</b>에게 초대를 보냈어요.",
       "invite_people_made_other": "<b>{{emails}}</b>의 초대를 만들었어요.",
       "remove_ai_key": "API 키 \"{{name}}\"을(를) 삭제합니다."
+    },
+    "connect": {
+      "mine": "{{name}}와의 내 대화에만 적용됩니다(내 AI). 자기 플랜이 없는 사람은 워크스페이스 AI를 씁니다.",
+      "workspace": "자기 플랜 없이 {{name}}와 대화하는 사람을 위한 설정입니다. 내 대화는 내 AI를 유지합니다.",
+      "key": "API 키는 워크스페이스의 것입니다. 내 플랜이 없으면 내 대화도 그 키를 씁니다.",
+      "pick": "이 AI는 누구를 위한 것인가",
+      "pickMine": "내 대화",
+      "pickWorkspace": "자기 플랜이 없는 사람",
+      "noComputer": "플랜에는 켜져 있고 프로그램이 설치되어 로그인된 컴퓨터가 필요합니다. 메인 에이전트에는 전용 컴퓨터가 없습니다.",
+      "noComputerAdmin": "플랜에는 켜져 있고 프로그램이 설치되어 로그인된 컴퓨터가 필요합니다. 컴퓨터가 없으면 API 키를 쓰세요.",
+      "noComputerPhone": "컴퓨터에서 DougBot을 열고 연결한 뒤 여기로 돌아오세요. 플랜에는 그 컴퓨터와 프로그램, 로그인이 필요합니다.",
+      "noComputerPhoneAdmin": "컴퓨터에서 DougBot을 열고 연결한 뒤 여기로 돌아오세요. 컴퓨터가 없으면 관리자가 API 키를 추가할 수 있습니다.",
+      "locked": "{{computer}}에서 플랜에 로그인할 수 있는 사람은 {{name}}뿐입니다. {{name}}에게 부탁하거나 내 컴퓨터를 연결하세요.",
+      "offline": "{{computer}}이 꺼져 있습니다. 켜면 이 단계가 여기서 이어집니다."
     }
   },
   "rolesPage": {

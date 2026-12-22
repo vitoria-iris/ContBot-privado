@@ -1,4 +1,4 @@
-import type { Credential, MachineAccount } from "@contobot/client";
+import type { BrainScope, Credential, MachineAccount } from "@contobot/client";
 import {
   keys,
   useAddCredential,
@@ -43,6 +43,8 @@ import { planOf } from "@contobot/client/lib/plans";
 import { keyThinks, providerGuess, providerLabel } from "@contobot/client/lib/providers";
 import {
   isRightHand,
+  rightHandConnectNote,
+  rightHandConnectScope,
   rightHandOf,
   rightHandOnKey,
   type SavedKey,
@@ -63,6 +65,7 @@ import {
   Icon,
   type IconName,
   ProviderLogo,
+  Segmented,
   Select,
   SettingNote,
   Spinner,
@@ -393,6 +396,9 @@ export function ConnectAiDialog({
     : (handAlone ?? (wide ? undefined : named ? (named.length === 1 ? named[0] : undefined) : request.agentId));
   const one = only ? dir.agentById.get(only) : undefined;
   const rightHand = isRightHand(one);
+  const mayWorkspace = can(org, "manage_agents");
+  const [scopePick, setScopePick] = useState<BrainScope | undefined>(request.scope);
+  const handScope = rightHandConnectScope(one, scopePick ?? request.scope);
   const pool = request.forNewAgent || addAccount ? [] : one ? [one.id] : team ? forTeam : wide ? chat.set : named;
   // In the order asked for: the conversation's agent leads "All agents", so its computer is the one a plan signs in on.
   const pooled = pool
@@ -455,7 +461,7 @@ export function ConnectAiDialog({
   const forId = one?.id ?? (agents.length === 1 ? agents[0]?.id : undefined);
   const mayUseKeys = managesAgent(forId ? dir.agentById.get(forId) : undefined);
   const forAgent = forId ? { id: forId, name: dir.agentById.get(forId)?.name ?? "" } : undefined;
-  const gates = usePlanGates(org.id, reader ?? (theirs && mayUseKeys ? one?.id : undefined), poll);
+  const gates = usePlanGates(org.id, reader ?? (theirs && mayUseKeys ? one?.id : undefined), poll, handScope);
   const credentials = useCredentials(org.id, mayUseKeys && forId !== undefined);
   // No agent of theirs yet, and it isn't opened for someone else's: a plan signs in for the agents they create.
   const bare = agents.length === 0 && !theirs && !named && !team;
@@ -1313,6 +1319,15 @@ export function ConnectAiDialog({
                   </div>
                 );
               })()}
+            {handScope && one && (
+              <RightHandConnectLead
+                name={one.name}
+                scope={handScope}
+                pick={!request.scope && mayWorkspace}
+                onPick={setScopePick}
+                keyed={choice === "key"}
+              />
+            )}
             {picking ? (
               <>
                 <ConnectHave
@@ -1522,52 +1537,98 @@ export function ConnectAiDialog({
         ) : used && forAgent ? (
           <ExistingThinks agent={forAgent} used={used} />
         ) : (
-          <AiPicker
-            choice={login ? null : choice}
-            beforeProvider={destination}
-            // Kept while a row's sign-in is open: its panel, under that row, says when it's done.
-            have={(held) =>
-              forAgent &&
-              (login || listsExisting(dir.agentById.get(forAgent.id), noAi(forAgent.id))) && (
-                <ExistingRows
-                  gates={gates}
-                  agent={forAgent}
-                  credentials={credentials.data ?? []}
-                  named={!one}
-                  signIn={login}
-                  panel={held}
-                  onSignIn={(next) => {
-                    setLogin(next);
-                    setPicked(next.choice);
-                    setPickedTarget(forAgent.id);
-                    setHeldReader(undefined);
-                  }}
-                  {...(settingUp ? {} : { onManageKeys: () => toSettings("usage") })}
-                  onUsed={(id, next) => {
-                    setLinked((l) => ({ ...l, [id]: next.choice }));
-                    setUsed(next);
-                    done(next.choice);
-                  }}
-                />
-              )
-            }
-            onPick={(next) => {
-              setPicked(next);
-              setLogin(null);
-              if (next === choice) return;
-              setHeldReader(undefined);
-              // Another plan moves on to whoever still has no AI once this one's agents think with a plan from here.
-              if (next !== "key" && Object.keys(linked).length > 0)
-                setPickedTarget(defaultTarget({ agents: planAgents, hasAi, set: setOf(next) }));
-            }}
-            dims={(c) => !bareGates.needsChoice && (agents.length > 0 || bare) && gateDims(gateOf(c))}
-            busy={add.isPending}
-            keySelect={keySelect}
-            panel={panel}
-          />
+          <>
+            {handScope && one && (
+              <RightHandConnectLead
+                name={one.name}
+                scope={handScope}
+                pick={!request.scope && mayWorkspace}
+                onPick={setScopePick}
+                keyed={choice === "key"}
+              />
+            )}
+            <AiPicker
+              choice={login ? null : choice}
+              beforeProvider={destination}
+              // Kept while a row's sign-in is open: its panel, under that row, says when it's done.
+              have={(held) =>
+                forAgent &&
+                (login || listsExisting(dir.agentById.get(forAgent.id), noAi(forAgent.id))) && (
+                  <ExistingRows
+                    gates={gates}
+                    agent={forAgent}
+                    credentials={credentials.data ?? []}
+                    named={!one}
+                    signIn={login}
+                    panel={held}
+                    onSignIn={(next) => {
+                      setLogin(next);
+                      setPicked(next.choice);
+                      setPickedTarget(forAgent.id);
+                      setHeldReader(undefined);
+                    }}
+                    {...(settingUp ? {} : { onManageKeys: () => toSettings("usage") })}
+                    onUsed={(id, next) => {
+                      setLinked((l) => ({ ...l, [id]: next.choice }));
+                      setUsed(next);
+                      done(next.choice);
+                    }}
+                  />
+                )
+              }
+              onPick={(next) => {
+                setPicked(next);
+                setLogin(null);
+                if (next === choice) return;
+                setHeldReader(undefined);
+                // Another plan moves on to whoever still has no AI once this one's agents think with a plan from here.
+                if (next !== "key" && Object.keys(linked).length > 0)
+                  setPickedTarget(defaultTarget({ agents: planAgents, hasAi, set: setOf(next) }));
+              }}
+              dims={(c) => !bareGates.needsChoice && (agents.length > 0 || bare) && gateDims(gateOf(c))}
+              busy={add.isPending}
+              keySelect={keySelect}
+              panel={panel}
+            />
+          </>
         )}
       </DialogBody>
       {(connected || freeDone) && doneFooter}
     </Dialog>
+  );
+}
+
+/** Which of the right hand's two AIs this Connect sets, and for an admin who opened it without a row, the choice. */
+function RightHandConnectLead({
+  name,
+  scope,
+  pick,
+  onPick,
+  keyed,
+}: {
+  name: string;
+  scope: BrainScope;
+  pick: boolean;
+  onPick: (scope: BrainScope) => void;
+  keyed: boolean;
+}) {
+  const { t } = useTranslation();
+  const g = agentGrammar(name);
+  return (
+    <div className="ai-panel__wait">
+      {pick && (
+        <Segmented
+          block
+          label={t("rightHand.connect.pick")}
+          value={scope}
+          onValueChange={(next) => onPick(next === "workspace" ? "workspace" : "mine")}
+          options={[
+            { value: "mine", label: t("rightHand.connect.pickMine") },
+            { value: "workspace", label: t("rightHand.connect.pickWorkspace") },
+          ]}
+        />
+      )}
+      <SettingNote icon="info">{keyed ? t("rightHand.connect.key") : rightHandConnectNote(t, scope, g)}</SettingNote>
+    </div>
   );
 }

@@ -6072,6 +6072,20 @@
       "invite_people_sent_other": "Undangan terkirim ke <b>{{emails}}</b>.",
       "invite_people_made_other": "Undangan dibuat untuk <b>{{emails}}</b>.",
       "remove_ai_key": "Hapus kunci API \"{{name}}\"."
+    },
+    "connect": {
+      "mine": "Hanya untuk percakapan Anda dengan {{name}} (AI Anda). Orang tanpa paket sendiri memakai AI workspace.",
+      "workspace": "Untuk orang yang berbicara dengan {{name}} tanpa paket sendiri. Percakapan Anda tetap memakai AI Anda.",
+      "key": "Kunci API milik workspace. Tanpa paket sendiri, percakapan Anda juga memakai kunci itu.",
+      "pick": "AI ini untuk siapa",
+      "pickMine": "Percakapan Anda",
+      "pickWorkspace": "Orang tanpa paket sendiri",
+      "noComputer": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Agen utama tidak punya komputer sendiri.",
+      "noComputerAdmin": "Paket membutuhkan komputer yang menyala, dengan program terpasang dan sudah masuk. Tanpa komputer, gunakan kunci API.",
+      "noComputerPhone": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Paket membutuhkan komputer itu beserta program dan masuknya.",
+      "noComputerPhoneAdmin": "Buka DougBot di komputer, hubungkan, lalu kembali ke sini. Tanpa komputer, admin dapat menambahkan kunci API.",
+      "locked": "Hanya {{name}} yang masuk ke paket di {{computer}}. Minta {{name}}, atau hubungkan komputer Anda sendiri.",
+      "offline": "{{computer}} mati. Nyalakan, lalu langkah ini berlanjut dari sini."
     }
   },
   "rolesPage": {

@@ -6305,6 +6305,20 @@
       "invite_people_made_one": "Einladung für <b>{{emails}}</b> erstellt.",
       "invite_people_made_other": "Einladungen für <b>{{emails}}</b> erstellt.",
       "remove_ai_key": "API-Schlüssel „{{name}}“ löschen."
+    },
+    "connect": {
+      "mine": "Nur für Ihr Gespräch mit {{name}} (Ihre KI). Wer keinen eigenen Plan hat, nutzt die KI des Workspace.",
+      "workspace": "Für alle, die mit {{name}} ohne eigenen Plan sprechen. Ihr Gespräch behält Ihre KI.",
+      "key": "Ein API-Schlüssel gehört dem Workspace. Ohne eigenen Plan nutzt Ihr Gespräch diesen Schlüssel ebenfalls.",
+      "pick": "Für wen diese KI ist",
+      "pickMine": "Ihr Gespräch",
+      "pickWorkspace": "Wer keinen eigenen Plan hat",
+      "noComputer": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Der Hauptagent hat keinen eigenen Computer.",
+      "noComputerAdmin": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Ohne Computer nutzen Sie einen API-Schlüssel.",
+      "noComputerPhone": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Der Plan braucht diesen Computer mit Programm und Anmeldung.",
+      "noComputerPhoneAdmin": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Ohne Computer kann ein Admin einen API-Schlüssel hinzufügen.",
+      "locked": "Nur {{name}} meldet den Plan auf {{computer}} an. Bitten Sie {{name}}, oder verbinden Sie einen eigenen Computer.",
+      "offline": "{{computer}} ist aus. Schalten Sie ihn ein, dann geht dieser Schritt hier weiter."
     }
   },
   "rolesPage": {
