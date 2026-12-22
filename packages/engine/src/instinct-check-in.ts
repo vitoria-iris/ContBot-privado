@@ -60,6 +60,9 @@ const OPEN_PROPOSAL_WORDS =
 /**
  * The agent's last word in the run's conversation when it is a question, an open proposal card (unacted `block_actions`
  * or `meta.proactiveProposals`), or an explicit commitment waiting on the person, and nobody wrote since; else null.
+ * The last word has to be this run's own reply: a later run in the same DM or channel answers on a new thread root
+ * (`dispatch.ts`), so an older run must not check in on a question a newer run already asked
+ * (docs/adr/doug-0080-instinct-mode.md, addendum 2026-12-22).
  */
 async function openQuestion(db: Executor, run: AgentRun): Promise<string | null> {
   const thread = replyThreadOf(run);
@@ -78,6 +81,7 @@ async function openQuestion(db: Executor, run: AgentRun): Promise<string | null>
     .orderBy(desc(messages.createdAt), desc(messages.id))
     .limit(1);
   if (!last || last.authorAgentId !== run.agentId) return null;
+  if (!run.replyMessageId || last.id !== run.replyMessageId) return null;
   if (endsAsking(last.body) || OPEN_PROPOSAL_WORDS.test(last.body.slice(-600))) return last.body;
   const meta = (last.meta ?? {}) as {
     artifacts?: { id?: string }[];
@@ -129,9 +133,10 @@ async function checkInsToday(db: Executor, orgId: string, userId: string, now: D
 
 /**
  * One pass of the check-ins (the workers' `instinctCheckIns` tick): conversation runs of workspaces in instinct mode
- * that ended 10 to 29 hours ago with the agent's question as the conversation's last word, never checked in on, each
- * for a person who is in their day and hasn't had two today. Each gets the `instinct_check_in` notice, which wakes the
- * agent there (`INSTINCT_CHECK_IN_GUIDANCE`). Returns how many went out.
+ * that ended 10 to 29 hours ago with that run's own question as the conversation's last word, never checked in on, each
+ * for a person who is in their day and hasn't had two today. A later run of the same agent in that conversation means
+ * this one is no longer the last word. Each gets the `instinct_check_in` notice, which wakes the agent there
+ * (`INSTINCT_CHECK_IN_GUIDANCE`). Returns how many went out.
  */
 export async function sweepInstinctCheckIns(
   deps: { db: Database; pubsub?: PubSub; maxPerDay?: number },
@@ -151,8 +156,12 @@ export async function sweepInstinctCheckIns(
         and r.finished_at > ${from} and r.finished_at <= ${to}
         and not exists (
           select 1 from ${agentRuns} later
-          where later.org_id = r.org_id and later.channel_id = r.channel_id
-            and later.thread_root_id = r.thread_root_id and later.created_at > r.created_at)
+          where later.org_id = r.org_id and later.agent_id = r.agent_id and later.channel_id = r.channel_id
+            and later.created_at > r.created_at
+            and (
+              (r.reply_in_thread and later.thread_root_id = r.thread_root_id)
+              or (not r.reply_in_thread and not later.reply_in_thread)
+            ))
         and not exists (
           select 1 from ${messages} m
           where m.org_id = r.org_id and m.channel_id = r.channel_id and m.created_at > r.finished_at
@@ -174,13 +183,32 @@ export async function sweepInstinctCheckIns(
     if ((await checkInsToday(db, run.orgId, personId, now)) >= maxPerDay) continue;
     if (!(await stillHere(db, run))) continue;
     const hours = Math.round((now.getTime() - run.finishedAt.getTime()) / 3600_000);
-    const delivered = await db.transaction((tx) =>
-      deliverNoticeToRun(tx, run, {
+    const thread = replyThreadOf(run);
+    const delivered = await db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`instinct-check-in:${run.channelId}:${thread ?? "main"}:${run.agentId}`}))`,
+      );
+      const still = await openQuestion(tx, run);
+      if (!still) return null;
+      const inConversation = thread ? sql`m.thread_id = ${thread}::uuid` : sql`m.thread_id is null`;
+      const [already] = rowsOf<{ id: string }>(
+        await tx.execute(sql`
+          select m.id from ${messages} m
+          where m.org_id = ${run.orgId}::uuid and m.channel_id = ${run.channelId}::uuid
+            and m.author_agent_id = ${run.agentId}::uuid
+            and ${inConversation}
+            and m.meta->'notice'->>'kind' = 'instinct_check_in'
+            and m.created_at > ${run.finishedAt}
+          limit 1`),
+      );
+      if (already) return null;
+      return deliverNoticeToRun(tx, run, {
         kind: "instinct_check_in",
-        text: cutText(question, 600),
+        text: cutText(still, 600),
         refs: { runId: run.id, userId: personId, hours: String(hours) },
-      }),
-    );
+      });
+    });
+    if (!delivered) continue;
     await publishDelivery(deps.pubsub, delivered).catch(() => {});
     sent++;
   }
