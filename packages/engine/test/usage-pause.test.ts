@@ -196,6 +196,8 @@ test("a turn cut by the plan after a tool waits in its session and picks up afte
   const [note] = await notes(f, "plan_limit_cut");
   expect(note?.meta.usageWait).toEqual({ code: "plan_limit", runId: run?.id, forUserId: f.owner.id, resetsAt });
   expect(note?.meta.bodyParams).toEqual({ plan: "Claude" });
+  // Written in the language of the person it serves (the fixture's people read Portuguese), not in English.
+  expect(note?.body).toBe("Parei no limite do plano do Claude. Continuo de onde parei assim que ele renovar.");
 
   setSystemTime(new Date(now + 200));
   await drainOutbox(f.db, handlers, { now: later(RESUME_AFTER_MS + RESUME_GAP_MS) });

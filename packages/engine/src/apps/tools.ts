@@ -33,6 +33,7 @@ import { type IntegrationPrincipal, isIntegrationPrincipal } from "../integratio
 import { buildIntegrationMcpServer } from "../integrations/mcp";
 import type { Judge } from "../judge";
 import { getMessage, listMessages, type MessageView, postPersonMessage } from "../messages";
+import { isAgentOnlyNotice } from "../notices";
 import { getMembership } from "../organizations";
 import { outageParkedOf } from "../runs";
 import { listWorkingRuns } from "../working";
@@ -960,6 +961,11 @@ export function buildAppsMcpServer(deps: AppsToolDeps, p: AppPrincipal, version:
           limit: args.limit ?? 20,
           includeReplies: !threadId,
         });
+        // What the apps leave out of the conversation stays out: notices only their agent reads (the server's
+        // prompts to it, in English) and a return's line (`follow_up`, the bar's).
+        list = list.filter(
+          (m) => !isAgentOnlyNotice(m.meta) && (m.meta?.notice as { kind?: unknown } | undefined)?.kind !== "follow_up",
+        );
       } catch (error) {
         if (error instanceof ForbiddenError) throw new NotFoundError("No channel with this id that you can read");
         throw error;
