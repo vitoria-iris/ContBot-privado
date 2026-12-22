@@ -259,7 +259,7 @@ function MascotChoices({ look, onPick, onPreview, seed, rightHand }: LookPickPro
         <span className="newag__label">{t("look.shape")}</span>
         {/* biome-ignore lint/a11y/useSemanticElements: pressable options, not a native fieldset */}
         <div className="newag__opts" role="group" aria-label={t("look.shape")}>
-          {MASCOT_SHAPES.slice(0, MAX_FORMS).map((form) => (
+          {MASCOT_SHAPES.map((form) => (
             <button
               key={form}
               type="button"
@@ -299,9 +299,6 @@ function MascotChoices({ look, onPick, onPreview, seed, rightHand }: LookPickPro
     </>
   );
 }
-
-/** The form row holds at most this many forms. */
-const MAX_FORMS = 10;
 
 /** The last swatch, "Personalizar": a rainbow until a color outside the palette is picked, then that color. */
 function CustomMascotColor({ color, onPick }: { color: string; onPick: (color: string) => void }) {

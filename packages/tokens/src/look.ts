@@ -77,8 +77,9 @@ export const AGENT_MATERIALS = ["vidro", "pelucia", "chapado"] as const;
 export type AgentMaterial = (typeof AGENT_MATERIALS)[number];
 
 /**
- * ContBot's felt mascots (design/mascotes): each agent is one of ten forms, in a color of its own. The forms' default
- * felt is the design's (`cb-m-*`); the rainbow's default is its body's, its three arcs keep their colors.
+ * ContBot's felt mascots (design/mascotes): each agent is one of twelve forms, in a color of its own. The forms' default
+ * felt is the design's (`cb-m-*`); the rainbow's default is its body's, its three arcs keep their colors. Torre and
+ * Cadeado take the felt color of the delivered art; the other ten keep the colors they had.
  */
 export const MASCOT_SHAPES = [
   "arco-iris",
@@ -91,6 +92,8 @@ export const MASCOT_SHAPES = [
   "circulo",
   "losango",
   "estrela",
+  "torre",
+  "cadeado",
 ] as const;
 export type MascotShape = (typeof MASCOT_SHAPES)[number];
 export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
@@ -104,6 +107,8 @@ export const MASCOT_DEFAULT_COLORS: Record<MascotShape, `#${string}`> = {
   circulo: "#ff7a3d",
   losango: "#22c55e",
   estrela: "#0ea5e9",
+  torre: "#744dc7",
+  cadeado: "#13b1a2",
 };
 /** The forms' names as people read them (the picker's labels). */
 export const MASCOT_NAMES: Record<MascotShape, string> = {
@@ -117,6 +122,8 @@ export const MASCOT_NAMES: Record<MascotShape, string> = {
   circulo: "Círculo",
   losango: "Losango",
   estrela: "Estrela",
+  torre: "Torre",
+  cadeado: "Cadeado",
 };
 /** The rainbow's arcs, outside in (`arco-iris-textura-1..3`); its body (`-textura-4`) is the agent's color. */
 export const RAINBOW_ARCS = ["#fc6e58", "#fec335", "#47ccb0"] as const;
@@ -139,7 +146,8 @@ export const isMascotShape = (v: unknown): v is MascotShape =>
 /**
  * The forms given to an agent nobody picked one for. Kept to these six: the pick is a hash over the list's length, so a
  * longer list would change the face of agents that already have one, and the boot step that saves it
- * (`packages/db/src/client.ts`) picks from the same six. Newer forms are only picked by a person or by "Sortear".
+ * (`packages/db/src/client.ts`) picks from the same six. Newer forms, Torre and Cadeado among them, are only picked by a
+ * person or by "Sortear".
  */
 const DEFAULT_MASCOT_SHAPES = [
   "nuvem",
