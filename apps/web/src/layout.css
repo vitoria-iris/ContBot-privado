@@ -2685,6 +2685,8 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
 }
 .md__table.table-card {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   border-radius: 14px;
   background: var(--table-card-bg);
@@ -2721,8 +2723,12 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
 .table-card__body {
   position: relative;
   isolation: isolate;
+  min-width: 0;
+  max-width: 100%;
 }
 .table-card__scroll {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -2745,6 +2751,7 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   vertical-align: top;
   /* Whole words: a column narrows to its longest word, never "colu/na" (a message breaks anywhere). */
   overflow-wrap: normal;
+  word-break: normal;
   scroll-snap-align: start;
 }
 .table-card__body th {
@@ -2780,12 +2787,21 @@ html:not([data-pointer]) .artifact-table__sort:focus-visible {
   padding-right: 2px;
   color: var(--faint);
   white-space: nowrap;
+  min-width: max-content;
 }
 .table-card__body :is([data-kind="number"], [data-kind="short"], [data-kind="link"]) {
   white-space: nowrap;
+  min-width: max-content;
 }
 .table-card__body td[data-kind="text"] {
   min-width: 160px;
+}
+/* On a phone the text column gives way sooner, so a date, a description and a value still share the card
+   before the table has to scroll (ADR 0259: fit before scroll). */
+@media (max-width: 600px) {
+  .table-card__body td[data-kind="text"] {
+    min-width: 120px;
+  }
 }
 /* A link alone in its cell: the site's icon and its name (or the link's own words), cut with "…" past 200px. */
 .table-card__link {

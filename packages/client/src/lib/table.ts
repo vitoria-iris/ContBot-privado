@@ -27,6 +27,8 @@ export const tablePreviewed = (rows: number) => rows > TABLE_PREVIEW_ROWS + 2;
 // "429", "-17,2%", "R$ 1.200", "$3.5k", "300 m", "21 dias", "1.000 m²": a number as people write one, with a short unit.
 const NUMBER = /^[~≈<>+-]?\s*(R\$|US\$|\$|€|£)?\s*[+-]?\d[\d.,\s]*(%|k|mil|mi|x)?(\s?\p{L}{1,6}[²³.]?)?$/iu;
 const COUNT = /^\d{1,4}\.?$/;
+/** A calendar day as people write one: 2026-12-20, 20/12/2026, 20.12.2026. Kept on one line, like a number. */
+const DATE = /^(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})$/;
 
 /** The kind of each of a table's `columns` columns, read from its rows (the header never counts). */
 export function tableColumnKinds(rows: readonly (readonly TableCellRead[])[], columns: number): TableColumnKind[] {
@@ -36,6 +38,7 @@ export function tableColumnKinds(rows: readonly (readonly TableCellRead[])[], co
     const words = cells.map((cell) => cell.text.trim());
     if (c === 0 && words.every((w) => COUNT.test(w))) return "index";
     if (cells.filter((cell) => cell.link).length * 2 >= cells.length) return "link";
+    if (words.every((w) => DATE.test(w))) return "short";
     if (words.every((w) => NUMBER.test(w))) return "number";
     if (words.every((w) => w.length <= TABLE_SHORT)) return "short";
     return "text";
