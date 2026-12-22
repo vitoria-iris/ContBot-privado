@@ -1,6 +1,8 @@
 import { createAnthropicProvider } from "./anthropic";
 import { parseCustomModel } from "./catalog";
 import { createOpenRouterProvider } from "./openrouter";
+import { withTolerantProvider } from "./tolerant";
+import { tolerantFetch } from "./tolerant-fetch";
 import { type Endpoint, type ModelProvider, type ModelResult, ProviderError } from "./types";
 
 /** The APIs a workspace's own endpoint may speak (a gateway, Ollama, vLLM, LM Studio, LiteLLM…). */
@@ -161,8 +163,10 @@ const readsImages = (model: string) => /claude/i.test(model);
 export function createCustomProvider(
   options: { fetch?: typeof fetch; maxRetries?: number; version?: string } = {},
 ): ModelProvider {
-  const bounded = boundedFetch(options.fetch);
-  return {
+  // Transient failures (network, 5xx, 429) stay with the SDK, at most `maxRetries` extra tries
+  // (docs/adr/doug-0220-tolerant-provider-send.md). A 400 is never retried by the SDK.
+  const bounded = tolerantFetch(boundedFetch(options.fetch));
+  return withTolerantProvider({
     id: "custom",
     async stream(request, streamOptions): Promise<ModelResult> {
       const { endpoint } = streamOptions;
@@ -190,5 +194,5 @@ export function createCustomProvider(
       );
       return { ...result, model: request.model };
     },
-  };
+  });
 }
