@@ -63,7 +63,7 @@ jobs:
         run: |
           printf 'CONTOBOT_IMAGE=%s\nDOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
             "$LOCAL_IMAGE" "$(openssl rand -base64 48)" "$(openssl rand -hex 16)" "$URL" > .env
-          docker compose up -d --pull never
+          docker compose up -d postgres dougbot
           healthy() {
             for _ in $(seq 90); do
               curl -fs "$URL/api/health" > health.json && return 0
