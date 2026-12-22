@@ -846,7 +846,7 @@ describe("Tailscale", () => {
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
     expect(compose).toContain(`POSTGRES_USER: "$\{POSTGRES_USER:-dougbot}"`);
     expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-dougbot}"`);
-    expect(compose).toContain('image: "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-');
+    expect(compose).toContain('image: "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/vitoria-iris/contobot:latest}}"');
   });
 });
 

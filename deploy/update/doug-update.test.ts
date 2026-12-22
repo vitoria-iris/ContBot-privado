@@ -75,9 +75,15 @@ case "$1" in
     esac ;;
   image)
     case "$4" in
-      *Config.Env*) echo "DOUG_COMMIT=$(cat "$S/commit-$(echo "$5" | tr : _)" 2>/dev/null)" ;;
+      *Config.Env*) echo "DOUG_COMMIT=$(cat "$S/commit-$(echo "$5" | tr '/:' _)" 2>/dev/null)" ;;
       *) cat "$S/tagged" ;;
     esac ;;
+  pull)
+    [ -f "$S/broken" ] && exit 1
+    commit=$(cat "$S/remote_commit")
+    echo "sha256:pulled-$commit" > "$S/tagged"
+    echo "$commit" > "$S/commit-$(echo "$2" | tr '/:' _)"
+    echo "$commit" > "$S/commit-sha256_pulled-$commit" ;;
   build)
     [ -f "$S/broken" ] && exit 1
     commit=$(echo "$*" | sed -n 's/.*DOUG_COMMIT=\\([0-9a-f]*\\).*/\\1/p')
@@ -87,7 +93,7 @@ case "$1" in
     echo "$commit" > "$S/commit-sha256_built-$commit" ;;
   tag)
     if [ "$3" = contbot-previous:latest ]; then echo "$2" > "$S/previous"; fi
-    if [ "$3" = contbot:local ] && [ "$2" = contbot-previous:latest ]; then cp "$S/previous" "$S/tagged"; fi ;;
+    if [ "$2" = contbot-previous:latest ]; then cp "$S/previous" "$S/tagged"; fi ;;
 esac
 exit 0
 `;
@@ -148,8 +154,11 @@ beforeEach(() => {
   sh(["git", "clone", "-q", origin, dir], root);
   writeFileSync(join(root, "bin", "docker"), DOCKER);
   writeFileSync(join(root, "bin", "sleep"), "#!/bin/sh\nexit 0\n");
+  writeFileSync(join(root, "bin", "flock"), "#!/bin/sh\nexit 0\n");
   chmodSync(join(root, "bin", "docker"), 0o755);
   chmodSync(join(root, "bin", "sleep"), 0o755);
+  chmodSync(join(root, "bin", "flock"), 0o755);
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contbot:local\n");
   writeFileSync(join(state, "running"), "sha256:first\n");
   writeFileSync(join(state, "tagged"), "sha256:first\n");
   writeFileSync(join(state, "commit-sha256_first"), `${first}\n`);
@@ -216,6 +225,32 @@ test("nothing new on the branch: nothing built or swapped", () => {
   expect(calls()).not.toContain("compose up");
 });
 
+test("a published image: pulled, not built, then swapped", () => {
+  const next = "a".repeat(40);
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=ghcr.io/vitoria-iris/contobot:latest\n");
+  writeFileSync(join(state, "remote_commit"), `${next}\n`);
+  ask();
+  expect(run("run").exitCode).toBe(0);
+  expect(JSON.parse(read("agent")).source).toBeUndefined();
+  expect(JSON.parse(read("status"))).toMatchObject({ state: "done", from: first, to: next });
+  expect(calls()).toContain("pull ghcr.io/vitoria-iris/contobot:latest");
+  expect(calls()).not.toContain("build");
+  expect(calls().indexOf("-f -")).toBeLessThan(calls().indexOf("pull "));
+  expect(calls().indexOf("pull ")).toBeLessThan(calls().indexOf("pg_dump"));
+  expect(readFileSync(join(state, "running"), "utf8").trim()).toBe(`sha256:pulled-${next}`);
+});
+
+test("the published image already running: pulled, nothing swapped", () => {
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=ghcr.io/vitoria-iris/contobot:latest\n");
+  writeFileSync(join(state, "remote_commit"), `${first}\n`);
+  ask();
+  run("run");
+  expect(JSON.parse(read("status")).state).toBe("done");
+  expect(calls()).toContain("pull ghcr.io/vitoria-iris/contobot:latest");
+  expect(calls()).not.toContain("compose up");
+  expect(calls()).not.toContain("pg_dump");
+});
+
 test("a build that fails: nothing swapped, failed", () => {
   push("Broken");
   writeFileSync(join(state, "broken"), "");
@@ -267,7 +302,10 @@ test("a new build that migrated nothing goes back without a restore", () => {
 
 for (const [name, setup] of [
   ["a restore that fails", () => writeFileSync(join(state, "restore_fails"), "")],
-  ["AUTO_UPDATE_RESTORE=off in .env", () => writeFileSync(join(dir, ".env"), 'AUTO_UPDATE_RESTORE="off"\n')],
+  [
+    "AUTO_UPDATE_RESTORE=off in .env",
+    () => writeFileSync(join(dir, ".env"), 'CONTOBOT_IMAGE=contbot:local\nAUTO_UPDATE_RESTORE="off"\n'),
+  ],
 ] as const) {
   test(`${name}: the app stays up on the version its database is of, and the log says what to do`, () => {
     const next = push("Sick and migrated");
@@ -294,7 +332,7 @@ test("a backup is its owner's alone, the last 7 stay unless .env says, and an em
   const made = backups().find((f) => !f.startsWith("contbot-2026010"));
   expect(made).toBeDefined();
   expect(statSync(join(dir, "backups", made as string)).mode & 0o077).toBe(0);
-  writeFileSync(join(dir, ".env"), "AUTO_UPDATE_KEEP_DUMPS=2\n");
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contbot:local\nAUTO_UPDATE_KEEP_DUMPS=2\n");
   push("Newer");
   ask();
   run("run");

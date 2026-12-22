@@ -58,3 +58,17 @@ When the revisions differ, the app keeps the full commit history in a bare Git r
 under its own data folder). A filtered fetch gets file contents on demand. This preserves the ancestry check and
 build count without downloading every historical file. The build uses a temporary archive of the exact revision
 offered. A developer can move or remove a working copy without affecting updates.
+
+## Addendum, 21 December 2026
+
+The server no longer builds from Git on the machine. GitHub Actions publishes `ghcr.io/vitoria-iris/contobot`
+once a day at 08:00 Brasília (`.github/workflows/publish-image.yml`), tagged `latest` and `sha-<commit>`.
+`docker-compose.yml` runs that image. `deploy/update/doug-update.sh` pulls it. `UPDATE_IMAGE` defaults to it, so
+the owner's button and the 10:00 update see only what that day's image holds, not every commit on `main`.
+
+The Mac app is not published there: it still builds on the person's Mac (`githubUpdate`). An image of this
+machine (`contbot:local`) still builds from Git, for a developer who wants that. A Git updater already installed
+(`agent.source: "git"`) keeps building until its compose file and `.env` name the published image.
+
+A private repository creates a private GHCR package. After the first publish, make the package public so servers
+can pull without a token, or set `GHCR_TOKEN` in `.env`.
