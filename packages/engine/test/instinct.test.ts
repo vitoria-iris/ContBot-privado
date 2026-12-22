@@ -254,6 +254,54 @@ describe("the check-in", () => {
     expect(await sweepInstinctCheckIns({ db: f.db, pubsub: f.pubsub }, noon)).toBe(0);
   });
 
+  test("a later run in the same conversation keeps an older question from checking in again", async () => {
+    f = await setup({
+      reply: (req) => ({
+        chunks: [
+          textOf(req.messages.at(-1)?.content ?? "").includes("das 8h")
+            ? "O das 8h ainda está livre. Fecho esse ou prefere outro?"
+            : "Achei 3 voos para Brasília. Fecho o das 8h ou prefere outro?",
+        ],
+      }),
+    });
+    await f.db.update(schema.organizationSettings).set({ timezone: "America/Sao_Paulo" });
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev vê voos para Brasília sexta",
+    });
+    await drainOutbox(f.db, f.handlers);
+    await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+      body: "@dev e o das 8h, ainda tem?",
+    });
+    await drainOutbox(f.db, f.handlers);
+    const runs = await f.db
+      .select()
+      .from(schema.agentRuns)
+      .where(eq(schema.agentRuns.orgId, f.org.id))
+      .orderBy(schema.agentRuns.createdAt);
+    expect(runs.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(runs.map((r) => r.threadRootId)).size).toBeGreaterThanOrEqual(2);
+    const first = runs[0];
+    const second = runs[1];
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    if (!first || !second) return;
+    await f.db
+      .update(schema.agentRuns)
+      .set({ finishedAt: new Date(noon.getTime() - 12 * 3600_000) })
+      .where(eq(schema.agentRuns.id, first.id));
+    await f.db
+      .update(schema.agentRuns)
+      .set({ finishedAt: new Date(noon.getTime() - 11 * 3600_000) })
+      .where(eq(schema.agentRuns.id, second.id));
+    expect(await sweepInstinctCheckIns({ db: f.db, pubsub: f.pubsub }, noon)).toBe(1);
+    const notices = await checkIns();
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.meta.notice).toMatchObject({
+      text: "O das 8h ainda está livre. Fecho esse ou prefere outro?",
+      refs: { runId: second.id },
+    });
+  });
+
   test("not too soon, not too late, not at night, not when it is off", async () => {
     await unanswered(5);
     expect(await sweepInstinctCheckIns({ db: f.db }, noon)).toBe(0);

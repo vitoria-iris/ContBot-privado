@@ -59,6 +59,20 @@ of what they owe, or pass). Only between 09:00 and 19:30 where the person is (th
 at most two a day per person in a workspace, once per run. The night is shorter than the 19-hour span, so an hourly
 sweep meets every question inside a day's window.
 
+## Addendum 2026-12-22: only the run whose reply is still the last word
+
+A conversation run's `thread_root_id` is the message that started it, so each new top-level ask is its own root. The
+sweep treated "no later run on this root" as "the conversation stood still", and `openQuestion` accepted any last
+question from the same agent. An older run whose window had opened then checked in on a question a newer run had just
+asked, woke the agent again, and two older runs in the same window woke it twice. Production on 14–17 December 2026:
+ContBot, Copywriter and FILTRO FORK each got two `instinct_check_in` notices tens of milliseconds apart, and the woken
+run posted another question with nothing new from the person.
+
+The candidate is only a run with no later run of that agent in the same place (the main timeline, or the same thread
+when it answers in one). The last word has to be that run's `reply_message_id`. The send takes a lock per agent and
+conversation and skips if a check-in already went out there after the run finished. A question that is still the last
+word after 10 to 29 hours still gets its one check-in.
+
 **The owner's purchase rule** (`packages/engine/src/purchases.ts`, decided 2026-11-27: the same item, a price no higher,
 under a limit). Before paying for anything an agent declares the purchase with `purchase_check` (item, page, store,
 unit price, quantity). The tool is sensitive, so a card asks, unless the owner's rule covers it
