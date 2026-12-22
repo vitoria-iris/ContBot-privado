@@ -219,7 +219,7 @@ export function RightHandMineRow({
   const connectMine = connect
     ? () => {
         setOpen(false);
-        connect.open({ agentId: agent.id });
+        connect.open({ agentId: agent.id, scope: "mine" });
       }
     : null;
   let face: ReactNode = null;
@@ -536,7 +536,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
           label: t("connectAi.chat.other"),
           onClick: () => {
             setChoosing(false);
-            connect.open({ agentId: agent.id });
+            connect.open({ agentId: agent.id, scope: "workspace" });
           },
         }
       : null;

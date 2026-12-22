@@ -6609,6 +6609,20 @@
       "invite_people_made_many": "Inviti creati per <b>{{emails}}</b>.",
       "invite_people_made_other": "Inviti creati per <b>{{emails}}</b>.",
       "remove_ai_key": "Elimina la chiave API «{{name}}»."
+    },
+    "connect": {
+      "mine": "Solo per la tua conversazione con {{name}} (La tua IA). Chi non ha un piano proprio usa l'IA del workspace.",
+      "workspace": "Per chi parla con {{name}} senza un piano proprio. La tua conversazione resta con La tua IA.",
+      "key": "Una chiave API è del workspace. Senza un piano tuo, anche la tua conversazione usa quella chiave.",
+      "pick": "Per chi è questa IA",
+      "pickMine": "La tua conversazione",
+      "pickWorkspace": "Chi non ha un piano proprio",
+      "noComputer": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. L'agente principale non ha un computer proprio.",
+      "noComputerAdmin": "Un piano richiede un computer acceso, con il programma installato e l'accesso fatto. Senza computer, usa una chiave API.",
+      "noComputerPhone": "Apri DougBot sul computer, collegalo e torna qui. Il piano richiede quel computer con il programma e l'accesso.",
+      "noComputerPhoneAdmin": "Apri DougBot sul computer, collegalo e torna qui. Senza computer, un admin può aggiungere una chiave API.",
+      "locked": "Solo {{name}} accede al piano su {{computer}}. Chiedilo a {{name}}, o collega un computer tuo.",
+      "offline": "{{computer}} è spento. Accendilo e questo passo continua da qui."
     }
   },
   "rolesPage": {

@@ -17,7 +17,7 @@ test("its plan's line: one plain line and Usar uma chave de API, which opens Con
 test("Connect for it offers every plan the phone offers, ChatGPT's too, and its key moves it off the plan", () => {
   const sheet = source("ConnectAi.tsx");
   expect(sheet).not.toContain("claudeCodeOnly");
-  expect(sheet).toContain("rightHandOnKey(api, orgId, one, key");
+  expect(sheet).toContain("rightHandOnKey(api, orgId, hand, key");
   const steps = source("ConnectAiSteps.tsx");
   expect(steps).toContain("options={PLAN_CHOICES.map((c) => ({");
 });
@@ -52,7 +52,8 @@ test("Sua IA is one row that opens its choice: what answers me, by its logo and 
   expect(screen).toContain('sub={t("rightHand.settings.mineNobody")}');
   expect(screen).toContain('text: t("rightHand.settings.mineHelp", agentGrammar(agent.name)),');
   expect(screen).not.toContain("rightHandFallback");
-  expect(screen).toContain("openConnectAi({ agentId: agent.id })");
+  expect(screen).toContain('openConnectAi({ agentId: agent.id, scope: "mine" })');
+  expect(screen).toContain('openConnectAi({ agentId: agent.id, scope: "workspace" })');
   // First in its settings, under "Só para você".
   const mine = screen.indexOf('<GroupTitle>{t("rightHand.settings.groupMine")}</GroupTitle>');
   const workspace = screen.indexOf('{t("rightHand.settings.groupWorkspace")}</GroupTitle>');
@@ -101,8 +102,11 @@ test("Lodi's settings: the workspace's plan has no lending switch, since a plan 
 test("Connect is everyone's for Lodi, and its own AI has no Atende outras pessoas", () => {
   const sheet = source("ConnectAi.tsx");
   expect(sheet).toContain("a.ownerUserId === meId || isRightHand(a)");
+  expect(sheet).toContain("rightHand.connect.key");
   const steps = source("ConnectAiSteps.tsx");
-  expect(steps).toContain('gates.view?.scope === "mine" ? null : (');
+  expect(steps).toContain("gates.view?.scope !== undefined ? null : (");
+  expect(steps).toContain("rightHandConnectNote(t, handScope");
+  expect(steps).toContain("rightHandPlanWait(t, gate");
   expect(steps).toContain('t("noAi.lockedOwner")');
 });
 

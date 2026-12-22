@@ -75,7 +75,17 @@ import {
   providerOf,
   providersForKey,
 } from "@contobot/client/lib/providers";
-import { agentOnKey, isRightHand, rightHandOnKey, savedKeyLine, thinksWithLine } from "@contobot/client/lib/right-hand";
+import {
+  agentOnKey,
+  isRightHand,
+  rightHandConnectNote,
+  rightHandConnectScope,
+  rightHandOnKey,
+  rightHandPlanWait,
+  savedKeyLine,
+  thinksWithLine,
+  withBrainScope,
+} from "@contobot/client/lib/right-hand";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -140,11 +150,17 @@ import {
  * `poll`: asked again this often while a plan waits (the first run opens no socket, so nothing else keeps them
  * current there).
  */
-export function usePlanGates(orgId: string, agentId: string | undefined, poll: number | false = false) {
+export function usePlanGates(
+  orgId: string,
+  agentId: string | undefined,
+  poll: number | false = false,
+  /** The right hand's `workspace` AI (admins). Left out, the API reads `mine`. */
+  scope?: BrainScope,
+) {
   const api = useApi();
   const { org } = useAiOrg();
   const asks = agentId !== undefined;
-  const brain = useAgentBrain(orgId, agentId ?? "", asks, poll);
+  const brain = useAgentBrain(orgId, agentId ?? "", asks, poll, scope);
   const ai = useAiAccounts(orgId, asks, poll);
   const machines = useMachines(orgId, asks, poll);
   // Codex's own sign-in is known only by a usage read with it: looked up again here (it comes back as
@@ -285,6 +301,10 @@ export interface ConnectAiFlowProps {
   onComputer: () => void;
   /** The agent thinks with what was connected here now: a plan, or a row of what the person already had. */
   onPlanDone: (agentId: string) => void;
+  /** The right hand's AI this flow sets. Left out, `mine`. */
+  scope?: BrainScope;
+  /** Admin choosing whom the AI is for, when Connect opened without a row. */
+  onScope?: (scope: BrainScope) => void;
   /** A sheet: its own head (close on the first page, back on the others). Inline (the first run): a back row. */
   sheetTitle?: string;
   /**
@@ -313,7 +333,12 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
   const agentId = locked ? undefined : (pickedAgent ?? firstAgent(agents, hasAi, startAgentId)?.id);
   const forAgent = agents.find((a) => a.id === agentId) ?? theirs;
   const [polls, setPolls] = useState(false);
-  const gates = usePlanGates(orgId, forAgent?.id, polls ? PLAN_POLL_MS : false);
+  const agentRows = useAgents(orgId);
+  const handScope = rightHandConnectScope(
+    forAgent ? agentRows.data?.find((a) => a.id === forAgent.id) : undefined,
+    props.scope,
+  );
+  const gates = usePlanGates(orgId, forAgent?.id, polls ? PLAN_POLL_MS : false, handScope);
   const bareGates = useGatesWithoutAgent(orgId, props.bare === true, props.addAccount);
   const machines = useMachines(orgId);
   const gateAt = (choice: PlanChoice) => (agentId !== undefined ? gates.gateOf(choice) : bareGates.at(choice).gate);
@@ -324,7 +349,6 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
   // The workspace's keys are offered in Connect an AI (a sheet) only, as on the web: in the first run (inline) the key
   // saved there already serves every agent with no plan.
   const credentials = useCredentials(orgId, mayAddKey && forAgent !== undefined && sheetTitle !== undefined);
-  const agentRows = useAgents(orgId);
   const models = useModels();
   const [login, setLogin] = useState<ExistingSignIn | null>(null);
   const [busy, setBusy] = useState(false);
@@ -392,7 +416,7 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
       // Tried first: a key kept earlier may have run out of credit, and "now thinks with it" has to be true. An
       // endpoint's key has no call of its own to try: its models' last tests say whether it thinks (`keyThinks`).
       const agentRow = agentRows.data?.find((a) => a.id === forAgent.id);
-      const rightHand = gates.view?.scope === "mine" && agentRow;
+      const rightHand = gates.view?.scope !== undefined && agentRow;
       return void save(
         forAgent,
         k.label,
@@ -421,11 +445,18 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
         forAgent,
         a.label,
         () =>
-          api.agents.setBrain(orgId, forAgent.id, {
-            brain: a.kind,
-            account: a.id,
-            ...(moveAccount ? { moveAccount } : {}),
-          }),
+          api.agents.setBrain(
+            orgId,
+            forAgent.id,
+            withBrainScope(
+              {
+                brain: a.kind,
+                account: a.id,
+                ...(moveAccount ? { moveAccount } : {}),
+              },
+              gates.view?.scope,
+            ),
+          ),
         gates.view?.scope,
       );
     if (row.act === "use") return take(false);
@@ -487,24 +518,57 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
       ) : null}
       {view.page === "home" ? (
         <Home
+          lead={
+            handScope && forAgent ? (
+              <>
+                {props.onScope && can(org, "manage_agents") ? (
+                  <>
+                    <GroupedHeader>{t("rightHand.connect.pick")}</GroupedHeader>
+                    <GroupedList>
+                      <GroupedRow
+                        label={t("rightHand.connect.pickMine")}
+                        checked={handScope === "mine"}
+                        onPress={() => props.onScope?.("mine")}
+                      />
+                      <GroupedRow
+                        label={t("rightHand.connect.pickWorkspace")}
+                        checked={handScope === "workspace"}
+                        onPress={() => props.onScope?.("workspace")}
+                      />
+                    </GroupedList>
+                  </>
+                ) : null}
+                <GroupedFooter>{rightHandConnectNote(t, handScope, agentGrammar(forAgent.name))}</GroupedFooter>
+              </>
+            ) : null
+          }
           onView={(next) => {
             setLogin(null);
             go(next);
           }}
           dims={dims}
-          dimmedWhy={(choice) =>
-            dimmedLine(t, gateAt(choice), {
+          dimmedWhy={(choice) => {
+            const computer = computerName(
+              t,
+              org?.name ?? "",
+              managedNamed(gates.view?.computer ?? bareGates.at(choice).computer),
+              isPersonal(org),
+            );
+            const line = dimmedLine(t, gateAt(choice), {
               edition: gates.edition ?? bareGates.edition,
               kind: kindOf(choice),
-              computer: computerName(
-                t,
-                org?.name ?? "",
-                managedNamed(gates.view?.computer ?? bareGates.at(choice).computer),
-                isPersonal(org),
-              ),
+              computer,
               machine: machineAt(choice),
-            })
-          }
+            });
+            return handScope
+              ? rightHandPlanWait(t, gateAt(choice), line, {
+                  phone: true,
+                  mayAddKey,
+                  pairer: machineAt(choice)?.pairedBy?.name.split(" ")[0],
+                  computer,
+                })
+              : line;
+          }}
           dimmedOut={(choice) => {
             const gate = gateAt(choice);
             const m = machineAt(choice);
@@ -546,6 +610,7 @@ export function ConnectAiFlow(props: ConnectAiFlowProps) {
  * in on the agent's computer says why under the rows, its rows of what they have dimmed too.
  */
 function Home({
+  lead,
   onView,
   dims,
   dimmedWhy,
@@ -555,6 +620,7 @@ function Home({
   busy,
   onHave,
 }: {
+  lead?: ReactNode;
   onView: (v: FlowView) => void;
   dims: (choice: PlanChoice) => boolean;
   /** Why a plan is dimmed, said once under the rows it dims. */
@@ -575,6 +641,7 @@ function Home({
   const noPlan = PLAN_CHOICES.every(dims);
   return (
     <View>
+      {lead}
       {have.length > 0 ? (
         <>
           <GroupedHeader>
@@ -909,7 +976,7 @@ function PlanPage(
   const replies = useReplies(gates, agentId, kind);
   // The team's right hand's own AI for the person serves them alone: no switch.
   const repliesRow =
-    gates.view?.scope === "mine" ? null : (
+    gates.view?.scope !== undefined ? null : (
       <PlanReplies
         agent={done?.agent ?? agent?.name ?? ""}
         on={replies.on}
@@ -935,7 +1002,7 @@ function PlanPage(
         {/* Alive, and glad: the agent can think now (a rare moment). */}
         <AgentFace agentId={done.agentId} size={64} expression="happy" />
         <Text variant="title2" tone="ink" style={styles.center}>
-          {t("aiAccounts.done.savedAgent", { agent: done.agent, label: done.label })}
+          {thinksWithLine(t, gates.view?.scope, done.agent, done.label)}
         </Text>
         <View style={styles.doneReplies}>{repliesRow}</View>
       </View>
@@ -1100,6 +1167,7 @@ function PlanWithoutAgent({
         edition={gates.edition}
         signingIn={signingIn}
         onComputer={onComputer}
+        mayAddKey={can(org, "manage_credentials")}
       />
       {elsewhere && can(org, "pair_computers") ? (
         <Button variant="primary" wide label={t("connectAi.connectMine")} onPress={onComputer} />
@@ -1192,13 +1260,18 @@ function PlanSteps({
       void qc.invalidateQueries({ queryKey: key });
   };
   // The sign-in ended: the agent thinks with that account right away (no confirming tap).
+  const brainKey = view?.scope ? [...keys.agentBrain(orgId, agentId), view.scope] : keys.agentBrain(orgId, agentId);
   const assign = async (a: MachineAccount) => {
     setSaving(true);
     setFailedAccount(null);
     try {
       qc.setQueryData(
-        keys.agentBrain(orgId, agentId),
-        await api.agents.setBrain(orgId, agentId, { brain: a.kind, account: a.id, ...move }),
+        brainKey,
+        await api.agents.setBrain(
+          orgId,
+          agentId,
+          withBrainScope({ brain: a.kind, account: a.id, ...move }, view?.scope),
+        ),
       );
       refresh();
       onDone(a);
@@ -1212,8 +1285,8 @@ function PlanSteps({
   const pickFree = async () => {
     try {
       qc.setQueryData(
-        keys.agentBrain(orgId, agentId),
-        await api.agents.setBrain(orgId, agentId, { brain: kind, account: null, ...move }),
+        brainKey,
+        await api.agents.setBrain(orgId, agentId, withBrainScope({ brain: kind, account: null, ...move }, view?.scope)),
       );
       refresh();
       onDone(null);
@@ -1294,6 +1367,8 @@ function PlanSteps({
       movingComputer={movingComputer}
       onSwitchComputer={(id) => void switchComputer(id)}
       onComputer={onComputer}
+      rightHand={view?.scope !== undefined}
+      mayAddKey={can(org, "manage_credentials")}
     />
   );
 
@@ -1398,6 +1473,8 @@ function GateWait({
   movingComputer = false,
   onSwitchComputer,
   onComputer,
+  rightHand = false,
+  mayAddKey = false,
 }: {
   gate: PlanGate;
   kind: MachineAccountKind;
@@ -1412,6 +1489,8 @@ function GateWait({
   movingComputer?: boolean;
   onSwitchComputer?: (machineId: string) => void;
   onComputer: () => void;
+  rightHand?: boolean;
+  mayAddKey?: boolean;
 }) {
   const { t } = useTranslation();
   const { orgId, org } = useAiOrg();
@@ -1422,7 +1501,19 @@ function GateWait({
   const hold = holdText(t, org?.standing);
   const row = machines.data?.find((m) => m.id === machineId);
   // Offline or unsupported: what's going on there and what comes next (on the Cloud, by itself: the page asks again).
-  const why = gateLine(t, { gate, edition, kind, computer, hold, machine: row });
+  const whyLine = gateLine(t, { gate, edition, kind, computer, hold, machine: row });
+  const why =
+    whyLine && rightHand
+      ? {
+          ...whyLine,
+          text: rightHandPlanWait(t, gate, whyLine.text, {
+            phone: true,
+            mayAddKey,
+            pairer: row?.pairedBy?.name.split(" ")[0],
+            computer,
+          }),
+        }
+      : whyLine;
   let wait: ReactNode = null;
   if (gate.state === "loading") wait = <ActivityIndicator color={c.muted} style={styles.loading} />;
   else if (gate.state === "billing") {
@@ -1531,7 +1622,13 @@ function GateWait({
             <Button size="sm" variant="primary" label={t("aiAccounts.connect.addComputer")} onPress={onComputer} />
           }
         >
-          {t("aiAccounts.connect.noComputer")}
+          {rightHand
+            ? rightHandPlanWait(t, gate, t("aiAccounts.connect.noComputer"), {
+                phone: true,
+                mayAddKey,
+                computer,
+              })
+            : t("aiAccounts.connect.noComputer")}
         </InfoCard>
         <Note icon="lock">{t("mobile.ai.meanwhile")}</Note>
       </>
@@ -1541,7 +1638,14 @@ function GateWait({
     wait = (
       <InfoCard icon="lock">
         {gate.who === "computer"
-          ? t("connectAi.accountsLocked", { name: pairer ?? "", computer })
+          ? rightHand
+            ? rightHandPlanWait(t, gate, t("connectAi.accountsLocked", { name: pairer ?? "", computer }), {
+                phone: true,
+                mayAddKey,
+                pairer: pairer ?? "",
+                computer,
+              })
+            : t("connectAi.accountsLocked", { name: pairer ?? "", computer })
           : t("noAi.lockedOwner")}
       </InfoCard>
     );

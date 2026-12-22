@@ -378,6 +378,7 @@ export function Table({
         tone={head || kinds[col] === "index" ? "faint" : "ink"}
         style={textStyle(col, head)}
         maxFontSizeMultiplier={sized ? CHAT_TEXT_MAX_SCALE : undefined}
+        numberOfLines={kinds[col] === "text" ? undefined : 1}
       >
         <Spans inline={inline} />
       </Text>

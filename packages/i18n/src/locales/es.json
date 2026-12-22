@@ -6581,6 +6581,20 @@
       "invite_people_made_many": "Invitaciones creadas para <b>{{emails}}</b>.",
       "invite_people_made_other": "Invitaciones creadas para <b>{{emails}}</b>.",
       "remove_ai_key": "Eliminar la clave de API «{{name}}»."
+    },
+    "connect": {
+      "mine": "Solo para tu conversación con {{name}} (Tu IA). Quien no tiene plan propio usa la IA del workspace.",
+      "workspace": "Para quien habla con {{name}} sin plan propio. Tu conversación sigue con Tu IA.",
+      "key": "Una clave de API es del workspace. Sin un plan tuyo, tu conversación también usa esa clave.",
+      "pick": "Para quién es esta IA",
+      "pickMine": "Tu conversación",
+      "pickWorkspace": "Quien no tiene plan propio",
+      "noComputer": "Un plan necesita una computadora encendida, con el programa instalado y la sesión iniciada. El agente principal no tiene computadora propia.",
+      "noComputerAdmin": "Un plan necesita una computadora encendida, con el programa instalado y la sesión iniciada. Sin computadora, usa una clave de API.",
+      "noComputerPhone": "Abre DougBot en la computadora, conéctala y vuelve aquí. El plan necesita esa computadora con el programa y la sesión.",
+      "noComputerPhoneAdmin": "Abre DougBot en la computadora, conéctala y vuelve aquí. Sin computadora, un admin puede agregar una clave de API.",
+      "locked": "Solo {{name}} inicia el plan en {{computer}}. Pídeselo a {{name}}, o conecta una computadora tuya.",
+      "offline": "{{computer}} está apagada. Enciéndela y este paso sigue desde aquí."
     }
   },
   "rolesPage": {

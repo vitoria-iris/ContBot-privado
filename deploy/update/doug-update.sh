@@ -1,35 +1,39 @@
 #!/bin/sh
-# ContoBot's updater for a docker-compose install built from its own Git checkout
+# ContoBot's updater for a docker-compose install
 # (docs/adr/doug-0063-update-from-the-app.md, and docs/adr/doug-0174-contbot-daily-update.md for this fork).
 #
-# ContoBot publishes no image: the server runs an image built on this machine from the checkout this script lives in.
-# The server can't replace its own container, so it leaves a request in its files volume (the owner's button, or the
-# daily update at the hour set in the app) and this script, run every minute by a systemd timer, picks it up. Once
-# an hour it also looks at the branch on GitHub and tells the app what is new there. One update: the new commit
-# built into a new image, a database backup, the server told to stop at a stopping point (ADR doug-0005: no agent's
-# turn cut in half), the container swapped, and the old image back if the new one doesn't come up healthy in 3 minutes, with the backup
+# The server runs the published image (`ghcr.io/vitoria-iris/contobot:latest`, built once a day on GitHub). It can't
+# replace its own container, so it leaves a request in its files volume (the owner's button, or the daily update at
+# the hour set in the app) and this script, run every minute by a systemd timer, picks it up. One update: the image
+# pulled, a database backup, the server told to stop at a stopping point (ADR doug-0005: no agent's turn cut in half),
+# the container swapped, and the old image back if the new one doesn't come up healthy in 3 minutes, with the backup
 # restored first when the new one had migrated the database (a version refuses a database a newer one migrated;
 # docs/adr/doug-0077-self-host-updates.md).
 #
-#   sudo sh deploy/update/doug-update.sh install   # in the checkout, with .env: build, start, and the timer
+# An image of this machine (`contbot:local`, no registry) is still built from the Git checkout, as before.
+#
+# A private GHCR package needs GHCR_TOKEN in .env (a GitHub token with read:packages). A public package pulls
+# without signing in.
+#
+#   sudo sh deploy/update/doug-update.sh install   # with .env: pull (or build a local image), start, and the timer
 #   sudo sh deploy/update/doug-update.sh now       # update right away, whatever the app says
 #   sudo sh deploy/update/doug-update.sh repair    # rebuild a database that fails its check, from a backup file
 #   sh deploy/update/doug-update.sh run            # one pass (what the timer runs)
 #   sudo sh deploy/update/doug-update.sh uninstall
 #
-# Before it builds anything an update reads every critical table (`integrity_sql`, the same read the server makes as it
-# boots); a database that fails is never updated over: the update is held and the app offers "Reparar banco"
+# Before it pulls or builds anything an update reads every critical table (`integrity_sql`, the same read the server
+# makes as it boots); a database that fails is never updated over: the update is held and the app offers "Reparar banco"
 # (docs/adr/doug-0216-database-integrity-and-repair.md). The repair backs the database up to a file, rebuilds it from
 # that file into a new database, checks the copy, and only then swaps the names; the old database stays beside it,
 # renamed. Nothing is dropped.
 #
-# It writes nothing but its own folder in the files volume, `backups/`, `update.log` and two dot files here; the
-# checkout's own files and branch are never changed (each build is made from a `git archive` of the commit).
+# It writes nothing but its own folder in the files volume, `backups/`, `update.log` and two dot files here. A local
+# image is built from a `git archive` of the commit: the checkout's own files and branch are never changed.
 set -u
 
 DIR=${DOUG_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}
 BRANCH=${CONTBOT_BRANCH:-main}
-DEFAULT_IMAGE=contbot:local
+DEFAULT_IMAGE=ghcr.io/vitoria-iris/contobot:latest
 SERVICE= # the app's service in docker-compose.yml (`app_service`)
 LOG="$DIR/update.log"
 HEALTH_WAIT=180        # seconds for the new container to become healthy
@@ -39,6 +43,27 @@ UNIT=doug-update
 
 # A setting of this folder's .env, without its quotes; empty when it isn't there.
 setting() { sed -n "s/^$1=//p" "$DIR/.env" 2>/dev/null | tail -n1 | tr -d "\"'\r"; }
+
+# The image compose runs: CONTOBOT_IMAGE, else DOUGBOT_IMAGE, else the published one.
+app_image() {
+  image=$(setting CONTOBOT_IMAGE)
+  [ -n "$image" ] || image=$(setting DOUGBOT_IMAGE)
+  printf '%s' "${image:-$DEFAULT_IMAGE}"
+}
+
+# An image of this machine (no registry), which this script still builds from Git.
+local_image() {
+  case $1 in */*) return 1 ;; *) return 0 ;; esac
+}
+
+# docker login for a private GHCR package. A public package needs nothing.
+registry_login() {
+  token=$(setting GHCR_TOKEN)
+  [ -n "$token" ] || return 0
+  user=$(setting GHCR_USER)
+  [ -n "$user" ] || user=vitoria-iris
+  printf '%s' "$token" | docker login ghcr.io -u "$user" --password-stdin >>"$LOG" 2>&1
+}
 # How many backups stay (at least the one just made), and whether one is restored when a version that migrated isn't
 # healthy: the same settings as the compose file's updater.
 KEEP_BACKUPS=$(setting AUTO_UPDATE_KEEP_DUMPS)
@@ -204,30 +229,44 @@ build() {
 update() {
   C=$(container)
   [ -n "$C" ] || { say "no $SERVICE container: run this script's install first"; return 1; }
-  IMAGE=$(docker inspect --format '{{.Config.Image}}' "$C")
+  IMAGE=$(app_image)
   OLD_ID=$(docker inspect --format '{{.Image}}' "$C")
   FROM=$(commit_of "$OLD_ID")
-  say "update asked: $BRANCH into $IMAGE (now ${FROM:-unknown})"
+  say "update asked: $IMAGE (now ${FROM:-unknown})"
 
-  if ! TO=$(latest); then
-    say "couldn't read $BRANCH from GitHub: nothing changed"; status failed "$FROM"; return 1
-  fi
-  if [ "$TO" = "$FROM" ]; then
-    say "already at $TO"; status done "$FROM" "$TO"; look; return 0
+  if local_image "$IMAGE"; then
+    if ! TO=$(latest); then
+      say "couldn't read $BRANCH from GitHub: nothing changed"; status failed "$FROM"; return 1
+    fi
+    if [ "$TO" = "$FROM" ]; then
+      say "already at $TO"; status done "$FROM" "$TO"; look; return 0
+    fi
   fi
   # A database that fails its check is never updated over: the update is held until it is repaired.
   if ! integrity_ok; then
     say "the database failed its integrity check: update held, nothing changed. The app offers Reparar banco; by hand: sudo sh $DIR/deploy/update/doug-update.sh repair"
-    status held "$FROM" "$TO" database
+    status held "$FROM" "${TO:-}" database
     return 1
   fi
   say "database integrity check passed"
-  status updating "$FROM" "$TO"
+  status updating "$FROM" "${TO:-}"
 
   docker tag "$OLD_ID" contbot-previous:latest
-  if ! build "$TO" "$IMAGE"; then
-    say "build of $TO failed: nothing changed"; docker tag contbot-previous:latest "$IMAGE"
-    status failed "$FROM" "$TO"; return 1
+  if local_image "$IMAGE"; then
+    if ! build "$TO" "$IMAGE"; then
+      say "build of $TO failed: nothing changed"; docker tag contbot-previous:latest "$IMAGE"
+      status failed "$FROM" "$TO"; return 1
+    fi
+  else
+    if ! registry_login || ! docker pull "$IMAGE" >>"$LOG" 2>&1; then
+      say "pull of $IMAGE failed: nothing changed"; docker tag contbot-previous:latest "$IMAGE"
+      status failed "$FROM"; return 1
+    fi
+    TO=$(commit_of "$IMAGE")
+    if [ -z "$TO" ] || [ "$TO" = "$FROM" ]; then
+      say "already at ${TO:-unknown}"; status done "$FROM" "$TO"; return 0
+    fi
+    status updating "$FROM" "$TO"
   fi
 
   if ! backup; then
@@ -257,7 +296,8 @@ update() {
   done
   if [ "$(health "$(container)")" = "healthy" ]; then
     say "updated: ${FROM:-unknown} -> $TO"
-    F=$(folder) && status done "$FROM" "$TO" && look
+    F=$(folder) && status done "$FROM" "$TO"
+    local_image "$IMAGE" && look
     docker image prune -f >/dev/null 2>&1
     return 0
   fi
@@ -357,25 +397,43 @@ repair() {
 
 run() {
   F=$(folder) || exit 0 # the server isn't up: nothing to answer yet
-  put agent "{\"at\":\"$(now_iso)\",\"source\":\"git\",\"branch\":\"$BRANCH\"}"
+  IMAGE=$(app_image)
+  if local_image "$IMAGE"; then
+    put agent "{\"at\":\"$(now_iso)\",\"source\":\"git\",\"branch\":\"$BRANCH\"}"
+  else
+    put agent "{\"at\":\"$(now_iso)\"}"
+  fi
   request=$(in_app "cat '$F/request' 2>/dev/null; rm -f '$F/request'" 2>/dev/null)
   repairs=$(in_app "cat '$F/repair' 2>/dev/null; rm -f '$F/repair'" 2>/dev/null)
   # Reparar banco first: an update waits behind a database that needs it.
-  if [ -n "$repairs" ]; then repair; elif [ -n "$request" ]; then update; elif look_due; then look; fi
+  if [ -n "$repairs" ]; then repair
+  elif [ -n "$request" ]; then update
+  elif local_image "$IMAGE" && look_due; then look
+  fi
   return 0
 }
 
 install_units() {
   [ "$(id -u)" = 0 ] || { echo "Run it with sudo: it installs a systemd timer." >&2; exit 1; }
-  [ -f "$DIR/docker-compose.yml" ] && git_here rev-parse --git-dir >/dev/null 2>&1 ||
-    { echo "No ContoBot checkout in $DIR: run it from the folder you cloned." >&2; exit 1; }
+  [ -f "$DIR/docker-compose.yml" ] ||
+    { echo "No docker-compose.yml in $DIR." >&2; exit 1; }
   [ -f "$DIR/.env" ] || { echo "No .env in $DIR: make it first (SELF_HOSTING.md, Installing)." >&2; exit 1; }
-  image=$(sed -n 's/^DOUGBOT_IMAGE=//p' "$DIR/.env" | tail -n1)
-  image=${image:-$DEFAULT_IMAGE}
+  image=$(app_image)
   if ! docker image inspect "$image" >/dev/null 2>&1; then
-    head=$(git_here rev-parse HEAD)
-    echo "Building ContoBot ($head) into $image: this takes several minutes."
-    build "$head" "$image" || { echo "The build failed: see $LOG." >&2; exit 1; }
+    if local_image "$image"; then
+      git_here rev-parse --git-dir >/dev/null 2>&1 ||
+        { echo "No ContoBot checkout in $DIR: a local image is built from Git." >&2; exit 1; }
+      head=$(git_here rev-parse HEAD)
+      echo "Building ContoBot ($head) into $image: this takes several minutes."
+      build "$head" "$image" || { echo "The build failed: see $LOG." >&2; exit 1; }
+    else
+      echo "Pulling ContoBot ($image)."
+      registry_login || { echo "docker login failed: see $LOG." >&2; exit 1; }
+      docker pull "$image" >>"$LOG" 2>&1 || {
+        echo "The pull failed: see $LOG. If the package is private, set GHCR_TOKEN in .env (a GitHub token with read:packages) or make the package public in GitHub → Packages." >&2
+        exit 1
+      }
+    fi
   fi
   compose up -d >>"$LOG" 2>&1 || { echo "docker compose up failed: see $LOG." >&2; exit 1; }
   cat >/etc/systemd/system/$UNIT.service <<EOF

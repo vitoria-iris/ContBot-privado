@@ -6591,6 +6591,20 @@
       "invite_people_made_many": "Invitations créées pour <b>{{emails}}</b>.",
       "invite_people_made_other": "Invitations créées pour <b>{{emails}}</b>.",
       "remove_ai_key": "Supprimer la clé API « {{name}} »."
+    },
+    "connect": {
+      "mine": "Uniquement pour votre conversation avec {{name}} (Votre IA). Les personnes sans offre personnelle utilisent l'IA du workspace.",
+      "workspace": "Pour les personnes qui parlent à {{name}} sans offre personnelle. Votre conversation garde Votre IA.",
+      "key": "Une clé d'API appartient au workspace. Sans offre personnelle, votre conversation utilise aussi cette clé.",
+      "pick": "Pour qui est cette IA",
+      "pickMine": "Votre conversation",
+      "pickWorkspace": "Les personnes sans offre personnelle",
+      "noComputer": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. L'agent principal n'a pas d'ordinateur à lui.",
+      "noComputerAdmin": "Une offre a besoin d'un ordinateur allumé, avec le programme installé et la connexion faite. Sans ordinateur, utilisez une clé d'API.",
+      "noComputerPhone": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. L'offre a besoin de cet ordinateur avec le programme et la connexion.",
+      "noComputerPhoneAdmin": "Ouvrez DougBot sur l'ordinateur, connectez-le, puis revenez ici. Sans ordinateur, un admin peut ajouter une clé d'API.",
+      "locked": "Seul {{name}} connecte l'offre sur {{computer}}. Demandez à {{name}}, ou connectez un ordinateur à vous.",
+      "offline": "{{computer}} est éteint. Allumez-le et cette étape continue d'ici."
     }
   },
   "rolesPage": {

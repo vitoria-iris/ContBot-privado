@@ -1640,6 +1640,25 @@ export const enRest = {
       groupWorkspace: "For the whole workspace",
       groupAdmins: "admins only",
     },
+    /** Connect for the right hand: which of its two AIs this sets, and the next step when a plan can't sign in. */
+    connect: {
+      mine: "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI.",
+      workspace: "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI.",
+      key: "An API key is the workspace's. Without a plan of your own, your conversation uses that key too.",
+      pick: "Who this AI is for",
+      pickMine: "Your conversation",
+      pickWorkspace: "People without their own plan",
+      noComputer:
+        "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own.",
+      noComputerAdmin:
+        "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key.",
+      noComputerPhone:
+        "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in.",
+      noComputerPhoneAdmin:
+        "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key.",
+      locked: "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own.",
+      offline: "{{computer}} is off. Turn it on and this step continues from here.",
+    },
     /** Its "Computador" row: the computer is the viewer's own seat (ADR 0175). */
     computerYours: "Your own place on the workspace's computer. Only you can watch or control it.",
     /** The same rows' one short line under the name, in the flat list; the sentence goes behind the ⓘ. */

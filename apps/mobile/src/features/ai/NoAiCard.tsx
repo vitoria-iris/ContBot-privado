@@ -63,6 +63,8 @@ export const openConnectAi = (
     assign?: string;
     /** "1": from the create-agent step, for the agent being made (a plan signs in for the agents I create). */
     forNew?: string;
+    /** The right hand's AI: `mine` or `workspace`. */
+    scope?: string;
   } = {},
 ) => {
   const query = Object.entries(request)
@@ -198,7 +200,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
           openConnectAi({
             from: m.id,
             agentId: card.agentId,
-            ...(fix === "connectMine" ? {} : { intent: "api_key" }),
+            ...(fix === "connectMine" ? { scope: "mine" } : { intent: "api_key" }),
           })
         }
       />

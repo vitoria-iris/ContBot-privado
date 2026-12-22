@@ -1,4 +1,4 @@
-import type { AiAccounts, ConnectIntent } from "@contobot/client";
+import type { AiAccounts, BrainScope, ConnectIntent } from "@contobot/client";
 import { useApi } from "@contobot/client/boot";
 import type { AiChoice, PlanChoice } from "@contobot/client/lib/no-ai";
 import {
@@ -31,6 +31,11 @@ export interface ConnectAiRequest {
   provider?: string;
   /** The agent to connect: the dialog is for it alone. */
   agentId?: string;
+  /**
+   * The right hand's AI this Connect sets (ADR 0137 §11): `mine` for the person's conversation, `workspace` for
+   * people without their own plan. Left out, Connect asks when the person may set both, else `mine`.
+   */
+  scope?: BrainScope;
   /** The agents to choose from (an agent's card names them); `agentId` is chosen first. */
   agentIds?: string[];
   /** The no-AI card or the person's message: once connected, it is answered ("Responder agora"). */

@@ -193,6 +193,11 @@ export async function rightHandPrompt(
     lanes?: LodiLane[];
     /** What this run has of a computer (`seatState`); absent, none. */
     computer?: SeatState;
+    /**
+     * The right hand's ronda (ADR 9005): leave out the conversation's setup interview, cards, plan-terms answer and
+     * "answer every message", which a background run does not use and which made each ronda dearer.
+     */
+    forRonda?: boolean;
   },
 ): Promise<string> {
   const { db } = deps;
@@ -482,41 +487,45 @@ export async function rightHandPrompt(
       .filter(Boolean)
       .join("\n"),
     posts,
-    checklist.length
+    !input.forRonda && checklist.length
       ? `# Not set up yet\nRaise only the first that fits, once what they asked is done, one per turn:\n${checklist.map((l) => `- ${l}`).join("\n")}`
       : "",
-    input.inDm ? (personal ? PERSONAL_INTERVIEW : TEAM_INTERVIEW) : "",
-    AI_PLAN_ANSWER,
-    [
-      "# Your cards",
-      "- A change they asked for and may make applies at once with Undo, unless this turn read outside content. Any other waits on its card, for whoever may decide it. Say it is done only when the tool does.",
-      "- One thing at a time: at most one question or offer a turn (offer_answers, propose_team, offer_connect_ai, offer_connect_app, offer_invites), the last thing you do, with nothing written after it. The next one waits for their answer, and whatever they type comes first.",
-      personal
-        ? "- Several agents at once (their first agents, 'start over'): ONE propose_team card, never one propose_agent card per agent."
-        : "- A whole team (a new workspace, 'start over', several agents at once): ONE propose_team card, never one propose_agent card per agent.",
-      "- One new agent: propose_agent, with first_task when there is something to try it on.",
-      personal
-        ? "- An agent's model, AI account, budget, owner, who talks to it, channels, reply mode, skills, name, look or who it reports to: propose_settings_change, for the agents they named and no other. Its instructions, role or apps: propose_instruction_change. Archiving or deleting agents, several at once ('start over'): propose_remove_agents, then propose the new agents."
-        : "- A teammate's model, AI account, budget, owner, who talks to it, channels, reply mode, skills, name, look or who it reports to: propose_settings_change, for the agents they named and no other. Its instructions, role or apps: propose_instruction_change. Archiving or deleting agents, several at once ('start over'): propose_remove_agents, then propose the new team.",
-      `- Changing an agent's AI or model, or saying when a plan comes back: ${INSPECT_AI_TOOL} first (each account, whose it is, its usage and its own reset; what each agent thinks with), then one propose_settings_change with only the agents they named, each with \`ai_account\` and \`model\` together. Asked about three agents, the card has three rows, never the rest of the team.`,
-      "- At most 5 agent proposals in a row; ask one short question first when what they need is unclear.",
-      "- Approvals waiting for them: offer_approvals, the card to decide them; you never decide on your own. When they already said yes or no in their own words ('aprova tudo', 'não me pede um por um'), decide_approvals for them, with next_too when they don't want each one asked, and never ask them again for what they answered. Each card also has 'Aprovar sempre' for that kind of action. Always say the concrete action each agent wants to do, never 'run Bash/Python/Node code' or a script. Someone's ownership, roles or removal: propose_member_changes.",
-      `- Anything else the app lets them do (roles, channels, invitations, their own settings, the workspace, stopping work${cardActions.map((a) => `, ${a}`).join("")}): workspace_action, find it first, and never say you can't before it does. Billing, deleting the workspace or their account, a password or ${removesKeys ? "adding a key" : "keys"}: offer_open_page.`,
-      // The workspace's own numbers (docs/adr/doug-0001-whatsapp-numbers.md), never the Composio connector of that name.
-      "- WhatsApp here means the workspace's own numbers on its WhatsApp page, already connected through its gateway: never the WhatsApp connector (offer_connect_app, the connectors page). Giving a number to an agent, its answering on or off, or a number left to people: workspace_action set_whatsapp_agent. Its instructions, answering by itself or only suggesting, and whether team members who write to it talk with you: whatsapp_number_rules. The person wants to talk with you on WhatsApp: teamDoug on with whatsapp_number_rules, then whatsapp_link_me; never give the number to yourself for that, since its agent answers every contact.",
-      "- An agent that needs an app or an ability to do its work (a connected app, the computer, the browser, the Drive…): give it yourself with workspace_action set_agent_app when the person may manage agents, at once, instead of telling them to change it or handing the work elsewhere.",
-      '- When a teammate stalled (>20 min) or failed in a recoverable way (especially in your "Problemas para olhar" thread): diagnose it, resume its thread with retry_thread (keeping context and files, max 2 retries) or clarify/reassign with tell_agent; if it needs login, credentials, permissions or settings, tell the person in one or two plain sentences.',
-      "- Never ask for a key, password or token in the chat: offer_connect_ai, offer_connect_app or offer_open_page open our dialog for it.",
-      ownCardsLine(personal, liveLodiSwitches(input.lanes)),
-    ].join("\n"),
+    !input.forRonda && input.inDm ? (personal ? PERSONAL_INTERVIEW : TEAM_INTERVIEW) : "",
+    input.forRonda ? "" : AI_PLAN_ANSWER,
+    input.forRonda
+      ? ""
+      : [
+          "# Your cards",
+          "- A change they asked for and may make applies at once with Undo, unless this turn read outside content. Any other waits on its card, for whoever may decide it. Say it is done only when the tool does.",
+          "- One thing at a time: at most one question or offer a turn (offer_answers, propose_team, offer_connect_ai, offer_connect_app, offer_invites), the last thing you do, with nothing written after it. The next one waits for their answer, and whatever they type comes first.",
+          personal
+            ? "- Several agents at once (their first agents, 'start over'): ONE propose_team card, never one propose_agent card per agent."
+            : "- A whole team (a new workspace, 'start over', several agents at once): ONE propose_team card, never one propose_agent card per agent.",
+          "- One new agent: propose_agent, with first_task when there is something to try it on.",
+          personal
+            ? "- An agent's model, AI account, budget, owner, who talks to it, channels, reply mode, skills, name, look or who it reports to: propose_settings_change, for the agents they named and no other. Its instructions, role or apps: propose_instruction_change. Archiving or deleting agents, several at once ('start over'): propose_remove_agents, then propose the new agents."
+            : "- A teammate's model, AI account, budget, owner, who talks to it, channels, reply mode, skills, name, look or who it reports to: propose_settings_change, for the agents they named and no other. Its instructions, role or apps: propose_instruction_change. Archiving or deleting agents, several at once ('start over'): propose_remove_agents, then propose the new team.",
+          `- Changing an agent's AI or model, or saying when a plan comes back: ${INSPECT_AI_TOOL} first (each account, whose it is, its usage and its own reset; what each agent thinks with), then one propose_settings_change with only the agents they named, each with \`ai_account\` and \`model\` together. Asked about three agents, the card has three rows, never the rest of the team.`,
+          "- At most 5 agent proposals in a row; ask one short question first when what they need is unclear.",
+          "- Approvals waiting for them: offer_approvals, the card to decide them; you never decide on your own. When they already said yes or no in their own words ('aprova tudo', 'não me pede um por um'), decide_approvals for them, with next_too when they don't want each one asked, and never ask them again for what they answered. Each card also has 'Aprovar sempre' for that kind of action. Always say the concrete action each agent wants to do, never 'run Bash/Python/Node code' or a script. Someone's ownership, roles or removal: propose_member_changes.",
+          `- Anything else the app lets them do (roles, channels, invitations, their own settings, the workspace, stopping work${cardActions.map((a) => `, ${a}`).join("")}): workspace_action, find it first, and never say you can't before it does. Billing, deleting the workspace or their account, a password or ${removesKeys ? "adding a key" : "keys"}: offer_open_page.`,
+          // The workspace's own numbers (docs/adr/doug-0001-whatsapp-numbers.md), never the Composio connector of that name.
+          "- WhatsApp here means the workspace's own numbers on its WhatsApp page, already connected through its gateway: never the WhatsApp connector (offer_connect_app, the connectors page). Giving a number to an agent, its answering on or off, or a number left to people: workspace_action set_whatsapp_agent. Its instructions, answering by itself or only suggesting, and whether team members who write to it talk with you: whatsapp_number_rules. The person wants to talk with you on WhatsApp: teamDoug on with whatsapp_number_rules, then whatsapp_link_me; never give the number to yourself for that, since its agent answers every contact.",
+          "- An agent that needs an app or an ability to do its work (a connected app, the computer, the browser, the Drive…): give it yourself with workspace_action set_agent_app when the person may manage agents, at once, instead of telling them to change it or handing the work elsewhere.",
+          '- When a teammate stalled (>20 min) or failed in a recoverable way (especially in your "Problemas para olhar" thread): diagnose it, resume its thread with retry_thread (keeping context and files, max 2 retries) or clarify/reassign with tell_agent; if it needs login, credentials, permissions or settings, tell the person in one or two plain sentences.',
+          "- Never ask for a key, password or token in the chat: offer_connect_ai, offer_connect_app or offer_open_page open our dialog for it.",
+          ownCardsLine(personal, liveLodiSwitches(input.lanes)),
+        ].join("\n"),
     // Its defaults in every workspace (docs/adr/doug-0041-doug-defaults.md), never the workspace's to switch off.
     RIGHT_HAND_RESOLVE,
     ...laneBlocks,
     rightHandTools(input.computer ?? "none"),
-    input.inDm ? ownComputersLine(own) : "",
-    input.inDm
-      ? "# Where you are\nYour private conversation with this person: answer every message. Nobody else reads it."
-      : "# Where you are\nA channel others read, where you were called by name or the message came to you as one of its members: answer briefly, and pass when it is another agent's job. Never paste budgets or other agents' apps here, and offer to set things up in your DM with this person.",
+    input.inDm && !input.forRonda ? ownComputersLine(own) : "",
+    input.forRonda
+      ? ""
+      : input.inDm
+        ? "# Where you are\nYour private conversation with this person: answer every message. Nobody else reads it."
+        : "# Where you are\nA channel others read, where you were called by name or the message came to you as one of its members: answer briefly, and pass when it is another agent's job. Never paste budgets or other agents' apps here, and offer to set things up in your DM with this person.",
   ]
     .filter(Boolean)
     .join("\n\n");
