@@ -590,6 +590,10 @@ const believedFor = (misses: number) => Math.min(EMPTY_RETRY_MS * 3 ** (misses -
 export const LIST_TIMEOUT_MS = 8000;
 /** Longer first-listing budget so cold OAuth refresh, initialize and paginated tools/list don't fail at 8 s. */
 export const FIRST_LIST_TIMEOUT_MS = 15_000;
+/** The longest a claim waits for a listing with nothing to start from: a server that hangs would hold it for its call's whole timeout. */
+const LIST_WAIT_MS = 10_000;
+/** How long a claim waits for a server whose last listing failed: a healthy one needs a few round trips to list. */
+const DOWN_LIST_WAIT_MS = 3_000;
 /** How long a Cloudflare account probe that failed or ran out of time waits before a listing asks again. */
 export const CLOUDFLARE_PROBE_RETRY_MS = 10 * 60_000;
 /** How old the last good list may be and still stand in for a listing that failed or came back empty. */
@@ -783,8 +787,9 @@ export function createConnectorToolSource(
   /**
    * The server's tools, stale-while-revalidate: a list past its TTL is returned at once while one refresh per
    * connection runs behind it. A connection with no list yet, or one older than `SERVE_STALE_MS`, waits on the network
-   * (at most `listTimeoutMs`). A refresh that fails or comes back empty keeps the last list that long; with no tools
-   * to serve, that answer is believed for a short while only (`believedFor`).
+   * (at most `LIST_WAIT_MS`, or `DOWN_LIST_WAIT_MS` when its last listing failed), while the listing goes on behind it.
+   * A refresh that fails or comes back empty keeps the last list that long; with no tools to serve, that answer is
+   * believed for a short while only (`believedFor`).
    */
   async function serverTools(connection: ConnectorConnection, retryMiss: boolean): Promise<McpTool[]> {
     const key = listingKey(connection);
@@ -799,7 +804,17 @@ export function createConnectorToolSource(
       if ("failed" in hit) throw hit.failed;
       return hit.tools;
     }
-    return refreshTools(connection, key);
+    const listed = refreshTools(connection, key);
+    const within = (ms: number) => Promise.race([listed.catch(() => null), Bun.sleep(ms).then(() => undefined)]);
+    // Any `hit` here is a server whose last listing failed (`failed`, or a list kept past `SERVE_STALE_MS`).
+    if ((await within(hit ? DOWN_LIST_WAIT_MS : LIST_WAIT_MS)) === undefined) {
+      const failed = hit && "failed" in hit ? hit.failed : new Error("the server took too long to list its tools");
+      const n = (hit?.misses ?? 0) + 1;
+      // Kept for the TTL: the claims after this one don't wait. The listing goes on, and its result replaces this.
+      if (cache.get(key) === hit) cache.set(key, { at: Date.now(), failed, misses: n, wait: LIST_TTL_MS });
+      throw failed;
+    }
+    return listed;
   }
 
   async function listingForRun(connection: ConnectorConnection, loads?: PartLoads, failed?: (error: unknown) => void) {
