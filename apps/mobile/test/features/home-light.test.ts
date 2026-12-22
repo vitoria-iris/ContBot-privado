@@ -62,7 +62,7 @@ describe("a light Conversas", () => {
     expect(src("features/launch/LaunchSplash.tsx")).toContain("const HEADER_LOGO = TAB_LOGO;");
     // A large page searches from the tab bar's round search, else from its own field under the title.
     expect(tab).toContain("const underSearch = large && search && !noSearch ? search : null;");
-    expect(src("features/chats/ChatsScreen.tsx")).toContain("large={lab}");
+    expect(src("features/chats/ChatsScreen.tsx")).toContain("large={lab || !summary}");
   });
 
   test("what waits is the top bar's bell with its count, pushed with its way back; five places hide the round search", () => {

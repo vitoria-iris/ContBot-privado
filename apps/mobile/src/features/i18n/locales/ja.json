@@ -3798,6 +3798,29 @@
     "seeAll": "すべて見る",
     "monthWorth": "今月はAPI経由なら{{amount}}になります"
   },
+  "clean": {
+    "favorites": "お気に入り",
+    "search": "検索するか @ を入力してトピックを開始",
+    "more": "その他",
+    "drawer": "場所",
+    "menu": "メニュー",
+    "addAgent": "エージェントを追加",
+    "newFolder": "新しいフォルダ",
+    "newChannel": "新しいチャンネル",
+    "sort": "会話を並べ替え",
+    "sortLatest": "新しい順",
+    "sortName": "名前順",
+    "markRead": "すべて既読にする",
+    "markedRead": "既読にしました",
+    "archived": "アーカイブしたチャンネル",
+    "usage": "使用量",
+    "limitsTitle": "プランの上限",
+    "limitsEmpty": "表示できるプラン使用量はまだありません。",
+    "limitsUnknown": "まだ枠がありません",
+    "limitsLeft": "残り {{percent}}%",
+    "folderName": "フォルダ名",
+    "folderCreate": "作成"
+  },
   "vidro": {
     "place": {
       "chats": "チャット",

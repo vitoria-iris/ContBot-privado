@@ -70328,5 +70328,59 @@
   },
   "rightHand.connect.offline": {
     "value": "{{computer}} is off. Turn it on and this step continues from here."
+  },
+  "places.clean.favorites": {
+    "value": "Favorites"
+  },
+  "places.clean.search": {
+    "value": "Search or type @ to start a topic"
+  },
+  "places.clean.more": {
+    "value": "More"
+  },
+  "places.clean.drawer": {
+    "value": "Places"
+  },
+  "places.clean.menu": {
+    "value": "Menu"
+  },
+  "places.clean.addAgent": {
+    "value": "Add an agent"
+  },
+  "places.clean.newFolder": {
+    "value": "New folder"
+  },
+  "places.clean.newChannel": {
+    "value": "New channel"
+  },
+  "places.clean.sortLatest": {
+    "value": "Latest first"
+  },
+  "places.clean.sortName": {
+    "value": "By name"
+  },
+  "places.clean.markRead": {
+    "value": "Mark all as read"
+  },
+  "places.clean.archived": {
+    "value": "Archived channels"
+  },
+  "places.clean.usage": {
+    "value": "Usage"
+  },
+  "places.clean.computer": {
+    "value": "Computer"
+  },
+  "places.clean.limitsTitle": {
+    "value": "Plan limits"
+  },
+  "places.clean.limitsEmpty": {
+    "value": "No plan usage to show yet."
+  },
+  "places.clean.limitsUnknown": {
+    "value": "No window yet"
+  },
+  "places.clean.limitsLeft": {
+    "value": "{{percent}}% left"
   }
 }

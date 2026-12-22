@@ -94,6 +94,7 @@ export function QgTree<R extends QgRow>({
   entries,
   onPrefetch,
   readOnly = false,
+  foldersOpenByDefault = true,
 }: {
   /** Every conversation the person sees here, the pinned included: a folder shows and counts all it holds. */
   rows: readonly R[];
@@ -106,6 +107,8 @@ export function QgTree<R extends QgRow>({
   onPrefetch: (channelId: string) => void;
   /** Shown to open and close alone, with no menus and no dragging (Conversas on a phone). */
   readOnly?: boolean;
+  /** Folders start open, as the sidebar; Conversas on a phone starts them closed. */
+  foldersOpenByDefault?: boolean;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -414,7 +417,7 @@ export function QgTree<R extends QgRow>({
     );
   };
   const folderOf = (f: WorkspaceFolder, depth: number): ReactNode => {
-    const open = isOpen(partOf(f.id), true);
+    const open = isOpen(partOf(f.id), foldersOpenByDefault);
     const inside = allIn(f.id);
     const unread = inside.filter((r) => r.unread > 0);
     const bodyId = `qg-${f.id}`;
@@ -439,7 +442,7 @@ export function QgTree<R extends QgRow>({
             className="qg__toggle"
             aria-expanded={open}
             aria-controls={bodyId}
-            onClick={() => toggle(partOf(f.id), true)}
+            onClick={() => toggle(partOf(f.id), foldersOpenByDefault)}
           >
             <Icon name="chevronDown" size={14} className="qg__chevron" />
             {f.color && <span className="qg__color" style={{ background: f.color }} aria-hidden="true" />}

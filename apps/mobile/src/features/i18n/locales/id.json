@@ -3798,6 +3798,29 @@
     "seeAll": "Lihat semua",
     "monthWorth": "Bulan ini akan menelan biaya {{amount}} lewat API"
   },
+  "clean": {
+    "favorites": "Favorit",
+    "search": "Cari atau ketik @ untuk memulai topik",
+    "more": "Lainnya",
+    "drawer": "Tempat",
+    "menu": "Menu samping",
+    "addAgent": "Tambah agen",
+    "newFolder": "Folder baru",
+    "newChannel": "Kanal baru",
+    "sort": "Urutkan percakapan",
+    "sortLatest": "Terbaru dulu",
+    "sortName": "Menurut nama",
+    "markRead": "Tandai semua sudah dibaca",
+    "markedRead": "Ditandai sudah dibaca",
+    "archived": "Kanal diarsipkan",
+    "usage": "Pemakaian",
+    "limitsTitle": "Batas paket",
+    "limitsEmpty": "Belum ada pemakaian paket untuk ditampilkan.",
+    "limitsUnknown": "Belum ada jendela",
+    "limitsLeft": "{{percent}}% tersisa",
+    "folderName": "Nama folder",
+    "folderCreate": "Buat"
+  },
   "vidro": {
     "place": {
       "chats": "Obrolan",

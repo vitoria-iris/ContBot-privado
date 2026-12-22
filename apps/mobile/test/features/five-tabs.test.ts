@@ -31,6 +31,7 @@ describe("five tabs: Início, Conversas, Gestão, Revisão, Ferramentas", () => 
     expect(chats).toContain("tree?.folders.map(folderView)");
     expect(chats).toContain("looseAgents");
     expect(chats).toContain('t("shell.channels")');
-    expect(chats).toContain("labView");
+    expect(chats).toContain("cleanView");
+    expect(chats).toContain("FavoritesStrip");
   });
 });

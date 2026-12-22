@@ -4284,6 +4284,29 @@
     "seeAll": "Zobacz wszystko",
     "monthWorth": "W tym miesiącu przez API kosztowałoby to {{amount}}"
   },
+  "clean": {
+    "favorites": "Ulubione",
+    "search": "Szukaj lub wpisz @, aby zacząć temat",
+    "more": "Więcej",
+    "drawer": "Miejsca",
+    "menu": "Menu boczne",
+    "addAgent": "Dodaj agenta",
+    "newFolder": "Nowy folder",
+    "newChannel": "Nowy kanał",
+    "sort": "Sortuj rozmowy",
+    "sortLatest": "Najnowsze",
+    "sortName": "Według nazwy",
+    "markRead": "Oznacz wszystkie jako przeczytane",
+    "markedRead": "Oznaczono jako przeczytane",
+    "archived": "Zarchiwizowane kanały",
+    "usage": "Użycie",
+    "limitsTitle": "Limity planu",
+    "limitsEmpty": "Nie ma jeszcze użycia planu do pokazania.",
+    "limitsUnknown": "Jeszcze bez okna",
+    "limitsLeft": "Pozostało {{percent}}%",
+    "folderName": "Nazwa folderu",
+    "folderCreate": "Utwórz"
+  },
   "vidro": {
     "place": {
       "chats": "Czaty",

@@ -3960,6 +3960,29 @@
     "seeAll": "Tümünü gör",
     "monthWorth": "Bu ay API üzerinden {{amount}} tutardı"
   },
+  "clean": {
+    "favorites": "Favoriler",
+    "search": "Arayın veya konu başlatmak için @ yazın",
+    "more": "Daha fazla",
+    "drawer": "Yerler",
+    "menu": "Menü",
+    "addAgent": "Ajan ekle",
+    "newFolder": "Yeni klasör",
+    "newChannel": "Yeni kanal",
+    "sort": "Konuşmaları sırala",
+    "sortLatest": "En yeniler",
+    "sortName": "Ada göre",
+    "markRead": "Tümünü okundu işaretle",
+    "markedRead": "Okundu olarak işaretlendi",
+    "archived": "Arşivlenen kanallar",
+    "usage": "Kullanım",
+    "limitsTitle": "Plan limitleri",
+    "limitsEmpty": "Gösterilecek plan kullanımı yok.",
+    "limitsUnknown": "Henüz pencere yok",
+    "limitsLeft": "%{{percent}} kaldı",
+    "folderName": "Klasör adı",
+    "folderCreate": "Oluştur"
+  },
   "vidro": {
     "place": {
       "chats": "Sohbetler",

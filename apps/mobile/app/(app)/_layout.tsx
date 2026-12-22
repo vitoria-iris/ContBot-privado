@@ -313,6 +313,7 @@ function AppStack() {
       <Stack.Screen name="workspaces-sheet" options={workspacesSheet} />
       <Stack.Screen name="settings-sheet" options={settingsSheet} />
       <Stack.Screen name="usage-sheet" options={usageSheet} />
+      <Stack.Screen name="plan-limits" options={usageSheet} />
       <Stack.Screen name="phone-call" options={phoneCallSheet} />
       {/* Another workspace (ADR 0154): on a server of one's own a new one there first, then ContoBot or the team's
           own server; a short sheet fitted to its rows. */}

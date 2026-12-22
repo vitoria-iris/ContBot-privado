@@ -20,6 +20,7 @@ import { ClientFaces } from "@/components/sidebar-helpers";
 import { usePortalOn, useTeamFirst } from "@/components/sidebar-setup-hooks";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useAgentPresence } from "@/hooks/usePresence";
+import { useSidebarPins } from "@/hooks/useSidebarPins";
 import { useSidebarSections } from "@/hooks/useSidebarSections";
 
 const LazyQgTree = lazy(() => import("@/components/lab/QgTree").then((m) => ({ default: m.QgTree })));
@@ -37,7 +38,17 @@ const CLIENTS = 6;
  * close, and Clientes (the groups with something said, latest first), each with who spoke last and what they said. What
  * is in a folder is there alone. On a wide window the sidebar holds them, so this shows nothing there.
  */
-export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: boolean } = {}) {
+export function HomeRoster({
+  listLooseAgents = false,
+  clean = false,
+  sort = "latest",
+  filter = "",
+}: {
+  listLooseAgents?: boolean;
+  clean?: boolean;
+  sort?: "latest" | "name";
+  filter?: string;
+} = {}) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const drawer = useNavDrawer();
@@ -57,6 +68,7 @@ export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: bool
   const tree = useWorkspaceFolders(org.id).data;
   const dms = useDms(org.id).data ?? [];
   const parts = useSidebarSections(me.user.id, org.id);
+  const pins = useSidebarPins();
   if (!drawer?.compact && !listLooseAgents) return null;
   const hasFolders = (tree?.folders.length ?? 0) > 0;
   const filed = new Set(
@@ -64,8 +76,25 @@ export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: bool
   );
   const dmOf = new Map(dms.map((d) => [d.with.id, d]));
   const team = dir.agents.filter((a) => !isRightHand(a));
+  const favoriteAgentIds = new Set(clean ? pins.order.filter((k) => k.startsWith("a:")).map((k) => k.slice(2)) : []);
+  const q = filter.trim().toLocaleLowerCase();
   const looseAgents = listLooseAgents
-    ? team.filter((a) => canTalk(a) && !hiddenAgentIds(org, dir.agents).has(a.id) && !filed.has(agentKey(a.id)))
+    ? team
+        .filter(
+          (a) =>
+            canTalk(a) &&
+            !hiddenAgentIds(org, dir.agents).has(a.id) &&
+            !filed.has(agentKey(a.id)) &&
+            !favoriteAgentIds.has(a.id) &&
+            (!q || shownName(a.name).toLocaleLowerCase().includes(q)),
+        )
+        .sort((a, b) =>
+          sort === "name"
+            ? shownName(a.name).localeCompare(shownName(b.name))
+            : (dmOf.get(b.id)?.lastMessage?.createdAt ?? "").localeCompare(
+                dmOf.get(a.id)?.lastMessage?.createdAt ?? "",
+              ),
+        )
     : [];
   const unfiledChannels = channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
   const talked = unfiledChannels
@@ -111,9 +140,62 @@ export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: bool
             channel: c,
           })),
       ];
+  const favoriteAgents = clean
+    ? [
+        ...(doug && canTalk(doug) ? [doug] : []),
+        ...pins.order
+          .filter((k) => k.startsWith("a:") && k !== `a:${doug?.id}`)
+          .map((k) => dir.agents.find((a) => a.id === k.slice(2)))
+          .filter((a): a is NonNullable<typeof a> => Boolean(a && canTalk(a))),
+      ]
+    : [];
+  const favoriteChannels = clean
+    ? pins.order
+        .filter((k) => k.startsWith("c:"))
+        .map((k) => channels.find((c) => c.id === k.slice(2)))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c?.isMember))
+    : [];
   return (
-    <div className="vd-roster">
-      {doug && (
+    <div className={clean ? "vd-roster vd-roster--clean" : "vd-roster"}>
+      {clean && (favoriteAgents.length > 0 || favoriteChannels.length > 0) && (
+        <section aria-label={t("places.clean.favorites")} className="vd-favs">
+          <h2 className="vd-roster__title">{t("places.clean.favorites")}</h2>
+          <div className="vd-favs__row">
+            {favoriteAgents.map((a) => {
+              const unread = dmOf.get(a.id)?.unread ?? 0;
+              return (
+                <Link
+                  key={a.id}
+                  to="/org/$orgId/dm/agent/$agentId"
+                  params={{ orgId: org.id, agentId: a.id }}
+                  className="vd-favs__item"
+                >
+                  <AgentAvatar agentId={a.id} name={shownName(a.name)} size="lg" />
+                  <span>{shownName(a.name)}</span>
+                  {unread > 0 ? <span className="vd-roster__count">{badgeCount(unread)}</span> : null}
+                </Link>
+              );
+            })}
+            {favoriteChannels.map((c) => (
+              <Link
+                key={c.id}
+                to="/org/$orgId/c/$channelId"
+                params={{ orgId: org.id, channelId: c.id }}
+                className="vd-favs__item"
+              >
+                {c.icon ? (
+                  <ChannelPhoto icon={c.icon} size={56} />
+                ) : (
+                  <Avatar name={channelTitle(c)} initials={GROUP_MARK} size="lg" />
+                )}
+                <span>{channelTitle(c)}</span>
+                {looksUnread(c) ? <span className="vd-roster__count">{badgeCount(c.unreadCount ?? 0)}</span> : null}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {doug && !clean && (
         <section aria-label={t("places.fixed")}>
           <h2 className="vd-roster__title">{t("places.fixed")}</h2>
           <Link
@@ -144,6 +226,7 @@ export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: bool
               entries={() => []}
               onPrefetch={() => {}}
               readOnly
+              foldersOpenByDefault={!clean}
             />
           </Suspense>
         </section>
