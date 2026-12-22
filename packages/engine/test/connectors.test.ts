@@ -1077,7 +1077,8 @@ describe("listing a server's tools", () => {
         await Bun.sleep(20);
       }
 
-      setSystemTime(new Date(Date.now() + 11 * 60_000));
+      // Past the age a kept list may be served (`SERVE_STALE_MS`).
+      setSystemTime(new Date(Date.now() + SERVE_STALE_MS + 1000));
       let release = () => {};
       hold = new Promise((resolve) => {
         release = resolve;

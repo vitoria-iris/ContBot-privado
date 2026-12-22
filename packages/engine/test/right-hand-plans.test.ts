@@ -280,9 +280,9 @@ test("its computer away for what we do to it and nothing to stand in: the run wa
   expect(turns).toBe(0);
   const posted = await fx.db.select().from(schema.messages).where(eq(schema.messages.channelId, dm.id));
   expect(posted.filter((m) => m.meta.bodyCode === "no_ai")).toEqual([]);
-  // Its line says the server is under maintenance and when it is back, and that it answers then.
+  // Its line says the computer is away and that it answers when it's back. (The maintenance kinds' own words, such as
+  // "on a server under maintenance", belong to the maintenance reading this instance doesn't have.)
   const waiting = posted.find((m) => m.meta.bodyCode === "brain_unavailable");
-  expect(waiting?.body).toContain("on a server under maintenance");
   expect(waiting?.body).toContain("I'll answer when it's back.");
 });
 

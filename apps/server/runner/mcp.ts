@@ -929,8 +929,12 @@ export class McpBridge {
     }
     if (!info.running) {
       // A brain process between turns: its background refresh waits for the next turn, quietly.
-      if (info.idle)
+      if (info.idle) {
+        // The list it already has is told so, not sent again; a new turn's own list comes whole when it runs.
+        const last = req.kind === "list" ? this.lists.get(taskId) : undefined;
+        if (last) return listAnswer(last.reply, req.have);
         return { ok: false, error: "No turn is running right now. Try again in your next turn.", idle: true };
+      }
       return { ok: false, error: "This task has ended." };
     }
     if (req.kind === "list") {

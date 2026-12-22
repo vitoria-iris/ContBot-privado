@@ -94,13 +94,7 @@ import { caches } from "./cache";
 import { claudeAuthMethodFor, claudeAuthPolicy } from "./claude-auth-policy";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { type MachineCaller, MachineRequestError, requireAwakeForPerson } from "./machine-hub";
-import {
-  assertNotPaused,
-  getMachine,
-  MACHINE_CONTROL_TOPIC,
-  type MachineRow,
-  publishMachineUpdated,
-} from "./machines";
+import { assertNotPaused, getMachine, MACHINE_CONTROL_TOPIC, type MachineRow, publishMachineUpdated } from "./machines";
 import { recordAccountFailure } from "./operator-events";
 import { can, requirePermission } from "./organizations";
 import { ownSignInServesSql } from "./plan-access";
@@ -419,13 +413,14 @@ export async function releaseAgents(
       .delete(rightHandBrains)
       .where(and(eq(rightHandBrains.orgId, orgId), inArray(rightHandBrains.brainAccountId, accountIds)));
   }
+  const ownSignIn = ownSignInServesSql();
   const lent = sql`"agents"."brain_account_lent_by" is not null`;
   const rows = await db
     .update(agents)
     .set({
       brainAccountId: null,
       brainAccountLentBy: null,
-      brain: sql`case when ${ownSignInServesSql()} then "agents"."brain" else 'model' end`,
+      brain: sql`case when ${ownSignIn} then "agents"."brain" else 'model' end`,
       // Someone else's plan leaves with its switch.
       // `brain_extra_usage` is unused here; the previous release still reads it during a deploy or after a rollback.
       brainExtraUsage: sql`case when ${lent} then false else "agents"."brain_extra_usage" end`,

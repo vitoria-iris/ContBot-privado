@@ -390,6 +390,9 @@ export function withJudgeFallback(
           if (tried && !refusedByPolicy(error) && late && typeof late === "object" && Object.isExtensible(late)) {
             Object.assign(late, { judgeTried: true });
           }
+          // No judge was there and the fallback had no model to call: why no judge answered is the primary's error
+          // (`JevOffError`, the platform cap), not the fallback's "no small model".
+          if (!tried && /no small model/.test(String((late as Error | null)?.message))) throw error;
           throw late;
         }
       }

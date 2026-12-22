@@ -12,7 +12,16 @@ import { runAuthorityById } from "./authority";
 import { recordPlanUsage, toolOff } from "./brains/claude-code";
 import { publishChannelEvent } from "./events";
 import { JevOffError } from "./jev-key";
-import { type Judge, judgeAnswersOf, judgeOutputSchema, judgePrompt, judgeSystem, refuseConfidential } from "./judge";
+import { judgmentErrorOf } from "./jev-outcomes";
+import {
+  type Judge,
+  judgeAnswersOf,
+  judgeOutputSchema,
+  judgePrompt,
+  judgeSystem,
+  judgeWasTried,
+  refuseConfidential,
+} from "./judge";
 import { type MachineCaller, MachineRequestError } from "./machine-hub";
 import { accountServesAgentSql, ownSignInServesSql } from "./plan-access";
 import { thinkingAgent } from "./right-hand";
@@ -388,6 +397,17 @@ export function createPlanJudge(deps: { db: Database; hub: Pick<MachineCaller, "
 export const PLAN_CHECK_BUDGET_MS = 20_000;
 
 /**
+ * No judge is set up here: no Jev key (`JevOffError`), or none and no small model on the workspace's keys either. A judge
+ * that was asked and failed (`judgeWasTried`) is not that.
+ */
+function noJudgeHere(error: unknown): boolean {
+  if (error instanceof JevOffError) return true;
+  if (judgeWasTried(error)) return false;
+  const why = judgmentErrorOf(error);
+  return why === "off" || why === "no_model";
+}
+
+/**
  * `judge`, and `plan` for a turn end's verdict when no judge is set up here (`JevOffError`: no Jev key, and no small
  * model on the workspace's keys answered in its place). Any other failure (a cap, a judge down or slow) stays as it is.
  */
@@ -401,7 +421,7 @@ export function withPlanCheck(judge: Judge, plan: Judge | null): Judge {
       try {
         return await judge.ask(request);
       } catch (error) {
-        if (!(error instanceof JevOffError) || !PLAN_JUDGED_KINDS.has(request.kind)) throw error;
+        if (!noJudgeHere(error) || !PLAN_JUDGED_KINDS.has(request.kind)) throw error;
         return plan.ask(request);
       }
     },

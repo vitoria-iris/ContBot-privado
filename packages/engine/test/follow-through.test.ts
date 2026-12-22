@@ -1729,6 +1729,8 @@ describe("a turn's end checked on a plan where no judge is set up (a self-hosted
       gateway: { complete: () => Promise.reject(new Error("unused")) },
       resolveModel: async () => null,
     }),
+    // No Jev key on this workspace: its failure is "no judge here", never "a judge that was tried" (`judgeWasTried`).
+    () => false,
   );
 
   test("only a turn end's verdict, and only where no judge is set up", async () => {

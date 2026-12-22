@@ -731,7 +731,7 @@ export async function orgPlanUsage(
   // A computer's own sign-in is an account from when its runner says it's signed in, before any agent used it. Only to
   // the person who connected that computer: whether a CLI is signed in there is theirs alone (`AiComputer.own`).
   for (const [machineId, m] of ctx.machines)
-    if (m.pairer === userId) for (const kind of m.signedIn) keys.add(sourceKeyOf(machineId, kind, null));
+    if (m.pairer === userId) for (const kind of m.signedIn) keys.add(keyOf(ctx, sourceKeyOf(machineId, kind, null)));
   for (const id of ctx.agents.keys()) {
     const key = currentKey(ctx, id);
     if (key) keys.add(key);

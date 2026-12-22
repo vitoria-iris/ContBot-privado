@@ -2609,7 +2609,8 @@ test("a turn cut by our server stopping reads again what it told them, what they
   expect(again).toContain("cut off because the server restarted (a restart on our side, not your computer)");
   expect(again).toContain("do not repeat: check_env, web_fetch.");
   expect(again).toContain("roda os testes");
-  expect(again).toContain("What they wrote while you worked on it, still to answer:\n\n[New message from ");
+  expect(again).toContain("What they wrote while you worked on it, still to answer:\n\n");
+  expect(again).toContain("[New message from ");
   expect(again).toContain("while you were working]: roda só os de pagamento");
   expect(again).toContain(`still owed: do it now and report it in your reply.\n- ${line}`);
   expect(again).toContain("- check_env: go 1.23");

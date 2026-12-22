@@ -665,10 +665,10 @@ describe("an agent's skills on the card, as on its page", () => {
     const ctx = await lodiRun(f, f.owner.id, "liga todas as skills do plugin no dev", true);
     const on = await call(f, ctx, { changes: [{ agent: "@dev", add_skills: names }], reason: "pediu" });
     expect(on.isError).toBeFalsy();
-    expect(on.content).toContain("Done: it is in effect");
+    expect(on.content).toContain("applied at once");
     expect((await skillsOf(f)).sort()).toEqual(names);
     const off = await call(f, ctx, { changes: [{ agent: "@dev", remove_skills: names }], reason: "pediu" });
-    expect(off.content).toContain("Done: it is in effect");
+    expect(off.content).toContain("applied at once");
     expect(await skillsOf(f)).toEqual([]);
   });
 

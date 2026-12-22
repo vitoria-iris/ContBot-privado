@@ -1472,6 +1472,12 @@ export async function wakeLimitWaitsElsewhere(
     .map((r) => ({ ...r, since: Number(r.since) }))
     .sort(inLineOrder);
   for (const [i, r] of due.entries()) {
+    // The account it was refused on is no longer the only one it may try: its once-per-turn cap starts again here
+    // (`failoverTried`, ADR doug-0094), so the woken run can go on with the account that has room.
+    await db
+      .update(agentRuns)
+      .set({ transcript: sql`${agentRuns.transcript} - 'failoverTried'` })
+      .where(and(eq(agentRuns.id, r.id), eq(agentRuns.status, "waiting_input")));
     await enqueue(db, {
       orgId,
       kind: "agent_run.execute",
