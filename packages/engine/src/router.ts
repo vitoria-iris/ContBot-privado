@@ -42,6 +42,7 @@ import { PLATFORM_CAP } from "./limits";
 import { agentMachines, machineWords, type TeamMachine } from "./machine-channels";
 import type { MachineCaller } from "./machine-hub";
 import { AGENT_CHIME_IN_MAX_HOP, getMessage, type Message, type ReplyRef } from "./messages";
+import { maySql } from "./permissions";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
 import { type AgentRun, KEPT_ON_HOLD, NO_AI } from "./runs";
 import { billingHold, OrgDeletingError, standingRefusal } from "./standing";
@@ -273,6 +274,12 @@ export interface RouterPolicy {
    * need-any-agent score is low (the two can disagree; the pick names someone).
    */
   clearPickScore?: number;
+  /**
+   * A workspace admin's lead: from an owner or administrator, the top agent at least this sure and `ADMIN_LEAD_RATIO`
+   * times the next answers even under the need gate and under `minScore`. A standing instruction for an agent's area
+   * ("whoever asks about refunds, answer that…") asks no question, so the step hears little need, yet names its agent.
+   */
+  adminLeadScore?: number;
 }
 
 export const DEFAULT_ROUTER_POLICY = {
@@ -280,11 +287,35 @@ export const DEFAULT_ROUTER_POLICY = {
   /** A message to the room ("congratulate Mark, everyone") may wake several agents. */
   maxAgents: 4,
   clearPickScore: 0.8,
+  adminLeadScore: 0.4,
   continuityMinScore: 0.3,
   singleAgentMinScore: 0.35,
   /** How recent the exchange must be to count as continuity. */
   continuityWindowMs: 10 * 60_000,
 };
+
+/** How far ahead of the next agent a workspace admin's lead must be (`adminLeadScore`). */
+export const ADMIN_LEAD_RATIO = 2;
+
+/**
+ * The agent far ahead of the others (`adminLeadScore`, `ADMIN_LEAD_RATIO`), else null: what a workspace admin's
+ * message the policy gave nobody goes to (`routeMessage`).
+ */
+export function adminLeadOf(
+  candidates: RoutingCandidate[],
+  result: Pick<RoutingResult, "agents">,
+  policy: Pick<RouterPolicy, "adminLeadScore">,
+) {
+  const floor = policy.adminLeadScore ?? DEFAULT_ROUTER_POLICY.adminLeadScore;
+  const allowed = new Set(candidates.map((c) => c.agentId));
+  const best = new Map<string, number>();
+  for (const { agentId, score } of result.agents) {
+    if (!allowed.has(agentId) || !Number.isFinite(score)) continue;
+    best.set(agentId, Math.max(best.get(agentId) ?? 0, score));
+  }
+  const [top, next] = [...best].sort((a, b) => b[1] - a[1]);
+  return top && top[1] >= floor && top[1] >= ADMIN_LEAD_RATIO * (next?.[1] ?? 0) ? top[0] : null;
+}
 
 /** Below this need-any-agent score a message is for nobody (lower in a channel with one agent). */
 const needGateOf = (policy: RouterPolicy, single: boolean) =>
@@ -1593,11 +1624,27 @@ export async function routeMessage(
   // The router's own pick; when it picks several agents, the message speaks to several. For someone else: only the
   // agent it speaks to, if any.
   const spokenTo = addressee ?? address.find((n) => n.agent && candidateIds.has(n.id))?.id ?? null;
-  const picked = options.forSomeoneElse
+  const byPolicy = options.forSomeoneElse
     ? spokenTo
       ? [spokenTo]
       : []
     : selectAgents(candidates, decided, policy, { continuityAgentId: addressee ?? continuityAgentId });
+  // A workspace admin's message the policy gave nobody goes to the agent far ahead of the others (`adminLeadScore`):
+  // a standing instruction for its area asks nothing, so the need score stays low. Never among people talking, in
+  // another person's thread, an ok (`isAck`), or what the step hears needs no agent at all (`NO_AGENT_NEED`).
+  const lead =
+    byPolicy.length === 0 &&
+    !byAgent &&
+    !options.forSomeoneElse &&
+    !peopleTalking &&
+    !otherPerson(root?.authorUserId) &&
+    !forPeople &&
+    (decided.needsAgent ?? 1) >= NO_AGENT_NEED &&
+    !isAck(decided.needsAgent ?? 1)
+      ? adminLeadOf(candidates, decided, policy)
+      : null;
+  const adminLed = lead !== null && message.authorUserId !== null && (await isWorkspaceAdmin(db, message));
+  const picked = adminLed && lead ? [lead] : byPolicy;
   const scoreOf = (agentId: string | null) =>
     Math.max(0, ...decided.agents.filter((a) => a.agentId === agentId).map((a) => a.score));
   const clearPickScore = policy.clearPickScore ?? DEFAULT_ROUTER_POLICY.clearPickScore;
@@ -1638,9 +1685,11 @@ export async function routeMessage(
       (id) =>
         id !== talkingTo && scoreOf(id) >= clearPickScore && scoreOf(id) >= scoreOf(talkingTo) + NAMED_OVER_CONTINUITY,
     );
-  // The failure fallback already chose, as a run that may pass: no follow-up marks it or switches its agent.
+  // The failure fallback already chose, as a run that may pass: no follow-up marks it or switches its agent. Nor does
+  // an admin's lead: the agent it switched to scored under half the lead's.
   const followUp =
     fallback === null &&
+    !adminLed &&
     !options.forSomeoneElse &&
     talkingTo !== null &&
     (repliedAgentId !== null ||
@@ -1798,6 +1847,7 @@ export async function routeMessage(
             !leadReason && fallback === "alone" ? "alone" : !leadReason && fallback ? "default" : null,
             !leadReason && fallback === "talk" ? "talking to" : !leadReason && fallback ? "best" : null,
             !leadReason && followUp && resumes && selected.length > 0 ? "last talked to" : null,
+            adminLed && chosen.includes(lead ?? "") ? ADMIN_LEAD : null,
             duplicate ? "already answered by another agent" : null,
             forPeople ? "for people" : heldBack ? "held back" : null,
             // Why nobody got it when no marker above says: the need score decided, or the hour's cap did.
@@ -1837,6 +1887,24 @@ export async function routeMessage(
 
 /** The marker a decision's `reason` starts with when the router kept the person with the agent they talk to. */
 export const FOLLOW_UP = "follow-up";
+
+/** A workspace admin's message went to the agent far ahead of the others, whatever the need score (`adminLeadOf`). */
+export const ADMIN_LEAD = "admin lead";
+
+/** The author is an owner of the workspace or holds a role with `administrator`. */
+async function isWorkspaceAdmin(db: Database, message: Pick<Message, "orgId" | "authorUserId">) {
+  const [row] = await db
+    .select({ one: sql<number>`1` })
+    .from(organizationMembers)
+    .where(
+      and(
+        eq(organizationMembers.orgId, message.orgId),
+        eq(organizationMembers.userId, message.authorUserId ?? ""),
+        maySql(message.orgId, message.authorUserId, "administrator"),
+      ),
+    );
+  return row !== undefined;
+}
 
 /** Nobody got the message, for no reason another marker gives, and its need-any-agent score is under the gate (`needGateOf`). */
 export const UNDER_NEED_GATE = "under need gate";
