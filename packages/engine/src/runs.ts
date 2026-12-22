@@ -49,7 +49,9 @@ export const passedSql = sql<boolean>`((${agentRuns.status} = 'done' and ${agent
  * For a select over `agent_runs`: waiting for its computer, in line for room (`queued`) or for it to be back (`away`),
  * or long work waiting in the agent's line of work (`line`, ADR 0121): nobody is asked anything.
  */
-export const computerWaitSql = sql<"queued" | "away" | "line" | "reconnecting" | null>`(case when ${agentRuns.status} = 'waiting_input'
+export const computerWaitSql = sql<
+  "queued" | "away" | "line" | "reconnecting" | null
+>`(case when ${agentRuns.status} = 'waiting_input'
   and ${agentRuns.waitingMachineId} is not null then (case when ${agentRuns.transcript}->'waitingForBrain'->>'code' = 'busy'
   then 'queued' when ${agentRuns.transcript}->'waitingForBrain'->>'restart' = 'true' then 'reconnecting' else 'away' end)
   when ${agentRuns.status} = 'running' and ${agentRuns.waitingMachineId} is not null then 'queued'

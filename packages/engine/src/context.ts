@@ -874,39 +874,30 @@ export async function buildRunContext(
   const scope = and(eq(messages.orgId, run.orgId), eq(messages.channelId, run.channelId), isNull(messages.deletedAt));
   // What people asked every agent to keep (ADR 0167): only for the text at the end, nothing below waits on it.
   const teamMemory = loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), "");
-  const [
-    org,
-    channel,
-    triggerRows,
-    threadInfo,
-    mode,
-    commonInstructions,
-    groupInstructions,
-    instinct,
-    portalNames,
-  ] = await Promise.all([
-    getOrgCached(db, run.orgId),
-    getChannelCached(db, run.orgId, run.channelId),
-    options.trigger
-      ? Promise.resolve([options.trigger])
-      : db
-          .select()
-          .from(messages)
-          .where(and(eq(messages.id, run.triggerMessageId), eq(messages.orgId, run.orgId))),
-    // A thread made from a range of a conversation (ADR 0029): that range is its context.
-    // A run started by the root itself (a new top-level message) can't have one yet: no query.
-    // Its mission (ADR 0029) comes from the same read.
-    run.threadRootId === run.triggerMessageId ? null : threadRunInfo(db, run.orgId, run.threadRootId),
-    // A personal workspace (ADR 0159): the rules and the workspace's block speak of one person and their agents.
-    workspaceMode(db, run.orgId),
-    // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
-    agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
-    loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
-    // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
-    instinctModeOf(db, run.orgId).catch(() => false),
-    // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
-    portalNamesBlock(db, run.orgId).catch(() => ""),
-  ]);
+  const [org, channel, triggerRows, threadInfo, mode, commonInstructions, groupInstructions, instinct, portalNames] =
+    await Promise.all([
+      getOrgCached(db, run.orgId),
+      getChannelCached(db, run.orgId, run.channelId),
+      options.trigger
+        ? Promise.resolve([options.trigger])
+        : db
+            .select()
+            .from(messages)
+            .where(and(eq(messages.id, run.triggerMessageId), eq(messages.orgId, run.orgId))),
+      // A thread made from a range of a conversation (ADR 0029): that range is its context.
+      // A run started by the root itself (a new top-level message) can't have one yet: no query.
+      // Its mission (ADR 0029) comes from the same read.
+      run.threadRootId === run.triggerMessageId ? null : threadRunInfo(db, run.orgId, run.threadRootId),
+      // A personal workspace (ADR 0159): the rules and the workspace's block speak of one person and their agents.
+      workspaceMode(db, run.orgId),
+      // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
+      agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
+      loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
+      // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
+      instinctModeOf(db, run.orgId).catch(() => false),
+      // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
+      portalNamesBlock(db, run.orgId).catch(() => ""),
+    ]);
   const personal = mode === "personal";
   // A range from another channel counts only while everyone here can still see it (re-checked, cached).
   const rawRange = threadInfo?.range ?? null;

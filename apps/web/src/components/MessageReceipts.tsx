@@ -436,7 +436,13 @@ function MessageReceiptsInner({
       )}
       {status?.kind === "failed" && actions && (
         <span className="ac-receipt__words">
-          <span title={failure?.code === PLAN_NO_ACCESS ? (runErrorText(t, failure.code, failure.params) ?? undefined) : undefined}>
+          <span
+            title={
+              failure?.code === PLAN_NO_ACCESS
+                ? (runErrorText(t, failure.code, failure.params) ?? undefined)
+                : undefined
+            }
+          >
             {failedWhy ?? t("receipts.failedShort")}
           </span>
           {(() => {

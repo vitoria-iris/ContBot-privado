@@ -260,9 +260,22 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
       .catch((e: unknown) => {
         throw isStatementTimeout(e) ? new SearchTimeoutError() : e;
       });
+  const hitColumns = {
+    id: t.id,
+    kind: t.kind,
+    sourceId: t.sourceId,
+    channelIds: t.channelIds,
+    title: t.title,
+    body: t.body,
+    sourceCreatedAt: t.sourceCreatedAt,
+  };
+  type HitRow = Pick<
+    typeof t.$inferSelect,
+    "id" | "kind" | "sourceId" | "channelIds" | "title" | "body" | "sourceCreatedAt"
+  >;
   /** The documents `ranked` finds (their `id`s, a few dozen at most), by `order` of its columns, in one statement. */
-  const rowsOfRanked = (on: Executor, ranked: SQL, order: SQL) =>
-    on.select().from(t).innerJoin(sql`(${ranked}) ranked`, sql`${t.id} = ranked.id`).orderBy(order).execute();
+  const rowsOfRanked = (on: Executor, ranked: SQL, order: SQL): Promise<HitRow[]> =>
+    on.select(hitColumns).from(t).innerJoin(sql`(${ranked}) ranked`, sql`${t.id} = ranked.id`).orderBy(order).execute();
   return {
     async forOrg(orgId) {
       return {
@@ -355,7 +368,7 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
                   sql` + `,
                 )}) >= 2))`
               : undefined;
-          const toHit = (row: typeof t.$inferSelect, score: number): SearchHit => ({
+          const toHit = (row: HitRow, score: number): SearchHit => ({
             kind: row.kind as SearchKind,
             sourceId: row.sourceId,
             channelIds: row.channelIds,
@@ -378,8 +391,8 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
             return rows.map((row) => toHit(row, 0));
           }
 
-          const ranks = new Map<string, { score: number; row: typeof t.$inferSelect }>();
-          const add = (rows: (typeof t.$inferSelect)[]) => {
+          const ranks = new Map<string, { score: number; row: HitRow }>();
+          const add = (rows: HitRow[]) => {
             rows.forEach((row, i) => {
               const hit = ranks.get(row.id) ?? { score: 0, row };
               hit.score += 1 / (RRF_K + i + 1);
@@ -410,9 +423,7 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
                   ) select id, distance from nearest where distance < ${q.maxDistance ?? 0.75}`;
                 const scan = (await iterativeScans()) ? ITERATIVE_SCAN : undefined;
                 // `+ 0`: Postgres 17+ would trust the relaxed scan's order and skip the sort.
-                return bounded(q.signal, (tx) => rowsOfRanked(tx, nearest, sql`ranked.distance + 0`), scan).then(
-                  (rows) => rows.map((r) => r.search_documents),
-                );
+                return bounded(q.signal, (tx) => rowsOfRanked(tx, nearest, sql`ranked.distance + 0`), scan);
               })()
             : Promise.resolve([]);
           const [byText, byVector] = await Promise.all([textRows, vectorRows]);

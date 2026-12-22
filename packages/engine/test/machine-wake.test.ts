@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { MACHINE_PROTOCOL_VERSION, orgTopic } from "@contobot/adapters";
 import { asc, eq, schema } from "@contobot/db";
 import {
+  awakeForPerson,
   callWhenBack,
   computerBackSoon,
   createMachineHub,
@@ -14,7 +15,6 @@ import {
   machineActivity,
   operatorMachines,
   pollDeviceToken,
-  awakeForPerson,
   requireAwakeForPerson,
   revokeManagedMachine,
   setMachineEgressWaiting,

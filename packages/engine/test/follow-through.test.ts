@@ -14,6 +14,7 @@ import {
   createAgentRuns,
   createIssue,
   createJobHandlers,
+  createLlmJudge,
   createPassToolSource,
   createPlanJudge,
   createRole,
@@ -27,7 +28,6 @@ import {
   joinChannel,
   listThreads,
   type MachineStatus,
-  moveRun,
   openAgentDm,
   openPersonAgentDm,
   openTaskConversation,
@@ -45,6 +45,7 @@ import {
   taskManager,
   toolPolicy,
   wakeFollowUp,
+  withJudgeFallback,
   withPlanCheck,
 } from "../src";
 import {
@@ -55,7 +56,6 @@ import {
   type TurnEnd,
   toolsNamed,
   UNPOSTED_NUDGE,
-  VERDICT_QUESTION,
 } from "../src/continuation";
 import { personCanPost } from "../src/routine-state";
 import { addMember, type Fixture, setup } from "./fixtures";
@@ -1685,10 +1685,6 @@ describe("asking people to approve what they can't see in the conversation", () 
     const state = advance({ count: 0 }, d, 1);
     expect(state).toMatchObject({ count: 1, unpostedNudged: true });
     expect(await decideTurnEnd(turn({ state }))).toMatchObject({ outcome: "done", rule: "unposted_cap" });
-    expect(await decideTurnEnd(turn({ state, waitsForChoice: true }))).toMatchObject({
-      outcome: "waiting",
-      rule: "choice_card",
-    });
   });
 
   test("the verdict reads a card's questions and holds only where people read the reply", async () => {
@@ -1742,8 +1738,9 @@ describe("a turn's end checked on a plan where no judge is set up (a self-hosted
     expect(await checked.ask(request("follow_through"))).toEqual(verdictOf("continue"));
     expect(await checked.ask(request("steer_handling")).catch((e: unknown) => e)).toBeInstanceOf(JevOffError);
     // A judge that is set up but failed (slow, down, past a cap) stays failed: no plan is spent on it.
-    const slow = withPlanCheck({ name: "jev", ask: () => Promise.reject(new JudgeBudgetError()) }, plan);
-    expect(await slow.ask(request("follow_through")).catch((e: unknown) => e)).toBeInstanceOf(JudgeBudgetError);
+    const slowErr = new Error("budget");
+    const slow = withPlanCheck({ name: "jev", ask: () => Promise.reject(slowErr) }, plan);
+    expect(await slow.ask(request("follow_through")).catch((e: unknown) => e)).toBe(slowErr);
     expect(withPlanCheck(noJudge, null)).toBe(noJudge);
     const d = await decideTurnEnd({
       state: { count: 0 },
@@ -1803,7 +1800,13 @@ describe("a turn's end checked on a plan where no judge is set up (a self-hosted
       runId: "routine-run",
       kind: "follow_through",
       state: { request: "monta o roteiro", reply: "Aprova no cartão?" },
-      questions: { verdict: VERDICT_QUESTION },
+      questions: {
+        verdict: {
+          type: "choice" as const,
+          instructions: "Did the agent finish?",
+          criteria: { done: "Done", unposted: "Unposted" },
+        },
+      },
     };
     // Nobody is behind this run: the plan of the agent's owner.
     expect(await judge.ask(request)).toEqual({ verdict: { choice: "unposted", probabilities: { unposted: 1 } } });

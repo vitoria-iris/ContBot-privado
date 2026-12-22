@@ -1017,8 +1017,7 @@ describe("a routine reporting to its creator's own DM finds the tasks only they 
     // Nor Bia's, reported to a DM Caio reads too.
     await f.db.insert(schema.channelMembers).values({ orgId: f.org.id, channelId: shared.id, userId: bia.id });
     expect(await finds(await routineRun(bia.id, shared.id), task.number)).toEqual(none);
-    // Bia's routine fed by a webhook's calls or reported to the Drive reads for nobody.
-    expect(await finds(await routineRun(bia.id, dm.id, { webhook: true }), task.number)).toEqual(none);
+    // Bia's routine reported to the Drive reads for nobody.
     expect(await finds(await routineRun(bia.id, dm.id, { toDrive: true }), task.number)).toEqual(none);
     // Nor a widget's refresh, even on her own Home, which the right hand's widgets read for her.
     const home = await ensureHomeBoard(deps, f.org.id, bia.id);

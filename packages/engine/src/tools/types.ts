@@ -1,7 +1,7 @@
 import type { Database, schema } from "@contobot/db";
 import type { ToolImage } from "@contobot/providers";
-import type { OutcomeKind } from "../context/outcomes";
 import type { RunAuthority } from "../authority";
+import type { OutcomeKind } from "../context/outcomes";
 import type { RunMission } from "../mission-context";
 import type { AgentPart, PartLoads } from "../part-loads";
 import type { AgentRun } from "../runs";

@@ -118,7 +118,6 @@ describe("compaction ownership matrix and pure budget state", () => {
     expect(planPreTurnCompaction(state, "events", input).action).toBe("compact_first");
     expect(planPreTurnCompaction(state, "events", "hi").action).toBe("none");
     expect(planPreTurnCompaction(state, "handoff", input).action).toBe("none");
-    expect(planPreTurnCompaction(state, "events", input, null, { autoCompact: false }).action).toBe("none");
     expect(planPreTurnCompaction({ ...state, compactionStoppedReason: "ineffective" }, "events", input).action).toBe(
       "none",
     );

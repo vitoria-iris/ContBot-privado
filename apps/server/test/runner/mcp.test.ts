@@ -919,7 +919,6 @@ test("an MCP process that has the list is told so, not sent it again, between tu
     token: "secret-token-1",
     missionId: "",
     running: true,
-    agentId: "a1",
     runId: "0193aaaa-0000-7000-8000-0000000000b1",
     serverToken: SERVER_TOKEN,
   };

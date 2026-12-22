@@ -35,7 +35,6 @@ export interface OrgLimits {
   connectorUsdPerMonth: number | null;
   mcpCallsPer10Min: number | null;
 }
-}
 
 const {
   organizations,

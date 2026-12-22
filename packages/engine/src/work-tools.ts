@@ -53,7 +53,7 @@ const planSchema = {
 } as const;
 
 /** The run these tools act on, null for one they don't. `claimed`: its row, when its executor just claimed it. */
-async function runOf(ctx: ToolContext, claimed?: RunRow) {
+async function runOf(ctx: ToolContext, claimed?: AgentRun) {
   if (!ctx.runId || ctx.background || ctx.bridge?.taskId) return null;
   const [run] = claimed
     ? [claimed]

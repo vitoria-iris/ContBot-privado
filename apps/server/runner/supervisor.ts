@@ -1487,7 +1487,7 @@ export class Supervisor {
       e.held = "asked";
       // Its run was canceled meanwhile: taken back only to stop it.
       const reattach = e.scope.signal.aborted ? "stop" : true;
-      this.send(w, { ...e.req, type: "request", id, reattach } as ServerFrame);
+      this.send(w, { ...e.req, type: "request", id, reattach } as unknown as ServerFrame);
     }
   }
 

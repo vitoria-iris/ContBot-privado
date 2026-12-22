@@ -36,6 +36,8 @@ import {
   gateDims,
   gateLine,
   gateRechecks,
+  HOST_CONNECT_WAIT_MS,
+  hostConnecting,
   houseWayOut,
   isStandInLine,
   keptCardState,
@@ -506,7 +508,7 @@ describe("withHomeComputer: a self-hosted agent with no computer signs its plan 
   const NOW = Date.parse("2026-12-20T12:00:00Z");
   const KINDS = ["claude_code", "codex", "antigravity", "opencode"] as const;
   const options = KINDS.map((kind) => ({ ...option("claude_code"), kind }));
-  const SERVER = { machineId: "m2", name: "", online: true, os: "linux", options };
+  const SERVER = { machineId: "m2", name: "", online: true, options };
   const box: AiComputer = {
     ...MAC,
     machineId: "m2",
@@ -523,7 +525,7 @@ describe("withHomeComputer: a self-hosted agent with no computer signs its plan 
     for (const choice of ["claude", "chatgpt", "gemini", "zen"] as const)
       expect(gateOf(choice, none)).toEqual({ state: "missing" });
     const view = withHomeComputer({ ...none, machines: [SERVER] }, [box], [], "selfhost", NOW);
-    expect(view?.computer).toEqual({ machineId: "m2", name: "", online: true, os: "linux" });
+    expect(view?.computer).toEqual({ machineId: "m2", name: "", online: true });
     for (const choice of ["claude", "chatgpt", "gemini", "zen"] as const) {
       const g = gateOf(choice, view, box);
       expect(g).toEqual({ state: "ready" });

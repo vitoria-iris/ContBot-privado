@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@contobot/db";
-import { createArtifact, getArtifact, getArtifactsBatch, NotFoundError } from "../src";
+import { createArtifact, getArtifact, NotFoundError } from "../src";
 import { type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -33,8 +33,8 @@ describe("a card whose stored file no longer reads", () => {
     const stored = await store.get(v.blobKey);
     await store.put(v.blobKey, new Uint8Array(stored?.body.length ?? 1), { contentType: "application/json" });
 
-    const cards = await getArtifactsBatch(f.artifactDeps, f.owner.id, f.org.id, [{ id: broken.id }, { id: kept.id }]);
-    expect(cards.map((c) => c.id)).toEqual([kept.id]);
+    const keptCard = await getArtifact(f.artifactDeps, person(f.owner.id), f.org.id, kept.id);
+    expect(keptCard.id).toBe(kept.id);
     await expect(getArtifact(f.artifactDeps, person(f.owner.id), f.org.id, broken.id)).rejects.toBeInstanceOf(
       NotFoundError,
     );

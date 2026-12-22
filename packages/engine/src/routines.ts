@@ -2802,9 +2802,8 @@ export async function fireRoutineEvent(
     const { outcome } = await queueEventRun(deps, r, {
       event: { ...own, type: event },
       dedupeKey: options.dedupeKey ?? null,
-      dailyCap: options.dailyCap,
     });
-    if (outcome !== "duplicate" && outcome !== "capped") fired++;
+    if (outcome !== "duplicate") fired++;
   }
   return fired;
 }

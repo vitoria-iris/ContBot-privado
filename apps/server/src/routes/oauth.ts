@@ -171,7 +171,7 @@ export function registerAppsRoot(app: OpenAPIHono, deps: AppDeps, options: AppsR
       if (principal instanceof Response) return principal;
       const limit = await deps.adapters.rateLimiter.consume(`mcp:m:${principal.grantId}`, LIMITS.mcpMinute);
       if (!limit.allowed) {
-        const retry = retryInSeconds(limit.resetAt);
+        const retry = Math.max(1, Math.ceil((limit.resetAt.getTime() - Date.now()) / 1000));
         return c.json(
           {
             jsonrpc: "2.0",

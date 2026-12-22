@@ -158,7 +158,6 @@ import {
   networkKey,
   PassProcesses,
   readNetworkPins,
-  readNetworkProcesses,
   readNetworkTransitions,
   uidHasOtherProcesses,
   writeNetworkState,
@@ -2343,14 +2342,7 @@ export class RunnerDaemon implements RequestObserver {
     }
     const through = user ? `${user.uid} ${networkKey(user)}` : "";
     const look = this.egressLook;
-    if (
-      regular &&
-      user &&
-      through === look.through &&
-      this.egress.steady &&
-      session.connection.turns === 0 &&
-      look.skipped < EGRESS_IDLE_SKIPS
-    ) {
+    if (regular && user && through === look.through && this.egress.steady && look.skipped < EGRESS_IDLE_SKIPS) {
       look.skipped++;
       return;
     }

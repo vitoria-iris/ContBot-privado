@@ -29,7 +29,6 @@ import { can } from "./organizations";
 import { enqueue } from "./outbox";
 import { deliverNoticeToRun } from "./run-resume";
 import { listsEveryTool } from "./tools/directory";
-import { onceInListing } from "./tools/listing-memo";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
 import { personCardPlace } from "./works";
 

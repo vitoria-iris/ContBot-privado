@@ -78,7 +78,7 @@ export const channelReaderSql = (
 ): SQL => {
   const member = sql`exists (
     select 1 from ${channelMembers} rm where rm.channel_id = ${channelId} and rm.user_id = ${userId})`;
-  if (kind === "dm" || kind === "code") return member;
+  if (kind === "dm") return member;
   return sql`(${member}
   or exists (select 1 from ${channels} rc where rc.id = ${channelId}
     and ((rc.kind = 'channel' and ${maySql(sql`rc.org_id`, userId, "administrator")})

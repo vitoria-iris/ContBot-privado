@@ -55,7 +55,7 @@ const { agentRuns, agents, messages, outbox, users } = schema;
  */
 
 /** A wait no message can move (`parkedWaitOf`). */
-export type ParkedWait = "plan" | "budget" | "queued" | "away";
+export type ParkedWait = "plan" | "budget" | "queued" | "away" | "reconnecting";
 
 /** What a waiting run waits on when a message can't move it: its plan, its budget or its computer. */
 export const parkedWaitOf = (run: Pick<AgentRun, "status" | "waitingMachineId" | "transcript">): ParkedWait | null =>

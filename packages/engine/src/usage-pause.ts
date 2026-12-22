@@ -15,7 +15,7 @@ import { publishMessageCreated } from "./events";
 import { type Message, messageView } from "./messages";
 import { type Membership, requireActiveMembership } from "./organizations";
 import { enqueue } from "./outbox";
-import { isRightHand } from "./right-hand";
+import { isRightHand, RIGHT_HAND } from "./right-hand";
 import { missStaleRoutineRun } from "./routine-firing";
 import { isTerminal } from "./runs";
 import { effectiveAgentBudget, monthStartUtc } from "./usage";

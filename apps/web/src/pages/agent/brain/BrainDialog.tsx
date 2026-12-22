@@ -1,5 +1,5 @@
 import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@contobot/client";
-import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@contobot/client";
+import { keys, useAgents, useApi, useMembers, useSetComputerTarget, useUpdateAgent } from "@contobot/client";
 import type { BrainScreen } from "@contobot/client/lib/agent-edit";
 import { fallbackSummary } from "@contobot/client/lib/agent-fallback";
 import { autonomyWords, setupOutcome } from "@contobot/client/lib/agent-setup";
@@ -138,6 +138,8 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
   const connect = useConnectAi();
   const asks = useWidenAsk(agent);
   const hasOthers = (useAgents(org.id).data ?? []).some((a) => a.id !== agent.id);
+  const ownerMember = useMembers(org.id).data?.find((m) => m.userId === agent.ownerUserId);
+  const ownerFirst = ownerMember?.name.trim().split(/\s+/)[0] ?? null;
   // Accounts a sign-in here just brought, before the next fetch has them.
   const [added, setAdded] = useState<MachineAccount[]>([]);
   const [signingIn, setSigningIn] = useState(false);

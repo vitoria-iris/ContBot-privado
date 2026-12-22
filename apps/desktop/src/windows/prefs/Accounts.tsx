@@ -7,7 +7,7 @@
  */
 import type { AccountKind, RunnerAccountInfo } from "@contobot/adapters/machine-protocol";
 import type { ControlStatus } from "@contobot/adapters/runner-control";
-import { isEmailVerificationCode, isSignInCode } from "@contobot/client/lib/machines";
+import { isSignInCode } from "@contobot/client/lib/machines";
 import {
   BRAIN_ICONS,
   Button,
@@ -434,7 +434,7 @@ function AddAccountDialog({
   // Claude Code waits for the code Claude's page shows once the person signs in: pasted here, it goes to the CLI.
   const takesCode = kind === "claude_code" && waiting !== null && !sent;
   const key = code.trim();
-  const codeOk = key.length > 0 && !isEmailVerificationCode(key);
+  const codeOk = key.length > 0;
   const notCode = key.length > 0 && waiting !== null && !isSignInCode(key, waiting.url);
   return (
     <Dialog
@@ -471,11 +471,7 @@ function AddAccountDialog({
                 sendFailed
                   ? t("agentPage.work.brain.add.sendFailed")
                   : notCode
-                    ? t(
-                        isEmailVerificationCode(key)
-                          ? "agentPage.work.brain.add.notCodeEmail"
-                          : "agentPage.work.brain.add.notCode",
-                      )
+                    ? t("agentPage.work.brain.add.notCode")
                     : undefined
               }
             >

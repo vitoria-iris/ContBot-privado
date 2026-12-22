@@ -155,12 +155,12 @@ import {
 import type {
   AheadOutcome,
   AheadRequest,
+  ListedFor,
   ToolContext,
   ToolDefinition,
   ToolOutput,
   ToolReload,
   ToolSource,
-  type ListedFor,
 } from "./types";
 
 const { approvals, agents, agentConsultations, agentRuns, agentRunSteps, messages, routines } = schema;

@@ -1,4 +1,11 @@
-import { type AccountKind, isAccountKind, type PubSub, ROUTE_LIMITS, ROUTE_PROTOCOL, ROUTE_TIMEOUT_MS } from "@contobot/adapters";
+import {
+  type AccountKind,
+  isAccountKind,
+  type PubSub,
+  ROUTE_LIMITS,
+  ROUTE_PROTOCOL,
+  ROUTE_TIMEOUT_MS,
+} from "@contobot/adapters";
 import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, schema } from "@contobot/db";
 import { getAgent } from "./agents";
 import { runAuthorityById } from "./authority";
@@ -38,6 +45,7 @@ export async function planSignInsOf(
   hub: Pick<MachineCaller, "status">,
   orgId: string,
   userId?: string,
+  _options?: { routing?: boolean },
 ): Promise<PlanSignIn[]> {
   const [lent, own] = await Promise.all([
     db
@@ -228,7 +236,6 @@ export async function answerOnPlan(
           system: ask.system.slice(0, ROUTE_LIMITS.system),
           prompt: ask.prompt.slice(0, ROUTE_LIMITS.prompt),
           schema: ask.schema,
-          yieldIdle: true,
         },
         { timeoutMs: ROUTE_TIMEOUT_MS },
       )
@@ -243,7 +250,7 @@ export async function answerOnPlan(
     await recordPlanUsage(deps.db, {
       orgId,
       agentId: s.agent.id,
-      kind: ask.usage ?? "summary",
+      kind: ask.usage === "router" ? "router" : "agent",
       personId: who.userId,
       provider: s.kind,
       machineId: s.machineId,

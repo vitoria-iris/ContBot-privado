@@ -977,7 +977,7 @@ test("a claim reads what is due in the order of its indexes, which clears finish
     if (query.includes("skip locked")) claim ??= { query, params };
   };
   try {
-    await claimJobs(db, { workerId: "w", batchSize: 5, kinds: ["test.job"] });
+    await claimJobs(db, { workerId: "w", batchSize: 5 });
   } finally {
     tracingLogger.logQuery = log;
   }

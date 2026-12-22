@@ -84,7 +84,15 @@ export interface ContinuationState {
 }
 
 /** `leave`: it only asked leave for what it could settle itself, judged in instinct mode alone (`instinct.ts`). */
-export type ContinuationVerdict = "done" | "continue" | "ask" | "untried" | "secret" | "unbacked" | "unposted" | "leave";
+export type ContinuationVerdict =
+  | "done"
+  | "continue"
+  | "ask"
+  | "untried"
+  | "secret"
+  | "unbacked"
+  | "unposted"
+  | "leave";
 
 /**
  * What a run reads when it ended saying it couldn't while it still had ways to try (ADR 0109): its means and what it
@@ -488,8 +496,8 @@ export async function continuationVerdict(
             secret:
               "It asks a person to type or paste a secret into the chat (a password, an API key, a token, a private key), or the work `request` asked it to do can't go on without one only a person has and it hasn't asked for it through a secure request (`tried` has no request_secret call). Not when it only names the key a step it offers would need.",
             unposted:
-      "Its reply, or a card it posted in `tried` (ask_choices, ask_user), asks people to approve, validate or review a plan, a text or a file it made, and neither `reply` nor `recent` holds that content (a message cut short here still holds it; a file sent or created in `tried` holds it).",
-    unbacked:
+              "Its reply, or a card it posted in `tried` (ask_choices, ask_user), asks people to approve, validate or review a plan, a text or a file it made, and neither `reply` nor `recent` holds that content (a message cut short here still holds it; a file sent or created in `tried` holds it).",
+            unbacked:
               "Its reply says it made, sent, created, posted, saved or did something (an image, a file, a message or an email sent, a task opened, a change made, 'done', 'here it is') that no call in `tried` did. `proof`, when given, is what the run really delivered (files, screenshots, tasks, pages, outside actions), read from its steps: a claim one of them backs is not this. Not when the reply only plans, offers or asks, says plainly it couldn't, or reports what someone did before and says so.",
             ...(input.instinct ? { leave: LEAVE_CRITERION } : {}),
           },
@@ -529,16 +537,13 @@ export async function continuationVerdict(
   const a = answers.verdict;
   // Content left unposted is held only where people read the reply.
   const p = (k: ContinuationVerdict) =>
-    k === "unposted" && input.runKind !== "conversation"
-      ? 0
-      : (a?.probabilities?.[k] ?? (a?.choice === k ? 1 : 0));
+    k === "unposted" && input.runKind !== "conversation" ? 0 : (a?.probabilities?.[k] ?? (a?.choice === k ? 1 : 0));
   const verdict: ContinuationVerdict =
     p("secret") >= 0.45 && (["untried", "continue", "ask", "unbacked"] as const).every((k) => p("secret") >= p(k))
       ? "secret"
       : p("unbacked") >= 0.45 && (["untried", "continue", "ask"] as const).every((k) => p("unbacked") >= p(k))
         ? "unbacked"
-        : p("unposted") >= UNBACKED_SURE &&
-            (["untried", "continue", "ask"] as const).every((k) => p("unposted") >= p(k))
+        : p("unposted") >= 0.45 && (["untried", "continue", "ask"] as const).every((k) => p("unposted") >= p(k))
           ? "unposted"
           : input.instinct &&
               !asksGatedAction(input.reply) &&

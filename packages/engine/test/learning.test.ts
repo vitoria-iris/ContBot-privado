@@ -105,7 +105,13 @@ async function setup(options: Parameters<typeof baseSetup>[0] = {}) {
 }
 
 /** A run of the agent in `general`, answering a person's message (a routine's when `background`). */
-async function personRun(body = "@dev do it", background = false, meta?: Record<string, unknown>, userId = f.owner.id, threadRootId?: string) {
+async function personRun(
+  body = "@dev do it",
+  background = false,
+  meta?: Record<string, unknown>,
+  userId = f.owner.id,
+  threadRootId?: string,
+) {
   const msg = await insertMessage(f.db, {
     orgId: f.org.id,
     channelId: f.general.id,

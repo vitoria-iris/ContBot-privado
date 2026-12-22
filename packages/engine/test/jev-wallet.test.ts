@@ -300,6 +300,7 @@ describe("a direct server past a workspace's platform cap", () => {
     uploadBytesPerDay: null,
     platformUsdPerMonth: null,
     connectorUsdPerMonth: null,
+    mcpCallsPer10Min: null,
   };
   const spend = (usd: number) =>
     f.db.insert(schema.usageRecords).values({

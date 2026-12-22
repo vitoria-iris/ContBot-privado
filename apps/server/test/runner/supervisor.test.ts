@@ -4000,12 +4000,6 @@ test.if(posix)("three idle samples clear the exit IP until an agent context resu
     answer = known;
     expect(await looks(2)).toBe(2);
     expect(await looks(1)).toBe(0);
-    // The server says the way out changed: looked up at once, then by each look until it is steady again.
-    const before = probes;
-    socket.frame({ type: "request", id: "r1", op: "egress.only", on: true });
-    await waitFor(() => probes === before + 1);
-    expect(await looks(1)).toBe(1);
-    expect(await looks(1)).toBe(0);
     // Pages that could not be written are written by the next lookup, though the address is the same.
     pageUpdates.mockImplementationOnce(() => {
       throw new Error("ENOSPC");

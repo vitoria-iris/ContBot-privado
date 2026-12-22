@@ -7,16 +7,7 @@ setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { brainDialog, brainRows, brainScreen, mainButton, pickRow, toScreen } from "./ai-picker";
-import {
-  ADA_ID,
-  ATLAS_ID,
-  createFakeApi,
-  fakeAgentBrain,
-  fakeMachinesOf,
-  ORG_ID,
-  seedLegacyState,
-  seedState,
-} from "./fake-api";
+import { ADA_ID, ATLAS_ID, createFakeApi, fakeAgentBrain, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { shownText } from "./hint";
 import { renderApp, settle } from "./render";
 
@@ -107,7 +98,7 @@ describe("who answers for the agent, on its settings", () => {
   const LEAVES = "Esta IA só atende os agentes de quem a conectou.";
   const nobody = async (serves: "everyone" | "owner") => {
     const own = account({ id: "acct_own", label: "Claude Max", serves });
-    const { api } = await ada({ account: "acct_own", accounts: [own] }, "u-walter", seedLegacyState());
+    const { api } = await ada({ account: "acct_own", accounts: [own] }, "u-walter", seedState());
     cleanup();
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api });
     await settle(8);

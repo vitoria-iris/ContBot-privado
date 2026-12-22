@@ -457,13 +457,7 @@ export const ptBRRest = {
       ended: "A tela fechou.",
       retrying: "Tentando de novo…",
     },
-    why: {
-      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
-      provider_plan_no_access: "a conta do {{provider}} foi recusada por enquanto",
-    },
     retry: "Tentar de novo",
-    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
-    openProviderLink: "Abrir o link",
     takeover: "Assumir o controle",
     /** Where this person may drive the agent's browser but not its whole computer (`controlRefusal`). */
     takeBrowser: "Assumir o navegador",
@@ -891,7 +885,13 @@ export const ptBRRest = {
       hintOne: "Uma resposta servia para todos, então só {{name}} respondeu. Os outros agentes leram a mensagem.",
       hintNone: "A mensagem não pedia nada aos agentes, então nenhum respondeu. Todos leram.",
     },
+    why: {
+      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
+      provider_plan_no_access: "a conta do {{provider}} foi recusada por enquanto",
+    },
     retry: "Tentar de novo",
+    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
+    openProviderLink: "Abrir o link",
     /** On its way (`receipts.retry` pressed): the line says so until the server answers. */
     retrying: "Tentando de novo…",
     platformCap: "Mencione um agente com @ para ele responder.",

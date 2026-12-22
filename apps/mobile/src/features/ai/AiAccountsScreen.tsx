@@ -2,6 +2,7 @@ import type { Agent, AiAccounts as AiAccountsView, Credential } from "@contobot/
 import {
   keys,
   useAiAccounts,
+  useAiStatus,
   useApi,
   useCredentials,
   useMachines,
@@ -39,7 +40,17 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
-import { Button, GroupedList, GroupedRow, IconButton, ProviderLogo, Text, useToast } from "@/ui";
+import {
+  Button,
+  GroupedFooter,
+  GroupedHeader,
+  GroupedList,
+  GroupedRow,
+  IconButton,
+  ProviderLogo,
+  Text,
+  useToast,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { openRightHandSettings } from "../right-hand/SettingsScreen";
 import { personalAiParts } from "../settings/logic";

@@ -11,6 +11,7 @@ import {
   postPersonMessage,
   postStandInLine,
   RIGHT_HAND,
+  resumeRunsWaitingForMachine,
   STAND_IN_LINE,
   servingPlanFor,
   servingPlans,

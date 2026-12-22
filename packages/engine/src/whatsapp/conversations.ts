@@ -694,16 +694,6 @@ export async function retryWhatsAppMessage(
       // The gateway's own event for it may have come first, as a message of its own: this row is that one.
       await tx.delete(messages).where(and(eq(messages.accountId, accountId), eq(messages.waId, sent.id)));
       await tx
-          .update(messages)
-          .set({ errorText: whyFailed(error) })
-          .where(eq(messages.id, row.id));
-        await publishWhatsAppChanged(deps, account, { chatId: row.chatId });
-        throw error;
-      });
-    await deps.db.transaction(async (tx) => {
-      // The gateway's own event for it may have come first, as a message of its own: this row is that one.
-      await tx.delete(messages).where(and(eq(messages.accountId, accountId), eq(messages.waId, sent.id)));
-      await tx
         .update(messages)
         .set({ waId: sent.id, status: "sent", errorText: null, at: sent.at, sentByUserId: userId })
         .where(eq(messages.id, row.id));

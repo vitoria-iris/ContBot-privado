@@ -318,8 +318,8 @@ export function judgeOutputSchema(questions: JudgeRequest["questions"]) {
         : q.type === "score"
           ? { type: "integer", description: `The level that fits, 0 to ${q.criteria.length - 1} (criteria in order).` }
           : q.type === "text"
-          ? { type: "string", description: `Concise text (<= ${q.maxChars ?? 240} chars), or empty string.` }
-          : { type: "number", description: "Probability that the `true` criterion holds, 0 to 1." };
+            ? { type: "string", description: `Concise text (<= ${q.maxChars ?? 240} chars), or empty string.` }
+            : { type: "number", description: "Probability that the `true` criterion holds, 0 to 1." };
   }
   return { type: "object", properties, required: Object.keys(questions), additionalProperties: false };
 }

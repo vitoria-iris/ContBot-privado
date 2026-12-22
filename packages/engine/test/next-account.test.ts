@@ -1515,6 +1515,18 @@ test("a turn of the agent going through on another account wakes its runs parked
   expect((await runs(fx)).map((r) => r.status)).toEqual(["done", "done"]);
 });
 
+const pushThenCut: BrainEvent[] = [
+  {
+    type: "tool_call",
+    id: "c1",
+    name: "Bash",
+    input: { command: "git push origin main" },
+    executed: { content: "ok" },
+  },
+  { type: "limit", resetsAt: iso(3600_000) },
+  { type: "error", code: "plan_limit", message: "You've hit your limit", worked: true },
+];
+
 test("a turn the plan cut, parked on its account's limit, goes on with an account that has room, told what it ran", async () => {
   const { fx, account } = await world();
   const { brain, seen } = scripted((n) => (n === 0 ? pushThenCut : answers));

@@ -420,13 +420,7 @@ export const enRest = {
       ended: "The screen closed.",
       retrying: "Trying again…",
     },
-    why: {
-      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
-      provider_plan_no_access: "its {{provider}} account was refused for now",
-    },
     retry: "Try again",
-    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
-    openProviderLink: "Open the link",
     takeover: "Take control",
     /** Where this person may drive the agent's browser but not its whole computer (`controlRefusal`). */
     takeBrowser: "Take over the browser",
@@ -845,7 +839,13 @@ export const enRest = {
       /** Behind the ⓘ: why no agent answered. */
       hintNone: "The message asked nothing of the agents, so none answered. They all read it.",
     },
+    why: {
+      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
+      provider_plan_no_access: "its {{provider}} account was refused for now",
+    },
     retry: "Try again",
+    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
+    openProviderLink: "Open the link",
     /** On its way (`receipts.retry` pressed): the line says so until the server answers. */
     retrying: "Trying again…",
     platformCap: "Mention an agent with @ to have it answer.",

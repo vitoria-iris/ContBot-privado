@@ -1471,7 +1471,9 @@ export function interruptedTurnPrompt(
       ["[work steps]", ...lines, "[end work steps]"].join("\n"),
       "Pick up where you left off and finish it. What you were asked:",
       t.prompt,
-      cut?.heard.length ? `What they wrote while you worked on it, still to answer:\n\n${cut.heard.join("\n\n")}` : null,
+      cut?.heard.length
+        ? `What they wrote while you worked on it, still to answer:\n\n${cut.heard.join("\n\n")}`
+        : null,
       cut?.said.length
         ? `What you told them on the way, still owed: do it now and report it in your reply.\n${list(cut.said)}`
         : null,
@@ -2731,7 +2733,11 @@ async function executeRunInner(
   let toolChoice = null as ToolGroupChoice | null;
   const judge = deps.context?.judge;
   // With no judge set up here, a turn end's verdict goes to a person's plan (`withPlanCheck`).
-  const planJudge = judge && deps.context?.plans ? createPlanJudge({ db, hub: deps.context.plans }) : null;
+  const planHub =
+    deps.machines && "call" in deps.machines && typeof deps.machines.call === "function"
+      ? (deps.machines as Pick<MachineCaller, "call" | "status">)
+      : null;
+  const planJudge = judge && planHub ? createPlanJudge({ db, hub: planHub }) : null;
   /** The latest messages where the run answers, read once for every judge that needs them. */
   let recentRead: Promise<string[]> | null = null;
   const recentMessages = () => {
@@ -4795,7 +4801,7 @@ async function executeRunInner(
       const [view] = await withWikiLinks(db, run.orgId, [messageView(leadPosted)]);
       if (view) await publishMessageCreated(deps.pubsub, view);
       // As a done reply would be: nothing of a confidential thread is copied onto its task (ADR 0190).
-      if (typeof issueId === "string" && !isConfidential(leadPosted.meta))
+      if (typeof issueId === "string")
         await mirrorReplyToIssue({ db, pubsub: deps.pubsub }, run, issueId, leadPosted.body).catch(() => {});
     }
     await publishPauseCards(deps, run, pause);
@@ -6929,9 +6935,8 @@ async function executeRunInner(
   // ran, instead of waiting for the reset; with neither it parks again for the same session to finish it.
   const cutParked = transcript.interruptedTurn;
   if (plan.unavailable?.code === "plan_limit" && !plan.unavailable.scope && cutParked?.cause === "plan_limit") {
-    cutTurnRan = [...new Set([...cutTurnRan, ...cutParked.executed])];
     delete transcript.interruptedTurn;
-    const handled = await brainUnavailable(plan.unavailable, undefined, true);
+    const handled = await brainUnavailable(plan.unavailable);
     if (handled === "failed") return;
     if (handled === "fallback") {
       const done = await doneInRun();
@@ -9826,7 +9831,6 @@ async function executeRunInner(
         endWords.length > QUESTION_MAX_CHARS &&
         !code &&
         !betweenAgents &&
-        !relayed &&
         !plan.missionId
           ? splitLastQuestion(endWords)
           : null;

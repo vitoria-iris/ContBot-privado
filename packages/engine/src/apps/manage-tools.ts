@@ -16,7 +16,7 @@ import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { createChannel, listChannels } from "../channels";
 import { addContextItemByPerson } from "../context/items";
-import { ConflictError, TooManyError, ValidationError } from "../errors";
+import { ConflictError, ValidationError } from "../errors";
 import { handleFromName } from "../imports";
 import { publishMachineAgentsChanged } from "../machines";
 import { notifyAppCreated } from "../notification-producers";
@@ -32,8 +32,7 @@ import {
   validateSkill,
 } from "../skills";
 import type { AppPrincipal } from "./grants";
-import { type AppsToolDeps, cleanUntrusted, type RegisterTool } from "./tools";
-import { takeOrRefuse } from "./tools";
+import { type AppsToolDeps, cleanUntrusted, type RegisterTool, takeOrRefuse } from "./tools";
 import { appsUrls } from "./urls";
 
 const { auditLog } = schema;
@@ -88,7 +87,12 @@ export function registerManageTools(deps: AppsToolDeps, p: AppPrincipal, tool: R
   });
 
   const allow = () =>
-    takeOrRefuse(deps.rateLimiter, `mcp:manage:${p.userId}:${p.orgId}`, CREATE_LIMITS, "Too many items created from apps");
+    takeOrRefuse(
+      deps.rateLimiter,
+      `mcp:manage:${p.userId}:${p.orgId}`,
+      CREATE_LIMITS,
+      "Too many items created from apps",
+    );
 
   /** What this connection already made with `key`: its id. */
   const madeWith = async (key: string | undefined, kind: Kind) => {

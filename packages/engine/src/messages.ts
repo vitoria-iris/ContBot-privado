@@ -256,8 +256,8 @@ export interface Receipts {
     outage?: true;
     /** That outage is a spent quota (docs/adr/doug-0122), with when it renews if known. */
     quota?: { until?: string };
-    /** `waiting_input` for its computer: in line for room (`queued`) or for it to come back (`away`). */
-    computer?: "queued" | "away" | "line";
+    /** `waiting_input` for its computer: in line for room (`queued`) or for it to come back (`away`/`reconnecting`). */
+    computer?: "queued" | "away" | "line" | "reconnecting";
     /** `waiting_input` on its plan's limit or its budget: it answers when that renews. */
     usage?: "plan" | "budget";
     /** It ended without answering: passed and posted nothing, or canceled before it started. */

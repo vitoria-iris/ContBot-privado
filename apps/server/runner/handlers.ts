@@ -754,6 +754,12 @@ export async function handleRequest(ctx: HandlerContext, req: MachineRequest, sc
  * A path refused for an agent inside a folder the person allowed for other agents (or none yet): says so, since the
  * person sees that folder listed as allowed and would otherwise not know what is left to do.
  */
+function isAbsoluteRequest(asked: unknown): asked is string {
+  if (typeof asked !== "string") return false;
+  const s = asked.trim();
+  return s.startsWith("/") || s.startsWith("~") || /^[A-Za-z]:[\\/]/.test(s);
+}
+
 function withFolderHint(ctx: HandlerContext, req: MachineRequest, err: unknown): unknown {
   const asked = (req as { path?: unknown }).path;
   const agentId = req.agent?.id;
@@ -764,7 +770,7 @@ function withFolderHint(ctx: HandlerContext, req: MachineRequest, err: unknown):
   if (!folder) return err;
   return new RunnerError(
     "not_allowed",
-    `${err.message.replace(/\.$/, "")}. ${folder} is allowed on this computer, but not for you yet: the person at it ticks you under that folder's Agents, in the agentes.chat app there (Preferences › Folders).`,
+    `${err.message.replace(/\.$/, "")}. ${folder} is allowed on this computer, but not for you yet: the person at it ticks you under that folder's Agents, in the ContoBot app there (Preferences › Folders).`,
   );
 }
 

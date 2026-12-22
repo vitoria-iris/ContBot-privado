@@ -173,7 +173,6 @@ export function usePlanGates(
   const setupQ = useComputerSetup(orgId, true, poll);
   const edition = computerEdition(setupQ.data);
   const setup = setupView(setupQ.data, setupQ.dataUpdatedAt);
-  const machines = useMachines(orgId, asks, poll);
   const view = withHomeComputer(brain.data, ai.data?.computers, machines.data, edition);
   const row = ai.data?.computers.find((c) => c.machineId === view?.computer?.machineId);
   const liveMachine = machines.data?.find((m) => m.id === view?.computer?.machineId);

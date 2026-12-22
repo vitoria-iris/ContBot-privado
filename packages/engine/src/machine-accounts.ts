@@ -98,7 +98,6 @@ import {
   assertNotPaused,
   getMachine,
   MACHINE_CONTROL_TOPIC,
-  MachineOfflineError,
   type MachineRow,
   publishMachineUpdated,
 } from "./machines";

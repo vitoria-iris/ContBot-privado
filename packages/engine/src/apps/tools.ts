@@ -3,8 +3,10 @@ import {
   type BlobStoreResolver,
   channelTopic,
   type GifProvider,
+  limitHit,
   type PubSub,
-  type RateLimiter,, limitHit } from "@contobot/adapters";
+  type RateLimiter,
+} from "@contobot/adapters";
 import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@contobot/db";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
@@ -686,7 +688,12 @@ export async function takeOrRefuse(
 
 /** One send of the person's from apps (a message, a steer, a task started), refused past the limits. */
 async function spendSend(deps: AppsToolDeps, p: AppPrincipal) {
-  await takeOrRefuse(deps.rateLimiter, `mcp:send:${p.userId}:${p.orgId}`, SEND_LIMITS, "Too many messages sent from apps");
+  await takeOrRefuse(
+    deps.rateLimiter,
+    `mcp:send:${p.userId}:${p.orgId}`,
+    SEND_LIMITS,
+    "Too many messages sent from apps",
+  );
 }
 
 async function resolveAgent(deps: AppsToolDeps, p: AppPrincipal, ref: string) {

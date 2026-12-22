@@ -1889,7 +1889,9 @@ export async function retrieveForRun(
             limit: 15,
             match: "any",
           });
-        return input.loads ? input.loads.read("memory", runSearch, [], input.loads.timeoutMs / 2) : runSearch().catch(() => []);
+        return input.loads
+          ? input.loads.read("memory", runSearch, [], input.loads.timeoutMs / 2)
+          : runSearch().catch(() => []);
       })()
     : null;
   const [pinned, holders, said, personal, often, team, own, essential] = await Promise.all([
