@@ -324,7 +324,7 @@ import { type Feedback, queueFeedback } from "./feedback";
 import type { PendingFeedbackOffer } from "./feedback-offers";
 import { pickOnReply } from "./file-pick";
 import { comesBackHere, FOLLOW_UP_TOOL, wakesLater } from "./follow-through";
-import { cutText, hasQuestionMark } from "./format";
+import { cutMarked, cutText, hasQuestionMark } from "./format";
 import {
   forgetSpentFreeModel,
   freeModelHeld,
@@ -1148,6 +1148,8 @@ export interface Transcript {
     reading?: PlanReadingRef;
     /** Its computer is just gone (within the outage grace): it waits without a word, and no outage shows yet. */
     quiet?: boolean;
+    /** Its turn dropped because our own server stopped (`serverStop`): the apps say reconnecting, not that it is away. */
+    restart?: true;
     /** A plan wait with every account of the order at its limit: how many (`resetsAt` is the first of them to reset). */
     chain?: number;
     /** The other sign-ins (`usageWaitKey`) whose renewal wakes this wait too: the accounts the run may go on with. */
@@ -1425,14 +1427,18 @@ export interface InterruptedStep {
   externalRef?: string;
 }
 
-/** What a computer brain (or backup) is asked when resuming a turn interrupted after starting work (ADR doug-0094). */
+/**
+ * What a computer brain (or backup) is asked when resuming a turn interrupted after starting work (ADR doug-0094).
+ * `cut`: what the cut turn left (`cutTurnContext`), read again because the session it comes back in may have kept none of it.
+ */
 export function interruptedTurnPrompt(
   t: NonNullable<Transcript["interruptedTurn"]>,
   extra: string | null = null,
+  cut: CutTurnContext | null = null,
 ): string {
   const why =
     t.cause === "restart"
-      ? "the server restarted"
+      ? "the server restarted (a restart on our side, not your computer)"
       : t.cause === "plan_limit" || t.cause === "usage_limit"
         ? "the plan's usage limit was reached"
         : t.cause === "no_tools"
@@ -1448,6 +1454,7 @@ export function interruptedTurnPrompt(
                   : t.cause === "timeout"
                     ? "the previous provider timed out"
                     : "the computer disconnected";
+  const list = (lines: string[]) => lines.map((line) => `- ${line}`).join("\n");
   if (t.steps && t.steps.length > 0) {
     const lines = t.steps.map((s) => {
       const parts = [`- ${s.label} [${s.status}]`];
@@ -1461,6 +1468,11 @@ export function interruptedTurnPrompt(
       ["[work steps]", ...lines, "[end work steps]"].join("\n"),
       "Pick up where you left off and finish it. What you were asked:",
       t.prompt,
+      cut?.heard.length ? `What they wrote while you worked on it, still to answer:\n\n${cut.heard.join("\n\n")}` : null,
+      cut?.said.length
+        ? `What you told them on the way, still owed: do it now and report it in your reply.\n${list(cut.said)}`
+        : null,
+      cut?.results.length ? `What your calls returned before the cut:\n${list(cut.results)}` : null,
       extra,
     ]
       .filter(Boolean)
@@ -1470,6 +1482,11 @@ export function interruptedTurnPrompt(
   return [
     `Your previous turn was cut off because ${why}.${done} Pick up where you left off and finish it. What you were asked:`,
     t.prompt,
+    cut?.heard.length ? `What they wrote while you worked on it, still to answer:\n\n${cut.heard.join("\n\n")}` : null,
+    cut?.said.length
+      ? `What you told them on the way, still owed: do it now and report it in your reply.\n${list(cut.said)}`
+      : null,
+    cut?.results.length ? `What your calls returned before the cut:\n${list(cut.results)}` : null,
     extra,
   ]
     .filter(Boolean)
@@ -2071,8 +2088,16 @@ async function executeRunInner(
       reportMessage = null;
       await recordRoutineReportMessage({ db, pubsub: deps.pubsub }, { orgId: run.orgId, ...posted }).catch(() => {});
     }
-    // The turn's bridge tokens die with it (a resumed turn gets a new one).
-    if (brainPlan && brainPlan.kind !== "model") await revokeRunToolTokens(db, { runId: run.id }).catch(() => {});
+    // The turn's bridge tokens die with it (a resumed turn gets a new one). Not on a dropped computer: the runner
+    // holds that turn and takes it over when the run is claimed again, still calling with the token it started with.
+    if (
+      brainPlan &&
+      brainPlan.kind !== "model" &&
+      computer !== "away" &&
+      transcript?.waitingForBrain?.code !== "machine_dropped"
+    ) {
+      await revokeRunToolTokens(db, { runId: run.id }).catch(() => {});
+    }
     if (status === "done" || status === "failed" || status === "canceled") {
       await deps.releaseRunPhones?.(run).catch(() => {});
       // Its one message was its answer: it ends in the main timeline, as it was asked (ADR 0261).
@@ -4559,7 +4584,7 @@ async function executeRunInner(
   let nextPrompt: string | null = transcript.continued?.prompt
     ? [transcript.continued.prompt, resumeText].filter(Boolean).join("\n\n")
     : transcript.interruptedTurn
-      ? interruptedTurnPrompt(transcript.interruptedTurn, resumeText)
+      ? interruptedTurnPrompt(transcript.interruptedTurn, resumeText, await cutTurnContext(db, run).catch(() => null))
       : resumeText;
   /** What the next turn must still read if this claim parks before one runs (messages that joined it). */
   let carried = transcript.continued?.prompt ?? null;
@@ -6194,7 +6219,13 @@ async function executeRunInner(
       ...(serverStop ? { cause: "restart" as const } : {}),
     };
     const waitId = Bun.randomUUIDv7();
-    t.waitingForBrain = { kind: from, machineId, code: "machine_dropped", waitId };
+    t.waitingForBrain = {
+      kind: from,
+      machineId,
+      code: "machine_dropped",
+      waitId,
+      ...(serverStop ? { restart: true as const } : {}),
+    };
     t.lastBrainError = { code: "machine_offline", reason: "brain_dropped", at: Date.now() };
     await addRunStep(db, run, "error", {
       reason: "brain_dropped",
@@ -10605,6 +10636,73 @@ function executedLabel(name: string, input: unknown): string {
     changes.filter(Boolean).join(", ");
   const head = maskCredentials(what.trim().replace(/\s+/g, " "));
   return head ? `${name} (${head.length > 120 ? `${cutText(head, 119)}…` : head})` : name;
+}
+
+/** What a cut-off computer turn said, heard and got back (`cutTurnContext`): its resumed turn reads it again. */
+export interface CutTurnContext {
+  said: string[];
+  heard: string[];
+  results: string[];
+}
+
+/** The most call results a resumed turn reads again, each cut to `CUT_RESULT_CHARS`: its prompt stays short. */
+const CUT_RESULTS_MAX = 8;
+const CUT_RESULT_CHARS = 300;
+
+/**
+ * What the turns cut since the run's last finished one left, from its steps (a finished turn writes a `model_call`
+ * step, a cut one never does): its lines on the way (`say_now`, the ones posted), the messages people sent that it
+ * read mid-turn (live steering) and what its calls through the bridge returned. The session the turn comes back in
+ * may have kept none of it (its CLI died with the turn), and a posted line is a promise people still wait on. A
+ * result from outside (a page, a mail) or of a confidential thread is never written back into the prompt.
+ */
+async function cutTurnContext(db: Executor, run: Pick<AgentRun, "id" | "orgId" | "workId">): Promise<CutTurnContext> {
+  const steps = schema.agentRunSteps;
+  const [last] = await db
+    .select({ seq: sql<number | null>`max(${steps.seq})` })
+    .from(steps)
+    .where(and(eq(steps.runId, run.id), eq(steps.kind, "model_call")));
+  const rows = await db
+    .select({ kind: steps.kind, data: steps.data })
+    .from(steps)
+    .where(
+      and(
+        eq(steps.runId, run.id),
+        inArray(steps.kind, ["tool_call", "tool_result", "context"]),
+        sql`${steps.seq} > ${Number(last?.seq ?? 0)}`,
+      ),
+    )
+    .orderBy(steps.seq);
+  const inputs = new Map<string, unknown>();
+  const said: string[] = [];
+  const heardIds = new Set<string>();
+  const results: string[] = [];
+  for (const { kind, data } of rows) {
+    const id = typeof data.toolUseId === "string" ? data.toolUseId : null;
+    if (kind === "tool_call") {
+      if (id) inputs.set(id, data.input);
+      continue;
+    }
+    if (kind === "context") {
+      if (data.live === true && Array.isArray(data.steeredMessageIds))
+        for (const m of data.steeredMessageIds) if (typeof m === "string") heardIds.add(m);
+      continue;
+    }
+    if (data.isError === true || typeof data.name !== "string") continue;
+    const extra = (data.data ?? {}) as { saidNow?: { text?: unknown }; outside?: unknown; confidential?: unknown };
+    if (isSayNow(data.name)) {
+      if (typeof extra.saidNow?.text === "string") said.push(extra.saidNow.text);
+      continue;
+    }
+    if (data.external === true || extra.outside === true || extra.confidential === true) continue;
+    if (results.length < CUT_RESULTS_MAX && typeof data.content === "string") {
+      const text = cutMarked(data.content.replace(/\s+/g, " ").trim(), CUT_RESULT_CHARS);
+      results.push(`${executedLabel(data.name, id ? inputs.get(id) : undefined)}: ${text}`);
+    }
+  }
+  const heard =
+    heardIds.size > 0 ? await renderSteered(db, run.orgId, [...heardIds], { workId: run.workId ?? null }) : [];
+  return { said, heard: heard.map((m) => m.text), results };
 }
 
 /** Identity of a run for tool access from outside the model loop (the runner MCP bridge). */
