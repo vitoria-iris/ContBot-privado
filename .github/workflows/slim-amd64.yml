@@ -1,0 +1,96 @@
+name: Slim amd64 image
+
+# One-off: linux/amd64 only, tag sha-<commit>, check /app size, boot, login, /api/health.
+on:
+  workflow_dispatch:
+  push:
+    branches: [cursor/slim-server-image]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  APP_IMAGE: ghcr.io/vitoria-iris/contobot
+  LOCAL_IMAGE: contobot:slim
+  URL: http://localhost:3000
+
+concurrency:
+  group: slim-amd64
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, check, publish
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 400
+      - name: Source export
+        id: source
+        run: |
+          mkdir -p .source-offer
+          git archive --format=tar --output=.source-offer/commit.tar HEAD
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          build-args: |
+            DOUG_COMMIT=${{ steps.source.outputs.commit }}
+            CONTOBOT_COMMIT=${{ steps.source.outputs.commit }}
+            DOUG_BUILT_AT=${{ steps.source.outputs.built_at }}
+            CONTOBOT_BUILT_AT=${{ steps.source.outputs.built_at }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.LOCAL_IMAGE }}
+          cache-from: type=gha,scope=app-amd64
+          cache-to: type=gha,scope=app-amd64,mode=max
+      - name: /app is under 1.5 GB
+        run: |
+          app_mb=$(docker run --rm --user 0 --entrypoint du "$LOCAL_IMAGE" -sm /app | awk '{print $1}')
+          echo "/app ${app_mb} MB"
+          test "$app_mb" -lt 1536
+      - name: Boot, login screen, /api/health
+        run: |
+          printf 'CONTOBOT_IMAGE=%s\nDOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
+            "$LOCAL_IMAGE" "$(openssl rand -base64 48)" "$(openssl rand -hex 16)" "$URL" > .env
+          docker compose up -d --pull never
+          healthy() {
+            for _ in $(seq 90); do
+              curl -fs "$URL/api/health" > health.json && return 0
+              sleep 2
+            done
+            return 1
+          }
+          healthy
+          jq -e '.status == "ok"' health.json
+          curl -fs "$URL/" -o index.html
+          grep -q 'id="root"' index.html
+          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp dougbot \
+            /usr/bin/chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+            --user-data-dir=/tmp/ci-chrome --dump-dom --virtual-time-budget=10000 \
+            http://127.0.0.1:3000/login > login-dom.html
+          if grep -Eq '<div[^>]*id="root"[^>]*>[[:space:]]*</div>' login-dom.html; then
+            echo "::error::#root stayed empty in headless Chromium on /login" >&2
+            exit 1
+          fi
+          if grep -q 'class="boot"' login-dom.html && ! grep -Eq '<div[^>]*class="boot"[^>]*data-held' login-dom.html; then
+            echo "::error::.boot skeleton stayed unheld in headless Chromium on /login" >&2
+            exit 1
+          fi
+          docker compose down
+      - name: Publish sha tag
+        run: |
+          tag="$APP_IMAGE:sha-${{ github.sha }}"
+          docker tag "$LOCAL_IMAGE" "$tag"
+          docker push "$tag"
+          echo "::notice::Published $tag (linux/amd64)."
