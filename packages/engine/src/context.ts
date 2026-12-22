@@ -872,6 +872,8 @@ export async function buildRunContext(
   // Independent lookups go out together (the database may be remote); org,
   // channel and members come from the per-process cache when enabled.
   const scope = and(eq(messages.orgId, run.orgId), eq(messages.channelId, run.channelId), isNull(messages.deletedAt));
+  // What people asked every agent to keep (ADR 0167): only for the text at the end, nothing below waits on it.
+  const teamMemory = loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), "");
   const [
     org,
     channel,
@@ -880,7 +882,6 @@ export async function buildRunContext(
     mode,
     commonInstructions,
     groupInstructions,
-    teamMemory,
     instinct,
     portalNames,
   ] = await Promise.all([
@@ -901,8 +902,6 @@ export async function buildRunContext(
     // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
     agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
     loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
-    // What people asked every agent to keep (ADR 0167): with the org's context, in the cached prompt.
-    loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), ""),
     // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
     instinctModeOf(db, run.orgId).catch(() => false),
     // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
@@ -1169,9 +1168,32 @@ export async function buildRunContext(
     personNotes(db, run, trigger.authorUserId ?? noticePerson, { language: !background, style: !agentsDm }),
     originNotes(db, run.orgId, agent.id, run.channelId, history, trigger.authorUserId),
   ]);
+  // What the other agents here can do, so this one never answers for them.
+  const requester = trigger.authorUserId;
+  const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
+  const here = new Set(others.map((m) => m.agentId as string));
+  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
+  const teamPerson = requester ?? incidentAccountable ?? noticePerson;
+  // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
+  const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
+  const listed = [
+    ...others.map((m) => ({ id: m.agentId as string, handle: m.agentHandle as string })),
+    ...(named.length > TEAM_IN_PROMPT ? [] : named.map((a) => ({ id: a.id, handle: a.handle }))),
+  ];
+  const machineIds = [...new Set([agent.id, ...here, ...named.map((a) => a.id)])];
+  // Read beside the actions below (including active meeting and machine placement).
+  const teammatesRead = Promise.all([
+    rosterScopeNames(db, options.machines, run.orgId, [...here]),
+    options.ai ? teammatesNowPrompt({ db, ...options.ai }, run.orgId, listed) : "",
+    activeMeetingContextLine(db, run.orgId, channel.id).catch(() => null),
+    // Which computer each works on (docs/adr/doug-0160-cross-machine-agent-channels.md); skipped when <2 agents exist.
+    machineIds.length >= 2
+      ? agentMachines(db, run.orgId, machineIds).catch(() => new Map<string, TeamMachine>())
+      : Promise.resolve(new Map<string, TeamMachine>()),
+  ]);
+  teammatesRead.catch(() => {});
   // One statement, two parts: what agents already did in this thread (or DM),
   // and this agent's own work in other conversations the requester is in.
-  const requester = trigger.authorUserId;
   // Another agent's request made for a person: this agent's work with that person elsewhere counts too.
   const workedFor = requester ?? samePerson?.personId ?? noticePerson;
   // A quote reply ("why did the clone hang?"): what the run behind the quoted message did counts as here.
@@ -1310,28 +1332,7 @@ export async function buildRunContext(
       }),
     WORK_ELSEWHERE_MAX,
   );
-  // What the other agents here can do, so this one never answers for them.
-  const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
-  const here = new Set(others.map((m) => m.agentId as string));
-  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
-  const teamPerson = requester ?? incidentAccountable ?? noticePerson;
-  // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
-  const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
-  const listed = [
-    ...others.map((m) => ({ id: m.agentId as string, handle: m.agentHandle as string })),
-    ...(named.length > TEAM_IN_PROMPT ? [] : named.map((a) => ({ id: a.id, handle: a.handle }))),
-  ];
-  const machineIds = [...new Set([agent.id, ...here, ...named.map((a) => a.id)])];
-  // A meeting bot live in this conversation is read beside them: one statement, no round trip of its own.
-  const [otherScopes, teammatesNow, activeMeetingLine, machineOf] = await Promise.all([
-    rosterScopeNames(db, options.machines, run.orgId, [...here]),
-    options.ai ? teammatesNowPrompt({ db, ...options.ai }, run.orgId, listed) : "",
-    activeMeetingContextLine(db, run.orgId, channel.id).catch(() => null),
-    // Which computer each works on (docs/adr/doug-0160-cross-machine-agent-channels.md); skipped when <2 agents exist.
-    machineIds.length >= 2
-      ? agentMachines(db, run.orgId, machineIds).catch(() => new Map<string, TeamMachine>())
-      : Promise.resolve(new Map<string, TeamMachine>()),
-  ]);
+  const [otherScopes, teammatesNow, activeMeetingLine, machineOf] = await teammatesRead;
   // The conversation's agents, this one included, on two or more computers: each says where, and how to split work.
   const hereMachines = new Map([...machineOf].filter(([id]) => id === agent.id || here.has(id)));
   const spread = distinctMachines(hereMachines);
@@ -1704,7 +1705,7 @@ export async function buildRunContext(
       : []),
     // Per turn from here on: a computer brain reads these in "# This turn" (`thisTurnText`).
     // Team memory is volatile across turns; keeping it as a turn block prevents prompt-cache invalidation (doug-0093).
-    ...(teamMemory ? [{ turn: true, found: true, text: teamMemory }] : []),
+    ...(await teamMemory.then((text) => (text ? [{ turn: true, found: true, text }] : []))),
     // The local time (the person's, or the routine's zone).
     {
       turn: true,

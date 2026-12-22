@@ -52,12 +52,15 @@ const planSchema = {
   },
 } as const;
 
-async function runOf(ctx: ToolContext) {
+/** The run these tools act on, null for one they don't. `claimed`: its row, when its executor just claimed it. */
+async function runOf(ctx: ToolContext, claimed?: RunRow) {
   if (!ctx.runId || ctx.background || ctx.bridge?.taskId) return null;
-  const [run] = await ctx.db
-    .select()
-    .from(agentRuns)
-    .where(and(eq(agentRuns.id, ctx.runId), eq(agentRuns.orgId, ctx.orgId), eq(agentRuns.agentId, ctx.agentId)));
+  const [run] = claimed
+    ? [claimed]
+    : await ctx.db
+        .select()
+        .from(agentRuns)
+        .where(and(eq(agentRuns.id, ctx.runId), eq(agentRuns.orgId, ctx.orgId), eq(agentRuns.agentId, ctx.agentId)));
   return run && !run.background ? run : null;
 }
 
@@ -89,8 +92,8 @@ async function listingRunOf(ctx: ToolContext) {
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 /** Whether the run may move to the background now (`work_in_background` would take it). */
-export async function workMayStart(ctx: ToolContext) {
-  const run = await listingRunOf(ctx);
+export async function workMayStart(ctx: ToolContext, claimed?: AgentRun) {
+  const run = claimed ? await runOf(ctx, claimed) : await listingRunOf(ctx);
   return run !== null && !run.workId && (await workEligible(ctx.db, run));
 }
 
@@ -252,10 +255,10 @@ export function createWorkToolSource(deps: { pubsub?: PubSub }): ToolSource {
   };
   return {
     name: "work",
-    async tools(ctx) {
+    async tools(ctx, listed) {
       // A run that lists every tool has both whatever the run is: each says why when it doesn't apply.
       const every = listsEveryTool(ctx);
-      const run = await listingRunOf(ctx);
+      const run = listed?.claimed ? await runOf(ctx, listed.claimed) : await listingRunOf(ctx);
       if (!run) return every ? [move, update] : [];
       const out: ToolDefinition[] = [];
       if (every) out.push(move, update);

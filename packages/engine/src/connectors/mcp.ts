@@ -1393,9 +1393,9 @@ export function createConnectorToolSource(
   return {
     name: "connectors",
     loadPart: "apps",
-    async tools(ctx) {
+    async tools(ctx, listed) {
       // Only the connections this run may use: the team's, and its person's own (ADR 0099 addendum).
-      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
+      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId), listed);
       // The tool rows of every custom connection in one read, not one or three per connection.
       const rows = await connectionToolRows(
         deps.db,

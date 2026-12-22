@@ -2642,7 +2642,7 @@ async function executeRunInner(
   }
   const every = listsEveryTool(ctx);
   let behind: ReturnType<typeof runAuthority> | undefined;
-  const authority = () => (behind ??= runAuthority(db, run));
+  const authority = () => (behind ??= runAuthority(db, run, topTrigger ?? undefined));
   // Independent reads together: the trigger, and the tools it may use. Memory's query is embedded meanwhile
   // (`warmMemoryQuery`): it reads only the trigger's words, never a tool, and the listing waits on the network too.
   const [triggerRows, granted] = await Promise.all([
@@ -2668,7 +2668,9 @@ async function executeRunInner(
     deps.tools
       ? prof.time(
           "tools",
-          () => deps.tools?.granted(needsContext ? { ...ctx, loads } : ctx, heldBack) ?? Promise.resolve([]),
+          () =>
+            deps.tools?.granted(needsContext ? { ...ctx, loads } : ctx, heldBack, { run, authority: authority() }) ??
+            Promise.resolve([]),
         )
       : Promise.resolve([]),
   ]);
@@ -3367,26 +3369,26 @@ async function executeRunInner(
     const readsWiki = tools.some((t) => t.name === "read_wiki_page") && !viaRoutine && !appRun;
     const personBehind = () => authority().then((a) => a.personId);
     // Limited to some GitHub repositories: which ones, and where to start.
-    const repositories = granted.some((t) => t.scope.startsWith("github:"))
-      ? repositoriesPrompt(await agentRepositoryList(db, run.orgId, agent.id).catch(() => []))
-      : "";
-    // Its shared browser profiles (ADR 0110), by name.
-    // Granted, not listed: on demand (ADR 0043) the tool is one `use_tool` away, and `promptKey` must not follow tool groups.
-    // Then the country sites place its browser in.
-    const browsers = [
-      granted.some((t) => t.name === "browser_profile")
-        ? browsersPrompt(await agentBrowserProfiles(db, run.orgId, agent.id), agent.browserProfileId)
+    const [repositories, browsers, workApplies, choicesApply, sayNowHere, pendingSuggestionNote] = await Promise.all([
+      granted.some((t) => t.scope.startsWith("github:"))
+        ? agentRepositoryList(db, run.orgId, agent.id)
+            .catch(() => [])
+            .then(repositoriesPrompt)
         : "",
-      granted.some((t) => t.name === "browser_open")
-        ? await browserPlacePrompt(db, agent.browserMachineId ?? agent.machineId).catch(() => "")
-        : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-    // Listed in every run of the agent (`EVERY_TOOL`): the prompt speaks of them only where they apply.
-    const [workApplies, choicesApply, sayNowHere, pendingSuggestionNote] = await Promise.all([
-      every ? workMayStart(ctx) : true,
-      every ? someoneAnswers(ctx) : true,
+      // Its shared browser profiles (ADR 0110), by name.
+      // Granted, not listed: on demand (ADR 0043) the tool is one `use_tool` away, and `promptKey` must not follow tool groups.
+      // Then the country sites place its browser in.
+      Promise.all([
+        granted.some((t) => t.name === "browser_profile")
+          ? agentBrowserProfiles(db, run.orgId, agent.id).then((p) => browsersPrompt(p, agent.browserProfileId))
+          : "",
+        granted.some((t) => t.name === "browser_open")
+          ? browserPlacePrompt(db, agent.browserMachineId ?? agent.machineId).catch(() => "")
+          : "",
+      ]).then((parts) => parts.filter(Boolean).join(" ")),
+      // Listed in every run of the agent (`EVERY_TOOL`): the prompt speaks of them only where they apply.
+      every ? workMayStart(ctx, run) : true,
+      every ? someoneAnswers(ctx, authority()) : true,
       // Listed in every run with an id: the line before slow work is spoken of only where people read it as it goes.
       tools.some((t) => t.name === SAY_NOW_TOOL) ? sayNowApplies(db, run).catch(() => false) : false,
       // Ask-first chat fallback note (docs/adr/doug-0096-memory-reviewer.md): injected once if the immediately
