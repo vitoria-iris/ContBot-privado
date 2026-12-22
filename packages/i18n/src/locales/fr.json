@@ -4104,7 +4104,10 @@
     "notYours": {
       "receipt": "Personne ne répondra : le {{plan}} est seulement à {{owner}}"
     },
-    "chip": "Sans IA"
+    "chip": "Sans IA",
+    "accountOnHold": "{{name}} ne répondra pas : son compte est suspendu.",
+    "heldAccount": "{{name}} ne peut pas réfléchir : {{account}} est suspendu.",
+    "heldVia": "{{account}} est suspendu : {{name}} réfléchit avec {{via}} pour l’instant."
   },
   "searchPage": {
     "label": "Rechercher",
@@ -4406,7 +4409,10 @@
         "reconnect": "Reconnecter",
         "budget": "Augmenter le budget",
         "computer": "Changer d'ordinateur"
-      }
+      },
+      "sign_in_hold_one": "Le fournisseur a suspendu {{names}}. Faites appel, ou choisissez un autre compte pour ses agents.",
+      "sign_in_hold_many": "Le fournisseur a suspendu {{names}}. Faites appel, ou choisissez d’autres comptes pour leurs agents.",
+      "sign_in_hold_other": "Le fournisseur a suspendu {{names}}. Faites appel, ou choisissez d’autres comptes pour leurs agents."
     },
     "docTitleUnread": "({{count}}) Notifications",
     "summaryWaiting_one": "{{count}} chose vous attend",
@@ -5860,7 +5866,11 @@
       "default": "Personne n'a été appelé, alors {{name}} a répondu",
       "default_female": "Personne n'a été appelé, alors {{name}} a répondu",
       "lead": "{{name}} a pris la direction ici"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "son compte {{provider}} a été refusé pour l’instant"
+    },
+    "openProviderLink": "Ouvrir le lien"
   },
   "teamPlan": {
     "start": {
@@ -12061,7 +12071,8 @@
         "account_missing": "Le compte choisi pour cet agent n'est plus sur son ordinateur. Choisissez-en un autre dans les paramètres de l'agent, ou ajoutez-le à nouveau.",
         "windows_sandbox": "Cet ordinateur Windows ne peut pas isoler les commandes de Codex : il lui faut Windows 11 24H2 ou une version plus récente.",
         "our_error": "Un problème est survenu de notre côté et la tâche s'est arrêtée. Redemandez dans un moment.",
-        "unknown": "Échec."
+        "unknown": "Échec.",
+        "provider_plan_no_access": "{{provider}} a refusé ce compte pour l’instant : {{detail}}"
       }
     },
     "computer": {
@@ -28580,7 +28591,8 @@
       },
       "interrupted": "Interrompu par un redémarrage du serveur. Redemandez pour continuer.",
       "step_limit": "Je n'avais plus d'étapes avant de terminer.",
-      "stuck": "J'ai été bloqué et je me suis arrêté avant de terminer."
+      "stuck": "J'ai été bloqué et je me suis arrêté avant de terminer.",
+      "no_ai_account_on_hold": "Je ne peux pas encore répondre : le compte avec lequel je réfléchis est suspendu."
     }
   },
   "contextMenu": {

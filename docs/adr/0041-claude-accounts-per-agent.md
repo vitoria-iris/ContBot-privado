@@ -146,3 +146,5 @@ With protocol 86 a POSIX runner captures the browser link in the new account's p
 The verified Electron window uses the existing `this_mac` bridge to bind the same port on 127.0.0.1 before opening the browser. It checks the host, path and state, serves a fixed response and closes after one valid return, cancellation or ten minutes. The page seals just the query to the runner's ephemeral key, with separate authenticated data for this route. The server checks the initiator and lifetime and relays the box. The runner checks the state again and consumes the destination before a single local GET without redirects. Only the CLI's subsequent status establishes success.
 
 A busy port, an older app or runner, an unavailable capture or an explicit choice to paste leaves the printed link available. Web sign-in, API keys and setup-token keep their existing flows.
+
+*Amended 2026-12-20 (plan refusals):* a plan sign-in its provider refuses (403 / `account_disabled`) reads as `run.provider_plan_no_access` with the provider's own validated link (`providerAppealUrl`), offering another account instead of an API key.

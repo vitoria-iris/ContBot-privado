@@ -70382,5 +70382,32 @@
   },
   "places.clean.limitsLeft": {
     "value": "{{percent}}% left"
+  },
+  "receipts.why.provider_plan_no_access": {
+    "value": "its {{provider}} account was refused for now"
+  },
+  "receipts.openProviderLink": {
+    "value": "Open the link"
+  },
+  "noAi.accountOnHold": {
+    "value": "{{name}} won't reply: the account it thinks with is on hold."
+  },
+  "noAi.heldAccount": {
+    "value": "{{name}} can't think: {{account}} is on hold."
+  },
+  "noAi.heldVia": {
+    "value": "{{account}} is on hold: {{name}} thinks with {{via}} for now."
+  },
+  "notifications.teamWatch.sign_in_hold": {
+    "value": {
+      "one": "The provider put {{names}} on hold. Appeal, or choose another account for its agents.",
+      "other": "The provider put {{names}} on hold. Appeal, or choose other accounts for their agents."
+    }
+  },
+  "agentPage.activity.errors.provider_plan_no_access": {
+    "value": "{{provider}} refused this account for now: {{detail}}"
+  },
+  "chat.body.no_ai_account_on_hold": {
+    "value": "I can't answer yet: the account I think with is on hold."
   }
 }

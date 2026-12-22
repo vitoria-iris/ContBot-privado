@@ -671,6 +671,10 @@ export const accountName = (t: TFunction, a: Pick<PlanAccountInfo, "label" | "ma
 export const brandOf = (a: Pick<PlanAccountInfo, "kind" | "provider">) =>
   planOf(a.provider)?.maker ?? brainName(a.kind);
 
+/** Who put an account on hold (`MachineAccount.hold`): a coding plan's name, Google for Gemini, else Claude. */
+export const holderOf = (a: { kind: string; provider?: string | null }) =>
+  planOf(a.provider)?.label ?? (a.kind === "antigravity" ? "Google" : "Claude");
+
 /** Why an account shows no windows: its maker doesn't tell them here, nobody used it yet, or nobody uses it. */
 export function noWindowsText(t: TFunction, account: Pick<PlanAccountUsage, "provider" | "agents">) {
   return (

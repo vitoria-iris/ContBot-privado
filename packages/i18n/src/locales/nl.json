@@ -3969,7 +3969,10 @@
     "notYours": {
       "receipt": "Niemand antwoordt: de {{plan}} is alleen van {{owner}}"
     },
-    "chip": "Geen AI"
+    "chip": "Geen AI",
+    "accountOnHold": "{{name}} antwoordt niet: het AI-account is geblokkeerd.",
+    "heldAccount": "{{name}} kan niet denken: {{account}} is geblokkeerd.",
+    "heldVia": "{{account}} is geblokkeerd: {{name}} denkt voorlopig met {{via}}."
   },
   "searchPage": {
     "label": "Zoeken",
@@ -4261,7 +4264,9 @@
         "reconnect": "Opnieuw verbinden",
         "budget": "Budget verhogen",
         "computer": "Van computer wisselen"
-      }
+      },
+      "sign_in_hold_one": "De provider heeft {{names}} geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
+      "sign_in_hold_other": "De provider heeft {{names}} geblokkeerd. Ga in beroep, of kies andere accounts voor de agents ervan."
     },
     "docTitleUnread": "({{count}}) Meldingen",
     "summaryWaiting_one": "{{count}} ding wacht op jou",
@@ -5661,7 +5666,11 @@
       "follow_up": "Volgt het gesprek met {{name}}",
       "default": "Niemand werd geroepen, dus {{name}} antwoordde",
       "lead": "{{name}} nam hier de leiding"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "het {{provider}}-account is voorlopig geweigerd"
+    },
+    "openProviderLink": "Link openen"
   },
   "teamPlan": {
     "start": {
@@ -11695,7 +11704,8 @@
         "account_missing": "Het account dat voor deze agent gekozen is staat niet meer op zijn computer. Kies een ander in de instellingen van de agent of voeg het opnieuw toe.",
         "windows_sandbox": "Deze Windows-computer kan de opdrachten van Codex niet isoleren: hij heeft Windows 11 24H2 of nieuwer nodig.",
         "our_error": "Er ging iets mis aan onze kant en de taak is gestopt. Vraag het over een poosje opnieuw.",
-        "unknown": "Mislukt."
+        "unknown": "Mislukt.",
+        "provider_plan_no_access": "{{provider}} heeft dit account voorlopig geweigerd: {{detail}}"
       }
     },
     "computer": {
@@ -27924,7 +27934,8 @@
       },
       "interrupted": "Onderbroken door een herstart van de server. Vraag het opnieuw om verder te gaan.",
       "step_limit": "Mijn stappen waren op voordat ik klaar was.",
-      "stuck": "Ik liep vast en stopte voordat ik klaar was."
+      "stuck": "Ik liep vast en stopte voordat ik klaar was.",
+      "no_ai_account_on_hold": "Ik kan nog niet antwoorden: het account waarmee ik denk is geblokkeerd."
     }
   },
   "contextMenu": {

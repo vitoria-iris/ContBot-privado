@@ -4315,7 +4315,10 @@
     "notYours": {
       "receipt": "Nikt nie odpowie: {{plan}} jest tylko dla {{owner}}"
     },
-    "chip": "Brak AI"
+    "chip": "Brak AI",
+    "accountOnHold": "{{name}} nie odpowie: konto AI jest wstrzymane.",
+    "heldAccount": "{{name}} nie może myśleć: konto {{account}} jest wstrzymane.",
+    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}."
   },
   "searchPage": {
     "label": "Szukaj",
@@ -4628,7 +4631,11 @@
         "reconnect": "Połącz ponownie",
         "budget": "Zwiększ budżet",
         "computer": "Zmień komputer"
-      }
+      },
+      "sign_in_hold_one": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konto dla jego agentów.",
+      "sign_in_hold_few": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_many": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_other": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów."
     },
     "docTitleUnread": "({{count}}) Powiadomienia",
     "summaryWaiting_one": "{{count}} rzecz czeka na ciebie",
@@ -6093,7 +6100,11 @@
       "follow_up": "Kontynuuje rozmowę z: {{name}}",
       "default": "Nikogo nie wywołano, więc odpowiada {{name}}",
       "lead": "{{name}} przejął tu prowadzenie"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "konto {{provider}} zostało na razie odrzucone"
+    },
+    "openProviderLink": "Otwórz link"
   },
   "teamPlan": {
     "start": {
@@ -12502,7 +12513,8 @@
         "account_missing": "Konta wybranego dla tego agenta nie ma już na jego komputerze. Wybierz inne w ustawieniach agenta albo dodaj je ponownie.",
         "windows_sandbox": "Ten komputer z Windows nie może odizolować poleceń Codex: potrzebuje Windows 11 24H2 lub nowszego.",
         "our_error": "Coś poszło nie tak po naszej stronie i zadanie się zatrzymało. Poproś ponownie za chwilę.",
-        "unknown": "Błąd."
+        "unknown": "Błąd.",
+        "provider_plan_no_access": "{{provider}} na razie odrzucił to konto: {{detail}}"
       }
     },
     "computer": {
@@ -29299,7 +29311,8 @@
       },
       "interrupted": "Przerwane przez restart serwera. Poproś ponownie, żeby kontynuować.",
       "step_limit": "Skończył mi się limit kroków przed zakończeniem.",
-      "stuck": "Praca utknęła i została przerwana przed zakończeniem."
+      "stuck": "Praca utknęła i została przerwana przed zakończeniem.",
+      "no_ai_account_on_hold": "Nie mogę jeszcze odpowiedzieć: konto, którym myślę, jest wstrzymane."
     }
   },
   "contextMenu": {

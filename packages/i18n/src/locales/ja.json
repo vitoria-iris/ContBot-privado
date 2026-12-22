@@ -3753,7 +3753,10 @@
     "notYours": {
       "receipt": "誰も返信しません: {{plan}}は{{owner}}さん専用です"
     },
-    "chip": "AIなし"
+    "chip": "AIなし",
+    "accountOnHold": "{{name}}は返信しません：使っているアカウントが保留中です。",
+    "heldAccount": "{{name}}は考えられません：{{account}}が保留中です。",
+    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。"
   },
   "searchPage": {
     "label": "検索",
@@ -4033,7 +4036,8 @@
         "reconnect": "再接続",
         "budget": "予算を増やす",
         "computer": "コンピューターを切り替える"
-      }
+      },
+      "sign_in_hold_other": "プロバイダーが{{names}}を保留にしました。異議を申し立てるか、エージェントに別のアカウントを選んでください。"
     },
     "docTitleUnread": "（{{count}}）通知",
     "summaryWaiting_other": "あなたの対応待ち{{count}}件",
@@ -5333,7 +5337,11 @@
       "default": "誰も呼ばれなかったため、{{name}}が回答しました",
       "default_female": "誰も呼ばれなかったため、{{name}}が回答しました",
       "lead": "{{name}} がここで主導しました"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}}のアカウントが現在拒否されています"
+    },
+    "openProviderLink": "リンクを開く"
   },
   "teamPlan": {
     "start": {
@@ -11151,7 +11159,8 @@
         "account_missing": "このエージェント用に選んだアカウントが、もうコンピューターにありません。エージェントの設定で別のアカウントを選ぶか、もう一度追加してください。",
         "windows_sandbox": "この Windows コンピューターでは Codex のコマンドを隔離できません。Windows 11 24H2 以降が必要です。",
         "our_error": "こちら側で問題が発生し、タスクが止まりました。少し時間をおいてもう一度依頼してください。",
-        "unknown": "失敗しました。"
+        "unknown": "失敗しました。",
+        "provider_plan_no_access": "{{provider}}がこのアカウントを現在拒否しています：{{detail}}"
       }
     },
     "computer": {
@@ -26976,7 +26985,8 @@
       },
       "interrupted": "サーバーの再起動で中断されました。続けるにはもう一度依頼してください。",
       "step_limit": "完了する前にステップを使い切りました。",
-      "stuck": "行き詰まったため、完了前に停止しました。"
+      "stuck": "行き詰まったため、完了前に停止しました。",
+      "no_ai_account_on_hold": "まだ返信できません：私の使うアカウントが保留中です。"
     }
   },
   "contextMenu": {

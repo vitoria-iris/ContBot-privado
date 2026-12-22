@@ -1339,6 +1339,18 @@ export const filesTextOnlyOf = (meta: Record<string, unknown> | null | undefined
   meta?.filesTextOnly === true ? FILES_TEXT_ONLY : null;
 
 /**
+ * A plan sign-in its provider refused (a Gemini, ChatGPT or Claude plan on a computer): the provider's own page and
+ * another account fix it, never an API key.
+ */
+export const PLAN_NO_ACCESS = "run.provider_plan_no_access";
+
+/** The provider's page a refused plan sign-in names (`params.link`, only the provider's own sites), else null. */
+export const planLinkOf = (failure: { code?: string | null; params?: Record<string, unknown> } | undefined) => {
+  const link = failure?.code === PLAN_NO_ACCESS ? failure.params?.link : undefined;
+  return typeof link === "string" && link.startsWith("https://") ? link : null;
+};
+
+/**
  * The one thing to do about a failed run, by its code, for someone who can: another key (`keys`: who manages them),
  * another model or another account (the agent's owner or who manages agents). Null when nothing fixes it or it's
  * someone else's to do.
@@ -1354,7 +1366,7 @@ export function failedRunFix(
     code === FILES_TEXT_ONLY
   )
     return who.admin || who.owner ? "changeModel" : null;
-  if (code === "run.account_missing") return who.admin || who.owner ? "changeAccount" : null;
+  if (code === "run.account_missing" || code === PLAN_NO_ACCESS) return who.admin || who.owner ? "changeAccount" : null;
   return code && KEY_FAILURES.has(code) && who.keys ? "useKey" : null;
 }
 
@@ -1402,6 +1414,12 @@ export function runFailureLine(
   const refusal = restrictionLine(t, failure.code, failure.params);
   if (refusal) return t("channel.runRefused", { agent, reason: refusal });
   if (failure.code === "run.computer_busy") return t("channel.runBusy", { agent });
-  const why = runErrorText(t, failure.code, failure.params);
+  // A refused plan's words carry the provider's link, which goes on its own button: the line says the short reason.
+  const say = t as unknown as (key: string, options: Record<string, unknown>) => string;
+  const short =
+    failure.code === PLAN_NO_ACCESS
+      ? say("receipts.why.provider_plan_no_access", { ...failure.params, defaultValue: "" })
+      : "";
+  const why = short || runErrorText(t, failure.code, failure.params);
   return why ? t("channel.runFailed", { agent, reason: reasonAsRest(why, failure.params, locale) }) : null;
 }

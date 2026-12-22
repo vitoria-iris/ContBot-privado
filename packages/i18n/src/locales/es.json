@@ -4094,7 +4094,10 @@
     "notYours": {
       "receipt": "Nadie responderá: el {{plan}} es solo de {{owner}}"
     },
-    "chip": "Sin IA"
+    "chip": "Sin IA",
+    "accountOnHold": "{{name}} no va a responder: la cuenta con la que piensa está en espera.",
+    "heldAccount": "{{name}} no puede pensar: {{account}} está en espera.",
+    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora."
   },
   "searchPage": {
     "label": "Buscar",
@@ -4396,7 +4399,10 @@
         "reconnect": "Reconectar",
         "budget": "Subir presupuesto",
         "computer": "Cambiar de computadora"
-      }
+      },
+      "sign_in_hold_one": "El proveedor puso {{names}} en espera. Apela, o elige otra cuenta para sus agentes.",
+      "sign_in_hold_many": "El proveedor puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes.",
+      "sign_in_hold_other": "El proveedor puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes."
     },
     "docTitleUnread": "({{count}}) Notificaciones",
     "summaryWaiting_one": "{{count}} cosa te espera",
@@ -5850,7 +5856,11 @@
       "default": "No se llamó a nadie, así que respondió {{name}}",
       "default_female": "No se llamó a nadie, así que respondió {{name}}",
       "lead": "{{name}} tomó el liderazgo aquí"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "la cuenta de {{provider}} fue rechazada por ahora"
+    },
+    "openProviderLink": "Abrir el enlace"
   },
   "teamPlan": {
     "start": {
@@ -12021,7 +12031,8 @@
         "account_missing": "La cuenta elegida para este agente ya no está en su computadora. Elige otra en la configuración del agente o agrégala de nuevo.",
         "windows_sandbox": "Esta computadora con Windows no puede aislar los comandos de Codex: necesita Windows 11 24H2 o una versión más reciente.",
         "our_error": "Algo salió mal de nuestro lado y la tarea se detuvo. Pide de nuevo en un rato.",
-        "unknown": "Falló."
+        "unknown": "Falló.",
+        "provider_plan_no_access": "{{provider}} rechazó esta cuenta por ahora: {{detail}}"
       }
     },
     "computer": {
@@ -28436,7 +28447,8 @@
       },
       "interrupted": "Interrumpido por un reinicio del servidor. Vuelve a pedirlo para continuar.",
       "step_limit": "Me quedé sin pasos antes de terminar.",
-      "stuck": "Me trabé y me detuve antes de terminar."
+      "stuck": "Me trabé y me detuve antes de terminar.",
+      "no_ai_account_on_hold": "Todavía no puedo responder: la cuenta con la que pienso está en espera."
     }
   },
   "contextMenu": {

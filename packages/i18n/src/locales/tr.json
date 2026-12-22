@@ -3936,7 +3936,10 @@
     "notYours": {
       "receipt": "Kimse yanıt vermeyecek: {{plan}} yalnızca {{owner}} için"
     },
-    "chip": "Yapay zeka yok"
+    "chip": "Yapay zeka yok",
+    "accountOnHold": "{{name}} yanıt vermeyecek: düşündüğü hesap askıya alındı.",
+    "heldAccount": "{{name}} düşünemiyor: {{account}} hesabı askıya alındı.",
+    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor."
   },
   "searchPage": {
     "label": "Ara",
@@ -4227,7 +4230,9 @@
         "reconnect": "Yeniden bağla",
         "budget": "Bütçeyi artır",
         "computer": "Bilgisayarı değiştir"
-      }
+      },
+      "sign_in_hold_one": "Sağlayıcı {{names}} hesabını askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
+      "sign_in_hold_other": "Sağlayıcı {{names}} hesaplarını askıya aldı. İtiraz edin veya ajanları için başka hesaplar seçin."
     },
     "docTitleUnread": "({{count}}) Bildirimler",
     "summaryWaiting_one": "Sizi bekleyen {{count}} şey var",
@@ -5577,7 +5582,11 @@
       "follow_up": "{{name}} ile konuşmayı sürdürüyor",
       "default": "Kimse çağrılmadı, bu yüzden {{name}} yanıtladı",
       "lead": "{{name}} burada liderliği üstlendi"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}} hesabı şimdilik reddedildi"
+    },
+    "openProviderLink": "Bağlantıyı aç"
   },
   "teamPlan": {
     "start": {
@@ -11578,7 +11587,8 @@
         "account_missing": "Bu ajan için seçilen hesap artık bilgisayarında değil. Ajanın ayarlarından başka bir hesap seçin ya da yeniden ekleyin.",
         "windows_sandbox": "Bu Windows bilgisayar Codex'in komutlarını yalıtamıyor: Windows 11 24H2 veya daha yenisi gerekiyor.",
         "our_error": "Bizim tarafımızda bir şeyler ters gitti ve görev durdu. Birazdan yeniden isteyin.",
-        "unknown": "Başarısız oldu."
+        "unknown": "Başarısız oldu.",
+        "provider_plan_no_access": "{{provider}} bu hesabı şimdilik reddetti: {{detail}}"
       }
     },
     "computer": {
@@ -27676,7 +27686,8 @@
       },
       "interrupted": "Sunucu yeniden başlatıldığı için kesildi. Devam etmek için yeniden sorun.",
       "step_limit": "Bitirmeden adımlarım tükendi.",
-      "stuck": "Takıldım ve bitirmeden durdum."
+      "stuck": "Takıldım ve bitirmeden durdum.",
+      "no_ai_account_on_hold": "Henüz yanıt veremiyorum: düşündüğüm hesap askıya alındı."
     }
   },
   "contextMenu": {

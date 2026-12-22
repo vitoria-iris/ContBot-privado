@@ -3767,7 +3767,10 @@
     "notYours": {
       "receipt": "没有人会回复：{{plan}} 只属于 {{owner}}"
     },
-    "chip": "无 AI"
+    "chip": "无 AI",
+    "accountOnHold": "{{name}} 不会回复：它用来思考的账号已被暂停。",
+    "heldAccount": "{{name}} 无法思考：{{account}} 已被暂停。",
+    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。"
   },
   "searchPage": {
     "label": "搜索",
@@ -4047,7 +4050,8 @@
         "reconnect": "重新连接",
         "budget": "提高预算",
         "computer": "更换电脑"
-      }
+      },
+      "sign_in_hold_other": "服务商暂停了 {{names}}。你可以申诉，或为其智能体选择其他账号。"
     },
     "docTitleUnread": "({{count}}) 通知",
     "summaryWaiting_other": "{{count}} 件事等你处理",
@@ -5391,7 +5395,11 @@
       "follow_up": "延续与 {{name}} 的对话",
       "default": "没有人被呼叫，所以由 {{name}} 回答",
       "lead": "{{name}} 在这里负责统筹"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}} 账号暂时被拒绝"
+    },
+    "openProviderLink": "打开链接"
   },
   "teamPlan": {
     "start": {
@@ -11237,7 +11245,8 @@
         "account_missing": "为这个智能体选择的账号已不在它的电脑上。请在智能体设置中选择另一个账号，或重新添加。",
         "windows_sandbox": "这台 Windows 电脑无法隔离 Codex 的命令：需要 Windows 11 24H2 或更高版本。",
         "our_error": "我们这边出了点问题，任务已停止。请稍后再提一次。",
-        "unknown": "失败。"
+        "unknown": "失败。",
+        "provider_plan_no_access": "{{provider}} 暂时拒绝了这个账号：{{detail}}"
       }
     },
     "computer": {
@@ -27154,7 +27163,8 @@
       },
       "interrupted": "因服务器重启而中断。请再问一次以继续。",
       "step_limit": "完成前步骤已用完。",
-      "stuck": "我卡住了，在完成前停了下来。"
+      "stuck": "我卡住了，在完成前停了下来。",
+      "no_ai_account_on_hold": "我暂时无法回复：我用来思考的账号已被暂停。"
     }
   },
   "contextMenu": {

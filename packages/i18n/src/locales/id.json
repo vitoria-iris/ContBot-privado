@@ -3773,7 +3773,10 @@
     "notYours": {
       "receipt": "Tidak ada yang akan menjawab: {{plan}} hanya milik {{owner}}"
     },
-    "chip": "Tanpa AI"
+    "chip": "Tanpa AI",
+    "accountOnHold": "{{name}} tidak akan membalas: akun yang dipakainya untuk berpikir ditangguhkan.",
+    "heldAccount": "{{name}} tidak bisa berpikir: {{account}} ditangguhkan.",
+    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara."
   },
   "searchPage": {
     "label": "Cari",
@@ -4054,7 +4057,8 @@
         "reconnect": "Hubungkan ulang",
         "budget": "Naikkan anggaran",
         "computer": "Ganti komputer"
-      }
+      },
+      "sign_in_hold_other": "Penyedia menangguhkan {{names}}. Ajukan banding, atau pilih akun lain untuk agennya."
     },
     "docTitleUnread": "({{count}}) Notifikasi",
     "summaryWaiting_other": "{{count}} hal menunggumu",
@@ -5404,7 +5408,11 @@
       "default": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "default_female": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "lead": "{{name}} memimpin respons di sini"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "akun {{provider}}-nya ditolak untuk sementara"
+    },
+    "openProviderLink": "Buka tautan"
   },
   "teamPlan": {
     "start": {
@@ -11226,7 +11234,8 @@
         "account_missing": "Akun yang dipilih untuk agen ini sudah tidak ada di komputernya. Pilih akun lain di pengaturan agen, atau tambahkan lagi.",
         "windows_sandbox": "Komputer Windows ini tidak dapat mengisolasi perintah Codex: perlu Windows 11 24H2 atau yang lebih baru.",
         "our_error": "Ada yang salah di pihak kami dan tugasnya berhenti. Minta lagi sebentar lagi.",
-        "unknown": "Gagal."
+        "unknown": "Gagal.",
+        "provider_plan_no_access": "{{provider}} menolak akun ini untuk sementara: {{detail}}"
       }
     },
     "computer": {
@@ -27076,7 +27085,8 @@
       },
       "interrupted": "Terputus karena server dimulai ulang. Minta lagi untuk melanjutkan.",
       "step_limit": "Langkahku habis sebelum selesai.",
-      "stuck": "Aku macet dan berhenti sebelum selesai."
+      "stuck": "Aku macet dan berhenti sebelum selesai.",
+      "no_ai_account_on_hold": "Aku belum bisa membalas: akun yang kupakai untuk berpikir ditangguhkan."
     }
   },
   "contextMenu": {
