@@ -6278,6 +6278,20 @@
       "invite_people_made_one": "<b>{{emails}}</b> için davet oluşturuldu.",
       "invite_people_made_other": "<b>{{emails}}</b> için davetler oluşturuldu.",
       "remove_ai_key": "\"{{name}}\" API anahtarını sil."
+    },
+    "connect": {
+      "mine": "Yalnızca {{name}} ile konuşmanız için (Sizin YZ). Kendi planı olmayanlar çalışma alanı YZ'sini kullanır.",
+      "workspace": "Kendi planı olmadan {{name}} ile konuşanlar içindir. Konuşmanız Sizin YZ ile kalır.",
+      "key": "API anahtarı çalışma alanınındır. Kendi planınız yoksa konuşmanız da o anahtarı kullanır.",
+      "pick": "Bu YZ kimin için",
+      "pickMine": "Konuşmanız",
+      "pickWorkspace": "Kendi planı olmayanlar",
+      "noComputer": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Ana ajanın kendi bilgisayarı yoktur.",
+      "noComputerAdmin": "Plan, açık, programı kurulu ve oturumu açılmış bir bilgisayar ister. Bilgisayar yoksa API anahtarı kullanın.",
+      "noComputerPhone": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Plan o bilgisayarı, programı ve oturumu ister.",
+      "noComputerPhoneAdmin": "Bilgisayarda DougBot'u açın, bağlayın ve buraya dönün. Bilgisayar yoksa bir yönetici API anahtarı ekleyebilir.",
+      "locked": "{{computer}} üzerinde plana yalnızca {{name}} girer. {{name}} kişisinden isteyin veya kendi bilgisayarınızı bağlayın.",
+      "offline": "{{computer}} kapalı. Açın, bu adım buradan devam eder."
     }
   },
   "rolesPage": {

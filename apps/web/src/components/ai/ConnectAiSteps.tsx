@@ -76,7 +76,14 @@ import {
   providerLabel,
   providerOf,
 } from "@contobot/client/lib/providers";
-import { agentOnKey, isRightHand, rightHandOnKey, thinksWithLine } from "@contobot/client/lib/right-hand";
+import {
+  agentOnKey,
+  isRightHand,
+  rightHandOnKey,
+  rightHandPlanWait,
+  thinksWithLine,
+  withBrainScope,
+} from "@contobot/client/lib/right-hand";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import {
   type AgentAppearance,
@@ -134,11 +141,17 @@ export { PlanHold, usePlanHold };
  * What each plan can do now for one agent (`planGate`), from its brain view, its computer's accounts row and the
  * workspace's setup. `poll`: asked again this often where no event keeps them current (the setup opens no socket).
  */
-export function usePlanGates(orgId: string, agentId: string | undefined, poll: number | false = false) {
+export function usePlanGates(
+  orgId: string,
+  agentId: string | undefined,
+  poll: number | false = false,
+  /** The right hand's `workspace` AI (admins). Left out, the API reads `mine`. */
+  scope?: BrainScope,
+) {
   const api = useApi();
   const { org } = useOrg();
   const asks = agentId !== undefined;
-  const brain = useAgentBrain(orgId, agentId ?? "", asks, poll);
+  const brain = useAgentBrain(orgId, agentId ?? "", asks, poll, scope);
   const ai = useAiAccounts(orgId, asks, poll);
   const machines = useMachines(orgId, asks, poll);
   // Codex's own sign-in is known only by a usage read with it: looked up again here (it comes back as
@@ -366,18 +379,25 @@ export function useExistingAi({
   };
   const pickAccount = (a: MachineAccount, move: boolean) =>
     save(async () => {
-      const next = await api.agents.setBrain(org.id, agent.id, {
-        brain: a.kind,
-        account: a.id,
-        ...(move ? { moveAccount: true } : {}),
-        ...(toEveryone ? { onlyOwner: false } : {}),
-      });
+      const next = await api.agents.setBrain(
+        org.id,
+        agent.id,
+        withBrainScope(
+          {
+            brain: a.kind,
+            account: a.id,
+            ...(move ? { moveAccount: true } : {}),
+            ...(toEveryone ? { onlyOwner: false } : {}),
+          },
+          view?.scope,
+        ),
+      );
       return {
         label: a.label,
         choice: planOfAccount(a),
         account: a,
         onlyOwner: next.onlyOwner,
-        personal: next.scope === "mine",
+        personal: next.scope !== undefined,
         ...(next.scope ? { scope: next.scope } : {}),
       };
     });
@@ -393,7 +413,7 @@ export function useExistingAi({
       const untested = keyThinks(key) ? {} : { untested: key };
       const row = dir.agentById.get(agent.id);
       // The team's right hand: a key is the workspace's AI, so everyone without their own thinks with it.
-      if (view?.scope === "mine" && row) {
+      if (view?.scope !== undefined && row) {
         await rightHandOnKey(api, org.id, row, key, models.data?.models ?? []);
         return { label: key.label, choice: "key", onlyOwner: false, scope: "workspace", ...untested };
       }
@@ -1321,7 +1341,11 @@ function PlanSteps({
     setFailed(null);
     setSaving((n) => n + 1);
     try {
-      await api.agents.setBrain(org.id, agentId, { brain: a.kind, account: a.id, ...toEveryone });
+      await api.agents.setBrain(
+        org.id,
+        agentId,
+        withBrainScope({ brain: a.kind, account: a.id, ...toEveryone }, view?.scope),
+      );
       setAssigned((x) => ({ ...x, [agentId]: a }));
       onAssigned?.(agentId, a);
       refresh([agentId]);
@@ -1338,7 +1362,12 @@ function PlanSteps({
   // OpenCode's free models: no sign-in, so no account (ADR 0132 §6).
   const pickFree = async () => {
     try {
-      for (const a of todo) await api.agents.setBrain(org.id, a.id, { brain: kind, account: null, ...toEveryone });
+      for (const a of todo)
+        await api.agents.setBrain(
+          org.id,
+          a.id,
+          withBrainScope({ brain: kind, account: null, ...toEveryone }, view?.scope),
+        );
       setFreeSaved(true);
       refresh(todo.map((a) => a.id));
       onDone(
@@ -1407,7 +1436,7 @@ function PlanSteps({
   // Who the agents answer, once for the plan, as its foot: its icon says it, its switch changes it. The team's right
   // hand's own AI for the person serves them alone: no switch.
   const foot =
-    view?.scope === "mine" || !repliesShown ? null : (
+    view?.scope !== undefined || !repliesShown ? null : (
       <div className="ac-card__foot ac-iconline ai-panel__replies">
         <Icon name={replyAll ? "audienceEveryone" : "audienceOwner"} size={14} />
         <PlanReplies
@@ -1562,6 +1591,7 @@ function PlanSteps({
       onKey={onKey}
       onComputer={onComputer}
       pairsHere={pairsHere}
+      rightHand={view?.scope !== undefined}
     />
   );
 
@@ -1811,6 +1841,7 @@ function GateWait({
   onKey,
   onComputer,
   pairsHere = false,
+  rightHand = false,
 }: {
   gate: PlanGate;
   kind: MachineAccountKind;
@@ -1821,6 +1852,8 @@ function GateWait({
   computer: string;
   edition: Edition | null;
   said: boolean;
+  /** The right hand has no computer of its own: the wait names the next step for a plan there. */
+  rightHand?: boolean;
   hostConnecting?: boolean;
   signingIn: boolean;
   /** Other online, unpaused computers the agent(s) may move to right here when their current one is paused. */
@@ -1857,7 +1890,18 @@ function GateWait({
   const hold = holdText(t, org.standing);
   const row = machines.data?.find((m) => m.id === machineId);
   // Offline or unsupported: what's going on there and what comes next (on the Cloud, by itself as events arrive).
-  const why = gateLine(t, { gate, edition, kind, computer, hold, machine: row });
+  const whyLine = gateLine(t, { gate, edition, kind, computer, hold, machine: row });
+  const why =
+    whyLine && rightHand
+      ? {
+          ...whyLine,
+          text: rightHandPlanWait(t, gate, whyLine.text, {
+            mayAddKey: Boolean(onKey),
+            pairer: row?.pairedBy?.name.split(" ")[0],
+            computer,
+          }),
+        }
+      : whyLine;
   let wait: ReactNode = null;
   if (gate.state === "loading") wait = <Spinner />;
   else if (gate.state === "billing") {
@@ -2009,7 +2053,12 @@ function GateWait({
     wait = onComputer ? (
       <>
         <SettingNote icon="computer">
-          {t(pairsHere ? "connectAi.wait.computerNow" : "aiAccounts.connect.noComputer")}
+          {rightHand
+            ? rightHandPlanWait(t, gate, t("aiAccounts.connect.noComputer"), {
+                mayAddKey: Boolean(onKey),
+                computer,
+              })
+            : t(pairsHere ? "connectAi.wait.computerNow" : "aiAccounts.connect.noComputer")}
         </SettingNote>
         <span>
           <Button size="sm" variant="primary" onClick={onComputer}>
@@ -2022,7 +2071,14 @@ function GateWait({
       // On the onboarding, for whoever may not pair one, and no page to connect one is open yet: it comes once the
       // workspace opens, the key meanwhile.
       <>
-        <SettingNote icon="computer">{t("connectAi.wait.computerLater")}</SettingNote>
+        <SettingNote icon="computer">
+          {rightHand
+            ? rightHandPlanWait(t, gate, t("connectAi.wait.computerLater"), {
+                mayAddKey: Boolean(onKey),
+                computer,
+              })
+            : t("connectAi.wait.computerLater")}
+        </SettingNote>
         {useKey}
       </>
     );
@@ -2031,7 +2087,13 @@ function GateWait({
     wait = (
       <SettingNote icon="lock">
         {gate.who === "computer"
-          ? t("connectAi.accountsLocked", { name: pairer ?? "", computer })
+          ? rightHand
+            ? rightHandPlanWait(t, gate, t("connectAi.accountsLocked", { name: pairer ?? "", computer }), {
+                mayAddKey: Boolean(onKey),
+                pairer: pairer ?? "",
+                computer,
+              })
+            : t("connectAi.accountsLocked", { name: pairer ?? "", computer })
           : t("noAi.lockedOwner")}
       </SettingNote>
     );

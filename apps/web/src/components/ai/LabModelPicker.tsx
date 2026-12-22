@@ -320,7 +320,7 @@ function LabPickerBody({
                 className="mpl__connect"
                 onClick={() => {
                   onClose();
-                  connect.open({ agentId: agent.id });
+                  connect.open({ agentId: agent.id, scope: "mine" });
                 }}
               >
                 {t("rightHand.settings.connectMine")}

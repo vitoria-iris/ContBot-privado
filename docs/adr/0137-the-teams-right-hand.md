@@ -721,3 +721,9 @@ Checked on 0.174.0 and 0.179.0 with the runner's own switches against a mock of 
   (`tools.experimental_request_user_input.enabled=false`): nobody answers it here.
 
 The runner doesn't hold Codex to a version: that Codex is the person's own program, updated by their package manager.
+
+## Addendum (2026-12-21): connecting the right hand's AI says which of the two it sets (§11)
+
+Connect for the right hand always wrote `mine`, even when an admin opened it from "AI for people without their own plan". A plan connected there landed on the admin's own conversation, and the workspace AI stayed as it was. Connect now takes `scope`: `mine` from "Your AI" and from the conversation, `workspace` from the workspace row. Opened with no row named, an admin chooses which of the two, and the dialog says in one line what that choice does. A key stays the workspace's, as §11 already said.
+
+A plan still needs a computer with the CLI and the sign-in. The right hand has none of its own, so when the computer, the CLI or the login is missing, or the computer is someone else's, the wait names the next step: connect a computer (on the phone, on the computer itself), ask the person who paired it, or, for an admin, use an API key.

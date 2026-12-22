@@ -252,6 +252,11 @@ test("the right hand's first ronda of the day opens it: it runs with nothing new
   const seen = JSON.stringify(last?.messages ?? []) + JSON.stringify(last?.system ?? "");
   expect(seen).toContain("This is the day's opening ronda");
   expect(seen).toContain("Your second brain first");
+  expect(seen).toContain("start from that list");
+  expect(seen).not.toContain("# Starting the team");
+  expect(seen).not.toContain("# Your cards");
+  expect(seen).not.toContain("# Using their own AI plan here");
+  expect(seen).not.toContain("answer every message");
   expect(last?.model).not.toBe("claude-haiku-5-5");
   // Later the same day, nothing new: the slot passes as any ronda's.
   const later = await fire(f, routineId ?? "", minutesFromNow(-1), "schedule");

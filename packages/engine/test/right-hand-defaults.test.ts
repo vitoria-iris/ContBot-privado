@@ -104,8 +104,12 @@ describe("a new workspace's right hand", () => {
     expect(RIGHT_HAND_RESOLVE).toContain("remember");
     expect(RIGHT_HAND_RESOLVE).not.toContain("say the plan in one line");
     expect(AGENT_CONDUCT_POLICY).toContain("say in one line what you tried and the one action that unblocks it");
-    for (const opening of [true, false])
-      expect(rightHandRondaBrief({ who: "Ana", opening })).toContain("2. Your own work.");
+    for (const opening of [true, false]) {
+      const brief = rightHandRondaBrief({ who: "Ana", opening });
+      expect(brief).toContain("2. Your own work.");
+      expect(brief).toContain("start from that list");
+      expect(brief.length).toBeLessThan(3200);
+    }
   });
 });
 

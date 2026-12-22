@@ -210,7 +210,7 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
     about: () => openSetupStep(agent.id, "about", run.typed),
     team: () => (done.has("team") ? router.push("/team") : setTemplates({})),
     // For the whole team, as the web's row: with agents besides it, every agent of the person's is chosen.
-    ai: () => openConnectAi(team.length > 0 ? {} : { agentId: agent.id }),
+    ai: () => openConnectAi(team.length > 0 ? {} : { agentId: agent.id, scope: "mine" }),
     apps: () => openSetupStep(agent.id, "apps"),
     people: () => router.push("/invite-people"),
   };
