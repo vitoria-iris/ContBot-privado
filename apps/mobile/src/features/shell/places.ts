@@ -4,18 +4,18 @@ import type { SFSymbolName } from "@/ui/headerActions";
 import type { TabGlyph } from "@/ui/tabGlyphs";
 
 /**
- * The places of the system's tab bar (the redesign's rule 3), in its order, with their routes under `(tabs)`. Pure, so
- * the order and the badges are unit-tested. Four since the owner's pass of 4 December 2026
- * (docs/adr/doug-0045-simple-mode.md, addendum of that day): what waits on the person (Notificações, Decisões with Modo
- * Dev) left the bar for a round button at the top (`NOTICES_ROUTE`, `noticesButton`), and the bar keeps room for the
- * system's round search beside it (`searchTabShown`). The route names stay what links already open (`/reviews` is
- * Revisão); Ferramentas is `/tools`. Each has its SF Symbol (iOS's tab bar; the selected one is its `.fill`) and our
- * glyph (Android's, docs/adr/doug-0070-native-chrome.md).
+ * The places of the system's tab bar, in its order, with their routes under `(tabs)`. Pure, so the order and the
+ * badges are unit-tested. Five: Início (the summary), Conversas, Gestão, Revisão, Ferramentas. What waits on the
+ * person (Notificações, Decisões with Modo Dev) stays the round button at the top (`NOTICES_ROUTE`, `noticesButton`).
+ * Five places leave no room for iOS 26's round search beside the bar (`searchTabShown`). The route names stay what
+ * links already open (`/reviews` is Revisão); Conversas is `/chats`; Ferramentas is `/tools`. Each has its SF Symbol
+ * (iOS's tab bar; the selected one is its `.fill`) and our glyph (Android's, docs/adr/doug-0070-native-chrome.md).
  */
-export type Place = "chats" | "portal" | "review" | "tools";
+export type Place = "home" | "chats" | "portal" | "review" | "tools";
 
 export const PLACES: readonly { place: Place; route: string; sf: SFSymbolName; glyph: TabGlyph }[] = [
-  { place: "chats", route: "(chats)", sf: "bubble.left.and.bubble.right", glyph: "chat" },
+  { place: "home", route: "(home)", sf: "sun.max", glyph: "home" },
+  { place: "chats", route: "chats", sf: "bubble.left.and.bubble.right", glyph: "chat" },
   { place: "portal", route: "portal", sf: "house", glyph: "portal" },
   { place: "review", route: "reviews", sf: "play.rectangle", glyph: "review" },
   { place: "tools", route: "tools", sf: "square.grid.2x2", glyph: "tools" },
@@ -244,7 +244,7 @@ export interface ResolvedPlace extends PlaceItem {
 export function placeItems(t: TFunction, counts: Record<Place, number>, portalOn: boolean): PlaceItem[] {
   return PLACES.map((p) => {
     const count = p.place === "portal" && !portalOn ? 0 : Math.max(0, Math.floor(counts[p.place] || 0));
-    const label = t(`mobile.vidro.place.${p.place}`);
+    const label = p.place === "home" ? t("home.start.home") : t(`mobile.vidro.place.${p.place}`);
     const badge = tabBadge(count);
     return {
       key: p.route,

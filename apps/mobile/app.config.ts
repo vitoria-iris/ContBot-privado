@@ -199,7 +199,6 @@ const FACE_ID_USE = `To unlock ${APP_NAME} with Face ID.`;
  * search tab again.)
  */
 export const LEGACY_REDIRECTS = [
-  { source: "/chats", destination: "/" },
   { source: "/home", destination: "/" },
   { source: "/new-agent", destination: "/agents" },
   { source: "/agent-edit", destination: "/agents" },

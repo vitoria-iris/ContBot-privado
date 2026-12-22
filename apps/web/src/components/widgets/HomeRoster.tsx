@@ -37,7 +37,7 @@ const CLIENTS = 6;
  * close, and Clientes (the groups with something said, latest first), each with who spoke last and what they said. What
  * is in a folder is there alone. On a wide window the sidebar holds them, so this shows nothing there.
  */
-export function HomeRoster() {
+export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const drawer = useNavDrawer();
@@ -49,7 +49,7 @@ export function HomeRoster() {
   // Clientes holds the clients' rooms (a group matched to one of this workspace's portal clients, `clientRoomOf`); the
   // other groups (#general, a team's HQs) are Grupos, as the sidebar's.
   const portalOn = usePortalOn();
-  const overview = usePortalOverview(org.id, portalOn && Boolean(drawer?.compact));
+  const overview = usePortalOverview(org.id, portalOn && Boolean(drawer?.compact || listLooseAgents));
   const portalClients = overview.data?.clients;
   // The team, one row with its faces (the sidebar's Time on a phone): before the groups where there is no client yet (a
   // new workspace sees the team it just made on its first screen), after the clients' rooms otherwise.
@@ -57,17 +57,22 @@ export function HomeRoster() {
   const tree = useWorkspaceFolders(org.id).data;
   const dms = useDms(org.id).data ?? [];
   const parts = useSidebarSections(me.user.id, org.id);
-  if (!drawer?.compact) return null;
+  if (!drawer?.compact && !listLooseAgents) return null;
   const hasFolders = (tree?.folders.length ?? 0) > 0;
   const filed = new Set(
     hasFolders ? tree?.items.map((i) => (i.kind === "agent" ? agentKey(i.itemId) : channelKey(i.itemId))) : [],
   );
   const dmOf = new Map(dms.map((d) => [d.with.id, d]));
   const team = dir.agents.filter((a) => !isRightHand(a));
-  const talked = channels
-    .filter((c) => c.isMember && c.lastMessage && !filed.has(channelKey(c.id)))
+  const looseAgents = listLooseAgents
+    ? team.filter((a) => canTalk(a) && !hiddenAgentIds(org, dir.agents).has(a.id) && !filed.has(agentKey(a.id)))
+    : [];
+  const unfiledChannels = channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
+  const talked = unfiledChannels
+    .filter((c) => c.lastMessage)
     .sort((a, b) => (b.lastMessage?.createdAt ?? "").localeCompare(a.lastMessage?.createdAt ?? ""));
-  const recent = talked.length > 0 ? talked : channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
+  const quiet = unfiledChannels.filter((c) => !c.lastMessage);
+  const recent = listLooseAgents ? [...talked, ...quiet] : talked.length > 0 ? talked : unfiledChannels;
   const isClientRoom = (c: (typeof recent)[number]) => Boolean(portalClients && clientRoomOf(c, portalClients));
   // While the clients load, one list under a quiet bar (the sidebar's `pending`): the title never flips. A read that
   // failed is known too (no clients until a later read brings them): the bar never stays.
@@ -143,7 +148,35 @@ export function HomeRoster() {
           </Suspense>
         </section>
       )}
-      {teamFirst && <TeamRow agents={team} />}
+      {looseAgents.length > 0 && (
+        <section aria-label={t("shell.agents")}>
+          <h2 className="vd-roster__title">{t("shell.agents")}</h2>
+          {looseAgents.map((a) => {
+            const dm = dmOf.get(a.id);
+            const unread = dm?.unread ?? 0;
+            return (
+              <Link
+                key={a.id}
+                to="/org/$orgId/dm/agent/$agentId"
+                params={{ orgId: org.id, agentId: a.id }}
+                className="vd-roster__row"
+              >
+                <AgentAvatar agentId={a.id} name={shownName(a.name)} size="md" />
+                <span className="vd-roster__text">
+                  <b>{shownName(a.name)}</b>
+                  {a.role ? <small>{a.role}</small> : null}
+                </span>
+                {unread > 0 ? (
+                  <span className="vd-roster__end">
+                    <span className="vd-roster__count">{badgeCount(unread)}</span>
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </section>
+      )}
+      {teamFirst && !listLooseAgents && <TeamRow agents={team} />}
       {[
         { key: "clients", title: clientsKnown ? t("places.clients") : null, list: clients },
         { key: "groups", title: t("shell.channels"), list: groups },
@@ -215,7 +248,7 @@ export function HomeRoster() {
             </section>
           ),
       )}
-      {!teamFirst && <TeamRow agents={team} />}
+      {!teamFirst && !listLooseAgents && <TeamRow agents={team} />}
     </div>
   );
 }

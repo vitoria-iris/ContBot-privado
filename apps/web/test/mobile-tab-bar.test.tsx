@@ -101,7 +101,8 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
       ]),
     ).toBe(1);
 
-    expect(mobilePlaceOfPath(`/org/${ORG_ID}/home`, true)).toBe("conversations");
+    expect(mobilePlaceOfPath(`/org/${ORG_ID}/home`, true)).toBe("home");
+    expect(mobilePlaceOfPath(`/org/${ORG_ID}/conversations`, true)).toBe("conversations");
     expect(mobilePlaceOfPath(`/org/${ORG_ID}/portal`, true)).toBe("portal");
     // What waits on the person is the top bar's bell, as in the app: its page marks no tab.
     expect(mobilePlaceOfPath(`/org/${ORG_ID}/notifications`, true)).toBeNull();
@@ -196,10 +197,10 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
     const bar = () => document.querySelector(".vd-tabbar.ac-tabbar") as HTMLElement;
     const labels = () => [...bar().querySelectorAll(".ac-tabbar__label")].map((el) => el.textContent?.trim() ?? "");
 
-    expect(labels()).toEqual(["Conversas", "Gestão", "Revisão", "Ferramentas"]);
+    expect(labels()).toEqual(["Início", "Conversas", "Gestão", "Revisão", "Ferramentas"]);
     expect(
       within(bar())
-        .getByRole("link", { name: /^Conversas/ })
+        .getByRole("link", { name: /^Início/ })
         .getAttribute("aria-current"),
     ).toBe("page");
     expect(
@@ -207,7 +208,7 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
         .getByRole("link", { name: /^Conversas/ })
         .querySelector(".ac-tabbar__badge")?.textContent,
     ).toBe("1");
-    // What waits on the person: the bell at the top with its count, as the app's (never a fifth tab).
+    // What waits on the person: the bell at the top with its count, as the app's.
     const top = () => document.querySelector(".shell__bar") as HTMLElement;
     const bell = () => within(top()).getByRole("link", { name: /^Notificações/ });
     expect(bell().querySelector(".shell__bar-count")?.textContent).toBe("2");
@@ -216,8 +217,20 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
         .getByRole("link", { name: /^Revisão/ })
         .querySelector(".ac-tabbar__badge")?.textContent,
     ).toBe("1");
-    // Conversas page renders the conversations roster directly on a phone browser.
+    // Início keeps the summary roster on a phone browser.
     expect(document.querySelector(".vd-roster")).not.toBeNull();
+    expect(document.querySelector(".lab-home__title")).not.toBeNull();
+
+    await click(within(bar()).getByRole("link", { name: /^Conversas/ }));
+    await settle(8);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/conversations`);
+    expect(
+      within(bar())
+        .getByRole("link", { name: /^Conversas/ })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(document.querySelector(".vd-roster")).not.toBeNull();
+    expect(document.querySelector(".lab-home__title")).toBeNull();
 
     // Tap each remaining tab and verify route + active indicator index.
     await click(within(bar()).getByRole("link", { name: /^Gestão/ }));

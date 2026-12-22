@@ -38,22 +38,22 @@ import { translator } from "./fixtures";
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");
 
 describe("the places (rule 3)", () => {
-  test("Conversas, Gestão, Revisão and Ferramentas, in that order: what waits is the top bar's bell", () => {
-    expect(PLACES.map((p) => p.place)).toEqual(["chats", "portal", "review", "tools"]);
+  test("Início, Conversas, Gestão, Revisão and Ferramentas, in that order: what waits is the top bar's bell", () => {
+    expect(PLACES.map((p) => p.place)).toEqual(["home", "chats", "portal", "review", "tools"]);
     // Links that already open Revisão keep working; Notificações (`/activity`) is pushed from the top bar.
-    expect(PLACES.map((p) => p.route)).toEqual(["(chats)", "portal", "reviews", "tools"]);
+    expect(PLACES.map((p) => p.route)).toEqual(["(home)", "chats", "portal", "reviews", "tools"]);
   });
 
   test("a badge where something waits; Portal in every workspace, with none where the portal isn't this one's", async () => {
     const t = await translator("pt-BR");
-    const items = placeItems(t, { chats: 0, portal: 2, review: 3, tools: 0 }, true);
-    expect(items.map((i) => i.badge)).toEqual([undefined, "2", "3", undefined]);
-    expect(items.map((i) => i.label)).toEqual(["Conversas", "Gestão", "Revisão", "Ferramentas"]);
-    expect(items[2]?.a11y).toBe("3 esperando");
+    const items = placeItems(t, { home: 0, chats: 0, portal: 2, review: 3, tools: 0 }, true);
+    expect(items.map((i) => i.badge)).toEqual([undefined, undefined, "2", "3", undefined]);
+    expect(items.map((i) => i.label)).toEqual(["Início", "Conversas", "Gestão", "Revisão", "Ferramentas"]);
+    expect(items[3]?.a11y).toBe("3 esperando");
     // Without the portal the tab stays (it says "Em breve"), never with a dot or a count, whatever was counted.
-    const off = placeItems(t, { chats: 0, portal: 2, review: 0, tools: 0 }, false);
-    expect(off.map((i) => i.key)).toEqual(["(chats)", "portal", "reviews", "tools"]);
-    expect(off[1]).toEqual({ key: "portal", label: "Gestão" });
+    const off = placeItems(t, { home: 0, chats: 0, portal: 2, review: 0, tools: 0 }, false);
+    expect(off.map((i) => i.key)).toEqual(["(home)", "chats", "portal", "reviews", "tools"]);
+    expect(off[2]).toEqual({ key: "portal", label: "Gestão" });
   });
 
   test("Portal without the approval portal: 'Em breve' in one glass card, no data, nothing to press", async () => {

@@ -21,24 +21,25 @@ const mobileRoot = join(import.meta.dir, "../..");
 const readMobile = (path: string) => readFileSync(join(mobileRoot, path), "utf8");
 
 describe("shared tab places for native and web layouts", () => {
-  test("resolves the four places in order with labels, icons and badges", async () => {
+  test("resolves the five places in order with labels, icons and badges", async () => {
     const t = await translator("pt-BR");
-    const standard = resolvedPlaces(t, { chats: 2, portal: 1, review: 120, tools: 0 }, true);
-    expect(standard.map((p) => p.route)).toEqual(["(chats)", "portal", "reviews", "tools"]);
-    expect(standard.map((p) => p.label)).toEqual(["Conversas", "Gestão", "Revisão", "Ferramentas"]);
-    expect(standard.map((p) => p.glyph)).toEqual(["chat", "portal", "review", "tools"]);
+    const standard = resolvedPlaces(t, { home: 0, chats: 2, portal: 1, review: 120, tools: 0 }, true);
+    expect(standard.map((p) => p.route)).toEqual(["(home)", "chats", "portal", "reviews", "tools"]);
+    expect(standard.map((p) => p.label)).toEqual(["Início", "Conversas", "Gestão", "Revisão", "Ferramentas"]);
+    expect(standard.map((p) => p.glyph)).toEqual(["home", "chat", "portal", "review", "tools"]);
     expect(standard.map((p) => p.sf)).toEqual([
+      "sun.max",
       "bubble.left.and.bubble.right",
       "house",
       "play.rectangle",
       "square.grid.2x2",
     ]);
-    expect(standard.map((p) => p.badge)).toEqual(["2", "1", "99+", undefined]);
-    expect(standard[0]?.a11y).toBe("2 esperando");
+    expect(standard.map((p) => p.badge)).toEqual([undefined, "2", "1", "99+", undefined]);
+    expect(standard[1]?.a11y).toBe("2 esperando");
     // Portal badge stays suppressed when the approval portal is not enabled for the workspace.
-    const off = resolvedPlaces(t, { chats: 2, portal: 3, review: 0, tools: 0 }, false);
+    const off = resolvedPlaces(t, { home: 0, chats: 2, portal: 3, review: 0, tools: 0 }, false);
     expect(off.map((p) => p.route)).toEqual(PLACES.map((p) => p.route));
-    expect(off[1]?.badge).toBeUndefined();
+    expect(off[2]?.badge).toBeUndefined();
   });
 
   test("hidden legacy routes and active colors are shared constants", () => {

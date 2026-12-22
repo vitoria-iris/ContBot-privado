@@ -24,11 +24,10 @@ import { tabGlyphKey } from "@/ui/tabGlyphs";
 import { tabGlyphFamily } from "@/ui/tabIcons";
 
 /**
- * The places of the redesign (docs/adr/doug-0057-redesign-vidro-celular.md, rule 3): Conversas, Gestão, Revisão and
- * Ferramentas, in the system's own tab bar (docs/adr/doug-0070-native-chrome.md): UITabBarController on iOS, with
- * Liquid Glass and minimize on scroll from iOS 26, Material bottom navigation on Android. What waits on the person
- * (Notificações, Decisões with Modo Dev) left the bar for the top bar's bell on 4 December 2026 (the owner;
- * docs/adr/doug-0045-simple-mode.md), so on iOS 26 the system's round search fits beside four. iOS draws SF Symbols;
+ * The places of the tab bar: Início, Conversas, Gestão, Revisão and Ferramentas, in the system's own tab bar
+ * (docs/adr/doug-0070-native-chrome.md): UITabBarController on iOS, with Liquid Glass and minimize on scroll from
+ * iOS 26, Material bottom navigation on Android. What waits on the person (Notificações, Decisões with Modo Dev)
+ * stays the top bar's bell. Five places leave no room for iOS 26's round search beside the bar. iOS draws SF Symbols;
  * Android our own glyphs (`tabGlyphFamily`, drawn once with Skia), so nothing new is linked. A badge counts what waits:
  * unread conversations, what the portal's clients sent back or what is ready to schedule, videos to review. Settings
  * left the bar for the person's face at the top (a sheet); its old tab (`you`) stays reachable by address for links,

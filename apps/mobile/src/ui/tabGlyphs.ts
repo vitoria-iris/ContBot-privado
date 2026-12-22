@@ -5,7 +5,7 @@
  * state. 24×24 viewBox, stroke 1.7 with round caps. Pure: `tabIcons.ts` rasterizes them with Skia.
  */
 
-export const TAB_GLYPHS = ["chat", "portal", "decisions", "review", "tools", "bell"] as const;
+export const TAB_GLYPHS = ["home", "chat", "portal", "decisions", "review", "tools", "bell"] as const;
 export type TabGlyph = (typeof TAB_GLYPHS)[number];
 
 /** A glyph and its state, as one name (the icon "family" of the tab bar takes a single name). */
@@ -58,6 +58,10 @@ export const TAB_GLYPH_GEOMETRY = {
   bell: {
     body: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z",
     clapper: "M10 20.5a2 2 0 0 0 4 0",
+  },
+  home: {
+    sun: { cx: 12, cy: 12, r: 4 },
+    rays: "M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6",
   },
 } as const;
 
@@ -128,10 +132,22 @@ function bellGlyph(selected: boolean, color: string): string {
   return group(`<path d="${body}"${selected ? ` fill="${color}"` : ""}/><path d="${clapper}"/>`, color);
 }
 
+/** Início: a sun for the day's summary; selected, the disc fills. */
+function homeGlyph(selected: boolean, color: string): string {
+  const { cx, cy, r } = TAB_GLYPH_GEOMETRY.home.sun;
+  return group(
+    `<circle cx="${cx}" cy="${cy}" r="${r}"${selected ? ` fill="${color}"` : ""}/><path d="${TAB_GLYPH_GEOMETRY.home.rays}"/>`,
+    color,
+  );
+}
+
 /** The SVG document of a tab glyph in a state, drawn in `color` (any opaque color: it is a template). */
 export function tabGlyphSvg(glyph: TabGlyph, selected: boolean, color = "#000000"): string {
   let body: string;
   switch (glyph) {
+    case "home":
+      body = homeGlyph(selected, color);
+      break;
     case "chat":
       body = chatGlyph(selected, color);
       break;

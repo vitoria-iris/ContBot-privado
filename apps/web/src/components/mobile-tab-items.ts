@@ -1,5 +1,5 @@
 import type { Channel, ThreadInfo } from "@contobot/client";
-import { type PLACE_PATHS, type Place, placeOfPath } from "@contobot/client/lib/places";
+import { placeOfPath } from "@contobot/client/lib/places";
 import type { MobilePlaceGlyph, MobileTabItem } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { mobileTabBadge, onNoticesPage } from "./phone-places";
@@ -10,19 +10,25 @@ const looksUnread = (c: Pick<Channel, "isMember" | "unreadCount" | "muted">) =>
   c.isMember && !c.muted && (c.unreadCount ?? 0) > 0;
 
 /** A place of the phone's tab bar: what waits on the person is the top bar's bell (`PhoneNotices`), never a tab. */
-export type MobileTabId = Exclude<Place, "decisions">;
+export type MobileTabId = "home" | "conversations" | "portal" | "review" | "tools";
 
 /**
- * The four places of the mobile tab bar, in the exact order of `apps/mobile/src/features/shell/places.ts`: what waits
- * on the person left the bar for the bell at the top (the owner, 4 December 2026, docs/adr/doug-0045-simple-mode.md).
+ * The five places of the mobile tab bar, in the exact order of `apps/mobile/src/features/shell/places.ts`: Início
+ * (the summary), Conversas, then Gestão, Revisão and Ferramentas. What waits on the person stays the bell at the top.
  */
 export const MOBILE_TABS: readonly {
   id: MobileTabId;
-  mobilePlace: "chats" | "portal" | "review" | "tools";
-  to: `/org/$orgId${(typeof PLACE_PATHS)[MobileTabId]}`;
+  mobilePlace: "home" | "chats" | "portal" | "review" | "tools";
+  to:
+    | "/org/$orgId/home"
+    | "/org/$orgId/conversations"
+    | "/org/$orgId/portal"
+    | "/org/$orgId/review"
+    | "/org/$orgId/tools";
   glyph: MobilePlaceGlyph;
 }[] = [
-  { id: "conversations", mobilePlace: "chats", to: "/org/$orgId/home", glyph: "chat" },
+  { id: "home", mobilePlace: "home", to: "/org/$orgId/home", glyph: "home" },
+  { id: "conversations", mobilePlace: "chats", to: "/org/$orgId/conversations", glyph: "chat" },
   { id: "portal", mobilePlace: "portal", to: "/org/$orgId/portal", glyph: "portal" },
   { id: "review", mobilePlace: "review", to: "/org/$orgId/review", glyph: "review" },
   { id: "tools", mobilePlace: "tools", to: "/org/$orgId/tools", glyph: "tools" },
@@ -47,10 +53,15 @@ export function countUnreadThreads(threads: readonly Pick<ThreadInfo, "unread">[
 }
 
 /** Which tab is active for a workspace path in the phone browser; none on the bell's own page. */
-export function mobilePlaceOfPath(pathname: string, lab: boolean): Place | null {
+export function mobilePlaceOfPath(pathname: string, lab: boolean): MobileTabId | null {
   if (/^\/org\/[^/]+\/settings\/(?:vault|devices)(?:\/|$)/.test(pathname)) return "tools";
   if (onNoticesPage(pathname, lab)) return null;
-  return placeOfPath(pathname);
+  if (/^\/org\/[^/]+\/home\/?$/.test(pathname)) return "home";
+  if (/^\/org\/[^/]+\/conversations(?:\/|$)/.test(pathname)) return "conversations";
+  const place = placeOfPath(pathname);
+  if (place === "conversations") return "conversations";
+  if (place === "portal" || place === "review" || place === "tools") return place;
+  return null;
 }
 
 /** Builds the four mobile tab bar items with labels, glyphs, routes, and badges matching `apps/mobile`. */
@@ -68,7 +79,7 @@ export function mobileTabItems(
     const badge = mobileTabBadge(rawCount);
     return {
       id: tab.id,
-      label: t(`places.${tab.id}`),
+      label: tab.id === "home" ? t("home.start.home") : t(`places.${tab.id}`),
       glyph: tab.glyph,
       href,
       active: active === tab.id,

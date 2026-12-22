@@ -8,7 +8,6 @@ const APP = join(import.meta.dir, "..", "app");
 describe("legacy routes", () => {
   test("the removed paths go to Conversas, the agents' setup to the team or the agent", () => {
     expect(Object.fromEntries(LEGACY_REDIRECTS.map((r) => [r.source, r.destination]))).toEqual({
-      "/chats": "/",
       "/home": "/",
       "/new-agent": "/agents",
       "/agent-edit": "/agents",
@@ -21,13 +20,14 @@ describe("legacy routes", () => {
   test("each redirect lands on a screen the app has", () => {
     for (const r of LEGACY_REDIRECTS) {
       const to =
-        r.destination === "/" ? join("(app)", "(tabs)", "(chats)", "index") : join("(app)", r.destination.slice(1));
+        r.destination === "/" ? join("(app)", "(tabs)", "(home)", "index") : join("(app)", r.destination.slice(1));
       expect(existsSync(join(APP, `${to}.tsx`))).toBe(true);
     }
   });
 
-  test("Conversas is the app's `/` and no redirect shadows a real route", () => {
-    expect(existsSync(join(APP, "(app)", "(tabs)", "(chats)", "index.tsx"))).toBe(true);
+  test("Início is the app's `/`, Conversas is `/chats`, and no redirect shadows a real route", () => {
+    expect(existsSync(join(APP, "(app)", "(tabs)", "(home)", "index.tsx"))).toBe(true);
+    expect(existsSync(join(APP, "(app)", "(tabs)", "chats", "index.tsx"))).toBe(true);
     for (const r of LEGACY_REDIRECTS) {
       const name = r.source.slice(1);
       expect(existsSync(join(APP, `${name}.tsx`))).toBe(false);

@@ -29,6 +29,7 @@ import { DB_FONTES } from "@/brand/tokens";
 import { STORED } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import {
+  Button,
   FILTER_MARK,
   Filters,
   GroupedRow,
@@ -48,8 +49,12 @@ import { HouseTextsNotice } from "../agents/HouseTexts";
 import { AiLimitNotices } from "../ai/AiLimitNotices";
 import { useCategoryMenus } from "../categories/menus";
 import { SetupNotice } from "../computer/SetupWait";
+import { AddWidgetSheet } from "../home/AddWidgetSheet";
 import { HomeWidgets } from "../home/HomeWidgets";
 import { SectionLabel } from "../home/SectionLabel";
+import { useHomeWidgets } from "../home/useHomeWidgets";
+import { useAvailableWidgets } from "../home/WidgetBodies";
+import { widgetsShown } from "../home/widgets";
 import { chatHref } from "../links/logic";
 import { useOpenStart } from "../me/useStart";
 import { useOpenDm } from "../new/useOpenDm";
@@ -60,6 +65,7 @@ import type { SearchFilter } from "../search/logic";
 import { SearchResults } from "../search/SearchResults";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useOrgId, usePullRefresh } from "../shared/hooks";
+import { firstName, greetingKey } from "../shared/logic";
 import { useConversations, useHiddenAgents, useWorkingNow } from "../shared/queries";
 import { SectionErrorBoundary } from "../shared/SectionErrorBoundary";
 import { SheetHostProvider } from "../shared/SheetHost";
@@ -67,6 +73,7 @@ import { useTabHeader } from "../shared/tabHeader";
 import { searchTabShown } from "../shell/places";
 import { TabScreen } from "../shell/TabScreen";
 import { useTabPlaces } from "../shell/useTabPlaces";
+import { useWhatsAppShown } from "../whatsapp/logic";
 import { ConversationRowView, UnreadPill } from "./ConversationRowView";
 import { DeletingNotice } from "./DeletingNotice";
 import { FirstAgentEmpty } from "./Greeting";
@@ -135,15 +142,16 @@ const PART_FACES = 3;
 /** A sector's mark beside its part's name. */
 const PART_MARK = 18;
 
-export function ChatsScreen() {
+export function ChatsScreen({ pane = "chats" }: { pane?: "summary" | "chats" }) {
   return (
     <SheetHostProvider>
-      <Home />
+      <Home pane={pane} />
     </SheetHostProvider>
   );
 }
 
-function Home() {
+function Home({ pane }: { pane: "summary" | "chats" }) {
+  const summary = pane === "summary";
   const { t, i18n } = useTranslation();
   const c = useColors();
   const { scheme } = useTheme();
@@ -154,8 +162,8 @@ function Home() {
   const hideGeneral = useHidesQuietGeneral();
   const qc = useQueryClient();
   const focused = useIsFocused();
-  // What the person chose to open when the app starts goes over Conversas, once (ADR 0108).
-  useOpenStart(focused);
+  // What the person chose to open when the app starts goes over Início, once (ADR 0108).
+  useOpenStart(focused && summary);
   // The bar holds ContoBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
   const header = useTabHeader();
   const places = useTabPlaces();
@@ -599,7 +607,75 @@ function Home() {
     serverUpdate: serverUpdate.data ?? null,
     locale: i18n.language,
   });
-  const showHero = Boolean(heroModel && !query.trim() && !org?.deletion && !failed && !list.loading);
+  const showHero = Boolean(summary && heroModel && !query.trim() && !org?.deletion && !failed && !list.loading);
+  const [pickingWidgets, setPickingWidgets] = useState(false);
+  const { widgets, defaults, setWidgets } = useHomeWidgets();
+  const availableWidgets = useAvailableWidgets(useWhatsAppShown());
+  const widgetsOn = widgetsShown(widgets, availableWidgets, defaults);
+  const greetName = firstName(me.data?.user.name ?? "");
+  const greeting = greetName
+    ? t(`mobile.home.greeting.${greetingKey()}`, { name: greetName })
+    : t(`mobile.home.hello.${greetingKey()}`);
+  const dateLabel = new Intl.DateTimeFormat(i18n.language, {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+  }).format(new Date());
+  const waitingCount = waiting.items.length;
+  const todayCount = work.length;
+  const summaryLine = [
+    dateLabel,
+    todayCount > 0 ? t("mobile.vidro.toolLive.calendar", { count: todayCount }) : "",
+    waitingCount > 0 ? t("home.summary.waiting", { count: waitingCount }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const looseAgents = (labSource.length ? labSource : rows).filter(
+    (r) => r.kind === "dm" && r.with.type === "agent" && loose(r),
+  );
+  const summaryRoster = (
+    <>
+      {tree?.folders.map(folderView)}
+      {channels.length ? (
+        <CollapsibleSection
+          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
+          count={channels.length}
+          collapsed={collapsed.includes("channels")}
+          onToggle={() => toggle("channels")}
+          summary={unreadIn(channels.map((r) => r.row))}
+        >
+          {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
+        </CollapsibleSection>
+      ) : (
+        sections
+          .filter((s) => s.key === "channels" || s.categoryId)
+          .map((s) => {
+            const off = collapsed.includes(s.key);
+            return (
+              <CollapsibleSection
+                key={s.key}
+                title={sectionTitle(s)}
+                count={s.total}
+                collapsed={off}
+                onToggle={() => toggle(s.key)}
+              >
+                {s.rows.map((r, i) => rowOf(r, !off, false, i > 0))}
+              </CollapsibleSection>
+            );
+          })
+      )}
+      {looseAgents.length ? (
+        <CollapsibleSection
+          title={t("mobile.vidro.home.team")}
+          count={looseAgents.length}
+          collapsed={collapsed.includes("agents")}
+          onToggle={() => toggle("agents")}
+        >
+          {looseAgents.map((r, i) => rowOf(r, true, false, i > 0))}
+        </CollapsibleSection>
+      ) : null}
+    </>
+  );
 
   useEffect(() => {
     if (!showHero) setNotesOpen(false);
@@ -612,34 +688,39 @@ function Home() {
     setHeroRev((n) => n + 1);
   }, [heroModel]);
 
-  const todayStripNode = labReady ? (
-    <SectionErrorBoundary component="TodayStrip" screen="/">
-      <View style={styles.widgets}>
-        <TodayStrip />
-      </View>
-    </SectionErrorBoundary>
-  ) : undefined;
+  const todayStripNode =
+    summary && labReady ? (
+      <SectionErrorBoundary component="TodayStrip" screen="/">
+        <View style={styles.widgets}>
+          <TodayStrip />
+        </View>
+      </SectionErrorBoundary>
+    ) : undefined;
 
   const tabScreen = (
     <TabScreen
-      title={t("mobile.vidro.place.chats")}
+      title={summary ? t("home.start.home") : t("mobile.vidro.place.chats")}
       bare
       {...header}
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={PULL_TINT} />}
       pullMark={<PullOrbit refreshing={pull.refreshing} />}
       hidePullConto={showHero}
-      find={{
-        query,
-        onQuery: setQuery,
-        chips: <Filters items={kinds} value={kind} onChange={(k) => setKind(k as SearchFilter)} />,
-      }}
+      find={
+        summary
+          ? undefined
+          : {
+              query,
+              onQuery: setQuery,
+              chips: <Filters items={kinds} value={kind} onChange={(k) => setKind(k as SearchFilter)} />,
+            }
+      }
       // The owner on 4 December 2026: over the large title, "Hoje" closed to one line, its chevron opening the
       // person's own widgets small (each one's choice, the web's), the search a round glass button in the top bar.
       large={lab}
       // Where Buscar is the system's search tab beside the tab bar: no second search at the top.
-      noSearch={lab && searchTabShown(liquidHere, places.length)}
+      noSearch={summary || (lab && searchTabShown(liquidHere, places.length))}
       {...(todayStripNode && !showHero ? { above: todayStripNode } : {})}
-      below={query.trim() ? undefined : labChips}
+      below={summary || query.trim() ? undefined : labChips}
       aboveWithScroll={
         showHero && heroModel
           ? (scrollY) => (
@@ -658,10 +739,41 @@ function Home() {
           : undefined
       }
     >
-      {query.trim() ? (
+      {query.trim() && !summary ? (
         <SearchResults q={query.trim()} filter={kind} />
       ) : (
         <>
+          {summary ? (
+            <View style={styles.summaryHead}>
+              <Text variant="display2" accessibilityRole="header">
+                {greeting}
+              </Text>
+              <Text variant="small" tone="muted">
+                {summaryLine}
+              </Text>
+              <View style={styles.summaryActs}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  label={t("home.customize.button")}
+                  onPress={() => setPickingWidgets(true)}
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  label={t("mobile.vidro.home.widget")}
+                  onPress={() => setPickingWidgets(true)}
+                />
+              </View>
+              <AddWidgetSheet
+                open={pickingWidgets}
+                onClose={() => setPickingWidgets(false)}
+                chosen={defaults ? widgetsOn : widgets}
+                available={availableWidgets}
+                onChange={setWidgets}
+              />
+            </View>
+          ) : null}
           {/* Being deleted, its line comes first and alone: its work stopped, nothing else is news (ADR 0088 §7). */}
           {org?.deletion ? (
             <DeletingNotice />
@@ -680,11 +792,11 @@ function Home() {
             <>
               {/* The redesign's widgets (rule 11): Decisões and Alterações first, two to a page, hold to edit. The
                   lab's list has them over its title. */}
-              {lab ? null : (
+              {summary ? (
                 <SectionErrorBoundary component="HomeWidgets" screen="/">
                   <HomeWidgets />
                 </SectionErrorBoundary>
-              )}
+              ) : null}
               {/* Fixado: ContoBot pinned #1 at the top in a compact green Liquid Glass card (never duplicated below). */}
               {showPinnedConto && pinnedRow ? (
                 <PinnedContoCard
@@ -726,6 +838,8 @@ function Home() {
                 </CollapsibleSection>
               )}
             </>
+          ) : summary ? (
+            summaryRoster
           ) : labView ? (
             labView
           ) : (
@@ -760,8 +874,8 @@ function Home() {
               );
             })
           )}
-          {!lab && !failed && !list.loading ? tree?.folders.map(folderView) : null}
-          {others.length > 0 ? (
+          {!summary && !lab && !failed && !list.loading ? tree?.folders.map(folderView) : null}
+          {!summary && others.length > 0 ? (
             <CollapsibleSection
               title={t(modeKey(org, "shell.otherChannels"))}
               count={others.length}
@@ -773,7 +887,7 @@ function Home() {
               ))}
             </CollapsibleSection>
           ) : null}
-          {archived > 0 && !failed && !list.loading ? (
+          {!summary && archived > 0 && !failed && !list.loading ? (
             <SeeAllRow
               label={t("channel.archivedCount", { count: archived })}
               onPress={() => router.push("/archived-channels")}
@@ -814,6 +928,8 @@ function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  summaryHead: { paddingHorizontal: SCREEN_X, paddingTop: 8, paddingBottom: 8, gap: 8 },
+  summaryActs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   folderContents: { paddingLeft: 16 },
   folderEmpty: { paddingHorizontal: 22, paddingVertical: 8 },
   // The chips sit 4 under the title's row and 8 over the first conversation.

@@ -339,7 +339,7 @@ export function LabHome() {
           </div>
         </header>
 
-        {/* On a phone browser (where the sidebar is absent), Conversas starts with the conversations list. */}
+        {/* On a phone browser, Início keeps the summary roster: Fixado, folders, groups and the team. */}
         <HomeRoster />
 
         {loading && (
