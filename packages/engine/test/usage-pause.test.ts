@@ -2140,7 +2140,8 @@ describe("a model OpenCode refuses for the key (a 403: the model or the account 
     expect(await notes(f, "plan_model_off_wait")).toEqual([]);
     const [note] = await notes(f, "plan_model_auto_off_wait");
     expect(note?.meta.bodyParams).toEqual({ plan: "OpenCode Go", agent: f.agent.name });
-    expect(note?.body).toStartWith("OpenCode refused a model Automatic uses with this key");
+    // Written in the language of the person it serves (the fixture's people read Portuguese).
+    expect(note?.body).toStartWith("O OpenCode Go recusou um modelo do Automático com esta chave");
     expect(JSON.stringify([note?.body, note?.meta])).not.toMatch(/GLM|MiniMax|glm|minimax/);
     const task = (await taskManager(f.db, f.owner.id, f.org.id)).tasks.find((t) => t.wait?.scope === "off");
     expect(task?.wait).toMatchObject({ model: "Automatic", auto: true });

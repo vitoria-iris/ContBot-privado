@@ -5597,6 +5597,11 @@ async function executeRunInner(
   const brainUnavailable = async (
     u: BrainUnavailability & { queued?: boolean; retryAt?: number; cause?: TurnFailureCause },
     look?: "first" | "again",
+    /**
+     * A turn the plan cut after it worked asks only for something else to go on with (the next account, the workspace's
+     * key): "no" when nothing does, and its caller parks it for the same session to finish.
+     */
+    goOnOnly = false,
   ): Promise<"fallback" | "waited" | "failed" | "no" | "back" | "canceled" | "moved"> => {
     const from = plan.kind;
     if (from === "model") return "no";
@@ -5657,6 +5662,7 @@ async function executeRunInner(
     // so its own API model answers this run, quietly, as its stored setup says. Not after the turn worked there (its
     // session is where the work is), not twice, and only with a key for that model.
     if (
+      !goOnOnly &&
       fallbackMode === "inherit" &&
       agent.labFrom &&
       !isRightHand(agent) &&
@@ -5749,6 +5755,7 @@ async function executeRunInner(
       standInUsed = rightHandKey;
       return "fallback";
     }
+    if (goOnOnly) return "no";
     // The plan's limit: nothing about the computer, the run waits for the plan in its own session. Every account of
     // the order limited too: until the first of them resets, and its next claim starts on its agent's own account.
     // The right hand waits too when nothing stands in for it: a limit with a reset is not "no AI", and the note says
@@ -6936,7 +6943,7 @@ async function executeRunInner(
   const cutParked = transcript.interruptedTurn;
   if (plan.unavailable?.code === "plan_limit" && !plan.unavailable.scope && cutParked?.cause === "plan_limit") {
     delete transcript.interruptedTurn;
-    const handled = await brainUnavailable(plan.unavailable);
+    const handled = await brainUnavailable(plan.unavailable, undefined, true);
     if (handled === "failed") return;
     if (handled === "fallback") {
       const done = await doneInRun();

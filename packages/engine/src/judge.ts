@@ -392,7 +392,10 @@ export function withJudgeFallback(
           }
           // No judge was there and the fallback had no model to call: why no judge answered is the primary's error
           // (`JevOffError`, the platform cap), not the fallback's "no small model".
-          if (!tried && /no small model/.test(String((late as Error | null)?.message))) throw error;
+          const noJevHere =
+            (error as { name?: unknown } | null)?.name === "JevOffError" ||
+            (error as Error | null)?.message === "platform_cap";
+          if (noJevHere && !tried && /no small model/.test(String((late as Error | null)?.message))) throw error;
           throw late;
         }
       }
