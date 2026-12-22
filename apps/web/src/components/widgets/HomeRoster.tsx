@@ -67,10 +67,12 @@ export function HomeRoster({ listLooseAgents = false }: { listLooseAgents?: bool
   const looseAgents = listLooseAgents
     ? team.filter((a) => canTalk(a) && !hiddenAgentIds(org, dir.agents).has(a.id) && !filed.has(agentKey(a.id)))
     : [];
-  const talked = channels
-    .filter((c) => c.isMember && c.lastMessage && !filed.has(channelKey(c.id)))
+  const unfiledChannels = channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
+  const talked = unfiledChannels
+    .filter((c) => c.lastMessage)
     .sort((a, b) => (b.lastMessage?.createdAt ?? "").localeCompare(a.lastMessage?.createdAt ?? ""));
-  const recent = talked.length > 0 ? talked : channels.filter((c) => c.isMember && !filed.has(channelKey(c.id)));
+  const quiet = unfiledChannels.filter((c) => !c.lastMessage);
+  const recent = listLooseAgents ? [...talked, ...quiet] : talked.length > 0 ? talked : unfiledChannels;
   const isClientRoom = (c: (typeof recent)[number]) => Boolean(portalClients && clientRoomOf(c, portalClients));
   // While the clients load, one list under a quiet bar (the sidebar's `pending`): the title never flips. A read that
   // failed is known too (no clients until a later read brings them): the bar never stays.

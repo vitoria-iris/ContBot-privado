@@ -23,12 +23,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
+import { RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { LivePause } from "@/agent/live";
 import { DB_FONTES } from "@/brand/tokens";
 import { STORED } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import {
+  Button,
   FILTER_MARK,
   Filters,
   GroupedRow,
@@ -751,22 +752,18 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
                 {summaryLine}
               </Text>
               <View style={styles.summaryActs}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("home.customize.button")}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  label={t("home.customize.button")}
                   onPress={() => setPickingWidgets(true)}
-                  style={styles.summaryBtn}
-                >
-                  <Text variant="small">{t("home.customize.button")}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("mobile.vidro.home.widget")}
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  label={t("mobile.vidro.home.widget")}
                   onPress={() => setPickingWidgets(true)}
-                  style={styles.summaryBtn}
-                >
-                  <Text variant="small">{t("mobile.vidro.home.widget")}</Text>
-                </Pressable>
+                />
               </View>
               <AddWidgetSheet
                 open={pickingWidgets}
@@ -933,12 +930,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   summaryHead: { paddingHorizontal: SCREEN_X, paddingTop: 8, paddingBottom: 8, gap: 8 },
   summaryActs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  summaryBtn: {
-    minHeight: 44,
-    paddingHorizontal: 12,
-    justifyContent: "center",
-    borderRadius: 12,
-  },
   folderContents: { paddingLeft: 16 },
   folderEmpty: { paddingHorizontal: 22, paddingVertical: 8 },
   // The chips sit 4 under the title's row and 8 over the first conversation.
