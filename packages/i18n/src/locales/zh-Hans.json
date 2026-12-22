@@ -640,6 +640,25 @@
     "removeFile": "移除 {{name}}",
     "tooManyFiles": "每条消息最多 {{max}} 个文件。",
     "reminder": "提醒",
+    "schedule": {
+      "open": "定时发送消息",
+      "title": "定时发送消息",
+      "sub": "将在选定时间以你的身份在此对话中发送。",
+      "message": "消息内容",
+      "placeholder": "要发送什么内容？",
+      "when": "日期和时间",
+      "timezone": "时区",
+      "submit": "定时发送",
+      "listLabel": "你的定时消息",
+      "empty": "这里还没有定时消息。",
+      "new": "新建消息",
+      "status": {
+        "scheduled": "已定时",
+        "sent": "已发送",
+        "failed": "发送失败",
+        "canceled": "已取消"
+      }
+    },
     "reactions": "回应",
     "reactionCount": "{{name}}，{{count}}",
     "loadingOlder": "正在加载更早的消息…",
@@ -5912,6 +5931,20 @@
       "groupWorkspace": "对整个工作区",
       "groupAdmins": "仅管理员"
     },
+    "connect": {
+      "mine": "只用于你与 {{name}} 的对话（你的 AI）。没有自己套餐的人使用工作区的 AI。",
+      "workspace": "用于没有自己套餐、与 {{name}} 对话的人。你的对话仍使用你的 AI。",
+      "key": "API 密钥属于工作区。如果你没有自己的套餐，你的对话也会使用该密钥。",
+      "pick": "这个 AI 给谁用",
+      "pickMine": "你的对话",
+      "pickWorkspace": "没有自己套餐的人",
+      "noComputer": "套餐需要一台已开机、已安装程序并已登录的电脑。主代理没有自己的电脑。",
+      "noComputerAdmin": "套餐需要一台已开机、已安装程序并已登录的电脑。没有电脑时，请使用 API 密钥。",
+      "noComputerPhone": "在电脑上打开 DougBot，连接后再回到这里。套餐需要那台电脑、程序和登录。",
+      "noComputerPhoneAdmin": "在电脑上打开 DougBot，连接后再回到这里。没有电脑时，管理员可以添加 API 密钥。",
+      "locked": "只有 {{name}} 能在 {{computer}} 上登录该套餐。请 {{name}} 操作，或连接你自己的电脑。",
+      "offline": "{{computer}} 已关机。打开后，这一步会从这里继续。"
+    },
     "computerYours": "这是你在工作区电脑上的专属空间。只有你能查看或控制。",
     "computerYoursShort": "你自己的空间",
     "computerNoneShort": "没有电脑",
@@ -6087,20 +6120,6 @@
       "invite_people_sent_other": "已向 <b>{{emails}}</b> 发送邀请。",
       "invite_people_made_other": "已为 <b>{{emails}}</b> 创建邀请。",
       "remove_ai_key": "删除 API 密钥“{{name}}”。"
-    },
-    "connect": {
-      "mine": "只用于你与 {{name}} 的对话（你的 AI）。没有自己套餐的人使用工作区的 AI。",
-      "workspace": "用于没有自己套餐、与 {{name}} 对话的人。你的对话仍使用你的 AI。",
-      "key": "API 密钥属于工作区。如果你没有自己的套餐，你的对话也会使用该密钥。",
-      "pick": "这个 AI 给谁用",
-      "pickMine": "你的对话",
-      "pickWorkspace": "没有自己套餐的人",
-      "noComputer": "套餐需要一台已开机、已安装程序并已登录的电脑。主代理没有自己的电脑。",
-      "noComputerAdmin": "套餐需要一台已开机、已安装程序并已登录的电脑。没有电脑时，请使用 API 密钥。",
-      "noComputerPhone": "在电脑上打开 DougBot，连接后再回到这里。套餐需要那台电脑、程序和登录。",
-      "noComputerPhoneAdmin": "在电脑上打开 DougBot，连接后再回到这里。没有电脑时，管理员可以添加 API 密钥。",
-      "locked": "只有 {{name}} 能在 {{computer}} 上登录该套餐。请 {{name}} 操作，或连接你自己的电脑。",
-      "offline": "{{computer}} 已关机。打开后，这一步会从这里继续。"
     }
   },
   "rolesPage": {
@@ -17002,6 +17021,11 @@
         "2": "制作图片、视频、配音和营销素材",
         "ask": "凡是消耗积分的操作都会先请你批准"
       },
+      "elevenlabs": {
+        "1": "查看语音、智能体及其对话",
+        "2": "生成语音并配置语音智能体",
+        "ask": "删除智能体始终需要你的批准"
+      },
       "semrush": {
         "1": "研究关键词、域名和外链"
       },
@@ -17118,11 +17142,6 @@
         "2": "在 Google Drive 中搜索、读取、导出、上传和编辑文件",
         "3": "在包含并为智能体启用时阅读、起草、整理和回复 Gmail",
         "ask": "邀请外部人员、删除日程、共享 Drive 文件及发送邮件需要审批"
-      },
-      "elevenlabs": {
-        "1": "查看语音、智能体及其对话",
-        "2": "生成语音并配置语音智能体",
-        "ask": "删除智能体始终需要你的批准"
       }
     },
     "connectedList": "已连接",
@@ -17272,6 +17291,7 @@
       "millionsend": "邮件营销活动、列表和联系人。",
       "frameio": "文件、版本、评论和审阅链接。",
       "zimstudio": "用 Zim Studio 积分支付的图片、视频、配音和营销素材。",
+      "elevenlabs": "语音、朗读与语音智能体，使用 ElevenLabs 积分计费。",
       "semrush": "关键词、域名和外链数据。",
       "ahrefs": "关键词、外链和网站数据。",
       "wix": "网站、CMS、商店和预订。",
@@ -17294,8 +17314,7 @@
       "telegram": "你自己的 Telegram 机器人：它的聊天、群组和频道。",
       "x": "你的 X 账号上的帖子：发帖、查看提及和搜索。",
       "threads": "你的 Threads 账号上的帖子和回复。",
-      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。",
-      "elevenlabs": "语音、朗读与语音智能体，使用 ElevenLabs 积分计费。"
+      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。"
     },
     "needsApp": "此服务器还没有 {{name}} 应用：运维者需在 {{name}} 注册一个应用并设置其变量（docs/social-apps-checklist.md）。"
   },

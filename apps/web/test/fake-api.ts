@@ -105,6 +105,7 @@ import type {
   RunStep,
   RunUsageDetail,
   RunUsageList,
+  ScheduledMessage,
   ScopeGrant,
   SearchHit,
   SecretRequest,
@@ -642,6 +643,8 @@ export interface FakeState {
    */
   followUps?: PendingReturn[];
   followUpCancelError?: Error;
+  /** The requester's scheduled messages (`chat.scheduledMessages`, `scheduleMessage`, `updateScheduledMessage`, `cancelScheduledMessage`). */
+  scheduledMessages?: ScheduledMessage[];
 }
 
 /** A new workspace's "Admin" role (ADR 0085); João holds it. */
@@ -4625,6 +4628,70 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       followUps: async (orgId, channelId) => {
         log("chat.followUps", orgId, channelId);
         return (state.followUps ?? []).filter((r) => r.channelId === channelId);
+      },
+      scheduledMessages: async (orgId, channelId, options) => {
+        log("chat.scheduledMessages", orgId, channelId, options);
+        return (state.scheduledMessages ?? []).filter(
+          (m) => m.channelId === channelId && (options?.threadId === undefined || m.threadId === options.threadId),
+        );
+      },
+      scheduleMessage: async (orgId, channelId, input) => {
+        log("chat.scheduleMessage", orgId, channelId, input);
+        const now = new Date().toISOString();
+        const item: ScheduledMessage = {
+          id: `sched-${(state.scheduledMessages?.length ?? 0) + 1}`,
+          channelId,
+          threadId: input.threadId ?? null,
+          authorUserId: state.me?.user.id ?? "u-me",
+          body: input.body.trim(),
+          scheduledAt: input.scheduledAt,
+          timezone: input.timezone ?? "UTC",
+          status: "scheduled",
+          revision: 1,
+          sentMessageId: null,
+          sentAt: null,
+          failureCode: null,
+          failureMessage: null,
+          canceledAt: null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        state.scheduledMessages = [...(state.scheduledMessages ?? []), item];
+        return item;
+      },
+      updateScheduledMessage: async (orgId, channelId, id, patch) => {
+        log("chat.updateScheduledMessage", orgId, channelId, id, patch);
+        const list = state.scheduledMessages ?? [];
+        const idx = list.findIndex((m) => m.id === id && m.channelId === channelId);
+        const current = idx === -1 ? undefined : list[idx];
+        if (!current) throw new ApiError(404, "not_found", "Scheduled message not found");
+        if (current.status !== "scheduled") {
+          throw new ApiError(409, "scheduled_message.not_scheduled", "Cannot change");
+        }
+        const updated: ScheduledMessage = {
+          ...current,
+          ...(patch.body !== undefined ? { body: patch.body.trim() } : {}),
+          ...(patch.scheduledAt !== undefined ? { scheduledAt: patch.scheduledAt } : {}),
+          ...(patch.timezone !== undefined ? { timezone: patch.timezone ?? "UTC" } : {}),
+          revision: current.revision + 1,
+          updatedAt: new Date().toISOString(),
+        };
+        state.scheduledMessages = list.map((m, i) => (i === idx ? updated : m));
+        return updated;
+      },
+      cancelScheduledMessage: async (orgId, channelId, id) => {
+        log("chat.cancelScheduledMessage", orgId, channelId, id);
+        const list = state.scheduledMessages ?? [];
+        const idx = list.findIndex((m) => m.id === id && m.channelId === channelId);
+        const current = idx === -1 ? undefined : list[idx];
+        if (!current) throw new ApiError(404, "not_found", "Scheduled message not found");
+        if (current.status !== "scheduled") {
+          throw new ApiError(409, "scheduled_message.not_scheduled", "Cannot cancel");
+        }
+        const now = new Date().toISOString();
+        const canceled: ScheduledMessage = { ...current, status: "canceled", canceledAt: now, updatedAt: now };
+        state.scheduledMessages = list.map((m, i) => (i === idx ? canceled : m));
+        return canceled;
       },
       cancelFollowUp: async (orgId, messageId) => {
         log("chat.cancelFollowUp", orgId, messageId);

@@ -840,7 +840,26 @@
     "backOnline": "Conectado de nuevo",
     "sendingOffline": "sale cuando vuelva la conexión",
     "endOfReply": "Fin de la respuesta",
-    "mentionSuggestions": "Sugerencias de mención"
+    "mentionSuggestions": "Sugerencias de mención",
+    "schedule": {
+      "open": "Agendar mensaje",
+      "title": "Agendar un mensaje",
+      "sub": "Se enviará como tú en esta conversación a la hora elegida.",
+      "message": "Mensaje",
+      "placeholder": "¿Qué se debe enviar?",
+      "when": "Fecha y hora",
+      "timezone": "Zona horaria",
+      "submit": "Agendar",
+      "listLabel": "Tus mensajes agendados",
+      "empty": "Aún no hay mensajes agendados aquí.",
+      "new": "Nuevo mensaje",
+      "status": {
+        "scheduled": "Agendado",
+        "sent": "Enviado",
+        "failed": "Falló",
+        "canceled": "Cancelado"
+      }
+    }
   },
   "home": {
     "apps": {

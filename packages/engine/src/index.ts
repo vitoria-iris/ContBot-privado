@@ -604,6 +604,7 @@ export * from "./say-now";
 export * from "./schedule";
 export * from "./schedule-reader";
 export * from "./schedule-tools";
+export * from "./scheduled-messages";
 export * from "./screen";
 export * from "./search";
 export * from "./secrets";

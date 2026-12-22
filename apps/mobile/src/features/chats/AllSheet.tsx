@@ -192,6 +192,7 @@ export function AllSheet({ conversation }: AllSheetProps) {
   };
   const herePills = conversation
     ? [
+        { key: "schedule", icon: "calendar" as const, label: t("channel.schedule.open") },
         ...(conversation.media ? [{ key: "media", icon: "sticker" as const, label: t("mobile.plus.media") }] : []),
         ...(conversation.agents !== false
           ? [

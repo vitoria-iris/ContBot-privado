@@ -70460,5 +70460,50 @@
   },
   "agentPage.work.brain.add.startingBack": {
     "value": "Updating the computer… one moment"
+  },
+  "channel.schedule.open": {
+    "value": "Schedule message"
+  },
+  "channel.schedule.title": {
+    "value": "Schedule a message"
+  },
+  "channel.schedule.sub": {
+    "value": "It is sent as you in this conversation at the chosen time."
+  },
+  "channel.schedule.message": {
+    "value": "Message"
+  },
+  "channel.schedule.placeholder": {
+    "value": "What should be sent?"
+  },
+  "channel.schedule.when": {
+    "value": "Date and time"
+  },
+  "channel.schedule.timezone": {
+    "value": "Time zone"
+  },
+  "channel.schedule.submit": {
+    "value": "Schedule"
+  },
+  "channel.schedule.listLabel": {
+    "value": "Your scheduled messages"
+  },
+  "channel.schedule.empty": {
+    "value": "No scheduled messages here yet."
+  },
+  "channel.schedule.new": {
+    "value": "New message"
+  },
+  "channel.schedule.status.scheduled": {
+    "value": "Scheduled"
+  },
+  "channel.schedule.status.sent": {
+    "value": "Sent"
+  },
+  "channel.schedule.status.failed": {
+    "value": "Failed"
+  },
+  "channel.schedule.status.canceled": {
+    "value": "Canceled"
   }
 }

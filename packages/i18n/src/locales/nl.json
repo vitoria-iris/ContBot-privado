@@ -662,6 +662,25 @@
     "removeFile": "{{name}} verwijderen",
     "tooManyFiles": "Maximaal {{max}} bestanden per bericht.",
     "reminder": "Herinnering",
+    "schedule": {
+      "open": "Bericht inplannen",
+      "title": "Een bericht inplannen",
+      "sub": "Het wordt namens jou in dit gesprek verstuurd op het gekozen tijdstip.",
+      "message": "Bericht",
+      "placeholder": "Wat moet er worden verstuurd?",
+      "when": "Datum en tijd",
+      "timezone": "Tijdzone",
+      "submit": "Inplannen",
+      "listLabel": "Je ingeplande berichten",
+      "empty": "Nog geen ingeplande berichten hier.",
+      "new": "Nieuw bericht",
+      "status": {
+        "scheduled": "Ingepland",
+        "sent": "Verstuurd",
+        "failed": "Mislukt",
+        "canceled": "Geannuleerd"
+      }
+    },
     "reactions": "Reacties",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Eerdere berichten laden…",
@@ -6205,6 +6224,20 @@
       "groupWorkspace": "Voor de hele workspace",
       "groupAdmins": "alleen admins"
     },
+    "connect": {
+      "mine": "Alleen voor jouw gesprek met {{name}} (Jouw AI). Wie geen eigen plan heeft, gebruikt de AI van de workspace.",
+      "workspace": "Voor wie met {{name}} praat zonder eigen plan. Jouw gesprek houdt Jouw AI.",
+      "key": "Een API-sleutel is van de workspace. Zonder eigen plan gebruikt jouw gesprek die sleutel ook.",
+      "pick": "Voor wie deze AI is",
+      "pickMine": "Jouw gesprek",
+      "pickWorkspace": "Wie geen eigen plan heeft",
+      "noComputer": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. De hoofdagent heeft geen eigen computer.",
+      "noComputerAdmin": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. Zonder computer gebruik je een API-sleutel.",
+      "noComputerPhone": "Open DougBot op de computer, verbind hem en kom hier terug. Het plan heeft die computer nodig met het programma en de aanmelding.",
+      "noComputerPhoneAdmin": "Open DougBot op de computer, verbind hem en kom hier terug. Zonder computer kan een admin een API-sleutel toevoegen.",
+      "locked": "Alleen {{name}} meldt het plan aan op {{computer}}. Vraag het aan {{name}}, of verbind een eigen computer.",
+      "offline": "{{computer}} staat uit. Zet hem aan, dan gaat deze stap hier verder."
+    },
     "computerYours": "Je eigen plek op de computer van de workspace. Alleen jij kunt meekijken of de besturing overnemen.",
     "computerYoursShort": "Je eigen plek",
     "computerNoneShort": "Geen computer",
@@ -6391,20 +6424,6 @@
       "invite_people_made_one": "Uitnodiging aangemaakt voor <b>{{emails}}</b>.",
       "invite_people_made_other": "Uitnodigingen aangemaakt voor <b>{{emails}}</b>.",
       "remove_ai_key": "API-sleutel \"{{name}}\" verwijderen."
-    },
-    "connect": {
-      "mine": "Alleen voor jouw gesprek met {{name}} (Jouw AI). Wie geen eigen plan heeft, gebruikt de AI van de workspace.",
-      "workspace": "Voor wie met {{name}} praat zonder eigen plan. Jouw gesprek houdt Jouw AI.",
-      "key": "Een API-sleutel is van de workspace. Zonder eigen plan gebruikt jouw gesprek die sleutel ook.",
-      "pick": "Voor wie deze AI is",
-      "pickMine": "Jouw gesprek",
-      "pickWorkspace": "Wie geen eigen plan heeft",
-      "noComputer": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. De hoofdagent heeft geen eigen computer.",
-      "noComputerAdmin": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. Zonder computer gebruik je een API-sleutel.",
-      "noComputerPhone": "Open DougBot op de computer, verbind hem en kom hier terug. Het plan heeft die computer nodig met het programma en de aanmelding.",
-      "noComputerPhoneAdmin": "Open DougBot op de computer, verbind hem en kom hier terug. Zonder computer kan een admin een API-sleutel toevoegen.",
-      "locked": "Alleen {{name}} meldt het plan aan op {{computer}}. Vraag het aan {{name}}, of verbind een eigen computer.",
-      "offline": "{{computer}} staat uit. Zet hem aan, dan gaat deze stap hier verder."
     }
   },
   "rolesPage": {
@@ -17617,6 +17636,11 @@
         "2": "Afbeeldingen, video's, stemmen en marketingmateriaal maken",
         "ask": "Alles wat credits kost, vraagt eerst om je goedkeuring"
       },
+      "elevenlabs": {
+        "1": "Stemmen, agents en hun gesprekken bekijken",
+        "2": "Spraak maken en spraakagents instellen",
+        "ask": "Een agent verwijderen vraagt altijd om je goedkeuring"
+      },
       "semrush": {
         "1": "Zoekwoorden, domeinen en backlinks onderzoeken"
       },
@@ -17733,11 +17757,6 @@
         "2": "Google Drive-bestanden zoeken, lezen, exporteren, uploaden en bewerken",
         "3": "Gmail lezen, ontwerpen, ordenen en beantwoorden mits opgenomen en per agent ingeschakeld",
         "ask": "Externe gasten uitnodigen, verwijderen, Drive-bestanden delen en mail sturen vraagt toestemming"
-      },
-      "elevenlabs": {
-        "1": "Stemmen, agents en hun gesprekken bekijken",
-        "2": "Spraak maken en spraakagents instellen",
-        "ask": "Een agent verwijderen vraagt altijd om je goedkeuring"
       }
     },
     "connectedList": "Gekoppeld",
@@ -17892,6 +17911,7 @@
       "millionsend": "E-mailcampagnes, lijsten en contacten.",
       "frameio": "Bestanden, versies, reacties en reviewlinks.",
       "zimstudio": "Afbeeldingen, video's, stemmen en marketingmateriaal, betaald met Zim Studio-credits.",
+      "elevenlabs": "Stemmen, spraak en spraakagents, betaald met ElevenLabs-credits.",
       "semrush": "Data over zoekwoorden, domeinen en backlinks.",
       "ahrefs": "Data over zoekwoorden, backlinks en sites.",
       "wix": "Sites, CMS, winkels en boekingen.",
@@ -17914,8 +17934,7 @@
       "telegram": "Een eigen Telegram-bot: zijn chats, groepen en kanalen.",
       "x": "Posts op je X-account: schrijven, vermeldingen lezen en zoeken.",
       "threads": "Posts en reacties op je Threads-account.",
-      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten.",
-      "elevenlabs": "Stemmen, spraak en spraakagents, betaald met ElevenLabs-credits."
+      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten."
     },
     "needsApp": "Deze server heeft nog geen {{name}}-app: wie hem beheert registreert er een bij {{name}} en zet de variabelen (docs/social-apps-checklist.md)."
   },

@@ -662,6 +662,25 @@
     "removeFile": "{{name}} entfernen",
     "tooManyFiles": "Bis zu {{max}} Dateien pro Nachricht.",
     "reminder": "Erinnerung",
+    "schedule": {
+      "open": "Nachricht planen",
+      "title": "Nachricht planen",
+      "sub": "Sie wird in deinem Namen zur gewählten Zeit in dieser Unterhaltung gesendet.",
+      "message": "Nachricht",
+      "placeholder": "Was soll gesendet werden?",
+      "when": "Datum und Uhrzeit",
+      "timezone": "Zeitzone",
+      "submit": "Planen",
+      "listLabel": "Deine geplanten Nachrichten",
+      "empty": "Hier sind noch keine Nachrichten geplant.",
+      "new": "Neue Nachricht",
+      "status": {
+        "scheduled": "Geplant",
+        "sent": "Gesendet",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Abgebrochen"
+      }
+    },
     "reactions": "Reaktionen",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Ältere Nachrichten werden geladen…",
@@ -6148,6 +6167,20 @@
       "groupWorkspace": "Für den ganzen Workspace",
       "groupAdmins": "nur Admins"
     },
+    "connect": {
+      "mine": "Nur für Ihr Gespräch mit {{name}} (Ihre KI). Wer keinen eigenen Plan hat, nutzt die KI des Workspace.",
+      "workspace": "Für alle, die mit {{name}} ohne eigenen Plan sprechen. Ihr Gespräch behält Ihre KI.",
+      "key": "Ein API-Schlüssel gehört dem Workspace. Ohne eigenen Plan nutzt Ihr Gespräch diesen Schlüssel ebenfalls.",
+      "pick": "Für wen diese KI ist",
+      "pickMine": "Ihr Gespräch",
+      "pickWorkspace": "Wer keinen eigenen Plan hat",
+      "noComputer": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Der Hauptagent hat keinen eigenen Computer.",
+      "noComputerAdmin": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Ohne Computer nutzen Sie einen API-Schlüssel.",
+      "noComputerPhone": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Der Plan braucht diesen Computer mit Programm und Anmeldung.",
+      "noComputerPhoneAdmin": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Ohne Computer kann ein Admin einen API-Schlüssel hinzufügen.",
+      "locked": "Nur {{name}} meldet den Plan auf {{computer}} an. Bitten Sie {{name}}, oder verbinden Sie einen eigenen Computer.",
+      "offline": "{{computer}} ist aus. Schalten Sie ihn ein, dann geht dieser Schritt hier weiter."
+    },
     "computerYours": "Dein eigener Platz auf dem Computer des Workspace. Nur du kannst zusehen oder steuern.",
     "computerYoursShort": "Dein eigener Platz",
     "computerNoneShort": "Kein Computer",
@@ -6334,20 +6367,6 @@
       "invite_people_made_one": "Einladung für <b>{{emails}}</b> erstellt.",
       "invite_people_made_other": "Einladungen für <b>{{emails}}</b> erstellt.",
       "remove_ai_key": "API-Schlüssel „{{name}}“ löschen."
-    },
-    "connect": {
-      "mine": "Nur für Ihr Gespräch mit {{name}} (Ihre KI). Wer keinen eigenen Plan hat, nutzt die KI des Workspace.",
-      "workspace": "Für alle, die mit {{name}} ohne eigenen Plan sprechen. Ihr Gespräch behält Ihre KI.",
-      "key": "Ein API-Schlüssel gehört dem Workspace. Ohne eigenen Plan nutzt Ihr Gespräch diesen Schlüssel ebenfalls.",
-      "pick": "Für wen diese KI ist",
-      "pickMine": "Ihr Gespräch",
-      "pickWorkspace": "Wer keinen eigenen Plan hat",
-      "noComputer": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Der Hauptagent hat keinen eigenen Computer.",
-      "noComputerAdmin": "Ein Plan braucht einen eingeschalteten Computer mit installiertem Programm und Anmeldung. Ohne Computer nutzen Sie einen API-Schlüssel.",
-      "noComputerPhone": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Der Plan braucht diesen Computer mit Programm und Anmeldung.",
-      "noComputerPhoneAdmin": "Öffnen Sie DougBot auf dem Computer, verbinden Sie ihn und kehren Sie hierher zurück. Ohne Computer kann ein Admin einen API-Schlüssel hinzufügen.",
-      "locked": "Nur {{name}} meldet den Plan auf {{computer}} an. Bitten Sie {{name}}, oder verbinden Sie einen eigenen Computer.",
-      "offline": "{{computer}} ist aus. Schalten Sie ihn ein, dann geht dieser Schritt hier weiter."
     }
   },
   "rolesPage": {
@@ -17506,6 +17525,11 @@
         "2": "Bilder, Videos, Stimmen und Marketingmaterial erstellen",
         "ask": "Alles, was Credits kostet, fragt vorher nach deiner Freigabe"
       },
+      "elevenlabs": {
+        "1": "Stimmen, Agenten und ihre Gespräche ansehen",
+        "2": "Sprache erzeugen und Sprachagenten einrichten",
+        "ask": "Das Löschen eines Agenten fragt immer nach deiner Freigabe"
+      },
       "semrush": {
         "1": "Keywords, Domains und Backlinks recherchieren"
       },
@@ -17622,11 +17646,6 @@
         "2": "Dateien in Google Drive suchen, lesen, exportieren, hochladen und bearbeiten",
         "3": "Gmail lesen, entwerfen, ordnen und beantworten, wenn enthalten und je Agent freigegeben",
         "ask": "Externe Einladungen, Terminlöschungen, Drive-Freigaben und E-Mail-Versand fragen um Freigabe"
-      },
-      "elevenlabs": {
-        "1": "Stimmen, Agenten und ihre Gespräche ansehen",
-        "2": "Sprache erzeugen und Sprachagenten einrichten",
-        "ask": "Das Löschen eines Agenten fragt immer nach deiner Freigabe"
       }
     },
     "connectedList": "Verbunden",
@@ -17781,6 +17800,7 @@
       "millionsend": "E-Mail-Kampagnen, Listen und Kontakte.",
       "frameio": "Dateien, Versionen, Kommentare und Review-Links.",
       "zimstudio": "Bilder, Videos, Stimmen und Marketingmaterial, bezahlt mit Zim-Studio-Credits.",
+      "elevenlabs": "Stimmen, Sprache und Sprachagenten, bezahlt mit ElevenLabs-Credits.",
       "semrush": "Daten zu Keywords, Domains und Backlinks.",
       "ahrefs": "Daten zu Keywords, Backlinks und Websites.",
       "wix": "Websites, CMS, Shops und Buchungen.",
@@ -17803,8 +17823,7 @@
       "telegram": "Ein eigener Telegram-Bot: seine Chats, Gruppen und Kanäle.",
       "x": "Beiträge auf deinem X-Konto: schreiben, Erwähnungen lesen und suchen.",
       "threads": "Beiträge und Antworten auf deinem Threads-Konto.",
-      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen.",
-      "elevenlabs": "Stimmen, Sprache und Sprachagenten, bezahlt mit ElevenLabs-Credits."
+      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen."
     },
     "needsApp": "Dieser Server hat noch keine {{name}}-App: Wer ihn betreibt, registriert eine bei {{name}} und setzt ihre Variablen (docs/social-apps-checklist.md)."
   },

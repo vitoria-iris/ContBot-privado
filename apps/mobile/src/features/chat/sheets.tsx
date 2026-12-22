@@ -358,7 +358,7 @@ export function MessageActions(props: MessageActionsContext) {
 // ── "+" in the composer ──────────────────────────────────────────────────────
 
 /** What the conversation's "+" (the "Tudo" sheet, `AllSheet`) hands back to `onPlus`. */
-export type PlusPick = "camera" | "photos" | "file" | "media" | "mission" | "summary" | "remind";
+export type PlusPick = "camera" | "photos" | "file" | "media" | "mission" | "summary" | "remind" | "schedule";
 
 // ── ⋯ of a thread or a mission ───────────────────────────────────────────────
 

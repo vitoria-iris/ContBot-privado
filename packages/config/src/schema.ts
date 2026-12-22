@@ -830,6 +830,12 @@ export const envVars = {
       "Calls one connection of an AI app (Claude, ChatGPT…) may make to `/mcp` in 10 minutes, on top of 120 a minute; past it the call gets 429 with `Retry-After`. A workspace's own limit, set through the operator API (`mcpCallsPer10Min`), overrides this.",
     section: "Security",
   },
+  MODEL_ENDPOINT_MAX_RETRIES: {
+    schema: z.coerce.number().int().min(0).max(5).default(2),
+    description:
+      "How many extra times a workspace's own model endpoint is tried after a transient failure (network, timeout, 429 or 5xx). 0 turns those retries off. A refused parameter or a payload that is too large is never retried this way.",
+    section: "Agents",
+  },
   SUMMARY_MODEL: {
     schema: modelId.default("claude-haiku-5-5"),
     description:

@@ -291,6 +291,7 @@ import { usePullInfo } from "./pull-info";
 import { QuoteBar } from "./QuoteLine";
 import { AgentLocked, UnavailableLines } from "./ReachLines";
 import { ReturnLine, ReturnsSheet, useReturnsHere } from "./Returns";
+import { ScheduledMessagesSheet } from "./ScheduledMessagesSheet";
 import { SessionsSheet, useChatSessions, useNewSession, useReopenSession } from "./SessionsSheet";
 import { SwipeReply } from "./SwipeReply";
 import {
@@ -1444,6 +1445,7 @@ function Chat({
         currentThreadId={threadId}
       />,
     );
+  const openSchedule = () => sheet.open(<ScheduledMessagesSheet channelId={channelId} threadId={threadId} />);
   const openRemind = (input: { text?: string; message?: Message } = {}) =>
     sheet.open(
       <RemindSheet
@@ -1765,6 +1767,9 @@ function Chat({
         return;
       case "remind":
         openRemind();
+        return;
+      case "schedule":
+        openSchedule();
         return;
     }
   };
@@ -2829,6 +2834,12 @@ function Chat({
   const agentActions = Boolean(controls.agentActions);
   const plusMenuGroups = useMemo<FloatingMenuGroup[]>(() => {
     const plusHereItems = [
+      {
+        key: "schedule",
+        icon: "calendar" as const,
+        label: t("channel.schedule.open"),
+        onPress: () => void pickPlus("schedule"),
+      },
       ...(hasMedia
         ? [
             {

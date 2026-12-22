@@ -728,6 +728,7 @@ async function boot(
     createModelProviders({
       endpointFetch: allowsPrivateEndpoints(config) ? undefined : publicHttpsFetch(),
       version: release,
+      endpointMaxRetries: config.MODEL_ENDPOINT_MAX_RETRIES,
     }),
   );
   if (overridden.length > 0) log.info("adapters overridden by modules", { overridden });
