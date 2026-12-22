@@ -30,7 +30,7 @@ import {
   T3_CODE_LIMITS,
 } from "@contobot/adapters/machine-protocol";
 import { redactSecrets } from "@contobot/adapters/secret-box";
-import { realFoldersFor } from "./access";
+import { allowedForOthers, realFoldersFor } from "./access";
 import type { AccountBrains } from "./account-brains";
 import type { AccountFolders, AccountGrant, AccountManager, RefusalSeen } from "./accounts";
 import type { AppControl } from "./apps";
@@ -47,6 +47,7 @@ import { routeWithPlan } from "./brain-route";
 import { type BrowserManager, browserSetupText } from "./browser";
 import type { BrowserViews } from "./browser-views";
 import { allowedMerge, commandApproval, mergeOf, ownBranches } from "./command-gate";
+import { expandHome } from "./config";
 import type { DesktopManager } from "./desktop";
 import { type DesktopSessions, hostMemAvailable, MIN_FREE_BYTES } from "./desktop-session";
 import type { EgressShare } from "./egress-share";
@@ -745,8 +746,26 @@ export async function handleRequest(ctx: HandlerContext, req: MachineRequest, sc
   try {
     return await routeRequest(ctx, req, scope);
   } catch (err) {
-    throw await scrubbed(ctx, req, err);
+    throw await scrubbed(ctx, req, withFolderHint(ctx, req, err));
   }
+}
+
+/**
+ * A path refused for an agent inside a folder the person allowed for other agents (or none yet): says so, since the
+ * person sees that folder listed as allowed and would otherwise not know what is left to do.
+ */
+function withFolderHint(ctx: HandlerContext, req: MachineRequest, err: unknown): unknown {
+  const asked = (req as { path?: unknown }).path;
+  const agentId = req.agent?.id;
+  if (!(err instanceof RunnerError) || err.code !== "not_allowed" || !ctx.access || typeof agentId !== "string")
+    return err;
+  if (!isAbsoluteRequest(asked)) return err;
+  const folder = allowedForOthers(ctx.access(), agentId, expandHome(asked.trim()));
+  if (!folder) return err;
+  return new RunnerError(
+    "not_allowed",
+    `${err.message.replace(/\.$/, "")}. ${folder} is allowed on this computer, but not for you yet: the person at it ticks you under that folder's Agents, in the agentes.chat app there (Preferences › Folders).`,
+  );
 }
 
 /** The error with every secret value of the request's agent (and of its browser profile's session) redacted. */

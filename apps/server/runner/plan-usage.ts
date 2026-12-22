@@ -114,8 +114,7 @@ export function withRateLimit(prev: PlanUsage | undefined, info: unknown, now = 
       read.set(windowKey(at), planWindow(at, usedOf(reading), w.resetsAt));
   }
   if (read.size === 0 && limited === Boolean(prev?.limited)) return null;
-  const windows = (prev?.windows ?? []).filter((w) => !read.has(windowKey(w)));
-  windows.push(...read.values());
+  const windows = keptWindows(prev, [...read.values()], now);
   return {
     windows: windows.slice(-PLAN_USAGE_LIMITS.windows),
     ...(limited ? { limited: true } : {}),
@@ -123,6 +122,22 @@ export function withRateLimit(prev: PlanUsage | undefined, info: unknown, now = 
     at: iso(now),
   };
 }
+
+/**
+ * A turn's reading over what was known: `read` replaces its windows, and a window it didn't name keeps the time it
+ * was read (a week the provider restarted early must look old, not fresh).
+ */
+function keptWindows(prev: PlanUsage | undefined, read: PlanWindow[], now: number): PlanWindow[] {
+  const named = new Set(read.map(windowKey));
+  const kept = (prev?.windows ?? [])
+    .filter((w) => !named.has(windowKey(w)))
+    .map((w) => (prev && !w.at && prev.at < iso(now) ? { ...w, at: prev.at } : w));
+  return [...kept, ...read];
+}
+
+/** When a reading was read, as of its oldest window (a turn that named only some windows leaves the others older); 0: none. */
+export const oldestRead = (u: PlanUsage | undefined) =>
+  Math.min(Date.parse(u?.at ?? "") || 0, ...(u?.windows ?? []).flatMap((w) => (w.at ? [Date.parse(w.at) || 0] : [])));
 
 const CLAUDE_WINDOWS: [string, Pick<PlanWindow, "kind" | "label">][] = [
   ["five_hour", { kind: "five_hour" }],
@@ -159,12 +174,27 @@ export function claudeUsage(response: unknown, now = Date.now()): PlanUsage | nu
 // ── Codex ────────────────────────────────────────────────────────────────────
 
 /**
+/** The bucket `account/rateLimits/read`'s single-bucket `rateLimits` mirrors: the plan's own limits. */
+const CODEX_PLAN_LIMIT = "codex";
+
+/**
  * Codex's `rateLimits` (`account/rateLimits/read`, `account/rateLimits/updated`):
  * `primary` and `secondary` windows, told apart by their length (300 minutes,
- * 10080), else primary is the 5 hours and secondary the week.
+ * 10080), else primary is the 5 hours and secondary the week. A turn's update is
+ * sparse and per bucket (`limitId`, Codex 0.169's `AccountRateLimitsUpdatedNotification`):
+ * one of another bucket (a model with limits of its own) says nothing of the
+ * plan's windows, and a window the update leaves out keeps its last reading.
  */
-export function codexUsage(rateLimits: unknown, source: PlanUsage["source"], now = Date.now()): PlanUsage | null {
+export function codexUsage(
+  rateLimits: unknown,
+  source: PlanUsage["source"],
+  now = Date.now(),
+  prev?: PlanUsage,
+): PlanUsage | null {
   if (!isObj(rateLimits)) return null;
+  // ponytail: another bucket's windows are dropped; show them as their model's own once people ask for them.
+  const otherBucket = typeof rateLimits.limitId === "string" && rateLimits.limitId !== CODEX_PLAN_LIMIT;
+  if (otherBucket && source === "turn") return null;
   const windows: PlanWindow[] = [];
   const add = (w: unknown, fallback: PlanWindowKind) => {
     const used = isObj(w) ? finite(w.usedPercent) : undefined;
@@ -180,7 +210,7 @@ export function codexUsage(rateLimits: unknown, source: PlanUsage["source"], now
   };
   add(rateLimits.primary, "five_hour");
   add(rateLimits.secondary, "seven_day");
-  return snapshot(windows, source, now);
+  return snapshot(source === "turn" && windows.length ? keptWindows(prev, windows, now) : windows, source, now);
 }
 
 // ── Coding-plan keys ─────────────────────────────────────────────────────────
