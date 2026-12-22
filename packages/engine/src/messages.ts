@@ -17,7 +17,7 @@ import {
   schema,
   sql,
 } from "@contobot/db";
-import { mentionsEveryone } from "@contobot/i18n/everyone";
+import { mentionsEveryone, unquoted } from "@contobot/i18n/everyone";
 import { withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { CHANNEL_REF } from "@contobot/ui/channel-refs";
 import { clipWhole } from "@contobot/ui/clip";
@@ -405,10 +405,10 @@ function decisionOf(strategy: string | undefined, authorUserId: string | null): 
   return decidedBy ? { decidedBy } : {};
 }
 
-/** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) are not mentions. */
+/** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) and quoted lines (`> …`) are not mentions. */
 export function parseMentionHandles(body: string): string[] {
   const found = new Set<string>();
-  for (const match of body.matchAll(/(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g)) {
+  for (const match of unquoted(body).matchAll(/(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g)) {
     if (match[2]) found.add(match[2].toLowerCase());
   }
   return [...found];
