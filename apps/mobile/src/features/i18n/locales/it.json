@@ -4107,6 +4107,29 @@
     "seeAll": "Vedi tutto",
     "monthWorth": "Questo mese costerebbe {{amount}} tramite l'API"
   },
+  "clean": {
+    "favorites": "Preferiti",
+    "search": "Cerca o digita @ per iniziare un argomento",
+    "more": "Altro",
+    "drawer": "Luoghi",
+    "menu": "Menù",
+    "addAgent": "Aggiungi un agente",
+    "newFolder": "Nuova cartella",
+    "newChannel": "Nuovo canale",
+    "sort": "Ordina le conversazioni",
+    "sortLatest": "Più recenti",
+    "sortName": "Per nome",
+    "markRead": "Segna tutto come letto",
+    "markedRead": "Segnate come lette",
+    "archived": "Canali archiviati",
+    "usage": "Uso",
+    "limitsTitle": "Limiti del piano",
+    "limitsEmpty": "Nessun uso del piano da mostrare.",
+    "limitsUnknown": "Ancora nessuna finestra",
+    "limitsLeft": "{{percent}}% rimasto",
+    "folderName": "Nome della cartella",
+    "folderCreate": "Crea"
+  },
   "vidro": {
     "place": {
       "chats": "Chat",

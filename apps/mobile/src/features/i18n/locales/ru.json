@@ -4284,6 +4284,29 @@
     "seeAll": "Показать всё",
     "monthWorth": "В этом месяце через API это стоило бы {{amount}}"
   },
+  "clean": {
+    "favorites": "Избранное",
+    "search": "Ищите или введите @, чтобы начать тему",
+    "more": "Ещё",
+    "drawer": "Разделы",
+    "menu": "Меню",
+    "addAgent": "Добавить агента",
+    "newFolder": "Новая папка",
+    "newChannel": "Новый канал",
+    "sort": "Сортировать беседы",
+    "sortLatest": "Сначала новые",
+    "sortName": "По имени",
+    "markRead": "Отметить всё прочитанным",
+    "markedRead": "Отмечено прочитанным",
+    "archived": "Архивные каналы",
+    "usage": "Использование",
+    "limitsTitle": "Лимиты плана",
+    "limitsEmpty": "Пока нет данных об использовании плана.",
+    "limitsUnknown": "Окна ещё нет",
+    "limitsLeft": "Осталось {{percent}}%",
+    "folderName": "Имя папки",
+    "folderCreate": "Создать"
+  },
   "vidro": {
     "place": {
       "chats": "Чаты",

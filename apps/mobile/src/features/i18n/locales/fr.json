@@ -4107,6 +4107,29 @@
     "seeAll": "Tout voir",
     "monthWorth": "Ce mois-ci coûterait {{amount}} via l'API"
   },
+  "clean": {
+    "favorites": "Favoris",
+    "search": "Cherchez ou tapez @ pour commencer un sujet",
+    "more": "Plus",
+    "drawer": "Lieux",
+    "menu": "Menu latéral",
+    "addAgent": "Ajouter un agent",
+    "newFolder": "Nouveau dossier",
+    "newChannel": "Nouveau canal",
+    "sort": "Trier les conversations",
+    "sortLatest": "Plus récentes",
+    "sortName": "Par nom",
+    "markRead": "Tout marquer comme lu",
+    "markedRead": "Marquées comme lues",
+    "archived": "Canaux archivés",
+    "usage": "Utilisation",
+    "limitsTitle": "Limites du forfait",
+    "limitsEmpty": "Pas encore d'usage de forfait à afficher.",
+    "limitsUnknown": "Pas encore de fenêtre",
+    "limitsLeft": "{{percent}}% restant",
+    "folderName": "Nom du dossier",
+    "folderCreate": "Créer"
+  },
   "vidro": {
     "place": {
       "chats": "Chats",

@@ -3960,6 +3960,29 @@
     "seeAll": "Alles ansehen",
     "monthWorth": "Diesen Monat würde es über die API {{amount}} kosten"
   },
+  "clean": {
+    "favorites": "Favoriten",
+    "search": "Suchen oder @ tippen, um ein Thema zu starten",
+    "more": "Mehr",
+    "drawer": "Orte",
+    "menu": "Menü",
+    "addAgent": "Agent hinzufügen",
+    "newFolder": "Neuer Ordner",
+    "newChannel": "Neuer Kanal",
+    "sort": "Unterhaltungen sortieren",
+    "sortLatest": "Neueste zuerst",
+    "sortName": "Nach Name",
+    "markRead": "Alles als gelesen markieren",
+    "markedRead": "Als gelesen markiert",
+    "archived": "Archivierte Kanäle",
+    "usage": "Nutzung",
+    "limitsTitle": "Planlimits",
+    "limitsEmpty": "Noch keine Plannutzung zum Anzeigen.",
+    "limitsUnknown": "Noch kein Fenster",
+    "limitsLeft": "{{percent}}% übrig",
+    "folderName": "Ordnername",
+    "folderCreate": "Erstellen"
+  },
   "vidro": {
     "place": {
       "chats": "Chats",

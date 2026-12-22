@@ -4183,6 +4183,30 @@ export const featureKeysEn = {
     /** What the month's use of a plan would have cost through the API (an amount of money). */
     monthWorth: "This month would cost {{amount}} through the API",
   },
+  /** Conversas cleaned up: favorites, the "…" actions, the drawer, the search at the foot, plan limits. */
+  clean: {
+    favorites: "Favorites",
+    search: "Search or type @ to start a topic",
+    more: "More",
+    drawer: "Places",
+    menu: "Menu",
+    addAgent: "Add an agent",
+    newFolder: "New folder",
+    newChannel: "New channel",
+    sort: "Sort conversations",
+    sortLatest: "Latest first",
+    sortName: "By name",
+    markRead: "Mark all as read",
+    markedRead: "Marked as read",
+    archived: "Archived channels",
+    usage: "Usage",
+    limitsTitle: "Plan limits",
+    limitsEmpty: "No plan usage to show yet.",
+    limitsUnknown: "No window yet",
+    limitsLeft: "{{percent}}% left",
+    folderName: "Folder name",
+    folderCreate: "Create",
+  },
   /** The redesign (docs/adr/doug-0057-redesign-vidro-celular.md): its own files under `vidro/`. */
   vidro: {
     ...shellEn,

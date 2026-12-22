@@ -3798,6 +3798,29 @@
     "seeAll": "查看全部",
     "monthWorth": "本月若通过 API 将花费 {{amount}}"
   },
+  "clean": {
+    "favorites": "收藏",
+    "search": "搜索或输入 @ 以开始一个主题",
+    "more": "更多",
+    "drawer": "位置",
+    "menu": "菜单",
+    "addAgent": "添加智能体",
+    "newFolder": "新建文件夹",
+    "newChannel": "新建频道",
+    "sort": "排序会话",
+    "sortLatest": "最新优先",
+    "sortName": "按名称",
+    "markRead": "全部标为已读",
+    "markedRead": "已标为已读",
+    "archived": "已归档频道",
+    "usage": "用量",
+    "limitsTitle": "套餐限额",
+    "limitsEmpty": "暂无套餐用量可显示。",
+    "limitsUnknown": "尚无窗口",
+    "limitsLeft": "剩余 {{percent}}%",
+    "folderName": "文件夹名称",
+    "folderCreate": "创建"
+  },
   "vidro": {
     "place": {
       "chats": "聊天",

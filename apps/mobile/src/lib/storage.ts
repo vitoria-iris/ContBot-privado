@@ -60,6 +60,10 @@ export const STORED = {
   arrivalClosed: "arrival-closed",
   /** Conversas' sections the person collapsed (JSON list). */
   homeCollapsed: "home-collapsed",
+  /** Workspace folders the person opened on Conversas (JSON list of ids); they start closed. */
+  cleanFoldersOpen: "clean-folders-open",
+  /** Conversas' order: "latest" or "name". */
+  chatSort: "chat-sort",
   /** The home's widgets in each workspace while the server can't keep them (JSON by workspace id; features/home). */
   homeWidgets: "home-widgets",
   /** Conversas' "Hoje" left open ("1") or closed (anything else) on this phone (features/chats/TodayStrip). */

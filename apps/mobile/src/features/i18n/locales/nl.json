@@ -3960,6 +3960,29 @@
     "seeAll": "Alles bekijken",
     "monthWorth": "Deze maand zou via de API {{amount}} kosten"
   },
+  "clean": {
+    "favorites": "Favorieten",
+    "search": "Zoek of typ @ om een onderwerp te starten",
+    "more": "Meer",
+    "drawer": "Plekken",
+    "menu": "Zijmenu",
+    "addAgent": "Een agent toevoegen",
+    "newFolder": "Nieuwe map",
+    "newChannel": "Nieuw kanaal",
+    "sort": "Gesprekken sorteren",
+    "sortLatest": "Nieuwste eerst",
+    "sortName": "Op naam",
+    "markRead": "Alles als gelezen markeren",
+    "markedRead": "Als gelezen gemarkeerd",
+    "archived": "Gearchiveerde kanalen",
+    "usage": "Gebruik",
+    "limitsTitle": "Planlimieten",
+    "limitsEmpty": "Nog geen plangebruik om te tonen.",
+    "limitsUnknown": "Nog geen venster",
+    "limitsLeft": "{{percent}}% over",
+    "folderName": "Mapnaam",
+    "folderCreate": "Maken"
+  },
   "vidro": {
     "place": {
       "chats": "Chats",

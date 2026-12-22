@@ -5,6 +5,8 @@ import {
   useArchivedChannels,
   useChannelCategories,
   useChannels,
+  useCreateWorkspaceFolder,
+  useMarkChannelRead,
   useMe,
   useMuteChannel,
   usePortalOverview,
@@ -14,6 +16,7 @@ import {
 import { canTalk } from "@contobot/client/lib/audience";
 import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@contobot/client/lib/lab-list";
 import { waitingComputerByAgent } from "@contobot/client/lib/machine-outages";
+import { can } from "@contobot/client/lib/permissions";
 import { groupsAreClients } from "@contobot/client/lib/portal";
 import { rightHandOf } from "@contobot/client/lib/right-hand";
 import { labShape } from "@contobot/client/lib/simple-mode";
@@ -26,7 +29,7 @@ import { useTranslation } from "react-i18next";
 import { RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { LivePause } from "@/agent/live";
 import { DB_FONTES } from "@/brand/tokens";
-import { STORED } from "@/lib/storage";
+import { readValueSync, STORED, writeValueSync } from "@/lib/storage";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -42,9 +45,9 @@ import {
   Text,
   useTheme,
 } from "@/ui";
-import { liquidHere } from "@/ui/Glass";
 import { glassInk } from "@/ui/glass-look";
 import { router } from "@/ui/navigation";
+import { useCreateAgent } from "../agents/elsewhere";
 import { HouseTextsNotice } from "../agents/HouseTexts";
 import { AiLimitNotices } from "../ai/AiLimitNotices";
 import { useCategoryMenus } from "../categories/menus";
@@ -57,6 +60,7 @@ import { useAvailableWidgets } from "../home/WidgetBodies";
 import { widgetsShown } from "../home/widgets";
 import { chatHref } from "../links/logic";
 import { useOpenStart } from "../me/useStart";
+import { mayCreate } from "../new/logic";
 import { useOpenDm } from "../new/useOpenDm";
 import { OutageNotices } from "../outages/OutageNotice";
 import { useMachineOutages } from "../outages/queries";
@@ -66,25 +70,40 @@ import { SearchResults } from "../search/SearchResults";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useOrgId, usePullRefresh } from "../shared/hooks";
 import { firstName, greetingKey } from "../shared/logic";
+import { showActionSheet } from "../shared/PickerSheet";
+import { PromptForm } from "../shared/PromptForm";
 import { useConversations, useHiddenAgents, useWorkingNow } from "../shared/queries";
 import { SectionErrorBoundary } from "../shared/SectionErrorBoundary";
-import { SheetHostProvider } from "../shared/SheetHost";
+import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { useTabHeader } from "../shared/tabHeader";
-import { searchTabShown } from "../shell/places";
 import { TabScreen } from "../shell/TabScreen";
-import { useTabPlaces } from "../shell/useTabPlaces";
 import { useWhatsAppShown } from "../whatsapp/logic";
+import { CHATS_SEARCH_ROOM, ChatsSearchBar } from "./ChatsSearchBar";
 import { ConversationRowView, UnreadPill } from "./ConversationRowView";
+import {
+  type ChatSort,
+  favoriteRows,
+  filedKeysOf,
+  folderIsOpen,
+  looseAgentRows,
+  looseChannelRows,
+  loosePeopleRows,
+  mentionQuery,
+  moreActionIds,
+  sortConversations,
+  toggleFolderOpen,
+  unreadChannelIds,
+} from "./clean-list";
 import { DeletingNotice } from "./DeletingNotice";
+import { FavoritesStrip } from "./FavoritesStrip";
 import { FirstAgentEmpty } from "./Greeting";
 import { CollapsibleSection, SeeAllRow, useCollapsedSections, useHomeCollapsed } from "./HomeSection";
 import { HomeServerError, HomeServerNotice } from "./HomeServerError";
-import { type LabRow, labHome, splitUnreadLab, unreadSectionWords, withoutPinnedLab } from "./lab-list";
+import { type LabRow, labHome, labKeyOf, splitUnreadLab, unreadSectionWords, withoutPinnedLab } from "./lab-list";
 import { categoryHref, useLabMenus } from "./lab-menus";
 import {
   agentStarters,
   type ConversationRow,
-  categoryListKind,
   type HomeBlock,
   homeLayout,
   type ListKind,
@@ -94,6 +113,7 @@ import {
   withRightHand,
 } from "./logic";
 import { PinnedContoCard } from "./PinnedContoCard";
+import { PlacesDrawer } from "./PlacesDrawer";
 import { shouldShowPinnedConto } from "./pinned-conto";
 import { usePins } from "./pins";
 import {
@@ -166,7 +186,21 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   useOpenStart(focused && summary);
   // The bar holds ContoBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
   const header = useTabHeader();
-  const places = useTabPlaces();
+  const createAgent = useCreateAgent();
+  const createFolder = useCreateWorkspaceFolder(orgId);
+  const markRead = useMarkChannelRead(orgId);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sort, setSort] = useState<ChatSort>(() => (readValueSync(STORED.chatSort) === "name" ? "name" : "latest"));
+  const [foldersOpen, setFoldersOpen] = useState<string[]>(() => {
+    try {
+      const raw = readValueSync(STORED.cleanFoldersOpen);
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const sheet = useSheet();
   // Procurar in place: the roster and the messages that match, as the words come; a chip keeps one kind.
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SearchFilter>("all");
@@ -336,11 +370,6 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
           : b.key === "agents"
             ? t("mobile.vidro.home.team")
             : t(`mobile.chats.section.${b.key as ListKind}`);
-  // A category's, or a personal workspace's group conversations': the plain "See all" under the section's title.
-  const seeAllLabel = (b: HomeBlock) =>
-    b.categoryId || (personal && b.key === "channels")
-      ? t("mobile.categories.seeAll")
-      : t(`mobile.chats.seeAll.${b.key}`);
   // A list that failed to load isn't an empty workspace: it says the server didn't answer.
   const failed = list.failed && list.rows.length === 0;
   // Agents already in the team fill the home (Agentes) instead of the invitation to create the first one.
@@ -513,14 +542,24 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const folderView = (branch: FolderBranch): ReactNode => {
     const { folder, rows, children, count } = branch;
     const key = `workspace-folder:${folder.id}`;
-    const closed = collapsed.includes(key);
+    const closed = summary ? collapsed.includes(key) : !folderIsOpen(foldersOpen, folder.id);
     return (
       <CollapsibleSection
         key={key}
         title={folder.name}
         count={count}
         collapsed={closed}
-        onToggle={() => toggle(key)}
+        onToggle={() => {
+          if (summary) {
+            toggle(key);
+            return;
+          }
+          setFoldersOpen((now) => {
+            const next = toggleFolderOpen(now, folder.id);
+            writeValueSync(STORED.cleanFoldersOpen, JSON.stringify(next));
+            return next;
+          });
+        }}
         summary={unreadIn(rowsBelow(branch))}
       >
         <View style={styles.folderContents}>
@@ -697,6 +736,113 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
       </SectionErrorBoundary>
     ) : undefined;
 
+  const sourceRows = labSource.length ? labSource : withoutQuietGeneral(allRows, hideGeneral);
+  const filed = filedKeysOf(layout?.items ?? []);
+  const favorites = favoriteRows(sourceRows, pins.order, pinnedId);
+  const favoriteKeys = new Set(favorites.flatMap((r) => labKeyOf(r) ?? []));
+  const cleanAgents = sortConversations(looseAgentRows(sourceRows, filed, favoriteKeys), sort);
+  const cleanPeople = sortConversations(loosePeopleRows(sourceRows, filed, favoriteKeys), sort);
+  const cleanChannels = sortConversations(looseChannelRows(sourceRows, filed, favoriteKeys), sort);
+  const asked = mentionQuery(query);
+  const searchWords = asked.mention ? asked.words : query.trim();
+  const openMore = () => {
+    const ids = moreActionIds({
+      canAgent: mayCreate(org, "agent"),
+      canFolder: can(org, "administrator"),
+      canChannel: mayCreate(org, "channel"),
+      archived,
+    });
+    const run: Record<(typeof ids)[number], () => void> = {
+      agent: () => createAgent(),
+      folder: () =>
+        sheet.open(
+          <PromptForm
+            title={t("mobile.clean.newFolder")}
+            placeholder={t("mobile.clean.folderName")}
+            submitLabel={t("mobile.clean.folderCreate")}
+            onSubmit={async (name) => {
+              await createFolder.mutateAsync({ name });
+              sheet.close();
+            }}
+          />,
+        ),
+      channel: () => router.push("/new-channel"),
+      sort: () =>
+        showActionSheet(t("mobile.clean.sort"), [
+          {
+            label: t("mobile.clean.sortLatest"),
+            checked: sort === "latest",
+            onPress: () => {
+              setSort("latest");
+              writeValueSync(STORED.chatSort, "latest");
+            },
+          },
+          {
+            label: t("mobile.clean.sortName"),
+            checked: sort === "name",
+            onPress: () => {
+              setSort("name");
+              writeValueSync(STORED.chatSort, "name");
+            },
+          },
+        ]),
+      read: () => {
+        for (const id of unreadChannelIds(sourceRows)) markRead.mutate(id);
+      },
+      archived: () => router.push("/archived-channels"),
+    };
+    const labels: Record<(typeof ids)[number], string> = {
+      agent: t("mobile.clean.addAgent"),
+      folder: t("mobile.clean.newFolder"),
+      channel: t(personal ? "shell.sidebarMenu.newChannelPersonal" : "mobile.clean.newChannel"),
+      sort: t("mobile.clean.sort"),
+      read: t("mobile.clean.markRead"),
+      archived: t("mobile.clean.archived"),
+    };
+    showActionSheet(
+      t("mobile.clean.more"),
+      ids.map((id) => ({ label: labels[id], onPress: run[id] })),
+    );
+  };
+  const cleanView = (
+    <>
+      <FavoritesStrip rows={favorites} onStart={startDm} />
+      {tree?.folders.map(folderView)}
+      {cleanAgents.length ? (
+        <CollapsibleSection
+          title={t("mobile.chats.section.agents")}
+          count={cleanAgents.length}
+          collapsed={collapsed.includes("agents")}
+          onToggle={() => toggle("agents")}
+        >
+          {cleanAgents.map((r, i) => rowOf(r, true, false, i > 0))}
+        </CollapsibleSection>
+      ) : null}
+      {cleanChannels.length ? (
+        <CollapsibleSection
+          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
+          count={cleanChannels.length}
+          collapsed={collapsed.includes("channels")}
+          onToggle={() => toggle("channels")}
+          summary={unreadIn(cleanChannels)}
+        >
+          {cleanChannels.map((r, i) => rowOf(r, true, false, i > 0))}
+        </CollapsibleSection>
+      ) : null}
+      {cleanPeople.length ? (
+        <CollapsibleSection
+          title={t("mobile.chats.section.people")}
+          count={cleanPeople.length}
+          collapsed={collapsed.includes("people")}
+          onToggle={() => toggle("people")}
+        >
+          {cleanPeople.map((r, i) => rowOf(r, true, false, i > 0))}
+        </CollapsibleSection>
+      ) : null}
+      <View style={{ height: CHATS_SEARCH_ROOM }} />
+    </>
+  );
+
   const tabScreen = (
     <TabScreen
       title={summary ? t("home.start.home") : t("mobile.vidro.place.chats")}
@@ -716,9 +862,22 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
       }
       // The owner on 4 December 2026: over the large title, "Hoje" closed to one line, its chevron opening the
       // person's own widgets small (each one's choice, the web's), the search a round glass button in the top bar.
-      large={lab}
-      // Where Buscar is the system's search tab beside the tab bar: no second search at the top.
-      noSearch={summary || (lab && searchTabShown(liquidHere, places.length))}
+      large={lab || !summary}
+      // Search sits at the foot of Conversas; Início has none.
+      noSearch
+      {...(!summary
+        ? {
+            actions: [
+              {
+                icon: "list" as const,
+                sf: "line.3.horizontal" as const,
+                label: t("mobile.clean.menu"),
+                onPress: () => setDrawerOpen(true),
+              },
+              { icon: "more" as const, sf: "ellipsis" as const, label: t("mobile.clean.more"), onPress: openMore },
+            ],
+          }
+        : {})}
       {...(todayStripNode && !showHero ? { above: todayStripNode } : {})}
       below={summary || query.trim() ? undefined : labChips}
       aboveWithScroll={
@@ -739,8 +898,8 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
           : undefined
       }
     >
-      {query.trim() && !summary ? (
-        <SearchResults q={query.trim()} filter={kind} />
+      {searchWords && !summary ? (
+        <SearchResults q={searchWords} filter={asked.mention ? "chats" : kind} />
       ) : (
         <>
           {summary ? (
@@ -840,41 +999,10 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
             </>
           ) : summary ? (
             summaryRoster
-          ) : labView ? (
-            labView
           ) : (
-            sections.map((s) => {
-              const off = collapsed.includes(s.key);
-              const row = (r: ConversationRow, i: number, shown: boolean) =>
-                // The pin mark only for what the person pinned, not day one's default (every agent they made).
-                rowOf(r, shown, pins.chosen && i < (s.pinned ?? 0));
-              const hold = s.categoryId ? menus.categoryMenu(s.categoryId, s.name ?? "") : undefined;
-              return (
-                <CollapsibleSection
-                  key={s.key}
-                  title={sectionTitle(s)}
-                  count={s.total}
-                  collapsed={off}
-                  onToggle={() => toggle(s.key)}
-                  panel={s.key !== "channels"}
-                  // A closed category keeps its unread channels in sight, as on the web.
-                  {...(s.categoryId && s.unread.length > 0 ? { kept: s.unread.map((r, i) => row(r, i, true)) } : {})}
-                  {...(hold
-                    ? { menu: { label: t("channelCategories.options", { name: s.name ?? "" }), onPress: hold } }
-                    : {})}
-                >
-                  {s.rows.map((r, i) => row(r, i, !off))}
-                  {s.more ? (
-                    <SeeAllRow
-                      label={seeAllLabel(s)}
-                      onPress={() => openKindList(s.categoryId ? categoryListKind(s.categoryId) : (s.key as ListKind))}
-                    />
-                  ) : null}
-                </CollapsibleSection>
-              );
-            })
+            cleanView
           )}
-          {!summary && !lab && !failed && !list.loading ? tree?.folders.map(folderView) : null}
+          {labView ? null : null}
           {!summary && others.length > 0 ? (
             <CollapsibleSection
               title={t(modeKey(org, "shell.otherChannels"))}
@@ -910,6 +1038,8 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
           importantForAccessibility={notesShown ? "no-hide-descendants" : "auto"}
         >
           {tabScreen}
+          {!summary && !searchWords ? <ChatsSearchBar query={query} onQuery={setQuery} /> : null}
+          <PlacesDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
         </View>
       </LivePause>
       {showHero && heroModel && notesOpen ? (

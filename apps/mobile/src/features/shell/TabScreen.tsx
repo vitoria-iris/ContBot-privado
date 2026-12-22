@@ -286,14 +286,27 @@ export function TitleRow({
   if (large)
     return (
       // Whole, never cut with "…" (rule 17): it wraps when it must.
-      <View style={styles.largeRow}>
+      <View style={[styles.largeRow, actions?.length ? styles.largeRowActs : null]}>
         <RNText
           accessibilityRole="header"
           maxFontSizeMultiplier={TITLE_MAX_SCALE}
-          style={[styles.largeTitle, { color: ink.ink }]}
+          style={[styles.largeTitle, { color: ink.ink }, actions?.length ? styles.largeTitleGrow : null]}
         >
           {title}
         </RNText>
+        {(actions ?? []).map((a) => (
+          <Pressable
+            key={a.label}
+            onPress={a.onPress}
+            disabled={a.disabled}
+            accessibilityRole="button"
+            accessibilityLabel={a.label}
+            hitSlop={6}
+            style={styles.action}
+          >
+            <Icon name={a.icon} size={18} color={ink.ink2} />
+          </Pressable>
+        ))}
       </View>
     );
   const fit = measured;
@@ -751,7 +764,9 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1, fontFamily: DB_FONTES.titulo800, fontSize: 22, lineHeight: 28, letterSpacing: -0.66 },
   // Compact large title so the pinned ContoBot card and list stay comfortably above the fold.
   largeRow: { paddingHorizontal: PAGE_X, paddingTop: 10, paddingBottom: 8 },
+  largeRowActs: { flexDirection: "row", alignItems: "center", gap: 8 },
   largeTitle: { fontFamily: DB_FONTES.titulo800, fontSize: 23, lineHeight: 28, letterSpacing: -0.55 },
+  largeTitleGrow: { flex: 1 },
   // The title over the search field, when they don't fit side by side (`useTitleFit`): 8 between them.
   titleStacked: { flexDirection: "column", alignItems: "stretch", gap: 8 },
   // A titleless page's row: the field 8 under the top bar and 8 over what follows.
