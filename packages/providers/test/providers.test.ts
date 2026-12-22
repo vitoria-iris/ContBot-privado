@@ -41,6 +41,29 @@ describe("pricing", () => {
     expect(costNanoUsd("claude-sonnet-5-5", usage(0, 0, 1_000_000))).toBe(usdToNanoUsd(0.1));
   });
 
+  test("Opus 5.6 and Sonnet 5.6: official list prices, 1M window, 128K output, 5-minute and 1-hour cache writes", () => {
+    const perMTok = (model: string) =>
+      [usage(1e6, 0), usage(0, 1e6), usage(0, 0, 1e6), usage(0, 0, 0, 1e6)].map((u) => costNanoUsd(model, u) / 1e9);
+    expect(perMTok("claude-opus-5-6")).toEqual([4, 20, 0.2, 5]);
+    expect(perMTok("claude-sonnet-5-6")).toEqual([2, 10, 0.1, 2.5]);
+    const hour = { ...usage(0, 0, 0, 1_000_000), cacheWriteLongTokens: 1_000_000 };
+    expect(costNanoUsd("claude-opus-5-6", hour)).toBe(usdToNanoUsd(8));
+    expect(costNanoUsd("claude-sonnet-5-6", hour)).toBe(usdToNanoUsd(4));
+    expect(MODEL_CATALOG["claude-opus-5-6"]).toMatchObject({
+      provider: "anthropic",
+      contextWindow: 1_000_000,
+      maxOutputTokens: 128_000,
+    });
+    expect(MODEL_CATALOG["claude-sonnet-5-6"]).toMatchObject({
+      provider: "anthropic",
+      contextWindow: 1_000_000,
+      maxOutputTokens: 128_000,
+    });
+    expect(MODEL_CATALOG["claude-opus-5-6"]?.tier).toBeUndefined();
+    expect(MODEL_CATALOG["claude-sonnet-5-6"]?.tier).toBeUndefined();
+    expect(MODEL_CATALOG["claude-sonnet-5-6"]?.recommended).toBeUndefined();
+  });
+
   test("Fable 5.1: $10 / $0.25 / $12.50 / $50 across its whole 1M window, chosen only by people", () => {
     const perMTok = [usage(1e6, 0), usage(0, 0, 1e6), usage(0, 0, 0, 1e6), usage(0, 1e6)].map(
       (u) => costNanoUsd("claude-fable-5-1", u) / 1e9,
