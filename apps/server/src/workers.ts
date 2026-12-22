@@ -128,6 +128,7 @@ import {
   unloadIdleSessions,
   type VoiceDeps,
   type WalletCharges,
+  wakeParkedWithRoom,
   wakeSnoozedNotifications,
 } from "@contobot/engine";
 import { isExpectedError } from "./http/errors";
@@ -432,7 +433,10 @@ export const WORKER_INTERVALS_MS = {
   planModels: 3600_000,
   /** Whether the daily model scan is due (one UPDATE claims it; the lists are read once a day) and what it learned is loaded. */
   modelCatalog: 3600_000,
-  /** Plans stuck at their limit, read again on their computers (each at most every 5 or 10 minutes). */
+  /**
+   * Plans stuck at their limit, read again on their computers (each at most every 5 or 10 minutes); conversations parked
+   * on one sign-in's limit while their agent has room on another go on there (`wakeParkedWithRoom`).
+   */
   planRechecks: 60_000,
   /** Phones whose setup sat on one step for 10 minutes, each reported once (`claimStuckPhoneSetups`). */
   phoneSetups: 60_000,
@@ -585,6 +589,7 @@ export function startWorkers(deps: WorkerDeps) {
   if (machines)
     every("planRechecks", WORKER_INTERVALS_MS.planRechecks, async () => {
       await recheckStuckPlans({ db, hub: machines });
+      await wakeParkedWithRoom(db);
     });
   let twinTicks = 0;
   every("agentTwins", WORKER_INTERVALS_MS.agentTwins, async () => {
