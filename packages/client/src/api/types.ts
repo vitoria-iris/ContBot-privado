@@ -7841,18 +7841,20 @@ export interface AgentBrain {
   /** The most context it reads, in tokens (200K, 400K or 1M), any brain; null = its model's window. */
   contextTokens?: number | null;
   /**
-   * The agent's owner's accounts on its computer (both kinds) and the one it thinks with; "Conta deste
-   * computador" isn't listed. A plan thinks only for its owner's agents (ADR 0059).
+   * The accounts on its computer that serve it (every one that serves the workspace, those only for its owner's
+   * agents) and the one it thinks with (ADR 0059 §3); "Conta deste computador" isn't listed.
    */
   accounts: MachineAccount[];
-  /** The viewer may add an account there for this agent: its owner, on a computer where they add accounts. */
+  /** The viewer may add an account there: it is a computer where they add accounts. */
   canManageAccounts: boolean;
   /** False while the app on the computer is too old for accounts (nothing about them shows). */
   accountsSupported: boolean;
   /** Nobody but the agent's owner talks to it ("Atende outras pessoas" off). */
   onlyOwner: boolean;
-  /** The viewer owns the agent: only they connect its plan. */
+  /** The viewer's own accounts are the agent's: they own it, or nobody does. */
   canUsePlans: boolean;
+  /** The viewer may connect a plan of theirs for it (`mayConnectPlans`); absent on older servers: `canUsePlans`. */
+  canConnectPlans?: boolean;
   /**
    * True since plans serve the whole workspace (ADR 0059 §3): `accounts` has every plan on its computer that serves
    * everyone, and the viewer may give it any of them. Absent on older servers.
@@ -8099,6 +8101,8 @@ export interface AiCockpitAgent {
   rightHand: boolean;
   canEdit: boolean;
   canUsePlans: boolean;
+  /** The viewer may give it an account of theirs that serves the workspace; absent on older servers. */
+  canConnectPlans?: boolean;
   ownSignIn: boolean;
   onlyOwner: boolean;
   brain: BrainKind;

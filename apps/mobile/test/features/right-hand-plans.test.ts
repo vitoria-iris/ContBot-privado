@@ -101,7 +101,7 @@ test("Lodi's settings: the workspace's plan has no lending switch, since a plan 
 
 test("Connect is everyone's for Lodi, and its own AI has no Atende outras pessoas", () => {
   const sheet = source("ConnectAi.tsx");
-  expect(sheet).toContain("a.ownerUserId === meId || isRightHand(a)");
+  expect(sheet).toContain("connectsByDefault(a, meId)");
   expect(sheet).toContain("rightHand.connect.key");
   const steps = source("ConnectAiSteps.tsx");
   expect(steps).toContain("gates.view?.scope !== undefined ? null : (");

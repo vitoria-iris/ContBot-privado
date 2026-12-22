@@ -4900,7 +4900,7 @@ async function executeRunInner(
         ownAccount,
         Date.now(),
         plan.model,
-        { origin: failoverOrigin, agentId: agent.id },
+        { origin: failoverOrigin, agentId: agent.id, ...(isRightHand(agent) ? {} : { agentOwner: agent.ownerUserId }) },
       ).catch(() => undefined);
       if (
         sameBrainStandIn &&
@@ -4933,6 +4933,7 @@ async function executeRunInner(
             {
               origin: failoverOrigin,
               agentId: agent.id,
+              ...(isRightHand(agent) ? {} : { agentOwner: agent.ownerUserId }),
               chain: failoverChain,
               ...(options.allowCrossBrain ? { onLimited: (id, model) => blockedReserves.set(id, model) } : {}),
             },
@@ -6568,7 +6569,12 @@ async function executeRunInner(
             isRightHand(agent) ? { person: await rightHandPerson(db, agent, run).catch(() => null) } : undefined,
             undefined,
             plan.model,
-            { origin: await runOriginOf(db, run).catch(() => "chat" as const), agentId: agent.id, chain: waitChain },
+            {
+              origin: await runOriginOf(db, run).catch(() => "chat" as const),
+              agentId: agent.id,
+              ...(isRightHand(agent) ? {} : { agentOwner: agent.ownerUserId }),
+              chain: waitChain,
+            },
           ).catch(() => undefined)
         : undefined;
     if (handOver) {

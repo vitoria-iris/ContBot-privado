@@ -15,6 +15,7 @@ import {
   accountTitle,
   chainHasRoom,
   lendable,
+  mayConnectPlans,
   offersSignInAgain,
   ownSignInListed,
   ownSignInName,
@@ -100,8 +101,6 @@ export interface BrainRow extends HaveItem {
   keyId?: string;
   act: RowAct;
   current: boolean;
-  /** Someone else's plan: its owner hears of it by email. */
-  lends: boolean;
   ownerName?: string;
   /** The plan runs on another computer only: the agent moves there first. */
   moves: BrainMachine | null;
@@ -121,7 +120,7 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
   const credentials = useCredentials(org.id, canDo(org, "manage_credentials"));
   const platform = usePlatformKey(org.id);
   const settings = useSettings(org.id);
-  const ai = useAiAccounts(org.id, view.canUsePlans);
+  const ai = useAiAccounts(org.id, mayConnectPlans(view));
   const kind = view.brain;
   const savedCard = aiChoiceOf(view);
   const machines = view.machines;
@@ -153,8 +152,8 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
     ...view.accounts.map((v) => opts.added.find((a) => a.id === v.id) ?? v),
     ...opts.added.filter((a) => !view.accounts.some((v) => v.id === a.id)),
   ];
-  // A plan thinks only for its owner's agents (ADR 0059 §3): the agent's owner's accounts, which its owner or an admin
-  // picks; anyone else's shows only while it is this agent's, or to whoever may use other people's plans.
+  // The server lists what serves the agent (ADR 0059 §3), whoever connected it. On an older one, its owner's accounts;
+  // anyone else's shows only while it is this agent's.
   const ofOwner = (a: MachineAccount) =>
     view.canUseOthersPlans === true || (view.canUsePlans ? a.mine : a.ownerId === agent.ownerUserId);
   const usable = (a: MachineAccount) =>
@@ -264,7 +263,6 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
       // An account lives on the agent's computer: it thinks there only if its plan runs there.
       off: act === "locked" || (!current && !runsHere(plan)),
       signIn: act === "also" || act === "again",
-      lends: !a.mine && a.ownerId !== agent.ownerUserId,
       ownerName: firstName(a.ownerName ?? ""),
       moves: null,
     };
@@ -302,7 +300,6 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
         mark: <ProviderLogo id={k} size="xs" />,
         usage: view.ownUsage[k] ?? null,
         off: !current && !runsHere(plan),
-        lends: false,
         moves: null,
       },
     ];
@@ -332,7 +329,6 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
       mark: keyMark(provider),
       usage: null,
       isKey: true,
-      lends: false,
       moves: null,
     };
   };
@@ -379,7 +375,6 @@ export function useBrainState(view: AgentBrain, opts: { added: readonly MachineA
     mark: c === "key" ? keyMark(apiProvider) : <ProviderLogo id={planMark(c)} size="xs" />,
     usage: null,
     off: savedCard !== c && !homeOf(c),
-    lends: false,
     moves: movesOf(c),
   });
   const planRows = cards.filter((c) => c !== "key" && !accountsOn(c) && homeOf(c)).map((c) => planRow(c));

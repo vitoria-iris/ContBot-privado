@@ -25,6 +25,7 @@ import {
   removeFallbackSlot,
   slotUsesPaidApi,
 } from "@contobot/client/lib/agent-fallback";
+import { mayConnectPlans } from "@contobot/client/lib/ai-accounts";
 import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@contobot/client/lib/brain-advanced";
 import { computerNameOf } from "@contobot/client/lib/computer";
 import { errorText } from "@contobot/client/lib/errors";
@@ -89,7 +90,7 @@ export function FallbackCard() {
   const platformQ = usePlatformKey(org.id);
   const machinesQ = useMachines(org.id, mayView);
   const view = brain.data;
-  const aiAccountsQ = useAiAccounts(org.id, mayView && view?.canUsePlans === true);
+  const aiAccountsQ = useAiAccounts(org.id, mayView && view !== undefined && mayConnectPlans(view));
 
   const savedMode = modeOfView(view);
   const savedSlots = view?.fallbacks ?? [];

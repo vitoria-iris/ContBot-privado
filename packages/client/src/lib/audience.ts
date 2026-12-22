@@ -371,6 +371,12 @@ export function audienceChip(t: TFunction, agent: Agent, viewer?: { org: ModeOrg
   return null;
 }
 
+/** An agent whose AI is mine to look after without being asked: my own, and one nobody answers for that I manage. */
+export const looksAfter = (
+  agent: { ownerUserId?: string | null; canManage?: boolean } | null | undefined,
+  myUserId: string | null | undefined,
+) => (agent?.ownerUserId ? agent.ownerUserId === myUserId : managesAgent(agent));
+
 type NameOf = (id: string) => string | undefined;
 
 /** Who it answers: its roles, then its owner and its people (only the names we know). */
