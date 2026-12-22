@@ -603,14 +603,25 @@ export interface IpcRequest {
    * (`tool` names it, rest is MCP). Default: a call.
    */
   kind?: "call" | "list" | "local" | "session";
+  /** `list`: the `rev` of the list the asker has. */
+  have?: string;
 }
 
 /**
  * `transient`: the link to the runner or to ContoBot was down; asking again later may work. `tools`: a list's
  * answer. `memo`: a list the daemon answers again by itself for the same run (`LIST_MEMO_MS`), so asking often is free.
+ * `rev`: that list's hash. `unchanged`, with no `tools`: the answer is the list the asker said it has (`have`).
  */
 export type IpcReply =
-  | { ok: true; text: string; images?: McpImage[]; tools?: McpToolInfo[]; memo?: boolean }
+  | {
+      ok: true;
+      text: string;
+      images?: McpImage[];
+      tools?: McpToolInfo[];
+      memo?: boolean;
+      rev?: string;
+      unchanged?: boolean;
+    }
   | { ok: false; error: string; transient?: boolean; idle?: boolean };
 
 /** A frame's pictures, when each is one (anything else in their place is dropped). */
@@ -618,6 +629,10 @@ const validImages = (v: unknown): v is McpImage[] =>
   Array.isArray(v) &&
   v.length > 0 &&
   v.every((i) => typeof i === "object" && i !== null && typeof i.mediaType === "string" && typeof i.data === "string");
+
+/** A list's answer, without the list when it is the one the asker has. */
+const listAnswer = (reply: IpcReply, have: unknown): IpcReply =>
+  reply.ok && reply.rev && reply.rev === have ? { ok: true, text: "", memo: true, unchanged: true } : reply;
 
 /** What a tool name may look like (the Tool Gateway's rule). */
 const TOOL_NAME = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -925,7 +940,7 @@ export class McpBridge {
       const run = `${info.runId ?? taskId}:${info.serverToken}`;
       const now = Date.now();
       const last = this.lists.get(taskId);
-      if (last && last.run === run && now - last.at < LIST_MEMO_MS) return last.reply;
+      if (last && last.run === run && now - last.at < LIST_MEMO_MS) return listAnswer(last.reply, req.have);
       const callId = randomBytes(12).toString("hex");
       const reply = await this.relayAndWait(
         callId,
@@ -935,9 +950,12 @@ export class McpBridge {
       );
       if (!reply.ok) return reply;
       for (const [id, l] of this.lists) if (now - l.at >= LIST_MEMO_MS) this.lists.delete(id);
-      const kept: IpcReply = { ...reply, memo: true };
+      const rev = createHash("sha256")
+        .update(JSON.stringify(reply.tools ?? []))
+        .digest("base64url");
+      const kept: IpcReply = { ...reply, memo: true, rev };
       this.lists.set(taskId, { run, at: now, reply: kept });
-      return kept;
+      return listAnswer(kept, req.have);
     }
     const tool = typeof req.tool === "string" ? req.tool.slice(0, 64) : "";
     // A bridge (server token): any tool the server lists; the server decides. Else the fixed mission tools.
@@ -1336,6 +1354,7 @@ export class McpToolCache {
   private list: readonly McpToolInfo[] | null = null;
   private loadedAt = 0;
   private key = "";
+  private rev: string | undefined;
   private asking: Promise<boolean> | null = null;
   /** The daemon answered the last ask by itself (between turns, or the same run's list): asking often is free. */
   local = false;
@@ -1343,7 +1362,7 @@ export class McpToolCache {
   private stopgap = false;
 
   constructor(
-    private readonly fetch: () => Promise<IpcReply>,
+    private readonly fetch: (have?: string) => Promise<IpcReply>,
     private readonly opts: {
       ttlMs?: number;
       now?: () => number;
@@ -1392,11 +1411,12 @@ export class McpToolCache {
   }
 
   private async ask(): Promise<boolean> {
-    const reply = await this.fetch().catch(() => null);
+    const reply = await this.fetch(this.rev).catch(() => null);
     // A brain process between turns: the next turn is another run, so the list is asked again then.
     const idle = Boolean(reply && !reply.ok && reply.idle);
     this.local = idle || Boolean(reply?.ok && reply.memo);
     if (idle) this.loadedAt = 0;
+    if (reply?.ok && reply.unchanged) this.loadedAt = (this.opts.now ?? Date.now)();
     if (!reply?.ok || !reply.tools) return false;
     const key = JSON.stringify(reply.tools);
     // The first list is news too when the executor was given the prompt alone before it.
@@ -1404,6 +1424,7 @@ export class McpToolCache {
     this.stopgap = false;
     this.list = reply.tools;
     this.key = key;
+    this.rev = reply.rev;
     this.loadedAt = (this.opts.now ?? Date.now)();
     if (changed) this.opts.onChange?.();
     return changed;
@@ -1700,10 +1721,13 @@ export async function runMcpServer(options: {
   // The run's tools, asked from the server through the daemon (cached here: one process per task or run). A list
   // that changed (a scope granted, a connector added, a mission thread, another run's groups): the executor re-reads
   // it (Claude Code 2.1.316 does, between the tool calls of a turn; Codex 0.165.0 doesn't, `brain-codex-app.ts`).
-  const cache = new McpToolCache(() => ipc({ taskId: options.taskId, token, tool: "", args: {}, kind: "list" }), {
-    onChange: () => write({ jsonrpc: "2.0", method: "notifications/tools/list_changed" }),
-    ...(options.firstListWaitMs !== undefined ? { firstWaitMs: options.firstListWaitMs } : {}),
-  });
+  const cache = new McpToolCache(
+    (have) => ipc({ taskId: options.taskId, token, tool: "", args: {}, kind: "list", have }),
+    {
+      onChange: () => write({ jsonrpc: "2.0", method: "notifications/tools/list_changed" }),
+      ...(options.firstListWaitMs !== undefined ? { firstWaitMs: options.firstListWaitMs } : {}),
+    },
+  );
   const list: ToolLister = context.local ? async () => PROMPT_ONLY : () => cache.get();
   let stopped = false;
   let refresher: ReturnType<typeof setTimeout> | undefined;
