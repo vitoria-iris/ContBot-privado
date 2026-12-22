@@ -727,3 +727,17 @@ The runner doesn't hold Codex to a version: that Codex is the person's own progr
 Connect for the right hand always wrote `mine`, even when an admin opened it from "AI for people without their own plan". A plan connected there landed on the admin's own conversation, and the workspace AI stayed as it was. Connect now takes `scope`: `mine` from "Your AI" and from the conversation, `workspace` from the workspace row. Opened with no row named, an admin chooses which of the two, and the dialog says in one line what that choice does. A key stays the workspace's, as §11 already said.
 
 A plan still needs a computer with the CLI and the sign-in. The right hand has none of its own, so when the computer, the CLI or the login is missing, or the computer is someone else's, the wait names the next step: connect a computer (on the phone, on the computer itself), ask the person who paired it, or, for an admin, use an API key.
+
+## Amendment (2026-12-21): it waits for a computer away for our own work (§7)
+
+§7 fails the right hand's run at once when its plan's computer is away (`computer_away`), past a blip or a standby's
+wake. Two kinds of away are our own doing and end by themselves, often after both graces are over: the workspace's own
+computer (`managed`), which only our work takes away (its host rebooting, a restart, a wake its host holds up), and any
+computer we say is away for our work (`moving`: a move, a restart, an update, its server's maintenance). Failing then
+showed a person "the computer is down" for something they could not fix and that fixed itself minutes later, and
+dropped routine firings and widget refreshes. Now a stand-in is still tried first, as before (`agentAiState`'s
+`backSoon` is unchanged, so its status and the run's `resolveBrain` agree). With nothing to stand in, the background
+status is `waiting`, not `no_ai` (`agentAiState`), and the run waits for the computer as any agent's does (the
+executor's `waitsQuietly` in `brainUnavailable`) and goes on when the computer's hello resumes it
+(`resumeRunsWaitingForMachine`). A computer a person connected, away for no work of ours, still fails at once with its
+line, as §7 says.

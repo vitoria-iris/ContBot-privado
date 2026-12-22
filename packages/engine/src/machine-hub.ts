@@ -196,6 +196,16 @@ export interface MachineStatus {
   access?: RunnerAccess | null;
   /** The operator put the workspace's own computer in standby (ADR 0161): asleep, it is woken when wanted. */
   standby?: boolean;
+  /** Away for what we do to it (a move, a restart, an update, its server's maintenance). */
+  moving?: boolean;
+  /** Scheduled or ongoing server maintenance affecting this machine. */
+  maintenance?: {
+    kind: string;
+    since: string;
+    eta: string | null;
+    detail: string | null;
+    away?: boolean;
+  } | null;
   /** `system`: each agent works as its own OS user there (ADR 0058 §10); absent, all as the runner's user. */
   mode?: "system";
 }

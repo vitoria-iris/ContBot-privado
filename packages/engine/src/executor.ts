@@ -5425,6 +5425,25 @@ async function executeRunInner(
     }
     return false;
   };
+  /** How long an away computer is waited for without a word (`brainUnavailable`): null once it is down for real. */
+  const quietWait = async (machineId: string) => {
+    let quietUntil: number | null = null;
+    const status = await deps.machines?.status(machineId).catch(() => null);
+    const moving = status?.online === false && status.moving === true;
+    const seen = status?.lastSeenAt ? Date.parse(status.lastSeenAt) : Number.NaN;
+    if (status && !status.online && Date.now() - seen < TASK_OFFLINE_GRACE_MS) {
+      quietUntil = seen + TASK_OFFLINE_GRACE_MS;
+    }
+    return { quietUntil, moving, managed: status?.kind === "managed" };
+  };
+  /**
+   * Just gone, waking, or away for what we do to it (`quietWait`): the right hand waits for it too, never "no AI". So
+   * does the workspace's own computer, which only our own work takes away and which comes back by itself.
+   */
+  const waitsQuietly = async (machineId: string) => {
+    const away = await quietWait(machineId);
+    return away.quietUntil !== null || away.moving || away.managed;
+  };
   /**
    * "Automático" thinks with another model of its provider than the one it picked: a stand-in, which must start within
    * `SUBSTITUTE_FIRST_OUTPUT_MS` (docs/adr/doug-0122). Never a model a person fixed, a backup of another line or the
@@ -5728,7 +5747,12 @@ async function executeRunInner(
       await waitForLimit(u, next, onlyThisComputer);
       return "waited";
     }
-    if (isRightHand(agent) && u.code !== "busy" && !u.queued) {
+    if (
+      isRightHand(agent) &&
+      u.code !== "busy" &&
+      !u.queued &&
+      !(u.code === "machine_offline" && machineId && (await waitsQuietly(machineId)))
+    ) {
       const ownModel = u.scope ? ownLimitsModel(plan.account?.provider, plan.model) : null;
       const line = rightHandNoAiReason(u.code, ownModel ? u.scope : undefined);
       // What the plan's CLI or its computer said is kept in the run and reported, as any agent's CLI failure is, and the
@@ -5787,11 +5811,9 @@ async function executeRunInner(
     }
     // Just gone (our own deploy, a runner dialing again): it waits without a word until the outage grace is over.
     let quietUntil: number | null = null;
+    let moving = false;
     if (u.code === "machine_offline") {
-      const status = await deps.machines?.status(machineId).catch(() => null);
-      const seen = status?.lastSeenAt ? Date.parse(status.lastSeenAt) : Number.NaN;
-      if (status && !status.online && Date.now() - seen < TASK_OFFLINE_GRACE_MS)
-        quietUntil = seen + TASK_OFFLINE_GRACE_MS;
+      ({ quietUntil, moving } = await quietWait(machineId));
     }
     // Only a blip keeps its place in the line: after a real outage the wait for room starts over, or its clock
     // (the 10-minute note, its place in line) would count the time the computer was gone as time it was busy.
@@ -5911,8 +5933,9 @@ async function executeRunInner(
     if (!moved) throw new PermanentJobError("run changed state while executing");
     // A routine's run waits for its own computer, never the API (ADR 0053 §6.4): its people hear it once.
     // Waiting for room is no outage: it ends when a turn there does, and the routine's ledger tells.
+    // Away for what we do to it (a restart, a move, its server's maintenance), nobody hears it waits: it runs when back.
     if (run.background && !busy && quietUntil === null) {
-      await routineRunWaitingForComputer({ db, pubsub: deps.pubsub }, run, machineId).catch(() => {});
+      if (!moving) await routineRunWaitingForComputer({ db, pubsub: deps.pubsub }, run, machineId).catch(() => {});
       await widgetRunWaitChanged({ db, pubsub: deps.pubsub }, run).catch(() => {});
     }
     if (note) {
