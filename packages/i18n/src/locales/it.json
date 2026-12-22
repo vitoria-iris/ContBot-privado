@@ -11650,7 +11650,8 @@
           },
           "startFailed": "Nessuna risposta da {{computer}}. Riprova tra un attimo.",
           "sendFailed": "Impossibile inviare il codice. Controllalo e riprova.",
-          "done": "L'account {{account}} è di nuovo collegato su {{computer}}. Ora è in uso."
+          "done": "L'account {{account}} è di nuovo collegato su {{computer}}. Ora è in uso.",
+          "startingBack": "Aggiornamento del computer… un attimo"
         },
         "offCloud": "{{computer}} non risponde",
         "v2": {

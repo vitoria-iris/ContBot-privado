@@ -12055,7 +12055,8 @@
           },
           "startFailed": "Brak odpowiedzi od komputera {{computer}}. Spróbuj ponownie za chwilę.",
           "sendFailed": "Nie udało się wysłać kodu. Sprawdź go i spróbuj ponownie.",
-          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu."
+          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu.",
+          "startingBack": "Aktualizowanie komputera… chwileczkę"
         },
         "offCloud": "{{computer}} nie odpowiada",
         "v2": {

@@ -10767,7 +10767,8 @@
           },
           "startFailed": "{{computer}}에서 응답이 없어요. 잠시 후 다시 시도하세요.",
           "sendFailed": "코드를 보내지 못했어요. 확인하고 다시 시도하세요.",
-          "done": "{{account}} 계정으로 {{computer}}에 다시 로그인했어요. 지금 사용 중이에요."
+          "done": "{{account}} 계정으로 {{computer}}에 다시 로그인했어요. 지금 사용 중이에요.",
+          "startingBack": "컴퓨터를 업데이트하는 중… 잠시만요"
         },
         "offCloud": "{{computer}}이(가) 응답하지 않아요",
         "v2": {

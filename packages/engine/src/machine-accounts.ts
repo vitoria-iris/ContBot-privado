@@ -93,7 +93,7 @@ import { BRAIN_NAMES, BRAIN_PLAN_NAMES, brainRunsOn } from "./brains/types";
 import { caches } from "./cache";
 import { claudeAuthMethodFor, claudeAuthPolicy } from "./claude-auth-policy";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
-import { type MachineCaller, MachineRequestError } from "./machine-hub";
+import { type MachineCaller, MachineRequestError, requireAwakeForPerson } from "./machine-hub";
 import {
   assertNotPaused,
   getMachine,
@@ -1510,8 +1510,7 @@ const runnerOld = (machine: Pick<MachineRow, "name" | "kind" | "executors">) =>
 /** On a runner that knows accounts (`protocol`: and what is asked of it), and online now: the protocol it speaks. */
 async function requireLive(deps: MachineAccountHubDeps, machine: MachineRow, protocol = ACCOUNTS_PROTOCOL) {
   if (machine.protocol < protocol) throw runnerOld(machine);
-  const status = await deps.hub.status(machine.id);
-  if (!status?.online) throw new MachineOfflineError(machine.name, machine.kind);
+  const status = await requireAwakeForPerson(deps.hub, machine);
   if (status.protocol < protocol) throw runnerOld(machine);
   return status.protocol;
 }

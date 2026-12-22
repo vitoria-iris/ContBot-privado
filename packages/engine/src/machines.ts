@@ -90,11 +90,14 @@ export class MachineOfflineError extends Error {
   constructor(
     readonly machineName: string,
     kind: string | null | undefined,
+    maintenance?: { kind?: string; away?: boolean } | null,
   ) {
     super(
-      kind === "managed"
-        ? `The computer ${machineName} isn't answering right now. It usually comes back within minutes.`
-        : `The computer ${machineName} is offline. Ask its owner to start the runner.`,
+      maintenance?.away
+        ? `The computer ${machineName} is updating right now. Try again in a moment.`
+        : kind === "managed"
+          ? `The computer ${machineName} isn't answering right now. It usually comes back within minutes.`
+          : `The computer ${machineName} is offline. Ask its owner to start the runner.`,
     );
     this.name = "MachineOfflineError";
   }

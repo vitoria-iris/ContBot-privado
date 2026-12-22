@@ -10847,7 +10847,8 @@
           },
           "startFailed": "Tidak ada jawaban dari {{computer}}. Coba lagi sebentar lagi.",
           "sendFailed": "Tidak bisa mengirim kode. Periksa lalu coba lagi.",
-          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai."
+          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai.",
+          "startingBack": "Memperbarui komputer… sebentar"
         },
         "offCloud": "{{computer}} tidak merespons",
         "v2": {

@@ -11213,7 +11213,8 @@
           },
           "startFailed": "Keine Antwort von {{computer}}. Versuch es gleich noch einmal.",
           "sendFailed": "Der Code konnte nicht gesendet werden. Prüf ihn und versuch es noch einmal.",
-          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung."
+          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung.",
+          "startingBack": "Der Computer wird aktualisiert… einen Moment"
         },
         "offCloud": "{{computer}} antwortet nicht",
         "v2": {

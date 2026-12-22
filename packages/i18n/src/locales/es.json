@@ -11606,7 +11606,8 @@
           },
           "startFailed": "{{computer}} no respondió. Inténtalo de nuevo en un momento.",
           "sendFailed": "No se pudo enviar el código. Revísalo e inténtalo de nuevo.",
-          "done": "La cuenta {{account}} volvió a iniciar sesión en {{computer}}. Ya está en uso."
+          "done": "La cuenta {{account}} volvió a iniciar sesión en {{computer}}. Ya está en uso.",
+          "startingBack": "Actualizando la computadora… un momento"
         },
         "offCloud": "{{computer}} no responde",
         "v2": {

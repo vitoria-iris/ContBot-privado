@@ -11181,7 +11181,8 @@
           },
           "startFailed": "{{computer}} yanıt vermedi. Birazdan tekrar deneyin.",
           "sendFailed": "Kod gönderilemedi. Kontrol edip tekrar deneyin.",
-          "done": "{{account}} hesabıyla {{computer}} üzerinde yeniden giriş yapıldı. Artık kullanımda."
+          "done": "{{account}} hesabıyla {{computer}} üzerinde yeniden giriş yapıldı. Artık kullanımda.",
+          "startingBack": "Bilgisayar güncelleniyor… bir saniye"
         },
         "offCloud": "{{computer}} yanıt vermiyor",
         "v2": {

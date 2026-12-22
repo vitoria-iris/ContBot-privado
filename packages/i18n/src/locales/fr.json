@@ -11634,7 +11634,8 @@
           },
           "startFailed": "Aucune réponse de {{computer}}. Réessayez dans un instant.",
           "sendFailed": "Impossible d'envoyer le code. Vérifiez-le et réessayez.",
-          "done": "Le compte {{account}} est de nouveau connecté sur {{computer}}. Il est désormais utilisé."
+          "done": "Le compte {{account}} est de nouveau connecté sur {{computer}}. Il est désormais utilisé.",
+          "startingBack": "Mise à jour de l’ordinateur… un instant"
         },
         "offCloud": "{{computer}} ne répond pas",
         "v2": {

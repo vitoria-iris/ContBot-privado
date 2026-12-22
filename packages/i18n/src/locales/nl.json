@@ -11286,7 +11286,8 @@
           },
           "startFailed": "Geen antwoord van {{computer}}. Probeer het zo opnieuw.",
           "sendFailed": "Kon de code niet versturen. Controleer hem en probeer het opnieuw.",
-          "done": "Het account {{account}} is weer ingelogd op {{computer}}. Het is nu in gebruik."
+          "done": "Het account {{account}} is weer ingelogd op {{computer}}. Het is nu in gebruik.",
+          "startingBack": "De computer wordt bijgewerkt… een moment"
         },
         "offCloud": "{{computer}} reageert niet",
         "v2": {

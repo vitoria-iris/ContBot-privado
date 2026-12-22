@@ -10846,7 +10846,8 @@
           },
           "startFailed": "{{computer}} 没有响应，请稍后重试。",
           "sendFailed": "无法发送代码，请检查后重试。",
-          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。"
+          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。",
+          "startingBack": "正在更新电脑… 稍等片刻"
         },
         "offCloud": "{{computer}} 无响应",
         "v2": {
