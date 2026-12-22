@@ -4565,11 +4565,32 @@ export const enRest = {
      * A coding CLI that isn't on a computer someone connected (`program`: "Claude Code" or "Codex"), and installing it
      * from here. `claudeApp` sits behind an ⓘ on Windows and macOS, where a Claude chat app is likely.
      */
+    // Keep these keys out of Trans's key union (see LooseWords). Locale tests check the nested failure messages.
     cli: {
       missing: "{{program}} isn't on {{computer}} yet.",
       claudeApp: "The Claude app isn't enough: agents use Claude Code, which runs on the computer.",
       install: "Install {{program}} for me",
-      check: "I installed it, check again",
+      installHere: "Install",
+      check: "I installed it, check",
+      prompt: "Install {{program}} on “{{computer}}” for the account that runs the agent?",
+      confirm: "Confirm installation",
+      checking: "Checking for {{program}} on {{computer}}…",
+      ready: "{{program}} is available on {{computer}}.",
+      manual: "On {{computer}}, open {{terminal}} as the agent’s user and run this command.",
+      windowsOpenCode:
+        "On {{computer}}, download the Windows CLI, extract opencode.exe and move it to %USERPROFILE%\\.local\\bin.",
+      getOpenCode: "Download OpenCode",
+      path: "Ask whoever manages {{computer}} to put {{program}} on the agents’ PATH.",
+      lost: "Couldn’t confirm the installation on {{computer}}. Check the connection and verify again.",
+      failure: {
+        network: "{{computer}} couldn’t download {{program}}. Check its internet connection.",
+        permission: "The agent’s account doesn’t have permission to install {{program}} on {{computer}}.",
+        dependency: "A tool needed to install {{program}} is missing on {{computer}}.",
+        disk: "There isn’t enough space on {{computer}} to install {{program}}.",
+        timeout: "Installing {{program}} on {{computer}} timed out.",
+        integrity: "The {{program}} download on {{computer}} failed the integrity check.",
+        installer: "The installer couldn’t finish installing {{program}} on {{computer}}.",
+      },
       checked: "Checked just now: {{program}} still isn't on {{computer}}.",
       installing: "Installing {{program}} on {{computer}}. It takes about a minute.",
       failed: "Couldn't install on {{computer}}: {{message}}",
@@ -4583,7 +4604,7 @@ export const enRest = {
       /** The server's own computer, whose runner is too old to install from here: a command to copy comes right under. */
       serverCommand: "Run this in {{computer}}'s terminal. On Linux, as root:",
       asked: "Request sent. {{name}} gets a button to install it.",
-    },
+    } as unknown as LooseWords,
     titleFor: "Connect an AI for {{name}}",
     /** What the person already has, before the new sign-ins: accounts on the agent's computer, the workspace's keys. */
     have: {

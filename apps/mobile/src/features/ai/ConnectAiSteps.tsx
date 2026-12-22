@@ -1,20 +1,10 @@
-import type {
-  AiAccounts,
-  BrainScope,
-  Credential,
-  Edition,
-  Machine,
-  MachineAccount,
-  MachineAccountKind,
-} from "@contobot/client";
+import type { AiAccounts, BrainScope, Credential, Edition, MachineAccount, MachineAccountKind } from "@contobot/client";
 import {
   keys,
   useAgentBrain,
   useAgents,
   useAiAccounts,
   useApi,
-  useCheckMachineClis,
-  useCliInstall,
   useComputerSetup,
   useCredentials,
   useMachinePause,
@@ -26,19 +16,9 @@ import { accountTitle, type ExistingAi, groupPlans, listsExisting, signInPlan } 
 import { computerEdition, computerName, managedNamed, setupView } from "@contobot/client/lib/computer";
 import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
 import { errorText, holdText, keyRefusal } from "@contobot/client/lib/errors";
-import { firstName, joinNames } from "@contobot/client/lib/format";
+import { joinNames } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
-import {
-  brainTool,
-  CLI_GIT_MISSING,
-  cliInstallFailure,
-  cliOneClick,
-  GIT_FOR_WINDOWS_URL,
-  installableCli,
-  isPaused,
-  machineTitle,
-  serverCliCommand,
-} from "@contobot/client/lib/machines";
+import { brainTool, installableCli, isPaused, machineTitle } from "@contobot/client/lib/machines";
 import {
   type AiChoice,
   behindComputer,
@@ -93,7 +73,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
-import { serverUrl } from "@/lib/server";
 import { paysHere } from "@/lib/store";
 import {
   Button,
@@ -102,8 +81,6 @@ import {
   GroupedList,
   GroupedRow,
   Icon,
-  type IconName,
-  InfoHint,
   Locked,
   ProviderLogo,
   Text,
@@ -114,12 +91,11 @@ import { router } from "@/ui/navigation";
 import { SetupWait } from "../computer/SetupWait";
 import { ToolOffWayOut } from "../devices/ToolOneClick";
 import { SheetHeader } from "../new/parts";
-import { CommandBlock } from "../settings/parts";
 import { AgentFace } from "../shared/Face";
-import { useMeId } from "../shared/hooks";
 import { pickOne } from "../shared/PickerSheet";
 import { PickList } from "../shared/PickList";
 import { AddAccount } from "./AddAccount";
+import { CliMissingCard } from "./CliMissingCard";
 import type { ConnectKey } from "./ConnectAi";
 import { EndpointForm } from "./EndpointForm";
 import { existingRows, type FlowView, flowBack, offersKeyNow, PLAN_POLL_MS, pollsPlan, takenFrom } from "./logic";
@@ -127,6 +103,7 @@ import { useAiOrg } from "./org";
 import {
   AiRow,
   alertKeyRefused,
+  InfoCard,
   Note,
   OpenPage,
   PasteField,
@@ -768,158 +745,6 @@ function Hero({ mark, title, sub }: { mark: ReactNode; title: string; sub: strin
       <Text variant="subhead" tone="muted" style={styles.center}>
         {sub}
       </Text>
-    </View>
-  );
-}
-
-/**
- * The web's `CliMissing` on the phone: a coding CLI isn't on a computer someone connected, or won't start
- * there. Whoever connected it installs it from here (it runs on the computer), anyone else asks them, anyone looks
- * again. The server's own computer with an older runner gets the line for its terminal. The page's own "Use an API key now" stays under it.
- */
-function CliMissingCard({
-  machine,
-  kind,
-  computer,
-  reason,
-}: {
-  machine: Machine;
-  kind: MachineAccountKind;
-  computer: string;
-  reason: "not_installed" | "cant_start";
-}) {
-  const { t } = useTranslation();
-  const { orgId } = useAiOrg();
-  const toast = useToast();
-  const meId = useMeId();
-  const cli = installableCli(kind) ?? "claude";
-  const oneClick = cliOneClick(machine, meId, cli);
-  const run = useCliInstall(orgId, machine.id, cli, oneClick?.kind === "allow");
-  const check = useCheckMachineClis(orgId);
-  const [checked, setChecked] = useState(false);
-  const program = t(`brain.card.${kind}`);
-  const words = { program, computer };
-  const install = run.install;
-  const running = install?.state === "running";
-  const pending = run.start.isPending || run.cancel.isPending || run.ask.isPending || check.isPending;
-  const broken = reason === "cant_start" ? (machine.cliErrors?.[cli] ?? "") : null;
-  const gitMissing =
-    (install?.state === "failed" && install.cause === "git_missing") ||
-    (broken === CLI_GIT_MISSING && install?.state !== "failed");
-  const fail = (err: unknown) => toast({ title: errorText(t, err), icon: "x" });
-  const command = broken === null ? serverCliCommand(machine, oneClick, cli, serverUrl()) : null;
-  const text = running
-    ? t("connectAi.cli.installing", words)
-    : gitMissing
-      ? t("connectAi.cli.gitMissing", words)
-      : (cliInstallFailure(t, install, words) ??
-        (broken !== null
-          ? broken
-            ? t("connectAi.cli.cantStart", { ...words, message: broken })
-            : t("brain.reasons.cant_start", words)
-          : checked
-            ? t("connectAi.cli.checked", words)
-            : oneClick?.kind === "outdated"
-              ? t("common.joinSentences", {
-                  a: t("connectAi.cli.missing", words),
-                  b: t(command ? "connectAi.cli.serverCommand" : "connectAi.cli.outdated", { computer }),
-                })
-              : t("connectAi.cli.missing", words)));
-  const failedBefore = install?.state === "failed" || install?.state === "canceled";
-  const actions = running ? (
-    <Button
-      size="sm"
-      variant="secondary"
-      label={t("common.cancel")}
-      disabled={pending}
-      onPress={() => run.cancel.mutate()}
-    />
-  ) : (
-    <View style={styles.gap}>
-      {command ? <CommandBlock command={command} /> : null}
-      {gitMissing ? <OpenPage href={GIT_FOR_WINDOWS_URL} label={t("connectAi.cli.getGit")} primary /> : null}
-      {oneClick?.kind === "allow" && broken === null ? (
-        <Button
-          size="sm"
-          variant={gitMissing ? "secondary" : "primary"}
-          label={failedBefore ? t("common.retry") : t("connectAi.cli.install", { program })}
-          disabled={pending}
-          loading={run.start.isPending}
-          onPress={() => run.start.mutate(undefined, { onError: fail })}
-        />
-      ) : null}
-      {oneClick?.kind === "ask" && broken === null ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          label={t("machines.oneClick.ask", { name: firstName(oneClick.ownerName) })}
-          disabled={pending}
-          loading={run.ask.isPending}
-          onPress={() =>
-            run.ask.mutate(undefined, {
-              onSuccess: () => toast({ title: t("connectAi.cli.asked", { name: firstName(oneClick.ownerName) }) }),
-              onError: fail,
-            })
-          }
-        />
-      ) : null}
-      {machine.cliInstall ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          label={t("connectAi.cli.check")}
-          disabled={pending || !machine.online}
-          loading={check.isPending}
-          onPress={() => check.mutate(machine.id, { onSuccess: () => setChecked(true), onError: fail })}
-        />
-      ) : null}
-    </View>
-  );
-  // The Claude chat app is likely on a Mac or a PC, and isn't Claude Code: said once, behind the ⓘ.
-  const plain =
-    !running &&
-    !gitMissing &&
-    install?.state !== "failed" &&
-    broken === null &&
-    !checked &&
-    oneClick?.kind !== "outdated";
-  const why = plain && cli === "claude" && (machine.os === "windows" || machine.os === "darwin");
-  return (
-    <InfoCard icon={running ? "clock" : "laptop"} action={actions} live>
-      {why ? (
-        <InfoHint name={t("common.about", { label: program })} text={t("connectAi.cli.claudeApp")} variant="subhead">
-          {text}
-        </InfoHint>
-      ) : (
-        text
-      )}
-    </InfoCard>
-  );
-}
-
-/** A line in a white card (why the steps wait), with its action. `live`: announced when it comes. */
-function InfoCard({
-  icon,
-  children,
-  action,
-  live = false,
-}: {
-  icon: IconName;
-  children: ReactNode;
-  action?: ReactNode;
-  live?: boolean;
-}) {
-  const { colors: c, shadows } = useTheme();
-  return (
-    <View
-      style={[styles.info, { backgroundColor: c.raised, boxShadow: `${shadows.e1}, ${shadows.top}` }]}
-      accessibilityLiveRegion={live ? "polite" : undefined}
-    >
-      <Icon name={icon} size={18} color={c.ink2} />
-      <Text variant="subhead" tone="muted">
-        {children}
-      </Text>
-      {action ? <View style={styles.start}>{action}</View> : null}
     </View>
   );
 }
@@ -1846,7 +1671,6 @@ function KeyPage({
 const styles = StyleSheet.create({
   bold: { fontWeight: "600" },
   center: { textAlign: "center" },
-  start: { alignSelf: "flex-start" },
   // Under a grouped list's footer, on its edge.
   footerOut: { paddingTop: 8, paddingHorizontal: 16 },
   gap: { gap: 10 },
@@ -1857,7 +1681,6 @@ const styles = StyleSheet.create({
   done: { alignItems: "center", gap: 12, paddingVertical: 24, paddingHorizontal: 10 },
   // The page's lists' width, under the centered words.
   doneReplies: { alignSelf: "stretch", marginHorizontal: -10, marginTop: 8 },
-  info: { borderRadius: 14, padding: 14, gap: 10 },
   keySteps: { marginTop: 16, gap: 10 },
   others: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6 },
   save: { marginTop: 6 },

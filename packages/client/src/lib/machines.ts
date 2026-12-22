@@ -120,7 +120,7 @@ export const installableCli = (kind: string): InstallableCli | null =>
 /** The account kind a CLI answers for, which names it in words (`brain.card.*`). */
 export const cliKind = (cli: InstallableCli) => (cli === "claude" ? "claude_code" : cli);
 
-/** Why an install of a coding CLI failed, in words, with the installer's own line; null when it didn't fail. */
+/** A diagnosis in the reader’s language. Never echo the raw last line from an older runner. */
 export function cliInstallFailure(
   t: TFunction,
   install: CliInstall | null | undefined,
@@ -129,7 +129,7 @@ export function cliInstallFailure(
   if (install?.state !== "failed") return null;
   if (install.cause === "git_missing") return t("connectAi.cli.gitMissing", words);
   if (install.cause === "still_missing") return t("connectAi.cli.stillMissing", words);
-  return t("connectAi.cli.failed", { computer: words.computer, message: install.message ?? "" });
+  return t(`connectAi.cli.failure.${install.cause ?? "installer"}`, words);
 }
 
 /**
@@ -168,7 +168,28 @@ export const serverCliCommand = (
   cli: InstallableCli,
   origin: string,
 ) =>
-  onlyFromTerminal(m) && oneClick?.kind === "outdated" ? `${installCommand(origin)} -s -- --requirements ${cli}` : null;
+  onlyFromTerminal(m) && oneClick?.kind === "outdated" && /^https?:\/\/[a-z0-9.-]+(:[0-9]+)?\/?$/i.test(origin)
+    ? `${installCommand(origin)} -s -- --requirements ${cli}`
+    : null;
+
+/** The provider's user install, for the agent's OS. Windows OpenCode is a standalone download. */
+export const OPENCODE_DOWNLOAD_URL = "https://opencode.ai/docs/";
+const UNIX_CLI_COMMANDS = {
+  claude: "curl -fsSL https://claude.ai/install.sh | bash",
+  codex: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+  opencode: "curl -fsSL https://opencode.ai/v2/install | bash",
+  antigravity: "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+};
+const WINDOWS_CLI_COMMANDS = {
+  claude: "irm https://claude.ai/install.ps1 | iex",
+  codex: "irm https://chatgpt.com/codex/install.ps1 | iex",
+  opencode: null,
+  antigravity: "irm https://antigravity.google/cli/install.ps1 | iex",
+};
+export function cliManualCommand(os: string, cli: InstallableCli) {
+  if (os === "windows" || os === "win32") return WINDOWS_CLI_COMMANDS[cli];
+  return os === "darwin" || os === "mac" || os === "linux" ? UNIX_CLI_COMMANDS[cli] : null;
+}
 
 /**
  * "Prefiro no Terminal" under the one-click button: the same switches as a command, for the person who turns them on

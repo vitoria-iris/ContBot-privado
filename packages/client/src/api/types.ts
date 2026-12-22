@@ -11080,7 +11080,16 @@ export interface CliInstall {
   tool: InstallableCli;
   state: "running" | "done" | "failed" | "canceled" | "unsupported";
   message?: string;
-  cause?: "git_missing" | "still_missing";
+  cause?:
+    | "git_missing"
+    | "still_missing"
+    | "network"
+    | "permission"
+    | "dependency"
+    | "disk"
+    | "timeout"
+    | "integrity"
+    | "installer";
 }
 
 /** `fix: null`: none ran; `update`: the Mac's ContoBot is too old to fix it (the Terminal way instead). */

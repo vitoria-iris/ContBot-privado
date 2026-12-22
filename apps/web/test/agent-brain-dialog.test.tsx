@@ -347,8 +347,8 @@ describe("Quem pensa (its dialog)", () => {
     let text = await onIt("codex", "not_installed");
     // Not there: installed from here by whoever connected it, or looked for again.
     expect(text).toContain("O Codex ainda não está no MacBook.");
-    expect(text).toContain("Instalar o Codex para mim");
-    expect(text).toContain("Já instalei, verificar de novo");
+    expect(text).toContain("Instalar");
+    expect(text).toContain("Já instalei, verificar");
     expect(text).not.toContain("Nenhum computador tem");
     text = await onIt("claude_code", "tool_off");
     expect(text).toContain("O Claude Code está desligado no MacBook.");

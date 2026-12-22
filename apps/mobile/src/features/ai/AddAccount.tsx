@@ -1,12 +1,13 @@
 import type { AccountLoginStart, MachineAccount, MachineAccountKind } from "@contobot/client";
 import { keys, useAccountLogin, useAiAccounts, useApi, useMachines } from "@contobot/client";
 import { accountTitle, reusableAccount, signInOf } from "@contobot/client/lib/ai-accounts";
-import { knownErrorText } from "@contobot/client/lib/errors";
+import { errorCode, knownErrorText } from "@contobot/client/lib/errors";
 import {
   beginLogin,
   comingBack,
   freeDuplicate,
   geminiNotShared,
+  installableCli,
   isSignInCode,
   isUrlWithoutCode,
   loginFailureLine,
@@ -25,6 +26,7 @@ import { AccessibilityInfo, ActivityIndicator, Platform, StyleSheet, View } from
 import { openLink } from "@/lib/open-link";
 import { sealSecret } from "@/lib/secret-box";
 import { Button, fonts, InkOrbit, Text, useTheme } from "@/ui";
+import { CliMissingCard } from "./CliMissingCard";
 import { useAiOrg } from "./org";
 import { Note, OpenPage, PasteField, Step, StepsCard, StepText, Waiting } from "./parts";
 
@@ -171,7 +173,8 @@ function AddAccountFlow({
   const [enterprise, setEnterprise] = useState(planId === GEMINI_ENTERPRISE_PROVIDER);
   const provider = keyProvider ?? (kind === "antigravity" && enterprise ? GEMINI_ENTERPRISE_PROVIDER : undefined);
   const [starting, setStarting] = useState(false);
-  const machines = useMachines(orgId, starting);
+  const [startMissing, setStartMissing] = useState(false);
+  const machines = useMachines(orgId);
   // Away for our own update or just gone, the server waits for it and the sign-in goes on by itself.
   const startingLine = comingBack(machines.data?.find((m) => m.id === machineId))
     ? t("agentPage.work.brain.add.startingBack")
@@ -199,6 +202,7 @@ function AddAccountFlow({
   const begin = async (): Promise<AccountLoginStart | null> => {
     setStarting(true);
     setStartFailed(null);
+    setStartMissing(false);
     try {
       const l = await beginLogin((input) => api.machines.beginAccountLogin(orgId, machineId, kind, input), kind, {
         again,
@@ -213,8 +217,10 @@ function AddAccountFlow({
       setLogin(l);
       return l;
     } catch (error) {
-      if (!gone.current)
+      if (!gone.current) {
+        setStartMissing(errorCode(error) === "account.not_installed");
         setStartFailed(knownErrorText(t, error) ?? t("agentPage.work.brain.add.startFailed", { computer }));
+      }
       return null;
     } finally {
       if (!gone.current) setStarting(false);
@@ -660,6 +666,19 @@ function AddAccountFlow({
     );
   }
 
+  const machine = machines.data?.find((m) => m.id === machineId);
+  if (
+    ended &&
+    !plan &&
+    !other &&
+    machine &&
+    machine.kind !== "managed" &&
+    installableCli(kind) &&
+    (startMissing || (byCode && result?.code === "not_installed"))
+  )
+    return (
+      <CliMissingCard machine={machine} kind={kind} computer={computer} reason="not_installed" onReady={onRetry} />
+    );
   return (
     <View style={styles.flow}>
       {ended ? (

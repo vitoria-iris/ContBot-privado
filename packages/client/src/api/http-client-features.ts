@@ -2084,7 +2084,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         await request<unknown>(`${org(orgId)}/machines/${enc(machineId)}/access/ask`, { json: { tool } });
       },
       checkClis: async (orgId, machineId) => {
-        await request<unknown>(`${org(orgId)}/machines/${enc(machineId)}/clis/check`, { json: {} });
+        return request<{ found: string[] }>(`${org(orgId)}/machines/${enc(machineId)}/clis/check`, { json: {} });
       },
       cliInstall: (orgId, machineId, tool, action) => {
         const path = `${org(orgId)}/machines/${enc(machineId)}/cli-install`;

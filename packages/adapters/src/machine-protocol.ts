@@ -742,12 +742,32 @@ export function cliInstallsOn(m: { protocol: number; os: string; system: boolean
   return all ? [...INSTALLABLE_CLIS] : ["claude", "codex"];
 }
 export const CLI_INSTALL_STATES = ["running", "done", "failed", "canceled", "unsupported"] as const;
-/** Why an install failed before or after its installer ran, as a code the apps word (`message` has the rest). */
-export const CLI_INSTALL_CAUSES = ["git_missing", "still_missing"] as const;
+/** Only these diagnoses may leave the computer. Installer output can contain credentials, paths and proxy URLs. */
+export const CLI_INSTALL_CAUSES = [
+  "git_missing",
+  "still_missing",
+  "network",
+  "permission",
+  "dependency",
+  "disk",
+  "timeout",
+  "integrity",
+  "installer",
+] as const;
+
+/** Also used at the server boundary for older runners which sent the last line of output. */
+export function cliInstallCause(output: string): (typeof CLI_INSTALL_CAUSES)[number] {
+  if (/denied|not permitted|read-only|EACCES|EPERM|unauthorized/i.test(output)) return "permission";
+  if (/no space|disk full|ENOSPC/i.test(output)) return "disk";
+  if (/timed? out|timeout|took too long|curl: \(28\)/i.test(output)) return "timeout";
+  if (/checksum|hash mismatch|sha256/i.test(output)) return "integrity";
+  if (/command not found|: not found|not recognized|ENOENT/i.test(output)) return "dependency";
+  if (/curl: \(\d+\)|resolve host|connect|network|download|https?:|webexception|dns/i.test(output)) return "network";
+  return "installer";
+}
 /**
- * Where an install stands: `running`, `done` (the look after it found the CLI), `failed` (`message`: the installer's
- * own last line; `cause`: `git_missing`, Claude Code on Windows without Git for Windows, so nothing was installed, or
- * `still_missing`, the installer ended well and the look after it still doesn't find the CLI), `canceled`,
+ * Where an install stands: `running`, `done` (the look after it found the CLI), `failed` (a cause for the apps,
+ * older runners may send a message), `canceled`,
  * `unsupported` (this runner can't: system mode, a system it has no installer for).
  */
 export interface CliInstall {

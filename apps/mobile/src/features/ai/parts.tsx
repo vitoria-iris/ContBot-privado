@@ -402,7 +402,38 @@ const N = 22;
 const FIELD = 46;
 const PASTE_INSET = (FIELD - BUTTON_SIZES.sm.height) / 2;
 
+/** A line in a white card (why the steps wait), with its action. `live`: announced when it comes. */
+export function InfoCard({
+  icon,
+  children,
+  action,
+  live = false,
+  wide = false,
+}: {
+  icon: IconName;
+  children: ReactNode;
+  action?: ReactNode;
+  live?: boolean;
+  wide?: boolean;
+}) {
+  const { colors: c, shadows } = useTheme();
+  return (
+    <View
+      style={[styles.info, { backgroundColor: c.raised, boxShadow: `${shadows.e1}, ${shadows.top}` }]}
+      accessibilityLiveRegion={live ? "polite" : undefined}
+    >
+      <Icon name={icon} size={18} color={c.ink2} />
+      <Text variant="subhead" tone="muted">
+        {children}
+      </Text>
+      {action ? <View style={wide ? undefined : styles.start}>{action}</View> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  start: { alignSelf: "flex-start" },
+  info: { borderRadius: 14, padding: 14, gap: 10 },
   note: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingHorizontal: 4 },
   // As a group's footer (`GroupedFooter`).
   foot: { paddingTop: 8, paddingHorizontal: 16 },

@@ -18,6 +18,7 @@ const MARK = "__AGENTES_PATH__";
 export function usualDirs(home = os.homedir()): string[] {
   return [
     path.join(home, ".local", "bin"),
+    path.join(home, ".opencode", "bin"),
     path.join(home, ".bun", "bin"),
     path.join(home, ".npm-global", "bin"),
     path.join(home, ".cargo", "bin"),

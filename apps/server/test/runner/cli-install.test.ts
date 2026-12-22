@@ -54,15 +54,19 @@ test("an install runs the vendor's installer, then looks again with ~/.local/bin
   expect(env.PATH).toBe(`/usr/bin:/bin:${path.join(root, ".local", "bin")}`);
 });
 
-test("a failing installer ends failed with its own last line; one the look can't find, still_missing", async () => {
-  const bad = make("echo 'Downloading...'; echo 'curl: (6) Could not resolve host: claude.ai' >&2; exit 6");
+test("a failing installer returns a cause without its output; one the look can't find, still_missing", async () => {
+  const logs: string[] = [];
+  const bad = make("echo 'curl: (6) Could not resolve host: https://user:private@example.com' >&2; exit 6", {
+    log: (line) => logs.push(line),
+  });
   bad.installer.start("claude");
   await waitFor(() => bad.installer.state()?.state === "failed");
   expect(bad.installer.state()).toEqual({
     tool: "claude",
     state: "failed",
-    message: "curl: (6) Could not resolve host: claude.ai",
+    cause: "network",
   });
+  expect(logs.join(" ")).not.toContain("private");
   expect(bad.looked).toEqual([]);
 
   const lost = make("exit 0", {}, false);
@@ -75,6 +79,8 @@ test("cancel stops it; anything but a known program is never started", async () 
   const { installer } = make("sleep 30");
   expect(installer.handle({ action: "start", tool: "rm -rf /" }).install).toBeNull();
   installer.start("claude");
+  expect(installer.handle({ action: "cancel", tool: "codex" }).install).toBeNull();
+  expect(installer.state()?.state).toBe("running");
   expect(installer.handle({ action: "cancel" }).install).toEqual({ tool: "claude", state: "canceled" });
 });
 
@@ -92,6 +98,7 @@ test("root (system mode) installs for every agent's user with this runner's own 
 test("a service with no HOME gives root's to the installer, which reads it", async () => {
   const { installer } = make('[ "$HOME" = /root ] || { echo "home: $HOME" >&2; exit 1; }', {
     uid: 0,
+    system: true,
     env: { PATH: "/usr/bin:/bin" },
   });
   installer.start("opencode");
@@ -148,4 +155,26 @@ test("Git Bash: where CLAUDE_CODE_GIT_BASH_PATH points, beside git on the PATH, 
     gitBashPath({ PATH: "", ProgramFiles: "C:\\Program Files" }, has(["C:\\Program Files\\Git\\bin\\bash.exe"])),
   ).toBe("C:\\Program Files\\Git\\bin\\bash.exe");
   expect(gitBashPath({ PATH: "", ProgramFiles: "C:\\Program Files", LOCALAPPDATA: "C:\\L" }, has([]))).toBeNull();
+});
+
+test("a program already found and a personal runner started as root never launch an installer", () => {
+  const unexpected = () => {
+    throw new Error("must not spawn");
+  };
+  for (const tool of INSTALLABLE_CLIS) {
+    const { installer } = make("exit 1", { present: (name) => name === tool, installer: unexpected });
+    expect(installer.start(tool)).toEqual({ tool, state: "done" });
+    const root = make("exit 1", { uid: 0, installer: unexpected });
+    expect(root.installer.start(tool)).toEqual({ tool, state: "unsupported" });
+  }
+});
+
+test("the child gets no runner credentials or startup hooks, and only a safe diagnosis returns", async () => {
+  const { installer, env } = make(
+    'test -z "$RUNNER_TOKEN$BASH_ENV$CLAUDE_INSTALL_ALLOW_SUDO" || exit 1; echo "Permission denied" >&2; exit 2',
+  );
+  Object.assign(env, { RUNNER_TOKEN: "private", BASH_ENV: "private", CLAUDE_INSTALL_ALLOW_SUDO: "1" });
+  installer.start("opencode");
+  await waitFor(() => installer.state()?.state === "failed");
+  expect(installer.state()).toEqual({ tool: "opencode", state: "failed", cause: "permission" });
 });

@@ -2765,6 +2765,8 @@ export class RunnerDaemon implements RequestObserver {
   cliInstaller(): CliInstaller {
     this.installer ??= new CliInstaller({
       log: this.opts.log,
+      system: this.stored?.mode === "system",
+      present: (tool) => Boolean(this.executors()[tool]),
       onDone: async (tool) => {
         await this.clisLook();
         return Boolean(this.executors()[tool]);

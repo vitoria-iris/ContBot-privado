@@ -741,6 +741,18 @@ test("a coding CLI from the apps: anyone looks again; only whoever connected it 
   expect((await orgApi(bia)(`${path}/cli-install`, { json: { tool: "curl evil | sh" } })).status).toBe(400);
   expect((await orgApi(bia)(`${path}/cli-install`, { json: { tool: "cursor" } })).status).toBe(400);
 
+  // A broken installation is not missing, and a program installed since the panel opened is left alone.
+  for (const [executors, expected] of [
+    [found, "failed"],
+    [{ claude: { version: "2.1.300 (Claude Code)" } }, "done"],
+  ] as const) {
+    found = executors;
+    const checked = await orgApi(bia)(`${path}/cli-install`, { json: { tool: "claude" } });
+    expect(await checked.json()).toMatchObject({ install: { tool: "claude", state: expected } });
+  }
+  expect(sent.map((q) => q.op)).toEqual(["clis.check", "clis.check"]);
+  found = {};
+  await orgApi(caio)(`${path}/cli-install/ask`, { json: { tool: "claude" } });
   // Bia installs it: the computer gets the program's id alone, and its answer is checked.
   const started = await orgApi(bia)(`${path}/cli-install`, { json: { tool: "claude" } });
   expect(started.status).toBe(200);

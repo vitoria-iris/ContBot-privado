@@ -4,7 +4,7 @@ import { setupDom } from "@contobot/ui/testing/dom";
 setupDom();
 
 import type { DougTeamTemplate, DougTemplateMember, TeamTemplate } from "@contobot/client";
-import { ApiError } from "@contobot/client";
+import { ApiError, keys } from "@contobot/client";
 import type { OnboardingStepId } from "@contobot/client/lib/onboarding";
 import { browserTimezone } from "@contobot/client/lib/routines";
 import { act, cleanup, fireEvent } from "@testing-library/react";
@@ -13,6 +13,7 @@ import { connectRequest } from "@/pages/onboarding/AiStep";
 import {
   createFakeApi,
   type FakeState,
+  fakeAgentBrain,
   fakeMachinesOf,
   GENERAL_ID,
   LODI_ID,
@@ -501,4 +502,171 @@ test("Connect for the whole team, or for the Doug alone", () => {
   const team = [LODI_ID, "a2"];
   expect(connectRequest("claude", team)).toEqual({ agentIds: team, start: "claude" });
   expect(connectRequest("claude", [LODI_ID])).toEqual({ agentId: LODI_ID, start: "claude" });
+});
+
+describe("installing the plan's CLI during onboarding", () => {
+  const computer = { machineId: "studio", name: "Estúdio", online: true };
+  const open = async (cli: "claude" | "codex" | "antigravity" | "opencode", os = "linux", present = false) => {
+    const state = settingUp({ personal: true, step: "agents" });
+    const api = createFakeApi(state);
+    const machines = fakeMachinesOf.get(api);
+    const { machineId: id, name } = computer;
+    machines?.pair({ id: "other", name: "Outro computador", os: "windows", cliInstall: true });
+    machines?.pair({
+      id,
+      name,
+      os,
+      kind: "connected",
+      cliInstall: true,
+      cliInstalls: ["claude", "codex", "opencode", "antigravity"],
+    });
+    machines?.setAiAccounts({
+      accounts: [],
+      computers: [
+        {
+          ...computer,
+          mine: true,
+          canAdd: true,
+          keys: true,
+          brains: { claude_code: false, codex: false, opencode: false, antigravity: false },
+        },
+      ],
+    });
+    let available = present;
+    const kind = cli === "claude" ? "claude_code" : cli;
+    api.agents.brain = async (_, agentId) =>
+      fakeAgentBrain(agentId, {
+        computer,
+        ownSignIn: false,
+        options: [
+          {
+            kind,
+            available,
+            ...(available ? {} : { reason: "not_installed" as const }),
+            models: [],
+            defaultModel: null,
+          },
+        ],
+      });
+    const detect = api.machines.checkClis;
+    const found = () => {
+      api.machines.checkClis = async (orgId, machineId) => {
+        await detect(orgId, machineId);
+        available = true;
+        return { found: [cli] };
+      };
+    };
+    const { services } = await renderApp("/onboarding", { api });
+    await settle(14);
+    if (cli === "antigravity") await click(button(/Outro plano/));
+    await click(
+      button({ claude: /^Claude /, codex: /^ChatGPT /, opencode: /Começar grátis/, antigravity: /^Gemini / }[cli]),
+    );
+    const dialog = screen().getByRole("dialog");
+    const starts = () => calls(state, "machines.cliInstall").filter((c) => c.args.at(-1) === "start");
+    const poll = async () => {
+      await act(async () => {
+        await services.queryClient.invalidateQueries({ queryKey: keys.cliInstall(ORG_ID, id, cli) });
+      });
+      await settle(8);
+    };
+    return { dialog, machines, api, state, starts, poll, found };
+  };
+
+  for (const [tool, program] of [
+    ["claude", "Claude Code"],
+    ["codex", "Codex"],
+    ["opencode", "OpenCode"],
+    ["antigravity", "Antigravity CLI"],
+  ] as const) {
+    test(`${program}: only a missing CLI invites installation, confirmed on the agent's computer`, async () => {
+      const { dialog, starts } = await open(tool);
+      expect(dialog.textContent).toContain(`O ${program} ainda não está no Estúdio.`);
+      await click(button("Instalar"));
+      expect(dialog.textContent).toContain(`Instalar o ${program} no computador “Estúdio”`);
+      await click(button("Cancelar"));
+      expect(starts()).toHaveLength(0);
+      await click(button("Instalar"));
+      await click(button("Confirmar instalação"));
+      expect(starts().map((c) => c.args)).toEqual([[ORG_ID, "studio", tool, "start"]]);
+      expect(dialog.textContent).toContain(`Instalando o ${program} no Estúdio`);
+      cleanup();
+      const ready = await open(tool, "linux", true);
+      expect(ready.dialog.textContent).not.toContain("ainda não está");
+      expect(screen().queryByRole("button", { name: "Instalar" })).toBeNull();
+    });
+  }
+
+  test("a finished install checks that computer again and proceeds to sign-in without leaving the dialog", async () => {
+    const { machines, dialog, found, poll, state, starts } = await open("codex");
+    await click(button("Instalar"));
+    await click(button("Confirmar instalação"));
+    found();
+    machines?.setCliInstall("studio", { state: "done", tool: "codex" });
+    await poll();
+    expect(calls(state, "machines.checkClis").map((c) => c.args)).toEqual([[ORG_ID, "studio"]]);
+    expect(dialog.textContent).toContain("Entrar com ChatGPT");
+    expect(starts()).toHaveLength(1);
+    expect(screen().queryByRole("button", { name: "Instalar" })).toBeNull();
+  });
+
+  test("a failed install stops, offers a copyable command, then a manual check advances", async () => {
+    const { machines, dialog, found, poll, state, starts } = await open("claude", "darwin");
+    await click(button("Instalar"));
+    await click(button("Confirmar instalação"));
+    machines?.setCliInstall("studio", { state: "failed", tool: "claude", cause: "permission" });
+    await poll();
+    expect(dialog.textContent).toContain("não tem permissão para instalar o Claude Code no Estúdio");
+    expect(dialog.querySelector(".machine-command__code")?.textContent).toBe(
+      "curl -fsSL https://claude.ai/install.sh | bash",
+    );
+    expect(button("Copiar")).toBeTruthy();
+    snapshot();
+    found();
+    await click(button("Já instalei, verificar"));
+    expect(calls(state, "machines.checkClis").map((c) => c.args)).toEqual([[ORG_ID, "studio"]]);
+    expect(dialog.textContent).toContain("Entrar com Claude");
+    expect(starts()).toHaveLength(1);
+  });
+
+  test("an unsupported Windows installer gives steps for that computer, and checks without installing", async () => {
+    const { dialog, found, starts } = await open("codex", "windows");
+    expect(screen().queryByRole("button", { name: "Instalar" })).toBeNull();
+    expect(dialog.textContent).toContain("PowerShell");
+    expect(dialog.textContent).toContain("https://chatgpt.com/codex/install.ps1");
+    found();
+    await click(button("Já instalei, verificar"));
+    expect(dialog.textContent).toContain("Entrar com ChatGPT");
+    expect(starts()).toHaveLength(0);
+  });
+
+  test("a CLI discovered missing at sign-in can be checked without automatically sending another sign-in", async () => {
+    const { api, dialog, found, starts } = await open("claude", "linux", true);
+    let attempts = 0;
+    api.machines.beginAccountLogin = async () => {
+      attempts++;
+      throw new ApiError(400, "account.not_installed", "Unavailable");
+    };
+    await click(button("Copiar link"));
+    expect(dialog.textContent).toContain("O Claude Code ainda não está no Estúdio.");
+    expect(button("Instalar")).toBeTruthy();
+    found();
+    await click(button("Já instalei, verificar"));
+    expect(dialog.textContent).toContain("Entrar com Claude");
+    expect(starts()).toHaveLength(0);
+    expect(attempts).toBe(1);
+  });
+
+  test("a successful installer with a still-missing program stays in the same step, without retrying", async () => {
+    const { machines, dialog, poll, state, starts } = await open("antigravity");
+    await click(button("Instalar"));
+    await click(button("Confirmar instalação"));
+    machines?.setCliInstall("studio", { state: "done", tool: "antigravity" });
+    await poll();
+    await poll();
+    expect(calls(state, "machines.checkClis")).toHaveLength(1);
+    expect(starts()).toHaveLength(1);
+    expect(dialog.textContent).toContain("o Antigravity CLI ainda não está no Estúdio.");
+    expect(dialog.textContent).toContain("https://antigravity.google/cli/install.sh");
+  });
 });
