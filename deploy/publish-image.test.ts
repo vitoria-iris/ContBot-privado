@@ -262,4 +262,57 @@ describe("Dockerfile for every platform", () => {
     // The bun user (`-o bun`) is fine; the bun program as a command isn't.
     for (const run of runs) expect(run).not.toMatch(/(^RUN|&&|;|\|)\s*bunx?\s/);
   });
+
+  test("the second install keeps only the server's production packages, so /app stays slim", () => {
+    const installs = [...build.matchAll(/bun install --frozen-lockfile[^\n]*/g)].map((m) => m[0]);
+    expect(installs.length).toBeGreaterThanOrEqual(2);
+    expect(installs[0]).not.toContain("--production");
+    expect(installs.at(-1)).toMatch(/--production --filter '@contobot\/server'$/);
+  });
+});
+
+describe("deploy/check-app-size.sh", () => {
+  const sizeDir = mkdtempSync(join(tmpdir(), "contobot-app-size-"));
+  afterAll(() => rmSync(sizeDir, { recursive: true, force: true }));
+
+  function check(mb: string) {
+    const bin = join(sizeDir, `bin-${mb.replace(/\W/g, "_") || "empty"}`);
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "docker"),
+      `#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\\t/app\\n' ${JSON.stringify(mb)}
+`,
+    );
+    chmodSync(join(bin, "docker"), 0o755);
+    const run = Bun.spawnSync(["bash", join(root, "deploy/check-app-size.sh"), "contobot:test"], {
+      env: { PATH: `${bin}:${process.env.PATH}`, HOME: sizeDir },
+    });
+    return { code: run.exitCode, out: `${run.stdout}${run.stderr}` };
+  }
+
+  test("under 1.5 GB passes and prints the size", () => {
+    const { code, out } = check("1333");
+    expect(code).toBe(0);
+    expect(out).toContain("/app 1333 MB");
+  });
+
+  test("at 1.5 GB it fails", () => {
+    const { code, out } = check("1536");
+    expect(code).toBe(1);
+    expect(out).toContain("/app is 1536 MB, at or over 1.5 GB (1536 MB).");
+  });
+
+  test("over 1.5 GB it fails", () => {
+    expect(check("2660").code).toBe(1);
+  });
+
+  test("anything else is refused", () => {
+    const run = Bun.spawnSync(["bash", join(root, "deploy/check-app-size.sh")], {
+      env: { PATH: process.env.PATH, HOME: sizeDir },
+    });
+    expect(run.exitCode).toBe(2);
+    expect(`${run.stdout}${run.stderr}`).toContain("usage: deploy/check-app-size.sh <image>");
+  });
 });
