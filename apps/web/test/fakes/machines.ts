@@ -245,6 +245,7 @@ export function createFakeMachines(ctx: MockContext, log: (method: string, ...ar
       checkClis: async (orgId, machineId) => {
         log("machines.checkClis", orgId, machineId);
         find(machineId);
+        return { found: [] };
       },
       cliInstall: async (orgId, machineId, tool, action) => {
         log("machines.cliInstall", orgId, machineId, tool, action);

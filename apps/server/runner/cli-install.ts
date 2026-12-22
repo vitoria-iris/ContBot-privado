@@ -2,8 +2,8 @@ import type { EventEmitter } from "node:events";
 import os from "node:os";
 import path, { win32 } from "node:path";
 import {
-  CLI_ERROR_MAX,
   type CliInstall,
+  cliInstallCause,
   type InstallableCli,
   isInstallableCli,
 } from "@contobot/adapters/machine-protocol";
@@ -127,6 +127,9 @@ export interface CliInstallerOptions {
   onDone: (tool: InstallableCli) => Promise<boolean>;
   platform?: NodeJS.Platform;
   uid?: number;
+  /** Only an explicitly configured system service has a system-wide installer. */
+  system?: boolean;
+  present?: (tool: InstallableCli) => boolean;
   env?: NodeJS.ProcessEnv;
   /** Tests: the installer to run in place of the vendor's. */
   installer?: typeof cliInstaller;
@@ -148,16 +151,25 @@ export class CliInstaller {
   /** The machine op: start (or the one already under way), where it stands, or stop it. */
   handle(req: { action?: unknown; tool?: unknown }): { install: CliInstall | null } {
     if (req.action === "start" && isInstallableCli(req.tool)) return { install: this.start(req.tool) };
+    if (req.tool && req.tool !== this.install?.tool) return { install: null };
     if (req.action === "cancel") return { install: this.cancel() };
     return { install: this.state() };
   }
 
   start(tool: InstallableCli): CliInstall {
     if (this.install?.state === "running") return { ...this.install };
+    if (this.opts.present?.(tool)) {
+      this.install = { tool, state: "done" };
+      return { ...this.install };
+    }
     const platform = this.opts.platform ?? process.platform;
     const env = this.opts.env ?? process.env;
     const uid = this.opts.uid ?? process.getuid?.() ?? -1;
     // Root (system mode) installs for every agent's user, never in its own home, which none of them can read.
+    if (uid === 0 && !this.opts.system) {
+      this.install = { tool, state: "unsupported" };
+      return { ...this.install };
+    }
     const pick = this.opts.installer ?? (uid === 0 ? systemCliInstaller : cliInstaller);
     const installer = pick(tool, platform, env);
     if (!installer) {
@@ -169,17 +181,27 @@ export class CliInstaller {
       return { ...this.install };
     }
     this.install = { tool, state: "running" };
+    // Vendor scripts need the login folders and system tools, never the runner's tokens or shell startup hooks.
+    const childEnv: NodeJS.ProcessEnv = {};
+    for (const [key, value] of Object.entries(env)) {
+      if (
+        /^(PATH|HOME|SHELL|USER|LANG|TMPDIR|TMP|TEMP|USERPROFILE|APPDATA|LOCALAPPDATA|SystemRoot|ProgramFiles|ComSpec|PATHEXT|windir)$/i.test(
+          key,
+        )
+      )
+        childEnv[key] = value;
+    }
+    if (uid === 0 && !childEnv.HOME) childEnv.HOME = "/root";
     let child: ChildProcess;
     try {
       child = spawn(installer.file, installer.args, {
-        // A system service has no HOME, which the installers read.
-        env: uid === 0 && !env.HOME ? { ...env, HOME: "/root" } : env,
+        env: childEnv,
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
         detached: platform !== "win32",
       });
     } catch (err) {
-      this.install = { tool, state: "failed", message: err instanceof Error ? err.message : String(err) };
+      this.install = { tool, state: "failed", cause: cliInstallCause(String(err)) };
       return { ...this.install };
     }
     this.child = child;
@@ -191,7 +213,7 @@ export class CliInstaller {
     child.stderr?.on("data", keep);
     this.timer = setTimeout(() => {
       if (this.child !== child) return;
-      this.install = { tool, state: "failed", message: "It took too long" };
+      this.install = { tool, state: "failed", cause: "timeout" };
       this.end();
       killTree(child, "SIGTERM");
     }, this.opts.runMs ?? CLI_INSTALL_RUN_MS);
@@ -200,17 +222,9 @@ export class CliInstaller {
       if (this.child !== child) return;
       this.end();
       if (code !== 0) {
-        const last =
-          said
-            // biome-ignore lint/suspicious/noControlCharactersInRegex: the installers' colors
-            .replace(/\u001b\[[0-9;]*[A-Za-z]/g, "")
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter(Boolean)
-            .at(-1)
-            ?.slice(0, CLI_ERROR_MAX) ?? "";
-        this.install = { tool, state: "failed", message: last || `exit code ${code}` };
-        this.opts.log(`cli install: ${tool} failed: ${this.install.message}`);
+        const cause = cliInstallCause(said);
+        this.install = { tool, state: "failed", cause };
+        this.opts.log(`cli install: ${tool} failed: ${cause}`);
         return;
       }
       // The installers write to ~/.local/bin, which a PATH taken before may not have.

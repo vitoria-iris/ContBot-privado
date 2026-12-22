@@ -235,12 +235,6 @@ export function toolsHere(homes: readonly Home[]): { tools: RunnerTools } {
   return { tools: { ...tools, commands: known.length > 0 && known.every((h) => h.access?.tools.commands) } };
 }
 
-/** The line that installs each coding CLI, shown under its row while it isn't found. */
-export const CLI_INSTALL = {
-  claude: "npm i -g @anthropic-ai/claude-code",
-  codex: "npm i -g @openai/codex",
-} as const;
-
 /**
  * Once the pairing is confirmed, the new organization's first tools (`chosen` over the defaults; null for a home that
  * comes back, which keeps its own), then `onDone` with the workspace's name.

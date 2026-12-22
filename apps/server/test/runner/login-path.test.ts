@@ -31,6 +31,7 @@ test("loginShellPath reads only what's between the marks, ignoring what the shel
 test("the usual folders include the ones Claude Code and Homebrew install into", () => {
   const dirs = usualDirs("/Users/ana");
   expect(dirs).toContain("/Users/ana/.local/bin");
+  expect(dirs).toContain("/Users/ana/.opencode/bin");
   expect(dirs).toContain("/opt/homebrew/bin");
 });
 

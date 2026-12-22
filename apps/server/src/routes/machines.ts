@@ -825,10 +825,8 @@ export function machineAppRoutes(deps: AppDeps) {
         .object({
           tool: CliTool,
           state: z.enum(CLI_INSTALL_STATES),
-          message: z.string().optional().openapi({ description: "`failed`: the installer's own last line." }),
           cause: z.enum(CLI_INSTALL_CAUSES).optional().openapi({
-            description:
-              "`failed`: `git_missing` (Claude Code on Windows needs Git for Windows; nothing was installed), `still_missing` (the installer ended and the computer still doesn't find the program).",
+            description: "Reason for failure, without the installer's output.",
           }),
         })
         .nullable()

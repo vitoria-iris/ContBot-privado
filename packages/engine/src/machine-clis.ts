@@ -1,9 +1,9 @@
 import {
-  CLI_ERROR_MAX,
   CLI_INSTALL_CAUSES,
   CLI_INSTALL_PROTOCOL,
   CLI_INSTALL_STATES,
   type CliInstall,
+  cliInstallCause,
   cliInstallsOn,
   type InstallableCli,
   isInstallableCli,
@@ -15,7 +15,7 @@ import { actingFor } from "./audit-chain";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { type AccessDeps, cliRequestKey, storeMachineExecutors } from "./machine-access";
 import { type MachineCaller, MachineRequestError, requireAwakeForPerson } from "./machine-hub";
-import { getMachine, MachineOfflineError, type MachineRow } from "./machines";
+import { assertNotPaused, getMachine, MachineOfflineError, type MachineRow } from "./machines";
 import { type NotificationDeps, notify } from "./notifications";
 import { requirePermission } from "./organizations";
 
@@ -49,14 +49,21 @@ async function installable(db: Database, actorId: string, orgId: string, machine
  */
 export async function checkMachineClis(deps: Deps, actorId: string, orgId: string, machineId: string) {
   const machine = await installable(deps.db, actorId, orgId, machineId);
+  const executors = await lookForClis(deps, machine);
+  return { found: Object.keys(executors).filter((k) => k !== "broken") };
+}
+
+async function lookForClis(deps: Deps, machine: MachineRow) {
   await requireAwakeForPerson(deps.hub, machine);
   const reply: { executors?: unknown } = await deps.hub.call(machine.id, { op: "clis.check" });
   // Checked like `hello.executors`: the row's other fields (`mode`, `ownUsage`…) are never the runner's to set here.
-  const executors = parseExecutors(
-    reply?.executors && typeof reply.executors === "object" ? (reply.executors as Record<string, unknown>) : {},
-  );
+  if (!reply?.executors || typeof reply.executors !== "object" || Array.isArray(reply.executors))
+    throw new ValidationError("The computer could not check its programs", "machine.cli_outdated", {
+      name: machine.name,
+    });
+  const executors = parseExecutors(reply.executors as Record<string, unknown>);
   await storeMachineExecutors(deps, machine.id, executors);
-  return { found: Object.keys(executors).filter((k) => k !== "broken") };
+  return executors;
 }
 
 /** The runner's answer, checked: it comes from the person's computer. */
@@ -64,13 +71,12 @@ function installOf(r: { install?: unknown } | undefined, tool: InstallableCli): 
   const f = r?.install as Record<string, unknown> | null | undefined;
   if (!f || typeof f !== "object") return null;
   const state = CLI_INSTALL_STATES.find((s) => s === f.state) ?? "failed";
-  const message = typeof f.message === "string" ? f.message.slice(0, CLI_ERROR_MAX) : "";
-  const cause = CLI_INSTALL_CAUSES.find((c) => c === f.cause);
+  const cause =
+    CLI_INSTALL_CAUSES.find((c) => c === f.cause) ?? cliInstallCause(typeof f.message === "string" ? f.message : "");
   return {
     tool: isInstallableCli(f.tool) ? f.tool : tool,
     state,
-    ...(message ? { message } : {}),
-    ...(state === "failed" && cause ? { cause } : {}),
+    ...(state === "failed" ? { cause } : {}),
   };
 }
 
@@ -108,7 +114,22 @@ export async function machineCliInstall(
       { name: machine.name },
     );
   }
-  if (action === "start") await requireAwakeForPerson(deps.hub, machine);
+  if (action === "start") {
+    await assertNotPaused(deps.db, machine);
+    if (!machine.execAllowed && !machine.access?.tools)
+      return { install: { tool, state: "failed", cause: "permission" } };
+    // The page may have been open while the person installed it elsewhere. Ask the target itself before any write.
+    const executors = await lookForClis(deps, machine);
+    if (executors[tool]) return { install: { tool, state: "done" } };
+    if (executors.broken?.[tool] !== undefined)
+      return {
+        install: {
+          tool,
+          state: "failed",
+          cause: executors.broken[tool] === "git_missing" ? "git_missing" : "still_missing",
+        },
+      };
+  }
   let reply: { install?: unknown };
   try {
     reply = await deps.hub.call(machine.id, { op: "cli.install", action, tool });

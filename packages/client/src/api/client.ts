@@ -2158,7 +2158,7 @@ export interface ApiClient {
     /** Anyone else: asks whoever paired it to turn `tool` on (an inbox row with the same button). */
     askTool(orgId: string, machineId: string, tool: MachineTool): Promise<void>;
     /** Its PATH read again and its coding CLIs looked for now ("Já instalei, verificar de novo"). */
-    checkClis(orgId: string, machineId: string): Promise<void>;
+    checkClis(orgId: string, machineId: string): Promise<{ found: string[] }>;
     /** Only the person who paired it: installs `tool` there, or where that install stands, or stops it. */
     cliInstall(
       orgId: string,

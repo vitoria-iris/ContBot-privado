@@ -929,14 +929,12 @@ describe("Conectar uma IA: one picker, plans first", () => {
       },
     });
     await choose("Gemini");
-    expect(dialog.textContent).toContain(
-      "O Antigravity CLI ainda não está no srv-1. Rode isto no terminal do srv-1. No Linux, como root:",
-    );
+    expect(dialog.textContent).toContain("O Antigravity CLI ainda não está no srv-1.");
     expect(dialog.querySelector(".machine-command__code")?.textContent).toMatch(
       /^curl -fsSL https?:\/\/\S+\/api\/machines\/install\.sh \| sh -s -- --requirements antigravity$/,
     );
-    expect(within(dialog).queryByRole("button", { name: "Instalar o Antigravity CLI para mim" })).toBeNull();
-    await click(within(dialog).getByRole("button", { name: "Já instalei, verificar de novo" }));
+    expect(within(dialog).queryByRole("button", { name: "Instalar" })).toBeNull();
+    await click(within(dialog).getByRole("button", { name: "Já instalei, verificar" }));
     await settle(4);
     expect(calls(state, "machines.checkClis")).toHaveLength(1);
   });
@@ -955,30 +953,33 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(panel.textContent).toContain("O Claude Code ainda não está no Estudio-PC.");
     expect(panel.textContent).not.toContain("não está instalado");
     expect(within(panel).getByRole("button", { name: "Sobre Claude Code" })).toBeTruthy();
-    expect(within(panel).getByRole("button", { name: "Já instalei, verificar de novo" })).toBeTruthy();
+    expect(within(panel).getByRole("button", { name: "Já instalei, verificar" })).toBeTruthy();
     expect(within(panel).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
 
     // Installed by hand: looked for again, and the line says it's still not there.
-    await click(within(panel).getByRole("button", { name: "Já instalei, verificar de novo" }));
+    await click(within(panel).getByRole("button", { name: "Já instalei, verificar" }));
     await settle(4);
     expect(calls(state, "machines.checkClis")).toHaveLength(1);
     expect(panel.textContent).toContain("Verifiquei agora: o Claude Code ainda não está no Estudio-PC.");
 
-    await click(within(panel).getByRole("button", { name: "Instalar o Claude Code para mim" }));
+    await click(within(panel).getByRole("button", { name: "Instalar" }));
+    expect(panel.textContent).toContain("Instalar o Claude Code no computador “Estudio-PC”");
+    expect(calls(state, "machines.cliInstall").some((c) => c.args.at(-1) === "start")).toBe(false);
+    await click(within(panel).getByRole("button", { name: "Confirmar instalação" }));
     await settle(4);
     expect(calls(state, "machines.cliInstall").map((c) => c.args.at(-1))).toContain("start");
     expect(panel.textContent).toContain("Instalando o Claude Code no Estudio-PC. Leva cerca de um minuto.");
     expect(within(panel).getByRole("button", { name: "Cancelar" })).toBeTruthy();
-    expect(within(panel).queryByRole("button", { name: "Instalar o Claude Code para mim" })).toBeNull();
+    expect(within(panel).queryByRole("button", { name: "Instalar" })).toBeNull();
 
-    // The installer's own words when it fails, and Try again.
-    machines?.setCliInstall("machine_1", { tool: "claude", state: "failed", message: "irm: 404 Not Found" });
+    // Once a failure arrives the manual steps stay put until another explicit press.
+    machines?.setCliInstall("machine_1", { tool: "claude", state: "failed", cause: "network" });
     await click(within(panel).getByRole("button", { name: "Cancelar" }));
     await settle(4);
-    expect(panel.textContent).toContain("Não deu para instalar no Estudio-PC: irm: 404 Not Found");
-    await click(within(panel).getByRole("button", { name: "Tentar de novo" }));
-    await settle(4);
-    expect(calls(state, "machines.cliInstall").filter((c) => c.args.at(-1) === "start")).toHaveLength(2);
+    expect(panel.textContent).toContain("O Estudio-PC não conseguiu baixar o Claude Code");
+    expect(panel.textContent).toContain("PowerShell");
+    expect(panel.querySelector(".machine-command__code")?.textContent).toBe("irm https://claude.ai/install.ps1 | iex");
+    expect(calls(state, "machines.cliInstall").filter((c) => c.args.at(-1) === "start")).toHaveLength(1);
   });
 
   test("a program not on someone else's computer: they are asked; one there that won't start says why", async () => {
@@ -991,7 +992,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     });
     await choose("Claude");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
-    expect(within(panel).queryByRole("button", { name: "Instalar o Claude Code para mim" })).toBeNull();
+    expect(within(panel).queryByRole("button", { name: "Instalar" })).toBeNull();
     await click(within(panel).getByRole("button", { name: "Pedir a Bia" }));
     await settle(2);
     expect(calls(state, "machines.askCliInstall")).toHaveLength(1);
@@ -1010,7 +1011,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(within(there).getByRole("link", { name: "Baixar o Git for Windows" }).getAttribute("href")).toBe(
       "https://git-scm.com/downloads/win",
     );
-    expect(within(there).queryByRole("button", { name: "Instalar o Claude Code para mim" })).toBeNull();
+    expect(within(there).queryByRole("button", { name: "Instalar" })).toBeNull();
   });
 
   test("a plan whose program is off on its computer: the cause alone, then one way out by whose computer it is", async () => {

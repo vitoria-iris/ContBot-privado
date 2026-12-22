@@ -1811,7 +1811,13 @@ export function useCheckMachineClis(orgId: string) {
  * Installing a coding CLI on a computer, for the person who paired it (`on`): where it stands, asked every 1.5 s while
  * it runs; once it ends, what thinks for the agents is asked again (the computer has already looked again).
  */
-export function useCliInstall(orgId: string, machineId: string | null, tool: InstallableCli, on: boolean) {
+export function useCliInstall(
+  orgId: string,
+  machineId: string | null,
+  tool: InstallableCli,
+  on: boolean,
+  recheckOnDone = false,
+) {
   const api = useApi();
   const qc = useQueryClient();
   const key = keys.cliInstall(orgId, machineId ?? "", tool);
@@ -1820,19 +1826,27 @@ export function useCliInstall(orgId: string, machineId: string | null, tool: Ins
     queryFn: () => api.machines.cliInstall(orgId, machineId ?? "", tool, "status"),
     enabled: on && machineId !== null,
     retry: false,
-    refetchInterval: (q) => (q.state.data?.install?.state === "running" ? CLI_INSTALL_POLL_MS : false),
+    refetchInterval: (q) =>
+      q.state.status !== "error" && q.state.data?.install?.tool === tool && q.state.data.install.state === "running"
+        ? CLI_INSTALL_POLL_MS
+        : false,
     meta: { quiet: true },
   });
-  const ended = state.data?.install && state.data.install.state !== "running" ? state.data.install.state : null;
+  // The runner keeps one result for the computer. An older runner may report another program here.
+  const install = on && state.data?.install?.tool === tool ? state.data.install : null;
+  const ended = install && install.state !== "running" ? install.state : null;
   useEffect(() => {
-    if (ended) invalidateClis(qc, orgId);
-  }, [ended, qc, orgId]);
+    // The connect panel does a fresh check on success and invalidates the same queries then.
+    if (ended && !recheckOnDone) invalidateClis(qc, orgId);
+  }, [ended, qc, orgId, recheckOnDone]);
   const start = useMutation({
+    onMutate: () => qc.cancelQueries({ queryKey: key }),
     mutationFn: () => api.machines.cliInstall(orgId, machineId ?? "", tool, "start"),
     meta: { silent: true },
     onSuccess: (data) => qc.setQueryData(key, data),
   });
   const cancel = useMutation({
+    onMutate: () => qc.cancelQueries({ queryKey: key }),
     mutationFn: () => api.machines.cliInstall(orgId, machineId ?? "", tool, "cancel"),
     meta: { silent: true },
     onSuccess: (data) => qc.setQueryData(key, data),
@@ -1841,7 +1855,7 @@ export function useCliInstall(orgId: string, machineId: string | null, tool: Ins
     mutationFn: () => api.machines.askCliInstall(orgId, machineId ?? "", tool),
     meta: { silent: true },
   });
-  return { install: on ? (state.data?.install ?? null) : null, start, cancel, ask };
+  return { install, statusError: state.error, start, cancel, ask };
 }
 
 export function useMachineAction(orgId: string) {

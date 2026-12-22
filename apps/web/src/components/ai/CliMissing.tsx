@@ -1,169 +1,89 @@
-import type { InstallableCli, Machine, MachineAccountKind } from "@contobot/client";
-import { instanceQuery, useApi, useCheckMachineClis, useCliInstall } from "@contobot/client";
-import { errorText } from "@contobot/client/lib/errors";
-import { firstName } from "@contobot/client/lib/format";
 import {
-  CLI_GIT_MISSING,
-  cliInstallFailure,
-  cliKind,
-  cliOneClick,
-  GIT_FOR_WINDOWS_URL,
-  installableCli,
-  serverCliCommand,
-} from "@contobot/client/lib/machines";
+  type InstallableCli,
+  instanceQuery,
+  type Machine,
+  type MachineAccountKind,
+  useApi,
+  useCliInstall,
+} from "@contobot/client";
+import { type CliSetupTarget, useCliSetup } from "@contobot/client/lib/cli-setup";
+import { errorText } from "@contobot/client/lib/errors";
+import { cliInstallFailure, cliKind, installableCli } from "@contobot/client/lib/machines";
 import { Button, HintLine, Icon, SettingNote, Spinner } from "@contobot/ui";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";
 import { CommandBlock } from "../command-block";
 import { useOrg } from "../org-context";
 
-/**
- * A coding CLI (Claude Code, Codex, OpenCode or the Antigravity CLI) isn't on a computer someone connected (`not_installed`), or is there and won't start
- * (`cant_start`): one line, then the way on. Whoever connected it installs it from here with the vendor's own installer,
- * anyone else asks them; anyone looks again after installing by hand. The server's own computer with a runner too old
- * for that gets the line to paste in its terminal. `useKey`: the panel's "Use an API key now".
- * Null for a computer where nobody installs from here (the workspace's own installs its programs itself) or a program
- * with no installer: the caller keeps its own line there.
- */
+/** Keep the original warning at the caller for managed computers and programs outside the installer. */
 export function CliMissing({
   machine,
   kind,
-  computer,
-  reason,
-  useKey,
+  ...props
 }: {
   machine: Machine | undefined;
   kind: MachineAccountKind;
   computer: string;
   reason: "not_installed" | "cant_start";
   useKey?: ReactNode;
+  onReady?: () => void;
 }) {
+  const cli = installableCli(kind);
+  if (!machine || !cli || machine.kind === "managed") return null;
+  return <InstallPanel key={`${machine.id}:${cli}:${props.reason}`} machine={machine} cli={cli} {...props} />;
+}
+
+function InstallPanel({ useKey, ...target }: CliSetupTarget & { useKey?: ReactNode }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const toast = useToast();
-  const cli = installableCli(kind);
   const instance = useQuery(instanceQuery(useApi())).data;
-  const oneClick = machine && cli ? cliOneClick(machine, me.user.id, cli) : null;
-  const run = useCliInstall(org.id, machine?.id ?? null, cli ?? "claude", oneClick?.kind === "allow");
-  const check = useCheckMachineClis(org.id);
-  const [checked, setChecked] = useState(false);
-  if (!machine || !cli || machine.kind === "managed") return null;
-
-  const program = t(`brain.card.${kind}`);
-  const words = { program, computer };
-  const install = run.install;
-  const running = install?.state === "running";
-  const pending = run.start.isPending || run.cancel.isPending || run.ask.isPending || check.isPending;
-  const broken = reason === "cant_start" ? (machine.cliErrors?.[cli] ?? "") : null;
-  const gitMissing =
-    (install?.state === "failed" && install.cause === "git_missing") ||
-    (broken === CLI_GIT_MISSING && install?.state !== "failed");
-  const fail = (err: unknown) => toast.show(errorText(t, err), "error");
-
-  const command = broken === null ? serverCliCommand(machine, oneClick, cli, instance?.url ?? location.origin) : null;
-
-  let line: ReactNode;
-  if (running) {
-    line = (
-      // SettingNote's own line with a spinner for its icon: no shift when the install starts or ends.
-      <p className="ac-setnote ac-iconline ac-setnote--live" role="status">
-        <Spinner size={14} />
-        <span>{t("connectAi.cli.installing", words)}</span>
-      </p>
-    );
-  } else {
-    const text = gitMissing
-      ? t("connectAi.cli.gitMissing", words)
-      : (cliInstallFailure(t, install, words) ??
-        (broken !== null
-          ? broken
-            ? t("connectAi.cli.cantStart", { ...words, message: broken })
-            : t("brain.reasons.cant_start", words)
-          : checked
-            ? t("connectAi.cli.checked", words)
-            : oneClick?.kind === "outdated"
-              ? t("common.joinSentences", {
-                  a: t("connectAi.cli.missing", words),
-                  b: t(command ? "connectAi.cli.serverCommand" : "connectAi.cli.outdated", { computer }),
-                })
-              : null));
-    // The Claude chat app is likely on a Mac or a PC, and isn't Claude Code: said once, behind the ⓘ.
-    const why = cli === "claude" && (machine.os === "windows" || machine.os === "darwin");
-    line = (
-      <SettingNote icon="alert" live>
-        {text ??
-          (why ? (
-            <HintLine name={t("common.about", { label: program })} hint={t("connectAi.cli.claudeApp")}>
-              {t("connectAi.cli.missing", words)}
-            </HintLine>
-          ) : (
-            t("connectAi.cli.missing", words)
-          ))}
-      </SettingNote>
-    );
-  }
-
-  const start = () => run.start.mutate(undefined, { onError: fail });
-  const lookAgain = () =>
-    check.mutate(machine.id, {
-      onSuccess: () => setChecked(true),
-      onError: fail,
-    });
-  const failedBefore = install?.state === "failed" || install?.state === "canceled";
+  const setup = useCliSetup(target, org.id, me.user.id, instance?.url ?? location.origin, t, (message) =>
+    toast.show(message),
+  );
   return (
     <>
-      {line}
-      {command && <CommandBlock command={command} labelled />}
+      {setup.busy ? (
+        <p className="ac-setnote ac-iconline ac-setnote--live" role="status">
+          <Spinner size={14} />
+          <span>{setup.text}</span>
+        </p>
+      ) : (
+        <SettingNote icon="alert" live>
+          {setup.whyClaude ? (
+            <HintLine name={t("common.about", { label: setup.program })} hint={t("connectAi.cli.claudeApp")}>
+              {setup.text}
+            </HintLine>
+          ) : (
+            setup.text
+          )}
+        </SettingNote>
+      )}
+      {setup.help && <p className="small muted">{setup.help}</p>}
+      {setup.command && <CommandBlock command={setup.command} labelled />}
       <div className="ac-acts">
-        {running ? (
-          <Button size="sm" disabled={pending} loading={run.cancel.isPending} onClick={() => run.cancel.mutate()}>
-            {t("common.cancel")}
+        {setup.link && (
+          <Button asChild size="sm" variant="primary">
+            <a href={setup.link.href} target="_blank" rel="noopener noreferrer">
+              <Icon name="external" size={14} />
+              {setup.link.label}
+            </a>
           </Button>
-        ) : (
-          <>
-            {gitMissing && (
-              <Button asChild size="sm" variant="primary">
-                <a href={GIT_FOR_WINDOWS_URL} target="_blank" rel="noopener noreferrer">
-                  <Icon name="external" size={14} />
-                  {t("connectAi.cli.getGit")}
-                </a>
-              </Button>
-            )}
-            {oneClick?.kind === "allow" && broken === null && (
-              <Button
-                size="sm"
-                variant={gitMissing ? "default" : "primary"}
-                disabled={pending}
-                loading={run.start.isPending}
-                onClick={start}
-              >
-                {failedBefore ? t("common.retry") : t("connectAi.cli.install", { program })}
-              </Button>
-            )}
-            {oneClick?.kind === "ask" && broken === null && (
-              <Button
-                size="sm"
-                disabled={pending}
-                loading={run.ask.isPending}
-                onClick={() =>
-                  run.ask.mutate(undefined, {
-                    onSuccess: () => toast.show(t("connectAi.cli.asked", { name: firstName(oneClick.ownerName) })),
-                    onError: fail,
-                  })
-                }
-              >
-                {t("machines.oneClick.ask", { name: firstName(oneClick.ownerName) })}
-              </Button>
-            )}
-            {machine.cliInstall && (
-              <Button size="sm" disabled={pending || !machine.online} loading={check.isPending} onClick={lookAgain}>
-                {t("connectAi.cli.check")}
-              </Button>
-            )}
-          </>
         )}
+        {setup.actions.map((action) => (
+          <Button
+            key={action.label}
+            size="sm"
+            variant={action.primary ? "primary" : "default"}
+            disabled={setup.pending || action.disabled}
+            loading={action.loading}
+            onClick={action.press}
+          >
+            {action.label}
+          </Button>
+        ))}
         {useKey}
       </div>
     </>

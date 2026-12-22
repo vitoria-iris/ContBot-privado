@@ -21658,8 +21658,59 @@
   "connectAi.cli.install": {
     "value": "Install {{program}} for me"
   },
+  "connectAi.cli.installHere": {
+    "value": "Install"
+  },
   "connectAi.cli.check": {
-    "value": "I installed it, check again"
+    "value": "I installed it, check"
+  },
+  "connectAi.cli.prompt": {
+    "value": "Install {{program}} on “{{computer}}” for the account that runs the agent?"
+  },
+  "connectAi.cli.confirm": {
+    "value": "Confirm installation"
+  },
+  "connectAi.cli.checking": {
+    "value": "Checking for {{program}} on {{computer}}…"
+  },
+  "connectAi.cli.ready": {
+    "value": "{{program}} is available on {{computer}}."
+  },
+  "connectAi.cli.manual": {
+    "value": "On {{computer}}, open {{terminal}} as the agent’s user and run this command."
+  },
+  "connectAi.cli.windowsOpenCode": {
+    "value": "On {{computer}}, download the Windows CLI, extract opencode.exe and move it to %USERPROFILE%\\.local\\bin."
+  },
+  "connectAi.cli.getOpenCode": {
+    "value": "Download OpenCode"
+  },
+  "connectAi.cli.path": {
+    "value": "Ask whoever manages {{computer}} to put {{program}} on the agents’ PATH."
+  },
+  "connectAi.cli.lost": {
+    "value": "Couldn’t confirm the installation on {{computer}}. Check the connection and verify again."
+  },
+  "connectAi.cli.failure.network": {
+    "value": "{{computer}} couldn’t download {{program}}. Check its internet connection."
+  },
+  "connectAi.cli.failure.permission": {
+    "value": "The agent’s account doesn’t have permission to install {{program}} on {{computer}}."
+  },
+  "connectAi.cli.failure.dependency": {
+    "value": "A tool needed to install {{program}} is missing on {{computer}}."
+  },
+  "connectAi.cli.failure.disk": {
+    "value": "There isn’t enough space on {{computer}} to install {{program}}."
+  },
+  "connectAi.cli.failure.timeout": {
+    "value": "Installing {{program}} on {{computer}} timed out."
+  },
+  "connectAi.cli.failure.integrity": {
+    "value": "The {{program}} download on {{computer}} failed the integrity check."
+  },
+  "connectAi.cli.failure.installer": {
+    "value": "The installer couldn’t finish installing {{program}} on {{computer}}."
   },
   "connectAi.cli.checked": {
     "value": "Checked just now: {{program}} still isn't on {{computer}}."

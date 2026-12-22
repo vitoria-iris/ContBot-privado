@@ -9,13 +9,18 @@ import {
   type RunnerTools,
 } from "@contobot/adapters/machine-protocol";
 import type { ControlStatus } from "@contobot/adapters/runner-control";
-import { CLI_INSTALL_POLL_MS, GIT_FOR_WINDOWS_URL } from "@contobot/client/lib/machines";
+import {
+  CLI_INSTALL_POLL_MS,
+  cliInstallFailure,
+  cliManualCommand,
+  GIT_FOR_WINDOWS_URL,
+} from "@contobot/client/lib/machines";
 import { Button, Chip, Dialog, DialogFooter, Icon, type IconName, InfoHint, ProviderLogo, Switch } from "@contobot/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";
 import { type Home, orgName, pairedHomes } from "../../control/store";
-import { CLI_INSTALL, toolsHere } from "../../control/this-mac";
+import { toolsHere } from "../../control/this-mac";
 import { usePending } from "../../hooks";
 import { CommandCopy, OrgTile } from "../../ui/bits";
 import { CardTitle, hintFor, PrefCard, PrefHead, PrefRow } from "../../ui/settings";
@@ -145,7 +150,7 @@ export function Tools() {
     const name = t(`desktop.tools.${cli}Name`);
     const offered = cliInstallsOn({ protocol: installHome?.status?.protocol ?? 0, os: host.platform, system: false });
     const installable = isInstallableCli(cli) && offered.includes(cli);
-    const command = !installable && cli in CLI_INSTALL ? CLI_INSTALL[cli as keyof typeof CLI_INSTALL] : undefined;
+    const command = !installable && isInstallableCli(cli) ? cliManualCommand(host.platform, cli) : null;
     const ran = installs[cli];
     const gitMissing =
       (ran?.state === "failed" && ran.cause === "git_missing") || (said === CLI_GIT_MISSING && ran?.state !== "failed");
@@ -156,7 +161,7 @@ export function Tools() {
         : ran?.state === "failed"
           ? ran.cause === "still_missing"
             ? t("desktop.tools.installedNotFound", { tool: name })
-            : t("desktop.tools.installFailed", { message: ran.message ?? "" })
+            : cliInstallFailure(t, ran, { program: name, computer: t("errors.machine.thisComputer") })
           : said
             ? t("desktop.tools.cantStart", { message: said })
             : null;

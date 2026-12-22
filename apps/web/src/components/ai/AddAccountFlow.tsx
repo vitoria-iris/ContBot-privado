@@ -710,9 +710,9 @@ function AddAccountFlow({
     machineRow.kind !== "managed" &&
     installableCli(kind) &&
     (startMissing || (byCode && shown?.code === "not_installed")) ? (
-      <CliMissing machine={machineRow} kind={kind} computer={computer} reason="not_installed" />
+      <CliMissing machine={machineRow} kind={kind} computer={computer} reason="not_installed" onReady={onRetry} />
     ) : null;
-  const endWhy = other || ended ? why : null;
+  const endWhy = (other || ended) && !cliMissing ? why : null;
   useEffect(() => {
     onEnd?.(endWhy);
   }, [endWhy, onEnd]);
@@ -1082,10 +1082,7 @@ function AddAccountFlow({
         </div>
       )}
       {(other || ended) && cliMissing ? (
-        <div className="ai-panel__row">
-          {cliMissing}
-          {retry}
-        </div>
+        <div className="ai-panel__row">{cliMissing}</div>
       ) : (other || ended) && quiet && actionsAt ? (
         // The place above says why; its way on is the dialog's footer: skipping, the account that came back, again.
         createPortal(

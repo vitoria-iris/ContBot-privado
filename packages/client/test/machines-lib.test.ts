@@ -14,6 +14,7 @@ import {
   browserOffMessage,
   cliInstallFailure,
   cliKind,
+  cliManualCommand,
   cliOneClick,
   commandInReason,
   computerKind,
@@ -650,8 +651,8 @@ describe("one click where a tool is off (ADR 0036 §8)", () => {
     expect(cliInstallFailure(t, { tool: "claude", state: "failed", cause: "git_missing" }, words)).toContain(
       "connectAi.cli.gitMissing",
     );
-    expect(cliInstallFailure(t, { tool: "claude", state: "failed", message: "curl: (6)" }, words)).toBe(
-      'connectAi.cli.failed {"computer":"PC","message":"curl: (6)"}',
+    expect(cliInstallFailure(t, { tool: "claude", state: "failed", message: "private" }, words)).not.toContain(
+      "private",
     );
     expect(installableCli("cursor")).toBeNull();
     for (const kind of ["claude_code", "codex", "opencode", "antigravity"]) {
@@ -680,6 +681,22 @@ describe("one click where a tool is off (ADR 0036 §8)", () => {
     // One that installs it from here needs no terminal, and a person's own computer updates its app.
     expect(serverCliCommand(host, cliOneClick(host, "u-bia", "codex"), "codex", at)).toBeNull();
     expect(serverCliCommand({ ...host, kind: "connected" }, { kind: "outdated" }, "opencode", at)).toBeNull();
+  });
+
+  test("manual commands are fixed by the target OS, even when connecting from another OS", () => {
+    for (const cli of ["claude", "codex", "opencode", "antigravity"] as const) {
+      for (const os of ["darwin", "linux", "windows"]) {
+        const command = cliManualCommand(os, cli);
+        if (os === "windows" && cli === "opencode") {
+          expect(command).toBeNull();
+          continue;
+        }
+        expect(command).toMatch(os === "windows" ? /^irm https:/ : /^curl -fsSL https:/);
+        expect(command).not.toMatch(/sudo|runas|password|token/i);
+      }
+      expect(cliManualCommand("unknown", cli)).toBeNull();
+    }
+    expect(serverCliCommand({ kind: "host" }, { kind: "outdated" }, "codex", "https://host/;echo oops")).toBeNull();
   });
 
   test("Prefiro no Terminal: the same switches as one command, only for who turns them on, where there may be no app", () => {
