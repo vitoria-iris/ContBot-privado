@@ -380,9 +380,6 @@ function swatchInk(hex: string): string {
   return lum > 0.35 ? "#111111" : "#ffffff";
 }
 
-/** The form row holds at most this many forms. */
-const MAX_FORMS = 10;
-
 /**
  * The look as the web's "Mudar visual" has it (ContBot: the agent is its felt mascot): every form once, the rainbow
  * included for any agent, each in its own color and the picked one in the agent's; then the color, from the design
@@ -437,7 +434,7 @@ export function LookPickers({
         accessibilityRole="radiogroup"
         accessibilityLabel={t("look.shape")}
       >
-        {MASCOT_SHAPES.slice(0, MAX_FORMS).map((form) => {
+        {MASCOT_SHAPES.map((form) => {
           const selected = form === shape;
           return (
             <PressScale
