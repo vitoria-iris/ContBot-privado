@@ -490,7 +490,10 @@ function PlanLineCard({
           <>
             {cheapest}
             {house?.pill}
-            <EventPillAction primary={!cheap} onClick={() => connect.open({ agentId, from: message.id })}>
+            <EventPillAction
+              primary={!cheap}
+              onClick={() => connect.open({ agentId, from: message.id, scope: "mine" })}
+            >
               {t("rightHand.settings.connectMine")}
             </EventPillAction>
           </>

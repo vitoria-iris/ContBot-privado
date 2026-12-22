@@ -1682,6 +1682,28 @@ export const ptBRRest = {
       groupWorkspace: "Para todo o workspace",
       groupAdmins: "só admins",
     },
+    /** Connect for the right hand: which of its two AIs this sets, and the next step when a plan can't sign in. */
+    connect: {
+      mine: "Vale só para a sua conversa com o {{name}} (Sua IA). Quem não tem plano próprio usa a IA do workspace.",
+      mine_female:
+        "Vale só para a sua conversa com a {{name}} (Sua IA). Quem não tem plano próprio usa a IA do workspace.",
+      workspace: "Vale para quem conversa com o {{name}} sem plano próprio. A sua conversa segue com a Sua IA.",
+      workspace_female: "Vale para quem conversa com a {{name}} sem plano próprio. A sua conversa segue com a Sua IA.",
+      key: "Uma chave de API vale para o workspace. Sem plano seu, a sua conversa também usa essa chave.",
+      pick: "Para quem é esta IA",
+      pickMine: "Sua conversa",
+      pickWorkspace: "Quem não tem plano próprio",
+      noComputer:
+        "O plano precisa de um computador ligado, com o programa instalado e o login feito. O agente principal não tem computador próprio.",
+      noComputerAdmin:
+        "O plano precisa de um computador ligado, com o programa instalado e o login feito. Sem computador, use uma chave de API.",
+      noComputerPhone:
+        "Abra o DougBot no computador, conecte-o e volte aqui. O plano precisa desse computador com o programa e o login.",
+      noComputerPhoneAdmin:
+        "Abra o DougBot no computador, conecte-o e volte aqui. Sem computador, um admin pode adicionar uma chave de API.",
+      locked: "Só {{name}} entra no plano no {{computer}}. Peça a {{name}}, ou conecte um computador seu.",
+      offline: "O {{computer}} está desligado. Ligue-o e este passo segue daqui.",
+    },
     /** Its "Computador" row: the computer is the viewer's own seat (ADR 0175). */
     computerYours: "Seu espaço próprio no computador do workspace. Só você pode ver ou controlar.",
     /** The same rows' one short line under the name, in the flat list; the sentence goes behind the ⓘ. */

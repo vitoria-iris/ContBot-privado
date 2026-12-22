@@ -6362,6 +6362,20 @@
       "invite_people_made_one": "Uitnodiging aangemaakt voor <b>{{emails}}</b>.",
       "invite_people_made_other": "Uitnodigingen aangemaakt voor <b>{{emails}}</b>.",
       "remove_ai_key": "API-sleutel \"{{name}}\" verwijderen."
+    },
+    "connect": {
+      "mine": "Alleen voor jouw gesprek met {{name}} (Jouw AI). Wie geen eigen plan heeft, gebruikt de AI van de workspace.",
+      "workspace": "Voor wie met {{name}} praat zonder eigen plan. Jouw gesprek houdt Jouw AI.",
+      "key": "Een API-sleutel is van de workspace. Zonder eigen plan gebruikt jouw gesprek die sleutel ook.",
+      "pick": "Voor wie deze AI is",
+      "pickMine": "Jouw gesprek",
+      "pickWorkspace": "Wie geen eigen plan heeft",
+      "noComputer": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. De hoofdagent heeft geen eigen computer.",
+      "noComputerAdmin": "Een plan heeft een computer nodig die aan staat, met het programma geïnstalleerd en aangemeld. Zonder computer gebruik je een API-sleutel.",
+      "noComputerPhone": "Open DougBot op de computer, verbind hem en kom hier terug. Het plan heeft die computer nodig met het programma en de aanmelding.",
+      "noComputerPhoneAdmin": "Open DougBot op de computer, verbind hem en kom hier terug. Zonder computer kan een admin een API-sleutel toevoegen.",
+      "locked": "Alleen {{name}} meldt het plan aan op {{computer}}. Vraag het aan {{name}}, of verbind een eigen computer.",
+      "offline": "{{computer}} staat uit. Zet hem aan, dan gaat deze stap hier verder."
     }
   },
   "rolesPage": {

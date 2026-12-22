@@ -173,6 +173,7 @@ export function ConnectAiSheet() {
     forNew?: string;
     addAccount?: string;
     assign?: string;
+    scope?: string;
   }>();
   const addingAccount =
     !params.agentId && params.forNew !== "1" && (params.addAccount === "1" || Boolean(params.assign));
@@ -191,6 +192,8 @@ export function ConnectAiSheet() {
   const [view, setView] = useState<FlowView>(() =>
     viewOf(PLAN_CHOICES.find((c) => c === params.plan) ?? choiceOfIntent(params.intent as ConnectIntent | undefined)),
   );
+  const askedScope = params.scope === "workspace" || params.scope === "mine" ? params.scope : undefined;
+  const [scopePick, setScopePick] = useState<"mine" | "workspace" | undefined>(askedScope);
   const form = useConnectKey(orgId, params.provider);
   const models = useModels();
   const toast = useToast();
@@ -201,6 +204,8 @@ export function ConnectAiSheet() {
   };
   // Opened for one agent: its name in the title.
   const one = named?.length === 1 ? dir.agentById.get(named[0] ?? "") : undefined;
+  const handAlone = !named && agents.length === 1 ? dir.agentById.get(agents[0]?.id ?? "") : undefined;
+  const hand = isRightHand(one) ? one : isRightHand(handAlone) ? handAlone : undefined;
   const rightHand = isRightHand(one);
   // Opened for one agent (the right hand aside): a key saved here goes on it. Else it is for every agent.
   const keyAgent = one && !rightHand ? one : undefined;
@@ -311,6 +316,8 @@ export function ConnectAiSheet() {
             hasAi={hasAi}
             {...(params.agentId ? { startAgentId: params.agentId } : {})}
             {...(params.email ? { email: params.email } : {})}
+            {...(scopePick ? { scope: scopePick } : {})}
+            {...(!askedScope && hand ? { onScope: setScopePick } : {})}
             locked={locked}
             bare={bare}
             addAccount={addingAccount}
@@ -335,8 +342,8 @@ export function ConnectAiSheet() {
                 if (!key) return;
                 // The right hand asked for a key ("Usar uma chave de API"): the workspace's AI from now on, and the person's
                 // own DM goes back to it.
-                if (one && rightHand) {
-                  const moved = await rightHandOnKey(api, orgId, one, key, models.data?.models ?? []).then(
+                if (hand) {
+                  const moved = await rightHandOnKey(api, orgId, hand, key, models.data?.models ?? []).then(
                     () => true,
                     (error) => {
                       toast({ title: errorText(t, error), icon: "x" });
@@ -344,9 +351,9 @@ export function ConnectAiSheet() {
                     },
                   );
                   if (moved && key.check !== "unchecked")
-                    form.setSavedNote(thinksWithLine(t, "workspace", one.name, key.label));
+                    form.setSavedNote(thinksWithLine(t, "workspace", hand.name, key.label));
                   void qc.invalidateQueries({ queryKey: keys.agents(orgId) });
-                  void qc.invalidateQueries({ queryKey: keys.agentBrain(orgId, one.id) });
+                  void qc.invalidateQueries({ queryKey: keys.agentBrain(orgId, hand.id) });
                 } else await settleKey(key);
                 setKeySaved(true);
                 answer();
@@ -357,7 +364,11 @@ export function ConnectAiSheet() {
               setKeySaved(true);
               answer();
             }}
-            {...(keyAgent ? { keyForLine: t("connectAi.key.forAgent", { agent: keyAgent.name }) } : {})}
+            {...(keyAgent
+              ? { keyForLine: t("connectAi.key.forAgent", { agent: keyAgent.name }) }
+              : hand
+                ? { keyForLine: t("rightHand.connect.key") }
+                : {})}
             // Computers live in the app: no site opens for one.
             onComputer={() => router.push("/computer-setup" as never)}
             onPlanDone={(id) => {

@@ -154,7 +154,9 @@ test("a member's Doug page has nothing of the workspace's: Sua IA is one row tha
   await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Conectar meu plano" })));
   await settle(6);
   expect(screen().queryByRole("dialog", { name: "Quem pensa pelo Doug para você" })).toBeNull();
-  expect(screen().getByRole("dialog", { name: /Doug/ })).toBeTruthy();
+  const connect = screen().getByRole("dialog", { name: /Doug/ });
+  expect(connect).toBeTruthy();
+  expect(connect.textContent).toContain("Sua IA");
 });
 
 test("Sua IA on a plan of mine: the dialog goes back to the workspace's AI, and the row says so", async () => {
@@ -402,6 +404,43 @@ test("Quem pode usar sits one card gap under its head, with no margin of its own
   expect(card.querySelector(".ac-card__head")?.nextElementSibling?.querySelector('[role="radiogroup"]')).toBeTruthy();
   expect(await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text()).not.toContain(
     "rh-set__audience",
+  );
+});
+
+test("an admin connecting from IA de quem não tem plano próprio opens Connect for workspace and saves with scope workspace", async () => {
+  const state = withRightHand(seedState());
+  const api = createFakeApi(state);
+  const readScopes: (string | undefined)[] = [];
+  api.agents.brain = async (_org, id, scope) => {
+    readScopes.push(scope);
+    return fakeAgentBrain(id, {
+      scope: scope ?? "mine",
+      brain: "model",
+      accounts: [planOf(state.me?.user.id)],
+      canUsePlans: true,
+      canEdit: true,
+    });
+  };
+  const saved: unknown[] = [];
+  api.agents.setBrain = async (_org, id, input) => {
+    saved.push(input);
+    return fakeAgentBrain(id, { scope: input.scope ?? "mine", brain: "claude_code", account: "acc-ana" });
+  };
+  await renderApp(`/org/${ORG_ID}/agents/${LODI_ID}`, { api });
+  await settle(8);
+  await act(async () => fireEvent.click(row(/^IA de quem não tem plano próprio/)));
+  await settle(4);
+  const picker = screen().getByRole("dialog", { name: "Quem pensa pelo Doug no workspace" });
+  await act(async () => fireEvent.click(within(picker).getByRole("button", { name: "Conectar outra IA" })));
+  await settle(6);
+  const connect = screen().getByRole("dialog", { name: /Doug/ });
+  expect(connect.textContent).toContain("sem plano próprio");
+  expect(readScopes).toContain("workspace");
+  const existing = within(connect).getByRole("button", { name: /Trabalho/ });
+  await act(async () => fireEvent.click(existing));
+  await settle(6);
+  expect(saved).toContainEqual(
+    expect.objectContaining({ scope: "workspace", brain: "claude_code", account: "acc-ana" }),
   );
 });
 

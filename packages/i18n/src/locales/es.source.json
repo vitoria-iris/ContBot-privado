@@ -70292,5 +70292,41 @@
   },
   "connectors.descriptions.elevenlabs": {
     "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
+  },
+  "rightHand.connect.mine": {
+    "value": "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI."
+  },
+  "rightHand.connect.workspace": {
+    "value": "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI."
+  },
+  "rightHand.connect.key": {
+    "value": "An API key is the workspace's. Without a plan of your own, your conversation uses that key too."
+  },
+  "rightHand.connect.pick": {
+    "value": "Who this AI is for"
+  },
+  "rightHand.connect.pickMine": {
+    "value": "Your conversation"
+  },
+  "rightHand.connect.pickWorkspace": {
+    "value": "People without their own plan"
+  },
+  "rightHand.connect.noComputer": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own."
+  },
+  "rightHand.connect.noComputerAdmin": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key."
+  },
+  "rightHand.connect.noComputerPhone": {
+    "value": "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in."
+  },
+  "rightHand.connect.noComputerPhoneAdmin": {
+    "value": "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key."
+  },
+  "rightHand.connect.locked": {
+    "value": "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own."
+  },
+  "rightHand.connect.offline": {
+    "value": "{{computer}} is off. Turn it on and this step continues from here."
   }
 }

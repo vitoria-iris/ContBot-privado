@@ -117,7 +117,7 @@ export function RightHandIntro({ agent, channelId }: { agent: Agent; channelId: 
           title={t(modeKey(org, "rightHand.intro.connect.title"))}
           hint={t(modeKey(org, "rightHand.intro.connect.hint"))}
           actions={
-            <Button size="sm" variant="primary" onClick={() => connect.open({ agentId: agent.id })}>
+            <Button size="sm" variant="primary" onClick={() => connect.open({ agentId: agent.id, scope: "mine" })}>
               {t("rightHand.intro.connect.action")}
             </Button>
           }

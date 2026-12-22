@@ -201,7 +201,7 @@ export function RightHandMine({ agent }: { agent: Agent }) {
       })
       .catch(failed);
   if (!status) return null;
-  const connect = () => openConnectAi({ agentId: agent.id });
+  const connect = () => openConnectAi({ agentId: agent.id, scope: "mine" });
   const hint = {
     name: t("common.about", { label: t("rightHand.settings.mine") }),
     text: t("rightHand.settings.mineHelp", agentGrammar(agent.name)),
@@ -405,9 +405,17 @@ function WorkspaceAi({ agent, dir }: { agent: Agent; dir: Directory }) {
       </GroupedList>
       {hold ? (
         <PlanHoldNote org={org} />
-      ) : plans.length === 0 ? (
-        <GroupedFooter>{t("rightHand.settings.noPlans", g)}</GroupedFooter>
-      ) : null}
+      ) : (
+        <GroupedList>
+          <GroupedRow
+            icon="plus"
+            label={t("connectAi.chat.other")}
+            chevron
+            onPress={() => openConnectAi({ agentId: agent.id, scope: "workspace" })}
+          />
+        </GroupedList>
+      )}
+      {!hold && plans.length === 0 ? <GroupedFooter>{t("rightHand.settings.noPlans", g)}</GroupedFooter> : null}
     </>
   );
 }
