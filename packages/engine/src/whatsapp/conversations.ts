@@ -30,6 +30,7 @@ import {
   type WhatsAppDeps,
   whatsappFiles,
   whatsappMedia,
+  whatsappQuoteOf,
 } from "./accounts";
 import { cleanWhatsAppDossier, type WhatsAppAgentState, whatsappAgentState } from "./agent";
 import { sendWhatsAppArtifact } from "./files";
@@ -528,8 +529,12 @@ export async function deliverWhatsAppText(
   const gateway = gatewayForAccount(deps, account);
   const replyTo = input.replyTo ?? null;
   const token = await accountToken(deps, account);
-  const sent = await inSendTurn(account, input.to, () =>
-    gateway.sendText(token, { to: input.to, text: input.text, replyTo }),
+  const sent = await inSendTurn(account, input.to, async () =>
+    gateway.sendText(token, {
+      to: input.to,
+      text: input.text,
+      replyTo: await whatsappQuoteOf(deps.db, account, input.to, replyTo),
+    }),
   );
   const message: WhatsAppMessage = {
     id: sent.id,
@@ -672,9 +677,23 @@ export async function retryWhatsAppMessage(
     const { message: row } = await messageOf(deps, accountId, messageId);
     if (row.status !== "failed") return null;
     const sent = await gateway
-      .sendText(token, { to: jid, text: row.body, replyTo: row.replyToWaId })
+      .sendText(token, {
+        to: jid,
+        text: row.body,
+        replyTo: await whatsappQuoteOf(deps.db, account, jid, row.replyToWaId),
+      })
       .catch(async (error: unknown) => {
         await deps.db
+          .update(messages)
+          .set({ errorText: whyFailed(error) })
+          .where(eq(messages.id, row.id));
+        await publishWhatsAppChanged(deps, account, { chatId: row.chatId });
+        throw error;
+      });
+    await deps.db.transaction(async (tx) => {
+      // The gateway's own event for it may have come first, as a message of its own: this row is that one.
+      await tx.delete(messages).where(and(eq(messages.accountId, accountId), eq(messages.waId, sent.id)));
+      await tx
           .update(messages)
           .set({ errorText: whyFailed(error) })
           .where(eq(messages.id, row.id));
@@ -770,7 +789,7 @@ export async function sendWhatsAppFile(
           mimeType: ready.mimeType,
           fileName,
           caption,
-          replyTo,
+          replyTo: await whatsappQuoteOf(deps.db, account, chat.jid, replyTo),
           ...(ready.gif ? { gif: true } : {}),
           ...(input.voice ? { voice: true } : {}),
         }),
