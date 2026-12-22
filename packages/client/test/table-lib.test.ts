@@ -30,6 +30,13 @@ describe("a table's columns by what they hold", () => {
     expect(tableColumnKinds(rows(["a", "1"], ["b", "2"]), 2)).toEqual(["short", "number"]);
   });
 
+  test("a column of calendar days stays short, so the dates never wrap", () => {
+    expect(tableColumnKinds(rows(["2026-12-20", "R$ 10"], ["20/12/2026", "R$ 11"], ["20.12.26", "R$ 12"]), 2)).toEqual([
+      "short",
+      "number",
+    ]);
+  });
+
   test("a column of links with a word or two among them is still a column of links; an empty one is short", () => {
     const table = rows(["https://a.example", ""], ["—", ""], ["https://b.example", ""]);
     expect(tableColumnKinds(table, 2)).toEqual(["link", "short"]);

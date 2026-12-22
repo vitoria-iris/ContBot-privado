@@ -240,6 +240,20 @@ html:not([data-pointer]) .spec-block__slider input[type="range"]:focus-visible {
 }
 .spec-block__table {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.spec-block__table table {
+  width: 100%;
+  min-width: 100%;
+}
+.spec-block__table :is(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.spec-block__table th {
+  white-space: nowrap;
 }
 
 .spec-block__more summary {

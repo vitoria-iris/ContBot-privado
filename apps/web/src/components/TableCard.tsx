@@ -148,6 +148,7 @@ function TableScroll({
   // with the count, have nothing to pass under them.
   const stick = header.length > 2 && kinds[0] === "index" ? 2 : header.length > 1 ? 1 : 0;
 
+  const startedAtLeft = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: again when it starts or stops overflowing (its scrollbar)
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -160,6 +161,11 @@ function TableScroll({
       el.style.setProperty("--table-card-stick", `${widths[0] ?? 0}px`);
       el.style.scrollPaddingLeft = `${widths.reduce((w, width) => w + width, 0)}px`;
       box.current?.style.setProperty("--table-card-bar", `${bar}px`);
+      // Snap can land the first paint on the second column; the standing one then covers the dates.
+      if (!startedAtLeft.current) {
+        el.scrollLeft = 0;
+        startedAtLeft.current = true;
+      }
     };
     // ResizeObserver also delivers the initial sizes, before paint.
     if (typeof ResizeObserver === "undefined") return measure();

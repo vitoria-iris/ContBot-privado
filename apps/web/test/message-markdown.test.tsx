@@ -107,6 +107,14 @@ describe("message Markdown", () => {
     expect(el.querySelector("strong")?.textContent).toBe("<iframe src=//evil.example>");
   });
 
+  test("a finance table keeps dates and values on one line", () => {
+    const el = body(
+      ["| Data | Descrição | Valor |", "| --- | --- | ---: |", "| 2026-12-20 | Papelaria | R$ 1.240,00 |"].join("\n"),
+    );
+    const kinds = Array.from(el.querySelectorAll<HTMLElement>("tbody td")).map((td) => td.dataset.kind);
+    expect(kinds).toEqual(["short", "short", "number"]);
+  });
+
   test("a table scrolls inside its card's box, which says which side has more columns (that side fades)", () => {
     const el = body(["| Destino | Hoje | 7 dias |", "| --- | ---: | ---: |", "| Paris | 14 | 129 |"].join("\n"));
     const card = el.querySelector(".md--message > .md__table.table-card") as HTMLElement;
@@ -318,6 +326,15 @@ describe("Markdown tables", () => {
     expect(rule(".table-card__fade")).not.toContain("mask");
     expect(rule(".table-card__body .table-card__stick")).toContain("position: sticky;");
     expect(rule(".table-card__body .table-card__stick")).toContain("background: var(--table-card-bg);");
+    expect(rule(".table-card__scroll")).toContain("overflow-x: auto;");
+    expect(rule(".table-card__scroll")).toContain("min-width: 0;");
+    expect(rule(".table-card__body table")).toContain("width: 100%;");
+    expect(rule('.table-card__body :is([data-kind="number"], [data-kind="short"], [data-kind="link"])')).toContain(
+      "white-space: nowrap;",
+    );
+    expect(rule('.table-card__body :is([data-kind="number"], [data-kind="short"], [data-kind="link"])')).toContain(
+      "min-width: max-content;",
+    );
     const vidro = readFileSync(join(import.meta.dir, "../../../packages/ui/src/styles/vidro.css"), "utf8");
     expect(vidro).toContain('[data-theme="dark"] .table-card {\n  --table-card-bg:');
     expect(vidro).toContain('[data-theme="light"] .table-card {\n  --table-card-bg:');

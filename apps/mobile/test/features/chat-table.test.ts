@@ -86,6 +86,7 @@ describe("mobile table card, scroller, and message rhythm invariants", () => {
     expect(spans).toContain('const standing = scrolls ? (kinds[0] === "index" && header.length > 2 ? 2 : 1) : 0;');
     expect(spans).toContain("snapToOffsets={snaps}");
     expect(spans).toContain("const fitted = fitTableColumns(widths, kinds, frame, fontScale);");
+    expect(spans).toContain('numberOfLines={kinds[col] === "text" ? undefined : 1}');
     expect(spans).toMatch(/<TableScroller\s+horizontal\s+style=\{full \? styles\.fill : styles\.sideways\}/);
     expect(spans).toContain("sideways: { flexGrow: 0 },");
     expect(spans).toContain('bold: { fontWeight: "600" },');
