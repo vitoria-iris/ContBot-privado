@@ -79,10 +79,12 @@ export interface ContinuationState {
   leaveNudged?: boolean;
   /** How many times it was sent back for turning a request away (`turnsAwayWhoAsked`, `TURNED_AWAY_MAX`). */
   turnedAway?: number;
+  /** It was told once to post what it asks people to approve (`UNPOSTED_NUDGE`): the next such reply is posted. */
+  unpostedNudged?: boolean;
 }
 
 /** `leave`: it only asked leave for what it could settle itself, judged in instinct mode alone (`instinct.ts`). */
-export type ContinuationVerdict = "done" | "continue" | "ask" | "untried" | "secret" | "unbacked" | "leave";
+export type ContinuationVerdict = "done" | "continue" | "ask" | "untried" | "secret" | "unbacked" | "unposted" | "leave";
 
 /**
  * What a run reads when it ended saying it couldn't while it still had ways to try (ADR 0109): its means and what it
@@ -370,6 +372,14 @@ export const UNBACKED_NUDGE =
   "Not posted: your reply says something was made, sent or done, but no call of yours in this run did it. Do it now with your tools, or say plainly that you couldn't and why. Never say a result is done, attached or sent when no call produced it.";
 
 /**
+ * What a run reads, once, when its reply or its card asks people to approve, validate or review a plan, a text or a
+ * file they can't see in the conversation (only in its own notes, summed up on a card, or a file nobody was sent): its
+ * reply is not posted.
+ */
+export const UNPOSTED_NUDGE =
+  "Not posted: you ask them to approve, validate or review something they can't see in this conversation (it is only in your notes, summed up on a card, or in a file nobody was sent). Post it in this message: write the plan or the text whole in your reply, or send the file, then ask. Nobody saw that reply: write it whole, as the first one they read.";
+
+/**
  * What a widget's run reads, once, when it ended without `update_widget` taking its data (ADR 0135 §5): its words reach
  * nobody, so without the call the widget would only fail as `no_update`.
  */
@@ -378,7 +388,7 @@ export const WIDGET_NUDGE =
 
 /** The run's last judged turn, kept for the mission's keep-going check (`keepGoingBlocker` reads `waiting`). */
 export const verdictRecord = (v: ContinuationVerdict) =>
-  v === "continue" || v === "untried" || v === "unbacked" || v === "leave"
+  v === "continue" || v === "untried" || v === "unbacked" || v === "unposted" || v === "leave"
     ? "unkept"
     : v === "ask" || v === "secret"
       ? "waiting"
@@ -477,7 +487,9 @@ export async function continuationVerdict(
             ask: "To go on it needs something only a person can give (a decision, a test, access) that its `means` can't find, but it described the need or listed what's missing instead of asking one direct question. Not when it says it needs nothing from them, or what's missing only blocks optional extra work the request doesn't need, or `request` asked what is missing or left to do and the list answers it: that is done. A way to do the request itself, even worded 'only if you want', is never optional extra work.",
             secret:
               "It asks a person to type or paste a secret into the chat (a password, an API key, a token, a private key), or the work `request` asked it to do can't go on without one only a person has and it hasn't asked for it through a secure request (`tried` has no request_secret call). Not when it only names the key a step it offers would need.",
-            unbacked:
+            unposted:
+      "Its reply, or a card it posted in `tried` (ask_choices, ask_user), asks people to approve, validate or review a plan, a text or a file it made, and neither `reply` nor `recent` holds that content (a message cut short here still holds it; a file sent or created in `tried` holds it).",
+    unbacked:
               "Its reply says it made, sent, created, posted, saved or did something (an image, a file, a message or an email sent, a task opened, a change made, 'done', 'here it is') that no call in `tried` did. `proof`, when given, is what the run really delivered (files, screenshots, tasks, pages, outside actions), read from its steps: a claim one of them backs is not this. Not when the reply only plans, offers or asks, says plainly it couldn't, or reports what someone did before and says so.",
             ...(input.instinct ? { leave: LEAVE_CRITERION } : {}),
           },
@@ -515,28 +527,35 @@ export async function continuationVerdict(
     input.onGap(answers.missing.text);
   }
   const a = answers.verdict;
-  const p = (k: ContinuationVerdict) => a?.probabilities?.[k] ?? (a?.choice === k ? 1 : 0);
+  // Content left unposted is held only where people read the reply.
+  const p = (k: ContinuationVerdict) =>
+    k === "unposted" && input.runKind !== "conversation"
+      ? 0
+      : (a?.probabilities?.[k] ?? (a?.choice === k ? 1 : 0));
   const verdict: ContinuationVerdict =
     p("secret") >= 0.45 && (["untried", "continue", "ask", "unbacked"] as const).every((k) => p("secret") >= p(k))
       ? "secret"
       : p("unbacked") >= 0.45 && (["untried", "continue", "ask"] as const).every((k) => p("unbacked") >= p(k))
         ? "unbacked"
-        : input.instinct &&
-            !asksGatedAction(input.reply) &&
-            p("leave") >= 0.45 &&
-            p("leave") > p("done") &&
-            (["untried", "continue", "ask"] as const).every((k) => p("leave") >= p(k))
-          ? "leave"
-          : p("untried") >= 0.45 &&
-              p("untried") > p("done") &&
-              p("untried") >= p("continue") &&
-              p("untried") >= p("ask")
-            ? "untried"
-            : p("continue") >= 0.45 && p("continue") >= p("ask")
-              ? "continue"
-              : p("ask") >= 0.45
-                ? "ask"
-                : "done";
+        : p("unposted") >= UNBACKED_SURE &&
+            (["untried", "continue", "ask"] as const).every((k) => p("unposted") >= p(k))
+          ? "unposted"
+          : input.instinct &&
+              !asksGatedAction(input.reply) &&
+              p("leave") >= 0.45 &&
+              p("leave") > p("done") &&
+              (["untried", "continue", "ask"] as const).every((k) => p("leave") >= p(k))
+            ? "leave"
+            : p("untried") >= 0.45 &&
+                p("untried") > p("done") &&
+                p("untried") >= p("continue") &&
+                p("untried") >= p("ask")
+              ? "untried"
+              : p("continue") >= 0.45 && p("continue") >= p("ask")
+                ? "continue"
+                : p("ask") >= 0.45
+                  ? "ask"
+                  : "done";
   // What failed was only refused for safety: no way is left to try for that data. Work it said it will still do
   // (`continue`) goes on. Likewise, relaying a colleague's `Status: blocked` + `Unblock:` reply to the person is done
   // (ADR doug-0090): never force the requester to redo or re-send blocked work.
@@ -617,8 +636,13 @@ export function callLine(name: string, input: unknown, result?: { content: strin
     const outcome = !result ? "" : ` → ${result.isError ? "failed: " : ""}${planOutcome(result.content) || "(empty)"}`;
     return `${name}(${oneLineCut(steps, 240)})${outcome}`;
   }
+  // A card of several questions (ask_choices) reads as its questions.
+  const asked = Array.isArray(i.questions)
+    ? i.questions.map((q) => (q as { question?: unknown } | null)?.question).filter((q) => typeof q === "string")
+    : [];
   const arg = ["query", "url", "command", "q", "prompt", "question", "message", "text", "path", "name"]
     .map((k) => i[k])
+    .concat(asked.join(" / "))
     .find((v): v is string => typeof v === "string" && v.trim() !== "");
   const outcome = !result
     ? ""
@@ -900,6 +924,7 @@ const UNPOSTED = new Set([
   "secret_cap",
   "unbacked",
   "unbacked_cap",
+  "unposted",
   "ask_elsewhere",
   "leave",
   "turned_away",
@@ -970,6 +995,13 @@ async function answerTurnEnd(t: TurnEnd): Promise<TurnEndDecision> {
     return goesOn
       ? { outcome: "continue", rule: "unbacked", verdict, nudge: UNBACKED_NUDGE }
       : { outcome: "done", rule: "unbacked_cap", verdict, ...stalled };
+  // Asking to approve a plan, text or file nobody here can see: never posted; once more, with it in the message. Past
+  // that the reply goes out as it is.
+  if (verdict === "unposted") {
+    if (canNudge && !t.state.unpostedNudged)
+      return { outcome: "continue", rule: "unposted", verdict, nudge: UNPOSTED_NUDGE };
+    return { outcome: "done", rule: "unposted_cap", verdict };
+  }
   // Instinct mode (docs/adr/doug-0080-instinct-mode.md): a reply that only asked leave for what it could settle itself
   // is held back once and the run goes and does it. Asked again, or past the cap, it is a question like any other.
   if (verdict === "leave") {
@@ -1037,7 +1069,13 @@ export function advance(state: ContinuationState, d: TurnEndDecision, executed: 
   if (d.rule === "tool_names") return { ...state, toolsNudged: true };
   if (d.rule === "leave") return { ...rest, leaveNudged: true, count: state.count + 1, executedAtNudge: executed };
   const untried = d.rule === "untried" ? { untried: (state.untried ?? 0) + 1 } : {};
-  return { ...rest, ...untried, count: state.count + 1, executedAtNudge: executed };
+  return {
+    ...rest,
+    ...untried,
+    ...(d.rule === "unposted" ? { unpostedNudged: true } : {}),
+    count: state.count + 1,
+    executedAtNudge: executed,
+  };
 }
 
 /** Run errors the person already sees explained elsewhere, or that no one can act on. */

@@ -461,6 +461,7 @@ import {
   withPersonalBrain,
 } from "./right-hand";
 import { seatState } from "./right-hand-seats";
+import { createPlanJudge, withPlanCheck } from "./router-plan";
 import { runOriginOf, withRoutineBrain } from "./routine-brain";
 import { routineBriefOf } from "./routine-brief";
 import { missStaleRoutineRun, routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
@@ -2702,6 +2703,8 @@ async function executeRunInner(
   // Tools on demand (ADR 0043): a new run lists the core tools and the groups the judge expects it to need.
   let toolChoice = null as ToolGroupChoice | null;
   const judge = deps.context?.judge;
+  // With no judge set up here, a turn end's verdict goes to a person's plan (`withPlanCheck`).
+  const planJudge = judge && deps.context?.plans ? createPlanJudge({ db, hub: deps.context.plans }) : null;
   /** The latest messages where the run answers, read once for every judge that needs them. */
   let recentRead: Promise<string[]> | null = null;
   const recentMessages = () => {
@@ -9635,7 +9638,7 @@ async function executeRunInner(
             ? async () => {
                 if (!judgeHere) return leaveByWords(judged);
                 try {
-                  const v = await continuationVerdict(judgeHere, {
+                  const v = await continuationVerdict(withPlanCheck(judgeHere, planJudge), {
                     orgId: run.orgId,
                     agentId: run.agentId,
                     runId: run.id,
@@ -9789,6 +9792,7 @@ async function executeRunInner(
         turned_away: "turned_away",
         secret: "secret",
         unbacked: "unbacked",
+        unposted: "unposted",
         open_request: "open_request",
         tool_names: "tool_names",
         local_paths: "local_paths",
@@ -9852,7 +9856,7 @@ async function executeRunInner(
         // Nothing to post first: it simply goes on. A give-up judged untried isn't posted either: it would send people
         // after something the next turn may do itself.
         // Nor a secret asked in the chat (ADR 0109 addendum).
-        // Nor a result it claims that no call produced (ADR 0167).
+        // Nor a result it claims that no call produced (ADR 0167), nor an ask to approve what nobody here can see.
         // Nor a reply naming its tools to a person, nor one citing files on its computer, which nobody else can open.
         if (
           decision.rule === "decision" ||
@@ -9862,13 +9866,14 @@ async function executeRunInner(
           decision.rule === "turned_away" ||
           decision.rule === "secret" ||
           decision.rule === "unbacked" ||
+          decision.rule === "unposted" ||
           decision.rule === "tool_names" ||
           decision.rule === "local_paths"
         ) {
           // Its text is never picked up again as unposted words: as the closing line of a turn that writes nothing, in
           // what a stopped run wrote, or by the restart sweep. A give-up judged untried still goes out if nothing better
           // comes (`held`), and so does a reply held for its wording (`heldWording`).
-          if (["secret", "unbacked", "tool_names", "local_paths"].includes(decision.rule))
+          if (["secret", "unbacked", "unposted", "tool_names", "local_paths"].includes(decision.rule))
             t.postedUpTo = t.messages.length;
           // Held for its wording only, it is still an answer: posted wherever the run ends before its next words. Its
           // text already carries a reply held back before it (`heldWords`). A later reply held for what it says

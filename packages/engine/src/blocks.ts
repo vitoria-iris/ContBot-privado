@@ -593,7 +593,7 @@ export function createBlockToolSource(deps: ArtifactDeps): ToolSource {
   const askChoices: ToolDefinition = {
     name: ASK_CHOICES_TOOL,
     description:
-      'One-click choice card (up to 5 questions, custom text built-in—no "Other"). Never for an open question, a secret (request_secret) or an approval of a sensitive action; use ask_user to pause mid-work. At most 1 intro line (don\'t repeat options) and end turn.',
+      'One-click choice card (up to 5 questions, custom text built-in—no "Other"). Never for an open question, a secret (request_secret) or an approval of a sensitive action; use ask_user to pause mid-work. To approve a plan, text or file you made: post it whole first or send the file; the card never stands in for it. At most 1 intro line (don\'t repeat options).',
     scope: "",
     inputSchema: {
       type: "object",

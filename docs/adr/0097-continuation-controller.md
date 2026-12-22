@@ -121,3 +121,9 @@ exempt by `mayPass`, `NO_REPLY`, background routine silence, compaction, plan mo
 handled by `ANSWER_NUDGE` in `decideTurnEnd`; instead, `executor.ts` performs a single automatic retry preferring an
 eligible backup with the original prompt, and fails immediately with `empty_reply` on a second consecutive empty turn.
 `ANSWER_NUDGE` stays scoped to turns that ran steps or emitted only `NO_REPLY` when directly addressed.
+
+## Addendum (2026-12-21): asking to approve what nobody can see, and checks on a plan
+
+**Unposted content.** A reply, or a question card it posted (`ask_choices`, whose questions the judge now reads in `tried`), that asks people to approve, validate or review a plan, a text or a file nobody in the conversation can see is held back once (`unposted`, `UNPOSTED_NUDGE`) so the agent posts it whole first.
+
+**Checks on a plan.** A server with no Jev key and no small model on the workspace's keys falls back to `createPlanJudge` (`withPlanCheck`, `follow_through` only, 20 s budget) so replies are still checked before an agent finishes.
