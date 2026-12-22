@@ -824,6 +824,12 @@ export const envVars = {
       "Whether a workspace's own model endpoint (Settings › AI keys › Other provider) may be on this server's network or over http: an Ollama, vLLM, LM Studio or LiteLLM next to it. The same switch covers the other addresses a workspace names: custom MCP servers and their sign-in, its own bucket, server icons and the pages agents read. Unset: allowed, except with `ALLOW_SIGNUP=true` (and on the original project's hosted service), where only public https addresses are, checked again at every connection.",
     section: "Agents",
   },
+  MODEL_ENDPOINT_MAX_RETRIES: {
+    schema: z.coerce.number().int().min(0).max(5).default(2),
+    description:
+      "How many extra times a workspace's own model endpoint is tried after a transient failure (network, timeout, 429 or 5xx). 0 turns those retries off. A refused parameter or a payload that is too large is never retried this way.",
+    section: "Agents",
+  },
   SUMMARY_MODEL: {
     schema: modelId.default("claude-haiku-5-5"),
     description:
