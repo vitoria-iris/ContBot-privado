@@ -254,6 +254,26 @@ test("its prompt says what the person may do, and shows only the agents they may
   expect(member).not.toContain("US$");
 });
 
+test("its ronda prompt leaves out the conversation's setup interview, cards and plan-terms answer", async () => {
+  f = await setup({ rightHand: true });
+  const [lodi] = await rightHandOf(f.org.id);
+  if (!lodi) throw new Error("no right hand");
+  const dm = { orgId: f.org.id, agent: lodi, personId: f.owner.id, inDm: true };
+  const talk = await rightHandPrompt({ db: f.db }, dm);
+  const ronda = await rightHandPrompt({ db: f.db }, { ...dm, forRonda: true });
+  expect(talk).toContain("# Your cards");
+  expect(talk).toContain("# Starting the team");
+  expect(talk).toContain(AI_PLAN_ANSWER);
+  expect(talk).toContain("answer every message");
+  expect(ronda).not.toContain("# Your cards");
+  expect(ronda).not.toContain("# Starting the team");
+  expect(ronda).not.toContain("# Using their own AI plan here");
+  expect(ronda).not.toContain("answer every message");
+  expect(ronda).toContain("# Who you talk to");
+  expect(ronda).toContain("# How you resolve");
+  expect(ronda.length).toBeLessThan(talk.length);
+});
+
 test("while an owner's first-run card has a row open, its prompt points to the card instead of listing the gaps", async () => {
   f = await setup({ rightHand: true });
   const [lodi] = await rightHandOf(f.org.id);

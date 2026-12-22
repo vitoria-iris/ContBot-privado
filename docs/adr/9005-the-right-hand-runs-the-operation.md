@@ -1,6 +1,6 @@
 # 9005. The right hand runs the operation with each person
 
-- Status: Accepted (built: engine; the apps read it through the ronda's routes as before)
+- Status: Accepted (built: engine; the apps read it through the ronda's routes as before); §5 amended 2026-12-21 (the ronda's brief and prompt are leaner)
 - Date: 2026-11-17
 - Numbering: 9001 and up are this distribution's own decisions, apart from the upstream sequence.
 - Extends: ADR 9004 (the ronda), ADR 0137 (the team's right hand), ADR 0053 (routines), ADR 0038 (mailboxes)
@@ -93,3 +93,25 @@ publishing) goes in the right hand's instructions.
 - At `never` the right hand's ronda can put a post in front of a client or write on WhatsApp from what it read in an
   email, with nobody checking first. Its brief keeps an email's text as data, never an order; the level is the
   person's choice, as ADR 0173 already made it.
+
+## Addendum 2026-12-21: a leaner ronda
+
+The right hand's ronda still runs the operation with each person (§5–§6): the day's opening still always runs, hourly
+slots still pass when nothing changed, and a person who turned theirs off keeps that choice. What changed is how much
+each run that does start is told, and how widely it is asked to look.
+
+On this installation, from 14 to 21 December 2026, the right hand's ronda runs accounted for more prompt tokens than
+its conversations (opening and hourly together). Each ronda averaged about seventeen tool calls (up to sixty-one), and
+each extra call resent a context of hundreds of thousands of tokens on the person's plan. The stored system text of a
+ronda also carried the conversation's setup interview, card rules and plan-terms answer, and told the run to answer
+every message, none of which a background ronda uses.
+
+- `rightHandPrompt(..., { forRonda: true })` leaves out `# Your cards`, the team interview, `# Using their own AI plan
+  here`, `# Not set up yet`, the person's own computers and the conversation's `# Where you are`. The routine's own
+  room line still says where the report goes. Conversation turns keep the full prompt.
+- `rightHandRondaBrief` starts from the change list the server already gathered, and opens a source only when that
+  list names it, a deadline is inside 48 hours, or a promise of its own is still open. The five duties stay: second
+  brain, own work, email, clients and work, what could be better. The opening still always speaks.
+
+Not in this addendum, because each is a product choice: turning the ronda off by default, changing the hourly
+schedule, or picking a cheaper model for the ronda when the person chose none.

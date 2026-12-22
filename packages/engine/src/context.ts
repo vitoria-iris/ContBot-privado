@@ -1421,6 +1421,7 @@ export async function buildRunContext(
             personId: requester,
             inDm: channel.kind === "dm",
             computer: await seatState(db, run),
+            forRonda: Boolean(routine?.ronda),
           },
         )
       : null;
@@ -1908,6 +1909,8 @@ interface RoutineContext {
   /** Its slot, how late it runs and what to cover (per turn). */
   timeLine: string;
   whereYouAre: string;
+  /** This run is the agent's ronda (ADR 9004, ADR 9005). */
+  ronda?: boolean;
 }
 
 /**
@@ -2155,6 +2158,7 @@ async function routineContext(
     deliverToView,
     timeLine: routineTimeLine(brief, zone, lastAt, now),
     whereYouAre: `# Where you are\nYour routine's own room: background work that no person reads. What you hand off is posted in ${place}.`,
+    ronda: Boolean(row && isRondaTarget(row.target)),
   };
 }
 
