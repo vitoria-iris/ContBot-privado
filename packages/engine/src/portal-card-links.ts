@@ -1,5 +1,6 @@
 import type { ApprovalPortal, PortalCard } from "@contobot/adapters";
 import { and, type Database, desc, eq, gte, inArray, isNull, or, schema, sql } from "@contobot/db";
+import { watchedFor } from "./notices";
 import { untrustedBlock } from "./untrusted";
 
 const { agentRunSteps, issues, messages, portalCards, portalLists, videoReviews, videoReviewVersions } = schema;
@@ -468,7 +469,11 @@ export async function sendAuthorizationForRun(
       : meta.issueWork || meta.issueWorkStart || meta.bodyCode === "issue_work_start"
         ? "issue_work"
         : null;
-  const personId = asked?.authorUserId ?? (trigger?.authorType === "person" ? trigger.authorUserId : null) ?? null;
+  const personId =
+    asked?.authorUserId ??
+    (trigger?.authorType === "person" ? trigger.authorUserId : null) ??
+    watchedFor(trigger?.meta) ??
+    null;
   return { explicitRequest: Boolean(asked), blockedTrigger, personId };
 }
 
