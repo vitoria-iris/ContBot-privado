@@ -70432,7 +70432,7 @@
     "value": "Before an agent finishes, a quick second look reads its reply: did it really do what was asked, or did it stop halfway, say it would carry on later with nothing running, or ask you to approve something it never showed you? Then the agent goes back and finishes first. You get complete answers and rarely need to ask twice. Each check uses a little of the plan or key that runs it."
   },
   "routines.event.issue.updated": {
-    "value": "Task changed in agentes"
+    "value": "Task changed in DougBot"
   },
   "agentPage.work.brain.add.startingBack": {
     "value": "Updating the computer… one moment"
