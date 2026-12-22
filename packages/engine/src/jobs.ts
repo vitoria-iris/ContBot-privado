@@ -150,6 +150,7 @@ import { createPlanRouterStrategy } from "./router-plan";
 import { executeRoutineRun } from "./routines";
 import { type AgentRun, NO_AI } from "./runs";
 import type { SandboxDeps } from "./sandbox";
+import { deliverScheduledMessage, SCHEDULED_MESSAGE_JOB } from "./scheduled-messages";
 import { indexSource, reindexOrg } from "./search";
 import { activateDeliveredSecret, discardClosedSecret } from "./secrets";
 import { compactSession } from "./session-compaction";
@@ -1583,6 +1584,13 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // What happened on GitHub to an item an agent worked on, or naming the app (ADR 0156).
     [GITHUB_EVENT_JOB]: async (job) => {
       await handleGitHubAppEvent({ db: deps.db, pubsub: deps.pubsub }, orgOf(job), job.payload.event as GitHubAppEvent);
+    },
+    [SCHEDULED_MESSAGE_JOB]: async (job, ctx) => {
+      await deliverScheduledMessage(
+        { db: deps.db, pubsub: deps.pubsub, judge: deps.context?.judge, gifs: deps.gifs },
+        job,
+        ctx,
+      );
     },
   };
   // A waiting run whose ask may have just been handled here checks early (`parked-asks.ts`). After the routing, not

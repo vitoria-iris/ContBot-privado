@@ -750,7 +750,6 @@ const PLAIN_LINE = new Set([
   "schedule.invalid_weekday",
   "schedule.position_needs_month",
   "schedule.unknown_freq",
-  "schedule.unknown_timezone",
   "setup.invalid",
   "skill.auto_update_owner_gone",
   "skill.duplicate_path",

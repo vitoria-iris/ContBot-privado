@@ -14530,3 +14530,60 @@ html:not([data-pointer]) .ac-slide:focus-visible {
     transform: none;
   }
 }
+
+/* Scheduled messages: the composer's dialog lists pending and past ones under the form. */
+.scheduled-message__fields {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.scheduled-message__field {
+  flex: 1 1 200px;
+}
+.scheduled-message__field--tz {
+  flex: 1 1 180px;
+}
+.scheduled-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 280px;
+  overflow: auto;
+  margin-top: var(--space-2);
+}
+.scheduled-message {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--raised);
+}
+.scheduled-message[data-status="canceled"],
+.scheduled-message[data-status="failed"] {
+  opacity: 0.8;
+}
+.scheduled-message__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.scheduled-message__status {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.scheduled-message__body {
+  margin: var(--space-2) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.scheduled-message__error {
+  margin: 0 0 var(--space-2);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+.scheduled-message__actions {
+  display: flex;
+  gap: var(--space-2);
+}

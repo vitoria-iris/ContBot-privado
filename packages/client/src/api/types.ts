@@ -10025,6 +10025,41 @@ export interface ReminderInput {
   timezone?: string | null;
 }
 
+/** A message a person scheduled to be sent later from a channel or thread (`chat.scheduleMessage`). */
+export interface ScheduledMessage {
+  id: string;
+  channelId: string;
+  threadId: string | null;
+  authorUserId: string;
+  body: string;
+  /** ISO 8601: when it will be sent. */
+  scheduledAt: string;
+  timezone: string;
+  status: "scheduled" | "sent" | "failed" | "canceled";
+  revision: number;
+  sentMessageId: string | null;
+  sentAt: string | null;
+  failureCode: string | null;
+  failureMessage: string | null;
+  canceledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduledMessageInput {
+  body: string;
+  /** ISO 8601 with offset. */
+  scheduledAt: string;
+  timezone?: string | null;
+  threadId?: string | null;
+}
+
+export interface ScheduledMessagePatch {
+  body?: string;
+  scheduledAt?: string;
+  timezone?: string | null;
+}
+
 // ── Mailboxes (ADR 0038) ────────────────────────────────────────────────────
 
 /** A preset for our IMAP/SMTP connector (iCloud, Locaweb, Hostinger, Zoho…). */

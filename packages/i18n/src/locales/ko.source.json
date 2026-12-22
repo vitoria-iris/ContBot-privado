@@ -1733,6 +1733,51 @@
   "channel.reminder": {
     "value": "Reminder"
   },
+  "channel.schedule.open": {
+    "value": "Schedule message"
+  },
+  "channel.schedule.title": {
+    "value": "Schedule a message"
+  },
+  "channel.schedule.sub": {
+    "value": "It is sent as you in this conversation at the chosen time."
+  },
+  "channel.schedule.message": {
+    "value": "Message"
+  },
+  "channel.schedule.placeholder": {
+    "value": "What should be sent?"
+  },
+  "channel.schedule.when": {
+    "value": "Date and time"
+  },
+  "channel.schedule.timezone": {
+    "value": "Time zone"
+  },
+  "channel.schedule.submit": {
+    "value": "Schedule"
+  },
+  "channel.schedule.listLabel": {
+    "value": "Your scheduled messages"
+  },
+  "channel.schedule.empty": {
+    "value": "No scheduled messages here yet."
+  },
+  "channel.schedule.new": {
+    "value": "New message"
+  },
+  "channel.schedule.status.scheduled": {
+    "value": "Scheduled"
+  },
+  "channel.schedule.status.sent": {
+    "value": "Sent"
+  },
+  "channel.schedule.status.failed": {
+    "value": "Failed"
+  },
+  "channel.schedule.status.canceled": {
+    "value": "Canceled"
+  },
   "channel.reactions": {
     "value": "Reactions"
   },
@@ -3010,6 +3055,60 @@
   },
   "places.searchShort": {
     "value": "Search"
+  },
+  "places.clean.favorites": {
+    "value": "Favorites"
+  },
+  "places.clean.search": {
+    "value": "Search or type @ to start a topic"
+  },
+  "places.clean.more": {
+    "value": "More"
+  },
+  "places.clean.drawer": {
+    "value": "Places"
+  },
+  "places.clean.menu": {
+    "value": "Menu"
+  },
+  "places.clean.addAgent": {
+    "value": "Add an agent"
+  },
+  "places.clean.newFolder": {
+    "value": "New folder"
+  },
+  "places.clean.newChannel": {
+    "value": "New channel"
+  },
+  "places.clean.sortLatest": {
+    "value": "Latest first"
+  },
+  "places.clean.sortName": {
+    "value": "By name"
+  },
+  "places.clean.markRead": {
+    "value": "Mark all as read"
+  },
+  "places.clean.archived": {
+    "value": "Archived channels"
+  },
+  "places.clean.usage": {
+    "value": "Usage"
+  },
+  "places.clean.computer": {
+    "value": "Computer"
+  },
+  "places.clean.limitsTitle": {
+    "value": "Plan limits"
+  },
+  "places.clean.limitsEmpty": {
+    "value": "No plan usage to show yet."
+  },
+  "places.clean.limitsUnknown": {
+    "value": "No window yet"
+  },
+  "places.clean.limitsLeft": {
+    "value": "{{percent}}% left"
   },
   "places.fixed": {
     "value": "Pinned"
@@ -15201,6 +15300,42 @@
   },
   "rightHand.settings.groupAdmins": {
     "value": "admins only"
+  },
+  "rightHand.connect.mine": {
+    "value": "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI."
+  },
+  "rightHand.connect.workspace": {
+    "value": "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI."
+  },
+  "rightHand.connect.key": {
+    "value": "An API key is the workspace's. Without a plan of your own, your conversation uses that key too."
+  },
+  "rightHand.connect.pick": {
+    "value": "Who this AI is for"
+  },
+  "rightHand.connect.pickMine": {
+    "value": "Your conversation"
+  },
+  "rightHand.connect.pickWorkspace": {
+    "value": "People without their own plan"
+  },
+  "rightHand.connect.noComputer": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own."
+  },
+  "rightHand.connect.noComputerAdmin": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key."
+  },
+  "rightHand.connect.noComputerPhone": {
+    "value": "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in."
+  },
+  "rightHand.connect.noComputerPhoneAdmin": {
+    "value": "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key."
+  },
+  "rightHand.connect.locked": {
+    "value": "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own."
+  },
+  "rightHand.connect.offline": {
+    "value": "{{computer}} is off. Turn it on and this step continues from here."
   },
   "rightHand.computerYours": {
     "value": "Your own place on the workspace's computer. Only you can watch or control it."
@@ -41977,6 +42112,15 @@
   "connectors.can.zimstudio.ask": {
     "value": "Anything that spends credits asks for your approval first"
   },
+  "connectors.can.elevenlabs.1": {
+    "value": "See voices, agents and their conversations"
+  },
+  "connectors.can.elevenlabs.2": {
+    "value": "Make speech and set up voice agents"
+  },
+  "connectors.can.elevenlabs.ask": {
+    "value": "Deleting an agent always asks for your approval"
+  },
   "connectors.can.semrush.1": {
     "value": "Research keywords, domains and backlinks"
   },
@@ -42579,6 +42723,9 @@
   },
   "connectors.descriptions.zimstudio": {
     "value": "Images, videos, voices and marketing pieces, paid in Zim Studio credits."
+  },
+  "connectors.descriptions.elevenlabs": {
+    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
   },
   "connectors.descriptions.semrush": {
     "value": "Keyword, domain and backlink data."
@@ -70304,107 +70451,5 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
-  },
-  "connectors.can.elevenlabs.1": {
-    "value": "See voices, agents and their conversations"
-  },
-  "connectors.can.elevenlabs.2": {
-    "value": "Make speech and set up voice agents"
-  },
-  "connectors.can.elevenlabs.ask": {
-    "value": "Deleting an agent always asks for your approval"
-  },
-  "connectors.descriptions.elevenlabs": {
-    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
-  },
-  "rightHand.connect.mine": {
-    "value": "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI."
-  },
-  "rightHand.connect.workspace": {
-    "value": "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI."
-  },
-  "rightHand.connect.key": {
-    "value": "An API key is the workspace's. Without a plan of your own, your conversation uses that key too."
-  },
-  "rightHand.connect.pick": {
-    "value": "Who this AI is for"
-  },
-  "rightHand.connect.pickMine": {
-    "value": "Your conversation"
-  },
-  "rightHand.connect.pickWorkspace": {
-    "value": "People without their own plan"
-  },
-  "rightHand.connect.noComputer": {
-    "value": "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own."
-  },
-  "rightHand.connect.noComputerAdmin": {
-    "value": "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key."
-  },
-  "rightHand.connect.noComputerPhone": {
-    "value": "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in."
-  },
-  "rightHand.connect.noComputerPhoneAdmin": {
-    "value": "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key."
-  },
-  "rightHand.connect.locked": {
-    "value": "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own."
-  },
-  "rightHand.connect.offline": {
-    "value": "{{computer}} is off. Turn it on and this step continues from here."
-  },
-  "places.clean.favorites": {
-    "value": "Favorites"
-  },
-  "places.clean.search": {
-    "value": "Search or type @ to start a topic"
-  },
-  "places.clean.more": {
-    "value": "More"
-  },
-  "places.clean.drawer": {
-    "value": "Places"
-  },
-  "places.clean.menu": {
-    "value": "Menu"
-  },
-  "places.clean.addAgent": {
-    "value": "Add an agent"
-  },
-  "places.clean.newFolder": {
-    "value": "New folder"
-  },
-  "places.clean.newChannel": {
-    "value": "New channel"
-  },
-  "places.clean.sortLatest": {
-    "value": "Latest first"
-  },
-  "places.clean.sortName": {
-    "value": "By name"
-  },
-  "places.clean.markRead": {
-    "value": "Mark all as read"
-  },
-  "places.clean.archived": {
-    "value": "Archived channels"
-  },
-  "places.clean.usage": {
-    "value": "Usage"
-  },
-  "places.clean.computer": {
-    "value": "Computer"
-  },
-  "places.clean.limitsTitle": {
-    "value": "Plan limits"
-  },
-  "places.clean.limitsEmpty": {
-    "value": "No plan usage to show yet."
-  },
-  "places.clean.limitsUnknown": {
-    "value": "No window yet"
-  },
-  "places.clean.limitsLeft": {
-    "value": "{{percent}}% left"
   }
 }

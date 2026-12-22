@@ -4,18 +4,22 @@ import {
   addChannelMember,
   answerNow,
   cancelFollowUp,
+  cancelScheduledMessage,
   channelCard,
   consultationConversation,
   consultationsIn,
   createChannel,
+  createScheduledMessage,
   generationsOfArtifacts,
   idRef,
   joinChannel,
   listChannelMembers,
   listChannels,
   listMessages,
+  listScheduledMessages,
   listWorkingRuns,
   MAX_MESSAGE_LENGTH,
+  MAX_SCHEDULED_MESSAGE_BODY,
   MEDIA_REFUSALS,
   type MessageView,
   messageCard,
@@ -27,6 +31,7 @@ import {
   requireChannelAccess,
   STICKER_MOODS,
   setFileComment,
+  updateScheduledMessage,
   ValidationError,
   withPersonFacts,
 } from "@contobot/engine";
@@ -52,6 +57,28 @@ import { Channel, LiveSelection, Message, PendingReturn } from "./schemas";
 
 const tags = ["Chat"];
 const ChannelParams = OrgParams.extend({ channelId: z.uuid() });
+
+const ScheduledMessageParams = ChannelParams.extend({ scheduledMessageId: z.uuid() });
+const ScheduledMessage = z
+  .object({
+    id: z.uuid(),
+    channelId: z.uuid(),
+    threadId: z.uuid().nullable(),
+    authorUserId: z.string(),
+    body: z.string(),
+    scheduledAt: z.string().openapi({ description: "When it will be sent (ISO 8601)." }),
+    timezone: z.string(),
+    status: z.enum(["scheduled", "sent", "failed", "canceled"]),
+    revision: z.number().int(),
+    sentMessageId: z.uuid().nullable(),
+    sentAt: z.string().nullable(),
+    failureCode: z.string().nullable(),
+    failureMessage: z.string().nullable(),
+    canceledAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("ScheduledMessage");
 
 /** A question an agent asked another from a conversation, or work it handed one (`consultationsIn`). */
 const Consultation = z.object({
@@ -1075,6 +1102,120 @@ export function chatRoutes(deps: AppDeps) {
       const { orgId, messageId } = c.req.valid("param");
       await cancelFollowUp({ db, pubsub: adapters.pubsub }, c.get("user").id, orgId, messageId);
       return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/scheduled-messages",
+      tags,
+      security,
+      summary: "Your scheduled messages in a channel",
+      description:
+        "The requester's own scheduled messages (pending and recent history), pending ones soonest first. Optional `threadId` filters to one thread; without it, all threads and the main timeline are listed.",
+      request: {
+        params: ChannelParams,
+        query: z.object({ threadId: z.uuid().optional() }),
+      },
+      responses: { 200: json(z.object({ scheduledMessages: z.array(ScheduledMessage) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const { threadId } = c.req.valid("query");
+      const scheduledMessages = await listScheduledMessages(db, c.get("user").id, orgId, channelId, { threadId });
+      return c.json({ scheduledMessages }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/scheduled-messages",
+      tags,
+      security,
+      summary: "Schedule a message to be sent later",
+      description:
+        "Posts as you in this channel or thread at `scheduledAt` (a future time, at most a year ahead). Whichever member may post here may schedule; only you see, edit or cancel it. Refused: `when.past`, `when.too_far` (over a year), `message.too_long`, `scheduled_message.body_required`, `schedule.unknown_timezone`, `thread.archived`.",
+      request: {
+        params: ChannelParams,
+        body: body(
+          z.object({
+            body: z.string().max(MAX_SCHEDULED_MESSAGE_BODY * 10),
+            threadId: z.uuid().nullable().optional(),
+            scheduledAt: z.iso.datetime({ offset: true }),
+            timezone: z.string().max(64).optional().openapi({
+              description: "IANA time zone; default: yours, else the workspace's, else UTC.",
+            }),
+          }),
+        ),
+      },
+      responses: { 201: json(ScheduledMessage, "Created"), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const scheduled = await createScheduledMessage({ db }, c.get("user").id, orgId, {
+        ...input,
+        channelId,
+        scheduledAt: new Date(input.scheduledAt),
+      });
+      return c.json(scheduled, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "patch",
+      path: "/organizations/{orgId}/channels/{channelId}/scheduled-messages/{scheduledMessageId}",
+      tags,
+      security,
+      summary: "Edit one of your pending scheduled messages",
+      description:
+        "Only its author, while it is still pending. Changes the body and/or the time. Refused: `when.past`, `when.too_far`, `message.too_long`, `scheduled_message.body_required`, `schedule.unknown_timezone`, `scheduled_message.not_scheduled` (409: already sent, failed or canceled).",
+      request: {
+        params: ScheduledMessageParams,
+        body: body(
+          z.object({
+            body: z
+              .string()
+              .max(MAX_SCHEDULED_MESSAGE_BODY * 10)
+              .optional(),
+            scheduledAt: z.iso.datetime({ offset: true }).optional(),
+            timezone: z.string().max(64).nullable().optional(),
+          }),
+        ),
+      },
+      responses: { 200: json(ScheduledMessage), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId, scheduledMessageId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const scheduled = await updateScheduledMessage({ db }, c.get("user").id, orgId, channelId, scheduledMessageId, {
+        ...(input.body !== undefined ? { body: input.body } : {}),
+        ...(input.scheduledAt !== undefined ? { scheduledAt: new Date(input.scheduledAt) } : {}),
+        ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+      });
+      return c.json(scheduled, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/channels/{channelId}/scheduled-messages/{scheduledMessageId}",
+      tags,
+      security,
+      summary: "Cancel one of your pending scheduled messages",
+      description:
+        "Only its author, while it is still pending. Returns it as `canceled`. 409 `scheduled_message.not_scheduled` once it was sent, failed or canceled.",
+      request: { params: ScheduledMessageParams },
+      responses: { 200: json(ScheduledMessage), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId, scheduledMessageId } = c.req.valid("param");
+      const scheduled = await cancelScheduledMessage({ db }, c.get("user").id, orgId, channelId, scheduledMessageId);
+      return c.json(scheduled, 200);
     },
   );
 

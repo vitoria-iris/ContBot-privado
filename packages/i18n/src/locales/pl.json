@@ -706,6 +706,25 @@
     "removeFile": "Usuń {{name}}",
     "tooManyFiles": "Do {{max}} plików na wiadomość.",
     "reminder": "Przypomnienie",
+    "schedule": {
+      "open": "Zaplanuj wiadomość",
+      "title": "Zaplanuj wiadomość",
+      "sub": "Zostanie wysłana w Twoim imieniu w tej rozmowie o wybranej porze.",
+      "message": "Wiadomość",
+      "placeholder": "Co chcesz wysłać?",
+      "when": "Data i godzina",
+      "timezone": "Strefa czasowa",
+      "submit": "Zaplanuj",
+      "listLabel": "Twoje zaplanowane wiadomości",
+      "empty": "Brak zaplanowanych wiadomości.",
+      "new": "Nowa wiadomość",
+      "status": {
+        "scheduled": "Zaplanowana",
+        "sent": "Wysłana",
+        "failed": "Nie powiodło się",
+        "canceled": "Anulowana"
+      }
+    },
     "reactions": "Reakcje",
     "reactionCount": "{{name}}, {{count}}",
     "loadingOlder": "Wczytywanie wcześniejszych wiadomości…",
@@ -6672,6 +6691,20 @@
       "groupWorkspace": "Dla całej przestrzeni roboczej",
       "groupAdmins": "tylko admini"
     },
+    "connect": {
+      "mine": "Tylko dla Twojej rozmowy z {{name}} (Twoja SI). Osoby bez własnego planu korzystają z SI workspace.",
+      "workspace": "Dla osób, które rozmawiają z {{name}} bez własnego planu. Twoja rozmowa zostaje przy Twojej SI.",
+      "key": "Klucz API należy do workspace. Bez własnego planu Twoja rozmowa też używa tego klucza.",
+      "pick": "Dla kogo jest ta SI",
+      "pickMine": "Twoja rozmowa",
+      "pickWorkspace": "Osoby bez własnego planu",
+      "noComputer": "Plan wymaga włączonego komputera z zainstalowanym programem i zalogowaniem. Główny agent nie ma własnego komputera.",
+      "noComputerAdmin": "Plan wymaga włączonego komputera z zainstalowanym programem i zalogowaniem. Bez komputera użyj klucza API.",
+      "noComputerPhone": "Otwórz DougBot na komputerze, połącz go i wróć tutaj. Plan wymaga tego komputera z programem i logowaniem.",
+      "noComputerPhoneAdmin": "Otwórz DougBot na komputerze, połącz go i wróć tutaj. Bez komputera admin może dodać klucz API.",
+      "locked": "Tylko {{name}} loguje plan na {{computer}}. Poproś {{name}} albo podłącz własny komputer.",
+      "offline": "{{computer}} jest wyłączony. Włącz go, a ten krok będzie kontynuowany stąd."
+    },
     "computerYours": "Twoje własne miejsce na komputerze przestrzeni roboczej. Tylko Ty możesz je oglądać lub nim sterować.",
     "computerYoursShort": "Twoje własne miejsce",
     "computerNoneShort": "Brak komputera",
@@ -6880,20 +6913,6 @@
       "invite_people_made_many": "Utworzono zaproszenia dla <b>{{emails}}</b>.",
       "invite_people_made_other": "Utworzono zaproszenia dla <b>{{emails}}</b>.",
       "remove_ai_key": "Usuń klucz API „{{name}}”."
-    },
-    "connect": {
-      "mine": "Tylko dla Twojej rozmowy z {{name}} (Twoja SI). Osoby bez własnego planu korzystają z SI workspace.",
-      "workspace": "Dla osób, które rozmawiają z {{name}} bez własnego planu. Twoja rozmowa zostaje przy Twojej SI.",
-      "key": "Klucz API należy do workspace. Bez własnego planu Twoja rozmowa też używa tego klucza.",
-      "pick": "Dla kogo jest ta SI",
-      "pickMine": "Twoja rozmowa",
-      "pickWorkspace": "Osoby bez własnego planu",
-      "noComputer": "Plan wymaga włączonego komputera z zainstalowanym programem i zalogowaniem. Główny agent nie ma własnego komputera.",
-      "noComputerAdmin": "Plan wymaga włączonego komputera z zainstalowanym programem i zalogowaniem. Bez komputera użyj klucza API.",
-      "noComputerPhone": "Otwórz DougBot na komputerze, połącz go i wróć tutaj. Plan wymaga tego komputera z programem i logowaniem.",
-      "noComputerPhoneAdmin": "Otwórz DougBot na komputerze, połącz go i wróć tutaj. Bez komputera admin może dodać klucz API.",
-      "locked": "Tylko {{name}} loguje plan na {{computer}}. Poproś {{name}} albo podłącz własny komputer.",
-      "offline": "{{computer}} jest wyłączony. Włącz go, a ten krok będzie kontynuowany stąd."
     }
   },
   "rolesPage": {
@@ -18659,6 +18678,11 @@
         "2": "Twórz obrazy, filmy, głosy i materiały marketingowe",
         "ask": "Wszystko, co zużywa kredyty, najpierw prosi o Twoją zgodę"
       },
+      "elevenlabs": {
+        "1": "Przeglądaj głosy, agentów i ich rozmowy",
+        "2": "Generuj mowę i konfiguruj agentów głosowych",
+        "ask": "Usunięcie agenta zawsze wymaga Twojej zgody"
+      },
       "semrush": {
         "1": "Analiza słów kluczowych, domen i linków zwrotnych"
       },
@@ -18775,11 +18799,6 @@
         "2": "Wyszukuj, czytaj, eksportuj, przesyłaj i edytuj pliki w Google Drive",
         "3": "Czytaj, szkicuj, porządkuj i odpowiadaj w Gmailu po włączeniu i przyznaniu agentowi",
         "ask": "Zapraszanie zewnętrzne, usuwanie wydarzeń, udostępnianie w Drive i wysyłanie maili wymaga zgody"
-      },
-      "elevenlabs": {
-        "1": "Przeglądaj głosy, agentów i ich rozmowy",
-        "2": "Generuj mowę i konfiguruj agentów głosowych",
-        "ask": "Usunięcie agenta zawsze wymaga Twojej zgody"
       }
     },
     "connectedList": "Połączone",
@@ -18944,6 +18963,7 @@
       "millionsend": "Kampanie e-mailowe, listy i kontakty.",
       "frameio": "Pliki, wersje, komentarze i linki do recenzji.",
       "zimstudio": "Obrazy, filmy, głosy i materiały marketingowe opłacane kredytami Zim Studio.",
+      "elevenlabs": "Głosy, mowa i agenci głosowi, opłacani kredytami ElevenLabs.",
       "semrush": "Dane o słowach kluczowych, domenach i linkach zwrotnych.",
       "ahrefs": "Dane o słowach kluczowych, linkach zwrotnych i witrynach.",
       "wix": "Witryny, CMS, sklepy i rezerwacje.",
@@ -18966,8 +18986,7 @@
       "telegram": "Twój bot w Telegramie: jego czaty, grupy i kanały.",
       "x": "Posty na Twoim koncie X: pisanie, czytanie wzmianek i wyszukiwanie.",
       "threads": "Posty i odpowiedzi na Twoim koncie Threads.",
-      "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych.",
-      "elevenlabs": "Głosy, mowa i agenci głosowi, opłacani kredytami ElevenLabs."
+      "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych."
     },
     "needsApp": "Ten serwer nie ma jeszcze aplikacji {{name}}: osoba, która nim zarządza, rejestruje ją w {{name}} i ustawia zmienne (docs/social-apps-checklist.md)."
   },
