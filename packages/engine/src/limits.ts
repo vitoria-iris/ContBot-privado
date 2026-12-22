@@ -22,6 +22,8 @@ import { monthStartUtc } from "./usage";
  * - `platformUsdPerMonth`: what the platform's own AI (Jev) may cost for the workspace in a UTC calendar month.
  * - `connectorUsdPerMonth`: what vendors that bill this server per call (X) may charge for the workspace in a UTC
  *   calendar month, as estimated from their price lists (`connectorSpendThisMonth`).
+ * - `mcpCallsPer10Min`: calls one connection of an AI app may make to `/mcp` in 10 minutes; null: the server's
+ *   `APPS_MCP_CALLS_PER_10_MIN`.
  */
 export interface OrgLimits {
   members: number | null;
@@ -31,6 +33,8 @@ export interface OrgLimits {
   uploadBytesPerDay: number | null;
   platformUsdPerMonth: number | null;
   connectorUsdPerMonth: number | null;
+  mcpCallsPer10Min: number | null;
+}
 }
 
 const {
@@ -54,6 +58,7 @@ const LIMIT_COLUMNS = {
   uploadBytesPerDay: organizations.limitUploadBytesPerDay,
   platformNanoUsd: organizations.limitPlatformNanoUsd,
   connectorNanoUsd: organizations.limitConnectorNanoUsd,
+  mcpCallsPer10Min: organizations.limitMcpCallsPer10Min,
   updatedAt: organizations.limitsUpdatedAt,
 };
 
@@ -65,6 +70,7 @@ const limitsOf = (row: {
   uploadBytesPerDay: number | null;
   platformNanoUsd: number | null;
   connectorNanoUsd: number | null;
+  mcpCallsPer10Min: number | null;
   updatedAt: Date | null;
 }) => ({
   members: row.members,
@@ -74,6 +80,7 @@ const limitsOf = (row: {
   uploadBytesPerDay: row.uploadBytesPerDay,
   platformUsdPerMonth: row.platformNanoUsd === null ? null : row.platformNanoUsd / NANO_PER_USD,
   connectorUsdPerMonth: row.connectorNanoUsd === null ? null : row.connectorNanoUsd / NANO_PER_USD,
+  mcpCallsPer10Min: row.mcpCallsPer10Min,
   updatedAt: row.updatedAt,
 });
 
@@ -90,6 +97,7 @@ export async function getOrgLimits(db: Executor, orgId: string): Promise<OrgLimi
         uploadBytesPerDay: null,
         platformUsdPerMonth: null,
         connectorUsdPerMonth: null,
+        mcpCallsPer10Min: null,
         updatedAt: null,
       };
 }
@@ -102,11 +110,15 @@ export async function getOrgLimits(db: Executor, orgId: string): Promise<OrgLimi
 export async function setOrgLimits(
   db: Database,
   orgId: string,
-  limits: Omit<OrgLimits, "connectorUsdPerMonth"> & { connectorUsdPerMonth?: number | null },
+  limits: Omit<OrgLimits, "connectorUsdPerMonth" | "mcpCallsPer10Min"> & {
+    connectorUsdPerMonth?: number | null;
+    mcpCallsPer10Min?: number | null;
+  },
 ): Promise<(OrgLimits & { updatedAt: Date | null }) | null> {
   const nanoOf = (usd: number | null | undefined) => (usd == null ? null : Math.round(usd * NANO_PER_USD));
   const nanoUsd = nanoOf(limits.platformUsdPerMonth);
   const connectorNano = nanoOf(limits.connectorUsdPerMonth);
+  const mcpCalls = limits.mcpCallsPer10Min ?? null;
   const [row] = await db
     .update(organizations)
     .set({
@@ -117,13 +129,14 @@ export async function setOrgLimits(
       limitUploadBytesPerDay: limits.uploadBytesPerDay,
       limitPlatformNanoUsd: nanoUsd,
       limitConnectorNanoUsd: connectorNano,
+      limitMcpCallsPer10Min: mcpCalls,
       // The right side of SET reads the row as it was.
       limitsUpdatedAt: sql`case when (${organizations.limitMembers}, ${organizations.limitMembersMax},
         ${organizations.payerUserId}, ${organizations.limitStorageBytes}, ${organizations.limitUploadBytesPerDay},
-        ${organizations.limitPlatformNanoUsd}, ${organizations.limitConnectorNanoUsd})
+        ${organizations.limitPlatformNanoUsd}, ${organizations.limitConnectorNanoUsd}, ${organizations.limitMcpCallsPer10Min})
         is not distinct from (${limits.members}::integer, ${limits.membersMax}::integer, ${limits.payerUserId}::text,
         ${limits.storageBytes}::bigint, ${limits.uploadBytesPerDay}::bigint, ${nanoUsd}::bigint,
-        ${connectorNano}::bigint)
+        ${connectorNano}::bigint, ${mcpCalls}::integer)
         then ${organizations.limitsUpdatedAt} else now() end`,
     })
     .where(eq(organizations.id, orgId))

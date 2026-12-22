@@ -15340,7 +15340,8 @@
         "created": "Tâche créée dans DougBot",
         "status_changed": "Statut de tâche modifié",
         "assigned": "Tâche assignée",
-        "overdue": "Tâche en retard"
+        "overdue": "Tâche en retard",
+        "updated": "Tâche modifiée dans agentes"
       },
       "deploy": {
         "succeeded": "Déploiement terminé"

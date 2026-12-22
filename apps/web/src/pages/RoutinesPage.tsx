@@ -189,6 +189,7 @@ export const ROUTINE_EVENTS: RoutineEvent[] = [
   "issue.status_changed",
   "issue.assigned",
   "issue.overdue",
+  "issue.updated",
   "deploy.succeeded",
   "frameio.comment_created",
   "frameio.file_uploaded",

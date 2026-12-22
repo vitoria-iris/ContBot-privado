@@ -328,6 +328,7 @@ test("org detail: owners and admins, and counts of what is in it", async () => {
       uploadBytesPerDay: null,
       platformUsdPerMonth: null,
       connectorUsdPerMonth: null,
+      mcpCallsPer10Min: null,
       updatedAt: null,
     },
     meters: {
@@ -847,6 +848,7 @@ test("limits: set them all, read back with what the workspace uses; any standing
     uploadBytesPerDay: 10 * 1024 ** 3,
     platformUsdPerMonth: 10,
     connectorUsdPerMonth: 4.35,
+    mcpCallsPer10Min: 1000,
   };
   for (const bad of [
     {},
@@ -859,6 +861,7 @@ test("limits: set them all, read back with what the workspace uses; any standing
     { ...limits, platformUsdPerMonth: 100_001 },
     { ...limits, platformUsdPerMonth: "10" },
     { ...limits, connectorUsdPerMonth: -1 },
+    { ...limits, mcpCallsPer10Min: 0 },
   ]) {
     expect({ bad, status: (await put(`/orgs/${orgId}/limits`, bad)).status }).toEqual({ bad, status: 400 });
   }
@@ -895,6 +898,7 @@ test("limits: set them all, read back with what the workspace uses; any standing
     membersMax: null,
     payerUserId: null,
     connectorUsdPerMonth: null,
+    mcpCallsPer10Min: null,
     updatedAt: expect.any(String),
   });
   expect(heard).toEqual([{ type: "org.limits", orgId }]);

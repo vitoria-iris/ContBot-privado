@@ -15846,7 +15846,8 @@
         "created": "Создана задача в DougBot",
         "status_changed": "Статус задачи изменился",
         "assigned": "Задача назначена",
-        "overdue": "Задача просрочена"
+        "overdue": "Задача просрочена",
+        "updated": "Изменена задача в agentes"
       },
       "deploy": {
         "succeeded": "Деплой завершён"

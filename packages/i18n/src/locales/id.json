@@ -14350,7 +14350,8 @@
         "created": "Tugas dibuat di DougBot",
         "status_changed": "Status tugas berubah",
         "assigned": "Tugas ditugaskan",
-        "overdue": "Tugas melewati tenggat"
+        "overdue": "Tugas melewati tenggat",
+        "updated": "Tugas diubah di agentes"
       },
       "deploy": {
         "succeeded": "Deploy selesai"

@@ -15360,7 +15360,8 @@
         "created": "Attività creata in DougBot",
         "status_changed": "Stato dell'attività cambiato",
         "assigned": "Attività assegnata",
-        "overdue": "Attività scaduta"
+        "overdue": "Attività scaduta",
+        "updated": "Attività modificata in agentes"
       },
       "deploy": {
         "succeeded": "Deploy completato"

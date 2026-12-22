@@ -10987,6 +10987,7 @@ export const ptBRRest = {
       "sentry.issue_created": "Erro novo no Sentry",
       "github.pr_opened": "PR aberto no GitHub",
       "issue.created": "Tarefa criada no DougBot",
+      "issue.updated": "Tarefa alterada no DougBot",
       "issue.status_changed": "Status de tarefa mudou",
       "issue.assigned": "Tarefa atribuída",
       "issue.overdue": "Tarefa venceu sem concluir",

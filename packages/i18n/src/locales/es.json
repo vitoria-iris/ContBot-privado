@@ -15287,7 +15287,8 @@
         "created": "Tarea creada en DougBot",
         "status_changed": "Cambió el estado de la tarea",
         "assigned": "Tarea asignada",
-        "overdue": "La tarea venció"
+        "overdue": "La tarea venció",
+        "updated": "Tarea modificada en agentes"
       },
       "deploy": {
         "succeeded": "Deploy terminado"

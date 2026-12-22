@@ -290,6 +290,7 @@ const EVENT_WORDS: Record<RoutineEvent, string> = {
   "issue.status_changed": "a task's status changes",
   "issue.assigned": "a task is assigned",
   "issue.overdue": "a task passes its due date",
+  "issue.updated": "a task here is changed (its description, status, assignees…) by a person or another routine",
   "deploy.succeeded": "a deploy succeeds",
   "frameio.comment_created": "someone comments on a file in Frame.io",
   "frameio.file_uploaded": "a file (or a new version of one) finishes uploading to Frame.io",

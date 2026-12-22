@@ -207,6 +207,8 @@ export const ROUTINE_EVENTS = [
   "issue.status_changed",
   "issue.assigned",
   "issue.overdue",
+  /** A task changed (its description, status, assignees…), by a person or another routine: `changes` says what. */
+  "issue.updated",
   "deploy.succeeded",
   /** A comment or reply on a file in Frame.io (its webhook, `webhooks.ts`). */
   "frameio.comment_created",
@@ -2774,6 +2776,10 @@ export async function fireRoutineEvent(
     visibleTo?: (userId: string) => Promise<boolean>;
     /** What this routine's run gets, when it differs per routine (what its agent may read of the service). */
     payloadFor?: (routine: { agentId: string | null }) => Promise<{ summary: string; [key: string]: unknown }>;
+    /** The routine whose own work made the event: it never starts itself. */
+    exceptRoutineId?: string | null;
+    /** At most this many runs a day of each routine from it (`queueEventRun`'s `dailyCap`). */
+    dailyCap?: number;
   } = {},
 ) {
   const rows = await deps.db
@@ -2790,13 +2796,15 @@ export async function fireRoutineEvent(
     );
   let fired = 0;
   for (const r of rows) {
+    if (r.id === options.exceptRoutineId) continue;
     if (options.visibleTo && !(r.createdByUserId && (await options.visibleTo(r.createdByUserId)))) continue;
     const own = options.payloadFor ? await options.payloadFor(r) : payload;
     const { outcome } = await queueEventRun(deps, r, {
       event: { ...own, type: event },
       dedupeKey: options.dedupeKey ?? null,
+      dailyCap: options.dailyCap,
     });
-    if (outcome !== "duplicate") fired++;
+    if (outcome !== "duplicate" && outcome !== "capped") fired++;
   }
   return fired;
 }

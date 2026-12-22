@@ -14348,7 +14348,8 @@
         "created": "在 DougBot 中创建了任务",
         "status_changed": "任务状态已变更",
         "assigned": "任务已分配",
-        "overdue": "任务已逾期"
+        "overdue": "任务已逾期",
+        "updated": "在 agentes 中更改了任务"
       },
       "deploy": {
         "succeeded": "部署完成"

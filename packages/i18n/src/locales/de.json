@@ -14806,7 +14806,8 @@
         "created": "Aufgabe in DougBot erstellt",
         "status_changed": "Aufgabenstatus geändert",
         "assigned": "Aufgabe zugewiesen",
-        "overdue": "Aufgabe überfällig geworden"
+        "overdue": "Aufgabe überfällig geworden",
+        "updated": "Aufgabe in agentes geändert"
       },
       "deploy": {
         "succeeded": "Deploy abgeschlossen"

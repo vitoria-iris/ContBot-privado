@@ -14748,7 +14748,8 @@
         "created": "DougBot'ta görev oluşturuldu",
         "status_changed": "Görev durumu değişti",
         "assigned": "Görev atandı",
-        "overdue": "Görevin süresi geçti"
+        "overdue": "Görevin süresi geçti",
+        "updated": "agentes'te görev değiştirildi"
       },
       "deploy": {
         "succeeded": "Dağıtım tamamlandı"

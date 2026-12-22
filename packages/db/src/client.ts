@@ -3060,6 +3060,8 @@ export const EXTRA_COLUMNS = [
   )`,
   // Open outbox jobs ordered by (created_at, id) for the operator's stuck-jobs query (`operator-jobs.ts`).
   `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
+  // MCP calls per 10 min per workspace (agentes.chat #3035, ADR 0119).
+  `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_mcp_calls_per10_min" integer`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

@@ -33,6 +33,7 @@ import {
 } from "../skills";
 import type { AppPrincipal } from "./grants";
 import { type AppsToolDeps, cleanUntrusted, type RegisterTool } from "./tools";
+import { takeOrRefuse } from "./tools";
 import { appsUrls } from "./urls";
 
 const { auditLog } = schema;
@@ -59,7 +60,7 @@ export const APP_MANAGE_TOOL_NAMES = [
 /** Creations per person and workspace, across their apps. */
 const CREATE_LIMITS = [
   { limit: 30, windowMs: 60_000 },
-  { limit: 300, windowMs: 86_400_000 },
+  { limit: 150, windowMs: 600_000 },
 ];
 /** How long an idempotency key keeps answering with what it made. */
 const KEY_MS = 7 * 86_400_000;
@@ -86,12 +87,8 @@ export function registerManageTools(deps: AppsToolDeps, p: AppPrincipal, tool: R
     url: `${base}/agents/${a.id}`,
   });
 
-  const allow = async () => {
-    for (const [i, rule] of CREATE_LIMITS.entries()) {
-      const r = await deps.rateLimiter.consume(`mcp:manage:${i}:${p.userId}:${p.orgId}`, rule);
-      if (!r.allowed) throw new TooManyError("Too many items created from apps.");
-    }
-  };
+  const allow = () =>
+    takeOrRefuse(deps.rateLimiter, `mcp:manage:${p.userId}:${p.orgId}`, CREATE_LIMITS, "Too many items created from apps");
 
   /** What this connection already made with `key`: its id. */
   const madeWith = async (key: string | undefined, kind: Kind) => {

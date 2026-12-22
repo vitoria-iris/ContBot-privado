@@ -4,8 +4,7 @@ import {
   channelTopic,
   type GifProvider,
   type PubSub,
-  type RateLimiter,
-} from "@contobot/adapters";
+  type RateLimiter,, limitHit } from "@contobot/adapters";
 import { and, type Database, desc, eq, gte, inArray, isNull, lte, or, schema, sql } from "@contobot/db";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import {
@@ -662,18 +661,31 @@ const recentInput = z
 /** Rate limits of sending (per person and workspace), beyond the connection's own. */
 const SEND_LIMITS = [
   { limit: 20, windowMs: 60_000 },
-  { limit: 500, windowMs: 86_400_000 },
+  { limit: 100, windowMs: 600_000 },
 ];
+
+/**
+ * Counts one take against each of `rules` (windows of minutes, never a day: past one, an app waits minutes, not
+ * hours), one key per window. Past one, refuses with which limit it was and when it resets.
+ */
+export async function takeOrRefuse(
+  limiter: AppsToolDeps["rateLimiter"],
+  key: string,
+  rules: readonly { limit: number; windowMs: number }[],
+  what: string,
+) {
+  for (const rule of rules) {
+    const r = await limiter.consume(`${key}:${rule.windowMs}`, rule);
+    if (!r.allowed) {
+      const hit = limitHit(rule, r.resetAt);
+      throw new AppToolError(`${what}: at most ${hit.words}. Try again in ${hit.retryAfter} s.`, hit.data);
+    }
+  }
+}
 
 /** One send of the person's from apps (a message, a steer, a task started), refused past the limits. */
 async function spendSend(deps: AppsToolDeps, p: AppPrincipal) {
-  for (const [i, rule] of SEND_LIMITS.entries()) {
-    const r = await deps.rateLimiter.consume(`mcp:send:${i}:${p.userId}:${p.orgId}`, rule);
-    if (!r.allowed)
-      throw new AppToolError("Too many messages sent from apps. Try again later.", {
-        retry_after: Math.max(1, Math.ceil((r.resetAt.getTime() - Date.now()) / 1000)),
-      });
-  }
+  await takeOrRefuse(deps.rateLimiter, `mcp:send:${p.userId}:${p.orgId}`, SEND_LIMITS, "Too many messages sent from apps");
 }
 
 async function resolveAgent(deps: AppsToolDeps, p: AppPrincipal, ref: string) {

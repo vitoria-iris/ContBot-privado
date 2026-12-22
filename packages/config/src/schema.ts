@@ -824,6 +824,12 @@ export const envVars = {
       "Whether a workspace's own model endpoint (Settings › AI keys › Other provider) may be on this server's network or over http: an Ollama, vLLM, LM Studio or LiteLLM next to it. The same switch covers the other addresses a workspace names: custom MCP servers and their sign-in, its own bucket, server icons and the pages agents read. Unset: allowed, except with `ALLOW_SIGNUP=true` (and on the original project's hosted service), where only public https addresses are, checked again at every connection.",
     section: "Agents",
   },
+  APPS_MCP_CALLS_PER_10_MIN: {
+    schema: z.coerce.number().int().min(1).default(1000),
+    description:
+      "Calls one connection of an AI app (Claude, ChatGPT…) may make to `/mcp` in 10 minutes, on top of 120 a minute; past it the call gets 429 with `Retry-After`. A workspace's own limit, set through the operator API (`mcpCallsPer10Min`), overrides this.",
+    section: "Security",
+  },
   SUMMARY_MODEL: {
     schema: modelId.default("claude-haiku-5-5"),
     description:

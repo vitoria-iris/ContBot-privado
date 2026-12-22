@@ -14247,7 +14247,8 @@
         "created": "agentes에서 작업 생성됨",
         "status_changed": "작업 상태 변경됨",
         "assigned": "작업 배정됨",
-        "overdue": "작업 기한 지남"
+        "overdue": "작업 기한 지남",
+        "updated": "agentes에서 작업 변경됨"
       },
       "deploy": {
         "succeeded": "배포 완료"

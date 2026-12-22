@@ -11022,6 +11022,7 @@ export const enRest = {
       "sentry.issue_created": "New Sentry error",
       "github.pr_opened": "PR opened on GitHub",
       "issue.created": "Task created in DougBot",
+      "issue.updated": "Task changed in DougBot",
       "issue.status_changed": "Task status changed",
       "issue.assigned": "Task assigned",
       "issue.overdue": "Task became overdue",

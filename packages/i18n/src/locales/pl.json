@@ -15843,7 +15843,8 @@
         "created": "Zadanie utworzone w DougBot",
         "status_changed": "Zmienił się status zadania",
         "assigned": "Przypisano zadanie",
-        "overdue": "Zadanie przekroczyło termin"
+        "overdue": "Zadanie przekroczyło termin",
+        "updated": "Zadanie zmienione w agentes"
       },
       "deploy": {
         "succeeded": "Wdrożenie zakończone"

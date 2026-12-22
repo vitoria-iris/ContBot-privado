@@ -14901,7 +14901,8 @@
         "created": "Taak gemaakt in DougBot",
         "status_changed": "Taakstatus gewijzigd",
         "assigned": "Taak toegewezen",
-        "overdue": "Taak is over tijd"
+        "overdue": "Taak is over tijd",
+        "updated": "Taak gewijzigd in agentes"
       },
       "deploy": {
         "succeeded": "Deploy voltooid"

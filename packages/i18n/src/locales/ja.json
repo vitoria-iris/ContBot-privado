@@ -14253,7 +14253,8 @@
         "created": "agentesでタスクが作成されたとき",
         "status_changed": "タスクのステータスが変わったとき",
         "assigned": "タスクが割り当てられたとき",
-        "overdue": "タスクの期限が過ぎたとき"
+        "overdue": "タスクの期限が過ぎたとき",
+        "updated": "agentesでタスクが変更されたとき"
       },
       "deploy": {
         "succeeded": "デプロイが完了したとき"

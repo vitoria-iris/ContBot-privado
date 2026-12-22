@@ -88,3 +88,7 @@ Copying an export prompt into another app and pasting its reply back breaks on e
 ## Addendum (2026-11-06): changing what was imported
 
 The second pass of a migration is changing what came over. `update_skill` (a skill's body and description, as a new version, through `updateSkill`) and `update_agent` (role, name and look, through `updateAgent` and `setAgentAppearance`) join `manage`, audited as `apps.updated` and limited like the creations. Every permission stays the person's, and `create_skill` still never overwrites.
+
+## Addendum (2026-12-21): limits in windows of minutes, never a day
+
+Limits on `/mcp` now use windows of minutes (120/min and 1,000/10 min by default, configurable via `APPS_MCP_CALLS_PER_10_MIN` and `mcpCallsPer10Min`; 20/min and 100/10 min for sends; 30/min and 150/10 min for creations), dropping the 5,000/day ceiling. 429 and tool limit refusals report which limit was hit and when it resets (`limitHit`).
