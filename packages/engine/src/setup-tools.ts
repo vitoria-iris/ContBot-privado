@@ -47,7 +47,13 @@ import { REPORT_SCHEMA, SCHEDULE_INPUT } from "./schedule-tools";
 import { deletes, type WantedLine } from "./settings-proposals";
 import { AGENT_SKILLS_PER_SAVE } from "./skills";
 import { noAgentText } from "./team";
-import { OFFER_ANSWERS_TOOL, PROPOSE_TEAM_SCHEMA_PERSONAL, PROPOSE_TEAM_TOOL, teamTools } from "./team-proposals";
+import {
+  NO_DRAFTED_GATES,
+  OFFER_ANSWERS_TOOL,
+  PROPOSE_TEAM_SCHEMA_PERSONAL,
+  PROPOSE_TEAM_TOOL,
+  teamTools,
+} from "./team-proposals";
 import { SET_TEAM_WEEK_TOOL } from "./team-week";
 import { OFFER_CONNECT_APP_TOOL } from "./tools/connector-first";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
@@ -599,7 +605,7 @@ export function createSetupToolSource(deps: {
             type: "string",
             minLength: 1,
             maxLength: 50_000,
-            description: "What it does and how: its standing instructions, in the person's language.",
+            description: `What it does and how: its standing instructions, in the person's language. ${NO_DRAFTED_GATES}`,
           },
           ...AGENT_GOAL_PROPERTIES,
           look: LOOK_INPUT_SCHEMA,

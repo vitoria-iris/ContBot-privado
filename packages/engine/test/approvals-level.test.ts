@@ -805,6 +805,10 @@ describe("what the agent is told", () => {
     const never = approvalsLine("never", false);
     expect(never).toContain("none of your tools waits for a person's approval");
     expect(never).toContain("don't ask before acting either, in words or with a question card");
+    // A confirmation step its instructions carry is shown, not asked: the level decides what waits.
+    expect(never).toContain("wait for the person's confirmation before an action means show them what you do");
+    for (const level of ["risky", "always"] as const)
+      expect(approvalsLine(level, false)).not.toContain("wait for the person's confirmation");
     expect(never).not.toContain("Actions marked sensitive");
     // A coding CLI's own shell still refuses these in its own words: the line says where the same command runs.
     expect(never).toContain(
