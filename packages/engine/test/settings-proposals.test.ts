@@ -36,6 +36,7 @@ import {
   setAgentSkills,
   setMemberRoles,
   setRightHandApprovals,
+  settingsDeciders,
   type ToolContext,
   undoAgentAction,
   undoMessageActions,
@@ -281,6 +282,7 @@ describe("a change of department", () => {
     const refused = await call(f, ctx, { changes: [{ agent: "@dev", group: "Marketing" }], reason: "pediu" });
     expect(refused).toMatchObject({ isError: true });
     expect(refused.content).toContain('no department called "Marketing" here');
+    expect(refused.content).toContain("create it first");
     expect((await getAgent(f.db, f.org.id, f.agent.id))?.groupId).toBe(vendas?.id);
 
     const out = await call(f, ctx, { changes: [{ agent: "@dev", group: "none" }], reason: "pediu" });
@@ -442,39 +444,49 @@ describe("the settings card", () => {
     expect((await inbox()).every((n) => n.doneAt !== null)).toBe(true);
   });
 
-  test("an AI account is decided by its owner alone, who must own the agent", async () => {
+  test("an AI account that serves everyone is given by who manages the agent; one kept to its person, only to theirs", async () => {
     f = await setup({ rightHand: true });
     const caio = await addMember(f.db, f.org.id, "member", "Caio Mendes");
     const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, caio.id, f.org.id, {
       name: "MacBook",
       exec: true,
     });
+    const id = "0193aaaa-0000-4000-8000-000000000011";
+    const serves = (to: "everyone" | "owner") =>
+      f.db.update(schema.machineAccounts).set({ serves: to }).where(eq(schema.machineAccounts.id, id));
     await f.db.insert(schema.machineAccounts).values({
-      id: "0193aaaa-0000-4000-8000-000000000011",
+      id,
       orgId: f.org.id,
       machineId,
       kind: "claude_code",
       label: "Claude do Caio",
       status: "active",
+      serves: "owner",
       createdBy: caio.id,
     });
     const ctx = await lodiRun(f, f.owner.id, "põe o dev no Claude do Caio");
-    const refused = await call(f, ctx, { changes: [{ agent: "@dev", ai_account: "Claude do Caio" }], reason: "plano" });
+    const ask = () => call(f, ctx, { changes: [{ agent: "@dev", ai_account: "Claude do Caio" }], reason: "plano" });
+    // Kept to Caio, and the agent isn't Caio's: no card, and the agent reads what would change it.
+    const refused = await ask();
     expect(refused).toMatchObject({ isError: true });
-    expect(refused.content).toContain("its owner must own the agent first");
-    await updateAgent(f.db, f.owner.id, f.org.id, f.agent.id, { ownerUserId: caio.id });
-    await call(f, ctx, { changes: [{ agent: "@dev", ai_account: "Claude do Caio" }], reason: "plano" });
+    expect(refused.content).toContain("only serves the agents of whoever connected it");
+    // Serving everyone, whoever manages the agent decides, with the plan someone else's.
+    await serves("everyone");
+    await ask();
     const [row] = (await cardRows(f, f.owner.id)).rows;
-    expect(row?.canDecide).toBe(false);
-    // Unsent, the account's owner doesn't hear of it yet.
-    expect(await listProposals(f.db, caio.id, f.org.id, { ids: [row?.id ?? ""] })).toEqual([]);
-    await askProposal({ db: f.db }, f.owner.id, f.org.id, row?.id ?? "");
-    expect((await listProposals(f.db, caio.id, f.org.id, { ids: [row?.id ?? ""] }))[0]?.canDecide).toBe(true);
-    const asked = await f.db
-      .select({ userId: schema.notifications.userId })
-      .from(schema.notifications)
-      .where(eq(schema.notifications.kind, "change_request"));
-    expect(asked.map((n) => n.userId)).toEqual([caio.id]);
+    expect(row?.canDecide).toBe(true);
+    // Kept to Caio again before the click: nobody decides it, and nobody is asked to.
+    await serves("owner");
+    expect((await cardRows(f, f.owner.id)).rows[0]?.canDecide).toBe(false);
+    const [stored] = await f.db
+      .select()
+      .from(schema.contextProposals)
+      .where(eq(schema.contextProposals.id, row?.id ?? ""));
+    if (!stored) throw new Error("no row");
+    expect(await settingsDeciders(f.db, stored)).toEqual([]);
+    // An agent of Caio's: they decide it as its owner, and so does who manages it.
+    await updateAgent(f.db, f.owner.id, f.org.id, f.agent.id, { ownerUserId: caio.id });
+    expect((await settingsDeciders(f.db, stored)).sort()).toEqual([f.owner.id, caio.id].sort());
   });
 
   test("archive, its Undo, and channels; never the right hand itself", async () => {
@@ -643,6 +655,20 @@ describe("an agent's skills on the card, as on its page", () => {
     expect(row?.status).toBe("pending");
     await deleteSkill(f.db, f.owner.id, f.org.id, excel.id);
     await expect(decideProposal(f.db, f.owner.id, f.org.id, row?.id ?? "", "accept")).rejects.toThrow(/changed since/);
+    expect(await skillsOf(f)).toEqual([]);
+  });
+
+  test("every skill of a large plugin goes on in one call, and off in one, with no batches", async () => {
+    f = await setup({ rightHand: true });
+    const names = Array.from({ length: 45 }, (_, i) => `plugin-skill-${String(i + 1).padStart(2, "0")}`);
+    for (const n of names) await install(f, n);
+    const ctx = await lodiRun(f, f.owner.id, "liga todas as skills do plugin no dev", true);
+    const on = await call(f, ctx, { changes: [{ agent: "@dev", add_skills: names }], reason: "pediu" });
+    expect(on.isError).toBeFalsy();
+    expect(on.content).toContain("applied at once");
+    expect((await skillsOf(f)).sort()).toEqual(names);
+    const off = await call(f, ctx, { changes: [{ agent: "@dev", remove_skills: names }], reason: "pediu" });
+    expect(off.content).toContain("applied at once");
     expect(await skillsOf(f)).toEqual([]);
   });
 

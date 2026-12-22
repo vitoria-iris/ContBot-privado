@@ -101,6 +101,8 @@ export const organizations = pgTable("organizations", {
   limitPlatformNanoUsd: bigint({ mode: "number" }),
   /** What vendors that bill this server per call (X) may charge for the workspace in a UTC month (ADR 0079). */
   limitConnectorNanoUsd: bigint({ mode: "number" }),
+  /** Calls one connection of an AI app may make to `/mcp` in 10 minutes (ADR 0119); null: the server's default. */
+  limitMcpCallsPer10Min: integer(),
   /** When a limit last changed; null: never set. */
   limitsUpdatedAt: timestamp({ withTimezone: true }),
   /** The month (`YYYY-MM`) and highest share (50, 100) of the platform's AI already told (`platform_ai.threshold`). */

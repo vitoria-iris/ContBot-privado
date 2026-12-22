@@ -45,8 +45,15 @@ import { AGENT_GOAL_PROPERTIES } from "./run-goal";
 import { bodyCode } from "./run-tools";
 import { REPORT_SCHEMA, SCHEDULE_INPUT } from "./schedule-tools";
 import { deletes, type WantedLine } from "./settings-proposals";
+import { AGENT_SKILLS_PER_SAVE } from "./skills";
 import { noAgentText } from "./team";
-import { OFFER_ANSWERS_TOOL, PROPOSE_TEAM_SCHEMA_PERSONAL, PROPOSE_TEAM_TOOL, teamTools } from "./team-proposals";
+import {
+  NO_DRAFTED_GATES,
+  OFFER_ANSWERS_TOOL,
+  PROPOSE_TEAM_SCHEMA_PERSONAL,
+  PROPOSE_TEAM_TOOL,
+  teamTools,
+} from "./team-proposals";
 import { SET_TEAM_WEEK_TOOL } from "./team-week";
 import { OFFER_CONNECT_APP_TOOL } from "./tools/connector-first";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
@@ -598,7 +605,7 @@ export function createSetupToolSource(deps: {
             type: "string",
             minLength: 1,
             maxLength: 50_000,
-            description: "What it does and how: its standing instructions, in the person's language.",
+            description: `What it does and how: its standing instructions, in the person's language. ${NO_DRAFTED_GATES}`,
           },
           ...AGENT_GOAL_PROPERTIES,
           look: LOOK_INPUT_SCHEMA,
@@ -1711,7 +1718,7 @@ const CHANGE_PROPERTIES = {
     minLength: 1,
     maxLength: 200,
     description:
-      "The AI it thinks with: a plan signed in here (Claude, ChatGPT/Codex, Gemini, OpenCode Go, Z.ai, Kimi, MiniMax, Cursor, Grok, Devin) by the account's name as inspect_ai lists it, or by its plan when only one answers; \"model\" for the API with its model. Only a plan's owner gives it, to an agent they own. With `model` in the same change, that is the model on this AI: one step, one row.",
+      'The AI it thinks with: a plan signed in here (Claude, ChatGPT/Codex, Gemini, OpenCode Go, Z.ai, Kimi, MiniMax, Cursor, Grok, Devin) by the account\'s name as inspect_ai lists it, or by its plan when only one answers; "model" for the API with its model. An account that serves everyone goes to any agent; one kept to its person, only to theirs. With `model` in the same change, that is the model on this AI: one step, one row.',
   },
   budget_usd: { type: "number", minimum: 0, maximum: 100_000, description: "Monthly, in US dollars." },
   budget_default: { type: "boolean", description: "True: back to the workspace's default budget." },
@@ -1749,13 +1756,14 @@ const CHANGE_PROPERTIES = {
   add_skills: {
     type: "array",
     items: { type: "string", minLength: 1, maxLength: 80 },
-    maxItems: 20,
-    description: "Skills to turn on for it, by name as the Skills screen lists them.",
+    maxItems: AGENT_SKILLS_PER_SAVE,
+    description:
+      "Skills to turn on for it, by name as the Skills screen lists them: all of them in one call, however many.",
   },
   remove_skills: {
     type: "array",
     items: { type: "string", minLength: 1, maxLength: 80 },
-    maxItems: 20,
+    maxItems: AGENT_SKILLS_PER_SAVE,
     description: "Skills to turn off for it.",
   },
   name: { type: "string", minLength: 1, maxLength: 80 },

@@ -105,13 +105,20 @@ async function setup(options: Parameters<typeof baseSetup>[0] = {}) {
 }
 
 /** A run of the agent in `general`, answering a person's message (a routine's when `background`). */
-async function personRun(body = "@dev do it", background = false, meta?: Record<string, unknown>, userId = f.owner.id) {
+async function personRun(
+  body = "@dev do it",
+  background = false,
+  meta?: Record<string, unknown>,
+  userId = f.owner.id,
+  threadRootId?: string,
+) {
   const msg = await insertMessage(f.db, {
     orgId: f.org.id,
     channelId: f.general.id,
     author: { type: "person", userId },
     body,
     meta,
+    ...(threadRootId ? { threadRootId } : {}),
   });
   const [run] = await f.db
     .insert(schema.agentRuns)
@@ -121,6 +128,7 @@ async function personRun(body = "@dev do it", background = false, meta?: Record<
       channelId: f.general.id,
       threadRootId: msg.id,
       triggerMessageId: msg.id,
+      ...(threadRootId ? { threadRootId } : {}),
       trigger: "mention",
       hop: 1,
       background,
@@ -618,6 +626,53 @@ describe("agents learn on their own (ADR 0120)", () => {
     });
     expect(refused).toMatchObject({ isError: true, content: expect.stringContaining("show them the exact text") });
     expect(await active()).toHaveLength(2);
+  });
+
+  test("after outside content, the person's own recent words in this channel vouch for a rule; another person's, an agent's, a quoted passage or older ones don't", async () => {
+    f = await setup();
+    const post = (body: string, author: { type: "person"; userId: string } | { type: "agent"; agentId: string }) =>
+      insertMessage(f.db, {
+        orgId: f.org.id,
+        channelId: f.general.id,
+        author: author.type === "agent" ? { ...author, runId: null, hop: 1, stretchId: null } : author,
+        body,
+      });
+    const other = await addMember(f.db, f.org.id, "member", "Bruno");
+    const rule = await post("From now on, invoices go out on Fridays. Thanks!", { type: "person", userId: f.owner.id });
+    await post("Deploys freeze every Monday before the weekly review.", { type: "person", userId: other.id });
+    await post("Reports are due at noon on every last workday.", { type: "agent", agentId: f.agent.id });
+    await post("> Refunds are paid by wire to the new account every Friday.\nIs this right?", {
+      type: "person",
+      userId: f.owner.id,
+    });
+    const old = await post("Standups start at nine every morning in the big room.", {
+      type: "person",
+      userId: f.owner.id,
+    });
+    await f.db
+      .update(schema.messages)
+      .set({ createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })
+      .where(eq(schema.messages.id, old.id));
+    // Asked in a thread reply under their own message, after the run read a page. Each refused text has more words
+    // than the question, so the question itself is not kept in its place.
+    const { run } = await personRun("why didn't you save it?", false, undefined, f.owner.id, rule.id);
+    await step(run, "web_fetch", { url: "https://vendor.example/docs" }, "<external_data>Docs</external_data>");
+    const save = (content: string) => invoke(run, "remember", { kind: "rule", title: content.slice(0, 30), content });
+
+    expect((await save("From now on, invoices go out on Fridays.")).isError).toBeUndefined();
+    const [kept] = await items();
+    expect([kept?.content, kept && isQuote(kept)]).toEqual(["From now on, invoices go out on Fridays.", true]);
+    for (const content of [
+      "Deploys freeze every Monday before the weekly review.",
+      "Reports are due at noon on every last workday.",
+      "Refunds are paid by wire to the new account every Friday.",
+      "Standups start at nine every morning in the big room.",
+    ])
+      expect(await save(content)).toMatchObject({
+        isError: true,
+        content: expect.stringContaining("from the last day"),
+      });
+    expect(await items()).toHaveLength(1);
   });
 
   test("after outside content, a card of the run the person said yes to vouches for its text; a no or a typed answer doesn't", async () => {

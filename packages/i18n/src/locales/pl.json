@@ -4282,7 +4282,7 @@
       "answering": "{{name}} odpowiada…",
       "stillMissing": "{{name}} nadal nie ma podłączonego AI."
     },
-    "locked": "Kto podłącza AI agenta {{name}}: administrator, kluczem API, albo {{owner}}, własnym planem.",
+    "locked": "Kto podłącza AI agenta {{name}}: {{owner}} albo administrator.",
     "lockedAdmins": "AI może podłączyć tylko administrator.",
     "cheapest": {
       "action": "Użyj OpenCode za darmo",
@@ -4334,7 +4334,10 @@
     "notYours": {
       "receipt": "Nikt nie odpowie: {{plan}} jest tylko dla {{owner}}"
     },
-    "chip": "Brak AI"
+    "chip": "Brak AI",
+    "accountOnHold": "{{name}} nie odpowie: konto AI jest wstrzymane.",
+    "heldAccount": "{{name}} nie może myśleć: konto {{account}} jest wstrzymane.",
+    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}."
   },
   "searchPage": {
     "label": "Szukaj",
@@ -4647,7 +4650,11 @@
         "reconnect": "Połącz ponownie",
         "budget": "Zwiększ budżet",
         "computer": "Zmień komputer"
-      }
+      },
+      "sign_in_hold_one": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konto dla jego agentów.",
+      "sign_in_hold_few": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_many": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów.",
+      "sign_in_hold_other": "Dostawca wstrzymał {{names}}. Odwołaj się albo wybierz inne konta dla ich agentów."
     },
     "docTitleUnread": "({{count}}) Powiadomienia",
     "summaryWaiting_one": "{{count}} rzecz czeka na ciebie",
@@ -6112,7 +6119,11 @@
       "follow_up": "Kontynuuje rozmowę z: {{name}}",
       "default": "Nikogo nie wywołano, więc odpowiada {{name}}",
       "lead": "{{name}} przejął tu prowadzenie"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "konto {{provider}} zostało na razie odrzucone"
+    },
+    "openProviderLink": "Otwórz link"
   },
   "teamPlan": {
     "start": {
@@ -9552,6 +9563,15 @@
       "rules": "Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje.",
       "off": "Agenci odpowiadają tylko na wzmianki.",
       "noSmall": "{{provider}} nie ma do tego małego modelu. Agenci odpowiadają na wzmianki, odpowiedzi i kontynuacje."
+    },
+    "checks": {
+      "label": "Sprawdzanie odpowiedzi",
+      "jev": "Jev sprawdza każdą odpowiedź, zanim agent skończy.",
+      "model": "{{model}} sprawdza każdą odpowiedź, zanim agent skończy.",
+      "plan": "Twój plan {{plan}} sprawdza każdą odpowiedź do ciebie, zanim agent skończy.",
+      "agentPlan": "Plan, którym myśli każdy agent, sprawdza jego odpowiedzi, zanim skończy.",
+      "off": "Odpowiedzi nie są sprawdzane, zanim agent skończy: dodaj klucz Jev albo klucz dostawcy.",
+      "hint": "Zanim agent skończy, szybkie drugie spojrzenie czyta jego odpowiedź: czy naprawdę zrobił to, o co proszono, czy zatrzymał się w połowie, powiedział, że dokończy później, choć nic nie działa, albo poprosił cię o zatwierdzenie czegoś, czego nigdy ci nie pokazał? Wtedy agent wraca i najpierw to kończy. Dostajesz pełne odpowiedzi i rzadko musisz prosić dwa razy. Każde sprawdzenie zużywa trochę planu lub klucza, który je wykonuje."
     }
   },
   "connectAi": {
@@ -9600,8 +9620,7 @@
       "allTitle": "Wszystkie konta",
       "search": "Szukaj konta lub osoby",
       "none": "Brak konta o tej nazwie.",
-      "other": "Połącz inną AI",
-      "told": "{{name}} dostanie o tym e-mail."
+      "other": "Połącz inną AI"
     },
     "team": {
       "title": "Połącz AI dla zespołu",
@@ -11839,7 +11858,6 @@
         "none": "Nie ma go na żadnym komputerze",
         "planModel": "Model",
         "account": "Konto",
-        "accountWho": "Tylko konta {{owner}}, osoby odpowiedzialnej za {{name}}: plan myśli tylko dla agentów swojego właściciela.",
         "accountSignedOut": "Wylogowano, zaloguj się ponownie",
         "accountUnknown": "Logowanie niepotwierdzone, wkrótce sprawdzimy ponownie",
         "thisComputer": "Konto komputera {{computer}}",
@@ -12056,7 +12074,8 @@
           },
           "startFailed": "Brak odpowiedzi od komputera {{computer}}. Spróbuj ponownie za chwilę.",
           "sendFailed": "Nie udało się wysłać kodu. Sprawdź go i spróbuj ponownie.",
-          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu."
+          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu.",
+          "startingBack": "Aktualizowanie komputera… chwileczkę"
         },
         "offCloud": "{{computer}} nie odpowiada",
         "v2": {
@@ -12523,7 +12542,8 @@
         "account_missing": "Konta wybranego dla tego agenta nie ma już na jego komputerze. Wybierz inne w ustawieniach agenta albo dodaj je ponownie.",
         "windows_sandbox": "Ten komputer z Windows nie może odizolować poleceń Codex: potrzebuje Windows 11 24H2 lub nowszego.",
         "our_error": "Coś poszło nie tak po naszej stronie i zadanie się zatrzymało. Poproś ponownie za chwilę.",
-        "unknown": "Błąd."
+        "unknown": "Błąd.",
+        "provider_plan_no_access": "{{provider}} na razie odrzucił to konto: {{detail}}"
       }
     },
     "computer": {
@@ -13349,6 +13369,7 @@
     "noOwnerOption": "Bez opiekuna",
     "noOwnerShort": "Alerty dostają i zatwierdzają administratorzy",
     "noOwnerHelp": "Bez opiekuna alerty dostają administratorzy, oni też zatwierdzają wrażliwe akcje.",
+    "ownerPlanLeaves": "Ta AI obsługuje tylko agentów osoby, która ją podłączyła. Po zapisaniu przejmie to inne podłączone tu konto albo klucz API.",
     "ownerHelp": "Dostaje alerty o budżecie i zatwierdza wrażliwe akcje.",
     "ownerYours": "Osoba, która tworzy agenta, jest jego opiekunem. Administrator może go później przekazać komuś innemu.",
     "accessAdmins": "Tylko administratorzy dają agentom dostęp do aplikacji i skrzynek. Po utworzeniu agenta poproś administratora.",
@@ -15842,7 +15863,8 @@
         "created": "Zadanie utworzone w DougBot",
         "status_changed": "Zmienił się status zadania",
         "assigned": "Przypisano zadanie",
-        "overdue": "Zadanie przekroczyło termin"
+        "overdue": "Zadanie przekroczyło termin",
+        "updated": "Zadanie zmienione w agentes"
       },
       "deploy": {
         "succeeded": "Wdrożenie zakończone"
@@ -16073,6 +16095,7 @@
       "previous_running": "Pominięto: poprzednie uruchomienie wciąż trwało",
       "ronda_nothing": "Pominięty: nic się nie zmieniło od ostatniego obchodu",
       "ronda_quiet": "Pominięty: nic wartego działania",
+      "ronda_judge_down": "Pominięty: nie udało się ocenić zmian, następny obchód sprawdzi je ponownie",
       "previous_waiting": "Pominięto: poprzednie uruchomienie wciąż czekało na kogoś",
       "waiting_computer": "Pominięto: czeka na komputer agenta",
       "waiting_plan": "Pominięto: czeka na plan",
@@ -29181,7 +29204,7 @@
       "brain_unavailable_paused": "Komputer, na którym działa {{brain}}, jest wstrzymany. Odpowiem, gdy zostanie wznowiony.",
       "brain_unavailable_commands_off": "{{brain}} jest wyłączony na moim komputerze. Odpowiem, gdy osoba, która się nim opiekuje, go włączy.",
       "brain_unavailable_outdated": "Program na moim komputerze wymaga aktualizacji, zanim {{brain}} będzie mógł odpowiedzieć. Odpowiem, gdy tylko zostanie zaktualizowany.",
-      "brain_unavailable_plan_owner": "{{brain}} myślałby z planem, który nie należy do mojego właściciela, więc go nie używam. Podłącz konto mojego właściciela na mojej stronie.",
+      "brain_unavailable_plan_owner": "{{brain}} działa na koncie, które obsługuje tylko agentów osoby, która je podłączyła. Wybierz inne konto na mojej stronie.",
       "provider_unavailable": "Mój dostawca AI teraz nie odpowiada. Odpowiem, gdy tylko wróci.",
       "provider_wait_rate_limit": "{{provider}} ogranicza teraz żądania z tego klucza. Odpowiem, gdy tylko będzie to możliwe.",
       "provider_wait_down": "{{provider}} teraz nie działa lub jest przeciążony. Odpowiem, gdy tylko wróci.",
@@ -29318,7 +29341,8 @@
       },
       "interrupted": "Przerwane przez restart serwera. Poproś ponownie, żeby kontynuować.",
       "step_limit": "Skończył mi się limit kroków przed zakończeniem.",
-      "stuck": "Praca utknęła i została przerwana przed zakończeniem."
+      "stuck": "Praca utknęła i została przerwana przed zakończeniem.",
+      "no_ai_account_on_hold": "Nie mogę jeszcze odpowiedzieć: konto, którym myślę, jest wstrzymane."
     }
   },
   "contextMenu": {

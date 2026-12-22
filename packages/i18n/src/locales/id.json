@@ -3740,7 +3740,7 @@
       "answering": "{{name}} sedang menjawab…",
       "stillMissing": "{{name}} masih belum terhubung ke AI."
     },
-    "locked": "Siapa yang menghubungkan AI {{name}}: admin, dengan kunci API, atau {{owner}}, dengan paketnya sendiri.",
+    "locked": "Siapa yang menghubungkan AI {{name}}: {{owner}} atau admin.",
     "lockedAdmins": "Hanya admin yang bisa menghubungkan AI.",
     "cheapest": {
       "action": "Pakai OpenCode gratis",
@@ -3792,7 +3792,10 @@
     "notYours": {
       "receipt": "Tidak ada yang akan menjawab: {{plan}} hanya milik {{owner}}"
     },
-    "chip": "Tanpa AI"
+    "chip": "Tanpa AI",
+    "accountOnHold": "{{name}} tidak akan membalas: akun yang dipakainya untuk berpikir ditangguhkan.",
+    "heldAccount": "{{name}} tidak bisa berpikir: {{account}} ditangguhkan.",
+    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara."
   },
   "searchPage": {
     "label": "Cari",
@@ -4073,7 +4076,8 @@
         "reconnect": "Hubungkan ulang",
         "budget": "Naikkan anggaran",
         "computer": "Ganti komputer"
-      }
+      },
+      "sign_in_hold_other": "Penyedia menangguhkan {{names}}. Ajukan banding, atau pilih akun lain untuk agennya."
     },
     "docTitleUnread": "({{count}}) Notifikasi",
     "summaryWaiting_other": "{{count}} hal menunggumu",
@@ -5423,7 +5427,11 @@
       "default": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "default_female": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "lead": "{{name}} memimpin respons di sini"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "akun {{provider}}-nya ditolak untuk sementara"
+    },
+    "openProviderLink": "Buka tautan"
   },
   "teamPlan": {
     "start": {
@@ -8525,6 +8533,15 @@
       "rules": "Agen menjawab sebutan, balasan, dan tindak lanjut.",
       "off": "Agen hanya menjawab saat disebut.",
       "noSmall": "{{provider}} tidak punya model kecil untuk ini. Agen menjawab sebutan, balasan, dan tindak lanjut."
+    },
+    "checks": {
+      "label": "Pemeriksaan balasan",
+      "jev": "Jev memeriksa setiap balasan sebelum agen selesai.",
+      "model": "{{model}} memeriksa setiap balasan sebelum agen selesai.",
+      "plan": "Paket {{plan}} milik Anda memeriksa setiap balasan untuk Anda sebelum agen selesai.",
+      "agentPlan": "Paket yang dipakai tiap agen untuk berpikir memeriksa balasannya sebelum ia selesai.",
+      "off": "Balasan tidak diperiksa sebelum agen selesai: tambahkan kunci Jev atau kunci penyedia.",
+      "hint": "Sebelum agen selesai, satu tinjauan kedua yang cepat membaca balasannya: apakah ia benar-benar melakukan yang diminta, atau berhenti di tengah jalan, bilang akan lanjut nanti padahal tidak ada yang berjalan, atau meminta Anda menyetujui sesuatu yang tidak pernah ia tunjukkan? Jika begitu, agen kembali dan menyelesaikannya dulu. Anda mendapat jawaban yang lengkap dan jarang perlu bertanya dua kali. Setiap pemeriksaan memakai sedikit dari paket atau kunci yang menjalankannya."
     }
   },
   "connectAi": {
@@ -8575,8 +8592,7 @@
       "allTitle": "Semua akun",
       "search": "Cari akun atau orang",
       "none": "Tidak ada akun dengan nama itu.",
-      "other": "Hubungkan AI lain",
-      "told": "{{name}} mendapat email tentang ini."
+      "other": "Hubungkan AI lain"
     },
     "team": {
       "title": "Hubungkan AI untuk tim",
@@ -10649,7 +10665,6 @@
         "none": "Tidak ada komputer yang memilikinya",
         "planModel": "Model",
         "account": "Akun",
-        "accountWho": "Hanya akun {{owner}}, penanggung jawab {{name}}: paket hanya berpikir untuk agen milik pemiliknya.",
         "accountSignedOut": "Keluar, masuk lagi",
         "accountUnknown": "Login belum dipastikan, segera dicek lagi",
         "thisComputer": "Akun {{computer}}",
@@ -10851,7 +10866,8 @@
           },
           "startFailed": "Tidak ada jawaban dari {{computer}}. Coba lagi sebentar lagi.",
           "sendFailed": "Tidak bisa mengirim kode. Periksa lalu coba lagi.",
-          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai."
+          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai.",
+          "startingBack": "Memperbarui komputer… sebentar"
         },
         "offCloud": "{{computer}} tidak merespons",
         "v2": {
@@ -11247,7 +11263,8 @@
         "account_missing": "Akun yang dipilih untuk agen ini sudah tidak ada di komputernya. Pilih akun lain di pengaturan agen, atau tambahkan lagi.",
         "windows_sandbox": "Komputer Windows ini tidak dapat mengisolasi perintah Codex: perlu Windows 11 24H2 atau yang lebih baru.",
         "our_error": "Ada yang salah di pihak kami dan tugasnya berhenti. Minta lagi sebentar lagi.",
-        "unknown": "Gagal."
+        "unknown": "Gagal.",
+        "provider_plan_no_access": "{{provider}} menolak akun ini untuk sementara: {{detail}}"
       }
     },
     "computer": {
@@ -12018,6 +12035,7 @@
     "noOwnerOption": "Tanpa pemilik",
     "noOwnerShort": "Admin menerima peringatan dan menyetujui",
     "noOwnerHelp": "Tanpa pemilik, admin menerima peringatan dan menyetujui tindakan sensitif.",
+    "ownerPlanLeaves": "AI ini hanya melayani agen milik orang yang menghubungkannya. Saat kamu menyimpan, akun lain yang terhubung di sini atau kunci API akan mengambil alih.",
     "ownerHelp": "Menerima peringatan anggaran dan menyetujui tindakan sensitif.",
     "ownerYours": "Yang membuat agen adalah pemiliknya. Admin bisa menyerahkannya ke orang lain nanti.",
     "accessAdmins": "Hanya admin yang memberi agen akses ke aplikasi dan kotak surat. Setelah agen dibuat, minta pada admin.",
@@ -14352,7 +14370,8 @@
         "created": "Tugas dibuat di DougBot",
         "status_changed": "Status tugas berubah",
         "assigned": "Tugas ditugaskan",
-        "overdue": "Tugas melewati tenggat"
+        "overdue": "Tugas melewati tenggat",
+        "updated": "Tugas diubah di agentes"
       },
       "deploy": {
         "succeeded": "Deploy selesai"
@@ -14565,6 +14584,7 @@
       "previous_running": "Dilewati: yang sebelumnya masih berjalan",
       "ronda_nothing": "Dilewati: tidak ada perubahan sejak patroli terakhir",
       "ronda_quiet": "Dilewati: tidak ada yang perlu ditindak",
+      "ronda_judge_down": "Dilewati: perubahan tidak bisa dinilai, pemeriksaan berikutnya melihatnya lagi",
       "previous_waiting": "Dilewati: yang sebelumnya masih menunggu seseorang",
       "waiting_computer": "Dilewati: menunggu komputer agen",
       "waiting_plan": "Dilewati: menunggu paket",
@@ -26967,7 +26987,7 @@
       "brain_unavailable_paused": "Komputer tempat {{brain}} berjalan sedang dijeda. Aku akan menjawab setelah dilanjutkan.",
       "brain_unavailable_commands_off": "{{brain}} dimatikan di komputerku. Aku akan menjawab setelah orang yang mengurusnya menyalakannya.",
       "brain_unavailable_outdated": "Program di komputerku perlu diperbarui agar {{brain}} bisa menjawab. Aku akan menjawab begitu sudah diperbarui.",
-      "brain_unavailable_plan_owner": "{{brain}} akan berpikir dengan paket yang bukan milik pemilikku, jadi tidak kupakai. Hubungkan akun pemilikku di halamanku.",
+      "brain_unavailable_plan_owner": "{{brain}} memakai akun yang hanya melayani agen milik orang yang menghubungkannya. Pilih akun lain di halamanku.",
       "provider_unavailable": "Penyedia AI-ku sedang tidak merespons. Aku akan menjawab begitu ia kembali.",
       "provider_wait_rate_limit": "{{provider}} sedang membatasi permintaan dari kunci ini. Aku akan menjawab begitu diizinkan.",
       "provider_wait_down": "{{provider}} sedang mati atau kelebihan beban. Aku akan menjawab begitu ia kembali.",
@@ -27095,7 +27115,8 @@
       },
       "interrupted": "Terputus karena server dimulai ulang. Minta lagi untuk melanjutkan.",
       "step_limit": "Langkahku habis sebelum selesai.",
-      "stuck": "Aku macet dan berhenti sebelum selesai."
+      "stuck": "Aku macet dan berhenti sebelum selesai.",
+      "no_ai_account_on_hold": "Aku belum bisa membalas: akun yang kupakai untuk berpikir ditangguhkan."
     }
   },
   "contextMenu": {

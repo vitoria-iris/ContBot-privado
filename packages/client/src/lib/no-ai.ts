@@ -14,8 +14,8 @@ import type {
   MachineAccountKind,
   OrgStanding,
 } from "../api/types";
-import { ownSignInReady, ownSignIns, planWordOf } from "./ai-accounts";
-import { answersOthers, audienceOf, managesAgent } from "./audience";
+import { mayConnectPlans, ownSignInReady, ownSignIns, planWordOf } from "./ai-accounts";
+import { answersOthers, audienceOf, looksAfter, managesAgent } from "./audience";
 import { type BillingHold, billingHoldOf } from "./billing";
 import { type SetupView, setupPending } from "./computer";
 import { firstName } from "./format";
@@ -245,15 +245,34 @@ export const noAiLineKey = (card: Pick<NoAiCard, "own" | "signedOut" | "missing"
 type ConnectingAgent = { ownerUserId?: string | null; builtin?: "right_hand" | null; canManage?: boolean };
 
 /**
- * Who can set an agent's own AI: its owner (a plan), who manages it (`managesAgent`: a workspace key, ADR 0085 addendum
- * of 2026-11-17) or keys. On the right hand that is the workspace's AI, the one its background work (a widget's
- * build) thinks with.
+ * Who can set an agent's own AI: its owner, who manages it (`managesAgent`, ADR 0085 addendum of 2026-11-17) or keys.
+ * On the right hand that is the workspace's AI, the one its background work (a widget's build) thinks with.
  */
 export const maySetAgentAi = (
   agent: ConnectingAgent | null | undefined,
   meId: string | null | undefined,
   org: Parameters<typeof can>[0],
 ) => (!!meId && agent?.ownerUserId === meId) || managesAgent(agent) || can(org, "manage_credentials");
+
+/**
+ * Who connects a plan for an agent: whoever looks after it or manages it, since a plan serves the whole workspace
+ * whoever owns the agent (ADR 0059 §3), and on the right hand anyone, for their own conversations (ADR 0137 §11).
+ */
+export const connectsPlanFor = (agent: ConnectingAgent | null | undefined, meId: string | null | undefined) =>
+  isRightHand(agent) || looksAfter(agent, meId) || managesAgent(agent);
+
+/** The agents "Connect an AI" is about when it names none: the ones the person looks after, and the right hand. */
+export const connectsByDefault = (agent: ConnectingAgent, meId: string | null | undefined) =>
+  isRightHand(agent) || looksAfter(agent, meId);
+
+/**
+ * Of several agents a card or a page names, the ones its Connect is for: those the person looks after, so a teammate's
+ * agent is never taken along. With none of theirs there, every one they may connect.
+ */
+export function connectsAmong<A extends ConnectingAgent>(agents: readonly A[], meId: string | null | undefined): A[] {
+  const theirs = agents.filter((a) => connectsByDefault(a, meId));
+  return theirs.length > 0 ? theirs : agents.filter((a) => connectsPlanFor(a, meId));
+}
 
 /** Who connects an agent's AI, for a person who may not: its owner (`owner`, by first name) or an admin. */
 export const noAiLockedLine = (t: TFunction, name: string, owner: string | null | undefined) =>
@@ -567,7 +586,7 @@ export function planGate({
   if (hold) return { state: "billing", hold };
   if (edition === "cloud" && setupPending(setup)) return { state: "preparing", view: setup };
   if (!brain || !edition) return { state: "loading" };
-  if (!brain.canUsePlans) return { state: "locked", who: "owner" };
+  if (!mayConnectPlans(brain)) return { state: "locked", who: "owner" };
   if (!brain.computer)
     return edition === "cloud" && !caughtUp ? { state: "preparing", view: null } : { state: "missing" };
   if (!brain.computer.online) return { state: "offline" };
@@ -685,6 +704,57 @@ export const gateRechecks = (gate: PlanGate, edition: Edition | null) =>
   (gate.state === "unsupported" &&
     !gate.overdue &&
     (gate.reason === "not_reported" || (edition === "cloud" && gate.reason !== "tool_off")));
+
+/**
+ * How long the server's own computer may take to connect the first time: its runner asks for its token every minute
+ * (`agentes-runner host`), the desktop app at once when the site tells it of a new workspace and every five minutes
+ * otherwise. Past this, it is offline like any other computer.
+ */
+export const HOST_CONNECT_WAIT_MS = 5 * 60_000;
+
+/**
+ * The server's own computer (ADR 0060 §3), added with a new workspace and not connected yet: its row exists before the
+ * runner here gets its token, so a plan's panel says it is connecting, with its steps waiting, instead of offline.
+ */
+export const hostConnecting = (
+  gate: PlanGate,
+  machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined,
+  now = Date.now(),
+) => gate.state === "offline" && hostJoining(machine, now);
+
+const hostJoining = (machine: Pick<Machine, "kind" | "lastSeenAt" | "createdAt"> | null | undefined, now: number) =>
+  machine?.kind === "host" && machine.lastSeenAt === null && now - Date.parse(machine.createdAt) < HOST_CONNECT_WAIT_MS;
+
+/**
+ * A self-hosted agent with no computer, as its plan's panel reads it: on a computer of the workspace the person may
+ * give it (`brain.machines`) and add accounts to, an online one first, then the server's own still connecting
+ * (`hostConnecting`, before its token reaches the runner, while the agent has none), then an offline one. Saving the
+ * account moves the agent there (`setAgentBrain`). Anything else is returned as it is.
+ */
+export function withHomeComputer(
+  brain: AgentBrain | undefined,
+  computers: readonly AiComputer[] | undefined,
+  machines: readonly Pick<Machine, "id" | "kind" | "lastSeenAt" | "createdAt">[] | undefined,
+  edition: Edition | null,
+  now = Date.now(),
+): AgentBrain | undefined {
+  if (!brain || brain.computer || edition !== "selfhost") return brain;
+  const addable = (id: string) => computers?.some((c) => c.machineId === id && c.canAdd) === true;
+  const joining = (id: string) =>
+    hostJoining(
+      machines?.find((m) => m.id === id),
+      now,
+    );
+  const home =
+    brain.machines.find((m) => m.online && addable(m.machineId)) ??
+    brain.machines.find((m) => joining(m.machineId)) ??
+    brain.machines.find((m) => addable(m.machineId));
+  if (!home) return brain;
+  const { options, ...computer } = home;
+  // Whoever reads an agent's brain view manages or owns it, so an account they may add there is one for it.
+  const supported = addable(home.machineId);
+  return { ...brain, computer, options, accountsSupported: supported, canManageAccounts: supported };
+}
 
 /** The Cloud's line per reason a plan can't sign in on the workspace's computer (`aiAccounts.connect.needsCloud.*`). */
 const CLOUD_REASON = {

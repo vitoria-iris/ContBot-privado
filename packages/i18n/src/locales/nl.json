@@ -3936,7 +3936,7 @@
       "answering": "{{name}} antwoordt…",
       "stillMissing": "{{name}} heeft nog steeds geen AI gekoppeld."
     },
-    "locked": "Wie de AI van {{name}} koppelt: een beheerder, met een API-sleutel, of {{owner}}, met een eigen abonnement.",
+    "locked": "Wie de AI van {{name}} koppelt: {{owner}} of een beheerder.",
     "lockedAdmins": "Alleen een beheerder kan een AI koppelen.",
     "cheapest": {
       "action": "OpenCode gratis gebruiken",
@@ -3988,7 +3988,10 @@
     "notYours": {
       "receipt": "Niemand antwoordt: de {{plan}} is alleen van {{owner}}"
     },
-    "chip": "Geen AI"
+    "chip": "Geen AI",
+    "accountOnHold": "{{name}} antwoordt niet: het AI-account is geblokkeerd.",
+    "heldAccount": "{{name}} kan niet denken: {{account}} is geblokkeerd.",
+    "heldVia": "{{account}} is geblokkeerd: {{name}} denkt voorlopig met {{via}}."
   },
   "searchPage": {
     "label": "Zoeken",
@@ -4280,7 +4283,9 @@
         "reconnect": "Opnieuw verbinden",
         "budget": "Budget verhogen",
         "computer": "Van computer wisselen"
-      }
+      },
+      "sign_in_hold_one": "De provider heeft {{names}} geblokkeerd. Ga in beroep, of kies een ander account voor de agents ervan.",
+      "sign_in_hold_other": "De provider heeft {{names}} geblokkeerd. Ga in beroep, of kies andere accounts voor de agents ervan."
     },
     "docTitleUnread": "({{count}}) Meldingen",
     "summaryWaiting_one": "{{count}} ding wacht op jou",
@@ -5680,7 +5685,11 @@
       "follow_up": "Volgt het gesprek met {{name}}",
       "default": "Niemand werd geroepen, dus {{name}} antwoordde",
       "lead": "{{name}} nam hier de leiding"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "het {{provider}}-account is voorlopig geweigerd"
+    },
+    "openProviderLink": "Link openen"
   },
   "teamPlan": {
     "start": {
@@ -8893,6 +8902,15 @@
       "rules": "Agents beantwoorden vermeldingen, antwoorden en vervolgvragen.",
       "off": "Agents antwoorden alleen als ze worden genoemd.",
       "noSmall": "{{provider}} heeft hiervoor geen klein model. Agents beantwoorden vermeldingen, antwoorden en vervolgvragen."
+    },
+    "checks": {
+      "label": "Antwoordcontrole",
+      "jev": "Jev controleert elk antwoord voordat een agent klaar is.",
+      "model": "{{model}} controleert elk antwoord voordat een agent klaar is.",
+      "plan": "Jouw {{plan}}-abonnement controleert elk antwoord aan jou voordat een agent klaar is.",
+      "agentPlan": "Het abonnement waarmee elke agent denkt, controleert zijn antwoorden voordat hij klaar is.",
+      "off": "Antwoorden worden niet gecontroleerd voordat een agent klaar is: voeg een Jev-sleutel of een sleutel van een aanbieder toe.",
+      "hint": "Voordat een agent klaar is, leest een snelle tweede blik zijn antwoord: heeft hij echt gedaan wat gevraagd was, of stopte hij halverwege, zei hij dat hij later verdergaat terwijl er niets loopt, of vroeg hij je iets goed te keuren dat hij je nooit liet zien? Dan gaat de agent terug en maakt het eerst af. Je krijgt volledige antwoorden en hoeft zelden twee keer te vragen. Elke controle gebruikt een beetje van het abonnement of de sleutel die hem uitvoert."
     }
   },
   "connectAi": {
@@ -8943,8 +8961,7 @@
       "allTitle": "Alle accounts",
       "search": "Zoek een account of een persoon",
       "none": "Geen account met die naam.",
-      "other": "Een andere AI koppelen",
-      "told": "{{name}} krijgt hierover een e-mail."
+      "other": "Een andere AI koppelen"
     },
     "team": {
       "title": "Een AI koppelen voor het team",
@@ -11082,7 +11099,6 @@
         "none": "Geen computer heeft het",
         "planModel": "Model",
         "account": "Account",
-        "accountWho": "Alleen accounts van {{owner}}, verantwoordelijk voor {{name}}: een abonnement denkt alleen voor de agents van de eigenaar.",
         "accountSignedOut": "Uitgelogd, log opnieuw in",
         "accountUnknown": "Login niet bevestigd, wordt binnenkort opnieuw gecontroleerd",
         "thisComputer": "Account van {{computer}}",
@@ -11289,7 +11305,8 @@
           },
           "startFailed": "Geen antwoord van {{computer}}. Probeer het zo opnieuw.",
           "sendFailed": "Kon de code niet versturen. Controleer hem en probeer het opnieuw.",
-          "done": "Het account {{account}} is weer ingelogd op {{computer}}. Het is nu in gebruik."
+          "done": "Het account {{account}} is weer ingelogd op {{computer}}. Het is nu in gebruik.",
+          "startingBack": "De computer wordt bijgewerkt… een moment"
         },
         "offCloud": "{{computer}} reageert niet",
         "v2": {
@@ -11716,7 +11733,8 @@
         "account_missing": "Het account dat voor deze agent gekozen is staat niet meer op zijn computer. Kies een ander in de instellingen van de agent of voeg het opnieuw toe.",
         "windows_sandbox": "Deze Windows-computer kan de opdrachten van Codex niet isoleren: hij heeft Windows 11 24H2 of nieuwer nodig.",
         "our_error": "Er ging iets mis aan onze kant en de taak is gestopt. Vraag het over een poosje opnieuw.",
-        "unknown": "Mislukt."
+        "unknown": "Mislukt.",
+        "provider_plan_no_access": "{{provider}} heeft dit account voorlopig geweigerd: {{detail}}"
       }
     },
     "computer": {
@@ -12513,6 +12531,7 @@
     "noOwnerOption": "Geen eigenaar",
     "noOwnerShort": "Beheerders krijgen de meldingen en keuren goed",
     "noOwnerHelp": "Zonder eigenaar krijgen beheerders de meldingen en keuren zij gevoelige acties goed.",
+    "ownerPlanLeaves": "Deze AI werkt alleen voor de agents van wie hem heeft gekoppeld. Als je opslaat, neemt een ander account dat hier is gekoppeld of de API-sleutel het over.",
     "ownerHelp": "Krijgt de budgetmeldingen en keurt gevoelige acties goed.",
     "ownerYours": "Wie de agent maakt is de eigenaar. Een beheerder kan hem later aan iemand anders overdragen.",
     "accessAdmins": "Alleen beheerders geven agents toegang tot apps en mailboxen. Vraag het een beheerder zodra hij is gemaakt.",
@@ -14902,7 +14921,8 @@
         "created": "Taak gemaakt in DougBot",
         "status_changed": "Taakstatus gewijzigd",
         "assigned": "Taak toegewezen",
-        "overdue": "Taak is over tijd"
+        "overdue": "Taak is over tijd",
+        "updated": "Taak gewijzigd in agentes"
       },
       "deploy": {
         "succeeded": "Deploy voltooid"
@@ -15121,6 +15141,7 @@
       "previous_running": "Overgeslagen: de vorige draaide nog",
       "ronda_nothing": "Overgeslagen: niets veranderd sinds de vorige ronde",
       "ronda_quiet": "Overgeslagen: niets dat actie waard was",
+      "ronda_judge_down": "Overgeslagen: wijzigingen konden niet worden beoordeeld, de volgende ronde bekijkt ze opnieuw",
       "previous_waiting": "Overgeslagen: de vorige wachtte nog op iemand",
       "waiting_computer": "Overgeslagen: wacht op de computer van de agent",
       "waiting_plan": "Overgeslagen: wacht op het abonnement",
@@ -27812,7 +27833,7 @@
       "brain_unavailable_paused": "De computer waarop {{brain}} draait is gepauzeerd. Ik antwoord zodra die wordt hervat.",
       "brain_unavailable_commands_off": "{{brain}} staat uit op mijn computer. Ik antwoord zodra wie die beheert het aanzet.",
       "brain_unavailable_outdated": "Het programma op mijn computer heeft een update nodig voordat {{brain}} kan antwoorden. Ik antwoord zodra het bijgewerkt is.",
-      "brain_unavailable_plan_owner": "{{brain}} zou denken met een abonnement dat niet van mijn eigenaar is, dus ik gebruik het niet. Koppel het account van mijn eigenaar op mijn pagina.",
+      "brain_unavailable_plan_owner": "{{brain}} gebruikt een account dat alleen werkt voor de agents van wie het heeft gekoppeld. Kies een ander account op mijn pagina.",
       "provider_unavailable": "Mijn AI-aanbieder reageert nu niet. Ik antwoord zodra die terug is.",
       "provider_wait_rate_limit": "{{provider}} beperkt nu de verzoeken van deze sleutel. Ik antwoord zodra dat weer kan.",
       "provider_wait_down": "{{provider}} is nu uitgevallen of overbelast. Ik antwoord zodra die terug is.",
@@ -27943,7 +27964,8 @@
       },
       "interrupted": "Onderbroken door een herstart van de server. Vraag het opnieuw om verder te gaan.",
       "step_limit": "Mijn stappen waren op voordat ik klaar was.",
-      "stuck": "Ik liep vast en stopte voordat ik klaar was."
+      "stuck": "Ik liep vast en stopte voordat ik klaar was.",
+      "no_ai_account_on_hold": "Ik kan nog niet antwoorden: het account waarmee ik denk is geblokkeerd."
     }
   },
   "contextMenu": {

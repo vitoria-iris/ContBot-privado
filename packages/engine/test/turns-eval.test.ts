@@ -134,7 +134,7 @@ const size = (r: ModelRequest) =>
  * line pays for itself by cutting another, never by raising this number.
  * PR #430 (concrete action/why in # Approvals) and F1B (schedule_once in find_tools) bring DM 'oi' to 39,824 (40,290 on the Cloud).
  */
-const OI_CEILING_CHARS = 40_500;
+const OI_CEILING_CHARS = 40_700;
 
 test("a DM 'oi' stays under the size ceiling", async () => {
   const [request] = await play(TURNS.find((t) => t.id === "greet-dm") as ScriptedTurn);

@@ -2262,6 +2262,16 @@ export interface AiRouting {
   noSmallModel: string | null;
 }
 
+/**
+ * What checks an agent's reply at the end of its turn (`ai-status`): Jev, the small model (`model`), a plan where
+ * neither is set up (`plan`: the viewer's own, null for the plan each agent thinks with), or nothing (`off`).
+ */
+export interface AiChecks {
+  by: "jev" | "model" | "plan" | "off";
+  model: string | null;
+  plan: "claude" | "chatgpt" | null;
+}
+
 /** What a person who met "no AI" asked for (Jev): a Connect dialog step; `any` and `task` open its first step. */
 export type ConnectIntent = "claude" | "chatgpt" | "api_key" | "any" | "task";
 
@@ -2271,6 +2281,8 @@ export interface AiStatus {
   any: boolean;
   /** Who picks the agents (absent from an older server). */
   routing?: AiRouting;
+  /** What checks replies (absent from an older server, null with the router off). */
+  checks?: AiChecks | null;
   /** The organization has a key of its own, or the server's own Claude key. */
   apiKey?: boolean;
   /** Memory reflects on finished conversations: there is a summary model it can call (absent from an older server). */
@@ -5523,6 +5535,7 @@ export type RoutineEvent =
   | "issue.status_changed"
   | "issue.assigned"
   | "issue.overdue"
+  | "issue.updated"
   | "deploy.succeeded"
   | "frameio.comment_created"
   | "frameio.file_uploaded"
@@ -6855,7 +6868,7 @@ export interface Ronda {
   level?: ProactivityLevel;
   /** Watched sources and sectors. */
   sources?: RondaSources;
-  /** Its latest slots, newest first; a passed slot's `code` says why (`ronda_nothing`, `ronda_quiet`). */
+  /** Its latest slots, newest first; a passed slot's `code` says why (`ronda_nothing`, `ronda_quiet`, `ronda_judge_down`). */
   recent: { at: string; status: string; code: string | null; summary: string }[];
 }
 
@@ -7841,18 +7854,20 @@ export interface AgentBrain {
   /** The most context it reads, in tokens (200K, 400K or 1M), any brain; null = its model's window. */
   contextTokens?: number | null;
   /**
-   * The agent's owner's accounts on its computer (both kinds) and the one it thinks with; "Conta deste
-   * computador" isn't listed. A plan thinks only for its owner's agents (ADR 0059).
+   * The accounts on its computer that serve it (every one that serves the workspace, those only for its owner's
+   * agents) and the one it thinks with (ADR 0059 §3); "Conta deste computador" isn't listed.
    */
   accounts: MachineAccount[];
-  /** The viewer may add an account there for this agent: its owner, on a computer where they add accounts. */
+  /** The viewer may add an account there: it is a computer where they add accounts. */
   canManageAccounts: boolean;
   /** False while the app on the computer is too old for accounts (nothing about them shows). */
   accountsSupported: boolean;
   /** Nobody but the agent's owner talks to it ("Atende outras pessoas" off). */
   onlyOwner: boolean;
-  /** The viewer owns the agent: only they connect its plan. */
+  /** The viewer's own accounts are the agent's: they own it, or nobody does. */
   canUsePlans: boolean;
+  /** The viewer may connect a plan of theirs for it (`mayConnectPlans`); absent on older servers: `canUsePlans`. */
+  canConnectPlans?: boolean;
   /**
    * True since plans serve the whole workspace (ADR 0059 §3): `accounts` has every plan on its computer that serves
    * everyone, and the viewer may give it any of them. Absent on older servers.
@@ -8099,6 +8114,8 @@ export interface AiCockpitAgent {
   rightHand: boolean;
   canEdit: boolean;
   canUsePlans: boolean;
+  /** The viewer may give it an account of theirs that serves the workspace; absent on older servers. */
+  canConnectPlans?: boolean;
   ownSignIn: boolean;
   onlyOwner: boolean;
   brain: BrainKind;

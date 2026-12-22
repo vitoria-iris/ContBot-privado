@@ -36,7 +36,7 @@ import {
 } from "../screen";
 import type { JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
-import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
+import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
 import { SHARE_HINT, SHARE_INPUT, shareSavedFile } from "../uploads";
 import { agentDesktopUseStatus, desktopUseUnavailableText, machineDesktopUseStatus } from "./status";
@@ -335,6 +335,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   async function gateOf(
     ctx: ToolContext,
     granted?: Set<string>,
+    run?: ListedFor,
   ): Promise<{ refused: string } | { approvals: boolean }> {
     const keys = granted ?? (await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId));
     if (!isAllowed(toolAccess(keys, RUN_CODE))) {
@@ -343,7 +344,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
           "Using your desktop runs commands on your computer, and you may not run code. An admin or your owner can give you Run code; say so.",
       };
     }
-    const settings = await getSandboxSettings(ctx.db, ctx.orgId);
+    const settings = await (run?.sandbox?.() ?? getSandboxSettings(ctx.db, ctx.orgId));
     if (!settings.enabled) {
       return {
         refused:
@@ -718,13 +719,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
   return {
     name: "desktop",
     loadPart: "computer",
-    async tools(ctx) {
+    async tools(ctx, run) {
       if (!hub) return [];
       // Most agents have no desktop: the cached grants decide before any lookup. Without them (its own, or
       // Run code's) the gateway keeps these from the agent, and `find_tools` names them as not allowed yet.
       const granted = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);
       if (!definitions.some((t) => isAllowed(accessWithNeeds(granted, t).state))) return definitions;
-      const gate = await gateOf(ctx, granted);
+      const gate = await gateOf(ctx, granted, run);
       if ("refused" in gate) return [];
       const own = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
       const macs = await ownedMacs(ctx);

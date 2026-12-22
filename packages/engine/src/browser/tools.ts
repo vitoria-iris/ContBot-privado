@@ -88,7 +88,7 @@ import {
   VAULT_SAVE_TOOL,
   VAULT_WRITE_SCOPE,
 } from "../tools/scopes";
-import type { CallCheck, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
+import type { CallCheck, ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { SHARE_HINT, SHARE_INPUT, shareSavedFile } from "../uploads";
 import {
   checkVaultLogin,
@@ -908,6 +908,7 @@ export function createBrowserToolSource(
   async function machineOf(
     ctx: ToolContext,
     computer?: string,
+    run?: ListedFor,
   ): Promise<AgentBrowserStatus | { available: false; text: string }> {
     const asked = computer?.trim() ?? "";
     if (asked) {
@@ -923,7 +924,7 @@ export function createBrowserToolSource(
       if (!allowed.ok) return { available: false, text: allowed.message };
       return machineBrowserStatus(hub, ctx.orgId, picked.item.id);
     }
-    const mission = await missionOfRun(ctx);
+    const mission = await (run?.mission?.() ?? missionOfRun(ctx));
     return agentBrowserStatus(ctx.db, hub, ctx.orgId, ctx.agentId, mission?.machineId ?? null);
   }
 
@@ -2428,7 +2429,7 @@ export function createBrowserToolSource(
         return { ok: false, text: `${linked.status.machineName} is offline.`, noComputer: true };
       return { ok: true, link: linked.link, where: linked.status.machineName, scope: await seenKey(ctx) };
     },
-    async tools(ctx) {
+    async tools(ctx, run) {
       if (!hub) return [];
       // Most agents have no browser: the cached grants decide before any machine lookup. Without them the
       // gateway keeps these from the agent, and `find_tools` names them as not allowed yet.
@@ -2436,7 +2437,7 @@ export function createBrowserToolSource(
       if (!baseDefinitions.some((t) => isAllowed(toolAccess(granted, t)))) return baseDefinitions;
       const [profiles, status, roster] = await Promise.all([
         agentBrowserProfiles(ctx.db, ctx.orgId, ctx.agentId),
-        machineOf(ctx),
+        machineOf(ctx, undefined, run),
         deviceRoster(ctx.db, ctx.orgId),
       ]);
       const ownMachineId = status.available ? status.machineId : "machineId" in status ? status.machineId : null;
@@ -2464,7 +2465,7 @@ export function createBrowserToolSource(
       // there; otherwise this source does, bound to one site (one tool by that name either way).
       const sandboxOffers =
         isAllowed(toolAccess(granted, { name: REQUEST_SECRET_TOOL, scope: SANDBOX_SCOPE })) &&
-        (await getSandboxSettings(ctx.db, ctx.orgId)).enabled;
+        (await (run?.sandbox?.() ?? getSandboxSettings(ctx.db, ctx.orgId))).enabled;
       return sandboxOffers ? offered : [...offered, requestBrowserSecret];
     },
   };

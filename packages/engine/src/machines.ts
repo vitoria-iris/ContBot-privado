@@ -44,6 +44,7 @@ import { publishOrgEvent } from "./events";
 import { untilClock } from "./format";
 import { can, requireActiveMembership, requirePermission } from "./organizations";
 import { maySql } from "./permissions";
+import { accountServes } from "./plan-access";
 import { isRightHand, RIGHT_HAND, rightHandPermanent } from "./right-hand";
 import { liveSeats, removedSeatIds, removeSeat, SHARED_SEAT, seatName } from "./right-hand-seats";
 
@@ -89,11 +90,14 @@ export class MachineOfflineError extends Error {
   constructor(
     readonly machineName: string,
     kind: string | null | undefined,
+    maintenance?: { kind?: string; away?: boolean } | null,
   ) {
     super(
-      kind === "managed"
-        ? `The computer ${machineName} isn't answering right now. It usually comes back within minutes.`
-        : `The computer ${machineName} is offline. Ask its owner to start the runner.`,
+      maintenance?.away
+        ? `The computer ${machineName} is updating right now. Try again in a moment.`
+        : kind === "managed"
+          ? `The computer ${machineName} isn't answering right now. It usually comes back within minutes.`
+          : `The computer ${machineName} is offline. Ask its owner to start the runner.`,
     );
     this.name = "MachineOfflineError";
   }
@@ -859,7 +863,7 @@ export async function machineAgents(db: Database, orgId: string, machineId: stri
       const chain = readAgentBrainChain(a.brainChain);
       const pinned = a.brainAccountPinned || chain?.mode === "pinned";
       const allow = (s: { ownerId: string | null; serves: string }) =>
-        (a.ownerUserId !== null && s.ownerId === a.ownerUserId) || s.serves === "everyone";
+        accountServes({ createdBy: s.ownerId, serves: s.serves }, a.ownerUserId);
       const ids = new Set<string>();
       for (const accId of [
         (a.routineBrain as { account?: unknown } | null)?.account,

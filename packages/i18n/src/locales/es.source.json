@@ -9845,7 +9845,7 @@
     "value": "{{name}} still has no AI connected."
   },
   "noAi.locked": {
-    "value": "Who connects {{name}}'s AI: an admin, with an API key, or {{owner}}, with their own plan."
+    "value": "Who connects {{name}}'s AI: {{owner}} or an admin."
   },
   "noAi.lockedAdmins": {
     "value": "Only an admin can connect an AI."
@@ -21739,9 +21739,6 @@
   "connectAi.chat.other": {
     "value": "Connect another AI"
   },
-  "connectAi.chat.told": {
-    "value": "{{name}} gets an email about it."
-  },
   "connectAi.team.title": {
     "value": "Connect an AI for the team"
   },
@@ -26874,9 +26871,6 @@
   "agentPage.work.brain.account": {
     "value": "Account"
   },
-  "agentPage.work.brain.accountWho": {
-    "value": "Only accounts of {{owner}}, who is responsible for {{name}}: a plan thinks only for its owner's agents."
-  },
   "agentPage.work.brain.accountSignedOut": {
     "value": "Signed out, sign in again"
   },
@@ -30264,6 +30258,9 @@
   },
   "newAgent.noOwnerHelp": {
     "value": "Without an owner, admins get the alerts and approve sensitive actions."
+  },
+  "newAgent.ownerPlanLeaves": {
+    "value": "This AI only serves the agents of whoever connected it. When you save, another account connected here or the API key takes over."
   },
   "newAgent.ownerHelp": {
     "value": "Gets the budget alerts and approves sensitive actions."
@@ -36216,6 +36213,9 @@
   },
   "routines.code.ronda_quiet": {
     "value": "Skipped: nothing worth acting on"
+  },
+  "routines.code.ronda_judge_down": {
+    "value": "Skipped: couldn't weigh what changed, the next check reads it again"
   },
   "routines.code.previous_waiting": {
     "value": "Skipped: the previous one was still waiting for someone"
@@ -67019,7 +67019,7 @@
     "value": "The program on my computer needs an update before {{brain}} can answer. I'll answer once it's updated."
   },
   "chat.body.brain_unavailable_plan_owner": {
-    "value": "{{brain}} would think with a plan that isn't my owner's, so I won't use it. Connect my owner's account on my page."
+    "value": "{{brain}} is on an account that only serves the agents of whoever connected it. Pick another account on my page."
   },
   "chat.body.provider_unavailable": {
     "value": "My AI provider isn't answering right now. I'll answer as soon as it's back."
@@ -70382,6 +70382,60 @@
   },
   "places.clean.limitsLeft": {
     "value": "{{percent}}% left"
+  },
+  "receipts.why.provider_plan_no_access": {
+    "value": "its {{provider}} account was refused for now"
+  },
+  "receipts.openProviderLink": {
+    "value": "Open the link"
+  },
+  "noAi.accountOnHold": {
+    "value": "{{name}} won't reply: the account it thinks with is on hold."
+  },
+  "noAi.heldAccount": {
+    "value": "{{name}} can't think: {{account}} is on hold."
+  },
+  "noAi.heldVia": {
+    "value": "{{account}} is on hold: {{name}} thinks with {{via}} for now."
+  },
+  "notifications.teamWatch.sign_in_hold": {
+    "value": {
+      "one": "The provider put {{names}} on hold. Appeal, or choose another account for its agents.",
+      "other": "The provider put {{names}} on hold. Appeal, or choose other accounts for their agents."
+    }
+  },
+  "agentPage.activity.errors.provider_plan_no_access": {
+    "value": "{{provider}} refused this account for now: {{detail}}"
+  },
+  "chat.body.no_ai_account_on_hold": {
+    "value": "I can't answer yet: the account I think with is on hold."
+  },
+  "routing.checks.label": {
+    "value": "Reply check"
+  },
+  "routing.checks.jev": {
+    "value": "Jev checks each reply before an agent finishes."
+  },
+  "routing.checks.model": {
+    "value": "{{model}} checks each reply before an agent finishes."
+  },
+  "routing.checks.plan": {
+    "value": "Your {{plan}} plan checks each reply to you before an agent finishes."
+  },
+  "routing.checks.agentPlan": {
+    "value": "The plan each agent thinks with checks its replies before it finishes."
+  },
+  "routing.checks.off": {
+    "value": "Replies aren't checked before an agent finishes: add a Jev key or a provider key."
+  },
+  "routing.checks.hint": {
+    "value": "Before an agent finishes, a quick second look reads its reply: did it really do what was asked, or did it stop halfway, say it would carry on later with nothing running, or ask you to approve something it never showed you? Then the agent goes back and finishes first. You get complete answers and rarely need to ask twice. Each check uses a little of the plan or key that runs it."
+  },
+  "routines.event.issue.updated": {
+    "value": "Task changed in DougBot"
+  },
+  "agentPage.work.brain.add.startingBack": {
+    "value": "Updating the computer… one moment"
   },
   "channel.schedule.open": {
     "value": "Schedule message"

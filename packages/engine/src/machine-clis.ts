@@ -14,7 +14,7 @@ import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { type AccessDeps, cliRequestKey, storeMachineExecutors } from "./machine-access";
-import { type MachineCaller, MachineRequestError } from "./machine-hub";
+import { type MachineCaller, MachineRequestError, requireAwakeForPerson } from "./machine-hub";
 import { getMachine, MachineOfflineError, type MachineRow } from "./machines";
 import { type NotificationDeps, notify } from "./notifications";
 import { requirePermission } from "./organizations";
@@ -49,8 +49,7 @@ async function installable(db: Database, actorId: string, orgId: string, machine
  */
 export async function checkMachineClis(deps: Deps, actorId: string, orgId: string, machineId: string) {
   const machine = await installable(deps.db, actorId, orgId, machineId);
-  const status = await deps.hub.status(machine.id);
-  if (!status?.online) throw new MachineOfflineError(machine.name, machine.kind);
+  await requireAwakeForPerson(deps.hub, machine);
   const reply: { executors?: unknown } = await deps.hub.call(machine.id, { op: "clis.check" });
   // Checked like `hello.executors`: the row's other fields (`mode`, `ownUsage`…) are never the runner's to set here.
   const executors = parseExecutors(
@@ -109,10 +108,7 @@ export async function machineCliInstall(
       { name: machine.name },
     );
   }
-  if (action === "start") {
-    const status = await deps.hub.status(machine.id);
-    if (!status?.online) throw new MachineOfflineError(machine.name, machine.kind);
-  }
+  if (action === "start") await requireAwakeForPerson(deps.hub, machine);
   let reply: { install?: unknown };
   try {
     reply = await deps.hub.call(machine.id, { op: "cli.install", action, tool });

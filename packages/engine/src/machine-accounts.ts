@@ -93,17 +93,11 @@ import { BRAIN_NAMES, BRAIN_PLAN_NAMES, brainRunsOn } from "./brains/types";
 import { caches } from "./cache";
 import { claudeAuthMethodFor, claudeAuthPolicy } from "./claude-auth-policy";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
-import { type MachineCaller, MachineRequestError } from "./machine-hub";
-import {
-  assertNotPaused,
-  getMachine,
-  MACHINE_CONTROL_TOPIC,
-  MachineOfflineError,
-  type MachineRow,
-  publishMachineUpdated,
-} from "./machines";
+import { type MachineCaller, MachineRequestError, requireAwakeForPerson } from "./machine-hub";
+import { assertNotPaused, getMachine, MACHINE_CONTROL_TOPIC, type MachineRow, publishMachineUpdated } from "./machines";
 import { recordAccountFailure } from "./operator-events";
 import { can, requirePermission } from "./organizations";
+import { ownSignInServesSql } from "./plan-access";
 import { runnerUpdateWay } from "./runner-update";
 import { scrubSignIns } from "./tool-detail";
 import { agentsMovedOnto, usageWaitKey, wakeAgentsBrainWaits, wakeOnRoom, wakePlanWaits } from "./usage-pause";
@@ -401,8 +395,7 @@ async function accountViewOf(db: Database, orgId: string, row: MachineAccountRow
 
 /**
  * Agents that used these accounts lose them: back to the computer's own
- * sign-in when that is their owner's, else to the API (a plan thinks only for
- * its owner's agents, ADR 0059 §3). Their cache goes with `forgetAgents`.
+ * sign-in when that serves them (`plan-access.ts`), else to the API. Their cache goes with `forgetAgents`.
  */
 export async function releaseAgents(
   db: Executor,
@@ -420,8 +413,7 @@ export async function releaseAgents(
       .delete(rightHandBrains)
       .where(and(eq(rightHandBrains.orgId, orgId), inArray(rightHandBrains.brainAccountId, accountIds)));
   }
-  const ownSignIn = sql`exists (select 1 from ${machines} m where m.id = "agents"."machine_id"
-    and m.paired_by_user_id = "agents"."owner_user_id")`;
+  const ownSignIn = ownSignInServesSql();
   const lent = sql`"agents"."brain_account_lent_by" is not null`;
   const rows = await db
     .update(agents)
@@ -429,7 +421,7 @@ export async function releaseAgents(
       brainAccountId: null,
       brainAccountLentBy: null,
       brain: sql`case when ${ownSignIn} then "agents"."brain" else 'model' end`,
-      // Someone else's plan leaves with its switch: its owner's own sign-in doesn't answer others.
+      // Someone else's plan leaves with its switch.
       // `brain_extra_usage` is unused here; the previous release still reads it during a deploy or after a rollback.
       brainExtraUsage: sql`case when ${lent} then false else "agents"."brain_extra_usage" end`,
       audienceMode: sql`case when ${lent} and ${ownSignIn} then 'owner' else "agents"."audience_mode" end`,
@@ -1512,8 +1504,7 @@ const runnerOld = (machine: Pick<MachineRow, "name" | "kind" | "executors">) =>
 /** On a runner that knows accounts (`protocol`: and what is asked of it), and online now: the protocol it speaks. */
 async function requireLive(deps: MachineAccountHubDeps, machine: MachineRow, protocol = ACCOUNTS_PROTOCOL) {
   if (machine.protocol < protocol) throw runnerOld(machine);
-  const status = await deps.hub.status(machine.id);
-  if (!status?.online) throw new MachineOfflineError(machine.name, machine.kind);
+  const status = await requireAwakeForPerson(deps.hub, machine);
   if (status.protocol < protocol) throw runnerOld(machine);
   return status.protocol;
 }

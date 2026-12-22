@@ -4090,7 +4090,7 @@
       "answering": "{{name}} sta rispondendo…",
       "stillMissing": "{{name}} non ha ancora un'IA collegata."
     },
-    "locked": "Chi collega l'IA di {{name}}: un admin, con una chiave API, oppure {{owner}}, con il proprio piano.",
+    "locked": "Chi collega l'IA di {{name}}: {{owner}} o un admin.",
     "lockedAdmins": "Solo un admin può collegare un'IA.",
     "cheapest": {
       "action": "Usa OpenCode gratis",
@@ -4142,7 +4142,10 @@
     "notYours": {
       "receipt": "Nessuno risponderà: il {{plan}} è solo di {{owner}}"
     },
-    "chip": "Nessuna IA"
+    "chip": "Nessuna IA",
+    "accountOnHold": "{{name}} non risponderà: l’account con cui pensa è sospeso.",
+    "heldAccount": "{{name}} non può pensare: {{account}} è sospeso.",
+    "heldVia": "{{account}} è sospeso: per ora {{name}} pensa con {{via}}."
   },
   "searchPage": {
     "label": "Cerca",
@@ -4445,7 +4448,10 @@
         "reconnect": "Ricollega",
         "budget": "Aumenta il budget",
         "computer": "Cambia computer"
-      }
+      },
+      "sign_in_hold_one": "Il provider ha sospeso {{names}}. Fai ricorso, o scegli un altro account per i suoi agenti.",
+      "sign_in_hold_many": "Il provider ha sospeso {{names}}. Fai ricorso, o scegli altri account per i loro agenti.",
+      "sign_in_hold_other": "Il provider ha sospeso {{names}}. Fai ricorso, o scegli altri account per i loro agenti."
     },
     "docTitleUnread": "({{count}}) Notifiche",
     "summaryWaiting_one": "{{count}} cosa ti aspetta",
@@ -5897,7 +5903,11 @@
       "follow_up": "Prosegue la conversazione con {{name}}",
       "default": "Nessuno è stato chiamato, quindi ha risposto {{name}}",
       "lead": "{{name}} ha preso la guida qui"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "il suo account {{provider}} è stato rifiutato per ora"
+    },
+    "openProviderLink": "Apri il link"
   },
   "teamPlan": {
     "start": {
@@ -9220,6 +9230,15 @@
       "rules": "Gli agenti rispondono a menzioni, risposte e seguiti.",
       "off": "Gli agenti rispondono solo quando vengono menzionati.",
       "noSmall": "{{provider}} non ha un modello piccolo per questo. Gli agenti rispondono a menzioni, risposte e seguiti."
+    },
+    "checks": {
+      "label": "Controllo delle risposte",
+      "jev": "Jev controlla ogni risposta prima che un agente finisca.",
+      "model": "{{model}} controlla ogni risposta prima che un agente finisca.",
+      "plan": "Il tuo piano {{plan}} controlla ogni risposta per te prima che un agente finisca.",
+      "agentPlan": "Il piano con cui ragiona ogni agente controlla le sue risposte prima che finisca.",
+      "off": "Le risposte non vengono controllate prima che un agente finisca: aggiungi una chiave Jev o una chiave di un fornitore.",
+      "hint": "Prima che un agente finisca, una rapida seconda occhiata legge la sua risposta: ha fatto davvero quello che era stato chiesto, o si è fermato a metà, ha detto che avrebbe continuato dopo senza niente in corso, o ti ha chiesto di approvare qualcosa che non ti ha mai mostrato? Allora l’agente torna indietro e finisce prima. Ricevi risposte complete e raramente devi chiedere due volte. Ogni controllo usa un po’ del piano o della chiave che lo esegue."
     }
   },
   "connectAi": {
@@ -9270,8 +9289,7 @@
       "allTitle": "Tutti gli account",
       "search": "Cerca un account o una persona",
       "none": "Nessun account con questo nome.",
-      "other": "Collega un'altra IA",
-      "told": "{{name}} riceve un'e-mail al riguardo."
+      "other": "Collega un'altra IA"
     },
     "team": {
       "title": "Collega un'IA per il team",
@@ -11440,7 +11458,6 @@
         "none": "Nessun computer lo ha",
         "planModel": "Modello",
         "account": "Account",
-        "accountWho": "Solo account di {{owner}}, responsabile di {{name}}: un piano pensa solo per gli agenti del suo proprietario.",
         "accountSignedOut": "Disconnesso, accedi di nuovo",
         "accountUnknown": "Accesso non confermato, ricontrollato a breve",
         "thisComputer": "Account di {{computer}}",
@@ -11652,7 +11669,8 @@
           },
           "startFailed": "Nessuna risposta da {{computer}}. Riprova tra un attimo.",
           "sendFailed": "Impossibile inviare il codice. Controllalo e riprova.",
-          "done": "L'account {{account}} è di nuovo collegato su {{computer}}. Ora è in uso."
+          "done": "L'account {{account}} è di nuovo collegato su {{computer}}. Ora è in uso.",
+          "startingBack": "Aggiornamento del computer… un attimo"
         },
         "offCloud": "{{computer}} non risponde",
         "v2": {
@@ -12100,7 +12118,8 @@
         "account_missing": "L'account scelto per questo agente non è più sul suo computer. Scegline un altro nelle impostazioni dell'agente o aggiungilo di nuovo.",
         "windows_sandbox": "Questo computer Windows non riesce a isolare i comandi di Codex: serve Windows 11 24H2 o più recente.",
         "our_error": "Qualcosa è andato storto da parte nostra e l'attività si è fermata. Richiedilo tra poco.",
-        "unknown": "Non riuscita."
+        "unknown": "Non riuscita.",
+        "provider_plan_no_access": "{{provider}} ha rifiutato questo account per ora: {{detail}}"
       }
     },
     "computer": {
@@ -12917,6 +12936,7 @@
     "noOwnerOption": "Nessun proprietario",
     "noOwnerShort": "Gli admin ricevono gli avvisi e approvano",
     "noOwnerHelp": "Senza proprietario, gli admin ricevono gli avvisi e approvano le azioni sensibili.",
+    "ownerPlanLeaves": "Questa IA serve solo gli agenti di chi l'ha collegata. Quando salvi, subentra un altro account collegato qui o la chiave API.",
     "ownerHelp": "Riceve gli avvisi sul budget e approva le azioni sensibili.",
     "ownerYours": "Chi crea l'agente ne è il proprietario. Un admin può passarlo a qualcun altro più tardi.",
     "accessAdmins": "Solo gli admin danno agli agenti accesso ad app e caselle email. Una volta creato, chiedi a un admin.",
@@ -15360,7 +15380,8 @@
         "created": "Attività creata in DougBot",
         "status_changed": "Stato dell'attività cambiato",
         "assigned": "Attività assegnata",
-        "overdue": "Attività scaduta"
+        "overdue": "Attività scaduta",
+        "updated": "Attività modificata in agentes"
       },
       "deploy": {
         "succeeded": "Deploy completato"
@@ -15585,6 +15606,7 @@
       "previous_running": "Saltata: la precedente era ancora in esecuzione",
       "ronda_nothing": "Saltata: nulla è cambiato dall'ultima ronda",
       "ronda_quiet": "Saltata: niente per cui valesse agire",
+      "ronda_judge_down": "Saltata: non è stato possibile valutare cosa è cambiato, il prossimo giro lo riguarda",
       "previous_waiting": "Saltata: la precedente aspettava ancora qualcuno",
       "waiting_computer": "Saltata: in attesa del computer dell'agente",
       "waiting_plan": "Saltata: in attesa del piano",
@@ -28474,7 +28496,7 @@
       "brain_unavailable_paused": "Il computer su cui gira {{brain}} è in pausa. Risponderò quando riprende.",
       "brain_unavailable_commands_off": "{{brain}} è disattivato sul mio computer. Risponderò quando chi se ne occupa lo attiverà.",
       "brain_unavailable_outdated": "Il programma sul mio computer va aggiornato perché {{brain}} possa rispondere. Risponderò appena sarà aggiornato.",
-      "brain_unavailable_plan_owner": "{{brain}} penserebbe con un piano che non è del mio proprietario, quindi non lo uso. Collega l'account del mio proprietario nella mia pagina.",
+      "brain_unavailable_plan_owner": "{{brain}} è su un account che serve solo gli agenti di chi lo ha collegato. Scegli un altro account nella mia pagina.",
       "provider_unavailable": "Il mio provider di IA non risponde in questo momento. Risponderò appena tornerà disponibile.",
       "provider_wait_rate_limit": "{{provider}} sta limitando le richieste di questa chiave. Risponderò appena lo consentirà.",
       "provider_wait_down": "{{provider}} è fuori servizio o sovraccarico in questo momento. Risponderò appena tornerà disponibile.",
@@ -28608,7 +28630,8 @@
       },
       "interrupted": "Interrotto da un riavvio del server. Chiedi di nuovo per continuare.",
       "step_limit": "Ho esaurito i passaggi prima di finire.",
-      "stuck": "Mi sono bloccato e mi sono fermato prima di finire."
+      "stuck": "Mi sono bloccato e mi sono fermato prima di finire.",
+      "no_ai_account_on_hold": "Non posso ancora rispondere: l’account con cui penso è sospeso."
     }
   },
   "contextMenu": {

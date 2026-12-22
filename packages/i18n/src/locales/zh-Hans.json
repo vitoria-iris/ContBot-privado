@@ -3734,7 +3734,7 @@
       "answering": "{{name}} 正在回复…",
       "stillMissing": "{{name}} 仍未连接 AI。"
     },
-    "locked": "谁可以为 {{name}} 连接 AI：管理员（使用 API 密钥），或 {{owner}}（使用自己的套餐）。",
+    "locked": "谁可以为 {{name}} 连接 AI：{{owner}} 或管理员。",
     "lockedAdmins": "只有管理员可以连接 AI。",
     "cheapest": {
       "action": "免费使用 OpenCode",
@@ -3786,7 +3786,10 @@
     "notYours": {
       "receipt": "没有人会回复：{{plan}} 只属于 {{owner}}"
     },
-    "chip": "无 AI"
+    "chip": "无 AI",
+    "accountOnHold": "{{name}} 不会回复：它用来思考的账号已被暂停。",
+    "heldAccount": "{{name}} 无法思考：{{account}} 已被暂停。",
+    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。"
   },
   "searchPage": {
     "label": "搜索",
@@ -4066,7 +4069,8 @@
         "reconnect": "重新连接",
         "budget": "提高预算",
         "computer": "更换电脑"
-      }
+      },
+      "sign_in_hold_other": "服务商暂停了 {{names}}。你可以申诉，或为其智能体选择其他账号。"
     },
     "docTitleUnread": "({{count}}) 通知",
     "summaryWaiting_other": "{{count}} 件事等你处理",
@@ -5410,7 +5414,11 @@
       "follow_up": "延续与 {{name}} 的对话",
       "default": "没有人被呼叫，所以由 {{name}} 回答",
       "lead": "{{name}} 在这里负责统筹"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}} 账号暂时被拒绝"
+    },
+    "openProviderLink": "打开链接"
   },
   "teamPlan": {
     "start": {
@@ -8512,6 +8520,15 @@
       "rules": "智能体会回应提及、回复和后续消息。",
       "off": "智能体只在被提及时回答。",
       "noSmall": "{{provider}} 没有适合做这件事的小模型。智能体会回应提及、回复和后续消息。"
+    },
+    "checks": {
+      "label": "回复检查",
+      "jev": "在智能体完成前，Jev 会检查每条回复。",
+      "model": "在智能体完成前，{{model}} 会检查每条回复。",
+      "plan": "在智能体完成前，你的 {{plan}} 套餐会检查发给你的每条回复。",
+      "agentPlan": "每个智能体思考所用的套餐会在它完成前检查它的回复。",
+      "off": "智能体完成前不会检查回复：请添加 Jev 密钥或服务商密钥。",
+      "hint": "在智能体完成前，会快速再看一遍它的回复：它真的做了要求的事吗？还是做到一半就停了、在什么都没运行时说稍后继续，或者请你批准它从未给你看过的东西？如果是这样，智能体会回去先把事情做完。你会得到完整的答案，很少需要再问一次。每次检查都会用掉执行它的套餐或密钥的一点额度。"
     }
   },
   "connectAi": {
@@ -8562,8 +8579,7 @@
       "allTitle": "所有账号",
       "search": "搜索账号或成员",
       "none": "没有这个名称的账号。",
-      "other": "连接其他 AI",
-      "told": "{{name}} 会收到一封相关邮件。"
+      "other": "连接其他 AI"
     },
     "team": {
       "title": "为团队连接 AI",
@@ -10648,7 +10664,6 @@
         "none": "没有电脑可用",
         "planModel": "模型",
         "account": "账号",
-        "accountWho": "只有 {{name}} 的负责人 {{owner}} 的账号：套餐只为其所有者的智能体思考。",
         "accountSignedOut": "已退出登录，请重新登录",
         "accountUnknown": "登录未确认，稍后会再次检查",
         "thisComputer": "{{computer}} 的账号",
@@ -10850,7 +10865,8 @@
           },
           "startFailed": "{{computer}} 没有响应，请稍后重试。",
           "sendFailed": "无法发送代码，请检查后重试。",
-          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。"
+          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。",
+          "startingBack": "正在更新电脑… 稍等片刻"
         },
         "offCloud": "{{computer}} 无响应",
         "v2": {
@@ -11258,7 +11274,8 @@
         "account_missing": "为这个智能体选择的账号已不在它的电脑上。请在智能体设置中选择另一个账号，或重新添加。",
         "windows_sandbox": "这台 Windows 电脑无法隔离 Codex 的命令：需要 Windows 11 24H2 或更高版本。",
         "our_error": "我们这边出了点问题，任务已停止。请稍后再提一次。",
-        "unknown": "失败。"
+        "unknown": "失败。",
+        "provider_plan_no_access": "{{provider}} 暂时拒绝了这个账号：{{detail}}"
       }
     },
     "computer": {
@@ -12022,6 +12039,7 @@
     "noOwnerOption": "无负责人",
     "noOwnerShort": "由管理员接收提醒并审批",
     "noOwnerHelp": "没有负责人时，由管理员接收提醒并审批敏感操作。",
+    "ownerPlanLeaves": "此 AI 只供连接者自己的智能体使用。保存后，将改用这里已连接的其他账号或 API 密钥。",
     "ownerHelp": "接收预算提醒并审批敏感操作。",
     "ownerYours": "创建智能体的人就是它的负责人。之后管理员可以把它转交给别人。",
     "accessAdmins": "只有管理员可以授予智能体访问应用和邮箱的权限。创建后请联系管理员。",
@@ -14350,7 +14368,8 @@
         "created": "在 DougBot 中创建了任务",
         "status_changed": "任务状态已变更",
         "assigned": "任务已分配",
-        "overdue": "任务已逾期"
+        "overdue": "任务已逾期",
+        "updated": "在 agentes 中更改了任务"
       },
       "deploy": {
         "succeeded": "部署完成"
@@ -14563,6 +14582,7 @@
       "previous_running": "已跳过：上一次仍在运行",
       "ronda_nothing": "已跳过：自上次巡查以来没有变化",
       "ronda_quiet": "已跳过：没有值得处理的事",
+      "ronda_judge_down": "已跳过：无法评估变化，下次巡查会再看",
       "previous_waiting": "已跳过：上一次仍在等人回复",
       "waiting_computer": "已跳过：正在等待智能体的电脑",
       "waiting_plan": "已跳过：正在等待套餐",
@@ -27045,7 +27065,7 @@
       "brain_unavailable_paused": "{{brain}} 运行的电脑已暂停。恢复后我会回复。",
       "brain_unavailable_commands_off": "我的电脑上 {{brain}} 已关闭。负责这台电脑的人打开后我会回复。",
       "brain_unavailable_outdated": "我电脑上的程序需要更新，{{brain}} 才能回答。更新后我会立即回复。",
-      "brain_unavailable_plan_owner": "{{brain}} 会使用不属于我主人的套餐来思考，所以我不使用它。请在我的页面上连接我主人的账号。",
+      "brain_unavailable_plan_owner": "{{brain}} 使用的账号只供连接者自己的智能体使用。请在我的页面上选择其他账号。",
       "provider_unavailable": "我的 AI 服务商暂时没有响应。恢复后我会尽快回复。",
       "provider_wait_rate_limit": "{{provider}} 正在限制这个密钥的请求。一旦放开我会尽快回复。",
       "provider_wait_down": "{{provider}} 目前已中断或过载。恢复后我会尽快回复。",
@@ -27173,7 +27193,8 @@
       },
       "interrupted": "因服务器重启而中断。请再问一次以继续。",
       "step_limit": "完成前步骤已用完。",
-      "stuck": "我卡住了，在完成前停了下来。"
+      "stuck": "我卡住了，在完成前停了下来。",
+      "no_ai_account_on_hold": "我暂时无法回复：我用来思考的账号已被暂停。"
     }
   },
   "contextMenu": {

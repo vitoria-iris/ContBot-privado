@@ -1,7 +1,11 @@
 import type { Database, schema } from "@contobot/db";
 import type { ToolImage } from "@contobot/providers";
+import type { RunAuthority } from "../authority";
 import type { OutcomeKind } from "../context/outcomes";
+import type { RunMission } from "../mission-context";
 import type { AgentPart, PartLoads } from "../part-loads";
+import type { AgentRun } from "../runs";
+import type { SandboxSettings } from "../sandbox";
 import type { JsonSchema } from "./json-schema";
 
 type ApprovalRow = typeof schema.approvals.$inferSelect;
@@ -288,12 +292,26 @@ export interface ToolReload {
   problems: { connectionId: string; message: string }[];
 }
 
+/**
+ * What the Tool Gateway read of the run for this listing or call, handed to every source: a source that needs it
+ * reads it here instead of the database. `authority`: who is behind the run (`runAuthorityById`), the same promise the
+ * gateway awaits, so a source waits on nothing more.
+ */
+export interface ListedFor {
+  authority: Promise<RunAuthority | null>;
+  /** The run as its claim returned it, only in the listing its executor starts it with. */
+  claimed?: AgentRun;
+  /** `missionOfRun` and `getSandboxSettings`, read when a source first asks and once for all of them. */
+  mission?(): Promise<RunMission | null>;
+  sandbox?(): Promise<SandboxSettings>;
+}
+
 /** Supplies tools for a run. The gateway filters them by the agent's scopes. */
 export interface ToolSource {
   readonly name: string;
   /** An optional part of the initial context. Its peers can still be used if listing it fails. */
   readonly loadPart?: AgentPart;
-  tools(ctx: ToolContext): Promise<ToolDefinition[]>;
+  tools(ctx: ToolContext, run?: ListedFor): Promise<ToolDefinition[]>;
   /**
    * A call named none of the run's tools, by one of `names`: a source that may be missing it for now (a connection
    * whose listing came back empty or failed) reads it again, once, so the call goes on in the same turn.

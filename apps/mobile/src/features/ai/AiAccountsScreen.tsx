@@ -2,9 +2,11 @@ import type { Agent, AiAccounts as AiAccountsView, Credential } from "@contobot/
 import {
   keys,
   useAiAccounts,
+  useAiStatus,
   useApi,
   useCredentials,
   useMachines,
+  useModelLabel,
   useModels,
   usePlatformKey,
   useSettings,
@@ -30,6 +32,7 @@ import { settingsSectionNameKey, settingsSectionTextKey } from "@contobot/client
 import { planOf, signInProviderOf } from "@contobot/client/lib/plans";
 import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@contobot/client/lib/providers";
 import { isRightHand } from "@contobot/client/lib/right-hand";
+import { checksLineOf, routingLineOf } from "@contobot/client/lib/routing";
 import { isPersonal } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -37,7 +40,17 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOrg } from "@/providers/org";
-import { Button, GroupedList, GroupedRow, IconButton, ProviderLogo, Text, useToast } from "@/ui";
+import {
+  Button,
+  GroupedFooter,
+  GroupedHeader,
+  GroupedList,
+  GroupedRow,
+  IconButton,
+  ProviderLogo,
+  Text,
+  useToast,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { openRightHandSettings } from "../right-hand/SettingsScreen";
 import { personalAiParts } from "../settings/logic";
@@ -293,6 +306,7 @@ export function AiAccountsScreen() {
           </View>
         ) : null}
         {can(org, "manage_credentials") ? <KeysSection locale={i18n.language} /> : null}
+        {can(org, "manage_credentials") ? <WhoPicks /> : null}
         <PersonalParts />
       </ScrollView>
     </View>
@@ -328,6 +342,33 @@ function PersonalParts() {
 }
 
 /** The workspace's API keys (the web's "Chaves de provedor"): the default one, a key swapped or deleted. */
+/**
+ * The web's Who picks the agents card (Settings › AI accounts): who picks the agents for a message nobody mentioned,
+ * and what checks replies at a turn's end, with an ⓘ saying what that check is for.
+ */
+function WhoPicks() {
+  const { t } = useTranslation();
+  const { orgId } = useOrg();
+  const status = useAiStatus(orgId);
+  const modelLabel = useModelLabel();
+  const line = routingLineOf(status.data, modelLabel);
+  if (!line) return null;
+  const checks = checksLineOf(t, status.data, modelLabel);
+  return (
+    <>
+      <GroupedHeader>{t("routing.title")}</GroupedHeader>
+      <GroupedFooter>{t(line.key, line.params)}</GroupedFooter>
+      {checks ? (
+        <GroupedFooter
+          hint={{ name: t("common.about", { label: t("routing.checks.label") }), text: t("routing.checks.hint") }}
+        >
+          {t(checks.key, checks.params)}
+        </GroupedFooter>
+      ) : null}
+    </>
+  );
+}
+
 function KeysSection({ locale }: { locale: string }) {
   const { t } = useTranslation();
   const { orgId, org } = useOrg();

@@ -49,6 +49,7 @@ import {
   freePlanAccount,
   gateDims,
   gateLine,
+  hostConnecting,
   kindOf,
   ownSignInFor,
   PLAN_CHOICES,
@@ -62,6 +63,7 @@ import {
   planOfAccount,
   planPickText,
   planTitle,
+  withHomeComputer,
 } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { geminiPersonal, isPlanId, planOf, providerFitsChoice, signInProviderOf } from "@contobot/client/lib/plans";
@@ -171,7 +173,7 @@ export function usePlanGates(
   const setupQ = useComputerSetup(orgId, true, poll);
   const edition = computerEdition(setupQ.data);
   const setup = setupView(setupQ.data, setupQ.dataUpdatedAt);
-  const view = brain.data;
+  const view = withHomeComputer(brain.data, ai.data?.computers, machines.data, edition);
   const row = ai.data?.computers.find((c) => c.machineId === view?.computer?.machineId);
   const liveMachine = machines.data?.find((m) => m.id === view?.computer?.machineId);
   // Once ready, the workspace's computer is every agent's: a view from before that still has none is asked again
@@ -1247,8 +1249,14 @@ function PlanSteps({
   const waited = gates.waited || justReady === true;
 
   const managed = machines.data?.find((m) => m.kind === "managed");
+  const machineRow = machines.data?.find((m) => m.id === view?.computer?.machineId);
+  // The server's own computer has no name until its runner's first sync: said as that computer meanwhile.
   const computer =
-    edition === "cloud" ? computerName(t, org?.name ?? "", managed, isPersonal(org)) : (view?.computer?.name ?? "");
+    edition === "cloud"
+      ? computerName(t, org?.name ?? "", managed, isPersonal(org))
+      : machineRow
+        ? machineTitle(machineRow, t("machines.host.label"))
+        : (view?.computer?.name ?? "");
   const refresh = () => {
     for (const key of [
       keys.agentBrain(orgId, agentId),
@@ -1372,8 +1380,12 @@ function PlanSteps({
     />
   );
 
-  // The steps stay in view while they wait (their computer actions off); a reason alone otherwise.
-  const steps = ready || gate.state === "preparing" || (gate.state === "offline" && signingIn);
+  // The steps stay in view while they wait (their computer actions off): the computer reconnecting under a sign-in, or
+  // the server's own connecting for the first time; a reason alone otherwise.
+  const steps =
+    ready ||
+    gate.state === "preparing" ||
+    (gate.state === "offline" && (signingIn || hostConnecting(gate, machineRow)));
   // The sign-in asked for: a row's, or one more login of the account with `email`; never the agent's own then.
   const hint: Pick<ExistingSignIn, "again" | "email"> | undefined = login ?? (email ? { email } : undefined);
   // One way to connect, whoever it is for: signing in (ADR 0059, amended 2026-12-15). The computer's own sign-in is no
@@ -1404,7 +1416,7 @@ function PlanSteps({
   return (
     <View style={styles.gap}>
       {wait}
-      {offersKeyNow(gate, hold !== null) && !signingIn ? useKey : null}
+      {offersKeyNow(gate, hold !== null) && !signingIn && !hostConnecting(gate, machineRow) ? useKey : null}
       {ready && waited ? (
         // A card of its own, where the wait's was: never read as the head of the account choice under it.
         <InfoCard icon="check" live>
@@ -1531,6 +1543,9 @@ function GateWait({
         <InfoCard icon="clock">{t(coding ? "connectAi.wait.key" : "connectAi.wait.signIn")}</InfoCard>
       </View>
     );
+  } else if (hostConnecting(gate, row) && !signingIn && !hold) {
+    // The server's own computer, just added with the workspace: it connects by itself, so no key is offered yet.
+    wait = <InfoCard icon="clock">{t("connectAi.wait.connecting")}</InfoCard>;
   } else if (
     why &&
     gate.state === "unsupported" &&

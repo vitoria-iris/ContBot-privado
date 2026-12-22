@@ -1,4 +1,18 @@
-import { and, asc, type Database, desc, eq, gte, inArray, lt, rowsOf, type SQL, schema, sql } from "@contobot/db";
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  gte,
+  inArray,
+  lt,
+  rowsOf,
+  type SQL,
+  schema,
+  sql,
+} from "@contobot/db";
 import { contentWords } from "./stopwords";
 
 export type SearchKind = "message" | "context_item" | "issue" | "file" | "wiki" | "action";
@@ -246,6 +260,22 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
       .catch((e: unknown) => {
         throw isStatementTimeout(e) ? new SearchTimeoutError() : e;
       });
+  const hitColumns = {
+    id: t.id,
+    kind: t.kind,
+    sourceId: t.sourceId,
+    channelIds: t.channelIds,
+    title: t.title,
+    body: t.body,
+    sourceCreatedAt: t.sourceCreatedAt,
+  };
+  type HitRow = Pick<
+    typeof t.$inferSelect,
+    "id" | "kind" | "sourceId" | "channelIds" | "title" | "body" | "sourceCreatedAt"
+  >;
+  /** The documents `ranked` finds (their `id`s, a few dozen at most), by `order` of its columns, in one statement. */
+  const rowsOfRanked = (on: Executor, ranked: SQL, order: SQL): Promise<HitRow[]> =>
+    on.select(hitColumns).from(t).innerJoin(sql`(${ranked}) ranked`, sql`${t.id} = ranked.id`).orderBy(order).execute();
   return {
     async forOrg(orgId) {
       return {
@@ -338,7 +368,7 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
                   sql` + `,
                 )}) >= 2))`
               : undefined;
-          const toHit = (row: typeof t.$inferSelect, score: number): SearchHit => ({
+          const toHit = (row: HitRow, score: number): SearchHit => ({
             kind: row.kind as SearchKind,
             sourceId: row.sourceId,
             channelIds: row.channelIds,
@@ -361,8 +391,8 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
             return rows.map((row) => toHit(row, 0));
           }
 
-          const ranks = new Map<string, { score: number; row: typeof t.$inferSelect }>();
-          const add = (rows: (typeof t.$inferSelect)[]) => {
+          const ranks = new Map<string, { score: number; row: HitRow }>();
+          const add = (rows: HitRow[]) => {
             rows.forEach((row, i) => {
               const hit = ranks.get(row.id) ?? { score: 0, row };
               hit.score += 1 / (RRF_K + i + 1);
@@ -385,22 +415,15 @@ export function createPostgresSearchResolver(db: Database): SearchIndexResolver 
             ? (async () => {
                 const vec = sql`${vectorLiteral(q.embedding ?? [])}::vector`;
                 // pgvector's shape for a filtered search with a distance cut: the filters inside, the cut outside.
-                // `+ 0`: Postgres 17+ would trust the relaxed scan's order and skip the sort.
                 const nearest = sql`with nearest as materialized (
                     select ${t.id} as id, ${t.embedding} <=> ${vec} as distance from ${t}
                     where ${scope} and ${t.embedding} is not null
                       ${q.embeddingModel ? sql`and ${t.embeddingModel} = ${q.embeddingModel}` : sql``}
                     order by distance limit 50
-                  ) select id from nearest where distance < ${q.maxDistance ?? 0.75} order by distance + 0`;
+                  ) select id, distance from nearest where distance < ${q.maxDistance ?? 0.75}`;
                 const scan = (await iterativeScans()) ? ITERATIVE_SCAN : undefined;
-                const ids = rowsOf<{ id: string }>(await bounded(q.signal, (tx) => tx.execute(nearest), scan)).map(
-                  (r) => r.id,
-                );
-                if (ids.length === 0) return [];
-                q.signal?.throwIfAborted();
-                const full = await db.select().from(t).where(inArray(t.id, ids));
-                const byId = new Map(full.map((r) => [r.id, r]));
-                return ids.flatMap((id) => (byId.get(id) ? [byId.get(id) as typeof t.$inferSelect] : []));
+                // `+ 0`: Postgres 17+ would trust the relaxed scan's order and skip the sort.
+                return bounded(q.signal, (tx) => rowsOfRanked(tx, nearest, sql`ranked.distance + 0`), scan);
               })()
             : Promise.resolve([]);
           const [byText, byVector] = await Promise.all([textRows, vectorRows]);

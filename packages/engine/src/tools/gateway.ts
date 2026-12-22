@@ -78,6 +78,7 @@ import {
   shouldScanToolForDlp,
 } from "../guardrails-dlp";
 import { HIDDEN_INSTRUCTIONS_CUE, hiddenHostsOf } from "../hidden-instructions";
+import { missionOfRun } from "../mission-context";
 import { oneOffTaskOf } from "../once-tasks";
 import { recordRead } from "../outbound";
 import { ownerOnlyPerson, personalLostNote } from "../personal-use";
@@ -87,7 +88,9 @@ import { isRightHand, isRightHandId, RIGHT_HAND_NOT_OFFERED } from "../right-han
 import { type RoutineBrief, routineBriefOf } from "../routine-brief";
 import { keysOfCall, RUN_CODE_TOOL, routineKeysAllowed, routineKeysKind } from "../routine-keys";
 import { routineReadKey } from "../routine-script";
+import type { AgentRun } from "../runs";
 import { addRunStep } from "../runs";
+import { getSandboxSettings } from "../sandbox";
 import { describeWhen } from "../schedule";
 import { REQUEST_SECRET_TOOL } from "../secrets";
 import {
@@ -152,6 +155,7 @@ import {
 import type {
   AheadOutcome,
   AheadRequest,
+  ListedFor,
   ToolContext,
   ToolDefinition,
   ToolOutput,
@@ -380,6 +384,10 @@ export const RUN_APPROVED_ACTION = "run_approved_action";
 /** What a routine's run reads when it tries an action a person refused ahead of its time. */
 export const AHEAD_REFUSED =
   "A person refused this exact action ahead of its time: don't do it, and don't try it another way. Say so in hand_off.";
+
+/** What a background task's executor reads for a call that would ask a person: none is asked from inside a task. */
+export const TASK_CANT_ASK =
+  "Not done: this needs a person (an approval, an answer or a key), and nobody can be asked from inside a background task. Finish without it and say in your result what is needed and why: the agent asks a person when it reads the result.";
 
 /**
  * Why a call can't be approved ahead, or null when it can: a connected app's tool that allows it (`ahead`), whose
@@ -791,20 +799,34 @@ export function createToolGateway(deps: {
 }) {
   const now = deps.now ?? (() => new Date());
 
-  async function allTools(ctx: ToolContext) {
-    return withListingMemo(() => listAllTools(ctx));
+  /**
+   * Every source's tools, by name. `authority`: who is behind the run, as this listing or call reads it anyway, handed
+   * to the sources (`ListedFor`) so none reads the run again. `claimed`: the run itself, when the caller just claimed it.
+   */
+  async function allTools(ctx: ToolContext, authority?: Promise<RunAuthority | null>, claimed?: AgentRun) {
+    return withListingMemo(() => listAllTools(ctx, authority, claimed));
   }
 
-  async function listAllTools(ctx: ToolContext) {
+  async function listAllTools(ctx: ToolContext, authority?: Promise<RunAuthority | null>, claimed?: AgentRun) {
     const byName = new Map<string, ToolDefinition>();
+    let mission: ReturnType<typeof missionOfRun> | undefined;
+    let sandbox: ReturnType<typeof getSandboxSettings> | undefined;
+    const run: ListedFor | undefined = authority
+      ? {
+          authority,
+          claimed,
+          mission: () => (mission ??= missionOfRun(ctx)),
+          sandbox: () => (sandbox ??= getSandboxSettings(ctx.db, ctx.orgId)),
+        }
+      : undefined;
     // Sources are independent reads: all run at once, and the merge below keeps their order.
     const [agent, lists] = await Promise.all([
       getAgentCached(ctx.db, ctx.orgId, ctx.agentId),
       Promise.all(
         deps.sources.map((source) =>
           source.loadPart && ctx.loads
-            ? ctx.loads.read(source.loadPart, () => source.tools(ctx), [])
-            : source.tools(ctx),
+            ? ctx.loads.read(source.loadPart, () => source.tools(ctx, run), [])
+            : source.tools(ctx, run),
         ),
       ),
     ]);
@@ -841,22 +863,33 @@ export function createToolGateway(deps: {
   /**
    * Every tool this agent may call now: every source, filtered by granted scopes and by the run's
    * policy (a refused tool isn't listed), by name. Tools that ask a person carry the required `why`.
-   * `heldBack` collects the names its scopes grant that the run's policy refused.
+   * `heldBack` collects the names its scopes grant that the run's policy refused. `claimed`: the run and who is
+   * behind it, from the executor that just claimed it, which nobody else writes to.
    */
-  async function granted(ctx: ToolContext, heldBack?: string[]): Promise<ToolDefinition[]> {
-    return withListingMemo(async () => grantedFor(ctx, await authorityOf(ctx), undefined, heldBack));
+  async function granted(
+    ctx: ToolContext,
+    heldBack?: string[],
+    claimed?: { run: AgentRun; authority: Promise<RunAuthority> },
+  ): Promise<ToolDefinition[]> {
+    return withListingMemo(async () => {
+      const behind = claimed?.authority ?? authorityOf(ctx);
+      const all = allTools(ctx, behind, claimed?.run);
+      // Awaited below, after the authority: its failure is told there.
+      all.catch(() => {});
+      return grantedFor(ctx, await behind, all, heldBack);
+    });
   }
 
-  /** `known`: this call's `allTools`, when already read. */
+  /** `known`: this call's `allTools`. */
   async function grantedFor(
     ctx: ToolContext,
     authority: RunAuthority | null,
-    known?: Map<string, ToolDefinition>,
+    known?: Map<string, ToolDefinition> | Promise<Map<string, ToolDefinition>>,
     heldBack?: string[],
   ): Promise<ToolDefinition[]> {
     const [keys, all, level, decides, catalog, consultation] = await Promise.all([
       grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
-      known ?? allTools(ctx),
+      known ?? allTools(ctx, Promise.resolve(authority)),
       effectiveApprovalsLevel(ctx.db, ctx, authority),
       creatorDecides(ctx, authority),
       getDataCatalog(ctx.db, ctx.orgId),
@@ -2427,6 +2460,10 @@ export function createToolGateway(deps: {
         return { type: "result", output, ...(ran ? { ran } : {}) };
       }
       const askPerson = async (why: string, remember: RememberedKind | null): Promise<InvokeResult> => {
+        // A background task's call (ADR 0032 addendum 2026-12-21): no run waits on a card, so nothing is asked or done.
+        if (!ctx.runId && ctx.bridge?.taskId) {
+          return finish({ content: TASK_CANT_ASK, isError: true, data: { code: "task.needs_person" } }, "refused");
+        }
         const owner = await ownerOf(ctx);
         // A routine's request goes to the conversation it reports to, never its room; one asked by another
         // agent (ADR 0034) where the person is, not in the agents' DM.

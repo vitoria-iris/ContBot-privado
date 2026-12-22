@@ -15,7 +15,7 @@ import { machineScope, toolMachineId } from "../right-hand-seats";
 import { getSandboxSettings, SANDBOX_SCOPE, SandboxUnavailableError } from "../sandbox";
 import type { JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
-import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
+import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
 
 /**
@@ -306,7 +306,11 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     return e !== undefined && !costlyElement(e.name);
   };
 
-  async function gate(ctx: ToolContext, granted?: Set<string>): Promise<{ refused: string } | { approvals: boolean }> {
+  async function gate(
+    ctx: ToolContext,
+    granted?: Set<string>,
+    run?: ListedFor,
+  ): Promise<{ refused: string } | { approvals: boolean }> {
     if (!enabled) {
       return {
         refused:
@@ -320,7 +324,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
           "Using apps on your computer can run anything there, and you may not run code. An admin or your owner can give you Run code; say so.",
       };
     }
-    const settings = await getSandboxSettings(ctx.db, ctx.orgId);
+    const settings = await (run?.sandbox?.() ?? getSandboxSettings(ctx.db, ctx.orgId));
     if (!settings.enabled) {
       return {
         refused:
@@ -471,11 +475,11 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
   return {
     name: "apps",
     loadPart: "computer",
-    async tools(ctx) {
+    async tools(ctx, run) {
       if (!enabled || !hub) return [];
       const granted = await grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId);
       if (!definitions.some((t) => isAllowed(accessWithNeeds(granted, t).state))) return definitions;
-      const g = await gate(ctx, granted);
+      const g = await gate(ctx, granted, run);
       if ("refused" in g) return [];
       if (!(await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId)).available) return [];
       // Where every command asks a person first, so does every action in an app.

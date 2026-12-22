@@ -1,9 +1,10 @@
 import type { AccountLoginStart, MachineAccount, MachineAccountKind } from "@contobot/client";
-import { keys, useAccountLogin, useAiAccounts, useApi } from "@contobot/client";
+import { keys, useAccountLogin, useAiAccounts, useApi, useMachines } from "@contobot/client";
 import { accountTitle, reusableAccount, signInOf } from "@contobot/client/lib/ai-accounts";
 import { knownErrorText } from "@contobot/client/lib/errors";
 import {
   beginLogin,
+  comingBack,
   freeDuplicate,
   geminiNotShared,
   isSignInCode,
@@ -169,8 +170,13 @@ function AddAccountFlow({
   // Gemini: a personal Google account, or (chosen under it, or the account's own) Gemini Enterprise.
   const [enterprise, setEnterprise] = useState(planId === GEMINI_ENTERPRISE_PROVIDER);
   const provider = keyProvider ?? (kind === "antigravity" && enterprise ? GEMINI_ENTERPRISE_PROVIDER : undefined);
-  const [login, setLogin] = useState<AccountLoginStart | null>(null);
   const [starting, setStarting] = useState(false);
+  const machines = useMachines(orgId, starting);
+  // Away for our own update or just gone, the server waits for it and the sign-in goes on by itself.
+  const startingLine = comingBack(machines.data?.find((m) => m.id === machineId))
+    ? t("agentPage.work.brain.add.startingBack")
+    : t("agentPage.work.brain.add.starting", { computer });
+  const [login, setLogin] = useState<AccountLoginStart | null>(null);
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
@@ -472,7 +478,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.cursor"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
           {!login && !again ? (
             <View style={styles.send}>
               <Button
@@ -505,7 +511,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.antigravity"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
           {!login && !again ? (
             <View style={styles.send}>
               <Button
@@ -553,7 +559,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.devin"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
         </Step>
         {login && opened ? (
           <Step
@@ -585,7 +591,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.grok"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
         </Step>
         {login?.userCode ? (
           deviceCode(2, t("agentPage.work.brain.add.grokCode"), login.userCode)
@@ -612,7 +618,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.codex"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
         </Step>
         {login?.userCode ? deviceCode(3, t("agentPage.work.brain.add.deviceCode"), login.userCode) : null}
       </>
@@ -627,7 +633,7 @@ function AddAccountFlow({
           hint={signInHint}
           side={login ? openAgain(login.url) : startButton(t("agentPage.work.brain.add.open.claude_code"), !ready)}
         >
-          {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
+          {starting ? <StepText>{startingLine}</StepText> : null}
         </Step>
         {login && opened ? (
           <Step

@@ -11,12 +11,20 @@ import {
 } from "@contobot/client";
 import { listNames } from "@contobot/client/lib/activity";
 import { managesAgent } from "@contobot/client/lib/audience";
-import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@contobot/client/lib/errors";
+import {
+  failedRunFix,
+  filesTextOnlyOf,
+  PLAN_NO_ACCESS,
+  planLinkOf,
+  runErrorText,
+  runFailureLine,
+} from "@contobot/client/lib/errors";
 import { sentAtLine } from "@contobot/client/lib/format";
 import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
 import { helpUrl } from "@contobot/client/lib/server";
+import * as WebBrowser from "expo-web-browser";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -208,6 +216,14 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
           </Text>
         ) : null}
       </Pressable>
+      {planLinkOf(failure) ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          label={t("receipts.openProviderLink")}
+          onPress={() => void WebBrowser.openBrowserAsync(planLinkOf(failure) as string)}
+        />
+      ) : null}
       {act && (action !== "connect" || connectInline) ? (
         <Button
           variant="ghost"
@@ -424,6 +440,8 @@ function ReceiptsSheet({
   const name = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const by = deciderOf(t, view, { agent: name });
   const mentionNeeded = view.status?.kind === "nobody" && view.status.mentionNeeded === true;
+  // A refused plan's line says the short reason: its provider's full words are here.
+  const planRefusal = Object.values(receipt?.failures ?? {}).find((f) => f.code === PLAN_NO_ACCESS);
   return (
     <>
       <SheetTitle title={t("receipts.popoverTitle")} />
@@ -474,6 +492,7 @@ function ReceiptsSheet({
           <OpenPage href={helpUrl("who-answers", i18n.language)} label={t("routing.how")} />
         </>
       ) : null}
+      {planRefusal ? <Note icon="info">{runErrorText(t, planRefusal.code, planRefusal.params)}</Note> : null}
       <Note icon="clock">{sentAtLine(t, i18n.language, m.createdAt)}</Note>
       {action ? (
         <Button

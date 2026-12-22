@@ -1,9 +1,9 @@
 import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@contobot/client";
-import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@contobot/client";
+import { keys, useAgents, useApi, useMembers, useSetComputerTarget, useUpdateAgent } from "@contobot/client";
 import type { BrainScreen } from "@contobot/client/lib/agent-edit";
 import { fallbackSummary } from "@contobot/client/lib/agent-fallback";
 import { autonomyWords, setupOutcome } from "@contobot/client/lib/agent-setup";
-import { signInPlan } from "@contobot/client/lib/ai-accounts";
+import { mayConnectPlans, signInPlan } from "@contobot/client/lib/ai-accounts";
 import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@contobot/client/lib/audience";
 import { thinksWith } from "@contobot/client/lib/brain";
 import {
@@ -131,13 +131,15 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
   const refresh = useRefresh();
   const qc = useQueryClient();
   const adminsOnly = useAdminsLock();
-  const { agent, g, saved, can, draft, ownerFirst, goTo } = useAgentEdit();
+  const { agent, g, saved, can, draft, goTo } = useAgentEdit();
   const work = useWork();
   const update = useUpdateAgent(org.id, agent.id);
   const setTarget = useSetComputerTarget(org.id);
   const connect = useConnectAi();
   const asks = useWidenAsk(agent);
   const hasOthers = (useAgents(org.id).data ?? []).some((a) => a.id !== agent.id);
+  const ownerMember = useMembers(org.id).data?.find((m) => m.userId === agent.ownerUserId);
+  const ownerFirst = ownerMember?.name.trim().split(/\s+/)[0] ?? null;
   // Accounts a sign-in here just brought, before the next fetch has them.
   const [added, setAdded] = useState<MachineAccount[]>([]);
   const [signingIn, setSigningIn] = useState(false);
@@ -203,13 +205,6 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
     toast.show(keyRefusal(t, e)?.text ?? t("agentPage.work.failed"), "error");
     refresh();
   };
-  const mailNote = (name: string | undefined) => (
-    <span className="ac-iconline">
-      <Icon name="mail" />
-      <span>{t("connectAi.chat.told", { name: name ?? "" })}</span>
-    </span>
-  );
-
   // ── switching ──
   const selectable = s.rows.filter((r) => !r.off);
   // The one with most room comes picked; what is in use or can't be picked never is.
@@ -404,7 +399,7 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
     void switchTo(row, false);
   };
   const connectOther =
-    view.canUsePlans && connect && !s.hold
+    mayConnectPlans(view) && connect && !s.hold
       ? () => {
           onClose();
           connect.open({ agentId: agent.id, chat: true });
@@ -655,7 +650,7 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
   const pairer = work.machines.data?.find((x) => x.id === view.computer?.machineId)?.pairedBy?.name.split(" ")[0];
   // On someone else's computer only whoever connected it adds a sign-in: with nothing of the owner's there, it says so.
   const lockedHere =
-    view.canUsePlans &&
+    mayConnectPlans(view) &&
     !view.canManageAccounts &&
     view.computer !== null &&
     !s.rows.some((r) => r.kind === "account" || r.kind === "own");
@@ -728,9 +723,6 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
             <SettingNote icon="check" live success>
               {t("agentPage.work.brain.add.done", { account: arrived.label, computer: s.computerName })}
             </SettingNote>
-          )}
-          {s.kind !== "model" && !view.canUsePlans && ownerFirst && (
-            <SettingNote icon="info">{t("agentPage.work.brain.accountWho", { ...g, owner: ownerFirst })}</SettingNote>
           )}
           {missingCli ? (
             <CliMissing
@@ -1173,7 +1165,6 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
     if (screen === "switch" || screen === "all") {
       const row = switchSel;
       return footer({
-        note: row?.lends ? mailNote(row.ownerName) : undefined,
         second: cancel,
         main: (
           <Button
@@ -1196,7 +1187,6 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
     }
     if (screen === "team")
       return footer({
-        note: aim?.lends ? mailNote(aim.ownerName) : undefined,
         second: cancel,
         main: (
           <Button
@@ -1213,7 +1203,6 @@ function BrainFlow({ view, onClose, at }: { view: AgentBrain; onClose: () => voi
       });
     if (screen === "limit")
       return footer({
-        note: limitSel?.lends ? mailNote(limitSel.ownerName) : undefined,
         second: <Button onClick={onClose}>{t("agentPage.work.brain.v2.wait")}</Button>,
         main: limitSel && can("brain") && (
           <Button variant="primary" disabled={busy} loading={busy} onClick={() => confirm(limitSel)}>

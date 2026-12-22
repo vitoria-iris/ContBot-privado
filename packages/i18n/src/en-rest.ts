@@ -186,7 +186,7 @@ export const enRest = {
       answering: "{{name}} is answering…",
       stillMissing: "{{name}} still has no AI\u00a0connected.",
     },
-    locked: "Who connects {{name}}'s AI: an admin, with an API key, or {{owner}}, with their own plan.",
+    locked: "Who connects {{name}}'s AI: {{owner}} or an admin.",
     lockedAdmins: "Only an admin can connect an AI.",
     /**
      * The Doug's no-AI card, first (ADR doug-0003, addendum 2026-11-20): the cheapest way out, OpenCode's free models,
@@ -839,7 +839,13 @@ export const enRest = {
       /** Behind the ⓘ: why no agent answered. */
       hintNone: "The message asked nothing of the agents, so none answered. They all read it.",
     },
+    why: {
+      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
+      provider_plan_no_access: "its {{provider}} account was refused for now",
+    },
     retry: "Try again",
+    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
+    openProviderLink: "Open the link",
     /** On its way (`receipts.retry` pressed): the line says so until the server answers. */
     retrying: "Trying again…",
     platformCap: "Mention an agent with @ to have it answer.",
@@ -4530,6 +4536,18 @@ export const enRest = {
       off: "Agents answer only when mentioned.",
       noSmall: "{{provider}} has no small model for this. Agents answer mentions, replies and follow-ups.",
     },
+    checks: {
+      /** The reply check's name, for its ⓘ ("About Reply check"). */
+      label: "Reply check",
+      jev: "Jev checks each reply before an agent finishes.",
+      model: "{{model}} checks each reply before an agent finishes.",
+      /** `plan`: the viewer's own plan, "Claude" or "ChatGPT". */
+      plan: "Your {{plan}} plan checks each reply to you before an agent finishes.",
+      agentPlan: "The plan each agent thinks with checks its replies before it finishes.",
+      off: "Replies aren't checked before an agent finishes: add a Jev key or a provider key.",
+      /** The ⓘ beside the line, for people who don't know what a check is: plain sentences, no jargon. */
+      hint: "Before an agent finishes, a quick second look reads its reply: did it really do what was asked, or did it stop halfway, say it would carry on later with nothing running, or ask you to approve something it never showed you? Then the agent goes back and finishes first. You get complete answers and rarely need to ask twice. Each check uses a little of the plan or key that runs it.",
+    },
   },
   connectAi: {
     title: {
@@ -4588,7 +4606,6 @@ export const enRest = {
       search: "Search an account or a person",
       none: "No account by that name.",
       other: "Connect another AI",
-      told: "{{name}} gets an email about it.",
     },
     /** Connect for the whole team (ADR 0160, addendum): the agents without an AI, picked, signed in and woken. */
     team: {
@@ -7212,9 +7229,6 @@ export const enRest = {
         none: "No computer has it",
         planModel: "Model",
         account: "Account",
-        /** To an admin: the accounts are the agent's owner's, since a plan thinks only for its owner's agents. */
-        accountWho:
-          "Only accounts of {{owner}}, who is responsible for {{name}}: a plan thinks only for its owner's agents.",
         accountSignedOut: "Signed out, sign in again",
         /** The computer's last look at the sign-in said nothing for sure, and the last it knew was signed out. */
         accountUnknown: "Sign-in not confirmed, checked again soon",
@@ -7394,6 +7408,8 @@ export const enRest = {
           grokCode: "Code for Grok",
           deviceCodeText: "Type this code on the page that opens.",
           starting: "Asking {{computer}}…",
+          /** In place of `starting` while the computer is away for our own update or just reconnecting: it waits for it. */
+          startingBack: "Updating the computer… one moment",
           waiting: "Waiting",
           reconnecting: "Reconnecting…",
           failed: "Couldn't sign in to that account. Try again.",
@@ -7846,6 +7862,8 @@ export const enRest = {
         provider_no_credit: "No credit left at {{provider}}. Add credit there or use another key.",
         provider_invalid_key: "The key was refused by {{provider}}: it's invalid or was revoked. Use another key.",
         provider_no_access: "Refused by {{provider}}: {{detail}}",
+        /** A plan sign-in its provider refused: its own words (`detail`), with its link when it gave one. */
+        provider_plan_no_access: "{{provider}} refused this account for now: {{detail}}",
         provider_model_unavailable: "This model isn't available at {{provider}} right now. Choose another model.",
         provider_rate_limit: "Too many requests to {{provider}} right now. Ask again in a little while.",
         provider_daily_quota:
@@ -8649,6 +8667,9 @@ export const enRest = {
     noOwnerOption: "No owner",
     noOwnerShort: "Admins get the alerts and approve",
     noOwnerHelp: "Without an owner, admins get the alerts and approve sensitive actions.",
+    /** Under Responsável, when the choice leaves its AI behind (an account kept to its person). */
+    ownerPlanLeaves:
+      "This AI only serves the agents of whoever connected it. When you save, another account connected here or the API key takes over.",
     ownerHelp: "Gets the budget alerts and approves sensitive actions.",
     ownerYours: "Whoever creates the agent is its owner. An admin can hand it to someone else later.",
     accessAdmins: "Only admins give agents access to apps and mailboxes. Once it's created, ask an admin.",
@@ -11003,6 +11024,7 @@ export const enRest = {
       "sentry.issue_created": "New Sentry error",
       "github.pr_opened": "PR opened on GitHub",
       "issue.created": "Task created in DougBot",
+      "issue.updated": "Task changed in DougBot",
       "issue.status_changed": "Task status changed",
       "issue.assigned": "Task assigned",
       "issue.overdue": "Task became overdue",
@@ -11204,6 +11226,7 @@ export const enRest = {
       previous_running: "Skipped: the previous one was still running",
       ronda_nothing: "Skipped: nothing changed since the last check",
       ronda_quiet: "Skipped: nothing worth acting on",
+      ronda_judge_down: "Skipped: couldn't weigh what changed, the next check reads it again",
       previous_waiting: "Skipped: the previous one was still waiting for someone",
       waiting_computer: "Skipped: waiting for the agent's computer",
       waiting_plan: "Skipped: waiting on the plan",
@@ -26900,7 +26923,7 @@ export const enRest = {
       brain_unavailable_outdated:
         "The program on my computer needs an update before {{brain}} can answer. I'll answer once it's updated.",
       brain_unavailable_plan_owner:
-        "{{brain}} would think with a plan that isn't my owner's, so I won't use it. Connect my owner's account on my page.",
+        "{{brain}} is on an account that only serves the agents of whoever connected it. Pick another account on my page.",
       provider_unavailable: "My AI provider isn't answering right now. I'll answer as soon as it's back.",
       provider_wait_rate_limit:
         "{{provider}} is limiting requests on this key right now. I'll answer as soon as it lets me.",

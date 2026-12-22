@@ -1,5 +1,14 @@
-import { type AgentAudience, useAgentDetail, useAgentGroups, useModels, useSettings, useUsage } from "@contobot/client";
+import {
+  type AgentAudience,
+  useAgentBrain,
+  useAgentDetail,
+  useAgentGroups,
+  useModels,
+  useSettings,
+  useUsage,
+} from "@contobot/client";
 import { groupOf, NO_GROUP } from "@contobot/client/lib/agent-groups";
+import { planLeavesWithOwner } from "@contobot/client/lib/ai-accounts";
 import { audienceSummary, editorsMode, editorsPatch, editorsSummary } from "@contobot/client/lib/audience";
 import { engineOfBrain } from "@contobot/client/lib/brain";
 import { modelUnpriced } from "@contobot/client/lib/endpoints";
@@ -532,7 +541,8 @@ export function OwnerEditor() {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
-  const { draft, set, can } = useAgentEdit();
+  const { agent, draft, set, can } = useAgentEdit();
+  const brain = useAgentBrain(org.id, agent.id, can("owner")).data;
   const owner = draft.owner === NO_OWNER ? undefined : dir.memberById.get(draft.owner);
   const ownerId = draft.owner === NO_OWNER ? null : draft.owner;
   return (
@@ -558,6 +568,9 @@ export function OwnerEditor() {
         <OwnerValue member={owner} meId={me.user.id} />
       )}
       <span className="small muted">{ownerId ? t("newAgent.ownerHelp") : t("newAgent.noOwnerHelp")}</span>
+      {brain && !isRightHand(agent) && planLeavesWithOwner(brain, agent.ownerUserId, ownerId) && (
+        <SettingNote icon="alert">{t("newAgent.ownerPlanLeaves")}</SettingNote>
+      )}
     </>
   );
 }

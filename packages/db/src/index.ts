@@ -45,3 +45,4 @@ export {
   type StoredContextBrain,
 } from "./schema";
 export * from "./trace";
+export { tracingLogger } from "./trace";

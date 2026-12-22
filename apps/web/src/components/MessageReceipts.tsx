@@ -12,7 +12,7 @@ import {
   useReactions,
   useSteerState,
 } from "@contobot/client";
-import { errorText, runFailureLine } from "@contobot/client/lib/errors";
+import { errorText, PLAN_NO_ACCESS, planLinkOf, runErrorText, runFailureLine } from "@contobot/client/lib/errors";
 import { joinNames, sentAtLine } from "@contobot/client/lib/format";
 import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
@@ -436,7 +436,25 @@ function MessageReceiptsInner({
       )}
       {status?.kind === "failed" && actions && (
         <span className="ac-receipt__words">
-          <span>{failedWhy ?? t("receipts.failedShort")}</span>
+          <span
+            title={
+              failure?.code === PLAN_NO_ACCESS
+                ? (runErrorText(t, failure.code, failure.params) ?? undefined)
+                : undefined
+            }
+          >
+            {failedWhy ?? t("receipts.failedShort")}
+          </span>
+          {(() => {
+            const link = planLinkOf(failure);
+            return link ? (
+              <ReceiptAction>
+                <a href={link} target="_blank" rel="noopener noreferrer" className="ac-receipt__action">
+                  {t("receipts.openProviderLink")}
+                </a>
+              </ReceiptAction>
+            ) : null;
+          })()}
           {/* The failed row's one fix stays when this line says why (the row closed, or after a reload). */}
           {failedAgent && failure && (
             <Suspense fallback={null}>

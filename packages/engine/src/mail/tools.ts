@@ -963,7 +963,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
   return {
     name: "mail",
     loadPart: "apps",
-    async tools(ctx) {
+    async tools(ctx, run) {
       // Any path a mailbox can be on: an agent's own (agentmail) and Gmail's own OAuth too, not Composio and IMAP
       // alone, so a server with IMAP off and no Composio still gives an agent its own mailbox's tools.
       const mail = deps.mail;
@@ -973,7 +973,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
       const slugs = mailSlugs(accounts.filter((a) => a.address));
       const active = accounts.filter((a) => a.status === "active" && connectorFor(deps, a.via));
       if (active.length === 0) return [];
-      const authority = ctx.runId ? await runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : null;
+      const authority = await (run?.authority ?? (ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : null));
       // With nobody behind the run a mailbox serves as its grants say; the right hand uses only its owner's.
       const personalUse = await personalUseCheck(ctx, authority, { nobody: true, rightHandTeam: false });
       const usable = active.filter((a) => personalUse(a.createdByUserId));

@@ -4,6 +4,7 @@ import { accountTitle, reusableAccount, signInOf } from "@contobot/client/lib/ai
 import { errorCode, knownErrorText } from "@contobot/client/lib/errors";
 import {
   beginLogin,
+  comingBack,
   freeDuplicate,
   geminiNotShared,
   installableCli,
@@ -323,8 +324,8 @@ function AddAccountFlow({
   // Gemini: a personal Google account, or (chosen under it, or the account's own) Gemini Enterprise.
   const [enterprise, setEnterprise] = useState(provider === GEMINI_ENTERPRISE_PROVIDER);
   const signInProvider = keyProvider ?? (kind === "antigravity" && enterprise ? GEMINI_ENTERPRISE_PROVIDER : undefined);
-  const [login, setLogin] = useState<AccountLoginStart | null>(null);
   const [starting, setStarting] = useState(false);
+  const [login, setLogin] = useState<AccountLoginStart | null>(null);
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
   // The computer has no copy of the CLI (`account.not_installed`): the way on is installing it, never a bare failure.
@@ -831,6 +832,10 @@ function AddAccountFlow({
     );
   };
 
+  // Away for our own update or just gone, the server waits for it and the sign-in goes on by itself.
+  const startingLine = comingBack(machines.data?.find((m) => m.id === machineId))
+    ? t("agentPage.work.brain.add.startingBack")
+    : t("agentPage.work.brain.add.starting", { computer });
   /**
    * The step that starts a sign-in: its button (or the footer's) beside its title, and "Asking…" while it starts. With
    * `quiet` the place above says what it is, so only the button and that wait are left.
@@ -839,14 +844,12 @@ function AddAccountFlow({
     quiet ? (
       <>
         {signIn(label)}
-        {starting && (
-          <span className="agp-addacct__starting">{t("agentPage.work.brain.add.starting", { computer })}</span>
-        )}
+        {starting && <span className="agp-addacct__starting">{startingLine}</span>}
       </>
     ) : (
       <Step n={n} side={signIn(label)}>
         {heading}
-        {starting && <span>{t("agentPage.work.brain.add.starting", { computer })}</span>}
+        {starting && <span>{startingLine}</span>}
       </Step>
     );
   const signInHint = t("agentPage.work.brain.add.stepOneHint", { computer, brand: t(`aiAccounts.connect.${kind}`) });

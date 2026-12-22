@@ -1,3 +1,4 @@
+import { providerAppealUrl } from "@contobot/adapters";
 import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@contobot/db";
 import { serverText } from "@contobot/i18n";
 import type { AppLocale } from "@contobot/i18n/locale";
@@ -48,9 +49,11 @@ export const passedSql = sql<boolean>`((${agentRuns.status} = 'done' and ${agent
  * For a select over `agent_runs`: waiting for its computer, in line for room (`queued`) or for it to be back (`away`),
  * or long work waiting in the agent's line of work (`line`, ADR 0121): nobody is asked anything.
  */
-export const computerWaitSql = sql<"queued" | "away" | "line" | null>`(case when ${agentRuns.status} = 'waiting_input'
+export const computerWaitSql = sql<
+  "queued" | "away" | "line" | "reconnecting" | null
+>`(case when ${agentRuns.status} = 'waiting_input'
   and ${agentRuns.waitingMachineId} is not null then (case when ${agentRuns.transcript}->'waitingForBrain'->>'code' = 'busy'
-  then 'queued' else 'away' end)
+  then 'queued' when ${agentRuns.transcript}->'waitingForBrain'->>'restart' = 'true' then 'reconnecting' else 'away' end)
   when ${agentRuns.status} = 'running' and ${agentRuns.waitingMachineId} is not null then 'queued'
   when ${agentRuns.status} = 'waiting_input' and ${agentRuns.transcript}->'waitingForBrain'->>'code' = 'work_queue' then 'line' end)`;
 
@@ -63,8 +66,9 @@ export function computerWaitOf(run: Pick<AgentRun, "status" | "waitingMachineId"
   if (!run.waitingMachineId) return null;
   if (run.status === "running") return "queued" as const;
   if (run.status !== "waiting_input") return null;
-  const wait = (run.transcript as { waitingForBrain?: { code?: string } } | null)?.waitingForBrain;
-  return wait?.code === "busy" ? ("queued" as const) : ("away" as const);
+  const wait = (run.transcript as { waitingForBrain?: { code?: string; restart?: boolean } } | null)?.waitingForBrain;
+  if (wait?.code === "busy") return "queued" as const;
+  return wait?.restart ? ("reconnecting" as const) : ("away" as const);
 }
 
 /** `r.status` as people read it (`computerWaitOf`), for a raw select over `agent_runs r`. */
@@ -295,7 +299,12 @@ export function cliFailureText(
 ): string | null {
   const of = cliFailureOf(failure, account);
   if (!of) return null;
-  if ("provider" in of) return providerFailureText(kind, of.provider);
+  if ("provider" in of) {
+    const text = providerFailureText(kind, of.provider);
+    const brain = CLI_CODES[failure.code];
+    const refused = providerCause(of.provider) === "no_access" || failure.provider?.cause === "account_disabled";
+    return brain && PLAN_BRAINS.has(brain) && refused ? text.replace(/^(\w+): \w+@/, "$1: plan_no_access@") : text;
+  }
   if (SANDBOX_FAILED.test(failure.message)) return `cli_sandbox: ${of.brain}`;
   if (of.words) return `cli_failed: ${of.brain}: ${of.words}`;
   return of.ended ? `cli_closed: ${of.brain}: ${of.ended}` : `cli_failed: ${of.brain}`;
@@ -363,9 +372,15 @@ export function providerFailureOf(error: ProviderError) {
   };
 }
 
+/**
+ * Computer brains signed in with a person's own plan: the provider refusing that sign-in (`plan_no_access`) is fixed by
+ * the provider's link or another account, never by an API key.
+ */
+const PLAN_BRAINS: ReadonlySet<ComputerBrainKind> = new Set(["claude_code", "codex", "antigravity"]);
+
 /** `cause@Provider: detail`, after a stored `provider_error:` or `gave_up:`. Older rows hold only the detail. */
 const PROVIDER_FAILURE =
-  /^(no_credit|invalid_key|no_access|model_unavailable|rate_limit|daily_quota|down|timeout|unreachable|said|ours)@(.*?): ([\s\S]*)$/;
+  /^(no_credit|invalid_key|no_access|plan_no_access|model_unavailable|rate_limit|down|timeout|unreachable|said|ours)@(.*?): ([\s\S]*)$/;
 
 /** A provider failure as a run stores it (`runErrorDetail` reads it back). */
 export function providerFailureText(kind: "provider_error" | "gave_up", error: ProviderError) {
@@ -439,7 +454,9 @@ export function runErrorDetail(error: string | null | undefined): {
     const [, cause, provider = "", detail = ""] = coded;
     if (cause === "ours") return { errorCode: "run.our_error", errorParams: { provider } };
     const code = cause === "said" && UNEXPLAINED.test(detail) ? "failed" : cause;
-    return { errorCode: `run.provider_${code}`, errorParams: { provider, detail } };
+    // The provider's own page for it (a sign-in to confirm, a plan to check), when its words carry one.
+    const link = cause === "plan_no_access" ? providerAppealUrl(detail) : undefined;
+    return { errorCode: `run.provider_${code}`, errorParams: { provider, detail, ...(link ? { link } : {}) } };
   }
   if (error.startsWith("provider_error:")) {
     const detail = error.slice(15).trim();

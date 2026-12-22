@@ -43,7 +43,7 @@ import {
   wordOf,
 } from "./operator-paging";
 import { rightHandReaches } from "./right-hand";
-import { DEFAULT_CAP, UNDER_NEED_GATE } from "./router";
+import { ADMIN_LEAD, DEFAULT_CAP, UNDER_NEED_GATE } from "./router";
 import { RELEASE_REASONS } from "./run-inbox";
 import {
   computerWaitSql,
@@ -939,6 +939,7 @@ const ROUTING_MARKERS: ReadonlySet<string> = new Set([
   "talking to",
   "best",
   "last talked to",
+  ADMIN_LEAD,
   "already answered by another agent",
   "for people",
   "held back",

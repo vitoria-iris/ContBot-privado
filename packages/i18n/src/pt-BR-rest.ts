@@ -202,7 +202,7 @@ export const ptBRRest = {
       answering: "{{name}} está respondendo…",
       stillMissing: "Ainda falta conectar uma IA para\u00a0{{name}}.",
     },
-    locked: "Quem conecta a IA de {{name}}: um admin, com uma chave de API, ou {{owner}}, com o próprio plano.",
+    locked: "Quem conecta a IA de {{name}}: {{owner}} ou um admin.",
     lockedAdmins: "Só um admin pode conectar uma IA.",
     cheapest: {
       action: "Usar o OpenCode grátis",
@@ -885,7 +885,13 @@ export const ptBRRest = {
       hintOne: "Uma resposta servia para todos, então só {{name}} respondeu. Os outros agentes leram a mensagem.",
       hintNone: "A mensagem não pedia nada aos agentes, então nenhum respondeu. Todos leram.",
     },
+    why: {
+      /** A plan sign-in its provider refused (Gemini, ChatGPT, Claude): the full words are behind the line's ⓘ. */
+      provider_plan_no_access: "a conta do {{provider}} foi recusada por enquanto",
+    },
     retry: "Tentar de novo",
+    /** A refused plan's way out on its line: the provider's own page its words named (`errorParams.link`). */
+    openProviderLink: "Abrir o link",
     /** On its way (`receipts.retry` pressed): the line says so until the server answers. */
     retrying: "Tentando de novo…",
     platformCap: "Mencione um agente com @ para ele responder.",
@@ -4446,6 +4452,15 @@ export const ptBRRest = {
       noSmall:
         "{{provider}} não tem um modelo pequeno para isso. Os agentes respondem a menções, respostas e continuações.",
     },
+    checks: {
+      label: "Conferência das respostas",
+      jev: "O Jev confere cada resposta antes de um agente terminar.",
+      model: "O {{model}} confere cada resposta antes de um agente terminar.",
+      plan: "Seu plano do {{plan}} confere cada resposta para você antes de um agente terminar.",
+      agentPlan: "O plano com que cada agente pensa confere as respostas dele antes de ele terminar.",
+      off: "As respostas não são conferidas antes de um agente terminar: adicione uma chave do Jev ou de um provedor.",
+      hint: "Antes de um agente terminar, uma segunda olhada rápida lê a resposta dele: fez mesmo o que foi pedido, ou parou no meio, disse que seguiria depois sem nada rodando, ou pediu sua aprovação para algo que nunca mostrou? Aí o agente volta e termina antes. Você recebe respostas completas e quase nunca precisa pedir de novo. Cada conferência usa um pouco do plano ou da chave que a faz.",
+    },
   },
   /** The Connect dialog: its first step and the plan sign-in around the existing flows. */
   connectAi: {
@@ -4507,7 +4522,6 @@ export const ptBRRest = {
       search: "Buscar conta ou pessoa",
       none: "Nenhuma conta com esse nome.",
       other: "Conectar outra IA",
-      told: "{{name}} recebe um aviso por e-mail.",
     },
     /** Connect for the whole team (ADR 0160, addendum): the agents without an AI, picked, signed in and woken. */
     team: {
@@ -7104,10 +7118,6 @@ export const ptBRRest = {
         none: "Nenhum computador tem",
         planModel: "Modelo",
         account: "Conta",
-        /** To an admin: the accounts are the agent's owner's, since a plan thinks only for its owner's agents. */
-        accountWho: "Só contas de {{owner}}, responsável pelo {{name}}: um plano só pensa pelos agentes do seu dono.",
-        accountWho_female:
-          "Só contas de {{owner}}, responsável pela {{name}}: um plano só pensa pelos agentes do seu dono.",
         accountSignedOut: "Saiu da conta, entre de novo",
         accountUnknown: "Login não confirmado, confere de novo em breve",
         thisComputer: "Conta deste {{computer}}",
@@ -7294,6 +7304,7 @@ export const ptBRRest = {
           grokCode: "Código para o Grok",
           deviceCodeText: "Digite este código na página que abrir.",
           starting: "Pedindo ao {{computer}}…",
+          startingBack: "Atualizando o computador… um instante",
           waiting: "Esperando",
           reconnecting: "Reconectando…",
           failed: "Não deu para entrar nessa conta. Tente de novo.",
@@ -7763,6 +7774,8 @@ export const ptBRRest = {
         provider_no_credit: "Sem crédito no {{provider}}. Adicione crédito lá ou use outra chave.",
         provider_invalid_key: "A chave foi recusada por {{provider}}: ela é inválida ou foi revogada. Use outra chave.",
         provider_no_access: "Recusado por {{provider}}: {{detail}}",
+        /** A plan sign-in its provider refused: its own words (`detail`), with its link when it gave one. */
+        provider_plan_no_access: "O {{provider}} recusou esta conta por enquanto: {{detail}}",
         provider_model_unavailable: "Este modelo não está disponível no {{provider}} agora. Escolha outro modelo.",
         provider_rate_limit: "Pedidos demais para {{provider}} agora. Peça de novo daqui a pouco.",
         provider_daily_quota:
@@ -8607,6 +8620,9 @@ export const ptBRRest = {
     noOwnerOption: "Sem responsável",
     noOwnerShort: "Os admins recebem os avisos e aprovam",
     noOwnerHelp: "Sem responsável, os admins recebem os avisos e aprovam as ações sensíveis.",
+    /** Under Responsável, when the choice leaves its AI behind (an account kept to its person). */
+    ownerPlanLeaves:
+      "Esta IA só atende os agentes de quem a conectou. Ao salvar, assume outra conta conectada aqui ou a chave de API.",
     ownerHelp: "Recebe os avisos de orçamento e aprova as ações sensíveis.",
     ownerYours: "Quem cria o agente é o responsável. Um admin pode passar para outra pessoa depois.",
     accessAdmins: "Só admins dão acesso a apps e caixas de email. Depois de criar, peça a um admin.",
@@ -10972,6 +10988,7 @@ export const ptBRRest = {
       "sentry.issue_created": "Erro novo no Sentry",
       "github.pr_opened": "PR aberto no GitHub",
       "issue.created": "Tarefa criada no DougBot",
+      "issue.updated": "Tarefa alterada no DougBot",
       "issue.status_changed": "Status de tarefa mudou",
       "issue.assigned": "Tarefa atribuída",
       "issue.overdue": "Tarefa venceu sem concluir",
@@ -11179,6 +11196,7 @@ export const ptBRRest = {
       previous_running: "Pulada: a anterior ainda estava rodando",
       ronda_nothing: "Pulada: nada mudou desde o último acompanhamento",
       ronda_quiet: "Pulada: nada que valesse agir",
+      ronda_judge_down: "Pulada: não deu para avaliar o que mudou, o próximo acompanhamento olha de novo",
       previous_waiting: "Pulada: a anterior ainda esperava alguém",
       waiting_computer: "Pulada: esperando o computador do agente",
       waiting_plan: "Pulada: esperando o plano",
@@ -26664,7 +26682,7 @@ export const ptBRRest = {
       brain_unavailable_outdated:
         "O programa no meu computador precisa ser atualizado para o {{brain}} responder. Respondo assim que ele for atualizado.",
       brain_unavailable_plan_owner:
-        "O {{brain}} pensaria com um plano que não é do meu dono, então não uso. Conecte a conta do meu dono na minha página.",
+        "O {{brain}} está numa conta que só atende os agentes de quem a conectou. Escolha outra conta na minha página.",
       provider_unavailable: "Meu provedor de IA não está respondendo agora. Respondo assim que ele voltar.",
       provider_wait_rate_limit: "{{provider}} está limitando os pedidos desta chave agora. Respondo assim que liberar.",
       provider_wait_down:

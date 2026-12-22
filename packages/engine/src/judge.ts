@@ -57,6 +57,12 @@ export interface JudgeAnswer {
   box?: JudgeBox;
   /** `text`: concise plain-string answer (LLM judge only; omitted on Jev). */
   text?: string;
+  /**
+   * `noul`: the model gave no number for it (missing, a word, out of shape). `noul` still reads 0 for callers that
+   * default to "no"; a caller that must tell "no" from "couldn't read" checks this (the ronda, ADR 9004 addendum
+   * 2026-12-17).
+   */
+  unread?: true;
 }
 
 export interface JudgeRequest {
@@ -123,7 +129,13 @@ export function withJudgeCall(error: unknown, model: string, provider: string) {
 export const judgeCallOf = (error: unknown): Partial<JudgeCallTags> =>
   (error as { judgeCall?: JudgeCallTags } | null)?.judgeCall ?? {};
 
+/** Confidential-thread guard hook (no-op when confidential threads are absent). */
+export function refuseConfidential(_request: Pick<JudgeRequest, "runId" | "kind">) {}
 const clamp = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
+
+/** A Noul's answer from what a model wrote: 0 and `unread` when it isn't a number. */
+const noulOf = (n: unknown): JudgeAnswer =>
+  typeof n === "number" && Number.isFinite(n) ? { noul: clamp(n) } : { noul: 0, unread: true };
 
 /** Whether a request needs a model that sees images (an image in it, or a `box` question). */
 export const judgeSeesImages = (request: Pick<JudgeRequest, "images" | "questions">) =>
@@ -212,7 +224,7 @@ export function createJevJudge(options: {
       for (const [id, q] of Object.entries(request.questions)) {
         const a = body.answers?.[id];
         const confidence = typeof a?.confidence === "number" ? { confidence: clamp(a.confidence) } : {};
-        if (q.type === "noul") out[id] = { noul: clamp(a?.noul) };
+        if (q.type === "noul") out[id] = noulOf(a?.noul);
         else if (q.type === "box") out[id] = { box: boxOf(a?.box), ...confidence };
         else if (q.type === "text") {
           const text = typeof a?.text === "string" ? cutText(a.text.trim(), q.maxChars ?? 240) : "";
@@ -247,8 +259,8 @@ export const LLM_JUDGE_TIMEOUT_MS = 12_000;
 
 /**
  * The org's small model through the Model Gateway (usage kind `router`), with structured output and the least
- * thinking it allows, so it answers within its callers' short waits. No plan ever answers: the questions come
- * from the system, not from one person.
+ * thinking it allows, so it answers within its callers' short waits. No plan answers here: the questions come from
+ * the system, not from one person (only a turn's end may go to a person's own plan, `createPlanJudge`).
  */
 export function createLlmJudge(deps: {
   gateway: Pick<ModelGateway, "complete">;
@@ -263,22 +275,7 @@ export function createLlmJudge(deps: {
       if (judgeSeesImages(request)) throw new Error("judge: images and boxes need Jev");
       const model = await deps.resolveModel(request.orgId);
       if (!model) throw new Error("judge: no small model on this workspace's keys");
-      const ids = Object.keys(request.questions);
-      const properties: Record<string, unknown> = {};
-      for (const [id, q] of Object.entries(request.questions)) {
-        properties[id] =
-          q.type === "choice"
-            ? { type: "string", enum: Object.keys(q.criteria) }
-            : q.type === "score"
-              ? {
-                  type: "integer",
-                  description: `The level that fits, 0 to ${q.criteria.length - 1} (criteria in order).`,
-                }
-              : q.type === "text"
-                ? { type: "string", description: `Concise text (<= ${q.maxChars ?? 240} chars), or empty string.` }
-                : { type: "number", description: "Probability that the `true` criterion holds, 0 to 1." };
-      }
-      const outputSchema = { type: "object", properties, required: ids, additionalProperties: false };
+      const outputSchema = judgeOutputSchema(request.questions);
       const provider = modelInfo(model)?.provider ?? "unknown";
       const hasTextQuestion = Object.values(request.questions).some((q) => q.type === "text");
       const result = await deps.gateway
@@ -288,9 +285,8 @@ export function createLlmJudge(deps: {
           runId: request.runId,
           kind: "router",
           model,
-          // The questions are the same for every judgment of a kind: ahead of the state, they are a cached prefix.
-          system: [{ text: `${LLM_SYSTEM}\n\nThe questions:\n${JSON.stringify(request.questions)}`, cache: true }],
-          messages: [{ role: "user", content: JSON.stringify({ state: request.state }) }],
+          system: [{ text: judgeSystem(request), cache: true }],
+          messages: [{ role: "user", content: judgePrompt(request) }],
           signal: AbortSignal.timeout(Math.max(request.timeoutMs ?? 0, deps.timeoutMs ?? LLM_JUDGE_TIMEOUT_MS)),
           // Thinking counts toward the cap: keep generous ceiling for reasoning models and text-gap answers.
           maxTokens: modelInfo(model)?.leastThinking === "off" ? (hasTextQuestion ? 1024 : 512) : 2048,
@@ -307,24 +303,51 @@ export function createLlmJudge(deps: {
       } catch {
         throw withJudgeCall(new Error("judge: the model didn't answer with JSON"), model, provider);
       }
-      const out: Record<string, JudgeAnswer> = {};
-      for (const [id, q] of Object.entries(request.questions)) {
-        if (q.type === "choice") {
-          const choice =
-            typeof parsed[id] === "string" && parsed[id] in q.criteria ? (parsed[id] as string) : undefined;
-          out[id] = { choice, probabilities: choice ? { [choice]: 1 } : {} };
-        } else if (q.type === "score") {
-          const level = typeof parsed[id] === "number" ? Math.round(parsed[id] as number) : 0;
-          const score = Math.min(q.criteria.length - 1, Math.max(0, level));
-          out[id] = { score, probabilities: { [String(score)]: 1 } };
-        } else if (q.type === "text") {
-          const raw = typeof parsed[id] === "string" ? parsed[id].trim() : "";
-          out[id] = { text: raw ? cutText(raw, q.maxChars ?? 240) : "" };
-        } else out[id] = { noul: clamp(parsed[id]) };
-      }
-      return out;
+      return judgeAnswersOf(request.questions, parsed);
     },
   };
+}
+
+/** The JSON Schema a model answers `questions` in (a small model, or a plan through `brain.route`). */
+export function judgeOutputSchema(questions: JudgeRequest["questions"]) {
+  const properties: Record<string, unknown> = {};
+  for (const [id, q] of Object.entries(questions)) {
+    properties[id] =
+      q.type === "choice"
+        ? { type: "string", enum: Object.keys(q.criteria) }
+        : q.type === "score"
+          ? { type: "integer", description: `The level that fits, 0 to ${q.criteria.length - 1} (criteria in order).` }
+          : q.type === "text"
+            ? { type: "string", description: `Concise text (<= ${q.maxChars ?? 240} chars), or empty string.` }
+            : { type: "number", description: "Probability that the `true` criterion holds, 0 to 1." };
+  }
+  return { type: "object", properties, required: Object.keys(questions), additionalProperties: false };
+}
+
+// The questions are the same for every judgment of a kind: ahead of the state, they are a prefix the provider's prompt
+// cache keeps.
+export const judgeSystem = (request: Pick<JudgeRequest, "questions">) =>
+  `${LLM_SYSTEM}\n\nThe questions:\n${JSON.stringify(request.questions)}`;
+
+export const judgePrompt = (request: Pick<JudgeRequest, "state">) => JSON.stringify({ state: request.state });
+
+/** A model's JSON answer read as `questions`' answers; one it gave no valid answer to reads as the lowest. */
+export function judgeAnswersOf(questions: JudgeRequest["questions"], parsed: Record<string, unknown>) {
+  const out: Record<string, JudgeAnswer> = {};
+  for (const [id, q] of Object.entries(questions)) {
+    if (q.type === "choice") {
+      const choice = typeof parsed[id] === "string" && parsed[id] in q.criteria ? (parsed[id] as string) : undefined;
+      out[id] = { choice, probabilities: choice ? { [choice]: 1 } : {} };
+    } else if (q.type === "score") {
+      const level = typeof parsed[id] === "number" ? Math.round(parsed[id] as number) : 0;
+      const score = Math.min(q.criteria.length - 1, Math.max(0, level));
+      out[id] = { score, probabilities: { [String(score)]: 1 } };
+    } else if (q.type === "text") {
+      const raw = typeof parsed[id] === "string" ? parsed[id].trim() : "";
+      out[id] = { text: raw ? cutText(raw, q.maxChars ?? 240) : "" };
+    } else out[id] = noulOf(parsed[id]);
+  }
+  return out;
 }
 
 /**
@@ -336,6 +359,11 @@ export function withJudgeFallback(
   primary: Judge,
   fallback: Judge,
   primaryOn: (orgId?: string) => boolean = () => true,
+  /**
+   * Whether `primary` is set up for the workspace even while paused (`JevOrgSource.there`): its failure, or its pause
+   * after one, is a failed judge, not an absent one (`judgeWasTried`). `primaryOn` by default.
+   */
+  primaryThere: (orgId?: string) => boolean = primaryOn,
 ): Judge {
   return {
     get name() {
@@ -345,15 +373,41 @@ export function withJudgeFallback(
       return primaryOn(orgId) ? judgeNameFor(primary, orgId) : judgeNameFor(fallback, orgId);
     },
     async ask(request) {
+      // Read before asking: a failure (a 429, an outage) pauses the key on its way out.
+      const there = primaryThere(request.orgId);
       try {
         return await primary.ask(request);
       } catch (error) {
         if (request.calibrated) throw error;
-        return fallback.ask(request);
+        try {
+          return await fallback.ask(request);
+        } catch (late) {
+          // Jev was there for this workspace and failed: the fallback's own error ("no small model") must not read as
+          // a workspace with no judge at all (`judgeWasTried`); nor does Jev's pause after a failure (`JevOffError`
+          // while it is there). Past the platform's cap Jev is turned away by policy: that stays "no judge".
+          // Read again after: a first call fills what was not known yet (a wallet not asked in this process).
+          const tried = there || primaryThere(request.orgId);
+          if (tried && !refusedByPolicy(error) && late && typeof late === "object" && Object.isExtensible(late)) {
+            Object.assign(late, { judgeTried: true });
+          }
+          // No judge was there and the fallback had no model to call: why no judge answered is the primary's error
+          // (`JevOffError`, the platform cap), not the fallback's "no small model".
+          const noJevHere =
+            (error as { name?: unknown } | null)?.name === "JevOffError" ||
+            (error as Error | null)?.message === "platform_cap";
+          if (noJevHere && !tried && /no small model/.test(String((late as Error | null)?.message))) throw error;
+          throw late;
+        }
       }
     },
   };
 }
+
+/** Jev turned away by policy: past the platform's AI cap for the month (`platformCapJudge`). */
+const refusedByPolicy = (error: unknown) => error instanceof Error && error.message === "platform_cap";
+
+/** Whether a judge error came after a judge that was there was asked and failed (`withJudgeFallback`). */
+export const judgeWasTried = (error: unknown) => (error as { judgeTried?: unknown } | null)?.judgeTried === true;
 
 // ── The judgments the product uses ────────────────────────────────────────────
 

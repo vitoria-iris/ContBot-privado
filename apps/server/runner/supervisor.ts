@@ -94,7 +94,10 @@ import { compareIdleCandidates, type IdleCandidate } from "./work-hold";
  *
  * Worker sessions follow the server's: when the socket drops, theirs end too
  * (what they ran is aborted, as in a single runner) and they say hello again,
- * to be welcomed once the server is back.
+ * to be welcomed once the server is back. A brain turn is the exception, as in a
+ * single runner (`HELD_TURN_PROTOCOL`): the worker keeps it running, and its
+ * next welcomed session is asked to take it back, so the server's reattach finds
+ * the turn still going here.
  */
 
 /**
@@ -401,9 +404,10 @@ export interface SupervisorOptions {
   guard?: { start(): void; stop(): void };
   /**
    * System mode: apply socket bind policy to every persisted UID before restoring or serving workers
-   * (`prepareAgents`: an agent whose check fails is left out, never the whole boot).
+   * (`prepareAgents`: an agent whose check fails is left out, never the whole boot). One that answers each agent's
+   * wait (`prepareAgentsInBackground`) leaves the boot at once: only that agent's work waits for its own.
    */
-  prepareExisting?: (users: AgentUser[]) => void;
+  prepareExisting?: (users: AgentUser[], signal: AbortSignal) => ((agentId: string) => Promise<void>) | undefined;
   /** A brain turn's account folder becomes its agent's user's before the turn reaches the worker (`AccountManager.lendTo`). */
   lend?: (kind: AccountKind, accountId: string, uid: number) => Promise<unknown>;
   /**
@@ -468,6 +472,11 @@ interface Inflight {
   upload?: { parts: Buffer[]; size: number; sent: boolean };
   /** `pull`: the file was asked for; fetched once. */
   pulling?: boolean;
+  /**
+   * A brain turn whose worker session ended under it: the worker holds the turn, so it waits for that worker's next
+   * welcomed session (`waiting`), which is asked to take it back (`asked`).
+   */
+  held?: "waiting" | "asked";
 }
 
 interface Worker {
@@ -541,6 +550,10 @@ export class Supervisor {
   private seq = 0;
   private readonly secretRoot: string;
   private pinger: ReturnType<typeof setInterval> | null = null;
+  /** Each listed agent's wait for its check at the runner's start (`prepareExisting`), when it runs in the background. */
+  private prepared: ((agentId: string) => Promise<void>) | undefined;
+  /** Ends the checks still running in the background when the session ends, so the next session's don't add up. */
+  private readonly preparing = new AbortController();
   /** What the workers said their agents' Chromes sent and received, not taken yet (protocol 23). */
   private traffic = { up: 0, down: 0 };
 
@@ -576,12 +589,15 @@ export class Supervisor {
     // Browser ports are guarded for the entire UID range before any worker can bind.
     this.opts.guard?.start();
     const users = readAgentUsers(this.opts.home);
-    this.opts.prepareExisting?.(users);
+    this.prepared = this.opts.prepareExisting?.(users, this.preparing.signal);
     for (const agentId of new Set([...this.owners.values()].map((o) => o.agentId))) {
       const user = users.find((u) => u.id === agentId);
+      if (!user) continue;
       // A restored owner must not keep the machine offline while its old network drains. launch() owns
       // resolution failures and retry/backoff; normal new requests still resolve eagerly in entry().
-      if (user) this.launch(this.entry(user, false));
+      const restore = () => !this.closed && this.launch(this.entry(user, false));
+      if (this.prepared) void this.prepared(agentId).then(restore);
+      else restore();
     }
     this.pinger = setInterval(() => {
       for (const w of this.workers.values()) this.send(w, { type: "ping", at: Date.now() });
@@ -609,6 +625,11 @@ export class Supervisor {
     const now = this.opts.now ?? Date.now;
     const since = now();
     const cold = BROWSER_SETUP_OPS.has(req.op) && this.workers.get(String(req.agent.id))?.ready !== true;
+    // Only with a wait: without one, the worker starts within this call.
+    if (this.prepared) {
+      await this.prepared(String(req.agent.id));
+      if (this.closed) throw new RunnerError("dropped", STOPPING);
+    }
     let w = this.entryNow(req.agent);
     if (!w) {
       const started = Date.now();
@@ -696,7 +717,7 @@ export class Supervisor {
   /** Its OS user with the network it has now, its worker up (`AgentWorkers`). */
   async agentReady(agent: AgentScope, signal: AbortSignal): Promise<AgentUser> {
     if (this.closed) throw new RunnerError("dropped", STOPPING);
-    const w = this.entryNow(agent) ?? (await this.entryAfterNetworkSwitch(agent, "dropped", signal));
+    const w = await this.workerFor(agent, "dropped", signal);
     await this.ready(w, signal);
     if (!w.ready) throw new RunnerError("internal", "The agent's worker isn't connected right now. Try again.");
     return w.user;
@@ -779,7 +800,7 @@ export class Supervisor {
   async secret(req: Extract<MachineRequest, { op: "secret" }>, scope: RequestScope): Promise<MachineReplies["secret"]> {
     if (!req.agent) throw new RunnerError("bad_request", "Secrets belong to an agent");
     if (this.closed) throw new RunnerError("internal", STOPPING);
-    const w = this.entryNow(req.agent) ?? (await this.entryAfterNetworkSwitch(req.agent, "internal", scope.signal));
+    const w = await this.workerFor(req.agent, "internal", scope.signal);
     if (req.action === "discard" || req.action === "keypair")
       return handleSecret(this.secretRoot, req.agent, this.opts.home, req, { storageOnly: true });
     if (req.action === "remove") {
@@ -1128,7 +1149,7 @@ export class Supervisor {
    */
   async showBrowser(agent: AgentScope, installing: () => void): Promise<void> {
     if (this.closed) throw new RunnerError("internal", STOPPING);
-    const w = this.entryNow(agent) ?? (await this.entryAfterNetworkSwitch(agent, "internal"));
+    const w = await this.workerFor(agent, "internal");
     await this.ready(w, new AbortController().signal);
     if (!w.ready) throw new RunnerError("internal", "The agent's worker isn't connected right now. Try again.");
     const showId = String(++this.seq);
@@ -1163,6 +1184,7 @@ export class Supervisor {
   /** The session is over: workers' stdin closes (they finish and exit), and the ones still there after `graceMs` are killed. */
   async close(graceMs = 5000) {
     this.closed = true;
+    this.preparing.abort();
     if (this.pinger) clearInterval(this.pinger);
     this.opts.guard?.stop();
     const exits: Promise<unknown>[] = [];
@@ -1186,6 +1208,20 @@ export class Supervisor {
   }
 
   // ── Workers ────────────────────────────────────────────────────────────────
+
+  /** Resolves once the agent's check at the runner's start is done, for what root itself starts as the agent. */
+  async agentPrepared(agentId: string): Promise<void> {
+    await this.prepared?.(agentId);
+  }
+
+  /** The agent's worker once its check at the runner's start is done (`prepareExisting`) and its network settled. */
+  private async workerFor(agent: AgentScope, closedCode: "dropped" | "internal", signal?: AbortSignal) {
+    if (this.prepared) {
+      await this.prepared(String(agent.id));
+      if (this.closed) throw new RunnerError(closedCode, STOPPING);
+    }
+    return this.entryNow(agent) ?? (await this.entryAfterNetworkSwitch(agent, closedCode, signal));
+  }
 
   /** The agent's worker, or null while its network is switching (`entryAfterNetworkSwitch`). */
   private entryNow(agent: AgentScope): Worker | null {
@@ -1396,11 +1432,15 @@ export class Supervisor {
 
   /**
    * Whatever the worker's last session ran is gone: its requests fail, its calls go nowhere. `dropped`: the
-   * server waits for the computer and resumes an agent's turn instead of failing it. `workerGone`: the worker itself
-   * goes, with what its hosted tasks stand on.
+   * server waits for the computer and resumes an agent's turn instead of failing it. A brain turn waits instead, held
+   * by the worker for its next session (`welcome`). `workerGone`: the worker itself goes, with what its hosted tasks
+   * and turns stand on.
    */
   private endSession(w: Worker, message: string, workerGone = false) {
-    for (const e of [...w.inflight.values()]) e.settle({ ok: false, error: new RunnerError("dropped", message) });
+    for (const e of [...w.inflight.values()]) {
+      if (!workerGone && e.req.op === "brain.turn") e.held = "waiting";
+      else e.settle({ ok: false, error: new RunnerError("dropped", message) });
+    }
     for (const install of [...w.installs.values()]) install.settle(new RunnerError("internal", message));
     for (const [callId, caller] of this.calls) if (caller === w) this.calls.delete(callId);
     const gone = new RunnerError("dropped", message);
@@ -1442,6 +1482,13 @@ export class Supervisor {
     });
     const handoff = this.handoffs.get(w.user.id);
     if (handoff) this.send(w, handoff);
+    for (const [id, e] of w.inflight) {
+      if (e.held !== "waiting") continue;
+      e.held = "asked";
+      // Its run was canceled meanwhile: taken back only to stop it.
+      const reattach = e.scope.signal.aborted ? "stop" : true;
+      this.send(w, { ...e.req, type: "request", id, reattach } as unknown as ServerFrame);
+    }
   }
 
   /** The worker sees only its own agent's folders, who watches its own agent's desktop and its account. */
@@ -1489,6 +1536,9 @@ export class Supervisor {
       case "result": {
         const e = w.inflight.get(f.id);
         if (!e) return;
+        // The worker no longer holds that turn (its hold ran out, or it restarted): a cut turn, which the server resumes.
+        if (!f.ok && e.held === "asked" && f.error.code === "not_found")
+          return e.settle({ ok: false, error: new RunnerError("dropped", f.error.message) });
         // Refused by the worker: that task never started.
         if (!f.ok && e.req.op === "task.start") this.disown(e.req.taskId);
         if (f.ok && e.req.op === "browser.stream.start") w.browserStreaming = true;

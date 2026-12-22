@@ -23,6 +23,7 @@ import {
   removeFallbackSlot,
   slotUsesPaidApi,
 } from "@contobot/client/lib/agent-fallback";
+import { mayConnectPlans } from "@contobot/client/lib/ai-accounts";
 import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@contobot/client/lib/brain-advanced";
 import { errorText } from "@contobot/client/lib/errors";
 import { planLabel, planMark, planOfAccount } from "@contobot/client/lib/no-ai";
@@ -67,7 +68,7 @@ export function AgentFallbackScreen({ agentId }: { agentId: string }) {
   const platformQ = usePlatformKey(orgId);
   const machinesQ = useMachines(orgId);
   const view = brain.data;
-  const aiAccountsQ = useAiAccounts(orgId, view?.canUsePlans === true);
+  const aiAccountsQ = useAiAccounts(orgId, view !== undefined && mayConnectPlans(view));
 
   const [busy, setBusy] = useState(false);
   const mode = modeOfView(view);

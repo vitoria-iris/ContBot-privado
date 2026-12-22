@@ -17,6 +17,23 @@ export interface RateLimiter {
   release(key: string): Promise<void>;
 }
 
+/**
+ * What a refusal past `rule` tells the caller, so it can wait the right time: which limit (`words`, as "120 in 1
+ * min") and when its window opens again.
+ */
+export function limitHit(rule: { limit: number; windowMs: number }, resetAt: Date) {
+  const retryAfter = retryInSeconds(resetAt);
+  return {
+    retryAfter,
+    words: `${rule.limit} in ${rule.windowMs / 60_000} min`,
+    data: {
+      retry_after: retryAfter,
+      limit: rule.limit,
+      window_seconds: rule.windowMs / 1000,
+      resets_at: resetAt.toISOString(),
+    },
+  };
+}
 export function createMemoryRateLimiter(now: () => number = Date.now): RateLimiter {
   const windows = new Map<string, { count: number; resetAt: number }>();
   return {

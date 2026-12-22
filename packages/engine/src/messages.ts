@@ -17,7 +17,7 @@ import {
   schema,
   sql,
 } from "@contobot/db";
-import { mentionsEveryone } from "@contobot/i18n/everyone";
+import { mentionsEveryone, unquoted } from "@contobot/i18n/everyone";
 import { withoutStrayDirectives } from "@contobot/ui/answer/cards";
 import { CHANNEL_REF } from "@contobot/ui/channel-refs";
 import { clipWhole } from "@contobot/ui/clip";
@@ -256,8 +256,8 @@ export interface Receipts {
     outage?: true;
     /** That outage is a spent quota (docs/adr/doug-0122), with when it renews if known. */
     quota?: { until?: string };
-    /** `waiting_input` for its computer: in line for room (`queued`) or for it to come back (`away`). */
-    computer?: "queued" | "away" | "line";
+    /** `waiting_input` for its computer: in line for room (`queued`) or for it to come back (`away`/`reconnecting`). */
+    computer?: "queued" | "away" | "line" | "reconnecting";
     /** `waiting_input` on its plan's limit or its budget: it answers when that renews. */
     usage?: "plan" | "budget";
     /** It ended without answering: passed and posted nothing, or canceled before it started. */
@@ -405,10 +405,10 @@ function decisionOf(strategy: string | undefined, authorUserId: string | null): 
   return decidedBy ? { decidedBy } : {};
 }
 
-/** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) are not mentions. */
+/** `@handle` tokens in a message, lower-cased and de-duplicated. Emails (`a@b.c`) and quoted lines (`> …`) are not mentions. */
 export function parseMentionHandles(body: string): string[] {
   const found = new Set<string>();
-  for (const match of body.matchAll(/(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g)) {
+  for (const match of unquoted(body).matchAll(/(^|[^\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31})(?![\w@-])/g)) {
     if (match[2]) found.add(match[2].toLowerCase());
   }
   return [...found];
@@ -1592,8 +1592,12 @@ export async function postPersonMessage(
      * as `meta.qa`, read by the agent as "test what this names in their browser, then report" (`qaModeLine`).
      */
     qa?: boolean;
-    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in ContoBot's own apps. */
-    origin?: "app" | "mcp" | "surface" | "whatsapp" | "portal";
+    /**
+     * How it reached the server (ADR 0250): `app` by default, for what the person typed in ContoBot's own apps. Nothing
+     * the server decides to say on its own goes here: that is a notice to the agent (`deliverNotice`), never a message
+     * in a person's name.
+     */
+    origin?: "app" | "mcp" | "surface" | "whatsapp";
   },
   /**
    * `place`: the conversation and this person's keys there, when the caller already let them speak in it without

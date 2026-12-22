@@ -4061,7 +4061,7 @@
       "answering": "{{name}} está respondiendo…",
       "stillMissing": "{{name}} todavía no tiene una IA conectada."
     },
-    "locked": "Quién conecta la IA de {{name}}: un admin, con una clave de API, o {{owner}}, con su propio plan.",
+    "locked": "Quién conecta la IA de {{name}}: {{owner}} o un admin.",
     "lockedAdmins": "Solo un admin puede conectar una IA.",
     "cheapest": {
       "action": "Usar OpenCode gratis",
@@ -4113,7 +4113,10 @@
     "notYours": {
       "receipt": "Nadie responderá: el {{plan}} es solo de {{owner}}"
     },
-    "chip": "Sin IA"
+    "chip": "Sin IA",
+    "accountOnHold": "{{name}} no va a responder: la cuenta con la que piensa está en espera.",
+    "heldAccount": "{{name}} no puede pensar: {{account}} está en espera.",
+    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora."
   },
   "searchPage": {
     "label": "Buscar",
@@ -4415,7 +4418,10 @@
         "reconnect": "Reconectar",
         "budget": "Subir presupuesto",
         "computer": "Cambiar de computadora"
-      }
+      },
+      "sign_in_hold_one": "El proveedor puso {{names}} en espera. Apela, o elige otra cuenta para sus agentes.",
+      "sign_in_hold_many": "El proveedor puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes.",
+      "sign_in_hold_other": "El proveedor puso {{names}} en espera. Apela, o elige otras cuentas para sus agentes."
     },
     "docTitleUnread": "({{count}}) Notificaciones",
     "summaryWaiting_one": "{{count}} cosa te espera",
@@ -5869,7 +5875,11 @@
       "default": "No se llamó a nadie, así que respondió {{name}}",
       "default_female": "No se llamó a nadie, así que respondió {{name}}",
       "lead": "{{name}} tomó el liderazgo aquí"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "la cuenta de {{provider}} fue rechazada por ahora"
+    },
+    "openProviderLink": "Abrir el enlace"
   },
   "teamPlan": {
     "start": {
@@ -9191,6 +9201,15 @@
       "rules": "Los agentes responden menciones, respuestas y seguimientos.",
       "off": "Los agentes responden solo cuando se los menciona.",
       "noSmall": "{{provider}} no tiene un modelo pequeño para esto. Los agentes responden menciones, respuestas y seguimientos."
+    },
+    "checks": {
+      "label": "Revisión de respuestas",
+      "jev": "Jev revisa cada respuesta antes de que un agente termine.",
+      "model": "{{model}} revisa cada respuesta antes de que un agente termine.",
+      "plan": "Tu plan de {{plan}} revisa cada respuesta para ti antes de que un agente termine.",
+      "agentPlan": "El plan con el que piensa cada agente revisa sus respuestas antes de que termine.",
+      "off": "Las respuestas no se revisan antes de que un agente termine: añade una clave de Jev o una clave de proveedor.",
+      "hint": "Antes de que un agente termine, un segundo vistazo rápido lee su respuesta: ¿hizo de verdad lo que se pidió, o se detuvo a mitad, dijo que seguiría después sin nada en marcha, o te pidió aprobar algo que nunca te mostró? Entonces el agente vuelve y termina primero. Recibes respuestas completas y casi nunca tienes que pedir dos veces. Cada revisión usa un poco del plan o la clave que la hace."
     }
   },
   "connectAi": {
@@ -9241,8 +9260,7 @@
       "allTitle": "Todas las cuentas",
       "search": "Buscar una cuenta o una persona",
       "none": "Ninguna cuenta con ese nombre.",
-      "other": "Conectar otra IA",
-      "told": "{{name}} recibe un correo sobre esto."
+      "other": "Conectar otra IA"
     },
     "team": {
       "title": "Conecta una IA para el equipo",
@@ -11396,7 +11414,6 @@
         "none": "Ninguna computadora lo tiene",
         "planModel": "Modelo",
         "account": "Cuenta",
-        "accountWho": "Solo cuentas de {{owner}}, responsable de {{name}}: un plan solo piensa para los agentes de su dueño.",
         "accountSignedOut": "Sesión cerrada, vuelve a iniciar sesión",
         "accountUnknown": "Inicio de sesión sin confirmar, se vuelve a comprobar pronto",
         "thisComputer": "Cuenta de {{computer}}",
@@ -11608,7 +11625,8 @@
           },
           "startFailed": "{{computer}} no respondió. Inténtalo de nuevo en un momento.",
           "sendFailed": "No se pudo enviar el código. Revísalo e inténtalo de nuevo.",
-          "done": "La cuenta {{account}} volvió a iniciar sesión en {{computer}}. Ya está en uso."
+          "done": "La cuenta {{account}} volvió a iniciar sesión en {{computer}}. Ya está en uso.",
+          "startingBack": "Actualizando la computadora… un momento"
         },
         "offCloud": "{{computer}} no responde",
         "v2": {
@@ -12042,7 +12060,8 @@
         "account_missing": "La cuenta elegida para este agente ya no está en su computadora. Elige otra en la configuración del agente o agrégala de nuevo.",
         "windows_sandbox": "Esta computadora con Windows no puede aislar los comandos de Codex: necesita Windows 11 24H2 o una versión más reciente.",
         "our_error": "Algo salió mal de nuestro lado y la tarea se detuvo. Pide de nuevo en un rato.",
-        "unknown": "Falló."
+        "unknown": "Falló.",
+        "provider_plan_no_access": "{{provider}} rechazó esta cuenta por ahora: {{detail}}"
       }
     },
     "computer": {
@@ -12844,6 +12863,7 @@
     "noOwnerOption": "Sin responsable",
     "noOwnerShort": "Los admins reciben las alertas y aprueban",
     "noOwnerHelp": "Sin responsable, los admins reciben las alertas y aprueban las acciones sensibles.",
+    "ownerPlanLeaves": "Esta IA solo atiende a los agentes de quien la conectó. Al guardar, la reemplaza otra cuenta conectada aquí o la clave de API.",
     "ownerHelp": "Recibe las alertas de presupuesto y aprueba las acciones sensibles.",
     "ownerYours": "Quien crea el agente es su responsable. Un admin puede pasárselo a otra persona después.",
     "accessAdmins": "Solo los admins dan a los agentes acceso a apps y buzones. Cuando esté creado, pídeselo a un admin.",
@@ -15287,7 +15307,8 @@
         "created": "Tarea creada en DougBot",
         "status_changed": "Cambió el estado de la tarea",
         "assigned": "Tarea asignada",
-        "overdue": "La tarea venció"
+        "overdue": "La tarea venció",
+        "updated": "Tarea modificada en agentes"
       },
       "deploy": {
         "succeeded": "Deploy terminado"
@@ -15512,6 +15533,7 @@
       "previous_running": "Omitida: la anterior seguía ejecutándose",
       "ronda_nothing": "Omitida: nada cambió desde la última ronda",
       "ronda_quiet": "Omitida: nada que valiera la pena",
+      "ronda_judge_down": "Omitida: no se pudo evaluar lo que cambió, la próxima revisión lo vuelve a mirar",
       "previous_waiting": "Omitida: la anterior seguía esperando a alguien",
       "waiting_computer": "Omitida: esperando la computadora del agente",
       "waiting_plan": "Omitida: esperando el plan",
@@ -28321,7 +28343,7 @@
       "brain_unavailable_paused": "La computadora en la que corre {{brain}} está en pausa. Responderé cuando se reanude.",
       "brain_unavailable_commands_off": "{{brain}} está apagado en mi computadora. Responderé cuando quien la cuida lo encienda.",
       "brain_unavailable_outdated": "El programa de mi computadora necesita una actualización para que {{brain}} pueda responder. Responderé en cuanto se actualice.",
-      "brain_unavailable_plan_owner": "{{brain}} pensaría con un plan que no es de mi dueño, así que no lo uso. Conecta la cuenta de mi dueño en mi página.",
+      "brain_unavailable_plan_owner": "{{brain}} está en una cuenta que solo atiende a los agentes de quien la conectó. Elige otra cuenta en mi página.",
       "provider_unavailable": "Mi proveedor de IA no responde ahora. Responderé en cuanto vuelva.",
       "provider_wait_rate_limit": "{{provider}} está limitando las solicitudes de esta clave ahora. Responderé en cuanto lo permita.",
       "provider_wait_down": "{{provider}} está caído o sobrecargado ahora. Responderé en cuanto vuelva.",
@@ -28455,7 +28477,8 @@
       },
       "interrupted": "Interrumpido por un reinicio del servidor. Vuelve a pedirlo para continuar.",
       "step_limit": "Me quedé sin pasos antes de terminar.",
-      "stuck": "Me trabé y me detuve antes de terminar."
+      "stuck": "Me trabé y me detuve antes de terminar.",
+      "no_ai_account_on_hold": "Todavía no puedo responder: la cuenta con la que pienso está en espera."
     }
   },
   "contextMenu": {

@@ -1891,6 +1891,33 @@ export const PROVIDER_FAILURE_CAUSES: readonly ProviderFailureCause[] = [
 export const isProviderFailureCause = (v: unknown): v is ProviderFailureCause =>
   PROVIDER_FAILURE_CAUSES.some((c) => c === v);
 
+/**
+ * The provider's own words that the account or its organization is shut off or held (`account_disabled`): Claude
+ * Code's "Your account is on hold and can't use Claude Code", "…has been disabled", "…is restricted". Read in a CLI's
+ * error text only, never in the model's prose.
+ */
+export const ACCOUNT_DISABLED_TEXT =
+  /\b(?:organization|account) (?:has been|is|was|is now) (?:disabled|suspended|banned|restricted|on hold)\b/i;
+
+/**
+ * Where a plan provider's link (an appeal, a sign-in to confirm) may point: Claude's, Google's or OpenAI's own sites
+ * only, never another host a text names.
+ */
+const APPEAL_URL =
+  /https:\/\/(?:[\w-]+\.)*(?:claude\.ai|claude\.com|anthropic\.com|google\.com|openai\.com|chatgpt\.com)(?![\w.-]*[\w-])(?:[/?#][^\s"'<>)\]…]*)?/i;
+
+/** The appeal link a held account's text carries ("View details or appeal: https://claude.ai/…"), if any. */
+export function providerAppealUrl(text: string): string | undefined {
+  // A CLI's error is short: a long text is cut before the match, so no input makes it slow.
+  const found = APPEAL_URL.exec(text.slice(0, 2000));
+  // A link cut short where its text was ("…") leads nowhere.
+  if (found && text[found.index + found[0].length] === "…") return undefined;
+  let url = found?.[0] ?? "";
+  // The sentence's own end ("…/restricted?ref=x."), trimmed without a regex anchored at the end.
+  while (url && ".,;:!?".includes(url.at(-1) ?? "")) url = url.slice(0, -1);
+  return url && url.length <= 500 ? url : undefined;
+}
+
 /** Claude's organization id (`claude auth status --json` `orgId`), when it is a short word. */
 export const providerOrgIdOf = (v: unknown): string | undefined =>
   typeof v === "string" && /^[\w-]{1,64}$/.test(v) ? v : undefined;
@@ -1982,6 +2009,8 @@ export interface PlanWindow {
   label?: string;
   usedPercent: number;
   resetsAt?: string;
+  /** When this window was last read, when older than the snapshot's `at`. */
+  at?: string;
 }
 export type PlanWindowKind = "five_hour" | "seven_day" | "seven_day_opus" | "seven_day_sonnet" | "monthly" | "other";
 export const PLAN_WINDOW_KINDS: readonly PlanWindowKind[] = [
@@ -2794,6 +2823,12 @@ export interface TaskStart {
     /** Protocol 14: `plan` for a read item (ADR 0044): no edits (Claude Code's plan rules, Codex's read-only sandbox). Default `work`. */
     mode?: "plan" | "work";
   };
+  /**
+   * `claude` / `codex` outside a mission: the server's token for the agent's own tools (ADR 0032 addendum 2026-12-21),
+   * as `mission.mcpToken` is a mission task's. The runner gives the executor our `agentes` MCP server bound to the task
+   * and sends this with each `mcp.call` and `mcp.list`. A runner that doesn't read it runs the task without our tools.
+   */
+  mcpToken?: string;
   /**
    * Protocol 14 (ADR 0044), for a task in a git folder: record `HEAD` when it
    * starts and, when it ends (any way: done, failed, canceled), `git add -A`
@@ -5527,6 +5562,26 @@ export function findPullRequestUrl(text: string | null | undefined): string | nu
     text,
   );
   return m ? m[0].slice(0, TASK_LIMITS.prUrl) : null;
+}
+
+/** A CLI's own logger line ("[time] ERROR codex_core::session: …", colors and all), not the agent's words. */
+const CLI_LOG_LINE = /^(?:\d{4}-\d\d-\d\dT\S+\s+)?(?:ERROR|WARN)\s+[a-z][a-z0-9_]*(?:::[a-z0-9_]+)*:\s/;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI color codes
+const ANSI = /\x1b\[[0-9;]*m/g;
+const isCliLogLine = (line: string) => CLI_LOG_LINE.test(line.replace(ANSI, "").trim());
+
+/**
+ * A task's one-line summary: its last line, unless that is the CLI's logger
+ * on stderr after the report (Codex logs "failed to record rollout items" at
+ * exit); then the report's first line that isn't one. The result stays whole.
+ */
+export function taskSummaryLine(lastLine: string, result: string | null | undefined): string {
+  if (!result || !isCliLogLine(lastLine)) return lastLine;
+  const line = result
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l && !isCliLogLine(l));
+  return line ? line.slice(0, TASK_LIMITS.line) : lastLine;
 }
 
 // ── Command approvals (Claude Code's permission prompts) ──────────────────────

@@ -99,7 +99,7 @@ export function createAskUserToolSource(deps: ResourcefulDeps & { vault?: VaultD
   const tool: ToolDefinition = {
     name: ASK_USER_TOOL,
     description:
-      "Ask the person one short question and wait, only when you can't go on without it: the request is still ambiguous after you looked with your tools, or the decision is really theirs. Never to approve an action whose own card asks: call it. Not for a status note or an optional offer (your reply) nor to choose between fixes (recommend one). A way to do what was asked is never optional: do it, handing the person their step with its own request. Don't ask before what you can just do and undo: issues, memories, routines, a form saved before submitting. `question` alone, at most 300 characters (longer goes in your text first); 2 to 4 short choices when the answer is one of a few. The card shows the question, its choices and your `why`: never write any of them in your text too, and end your turn.",
+      "Ask the person one short question and wait, only when you can't go on without it: the request is still ambiguous after you looked with your tools, or the decision is really theirs. Never to approve an action whose own card asks: call it. Never a status note or an offer of optional extra work: those go in your reply, nobody waits on them. Asking to approve or review what you made (a plan, a text, a file): it goes in `question` itself when it fits, else whole in your text before the call, a file sent first; never a card that only names or sums it up. `question` is the question alone, at most 300 characters: anything longer goes in your text before the call. Offer 2 to 4 short choices when the answer is one of a few options.",
     scope: "",
     inputSchema: {
       type: "object",

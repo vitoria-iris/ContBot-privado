@@ -48,6 +48,7 @@ import { type IssueProjectRef, projectForTask, projectsById } from "./issue-proj
 import { type IssueWorkMeta, issueStartLine } from "./issue-work";
 import { fileIdsOf, getMessage, insertMessage, type MessageView, messageView, postPersonMessage } from "./messages";
 import { enqueueRunJob } from "./mission-runs";
+import type { Notice } from "./notices";
 import { notifyIssueChanged } from "./notification-producers";
 import { can, getMembership, requireActiveMembership } from "./organizations";
 import { membersWhoMaySql } from "./permissions";
@@ -59,6 +60,7 @@ import {
   type PortalTaskSyncReason,
 } from "./portal-task-sync";
 import { personLocale } from "./requester";
+import { routineCreatorReader } from "./right-hand";
 import { queueTaskCheck, queueTaskEnd, tellTaskEnd } from "./right-hand-follow";
 import { fireRoutineEvent } from "./routines";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
@@ -451,11 +453,22 @@ async function agentReaches(db: Database, actor: AgentActor, orgId: string, t: T
   return row?.yes === true || row?.yes === "t";
 }
 
+/**
+ * The person an agent's run reads tasks for (ADR 0151): the one behind it, else the creator of a routine that reports
+ * to their own DM with this agent alone (`routineCreatorReader`), while they are still a member.
+ */
+async function runReader(db: Database, orgId: string, actor: AgentActor) {
+  const person = await runPerson(db, orgId, actor.runId);
+  if (person) return person;
+  const creator = await routineCreatorReader(db, orgId, actor.agentId, actor.runId);
+  return creator && (await getMembership(db, creator, orgId)) ? creator : null;
+}
+
 /** By id, an agent working for a person also reaches what that person reaches (ADR 0151). */
 export async function canSee(db: Database, actor: IssueActor, orgId: string, t: TaskRef) {
   if (actor.type === "person") return personSees(db, actor.userId, orgId, t);
   if (await agentReaches(db, actor, orgId, t)) return true;
-  const person = await runPerson(db, orgId, actor.runId);
+  const person = await runReader(db, orgId, actor);
   return person !== null && personSees(db, person, orgId, t);
 }
 
@@ -1072,12 +1085,7 @@ export async function createIssue(
   // Routines on `issue.created` (ADR 0053 §6.5): never for an issue a routine or an unattended run created
   // (a routine would trigger itself), only for routines whose creator can see the issue, and with its id,
   // not its title (the run reads it with its own tools).
-  const origin =
-    actor.type === "person"
-      ? "person"
-      : actor.runId
-        ? (await runAuthorityById(db, orgId, actor.runId).catch(() => null))?.kind
-        : "unattended";
+  const origin = (await changeOrigin(db, orgId, actor)).kind;
   if (origin === "person") {
     await fireRoutineEvent(
       deps,
@@ -1110,6 +1118,17 @@ export async function createIssue(
   }
   return view;
 }
+
+/** Who is behind a change to a task, for the routines it may start, and the routine whose work made it, if any. */
+async function changeOrigin(db: Database, orgId: string, actor: IssueActor) {
+  if (actor.type === "person") return { kind: "person", routineId: null };
+  const authority = actor.runId ? await runAuthorityById(db, orgId, actor.runId).catch(() => null) : null;
+  const brief = authority && authority.kind !== "person" ? authority.brief : null;
+  return { kind: authority?.kind ?? "unattended", routineId: brief?.routineId ?? null };
+}
+
+/** Runs a day a routine may get from other routines' changes to tasks: two that change each other's can't loop for good. */
+const CHAINED_RUNS_PER_DAY = 20;
 
 export async function findVisible(
   db: Database,
@@ -1223,7 +1242,7 @@ export async function listIssues(
     .orderBy(sql`${issues.status} in ('done', 'canceled')`, desc(issues.updatedAt))
     .limit(Math.min(500, filters.limit ?? 200));
   if (actor.type === "person") return views(db, rows, actor.userId);
-  const person = await runPerson(db, orgId, actor.runId);
+  const person = await runReader(db, orgId, actor);
   const shared = person
     ? await seenByConversation(
         db,
@@ -1556,6 +1575,30 @@ export async function updateIssue(
         ).catch(() => 0);
       }
     }
+  }
+  // Routines on `issue.updated`, with the id and what changed, never the text: a person's change, or a routine's work
+  // (one routine starts the next when it saves a task), which never starts that same routine and starts another at
+  // most `CHAINED_RUNS_PER_DAY` times a day.
+  const by = events.length > 0 ? await changeOrigin(db, orgId, actor) : null;
+  if (by && (by.kind === "person" || by.routineId)) {
+    const changes = [...new Set(events.map((e) => e.event))];
+    await fireRoutineEvent(
+      deps,
+      orgId,
+      "issue.updated",
+      {
+        summary: `Task #${view.number} (id ${view.id}) changed: ${changes.join(", ")}`,
+        issueId: view.id,
+        number: view.number,
+        changes,
+        origin: by.kind,
+      },
+      {
+        dedupeKey: `issue-updated:${row.id}:${row.updatedAt.getTime()}`,
+        visibleTo: (userId) => personSees(db, userId, orgId, row),
+        ...(by.routineId ? { exceptRoutineId: by.routineId, dailyCap: CHAINED_RUNS_PER_DAY } : {}),
+      },
+    ).catch(() => 0);
   }
   return view;
 }
@@ -2029,7 +2072,14 @@ export async function askAgentToImplement(
    * The task waits its turn when the agent is at its limit of work at once (`agents.task_limit`), as a mention does,
    * instead of starting beside it: a portal card's (docs/adr/doug-0104-portal-agent-queue.md).
    */
-  options: { queue?: boolean } = {},
+  options: {
+    queue?: boolean;
+    /**
+     * Nobody asked: the server starts it on its own (the client asked for a change at the portal). The start is a
+     * notice only the agent reads, never a line in the person's name, and the task's history says this actor did it.
+     */
+    automatic?: WorkActor;
+  } = {},
 ): Promise<IssueView> {
   const { db } = deps;
   if (!deps.pubsub) throw new Error("askAgentToImplement needs pub/sub");
@@ -2051,7 +2101,8 @@ export async function askAgentToImplement(
   const conversation = await conversationFor(db, issue, { type: "agent", agentId });
   await admitTaskAgents(db, orgId, conversation.channelId, { ids: [agentId] });
   const card: IssueWorkMeta = { issueId: issue.id, number: issue.number, title: issue.title, agentId };
-  const author: WorkActor = by ? { type: "agent", id: by.agentId } : { type: "person", id: userId };
+  const automatic = by ? undefined : options.automatic;
+  const author: WorkActor = by ? { type: "agent", id: by.agentId } : (automatic ?? { type: "person", id: userId });
   // The line is written in the language of the person it is for (`meta.bodyCode` words it again for each reader).
   const startLine = issueStartLine(await personLocale(db, userId), issue.number);
   const { start, runId } = await db.transaction(async (tx) => {
@@ -2061,15 +2112,28 @@ export async function askAgentToImplement(
       orgId,
       channelId: conversation.channelId,
       threadId: conversation.rootId,
-      author: by ? { type: "agent", agentId: by.agentId, runId: by.runId, hop: by.hop } : { type: "person", userId },
+      author: by
+        ? { type: "agent", agentId: by.agentId, runId: by.runId, hop: by.hop }
+        : automatic
+          ? { type: "agent", agentId, runId: null, hop: 0, stretchId: null }
+          : { type: "person", userId },
       body: startLine,
-      origin: by ? "agent" : "system",
+      origin: by || automatic ? "agent" : "system",
       meta: {
         issueId: issue.id,
         issueWorkStart: true,
         bodyCode: "issue_work_start",
         bodyParams: { number: issue.number },
         ...(by ? { agentNote: { runId: by.runId }, consultation: { id: consultationId } } : {}),
+        ...(automatic
+          ? {
+              notice: {
+                kind: "portal_watch",
+                text: startLine,
+                refs: { personId: userId, relayed: "1", issueId: issue.id },
+              } satisfies Notice,
+            }
+          : {}),
       },
     });
     const { run, steered } = options.queue
@@ -2128,7 +2192,7 @@ export async function askAgentToImplement(
       action: "issue.agent_asked",
       target: { type: "issue", id: issue.id },
       details: { agentId },
-      ...(by ? { runId: by.runId, onBehalfOfUserId: userId } : {}),
+      ...(by ? { runId: by.runId, onBehalfOfUserId: userId } : automatic ? { onBehalfOfUserId: userId } : {}),
     });
   });
   // Working in the thread it came from, the start line there already says it (ADR doug-0018).

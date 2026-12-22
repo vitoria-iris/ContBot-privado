@@ -25,6 +25,7 @@ import type { MachineAccountView } from "./machine-accounts";
 import { machineOnline, machinePause, publishMachineAgentsChanged } from "./machines";
 import { lackedModelsOf } from "./model-quota";
 import { can, requirePermission } from "./organizations";
+import { ownSignInServes } from "./plan-access";
 import { isRightHand } from "./right-hand";
 
 export interface AiCockpitAgent {
@@ -35,6 +36,8 @@ export interface AiCockpitAgent {
   rightHand: boolean;
   canEdit: boolean;
   canUsePlans: boolean;
+  /** The caller may give it an account of theirs that serves the workspace (`plan-access.ts`). */
+  canConnectPlans: boolean;
   ownSignIn: boolean;
   onlyOwner: boolean;
   brain: BrainKind;
@@ -146,7 +149,8 @@ export async function getAiCockpit(deps: { db: Database }, userId: string, orgId
       rightHand,
       canEdit,
       canUsePlans: a.ownerUserId === userId,
-      ownSignIn: Boolean(machine?.pairedByUserId) && machine?.pairedByUserId === a.ownerUserId,
+      canConnectPlans: canEdit,
+      ownSignIn: machine !== null && ownSignInServes(machine, a.ownerUserId),
       onlyOwner: rightHand ? !a.planForOthers : !answersOthers(audienceOf(a), a.ownerUserId),
       brain,
       model: brain === "model" ? null : a.brainModel,

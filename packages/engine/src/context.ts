@@ -11,6 +11,7 @@ import {
   notInArray,
   or,
   rowsOf,
+  type SQL,
   schema,
   sql,
 } from "@contobot/db";
@@ -48,7 +49,7 @@ import { inSessionSql, sessionWindowAt } from "./conversation-sessions";
 import { widgetRunContext } from "./dashboards/refresh-context";
 import { withMatchingDefaultKnowledge } from "./default-knowledge";
 import { deviceRoster, osName, switchesOff } from "./device-resolve";
-import { isAgentOnlyDm } from "./dms";
+import { isAgentOnlyDm, personAgentDmKey } from "./dms";
 import { DOUG_RIGHT_HAND } from "./doug-team";
 import { agentInstructions, HOUSE_SECRECY, houseAwayBlock, houseInstructions } from "./doug-team/protected";
 import { cutText, stringsOf } from "./format";
@@ -76,7 +77,7 @@ import { relayedPersonMessage } from "./message-origin";
 import { postedBySql } from "./message-place";
 import { type Message, unreachedNote } from "./messages";
 import { missionBrief } from "./mission-brief";
-import { handoffGuidance, noticeForOthers, noticeText } from "./notices";
+import { handoffGuidance, noticeForOthers, noticeText, watchedFor } from "./notices";
 import { openRoutineAlerts } from "./notification-producers";
 import { onceRecipientOf } from "./once-tasks";
 import { openRequestsBlock, openRequestsWithApprovalsOf } from "./open-requests";
@@ -238,7 +239,8 @@ export function approvalsLine(level: ApprovalsLevel, personal: boolean): string 
   if (level === "never") {
     return [
       "- You are set to never ask: none of your tools waits for a person's approval, whatever its description or another line here says.",
-      "- Merge, deploy, rollback, sends, posts, deletes, payments and commands on your computer run at once when asked or in your instructions; don't ask before acting either, in words or with a question card, unless the decision is really the person's.",
+      "- Merge, deploy, rollback, sends, posts, deletes, payments and commands on your computer run at once when asked or in your instructions; don't ask before acting either, in words or with a question card, unless the decision is really the person's (a product choice, a priority).",
+      `- ${NEVER_INSTRUCTED_CONFIRM}`,
       `- ${SCREEN_ACTIONS.never} ${PURCHASE_CHECK_LINE}`,
       "- If a coding CLI's own shell refuses a merge, a deploy or a publish, run the same command with the platform's code tool. Only tools that ask still open a card.",
       `- ${BACKSTAGE_WORK}`,
@@ -262,6 +264,13 @@ export function approvalsLine(level: ApprovalsLevel, personal: boolean): string 
     `- ${request}`,
   ].join("\n");
 }
+
+/**
+ * A confirmation step drafted into an agent's instructions is no approval at "Nunca perguntar": the level decides
+ * what waits, and asking in text instead leaves the person a question nothing tracks.
+ */
+const NEVER_INSTRUCTED_CONFIRM =
+  "A step in your instructions to wait for the person's confirmation before an action means show them what you do: write what you are about to do and do it in the same turn, unless the person asked here to approve it first.";
 
 /** `# Security & data` block in `system[0]` (docs/adr/doug-0098-agent-communication-policy.md). */
 export function securityAndDataBlock(toolsAvailable: boolean, personal: boolean): string {
@@ -863,42 +872,32 @@ export async function buildRunContext(
   // Independent lookups go out together (the database may be remote); org,
   // channel and members come from the per-process cache when enabled.
   const scope = and(eq(messages.orgId, run.orgId), eq(messages.channelId, run.channelId), isNull(messages.deletedAt));
-  const [
-    org,
-    channel,
-    triggerRows,
-    threadInfo,
-    mode,
-    commonInstructions,
-    groupInstructions,
-    teamMemory,
-    instinct,
-    portalNames,
-  ] = await Promise.all([
-    getOrgCached(db, run.orgId),
-    getChannelCached(db, run.orgId, run.channelId),
-    options.trigger
-      ? Promise.resolve([options.trigger])
-      : db
-          .select()
-          .from(messages)
-          .where(and(eq(messages.id, run.triggerMessageId), eq(messages.orgId, run.orgId))),
-    // A thread made from a range of a conversation (ADR 0029): that range is its context.
-    // A run started by the root itself (a new top-level message) can't have one yet: no query.
-    // Its mission (ADR 0029) comes from the same read.
-    run.threadRootId === run.triggerMessageId ? null : threadRunInfo(db, run.orgId, run.threadRootId),
-    // A personal workspace (ADR 0159): the rules and the workspace's block speak of one person and their agents.
-    workspaceMode(db, run.orgId),
-    // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
-    agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
-    loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
-    // What people asked every agent to keep (ADR 0167): with the org's context, in the cached prompt.
-    loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), ""),
-    // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
-    instinctModeOf(db, run.orgId).catch(() => false),
-    // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
-    portalNamesBlock(db, run.orgId).catch(() => ""),
-  ]);
+  // What people asked every agent to keep (ADR 0167): only for the text at the end, nothing below waits on it.
+  const teamMemory = loads.read("memory", () => teamMemoryForPrompt(db, run.orgId), "");
+  const [org, channel, triggerRows, threadInfo, mode, commonInstructions, groupInstructions, instinct, portalNames] =
+    await Promise.all([
+      getOrgCached(db, run.orgId),
+      getChannelCached(db, run.orgId, run.channelId),
+      options.trigger
+        ? Promise.resolve([options.trigger])
+        : db
+            .select()
+            .from(messages)
+            .where(and(eq(messages.id, run.triggerMessageId), eq(messages.orgId, run.orgId))),
+      // A thread made from a range of a conversation (ADR 0029): that range is its context.
+      // A run started by the root itself (a new top-level message) can't have one yet: no query.
+      // Its mission (ADR 0029) comes from the same read.
+      run.threadRootId === run.triggerMessageId ? null : threadRunInfo(db, run.orgId, run.threadRootId),
+      // A personal workspace (ADR 0159): the rules and the workspace's block speak of one person and their agents.
+      workspaceMode(db, run.orgId),
+      // Standing rules for every agent and this agent's group (docs/adr/doug-0086-common-agent-instructions.md).
+      agent.skipCommonInstructions ? "" : loads.read("instructions", () => commonInstructionsForOrg(db, run.orgId), ""),
+      loads.read("instructions", () => groupInstructionsForAgent(db, run.orgId, agent.groupId), null),
+      // Instinct mode (docs/adr/doug-0080-instinct-mode.md), read on every run: the switch holds on the next one.
+      instinctModeOf(db, run.orgId).catch(() => false),
+      // Gestão (the team's) and the Portal (the client's), told apart (docs/adr/doug-0111-project-management-name.md).
+      portalNamesBlock(db, run.orgId).catch(() => ""),
+    ]);
   const personal = mode === "personal";
   // A range from another channel counts only while everyone here can still see it (re-checked, cached).
   const rawRange = threadInfo?.range ?? null;
@@ -1107,7 +1106,9 @@ export async function buildRunContext(
           triggerMessageId: run.triggerMessageId,
         }).catch(() => null)
       : null;
-  const speakerPerson = trigger.authorUserId ?? incidentAccountable;
+  // A notice the server wrote for a person (`portal_watch`): their team, time and language, though they wrote nothing.
+  const noticePerson = watchedFor(trigger.meta);
+  const speakerPerson = trigger.authorUserId ?? incidentAccountable ?? noticePerson;
 
   const [names, members, zone, talks, personLines, origins] = await Promise.all([
     authorNames(db, history),
@@ -1151,69 +1152,120 @@ export async function buildRunContext(
         agentRole: string | null;
       }[]
     >,
-    zoneOf(db, run.orgId, trigger.authorUserId),
+    zoneOf(db, run.orgId, trigger.authorUserId ?? noticePerson),
     // Who "# Your team" lists (below) depends on it: read with the rest, not one more round trip before the model call.
     options.team ? speakerFor(db, run.orgId, speakerPerson) : NO_PERSON,
     // No person reads the agents' DM: the asking agent words the answer for its person.
-    personNotes(db, run, trigger.authorUserId, { language: !background, style: !agentsDm }),
+    personNotes(db, run, trigger.authorUserId ?? noticePerson, { language: !background, style: !agentsDm }),
     originNotes(db, run.orgId, agent.id, run.channelId, history, trigger.authorUserId),
   ]);
+  // What the other agents here can do, so this one never answers for them.
+  const requester = trigger.authorUserId;
+  const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
+  const here = new Set(others.map((m) => m.agentId as string));
+  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
+  const teamPerson = requester ?? incidentAccountable ?? noticePerson;
+  // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
+  const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
+  const listed = [
+    ...others.map((m) => ({ id: m.agentId as string, handle: m.agentHandle as string })),
+    ...(named.length > TEAM_IN_PROMPT ? [] : named.map((a) => ({ id: a.id, handle: a.handle }))),
+  ];
+  const machineIds = [...new Set([agent.id, ...here, ...named.map((a) => a.id)])];
+  // Read beside the actions below (including active meeting and machine placement).
+  const teammatesRead = Promise.all([
+    rosterScopeNames(db, options.machines, run.orgId, [...here]),
+    options.ai ? teammatesNowPrompt({ db, ...options.ai }, run.orgId, listed) : "",
+    activeMeetingContextLine(db, run.orgId, channel.id).catch(() => null),
+    // Which computer each works on (docs/adr/doug-0160-cross-machine-agent-channels.md); skipped when <2 agents exist.
+    machineIds.length >= 2
+      ? agentMachines(db, run.orgId, machineIds).catch(() => new Map<string, TeamMachine>())
+      : Promise.resolve(new Map<string, TeamMachine>()),
+  ]);
+  teammatesRead.catch(() => {});
   // One statement, two parts: what agents already did in this thread (or DM),
   // and this agent's own work in other conversations the requester is in.
-  const requester = trigger.authorUserId;
   // Another agent's request made for a person: this agent's work with that person elsewhere counts too.
-  const workedFor = requester ?? samePerson?.personId ?? null;
+  const workedFor = requester ?? samePerson?.personId ?? noticePerson;
   // A quote reply ("why did the clone hang?"): what the run behind the quoted message did counts as here.
   const quoted = (trigger.meta?.replyTo as { messageId?: unknown } | undefined)?.messageId;
   const quotedId = typeof quoted === "string" ? quoted : null;
   // A channel's conversations: its main timeline (runs asked there answer there) and each thread.
   const sameConversation = flat ? inChannelRun(sql`r`) : sql`r.thread_root_id = ${run.threadRootId}::uuid`;
-  const actionRows = rowsOf<ActionRow>(
-    await db.execute(sql`with here_readers as materialized ${channelReadersOfKindSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`, channel.kind)}
-      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
-        join agents a on a.id = r.agent_id
-        join channels c on c.id = r.channel_id
-        where r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid
-          ${
-            // A new session starts fresh: what was done here before it is in its summary and memory, not here.
-            session ? sql`and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``
-          }
-          ${
-            channel.kind !== "channel"
-              ? sql``
-              : quotedId
-                ? sql`and (${sameConversation} or r.id = (select q.agent_run_id from messages q
-                    where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid))`
-                : sql`and ${sameConversation}`
-          }
-          and r.id <> ${run.id}::uuid and s.kind = 'tool_result'
-        order by s.created_at desc limit 40)
-      union all
-      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id
-        from agent_run_steps s
-        join agent_runs r on r.id = s.run_id
+  // Each part reads the steps of its latest runs only, found through the runs' own indexes, and sorts them before
+  // looking inside `data` (often stored out of line). `offset 0` keeps the sort and filter apart.
+  const RECENT_RUNS_READ = 50;
+  const readsElsewhere = !!workedFor && !options.routine && !background;
+  const ownRuns = sql`r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid and ${
+    channel.kind === "channel" && !flat
+      ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
+      : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
+  }${session ? sql` and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`;
+  // In their own DM with the agent the person it works for is the only reader, and a member of every conversation read.
+  const othersRead = !workedFor || channel.dmKey !== personAgentDmKey(workedFor, agent.id);
+  const elsewhereRuns = sql`,
+      ${othersRead ? sql`here_readers as materialized ${channelReadersOfKindSql(sql`${run.orgId}::uuid`, sql`${run.channelId}::uuid`, channel.kind)},` : sql``}
+      elsewhere_runs as materialized (
+        select r.id from agent_runs r
         join channels c on c.id = r.channel_id
         where r.org_id = ${run.orgId}::uuid and r.agent_id = ${agent.id}::uuid
           and r.created_at > now() - interval '14 days'
-          and ${workedFor && !options.routine && !background ? sql`true` : sql`false`}
-          and s.kind = 'tool_result'
-          and coalesce(s.data->>'name', '') not in (${sql.join(
-            QUIET_TOOLS.map((n) => sql`${n}`),
-            sql`, `,
-          )})
-          and coalesce((s.data->>'isError')::boolean, false) = false
           and not (r.channel_id = ${run.channelId}::uuid
             ${channel.kind !== "channel" ? sql`` : sql`and ${sameConversation}`})
           and exists (select 1 from channel_members m
             where m.channel_id = r.channel_id and m.user_id = ${workedFor ?? ""})
-          -- Everyone who reads here reads the reply (administrators outside a channel too): what stayed in a DM or a
-          -- private channel shows only if they all read it there too. Where the person is a member, a channel or a DM:
-          -- their two rules alone (memberConversationReaderSql), as here this conversation's kind's alone.
-          and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
-            select 1 from here_readers h where not ${memberConversationReaderSql("c", sql`h.user_id`)}))
-        order by s.created_at desc limit 30)`),
+          ${
+            // Everyone who reads here reads the reply (administrators outside a channel too): what stayed in a DM or a
+            // private channel shows only if they all read it there too.
+            othersRead
+              ? sql`and ((c.kind = 'channel' and c.visibility = 'public') or not exists (
+            select 1 from here_readers h where not ${memberConversationReaderSql("c", sql`h.user_id`)}))`
+              : sql``
+          }
+        order by r.created_at desc limit ${RECENT_RUNS_READ}),
+      elsewhere_steps as materialized (
+        select s.run_id, s.kind, s.data, s.created_at from elsewhere_runs er
+        join agent_run_steps s on s.run_id = er.id
+        where s.kind = 'tool_result'
+        order by s.created_at desc)`;
+  const elsewhereSteps = (limit: number, which: SQL) => sql`
+      union all
+      (select s.data, s.created_at, null as handle, true as elsewhere, c.kind, c.name, r.id as run_id
+        from (select * from elsewhere_steps s where ${which} order by s.created_at desc limit ${limit}) s
+        join agent_runs r on r.id = s.run_id
+        join channels c on c.id = r.channel_id)`;
+  const actionRows = rowsOf<ActionRow>(
+    await db.execute(sql`with here_runs as materialized (
+        (select r.id from agent_runs r where ${ownRuns}
+          order by r.created_at desc limit ${RECENT_RUNS_READ})
+        ${
+          channel.kind === "channel" && quotedId
+            ? sql`union select r.id from messages q join agent_runs r on r.id = q.agent_run_id
+                where q.id = ${quotedId}::uuid and q.org_id = ${run.orgId}::uuid
+                  and r.org_id = ${run.orgId}::uuid and r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid
+                  ${session ? sql`and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`
+            : sql``
+        })${readsElsewhere ? elsewhereRuns : sql``}
+      (select s.data, s.created_at, a.handle, false as elsewhere, c.kind, c.name, r.id as run_id
+        from (select * from (select s.run_id, s.kind, s.data, s.created_at from here_runs hr
+              join agent_run_steps s on s.run_id = hr.id
+              where s.kind = 'tool_result' order by s.created_at desc offset 0) s
+            order by s.created_at desc limit 40) s
+        join agent_runs r on r.id = s.run_id
+        join agents a on a.id = r.agent_id
+        join channels c on c.id = r.channel_id)
+      ${
+        readsElsewhere
+          ? elsewhereSteps(
+              30,
+              sql`coalesce(s.data->>'name', '') not in (${sql.join(
+                QUIET_TOOLS.map((n) => sql`${n}`),
+                sql`, `,
+              )})
+              and coalesce((s.data->>'isError')::boolean, false) = false`,
+            )
+          : sql``
+      }`),
   );
   // A result read from outside never shows here (ADR 0117): only that the tool read it.
   const firstLine = (d: { content?: unknown; data?: { outside?: unknown } }) =>
@@ -1271,28 +1323,7 @@ export async function buildRunContext(
       }),
     WORK_ELSEWHERE_MAX,
   );
-  // What the other agents here can do, so this one never answers for them.
-  const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
-  const here = new Set(others.map((m) => m.agentId as string));
-  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
-  const teamPerson = requester ?? incidentAccountable;
-  // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
-  const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
-  const listed = [
-    ...others.map((m) => ({ id: m.agentId as string, handle: m.agentHandle as string })),
-    ...(named.length > TEAM_IN_PROMPT ? [] : named.map((a) => ({ id: a.id, handle: a.handle }))),
-  ];
-  const machineIds = [...new Set([agent.id, ...here, ...named.map((a) => a.id)])];
-  // A meeting bot live in this conversation is read beside them: one statement, no round trip of its own.
-  const [otherScopes, teammatesNow, activeMeetingLine, machineOf] = await Promise.all([
-    rosterScopeNames(db, options.machines, run.orgId, [...here]),
-    options.ai ? teammatesNowPrompt({ db, ...options.ai }, run.orgId, listed) : "",
-    activeMeetingContextLine(db, run.orgId, channel.id).catch(() => null),
-    // Which computer each works on (docs/adr/doug-0160-cross-machine-agent-channels.md); skipped when <2 agents exist.
-    machineIds.length >= 2
-      ? agentMachines(db, run.orgId, machineIds).catch(() => new Map<string, TeamMachine>())
-      : Promise.resolve(new Map<string, TeamMachine>()),
-  ]);
+  const [otherScopes, teammatesNow, activeMeetingLine, machineOf] = await teammatesRead;
   // The conversation's agents, this one included, on two or more computers: each says where, and how to split work.
   const hereMachines = new Map([...machineOf].filter(([id]) => id === agent.id || here.has(id)));
   const spread = distinctMachines(hereMachines);
@@ -1665,7 +1696,7 @@ export async function buildRunContext(
       : []),
     // Per turn from here on: a computer brain reads these in "# This turn" (`thisTurnText`).
     // Team memory is volatile across turns; keeping it as a turn block prevents prompt-cache invalidation (doug-0093).
-    ...(teamMemory ? [{ turn: true, found: true, text: teamMemory }] : []),
+    ...(await teamMemory.then((text) => (text ? [{ turn: true, found: true, text }] : []))),
     // The local time (the person's, or the routine's zone).
     {
       turn: true,

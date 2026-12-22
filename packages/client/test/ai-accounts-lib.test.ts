@@ -27,6 +27,7 @@ import {
   ownSignInReady,
   ownSignIns,
   plainSaid,
+  planLeavesWithOwner,
   planWordOf,
   removableLogins,
   reusableAccount,
@@ -447,6 +448,31 @@ describe("the computer's own sign-in by name", () => {
   });
 });
 
+describe("who answers for an agent, and what it thinks with", () => {
+  const on = (over: Partial<MachineAccount>, own = false) => ({
+    brain: "claude_code" as const,
+    account: over.id ?? null,
+    accounts: [login("a", { ownerId: "ana", ...over })],
+    ownSignIn: own,
+  });
+
+  test("an AI that serves everyone stays, whoever answers for it next or nobody", () => {
+    for (const next of ["bia", null])
+      expect(planLeavesWithOwner(on({ id: "a", serves: "everyone" }), "ana", next)).toBe(false);
+    expect(planLeavesWithOwner({ ...on({ id: "a" }), brain: "model" }, "ana", null)).toBe(false);
+  });
+
+  test("one kept to its person, or the computer's own sign-in, leaves with them", () => {
+    const kept = on({ id: "a", serves: "owner" });
+    expect(planLeavesWithOwner(kept, "ana", "bia")).toBe(true);
+    expect(planLeavesWithOwner(kept, "ana", null)).toBe(true);
+    expect(planLeavesWithOwner(kept, "ana", "ana")).toBe(false);
+    // Coming to whoever connected it, it starts to serve.
+    expect(planLeavesWithOwner(kept, null, "ana")).toBe(false);
+    expect(planLeavesWithOwner({ ...kept, account: null, ownSignIn: true }, "ana", null)).toBe(true);
+  });
+});
+
 describe("an account for all of its owner's agents", () => {
   const ana = "u_ana";
   const agents = [
@@ -518,6 +544,22 @@ describe("an account for all of its owner's agents", () => {
       ["lia", false, "restricted"],
       ["theo", false, "restricted"],
     ]);
+  });
+
+  test("Use for…: an agent nobody answers for too, by who manages it, unless the account is kept to its person", () => {
+    const max = { id: "theo", ownerUserId: null, canManage: true };
+    const of = (serves: "everyone" | "owner" | undefined, agent: typeof max) =>
+      agentsToGive({
+        account: login("s", { shared: true, usedByIds: [], ...(serves ? { serves } : {}) }),
+        agents: [agent],
+        machine,
+        viewerId: ana,
+        onKey: () => false,
+      }).map((a) => a.id);
+    expect(of("everyone", max)).toEqual(["theo"]);
+    expect(of(undefined, max)).toEqual(["theo"]);
+    expect(of("owner", max)).toEqual([]);
+    expect(of("everyone", { ...max, canManage: false })).toEqual([]);
   });
 
   test("disconnecting ends it on Claude only through Claude's settings: a token, where each agent is its own user", () => {

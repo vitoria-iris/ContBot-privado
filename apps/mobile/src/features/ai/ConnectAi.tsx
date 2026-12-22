@@ -11,7 +11,15 @@ import {
 import { CUSTOM_PROVIDER } from "@contobot/client/lib/endpoints";
 import { errorText, keyRefusal } from "@contobot/client/lib/errors";
 import { agentGrammar } from "@contobot/client/lib/grammar";
-import { aiStateOf, choiceOfIntent, freePlanAccount, noAiLockedLine, PLAN_CHOICES } from "@contobot/client/lib/no-ai";
+import {
+  aiStateOf,
+  choiceOfIntent,
+  connectsByDefault,
+  connectsPlanFor,
+  freePlanAccount,
+  noAiLockedLine,
+  PLAN_CHOICES,
+} from "@contobot/client/lib/no-ai";
 import { can, makesAgents } from "@contobot/client/lib/permissions";
 import {
   keyLooksValid,
@@ -177,15 +185,16 @@ export function ConnectAiSheet() {
   }>();
   const addingAccount =
     !params.agentId && params.forNew !== "1" && (params.addAccount === "1" || Boolean(params.assign));
-  // An API key is the organization's (admins); a plan thinks only for its owner's agents (ADR 0059 §3).
+  // An API key is the organization's (admins); a plan is the person's, for every agent it serves (ADR 0059 §3).
   const mayAddKey = can(org, "manage_credentials");
   const hold = usePlanHold(orgId, org);
   // From the create-agent step: for the agent being made, never one I have.
   // The team's right hand thinks with each person's own AI (ADR 0137 §11): everyone's to connect for their DM.
-  const mine =
-    addingAccount || params.forNew === "1" ? [] : dir.agents.filter((a) => a.ownerUserId === meId || isRightHand(a));
-  const named = params.agentId ? [params.agentId] : null;
-  const agents = (named ? mine.filter((a) => named.includes(a.id)) : mine).map((a) => ({ id: a.id, name: a.name }));
+  const mine = addingAccount || params.forNew === "1" ? [] : dir.agents.filter((a) => connectsByDefault(a, meId));
+  // Opened for one agent: its name in the title.
+  const one = params.agentId ? dir.agentById.get(params.agentId) : undefined;
+  const connects = one !== undefined && connectsPlanFor(one, meId);
+  const agents = (params.agentId ? (connects ? [one] : []) : mine).map((a) => ({ id: a.id, name: a.name }));
   // The agents a plan was connected for here: they think with it before the AI status says so.
   const [linked, setLinked] = useState<string[]>([]);
   const hasAi = (id: string) => linked.includes(id) || (aiStateOf(status.data, id) ?? "no_ai") !== "no_ai";
@@ -202,9 +211,7 @@ export function ConnectAiSheet() {
     void qc.invalidateQueries({ queryKey: keys.aiStatus(orgId) });
     if (params.from) void api.chat.answerNow(orgId, params.from).catch(() => undefined);
   };
-  // Opened for one agent: its name in the title.
-  const one = named?.length === 1 ? dir.agentById.get(named[0] ?? "") : undefined;
-  const handAlone = !named && agents.length === 1 ? dir.agentById.get(agents[0]?.id ?? "") : undefined;
+  const handAlone = !params.agentId && agents.length === 1 ? dir.agentById.get(agents[0]?.id ?? "") : undefined;
   const hand = isRightHand(one) ? one : isRightHand(handAlone) ? handAlone : undefined;
   const rightHand = isRightHand(one);
   // Opened for one agent (the right hand aside): a key saved here goes on it. Else it is for every agent.
@@ -221,7 +228,7 @@ export function ConnectAiSheet() {
     }
   };
   // No agent of theirs yet, and it isn't opened for someone else's: a plan signs in for the agents they create.
-  const bare = !named && agents.length === 0;
+  const bare = !params.agentId && agents.length === 0;
   const [accountAdded, setAccountAdded] = useState(false);
   const [connected, setConnected] = useState<AiAccounts["accounts"][number]>();
   // Or one of that plan they already have, which the plan's page says is connected.
@@ -330,9 +337,7 @@ export function ConnectAiSheet() {
               void qc.invalidateQueries({ queryKey: keys.brainMachines(orgId) });
               answer();
             }}
-            {...(one && one.ownerUserId !== meId && mayAddKey && !rightHand
-              ? { theirs: { id: one.id, name: one.name } }
-              : {})}
+            {...(one && !connects && mayAddKey ? { theirs: { id: one.id, name: one.name } } : {})}
             justReady={params.ready === "1"}
             mayAddKey={mayAddKey}
             keyForm={form}

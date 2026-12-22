@@ -1,5 +1,6 @@
 import { connectorOAuthApps } from "@contobot/config";
 import {
+  AGENT_SKILLS_PER_SAVE,
   agentMadeSkills,
   agentSkillList,
   approveSkillUpdate,
@@ -861,7 +862,11 @@ export function skillRoutes(deps: AppDeps) {
       summary: "Turn skills on or off for an agent (who edits it: its owner, who manages it, its editors)",
       request: {
         params: AgentParams,
-        body: body(z.object({ skills: z.array(z.object({ skillId: z.uuid(), enabled: z.boolean() })).max(500) })),
+        body: body(
+          z.object({
+            skills: z.array(z.object({ skillId: z.uuid(), enabled: z.boolean() })).max(AGENT_SKILLS_PER_SAVE),
+          }),
+        ),
       },
       responses: { 200: json(z.object({ skills: z.array(AgentSkill) })), ...errors },
     }),

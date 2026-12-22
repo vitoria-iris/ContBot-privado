@@ -13,7 +13,7 @@ import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
 import type { NoAiCardReason } from "./no-ai";
 import { personBehindCall } from "./requester";
-import { routineRoomKey } from "./routine-brief";
+import { type RoutineBrief, routineRoomKey } from "./routine-brief";
 import { runnerUpdateWay } from "./runner-update";
 import { type AgentRun, isCliFailure } from "./runs";
 import { scrubSignIns } from "./tool-detail";
@@ -300,12 +300,39 @@ export async function rightHandReader(
   if (await readsAlone(ctx.db, ctx.channelId, person, ctx.agentId)) return person;
   const brief = authority?.kind === "routine" ? authority.brief : null;
   if (!brief || brief.creatorUserId !== person || brief.widget || brief.toDrive) return null;
-  const [room] = await ctx.db
-    .select({ dmKey: channels.dmKey })
-    .from(channels)
-    .where(and(eq(channels.orgId, ctx.orgId), eq(channels.id, ctx.channelId)));
-  if (room?.dmKey !== routineRoomKey(ctx.agentId, brief.routineId)) return null;
-  return (await readsAlone(ctx.db, brief.deliverTo.channelId, person, ctx.agentId)) ? person : null;
+  return (await readByCreatorAlone(ctx.db, ctx.orgId, ctx.agentId, brief, person, ctx.channelId)) ? person : null;
+}
+
+/**
+ * The creator of the routine behind a run of any agent, where only they read what it says and nobody but them set what
+ * it does (`readByCreatorAlone`, its report to their own DM with this agent alone): a webhook's calls never feed it, and
+ * neither a widget's board nor the Drive takes its report. Null for any other run. Whether they are still a member is
+ * the caller's to check.
+ */
+export async function routineCreatorReader(db: Executor, orgId: string, agentId: string, runId: string | undefined) {
+  const authority = runId ? await runAuthorityById(db, orgId, runId) : null;
+  const brief = authority?.kind === "routine" && authority.brief?.trigger !== "webhook" ? authority.brief : null;
+  if (!brief?.creatorUserId || brief.widget || brief.toDrive) return null;
+  const creator = brief.creatorUserId;
+  return (await readByCreatorAlone(db, orgId, agentId, brief, creator)) ? creator : null;
+}
+
+async function readByCreatorAlone(
+  db: Executor,
+  orgId: string,
+  agentId: string,
+  brief: RoutineBrief,
+  creator: string,
+  channelId?: string,
+) {
+  if (channelId) {
+    const [room] = await db
+      .select({ dmKey: channels.dmKey })
+      .from(channels)
+      .where(and(eq(channels.orgId, orgId), eq(channels.id, channelId)));
+    if (room?.dmKey !== routineRoomKey(agentId, brief.routineId)) return false;
+  }
+  return !brief.toDrive && readsAlone(db, brief.deliverTo.channelId, creator, agentId);
 }
 
 /**

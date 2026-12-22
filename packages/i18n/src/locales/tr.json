@@ -3903,7 +3903,7 @@
       "answering": "{{name}} yanıtlıyor…",
       "stillMissing": "{{name}} hâlâ bağlı bir yapay zekaya sahip değil."
     },
-    "locked": "{{name}} için yapay zekayı kim bağlar: API anahtarıyla bir yönetici ya da kendi planıyla {{owner}}.",
+    "locked": "{{name}} için yapay zekayı kim bağlar: {{owner}} ya da bir yönetici.",
     "lockedAdmins": "Yapay zekayı yalnızca bir yönetici bağlayabilir.",
     "cheapest": {
       "action": "OpenCode'u ücretsiz kullan",
@@ -3955,7 +3955,10 @@
     "notYours": {
       "receipt": "Kimse yanıt vermeyecek: {{plan}} yalnızca {{owner}} için"
     },
-    "chip": "Yapay zeka yok"
+    "chip": "Yapay zeka yok",
+    "accountOnHold": "{{name}} yanıt vermeyecek: düşündüğü hesap askıya alındı.",
+    "heldAccount": "{{name}} düşünemiyor: {{account}} hesabı askıya alındı.",
+    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor."
   },
   "searchPage": {
     "label": "Ara",
@@ -4246,7 +4249,9 @@
         "reconnect": "Yeniden bağla",
         "budget": "Bütçeyi artır",
         "computer": "Bilgisayarı değiştir"
-      }
+      },
+      "sign_in_hold_one": "Sağlayıcı {{names}} hesabını askıya aldı. İtiraz edin veya ajanları için başka bir hesap seçin.",
+      "sign_in_hold_other": "Sağlayıcı {{names}} hesaplarını askıya aldı. İtiraz edin veya ajanları için başka hesaplar seçin."
     },
     "docTitleUnread": "({{count}}) Bildirimler",
     "summaryWaiting_one": "Sizi bekleyen {{count}} şey var",
@@ -5596,7 +5601,11 @@
       "follow_up": "{{name}} ile konuşmayı sürdürüyor",
       "default": "Kimse çağrılmadı, bu yüzden {{name}} yanıtladı",
       "lead": "{{name}} burada liderliği üstlendi"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}} hesabı şimdilik reddedildi"
+    },
+    "openProviderLink": "Bağlantıyı aç"
   },
   "teamPlan": {
     "start": {
@@ -8809,6 +8818,15 @@
       "rules": "Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir.",
       "off": "Ajanlar yalnızca kendilerinden bahsedildiğinde yanıt verir.",
       "noSmall": "{{provider}} bunun için küçük bir model sunmuyor. Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir."
+    },
+    "checks": {
+      "label": "Yanıt kontrolü",
+      "jev": "Bir ajan bitirmeden önce Jev her yanıtı kontrol eder.",
+      "model": "Bir ajan bitirmeden önce {{model}} her yanıtı kontrol eder.",
+      "plan": "Bir ajan bitirmeden önce {{plan}} planın sana gelen her yanıtı kontrol eder.",
+      "agentPlan": "Her ajanın düşünmek için kullandığı plan, o bitirmeden önce yanıtlarını kontrol eder.",
+      "off": "Bir ajan bitirmeden önce yanıtlar kontrol edilmiyor: bir Jev anahtarı ya da sağlayıcı anahtarı ekle.",
+      "hint": "Bir ajan bitirmeden önce, hızlı bir ikinci bakış yanıtını okur: istenen şeyi gerçekten yaptı mı, yoksa yarıda mı kaldı, hiçbir şey çalışmıyorken sonra devam edeceğini mi söyledi, ya da sana hiç göstermediği bir şeyi onaylamanı mı istedi? Öyleyse ajan geri döner ve önce işi bitirir. Eksiksiz yanıtlar alırsın ve nadiren iki kez sorman gerekir. Her kontrol, onu yapan plandan ya da anahtardan biraz kullanır."
     }
   },
   "connectAi": {
@@ -8857,8 +8875,7 @@
       "allTitle": "Tüm hesaplar",
       "search": "Hesap veya kişi ara",
       "none": "Bu adla bir hesap yok.",
-      "other": "Başka bir yapay zeka bağla",
-      "told": "{{name}} bununla ilgili bir e-posta alır."
+      "other": "Başka bir yapay zeka bağla"
     },
     "team": {
       "title": "Ekip için bir yapay zeka bağlayın",
@@ -10977,7 +10994,6 @@
         "none": "Hiçbir bilgisayarda yok",
         "planModel": "Model",
         "account": "Hesap",
-        "accountWho": "Yalnızca {{name}} sorumlusu {{owner}} hesapları: bir plan yalnızca sahibinin ajanları için düşünür.",
         "accountSignedOut": "Oturum kapandı, yeniden giriş yapın",
         "accountUnknown": "Giriş doğrulanmadı, yakında yeniden kontrol edilecek",
         "thisComputer": "{{computer}} hesabı",
@@ -11184,7 +11200,8 @@
           },
           "startFailed": "{{computer}} yanıt vermedi. Birazdan tekrar deneyin.",
           "sendFailed": "Kod gönderilemedi. Kontrol edip tekrar deneyin.",
-          "done": "{{account}} hesabıyla {{computer}} üzerinde yeniden giriş yapıldı. Artık kullanımda."
+          "done": "{{account}} hesabıyla {{computer}} üzerinde yeniden giriş yapıldı. Artık kullanımda.",
+          "startingBack": "Bilgisayar güncelleniyor… bir saniye"
         },
         "offCloud": "{{computer}} yanıt vermiyor",
         "v2": {
@@ -11599,7 +11616,8 @@
         "account_missing": "Bu ajan için seçilen hesap artık bilgisayarında değil. Ajanın ayarlarından başka bir hesap seçin ya da yeniden ekleyin.",
         "windows_sandbox": "Bu Windows bilgisayar Codex'in komutlarını yalıtamıyor: Windows 11 24H2 veya daha yenisi gerekiyor.",
         "our_error": "Bizim tarafımızda bir şeyler ters gitti ve görev durdu. Birazdan yeniden isteyin.",
-        "unknown": "Başarısız oldu."
+        "unknown": "Başarısız oldu.",
+        "provider_plan_no_access": "{{provider}} bu hesabı şimdilik reddetti: {{detail}}"
       }
     },
     "computer": {
@@ -12373,6 +12391,7 @@
     "noOwnerOption": "Sahip yok",
     "noOwnerShort": "Uyarıları yöneticiler alır ve onaylar",
     "noOwnerHelp": "Sahip olmadan uyarıları yöneticiler alır ve hassas işlemleri onaylar.",
+    "ownerPlanLeaves": "Bu yapay zeka yalnızca onu bağlayan kişinin ajanlarına hizmet eder. Kaydettiğinizde burada bağlı başka bir hesap ya da API anahtarı devreye girer.",
     "ownerHelp": "Bütçe uyarılarını alır ve hassas işlemleri onaylar.",
     "ownerYours": "Ajanı oluşturan kişi onun sahibidir. Bir yönetici daha sonra başka birine devredebilir.",
     "accessAdmins": "Ajanlara uygulama ve posta kutusu erişimini yalnızca yöneticiler verir. Oluşturulduktan sonra bir yöneticiye sorun.",
@@ -14749,7 +14768,8 @@
         "created": "DougBot'ta görev oluşturuldu",
         "status_changed": "Görev durumu değişti",
         "assigned": "Görev atandı",
-        "overdue": "Görevin süresi geçti"
+        "overdue": "Görevin süresi geçti",
+        "updated": "agentes'te görev değiştirildi"
       },
       "deploy": {
         "succeeded": "Dağıtım tamamlandı"
@@ -14968,6 +14988,7 @@
       "previous_running": "Atlandı: önceki hâlâ çalışıyordu",
       "ronda_nothing": "Atlandı: son devriyeden bu yana değişiklik yok",
       "ronda_quiet": "Atlandı: harekete geçmeye değer bir şey yok",
+      "ronda_judge_down": "Atlandı: değişiklikler değerlendirilemedi, sonraki tur yeniden bakacak",
       "previous_waiting": "Atlandı: önceki hâlâ birini bekliyordu",
       "waiting_computer": "Atlandı: ajanın bilgisayarı bekleniyor",
       "waiting_plan": "Atlandı: plan bekleniyor",
@@ -27564,7 +27585,7 @@
       "brain_unavailable_paused": "{{brain}} uygulamasının çalıştığı bilgisayar duraklatıldı. Devam ettirilince yanıtlayacağım.",
       "brain_unavailable_commands_off": "{{brain}} bilgisayarımda kapalı. Bilgisayarla ilgilenen kişi açınca yanıtlayacağım.",
       "brain_unavailable_outdated": "{{brain}}'ın yanıt verebilmesi için bilgisayarımdaki programın güncellenmesi gerekiyor. Güncellenir güncellenmez yanıt vereceğim.",
-      "brain_unavailable_plan_owner": "{{brain}}, sahibime ait olmayan bir planla düşünecekti, bu yüzden kullanmıyorum. Sayfamda sahibimin hesabını bağlayın.",
+      "brain_unavailable_plan_owner": "{{brain}}, yalnızca kendisini bağlayan kişinin ajanlarına hizmet eden bir hesapta. Sayfamda başka bir hesap seçin.",
       "provider_unavailable": "Yapay zeka sağlayıcım şu anda yanıt vermiyor. Geri gelir gelmez yanıt vereceğim.",
       "provider_wait_rate_limit": "{{provider}} şu anda bu anahtarın isteklerini sınırlıyor. İzin verir vermez yanıt vereceğim.",
       "provider_wait_down": "{{provider}} şu anda çalışmıyor veya aşırı yüklü. Geri gelir gelmez yanıt vereceğim.",
@@ -27695,7 +27716,8 @@
       },
       "interrupted": "Sunucu yeniden başlatıldığı için kesildi. Devam etmek için yeniden sorun.",
       "step_limit": "Bitirmeden adımlarım tükendi.",
-      "stuck": "Takıldım ve bitirmeden durdum."
+      "stuck": "Takıldım ve bitirmeden durdum.",
+      "no_ai_account_on_hold": "Henüz yanıt veremiyorum: düşündüğüm hesap askıya alındı."
     }
   },
   "contextMenu": {

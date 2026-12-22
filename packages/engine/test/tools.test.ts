@@ -707,7 +707,7 @@ describe("approval flow (end to end)", () => {
     await decideApproval({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, approval?.id ?? "", {
       decision: "refuse",
       reason: "a duplicate of the card I already approved",
-      app: "Claude Code",
+      via: "Claude Code",
     });
     await drainOutbox(f.db, f.handlers);
     const last = f.provider.calls.at(-1)?.request.messages.at(-1);

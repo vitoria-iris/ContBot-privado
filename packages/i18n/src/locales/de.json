@@ -3923,7 +3923,7 @@
       "answering": "{{name}} antwortet…",
       "stillMissing": "{{name}} hat immer noch keine KI verbunden."
     },
-    "locked": "Wer die KI von {{name}} verbindet: ein Admin, mit einem API-Schlüssel, oder {{owner}}, mit dem eigenen Abo.",
+    "locked": "Wer die KI von {{name}} verbindet: {{owner}} oder ein Admin.",
     "lockedAdmins": "Nur ein Admin kann eine KI verbinden.",
     "cheapest": {
       "action": "OpenCode kostenlos nutzen",
@@ -3975,7 +3975,10 @@
     "notYours": {
       "receipt": "Niemand wird antworten: das {{plan}} gehört nur {{owner}}"
     },
-    "chip": "Keine KI"
+    "chip": "Keine KI",
+    "accountOnHold": "{{name}} antwortet nicht: Das KI-Konto ist vorübergehend gesperrt.",
+    "heldAccount": "{{name}} kann nicht denken: {{account}} ist vorübergehend gesperrt.",
+    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}."
   },
   "searchPage": {
     "label": "Suche",
@@ -4267,7 +4270,9 @@
         "reconnect": "Neu verbinden",
         "budget": "Budget erhöhen",
         "computer": "Computer wechseln"
-      }
+      },
+      "sign_in_hold_one": "Der Anbieter hat {{names}} vorübergehend gesperrt. Leg Einspruch ein oder wähl ein anderes Konto für seine Agenten.",
+      "sign_in_hold_other": "Der Anbieter hat {{names}} vorübergehend gesperrt. Leg Einspruch ein oder wähl andere Konten für ihre Agenten."
     },
     "docTitleUnread": "({{count}}) Benachrichtigungen",
     "summaryWaiting_one": "{{count}} Sache wartet auf dich",
@@ -5623,7 +5628,11 @@
       "default": "Niemand wurde gerufen, also hat {{name}} geantwortet",
       "default_female": "Niemand wurde gerufen, also hat {{name}} geantwortet",
       "lead": "{{name}} hat hier die Leitung übernommen"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "das {{provider}}-Konto wurde vorerst abgelehnt"
+    },
+    "openProviderLink": "Link öffnen"
   },
   "teamPlan": {
     "start": {
@@ -8836,6 +8845,15 @@
       "rules": "Agenten antworten auf Erwähnungen, Antworten und Nachfragen.",
       "off": "Agenten antworten nur, wenn sie erwähnt werden.",
       "noSmall": "{{provider}} hat dafür kein kleines Modell. Agenten antworten auf Erwähnungen, Antworten und Nachfragen."
+    },
+    "checks": {
+      "label": "Antwortprüfung",
+      "jev": "Jev prüft jede Antwort, bevor ein Agent fertig ist.",
+      "model": "{{model}} prüft jede Antwort, bevor ein Agent fertig ist.",
+      "plan": "Dein {{plan}}-Abo prüft jede Antwort an dich, bevor ein Agent fertig ist.",
+      "agentPlan": "Das Abo, mit dem jeder Agent denkt, prüft seine Antworten, bevor er fertig ist.",
+      "off": "Antworten werden nicht geprüft, bevor ein Agent fertig ist: Füge einen Jev-Schlüssel oder einen Anbieter-Schlüssel hinzu.",
+      "hint": "Bevor ein Agent fertig ist, liest ein kurzer zweiter Blick seine Antwort: Hat er wirklich getan, worum gebeten wurde, oder hat er auf halbem Weg aufgehört, gesagt, er mache später weiter, obwohl nichts läuft, oder dich um Freigabe für etwas gebeten, das er dir nie gezeigt hat? Dann geht der Agent zurück und macht es zuerst fertig. Du bekommst vollständige Antworten und musst selten zweimal fragen. Jede Prüfung verbraucht ein wenig vom Abo oder Schlüssel, der sie ausführt."
     }
   },
   "connectAi": {
@@ -8884,8 +8902,7 @@
       "allTitle": "Alle Konten",
       "search": "Konto oder Person suchen",
       "none": "Kein Konto mit diesem Namen.",
-      "other": "Eine andere KI verbinden",
-      "told": "{{name}} bekommt dazu eine E-Mail."
+      "other": "Eine andere KI verbinden"
     },
     "team": {
       "title": "Eine KI für das Team verbinden",
@@ -11009,7 +11026,6 @@
         "none": "Kein Computer hat es",
         "planModel": "Modell",
         "account": "Konto",
-        "accountWho": "Nur Konten von {{owner}}, verantwortlich für {{name}}: Ein Plan denkt nur für die Agenten seines Inhabers.",
         "accountSignedOut": "Abgemeldet, melde dich erneut an",
         "accountUnknown": "Anmeldung nicht bestätigt, wird bald erneut geprüft",
         "thisComputer": "Konto von {{computer}}",
@@ -11216,7 +11232,8 @@
           },
           "startFailed": "Keine Antwort von {{computer}}. Versuch es gleich noch einmal.",
           "sendFailed": "Der Code konnte nicht gesendet werden. Prüf ihn und versuch es noch einmal.",
-          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung."
+          "done": "Das Konto {{account}} ist wieder auf {{computer}} angemeldet. Es ist jetzt in Verwendung.",
+          "startingBack": "Der Computer wird aktualisiert… einen Moment"
         },
         "offCloud": "{{computer}} antwortet nicht",
         "v2": {
@@ -11631,7 +11648,8 @@
         "account_missing": "Das für diesen Agenten gewählte Konto ist nicht mehr auf seinem Computer. Wähl in den Einstellungen des Agenten ein anderes oder füg es erneut hinzu.",
         "windows_sandbox": "Dieser Windows-Computer kann die Befehle von Codex nicht isolieren: Er braucht Windows 11 24H2 oder neuer.",
         "our_error": "Bei uns ist etwas schiefgelaufen, und die Aufgabe wurde angehalten. Frag gleich noch einmal.",
-        "unknown": "Fehlgeschlagen."
+        "unknown": "Fehlgeschlagen.",
+        "provider_plan_no_access": "{{provider}} hat dieses Konto vorerst abgelehnt: {{detail}}"
       }
     },
     "computer": {
@@ -12424,6 +12442,7 @@
     "noOwnerOption": "Kein Inhaber",
     "noOwnerShort": "Admins bekommen die Warnungen und geben frei",
     "noOwnerHelp": "Ohne Inhaber bekommen Admins die Warnungen und geben heikle Aktionen frei.",
+    "ownerPlanLeaves": "Diese KI ist nur für die Agenten der Person da, die sie verbunden hat. Beim Speichern übernimmt ein anderes hier verbundenes Konto oder der API-Schlüssel.",
     "ownerHelp": "Bekommt die Budget-Warnungen und gibt heikle Aktionen frei.",
     "ownerYours": "Wer den Agenten erstellt, ist sein Inhaber. Ein Admin kann ihn später jemand anderem übergeben.",
     "accessAdmins": "Nur Admins geben Agenten Zugriff auf Apps und Postfächer. Sobald er erstellt ist, frag einen Admin.",
@@ -14807,7 +14826,8 @@
         "created": "Aufgabe in DougBot erstellt",
         "status_changed": "Aufgabenstatus geändert",
         "assigned": "Aufgabe zugewiesen",
-        "overdue": "Aufgabe überfällig geworden"
+        "overdue": "Aufgabe überfällig geworden",
+        "updated": "Aufgabe in agentes geändert"
       },
       "deploy": {
         "succeeded": "Deploy abgeschlossen"
@@ -15026,6 +15046,7 @@
       "previous_running": "Übersprungen: Die vorherige lief noch",
       "ronda_nothing": "Übersprungen: seit dem letzten Rundgang hat sich nichts geändert",
       "ronda_quiet": "Übersprungen: nichts, was sich zu tun lohnte",
+      "ronda_judge_down": "Übersprungen: Änderungen konnten nicht bewertet werden, der nächste Rundgang prüft sie erneut",
       "previous_waiting": "Übersprungen: Die vorherige wartete noch auf jemanden",
       "waiting_computer": "Übersprungen: wartet auf den Computer des Agenten",
       "waiting_plan": "Übersprungen: wartet auf das Abo",
@@ -27636,7 +27657,7 @@
       "brain_unavailable_paused": "Der Computer, auf dem {{brain}} läuft, ist pausiert. Ich antworte, sobald er fortgesetzt wird.",
       "brain_unavailable_commands_off": "{{brain}} ist auf meinem Computer ausgeschaltet. Ich antworte, sobald die Person, die ihn betreut, es einschaltet.",
       "brain_unavailable_outdated": "Das Programm auf meinem Computer braucht ein Update, bevor {{brain}} antworten kann. Ich antworte, sobald es aktualisiert ist.",
-      "brain_unavailable_plan_owner": "{{brain}} würde mit einem Abo denken, das nicht meinem Besitzer gehört, deshalb nutze ich es nicht. Verbinde das Konto meines Besitzers auf meiner Seite.",
+      "brain_unavailable_plan_owner": "{{brain}} läuft über ein Konto, das nur für die Agenten der Person da ist, die es verbunden hat. Wähle ein anderes Konto auf meiner Seite.",
       "provider_unavailable": "Mein KI-Anbieter antwortet gerade nicht. Ich antworte, sobald er wieder da ist.",
       "provider_wait_rate_limit": "{{provider}} begrenzt gerade die Anfragen dieses Schlüssels. Ich antworte, sobald es wieder geht.",
       "provider_wait_down": "{{provider}} ist gerade ausgefallen oder überlastet. Ich antworte, sobald es wieder da ist.",
@@ -27767,7 +27788,8 @@
       },
       "interrupted": "Durch einen Neustart des Servers unterbrochen. Frag noch einmal, um weiterzumachen.",
       "step_limit": "Mir sind die Schritte ausgegangen, bevor ich fertig war.",
-      "stuck": "Ich bin hängen geblieben und habe aufgehört, bevor ich fertig war."
+      "stuck": "Ich bin hängen geblieben und habe aufgehört, bevor ich fertig war.",
+      "no_ai_account_on_hold": "Ich kann noch nicht antworten: Das Konto, mit dem ich denke, ist vorübergehend gesperrt."
     }
   },
   "contextMenu": {

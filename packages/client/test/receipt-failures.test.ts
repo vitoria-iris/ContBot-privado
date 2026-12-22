@@ -2,7 +2,15 @@ import { describe, expect, test } from "bun:test";
 import { resources } from "@contobot/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { Message } from "../src/api/types";
-import { failedRunFix, filesTextOnlyOf, runErrorWords, runFailureLine } from "../src/lib/errors";
+import {
+  failedRunFix,
+  filesTextOnlyOf,
+  PLAN_NO_ACCESS,
+  planLinkOf,
+  runErrorText,
+  runErrorWords,
+  runFailureLine,
+} from "../src/lib/errors";
 import { serverBody } from "../src/lib/message-body";
 import { applyReceiptEvent, seedReceipt } from "../src/realtime/receipts";
 
@@ -61,6 +69,43 @@ test("a failed run's one fix: a key for a missing, revoked or wrong one, another
   expect(filesTextOnlyOf({})).toBeNull();
   expect(failedRunFix("run.account_missing", everyone)).toBe("changeAccount");
   expect(failedRunFix("run.account_missing", nobody)).toBeNull();
+  // A plan sign-in its provider refused: another account, never a key.
+  expect(failedRunFix(PLAN_NO_ACCESS, everyone)).toBe("changeAccount");
+  expect(failedRunFix(PLAN_NO_ACCESS, { ...nobody, keys: true })).toBeNull();
+});
+
+describe("a plan sign-in its provider refused", () => {
+  const instance = i18next.createInstance();
+  void instance.init({
+    lng: "pt-BR",
+    fallbackLng: "en",
+    resources,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+  });
+  const real = instance.t.bind(instance) as TFunction;
+  const link = "https://accounts.google.com/signin/continue?ref=x";
+  const failure = {
+    code: PLAN_NO_ACCESS,
+    params: { provider: "Gemini", detail: `Not eligible yet. Confirm it at ${link}`, link },
+  };
+
+  test("its line says the short reason, never the raw words with the link; the full words stay for the ⓘ", () => {
+    expect(runFailureLine(real, "Ana", failure, "pt-BR")).toBe(
+      "Ana não conseguiu responder: a conta do Gemini foi recusada por enquanto",
+    );
+    expect(runErrorText(real, failure.code, failure.params)).toBe(
+      `O Gemini recusou esta conta por enquanto: Not eligible yet. Confirm it at ${link}`,
+    );
+  });
+
+  test("its link opens from a button, only an https one the server read, only for this failure", () => {
+    expect(planLinkOf(failure)).toBe(link);
+    expect(planLinkOf({ ...failure, params: { ...failure.params, link: "javascript:alert(1)" } })).toBeNull();
+    expect(planLinkOf({ code: "run.provider_no_access", params: failure.params })).toBeNull();
+    expect(planLinkOf({ code: PLAN_NO_ACCESS, params: { provider: "Gemini", detail: "x" } })).toBeNull();
+    expect(planLinkOf(undefined)).toBeNull();
+  });
 });
 
 describe("a failed run as one line (runFailureLine)", () => {

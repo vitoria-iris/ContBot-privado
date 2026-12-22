@@ -129,6 +129,7 @@ import {
   machinePause,
   mayBeHomeFor,
   publishMachineAgentsChanged,
+  setAgentComputerTarget,
 } from "./machines";
 import {
   agentMissionApproval,
@@ -149,6 +150,7 @@ import { resolveNotifications } from "./notifications";
 import { can, getMembership, requirePermission } from "./organizations";
 import { wakeParkedOnAiChange } from "./outage-wake";
 import { ownSignInAccount } from "./own-sign-in";
+import { accountServes, ownSignInServes, servesWorkspace } from "./plan-access";
 import { isRightHand, personalBrain, personalModel } from "./right-hand";
 import { orgModelProvider } from "./router";
 import { readRefusal } from "./standing";
@@ -599,17 +601,22 @@ export interface AgentBrainView {
    * serves the whole workspace (ADR 0059 §3), and the one it thinks with; emails only of the caller's own.
    */
   accounts: MachineAccountView[];
-  /** The caller may add an account there for this agent: its owner, on a computer where they add accounts. */
+  /** The caller may add an account there: it is a computer where they add accounts. */
   canManageAccounts: boolean;
   /** The computer's runner knows accounts (protocol 13). */
   accountsSupported: boolean;
   /** Nobody but its owner talks to it ("Atende outras pessoas" off, ADR 0059 §5). */
   onlyOwner: boolean;
   /**
-   * The caller owns the agent, so its plans are the caller's own: they sign one in for it. Admins choose among its
-   * owner's accounts and whom it answers too.
+   * The caller's own accounts are the agent's: they own it, or nobody does. It says whose the list is ("Suas contas");
+   * who connects one for it is `canConnectPlans`.
    */
   canUsePlans: boolean;
+  /**
+   * The caller may connect a plan of their own for it: whoever edits its AI, since a plan serves the whole workspace
+   * (`plan-access.ts`). On the right hand, its owner; anyone else connects one for their own conversations.
+   */
+  canConnectPlans: boolean;
   /**
    * Always true since plans serve the whole workspace (ADR 0059 §3, amended 2026-11-12): `accounts` lists every plan
    * there that serves everyone, whoever connected it, and the caller may give it any of them. Older apps read it.
@@ -665,17 +672,16 @@ async function brainAccounts(
   return {
     accounts: accounts.filter(
       (a) =>
-        (a.ownerId !== null && a.serves === "everyone") ||
-        (agent.ownerUserId !== null && a.ownerId === agent.ownerUserId) ||
-        a.id === agent.brainAccountId,
+        accountServes({ createdBy: a.ownerId, serves: a.serves }, agent.ownerUserId) || a.id === agent.brainAccountId,
     ),
-    canManageAccounts: supported && agent.ownerUserId === userId && mayAddAccounts(machine, userId),
+    canManageAccounts: supported && mayAddAccounts(machine, userId),
     accountsSupported: supported,
   };
 }
 
 interface BrainDeps {
   db: Database;
+  pubsub?: PubSub;
 }
 
 /**
@@ -765,6 +771,10 @@ async function agentMachine(db: Database, orgId: string, machineId: string | nul
   return machine && !machine.deletedAt ? machine : null;
 }
 
+/** Whose the agent's accounts are, for the apps: the caller's, when they own it or nobody does. */
+const usesOwnPlans = (agent: Agent, userId: string) =>
+  agent.ownerUserId === userId || (agent.ownerUserId === null && !isRightHand(agent));
+
 function view(
   agent: Agent,
   machine: MachineRow | null,
@@ -803,11 +813,12 @@ function view(
     ...accounts,
     // The right hand keeps its audience: the switch says whether other people's DMs think with the plan.
     onlyOwner: isRightHand(agent) ? !agent.planForOthers : !answersOthers(audienceOf(agent), agent.ownerUserId),
-    canUsePlans: agent.ownerUserId === userId,
+    canUsePlans: usesOwnPlans(agent, userId),
+    canConnectPlans: !isRightHand(agent) || agent.ownerUserId === userId,
     // Every plan that serves the workspace is listed for whoever chooses (ADR 0059 §3): no permission lends one.
     canUseOthersPlans: true,
     // Never the right hand's: it thinks only with an account (`brain.right_hand_account`), so it isn't offered one.
-    ownSignIn: !isRightHand(agent) && Boolean(machine?.pairedByUserId) && machine?.pairedByUserId === agent.ownerUserId,
+    ownSignIn: !isRightHand(agent) && machine !== null && ownSignInServes(machine, agent.ownerUserId),
     ownUsage: machine?.executors?.ownUsage ?? {},
     autonomy: agentMissionApproval(agent),
     routineBrain: routineBrainOf(agent.routineBrain),
@@ -1384,13 +1395,7 @@ async function validateAndNormalizeFallbacks(
       if (!acc || acc.kind !== item.kind) {
         throw new ValidationError("Account not found on this computer", "account.invalid");
       }
-      if (
-        !primaryContext.rightHand &&
-        agent.ownerUserId &&
-        acc.createdBy &&
-        acc.createdBy !== agent.ownerUserId &&
-        acc.serves !== "everyone"
-      ) {
+      if (!primaryContext.rightHand && !accountServes(acc, agent.ownerUserId)) {
         throw new ForbiddenError("This plan serves only its owner", "account.not_owner");
       }
       accountId = acc.id;
@@ -1596,7 +1601,7 @@ async function validateContextBrain(
   const model = normalizeBrainModel(kind, r.model ?? null);
   const accId = typeof r.account === "string" && r.account ? r.account : null;
   if (!accId) {
-    if (agent.ownerUserId === null || machine.pairedByUserId !== agent.ownerUserId) {
+    if (!ownSignInServes(machine, agent.ownerUserId)) {
       throw new ForbiddenError(
         "The computer's own sign-in thinks only for the agents of whoever connected that computer",
         "account.not_owner",
@@ -1610,8 +1615,7 @@ async function validateContextBrain(
       brain: kind,
     });
   }
-  const lent = row.createdBy !== agent.ownerUserId;
-  if (agent.ownerUserId === null || row.createdBy === null || (lent && row.serves !== "everyone")) {
+  if (!accountServes(row, agent.ownerUserId)) {
     throw new ForbiddenError("This plan thinks only for its owner's agents", "account.not_owner");
   }
   return { brain: kind, model, account: row.id, effort };
@@ -1635,8 +1639,7 @@ async function validateBrainChainInput(
       if (!row) {
         throw new ValidationError("Choose accounts on the agent's computer", "account.invalid");
       }
-      const lent = row.createdBy !== agent.ownerUserId;
-      if (agent.ownerUserId === null || row.createdBy === null || (lent && row.serves !== "everyone")) {
+      if (!accountServes(row, agent.ownerUserId)) {
         throw new ForbiddenError("This plan thinks only for its owner's agents", "account.not_owner");
       }
       const stepModel = step.model ? normalizeBrainModel(row.kind as BrainKind, step.model) : undefined;
@@ -1687,7 +1690,18 @@ export async function setAgentBrain(
   const { admin, membership } = access;
   if (access.scope === "mine") return setPersonalBrain(deps, userId, orgId, access.agent, input, options.onResult);
   const rightHand = isRightHand(access.agent);
-  const agent = await settingsAgent(deps.db, access.agent, userId, input.account);
+  const asked = isBrainKind(input.brain) ? input.brain : brainOf(access.agent.brain);
+  // Moved there only once the save's checks pass (`homeOnAccount` below); until then it is read as if it were there.
+  const home =
+    !rightHand && !access.agent.machineId && typeof input.account === "string" && input.account
+      ? await accountHome(deps.db, orgId, input.account, asked)
+      : null;
+  const agent = await settingsAgent(
+    deps.db,
+    home ? { ...access.agent, machineId: home.id } : access.agent,
+    userId,
+    input.account,
+  );
   const from = brainOf(agent.brain);
   if (input.brain !== undefined && !isBrainKind(input.brain)) {
     throw new ValidationError("Choose model, claude_code, codex or cursor", "brain.invalid");
@@ -1835,6 +1849,7 @@ export async function setAgentBrain(
       : (changed && isComputerBrain(brain)) || newPlan
         ? false
         : agent.planForOthers;
+  if (home) await homeOnAccount(deps, userId, orgId, agentId, home);
   // Choosing a model its plan refused for this key (switched off there) asks the plan again: the next turn tries it.
   const picked = typeof input.model === "string" ? planModelById(input.model) : undefined;
   if (account && picked) {
@@ -2128,6 +2143,52 @@ export async function setAgentBrain(
   return view(shown, shownMachine, machines, fresh, userId, fallbackViews);
 }
 
+/** The computer a plan's account of the brain asked lives on; null for an account of another brain, or none. */
+async function accountHome(db: Database, orgId: string, accountId: string, brain: BrainKind) {
+  const { machineAccounts, machines } = schema;
+  const [home] = await db
+    .select({ id: machines.id, kind: machines.kind, accountKind: machineAccounts.kind })
+    .from(machineAccounts)
+    .innerJoin(machines, eq(machines.id, machineAccounts.machineId))
+    .where(and(eq(machineAccounts.orgId, orgId), eq(machineAccounts.id, accountId)));
+  return home && home.accountKind === brain ? { id: home.id, kind: home.kind } : null;
+}
+
+/**
+ * An agent with no computer given a plan's account: a plan's panel signs it in on a computer the person may give the
+ * agent (`withHomeComputer` in the apps), and the agent moves there. On one of the workspace's own computers (host,
+ * managed) the workspace's other agents with none that the person may move there go too, as when the server's own
+ * computer joins (`joined` in host-computer.ts); a person's own connected computer homes only the agent they chose.
+ */
+async function homeOnAccount(
+  deps: BrainDeps,
+  userId: string,
+  orgId: string,
+  agentId: string,
+  home: { id: string; kind: string },
+) {
+  await setAgentComputerTarget(deps, userId, orgId, agentId, home.id, { wakeWaits: false });
+  if (home.kind !== "host" && home.kind !== "managed") return;
+  const { agents } = schema;
+  const others = await deps.db
+    .select({ id: agents.id })
+    .from(agents)
+    .where(
+      and(
+        eq(agents.orgId, orgId),
+        isNull(agents.machineId),
+        isNull(agents.archivedAt),
+        isNull(agents.builtin),
+        ne(agents.id, agentId),
+      ),
+    );
+  for (const other of others) {
+    await setAgentComputerTarget(deps, userId, orgId, other.id, home.id).catch((error: unknown) => {
+      if (!(error instanceof ForbiddenError)) throw error;
+    });
+  }
+}
+
 /**
  * The account the agent will run with (ADR 0041 §4, ADR 0059 §1–3): kept
  * when nothing asks otherwise, cleared when the brain kind changes. The choice is among the
@@ -2157,7 +2218,7 @@ async function nextBrainAccount(
   const owner = agent.ownerUserId;
   const chooses = options.admin || owner === userId;
   if (wanted === null) {
-    if (machine && !(chooses && owner !== null && machine.pairedByUserId === owner)) {
+    if (machine && !(chooses && ownSignInServes(machine, owner))) {
       throw new ForbiddenError(
         "The computer's own sign-in thinks only for the agents of whoever connected that computer",
         "account.not_owner",
@@ -2172,7 +2233,7 @@ async function nextBrainAccount(
     });
   }
   const lent = row.createdBy !== owner;
-  if (!chooses || owner === null || row.createdBy === null || (lent && row.serves !== "everyone")) {
+  if (!chooses || !accountServes(row, owner)) {
     throw new ForbiddenError("This plan thinks only for its owner's agents", "account.not_owner");
   }
   // Made for all of its owner's agents there (protocol 29): it thinks for this one too.
@@ -2207,7 +2268,7 @@ async function servesEveryone(db: Executor, orgId: string, accountId: string): P
     .select({ serves: schema.machineAccounts.serves })
     .from(schema.machineAccounts)
     .where(and(eq(schema.machineAccounts.orgId, orgId), eq(schema.machineAccounts.id, accountId)));
-  return row?.serves === "everyone";
+  return row !== undefined && servesWorkspace(row.serves);
 }
 
 async function accountOwnerOf(db: Executor, orgId: string, accountId: string): Promise<string | null> {

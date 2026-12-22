@@ -406,8 +406,8 @@ export type ChannelEvent =
       messageId: string;
       now?: true;
       stop?: boolean;
-      /** Into a run waiting for its computer: in line for room (`queued`) or for it to come back (`away`). */
-      computer?: "queued" | "away" | "line";
+      /** Into a run waiting for its computer: in line for room (`queued`) or for it to come back (`away`/`reconnecting`). */
+      computer?: "queued" | "away" | "line" | "reconnecting";
       /** Into a run waiting on its plan's limit or its budget. */
       usage?: "plan" | "budget";
     }

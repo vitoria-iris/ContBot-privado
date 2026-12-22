@@ -12,16 +12,24 @@ import {
   computerBrainUnavailable,
   customFallbackHealth,
   NO_AI_CODES,
+  planThinksFor,
   policyUnavailability,
   primaryQueueAccount,
   storedPlanAccountState,
 } from "./brains/select";
-import { BRAIN_PLAN_NAMES, type BrainKind, type ComputerBrainKind, isComputerBrain } from "./brains/types";
+import {
+  BRAIN_PLAN_NAMES,
+  type BrainAccount,
+  type BrainKind,
+  type ComputerBrainKind,
+  isComputerBrain,
+} from "./brains/types";
 import { labFallsBack } from "./cli-session/lab-fallback";
 import type { ModelGateway } from "./gateway";
 import type { MachineStatus } from "./machine-hub";
 import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
 import { missionTurnFor } from "./missions-engine";
+import { ownSignInServes } from "./plan-access";
 import {
   isRightHand,
   membersAmong,
@@ -141,9 +149,34 @@ export async function modelReady(deps: AiStatusDeps, agent: AiAgent): Promise<bo
   return deps.gateway.hasModelCredential({ ...agent, model });
 }
 
-/** The card's reason for an unavailable code in `NO_AI_CODES`. */
-export const noAiReasonOf = (code: string): NoAiReason =>
-  code === "not_logged_in" ? "not_signed_in" : code === "no_computer" ? "no_computer" : "cli_missing";
+/**
+ * The card's reason for an unavailable code in `NO_AI_CODES`. A plan that isn't the agent's to use (`plan_not_owner`) is
+ * no plan at all to whoever reads it: "não tenho uma IA conectada", with Connect.
+ */
+export const noAiReasonOf = (code: string): NoAiReason => {
+  if (code === "not_logged_in") return "not_signed_in";
+  if (code === "no_computer") return "no_computer";
+  return code === "plan_not_owner" ? "no_key" : "cli_missing";
+};
+
+/**
+ * Whether what the agent would think with serves it (`plan-access.ts`), as its run will find. The right hand's plan is
+ * its people's to judge, before this; a computer the hub doesn't know says so by itself.
+ */
+async function servesHere(
+  db: Executor,
+  agent: AiAgent,
+  status: MachineStatus | null,
+  machineId: string | null,
+  account: BrainAccount | undefined,
+): Promise<boolean> {
+  if (!machineId || isRightHand(agent)) return true;
+  const ownerUserId = agent.ownerUserId ?? null;
+  if (account) return planThinksFor(db, { orgId: agent.orgId, ownerUserId }, machineId, account);
+  return (
+    status?.pairedByUserId === undefined || ownSignInServes({ pairedByUserId: status.pairedByUserId }, ownerUserId)
+  );
+}
 
 /** `not_logged_in` with no account of the agent's: the computer's own sign-in of that CLI isn't there (`own`). */
 export const ownNotSignedIn = (code: string, kind: BrainKind, account: unknown): Pick<AgentAi, "own"> =>
@@ -271,7 +304,12 @@ export async function agentAiState(
           isRightHand(agent) ? { person } : undefined,
           undefined,
           initialModel,
-          { origin, ...(agent.id ? { agentId: agent.id } : {}), chain },
+          {
+            origin,
+            ...(agent.id ? { agentId: agent.id } : {}),
+            ...(isRightHand(agent) ? {} : { agentOwner: agent.ownerUserId ?? null }),
+            chain,
+          },
         ).catch(() => undefined)
       : undefined;
   const activeKind = instead?.kind ?? effKind;
@@ -316,9 +354,10 @@ export async function agentAiState(
           status,
           nowMs,
           account,
-          true,
+          await servesHere(deps.db, agent, status, machineId, account),
           accountState?.usage,
           activeModel,
+          Boolean(agent.labFrom) && activeKind === "opencode" && !account,
         ));
   if (!unavailable) return READY;
   if (unavailable.code !== "busy" && (await customReady())) return READY;
@@ -367,7 +406,11 @@ export async function agentAiState(
   if (isRightHand(agent) && !backSoon) {
     const stood = await standIn(unavailable.code);
     if (stood) return stood;
-    if (background) return { state: "no_ai", reason: rightHandNoAiReason(unavailable.code) as NoAiReason };
+    // With nothing to stand in, its run waits for a computer away for what we do to it (a restart, a move, its server's
+    // maintenance) and for the workspace's own computer, which only our own work takes away and which comes back by
+    // itself: as the executor's run does (`waitsQuietly`).
+    const ours = unavailable.code === "machine_offline" && (status?.moving === true || status?.kind === "managed");
+    if (background && !ours) return { state: "no_ai", reason: rightHandNoAiReason(unavailable.code) as NoAiReason };
   }
   return { state: "waiting" };
 }
@@ -521,30 +564,56 @@ export interface AiRouting {
 }
 
 /**
- * The first step of the chain that can pick for this workspace now, without asking any. `off`: the router is
- * off. `apiKey`: a key of its own, or the server's own Claude key. No key is decrypted.
+ * What checks an agent's reply at the end of its turn (`decideTurnEnd`), as Settings says it: Jev, the small model
+ * (`model`), or a plan where neither is set up (`withPlanCheck`): `plan` names the viewer's own that checks the replies
+ * to them (`claude`, `chatgpt`), null for the plan each agent thinks with. `off`: nothing checks them.
+ */
+export interface AiChecks {
+  by: "jev" | "model" | "plan" | "off";
+  model: string | null;
+  plan: "claude" | "chatgpt" | null;
+}
+
+/**
+ * The first step of the chain that can pick for this workspace now, without asking any, and what checks replies
+ * (`checks`, null with the router off: unknown here). `off`: the router is off. `apiKey`: a key of its own, or the
+ * server's own Claude key. No key is decrypted.
  */
 export async function orgRouting(
   deps: AiStatusDeps,
   routing: RoutingSetup | null,
   orgId: string,
   userId: string,
-): Promise<{ routing: AiRouting; apiKey: boolean }> {
+): Promise<{ routing: AiRouting; checks: AiChecks | null; apiKey: boolean }> {
   const keys = await orgKeyProviders(deps.db, orgId);
   const claude = routerModelOf("anthropic");
   const apiKey =
     keys.size > 0 ||
     (claude !== null && (await deps.gateway.hasModelCredential({ orgId, model: claude, credentialId: null })));
-  const of = (by: AiRouting["by"], mine: AiRouting["mine"], model: string | null, noSmallModel: string | null) => ({
-    routing: { by, mine, model, noSmallModel },
-    apiKey,
-  });
-  if (!routing) return of("off", "off", null, null);
-  if (await routing.jev(orgId)) return of("jev", "jev", null, null);
+  const of = (
+    by: AiRouting["by"],
+    mine: AiRouting["mine"],
+    model: string | null,
+    noSmallModel: string | null,
+    checks: AiChecks | null,
+  ) => ({ routing: { by, mine, model, noSmallModel }, checks, apiKey });
+  if (!routing) return of("off", "off", null, null, null);
+  if (await routing.jev(orgId)) return of("jev", "jev", null, null, { by: "jev", model: null, plan: null });
   const model = await routing.smallModel(orgId);
-  if (model) return of("model", "model", model, null);
-  const plans = routing.plans ? await planSignInsOf(deps.db, routing.plans, orgId) : [];
+  if (model) return of("model", "model", model, null, { by: "model", model, plan: null });
+  const [plans, signedIn] = routing.plans
+    ? await Promise.all([
+        planSignInsOf(deps.db, routing.plans, orgId),
+        planSignInsOf(deps.db, routing.plans, orgId, undefined, { routing: false }),
+      ])
+    : [[], []];
+  // A plan checks where one is signed in (`withPlanCheck`): the viewer's own for replies to them, else the agent's.
+  const own = signedIn.find((p) => p.ownerId === userId);
+  const checks: AiChecks =
+    signedIn.length > 0
+      ? { by: "plan", model: null, plan: own ? (own.kind === "codex" ? "chatgpt" : "claude") : null }
+      : { by: "off", model: null, plan: null };
   const mine = plans.some((p) => p.ownerId === userId) ? "plan" : "rules";
-  if (plans.length > 0) return of("plans", mine, null, null);
-  return of("rules", mine, null, keys.size > 0 ? await orgModelProvider(deps.db, orgId) : null);
+  if (plans.length > 0) return of("plans", mine, null, null, checks);
+  return of("rules", mine, null, keys.size > 0 ? await orgModelProvider(deps.db, orgId) : null, checks);
 }

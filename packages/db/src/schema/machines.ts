@@ -71,7 +71,7 @@ export interface MachineExecutors {
     accountOrg?: string;
   };
   /** `path`: the copy its runner starts, the newest it found; `loggedIn`: `codex login status` (protocol 81). */
-  codex?: { version: string; path?: string; loggedIn?: boolean };
+  codex?: { version: string; path?: string; loggedIn?: boolean; plan?: string };
   /** Cursor's CLI (protocol 36, ADR 0114) and the models its sign-in lists; `inPlan`: the CLI said the plan includes it. */
   cursor?: { version: string; models?: { id: string; label?: string; inPlan?: boolean }[] };
   /** OpenCode's CLI (protocol 39, ADR 0132) and the models it lists; `free`: OpenCode's free tier. */

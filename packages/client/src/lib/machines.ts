@@ -432,6 +432,13 @@ export function computerState(m: Pick<Machine, "online" | "paused">, now = Date.
 }
 
 /**
+ * Away for what we do to it, or just gone (`maintenance.away`): a person's request to it waits on the server for it to
+ * come back, so the app says it is updating instead of failing.
+ */
+export const comingBack = (m: (Pick<Machine, "online"> & { maintenance?: { away?: boolean } | null }) | undefined) =>
+  m !== undefined && !m.online && m.maintenance?.away === true;
+
+/**
  * Which `machines.host.*` line says what the server's own computer is: one
  * user per agent on Linux (the runner's system mode there), the installer's
  * own user on a Mac, neither said until it first connects.

@@ -15,6 +15,7 @@ import { NotFoundError } from "./errors";
 import { LISTED_ACCOUNT_STATUSES, type PlanServes, servesOf } from "./machine-accounts";
 import { requirePermission } from "./organizations";
 import { ownSignInAccount } from "./own-sign-in";
+import { accountServes, ownSignInServes } from "./plan-access";
 import { type PromptCacheStats, promptCacheBy, promptCacheOf } from "./prompt-cache-usage";
 import { agentBudgetsThisMonth, budgetPercent, canViewCost, monthStartUtc } from "./usage";
 import { WEB_USAGE_PROVIDER } from "./web-tools";
@@ -259,8 +260,11 @@ interface Context {
       pairerName: string | null;
       own: Partial<Record<AccountKind, PlanUsage>>;
       claudePlan: string | null;
+      codexPlan: string | null;
       claudeOut: boolean;
       executors: schema.MachineExecutors | null;
+      /** The CLIs its runner says are signed in on their own there (`claude auth status`, Codex's `account/read`). */
+      signedIn: AccountKind[];
     }
   >;
   accounts: Map<string, { row: typeof machineAccounts.$inferSelect; ownerName: string | null }>;
@@ -344,8 +348,12 @@ async function loadContext(db: Database, orgId: string): Promise<Context> {
           pairerName: m.pairerName,
           own: m.executors?.ownUsage ?? {},
           claudePlan: m.executors?.claude?.plan ?? null,
+          codexPlan: m.executors?.codex?.plan ?? null,
           claudeOut: m.executors?.claude?.loggedIn === false,
           executors: m.executors ?? null,
+          signedIn: (["claude_code", "codex"] as const).filter(
+            (k) => m.executors?.[k === "claude_code" ? "claude" : "codex"]?.loggedIn === true,
+          ),
         },
       ]),
     ),
@@ -377,15 +385,20 @@ const rekeyed = (ctx: Context, rows: UsageRow[]) => rows.map((r) => ({ ...r, key
 /**
  * The account an agent thinks with today; null on the API, or on a computer's own sign-in that isn't its owner's.
  * With no account picked, where the computer never proved its own sign-in, the account that stands in for it
- * (`ownSignInStandIn`, docs/adr/doug-0009-own-sign-in-falls-to-an-account.md): the one its turns think with.
+ * (`accountWithNonePicked`, docs/adr/doug-0009-own-sign-in-falls-to-an-account.md): the one its turns think with.
  */
 function currentKey(ctx: Context, agentId: string): string | null {
   const a = ctx.agents.get(agentId);
   if (!a || a.archived || !a.machineId || !isAccountKind(a.brain)) return null;
   // A computer's own sign-in thinks only for the agents of the person who connected it (ADR 0059 §3).
   const machine = ctx.machines.get(a.machineId);
-  if (!a.accountId && (!machine?.pairer || machine.pairer !== a.ownerId)) return null;
-  if (!a.accountId && machine && machine.executors?.mode !== "system" && !ownSignInProven(machine.executors, a.brain)) {
+  const ownServes = Boolean(machine) && ownSignInServes({ pairedByUserId: machine?.pairer ?? null }, a.ownerId);
+  if (
+    !a.accountId &&
+    machine &&
+    machine.executors?.mode !== "system" &&
+    !(ownServes && ownSignInProven(machine.executors, a.brain))
+  ) {
     const owner = a.ownerId;
     const kind = a.brain;
     const rows = [...ctx.accounts.values()]
@@ -395,13 +408,15 @@ function currentKey(ctx: Context, agentId: string): string | null {
           r.machineId === a.machineId &&
           r.kind === kind &&
           r.status === "active" &&
-          (r.serves === "everyone" || (owner !== null && r.createdBy === owner)),
+          r.accountRole === "queue" &&
+          accountServes(r, owner),
       )
       .sort((x, y) => x.createdAt.getTime() - y.createdAt.getTime() || x.id.localeCompare(y.id))
       .map((r) => ({ id: r.id, createdBy: r.createdBy, rank: r.useOrder }));
     const pick = pickOwnSignInStandIn(rows, owner);
     if (pick) return sourceKeyOf(a.machineId, kind, pick.id);
   }
+  if (!a.accountId && !ownServes) return null;
   return keyOf(ctx, sourceKeyOf(a.machineId, a.brain, a.accountId));
 }
 
@@ -424,7 +439,7 @@ function accountOf(ctx: Context, key: string, viewerId: string | null): FoundAcc
         kind,
         accountId: null,
         label: null,
-        plan: kind === "claude_code" ? machine.claudePlan : null,
+        plan: kind === "claude_code" ? machine.claudePlan : kind === "codex" ? machine.codexPlan : null,
         provider: null,
         ownerName: machine.pairerName,
         mine: viewerId !== null && machine.pairer === viewerId,
@@ -680,7 +695,10 @@ export interface OrgPlanUsageView {
   month: string;
   /** The viewer sees money (`view_usage`). */
   money: boolean;
-  /** Every plan account worth showing, by computer: the accounts added there, and a computer's own sign-in agents used this month or think with now. */
+  /**
+   * Every plan account worth showing, by computer: the accounts added there, and a computer's own sign-in that agents
+   * used this month or think with now, or (to the person who connected that computer) that its runner says is signed in.
+   */
   accounts: PlanAccountUsage[];
   /** The agents that spent through the API this month. */
   api: ApiAgentUsage[];
@@ -710,6 +728,10 @@ export async function orgPlanUsage(
   const keys = new Set<string>();
   for (const { row } of ctx.accounts.values()) keys.add(sourceKeyOf(row.machineId, row.kind, row.id));
   for (const r of month) if (r.machineId) keys.add(r.key);
+  // A computer's own sign-in is an account from when its runner says it's signed in, before any agent used it. Only to
+  // the person who connected that computer: whether a CLI is signed in there is theirs alone (`AiComputer.own`).
+  for (const [machineId, m] of ctx.machines)
+    if (m.pairer === userId) for (const kind of m.signedIn) keys.add(keyOf(ctx, sourceKeyOf(machineId, kind, null)));
   for (const id of ctx.agents.keys()) {
     const key = currentKey(ctx, id);
     if (key) keys.add(key);

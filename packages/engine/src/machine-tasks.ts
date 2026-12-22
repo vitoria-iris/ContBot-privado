@@ -11,6 +11,7 @@ import {
   TASK_LIMITS,
   TASKS_PROTOCOL,
   type TaskExecutor,
+  taskSummaryLine,
 } from "@contobot/adapters";
 import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import { serverText } from "@contobot/i18n";
@@ -326,12 +327,20 @@ export async function taskSignIn(
   ]);
   if (!agent || !machine) return {};
   // Loaded here: the brains' selection builds on the missions, which build on this module.
-  const { brainAccountFor, planIsOwners, storedPlanUsage } = await import("./brains/select");
+  const { brainAccountFor, planThinksFor, storedPlanUsage } = await import("./brains/select");
   const { kind, cli, plan } = TASK_CLIS[input.executor];
   const own = await brainAccountFor(db, agent, kind, machine.id);
   const account = own && machine.protocol >= TASK_ACCOUNTS_PROTOCOL ? own : undefined;
+  // An executor asked for by name that isn't the CLI the agent thinks with: its own one is named, as it works there.
+  const ownExecutor = agent.brain === "codex" ? "codex" : agent.brain === "claude_code" ? "claude" : null;
+  const ownWay =
+    ownExecutor && ownExecutor !== input.executor
+      ? ` You asked for executor "${input.executor}"; you think with ${TASK_CLIS[ownExecutor].cli}: start the task with executor "${ownExecutor}", or leave executor out.`
+      : "";
   const refuse = (why: string, who: string) =>
-    new TaskSignInError(`${why} Tell the person: ${who} (until then do this work with run_code or a shell task).`);
+    new TaskSignInError(
+      `${why}${ownWay} Tell the person: ${who} (until then do this work with run_code or a shell task).`,
+    );
   // On a computer nobody connected, nobody signs its CLIs in: only an account of the agent's own can.
   if (!account && machine.pairedByUserId === null) {
     if (own) {
@@ -343,17 +352,17 @@ export async function taskSignIn(
     const other = input.executor === "codex" ? "claude" : "codex";
     const instead = await brainAccountFor(db, agent, TASK_CLIS[other].kind, machine.id);
     throw refuse(
-      `${cli} has nothing to sign in with on ${machine.name}: you have no ${plan} account there, and nobody signs ${cli} in on that computer itself.${instead ? ` Your own account there signs in ${TASK_CLIS[other].cli}: start the task with executor "${other}".` : ""}`,
+      `${cli} has nothing to sign in with on ${machine.name}: you have no ${plan} account there, and nobody signs ${cli} in on that computer itself.${instead && other !== ownExecutor ? ` Your own account there signs in ${TASK_CLIS[other].cli}: start the task with executor "${other}".` : ""}`,
       `your owner can connect a ${plan} account on your page`,
     );
   }
   // The owner-only plan rule binds where turns already apply it: an account, or an agent that thinks with this CLI.
   // Other agents' tasks keep the computer's own sign-in, as before this rule reached tasks.
   const thinksWithIt = account || agent.brain === kind;
-  if (thinksWithIt && !(await planIsOwners(db, agent, machine.id, account))) {
+  if (thinksWithIt && !(await planThinksFor(db, agent, machine.id, account))) {
     throw refuse(
-      `${cli} on ${machine.name} would think with a plan that isn't your owner's (a plan thinks only for its owner's agents).`,
-      `your owner can connect a ${plan} account of their own on your page`,
+      `${cli} on ${machine.name} is on a ${plan} plan that only serves the agents of whoever connected it.`,
+      `whoever edits you can pick another ${plan} account on your page`,
     );
   }
   if (account?.status === "signed_out") {
@@ -464,15 +473,17 @@ export async function launchTask(
   try {
     // Its CLI signs in with the agent's own account, as its turns (refused here when there's nothing to sign in with).
     const signIn = await taskSignIn(deps.db, input);
-    // The mission tools' token (ADR 0032): the runner sends it with each of the executor's calls.
-    const mcpToken = input.mission
-      ? await issueRunToolToken(deps.db, {
-          orgId: input.orgId,
-          agentId: input.agent.id,
-          machineId: input.machineId,
-          taskId: row.id,
-        })
-      : null;
+    // The bridge's token (ADR 0032): the runner sends it with each of the executor's calls. A mission task's tools are
+    // the mission's; any other CLI task's are the agent's own (addendum 2026-12-21). A shell command has no MCP client.
+    const mcpToken =
+      input.mission || input.executor === "claude" || input.executor === "codex"
+        ? await issueRunToolToken(deps.db, {
+            orgId: input.orgId,
+            agentId: input.agent.id,
+            machineId: input.machineId,
+            taskId: row.id,
+          })
+        : null;
     const started = await deps.call<"task.start">(input.machineId, {
       agent: input.scopeId ? { ...input.agent, id: input.scopeId } : input.agent,
       op: "task.start",
@@ -485,7 +496,11 @@ export async function launchTask(
       ...(input.branch ? { branch: input.branch } : {}),
       ...(input.maxSeconds ? { maxSeconds: input.maxSeconds } : {}),
       ...(input.cwd ? { cwd: input.cwd } : {}),
-      ...(input.mission ? { mission: { ...input.mission, ...(mcpToken ? { mcpToken } : {}) } } : {}),
+      ...(input.mission
+        ? { mission: { ...input.mission, ...(mcpToken ? { mcpToken } : {}) } }
+        : mcpToken
+          ? { mcpToken }
+          : {}),
       ...(input.commit ? { commit: input.commit } : {}),
       ...(input.baseCheck ? { baseCheck: input.baseCheck } : {}),
       ...(input.approved ? { approved: true } : {}),
@@ -788,6 +803,12 @@ export async function applyTaskDone(
 ) {
   const now = new Date();
   const pr = findPullRequestUrl(frame.result) ?? findPullRequestUrl(frame.lastLine);
+  // Only a clean exit has a report to stand for it: a failed task's result may be the output tail,
+  // where the CLI's own error line is the cause and must stay the summary.
+  const lastLine =
+    frame.lastLine !== undefined && frame.exitCode === 0
+      ? taskSummaryLine(frame.lastLine, frame.result)
+      : frame.lastLine;
   const row = await deps.db.transaction(async (tx) => {
     const [ended] = await tx
       .update(machineTasks)
@@ -796,8 +817,8 @@ export async function applyTaskDone(
         exitCode: frame.exitCode,
         signal: frame.signal ?? null,
         seconds: frame.seconds,
-        ...(frame.lastLine !== undefined ? { lastLine: frame.lastLine } : {}),
-        ...(frame.lastLine ? { recentLines: pushRecentLine(frame.lastLine) } : {}),
+        ...(lastLine !== undefined ? { lastLine } : {}),
+        ...(lastLine ? { recentLines: pushRecentLine(lastLine) } : {}),
         ...(pr ? { prUrl: keepPrUrl(pr) } : {}),
         ...(frame.files ? { files: frame.files.slice(0, TASK_LIMITS.files) } : {}),
         result: frame.result ? frame.result.slice(0, TASK_LIMITS.result) : null,
