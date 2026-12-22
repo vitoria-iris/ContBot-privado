@@ -440,10 +440,16 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
     const dotenv = firstRun();
     expect(Object.keys(dotenv).sort()).toEqual(["CONTBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
     const { compose: c } = assertDockerParity("docker-compose.yml", "dougbot", dotenv);
-    expect(c.services.dougbot?.image).toBe("${DOUGBOT_IMAGE:-contbot:local}");
+    expect(c.services.dougbot?.image).toBe(
+      "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/vitoria-iris/contobot:latest}}",
+    );
     // The optional services are pulled from ContoBot's own images, the same ones the setup puts back in a .env.
-    expect(c.services.backup?.image).toBe(`\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}`);
-    expect(c.services.speech?.image).toBe(`\${DOUGBOT_SPEECH_IMAGE:-${SERVICE_IMAGES.DOUGBOT_SPEECH_IMAGE}}`);
+    expect(c.services.backup?.image).toBe(
+      `\${CONTOBOT_BACKUP_IMAGE:-\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}}`,
+    );
+    expect(c.services.speech?.image).toBe(
+      `\${CONTOBOT_SPEECH_IMAGE:-\${DOUGBOT_SPEECH_IMAGE:-${SERVICE_IMAGES.DOUGBOT_SPEECH_IMAGE}}}`,
+    );
     // A fresh .env names no image, so nothing of it is rewritten on the next run.
     expect(
       ownImageEntries(

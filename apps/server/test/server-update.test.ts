@@ -95,11 +95,10 @@ test("the answer says how to update by hand, taking out the pin of a server held
   });
 });
 
-test("ContBot builds from Git: with no image set, the branch its updater reads is the update, never a registry", async () => {
+test("without a Git updater, the published image is the update; a Git updater still names the branch", async () => {
   const { owner } = await server();
-  // The registry stand-in would answer NEW; nothing should ask it.
   const view = async () => (await (await owner("/api/app/server-update")).json()) as Record<string, unknown>;
-  expect(await view()).toMatchObject({ latest: null, available: false });
+  expect(await view()).toMatchObject({ latest: NEW, available: true });
 
   await mkdir(join(dir, UPDATE_FOLDER), { recursive: true });
   const now = new Date().toISOString();

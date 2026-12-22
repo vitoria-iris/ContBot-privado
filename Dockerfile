@@ -67,9 +67,8 @@ ARG DOUG_COMMIT=""
 RUN bun tool/source-offer.ts --in in --out out --commit "${CONTOBOT_COMMIT:-$DOUG_COMMIT}"
 
 FROM oven/bun:1.4.4
-# The image published by the original project belongs to its official repository, so whoever can read the repository can pull it
-# (docs/adr/doug-0044-dougbot-official-repo.md).
-LABEL org.opencontainers.image.source="https://github.com/DougBotAPP/dougbot"
+# Links the GHCR package to this repository, so Actions can publish it with GITHUB_TOKEN.
+LABEL org.opencontainers.image.source="https://github.com/vitoria-iris/ContoBot"
 WORKDIR /app
 # ffmpeg makes the light copy of a video in review for phones (docs/adr/doug-0007-video-review.md); without it the
 # apps play the original.

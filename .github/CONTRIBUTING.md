@@ -4,8 +4,8 @@
 
 Obrigado por ajudar. Este é o repositório do ContoBot, o time de agentes de IA para escritórios contábeis. Ele é um
 fork do [DougBot](https://github.com/DougBotAPP/dougbot), que é baseado no [agentes.chat](https://agentes.chat) (veja o
-[NOTICE](../NOTICE)). O que entra na `main` chega a todo servidor do ContoBot, porque cada um se atualiza por ela todo
-dia. A decisão de como o fork acompanha o DougBot está em
+[NOTICE](../NOTICE)). O que entra na `main` chega aos servidores depois da imagem do dia (publicada uma vez por dia
+pelo GitHub Actions); cada servidor puxa essa imagem, não monta de novo. A decisão de como o fork acompanha o DougBot está em
 [docs/adr/doug-0044-dougbot-official-repo.md](../docs/adr/doug-0044-dougbot-official-repo.md).
 
 ## O caminho de um PR
@@ -78,7 +78,8 @@ Dúvidas e ideias vão nas [issues](https://github.com/vitoria-iris/ContoBot/iss
 
 Thanks for helping. This is the ContoBot repository, the team of AI agents for accounting offices. It is a fork of
 [DougBot](https://github.com/DougBotAPP/dougbot), which is based on [agentes.chat](https://agentes.chat) (see
-[NOTICE](../NOTICE)). What lands on `main` reaches every ContoBot server, since each one updates from it every day. How
+[NOTICE](../NOTICE)). What lands on `main` reaches servers after the day's image (published once a day by GitHub
+Actions); each server pulls that image instead of building. How
 the fork follows DougBot is in
 [docs/adr/doug-0044-dougbot-official-repo.md](../docs/adr/doug-0044-dougbot-official-repo.md).
 

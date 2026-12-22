@@ -4,7 +4,7 @@ import { requestServerUpdate, type ServerUpdateDeps, type ServerUpdateView, serv
 /**
  * The daily update (docs/adr/doug-0174-contbot-daily-update.md): on by default, once a day at the hour the
  * installation's owner chose (10:00 unless changed), always on Brasília's clock wherever the machine is. At that hour
- * the server leaves the same request the owner's button leaves, and only when its branch has something new and the
+ * the server leaves the same request the owner's button leaves, and only when a newer image is published and the
  * machine's updater answers; the updater waits for the agents' stopping point and goes back to the old version when
  * the new one doesn't come up. The desktop apps read the same schedule (`GET /api/app/auto-update`) and update
  * themselves at that hour.

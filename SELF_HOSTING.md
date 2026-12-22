@@ -206,30 +206,32 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-ContoBot publishes no image: on a server, it runs an image built on the machine from its own Git checkout, and a
-small updater builds each new version the same way. The server can't replace its own container, so the updater does
-it, run every minute by a systemd timer. Turn it on once, in the folder you cloned ContoBot into, with `.env` made:
+GitHub Actions builds ContBot's image once a day (`ghcr.io/vitoria-iris/contobot:latest`) and the server pulls it.
+It does not build on this machine. The server can't replace its own container, so a small updater does the swap, run
+every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
 
 ```sh
 sudo sh deploy/update/doug-update.sh install
 ```
 
-The first run builds the checkout's commit into `contbot:local` (several minutes), starts the services and turns the
-timer on. From then on, once an hour, it reads the `main` branch on GitHub (with the checkout owner's own access, so a
-private repository works) and tells the app what is new. The installation's owner then sees an arrow at the foot of
-the sidebar: it opens what changed and **Update now**.
+The first run pulls the image, starts the services and turns the timer on. The installation's owner then sees an
+arrow at the foot of the sidebar: it opens what changed and **Update now**.
 
-**Every day at 10:00, Brasília time, the update also runs by itself** when `main` has something new. The owner changes
-the hour or turns it off in **Settings › General › Automatic update**; the hour is always on Brasília's clock, and the
-Mac app connected to the server follows the same schedule (docs/adr/doug-0174-contbot-daily-update.md).
+**Every day at 10:00, Brasília time, the update also runs by itself** when a newer image is published. The owner
+changes the hour or turns it off in **Settings › General › Automatic update**; the hour is always on Brasília's
+clock. The Mac app still mounts itself on the person's Mac (the GitHub Actions workflow does not build it).
 
-An update builds the new commit from a copy of it (the checkout's own files and branch are left alone), backs the
-database up into `backups/` (the last 7 kept), tells the server to stop at a stopping point (each agent finishes the
-step it is on, 15 minutes at most), swaps the container and, if the new one isn't healthy within 3 minutes, goes back
-to the image it had. A build that fails changes nothing. `update.log` in the same folder says what happened.
-`sudo sh deploy/update/doug-update.sh now` updates right away, and `sudo sh deploy/update/doug-update.sh uninstall`
-turns the timer off. `UPDATES=off` hides the button and stops the daily update. The updater reaches the server only
-through `docker compose exec` (docs/adr/doug-0063-update-from-the-app.md).
+The repository is private, so the GHCR package starts private. After the first publish, make the package **public**
+(GitHub → Packages → contobot → Package settings → Change visibility) so servers can pull without signing in. Or set
+`GHCR_TOKEN` in `.env` (a GitHub token with `read:packages`) and, if needed, `GHCR_USER`.
+
+An update pulls the image, backs the database up into `backups/` (the last 7 kept), tells the server to stop at a
+stopping point (each agent finishes the step it is on, 15 minutes at most), swaps the container and, if the new one
+isn't healthy within 3 minutes, goes back to the image it had. A pull that fails changes nothing. `update.log` in
+the same folder says what happened. `sudo sh deploy/update/doug-update.sh now` updates right away, and
+`sudo sh deploy/update/doug-update.sh uninstall` turns the timer off. `UPDATES=off` hides the button and stops the
+daily update. The updater reaches the server only through `docker compose exec`
+(docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md).
 
 </details>
 
@@ -984,7 +986,7 @@ ones a self-hosted instance usually touches:
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
 | `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContoBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
-| `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
+| `CONTOBOT_IMAGE` / `DOUGBOT_IMAGE` | `ghcr.io/vitoria-iris/contobot:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE_KEEP_DUMPS`, `AUTO_UPDATE_RESTORE` | `7`, `on` | The dumps `deploy/update/doug-update.sh` takes before each update that stay, and whether one is restored when a version that migrated isn't healthy (Upgrades). |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
 | `DOUGBOT_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. A limit only fires while the machine still has memory, so on a machine with less than 16 GiB the setup writes the limits so that, with the other services', they add up to the machine less a tenth of it (at least 512 MiB) for the system: Postgres an eighth of the machine, the WhatsApp gateway and the meeting bot smaller where the app would get under 3 GiB, the speech and embeddings servers when their profile is on, and the app what is left (5940m on 12 GiB). A limit set here is never replaced. The speech server's is `SPEECH_MEMORY` (Voice messages). |

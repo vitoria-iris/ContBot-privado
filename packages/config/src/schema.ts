@@ -217,9 +217,9 @@ export const envVars = {
   CONTOBOT_IMAGE: {
     schema: z.string().optional(),
     description:
-      "The image the compose file runs, which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version. Legacy alias: `DOUGBOT_IMAGE`.",
+      "The image the compose file runs, which it also passes to the app with the rest of `.env`. A version tag, a digest or an image of this machine holds that version. Unset: `ghcr.io/vitoria-iris/contobot:latest`, published once a day. Legacy alias: `DOUGBOT_IMAGE`.",
     section: "Server",
-    example: "contbot:local",
+    example: "ghcr.io/vitoria-iris/contobot:latest",
   },
   DOUGBOT_IMAGE: {
     schema: z.string().optional(),
@@ -263,18 +263,18 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which builds the newest commit of the Git branch (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on ContoBot's own servers.",
+      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which pulls the published image (`UPDATE_IMAGE`) (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on ContoBot's own servers.",
     section: "Server",
   },
   UPDATE_IMAGE: {
     schema: z
       .string()
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
-      .optional(),
+      .default("ghcr.io/vitoria-iris/contobot:latest"),
     description:
-      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). ContBot publishes none: unset, the update comes from the Git branch its updater builds (`deploy/update/doug-update.sh`, docs/adr/doug-0174-contbot-daily-update.md). Set it only when you run your own published image.",
+      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Default: ContBot's image, published once a day (`.github/workflows/publish-image.yml`). The machine's updater pulls it instead of building. A Git updater from before this still builds the branch when its heartbeat says `source: \"git\"`.",
     section: "Server",
-    example: "ghcr.io/your-org/your-fork:latest",
+    example: "ghcr.io/vitoria-iris/contobot:latest",
   },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {

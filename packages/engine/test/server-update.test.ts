@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   githubRepoOf,
   parseImage,
+  PUBLISHED_IMAGE,
   publishedCommit,
   repairOffered,
   requestDatabaseRepair,
@@ -80,6 +81,11 @@ afterEach(async () => {
 describe("reading the published image", () => {
   test("an image reference, and a GitHub source", () => {
     expect(parseImage(IMAGE)).toEqual({ registry: "ghcr.io", repo: "dougbotapp/dougbot", tag: "latest" });
+    expect(parseImage(PUBLISHED_IMAGE)).toEqual({
+      registry: "ghcr.io",
+      repo: "vitoria-iris/contobot",
+      tag: "latest",
+    });
     expect(parseImage("no-tag")).toBeNull();
     expect(githubRepoOf(SOURCE)).toBe("DougBotAPP/dougbot");
     expect(githubRepoOf("https://gitlab.com/a/b")).toBeNull();

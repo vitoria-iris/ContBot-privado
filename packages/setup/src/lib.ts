@@ -27,8 +27,8 @@ export const DOWNLOAD_URL = "https://dougbot.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** The original project's image, published by dougbot.app's update once it runs healthy there (ADR doug-0044). */
-export const IMAGE = "ghcr.io/dougbotapp/dougbot:latest";
+/** ContBot's image, published once a day from this repository (`.github/workflows/publish-image.yml`). */
+export const IMAGE = "ghcr.io/vitoria-iris/contobot:latest";
 /**
  * ContoBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
  * as `brandText` in @contobot/i18n, copied because this MIT package bundles none of the AGPL workspace: "agentes.chat"
@@ -1076,7 +1076,7 @@ export function diagnoseCompose(output: string, platform: Platform): Problem | n
  * docker:cli 230).
  */
 const IMAGE_DISK_MB: [RegExp, number][] = [
-  [/(^|\/)dougbot(:|@|$)/, 5200],
+  [/(^|\/)(contobot|dougbot)(:|@|$)/, 5200],
   [/(^|\/)pgvector[/:]/, 650],
   [/(^|\/)docker:[^/]*cli/, 250],
 ];

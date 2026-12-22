@@ -16,8 +16,8 @@ import { appDocsUrl } from "@contobot/i18n/docs";
  *   `repairing`/`failed` with that reason: "Reparar banco" under way or not finished
  *   (docs/adr/doug-0216-database-integrity-and-repair.md);
  * - `repair`: written here when the owner asks for "Reparar banco", `{ at }`, removed by the updater when it starts;
- * - `source`: ContBot's updater (`source: "git"` in `agent`) builds from its Git checkout instead of pulling an image,
- *   and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contbot-daily-update.md).
+ * - `source`: a Git updater from before the published image (`source: "git"` in `agent`) still builds from its
+ *   checkout and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contbot-daily-update.md).
  */
 
 export const UPDATE_FOLDER = ".doug-update";
@@ -29,13 +29,16 @@ export const LATEST_TTL_MS = 3 * 60 * 60_000;
 export const CHANGES_SHOWN = 12;
 
 /**
- * The one command that updates a docker-compose install, run in its checkout (SELF_HOSTING.md, "Upgrades"): ContBot
- * publishes no image, so the update builds the branch here; it also installs the updater the button needs.
+ * The one command that updates a docker-compose install, run in its folder (SELF_HOSTING.md, "Upgrades"): pulls the
+ * published image and installs the updater the button needs.
  */
 export const UPDATE_COMMAND =
   "sudo sh deploy/update/doug-update.sh install && sudo sh deploy/update/doug-update.sh now";
 
-/** The image a ContBot checkout builds and runs (docker-compose.yml), which the updater builds again: no version held. */
+/** ContBot's image, published once a day (`.github/workflows/publish-image.yml`). */
+export const PUBLISHED_IMAGE = "ghcr.io/vitoria-iris/contobot:latest";
+
+/** An image of this machine, which the updater still builds from Git: no version held. */
 export const LOCAL_IMAGE = "contbot:local";
 
 /** On a server held on a version, the same after taking its pin out of .env (`-i.bak` works on Linux and a Mac). */
@@ -108,7 +111,7 @@ export type ServerUpdateDeps = {
   /** `FILES_DIR`; without it there is nowhere to meet the updater. */
   filesDir: string | undefined;
   commit: string | undefined;
-  /** `UPDATE_IMAGE`: a published image to compare with; none where the updater builds from Git. */
+  /** `UPDATE_IMAGE`: the published image to compare with. A Git updater ignores it. */
   image: string | undefined;
   /** `DOUGBOT_IMAGE`: the version this install is held on, if any. */
   pinnedImage?: string | undefined;
