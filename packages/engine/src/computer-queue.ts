@@ -21,7 +21,7 @@ import { requirePermission } from "./organizations";
 import { enqueue } from "./outbox";
 import { replyThreadOf } from "./runs";
 
-const { agentRuns, agents, channelMembers, channels, messages } = schema;
+const { agentRuns, agents, channelMembers, channels, messages, outbox } = schema;
 
 /**
  * The line for a shared computer's room (ADR 0032, "Calm waits" and "Calm wakes"). The runner admits a turn only
@@ -56,6 +56,12 @@ export const ROOM_BEHIND_RETRY_MS = 10_000;
  */
 export const ROOM_RANK_AGE_MS = 10 * 60_000;
 
+/**
+ * How long a run's due wake may wait for one of the server's job slots before the run stops holding its computer's
+ * line. A free slot takes a job in well under a second.
+ */
+export const ROOM_SLOT_GRACE_MS = 5_000;
+
 const inLine = and(
   eq(agentRuns.status, "waiting_input"),
   sql`${agentRuns.transcript}->'waitingForBrain'->>'code' = 'busy'`,
@@ -80,11 +86,25 @@ const rankSql = (now: number) =>
   sql<number>`(case when ${peopleSql} then 0 when ${askedSql} or ${sinceSql} < ${now - ROOM_RANK_AGE_MS}::bigint then 1 else 2 end)`;
 export type RoomRank = 0 | 1 | 2;
 
-/** The run first in line for room on this computer, with the wait its job must carry. */
+/**
+ * A run whose wake is due and that no worker has taken: it waits for a job slot (routines' runs share half of the
+ * long ones, ADR 0053 §10), not for the computer, so it can't ask for the room it is first for. It keeps its place
+ * and asks first once a worker takes the wake; until then it holds back nobody who can ask. Its jobs are a byte range
+ * of the index on `dedupe_key`, read as `routineJobAlive` reads one, the outer row's id written out for the same reason.
+ */
+const wantsWorkerSql = (now: number) => {
+  const name = sql.raw(`('agent_run.execute:' || "agent_runs"."id"::text)`);
+  return sql`exists (select 1 from ${outbox} o where o.kind = 'agent_run.execute' and o.status = 'pending'
+    and o.dedupe_key ~>=~ ${name} and o.dedupe_key ~<~ (${name} || ';')
+    and o.next_attempt_at < ${new Date(now - ROOM_SLOT_GRACE_MS).toISOString()}::timestamptz offset 0)`;
+};
+
+/** The first run in line for room on this computer that can ask for it (`wantsWorkerSql`), with the wait its job must carry. */
 export async function roomHead(
   db: Database,
   machineId: string,
 ): Promise<{ id: string; orgId: string; waitId: string | null } | null> {
+  const now = Date.now();
   const [head] = await db
     .select({
       id: agentRuns.id,
@@ -92,8 +112,8 @@ export async function roomHead(
       waitId: waitIdSql,
     })
     .from(agentRuns)
-    .where(waitingForRoom(machineId))
-    .orderBy(rankSql(Date.now()), sinceSql, agentRuns.id)
+    .where(and(waitingForRoom(machineId), sql`not ${wantsWorkerSql(now)}`))
+    .orderBy(rankSql(now), sinceSql, agentRuns.id)
     .limit(1);
   return head ?? null;
 }
@@ -164,6 +184,7 @@ export async function roomGate(
           waitingForRoom(machineId),
           sql`${agentRuns.id} <> ${run.id}`,
           sql`(${rankSql(now)}, ${sinceSql}, ${agentRuns.id}) < (${rank}::int, ${place.since}::bigint, ${run.id}::uuid)`,
+          sql`not ${wantsWorkerSql(now)}`,
         ),
       )
       .limit(1);
