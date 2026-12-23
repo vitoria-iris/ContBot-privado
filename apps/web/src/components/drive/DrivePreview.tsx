@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { MAX_THUMB_BYTES } from "@/components/artifacts/FileView";
 import { MermaidDiagram } from "@/components/artifacts/Mermaid";
+import { watchNear } from "@/components/blocks/near-screen";
 import { LiveCover } from "@/components/live/LiveCover";
 import { useOrg } from "@/components/org-context";
 
@@ -29,14 +30,13 @@ function useSeen<T extends Element>() {
       setSeen(true);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setSeen(true);
+    return watchNear(
+      el,
+      (near) => {
+        if (near) setSeen(true);
       },
-      { rootMargin: "200px" },
+      "200px",
     );
-    io.observe(el);
-    return () => io.disconnect();
   }, [el, seen]);
   return [setEl, seen] as const;
 }
