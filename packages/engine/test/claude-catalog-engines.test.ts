@@ -14,7 +14,14 @@ import {
   toolLimitOf,
 } from "@contobot/providers";
 import { CODING_PLANS, claudeCodeModel, isOpencodeFreeModel, speedFits } from "@contobot/providers/plans";
-import { CLAUDE_CODE_MODELS, normalizeBrainModel } from "../src/brain-settings";
+import { brainModelForTier } from "../src/auto-model";
+import {
+  brainModelId,
+  brainModelOptions,
+  CLAUDE_CODE_MODELS,
+  defaultBrainModel,
+  normalizeBrainModel,
+} from "../src/brain-settings";
 import { BRAIN_KINDS } from "../src/brains/types";
 import { contextBudgetTokens } from "../src/context-budget";
 import { CLAUDE_HARNESS, HARNESS_BLOCK_MAX_CHARS, harnessBlock, harnessFor } from "../src/harness";
@@ -68,6 +75,30 @@ describe("Claude catalog models against each engine", () => {
       contextWindow: 1_000_000,
       maxOutputTokens: 128_000,
     });
+  });
+
+  test("Claude Code offers Opus 5.6 and Sonnet 5.6 by their ids, and keeps its aliases on what they run", () => {
+    const options = brainModelOptions("claude_code");
+    expect(options.map((o) => [o.value, o.modelId, o.label])).toEqual([
+      ["fable", "claude-fable-5-2", "Fable 5.2"],
+      ["opus", "claude-opus-5-5", "Opus 5.5"],
+      ["claude-opus-5-6", "claude-opus-5-6", "Opus 5.6"],
+      ["sonnet", "claude-sonnet-5-5", "Sonnet 5.5"],
+      ["claude-sonnet-5-6", "claude-sonnet-5-6", "Sonnet 5.6"],
+      ["haiku", "claude-haiku-5-5", "Haiku 5.5"],
+    ]);
+    // Saved and run as chosen; an agent on an alias, on nothing or on Automático runs what it ran.
+    for (const id of ["claude-opus-5-6", "claude-sonnet-5-6"]) {
+      expect(normalizeBrainModel("claude_code", id)).toBe(id);
+      expect(claudeCodeModel(undefined, id)).toBe(id);
+      expect(brainModelId("claude_code", id)).toBe(id);
+    }
+    expect(normalizeBrainModel("claude_code", "claude-sonnet-5-5")).toBe("sonnet");
+    expect(defaultBrainModel("claude_code")).toBe("sonnet");
+    expect(brainModelId("claude_code", "opus")).toBe("claude-opus-5-5");
+    expect(brainModelId("claude_code", null)).toBe("claude-sonnet-5-5");
+    expect(brainModelForTier("claude_code", "large")).toBe("opus");
+    expect(brainModelForTier("claude_code", "medium")).toBe("sonnet");
   });
 
   test("every Claude catalog model is inside every engine's rules", () => {

@@ -40,6 +40,7 @@ const MODELS: Model[] = [
   model("claude-fable-5-1", "anthropic", 10, undefined, "Claude Fable 5.1"),
   model("claude-opus-5-5", "anthropic", 4, "large", "Claude Opus 5.5"),
   model("claude-sonnet-5-5", "anthropic", 2, "medium", "Claude Sonnet 5.5"),
+  model("claude-sonnet-5-6", "anthropic", 2, undefined, "Claude Sonnet 5.6"),
   model("claude-haiku-5-5", "anthropic", 0.1, "small", "Claude Haiku 5.5"),
   model("gpt-6-astra", "openai", 10, undefined, "GPT-6 Astra"),
   model("gpt-6.1-sol", "openai", 2, "medium", "GPT-6.1 Sol"),
@@ -145,6 +146,18 @@ describe("the three intents", () => {
       ["balanced", "claude", "claude-max", "sonnet", false],
       ["fast", "claude", "claude-max", "haiku", false],
     ]);
+  });
+
+  test("on a model chosen by its id (Sonnet 5.6): it has its family's size and is the current one", () => {
+    const models = [
+      ...claudeCode.models,
+      { value: "claude-sonnet-5-6", label: "Sonnet 5.6", modelId: "claude-sonnet-5-6" },
+    ];
+    const options = [{ ...claudeCode, models }, codex, gemini];
+    const on = view({ options, model: "claude-sonnet-5-6", effectiveModel: "claude-sonnet-5-6" });
+    expect(choose(on).picks[1]).toEqual(["balanced", "claude", "claude-max", "claude-sonnet-5-6", true]);
+    // Not chosen, a size still takes the family's alias.
+    expect(choose(view({ options })).picks[1]).toEqual(["balanced", "claude", "claude-max", "sonnet", false]);
   });
 
   test("ChatGPT's flagship has no size in the catalog: dearer than its medium one, it is the smartest", () => {
