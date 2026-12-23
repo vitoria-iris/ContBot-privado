@@ -99,7 +99,7 @@ export function PasswordMeter({ password }: { password: string }) {
     <View
       style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 4 }}
     >
-      <View style={{ flexDirection: "row", gap: 2 }} accessibilityElementsHidden importantForAccessibility="no">
+      <View style={{ flexDirection: "row", gap: 2 }} aria-hidden>
         {Array.from({ length: 8 }, (_, i) => (
           <View
             // biome-ignore lint/suspicious/noArrayIndexKey: eight fixed cells

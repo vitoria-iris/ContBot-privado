@@ -228,7 +228,7 @@ function Show({
       <Animated.View
         pointerEvents={chrome ? "box-none" : "none"}
         style={[StyleSheet.absoluteFill, chromeStyle]}
-        accessibilityElementsHidden={!chrome}
+        aria-hidden={!chrome}
       >
         <View
           style={[

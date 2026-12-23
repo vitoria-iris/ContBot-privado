@@ -307,7 +307,7 @@ export function WorkingLine({
           </View>
         ) : null}
         {faces.length > 0 && !(step !== null && solo && !asking) ? (
-          <View style={styles.stack} importantForAccessibility="no-hide-descendants">
+          <View style={styles.stack} aria-hidden>
             {faces.map((e, i) => {
               const gap = i > 0 ? styles.overlap : undefined;
               if (e.type === "person")

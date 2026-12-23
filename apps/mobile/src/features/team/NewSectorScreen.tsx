@@ -49,6 +49,7 @@ export function NewSectorScreen() {
           <TextInput
             value={name}
             onChangeText={setName}
+            accessibilityLabel={t("agentGroups.nameLabel")}
             placeholder={t("agentGroups.namePlaceholder")}
             placeholderTextColor={c.faint}
             maxLength={NAME_MAX}
