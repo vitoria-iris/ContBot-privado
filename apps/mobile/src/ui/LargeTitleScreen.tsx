@@ -95,7 +95,7 @@ export function LargeTitleScreen({
   brand = false,
   bare = false,
 }: LargeTitleScreenProps) {
-  const { colors } = useTheme();
+  const { colors, reducedMotion } = useTheme();
   const focused = useSettledFocus();
   const headerHeight = useHeaderHeight();
   const safe = useSafeAreaInsets();
@@ -163,7 +163,10 @@ export function LargeTitleScreen({
             {/* The title shows at once when the screen opens; it fades only when it comes back after a search. */}
             <LayoutAnimationConfig skipEntering>
               {collapsed || bare ? null : (
-                <Animated.View entering={FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
+                <Animated.View
+                  entering={reducedMotion ? undefined : FadeIn.duration(200)}
+                  exiting={reducedMotion ? undefined : FadeOutUp.duration(180)}
+                >
                   <Animated.View style={[styles.head, below ? styles.headTight : null, titleFade]}>
                     <Text variant="display" accessibilityRole="header" numberOfLines={1}>
                       {title}

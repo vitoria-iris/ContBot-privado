@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DB_FONTES } from "@/brand/tokens";
 import { SCREEN_X } from "@/ui";
 import { FadingHeaderTitle, useCoverScroll, useScrollFade } from "@/ui/cover";
+import { useTheme } from "@/ui/theme";
 import { useColors } from "./hooks";
 import { FocusLive, PushedHeader } from "./parts";
 
@@ -51,6 +52,7 @@ export function PushedLargeTitle({
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   // iOS insets the scroll view by the bar (automatic adjustment): at rest the offset is minus its height.
+  const { reducedMotion } = useTheme();
   const { y, onScroll } = useCoverScroll(Platform.OS === "ios" ? headerHeight : 0);
   const titleFade = useScrollFade(y, 0, TITLE_GONE);
   return (
@@ -76,7 +78,10 @@ export function PushedLargeTitle({
           {/* The title shows at once when the screen opens; it fades only when it comes back after a search. */}
           <LayoutAnimationConfig skipEntering>
             {collapsed ? null : (
-              <Animated.View entering={FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
+              <Animated.View
+                entering={reducedMotion ? undefined : FadeIn.duration(200)}
+                exiting={reducedMotion ? undefined : FadeOutUp.duration(180)}
+              >
                 <Animated.View style={[styles.head, aside ? styles.headRow : null, titleFade]}>
                   {/* The redesign's small title (≈22 Manrope 800, rule 5). A long one (a card's, a file's) wraps
                       rather than losing its words to "…" (ui-polish 17). */}
