@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, jest, test } from "bun:test";
 import {
   createPostgresPubSub,
   listenResumedTopic,
@@ -14,10 +14,14 @@ import {
  * the LISTEN's connection can be dropped and the next listen opens a new one; `reconnect()` is the driver opening a new
  * one by itself (the OS finally gave up on the dead one).
  */
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 function flakyPostgres({ restart = false } = {}) {
-  type Connection = { dead: boolean; listeners: ((payload: string) => void)[] };
-  const fresh = (): Connection => ({ dead: false, listeners: [] });
-  const state = { notify: "ok" as "ok" | "fail" | "hang", listens: 0, restarts: 0 };
+  type Connection = { dead: boolean; listeners: ((payload: string) => void)[]; back: (() => void)[] };
+  const fresh = (): Connection => ({ dead: false, listeners: [], back: [] });
+  const state = { notify: "ok" as "ok" | "fail" | "hang" | "slow", listens: 0, restarts: 0 };
   let connection = fresh();
   const all: Connection[] = [connection];
   const never = <T>() => new Promise<T>(() => {});
@@ -27,6 +31,7 @@ function flakyPostgres({ restart = false } = {}) {
       const mine = connection;
       if (mine.dead) return never();
       mine.listeners.push(on);
+      if (onListen) mine.back.push(onListen);
       onListen?.();
       return async () => {
         if (mine.dead) return never();
@@ -36,6 +41,7 @@ function flakyPostgres({ restart = false } = {}) {
     notify: async (_channel, payload) => {
       if (state.notify === "fail") throw new Error("Connection terminated unexpectedly");
       if (state.notify === "hang") return never();
+      if (state.notify === "slow") await new Promise((r) => setTimeout(r, 60));
       for (const c of all) if (!c.dead) for (const on of [...c.listeners]) on(payload);
     },
     ...(restart
@@ -56,6 +62,14 @@ function flakyPostgres({ restart = false } = {}) {
     killListen: () => {
       connection.dead = true;
     },
+    /** The LISTEN's connection closed: nothing arrives on it until the driver, which saw it, has it back. */
+    dropListen: () => {
+      connection.dead = true;
+    },
+    relistened: () => {
+      connection.dead = false;
+      for (const onListen of connection.back) onListen();
+    },
     reconnect: () => {
       connection = fresh();
       all.push(connection);
@@ -65,6 +79,14 @@ function flakyPostgres({ restart = false } = {}) {
 
 const until = async (done: () => boolean, ms = 2000) => {
   for (let waited = 0; waited < ms && !done(); waited += 5) await new Promise((r) => setTimeout(r, 5));
+};
+
+/** On a fake clock: up to 200 ms pass for `done`, whatever each one woke running before the next. */
+const passUntil = async (done: () => boolean) => {
+  for (let ms = 0; ms < 200 && !done(); ms++) {
+    jest.advanceTimersByTime(1);
+    for (let i = 0; i < 50; i++) await Promise.resolve();
+  }
 };
 
 function watch(pubsub: Awaited<ReturnType<typeof createPostgresPubSub>>) {
@@ -143,6 +165,63 @@ test("a LISTEN whose connection died without closing is made again on a new one,
   await until(() => got.length > 0);
   expect(got).toEqual([1]);
   expect(resumed).toHaveLength(1);
+  await pubsub.close?.();
+});
+
+test("a LISTEN made again is judged by the heartbeats sent since: a slow NOTIFY after it doesn't have it dropped", async () => {
+  jest.useFakeTimers();
+  const { notifier, state, killListen } = flakyPostgres({ restart: true });
+  const troubles: PubSubTrouble[] = [];
+  const pubsub = await createPostgresPubSub(notifier, { heartbeatMs: 50, onTrouble: (kind) => troubles.push(kind) });
+  const { resumed } = watch(pubsub);
+  killListen();
+  await passUntil(() => state.restarts > 0);
+  // Its first heartbeat takes longer to go out than the next one's turn to come.
+  state.notify = "slow";
+  await passUntil(() => resumed.length > 0);
+  await passUntil(() => false);
+  expect(state.restarts).toBe(1);
+  expect(resumed).toHaveLength(1);
+  expect(troubles).toEqual(["deaf", "resumed"]);
+  // The one on its way is on the fake clock too.
+  state.notify = "ok";
+  await passUntil(() => false);
+  await pubsub.close?.();
+});
+
+test("a LISTEN made again that dies too is found deaf and made again as the first was", async () => {
+  jest.useFakeTimers();
+  const { notifier, state, killListen } = flakyPostgres({ restart: true });
+  const troubles: PubSubTrouble[] = [];
+  const pubsub = await createPostgresPubSub(notifier, { heartbeatMs: 10, onTrouble: (kind) => troubles.push(kind) });
+  const { resumed } = watch(pubsub);
+  for (const deaths of [1, 2]) {
+    killListen();
+    await passUntil(() => resumed.length === deaths);
+    expect(state.restarts).toBe(deaths);
+  }
+  expect(troubles).toEqual(["deaf", "resumed", "deaf", "resumed"]);
+  await pubsub.close?.();
+});
+
+test("a LISTEN the driver made again by itself stays, though a heartbeat went out while it was gone", async () => {
+  jest.useFakeTimers();
+  const { notifier, state, dropListen, relistened } = flakyPostgres({ restart: true });
+  const troubles: PubSubTrouble[] = [];
+  const pubsub = await createPostgresPubSub(notifier, { heartbeatMs: 50, onTrouble: (kind) => troubles.push(kind) });
+  const { got, resumed } = watch(pubsub);
+  dropListen();
+  const beaten = Date.now() + 60;
+  await passUntil(() => Date.now() >= beaten);
+  relistened();
+  await passUntil(() => resumed.length > 0);
+  await passUntil(() => false);
+  expect(state.restarts).toBe(0);
+  expect(state.listens).toBe(1);
+  expect(troubles).toEqual(["deaf", "resumed"]);
+  await pubsub.publish("t", { type: "x", n: 1 });
+  await passUntil(() => got.length > 0);
+  expect(got).toEqual([1]);
   await pubsub.close?.();
 });
 
