@@ -9,7 +9,7 @@ import {
   useServerUpdate,
 } from "@contobot/client";
 import { errorText } from "@contobot/client/lib/errors";
-import { CLOUD_SERVER, originOf } from "@contobot/client/lib/server";
+import { originOf } from "@contobot/client/lib/server";
 import {
   canOneClickServerUpdate,
   databaseRepairOffered,
@@ -19,6 +19,7 @@ import {
   type ServerUpdatePhase,
   versionLabel,
 } from "@contobot/client/lib/server-outdated";
+import { BRAND_SITE } from "@contobot/i18n/docs";
 import { Alert, Button, Dialog, DialogBody, DialogFooter, GroupHeading, Spinner } from "@contobot/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -35,7 +36,7 @@ import { UpdateNotes } from "./UpdateNotes";
  * download too under `sudo`: an install made as the administrator keeps its folder (`/opt/dougbot`) to root.
  */
 export function updaterCommand(serverOrigin?: string | null): string {
-  const base = originOf(serverOrigin ?? "") ?? CLOUD_SERVER;
+  const base = originOf(serverOrigin ?? "") ?? BRAND_SITE;
   return `sudo curl -fsSL ${base}/install/doug-update.sh -o doug-update.sh && sudo sh doug-update.sh install`;
 }
 

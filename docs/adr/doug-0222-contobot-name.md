@@ -12,6 +12,7 @@ database, files, keys and backups under the old spelling.
 
 - Everything a person reads, the desktop's `appId` (`app.contobot.desktop`), its product name, its link scheme and the
   data folders (`~/contobot`, `~/.contobot-runner`) say ContoBot. The apps' own server is `app.contobot.com.br`.
+  Help pages, downloads and the relays stay at their current addresses until ContoBot has its own.
 - What the old spelling wrote is still read: the server key's `CONTBOT_SECRET`, `contbot://` links, `-contbot.`
   versions, the "ContBot Local" signing certificate, desktop launchers, clone folders, `contbot:local` and
   `CONTBOT_BRANCH`.

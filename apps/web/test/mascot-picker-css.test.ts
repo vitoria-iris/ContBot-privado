@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import path from "node:path";
 
 const root = path.join(import.meta.dir, "../../..");
-const sheet = await Bun.file(path.join(root, "packages/ui/src/styles/contobot.css")).text();
+const sheet = await Bun.file(path.join(root, "packages/ui/src/styles/contobot-flat.css")).text();
 const picker = await Bun.file(path.join(root, "apps/web/src/components/MascotPicker.tsx")).text();
 
 /** The whole blocks an at-rule opens, braces matched. */
