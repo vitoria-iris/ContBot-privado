@@ -1,6 +1,7 @@
-import { Button, codeAndBold, DougSide } from "@contobot/ui";
+import { Button, DougSide } from "@contobot/ui";
 import { useTranslation } from "react-i18next";
 import { type AppUpdateStore, appDownloadUrl, appUpdate, progressOf, useAppUpdate } from "@/lib/app-update";
+import { UpdateNotes } from "./UpdateNotes";
 
 /**
  * The desktop app's new version, at the corner where toasts land (`lib/app-update.ts`): the Doug rises over the card's
@@ -45,16 +46,7 @@ export function AppUpdateCard({ store = appUpdate }: { store?: AppUpdateStore })
               : t("common.appUpdateBody")}
           </span>
         </div>
-        {card.notes.length > 0 && stage.kind !== "failed" && (
-          <div className="ac-update__news">
-            <span className="ac-eyebrow">{t("common.updateNews")}</span>
-            <ul className="ac-update__notes">
-              {card.notes.map((note) => (
-                <li key={note}>{codeAndBold(note)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {card.notes.length > 0 && stage.kind !== "failed" && <UpdateNotes key={card.version} notes={card.notes} />}
         {busy ? (
           <div className="ac-appup__progress">
             <div

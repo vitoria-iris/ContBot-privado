@@ -19,13 +19,11 @@ export type AppUpdateStage =
 
 export interface AppUpdateCard {
   version: string;
-  /** The release's notes, a line each (at most `NOTES_SHOWN`). */
+  /** The release's lines, kept in full for the card's details. */
   notes: string[];
   stage: AppUpdateStage;
 }
 
-/** Notes the card lists; the rest are in Preferences › Updates. */
-export const NOTES_SHOWN = 3;
 /** "Depois" puts the card away this long; the next check after it shows it again. */
 export const LATER_MS = 24 * 60 * 60 * 1000;
 /**
@@ -43,8 +41,7 @@ export function noteLines(notes: string): string[] {
   return notes
     .split(/\r?\n/)
     .map((line) => line.replace(/^\s*[-*•]\s*/, "").trim())
-    .filter((line) => line.length > 0 && !line.startsWith("#"))
-    .slice(0, NOTES_SHOWN);
+    .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
 const OFFLINE = /ERR_INTERNET_DISCONNECTED|ERR_NETWORK|ERR_NAME_NOT_RESOLVED|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|offline/i;

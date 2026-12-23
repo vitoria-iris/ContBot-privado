@@ -1,6 +1,8 @@
 import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@contobot/client";
 import { canOneClickServerUpdate, howToUpdate, latestLabel } from "@contobot/client/lib/server-outdated";
+import { updateSummary } from "@contobot/client/lib/update-summary";
 import { BRAND_NAME } from "@contobot/i18n/brand";
+import { updateLanguage } from "@contobot/i18n/update";
 import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 
 /**
@@ -29,8 +31,8 @@ export interface UpdateHeroWords {
   emptyNotes: string;
 }
 
-const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
-  pt: {
+const WORDS: Record<ReturnType<typeof updateLanguage>, UpdateHeroWords> = {
+  "pt-BR": {
     badge: "Nova versão",
     title: (version) => (version ? `${BRAND_NAME} ${version} chegou` : `Nova versão do ${BRAND_NAME}`),
     subtitleDefault: "Seu servidor ainda não está nela. Atualize para receber as novidades.",
@@ -68,10 +70,29 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
     fullChangelog: "Full changelog",
     emptyNotes: "See the full release details in the update guide.",
   },
+  es: {
+    badge: "Nueva versión",
+    title: (version) => (version ? `Ya llegó ${BRAND_NAME} ${version}` : `Nueva versión de ${BRAND_NAME}`),
+    subtitleDefault: "Actualiza tu servidor para recibir las novedades.",
+    subtitlePinned: "Tu servidor está en una versión anterior y no se actualiza solo.",
+    subtitleUpdating: "Actualizando tu servidor",
+    subtitleFailed: "No se pudo actualizar ahora",
+    update: "Actualizar",
+    updating: "Actualizando…",
+    later: "Después",
+    whatsNew: "Novedades",
+    hideNotes: "Ocultar",
+    changelogTitle: (version) => (version ? `${BRAND_NAME} ${version}` : BRAND_NAME),
+    sectionNew: "Nuevo",
+    sectionChanged: "Mejoras",
+    sectionFixed: "Correcciones",
+    fullChangelog: "Ver todos los cambios",
+    emptyNotes: "Consulta las novedades en la guía de esta versión.",
+  },
 };
 
 export function updateHeroWords(lang: string | undefined): UpdateHeroWords {
-  return lang?.toLowerCase().startsWith("pt") ? WORDS.pt : WORDS.en;
+  return WORDS[updateLanguage(lang)];
 }
 
 const dismissed = new Set<string>();
@@ -178,6 +199,17 @@ export interface ChangelogSection {
   key: string;
   title: string;
   items: readonly string[];
+}
+
+/** Opening the drawer gives a short preview first. Its original sections remain available on demand. */
+export function heroChangelog(notes: readonly string[], language: string, expanded: boolean) {
+  const items = updateSummary(notes, language);
+  const more = notes.some((line, i) => line !== items[i]);
+  const sections =
+    expanded || !items.length
+      ? parseChangelogSections(notes, language)
+      : [{ key: "summary", title: updateHeroWords(language).whatsNew, items }];
+  return { more, sections };
 }
 
 type CategoryKey = "new" | "changed" | "fixed";

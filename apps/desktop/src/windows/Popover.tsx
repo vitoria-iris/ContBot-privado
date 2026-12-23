@@ -385,8 +385,8 @@ export function Popover() {
 
   // The menus and the pairing dialog in the app's language (menus.ts); the choices the popover owns come back here.
   useEffect(() => {
-    void host.setAppMenu(menuLabels(t)).catch(() => {});
-  }, [host, t]);
+    void host.setAppMenu({ ...menuLabels(t), language: i18n.language }).catch(() => {});
+  }, [host, t, i18n.language]);
   const pauseRef = useRef<(choice: PauseChoice | "resume") => void>(() => {});
   useEffect(
     () =>

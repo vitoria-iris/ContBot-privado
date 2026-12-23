@@ -91,6 +91,19 @@ test("a newer DougBot: the dialog says from where to where and what changed, and
   expect(within(dialog).getByRole("button", { name: "Recarregar" })).toBeTruthy();
 });
 
+test("the manual server dialog uses the same summary as the ready card, with every change available", async () => {
+  const changes = ["ci: build", "feat: mensagens agendadas (#44)", "Mensagens agendadas", "fix: busca no chat"];
+  await go(seedState({ serverUpdate: available({ changes }) }));
+  await click(within(foot()).getByRole("button", { name: "Atualizar ContoBot" }));
+  const dialog = screen().getByRole("dialog", { name: "Atualizar ContoBot" });
+  const lines = () => [...dialog.querySelectorAll(".server-update__changes li")].map((li) => li.textContent);
+  expect(lines()).toEqual(["Mensagens agendadas", "Busca no chat"]);
+  await click(within(dialog).getByRole("button", { name: "Mostrar todas as 4" }));
+  expect(lines()).toEqual(changes);
+  await click(within(dialog).getByRole("button", { name: "Mostrar menos" }));
+  expect(lines()).toEqual(["Mensagens agendadas", "Busca no chat"]);
+});
+
 test("no updater on the machine: the command comes from the server address, never private GitHub, and no button to press", async () => {
   await go(seedState({ serverUpdate: available({ updater: false, current: null }) }));
   await click(within(foot()).getByRole("button", { name: "Atualizar ContoBot" }));
