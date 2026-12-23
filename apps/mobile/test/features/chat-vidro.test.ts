@@ -178,7 +178,9 @@ describe("a conversation that can't open", () => {
       "const openFailed = isThread ? threadMessages.isError && !threadMessages.data : top.isError && !top.data;",
     );
     // A live working run used to keep the (empty) list "shown", so the error never appeared.
-    expect(screen).toContain("const showList = readable && !loading && !openFailed && !(rows.length === 0 && runs.length === 0);");
+    expect(screen).toContain(
+      "const showList = readable && !loading && !openFailed && !(rows.length === 0 && runs.length === 0);",
+    );
     expect(screen).toContain("title={dm?.with.name ?? (channel ? groupTitle(channel) : null)}");
     expect(screen).toContain('failedAct: { alignSelf: "center", marginTop: 4 }');
   });
