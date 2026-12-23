@@ -13,7 +13,7 @@ import {
   setLiveVoiceEngine,
   speakElevenLabs,
   startLiveSession,
-  updateAgent,
+  setAgentVoice,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
@@ -163,7 +163,7 @@ describe("a call spoken by ElevenLabs", () => {
       "Alicia",
       "Bruno",
     ]);
-    await updateAgent(f.db, f.owner.id, f.org.id, f.agent.id, { elevenlabsVoice: "voiceBruno0000000002" });
+    await setAgentVoice(f.db, f.owner.id, f.org.id, f.agent.id, "voiceBruno0000000002", { engine: "elevenlabs" });
     await setElevenLabsModel(d, f.owner.id, f.org.id, "eleven_multilingual_v2");
     const session = await opened(call);
     expect(session.tts).toBe("elevenlabs");
