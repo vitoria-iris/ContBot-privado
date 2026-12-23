@@ -4032,7 +4032,8 @@
     "chip": "Geen AI",
     "accountOnHold": "{{name}} antwoordt niet: het AI-account is geblokkeerd.",
     "heldAccount": "{{name}} kan niet denken: {{account}} is geblokkeerd.",
-    "heldVia": "{{account}} is geblokkeerd: {{name}} denkt voorlopig met {{via}}."
+    "heldVia": "{{account}} is geblokkeerd: {{name}} denkt voorlopig met {{via}}.",
+    "useOwn": "{{plan}} op {{computer}} gebruiken"
   },
   "searchPage": {
     "label": "Zoeken",

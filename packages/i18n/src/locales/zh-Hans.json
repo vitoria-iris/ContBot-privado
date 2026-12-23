@@ -3830,7 +3830,8 @@
     "chip": "无 AI",
     "accountOnHold": "{{name}} 不会回复：它用来思考的账号已被暂停。",
     "heldAccount": "{{name}} 无法思考：{{account}} 已被暂停。",
-    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。"
+    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。",
+    "useOwn": "使用 {{computer}} 上的 {{plan}}"
   },
   "searchPage": {
     "label": "搜索",

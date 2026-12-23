@@ -4378,7 +4378,8 @@
     "chip": "Brak AI",
     "accountOnHold": "{{name}} nie odpowie: konto AI jest wstrzymane.",
     "heldAccount": "{{name}} nie może myśleć: konto {{account}} jest wstrzymane.",
-    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}."
+    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}.",
+    "useOwn": "Użyj {{plan}} na {{computer}}"
   },
   "searchPage": {
     "label": "Szukaj",

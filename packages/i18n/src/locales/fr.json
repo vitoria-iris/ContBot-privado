@@ -4167,7 +4167,8 @@
     "chip": "Sans IA",
     "accountOnHold": "{{name}} ne répondra pas : son compte est suspendu.",
     "heldAccount": "{{name}} ne peut pas réfléchir : {{account}} est suspendu.",
-    "heldVia": "{{account}} est suspendu : {{name}} réfléchit avec {{via}} pour l’instant."
+    "heldVia": "{{account}} est suspendu : {{name}} réfléchit avec {{via}} pour l’instant.",
+    "useOwn": "Utiliser {{plan}} sur {{computer}}"
   },
   "searchPage": {
     "label": "Rechercher",

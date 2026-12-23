@@ -565,6 +565,12 @@ describe("the agent's AI", () => {
     );
   });
 
+  test("self-host: the one-press move to the owner's own signed-in computer reads as the web's", async () => {
+    // Which computer and whether it may are pinned by the client's tests of `ownSignInElsewhere`.
+    const pt = await translator("pt-BR");
+    expect(pt("noAi.useOwn", { plan: "Claude", computer: "MacBook" })).toBe("Usar Claude em MacBook");
+  });
+
   test("nothing to pick on someone else's computer says who adds sign-ins there; Conectar opens on the agent's plan", async () => {
     const read = (path: string) => Bun.file(new URL(`../../src/${path}`, import.meta.url).pathname).text();
     const [screen, grouped, card, connect, profile] = await Promise.all([
@@ -584,7 +590,7 @@ describe("the agent's AI", () => {
     // Connect tinted for who may connect, a quiet bolt and who can for anyone else.
     // The house AI (doug-0047) adds its own pill and line beside Connect.
     expect(card).toMatch(
-      /<AskWaiting\s+forMe=\{action !== null \|\| house\.pill !== null\}\s+mark="bolt"\s+words=\{title\}/,
+      /<AskWaiting\s+forMe=\{action !== null \|\| house\.pill !== null \|\| ownAction !== null\}\s+mark="bolt"\s+words=\{title\}/,
     );
     expect(card).toContain("below={house.line ?? (action ? hint : locked)}");
     // No kit button in the pill: the only ones in the file are the kept card's, a house note (the plan hold), where

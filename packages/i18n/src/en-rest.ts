@@ -188,6 +188,8 @@ export const enRest = {
     },
     locked: "Who connects {{name}}'s AI: {{owner}} or an admin.",
     lockedAdmins: "Only an admin can connect an AI.",
+    /** One click: the agent moves to the person's computer whose own Claude or ChatGPT sign-in is there. */
+    useOwn: "Use {{plan}} on {{computer}}",
     /**
      * The Doug's no-AI card, first (ADR doug-0003, addendum 2026-11-20): the cheapest way out, OpenCode's free models,
      * which open "Connect an AI" on OpenCode's page. Shown only when it has no plan and no key at all.

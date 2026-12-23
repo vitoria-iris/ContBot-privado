@@ -3811,7 +3811,8 @@
     "chip": "AI 없음",
     "accountOnHold": "{{name}}은(는) 답하지 않아요: 생각에 쓰는 계정이 보류됐어요.",
     "heldAccount": "{{name}}은(는) 생각할 수 없어요: {{account}}이(가) 보류됐어요.",
-    "heldVia": "{{account}}이(가) 보류됐어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요."
+    "heldVia": "{{account}}이(가) 보류됐어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요.",
+    "useOwn": "{{computer}}의 {{plan}} 사용"
   },
   "searchPage": {
     "label": "검색",

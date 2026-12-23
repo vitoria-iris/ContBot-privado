@@ -4186,7 +4186,8 @@
     "chip": "Nessuna IA",
     "accountOnHold": "{{name}} non risponderà: l’account con cui pensa è sospeso.",
     "heldAccount": "{{name}} non può pensare: {{account}} è sospeso.",
-    "heldVia": "{{account}} è sospeso: per ora {{name}} pensa con {{via}}."
+    "heldVia": "{{account}} è sospeso: per ora {{name}} pensa con {{via}}.",
+    "useOwn": "Usa {{plan}} su {{computer}}"
   },
   "searchPage": {
     "label": "Cerca",

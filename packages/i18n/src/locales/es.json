@@ -4157,7 +4157,8 @@
     "chip": "Sin IA",
     "accountOnHold": "{{name}} no va a responder: la cuenta con la que piensa está en espera.",
     "heldAccount": "{{name}} no puede pensar: {{account}} está en espera.",
-    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora."
+    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora.",
+    "useOwn": "Usar {{plan}} en {{computer}}"
   },
   "searchPage": {
     "label": "Buscar",

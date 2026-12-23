@@ -70691,5 +70691,8 @@
   },
   "notifications.what.audienceNarrowed": {
     "value": "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you."
+  },
+  "noAi.useOwn": {
+    "value": "Use {{plan}} on {{computer}}"
   }
 }

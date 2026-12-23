@@ -4019,7 +4019,8 @@
     "chip": "Keine KI",
     "accountOnHold": "{{name}} antwortet nicht: Das KI-Konto ist vorübergehend gesperrt.",
     "heldAccount": "{{name}} kann nicht denken: {{account}} ist vorübergehend gesperrt.",
-    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}."
+    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}.",
+    "useOwn": "{{plan}} auf {{computer}} nutzen"
   },
   "searchPage": {
     "label": "Suche",

@@ -204,6 +204,7 @@ export const ptBRRest = {
     },
     locked: "Quem conecta a IA de {{name}}: {{owner}} ou um admin.",
     lockedAdmins: "Só um admin pode conectar uma IA.",
+    useOwn: "Usar {{plan}} em {{computer}}",
     cheapest: {
       action: "Usar o OpenCode grátis",
       hint: "O jeito mais barato: os modelos grátis do OpenCode, sem conta.",

@@ -4369,7 +4369,8 @@
     "chip": "Нет ИИ",
     "accountOnHold": "{{name}} не ответит: аккаунт ИИ приостановлен.",
     "heldAccount": "{{name}} не может думать: аккаунт {{account}} приостановлен.",
-    "heldVia": "Аккаунт {{account}} приостановлен: {{name}} пока думает с {{via}}."
+    "heldVia": "Аккаунт {{account}} приостановлен: {{name}} пока думает с {{via}}.",
+    "useOwn": "Использовать {{plan}} на {{computer}}"
   },
   "searchPage": {
     "label": "Поиск",

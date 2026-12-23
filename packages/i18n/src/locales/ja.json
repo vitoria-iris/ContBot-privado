@@ -3816,7 +3816,8 @@
     "chip": "AIなし",
     "accountOnHold": "{{name}}は返信しません：使っているアカウントが保留中です。",
     "heldAccount": "{{name}}は考えられません：{{account}}が保留中です。",
-    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。"
+    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。",
+    "useOwn": "{{computer}} の {{plan}} を使う"
   },
   "searchPage": {
     "label": "検索",

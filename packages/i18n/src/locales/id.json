@@ -3836,7 +3836,8 @@
     "chip": "Tanpa AI",
     "accountOnHold": "{{name}} tidak akan membalas: akun yang dipakainya untuk berpikir ditangguhkan.",
     "heldAccount": "{{name}} tidak bisa berpikir: {{account}} ditangguhkan.",
-    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara."
+    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara.",
+    "useOwn": "Pakai {{plan}} di {{computer}}"
   },
   "searchPage": {
     "label": "Cari",

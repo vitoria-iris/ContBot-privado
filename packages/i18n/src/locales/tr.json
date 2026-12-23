@@ -3999,7 +3999,8 @@
     "chip": "Yapay zeka yok",
     "accountOnHold": "{{name}} yanıt vermeyecek: düşündüğü hesap askıya alındı.",
     "heldAccount": "{{name}} düşünemiyor: {{account}} hesabı askıya alındı.",
-    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor."
+    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor.",
+    "useOwn": "{{computer}} üzerinde {{plan}} kullan"
   },
   "searchPage": {
     "label": "Ara",
