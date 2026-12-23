@@ -21,7 +21,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { connect, createServer } from "node:net";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { Installed } from "../shared/types";
 
 /** The ports a new folder may take (`NATIVE_PORTS`): not 3000, the Docker install's. */
@@ -331,14 +331,87 @@ export function setNotHeldCheck(check: NotHeld): void {
 export const notHeld = (folder: Folder): void => notHeldCheck(folder);
 
 /**
- * Copies the app's server (`<bundle>/server`, `<bundle>/web`) into `app/<version>` unless it is there, points
- * `app/current` at it, and before a version change copies the database aside. Keeps the previous copy.
+ * Whether a copy can start: its entry is there and so is the server bundle the entry loads. For a copy of another
+ * version, which the app carries nothing to compare with.
  */
-export function installVersion(folder: Folder, bundle: string, version: string): Copied {
+export function runnable(folder: Folder, version: string): boolean {
+  let entry: string;
+  try {
+    entry = readFileSync(folder.entry(version), "utf8");
+  } catch {
+    return false;
+  }
+  return !entry.includes("./lib/native.js") || isFile(join(folder.copy(version), "server", "lib", "native.js"));
+}
+
+/** The bundle's files (as `server/…` and `web/…`) that the copy lacks, or has with another size. */
+export function damagedFiles(copy: string, bundle: string): string[] {
+  const damaged: string[] = [];
+  const walk = (part: string): void => {
+    for (const item of readdirSync(join(bundle, part), { withFileTypes: true })) {
+      const name = join(part, item.name);
+      if (item.isDirectory()) {
+        walk(name);
+        continue;
+      }
+      try {
+        const there = lstatSync(join(copy, name));
+        if (item.isSymbolicLink() ? there.isSymbolicLink() : there.isFile()) {
+          if (item.isSymbolicLink() || there.size === lstatSync(join(bundle, name)).size) continue;
+        }
+      } catch {
+        // Not there.
+      }
+      damaged.push(name);
+    }
+  };
+  for (const part of ["server", "web"]) walk(part);
+  return damaged;
+}
+
+/**
+ * Puts back, from the app, what this version's copy lacks or has cut short (a disk cleaner that took the big files),
+ * one file at a time: a full disk needs room for those files only. Returns what it put back.
+ */
+export function mendVersion(folder: Folder, bundle: string, version: string): string[] {
+  const copy = folder.copy(version);
+  const damaged = damagedFiles(copy, bundle);
+  for (const name of damaged) {
+    const to = join(copy, name);
+    const tmp = `${to}.mend`;
+    mkdirSync(dirname(to), { recursive: true });
+    rmSync(tmp, { recursive: true, force: true });
+    try {
+      copyDir(join(bundle, name), tmp);
+      rmSync(to, { recursive: true, force: true });
+      renameSync(tmp, to);
+    } catch (error) {
+      rmSync(tmp, { recursive: true, force: true });
+      throw error;
+    }
+  }
+  return damaged;
+}
+
+/**
+ * Copies the app's server (`<bundle>/server`, `<bundle>/web`) into `app/<version>` unless it is there (and then puts
+ * back what it lacks), points `app/current` at it, and before a version change copies the database aside. Keeps the
+ * previous copy.
+ */
+export function installVersion(
+  folder: Folder,
+  bundle: string,
+  version: string,
+  mended: (files: string[]) => void = () => {},
+): Copied {
   const before = currentVersion(folder);
-  if (before === version && isFile(folder.entry(version))) return { kind: "same" };
   makePrivateDir(folder.apps());
-  if (!isFile(folder.entry(version))) {
+  if (isDir(folder.copy(version))) {
+    const files = mendVersion(folder, bundle, version);
+    if (files.length > 0) mended(files);
+  }
+  if (before === version && isFile(folder.entry(version))) return { kind: "same" };
+  if (!isDir(folder.copy(version))) {
     const tmp = join(folder.apps(), `${version}.tmp`);
     rmSync(tmp, { recursive: true, force: true });
     for (const part of ["server", "web"]) copyDir(join(bundle, part), join(tmp, part));

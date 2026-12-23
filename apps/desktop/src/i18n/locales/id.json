@@ -970,7 +970,9 @@
       "port_taken": "Porta-nya dipakai program lain.",
       "locked": "Server DougBot lain sedang memakai foldernya.",
       "database": "Basis datanya tidak lolos pemeriksaan integritas. Tidak ada yang diubah.",
-      "repair_failed": "Perbaikan basis data tidak selesai. Basis data tetap seperti semula."
+      "repair_failed": "Perbaikan basis data tidak selesai. Basis data tetap seperti semula.",
+      "damaged": "Beberapa berkasnya hilang. Pasang DougBot lagi: data Anda tetap ada.",
+      "disk_full": "Disk penuh. Kosongkan ruang, lalu coba lagi."
     },
     "logsAt": "Log: {{path}}",
     "repair": "Perbaiki basis data",

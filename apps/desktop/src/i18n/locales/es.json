@@ -982,7 +982,9 @@
       "port_taken": "Su puerto está ocupado por otro programa.",
       "locked": "Otro servidor de DougBot está usando su carpeta.",
       "database": "Su base de datos no pasó la comprobación de integridad. No se cambió nada.",
-      "repair_failed": "La reparación de la base de datos no terminó. La base de datos sigue como estaba."
+      "repair_failed": "La reparación de la base de datos no terminó. La base de datos sigue como estaba.",
+      "damaged": "Faltan algunos de sus archivos. Vuelve a instalar DougBot: tus datos se conservan.",
+      "disk_full": "El disco está lleno. Libera espacio y vuelve a intentarlo."
     },
     "logsAt": "Registros: {{path}}",
     "repair": "Reparar base de datos",

@@ -976,7 +976,9 @@
       "port_taken": "Sein Port wird von einem anderen Programm belegt.",
       "locked": "Ein anderer DougBot-Server verwendet seinen Ordner.",
       "database": "Seine Datenbank hat die Integritätsprüfung nicht bestanden. Es wurde nichts geändert.",
-      "repair_failed": "Die Reparatur der Datenbank wurde nicht abgeschlossen. Die Datenbank ist wie zuvor."
+      "repair_failed": "Die Reparatur der Datenbank wurde nicht abgeschlossen. Die Datenbank ist wie zuvor.",
+      "damaged": "Einige seiner Dateien fehlen. Installiere DougBot neu: deine Daten bleiben erhalten.",
+      "disk_full": "Die Festplatte ist voll. Schaffe Platz und versuche es erneut."
     },
     "logsAt": "Protokolle: {{path}}",
     "repair": "Datenbank reparieren",

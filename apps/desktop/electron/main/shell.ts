@@ -29,6 +29,7 @@ import * as sessions from "./sessions";
 import * as tray from "./tray";
 import * as ui from "./ui-windows";
 import * as windowState from "./window-state";
+import * as workspaces from "./workspaces";
 
 /** How long after a start at login an activation of the app is the system's own, not a click on its icon. */
 const LOGIN_ACTIVATION_MS = 3000;
@@ -80,7 +81,11 @@ export function windowHooks(): Partial<AppHooks> {
     welcomeHidden: ui.welcomeHidden,
     destroyWelcome: ui.destroyWelcome,
     coverOverServerHere: cover.overServerHere,
-    coverServerHereReady: (recovered) => void cover.serverHereReady(recovered).catch(() => {}),
+    coverServerHereReady: (recovered) => {
+      void cover.serverHereReady(recovered).catch(() => {});
+      // A list read while it was still starting has no workspaces of it: read again now, not at the next minute.
+      workspaces.trigger();
+    },
     refreshTray: () => {
       // The Mac's menu bar has the server here's state and Stop or Start; the other systems' tray has its own menu.
       if (isMac()) menus.hereChanged();

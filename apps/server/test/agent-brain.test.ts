@@ -123,7 +123,9 @@ test("agent brain: defaults, who may, letting others talk to a plan, what the co
   expect(fresh.options.find((o) => o.kind === "claude_code")?.models.map((m) => m.value)).toEqual([
     "fable",
     "opus",
+    "claude-opus-5-6",
     "sonnet",
+    "claude-sonnet-5-6",
     "haiku",
   ]);
   const noComputer = await api(`/agents/${agentId}/brain`, { method: "PUT", json: { brain: "claude_code" } });

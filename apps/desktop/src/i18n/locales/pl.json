@@ -988,7 +988,9 @@
       "port_taken": "Jego port jest zajęty przez inny program.",
       "locked": "Inny serwer DougBot używa jego folderu.",
       "database": "Jego baza danych nie przeszła kontroli integralności. Nic nie zostało zmienione.",
-      "repair_failed": "Naprawa bazy danych nie została ukończona. Baza danych pozostała taka, jak była."
+      "repair_failed": "Naprawa bazy danych nie została ukończona. Baza danych pozostała taka, jak była.",
+      "damaged": "Brakuje niektórych jego plików. Zainstaluj DougBot ponownie: dane zostaną.",
+      "disk_full": "Dysk jest pełny. Zwolnij miejsce i spróbuj ponownie."
     },
     "logsAt": "Logi: {{path}}",
     "repair": "Napraw bazę danych",
