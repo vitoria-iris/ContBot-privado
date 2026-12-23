@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { useSyncExternalStore } from "react";
 import type { Agent, ComputerSetup, ComputerSetupStep, Edition, Machine } from "../api/types";
 import { managesAgent } from "./audience";
+import { formatBytes } from "./files";
 import { type ComputerState, computerKind, computerState, machineTitle } from "./machines";
 import { isRightHand } from "./right-hand-id";
 
@@ -74,6 +75,15 @@ export interface SetupView {
   /** The server sends email (`promisesEmail`). */
   notifyByEmail: boolean;
 }
+
+/** A Cloud computer's storage, its disk's GB in the locale's unit: "200 GB", "1 TB". */
+export const storageText = (locale: string, diskGb: number) => formatBytes(locale, diskGb * 2 ** 30);
+
+/** `computerSetup.specs`'s values: the storage one phrase, as the line breaks only after its dots. */
+export const specsValues = (locale: string, specs: NonNullable<ComputerSetup["specs"]>) => ({
+  ...specs,
+  storage: storageText(locale, specs.diskGb).replaceAll(" ", "\u00a0"),
+});
 
 /**
  * Null where people connect their own computers (`pair`), or before the server answers: nothing to show.

@@ -248,7 +248,17 @@ const AGENT_SHELL = "/bin/bash";
 const AGENT_PATH = "/usr/local/bin:/usr/bin:/bin";
 
 export const agentUserName = (agentId: string) => `ag-${agentId8(agentId)}`;
-export const agentHome = (user: string) => `/home/${user}`;
+/** Where each agent's user has its home, and in it its folder: what the agents keep is on this folder's disk. */
+export const AGENT_HOMES = "/home";
+export const agentHome = (user: string) => `${AGENT_HOMES}/${user}`;
+
+/**
+ * A folder on the disk that holds the agents' files, the one the apps show as the computer's storage: in system mode on
+ * Linux each agent works in its home (on a Cloud computer, a data disk apart from the system's, which an upgrade
+ * grows), elsewhere in its folder in the workspace.
+ */
+export const agentsDisk = (workspace: string, systemMode: boolean) =>
+  systemMode && process.platform === "linux" ? AGENT_HOMES : workspace;
 
 /** passwd's comment field: useradd refuses `:` (its separator) and newlines, and breaks on other control characters. */
 const passwdComment = (name: string | undefined) =>

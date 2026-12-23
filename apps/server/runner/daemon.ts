@@ -74,6 +74,7 @@ import {
   type AgentUser,
   AgentUsers,
   agentGid,
+  agentsDisk,
   authEgressPrefix,
   denySchedulers,
   ensureGitCacheUser,
@@ -967,7 +968,8 @@ export class RunnerDaemon implements RequestObserver {
         .then((l) => {
           const oomKills = cgroupCounters(path.join(AGENTS_CGROUP, "memory.events"))?.oom_kill;
           const workspace = this.session?.workspaceReal;
-          return (workspace ? diskSpace(workspace) : Promise.resolve(null)).then((d) =>
+          const disk = workspace ? agentsDisk(workspace, this.stored?.mode === "system") : null;
+          return (disk ? diskSpace(disk) : Promise.resolve(null)).then((d) =>
             this.load.add(l && oomKills !== undefined ? { ...l, oomKills } : l, undefined, {
               ...diskFigures(d),
               ...(this.sharedGb === undefined ? {} : { sharedGb: this.sharedGb }),
@@ -2534,7 +2536,7 @@ export class RunnerDaemon implements RequestObserver {
       exec: access.tools.commands,
       paused: this.pauseState(),
       access,
-      size: machineSize(workspaceReal),
+      size: machineSize(agentsDisk(workspaceReal, this.stored?.mode === "system")),
       claudeLoginMethods: this.accounts.claudeLoginMethods(),
       ...(this.sharedLoginBlocked && this.stored?.claudeSharedLogin
         ? { claudeLoginBlocked: this.sharedLoginBlocked }

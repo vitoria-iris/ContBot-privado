@@ -16,6 +16,7 @@ import {
   setupPending,
   setupPortrait,
   setupView,
+  specsValues,
   statusRestatesChip,
   useEtaNow,
   WORKSPACE_COMPUTER_KIND,
@@ -219,12 +220,12 @@ export function SetupWaitLines({ view, reader }: { view: SetupView; reader: Wait
 
 /** "4 CPUs · 8 GB de memória · 100 GB de disco", once the provisioner said. */
 export function SetupFacts({ view }: { view: SetupView }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!view.specs) return null;
   return (
     <p className="setup-line ac-iconline">
       <Icon name="computer" size={14} />
-      <span>{t("computerSetup.specs", view.specs)}</span>
+      <span>{t("computerSetup.specs", specsValues(i18n.language, view.specs))}</span>
     </p>
   );
 }
