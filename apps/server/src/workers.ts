@@ -435,8 +435,8 @@ export const WORKER_INTERVALS_MS = {
   /** Whether the daily model scan is due (one UPDATE claims it; the lists are read once a day) and what it learned is loaded. */
   modelCatalog: 3600_000,
   /**
-   * Plans stuck at their limit, read again on their computers (each at most every 5 or 10 minutes); conversations parked
-   * on one sign-in's limit while their agent has room on another go on there (`wakeParkedWithRoom`).
+   * Plans stuck at their limit, read again on their computers (each at most every 5 or 10 minutes); runs parked on one
+   * sign-in's limit while their agent has room on another go on there (`wakeParkedWithRoom`).
    */
   planRechecks: 60_000,
   /** AI accounts a computer's list left out past their grace, with no list since (`dropMissingAccounts`). */

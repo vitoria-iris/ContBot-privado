@@ -1547,3 +1547,66 @@ test("a turn the plan cut, parked on its account's limit, goes on with an accoun
   expect(run?.status).toBe("done");
   expect(moveOf(run)).toMatchObject({ from: OWN1, to: OWN2 });
 });
+
+/** A routine `by` set up on the agent, fired by hand and counted as its schedule's slot (`scheduledSlot`). */
+async function routineOf(fx: Fixture, by: string, target: { type: "dm" } | { type: "channel"; channelId: string }) {
+  const deps = { db: fx.db, pubsub: fx.pubsub, context: fx.context };
+  // Who edits the agent sets up its routines (`managesRoutinesOf`), without owning it.
+  await fx.db
+    .update(schema.agents)
+    .set({ editorUserIds: [by] })
+    .where(eq(schema.agents.id, fx.agent.id));
+  const routine = await createRoutine(deps, by, fx.org.id, {
+    name: "Morning numbers",
+    agentId: fx.agent.id,
+    prompt: "Sum up yesterday's numbers.",
+    target,
+    trigger: { type: "schedule", phrase: "todo dia às 8h" },
+  });
+  const fire = async () => {
+    await runRoutineNow(deps, by, fx.org.id, routine.id);
+    await fx.db
+      .update(schema.routineRuns)
+      .set({ trigger: "schedule" })
+      .where(eq(schema.routineRuns.routineId, routine.id));
+  };
+  return { routine, fire };
+}
+
+const agentRunsOf = (fx: Fixture) =>
+  fx.db
+    .select()
+    .from(schema.agentRuns)
+    .where(eq(schema.agentRuns.agentId, fx.agent.id))
+    .orderBy(schema.agentRuns.createdAt);
+
+const runById = async (fx: Fixture, id: string) =>
+  (await fx.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, id)))[0];
+
+test("a member's routine parked on its plan's limit goes on with an account that answers them once it has room", async () => {
+  const { fx, walter, account, usage } = await world();
+  // The agent thinks on Walter's plan, which answers him; his other plan is full too when the routine fires.
+  await account(WALTER_ALL, walter.id);
+  await account(WALTER_ONLY, walter.id);
+  await fx.db.update(schema.agents).set({ brainAccountId: WALTER_ALL }).where(eq(schema.agents.id, fx.agent.id));
+  await usage(WALTER_ALL, 100, iso(3 * 24 * 3600_000));
+  await usage(WALTER_ONLY, 100);
+  // Here the owner's plans may answer a member's routine too (plan-access.ts): full as well.
+  await usage(OWN1, 100, iso(3 * 24 * 3600_000));
+  await usage(OWN2, 100, iso(3 * 24 * 3600_000));
+  const { brain, seen } = scripted(() => answers);
+  const handlers = handlersWith(fx, brain);
+  const { fire } = await routineOf(fx, walter.id, { type: "dm" });
+  await fire();
+  await drainOutbox(fx.db, handlers);
+  const [run] = await agentRunsOf(fx);
+  expect(run?.status).toBe("waiting_input");
+  expect(seen).toHaveLength(0);
+
+  // His other plan's window resets: the minute's look wakes the routine's run there, days before the first resets.
+  await usage(WALTER_ONLY, 10);
+  expect(await wakeParkedWithRoom(fx.db)).toEqual([run?.id ?? ""]);
+  await drainOutbox(fx.db, handlers);
+  expect(seen.map((t) => t.account?.id)).toEqual([WALTER_ONLY]);
+  expect((await runById(fx, run?.id ?? ""))?.status).toBe("done");
+});
