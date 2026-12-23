@@ -20190,6 +20190,9 @@
     "feedback": {
       "filesGone": "Eine Datei, die du hinzugefügt hast, ist weg. Füg sie noch einmal hinzu.",
       "filesPending": "Zu viele Dateien warten darauf, gesendet zu werden. Sende oder entferne einige und versuch es noch einmal."
+    },
+    "brain": {
+      "workspaceNoAi": "Die KI des Workspace kann dir noch nicht antworten: Sie hat keinen API-Schlüssel und kein Abo, das dich bedient. Behalte deine eigene KI oder füge zuerst einen Schlüssel oder ein Abo hinzu."
     }
   },
   "machines": {

@@ -19636,6 +19636,9 @@
     "feedback": {
       "filesGone": "File yang ditambahkan sudah hilang. Tambahkan lagi.",
       "filesPending": "Terlalu banyak file menunggu dikirim. Kirim atau hapus beberapa, lalu coba lagi."
+    },
+    "brain": {
+      "workspaceNoAi": "AI workspace belum bisa menjawabmu: tidak ada kunci API maupun paket yang melayanimu. Tetap pakai AI milikmu, atau tambahkan kunci atau paket terlebih dahulu."
     }
   },
   "machines": {

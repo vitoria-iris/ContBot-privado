@@ -70661,5 +70661,8 @@
   },
   "voice.asking": {
     "value": "Your browser is asking for the microphone. Allow it next to the site's address to start recording."
+  },
+  "errors.brain.workspaceNoAi": {
+    "value": "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first."
   }
 }

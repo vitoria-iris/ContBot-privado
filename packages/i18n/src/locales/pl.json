@@ -21440,6 +21440,9 @@
     "feedback": {
       "filesGone": "Dodany plik zniknął. Dodaj go ponownie.",
       "filesPending": "Zbyt wiele plików czeka na wysłanie. Wyślij lub usuń część i spróbuj ponownie."
+    },
+    "brain": {
+      "workspaceNoAi": "AI obszaru roboczego nie może Ci jeszcze odpowiedzieć: nie ma klucza API ani planu, który Cię obsługuje. Zostań przy własnej AI albo najpierw dodaj klucz lub plan."
     }
   },
   "machines": {

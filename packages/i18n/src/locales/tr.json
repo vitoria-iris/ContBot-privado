@@ -20127,6 +20127,9 @@
     "feedback": {
       "filesGone": "Eklediğiniz bir dosya artık yok. Yeniden ekleyin.",
       "filesPending": "Gönderilmeyi bekleyen çok fazla dosya var. Bazılarını gönderip ya da kaldırıp tekrar deneyin."
+    },
+    "brain": {
+      "workspaceNoAi": "Çalışma alanının yapay zekâsı sana henüz yanıt veremiyor: API anahtarı da sana hizmet eden bir plan da yok. Kendi yapay zekânı koru ya da önce bir anahtar veya plan ekle."
     }
   },
   "machines": {

@@ -20301,6 +20301,9 @@
     "feedback": {
       "filesGone": "Een bestand dat je hebt toegevoegd is weg. Voeg het opnieuw toe.",
       "filesPending": "Er wachten te veel bestanden om verstuurd te worden. Verstuur of verwijder er een paar en probeer het opnieuw."
+    },
+    "brain": {
+      "workspaceNoAi": "De AI van de werkruimte kan je nog niet antwoorden: er is geen API-sleutel en geen abonnement dat jou bedient. Houd je eigen AI, of voeg eerst een sleutel of abonnement toe."
     }
   },
   "machines": {

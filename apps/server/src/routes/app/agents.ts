@@ -143,6 +143,7 @@ import { apiError, errorResponse } from "../../http/errors";
 import { imageFile } from "../../http/image-file";
 import {
   type AppDeps,
+  aiCheckOf,
   aiStatusDeps,
   body,
   createAppRouter,
@@ -3060,8 +3061,9 @@ export function agentRoutes(deps: AppDeps) {
       const { orgId, agentId } = c.req.valid("param");
       const input = c.req.valid("json");
       let saveResult = { changed: true, machineRelevant: true };
+      const ai = aiCheckOf(deps);
       const view = await setAgentBrain(
-        { db, pubsub: adapters.pubsub },
+        { db, pubsub: adapters.pubsub, ...(ai ? { ai } : {}) },
         c.get("user").id,
         orgId,
         agentId,
