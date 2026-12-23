@@ -2554,7 +2554,7 @@
       "geminiPhone": "Gemini Live 可在网页和桌面应用中通话。在手机上，有对应密钥时通话使用 GPT-Live。",
       "pickerLeadGemini": "以 {{name}} 的身份试听每种语音并选择一种。每次试听都是一段简短的 Gemini Live 会话。",
       "elevenLabs": "ElevenLabs",
-      "elevenLabsHint": "ChatGPT（GPT-Live）负责聆听并撰写回答，ElevenLabs 用此工作区的密钥读出。两者分别从各自账户计费。",
+      "elevenLabsHint": "ElevenLabs 朗读回答。请在下方选择谁来听和回答。各账户分别计费。",
       "elevenKey": "ElevenLabs 连接",
       "elevenNone": "未连接",
       "elevenOk": "已连接",
@@ -2562,7 +2562,7 @@
       "elevenNoAccess": "无访问权限",
       "elevenConnect": "连接",
       "elevenOpenSite": "打开 ElevenLabs",
-      "elevenStepKeyHint": "请允许读取声音和使用文字转语音。用量记在该账户上。",
+      "elevenStepKeyHint": "请允许读取声音、文字转语音和语音转文字。费用计入该账户。",
       "elevenSealed": "密钥会向 ElevenLabs 核验并密封保存。之后无人能再看到。",
       "elevenModel": "ElevenLabs 模型",
       "elevenFast": "Flash v2.5",
@@ -2572,7 +2572,12 @@
       "elevenRemoveText": "只要仍选择 ElevenLabs，与代理的通话和“收听”会停用，直到添加密钥或改选其他声音。",
       "elevenAuto": "自动",
       "elevenAutoHint": "账户中的一个声音，每次通话保持一致",
-      "elevenPickerLead": "你的 ElevenLabs 账户中的声音。试听不消耗字符。"
+      "elevenPickerLead": "你的 ElevenLabs 账户中的声音。试听不消耗字符。",
+      "elevenEar": "谁来听和回答",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "仅 ElevenLabs",
+      "elevenEarGptHint": "ChatGPT（GPT-Live）负责听和撰写回答，ElevenLabs 负责朗读。需要 OpenAI 密钥或积分。",
+      "elevenEarSoloHint": "无需 OpenAI 密钥：ElevenLabs 将您说的话转成文字，各智能体用自己的 AI 回答，因此需要更长时间。"
     },
     "phoneLine": {
       "title": "电话",
@@ -2660,7 +2665,7 @@
       "tooManyAgents": "一次通话最多只能有 5 个智能体。",
       "elevenlabsOff": "此工作区没有 ElevenLabs 密钥。请在设置 › 语音中连接，或改选其他声音。",
       "elevenlabsKeyInvalid": "ElevenLabs 拒绝了该密钥。请在设置 › 语音中添加有效密钥。",
-      "elevenlabsNoAccess": "ElevenLabs 密钥缺少权限：请允许读取声音和文字转语音，然后重新保存。",
+      "elevenlabsNoAccess": "ElevenLabs 密钥缺少权限：请允许声音、文字转语音和语音转文字，然后重新保存。",
       "elevenlabsQuota": "ElevenLabs 账户的字符已用完。请查看其套餐，或改选其他声音。",
       "elevenlabsBusy": "ElevenLabs 正忙。请稍候再拨。",
       "elevenlabsUnreachable": "无法连接 ElevenLabs。请检查网络后重试。",
@@ -2668,6 +2673,12 @@
       "elevenlabsNoSample": "该声音没有可试听的样本。",
       "elevenlabsApp": "ElevenLabs 声音适用于网页版和桌面应用。请从那里拨打，或在设置 › 语音中改选其他声音。",
       "elevenlabsLimit": "本次通话已达到 ElevenLabs 语音上限。请重拨以继续。"
+    },
+    "solo": {
+      "greeting": "你好，我已加入通话。我们要做什么？",
+      "inChat": "好了，我放在聊天里了。",
+      "busy": "这需要更长时间，完成后会出现在聊天里。",
+      "failed": "现在没能开始，请在聊天里告诉我。"
     }
   },
   "missions": {

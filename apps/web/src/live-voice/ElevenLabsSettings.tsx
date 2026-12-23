@@ -11,7 +11,7 @@ import "./live-voice.css";
 
 /*
  * ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md), in Configurações › Voz: its key and state,
- * the model, and each agent's voice out of the account's own.
+ * who listens, the model, and each agent's voice out of the account's own.
  */
 
 const ELEVENLABS_KEYS = "https://elevenlabs.io/app/settings/api-keys";
@@ -43,6 +43,7 @@ export function ElevenLabsRows({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [earError, setEarError] = useState<string | null>(null);
   const id = useId();
   const key = draft.trim();
   const connected = eleven.state !== "none";
@@ -128,6 +129,37 @@ export function ElevenLabsRows({
               </p>
             </Step>
           </div>
+        </div>
+      )}
+      {picked && (
+        <div className="ac-list__row jev__body">
+          <span className="list-col">
+            <span className="ai-accounts__name">{t("liveVoice.settings.elevenEar")}</span>
+            <Locked when={save.isPending}>
+              <Segmented<"gpt-live" | "elevenlabs">
+                size="sm"
+                label={t("liveVoice.settings.elevenEar")}
+                value={eleven.ear ?? "gpt-live"}
+                disabled={!editable}
+                onValueChange={(ear) => {
+                  setEarError(null);
+                  save.mutate({ ear }, { onError: (e) => setEarError(errorText(t, e)) });
+                }}
+                options={[
+                  { value: "gpt-live", label: t("liveVoice.settings.elevenEarGpt") },
+                  { value: "elevenlabs", label: t("liveVoice.settings.elevenEarSolo") },
+                ]}
+              />
+            </Locked>
+            <span className={earError ? "small ac-field__error" : "small muted"}>
+              {earError ??
+                t(
+                  eleven.ear === "elevenlabs"
+                    ? "liveVoice.settings.elevenEarSoloHint"
+                    : "liveVoice.settings.elevenEarGptHint",
+                )}
+            </span>
+          </span>
         </div>
       )}
       {picked && (

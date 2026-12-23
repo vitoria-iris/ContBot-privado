@@ -13009,6 +13009,12 @@ export const enRest = {
     unavailable: "The fixed IP isn't available here.",
   },
   liveVoice: {
+    solo: {
+      greeting: "Hi, I'm on the call. What are we working on?",
+      inChat: "Done, I put it in the chat.",
+      busy: "This is taking longer. It will be in the chat as soon as it's done.",
+      failed: "I couldn't start that now. Ask me in the chat.",
+    },
     you: "You",
     invite: {
       title: "Call someone in",
@@ -13145,7 +13151,14 @@ export const enRest = {
       gptLive: "ChatGPT (GPT-Live)",
       elevenLabs: "ElevenLabs",
       elevenLabsHint:
-        "ChatGPT (GPT-Live) listens and writes each answer, and ElevenLabs speaks it, on this workspace's key. Both bill their own account.",
+        "ElevenLabs speaks the answers. Below, pick who listens and answers. Each account bills its own use.",
+      elevenEar: "Who listens and answers",
+      elevenEarGpt: "ChatGPT",
+      elevenEarSolo: "ElevenLabs only",
+      elevenEarGptHint:
+        "ChatGPT (GPT-Live) listens and writes each answer and ElevenLabs speaks it. Needs an OpenAI key or credits.",
+      elevenEarSoloHint:
+        "No OpenAI key: ElevenLabs writes down what you say and each agent answers with its own AI, so answers take longer.",
       elevenKey: "ElevenLabs connection",
       elevenNone: "Not connected",
       elevenOk: "Connected",
@@ -13153,7 +13166,7 @@ export const enRest = {
       elevenNoAccess: "No access",
       elevenConnect: "Connect",
       elevenOpenSite: "Open ElevenLabs",
-      elevenStepKeyHint: "Allow it to read voices and use text to speech. Usage is billed to that account.",
+      elevenStepKeyHint: "Allow reading voices, text to speech and speech to text. Use is billed to that account.",
       elevenSealed: "It's checked with ElevenLabs and kept sealed. Nobody sees it again.",
       elevenModel: "ElevenLabs model",
       elevenFast: "Flash v2.5",
@@ -13274,7 +13287,8 @@ export const enRest = {
       geminiApp: "Calls here use Gemini Live. Call from the web or desktop app.",
       elevenlabsOff: "This workspace has no ElevenLabs key. Connect one in Settings › Voice, or pick another voice.",
       elevenlabsKeyInvalid: "ElevenLabs refused the key. Add a valid one in Settings › Voice.",
-      elevenlabsNoAccess: "The ElevenLabs key lacks a permission: allow voices and text to speech, then save it again.",
+      elevenlabsNoAccess:
+        "The ElevenLabs key lacks a permission: allow voices, text to speech and speech to text, and save it again.",
       elevenlabsQuota: "The ElevenLabs account is out of characters. Check its plan, or pick another voice.",
       elevenlabsBusy: "ElevenLabs is busy. Wait a moment and call again.",
       elevenlabsUnreachable: "Couldn't reach ElevenLabs. Check the connection and try again.",

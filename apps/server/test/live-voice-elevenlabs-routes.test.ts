@@ -18,6 +18,7 @@ beforeEach(() => {
         : Response.json({ id: "gpt-live-1" });
     if (u.host !== "api.elevenlabs.io") return original(url, init);
     if (refuse) return new Response("invalid_api_key", { status: 401 });
+    if (u.pathname === "/v1/speech-to-text") return Response.json({ text: "Bom dia." });
     if (u.pathname === "/v1/voices")
       return Response.json({ voices: [{ voice_id: "voiceAlicia000000001", name: "Alicia", labels: {} }] });
     return new Response(new Uint8Array([73, 68, 51]));
@@ -51,7 +52,12 @@ test("connect, list, call and speak through the app; only who configures connect
   );
   const saved = await api("/live-voice/elevenlabs", { method: "PUT", json: { apiKey: KEY } });
   expect(saved.status).toBe(200);
-  expect((await said(saved)).elevenlabs).toEqual({ state: "ok", hint: "a1b2", model: "eleven_flash_v2_5" });
+  expect((await said(saved)).elevenlabs).toEqual({
+    state: "ok",
+    hint: "a1b2",
+    model: "eleven_flash_v2_5",
+    ear: "gpt-live",
+  });
   await said(await api("/live-voice"));
 
   const bia = await joinByInvitation(t, ana, orgId, "bia@acme.test");
@@ -73,6 +79,22 @@ test("connect, list, call and speak through the app; only who configures connect
   expect(speech.status).toBe(200);
   expect(speech.headers.get("content-type")).toBe("audio/mpeg");
   expect([...new Uint8Array(await speech.arrayBuffer())]).toEqual([73, 68, 51]);
+
+  const alone = await api("/live-voice/elevenlabs", { method: "PUT", json: { ear: "elevenlabs" } });
+  expect((await said(alone)).elevenlabs.ear).toBe("elevenlabs");
+  const turns = await said(
+    await api("/live-voice/sessions", {
+      json: { kind: "sample", sdp: "v=0 offer sdp", tts: ["elevenlabs"], stt: ["elevenlabs"] },
+    }),
+  );
+  expect(turns.transport).toBe("turns");
+  const audio = Buffer.from([1, 2, 3]).toString("base64");
+  const heard = await api(`/live-voice/sessions/${turns.id}/heard`, { json: { audio, contentType: "audio/webm" } });
+  expect(await said(heard)).toEqual({ text: "Bom dia." });
+  const stranger = await bia(`/api/app/organizations/${orgId}/live-voice/sessions/${turns.id}/heard`, {
+    json: { audio, contentType: "audio/webm" },
+  });
+  expect(stranger.status).toBe(404);
 
   const removed = await api("/live-voice/elevenlabs", { method: "DELETE" });
   expect((await said(removed)).elevenlabs.state).toBe("none");

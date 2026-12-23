@@ -23,7 +23,9 @@ export interface LegHandlers {
   delegation?(delegationId: string): void;
   /** A piece of the session's words as ElevenLabs says them (docs/adr/doug-0221-elevenlabs-voice.md). */
   speak?(sessionId: string, text: string, signal: AbortSignal): Promise<Blob>;
-  /** The voice stopped for good: ElevenLabs didn't speak. */
+  /** What was just said, written down by ElevenLabs (a call with no GPT-Live). */
+  hear?(sessionId: string, audio: Blob): Promise<{ text: string }>;
+  /** The voice stopped for good: ElevenLabs didn't speak or didn't hear. */
   failed?(error: unknown): void;
 }
 
@@ -185,7 +187,7 @@ export class LiveLeg {
 export type VoiceLeg = LiveLeg | HouseLeg | ElevenLabsLeg;
 
 /** What the app adds to a session's start: how it can carry the audio, and its offer once GPT-Live asks for it. */
-type StartExtra = Pick<LiveSessionInput, "sdp" | "transports" | "tts">;
+type StartExtra = Pick<LiveSessionInput, "sdp" | "transports" | "tts" | "stt">;
 
 /**
  * Opens a session on the workspace's engine: the server answers a house voice session at once, or asks for this
@@ -198,19 +200,24 @@ export async function openVoiceLeg(
   handlers: LegHandlers,
 ): Promise<VoiceLeg> {
   const transports: ("webrtc" | "relay")[] = ["relay", "webrtc"];
-  const can: StartExtra = { transports, ...(handlers.speak ? { tts: ["elevenlabs" as const] } : {}) };
+  const can: StartExtra = {
+    transports,
+    ...(handlers.speak ? { tts: ["elevenlabs" as const] } : {}),
+    ...(handlers.speak && handlers.hear ? { stt: ["elevenlabs" as const] } : {}),
+  };
   const asked = Date.now();
   const [track, opened] = await Promise.all([input, start(can)]);
   let first = opened;
   // The person took long to allow the microphone: the session's ticket is about to expire.
   if (first.transport === "relay" && Date.now() - asked > TICKET_KEPT_MS) first = await start(can);
   if (first.transport === "relay") return HouseLeg.open(track, first, handlers);
+  if (first.transport === "turns") return ElevenLabsLeg.openAlone(track, first, handlers);
   const open = first.transport === "offer" && first.tts === "elevenlabs" ? ElevenLabsLeg : LiveLeg;
   return open.open(
     track,
     async (sdp) => {
       const session = await start({ ...can, sdp, transports: ["webrtc"] });
-      if (session.transport === "relay" || session.transport === "offer" || !("sdp" in session))
+      if (session.transport === "relay" || session.transport === "offer" || session.transport === "turns")
         throw new Error("the session didn't open on GPT-Live");
       return session;
     },

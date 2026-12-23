@@ -517,6 +517,8 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "elevenlabs_voice" text`,
   `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "tts_voice" text`,
   `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "tts_chars" integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "stt_bytes" integer NOT NULL DEFAULT 0`,
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "live_voice_elevenlabs_ear" text`,
   // Videos agents send for the team's review, their versions and the notes on them (docs/adr/doug-0007-video-review.md).
   `CREATE TABLE IF NOT EXISTS "video_reviews" (
     "id" uuid PRIMARY KEY,

@@ -2018,6 +2018,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       elevenLabsVoices: async () => ({ voices: [] }),
       elevenLabsSample: async () => new Blob(),
       speak: async () => new Blob(),
+      heard: async () => ({ text: "" }),
+      askAgent: async () => {},
       saveKey: async () => ({ state: "ok", hint: "abcd", editable: true, callNotes: "" }),
       removeKey: async () => ({ state: "off", hint: null, editable: true, callNotes: "" }),
       startVoice: async () => {

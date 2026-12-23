@@ -1796,6 +1796,10 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         files.blob(`${org(orgId)}/live-voice/elevenlabs/voices/${enc(voiceId)}/sample`),
       speak: (orgId, sessionId, text, signal) =>
         files.postBlob(`${org(orgId)}/live-voice/sessions/${enc(sessionId)}/speech`, { text }, signal),
+      heard: (orgId, sessionId, input) =>
+        request<{ text: string }>(`${org(orgId)}/live-voice/sessions/${enc(sessionId)}/heard`, { json: input }),
+      askAgent: (orgId, sessionId, text) =>
+        request<void>(`${org(orgId)}/live-voice/sessions/${enc(sessionId)}/ask`, { json: { text } }),
       setMonthlyLimit: (orgId, credits) =>
         request<LiveVoice>(`${org(orgId)}/live-voice/monthly-limit`, { method: "PUT", json: { credits } }),
       endSession: (orgId, sessionId) =>

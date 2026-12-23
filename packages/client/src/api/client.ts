@@ -1049,12 +1049,16 @@ export interface ApiClient {
     /** Connects the workspace's ElevenLabs key or picks its model (`configure`; docs/adr/doug-0221-elevenlabs-voice.md). */
     saveElevenLabs(
       orgId: string,
-      change: { apiKey?: string; model?: ElevenLabsVoiceState["model"] },
+      change: { apiKey?: string; model?: ElevenLabsVoiceState["model"]; ear?: ElevenLabsVoiceState["ear"] },
     ): Promise<LiveVoice>;
     removeElevenLabs(orgId: string): Promise<LiveVoice>;
     elevenLabsVoices(orgId: string): Promise<{ voices: ElevenLabsVoice[] }>;
     /** ElevenLabs' own sample of a voice, as MP3. */
     elevenLabsSample(orgId: string, voiceId: string): Promise<Blob>;
+    /** What a person just said, written down by ElevenLabs (a call with no GPT-Live). */
+    heard(orgId: string, sessionId: string, input: { audio: string; contentType: string }): Promise<{ text: string }>;
+    /** What was said on a call with one agent, asked in its conversation; answered by the `live.answer` event. */
+    askAgent(orgId: string, sessionId: string, text: string): Promise<void>;
     /** A piece of a session's words as ElevenLabs says them, as MP3. */
     speak(orgId: string, sessionId: string, text: string, signal?: AbortSignal): Promise<Blob>;
     /** The most credits the house voice may spend here in a month (`configure`); null: no limit. */

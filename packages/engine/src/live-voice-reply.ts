@@ -107,6 +107,19 @@ function gist(text: string) {
   return sentence > GIST_CHARS / 3 ? start.slice(0, sentence + 1) : `${start.trimEnd()}…`;
 }
 
+const CUE_OPENING =
+  "Answer aloud now, in the first person and in the language of this call, in one or two short sentences. Never read, dictate or recite what is written in the chat.";
+
+/**
+ * The agent's answer as a voice with no model of its own can read it (ElevenLabs alone,
+ * docs/adr/doug-0221-elevenlabs-voice.md): its words when they are short and nothing else came with them, else null,
+ * and the app says it is in the chat.
+ */
+export function readAloudReply(messages: AgentReplyMessage[]): string | null {
+  const said = spokenDelegationReply(messages);
+  return said.startsWith(CUE_OPENING) ? null : said;
+}
+
 /**
  * What the voice is given of the agent's answer. A short answer with nothing else: the words themselves, speakable.
  * Otherwise a cue to confirm aloud, in the first person, what is in the chat and what still waits on the person.
@@ -160,7 +173,7 @@ export function spokenDelegationReply(messages: AgentReplyMessage[]): string {
   const there = [...(written ? ["the written text"] : []), ...placed];
   const about = gist(all);
   const cue = [
-    "Answer aloud now, in the first person and in the language of this call, in one or two short sentences. Never read, dictate or recite what is written in the chat.",
+    CUE_OPENING,
     there.length > 0 &&
       `I put this in our chat: ${there.join("; ")}. Confirm it ("Pronto, deixei no chat pra você" / "Done, I put it in the chat") and say in one sentence what is there.`,
     waiting.length > 0 &&

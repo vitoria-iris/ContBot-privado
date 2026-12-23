@@ -13020,6 +13020,12 @@ export const ptBRRest = {
     unavailable: "O IP fixo não está disponível aqui.",
   },
   liveVoice: {
+    solo: {
+      greeting: "Oi, estou na chamada. No que vamos trabalhar?",
+      inChat: "Pronto, deixei no chat.",
+      busy: "Está demorando mais. Vai aparecer no chat assim que ficar pronto.",
+      failed: "Não consegui começar isso agora. Peça no chat.",
+    },
     you: "Você",
     invite: {
       title: "Chamar para a chamada",
@@ -13157,7 +13163,14 @@ export const ptBRRest = {
       gptLive: "ChatGPT (GPT-Live)",
       elevenLabs: "ElevenLabs",
       elevenLabsHint:
-        "O ChatGPT (GPT-Live) ouve e escreve cada resposta, e a ElevenLabs fala, com a chave deste workspace. Cada um cobra na própria conta.",
+        "A ElevenLabs fala as respostas. Abaixo, escolha quem ouve e responde. Cada conta cobra o próprio uso.",
+      elevenEar: "Quem ouve e responde",
+      elevenEarGpt: "ChatGPT",
+      elevenEarSolo: "Só ElevenLabs",
+      elevenEarGptHint:
+        "O ChatGPT (GPT-Live) ouve e escreve cada resposta, e a ElevenLabs fala. Precisa de chave da OpenAI ou créditos.",
+      elevenEarSoloHint:
+        "Sem chave da OpenAI: a ElevenLabs escreve o que você diz e cada agente responde com a IA dele, por isso a resposta demora mais.",
       elevenKey: "Conexão com a ElevenLabs",
       elevenNone: "Não conectada",
       elevenOk: "Conectada",
@@ -13165,7 +13178,7 @@ export const ptBRRest = {
       elevenNoAccess: "Sem acesso",
       elevenConnect: "Conectar",
       elevenOpenSite: "Abrir a ElevenLabs",
-      elevenStepKeyHint: "Libere leitura de vozes e texto para fala. O uso é cobrado nessa conta.",
+      elevenStepKeyHint: "Libere leitura de vozes, texto para fala e fala para texto. O uso é cobrado nessa conta.",
       elevenSealed: "Ela é conferida com a ElevenLabs e guardada lacrada. Ninguém a vê de novo.",
       elevenModel: "Modelo da ElevenLabs",
       elevenFast: "Flash v2.5",
@@ -13286,7 +13299,8 @@ export const ptBRRest = {
       geminiApp: "As chamadas daqui usam o Gemini Live. Ligue pelo site ou pelo app de computador.",
       elevenlabsOff: "Este workspace não tem chave da ElevenLabs. Conecte em Configurações › Voz ou escolha outra voz.",
       elevenlabsKeyInvalid: "A ElevenLabs recusou a chave. Coloque uma válida em Configurações › Voz.",
-      elevenlabsNoAccess: "A chave da ElevenLabs está sem permissão: libere vozes e texto para fala e salve de novo.",
+      elevenlabsNoAccess:
+        "A chave da ElevenLabs está sem permissão: libere vozes, texto para fala e fala para texto e salve de novo.",
       elevenlabsQuota: "A conta ElevenLabs ficou sem caracteres. Confira o plano dela ou escolha outra voz.",
       elevenlabsBusy: "A ElevenLabs está ocupada. Espere um pouco e ligue de novo.",
       elevenlabsUnreachable: "Não foi possível falar com a ElevenLabs. Verifique a conexão e tente de novo.",

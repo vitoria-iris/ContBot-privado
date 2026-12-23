@@ -65,6 +65,8 @@ export const liveVoiceSessions = pgTable(
     ttsVoice: text(),
     /** The characters ElevenLabs was asked to speak in it. */
     ttsChars: integer().notNull().default(0),
+    /** The bytes of speech ElevenLabs was asked to write down in it (a session with no GPT-Live). */
+    sttBytes: integer().notNull().default(0),
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp({ withTimezone: true }),
     /** `close_requested`, `expired`, `connection_lost`… as OpenAI says it, or `ended` (the app), `swept`. */
@@ -76,7 +78,7 @@ export const liveVoiceSessions = pgTable(
      * `house` (the house voice, relayed by this server, paid in credits) or `gemini` (Gemini Live, relayed by this
      * server, docs/adr/doug-0157-gemini-live-voice.md).
      */
-    engine: text().$type<"gpt-live" | "house" | "gemini">().notNull().default("gpt-live"),
+    engine: text().$type<"gpt-live" | "house" | "gemini" | "elevenlabs">().notNull().default("gpt-live"),
     /** `house`: the credits it was charged, once it ended. */
     credits: integer().notNull().default(0),
     /**

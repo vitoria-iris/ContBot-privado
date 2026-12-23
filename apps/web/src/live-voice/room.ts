@@ -13,6 +13,7 @@ import {
   namedAgent,
 } from "@contobot/client/lib/live-floor";
 import { openVoiceLeg, type VoiceLeg } from "./leg";
+import { hearWith } from "./leg-ear";
 import { foldBands } from "./voice-wave";
 
 /**
@@ -112,6 +113,16 @@ interface AgentVoice {
   seen: number;
 }
 
+/** What an agent says by itself on a call with ElevenLabs alone, where no model words anything. */
+export interface SoloPhrases {
+  greeting: string;
+  inChat: string;
+  busy: string;
+  failed: string;
+}
+
+const isPlain = (leg: VoiceLeg | null | undefined) => Boolean(leg && "plain" in leg && leg.plain);
+
 export class RoomCall {
   private state: RoomCallState = {
     phase: "joining",
@@ -155,6 +166,8 @@ export class RoomCall {
       connection: RealtimeConnection | null;
       /** The app's language, for the people's captions and the agents' speech (`pt-BR`). */
       language: string;
+      /** What an agent says by itself on a call with ElevenLabs alone. */
+      phrases: SoloPhrases;
     },
   ) {}
 
@@ -327,6 +340,7 @@ export class RoomCall {
         agentId: String(e.agentId),
         delegationId: String(e.delegationId),
         text: typeof e.text === "string" ? e.text : null,
+        inChat: e.inChat === true,
         at: Date.now(),
       });
       this.deliverAnswers();
@@ -660,6 +674,7 @@ export class RoomCall {
           closed: () => this.setVoice(agentId, "failed"),
           delegation: (id) => this.delegated(agentId, id),
           speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          hear: hearWith(this.o.api, this.o.orgId),
           failed: (error) => this.voiceFailed(agentId, error),
         },
       );
@@ -670,6 +685,8 @@ export class RoomCall {
       voice.leg = leg;
       leg.hear(this.floor.holder === agentId);
       this.setVoice(agentId, "live");
+      if (isPlain(leg) && this.floor.holder === agentId && this.lines.length === 0)
+        leg.answer("", this.o.phrases.greeting);
       // GPT-Live may wait for a sound before its first words: the agent that opens a new call is asked to greet.
       if (this.floor.holder === agentId && this.lines.length === 0)
         setTimeout(() => {
@@ -820,6 +837,13 @@ export class RoomCall {
     }
     if (e.type === "session.input_transcript.delta" && e.delta && this.floor.holder === agentId)
       this.peopleSaid(e.delta);
+    // With ElevenLabs alone nothing delegates: each thing said goes to the agent that now has the word.
+    if (e.type === "session.utterance.done" && this.personText.trim()) {
+      if (this.personIdle) clearTimeout(this.personIdle);
+      this.personPaused();
+      const to = this.floor.holder ?? this.moderator;
+      if (to && isPlain(this.voices.get(to)?.leg)) this.delegated(to, crypto.randomUUID());
+    }
   }
 
   /**
@@ -937,26 +961,32 @@ export class RoomCall {
       const recent = this.lines.slice(-6);
       const lastPerson = [...recent].reverse().find((l) => l.who.type === "person")?.text ?? "";
       const now = this.personText.trim();
+      // With ElevenLabs alone every turn is asked, and the chat already holds what came before: only what was said.
+      const plain = isPlain(this.voices.get(agentId)?.leg);
       const request = [
         now || lastPerson,
-        `(Pedido feito na chamada de voz. O que se disse por último:\n${this.format(recent)}${now ? `\n${this.nameOf(`person:${this.loudestPerson()}`)}: ${now}` : ""})`,
+        plain
+          ? ""
+          : `(Pedido feito na chamada de voz. O que se disse por último:\n${this.format(recent)}${now ? `\n${this.nameOf(`person:${this.loudestPerson()}`)}: ${now}` : ""})`,
       ]
         .filter(Boolean)
         .join("\n\n");
       this.o.api.liveVoice.ask(this.o.orgId, room.id, { agentId, ask: request, delegationId }).catch(() => {
-        this.voices
-          .get(agentId)
-          ?.leg?.answer(
-            delegationId,
-            "That couldn't be started right now. Say so briefly, and that it can be asked in the chat.",
-          );
+        const leg = this.voices.get(agentId)?.leg;
+        leg?.answer(
+          delegationId,
+          isPlain(leg)
+            ? this.o.phrases.failed
+            : "That couldn't be started right now. Say so briefly, and that it can be asked in the chat.",
+        );
       });
     };
     ask();
   }
 
   /** Answers to work asked on the call, waiting for a pause to be told. */
-  private answers: { agentId: string; delegationId: string; text: string | null; at: number }[] = [];
+  private answers: { agentId: string; delegationId: string; text: string | null; inChat: boolean; at: number }[] = [];
+  private told = "";
   /** The last time anyone said something (an agent's words or a person's). */
   private lastSoundAt = 0;
   /** The last time the people said something, as the agent with the word heard it. */
@@ -980,6 +1010,13 @@ export class RoomCall {
     if (busy || (Date.now() - this.lastSoundAt < ANSWER_PAUSE_MS && waited < ANSWER_WAIT_MS)) return;
     this.answers.shift();
     if (this.floor.holder !== next.agentId) this.apply(giveFloor(this.floor, next.agentId, "judge"), false);
+    if (isPlain(voice.leg)) {
+      const words = next.text ?? (next.inChat ? this.o.phrases.inChat : this.o.phrases.busy);
+      // Two things said while the agent worked on one run can bring the same answer back: it is read once.
+      if (words !== this.told) voice.leg.answer(next.delegationId, words);
+      this.told = words;
+      return;
+    }
     voice.leg.answer(
       next.delegationId,
       next.text ??

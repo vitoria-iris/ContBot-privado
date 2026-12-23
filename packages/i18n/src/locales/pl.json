@@ -2820,7 +2820,7 @@
       "geminiPhone": "Gemini Live dzwoni ze strony i z aplikacji na komputer. Z telefonu rozmowy idą przez GPT-Live, gdy jest do niego klucz.",
       "pickerLeadGemini": "Posłuchaj każdego głosu jako {{name}} i wybierz jeden. Każda próbka to krótka sesja Gemini Live.",
       "elevenLabs": "ElevenLabs",
-      "elevenLabsHint": "ChatGPT (GPT-Live) słucha i pisze każdą odpowiedź. ElevenLabs ją wypowiada, z kluczem tego workspace’u. Każdy rozlicza własne konto.",
+      "elevenLabsHint": "ElevenLabs wypowiada odpowiedzi. Niżej wybierz, kto słucha i odpowiada. Każde konto rozlicza własne użycie.",
       "elevenKey": "Połączenie z ElevenLabs",
       "elevenNone": "Niepołączone",
       "elevenOk": "Połączone",
@@ -2828,7 +2828,7 @@
       "elevenNoAccess": "Brak dostępu",
       "elevenConnect": "Połącz",
       "elevenOpenSite": "Otwórz ElevenLabs",
-      "elevenStepKeyHint": "Zezwól na odczyt głosów i zamianę tekstu na mowę. Użycie obciąża to konto.",
+      "elevenStepKeyHint": "Zezwól na odczyt głosów, zamianę tekstu na mowę i mowy na tekst. Użycie obciąża to konto.",
       "elevenSealed": "Jest sprawdzany w ElevenLabs i przechowywany zapieczętowany. Nikt go więcej nie zobaczy.",
       "elevenModel": "Model ElevenLabs",
       "elevenFast": "Flash v2.5",
@@ -2838,7 +2838,12 @@
       "elevenRemoveText": "Dopóki wybrane jest ElevenLabs, rozmowy z agentami i Odsłuchaj nie działają, aż dodasz klucz lub wybierzesz inny głos.",
       "elevenAuto": "Automatyczny",
       "elevenAutoHint": "Jeden z głosów konta, ten sam w każdej rozmowie",
-      "elevenPickerLead": "Głosy z twojego konta ElevenLabs. Odsłuchanie próbki nie zużywa znaków."
+      "elevenPickerLead": "Głosy z twojego konta ElevenLabs. Odsłuchanie próbki nie zużywa znaków.",
+      "elevenEar": "Kto słucha i odpowiada",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "Tylko ElevenLabs",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) słucha i pisze każdą odpowiedź, a ElevenLabs ją wypowiada. Wymaga klucza OpenAI lub kredytów.",
+      "elevenEarSoloHint": "Bez klucza OpenAI: ElevenLabs spisuje Twoje słowa, a każdy agent odpowiada własną AI, więc trwa to dłużej."
     },
     "phoneLine": {
       "title": "Połączenia telefoniczne",
@@ -2926,7 +2931,7 @@
       "tooManyAgents": "W rozmowie może być najwyżej 5 agentów.",
       "elevenlabsOff": "Ten workspace nie ma klucza ElevenLabs. Połącz go w Ustawienia › Głos lub wybierz inny głos.",
       "elevenlabsKeyInvalid": "ElevenLabs odrzuciło klucz. Dodaj prawidłowy w Ustawienia › Głos.",
-      "elevenlabsNoAccess": "Kluczowi ElevenLabs brakuje uprawnienia: zezwól na głosy i zamianę tekstu na mowę, potem zapisz go ponownie.",
+      "elevenlabsNoAccess": "Kluczowi ElevenLabs brakuje uprawnienia: zezwól na głosy, tekst na mowę i mowę na tekst i zapisz go ponownie.",
       "elevenlabsQuota": "Na koncie ElevenLabs skończyły się znaki. Sprawdź plan lub wybierz inny głos.",
       "elevenlabsBusy": "ElevenLabs jest zajęte. Poczekaj chwilę i zadzwoń ponownie.",
       "elevenlabsUnreachable": "Nie udało się połączyć z ElevenLabs. Sprawdź połączenie i spróbuj ponownie.",
@@ -2934,6 +2939,12 @@
       "elevenlabsNoSample": "Ten głos nie ma próbki.",
       "elevenlabsApp": "Głos ElevenLabs działa w przeglądarce i aplikacji na komputer. Zadzwoń stamtąd lub wybierz inny głos w Ustawienia › Głos.",
       "elevenlabsLimit": "Ta rozmowa osiągnęła limit mowy ElevenLabs. Zadzwoń ponownie, aby kontynuować."
+    },
+    "solo": {
+      "greeting": "Cześć, jestem na rozmowie. Nad czym pracujemy?",
+      "inChat": "Gotowe, zostawiłem to na czacie.",
+      "busy": "To trwa dłużej. Pojawi się na czacie, gdy będzie gotowe.",
+      "failed": "Nie udało mi się tego teraz zacząć. Poproś na czacie."
     }
   },
   "missions": {

@@ -219,7 +219,9 @@ export function LiveVoiceCard() {
           )}
           {view.elevenlabs && <ElevenLabsRows eleven={view.elevenlabs} picked={eleven} editable={view.editable} />}
         </List>
-        {!relayed && !walletPays && <CardFooter>{t("liveVoice.settings.price")}</CardFooter>}
+        {!relayed && !walletPays && !(view.engine === "elevenlabs" && view.elevenlabs?.ear === "elevenlabs") && (
+          <CardFooter>{t("liveVoice.settings.price")}</CardFooter>
+        )}
         <Dialog
           open={removing}
           onOpenChange={setRemoving}

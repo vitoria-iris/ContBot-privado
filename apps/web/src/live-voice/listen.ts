@@ -1,5 +1,6 @@
 import type { ApiClient } from "@contobot/client";
 import { openVoiceLeg, type VoiceLeg } from "./leg";
+import { hearWith } from "./leg-ear";
 import { foldBands } from "./voice-wave";
 
 /**
@@ -12,6 +13,8 @@ export interface ListenState {
   phase: "connecting" | "speaking" | "waiting" | "ended" | "failed";
   error: unknown;
   asking: boolean;
+  /** Whether it can be asked about what it told: not with ElevenLabs alone, where nothing would answer. */
+  canAsk: boolean;
   /** What the voice said so far. */
   said: string;
 }
@@ -21,7 +24,7 @@ const QUIET_END_MS = 7000;
 const NUDGE_MS = 3500;
 
 export class ListenCall {
-  private state: ListenState = { phase: "connecting", error: null, asking: false, said: "" };
+  private state: ListenState = { phase: "connecting", error: null, asking: false, canAsk: true, said: "" };
   private listeners = new Set<() => void>();
   private ctx: AudioContext | null = null;
   private leg: VoiceLeg | null = null;
@@ -116,6 +119,7 @@ export class ListenCall {
           },
           closed: () => void this.stop(),
           speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          hear: hearWith(this.o.api, this.o.orgId),
           failed: (error) => {
             this.set({ phase: "failed", error });
             void this.stop();
@@ -123,7 +127,10 @@ export class ListenCall {
         },
       );
       if (this.done) void this.leg.close((id) => this.o.api.liveVoice.endSession(this.o.orgId, id));
-      else this.armQuiet(15_000);
+      else {
+        if ("plain" in this.leg && this.leg.plain) this.set({ canAsk: false });
+        this.armQuiet(15_000);
+      }
     } catch (error) {
       this.set({ phase: "failed", error });
       this.cleanup();

@@ -44,7 +44,8 @@ import { agentInstructions, houseAwayText, houseInstructions } from "./doug-team
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
 import { publishUserEvent } from "./events";
 import { assertLiveVoiceAllowed, recordLiveVoiceUsage } from "./gateway";
-import { type ElevenLabsView, elevenLabsSessionVoice, elevenLabsView } from "./live-voice-elevenlabs";
+import { startElevenLabsSession } from "./live-voice-ear";
+import { type ElevenLabsView, elevenLabsEarOf, elevenLabsSessionVoice, elevenLabsView } from "./live-voice-elevenlabs";
 import { geminiSession } from "./live-voice-gemini";
 import { type HouseSessionSetup, houseOpening, houseSession, type LiveDialectEvent } from "./live-voice-house";
 import {
@@ -56,7 +57,7 @@ import {
   sampleInstructions,
   type VoiceAgent,
 } from "./live-voice-prompt";
-import { type AgentReplyMessage, isAnswerMessage, spokenDelegationReply } from "./live-voice-reply";
+import { type AgentReplyMessage, isAnswerMessage, readAloudReply, spokenDelegationReply } from "./live-voice-reply";
 import { askThatFits, splitSaid, transcriptMessage } from "./live-voice-transcript";
 import { RELAY_MUTE, RELAY_UNMUTE, type RelayVoiceClient } from "./live-voice-wallet";
 import { readableBody, readableWords } from "./message-preview";
@@ -305,8 +306,17 @@ export async function liveVoiceView(deps: LiveVoiceDeps, userId: string, orgId: 
   const house = await houseHere(deps);
   const gptLive = await gptLiveView(deps, orgId, Boolean(row || shared));
   const gemini = deps.gemini ? { paidBy: await geminiKeySource(deps, orgId) } : null;
+  const elevenlabs = await elevenLabsView(deps, orgId, editable);
+  // ElevenLabs alone needs no GPT-Live: a key that fails is said by the call itself.
+  const solo = engine === "elevenlabs" && elevenlabs.ear === "elevenlabs";
   return {
-    state: (engine === "house" ? true : engine === "gemini" ? gemini?.paidBy !== "none" : gptLive.paidBy !== "none")
+    state: (
+      solo || engine === "house"
+        ? true
+        : engine === "gemini"
+          ? gemini?.paidBy !== "none"
+          : gptLive.paidBy !== "none"
+    )
       ? "ok"
       : "off",
     engine,
@@ -316,7 +326,7 @@ export async function liveVoiceView(deps: LiveVoiceDeps, userId: string, orgId: 
     house: house ? await houseView(deps, orgId) : null,
     gptLive,
     gemini,
-    elevenlabs: await elevenLabsView(deps, orgId, editable),
+    elevenlabs,
     hint: editable ? (row?.hint ?? shared?.hint ?? null) : null,
     editable,
     callNotes: settings?.notes ?? "",
@@ -801,6 +811,14 @@ async function settle(deps: LiveVoiceDeps, id: string, reason: string, reported?
   const max = LIVE_VOICE_MAX_SECONDS[row.kind] + 60;
   const counted = reported ?? watch?.seconds ?? null;
   const seconds = Math.min(max, counted ?? clockSeconds(row.startedAt, at));
+  // ElevenLabs alone: its account is billed there, and the agents' runs are counted as any run.
+  if (row.engine === "elevenlabs") {
+    await deps.db
+      .update(liveVoiceSessions)
+      .set({ endedAt: at, endReason: reason, seconds, costNanoUsd: 0 })
+      .where(and(eq(liveVoiceSessions.id, id), isNull(liveVoiceSessions.endedAt)));
+    return;
+  }
   if (row.engine === "house") return settleHouse(deps, row, seconds, reason, at);
   if (row.engine === "gemini") return settleGemini(deps, row, seconds, reason, at, watch?.gemini ?? null);
   if (row.paidBy === "wallet") return settleWalletGptLive(deps, row, seconds, reason, at);
@@ -1305,6 +1323,8 @@ export interface StartLiveSession {
   language?: string | null;
   /** Speech the app can play itself in the model's place (docs/adr/doug-0221-elevenlabs-voice.md). */
   tts?: "elevenlabs"[] | null;
+  /** Speech the app can send to be written down, for a call with no GPT-Live (the same ADR). */
+  stt?: "elevenlabs"[] | null;
 }
 
 export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgId: string, input: StartLiveSession) {
@@ -1324,6 +1344,11 @@ export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgI
   // ElevenLabs speaks what a GPT-Live session writes: the session is GPT-Live's, and only an app that plays it may open one.
   if (engine === "elevenlabs" && !input.tts?.includes("elevenlabs"))
     throw new ValidationError("This app can't call with the ElevenLabs voice", "live_voice.elevenlabs_app");
+  if (engine === "elevenlabs" && (await elevenLabsEarOf(deps, orgId)) === "elevenlabs") {
+    if (!input.stt?.includes("elevenlabs"))
+      throw new ValidationError("This app can't call with ElevenLabs alone", "live_voice.elevenlabs_app");
+    return startElevenLabsSession(deps, userId, orgId, input);
+  }
   const relay = Boolean(input.transports?.includes("relay"));
   const modelsOwn = engine === "house" || engine === "gemini" ? engine : null;
   const relayed = relay ? modelsOwn : null;
@@ -1857,7 +1882,10 @@ async function assertRoomVoiceReady(deps: LiveVoiceDeps, orgId: string) {
       );
     return;
   }
-  if (engine === "elevenlabs") await elevenLabsSessionVoice(deps, orgId, null);
+  if (engine === "elevenlabs") {
+    await elevenLabsSessionVoice(deps, orgId, null);
+    if ((await elevenLabsEarOf(deps, orgId)) === "elevenlabs") return;
+  }
   const payer = await openKey(deps, orgId);
   if (payer.paidBy === "wallet") await gptLiveWalletSeconds(deps, orgId, payer.wallet, Number.POSITIVE_INFINITY);
 }
@@ -2214,6 +2242,8 @@ export async function askFromLiveRoom(
       ),
     ).catch(() => {});
   void tell({ type: "live.working", on: true });
+  const solo =
+    (await liveVoiceEngineOf(deps, orgId)) === "elevenlabs" && (await elevenLabsEarOf(deps, orgId)) === "elevenlabs";
   void (async () => {
     const answer = await agentAnswer(
       deps,
@@ -2228,7 +2258,10 @@ export async function askFromLiveRoom(
       roomId: room.id,
       agentId: agent.id,
       delegationId: input.delegationId,
-      text: answer ? spokenDelegationReply(answer) : null,
+      // With no model to put it in words, only what can be read aloud as it is goes to the voice.
+      ...(solo
+        ? { text: answer ? readAloudReply(answer) : null, inChat: Boolean(answer) }
+        : { text: answer ? spokenDelegationReply(answer) : null }),
     });
   })();
   return { askId: posted.id };
