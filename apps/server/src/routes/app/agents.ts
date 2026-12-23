@@ -372,6 +372,10 @@ const AgentFields = z.object({
     description:
       "Its Gemini Live voice (docs/adr/doug-0157-gemini-live-voice.md), one of `GEMINI_VOICES`; null: one like its GPT-Live voice. Its owner or an admin can change it.",
   }),
+  elevenlabsVoice: z.string().max(40).nullable().optional().openapi({
+    description:
+      "Its ElevenLabs voice on calls (docs/adr/doug-0221-elevenlabs-voice.md); null: one is picked for it. The agent's owner or an admin.",
+  }),
   brakes: AgentBrakes.partial().optional().openapi({
     description: "Its autonomy brakes (ADR 0131); the fields given change, the rest stay. Needs `manage_agents`.",
   }),
@@ -2373,6 +2377,7 @@ export function agentRoutes(deps: AppDeps) {
         voice,
         houseVoice,
         geminiVoice,
+        elevenlabsVoice,
         liveCallNotes,
         ...rest
       } = c.req.valid("json");
@@ -2385,8 +2390,7 @@ export function agentRoutes(deps: AppDeps) {
       // Every part is decided against the agent as it is, then all are saved together (`editAgent`): narrowing who
       // talks to it never refuses the rest of the same change. Its voices and call notes, its owner's too, after.
       const changed = Object.values(fields).some((v) => v !== undefined);
-      const voices =
-        voice !== undefined || houseVoice !== undefined || geminiVoice !== undefined || liveCallNotes !== undefined;
+      const voices = [voice, houseVoice, geminiVoice, elevenlabsVoice, liveCallNotes].some((v) => v !== undefined);
       let editMachineRelevant = false;
       let agent =
         changed || audience || editors || appearance !== undefined || !voices
@@ -2420,6 +2424,11 @@ export function agentRoutes(deps: AppDeps) {
         agent = await setAgentVoice(db, actor, orgId, agentId, geminiVoice, {
           pubsub: adapters.pubsub,
           engine: "gemini",
+        });
+      if (elevenlabsVoice !== undefined)
+        agent = await setAgentVoice(db, actor, orgId, agentId, elevenlabsVoice, {
+          pubsub: adapters.pubsub,
+          engine: "elevenlabs",
         });
       if (liveCallNotes !== undefined)
         agent = await setAgentCallNotes(db, actor, orgId, agentId, liveCallNotes, { pubsub: adapters.pubsub });

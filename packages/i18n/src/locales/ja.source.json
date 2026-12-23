@@ -6525,7 +6525,67 @@
     "value": "House voice (Qwen)"
   },
   "liveVoice.settings.gptLive": {
-    "value": "GPT-Live (your key)"
+    "value": "ChatGPT (GPT-Live)"
+  },
+  "liveVoice.settings.elevenLabs": {
+    "value": "ElevenLabs"
+  },
+  "liveVoice.settings.elevenLabsHint": {
+    "value": "ChatGPT (GPT-Live) listens and writes each answer, and ElevenLabs speaks it, on this workspace's key. Both bill their own account."
+  },
+  "liveVoice.settings.elevenKey": {
+    "value": "ElevenLabs connection"
+  },
+  "liveVoice.settings.elevenNone": {
+    "value": "Not connected"
+  },
+  "liveVoice.settings.elevenOk": {
+    "value": "Connected"
+  },
+  "liveVoice.settings.elevenInvalid": {
+    "value": "Invalid key"
+  },
+  "liveVoice.settings.elevenNoAccess": {
+    "value": "No access"
+  },
+  "liveVoice.settings.elevenConnect": {
+    "value": "Connect"
+  },
+  "liveVoice.settings.elevenOpenSite": {
+    "value": "Open ElevenLabs"
+  },
+  "liveVoice.settings.elevenStepKeyHint": {
+    "value": "Allow it to read voices and use text to speech. Usage is billed to that account."
+  },
+  "liveVoice.settings.elevenSealed": {
+    "value": "It's checked with ElevenLabs and kept sealed. Nobody sees it again."
+  },
+  "liveVoice.settings.elevenModel": {
+    "value": "ElevenLabs model"
+  },
+  "liveVoice.settings.elevenFast": {
+    "value": "Flash v2.5"
+  },
+  "liveVoice.settings.elevenQuality": {
+    "value": "Multilingual v2"
+  },
+  "liveVoice.settings.elevenModelHint": {
+    "value": "Flash starts sooner. Multilingual sounds richer and costs more. Both follow the language being spoken."
+  },
+  "liveVoice.settings.elevenRemoveTitle": {
+    "value": "Remove the ElevenLabs key?"
+  },
+  "liveVoice.settings.elevenRemoveText": {
+    "value": "While ElevenLabs stays picked, calls with agents and Listen stop until you add a key or pick another voice."
+  },
+  "liveVoice.settings.elevenAuto": {
+    "value": "Automatic"
+  },
+  "liveVoice.settings.elevenAutoHint": {
+    "value": "One of the account's voices, the same on every call"
+  },
+  "liveVoice.settings.elevenPickerLead": {
+    "value": "The voices of your ElevenLabs account. Hearing a sample uses no characters."
   },
   "liveVoice.settings.houseCredits": {
     "value": "Paid from this workspace's credits: {{perMinute}} credits a minute. Balance: {{balance}} credits, about {{minutes}} min."
@@ -6793,6 +6853,36 @@
   },
   "liveVoice.errors.geminiApp": {
     "value": "Calls here use Gemini Live. Call from the web or desktop app."
+  },
+  "liveVoice.errors.elevenlabsOff": {
+    "value": "This workspace has no ElevenLabs key. Connect one in Settings › Voice, or pick another voice."
+  },
+  "liveVoice.errors.elevenlabsKeyInvalid": {
+    "value": "ElevenLabs refused the key. Add a valid one in Settings › Voice."
+  },
+  "liveVoice.errors.elevenlabsNoAccess": {
+    "value": "The ElevenLabs key lacks a permission: allow voices and text to speech, then save it again."
+  },
+  "liveVoice.errors.elevenlabsQuota": {
+    "value": "The ElevenLabs account is out of characters. Check its plan, or pick another voice."
+  },
+  "liveVoice.errors.elevenlabsBusy": {
+    "value": "ElevenLabs is busy. Wait a moment and call again."
+  },
+  "liveVoice.errors.elevenlabsUnreachable": {
+    "value": "Couldn't reach ElevenLabs. Check the connection and try again."
+  },
+  "liveVoice.errors.elevenlabsNoVoice": {
+    "value": "That voice isn't in the ElevenLabs account. Pick another in Settings › Voice."
+  },
+  "liveVoice.errors.elevenlabsNoSample": {
+    "value": "This voice has no sample to hear."
+  },
+  "liveVoice.errors.elevenlabsApp": {
+    "value": "The ElevenLabs voice works on the web and desktop apps. Call from there, or pick another voice in Settings › Voice."
+  },
+  "liveVoice.errors.elevenlabsLimit": {
+    "value": "This call reached its limit of ElevenLabs speech. Call again to go on."
   },
   "liveVoice.errors.badLimit": {
     "value": "A limit is a whole number of credits."

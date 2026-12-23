@@ -40,13 +40,22 @@ export const VOICE_FIELD = {
   house: "houseVoice",
   "gpt-live": "voice",
   gemini: "geminiVoice",
+  elevenlabs: "elevenlabsVoice",
 } as const satisfies Record<LiveVoiceEngine, string>;
 
 /** An agent's voice on an engine, as the server gives it (or the engine's default from an older server). */
 export function agentVoiceOf(
-  agent: { id: string; voice?: string | null; houseVoice?: string | null; geminiVoice?: string | null },
+  agent: {
+    id: string;
+    voice?: string | null;
+    houseVoice?: string | null;
+    geminiVoice?: string | null;
+    elevenlabsVoice?: string | null;
+  },
   engine: LiveVoiceEngine,
 ): string {
+  // "": none picked, the call picks one of the account's.
+  if (engine === "elevenlabs") return agent.elevenlabsVoice ?? "";
   if (engine === "house") return agent.houseVoice ?? DEFAULT_HOUSE_VOICE;
   if (engine === "gemini") return agent.geminiVoice ?? DEFAULT_GEMINI_VOICE;
   return liveVoiceFor(agent.id, agent.voice);

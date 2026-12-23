@@ -1138,6 +1138,8 @@ export const agentView = (a: Agent) => ({
   /** Its Gemini Live voice (docs/adr/doug-0157-gemini-live-voice.md): the one picked, or one like its GPT-Live voice. */
   geminiVoice: geminiVoiceFor(a.id, a.geminiVoice, a.voice),
   geminiVoiceChosen: a.geminiVoice != null,
+  /** Its ElevenLabs voice on calls (docs/adr/doug-0221-elevenlabs-voice.md): the one picked; null: one is picked for it. */
+  elevenlabsVoice: a.elevenlabsVoice ?? null,
   liveCallNotes: a.liveCallNotes ?? null,
   /** A built-in agent the product ships (ADR 0137): `right_hand`, the team's right hand. Null for the others. */
   builtin: a.builtin ?? null,

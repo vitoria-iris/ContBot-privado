@@ -267,6 +267,8 @@ import type {
   DougTeamAnswer,
   DriveFolder,
   DriveFolders,
+  ElevenLabsVoice,
+  ElevenLabsVoiceState,
   EmailChange,
   EndpointCheck,
   EndpointModel,
@@ -1044,6 +1046,17 @@ export interface ApiClient {
     startVoice(orgId: string, input: LiveSessionInput): Promise<LiveSessionStart>;
     /** Picks the voice of calls here (`configure`); null: the default. */
     setEngine(orgId: string, engine: LiveVoiceEngine | null): Promise<LiveVoice>;
+    /** Connects the workspace's ElevenLabs key or picks its model (`configure`; docs/adr/doug-0221-elevenlabs-voice.md). */
+    saveElevenLabs(
+      orgId: string,
+      change: { apiKey?: string; model?: ElevenLabsVoiceState["model"] },
+    ): Promise<LiveVoice>;
+    removeElevenLabs(orgId: string): Promise<LiveVoice>;
+    elevenLabsVoices(orgId: string): Promise<{ voices: ElevenLabsVoice[] }>;
+    /** ElevenLabs' own sample of a voice, as MP3. */
+    elevenLabsSample(orgId: string, voiceId: string): Promise<Blob>;
+    /** A piece of a session's words as ElevenLabs says them, as MP3. */
+    speak(orgId: string, sessionId: string, text: string, signal?: AbortSignal): Promise<Blob>;
     /** The most credits the house voice may spend here in a month (`configure`); null: no limit. */
     setMonthlyLimit(orgId: string, credits: number | null): Promise<LiveVoice>;
     endSession(orgId: string, sessionId: string): Promise<void>;

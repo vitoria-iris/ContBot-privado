@@ -1309,6 +1309,8 @@ export interface Agent {
   /** Its Gemini Live voice (docs/adr/doug-0157-gemini-live-voice.md); absent from a server without it. */
   geminiVoice?: string;
   geminiVoiceChosen?: boolean;
+  /** Its ElevenLabs voice (docs/adr/doug-0221-elevenlabs-voice.md): the one picked; null: one is picked for it. */
+  elevenlabsVoice?: string | null;
   /** How it behaves on voice calls, on top of the base and the workspace's notes. */
   liveCallNotes?: string | null;
   /** Its autonomy brakes (ADR 0131); absent from an older server (the defaults). */
@@ -1555,6 +1557,7 @@ export interface AgentInput {
   houseVoice?: string | null;
   /** Its Gemini Live voice (docs/adr/doug-0157-gemini-live-voice.md); null: one like its GPT-Live voice. */
   geminiVoice?: string | null;
+  elevenlabsVoice?: string | null;
   /** How it behaves on voice calls (doug-0006 §11); null clears. Its owner or an admin. */
   liveCallNotes?: string | null;
   /** The Autonomia it starts with (the last setup's, ADR 0094): only an admin or its own owner sends it. */
@@ -11680,7 +11683,20 @@ export interface PhoneLine {
 
 export type PhoneEngine = "gpt-live" | "qwen";
 
-export type LiveVoiceEngine = "house" | "gpt-live" | "gemini";
+export type LiveVoiceEngine = "house" | "gpt-live" | "gemini" | "elevenlabs";
+
+/** ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md). */
+export interface ElevenLabsVoiceState {
+  state: "none" | "ok" | "invalid" | "no_access";
+  hint: string | null;
+  model: "eleven_flash_v2_5" | "eleven_multilingual_v2";
+}
+
+export interface ElevenLabsVoice {
+  id: string;
+  name: string;
+  labels: string[];
+}
 
 /**
  * The house AI (docs/adr/doug-0047-house-ai.md): DeepSeek on the server's key, the last stand-in of ContoBot and the
@@ -11752,6 +11768,8 @@ export interface LiveVoice {
    * workspace's Gemini key, the server's, or none. Null or absent: not offered here.
    */
   gemini?: { paidBy: "own" | "platform" | "wallet" | "none" } | null;
+  /** ElevenLabs' key and model; absent from an older server. */
+  elevenlabs?: ElevenLabsVoiceState;
   /** The key's last 4 characters, for who configures the workspace. */
   hint: string | null;
   editable: boolean;
@@ -11802,6 +11820,8 @@ export interface LiveSessionInput {
   sdp?: string | null;
   /** How the app can carry the audio (docs/adr/doug-0036-house-voice.md); absent: WebRTC alone. */
   transports?: ("webrtc" | "relay")[];
+  /** Speech this app can play in the model's place (docs/adr/doug-0221-elevenlabs-voice.md). */
+  tts?: "elevenlabs"[];
   agentId?: string | null;
   roomId?: string | null;
   /** `agent`: the conversation with the agent, where what is asked by voice goes. */
@@ -11818,6 +11838,8 @@ export interface LiveSession {
   /** OpenAI's WebRTC answer. */
   sdp: string;
   voice: string;
+  /** ElevenLabs speaks this session: the model is muted and its transcript goes to the `speech` route. */
+  tts?: "elevenlabs";
   maxSeconds: number;
   minSeconds: number;
 }
@@ -11843,7 +11865,7 @@ export interface HouseLiveSession {
 }
 
 /** What a session's start answers: a session, or (GPT-Live, asked without an offer) a request for the offer. */
-export type LiveSessionStart = LiveSession | HouseLiveSession | { transport: "offer" };
+export type LiveSessionStart = LiveSession | HouseLiveSession | { transport: "offer"; tts?: "elevenlabs" };
 /** What a Live Activity shows (docs/adr/doug-0021-lock-screen.md), as the server sends it and the widget draws it. */
 export interface LiveActivityState {
   phase: "queued" | "work" | "wait" | "done" | "stopped" | "failed";

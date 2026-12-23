@@ -15268,6 +15268,12 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
 .jev__body > .ac-btn {
   align-self: flex-start;
 }
+/* A column of words stacked here is as tall as they are (its 200px basis is a width, for rows that lay it sideways)
+   and never wider than the card, so a long row of choices scrolls inside it. */
+.jev__body > .list-col {
+  flex-basis: auto;
+  max-width: 100%;
+}
 /* On a phone its lone main button takes the card's width (rule 23). */
 @media (max-width: 640px) {
   .jev__body > .ac-btn:not(.ac-btn--ghost) {

@@ -51,6 +51,8 @@ export interface RoomCallState {
   /** The agent with the word; null: the people. */
   holder: string | null;
   /** Each agent's voice, on the host's side: connecting, live or failed. */
+  /** Why an agent's voice failed, for the call to say it. */
+  voiceError: unknown;
   agentVoices: Record<string, "connecting" | "live" | "failed">;
   /** Agents working on something asked during the call (everyone on the call sees it). */
   working: Record<string, boolean>;
@@ -118,6 +120,7 @@ export class RoomCall {
     micOn: true,
     holder: null,
     agentVoices: {},
+    voiceError: null,
     working: {},
     captions: [],
   };
@@ -616,7 +619,7 @@ export class RoomCall {
     }
     this.voices.delete(agentId);
     const { [agentId]: _, ...rest } = this.state.agentVoices;
-    this.set({ agentVoices: rest });
+    this.set({ agentVoices: rest, voiceError: null });
     for (const peer of this.peers.values()) {
       const sender = peer.agentSenders.get(agentId);
       if (sender) {
@@ -656,6 +659,8 @@ export class RoomCall {
           voice: (stream) => this.voiceOut(agentId, stream),
           closed: () => this.setVoice(agentId, "failed"),
           delegation: (id) => this.delegated(agentId, id),
+          speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          failed: (error) => this.voiceFailed(agentId, error),
         },
       );
       if (this.torn || !this.voices.has(agentId)) {
@@ -668,12 +673,24 @@ export class RoomCall {
       // GPT-Live may wait for a sound before its first words: the agent that opens a new call is asked to greet.
       if (this.floor.holder === agentId && this.lines.length === 0)
         setTimeout(() => {
-          if (this.torn || voice.said || this.lines.length || this.floor.holder !== agentId) return;
+          if (this.torn || voice.said || voice.leg?.busy() || this.lines.length || this.floor.holder !== agentId)
+            return;
           voice.leg?.instruct("The call is on. Greet everyone now in one short sentence and ask what we'll work on.");
         }, GREET_NUDGE_MS);
-    } catch {
-      this.setVoice(agentId, "failed");
+    } catch (error) {
+      this.voiceFailed(agentId, error);
     }
+  }
+
+  /** An agent's voice didn't open or stopped: why is said, its session ends, and nothing is tried again by itself. */
+  private voiceFailed(agentId: string, error: unknown) {
+    const voice = this.voices.get(agentId);
+    if (!voice || this.torn) return;
+    const leg = voice.leg;
+    voice.leg = null;
+    this.set({ voiceError: error });
+    this.setVoice(agentId, "failed");
+    void leg?.close((id) => this.o.api.liveVoice.endSession(this.o.orgId, id));
   }
 
   private setVoice(agentId: string, s: "connecting" | "live" | "failed") {
@@ -716,6 +733,7 @@ export class RoomCall {
     const room = this.state.room;
     if (!voice || !room) return;
     voice.cut = true;
+    voice.leg?.hush();
     if (voice.idle) clearTimeout(voice.idle);
     voice.idle = null;
     const text = voice.said.trim();
@@ -880,6 +898,11 @@ export class RoomCall {
     const voice = this.voices.get(agentId);
     const room = this.state.room;
     if (!voice || !room) return;
+    // Its next sentence is still being made: it hasn't finished.
+    if (voice.leg?.busy() && !voice.cut) {
+      voice.idle = setTimeout(() => this.agentPaused(agentId), AGENT_LINE_IDLE_MS);
+      return;
+    }
     const text = voice.said.trim();
     voice.said = "";
     voice.idle = null;

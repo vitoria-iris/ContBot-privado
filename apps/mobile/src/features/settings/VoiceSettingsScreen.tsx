@@ -2,6 +2,7 @@ import {
   type Agent,
   type LiveVoiceEngine,
   useAgents,
+  useElevenLabsVoices,
   useLiveVoice,
   useRemoveLiveVoiceKey,
   useSaveCallNotes,
@@ -36,9 +37,10 @@ import { useColors, useErrorToast, useMeId } from "../shared/hooks";
 import { pickOne } from "../shared/PickerSheet";
 import { errorHaptic, Loaded, successHaptic } from "../shared/parts";
 import { TextArea } from "../shared/TextArea";
-import { voiceOptions } from "../shared/voice-options";
+import { ELEVEN_AUTO, elevenVoiceName, elevenVoiceOptions, voiceOptions } from "../shared/voice-options";
 import { useWalletService } from "../wallet/hooks";
 import { priceWords, voiceWallet, WALLET_HREF } from "../wallet/logic";
+import { ElevenLabsSection } from "./ElevenLabsSection";
 import { confirmAction, Gap, SettingsPage } from "./parts";
 
 const OPENAI_KEYS = "https://platform.openai.com/api-keys";
@@ -230,7 +232,7 @@ export function VoiceSettingsScreen() {
           />
         </GroupedList>
 
-        {view.house || view.gemini ? (
+        {view.house || view.gemini || view.elevenlabs ? (
           <>
             <GroupedHeader>{t("liveVoice.settings.engine")}</GroupedHeader>
             <GroupedList>
@@ -256,6 +258,14 @@ export function VoiceSettingsScreen() {
                   onPress={() => changeEngine("gemini")}
                 />
               ) : null}
+              {view.elevenlabs ? (
+                <GroupedRow
+                  label={t("liveVoice.settings.elevenLabs")}
+                  checked={engine === "elevenlabs"}
+                  disabled={!editable || setEngine.isPending}
+                  onPress={() => changeEngine("elevenlabs")}
+                />
+              ) : null}
             </GroupedList>
             {engineError ? (
               <View style={styles.note}>
@@ -263,10 +273,24 @@ export function VoiceSettingsScreen() {
               </View>
             ) : (
               <GroupedFooter>
-                {house ? houseHint : gemini ? geminiHint : t("liveVoice.settings.gptLiveHint")}
+                {house
+                  ? houseHint
+                  : gemini
+                    ? geminiHint
+                    : engine === "elevenlabs"
+                      ? // The phone's own calls don't play it yet, and the server refuses them rather than swap voices.
+                        t("common.joinSentences", {
+                          a: t("liveVoice.settings.elevenLabsHint"),
+                          b: t("liveVoice.errors.elevenlabsApp"),
+                        })
+                      : t("liveVoice.settings.gptLiveHint")}
               </GroupedFooter>
             )}
           </>
+        ) : null}
+
+        {view.elevenlabs ? (
+          <ElevenLabsSection eleven={view.elevenlabs} picked={engine === "elevenlabs"} editable={editable} />
         ) : null}
 
         {house && view.house ? (
@@ -491,19 +515,31 @@ function AgentVoiceRow({ agent, engine }: { agent: Agent; engine: LiveVoiceEngin
   const update = useUpdateAgent(orgId, agent.id);
   const mayEdit = managesAgent(agent) || (meId !== null && agent.ownerUserId === meId);
   const field = VOICE_FIELD[engine];
+  const eleven = engine === "elevenlabs";
+  const voices = useElevenLabsVoices(orgId, eleven);
   const pending = update.isPending ? update.variables?.[field] : undefined;
-  const current = pending ?? agentVoiceOf(agent, engine);
-  const label = voiceLabelOf(current);
+  // `null` is a pick on its way: ElevenLabs' "Automatic".
+  const current = pending === undefined ? agentVoiceOf(agent, engine) : (pending ?? "");
+  const label = eleven ? elevenVoiceName(t, current, voices.data?.voices) : voiceLabelOf(current);
 
   const choose = async () => {
     if (!mayEdit) return;
+    if (eleven && !voices.data) {
+      if (voices.error) failed(voices.error);
+      return;
+    }
+    const value = current || (eleven ? ELEVEN_AUTO : "");
     const picked = await pickOne({
       title: t("liveVoice.settings.voiceOf", { name: agent.name }),
-      value: current,
-      options: voiceOptions(t, engine, i18n.language),
+      value,
+      options:
+        engine === "elevenlabs"
+          ? elevenVoiceOptions(t, voices.data?.voices ?? [])
+          : voiceOptions(t, engine, i18n.language),
     });
-    if (!picked || picked === current) return;
-    update.mutate({ [field]: picked }, { onSuccess: () => successHaptic(), onError: failed });
+    if (!picked || picked === value) return;
+    const next = picked === ELEVEN_AUTO ? null : picked;
+    update.mutate({ [field]: next }, { onSuccess: () => successHaptic(), onError: failed });
   };
 
   return (

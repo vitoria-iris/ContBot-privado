@@ -431,7 +431,11 @@
       "liveVoice.settings.gemini",
       "look.material",
       "runUsage.columns.total",
-      "widgets.tab"
+      "widgets.tab",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "es": [
       "photo.studio.styles.animated",
@@ -817,7 +821,11 @@
       "runUsage.columns.total",
       "lab.qg.color",
       "look.mascot.color",
-      "widgets.tab"
+      "widgets.tab",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "fr": [
       "agentPage.archive.deps.agents",
@@ -1481,7 +1489,11 @@
       "runUsage.columns.total",
       "runUsage.steps.images",
       "aiPrivacy.europe",
-      "widgets.tab"
+      "widgets.tab",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "de": [
       "photo.studio.styles.animated",
@@ -2105,7 +2117,11 @@
       "look.mascot.form",
       "aiCockpit.hostComputer",
       "aiPrivacy.usa",
-      "widgets.tab"
+      "widgets.tab",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -2621,7 +2637,11 @@
       "aiCockpit.hostComputer",
       "places.settings.privacy",
       "settings.section.privacy",
-      "aiPrivacy.usa"
+      "aiPrivacy.usa",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "nl": [
       "aiAccounts.agentList.open",
@@ -3439,7 +3459,11 @@
       "aiCockpit.hostComputer",
       "places.settings.privacy",
       "settings.section.privacy",
-      "widgets.tab"
+      "widgets.tab",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "ja": [
       "photo.studio.styles.animated",
@@ -3696,7 +3720,11 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "ko": [
       "photo.studio.styles.animated",
@@ -3946,7 +3974,11 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "zh-Hans": [
       "photo.studio.styles.animated",
@@ -4185,7 +4217,11 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "id": [
       "photo.studio.styles.animated",
@@ -4631,7 +4667,11 @@
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
       "runUsage.columns.total",
-      "aiCockpit.hostComputer"
+      "aiCockpit.hostComputer",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "tr": [
       "photo.studio.styles.animated",
@@ -4931,7 +4971,11 @@
       "aiGov.card.tier",
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
-      "mediaGen.viewerModel"
+      "mediaGen.viewerModel",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "pl": [
       "photo.studio.styles.animated",
@@ -5353,7 +5397,11 @@
       "mediaGen.viewerFormat",
       "runUsage.agentLabel",
       "runUsage.group.agent",
-      "aiPrivacy.usa"
+      "aiPrivacy.usa",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ],
     "ru": [
       "photo.studio.styles.animated",
@@ -5604,7 +5652,11 @@
       "bugReport.pullRequest",
       "crm.fields.email",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "liveVoice.settings.elevenLabs",
+      "liveVoice.settings.elevenFast",
+      "liveVoice.settings.elevenQuality",
+      "liveVoice.settings.gptLive"
     ]
   },
   "mobile-base": {

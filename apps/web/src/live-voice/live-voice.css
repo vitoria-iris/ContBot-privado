@@ -177,6 +177,10 @@
   gap: var(--space-1);
   min-height: 48px;
 }
+.lv-voice-error {
+  margin: 0;
+  text-align: center;
+}
 .lv-captions__line {
   max-width: min(900px, 100%);
   margin: 0;

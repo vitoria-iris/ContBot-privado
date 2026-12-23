@@ -95,6 +95,7 @@ export const RESET_KEEPS = [
   // approval portal's clients, their links, their settings and the team's labels (the people outside the team, who
   // keep the address they were given).
   "live_voice_keys",
+  "live_voice_elevenlabs_keys",
   "live_voice_sessions",
   // The house AI's calls (docs/adr/doug-0047-house-ai.md): usage, the month's credits are summed from them.
   "house_ai_uses",

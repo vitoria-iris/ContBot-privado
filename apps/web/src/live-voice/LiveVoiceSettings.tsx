@@ -49,6 +49,7 @@ import { useOrg } from "@/components/org-context";
 import { OwnKeyNote, WalletPaysLine } from "@/components/wallet/WalletPays";
 import { CreditsLink, useWalletService } from "@/components/wallet/wallet-links";
 import { MeetingSettingsCard } from "@/meetings/MeetingSettingsCard";
+import { ElevenLabsRows, ElevenLabsVoiceChoice } from "./ElevenLabsSettings";
 import { useLiveVoiceActions } from "./LiveVoice";
 import { PhoneLineCard } from "./PhoneLineCard";
 import { type VoicePreviewLike, voiceRefused } from "./preview";
@@ -79,6 +80,7 @@ export function LiveVoiceCard() {
   const wallet = useWalletService("gpt-live");
   if (!view) return null;
   const engine: LiveVoiceEngine = view.engine ?? "gpt-live";
+  const eleven = engine === "elevenlabs";
   const house = engine === "house";
   const gemini = engine === "gemini";
   /** The audio goes through this server: GPT-Live's key rows don't apply. */
@@ -163,7 +165,7 @@ export function LiveVoiceCard() {
           }
         />
         <List>
-          {(view.house || view.gemini) && <EngineRow engine={engine} editable={view.editable} />}
+          {(view.house || view.gemini || view.elevenlabs) && <EngineRow engine={engine} editable={view.editable} />}
           {house && view.house && (
             <MonthlyLimitRow
               key={view.house.monthlyCredits ?? "none"}
@@ -215,6 +217,7 @@ export function LiveVoiceCard() {
               {steps && <div className="ac-list__row jev__body">{keySteps}</div>}
             </>
           )}
+          {view.elevenlabs && <ElevenLabsRows eleven={view.elevenlabs} picked={eleven} editable={view.editable} />}
         </List>
         {!relayed && !walletPays && <CardFooter>{t("liveVoice.settings.price")}</CardFooter>}
         <Dialog
@@ -278,25 +281,27 @@ function EngineRow({ engine, editable }: { engine: LiveVoiceEngine; editable: bo
   const house = view?.house;
   const geminiPaidBy = view?.gemini?.paidBy ?? "none";
   const hint =
-    engine === "gemini"
-      ? t(
-          geminiPaidBy === "own"
-            ? "liveVoice.settings.geminiOwn"
-            : geminiPaidBy === "platform"
-              ? "liveVoice.settings.geminiPlatform"
-              : geminiPaidBy === "wallet"
-                ? "liveVoice.settings.geminiWallet"
-                : "liveVoice.settings.geminiNoKey",
-        )
-      : engine === "house"
-        ? house?.balance == null
-          ? t("liveVoice.settings.houseNoWallet", { perMinute: house?.perMinute ?? 0 })
-          : t("liveVoice.settings.houseCredits", {
-              perMinute: house.perMinute,
-              balance: house.balance,
-              minutes: Math.floor(house.balance / Math.max(1, house.perMinute)),
-            })
-        : t("liveVoice.settings.gptLiveHint");
+    engine === "elevenlabs"
+      ? t("liveVoice.settings.elevenLabsHint")
+      : engine === "gemini"
+        ? t(
+            geminiPaidBy === "own"
+              ? "liveVoice.settings.geminiOwn"
+              : geminiPaidBy === "platform"
+                ? "liveVoice.settings.geminiPlatform"
+                : geminiPaidBy === "wallet"
+                  ? "liveVoice.settings.geminiWallet"
+                  : "liveVoice.settings.geminiNoKey",
+          )
+        : engine === "house"
+          ? house?.balance == null
+            ? t("liveVoice.settings.houseNoWallet", { perMinute: house?.perMinute ?? 0 })
+            : t("liveVoice.settings.houseCredits", {
+                perMinute: house.perMinute,
+                balance: house.balance,
+                minutes: Math.floor(house.balance / Math.max(1, house.perMinute)),
+              })
+          : t("liveVoice.settings.gptLiveHint");
   return (
     <div className="ac-list__row jev__body">
       <span className="list-col">
@@ -315,6 +320,9 @@ function EngineRow({ engine, editable }: { engine: LiveVoiceEngine; editable: bo
               ...(view?.house ? [{ value: "house" as const, label: t("liveVoice.settings.house") }] : []),
               { value: "gpt-live" as const, label: t("liveVoice.settings.gptLive") },
               ...(view?.gemini ? [{ value: "gemini" as const, label: t("liveVoice.settings.gemini") }] : []),
+              ...(view?.elevenlabs
+                ? [{ value: "elevenlabs" as const, label: t("liveVoice.settings.elevenLabs") }]
+                : []),
             ]}
           />
         </Locked>
@@ -501,13 +509,32 @@ function AgentCallNotes({ agent }: { agent: Agent }) {
 
 /** The agent's voice by name, opening the picker. */
 function VoiceChoice({ agent, size }: { agent: Agent; size?: "sm" }) {
+  const { org } = useOrg();
+  const live = useLiveVoiceActions();
+  const describe = useVoiceWords();
+  const engine = useLiveVoice(org.id).data?.engine ?? "gpt-live";
+  if (engine === "elevenlabs") return <ElevenLabsVoiceChoice agent={agent} size={size} />;
+  return <ModelVoiceChoice agent={agent} engine={engine} size={size} live={live} describe={describe} />;
+}
+
+/** The voices of the models that speak for themselves. */
+function ModelVoiceChoice({
+  agent,
+  engine,
+  size,
+  live,
+  describe,
+}: {
+  agent: Agent;
+  engine: ModelEngine;
+  size?: "sm";
+  live: ReturnType<typeof useLiveVoiceActions>;
+  describe: (voice: string) => string;
+}) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const update = useUpdateAgent(org.id, agent.id);
-  const live = useLiveVoiceActions();
-  const describe = useVoiceWords();
   const [open, setOpen] = useState(false);
-  const engine = useLiveVoice(org.id).data?.engine ?? "gpt-live";
   const field = VOICE_FIELD[engine];
   const pending = update.isPending ? update.variables?.[field] : undefined;
   const chosen = pending ?? agentVoiceOf(agent, engine);
@@ -544,11 +571,14 @@ function VoiceChoice({ agent, size }: { agent: Agent; size?: "sm" }) {
   );
 }
 
+/** Engines whose voices are a fixed list; ElevenLabs' are the account's. */
+type ModelEngine = Exclude<LiveVoiceEngine, "elevenlabs">;
+
 const PICKER_LEAD = {
   house: "liveVoice.settings.pickerLeadHouse",
   "gpt-live": "liveVoice.settings.pickerLead",
   gemini: "liveVoice.settings.pickerLeadGemini",
-} as const satisfies Record<LiveVoiceEngine, string>;
+} as const satisfies Record<ModelEngine, string>;
 
 /** "Português · Brasileiro · Feminina": a voice's language (in the app's language), accent and how it sounds. */
 function useVoiceWords() {
@@ -612,7 +642,7 @@ function VoicePicker({
 }: {
   agent: Agent;
   /** Whose voices: the house voice's and Gemini Live's are their own, apart from GPT-Live's. */
-  engine: LiveVoiceEngine;
+  engine: ModelEngine;
   current: string;
   preview: VoicePreviewLike;
   mayEdit: boolean;

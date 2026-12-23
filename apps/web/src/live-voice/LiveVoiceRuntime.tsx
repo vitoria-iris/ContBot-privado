@@ -437,6 +437,11 @@ function RoomStage({
           />
         ))}
       </div>
+      {Boolean(state.voiceError) && (
+        <p className="lv-voice-error ac-field__error" role="alert">
+          {errorText(t, state.voiceError)}
+        </p>
+      )}
       <VoiceWave read={call.spectrum} className="lv-wave--stage" />
       <div className="lv-captions" aria-live="polite">
         {recent.map((c: Caption) => (
