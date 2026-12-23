@@ -55,9 +55,9 @@ customizável, e cada pessoa pode ter os seus agentes pessoais.
 | --- | --- | --- |
 | **No seu servidor** | Grátis | Você instala e cuida do servidor |
 | **Implantação pela equipe** | Sob consulta | Instalamos no seu servidor, a partir de 5 dias úteis, conforme o projeto |
-| **Nuvem ContoBot** (em breve) | R$ 99,00 para 1 usuário | Sem servidor para cuidar |
+| **Nuvem ContoBot** (em breve) | Sem servidor para cuidar |
 
-Agentes prontos (R$ 39,00) e skills (R$ 59,00) são vendidos à parte. A assinatura de IA é a do próprio cliente.
+Agentes prontos e skills são vendidos à parte. A assinatura de IA é a do próprio cliente.
 
 Para contratar ou tirar dúvidas: [contato@contobot.com.br](mailto:contato@contobot.com.br).
 
