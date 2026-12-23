@@ -25170,6 +25170,33 @@
   "question.answerHere": {
     "value": "Answer here on the card, or quote this question in the chat"
   },
+  "approval.askedIn.title": {
+    "value": "Original request"
+  },
+  "approval.askedIn.open": {
+    "value": "Open in conversation"
+  },
+  "approval.askedIn.unavailable": {
+    "value": "Original message unavailable"
+  },
+  "approval.askedIn.noText": {
+    "value": "Message with no text"
+  },
+  "approval.askedIn.someone": {
+    "value": "Someone"
+  },
+  "approval.askedIn.inChannel": {
+    "value": "{{author}} in #{{name}}"
+  },
+  "approval.askedIn.inDm": {
+    "value": "{{author}} in a direct message"
+  },
+  "approval.askedIn.inTask": {
+    "value": "{{author}} on task #{{number}}"
+  },
+  "approval.askedIn.inFile": {
+    "value": "{{author}} on the file “{{name}}”"
+  },
   "approval.expiredChip": {
     "value": "Expired · {{when}}"
   },

@@ -11154,6 +11154,17 @@
     "answerHere": "Odpowiedz tutaj na karcie lub zacytuj to pytanie na czacie"
   },
   "approval": {
+    "askedIn": {
+      "title": "Pierwotna prośba",
+      "open": "Otwórz w rozmowie",
+      "unavailable": "Oryginalna wiadomość jest niedostępna",
+      "noText": "Wiadomość bez tekstu",
+      "someone": "Ktoś",
+      "inChannel": "{{author}} w #{{name}}",
+      "inDm": "{{author}} w wiadomości prywatnej",
+      "inTask": "{{author}} w zadaniu nr {{number}}",
+      "inFile": "{{author}} w pliku „{{name}}”"
+    },
     "expiredChip": "Wygasło · {{when}}",
     "canceledChip": "Anulowano · {{when}}",
     "line": {

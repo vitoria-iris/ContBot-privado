@@ -8,6 +8,7 @@ import {
   formatReleaseDate,
   HERO_EYE_ROCK_HALF_MS,
   hasUpdateChangelog,
+  heroChangelog,
   heroEyeFrame,
   heroOverscroll,
   heroTopScrim,
@@ -88,6 +89,21 @@ describe("UpdateHero model & release date resolution", () => {
     expect(resolveUpdateHero({ notice: makeNotice(), serverUpdate: makeServerUpdate(), locale: "pt-BR" })).toBeNull();
     resetUpdateHeroDismissed();
   });
+});
+
+test("the phone previews the same changes and can still open the original sections", () => {
+  const notes = ["## Fixed", "fix: busca no chat", "test: notas", "feat: reuniões", "fix: arquivos", "Outra"];
+  const preview = heroChangelog(notes, "es", false);
+  expect(updateHeroWords("es-AR").whatsNew).toBe("Novedades");
+  expect(preview.more).toBe(true);
+  expect(preview.sections[0]?.items).toEqual([
+    "Búsqueda · Correcciones",
+    "Reuniones · Novedades",
+    "Archivos · Correcciones",
+  ]);
+  expect(heroChangelog(notes, "es", true).sections).toEqual(parseChangelogSections(notes, "es"));
+  expect(heroChangelog([], "en", false)).toEqual({ more: false, sections: [] });
+  expect(heroChangelog(["Novo painel"], "pt-BR", false).more).toBe(false);
 });
 
 describe("parseChangelogSections", () => {
@@ -219,7 +235,7 @@ describe("UpdateHero copy & structural guards", () => {
     expect(pt.sectionFixed).toBe("Corrigido");
     expect(pt.fullChangelog).toBe("Changelog completo");
 
-    for (const lang of ["pt-BR", "en"]) {
+    for (const lang of ["pt-BR", "en", "es"]) {
       const w = updateHeroWords(lang);
       const strings = [
         w.badge,

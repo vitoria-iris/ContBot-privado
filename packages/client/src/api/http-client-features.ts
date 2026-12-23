@@ -119,6 +119,7 @@ import type {
   Approval,
   ApprovalCovers,
   ApprovalRule,
+  ApprovalSource,
   ApprovalsLevel,
   AppsList,
   ArchivedChannel,
@@ -1876,6 +1877,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       list: async (orgId, filter = {}) =>
         (await request<{ approvals: Approval[] }>(`${org(orgId)}/approvals`, { query: filter })).approvals,
       get: (orgId, id) => request<Approval>(`${org(orgId)}/approvals/${enc(id)}`),
+      source: (orgId, id) => request<ApprovalSource>(`${org(orgId)}/approvals/${enc(id)}/source`),
       approve: (orgId, id, reason, always, via, edits) =>
         request<Approval>(`${org(orgId)}/approvals/${enc(id)}/approve`, {
           json: {

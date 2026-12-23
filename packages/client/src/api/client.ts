@@ -161,6 +161,7 @@ import type {
   ApprovalCovers,
   ApprovalDraftEdits,
   ApprovalRule,
+  ApprovalSource,
   ApprovalsLevel,
   AppsList,
   ArchivedChannel,
@@ -1966,6 +1967,8 @@ export interface ApiClient {
       filter?: { status?: "pending" | "decided"; agentId?: string; messageId?: string },
     ): Promise<Approval[]>;
     get(orgId: string, approvalId: string): Promise<Approval>;
+    /** The message that asked for it, as far as this person may read it. */
+    source(orgId: string, approvalId: string): Promise<ApprovalSource>;
     /** `always`: also approve this kind for good (409 `approval.always_unavailable` where it isn't offered). */
     /** `via`: the right hand's approvals card it was decided from (the audit's "via", ADR 0137 §4). */
     /** `edits`: the outbound message as the approver changed it (`Approval.editableDraft`). */

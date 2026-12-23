@@ -11188,6 +11188,17 @@
     "answerHere": "Ответьте здесь, на карточке, или процитируйте этот вопрос в чате"
   },
   "approval": {
+    "askedIn": {
+      "title": "Исходный запрос",
+      "open": "Открыть в беседе",
+      "unavailable": "Исходное сообщение недоступно",
+      "noText": "Сообщение без текста",
+      "someone": "Кто-то",
+      "inChannel": "{{author}} в #{{name}}",
+      "inDm": "{{author}} в личном сообщении",
+      "inTask": "{{author}} в задаче № {{number}}",
+      "inFile": "{{author}} в файле «{{name}}»"
+    },
     "expiredChip": "Истёк · {{when}}",
     "canceledChip": "Отменён · {{when}}",
     "line": {

@@ -48,10 +48,10 @@ const show = (store: ReturnType<typeof createAppUpdateStore>) =>
   );
 
 describe("the notes and the progress", () => {
-  test("lines without bullets or headings, three at most", () => {
+  test("all lines without bullets or headings are available to the summary", () => {
     expect(
       noteLines("## 0.8.34\n- Aviso de versão nova\n* Downloads com pasta\n\n• Windows mais leve\n- Mais um"),
-    ).toEqual(["Aviso de versão nova", "Downloads com pasta", "Windows mais leve"]);
+    ).toEqual(["Aviso de versão nova", "Downloads com pasta", "Windows mais leve", "Mais um"]);
   });
 
   test("a percent when the size is known, else the megabytes so far", () => {
@@ -80,6 +80,16 @@ describe("the card", () => {
     expect(card.getByRole("button", { name: "Depois" })).toBeTruthy();
     // The Doug rises over its edge, out of a screen reader's way.
     expect(container.querySelector(".ac-appup__doug")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  test("a feature after three internal notes still makes the offer, with the original list on demand", () => {
+    const store = createAppUpdateStore();
+    const { container } = show(store);
+    act(() => store.found("0.8.34", "test: tests\nci: run\nstyle: format\nfeat: Mensagens agendadas"));
+    const list = () => [...container.querySelectorAll("li")].map((li) => li.textContent);
+    expect(list()).toEqual(["Mensagens agendadas"]);
+    fireEvent.click(within(container).getByRole("button", { name: "Mostrar todas as 4" }));
+    expect(list()).toEqual(["test: tests", "ci: run", "style: format", "feat: Mensagens agendadas"]);
   });
 
   test("Update now: the download's percent, then Reopening, with no buttons to press twice", async () => {

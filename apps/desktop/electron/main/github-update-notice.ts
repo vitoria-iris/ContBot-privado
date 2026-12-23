@@ -2,7 +2,10 @@ import { execFile } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { updateSummary } from "@contobot/client/lib/update-summary";
+import { updateWords } from "@contobot/i18n/update";
 import { api } from "./api";
+import { hooks } from "./hooks";
 
 /**
  * What the person sees of an update from GitHub's main (github-update.ts) besides its two dialogs: the menu item says
@@ -103,6 +106,8 @@ export interface UpdateNote {
   toLabel: string;
   /** The newest commits' subjects, one per line. */
   changes: string;
+  /** The app may restart before its menu has sent the selected language again. */
+  language?: string;
   /** What to know about the Keychain's password at this restart (mac-signing.ts), when it will be asked. */
   signing?: string;
 }
@@ -124,6 +129,7 @@ export function readUpdateNote(text: string): UpdateNote | null {
     const o = JSON.parse(text) as Record<string, unknown>;
     const fields = ["from", "to", "fromLabel", "toLabel", "changes"] as const;
     if (!fields.every((key) => typeof o[key] === "string")) return null;
+    if (o.language !== undefined && typeof o.language !== "string") return null;
     if (o.signing !== undefined && typeof o.signing !== "string") return null;
     return o as unknown as UpdateNote;
   } catch {
@@ -131,38 +137,52 @@ export function readUpdateNote(text: string): UpdateNote | null {
   }
 }
 
-/** At most this many of the newest changes in the "updated" dialog: a short list (the owner's choice). */
-export const SHORT_CHANGES = 5;
+/** The popover knows the person's preference. Older update notes carry no language. */
+export const noticeLanguage = (saved?: string) => hooks.menuLabels().language ?? saved ?? api().app.getLocale();
 
-/** The newest commits' subjects as a short list, one bullet each, merges and work in progress left out. */
-export function shortChanges(changes: string): string {
-  return changes
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !/^(merge\b|wip\b)/i.test(line))
-    .slice(0, SHORT_CHANGES)
+function shortChanges(changes: string, language: string): string {
+  return updateSummary(changes.split("\n"), language)
     .map((line) => `• ${line}`)
     .join("\n");
 }
 
-/**
- * What the app says on its first start after an update, given the revision it runs now: updated (it runs the new
- * one), or still on the old one (the switch was put back). Null for any other revision: the note is stale.
- */
-export function updateNotice(note: UpdateNote, running: string): { message: string; detail: string } | null {
+/** The manual check and the next launch use the same subjects. Safety advice stays outside the summary. */
+export function updateOffer(input: {
+  from: string;
+  to: string;
+  changes: string;
+  language: string;
+  warned: boolean;
+  advice: { message: string; detail: string } | null;
+}) {
+  const { from, to, changes, language, warned, advice } = input;
+  const words = updateWords(language);
+  return {
+    message: words.offer,
+    detail: [
+      `${from} → ${to}`,
+      shortChanges(changes, language),
+      words.restart,
+      advice && `${advice.message}.\n${advice.detail}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+    buttons: [words.cancel, warned ? words.anyway : words.update],
+  };
+}
+
+/** A stale note says nothing. A rollback never announces the new version's changes. */
+export function updateNotice(note: UpdateNote, running: string, language = note.language ?? "pt-BR") {
+  const words = updateWords(language);
   if (running === note.to) {
-    const changes = shortChanges(note.changes);
     return {
-      message: `ContoBot atualizado para a versão ${note.toLabel}`,
-      detail: `Antes: ${note.fromLabel}.${changes ? `\n\nNovidades:\n${changes}` : ""}${note.signing ? `\n\n${note.signing}` : ""}`,
+      message: words.installed(note.toLabel),
+      detail: [words.previous(note.fromLabel), shortChanges(note.changes, language), note.signing]
+        .filter(Boolean)
+        .join("\n\n"),
     };
   }
-  if (running === note.from) {
-    return {
-      message: "A atualização não foi concluída",
-      detail: `A versão nova não abriu, então o ContoBot voltou para a versão ${note.fromLabel}. Seus dados estão como antes.`,
-    };
-  }
+  if (running === note.from) return { message: words.failed, detail: words.restored(note.fromLabel) };
   return null;
 }
 
@@ -181,7 +201,7 @@ export async function announceGithubUpdate(): Promise<void> {
   try {
     const info = join(process.resourcesPath, "..", "Info.plist");
     const { stdout } = await promisify(execFile)("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
-    const notice = updateNotice(note, stdout.trim());
+    const notice = updateNotice(note, stdout.trim(), noticeLanguage(note.language));
     if (notice) await dialog.showMessageBox({ ...notice, buttons: ["OK"] });
   } catch {
     // A build without the revision (a development run): nothing to compare, nothing said.

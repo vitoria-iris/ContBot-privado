@@ -6050,6 +6050,18 @@ export const ptBRRest = {
     answerHere: "Responda aqui no cartão ou cite esta pergunta no chat",
   },
   approval: {
+    /** The message an approval came from, on its card. */
+    askedIn: {
+      title: "Pedido original",
+      open: "Abrir na conversa",
+      unavailable: "Origem indisponível",
+      noText: "Mensagem sem texto",
+      someone: "Alguém",
+      inChannel: "{{author}} em #{{name}}",
+      inDm: "{{author}} numa mensagem direta",
+      inTask: "{{author}} na tarefa #{{number}}",
+      inFile: "{{author}} no arquivo «{{name}}»",
+    },
     expiredChip: "Expirou · {{when}}",
     canceledChip: "Cancelado · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */

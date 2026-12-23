@@ -83,6 +83,7 @@ export const keys = {
     ["org", orgId, "channel", channelId, "thread", rootId] as const,
   approvals: (orgId: string) => ["org", orgId, "approvals"] as const,
   approval: (orgId: string, approvalId: string) => ["org", orgId, "approvals", approvalId] as const,
+  approvalSource: (orgId: string, approvalId: string) => ["org", orgId, "approval-source", approvalId] as const,
   catalog: ["connector-catalog"] as const,
   connections: (orgId: string) => ["org", orgId, "connections"] as const,
   carrySources: (orgId: string) => ["org", orgId, "carry-sources"] as const,

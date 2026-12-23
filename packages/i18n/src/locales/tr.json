@@ -10338,6 +10338,17 @@
     "answerHere": "Buradan, kartta yanıtla ya da bu soruyu sohbette alıntıla"
   },
   "approval": {
+    "askedIn": {
+      "title": "İlk istek",
+      "open": "Sohbette aç",
+      "unavailable": "Orijinal mesaja ulaşılamıyor",
+      "noText": "Metinsiz mesaj",
+      "someone": "Birisi",
+      "inChannel": "{{author}} · #{{name}}",
+      "inDm": "{{author}} · doğrudan mesaj",
+      "inTask": "{{author}} · görev #{{number}}",
+      "inFile": "{{author}} · “{{name}}” dosyası"
+    },
     "expiredChip": "Süresi doldu · {{when}}",
     "canceledChip": "İptal edildi · {{when}}",
     "line": {
