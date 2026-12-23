@@ -142,6 +142,32 @@ export const connectorConnections = pgTable(
 );
 
 /**
+ * The folders a Google Drive account is limited to: its connector tools reach only what is inside one of them,
+ * subfolders included (`connectors/drive-scope.ts`). No rows: the whole Drive. Created by `EXTRA_COLUMNS`
+ * (`packages/db/src/client.ts`), outside the numbered migrations.
+ */
+export const vaultDriveScopes = pgTable(
+  "vault_drive_scopes",
+  {
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    connectionId: uuid()
+      .notNull()
+      .references(() => connectorConnections.id, { onDelete: "cascade" }),
+    /** Google's id of the folder. */
+    folderId: text().notNull(),
+    /** Its name when it was chosen, for screens and the agent's tool list. */
+    folderName: text().notNull(),
+    /** The folders above it, nearest first, without My Drive's root: what the picker shows as partly chosen. */
+    ancestorIds: text().array().notNull().default(sql`'{}'::text[]`),
+    createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.connectionId, t.folderId] }), index().on(t.orgId)],
+);
+
+/**
  * In-flight OAuth authorizations (state + PKCE). Only the SHA-256 of `state`
  * is stored; the PKCE verifier is sealed. Single use, 10-minute lifetime, and
  * bound to the person who started it. A Composio sign-in has no verifier: it

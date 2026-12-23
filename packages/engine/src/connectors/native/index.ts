@@ -25,8 +25,10 @@ import {
   openConnectionSecret,
   toolPrefixOfConnection,
 } from "../connections";
+import { driveScopes } from "../drive-scope";
 import { exposedToolName } from "../mcp";
 import { auditLabel, personalTool, usableConnections } from "../personal";
+import { folderList } from "./google/drive-fence";
 import { oauthCovers } from "./oauth-scopes";
 import { NATIVE_SERVICES } from "./services";
 import { ingestTelegramUpdates, pollTelegram, type TgUpdate } from "./telegram";
@@ -85,6 +87,12 @@ export function createNativeConnectorToolSource(
         all.filter((c) => CONNECTOR_CATALOG[c.connector]?.native && c.status !== "needs_reconnect"),
         listed,
       );
+      // Said in each Drive tool's description, so the agent knows where it may work before it tries.
+      const limits = await driveScopes(
+        ctx.db,
+        ctx.orgId,
+        run.connections.filter((c) => c.connector === "google-workspace").map((c) => c.id),
+      );
       return run.connections.flatMap((connection) => {
         const def = CONNECTOR_CATALOG[connection.connector];
         const service = NATIVE_SERVICES[connection.connector];
@@ -96,9 +104,13 @@ export function createNativeConnectorToolSource(
         return Object.entries(service.tools).flatMap(([verb, tool]) => {
           const mapped = def.tools[verb];
           if (!mapped || !oauthCovers(connection, tool.requiredOAuthScopes)) return [];
+          const folders = verb.startsWith("drive_") ? limits.get(connection.id) : undefined;
+          const limited = folders
+            ? `Limited to these Drive folders and their subfolders, anything else is refused (create only inside one, passing its id): ${folderList(folders)}. `
+            : "";
           const built: ToolDefinition = {
             name: exposedToolName(prefix, verb),
-            description: `[${named}${connection.accountLabel ? ` ${connection.accountLabel}` : ""}] ${tool.description}`,
+            description: `[${named}${connection.accountLabel ? ` ${connection.accountLabel}` : ""}] ${limited}${tool.description}`,
             inputSchema: {
               type: "object",
               properties: tool.input.properties,
@@ -171,7 +183,12 @@ export function createNativeConnectorToolSource(
         threadId: replyThreadOf(ctx),
         runId: ctx.runId,
       };
+      // Read on every call: a choice saved during a run holds from its next tool call.
+      const folders = verb.startsWith("drive_")
+        ? (await driveScopes(ctx.db, ctx.orgId, [connection.id])).get(connection.id)
+        : undefined;
       const call: NativeCall = {
+        ...(folders ? { driveFolders: folders } : {}),
         secret,
         connection: toNativeConnection(connection),
         http,

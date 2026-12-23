@@ -42382,6 +42382,63 @@
   "connectors.googleMigration.connectFirst": {
     "value": "Connect Google Workspace with Gmail first to switch existing mailboxes."
   },
+  "connectors.driveScope.title": {
+    "value": "Google Drive folders"
+  },
+  "connectors.driveScope.all": {
+    "value": "Whole Drive"
+  },
+  "connectors.driveScope.some": {
+    "value": "Some folders"
+  },
+  "connectors.driveScope.search": {
+    "value": "Search folders"
+  },
+  "connectors.driveScope.clearSearch": {
+    "value": "Clear search"
+  },
+  "connectors.driveScope.expand": {
+    "value": "Show folders inside {{name}}"
+  },
+  "connectors.driveScope.collapse": {
+    "value": "Hide folders inside {{name}}"
+  },
+  "connectors.driveScope.pickOne": {
+    "value": "Tick at least one folder."
+  },
+  "connectors.driveScope.tooMany": {
+    "value": "Tick at most {{max}} folders."
+  },
+  "connectors.driveScope.chosen": {
+    "value": {
+      "one": "{{count}} folder ticked, with its subfolders",
+      "other": "{{count}} folders ticked, with their subfolders"
+    }
+  },
+  "connectors.driveScope.empty": {
+    "value": "No folders here"
+  },
+  "connectors.driveScope.noMatch": {
+    "value": "No folder with that name"
+  },
+  "connectors.driveScope.truncated": {
+    "value": "Not every folder is listed. Search by name."
+  },
+  "connectors.driveScope.saved": {
+    "value": "Folders saved"
+  },
+  "connectors.driveScope.menu": {
+    "value": "Drive folders"
+  },
+  "connectors.driveScope.lineAll": {
+    "value": "Drive: the whole account"
+  },
+  "connectors.driveScope.lineSome": {
+    "value": {
+      "one": "Drive: {{count}} folder",
+      "other": "Drive: {{count}} folders"
+    }
+  },
   "connectors.googleGmailAccess.title": {
     "value": "Gmail access (separate from Calendar & Drive)"
   },

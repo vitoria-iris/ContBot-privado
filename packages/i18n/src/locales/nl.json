@@ -17851,6 +17851,27 @@
       "done": "Mailbox omgezet naar direct Google Workspace.",
       "connectFirst": "Koppel eerst Google Workspace met Gmail om bestaande mailboxen over te zetten."
     },
+    "driveScope": {
+      "title": "Google Drive-mappen",
+      "all": "Hele Drive",
+      "some": "Enkele mappen",
+      "search": "Mappen zoeken",
+      "clearSearch": "Zoekopdracht wissen",
+      "expand": "Mappen in {{name}} tonen",
+      "collapse": "Mappen in {{name}} verbergen",
+      "pickOne": "Vink minstens één map aan.",
+      "tooMany": "Vink hoogstens {{max}} mappen aan.",
+      "chosen_one": "{{count}} map aangevinkt, met submappen",
+      "chosen_other": "{{count}} mappen aangevinkt, met submappen",
+      "empty": "Hier zijn geen mappen",
+      "noMatch": "Geen map met die naam",
+      "truncated": "Niet alle mappen worden getoond. Zoek op naam.",
+      "saved": "Mappen opgeslagen",
+      "menu": "Drive-mappen",
+      "lineAll": "Drive: het hele account",
+      "lineSome_one": "Drive: {{count}} map",
+      "lineSome_other": "Drive: {{count}} mappen"
+    },
     "googleGmailAccess": {
       "title": "Gmail-toegang (los van Agenda & Drive)",
       "hint": "Gmail blijft standaard privé en wordt nooit aangezet door Alle tools of Agenda/Drive.",

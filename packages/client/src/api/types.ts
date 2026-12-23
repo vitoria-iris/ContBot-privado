@@ -12028,3 +12028,16 @@ export interface AgentPictureStudio {
   portraits: AgentPicture[];
   moods: Partial<Record<PhotoMood, AgentPicture>>;
 }
+
+/** A Google Drive folder a connection is limited to; `ancestorIds`: the folders above it, nearest first. */
+export interface DriveScopeFolder {
+  id: string;
+  name: string;
+  ancestorIds: string[];
+}
+
+/** One level of a connection's My Drive, or a search of it (`path` and `ancestorIds` on a search's matches). */
+export interface DriveFolderList {
+  folders: { id: string; name: string; ancestorIds?: string[]; path?: string }[];
+  truncated: boolean;
+}

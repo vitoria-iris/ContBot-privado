@@ -76,6 +76,7 @@ import {
   DatabaseRow,
   DatabaseScopeDialog,
 } from "@/components/DatabaseConnect";
+import { DriveScopeDialog, DriveScopeLine, hasDriveAccess } from "@/components/DriveScope";
 import { GitHubAppPanel, GitHubAppServerCard } from "@/components/GitHubAppPanel";
 import { LoadingList } from "@/components/Loading";
 import {
@@ -632,106 +633,119 @@ function ServiceRow({
   const adds = reconnectAddsText(t, item);
   const name = itemName(t, item);
   const sent = item.server?.headerNames ?? [];
+  const drive = acts.change && hasDriveAccess(item);
+  const [choosingFolders, setChoosingFolders] = useState(false);
   return (
-    <ConnectedRow
-      icon={<ConnectorIcon def={item.def} image={item.image} label={name} />}
-      name={name}
-      chips={
-        item.needsReconnect ? (
-          <Chip icon="alert" tone="waiting">
-            {t("connectors.composio.needsReconnect")}
-          </Chip>
-        ) : item.toolsError ? (
-          <Chip icon="alert" tone="waiting">
-            {t("connectors.noToolsNow")}
-          </Chip>
-        ) : item.pending > 0 && item.server?.reviewedAt ? (
-          <Chip icon="waiting" tone="waiting">
-            {t("connectors.toReview", { count: item.pending })}
-          </Chip>
-        ) : item.needsReview ? (
-          <Chip icon="waiting" tone="waiting">
-            {t("connectors.notReviewed")}
-          </Chip>
-        ) : (
-          <Chip icon="check" tone="done">
-            {t("connectors.active")}
-          </Chip>
-        )
-      }
-      using={using}
-      total={total}
-      details={[
-        meta.join(" · "),
-        // The request headers a server by address is also sent, by name: their values are never shown.
-        sent.length > 0 && <Trans i18nKey="connectors.sendsToo" components={{ names: <HeaderNames names={sent} /> }} />,
-        !item.needsReconnect && adds,
-      ]}
-      actions={
-        acts.change && (
-          <>
-            {(item.needsReconnect || adds) && (
-              <Button
-                size="sm"
-                variant="primary"
-                aria-label={t("connectors.reconnectName", { name })}
-                onClick={onReconnect}
-              >
-                {t("connectors.detail.reconnect")}
-              </Button>
-            )}
-            {item.needsReview && !item.needsReconnect && !adds && (
-              <Button size="sm" variant="primary" aria-label={t("connectors.reviewName", { name })} onClick={onTools}>
-                {t("connectors.review")}
-              </Button>
-            )}
-            <Button variant="link" aria-label={t("connectors.whoName", { name })} onClick={onWho}>
-              {t("connectors.who")}
-            </Button>
-            <Button variant="link" aria-label={t("connectors.toolsName", { name })} onClick={onTools}>
-              {t("connectors.tools")}
-            </Button>
-            <Menu
-              align="end"
-              label={t("connectors.actionsName", { name })}
-              trigger={
+    <>
+      {choosingFolders && <DriveScopeDialog connectionId={item.id} onClose={() => setChoosingFolders(false)} />}
+      <ConnectedRow
+        icon={<ConnectorIcon def={item.def} image={item.image} label={name} />}
+        name={name}
+        chips={
+          item.needsReconnect ? (
+            <Chip icon="alert" tone="waiting">
+              {t("connectors.composio.needsReconnect")}
+            </Chip>
+          ) : item.toolsError ? (
+            <Chip icon="alert" tone="waiting">
+              {t("connectors.noToolsNow")}
+            </Chip>
+          ) : item.pending > 0 && item.server?.reviewedAt ? (
+            <Chip icon="waiting" tone="waiting">
+              {t("connectors.toReview", { count: item.pending })}
+            </Chip>
+          ) : item.needsReview ? (
+            <Chip icon="waiting" tone="waiting">
+              {t("connectors.notReviewed")}
+            </Chip>
+          ) : (
+            <Chip icon="check" tone="done">
+              {t("connectors.active")}
+            </Chip>
+          )
+        }
+        using={using}
+        total={total}
+        details={[
+          meta.join(" · "),
+          // The request headers a server by address is also sent, by name: their values are never shown.
+          sent.length > 0 && (
+            <Trans i18nKey="connectors.sendsToo" components={{ names: <HeaderNames names={sent} /> }} />
+          ),
+          !item.needsReconnect && adds,
+          drive && <DriveScopeLine connectionId={item.id} />,
+        ]}
+        actions={
+          acts.change && (
+            <>
+              {(item.needsReconnect || adds) && (
                 <Button
                   size="sm"
-                  variant="ghost"
-                  iconOnly
-                  icon="more"
-                  aria-label={t("connectors.actionsName", { name })}
-                />
-              }
-            >
-              <MenuItem icon="edit" onSelect={onRename}>
-                {t("connectors.rename")}
-              </MenuItem>
-              {/* GitHub through the app alone has no sign-in to renew: its accounts are on GitHub's side. */}
-              {!item.viaGithubApp && (
-                <MenuItem icon="refresh" onSelect={onReconnect}>
+                  variant="primary"
+                  aria-label={t("connectors.reconnectName", { name })}
+                  onClick={onReconnect}
+                >
                   {t("connectors.detail.reconnect")}
-                </MenuItem>
+                </Button>
               )}
-              {item.custom && (
-                <MenuItem icon="plus" onSelect={onAddAccount}>
-                  {t("connectors.detail.addAccount")}
-                </MenuItem>
+              {item.needsReview && !item.needsReconnect && !adds && (
+                <Button size="sm" variant="primary" aria-label={t("connectors.reviewName", { name })} onClick={onTools}>
+                  {t("connectors.review")}
+                </Button>
               )}
-              {acts.moveToTeam && (
-                <MenuItem icon="members" onSelect={onMove}>
-                  {t("connectors.personal.moveToTeam")}
+              <Button variant="link" aria-label={t("connectors.whoName", { name })} onClick={onWho}>
+                {t("connectors.who")}
+              </Button>
+              <Button variant="link" aria-label={t("connectors.toolsName", { name })} onClick={onTools}>
+                {t("connectors.tools")}
+              </Button>
+              <Menu
+                align="end"
+                label={t("connectors.actionsName", { name })}
+                trigger={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    iconOnly
+                    icon="more"
+                    aria-label={t("connectors.actionsName", { name })}
+                  />
+                }
+              >
+                <MenuItem icon="edit" onSelect={onRename}>
+                  {t("connectors.rename")}
                 </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem icon="power" danger onSelect={onDisconnect}>
-                {t("connectors.disconnect")}
-              </MenuItem>
-            </Menu>
-          </>
-        )
-      }
-    />
+                {drive && (
+                  <MenuItem icon="folder" onSelect={() => setChoosingFolders(true)}>
+                    {t("connectors.driveScope.menu")}
+                  </MenuItem>
+                )}
+                {/* GitHub through the app alone has no sign-in to renew: its accounts are on GitHub's side. */}
+                {!item.viaGithubApp && (
+                  <MenuItem icon="refresh" onSelect={onReconnect}>
+                    {t("connectors.detail.reconnect")}
+                  </MenuItem>
+                )}
+                {item.custom && (
+                  <MenuItem icon="plus" onSelect={onAddAccount}>
+                    {t("connectors.detail.addAccount")}
+                  </MenuItem>
+                )}
+                {acts.moveToTeam && (
+                  <MenuItem icon="members" onSelect={onMove}>
+                    {t("connectors.personal.moveToTeam")}
+                  </MenuItem>
+                )}
+                <MenuSeparator />
+                <MenuItem icon="power" danger onSelect={onDisconnect}>
+                  {t("connectors.disconnect")}
+                </MenuItem>
+              </Menu>
+            </>
+          )
+        }
+      />
+    </>
   );
 }
 

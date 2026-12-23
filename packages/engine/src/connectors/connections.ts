@@ -436,6 +436,13 @@ async function storeConnection(
       await tx.update(agentScopes).set({ connectionId: row.id }).where(eq(agentScopes.connectionId, previous.id));
       // "Aprovar sempre" (and the git proxy's grants through it) moves with them: Reconectar never asks again.
       await tx.update(approvalRules).set({ connectionId: row.id }).where(eq(approvalRules.connectionId, previous.id));
+      // The Drive folders the account is limited to stay with it, whoever signs in again.
+      await tx
+        .update(schema.vaultDriveScopes)
+        .set({ connectionId: row.id })
+        .where(
+          and(eq(schema.vaultDriveScopes.orgId, input.orgId), eq(schema.vaultDriveScopes.connectionId, previous.id)),
+        );
       if (row.connector === "google-workspace") {
         const now = deps.now?.() ?? new Date();
         if (!previous.accountId || !input.accountId || previous.accountId === input.accountId) {
