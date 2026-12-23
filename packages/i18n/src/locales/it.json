@@ -27692,7 +27692,8 @@
       "sealed": "Conservata cifrata sul tuo server e mai più mostrata.",
       "leaves": "L'audio dei messaggi vocali va a {{name}} per diventare testo.",
       "invalid": "La chiave salvata non si apre su questo server. Incollala di nuovo."
-    }
+    },
+    "asking": "Il browser sta chiedendo il microfono. Consentilo accanto all'indirizzo del sito per iniziare a registrare."
   },
   "look": {
     "mascot": {

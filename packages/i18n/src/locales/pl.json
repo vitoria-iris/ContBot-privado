@@ -28390,7 +28390,8 @@
       "sealed": "Przechowywany w postaci zaszyfrowanej na twoim serwerze i nigdy więcej nie pokazywany.",
       "leaves": "Dźwięk z wiadomości głosowych trafia do {{name}}, aby stać się tekstem.",
       "invalid": "Zapisany klucz nie otwiera się na tym serwerze. Wklej go ponownie."
-    }
+    },
+    "asking": "Przeglądarka prosi o dostęp do mikrofonu. Zezwól na niego obok adresu strony, aby zacząć nagrywać."
   },
   "look": {
     "mascot": {

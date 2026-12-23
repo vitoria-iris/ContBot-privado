@@ -26801,7 +26801,8 @@
       "sealed": "Sunucunuzda şifreli olarak saklanır ve bir daha gösterilmez.",
       "leaves": "Sesli mesajların sesi metne dönüşmek için {{name}} hizmetine gider.",
       "invalid": "Kayıtlı anahtar bu sunucuda açılmıyor. Tekrar yapıştırın."
-    }
+    },
+    "asking": "Tarayıcınız mikrofon izni istiyor. Kayda başlamak için site adresinin yanından izin verin."
   },
   "look": {
     "mascot": {

@@ -27037,7 +27037,8 @@
       "sealed": "Versleuteld bewaard op je server en nooit meer getoond.",
       "leaves": "Audio van spraakberichten gaat naar {{name}} om tekst te worden.",
       "invalid": "De opgeslagen sleutel opent niet op deze server. Plak hem opnieuw."
-    }
+    },
+    "asking": "Je browser vraagt om de microfoon. Sta hem toe naast het adres van de site om te beginnen met opnemen."
   },
   "look": {
     "mascot": {

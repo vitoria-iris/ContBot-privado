@@ -26210,7 +26210,8 @@
       "sealed": "Disimpan terenkripsi di servermu dan tidak akan ditampilkan lagi.",
       "leaves": "Audio dari pesan suara dikirim ke {{name}} untuk diubah menjadi teks.",
       "invalid": "Kunci yang tersimpan tidak bisa dibuka di server ini. Tempel lagi."
-    }
+    },
+    "asking": "Browser kamu meminta izin mikrofon. Izinkan di samping alamat situs untuk mulai merekam."
   },
   "look": {
     "mascot": {

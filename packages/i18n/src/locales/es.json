@@ -27549,7 +27549,8 @@
       "sealed": "Se guarda cifrada en tu servidor y no se vuelve a mostrar.",
       "leaves": "El audio de los mensajes de voz va a {{name}} para convertirse en texto.",
       "invalid": "La clave guardada no se puede abrir en este servidor. Pégala de nuevo."
-    }
+    },
+    "asking": "Tu navegador está pidiendo el micrófono. Permítelo junto a la dirección del sitio para empezar a grabar."
   },
   "look": {
     "mascot": {

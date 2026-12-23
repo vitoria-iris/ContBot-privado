@@ -7864,6 +7864,15 @@ html:not([data-pointer]) .ac-composer__send:focus-visible {
   touch-action: none;
   -webkit-touch-callout: none;
 }
+/* Pressed, while the microphone opens (the browser may be asking the person): the press shows it was taken. */
+.ac-composer__mic[data-starting] {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-composer__mic[data-starting] {
+    animation: ac-pixstop-breathe 1.6s ease-in-out infinite;
+  }
+}
 
 .ac-voice {
   display: flex;
