@@ -10732,5 +10732,11 @@
   },
   "clean.folderCreate": {
     "value": "Create"
+  },
+  "activity.kind.audience_narrowed": {
+    "value": {
+      "one": "Only you can talk to {{names}} now: someone else's plan left it",
+      "other": "Only you can talk to {{names}} now: someone else's plan left them"
+    }
   }
 }

@@ -4463,7 +4463,8 @@
       "usageLimitReached": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht",
       "usageLimitRequest": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht und bittet um mehr",
       "usageLimitRaised": "<b>{{name}}</b> hat dein Limit für diesen Monat erhöht",
-      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt"
+      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt",
+      "audienceNarrowed": "Nur du kannst jetzt mit <b>{{name}}</b> sprechen: Der Tarif einer anderen Person ist weg, und dein eigener antwortet nur dir."
     },
     "usageLimit": {
       "runs_one": "{{count}} Anfrage diesen Monat",

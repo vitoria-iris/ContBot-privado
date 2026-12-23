@@ -4257,7 +4257,8 @@
       "usageLimitReached": "<b>{{name}}</b> mencapai batas {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> mencapai batas {{amount}} dan meminta tambahan",
       "usageLimitRaised": "<b>{{name}}</b> menaikkan batasmu bulan ini",
-      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu"
+      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu",
+      "audienceNarrowed": "Sekarang hanya kamu yang bisa bicara dengan <b>{{name}}</b>: paket milik orang lain sudah dilepas, dan paketmu sendiri hanya menjawab kamu."
     },
     "usageLimit": {
       "runs_other": "{{count}} permintaan bulan ini",

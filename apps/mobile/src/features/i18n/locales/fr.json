@@ -1299,7 +1299,10 @@
       "computer_no_chrome_other": "Des ordinateurs ont besoin de Google Chrome. Téléchargez-le sur google.com/chrome",
       "app_created_one": "Une app d'IA a créé des choses pour vous",
       "app_created_many": "Une app d'IA a créé des choses pour vous",
-      "app_created_other": "Une app d'IA a créé des choses pour vous"
+      "app_created_other": "Une app d'IA a créé des choses pour vous",
+      "audience_narrowed_one": "Vous êtes désormais seul à pouvoir parler à {{names}} : le forfait d'une autre personne a été retiré",
+      "audience_narrowed_many": "Vous êtes désormais seul à pouvoir parler à {{names}} : le forfait d'une autre personne a été retiré",
+      "audience_narrowed_other": "Vous êtes désormais seul à pouvoir parler à {{names}} : le forfait d'une autre personne a été retiré"
     },
     "markRead": "Marquer comme lu",
     "markUnread": "Marquer comme non lu",

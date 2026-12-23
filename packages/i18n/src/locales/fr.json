@@ -4632,7 +4632,8 @@
       "usageLimitReached": "<b>{{name}}</b> a atteint sa limite de {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> a atteint sa limite de {{amount}} et en demande plus",
       "usageLimitRaised": "<b>{{name}}</b> a relevé votre limite pour ce mois",
-      "usageLimitRefused": "<b>{{name}}</b> a refusé votre demande d'utilisation supplémentaire"
+      "usageLimitRefused": "<b>{{name}}</b> a refusé votre demande d'utilisation supplémentaire",
+      "audienceNarrowed": "Vous êtes désormais seul à pouvoir parler à <b>{{name}}</b> : le forfait d'une autre personne lui a été retiré, et le vôtre ne répond qu'à vous."
     },
     "usageLimit": {
       "runs_one": "{{count}} demande ce mois-ci",

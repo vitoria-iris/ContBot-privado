@@ -4249,7 +4249,8 @@
       "usageLimitReached": "<b>{{name}}</b> 已达到 {{amount}} 的额度",
       "usageLimitRequest": "<b>{{name}}</b> 已达到 {{amount}} 的额度并申请增加",
       "usageLimitRaised": "<b>{{name}}</b> 提高了你本月的额度",
-      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请"
+      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请",
+      "audienceNarrowed": "现在只有你能和 <b>{{name}}</b> 对话：其他人的套餐已移除，你自己的套餐只回应你。"
     },
     "usageLimit": {
       "runs_other": "本月 {{count}} 次请求",

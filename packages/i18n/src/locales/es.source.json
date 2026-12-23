@@ -70664,5 +70664,8 @@
   },
   "errors.brain.workspaceNoAi": {
     "value": "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first."
+  },
+  "notifications.what.audienceNarrowed": {
+    "value": "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you."
   }
 }

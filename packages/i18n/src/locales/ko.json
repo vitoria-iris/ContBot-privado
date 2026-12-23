@@ -4230,7 +4230,8 @@
       "usageLimitReached": "<b>{{name}}</b> 님이 {{amount}} 한도에 도달했어요",
       "usageLimitRequest": "<b>{{name}}</b> 님이 {{amount}} 한도에 도달해 추가를 요청했어요",
       "usageLimitRaised": "<b>{{name}}</b> 님이 이번 달 내 한도를 올렸어요",
-      "usageLimitRefused": "<b>{{name}}</b> 님이 추가 사용 요청을 거절했어요"
+      "usageLimitRefused": "<b>{{name}}</b> 님이 추가 사용 요청을 거절했어요",
+      "audienceNarrowed": "이제 <b>{{name}}</b>와 대화할 수 있는 사람은 나뿐이에요. 다른 사람의 플랜이 빠졌고, 내 플랜은 나에게만 응답해요."
     },
     "usageLimit": {
       "runs_other": "이번 달 요청 {{count}}건",

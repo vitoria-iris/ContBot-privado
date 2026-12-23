@@ -4857,7 +4857,8 @@
       "usageLimitReached": "<b>{{name}}</b>: лимит {{amount}} исчерпан",
       "usageLimitRequest": "<b>{{name}}</b>: лимит {{amount}} исчерпан, просит больше",
       "usageLimitRaised": "<b>{{name}}</b> повышает ваш лимит на этот месяц",
-      "usageLimitRefused": "<b>{{name}}</b> отклоняет вашу просьбу о большем использовании"
+      "usageLimitRefused": "<b>{{name}}</b> отклоняет вашу просьбу о большем использовании",
+      "audienceNarrowed": "Теперь только вы можете говорить с <b>{{name}}</b>: план другого человека отключён, а ваш отвечает только вам."
     },
     "usageLimit": {
       "runs_one": "{{count}} запрос в этом месяце",

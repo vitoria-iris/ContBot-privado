@@ -27,6 +27,7 @@ import {
   createMcpEventManager,
   createOutboxPump,
   type DesktopControl,
+  dropMissingAccounts,
   enqueue,
   enqueueAccountContacts,
   enqueueAutonomyReport,
@@ -438,6 +439,8 @@ export const WORKER_INTERVALS_MS = {
    * on one sign-in's limit while their agent has room on another go on there (`wakeParkedWithRoom`).
    */
   planRechecks: 60_000,
+  /** AI accounts a computer's list left out past their grace, with no list since (`dropMissingAccounts`). */
+  missingAccounts: 60_000,
   /** Phones whose setup sat on one step for 10 minutes, each reported once (`claimStuckPhoneSetups`). */
   phoneSetups: 60_000,
   /**
@@ -599,6 +602,9 @@ export function startWorkers(deps: WorkerDeps) {
     }
     const synced = await syncAllTwins({ db, pubsub: deps.pubsub, carry: deps.carry });
     if (synced > 0) log.info("agent copies synced", { groups: synced });
+  });
+  every("missingAccounts", WORKER_INTERVALS_MS.missingAccounts, async () => {
+    await dropMissingAccounts({ db, pubsub: deps.pubsub });
   });
   every("skillUpdates", WORKER_INTERVALS_MS.skillUpdates, async () => {
     if ((await enqueueSkillUpdates(db)) > 0) void ticks.get("outbox")?.();

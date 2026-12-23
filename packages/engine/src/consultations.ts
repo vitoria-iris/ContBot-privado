@@ -20,7 +20,7 @@ import {
 import { waitSinceIn } from "./agent-work";
 import { currentHandles } from "./agents";
 import { type AiStatusDeps, agentAiState } from "./ai-status";
-import { canTalkTo, speakerFor, viaAgent } from "./audience";
+import { canTalkTo, onOwnersPlanOnly, speakerFor, unreachableWhy, viaAgent } from "./audience";
 import { runAuthorityById, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { type BrakeOutcome, brakeWakes, callableAgents, LATER_JOB, notCallableText } from "./brakes";
@@ -178,7 +178,13 @@ async function reachableAgent(ctx: ToolContext, input: unknown, ai?: AiCheck, pu
     if (!routine?.creatorUserId) {
       return {
         refused: refuse(
-          `@${handle} only works with some people and doesn't take questions from other agents for anyone else, and the person you are helping isn't one of them. Tell them @${handle} isn't open to them; its owner or an admin can let them in, or turn on "Other agents can consult" on its page.`,
+          `@${handle} can't be reached: ${unreachableWhy(target, person)}. Say in your reply that @${handle} couldn't be reached and what you needed from it; ${
+            onOwnersPlanOnly(target)
+              ? "only its owner can open it to others, by giving it a plan that serves them or the workspace's AI on its page"
+              : target.consultable
+                ? "its owner or an admin can let that person in on its page"
+                : `its owner or an admin can let that person in, or turn on "Other agents can consult", on its page`
+          }.`,
         ),
       };
     }

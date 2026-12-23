@@ -1217,7 +1217,9 @@
       "computer_no_chrome_one": "Ein Computer braucht Google Chrome. Lade es unter google.com/chrome herunter",
       "computer_no_chrome_other": "Computer brauchen Google Chrome. Lade es unter google.com/chrome herunter",
       "app_created_one": "Eine KI-App hat etwas für dich erstellt",
-      "app_created_other": "KI-Apps haben etwas für dich erstellt"
+      "app_created_other": "KI-Apps haben etwas für dich erstellt",
+      "audience_narrowed_one": "Nur du kannst jetzt mit {{names}} sprechen: Der Tarif einer anderen Person ist weg",
+      "audience_narrowed_other": "Nur du kannst jetzt mit {{names}} sprechen: Der Tarif einer anderen Person ist weg"
     },
     "markRead": "Als gelesen markieren",
     "markUnread": "Als ungelesen markieren",

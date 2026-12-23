@@ -1383,7 +1383,11 @@
       "app_created_one": "Aplikacja AI coś dla ciebie utworzyła",
       "app_created_few": "Aplikacje AI coś dla ciebie utworzyły",
       "app_created_many": "Aplikacje AI coś dla ciebie utworzyły",
-      "app_created_other": "Aplikacje AI coś dla ciebie utworzyły"
+      "app_created_other": "Aplikacje AI coś dla ciebie utworzyły",
+      "audience_narrowed_one": "Teraz tylko ty możesz rozmawiać z {{names}}: plan innej osoby został odłączony",
+      "audience_narrowed_few": "Teraz tylko ty możesz rozmawiać z {{names}}: plan innej osoby został odłączony",
+      "audience_narrowed_many": "Teraz tylko ty możesz rozmawiać z {{names}}: plan innej osoby został odłączony",
+      "audience_narrowed_other": "Teraz tylko ty możesz rozmawiać z {{names}}: plan innej osoby został odłączony"
     },
     "markRead": "Oznacz jako przeczytane",
     "markUnread": "Oznacz jako nieprzeczytane",

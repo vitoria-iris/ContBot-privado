@@ -174,7 +174,7 @@ describe("other agents can consult it", () => {
       output: {
         isError: true,
         content: expect.stringContaining(
-          "@nino only works with some people and doesn't take questions from other agents for anyone else",
+          "@nino can't be reached: only certain people may talk to it, it takes no requests from other agents for anyone else, and the person you work for isn't one.",
         ),
       },
     });
@@ -187,7 +187,10 @@ describe("other agents can consult it", () => {
     const via = viaAgent(await speakerFor(f.db, f.org.id, lia.id));
     expect(canTalkTo(nino, lia.id, via)).toBe(false);
     expect(await ask(await devRunFor(lia.id, "@dev a fatura 812 foi paga?"))).toMatchObject({
-      output: { isError: true, content: expect.stringContaining("@nino only works with some people") },
+      output: {
+        isError: true,
+        content: expect.stringContaining("@nino can't be reached: it thinks with its owner's own AI plan"),
+      },
     });
     // "Só algumas pessoas" with nobody but its owner picked (what a move onto a plan keeps): still only its owner.
     for (const audienceUserIds of [[], [f.owner.id]]) {
