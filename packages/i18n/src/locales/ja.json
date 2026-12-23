@@ -9950,6 +9950,17 @@
     "answerHere": "このカードで回答するか、チャットでこの質問を引用してください"
   },
   "approval": {
+    "askedIn": {
+      "title": "元の依頼",
+      "open": "会話で開く",
+      "unavailable": "元のメッセージを表示できません",
+      "noText": "テキストのないメッセージ",
+      "someone": "誰か",
+      "inChannel": "{{author}}（#{{name}}）",
+      "inDm": "{{author}}（ダイレクトメッセージ）",
+      "inTask": "{{author}}（タスク #{{number}}）",
+      "inFile": "{{author}}（ファイル「{{name}}」）"
+    },
     "expiredChip": "期限切れ · {{when}}",
     "canceledChip": "キャンセル済み · {{when}}",
     "line": {

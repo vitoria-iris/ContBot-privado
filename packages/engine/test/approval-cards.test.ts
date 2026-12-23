@@ -348,7 +348,7 @@ test("the source follows the trigger's own access and disappears on deletion", a
   const trigger = eq(schema.messages.id, run.triggerMessageId);
   await f.db
     .update(schema.messages)
-    .set({ body: "Pedido " + "x".repeat(1000) })
+    .set({ body: `Pedido ${"x".repeat(1000)}` })
     .where(trigger);
   const { message } = await source();
   expect(message?.id).toBe(run.triggerMessageId);

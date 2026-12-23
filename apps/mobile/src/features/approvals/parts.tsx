@@ -1,7 +1,7 @@
 import {
   type Approval,
   type ApprovalEmail,
-  useApprovalSource,
+  useApprovalSource as useApprovalMessage,
   useCancelApproval,
   useCatalog,
   useCustomServers,
@@ -911,7 +911,7 @@ const styles = StyleSheet.create({
 
 export function ApprovalSourceQuote({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { data, isError } = useApprovalSource(useOrgId(), id, useMeId());
+  const { data, isError } = useApprovalMessage(useOrgId(), id, useMeId());
   if (isError || data?.status === "unavailable")
     return (
       <Text variant="footnote" tone="muted">

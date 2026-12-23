@@ -3,7 +3,7 @@ import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { cleanup, within } from "@testing-library/react";
+import { cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -38,6 +38,8 @@ for (const status of ["ok", "hidden", "unavailable"] as const) {
       expect(card.textContent).toContain("Ana em #eng");
       expect(card.textContent).toContain("Confirme o envio");
       expect(link?.getAttribute("href")).toBe(`/org/${ORG_ID}/threads/root?m=original`);
+      // A plain click moves inside the app: the page isn't loaded again.
+      expect(fireEvent.click(link as HTMLElement)).toBe(false);
     } else {
       expect(link).toBeNull();
       expect(card.querySelector("blockquote")).toBeNull();
