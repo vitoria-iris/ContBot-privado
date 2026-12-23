@@ -20,11 +20,9 @@ import {
   AGENT_BROWSER_VERSION,
   agentBrowserUrl,
   CHROME_NEEDED,
-  CHROMIUM_LINUX,
-  CHROMIUM_NEEDED,
 } from "@contobot/adapters/machine-protocol";
 import { PASTA_PROFILE } from "@contobot/setup/src/box";
-import { lastLine, REQUIREMENTS as SETUP_REQUIREMENTS } from "@contobot/setup/src/lib";
+import { lastLine } from "@contobot/setup/src/lib";
 import { TERM_SH } from "@contobot/setup/src/term-sh";
 import {
   AGY_EXE,
@@ -38,7 +36,6 @@ import {
   LINK_EXPIRED,
   OPENCODE_RELEASES,
   OPENCODE_SHA256,
-  REQUIREMENTS,
   RUNNER_BUN_SHA256,
   RUNNER_BUN_VERSION,
   RUNNER_BUN_WINDOWS_SHA256,
@@ -235,24 +232,34 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "as a person (no root to install it): a computer without Google Chrome is told where to get it, one with it isn't",
+  "as a person on Linux (no root to install it): a computer without Google Chrome is told how to get it",
   () => {
-    const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) }, "Darwin");
-    // The computer's own standard paths stay out of it: only the fake home's ~/Applications can have a Chrome.
-    const script = installScript("https://x.test")
-      .replace(`CHROME_EXE='${GOOGLE_CHROME_LINUX}'`, `CHROME_EXE='${pc.home}/none/chrome'`)
-      .replace('"/Applications/Google Chrome.app', `"${pc.home}/none/Google Chrome.app`);
+    const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
+    const script = installScript("https://x.test").replace(
+      `CHROME_EXE='${GOOGLE_CHROME_LINUX}'`,
+      `CHROME_EXE='${pc.home}/none/chrome'`,
+    );
     const r = pc.install(script);
     expect(r.status).toBe(0);
     expect(r.out).toContain(CHROME_NEEDED);
     expect(r.out).toContain("https://www.google.com/chrome/");
     expect(r.log).not.toContain("apt-get");
-    const app = path.join(pc.home, "Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
-    mkdirSync(path.dirname(app), { recursive: true });
-    writeFileSync(app, "#!/bin/sh\n", { mode: 0o755 });
+    mkdirSync(path.join(pc.home, "none"), { recursive: true });
+    writeFileSync(path.join(pc.home, "none/chrome"), "#!/bin/sh\n", { mode: 0o755 });
     const again = pc.install(script);
     expect(again.status).toBe(0);
     expect(again.out).not.toContain(CHROME_NEEDED);
+  },
+  30_000,
+);
+
+test.skipIf(process.platform === "win32")(
+  "as a person on a Mac: nothing said of Google Chrome, which the runner installs itself",
+  () => {
+    const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) }, "Darwin");
+    const r = pc.install(installScript("https://x.test"));
+    expect(r.status).toBe(0);
+    expect(r.out).not.toContain(CHROME_NEEDED);
   },
   30_000,
 );
@@ -566,9 +573,6 @@ function rootLinux() {
     .replace(/^CHROME_SOURCES=.*$/m, `CHROME_SOURCES=${shQuote(at("apt/sources.list.d/google-chrome.sources"))}`)
     .replace(/^CHROME_UPDATES=.*$/m, `CHROME_UPDATES=${shQuote(at("systemd/agentes-chrome-update"))}`)
     .replace(/^CHROME_DESKTOP=.*$/m, `CHROME_DESKTOP=${shQuote(at("applications/google-chrome.desktop"))}`)
-    .replace(/^CHROMIUM_EXE=.*$/m, `CHROMIUM_EXE=${shQuote(at("chromium/chromium"))}`)
-    .replace(/^CHROMIUM_SNAP=.*$/m, `CHROMIUM_SNAP=${shQuote(at("snap/chromium"))}`)
-    .replace(/^CHROMIUM_DESKTOP=.*$/m, `CHROMIUM_DESKTOP=${shQuote(at("applications/chromium.desktop"))}`)
     // AppArmor's switch and profiles: the test's, never the ones of the computer running it (none until written).
     .replace(/^APPARMOR_USERNS=.*$/m, `APPARMOR_USERNS=${shQuote(at("apparmor_restrict_userns"))}`)
     .replace(/^APPARMOR_DIR=.*$/m, `APPARMOR_DIR=${shQuote(at("apparmor.d"))}`);
@@ -626,10 +630,10 @@ const sha256 = (text: string) => createHash("sha256").update(text).digest("hex")
  * does, unless `aptFails` names a package it fails on; `systemctl` logs what it is asked; `gpg` reads Google's key with fingerprint `fingerprint`; the
  * computer's default browser is Firefox.
  */
-function rootX64(opts: { fingerprint?: string; aptFails?: string } = {}) {
+function rootX64(opts: { fingerprint?: string; aptFails?: string; arm?: boolean } = {}) {
   const pc = rootLinux();
   const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
-  fake("uname", '#!/bin/sh\ncase "$1" in -m) echo x86_64 ;; *) echo Linux ;; esac\n');
+  fake("uname", `#!/bin/sh\ncase "$1" in -m) echo ${opts.arm ? "aarch64" : "x86_64"} ;; *) echo Linux ;; esac\n`);
   mkdirSync(pc.at("opt/bin"), { recursive: true });
   writeFileSync(pc.at("opt/bin/bun"), fakeBun(RUNNER_BUN_VERSION, true), { mode: 0o755 });
   fake(
@@ -638,7 +642,7 @@ function rootX64(opts: { fingerprint?: string; aptFails?: string } = {}) {
 while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift 2 ;; -*) shift ;; *) url=$1; shift ;; esac; done
 echo "curl $url" >> "$LOG"
 case "$url" in
-  *agent-browser*) printf '%s' '${FAKE_AB}' > "$out" ;;
+  ${opts.arm ? "" : `*agent-browser*) printf '%s' '${FAKE_AB}' > "$out" ;;`}
   *linux_signing_key.pub) printf 'armored key' > "$out" ;;
   *) printf '#!/usr/bin/env node\\n' > "$out" ;;
 esac
@@ -656,7 +660,7 @@ case "$*" in *google-chrome-stable*)
 esac
 `,
   );
-  fake("dpkg", '#!/bin/sh\n[ "$1" = --print-architecture ] && echo amd64\n');
+  fake("dpkg", `#!/bin/sh\n[ "$1" = --print-architecture ] && echo ${opts.arm ? "arm64" : "amd64"}\n`);
   fake(
     "systemctl",
     '#!/bin/sh\necho "systemctl $*" >> "$LOG"\necho "systemd 257 (257.9)"\necho "+PAM +BPF_FRAMEWORK"\n',
@@ -849,98 +853,27 @@ test.skipIf(process.platform === "win32")(
   30_000,
 );
 
-/**
- * Root on arm64 Linux (Debian), where Google makes no Chrome: its apt's `install chromium` puts a Chromium
- * (142.0.7444.59) where Debian's package does, unless `aptFails`; the computer's default browser is Firefox.
- */
-function rootArm(opts: { aptFails?: boolean } = {}) {
-  const pc = rootLinux();
-  const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
-  mkdirSync(pc.at("opt/bin"), { recursive: true });
-  writeFileSync(pc.at("opt/bin/bun"), fakeBun(RUNNER_BUN_VERSION, true), { mode: 0o755 });
-  const chromium = pc.at("chromium/chromium");
-  fake(
-    "apt-get",
-    `#!/bin/sh
-echo "apt-get $*" >> "$LOG"
-case " $* " in *" chromium "*)
-  ${opts.aptFails ? "exit 100" : ""}
-  mkdir -p '${path.dirname(chromium)}'
-  printf '#!/bin/sh\\necho "Chromium 142.0.7444.59 built on Debian GNU/Linux 13 (trixie)"\\n' > '${chromium}' && chmod 755 '${chromium}' ;;
-esac
-`,
-  );
-  fake(
-    "systemctl",
-    '#!/bin/sh\necho "systemctl $*" >> "$LOG"\necho "systemd 257 (257.9)"\necho "+PAM +BPF_FRAMEWORK"\n',
-  );
-  fake(
-    "update-alternatives",
-    `#!/bin/sh
-case "$1" in
-  --query) [ "$2" = x-www-browser ] && printf 'Name: x-www-browser\\nStatus: auto\\nValue: /usr/bin/firefox\\n' ;;
-  *) echo "update-alternatives $*" >> "$LOG" ;;
-esac
-exit 0
-`,
-  );
-  const run = (more: string[] = ["--no-start"]) => pc.install(pc.script, ["--system", "--no-pair", ...more]);
-  return { ...pc, run, chromium };
+/** Root on arm64 Linux (Debian): Google's repository has Chrome for it too. */
+function rootArm(opts: { aptFails?: string } = {}) {
+  const pc = rootX64({ ...opts, arm: true });
+  const run = (more: string[] = ["--no-start"]) => pc.run(pc.script, more);
+  return { ...pc, run };
 }
 
 test.skipIf(process.platform === "win32")(
-  "install.sh --system on arm64: its agent-browser, and Debian's Chromium (no Google Chrome there), updated the same way",
+  "install.sh --system on arm64: its agent-browser, and Google Chrome from Google's repository, never Chromium",
   () => {
     const pc = rootArm();
-    const r = pc.run(["--desktop", "--no-start"]);
+    const r = pc.run();
     expect(r.status).toBe(0);
     // agent-browser's arm64 build, checked against its own SHA-256.
     expect(r.log).toContain(`curl ${agentBrowserUrl("linux-arm64")}\n`);
-    expect(readdirSync(pc.at("opt/browser"))).toEqual([`agent-browser-${AGENT_BROWSER_VERSION}`]);
-    // Chromium from the computer's own apt: nothing of Google's repository.
-    expect(r.log).toContain("apt-get -qq -o DPkg::Lock::Timeout=600 install -y --no-install-recommends chromium\n");
-    expect(r.log).not.toContain(GOOGLE_APT.key);
-    expect(r.log).not.toContain("google-chrome-stable");
-    expect(existsSync(pc.at("apt/sources.list.d/google-chrome.sources"))).toBe(false);
-    // Upgraded every 6 hours by the same timer, Chromium alone.
-    expect(read(pc.at("systemd/agentes-chrome-update.service"))).toContain(
-      "install -y --only-upgrade --no-install-recommends chromium'\n",
-    );
-    expect(read(pc.at("systemd/agentes-chrome-update.service"))).toContain(
-      "Description=Chromium's updates for the agents' browsers\n",
-    );
-    expect(r.log).toContain("systemctl enable --now agentes-chrome-update.timer\n");
-    expect(r.log).toContain("update-alternatives --set x-www-browser /usr/bin/firefox\n");
-    expect(read(pc.at("applications/chromium.desktop"))).toContain("NoDisplay=true\n");
-    expect(existsSync(pc.at("applications/google-chrome.desktop"))).toBe(false);
-    expect(r.out).toContain("Chromium 142.0.7444.59, upgraded every 6 hours");
-
-    // Again, with Chromium there: nothing installed again.
-    const again = pc.run();
-    expect(again.status).toBe(0);
-    expect(again.log.split("install -y --no-install-recommends chromium").length).toBe(2);
-    expect(again.out).toContain("Chromium 142.0.7444.59, updated by this computer's own updates");
-
-    // apt failing only says so, and the install goes on.
-    const failing = rootArm({ aptFails: true });
-    const r2 = failing.run();
-    expect(r2.status).toBe(0);
-    expect(r2.out).toContain("Installing Chromium failed: run this installer again.");
-    expect(existsSync(failing.at("opt/agentes-runner.mjs"))).toBe(true);
-
-    // No apt: the person installs Chromium, told how.
-    const noApt = rootArm();
-    rmSync(path.join(noApt.fake, "apt-get"));
-    const r3 = noApt.run();
-    expect(r3.status).toBe(0);
-    expect(r3.out).toContain(CHROMIUM_NEEDED);
+    expect(r.log).toContain("install -y --no-install-recommends google-chrome-stable\n");
+    expect(r.log).not.toContain("chromium");
+    expect(read(pc.at("apt/sources.list.d/google-chrome.sources"))).toContain("Architectures: arm64");
   },
   30_000,
 );
-
-test("the setup asks about the requirements the installer installs, by the same names", () => {
-  expect([...SETUP_REQUIREMENTS]).toEqual([...REQUIREMENTS]);
-});
 
 /**
  * Claude Code's and Codex's downloads on a fake computer: Anthropic's installer (a binary in ~/.local/share linked
@@ -987,30 +920,18 @@ esac
 }
 
 test.skipIf(process.platform === "win32")(
-  "--requirements: Ubuntu on ARM gets the snap's Chromium, the screens' packages, Claude Code and Codex in its PATH",
+  "--requirements: Linux on ARM gets Google Chrome, the screens' packages, Claude Code and Codex in its PATH",
   () => {
-    const pc = rootArm({ aptFails: true });
-    const fake = (name: string, text: string) => writeFileSync(path.join(pc.fake, name), text, { mode: 0o755 });
+    const pc = rootArm();
     const { sums, sha, goodSums } = fakeCliDownloads(pc);
-    fake(
-      "snap",
-      `#!/bin/sh
-echo "snap $*" >> "$LOG"
-mkdir -p '${pc.at("snap")}'
-printf '#!/bin/sh\\necho "Chromium 157.0.8103.38 snap"\\n' > '${pc.at("snap/chromium")}' && chmod 755 '${pc.at("snap/chromium")}'
-`,
-    );
     const script = pc.script
       .replace(/^CLAUDE_EXE=.*$/m, `CLAUDE_EXE=${shQuote(pc.at("bin/claude"))}`)
       .replace(/^CODEX_EXE=.*$/m, `CODEX_EXE=${shQuote(pc.at("bin/codex"))}`);
     mkdirSync(pc.at("bin"), { recursive: true });
     const r = pc.install(script, ["--requirements", "browser,desktop,claude,codex"]);
     expect(r.status).toBe(0);
-    // Ubuntu's apt has no Chromium of its own: the snap, which updates itself (no timer).
-    expect(r.log).toContain("install -y --no-install-recommends chromium\n");
-    expect(r.log).toContain("snap install chromium\n");
-    expect(r.out).toContain("Chromium 157.0.8103.38 (snap), updated by snap");
-    expect(existsSync(pc.at("systemd/agentes-chrome-update.timer"))).toBe(false);
+    expect(r.log).toContain("install -y --no-install-recommends google-chrome-stable\n");
+    expect(r.out).toContain("Google Chrome 156.0.8078.79, upgraded every 6 hours");
     // The screens' packages alone: --system's isolation isn't installed.
     expect(r.log).toContain("install -y --no-install-recommends tigervnc-standalone-server");
     expect(r.log).not.toContain("nftables");
@@ -1038,9 +959,9 @@ printf '#!/bin/sh\\necho "Chromium 157.0.8103.38 snap"\\n' > '${pc.at("snap/chro
     // Again: all there, nothing installed.
     const again = pc.install(script, ["--requirements", "browser,claude,codex"]);
     expect(again.status).toBe(0);
-    expect(again.log.split("snap install").length).toBe(2);
+    expect(again.log.split("--no-install-recommends google-chrome-stable").length).toBe(2);
     expect(again.log.split("codex-package-aarch64").length).toBe(2);
-    expect(again.out).toContain("Chromium 157.0.8103.38, updated by this computer's own updates");
+    expect(again.out).toContain("Google Chrome 156.0.8078.79, updated by this computer's own updates");
     expect(again.out).toContain("Claude Code 2.1.319\n");
     expect(again.out).toContain("Codex 0.167.0\n");
 
@@ -1379,34 +1300,6 @@ test.skipIf(process.platform === "win32")(
     expect(r.out).toContain(`Antigravity CLI 1.5.31 (${path.join(pc.fake, "agy")})`);
     expect(existsSync(path.join(pc.home, ".local/bin/agy"))).toBe(false);
     expect(r.out).not.toContain("AppArmor lets");
-  },
-  30_000,
-);
-
-test.skipIf(process.platform === "win32")(
-  "as a person on arm64 Linux: without Chromium told how to install it, with Debian's or Ubuntu's snap not",
-  () => {
-    const pc = fakeComputer({ bun: fakeBun(RUNNER_BUN_VERSION, true) });
-    const mine = CHROMIUM_LINUX.map((exe) => path.join(pc.home, "none", exe));
-    let script = installScript("https://x.test").replace(
-      `CHROME_EXE='${GOOGLE_CHROME_LINUX}'`,
-      `CHROME_EXE='${pc.home}/none/chrome'`,
-    );
-    CHROMIUM_LINUX.forEach((exe, i) => {
-      script = script.replace(` ${shQuote(exe)}`, ` ${shQuote(mine[i] as string)}`);
-    });
-    const r = pc.install(script);
-    expect(r.status).toBe(0);
-    expect(r.out).toContain(CHROMIUM_NEEDED);
-    expect(r.out).not.toContain(CHROME_NEEDED);
-    for (const exe of mine) {
-      mkdirSync(path.dirname(exe), { recursive: true });
-      writeFileSync(exe, "#!/bin/sh\n", { mode: 0o755 });
-      const again = pc.install(script);
-      expect(again.status).toBe(0);
-      expect(again.out).not.toContain(CHROMIUM_NEEDED);
-      rmSync(exe);
-    }
   },
   30_000,
 );

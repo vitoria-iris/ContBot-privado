@@ -1942,14 +1942,20 @@ describe("what the agents need", () => {
       ["antigravity", false, false],
       ["box", false, false],
     ]);
-    expect(nothing[0]?.label).toStartWith("Chromium");
+    // Google Chrome on ARM too, never Chromium.
+    expect(nothing[0]?.label).toStartWith("Google Chrome");
     expect(askableRequirements(nothing).map((c) => c.id)).toEqual(all);
-    // Ubuntu's snap Chromium on ARM, the screens' packages and Claude Code there already.
+    // Google Chrome on ARM, the screens' packages and Claude Code there already.
     const some = checkRequirements({
       mac: false,
       simple: true,
       arch: "arm64",
-      exists: has(["/snap/bin/chromium", "/usr/bin/Xtigervnc", "/usr/bin/xfce4-session", "/usr/local/bin/claude"]),
+      exists: has([
+        "/opt/google/chrome/chrome",
+        "/usr/bin/Xtigervnc",
+        "/usr/bin/xfce4-session",
+        "/usr/local/bin/claude",
+      ]),
     });
     expect(askableRequirements(some).map((c) => c.id)).toEqual(["codex", "opencode", "antigravity", "box"]);
     // The box is its three tools together: bubblewrap and passt without nftables is no box.
@@ -1967,8 +1973,8 @@ describe("what the agents need", () => {
       exists: has(["/usr/bin/bwrap", "/usr/bin/pasta", "/usr/sbin/nft"]),
     });
     expect(whole.find((c) => c.id === "box")?.present).toBe(true);
-    // On x86_64 only Google Chrome counts.
-    const x64 = checkRequirements({ mac: false, simple: true, arch: "x64", exists: has(["/usr/bin/chromium"]) });
+    // Only Google Chrome counts.
+    const x64 = checkRequirements({ mac: false, simple: true, arch: "arm64", exists: has(["/usr/bin/chromium"]) });
     expect(x64[0]).toMatchObject({ present: false, label: expect.stringMatching(/^Google Chrome/) });
     // System mode: only the coding CLIs are asked about (each agent is a user of its own there: no box).
     const system = checkRequirements({ mac: false, simple: false, arch: "x64", exists: has([]) });

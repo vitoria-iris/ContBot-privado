@@ -2272,26 +2272,18 @@ export function browserTabsOf(v: unknown): BrowserTabs | undefined {
 /** Where people get Google Chrome, which agents' browsers run on (ADR 0133). */
 export const CHROME_DOWNLOAD_URL = "https://www.google.com/chrome/";
 
-/** What a runner's update or install says on a computer without Google Chrome (no root to install it). */
-export const CHROME_NEEDED = `The agents' browser needs Google Chrome, which this computer doesn't have: install it from ${CHROME_DOWNLOAD_URL}`;
+/** Google's own `.deb` of Google Chrome stable for a Debian architecture; installing it adds Google's apt repository. */
+export const googleChromeDebUrl = (arch: "amd64" | "arm64" | string) =>
+  `https://dl.google.com/linux/direct/google-chrome-stable_current_${arch}.deb`;
+
+/** The one command that installs Google Chrome on a Debian or Ubuntu computer, for a person with sudo. */
+export const CHROME_LINUX_COMMAND = `curl -fsSLo /tmp/google-chrome.deb ${googleChromeDebUrl("$(dpkg --print-architecture)")} && sudo apt-get install -y /tmp/google-chrome.deb`;
 
 /**
- * Linux on ARM, where Google makes no Chrome, runs the distribution's Chromium instead (ADR 0153): Debian's package
- * (`/usr/bin/chromium`), else Ubuntu's snap (`/snap/bin/chromium`), Ubuntu having no Chromium package of its own.
+ * What a runner's update or install says on a computer without Google Chrome that it can't install it on (Linux
+ * without root; the runner installs it itself elsewhere, ADR 0133 addendum 2026-12-22).
  */
-export const CHROMIUM_LINUX = ["/usr/bin/chromium", "/snap/bin/chromium"] as const;
-
-/** Whether this computer's agents' browser is Chromium (`CHROMIUM_LINUX`) rather than Google Chrome (ADR 0153). */
-export const usesChromium = (platform: string = process.platform, arch: string = process.arch) =>
-  platform === "linux" && arch === "arm64";
-
-/** `CHROME_NEEDED` on Linux on ARM (`usesChromium`). */
-export const CHROMIUM_NEEDED =
-  "The agents' browser needs Chromium, which this computer doesn't have (Google makes no Chrome for Linux on ARM): install it with sudo apt install chromium (Debian) or sudo snap install chromium (Ubuntu)";
-
-/** What a runner's update or install says on this computer without its browser (`CHROME_NEEDED`, `CHROMIUM_NEEDED`). */
-export const browserNeeded = (platform: string = process.platform, arch: string = process.arch) =>
-  usesChromium(platform, arch) ? CHROMIUM_NEEDED : CHROME_NEEDED;
+export const CHROME_NEEDED = `The agents' browser needs Google Chrome, which this computer doesn't have. Install it from ${CHROME_DOWNLOAD_URL}, or on Debian and Ubuntu with: ${CHROME_LINUX_COMMAND}`;
 
 /**
  * What the agent is told, in plain words, when the computer's Google Chrome fails it (a `browser_unavailable` error,
@@ -2302,9 +2294,6 @@ export const browserNeeded = (platform: string = process.platform, arch: string 
  */
 export const CHROME_FAILURES = {
   missing: "Google Chrome isn't installed on this computer. Install it from google.com/chrome, then try again.",
-  /** `missing` on Linux on ARM (`usesChromium`): the same start, so `chromeFailureKind` reads it as missing. */
-  missingChromium:
-    "Google Chrome isn't installed on this computer, and Google makes none for Linux on ARM: install Chromium on it (sudo apt install chromium on Debian, sudo snap install chromium on Ubuntu), then try again.",
   missingServer:
     "Google Chrome isn't installed on this computer. Its admin should run the ContoBot installer on it again.",
   start: "Google Chrome didn't start on this computer.",

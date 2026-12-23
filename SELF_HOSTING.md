@@ -1606,8 +1606,9 @@ running. Options go after `sh -s --`:
 no commands) and `--no-service`.
 
 That computer runs the commands agents execute, the browser they drive (the computer's own Google
-Chrome, which must be installed there: get it from google.com/chrome; it keeps itself up to date, and
-each agent uses a profile of its own, never yours), and Claude Code, Codex, Cursor's, OpenCode's, xAI's Grok
+Chrome, never Chrome for Testing nor Chromium: on a Mac or a PC without it the runner installs it from
+Google's own installer, after checking Google's signature, and on Linux without root you install it from
+google.com/chrome; it keeps itself up to date, and each agent uses a profile of its own, never yours), and Claude Code, Codex, Cursor's, OpenCode's, xAI's Grok
 Build, Google's Antigravity CLI or Cognition's Devin CLI when an agent thinks with a subscription signed in there (OpenCode's free models need no sign-in at all).
 Claude Code, Codex, OpenCode and the Antigravity CLI install from the app, with **Install it for me** where an agent's AI
 is connected (on Windows, only Claude Code), or on the computer itself with
@@ -1671,13 +1672,16 @@ systemd timer (`agentes-chrome-update.timer`) that upgrades it, and nothing else
 above, install Google Chrome yourself (on Debian and Ubuntu, the `.deb` from google.com/chrome adds
 Google's repository). Computers that ran Chrome for Testing for their agents move to Google Chrome when
 the installer runs again (or the runner updates, outside `--system`), and the agents stay signed in.
-Without root nothing installs Chrome for you: `dougbot-runner update` and the installer say so, with
-where to get it, and when a computer's runner connects without a Chrome, whoever connected it gets a
-notification once (with the browser switched on there).
+Without root on Linux nothing installs Chrome for you: `dougbot-runner update`,
+`dougbot-runner doctor` and the installer say so, with how to get it.
 
-Google makes no Chrome for Linux on ARM, so there (an arm64 server or VM) the agents' browser is the
-computer's Chromium: Debian's (`sudo apt install chromium`) or Ubuntu's snap (`sudo snap install chromium`).
-`--system` installs Debian's with the same update timer, and agent-browser's arm64 build.
+```sh
+curl -fsSLo /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb && sudo apt-get install -y /tmp/google-chrome.deb
+```
+
+When a computer's runner connects without a Chrome, whoever connected it gets a notification once (with
+the browser switched on there). Linux on ARM (an arm64 server or VM) gets Google Chrome too, from the same
+repository; `--system` also installs agent-browser's arm64 build.
 
 **Desktops and terminal (Linux).** On a Linux computer each agent can have a desktop of its own, with
 its browser on it, that people watch live from the agent's page and take control of when it needs a
@@ -1939,13 +1943,13 @@ token then; on Linux without root or systemd; inside the image; and on a machine
 a computer, whose connection stays as it is.
 
 **What the agents need there.** On Linux the setup then checks what the agents use on that machine:
-their browser (Google Chrome, or Chromium on ARM, where Google makes none), the packages for their
+their browser (Google Chrome, on x86_64 and arm64 alike), the packages for their
 screens (Xtigervnc and XFCE), Claude Code, Codex, OpenCode and the Antigravity CLI (Gemini plans). It says what's there and asks once whether to install
 what's missing, yes by default (`--requirements all`, `none` or a list such as `browser,claude` answers for all; without
 a terminal, yes). System mode's installer brings the browser and the screens itself, so only the
 coding CLIs are in that question there. It installs them as root with the computers' installer
 (`curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sh -s -- --requirements browser,desktop,claude,codex,opencode,antigravity`,
-which also works by hand): Chromium from Debian's apt, or Ubuntu's snap where apt has none; Claude Code
+which also works by hand): Google Chrome from Google's apt repository; Claude Code
 with Anthropic's installer, copied to `/usr/local/bin`; Codex's whole package from the latest release
 of OpenAI's `codex` on GitHub, in `/usr/local/lib/codex`, linked from `/usr/local/bin`; OpenCode's pinned release, checked by its SHA-256; and the
 Antigravity CLI with Google's installer, copied there too. Running the
@@ -2508,7 +2512,7 @@ box status` runs the check again. "AppArmor" (Ubuntu 23.10 or newer; the log of 
 agents work without the box; their coding CLIs keep their own sandboxes.
 
 **An agent says "Google Chrome isn't installed on this computer".** Install Google Chrome there
-(google.com/chrome), or Chromium on Linux on ARM (as the message says); on a computer installed with
+(google.com/chrome, or the command the message gives on Linux); on a computer installed with
 `--system`, run that same install command again.
 The next request works, no restart needed. "Google Chrome didn't start" names the system libraries it
 lacks when that is why, and the runner's log keeps what Chrome printed. Each of these is also sent to

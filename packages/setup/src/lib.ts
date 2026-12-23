@@ -1371,7 +1371,7 @@ export const COMPUTER_WAIT_S = 90;
 
 export interface ThisMachine {
   platform: Platform;
-  /** `process.arch`: on Linux on ARM the agents' browser is Chromium (ADR 0153). */
+  /** `process.arch`. */
   arch: string;
   /** In bytes. */
   memory: number;
@@ -1616,12 +1616,11 @@ export function checkRequirements(m: {
       },
     ];
   }
-  const arm = m.arch === "arm64";
   return [
     {
       id: "browser",
-      label: arm ? words.chromium : words.chrome,
-      present: any(["/opt/google/chrome/chrome", ...(arm ? ["/usr/bin/chromium", "/snap/bin/chromium"] : [])]),
+      label: words.chrome,
+      present: any(["/opt/google/chrome/chrome"]),
       withComputer: !m.simple,
     },
     {
