@@ -3,7 +3,7 @@ import { planState } from "@contobot/ui/plan-state";
 import type { TFunction } from "i18next";
 import type { AgentBrain, AiAccounts, MachineAccount, Model, PlanUsage, PlanWindow } from "../api/types";
 import { breakableEmail } from "./ai-accounts";
-import { type EffortLevel, effortOf } from "./brain-advanced";
+import { claudeAliasOf, type EffortLevel, effortOf } from "./brain-advanced";
 import {
   modelPickerModels,
   modelPickerTiles,
@@ -282,7 +282,8 @@ function modelFacts(
   }
   const option = view.options.find((o) => o.kind === place.tile.kind)?.models.find((o) => o.value === value);
   const row = catalogModel(models, option?.modelId ?? value);
-  const alias = PLAN_ALIASES.find((a) => a === value);
+  // A Claude model chosen by its full id (Opus 5.6) has its family's size.
+  const alias = PLAN_ALIASES.find((a) => a === claudeAliasOf(value));
   return {
     tier: alias && place.tile.kind === "claude_code" ? ALIAS_TIER[alias] : row?.tier,
     price: row ? row.inputUsdPerMTok + row.outputUsdPerMTok : undefined,

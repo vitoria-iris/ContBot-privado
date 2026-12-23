@@ -64,6 +64,14 @@ describe("pricing", () => {
     expect(MODEL_CATALOG["claude-sonnet-5-6"]?.recommended).toBeUndefined();
   });
 
+  test("Opus 5.6 and Sonnet 5.6 are in the Anthropic provider's list with no key asked for them first", () => {
+    const listed = Object.entries(MODEL_CATALOG)
+      .filter(([, m]) => m.provider === "anthropic" && m.pick !== false)
+      .map(([id, m]) => [id, m.label]);
+    expect(listed).toContainEqual(["claude-opus-5-6", "Claude Opus 5.6"]);
+    expect(listed).toContainEqual(["claude-sonnet-5-6", "Claude Sonnet 5.6"]);
+  });
+
   test("Fable 5.1: $10 / $0.25 / $12.50 / $50 across its whole 1M window, chosen only by people", () => {
     const perMTok = [usage(1e6, 0), usage(0, 0, 1e6), usage(0, 0, 0, 1e6), usage(0, 1e6)].map(
       (u) => costNanoUsd("claude-fable-5-1", u) / 1e9,
