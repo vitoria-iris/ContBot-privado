@@ -8,7 +8,7 @@ import {
   type PubSub,
 } from "@contobot/adapters";
 import { startInFlight } from "@contobot/adapters/in-flight";
-import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
 import { ADMIN_TOOL } from "../admin-commands";
 import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubject } from "../agent-audit";
 import { getAgentCached } from "../agents";
@@ -2500,6 +2500,38 @@ export function createToolGateway(deps: {
         if (asked && !asked.ok) return finish({ content: asked.message, isError: true }, "refused");
         const described = tool.describe?.(call.input) ?? { title: `${tool.name}`, detail: canonicalJson(call.input) };
         const connectionId = tool.connectionId ?? null;
+        const hash = actionHash({ tool: tool.name, scope: tool.scope, connectionId, params: call.input });
+        // Another run of this agent already waits on this exact action (a routine's run and a follow-up reaching the
+        // same step): a second card could run it twice. A decision resumes only the run that asked, so this one is
+        // told to leave it to that card. Its own run's rows (a retried job, or the run asking again) are not twins, nor
+        // one other people decide (a request only its requester may approve) or another mission's, which the params
+        // don't name.
+        const deciders = canonicalJson(asked?.approvers ?? null);
+        const twin = (
+          await ctx.db
+            .select({
+              id: approvals.id,
+              runId: approvals.runId,
+              approvers: approvals.approvers,
+            })
+            .from(approvals)
+            .where(
+              and(
+                eq(approvals.orgId, ctx.orgId),
+                eq(approvals.agentId, ctx.agentId),
+                eq(approvals.status, "pending"),
+                eq(approvals.actionHash, hash),
+                tool.missionId ? eq(approvals.missionId, tool.missionId) : isNull(approvals.missionId),
+                isNull(approvals.runAt),
+                gt(approvals.expiresAt, now()),
+              ),
+            )
+        ).find((r) => r.runId !== ctx.runId && canonicalJson(r.approvers ?? null) === deciders);
+        if (twin) {
+          const message = `A card for this is already pending: ${twin.id}. Wait for it: whoever decides that card decides this action, and it is done once if approved. Don't ask again; if nothing else is left to do, end your turn.`;
+          const content = isPrompt ? JSON.stringify({ behavior: "deny", message, code: "approval_pending" }) : message;
+          return finish({ content, data: { code: "approval.already_pending", approvalId: twin.id } }, "refused");
+        }
         const [approval] = await ctx.db
           .insert(approvals)
           .values({
@@ -2516,7 +2548,7 @@ export function createToolGateway(deps: {
             scope: tool.scope,
             connectionId,
             params: call.input,
-            actionHash: actionHash({ tool: tool.name, scope: tool.scope, connectionId, params: call.input }),
+            actionHash: hash,
             title: cutMarked(
               approvalActionTitle({ tool: tool.name, title: described.title, why, params: call.input }),
               300,
