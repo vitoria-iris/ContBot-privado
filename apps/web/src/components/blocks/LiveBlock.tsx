@@ -15,6 +15,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArtifactViewer } from "@/components/artifacts/ArtifactViewer";
 import { usePageUrl } from "@/components/artifacts/HtmlFrame";
+import { useChannelActions } from "@/components/channel-actions";
 import { SaveAsApp, useSaveAsAppAction } from "@/components/local-apps/SaveAsApp";
 import { useLocalAppsWords } from "@/components/local-apps/words";
 import { useOrg } from "@/components/org-context";
@@ -209,6 +210,7 @@ export function LiveBlock({
   const [open, setOpen] = useState(keptOf(blockKey).open ?? false);
   const shown = useRef<HTMLDivElement>(null);
   const reveal = useReveal(shown, open);
+  const actions = useChannelActions();
   const [run, setRun] = useState(big || (keptOf(blockKey).run ?? false));
   const changedAt = useRef(0);
   // Taller than the card: cut with a fade, "Ver mais" under it, which opens it whole for good.
@@ -261,6 +263,8 @@ export function LiveBlock({
         <Button
           size="sm"
           onClick={() => {
+            // The card grows down from here: a conversation at its end would push it up, its start off the screen.
+            actions?.letGo?.();
             keptOf(blockKey).run = true;
             setRun(true);
           }}
