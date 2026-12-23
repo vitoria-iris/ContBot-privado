@@ -976,7 +976,9 @@
       "port_taken": "Bağlantı noktası başka bir program tarafından kullanılıyor.",
       "locked": "Başka bir DougBot sunucusu klasörünü kullanıyor.",
       "database": "Veritabanı bütünlük denetimini geçemedi. Hiçbir şey değiştirilmedi.",
-      "repair_failed": "Veritabanı onarımı tamamlanmadı. Veritabanı eskisi gibi duruyor."
+      "repair_failed": "Veritabanı onarımı tamamlanmadı. Veritabanı eskisi gibi duruyor.",
+      "damaged": "Bazı dosyaları eksik. DougBot'u yeniden kurun: verileriniz korunur.",
+      "disk_full": "Disk dolu. Yer açıp yeniden deneyin."
     },
     "logsAt": "Günlükler: {{path}}",
     "repair": "Veritabanını onar",
