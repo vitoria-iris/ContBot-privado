@@ -1,5 +1,6 @@
 import { useRequestServerUpdate } from "@contobot/client";
 import { howToAlert } from "@contobot/client/lib/server-outdated";
+import { updateWords } from "@contobot/i18n/update";
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,11 +36,11 @@ import {
   HERO_EYE_ROCK_HALF_MS,
   type HeroOverscrollFrame,
   hasUpdateChangelog,
+  heroChangelog,
   heroEyeFrame,
   heroOverscroll,
   heroSubtitle,
   heroTopScrim,
-  parseChangelogSections,
   type UpdateHeroModel,
   updateHeroWords,
 } from "./update-hero";
@@ -330,7 +331,7 @@ export interface UpdateHeroChangelogProps {
  * Full-width scrollable release notes view revealed beneath the pinned Vidro Lima hero when "Novidades" expands.
  */
 export function UpdateHeroChangelog({ model, onClose, onDismiss, paused = false }: UpdateHeroChangelogProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { scheme } = useTheme();
   const safe = useSafeAreaInsets();
   const foot = useContext(TabFoot);
@@ -349,7 +350,9 @@ export function UpdateHeroChangelog({ model, onClose, onDismiss, paused = false 
     return () => sub.remove();
   }, [onClose]);
 
-  const sections = parseChangelogSections(model.notes, i18n.language);
+  const [expandedFor, setExpandedFor] = useState<string | null>(null);
+  const expanded = expandedFor === model.key;
+  const { sections, more } = heroChangelog(model.notes, i18n.language, expanded);
 
   return (
     <Animated.View
@@ -413,6 +416,19 @@ export function UpdateHeroChangelog({ model, onClose, onDismiss, paused = false 
             {w.emptyNotes}
           </Text>
         )}
+
+        {more ? (
+          <Pressable
+            onPress={() => setExpandedFor(expanded ? null : model.key)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            style={({ pressed }) => [styles.changelogLink, pressed && styles.pressed]}
+          >
+            <Text variant="footnote" style={[styles.changelogLinkText, { color: ink.ink }]}>
+              {expanded ? t("common.updateShowLess") : updateWords(i18n.language).details}
+            </Text>
+          </Pressable>
+        ) : null}
 
         {model.howTo.guideUrl ? (
           <Pressable

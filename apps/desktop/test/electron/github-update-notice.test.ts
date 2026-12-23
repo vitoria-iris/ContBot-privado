@@ -3,13 +3,15 @@ import {
   buildingLabel,
   cachedUpdate,
   LOOK_EVERY_MS,
+  noticeLanguage,
   readSavedLook,
   readUpdateNote,
   type SavedLook,
-  shortChanges,
   type UpdateNote,
   updateNotice,
+  updateOffer,
 } from "../../electron/main/github-update-notice";
+import { registerHooks, resetHooks } from "../../electron/main/hooks";
 
 const note: UpdateNote = {
   from: "a".repeat(40),
@@ -22,9 +24,9 @@ const note: UpdateNote = {
 test("the app opened on the new version says so, with what changed", () => {
   expect(updateNotice(note, note.to)).toEqual({
     message: "ContoBot atualizado para a versão 0.8.26.13570",
-    detail: "Antes: 0.8.26.13566.\n\nNovidades:\n• Aviso de atualização\n• Números de versão",
+    detail: "Versão anterior · 0.8.26.13566\n\n• Aviso de atualização\n• Números de versão",
   });
-  expect(updateNotice({ ...note, changes: "" }, note.to)?.detail).toBe("Antes: 0.8.26.13566.");
+  expect(updateNotice({ ...note, changes: "" }, note.to)?.detail).toBe("Versão anterior · 0.8.26.13566");
 });
 
 test("put back on the old version, it says the update didn't finish", () => {
@@ -41,10 +43,57 @@ test("only a whole note is read", () => {
   expect(readUpdateNote("not json")).toBeNull();
 });
 
-test("the list of what changed stays short, without merges or work in progress", () => {
-  const many = ["Merge branch 'x'", "wip: half done", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis"].join("\n");
-  expect(shortChanges(many)).toBe("• Um\n• Dois\n• Três\n• Quatro\n• Cinco");
-  expect(shortChanges("\n  \n")).toBe("");
+test("the manual check and next launch show identical highlights for every length and locale", () => {
+  const bullets = (text?: string) => text?.split("\n").filter((line) => line.startsWith("• "));
+  for (const language of ["pt-BR", "en", "es"]) {
+    for (const changes of [
+      "",
+      "feat: busca nas conversas",
+      "ci: run build",
+      ["test: runner", "feat: busca nas conversas", "fix: arquivos", "feat: reuniões", "Mais uma"].join("\n"),
+    ]) {
+      const offer = updateOffer({
+        from: note.fromLabel,
+        to: note.toLabel,
+        changes,
+        language,
+        warned: false,
+        advice: null,
+      });
+      const saved = readUpdateNote(JSON.stringify({ ...note, changes, language }));
+      expect(saved?.changes).toBe(changes);
+      const installed = saved && updateNotice(saved, note.to);
+      expect(installed?.message).toContain(note.toLabel);
+      expect(offer.detail).toContain(note.toLabel);
+      expect(bullets(offer.detail)).toEqual(bullets(installed?.detail));
+      expect(bullets(offer.detail)).toHaveLength(changes ? (changes.includes("\n") ? 3 : 1) : 0);
+      expect(offer.detail).not.toMatch(/runner|feat:|ci:|fix:/);
+    }
+  }
+});
+
+test("a saved language survives restart, a newer preference wins and Keychain advice stays separate", () => {
+  expect(readUpdateNote(JSON.stringify({ ...note, language: true }))).toBeNull();
+  expect(noticeLanguage("es")).toBe("es");
+  try {
+    registerHooks({ menuLabels: () => ({ language: "en" }) });
+    expect(noticeLanguage("es")).toBe("en");
+    expect(updateNotice({ ...note, language: "es" }, note.to)?.message).toContain("se actualizó");
+    expect(updateNotice({ ...note, language: "en" }, note.from)?.detail).toContain("went back");
+    const offer = updateOffer({
+      from: note.fromLabel,
+      to: note.toLabel,
+      changes: "feat: Faster search",
+      language: "en",
+      warned: true,
+      advice: { message: "Keychain", detail: "Keep this advice" },
+    });
+    expect(offer.buttons).toEqual(["Cancel", "Update anyway"]);
+    expect(offer.detail).toContain("• Faster search");
+    expect(offer.detail).toEndWith("Keep this advice");
+  } finally {
+    resetHooks();
+  }
 });
 
 test("GitHub is looked at once a day, even across revisions", () => {

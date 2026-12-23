@@ -8,6 +8,7 @@ import { useApi } from "@/api/context";
 import { useOrg } from "@/components/org-context";
 import { CommandBlock } from "./machine-bits";
 import { ServerUpdateDialog, updaterCommand, useServerUpdateFlow } from "./ServerUpdate";
+import { UpdateNotes } from "./UpdateNotes";
 
 /**
  * A newer DougBot server is out (docs/adr/doug-0071-outdated-server-notice.md): a line on top of the work area for
@@ -242,13 +243,7 @@ function HowToUpdate({
         {notice.notes.length > 0 && (
           <section className="server-update__changes">
             <GroupHeading title={t("serverOutdated.news")} level={3} />
-            <ul>
-              {notice.notes.map((line, i) => (
-                // Commit subjects repeat across merges at times: the place keeps the key unique.
-                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list read once
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
+            <UpdateNotes key={notice.latest.commit} notes={notice.notes} />
           </section>
         )}
       </DialogBody>

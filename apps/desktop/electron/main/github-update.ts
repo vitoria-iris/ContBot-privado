@@ -4,6 +4,7 @@ import { rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { updateWords } from "@contobot/i18n/update";
 import { buildNumber, readableVersion, versionLabel } from "../shared/contbot-version";
 import {
   expectedOutlook,
@@ -19,9 +20,11 @@ import {
   cachedUpdate,
   leaveUpdateNote,
   loadLook,
+  noticeLanguage,
   saveLook,
   setGithubUpdateBuilding,
   setGithubUpdatePercent,
+  updateOffer,
 } from "./github-update-notice";
 import { backupFromWindow, folder } from "./local-server";
 import { systemNotify } from "./notify";
@@ -272,9 +275,10 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     const current = await runningRevision();
     const from = readableVersion(app.getVersion());
     const source = await latestMain(current);
+    const language = noticeLanguage();
     if (!source) {
       saveLook({ at: Date.now(), running: current, update: null });
-      if (!unattended) await inform(`Seu ContoBot já está atualizado (versão ${from}).`);
+      if (!unattended) await inform(updateWords(language).current(from));
       return true;
     }
     const { sha, changes, version: to, build } = source;
@@ -292,9 +296,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     if (!unattended) {
       const advice = signingAdvice(expected, identity, wantedIdentity);
       const answer = await dialog.showMessageBox({
-        message: "Atualizar o ContoBot pela main do GitHub?",
-        detail: `Versão ${from} → ${to}\n${changes}\n\nA montagem pode levar vários minutos. Feche tarefas em andamento. O app fará backup dos dados e reiniciará.${advice ? `\n\n${advice.message}.\n${advice.detail}` : ""}`,
-        buttons: ["Cancelar", warned ? "Atualizar assim mesmo" : "Atualizar"],
+        ...updateOffer({ from, to, changes, language, warned, advice }),
         cancelId: 0,
         defaultId: 0,
       });
@@ -376,6 +378,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       fromLabel: from,
       toLabel: to,
       changes,
+      language,
       ...(advice ? { signing: `${advice.message}.\n${advice.detail}` } : {}),
     });
     await stopChildrenBeforeUpdate();
