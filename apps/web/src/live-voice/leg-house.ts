@@ -211,7 +211,11 @@ export class HouseLeg {
     node.onended = () => this.playing.delete(node);
   }
 
-  private hush() {
+  busy() {
+    return false;
+  }
+
+  hush() {
     for (const node of this.playing) {
       try {
         node.stop();

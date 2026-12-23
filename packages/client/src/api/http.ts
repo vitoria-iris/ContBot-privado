@@ -336,6 +336,18 @@ export function createFileRequester(options: TransportOptions = {}) {
       });
       return parseResponse<T>(res);
     },
+    /** The bytes a `POST` of JSON answers with (speech made for a call). */
+    async postBlob(path: string, json: unknown, signal?: AbortSignal): Promise<Blob> {
+      const res = await t.fetch(t.base + path, {
+        method: "POST",
+        headers: { ...(t.headers ? await t.headers() : {}), "content-type": "application/json" },
+        credentials: t.credentials,
+        body: JSON.stringify(json),
+        ...(signal ? { signal } : {}),
+      });
+      if (!res.ok) await parseResponse<never>(res);
+      return (await res.blob()) as unknown as Blob;
+    },
     /** The bytes of a download. */
     async blob(path: string): Promise<Blob> {
       const res = await t.fetch(t.base + path, {

@@ -4,6 +4,7 @@ import {
   type AudienceMode,
   type Memory,
   useApprovalRules,
+  useElevenLabsVoices,
   useLiveVoice,
   useMemory,
   useMemoryAboutMe,
@@ -76,7 +77,7 @@ import { useColors, useDirectory, useErrorToast, useMeId, useOrgId, useWhen } fr
 import { genderOf } from "../shared/logic";
 import { pickOne } from "../shared/PickerSheet";
 import { PushedHeader, successHaptic, tapHaptic } from "../shared/parts";
-import { voiceOptions } from "../shared/voice-options";
+import { ELEVEN_AUTO, elevenVoiceName, elevenVoiceOptions, voiceOptions } from "../shared/voice-options";
 import { openAgentEditors, useEditorsSummary } from "./AgentEditorsScreen";
 import { openAgentLook } from "./AgentLookScreen";
 import { openAgentPermissions, openAgentSkills, useAskRightHand, useRemoveAgent } from "./elsewhere";
@@ -204,17 +205,27 @@ function AgentSettingsBody({ agent }: { agent: Agent }) {
   const voiceEnabled = liveVoice?.state === "ok" && decides;
   const voiceEngine = liveVoice?.engine ?? "gpt-live";
   const voiceField = VOICE_FIELD[voiceEngine];
-  const currentVoice = agentVoiceOf(agent, voiceEngine);
-  const voiceLabel = voiceLabelOf(currentVoice);
+  const eleven = voiceEngine === "elevenlabs";
+  const elevenVoices = useElevenLabsVoices(orgId, eleven && voiceEnabled);
+  const currentVoice = agentVoiceOf(agent, voiceEngine) || (eleven ? ELEVEN_AUTO : "");
+  const voiceLabel = eleven ? elevenVoiceName(t, currentVoice, elevenVoices.data?.voices) : voiceLabelOf(currentVoice);
 
   const chooseVoice = async () => {
+    if (eleven && !elevenVoices.data) {
+      if (elevenVoices.error) failed(elevenVoices.error);
+      return;
+    }
     const picked = await pickOne({
       title: t("liveVoice.settings.voiceOf", { name }),
       value: currentVoice,
-      options: voiceOptions(t, voiceEngine, i18n.language),
+      options:
+        voiceEngine === "elevenlabs"
+          ? elevenVoiceOptions(t, elevenVoices.data?.voices ?? [])
+          : voiceOptions(t, voiceEngine, i18n.language),
     });
     if (!picked || picked === currentVoice) return;
-    update.mutate({ [voiceField]: picked }, { onSuccess: () => successHaptic(), onError: failed });
+    const next = picked === ELEVEN_AUTO ? null : picked;
+    update.mutate({ [voiceField]: next }, { onSuccess: () => successHaptic(), onError: failed });
   };
 
   const instructionsPreview = (agent.instructions ?? "").trim();

@@ -20,6 +20,7 @@ import {
   isHouseVoice,
   isLiveVoice,
   LIVE_VOICE_API,
+  LIVE_VOICE_ENGINES,
   LIVE_VOICE_MIN_SECONDS,
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
@@ -43,6 +44,7 @@ import { agentInstructions, houseAwayText, houseInstructions } from "./doug-team
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
 import { publishUserEvent } from "./events";
 import { assertLiveVoiceAllowed, recordLiveVoiceUsage } from "./gateway";
+import { type ElevenLabsView, elevenLabsSessionVoice, elevenLabsView } from "./live-voice-elevenlabs";
 import { geminiSession } from "./live-voice-gemini";
 import { type HouseSessionSetup, houseOpening, houseSession, type LiveDialectEvent } from "./live-voice-house";
 import {
@@ -277,6 +279,8 @@ export interface LiveVoiceView {
   gptLive: GptLiveView;
   /** Gemini Live, where this server offers it (docs/adr/doug-0157-gemini-live-voice.md): whose key it calls on. */
   gemini: GeminiView | null;
+  /** ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md): its key's state and model. */
+  elevenlabs: ElevenLabsView;
   /** Its last 4 characters, for who configures the workspace. */
   hint: string | null;
   editable: boolean;
@@ -312,6 +316,7 @@ export async function liveVoiceView(deps: LiveVoiceDeps, userId: string, orgId: 
     house: house ? await houseView(deps, orgId) : null,
     gptLive,
     gemini,
+    elevenlabs: await elevenLabsView(deps, orgId, editable),
     hint: editable ? (row?.hint ?? shared?.hint ?? null) : null,
     editable,
     callNotes: settings?.notes ?? "",
@@ -460,7 +465,8 @@ async function chosenEngineOf(deps: LiveVoiceDeps, orgId: string): Promise<LiveV
     .select({ engine: schema.organizationSettings.liveVoiceEngine })
     .from(schema.organizationSettings)
     .where(eq(schema.organizationSettings.orgId, orgId));
-  return s?.engine === "house" || s?.engine === "gpt-live" || s?.engine === "gemini" ? s.engine : null;
+  const picked = LIVE_VOICE_ENGINES.find((e) => e === s?.engine);
+  return picked ?? null;
 }
 
 /**
@@ -473,6 +479,8 @@ export async function liveVoiceEngineOf(deps: LiveVoiceDeps, orgId: string): Pro
   const chosen = await chosenEngineOf(deps, orgId);
   // Gemini Live is only ever picked, never the default; on a server that no longer offers it, the default applies.
   if (chosen === "gemini" && deps.gemini) return "gemini";
+  // Picked stays picked: a key that fails is said, never swapped for another voice.
+  if (chosen === "elevenlabs") return "elevenlabs";
   if (chosen === "gpt-live" || !(await houseHere(deps))) return "gpt-live";
   if (chosen === "house") return "house";
   return (await gptLiveOwnKey(deps, orgId)) ? "gpt-live" : "house";
@@ -526,6 +534,8 @@ export async function setLiveVoiceEngine(
     if ((await geminiKeySource(deps, orgId)) === "none")
       throw new ValidationError("This workspace has no Gemini key for Gemini Live", "live_voice.no_gemini_key");
   }
+  if (engine === "elevenlabs" && (await elevenLabsView(deps, orgId, false)).state !== "ok")
+    throw new ValidationError("Connect ElevenLabs first", "live_voice.elevenlabs_off");
   await deps.db
     .insert(schema.organizationSettings)
     .values({ orgId, liveVoiceEngine: engine })
@@ -1293,6 +1303,8 @@ export interface StartLiveSession {
   voice?: string | null;
   /** The app's language. */
   language?: string | null;
+  /** Speech the app can play itself in the model's place (docs/adr/doug-0221-elevenlabs-voice.md). */
+  tts?: "elevenlabs"[] | null;
 }
 
 export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgId: string, input: StartLiveSession) {
@@ -1309,9 +1321,13 @@ export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgI
   }
   void sweepLiveVoiceSessions(deps, orgId).catch(() => {});
   const engine = await liveVoiceEngineOf(deps, orgId);
+  // ElevenLabs speaks what a GPT-Live session writes: the session is GPT-Live's, and only an app that plays it may open one.
+  if (engine === "elevenlabs" && !input.tts?.includes("elevenlabs"))
+    throw new ValidationError("This app can't call with the ElevenLabs voice", "live_voice.elevenlabs_app");
   const relay = Boolean(input.transports?.includes("relay"));
-  const relayed = engine !== "gpt-live" && relay ? engine : null;
-  if (engine !== "gpt-live" && !relay) {
+  const modelsOwn = engine === "house" || engine === "gemini" ? engine : null;
+  const relayed = relay ? modelsOwn : null;
+  if (modelsOwn && !relay) {
     // An app that only carries WebRTC (a phone build from before the house voice, or the phone on Gemini Live): GPT-Live
     // if the workspace has a key or the wallet pays for it.
     const ready = deps.gptLiveWallet
@@ -1327,7 +1343,7 @@ export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgI
   // (docs/adr/doug-0135-doug-wallet.md §8.2), so there it opens when the app comes, as before.
   const warm = relayed === "house" && deps.house?.apiKey ? warmModel(deps.house) : null;
   try {
-    return await openLiveSession(deps, userId, orgId, input, relayed, warm);
+    return await openLiveSession(deps, userId, orgId, input, relayed, warm, engine === "elevenlabs");
   } catch (error) {
     warm?.close();
     throw error;
@@ -1342,8 +1358,14 @@ async function openLiveSession(
   /** The voice the audio goes through this server for (the house voice or Gemini Live); null: GPT-Live over WebRTC. */
   relayed: "house" | "gemini" | null,
   warm: WarmModel | null,
+  /** ElevenLabs speaks this GPT-Live session's words. */
+  eleven = false,
 ) {
-  if (!relayed && !input.sdp) return { transport: "offer" as const };
+  if (!relayed && !input.sdp) {
+    const offer: { transport: "offer"; id?: undefined; tts?: "elevenlabs" } = { transport: "offer" };
+    if (eleven) offer.tts = "elevenlabs";
+    return offer;
+  }
   // What every kind of session needs, read at once: the person waits for all of it before the call can open.
   const [payer, [{ open } = { open: 0 }], org, person, zone] = await Promise.all([
     relayed ? null : openKey(deps, orgId),
@@ -1528,6 +1550,8 @@ async function openLiveSession(
     });
   }
   if (!payer) throw new Error("GPT-Live without a payer");
+  // Before the GPT-Live session is paid for: a key or a voice ElevenLabs refuses stops the call here.
+  const ttsVoice = eleven ? await elevenLabsSessionVoice(deps, orgId, agent) : null;
   // A wallet-paid session lasts what the wallet (and the month's limit) pays for, up to the kind's own limit.
   const kindMax = LIVE_VOICE_MAX_SECONDS[input.kind];
   const sessionId = Bun.randomUUIDv7();
@@ -1546,6 +1570,7 @@ async function openLiveSession(
       messageId,
       callId: input.kind === "call" ? (input.roomId ?? null) : null,
       voice,
+      ttsVoice,
       paidBy: payer.paidBy,
       startedAt: now(deps),
     })
@@ -1580,6 +1605,7 @@ async function openLiveSession(
     id: row.id,
     sdp: made.sdp,
     voice: made.voice,
+    ...(ttsVoice ? { tts: "elevenlabs" as const } : {}),
     maxSeconds,
     minSeconds: LIVE_VOICE_MIN_SECONDS,
   };
@@ -1831,6 +1857,7 @@ async function assertRoomVoiceReady(deps: LiveVoiceDeps, orgId: string) {
       );
     return;
   }
+  if (engine === "elevenlabs") await elevenLabsSessionVoice(deps, orgId, null);
   const payer = await openKey(deps, orgId);
   if (payer.paidBy === "wallet") await gptLiveWalletSeconds(deps, orgId, payer.wallet, Number.POSITIVE_INFINITY);
 }

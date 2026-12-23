@@ -102,6 +102,8 @@ export class AgentCall {
             this.loop();
           },
           closed: () => void this.stop(),
+          speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          failed: (error) => this.fail(error),
           // The server takes what it delegates, on its sideband (`agentCall`).
           delegation: () => {},
         },
@@ -111,6 +113,14 @@ export class AgentCall {
       this.set({ phase: "failed", error });
       this.cleanup();
     }
+  }
+
+  private fail(error: unknown) {
+    if (this.done) return;
+    const leg = this.leg;
+    this.cleanup();
+    this.set({ phase: "failed", error });
+    void leg?.close((id) => this.o.api.liveVoice.endSession(this.o.orgId, id));
   }
 
   private async openMic(): Promise<MediaStreamTrack> {

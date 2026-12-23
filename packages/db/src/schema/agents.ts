@@ -474,6 +474,8 @@ export const agents = pgTable(
      * its GPT-Live voice (`geminiVoiceFor`). Created by `EXTRA_COLUMNS`.
      */
     geminiVoice: text(),
+    /** Its ElevenLabs voice on calls (docs/adr/doug-0221-elevenlabs-voice.md); null: one is picked for it. */
+    elevenlabsVoice: text(),
     /**
      * The most context its model reads, in tokens (`200000`, `400000`, `1000000`; validated in code): the API
      * brain compacts past it, Claude Code and Codex compact there too. Null = the model's own window.
@@ -606,7 +608,9 @@ export const organizationSettings = pgTable("organization_settings", {
    * Gemini key or the server's, docs/adr/doug-0157-gemini-live-voice.md). Null: the house voice where the server has it,
    * else GPT-Live.
    */
-  liveVoiceEngine: text().$type<"house" | "gpt-live" | "gemini">(),
+  liveVoiceEngine: text().$type<"house" | "gpt-live" | "gemini" | "elevenlabs">(),
+  /** The ElevenLabs model calls speak with; null: the fast one. */
+  liveVoiceElevenlabsModel: text(),
   /** The most credits the house voice may spend in a month here; null: no limit but the wallet. */
   liveVoiceMonthlyCredits: integer(),
   /**

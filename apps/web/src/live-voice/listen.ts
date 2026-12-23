@@ -91,7 +91,7 @@ export class ListenCall {
             if (e.type === "session.started") {
               this.leg?.instruct("Begin now.");
               this.nudge = setTimeout(() => {
-                if (!this.state.said)
+                if (!this.state.said && !this.leg?.busy())
                   this.leg?.say(
                     this.o.kind === "sample" ? "Hello, introduce yourself." : "Tell them what the message says.",
                   );
@@ -115,6 +115,11 @@ export class ListenCall {
             this.loop();
           },
           closed: () => void this.stop(),
+          speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          failed: (error) => {
+            this.set({ phase: "failed", error });
+            void this.stop();
+          },
         },
       );
       if (this.done) void this.leg.close((id) => this.o.api.liveVoice.endSession(this.o.orgId, id));
@@ -146,7 +151,7 @@ export class ListenCall {
     this.quiet = setTimeout(
       () => {
         // Still talking (its audio plays after its words arrive): wait more.
-        if (this.level > 0.04) return this.armQuiet(1500);
+        if (this.level > 0.04 || this.leg?.busy()) return this.armQuiet(1500);
         if (this.state.said) this.set({ phase: "waiting" });
         void this.stop();
       },

@@ -11,25 +11,32 @@ import {
   LIVE_ROOM_MAX_INVITES,
   type LiveVoiceDeps,
   leaveLiveRoom,
+  listElevenLabsVoices,
   liveVoiceView,
   NotFoundError,
   type PhoneDeps,
   phoneLineView,
   pickLiveSpeaker,
   pingLiveRoom,
+  previewElevenLabsVoice,
   relayLiveSignal,
   removeAgentFromLiveRoom,
+  removeElevenLabsKey,
   removeLiveVoiceKey,
   removePhoneLine,
+  saveElevenLabsKey,
   saveLiveCallNotes,
   saveLiveVoiceKey,
   savePhoneLine,
+  setElevenLabsModel,
   setLiveFloor,
   setLiveVoiceEngine,
   setLiveVoiceMonthlyCredits,
   setPhoneEngine,
+  speakElevenLabs,
   startLiveSession,
 } from "@contobot/engine";
+import { ELEVENLABS_CALL_MODELS, ELEVENLABS_PIECE_CHARS } from "@contobot/providers/live-voice";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
@@ -38,6 +45,8 @@ const tags = ["Live voice"];
 
 const KEY_WRITES = { limit: 10, windowMs: 60_000 };
 const SESSIONS = { limit: 40, windowMs: 60_000 };
+/** A sentence at a time, a room's voices together. */
+const SPEECH = { limit: 120, windowMs: 60_000 };
 /** WebRTC's offers, answers and candidates while people connect, and every line said. */
 const SIGNALS = { limit: 600, windowMs: 60_000 };
 
@@ -48,11 +57,11 @@ const SessionParams = OrgParams.extend({ sessionId: z.uuid() });
 const View = z
   .object({
     state: z.enum(["off", "ok"]).openapi({ description: "`ok`: calls and Ouvir work in this workspace." }),
-    engine: z.enum(["house", "gpt-live", "gemini"]).openapi({
+    engine: z.enum(["house", "gpt-live", "gemini", "elevenlabs"]).openapi({
       description:
         "The voice calls use here now: the house voice (credits), GPT-Live (the key) or Gemini Live (a Gemini key).",
     }),
-    chosenEngine: z.enum(["house", "gpt-live", "gemini"]).nullable().openapi({
+    chosenEngine: z.enum(["house", "gpt-live", "gemini", "elevenlabs"]).nullable().openapi({
       description: "What the workspace picked; null: the default (the house voice where the server has it).",
     }),
     gptLiveKey: z
@@ -105,6 +114,13 @@ const View = z
       })
       .nullable()
       .openapi({ description: "Gemini Live, where this server offers it (docs/adr/doug-0157-gemini-live-voice.md)." }),
+    elevenlabs: z
+      .object({
+        state: z.enum(["none", "ok", "invalid", "no_access"]),
+        hint: z.string().nullable().openapi({ description: "The key's last 4 characters, for who configures." }),
+        model: z.enum(ELEVENLABS_CALL_MODELS),
+      })
+      .openapi({ description: "ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md)." }),
     hint: z
       .string()
       .nullable()
@@ -173,6 +189,9 @@ const Session = z
       id: z.uuid(),
       sdp: z.string().openapi({ description: "OpenAI's WebRTC answer, for the app's `setRemoteDescription`." }),
       voice: z.string(),
+      tts: z.literal("elevenlabs").optional().openapi({
+        description: "The app mutes the model and speaks its transcript through this session's `speech` route.",
+      }),
       maxSeconds: z.number().int(),
       minSeconds: z.number().int(),
     }),
@@ -194,7 +213,7 @@ const Session = z
       maxSeconds: z.number().int(),
       minSeconds: z.number().int(),
     }),
-    z.object({ transport: z.literal("offer") }).openapi({
+    z.object({ transport: z.literal("offer"), tts: z.literal("elevenlabs").optional() }).openapi({
       description: "The workspace's calls are on GPT-Live: start again with the app's WebRTC offer.",
     }),
   ])
@@ -274,10 +293,10 @@ export function liveVoiceRoutes(deps: AppDeps) {
       security,
       summary: "Pick the voice of calls, Ouvir and samples here",
       description:
-        "Needs `configure`. `house`: the house voice, paid by the minute in credits (422 `live_voice.no_house` where the server has none). `gpt-live`: the workspace's own GPT-Live key. `gemini`: Gemini Live on the workspace's Gemini key or the server's (422 `live_voice.no_gemini` where the server has none, `live_voice.no_gemini_key` without a key). Null: the default.",
+        "Needs `configure`. `elevenlabs` (docs/adr/doug-0221-elevenlabs-voice.md): GPT-Live listens and writes, the workspace's ElevenLabs key speaks (422 `live_voice.elevenlabs_off` without a key ElevenLabs takes). `house`: the house voice, paid by the minute in credits (422 `live_voice.no_house` where the server has none). `gpt-live`: the workspace's own GPT-Live key. `gemini`: Gemini Live on the workspace's Gemini key or the server's (422 `live_voice.no_gemini` where the server has none, `live_voice.no_gemini_key` without a key). Null: the default.",
       request: {
         params: OrgParams,
-        body: body(z.object({ engine: z.enum(["house", "gpt-live", "gemini"]).nullable() })),
+        body: body(z.object({ engine: z.enum(["house", "gpt-live", "gemini", "elevenlabs"]).nullable() })),
       },
       responses: { 200: json(View), ...errors },
     }),
@@ -286,6 +305,143 @@ export function liveVoiceRoutes(deps: AppDeps) {
         await setLiveVoiceEngine(live(), c.get("user").id, c.req.valid("param").orgId, c.req.valid("json").engine),
         200,
       ),
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/live-voice/elevenlabs",
+      tags,
+      security,
+      summary: "Connect or replace the workspace's ElevenLabs key, or pick its model",
+      description:
+        "Needs `configure` (docs/adr/doug-0221-elevenlabs-voice.md). The key is checked by listing the account's voices (422 `live_voice.elevenlabs_key_invalid`, `live_voice.elevenlabs_no_access`, `live_voice.elevenlabs_quota`, `live_voice.elevenlabs_unreachable`), sealed like provider keys and never returned. Recorded in the audit log with its last 4 characters.",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            apiKey: z.string().trim().min(20).max(300).optional(),
+            model: z.enum(ELEVENLABS_CALL_MODELS).optional(),
+          }),
+        ),
+      },
+      responses: { 200: json(View), ...errors, ...tooMany },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-key:${user.id}`, KEY_WRITES)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      const { orgId } = c.req.valid("param");
+      const { apiKey, model } = c.req.valid("json");
+      if (apiKey !== undefined) await saveElevenLabsKey(live(), user.id, orgId, apiKey);
+      if (model !== undefined) await setElevenLabsModel(live(), user.id, orgId, model);
+      return c.json(await liveVoiceView(live(), user.id, orgId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/live-voice/elevenlabs",
+      tags,
+      security,
+      summary: "Remove the workspace's ElevenLabs key",
+      description:
+        "Needs `configure`. A workspace still on ElevenLabs keeps it picked: calls fail with `live_voice.elevenlabs_off` until a key is added or another voice picked.",
+      request: { params: OrgParams },
+      responses: { 200: json(View), ...errors },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      await removeElevenLabsKey(live(), user.id, orgId);
+      return c.json(await liveVoiceView(live(), user.id, orgId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/live-voice/elevenlabs/voices",
+      tags,
+      security,
+      summary: "The voices of the workspace's ElevenLabs account",
+      request: { params: OrgParams },
+      responses: {
+        200: json(
+          z.object({ voices: z.array(z.object({ id: z.string(), name: z.string(), labels: z.array(z.string()) })) }),
+        ),
+        ...errors,
+        ...tooMany,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-voices:${user.id}`, SESSIONS)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      return c.json(await listElevenLabsVoices(live(), user.id, c.req.valid("param").orgId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/live-voice/elevenlabs/voices/{voiceId}/sample",
+      tags,
+      security,
+      summary: "ElevenLabs' own sample of one voice (it costs no characters)",
+      request: { params: OrgParams.extend({ voiceId: z.string().max(40) }) },
+      responses: {
+        200: { description: "MP3", content: { "audio/mpeg": { schema: z.string() } } },
+        ...errors,
+        ...tooMany,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-voices:${user.id}`, SESSIONS)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      const { orgId, voiceId } = c.req.valid("param");
+      const sample = await previewElevenLabsVoice(live(), user.id, orgId, voiceId);
+      return c.body(sample.bytes.slice().buffer, 200, {
+        "Content-Type": "audio/mpeg",
+        "Cache-Control": "private, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+      }) as never;
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/live-voice/sessions/{sessionId}/speech",
+      tags,
+      security,
+      summary: "A piece of a session's words, spoken by ElevenLabs",
+      description:
+        "Only the person's own open session that ElevenLabs speaks (404 otherwise). One sentence at a time, up to a limit per session (429 `live_voice.elevenlabs_limit`); ElevenLabs' failures come as `live_voice.elevenlabs_*`.",
+      request: {
+        params: SessionParams,
+        body: body(z.object({ text: z.string().trim().min(1).max(ELEVENLABS_PIECE_CHARS) })),
+      },
+      responses: {
+        200: { description: "MP3", content: { "audio/mpeg": { schema: z.string() } } },
+        ...errors,
+        ...tooMany,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-speech:${user.id}`, SPEECH)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      const { orgId, sessionId } = c.req.valid("param");
+      const spoken = await speakElevenLabs(live(), user.id, orgId, sessionId, c.req.valid("json").text);
+      return c.body(spoken.bytes.slice().buffer, 200, {
+        "Content-Type": "audio/mpeg",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      }) as never;
+    },
   );
 
   app.openapi(
@@ -407,6 +563,11 @@ export function liveVoiceRoutes(deps: AppDeps) {
               .array(z.enum(["webrtc", "relay"]))
               .max(2)
               .nullish(),
+            tts: z
+              .array(z.enum(["elevenlabs"]))
+              .max(1)
+              .nullish()
+              .openapi({ description: "Speech the app can play in the model's place (web and desktop)." }),
             agentId: z.uuid().nullish(),
             roomId: z.uuid().nullish(),
             channelId: z.uuid().nullish(),

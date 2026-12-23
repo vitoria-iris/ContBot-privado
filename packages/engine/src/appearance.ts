@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { BlobStore, PubSub } from "@contobot/adapters";
+import { isVoiceOutId } from "@contobot/adapters";
 import { and, type Database, eq, isNull, schema } from "@contobot/db";
 import {
   GEMINI_VOICES,
@@ -8,6 +9,7 @@ import {
   isHouseVoice,
   isLiveVoice,
   LIVE_VOICES,
+  type LiveVoiceEngine,
 } from "@contobot/providers/live-voice";
 import { defaultMascotShape, MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape } from "@contobot/tokens/look";
 import { ACESSORIOS_DO_PICKER, type AgenteParaBot, lookDoBot } from "@contobot/ui/brand/dougbot-time";
@@ -422,7 +424,7 @@ export async function setAgentVoice(
   orgId: string,
   agentId: string,
   voice: string | null,
-  options: { pubsub?: PubSub; engine?: "gpt-live" | "house" | "gemini" } = {},
+  options: { pubsub?: PubSub; engine?: LiveVoiceEngine } = {},
 ): Promise<Agent> {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const agent = await getAgent(db, orgId, agentId);
@@ -431,10 +433,18 @@ export async function setAgentVoice(
     throw new ForbiddenError("Only the agent's owner or an admin can change its voice");
   }
   const engine = options.engine ?? "gpt-live";
-  const valid = engine === "house" ? isHouseVoice : engine === "gemini" ? isGeminiVoice : isLiveVoice;
-  const listed = engine === "house" ? HOUSE_VOICES : engine === "gemini" ? GEMINI_VOICES : LIVE_VOICES;
-  if (voice !== null && !valid(voice)) throw new ValidationError(`voice must be one of: ${listed.join(", ")}`);
-  const column = engine === "house" ? { houseVoice: voice } : engine === "gemini" ? { geminiVoice: voice } : { voice };
+  if (engine === "elevenlabs") {
+    // The account's voices are the workspace's own: which one it is is checked when a call opens.
+    if (voice !== null && !isVoiceOutId(voice)) throw new ValidationError("Not an ElevenLabs voice");
+  } else {
+    const valid = engine === "house" ? isHouseVoice : engine === "gemini" ? isGeminiVoice : isLiveVoice;
+    const listed = engine === "house" ? HOUSE_VOICES : engine === "gemini" ? GEMINI_VOICES : LIVE_VOICES;
+    if (voice !== null && !valid(voice)) throw new ValidationError(`voice must be one of: ${listed.join(", ")}`);
+  }
+  const field = (
+    { house: "houseVoice", gemini: "geminiVoice", elevenlabs: "elevenlabsVoice", "gpt-live": "voice" } as const
+  )[engine];
+  const column = { [field]: voice };
   const [updated] = await db
     .update(agents)
     .set({ ...column, updatedAt: new Date() })
@@ -449,7 +459,7 @@ export async function setAgentVoice(
     action: "agent.voice_changed",
     target: { type: "agent", id: agentId },
     details: {
-      from: engine === "house" ? agent.houseVoice : engine === "gemini" ? agent.geminiVoice : agent.voice,
+      from: agent[field],
       to: voice,
       engine,
     },

@@ -1,4 +1,5 @@
 import type { LiveSession, LiveSessionInput, LiveSessionStart } from "@contobot/client";
+import { ElevenLabsLeg } from "./leg-elevenlabs";
 import { HouseLeg } from "./leg-house";
 
 /**
@@ -20,6 +21,10 @@ export interface LegHandlers {
    * nothing runs now. A call with one agent leaves it to the server, which answers on its sideband.
    */
   delegation?(delegationId: string): void;
+  /** A piece of the session's words as ElevenLabs says them (docs/adr/doug-0221-elevenlabs-voice.md). */
+  speak?(sessionId: string, text: string, signal: AbortSignal): Promise<Blob>;
+  /** The voice stopped for good: ElevenLabs didn't speak. */
+  failed?(error: unknown): void;
 }
 
 // OpenAI answers on a public address: it learns this side from its packets, so a slow candidate is not worth a wait.
@@ -141,6 +146,11 @@ export class LiveLeg {
   replaceInput(track: MediaStreamTrack) {
     void this.sender.replaceTrack(track);
   }
+  /** The model stops itself when talked over: nothing is queued here. */
+  hush() {}
+  busy() {
+    return false;
+  }
 
   private finish(reason: string) {
     if (this.ended) return;
@@ -172,10 +182,10 @@ export class LiveLeg {
 }
 
 /** A voice session's leg: GPT-Live over WebRTC, or the house voice through this server (docs/adr/doug-0036-house-voice.md). */
-export type VoiceLeg = LiveLeg | HouseLeg;
+export type VoiceLeg = LiveLeg | HouseLeg | ElevenLabsLeg;
 
 /** What the app adds to a session's start: how it can carry the audio, and its offer once GPT-Live asks for it. */
-type StartExtra = Pick<LiveSessionInput, "sdp" | "transports">;
+type StartExtra = Pick<LiveSessionInput, "sdp" | "transports" | "tts">;
 
 /**
  * Opens a session on the workspace's engine: the server answers a house voice session at once, or asks for this
@@ -188,16 +198,18 @@ export async function openVoiceLeg(
   handlers: LegHandlers,
 ): Promise<VoiceLeg> {
   const transports: ("webrtc" | "relay")[] = ["relay", "webrtc"];
+  const can: StartExtra = { transports, ...(handlers.speak ? { tts: ["elevenlabs" as const] } : {}) };
   const asked = Date.now();
-  const [track, opened] = await Promise.all([input, start({ transports })]);
+  const [track, opened] = await Promise.all([input, start(can)]);
   let first = opened;
   // The person took long to allow the microphone: the session's ticket is about to expire.
-  if (first.transport === "relay" && Date.now() - asked > TICKET_KEPT_MS) first = await start({ transports });
+  if (first.transport === "relay" && Date.now() - asked > TICKET_KEPT_MS) first = await start(can);
   if (first.transport === "relay") return HouseLeg.open(track, first, handlers);
-  return LiveLeg.open(
+  const open = first.transport === "offer" && first.tts === "elevenlabs" ? ElevenLabsLeg : LiveLeg;
+  return open.open(
     track,
     async (sdp) => {
-      const session = await start({ sdp, transports: ["webrtc"] });
+      const session = await start({ ...can, sdp, transports: ["webrtc"] });
       if (session.transport === "relay" || session.transport === "offer" || !("sdp" in session))
         throw new Error("the session didn't open on GPT-Live");
       return session;

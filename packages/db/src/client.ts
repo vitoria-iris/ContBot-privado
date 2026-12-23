@@ -501,6 +501,22 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "credits" integer NOT NULL DEFAULT 0`,
   // Gemini Live (docs/adr/doug-0157-gemini-live-voice.md): each agent's voice of it.
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "gemini_voice" text`,
+  // ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md): the workspace's key, its model, each
+  // agent's voice and, on each session ElevenLabs speaks, the voice and the characters it was asked for.
+  `CREATE TABLE IF NOT EXISTS "live_voice_elevenlabs_keys" (
+    "org_id" uuid PRIMARY KEY NOT NULL REFERENCES "organizations"("id") ON DELETE cascade,
+    "ciphertext" text NOT NULL,
+    "wrapped_data_key" text NOT NULL,
+    "kek_id" text NOT NULL,
+    "key_hint" text NOT NULL,
+    "status" text NOT NULL DEFAULT 'ok',
+    "updated_by" text REFERENCES "users"("id") ON DELETE set null,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+  )`,
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "live_voice_elevenlabs_model" text`,
+  `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "elevenlabs_voice" text`,
+  `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "tts_voice" text`,
+  `ALTER TABLE "live_voice_sessions" ADD COLUMN IF NOT EXISTS "tts_chars" integer NOT NULL DEFAULT 0`,
   // Videos agents send for the team's review, their versions and the notes on them (docs/adr/doug-0007-video-review.md).
   `CREATE TABLE IF NOT EXISTS "video_reviews" (
     "id" uuid PRIMARY KEY,

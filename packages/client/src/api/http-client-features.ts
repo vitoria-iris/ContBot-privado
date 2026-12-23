@@ -196,6 +196,7 @@ import type {
   DougTeamUnavailable,
   DriveFolder,
   DriveFolders,
+  ElevenLabsVoice,
   EmailChange,
   EndpointCheck,
   EndpointModel,
@@ -1787,6 +1788,14 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       startVoice: (orgId, input) => request<LiveSessionStart>(`${org(orgId)}/live-voice/sessions`, { json: input }),
       setEngine: (orgId, engine) =>
         request<LiveVoice>(`${org(orgId)}/live-voice/engine`, { method: "PUT", json: { engine } }),
+      saveElevenLabs: (orgId, change) =>
+        request<LiveVoice>(`${org(orgId)}/live-voice/elevenlabs`, { method: "PUT", json: change }),
+      removeElevenLabs: (orgId) => request<LiveVoice>(`${org(orgId)}/live-voice/elevenlabs`, { method: "DELETE" }),
+      elevenLabsVoices: (orgId) => request<{ voices: ElevenLabsVoice[] }>(`${org(orgId)}/live-voice/elevenlabs/voices`),
+      elevenLabsSample: (orgId, voiceId) =>
+        files.blob(`${org(orgId)}/live-voice/elevenlabs/voices/${enc(voiceId)}/sample`),
+      speak: (orgId, sessionId, text, signal) =>
+        files.postBlob(`${org(orgId)}/live-voice/sessions/${enc(sessionId)}/speech`, { text }, signal),
       setMonthlyLimit: (orgId, credits) =>
         request<LiveVoice>(`${org(orgId)}/live-voice/monthly-limit`, { method: "PUT", json: { credits } }),
       endSession: (orgId, sessionId) =>

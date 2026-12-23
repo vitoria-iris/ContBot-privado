@@ -577,6 +577,24 @@ export const useRemoveLiveVoiceKey = (orgId: string) =>
 /** The voice of calls here (docs/adr/doug-0036-house-voice.md): the house voice, GPT-Live, or null for the default. */
 export const useSetLiveVoiceEngine = (orgId: string) =>
   useLiveVoiceChange(orgId, (api, engine: LiveVoiceEngine | null) => api.liveVoice.setEngine(orgId, engine));
+/** ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md): its key and model. */
+export const useSaveElevenLabs = (orgId: string) =>
+  useLiveVoiceChange(orgId, (api, change: Parameters<ApiClient["liveVoice"]["saveElevenLabs"]>[1]) =>
+    api.liveVoice.saveElevenLabs(orgId, change),
+  );
+export const useRemoveElevenLabs = (orgId: string) =>
+  useLiveVoiceChange<void>(orgId, (api) => api.liveVoice.removeElevenLabs(orgId));
+/** The account's voices; asked only while ElevenLabs is connected. A failure is shown where they are listed. */
+export const useElevenLabsVoices = (orgId: string, enabled: boolean) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.elevenLabsVoices(orgId),
+    queryFn: () => api.liveVoice.elevenLabsVoices(orgId),
+    enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+};
 /** The most credits the house voice may spend here in a month; null: no limit. */
 export const useSetLiveVoiceLimit = (orgId: string) =>
   useLiveVoiceChange(orgId, (api, credits: number | null) => api.liveVoice.setMonthlyLimit(orgId, credits));

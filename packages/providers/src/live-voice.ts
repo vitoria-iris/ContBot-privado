@@ -312,7 +312,16 @@ export const geminiVoiceCostForSeconds = (seconds: number) =>
 
 /**
  * Which voice engine a workspace's calls use: the house voice (credits), GPT-Live on its own key, or Gemini Live on
- * its own Gemini key (docs/adr/doug-0157-gemini-live-voice.md).
+ * its own Gemini key (docs/adr/doug-0157-gemini-live-voice.md), or ElevenLabs, where GPT-Live listens and writes and
+ * ElevenLabs speaks its words (docs/adr/doug-0221-elevenlabs-voice.md).
  */
-export const LIVE_VOICE_ENGINES = ["house", "gpt-live", "gemini"] as const;
+export const LIVE_VOICE_ENGINES = ["house", "gpt-live", "gemini", "elevenlabs"] as const;
 export type LiveVoiceEngine = (typeof LIVE_VOICE_ENGINES)[number];
+
+/** The ElevenLabs models a call may speak with: the fast one first, the default. Both speak pt, en and es. */
+export const ELEVENLABS_CALL_MODELS = ["eleven_flash_v2_5", "eleven_multilingual_v2"] as const;
+export type ElevenLabsCallModel = (typeof ELEVENLABS_CALL_MODELS)[number];
+export const isElevenLabsCallModel = (v: unknown): v is ElevenLabsCallModel =>
+  typeof v === "string" && (ELEVENLABS_CALL_MODELS as readonly string[]).includes(v);
+/** The longest piece of speech asked for at once: a call speaks a sentence at a time. */
+export const ELEVENLABS_PIECE_CHARS = 600;

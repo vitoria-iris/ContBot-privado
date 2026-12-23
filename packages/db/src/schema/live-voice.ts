@@ -20,6 +20,23 @@ export const liveVoiceKeys = pgTable("live_voice_keys", {
 });
 
 /**
+ * A workspace's ElevenLabs key, the voice of calls when ElevenLabs is picked (docs/adr/doug-0221-elevenlabs-voice.md):
+ * sealed like provider keys, never returned. `status` is what ElevenLabs last said of it. Created by `EXTRA_COLUMNS`.
+ */
+export const liveVoiceElevenLabsKeys = pgTable("live_voice_elevenlabs_keys", {
+  orgId: uuid()
+    .primaryKey()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  ciphertext: text().notNull(),
+  wrappedDataKey: text().notNull(),
+  kekId: text().notNull(),
+  keyHint: text().notNull(),
+  status: text().$type<"ok" | "invalid" | "no_access">().notNull().default("ok"),
+  updatedBy: text().references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * One live voice session with OpenAI (ADR doug-0006): an agent's voice on a call (`call`, one per agent, sharing `callId`),
  * a message told by voice (`listen`) or a voice's sample (`sample`). What it cost is settled once, when it ends
  * (`endedAt`), from OpenAI's own count of seconds when the server heard it, else from the clock.
@@ -44,6 +61,10 @@ export const liveVoiceSessions = pgTable(
     /** OpenAI's id for the session (`sess_…`). */
     providerSessionId: text(),
     voice: text().notNull(),
+    /** Set when ElevenLabs speaks this session: its voice id (docs/adr/doug-0221-elevenlabs-voice.md). */
+    ttsVoice: text(),
+    /** The characters ElevenLabs was asked to speak in it. */
+    ttsChars: integer().notNull().default(0),
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     endedAt: timestamp({ withTimezone: true }),
     /** `close_requested`, `expired`, `connection_lost`… as OpenAI says it, or `ended` (the app), `swept`. */
