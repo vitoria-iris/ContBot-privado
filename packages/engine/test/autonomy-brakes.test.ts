@@ -73,13 +73,76 @@ const askFirst = () =>
     .where(eq(schema.agents.id, f.agent.id));
 
 /** An agent's message nobody asked for (no run, no person at its root): a routine's or an alert's. */
-const alert = (agentId: string, body: string) =>
+const alert = (agentId: string, body: string, from: string | null = null) =>
   insertMessage(f.db, {
     orgId: f.org.id,
     channelId: f.general.id,
-    author: { type: "agent", agentId, runId: null, hop: 1, stretchId: null },
+    author: { type: "agent", agentId, runId: from, hop: 1, stretchId: null },
     body,
   });
+
+/** A monitoring routine's background run of `agentId`: the alerts it posts are all for that routine. */
+async function routineSource(agentId: string) {
+  const [routine] = await f.db
+    .insert(schema.routines)
+    .values({
+      orgId: f.org.id,
+      agentId,
+      name: "Error monitor",
+      prompt: "Report new errors.",
+      target: { type: "channel", channelId: f.general.id },
+      triggerType: "event",
+      createdByUserId: f.owner.id,
+    })
+    .returning();
+  if (!routine) throw new Error("no routine");
+  const [fired] = await f.db
+    .insert(schema.routineRuns)
+    .values({
+      orgId: f.org.id,
+      routineId: routine.id,
+      at: new Date(),
+      trigger: "event",
+      event: { type: "webhook.received" },
+    })
+    .returning();
+  if (!fired) throw new Error("no routine run");
+  const routineBrief = {
+    routineId: routine.id,
+    routineRunId: fired.id,
+    name: "Error monitor",
+    creatorUserId: f.owner.id,
+    deliverTo: { channelId: f.general.id, threadId: null },
+    access: "act",
+    report: "when_new",
+    trigger: "event",
+    webhook: true,
+    dueAt: new Date().toISOString(),
+  };
+  const brief = await insertMessage(f.db, {
+    orgId: f.org.id,
+    channelId: f.general.id,
+    author: { type: "person", userId: f.owner.id },
+    body: "Error monitor",
+    meta: { routineBrief, background: true },
+  });
+  const [run] = await f.db
+    .insert(agentRuns)
+    .values({
+      orgId: f.org.id,
+      agentId,
+      channelId: f.general.id,
+      threadRootId: brief.id,
+      triggerMessageId: brief.id,
+      trigger: "mention",
+      hop: 1,
+      background: true,
+      status: "done",
+    })
+    .returning();
+  if (!run) throw new Error("no run");
+  return run.id;
+}
 
 /** A run of `agentId` working on `trigger`. */
 async function working(agentId: string, triggerId: string, status: "running" | "done" = "running") {
@@ -648,6 +711,61 @@ describe("one item is worked once, noise waits for a digest, repeats stop (ยง4โ€
     }
     expect(await signalsOf("loop")).toEqual([]);
     expect(await signalsOf("linked")).toEqual([]);
+  });
+
+  test("what one agent hands another never links or stops, whatever it links or says", async () => {
+    f = await setup();
+    const ada = await agentOf("Ada", "ada", { maxUnrequested: 5 });
+    const said = [
+      "@ada review this again, please: https://git.example.com/acme/shop/pull/42",
+      "@ada the build failed on the tests step, take it from here",
+    ];
+    for (const body of said) {
+      for (let i = 0; i < LOOP_MAX + 2; i++) {
+        // The agent's own work, nobody behind it: each hand-off comes from a run of its own.
+        const own = await alert(f.agent.id, "Checking the open reviews.");
+        const from = await working(f.agent.id, own.id, "done");
+        // Both ways it hands work on: a mention, and `tell_agent`, which skips the triage.
+        for (const triage of [true, false]) {
+          const m = await alert(f.agent.id, body, from.id);
+          expect((await brakeWakes({ db: f.db, judge: fakeJudge(0) }, m, [ada.id], { triage })).held.size).toBe(0);
+          // The first is still being worked on: the next one is no duplicate of it.
+          await working(ada.id, m.id, i === 0 && triage ? "running" : "done");
+        }
+      }
+    }
+    expect(await signalsOf("loop")).toEqual([]);
+    expect(await signalsOf("linked")).toEqual([]);
+  });
+
+  test("a routine's repeats still stop, said by itself or by the agent its report wakes; hand-offs are no tries", async () => {
+    f = await setup();
+    const ada = await agentOf("Ada", "ada");
+    const body = "@ada TypeError in checkout https://errors.example.com/issues/42/";
+    for (let i = 0; i < LOOP_MAX; i++) {
+      const own = await alert(f.agent.id, "Checking the open errors.");
+      const m = await alert(f.agent.id, body, (await working(f.agent.id, own.id, "done")).id);
+      expect((await brakeWakes({ db: f.db, judge: fakeJudge(0) }, m, [ada.id])).held.size).toBe(0);
+      await working(ada.id, m.id, "done");
+    }
+    const monitor = await routineSource(f.agent.id);
+    const wokenByReport = async () => {
+      const report = await insertMessage(f.db, {
+        orgId: f.org.id,
+        channelId: f.general.id,
+        author: { type: "agent", agentId: f.agent.id, runId: null, hop: 1, stretchId: null },
+        body: "The error is back.",
+        meta: { notice: { kind: "routine_handoff", text: "The error is back.", refs: { runId: monitor } } },
+      });
+      return (await working(f.agent.id, report.id, "done")).id;
+    };
+    for (let i = 0; i <= LOOP_MAX; i++) {
+      const m = await alert(f.agent.id, body, i % 2 === 0 ? monitor : await wokenByReport());
+      const { held } = await brakeWakes({ db: f.db, judge: fakeJudge(0) }, m, [ada.id], { triage: false });
+      expect(held.get(ada.id)).toBe(i < LOOP_MAX ? undefined : "loop");
+      if (held.size === 0) await working(ada.id, m.id, "done");
+    }
+    expect(await signalsOf("loop")).toHaveLength(1);
   });
 
   test("signatures: the same issue link or the same line without its numbers", () => {
