@@ -20,6 +20,9 @@ const requestsOf = (w: World, handle: string) =>
     .filter((c) => new RegExp(`You are [^\\n]*? \\(@${handle}\\)`).test(systemText(c.request.system)))
     .map((c) => c.request.messages);
 
+/** A first turn that calls a tool: the run tried something before the reply the judge reads. */
+const LOOKED = { calls: [{ name: "remember", input: { content: "Vendas são lidas no Stripe.", kind: "fact" } }] };
+
 describe("a reply held back as untried", () => {
   const SALES =
     "Vendas de novembro no Stripe: R$ 48.200 brutos em 312 cobranças, R$ 1.150 em reembolsos, R$ 47.050 líquidos. A API não separa por produto.";
@@ -43,6 +46,7 @@ describe("a reply held back as untried", () => {
             ],
           },
           { text: "A consulta do Stripe ainda está processando; volto em uns 3 minutos." },
+          LOOKED,
           { text: SALES },
           { text: NOTHING_TO_ADD, calls: [{ name: "pass", input: { reason: "" } }] },
         ],
@@ -73,7 +77,7 @@ describe("a reply held back as untried", () => {
         followThrough: salesUntried,
         heldReply: (s) => (String(s.reply).startsWith("Sem nada") ? "held" : "reply"),
       },
-      script: { rui: [{ text: SALES }, { text: NOTHING_TO_ADD }] },
+      script: { rui: [LOOKED, { text: SALES }, { text: NOTHING_TO_ADD }] },
     });
     await w.say("@rui quanto vendemos em novembro no Stripe?");
     await w.settle();
@@ -90,7 +94,7 @@ describe("a reply held back as untried", () => {
     const w = await world({
       agents: ["rui"],
       judge: { followThrough: salesUntried, heldReply: () => "both" },
-      script: { rui: [{ text: SALES }, { text: more }] },
+      script: { rui: [LOOKED, { text: SALES }, { text: more }] },
     });
     await w.say("@rui quanto vendemos em novembro no Stripe?");
     await w.settle();
@@ -198,6 +202,54 @@ describe("asking people to approve what they can't see", () => {
     expect(results.some((s) => String(s.data.content).includes(UNPOSTED_ASK))).toBe(true);
     const questions = await w.f.db.select().from(schema.agentQuestions);
     expect(questions.map((q) => q.text)).toEqual(["Posso seguir com esse plano?"]);
+    await assertInvariants(w);
+  });
+});
+
+describe("a reply judged untried before any tool call is held while the run tries again", () => {
+  const GIVE_UP = "Não tenho como consultar o Stripe daqui.";
+  const ANSWER = "Vendas de novembro no Stripe: R$ 47.050 líquidos.";
+  const giveUpUntried = (s: Record<string, unknown>) => (s.reply === GIVE_UP ? "untried" : "done");
+
+  test("the retry calls a tool and answers: only the answer is posted", async () => {
+    const w = await world({
+      agents: ["rui"],
+      judge: { followThrough: giveUpUntried, heldReply: () => "both" },
+      script: { rui: [{ text: GIVE_UP }, LOOKED, { text: ANSWER }] },
+    });
+    await w.say("@rui quanto vendemos em novembro no Stripe?");
+    await w.settle();
+    expect((await w.posts("rui")).map((p) => p.body)).toEqual([ANSWER]);
+    expect(await nudges(w, "untried")).toBe(1);
+    // The turn after the nudge read its reply as unseen.
+    const nudged = requestsOf(w, "rui")[1] ?? [];
+    expect(textOf(nudged.at(-1)?.content ?? "")).toContain("Not posted yet: nobody has seen your reply above.");
+    await assertInvariants(w);
+  });
+
+  test("the retry calls a tool but adds nothing: the held reply is posted, not its 'nothing to add'", async () => {
+    const NOTHING = "Nada a acrescentar ao que disse acima.";
+    const w = await world({
+      agents: ["rui"],
+      judge: { followThrough: giveUpUntried, heldReply: (s) => (s.reply === NOTHING ? "held" : "both") },
+      script: { rui: [{ text: GIVE_UP }, LOOKED, { text: NOTHING }] },
+    });
+    await w.say("@rui quanto vendemos em novembro no Stripe?");
+    await w.settle();
+    expect((await w.posts("rui")).map((p) => p.body)).toEqual([GIVE_UP]);
+    await assertInvariants(w);
+  });
+
+  test("the retry does nothing more: the held reply is posted once", async () => {
+    const w = await world({
+      agents: ["rui"],
+      judge: { followThrough: giveUpUntried },
+      script: { rui: [{ text: GIVE_UP }, { text: GIVE_UP }] },
+    });
+    await w.say("@rui quanto vendemos em novembro no Stripe?");
+    await w.settle();
+    expect((await w.posts("rui")).map((p) => p.body)).toEqual([GIVE_UP]);
+    expect(await nudges(w, "untried")).toBe(1);
     await assertInvariants(w);
   });
 });
