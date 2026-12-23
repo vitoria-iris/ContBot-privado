@@ -322,6 +322,8 @@ export const ICONS = {
     p("M5.6 11.2v8.3h12.8v-8.3"),
     p("M10 19.5V15h4v4.5"),
   ],
+  // Painéis, the web's `dashboard` on this grid: panels of different heights, unlike `grid`'s four equal tiles.
+  dashboard: [r(4, 4, 7, 9, 2), r(4, 16, 7, 4, 1.5), r(13, 4, 7, 4, 1.5), r(13, 11, 7, 9, 2)],
   gauge: [p("M4.6 17.2a8.5 8.5 0 1 1 14.8 0"), p("M12 13.5l3.8-3.8"), c(12, 13.5, 1, true)],
   // Biometric unlock glyphs for App Lock: Face ID corners + face, and Fingerprint ridges.
   faceId: [
