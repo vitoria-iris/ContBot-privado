@@ -548,7 +548,8 @@
     "denied": "{{by}} no la dejó entrar. No cambió nada.",
     "letOrg": "Dejar que los agentes de {{org}} usen esta {{device}}",
     "canUse": "Los agentes pueden usarla",
-    "notUsing": "Sus agentes no usan esta {{device}}"
+    "notUsing": "Sus agentes no usan esta {{device}}",
+    "already": "Esta {{device}} ya está conectada a {{org}}"
   },
   "prepare": {
     "title": "Prepara este {{device}}",

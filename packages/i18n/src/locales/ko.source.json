@@ -70697,5 +70697,8 @@
   },
   "notifications.wait.whole": {
     "value": "See the whole message"
+  },
+  "devices.thisApp.already": {
+    "value": "Already connected: {{name}}."
   }
 }

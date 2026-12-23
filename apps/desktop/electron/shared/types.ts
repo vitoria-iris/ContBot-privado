@@ -139,6 +139,8 @@ export interface SiteAnswer {
 }
 
 export interface LinkInfo {
+  /** The workspace's id, by which the sheet knows this computer works for it already; null from an older server. */
+  orgId: string | null;
   org: string;
   by: string;
   kind: string;

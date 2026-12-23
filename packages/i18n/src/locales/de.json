@@ -20747,7 +20747,8 @@
       "expired": "Dieser Link ist abgelaufen.",
       "again": "Neuen Link erstellen",
       "failed": "Der Link konnte nicht erstellt werden. Versuch es gleich noch einmal.",
-      "server": "Ein Server? Nutze eine Terminal-Zeile"
+      "server": "Ein Server? Nutze eine Terminal-Zeile",
+      "already": "Bereits verbunden: {{name}}."
     },
     "link": {
       "serverTitle": "Server verbinden",

@@ -540,7 +540,8 @@
     "denied": "{{by}} 没有允许加入。什么都没有改变。",
     "letOrg": "允许 {{org}} 的智能体使用这台 {{device}}",
     "canUse": "智能体可以使用",
-    "notUsing": "该工作区的智能体不使用这台 {{device}}"
+    "notUsing": "该工作区的智能体不使用这台 {{device}}",
+    "already": "这台 {{device}} 已连接到 {{org}}"
   },
   "prepare": {
     "title": "准备好这台 {{device}}",

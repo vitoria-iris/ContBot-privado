@@ -20189,7 +20189,8 @@
       "expired": "Tautan ini sudah kedaluwarsa.",
       "again": "Buat tautan baru",
       "failed": "Tidak bisa membuat tautannya. Coba lagi sebentar lagi.",
-      "server": "Server? Pakai satu baris di terminal"
+      "server": "Server? Pakai satu baris di terminal",
+      "already": "Sudah terhubung: {{name}}."
     },
     "link": {
       "serverTitle": "Hubungkan server",

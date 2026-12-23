@@ -608,6 +608,7 @@ export const desktopEn = {
     linkBody: "If you didn't ask for this, choose Not now.",
     waiting: "Waiting for {{by}} to let it in…",
     done: "Connected to {{org}}",
+    already: "This {{device}} is already connected to {{org}}",
     /** Where computers lend their internet, this one does too (ADR 0237); on by default. */
     internet: "Agents use this computer's internet",
     internetOn: "Websites the agents open see your location",

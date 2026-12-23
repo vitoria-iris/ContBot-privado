@@ -20684,7 +20684,8 @@
       "expired": "Bu bağlantının süresi doldu.",
       "again": "Yeni bağlantı oluştur",
       "failed": "Bağlantı oluşturulamadı. Birazdan tekrar deneyin.",
-      "server": "Sunucu mu? Terminalde bir satır kullanın"
+      "server": "Sunucu mu? Terminalde bir satır kullanın",
+      "already": "Zaten bağlı: {{name}}."
     },
     "link": {
       "serverTitle": "Sunucu bağlayın",

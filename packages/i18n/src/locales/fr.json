@@ -21394,7 +21394,8 @@
       "expired": "Ce lien a expiré.",
       "again": "Créer un nouveau lien",
       "failed": "Impossible de créer le lien. Réessayez dans un instant.",
-      "server": "Un serveur ? Utilisez une ligne de terminal"
+      "server": "Un serveur ? Utilisez une ligne de terminal",
+      "already": "Déjà connecté : {{name}}."
     },
     "link": {
       "serverTitle": "Connecter un serveur",

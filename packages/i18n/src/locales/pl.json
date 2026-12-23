@@ -22005,7 +22005,8 @@
       "expired": "Ten link wygasł.",
       "again": "Utwórz nowy link",
       "failed": "Nie udało się utworzyć linku. Spróbuj ponownie za chwilę.",
-      "server": "Serwer? Użyj polecenia w terminalu"
+      "server": "Serwer? Użyj polecenia w terminalu",
+      "already": "Już połączono: {{name}}."
     },
     "link": {
       "serverTitle": "Podłącz serwer",

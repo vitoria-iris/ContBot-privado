@@ -2743,5 +2743,8 @@
   },
   "menu.downloaded": {
     "value": "Download complete"
+  },
+  "pair.already": {
+    "value": "This {{device}} is already connected to {{org}}"
   }
 }

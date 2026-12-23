@@ -580,6 +580,7 @@ export const desktopPtBR = {
     linkBody: "Se não foi você que pediu, escolha Agora não.",
     waiting: "Esperando {{by}} deixar entrar…",
     done: "Conectado a {{org}}",
+    already: "Este {{device}} já está conectado a {{org}}",
     internet: "Agentes usam a internet deste computador",
     internetOn: "Os sites que os agentes abrem veem a sua localização",
     internetOff: "Desligado: os agentes usam a conexão de sempre",

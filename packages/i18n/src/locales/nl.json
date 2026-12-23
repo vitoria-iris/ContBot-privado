@@ -20858,7 +20858,8 @@
       "expired": "Deze link is verlopen.",
       "again": "Nieuwe link maken",
       "failed": "Kon de link niet maken. Probeer het zo opnieuw.",
-      "server": "Een server? Gebruik een regel in de terminal"
+      "server": "Een server? Gebruik een regel in de terminal",
+      "already": "Al gekoppeld: {{name}}."
     },
     "link": {
       "serverTitle": "Server koppelen",

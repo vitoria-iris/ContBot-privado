@@ -540,7 +540,8 @@
     "denied": "{{by}}님이 들여보내 주지 않았어요. 바뀐 것은 없어요.",
     "letOrg": "{{org}}의 에이전트가 이 {{device}}를 사용하게 하기",
     "canUse": "에이전트가 사용할 수 있어요",
-    "notUsing": "이 워크스페이스의 에이전트는 이 {{device}}를 사용하지 않아요"
+    "notUsing": "이 워크스페이스의 에이전트는 이 {{device}}를 사용하지 않아요",
+    "already": "이 {{device}}는 이미 {{org}}에 연결되어 있어요"
   },
   "prepare": {
     "title": "이 {{device}} 준비하기",

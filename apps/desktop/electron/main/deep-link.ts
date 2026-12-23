@@ -232,7 +232,7 @@ function shownName(value: unknown): string | null {
 export function readLinkInfo(status: number, body: string): LinkInfo {
   if (status === 404) throw "link_expired";
   if (status !== 200) throw "unreachable";
-  let value: { kind?: unknown; org?: { name?: unknown }; by?: { name?: unknown }; expiresAt?: unknown };
+  let value: { kind?: unknown; org?: { id?: unknown; name?: unknown }; by?: { name?: unknown }; expiresAt?: unknown };
   try {
     value = JSON.parse(body) as typeof value;
   } catch {
@@ -244,7 +244,9 @@ export function readLinkInfo(status: number, body: string): LinkInfo {
   const by = shownName(value.by?.name);
   if (!org || !by) throw "unreachable";
   const expiresAt = typeof value.expiresAt === "string" && value.expiresAt.length <= 40 ? value.expiresAt : "";
-  return { org, by, kind, expiresAt, computer: null };
+  const id = value.org?.id;
+  const orgId = typeof id === "string" && id && id.length <= 64 ? id : null;
+  return { orgId, org, by, kind, expiresAt, computer: null };
 }
 
 /** This computer's name as people see it: the Mac's own, else the system's host name. */

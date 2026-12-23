@@ -18439,6 +18439,7 @@ export const ptBRRest = {
       noApp: "Não dá para instalar o app nele? Use uma linha no terminal",
     },
     thisApp: {
+      already: "Já conectado: {{name}}.",
       text: "O app do DougBot conecta com um clique, e pergunta a você antes.",
       open: "Abrir o app do DougBot",
       browserAsks: "O navegador pergunta se pode abrir: escolha Abrir, e Sempre permitir se ele oferecer.",

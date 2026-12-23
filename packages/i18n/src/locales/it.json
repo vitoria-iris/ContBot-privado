@@ -21410,7 +21410,8 @@
       "expired": "Questo link è scaduto.",
       "again": "Crea un nuovo link",
       "failed": "Non è stato possibile creare il link. Riprova tra poco.",
-      "server": "Un server? Usa una riga nel terminale"
+      "server": "Un server? Usa una riga nel terminale",
+      "already": "Già collegato: {{name}}."
     },
     "link": {
       "serverTitle": "Collega un server",

@@ -21323,7 +21323,8 @@
       "expired": "Este enlace venció.",
       "again": "Generar un enlace nuevo",
       "failed": "No se pudo generar el enlace. Inténtalo de nuevo en un momento.",
-      "server": "¿Un servidor? Usa una línea en la terminal"
+      "server": "¿Un servidor? Usa una línea en la terminal",
+      "already": "Ya conectado: {{name}}."
     },
     "link": {
       "serverTitle": "Conectar un servidor",

@@ -13,7 +13,14 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../app";
 import { isHereServer } from "../control/local-server";
-import { type LinkFailure, type LinkInfo, type PairTarget, pairWithLink, pairWithSession } from "../control/pair";
+import {
+  type LinkFailure,
+  type LinkInfo,
+  type PairTarget,
+  pairWithLink,
+  pairWithSession,
+  worksFor,
+} from "../control/pair";
 import {
   allDone,
   allowSteps,
@@ -495,6 +502,9 @@ export function PairLinkSheet({ server, code, onClose }: { server: string; code:
     );
 
   const { info } = state;
+  // Read as the runners say it: one still starting, opened by this very link, may be the home that is paired.
+  if (state.kind === "ask" && worksFor(snap, server, info.orgId))
+    return <Sheet title={t("desktop.pair.already", { org: info.org })} acts={close} />;
   const computer = info.computer ?? snap.homes.find((h) => h.status?.machine)?.status?.machine?.name;
   const facts = (
     <PrefCard>

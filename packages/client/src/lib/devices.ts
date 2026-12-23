@@ -17,7 +17,7 @@ import type {
 import { DESKTOP_CLOSE, type DesktopMode, type DesktopRetry } from "../desktop";
 import { type SocketBase, socketUrl } from "../realtime/connection";
 import { clockAt, firstName } from "./format";
-import { computerKind } from "./machines";
+import { computerKind, type Platform } from "./machines";
 import { norm as fold } from "./tool-review";
 
 /**
@@ -452,6 +452,19 @@ export function otherComputers(machines: readonly AccountMachine[], orgId: strin
     .filter((machine) => machine.state !== "native" && machine.orgId !== orgId)
     .sort((left, right) => Number(right.online) - Number(left.online));
 }
+
+/**
+ * `userId`'s computers of this browser's system that are connected and online: one of them may be the very computer the
+ * person wants to connect, which a page can't tell, so it names them.
+ */
+export const myComputersHere = (
+  list: readonly ComputerDevice[] | undefined,
+  platform: Platform,
+  userId: string | undefined,
+) =>
+  (list ?? []).filter(
+    (d) => !!userId && d.ownerUserId === userId && computerKind(d.os) === platform && d.status.kind !== "offline",
+  );
 
 // ── Connect a phone ─────────────────────────────────────────────────────────
 
