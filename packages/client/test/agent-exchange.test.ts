@@ -44,7 +44,7 @@ describe("placeExchanges", () => {
 
 describe("exchangeMessages", () => {
   test("counts what was sent and what came back, never a wait", () => {
-    const waiting = item("b", 5, { status: "pending", answer: null, answeredAt: null });
+    const waiting = item("b", 5, { status: "open", answer: null, answeredAt: null });
     const [block] = placeExchanges([item("a", 1), waiting], []);
     const messages = exchangeMessages((block as NonNullable<typeof block>).exchange, NOW);
     expect(messages.map((m) => [m.kind, m.from, m.to, m.text])).toEqual([
