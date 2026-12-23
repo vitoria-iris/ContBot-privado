@@ -169,6 +169,7 @@ import {
   type ComposerProps,
   type ComposerWorking,
   Count,
+  EmptyState,
   FloatingMenu,
   type FloatingMenuGroup,
   type HeaderAction,
@@ -3031,7 +3032,8 @@ function Chat({
   const listSize = useMemo(() => ({ width: windowWidth, height: windowHeight }), [windowWidth, windowHeight]);
   const lift = Math.max(0, bottomPad - KEYBOARD_GAP);
   // A conversation whose messages couldn't be read shows its error and "Tentar de novo", whatever runs are live here.
-  const showList = !loading && !openFailed && !(rows.length === 0 && runs.length === 0);
+  // Out of the channel, what was read of it before stays kept here and is no longer shown.
+  const showList = readable && !loading && !openFailed && !(rows.length === 0 && runs.length === 0);
   // The conversation starts below the clear bar by our own padding, on both platforms (the pinned card, when there
   // is one, already holds that room). iOS's automatic inset made keyboard moves land short at the end.
   const hasPin = pinned !== null;
@@ -3709,6 +3711,16 @@ function Chat({
                               }
                             }}
                           />
+                        ) : !readable ? (
+                          // There may be messages: what I'm not in isn't read. The dock holds the way in.
+                          <View style={[styles.center, { paddingBottom: composerHeight }]}>
+                            <EmptyState
+                              size="panel"
+                              icon="hash"
+                              title={t("channel.notMemberTitle")}
+                              subtitle={t("channel.notMemberText")}
+                            />
+                          </View>
                         ) : start === "fresh" ? (
                           <FreshSession
                             doug={rightHand}
