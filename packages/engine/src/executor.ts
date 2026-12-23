@@ -154,6 +154,7 @@ import {
   forgetModelLimit,
   forgetPlanLimit,
   type ModelScope,
+  movedSession,
   NO_AI_CODES,
   noteAnswered,
   noteModelLimit,
@@ -4912,7 +4913,8 @@ async function executeRunInner(
   let moveReason: "ceiling" | "limit" | "near" | "extra" | "provider" | undefined;
   /**
    * Moves the run to the next eligible account in the workspace's / owner's order (ADR 0041 §6, ADR doug-0003,
-   * ADR doug-0094), in a fresh session there. Supports cross-brain failover in `use_order` when `allowCrossBrain`
+   * ADR doug-0094), in the conversation's recent session there while the run did nothing yet (`movedSession`), else in
+   * a fresh one. Supports cross-brain failover in `use_order` when `allowCrossBrain`
    * is true, never switches when `brainAccountPinned` is true, and caps failover to once per (turn, account).
    */
   const moveToNextAccount = async (
@@ -4953,8 +4955,19 @@ async function executeRunInner(
     const person = isRightHand(agent) ? await rightHandPerson(db, agent, run) : null;
     blockedReserves.clear();
     const failoverOrigin = await runOriginOf(db, run);
+    const kind = plan.kind;
+    // What the run already did is only in the session it leaves: a fresh one is told of it (`noteMoved`).
+    const started = options.cut || run.turns > 0 || (await doneInRun()).length > 0;
     let next = await nextAccountPlan(deps, await planAgent(), plan, tried, {
       origin: failoverOrigin,
+      session: async (machineId, accountId) =>
+        started
+          ? null
+          : movedSession(db, agent, run, kind, replyThreadId ?? run.channelId, machineId, accountId, {
+              fresh: Boolean(viaRoutine),
+              ...(t.promptKey ? { promptKey: t.promptKey } : {}),
+              ...(t.standingKey ? { standingKey: t.standingKey } : {}),
+            }),
       ...(room ? { room } : {}),
       forPerson: person,
       own,
@@ -5113,7 +5126,8 @@ async function executeRunInner(
       notedFor = next.plan.session.id;
       delete t.freshSession;
     } else {
-      t.freshSession = next.plan.session.id;
+      if (next.plan.session.resume) delete t.freshSession;
+      else t.freshSession = next.plan.session.id;
       await noteMoved();
     }
     later(() =>

@@ -1543,7 +1543,8 @@ async function sessionFor(
   conversation: string,
   machineId: string,
   accountId: string | null,
-  options: { fresh?: boolean; promptKey?: string; standingKey?: string },
+  /** `peek`: only read which session would be picked up, binding and writing nothing (`movedSession`). */
+  options: { fresh?: boolean; promptKey?: string; standingKey?: string; peek?: boolean },
   now: Date,
 ): Promise<{ id: string; resume: boolean; startReason?: SessionStartReason; replacedFrom?: SessionReplacement }> {
   if (run.brainSessionId) {
@@ -1557,7 +1558,7 @@ async function sessionFor(
   // firing's session while it holds less than `ROUTINE_SESSION_CAP`, else binds a new one: resuming without a cap made
   // one routine re-read 200k+ tokens a call (doug-0068 addenda 2026-12-05 and 2026-12-06).
   const piece =
-    agent.cliSession === true && kind !== "model"
+    !options.peek && agent.cliSession === true && kind !== "model"
       ? await pieceOf(db, run, conversation, await triggerMetaOf(db, run))
       : null;
   const firing = routineFiringSession(piece);
@@ -1659,8 +1660,11 @@ async function sessionFor(
         otherMachine: sql<boolean>`exists (select 1 from ${usageRecords} u4 where u4.org_id = "agent_runs"."org_id"
           and u4.run_id = "agent_runs"."id" and u4.provider = ${kind} and u4.machine_id is not null
           and u4.machine_id <> ${machineId}::uuid)`,
-        otherAccount: sql<boolean>`exists (select 1 from ${usageRecords} u5 where u5.org_id = "agent_runs"."org_id"
-          and u5.run_id = "agent_runs"."id" and u5.provider = ${kind} and u5.brain_account_id is not null
+        // By every run that shared the session: one that ended before its turn on the account it moved to has no
+        // usage of its own to say whose it is.
+        otherAccount: sql<boolean>`exists (select 1 from ${agentRuns} r5 join ${usageRecords} u5 on u5.run_id = r5.id
+          where r5.org_id = "agent_runs"."org_id" and r5.brain_session_id = "agent_runs"."brain_session_id"
+          and u5.org_id = r5.org_id and u5.provider = ${kind} and u5.brain_account_id is not null
           and u5.brain_account_id is distinct from ${accountId}::uuid)`,
       })
       .from(agentRuns)
@@ -1723,7 +1727,8 @@ async function sessionFor(
     }
   }
   const sessionId = id ?? brainSessionId(agent.id, `${conversation}:${run.id}`, kind);
-  await db.update(schema.agentRuns).set({ brainSessionId: sessionId }).where(eq(schema.agentRuns.id, run.id));
+  if (!options.peek)
+    await db.update(schema.agentRuns).set({ brainSessionId: sessionId }).where(eq(schema.agentRuns.id, run.id));
   const resume = id ? await sessionUsed(db, run, kind, sessionId) : false;
   if (!resume) {
     if (id) startReason = "missing-session";
@@ -1735,6 +1740,63 @@ async function sessionFor(
     ...(!resume ? { startReason } : {}),
     ...(replacedFrom ? { replacedFrom } : {}),
   };
+}
+
+/**
+ * The session a run moved to another account (`nextAccountPlan`) goes on in there: the one a run of that account would
+ * pick up here (`sessionFor`), whatever session this run had before. Null unless its usage says that account thought in
+ * it on that computer, as another one's folder doesn't hold it, and nothing in the conversation was thought elsewhere
+ * since: a resumed session is told only what people said after the agent's last reply, so it would never read that
+ * exchange. Null for an agent that runs as a CLI session, whose conversation is bound to one session at a time
+ * (docs/adr/doug-0068-agent-as-cli-session.md): a move rebinds it.
+ */
+export async function movedSession(
+  db: Executor,
+  agent: Agent,
+  run: AgentRun,
+  kind: BrainKind,
+  conversation: string,
+  machineId: string,
+  accountId: string,
+  options: { fresh?: boolean; promptKey?: string; standingKey?: string } = {},
+): Promise<Pick<BrainSession, "id" | "resume"> | null> {
+  if (agent.cliSession === true) return null;
+  const own = { ...run, brainSessionId: null };
+  const found = await sessionFor(
+    db,
+    agent,
+    own,
+    kind,
+    conversation,
+    machineId,
+    accountId,
+    { ...options, peek: true },
+    new Date(),
+  );
+  if (!found.resume) return null;
+  const { agentRuns, usageRecords } = schema;
+  const here = sql`(${usageRecords.machineId} is not distinct from ${machineId}::uuid
+    and ${usageRecords.brainAccountId} is not distinct from ${accountId}::uuid)`;
+  const [last] = await db
+    .select({
+      held: sql<boolean>`coalesce(max(${usageRecords.createdAt}) filter (where ${here}
+          and ${agentRuns.brainSessionId} = ${found.id})
+        >= coalesce(max(${usageRecords.createdAt}) filter (where not ${here}), '-infinity'), false)`,
+    })
+    .from(usageRecords)
+    .innerJoin(agentRuns, eq(agentRuns.id, usageRecords.runId))
+    .where(
+      and(
+        eq(usageRecords.orgId, run.orgId),
+        eq(usageRecords.agentId, run.agentId),
+        eq(usageRecords.kind, "agent"),
+        eq(agentRuns.orgId, run.orgId),
+        eq(agentRuns.channelId, run.channelId),
+        eq(agentRuns.background, false),
+        ...(conversation === run.channelId ? [] : [eq(agentRuns.threadRootId, conversation)]),
+      ),
+    );
+  return last?.held ? { id: found.id, resume: true } : null;
 }
 
 /**
