@@ -271,7 +271,7 @@ private struct AnswerButtons: View {
               .minimumScaleFactor(0.85)
               .frame(maxWidth: .infinity)
               .frame(height: 34)
-              .foregroundStyle(index == 0 ? Color(red: 0.05, green: 0.08, blue: 0) : ink.text)
+              .foregroundStyle(index == 0 ? Palette.onGreen : ink.text)
               .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                   .fill(index == 0 ? Palette.green : ink.plate)

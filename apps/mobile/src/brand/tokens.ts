@@ -45,15 +45,9 @@ export interface DbTokens {
   vidroCartao: readonly [string, string];
 }
 
-/** O botão verde: os três tons, de cima para baixo (`--db-verde-botao`). */
-export const VERDE_BOTAO = {
-  colors: ["#C5FF52", "#9CFA05", "#84E407"] as const,
-  locations: [0, 0.55, 1] as const,
-};
-
 /** Cores dos bots (§4). Turquesa e fúcsia ficam livres para os próximos. Bot novo nunca é verde. */
 export const CORES_BOTS = {
-  verde: "#9CFA05",
+  verde: "#23875A",
   rosa: "#EC4899",
   ciano: "#22D3EE",
   laranja: "#FB923C",
@@ -64,60 +58,61 @@ export const CORES_BOTS = {
   fucsia: "#E879F9",
 } as const;
 
-/** O verde escuro do claro: #3E6B00 no palco #F4F6F2 dá 5,9:1, e no branco 6,4:1. */
-export const VERDE_ESCURO = "#3E6B00";
+/** O petróleo do ContoBot no claro, quando vira texto: `--cb-primaria-forte` (≥ 4,5:1 no palco claro). */
+export const VERDE_ESCURO = "#0B6E6D";
 
+/** Os valores são os `--cb-*` de `packages/ui/src/styles/contobot-tokens.css`. */
 export const DB_DARK: DbTokens = {
-  palco: "#0A0A0A",
-  palco2: "#121212",
-  palco3: "#1A1A1A",
-  palco4: "#212121",
-  linha: "#262626",
-  linha2: "#303030",
-  linha3: "#424242",
-  texto: "#EDEDED",
-  texto2: "#999999",
-  texto3: "#6B6B6B",
-  verde: "#9CFA05",
-  verdeClaro: "#C5FF52",
-  verdeFundo: "#84E407",
-  verdeTinta: "#0A0A0A",
-  verdeSuave: "rgba(156, 250, 5, 0.12)",
-  verdeLuz: "rgba(156, 250, 5, 0.35)",
-  verdeTexto: "#9CFA05",
-  atencao: "#F5B544",
-  erro: "#F2555A",
-  vidro: "rgba(18, 18, 18, 0.78)",
-  vidroLeve: "rgba(18, 18, 18, 0.58)",
+  palco: "#0E1114",
+  palco2: "#1A1F24",
+  palco3: "#20262D",
+  palco4: "#262D35",
+  linha: "#2E3640",
+  linha2: "#3A434D",
+  linha3: "#4A545F",
+  texto: "#E6EAEE",
+  texto2: "#9BA6B0",
+  texto3: "#7D8792",
+  verde: "#33ACA2",
+  verdeClaro: "#7ADBD1",
+  verdeFundo: "#7ADBD1",
+  verdeTinta: "#0E1114",
+  verdeSuave: "#143634",
+  verdeLuz: "rgba(51, 172, 162, 0.35)",
+  verdeTexto: "#33ACA2",
+  atencao: "#F0B44C",
+  erro: "#F0625A",
+  vidro: "rgba(26, 31, 36, 0.78)",
+  vidroLeve: "rgba(26, 31, 36, 0.58)",
   vidroBorda: "rgba(255, 255, 255, 0.086)",
   vidroBrilho: "rgba(255, 255, 255, 0.06)",
   vidroCartao: ["rgba(255, 255, 255, 0.043)", "rgba(255, 255, 255, 0.016)"],
 };
 
 export const DB_LIGHT: DbTokens = {
-  palco: "#F4F6F2",
+  palco: "#EEF0F2",
   palco2: "#FFFFFF",
-  palco3: "#ECEFE8",
-  palco4: "#E3E7DE",
-  linha: "#E1E4DC",
-  linha2: "#D3D7CD",
-  linha3: "#B9BEB1",
-  texto: "#0A0A0A",
-  texto2: "#55594F",
-  // 4,6:1 no palco claro: o "discreto" ainda lê (AA para texto pequeno).
-  texto3: "#6A6E63",
-  verde: "#9CFA05",
-  verdeClaro: "#C5FF52",
-  verdeFundo: "#84E407",
-  verdeTinta: "#0A0A0A",
-  verdeSuave: "rgba(124, 200, 4, 0.16)",
-  verdeLuz: "rgba(62, 107, 0, 0.45)",
+  palco3: "#F6F7F8",
+  palco4: "#E6EAEB",
+  linha: "#E6EAEB",
+  linha2: "#CDD3D6",
+  linha3: "#B4BCC0",
+  texto: "#0B3B3C",
+  texto2: "#596466",
+  // 4,5:1 no palco claro: o "discreto" ainda lê (AA para texto pequeno).
+  texto3: "#5F6A6C",
+  verde: "#0E7C7B",
+  verdeClaro: "#0B6E6D",
+  verdeFundo: "#0B6E6D",
+  verdeTinta: "#FFFFFF",
+  verdeSuave: "#E6F4F1",
+  verdeLuz: "rgba(14, 124, 123, 0.35)",
   verdeTexto: VERDE_ESCURO,
   atencao: "#9A5B00",
   erro: "#C42B30",
   vidro: "rgba(255, 255, 255, 0.82)",
   vidroLeve: "rgba(255, 255, 255, 0.64)",
-  vidroBorda: "rgba(10, 10, 10, 0.08)",
+  vidroBorda: "rgba(11, 59, 60, 0.08)",
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
   vidroCartao: ["rgba(255, 255, 255, 0.9)", "rgba(255, 255, 255, 0.7)"],
 };

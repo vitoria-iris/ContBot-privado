@@ -44,26 +44,26 @@ export function dockDoneLook(scheme: Scheme): DockDoneLook {
   const green = glassLook(scheme, "green");
   if (scheme === "dark") {
     return {
-      tint: "rgba(156, 250, 5, 0.24)",
-      opaque: "rgba(156, 250, 5, 0.22)",
+      tint: "rgba(51, 172, 162, 0.24)",
+      opaque: "rgba(51, 172, 162, 0.22)",
       rim: {
-        borderTopColor: "rgba(216, 255, 138, 0.62)",
-        borderLeftColor: "rgba(184, 255, 51, 0.36)",
-        borderRightColor: "rgba(156, 250, 5, 0.22)",
-        borderBottomColor: "rgba(156, 250, 5, 0.18)",
+        borderTopColor: "rgba(170, 231, 224, 0.62)",
+        borderLeftColor: "rgba(122, 219, 209, 0.36)",
+        borderRightColor: "rgba(51, 172, 162, 0.22)",
+        borderBottomColor: "rgba(51, 172, 162, 0.18)",
       },
       rimWidth: green.rimWidth,
-      ink: "#D6FF80",
+      ink: "#AAE7E0",
     };
   }
   return {
-    tint: "rgba(156, 250, 5, 0.28)",
-    opaque: "rgba(184, 247, 74, 0.42)",
+    tint: "rgba(51, 172, 162, 0.28)",
+    opaque: "rgba(122, 219, 209, 0.42)",
     rim: {
       borderTopColor: "rgba(255, 255, 255, 0.92)",
       borderLeftColor: "rgba(255, 255, 255, 0.72)",
-      borderRightColor: "rgba(80, 150, 0, 0.28)",
-      borderBottomColor: "rgba(56, 110, 0, 0.34)",
+      borderRightColor: "rgba(14, 124, 123, 0.28)",
+      borderBottomColor: "rgba(11, 110, 109, 0.34)",
     },
     rimWidth: green.rimWidth,
     ink: green.ink,

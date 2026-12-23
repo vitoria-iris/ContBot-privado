@@ -23,6 +23,7 @@ export function WorkspacesSheet() {
   const { groups } = useWorkspacesAcross();
   const open = useOpenWorkspaceRow();
   const { orgId } = useOrg();
+  const { colors: c } = useTheme();
   const { height } = useWindowDimensions();
   const rows = switcherRows(groups, orgId);
   const cap = Math.round(height * 0.62);
@@ -55,7 +56,7 @@ export function WorkspacesSheet() {
                   <HereMark />
                 ) : r.org.unread > 0 ? (
                   // The mockups' `.n`: what waits there, on the lime.
-                  <Count value={r.org.unread} size={11} inverted fill={CORES_BOTS.verde} color="#0A0A0A" />
+                  <Count value={r.org.unread} size={11} inverted fill={c.green} color={c.greenInk} />
                 ) : null
               }
               onPress={() => open(r.group, r.org)}
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#B5F92A",
+    backgroundColor: "#7ADBD1",
     alignItems: "center",
     justifyContent: "center",
   },

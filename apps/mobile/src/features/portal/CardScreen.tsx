@@ -792,7 +792,7 @@ function Description({ w, card }: { w: PortalWords; card: PlanCard }) {
               {
                 color: c.ink,
                 backgroundColor: dark ? "rgba(0, 0, 0, 0.35)" : "#FFFFFF",
-                borderColor: dark ? "#9CFA05" : "#84E407",
+                borderColor: dark ? "#33ACA2" : "#33ACA2",
                 boxShadow: dark ? EDIT_GLOW_DARK : EDIT_GLOW_LIGHT,
               },
             ]}
@@ -863,7 +863,7 @@ function Checklist({ w, card }: { w: PortalWords; card: PlanCard }) {
           {checks ? (
             <View style={[styles.checkBar, { backgroundColor: ink.hair }]}>
               <LinearGradient
-                colors={["#E2FF8F", "#9CFA05"]}
+                colors={["#AAE7E0", "#33ACA2"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={[styles.checkBarOn, { width: `${Math.round((checks.done / checks.total) * 100)}%` }]}
@@ -936,7 +936,7 @@ function CheckRow({
       >
         {done ? (
           <LinearGradient
-            colors={["#E2FF8F", "#9CFA05"]}
+            colors={["#AAE7E0", "#33ACA2"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.checkBox}
@@ -1008,12 +1008,12 @@ function EditPill({
     >
       {primary ? (
         <LinearGradient
-          colors={dark ? ["#E2FF8F", "#9CFA05"] : ["rgba(214, 255, 120, 0.62)", "rgba(156, 250, 5, 0.32)"]}
+          colors={dark ? ["#AAE7E0", "#33ACA2"] : ["rgba(170, 231, 224, 0.62)", "rgba(51, 172, 162, 0.32)"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.pill, dark ? null : styles.pillLightRim]}
         >
-          <RNText style={[styles.pillWord, { color: dark ? "#0A0A0A" : "#1F4A00" }]}>{label}</RNText>
+          <RNText style={[styles.pillWord, { color: dark ? "#0A0A0A" : "#143634" }]}>{label}</RNText>
         </LinearGradient>
       ) : (
         <View
@@ -1234,8 +1234,8 @@ function Linked({ text, variant = "subhead" }: { text: string; variant?: "subhea
 }
 
 /** The field being written in (`.ed`): a lime glow on the dark stage, a lime halo on the light one. */
-const EDIT_GLOW_DARK = "0px 0px 14px -4px rgba(156, 250, 5, 0.6)";
-const EDIT_GLOW_LIGHT = "0px 0px 0px 4px rgba(156, 250, 5, 0.2)";
+const EDIT_GLOW_DARK = "0px 0px 14px -4px rgba(51, 172, 162, 0.6)";
+const EDIT_GLOW_LIGHT = "0px 0px 0px 4px rgba(51, 172, 162, 0.2)";
 
 const styles = StyleSheet.create({
   // The mockups' card editor (`cardedit`): the small tracked line in the bar, the title in Manrope 800, the tags in a
@@ -1259,7 +1259,7 @@ const styles = StyleSheet.create({
   // The lime rim is the field's only ring: no focus outline of its own (the web's would draw over it).
   editing: {
     borderWidth: 1.5,
-    borderColor: "#9CFA05",
+    borderColor: "#33ACA2",
     outlineWidth: 0,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null),
   },

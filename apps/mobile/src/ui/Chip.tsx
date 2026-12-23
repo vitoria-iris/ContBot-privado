@@ -32,20 +32,20 @@ export function Chip({ icon, label, leading, trailing, tone = "neutral" }: ChipP
   // The label's line as the system's text size draws it (chrome stops growing at CHROME_MAX_SCALE).
   const line = LINE * Math.min(useWindowDimensions().fontScale, CHROME_MAX_SCALE);
   const wait = tone === "wait";
-  const ink = wait ? (scheme === "dark" ? "#C5FF52" : "#1F4A00") : colors.muted;
+  const ink = wait ? (scheme === "dark" ? "#7ADBD1" : "#143634") : colors.muted;
   const rim = wait
     ? scheme === "dark"
       ? {
-          borderTopColor: "rgba(216, 255, 132, 0.45)",
-          borderLeftColor: "rgba(156, 250, 5, 0.28)",
-          borderRightColor: "rgba(156, 250, 5, 0.2)",
-          borderBottomColor: "rgba(156, 250, 5, 0.14)",
+          borderTopColor: "rgba(170, 231, 224, 0.45)",
+          borderLeftColor: "rgba(51, 172, 162, 0.28)",
+          borderRightColor: "rgba(51, 172, 162, 0.2)",
+          borderBottomColor: "rgba(51, 172, 162, 0.14)",
         }
       : {
           borderTopColor: "#FFFFFF",
           borderLeftColor: "rgba(255, 255, 255, 0.85)",
-          borderRightColor: "rgba(80, 150, 0, 0.24)",
-          borderBottomColor: "rgba(62, 107, 0, 0.3)",
+          borderRightColor: "rgba(14, 124, 123, 0.24)",
+          borderBottomColor: "rgba(11, 110, 109, 0.3)",
         }
     : glassLook(scheme, "plate").rim;
   return (
@@ -63,8 +63,8 @@ export function Chip({ icon, label, leading, trailing, tone = "neutral" }: ChipP
         ...rim,
         backgroundColor: wait
           ? scheme === "dark"
-            ? "rgba(156, 250, 5, 0.14)"
-            : "rgba(156, 250, 5, 0.38)"
+            ? "rgba(51, 172, 162, 0.14)"
+            : "rgba(51, 172, 162, 0.38)"
           : colors.chip,
         alignSelf: "flex-start",
         maxWidth: "100%",

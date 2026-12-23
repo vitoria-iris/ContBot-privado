@@ -274,12 +274,12 @@ describe("the native look", () => {
     expect(c.raised).toBe("#FFFFFF");
     expect(c.grouped).toBe(c.bg);
     // Only the brand's colors: what waits on you reads in the lime's deep tone, never amber, at AA on the stage.
-    expect(c.amber).toBe("#336B00");
+    expect(c.amber).toBe("#0B6E6D");
     expect(contrastRatio(c.amber, c.bg)).toBeGreaterThanOrEqual(4.5);
     // The green is never a theme color: only its own tokens, and words in it take the dark variant (AA).
-    expect(c.agent).not.toBe("#9CFA05");
-    expect(c.green).toBe("#9CFA05");
-    expect(c.greenText).toBe("#3E6B00");
+    expect(c.agent).not.toBe("#33ACA2");
+    expect(c.green).toBe("#33ACA2");
+    expect(c.greenText).toBe("#0B6E6D");
   });
 
   test("dark: the redesign's near-black stage (grouped is the background, my bubble the glass itself)", () => {
@@ -290,7 +290,7 @@ describe("the native look", () => {
     expect(c.bubble).toBe("#1B1C1B");
     // Theirs a step lighter than the glass, so it stands off the backdrop.
     expect(c.bubbleTheirs).toBe("#1C1D1C");
-    expect(c.greenText).toBe("#9CFA05");
+    expect(c.greenText).toBe("#33ACA2");
     expect(appShadows("dark").e1.length).toBeGreaterThan(0);
   });
 

@@ -47,13 +47,13 @@ export interface OrbLook {
   react: number;
 }
 
-const LIME = "156, 250, 5";
+const LIME = "51, 172, 162";
 const SILVER = "214, 220, 226";
-const DEEP = "63, 133, 0";
+const DEEP = "14, 124, 123";
 
 export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
   const dark = scheme === "dark";
-  const limeWave: readonly [string, string] = dark ? ["#F2FFC2", "#9CFA05"] : ["#9CFA05", "#3F8500"];
+  const limeWave: readonly [string, string] = dark ? ["#E6F4F1", "#33ACA2"] : ["#33ACA2", "#0E7C7B"];
   const silverWave: readonly [string, string] = dark ? ["#F4F6F8", "#9AA1A9"] : ["#6B7076", "#2A2D30"];
   switch (state) {
     case "speaking":
@@ -62,7 +62,7 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: dark ? [0.22, 0.42] : [0.16, 0.3],
         breathMs: 1100,
         swell: 0.09,
-        ring: dark ? "#C5FF52" : "#3F8500",
+        ring: dark ? "#7ADBD1" : "#0E7C7B",
         wave: limeWave,
         floor: 0.28,
         react: 0.72,
@@ -73,8 +73,8 @@ export function orbLook(state: VoiceState, scheme: "dark" | "light"): OrbLook {
         glowAlpha: dark ? [0.16, 0.28] : [0.12, 0.24],
         breathMs: 2600,
         swell: 0.05,
-        ring: dark ? "#9CFA05" : "#84E407",
-        wave: ["#E2FF8F", "#84E407"],
+        ring: dark ? "#33ACA2" : "#33ACA2",
+        wave: ["#AAE7E0", "#33ACA2"],
         floor: 0.18,
         react: 0.82,
       };

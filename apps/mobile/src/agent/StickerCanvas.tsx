@@ -1,5 +1,5 @@
 import type { StickerLook, StickerMood } from "@contobot/ui/agent/stickers";
-import { createContext, memo, useContext, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, memo, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -9,13 +9,12 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { SvgXml } from "react-native-svg";
-import { botDoAgente, svgDoBot } from "@/brand/bots";
-import type { DougBotEstado, DougBotOlhar } from "@/brand/dougbot-avatar.js";
-import { useReducedMotion, useTheme } from "@/ui/theme";
+import { useReducedMotion } from "@/ui/theme";
 import { frameClock } from "./clock";
 import { useLivePaused } from "./live";
 import type { AgentLookInput } from "./looks";
+import { Mascote } from "./Mascote";
+import { mascotFor } from "./mascot";
 import type { StickerStage } from "./sticker-stage";
 
 /** The stage of the list the stickers are in (none: they stand still). */
@@ -30,24 +29,18 @@ export function useStickerLive(id: string | undefined): boolean {
 }
 
 /** A sticker's look: the stored look plus, when the caller knows it, who the agent is (its ContoBot). */
-export type StickerWho = StickerLook & Partial<Pick<AgentLookInput, "name" | "handle" | "role" | "id" | "shape">>;
+export type StickerWho = StickerLook & Partial<Pick<AgentLookInput, "name" | "handle" | "role" | "id" | "shape" | "builtin" | "mascot" | "mascotColor">>;
 
-/**
- * Each mood as the ContoBot says it: the state its eyes take (the ContoBot's own look where he has one) and how the piece
- * moves. One loop is `ms` long and starts and ends at rest, so a sticker that stops never jumps.
- */
-const MOODS: Record<StickerMood, { estado: DougBotEstado; olhar: DougBotOlhar; ms: number }> = {
-  wave: { estado: "ok", olhar: "feliz", ms: 800 },
-  celebrate: { estado: "terminou", olhar: "rindo", ms: 700 },
-  love: { estado: "terminou", olhar: "feliz", ms: 900 },
-  deal: { estado: "ok", olhar: "piscando", ms: 1000 },
-  thinking: { estado: "pedindo", olhar: "pra-cima", ms: 2200 },
-  wow: { estado: "pedindo", olhar: "surpreso", ms: 900 },
-  dizzy: { estado: "ok", olhar: "de-lado", ms: 1400 },
+/** How long one loop of each mood lasts, in ms. A loop starts and ends at rest, so a stopped sticker never jumps. */
+const LOOP_MS: Record<StickerMood, number> = {
+  wave: 800,
+  celebrate: 700,
+  love: 900,
+  deal: 1000,
+  thinking: 2200,
+  wow: 900,
+  dizzy: 1400,
 };
-
-/** The ContoBot when no agent is named (an empty place with nobody of its own). */
-const DEFAULT_WHO = { name: "doug" } as const;
 
 function StickerCanvasView({
   look,
@@ -71,49 +64,21 @@ function StickerCanvasView({
 }) {
   const reduced = useReducedMotion();
   const paused = useLivePaused();
-  const { scheme } = useTheme();
-  const id = `s${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [shownAt] = useState(() => frameClock.time());
   const start = from ?? shownAt;
-  const m = MOODS[mood] ?? MOODS.wave;
+  const ms = LOOP_MS[mood] ?? LOOP_MS.wave;
 
-  const named = look.name || look.handle || look.shape;
-  const bot = useMemo(
-    () =>
-      botDoAgente(
-        named
-          ? {
-              name: look.name ?? null,
-              handle: look.handle ?? null,
-              role: look.role ?? null,
-              id: look.id ?? seed,
-              look: look.shape
-                ? { shape: look.shape, color: look.color, eyes: look.eyes, accessory: look.accessory }
-                : null,
-            }
-          : DEFAULT_WHO,
-      ),
-    [named, look.name, look.handle, look.role, look.id, look.shape, look.color, look.eyes, look.accessory, seed],
-  );
-  const xml = useMemo(
-    () =>
-      svgDoBot({
-        ...bot,
-        estado: m.estado,
-        ...(bot.bot === "doug" ? { olhar: m.olhar } : {}),
-        tamanho: size,
-        brilho: scheme === "dark" && size >= 44,
-        id,
-      }),
-    [bot, m.estado, m.olhar, size, scheme, id],
+  // Nobody named (an empty place with no agent of its own): ContoBot's rainbow.
+  const mascot = mascotFor(
+    look.name || look.handle || look.mascot || look.id ? { ...look, id: look.id ?? seed } : { name: "contobot" },
   );
 
   // How many loops are left of a play-once (none once it is over); `undefined` loops for as long as it is live.
   const loops = useMemo(() => {
     if (playFor === undefined) return undefined;
     const left = start + playFor - frameClock.time();
-    return left <= 0 ? 0 : Math.max(1, Math.round((left * 1000) / m.ms));
-  }, [playFor, start, m.ms]);
+    return left <= 0 ? 0 : Math.max(1, Math.round((left * 1000) / ms));
+  }, [playFor, start, ms]);
   const moving = live && !reduced && !paused && loops !== 0;
 
   const p = useSharedValue(0);
@@ -127,9 +92,9 @@ function StickerCanvasView({
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
     p.value = loops === undefined ? (h % 100) / 100 : 0;
-    p.value = withRepeat(withTiming(1, { duration: m.ms, easing: Easing.linear }), loops ?? -1, false);
+    p.value = withRepeat(withTiming(1, { duration: ms, easing: Easing.linear }), loops ?? -1, false);
     return () => cancelAnimation(p);
-  }, [moving, loops, m.ms, seed, p]);
+  }, [moving, loops, ms, seed, p]);
 
   const motion = useAnimatedStyle(() => {
     const a = Math.sin(p.value * 2 * Math.PI);
@@ -155,15 +120,15 @@ function StickerCanvasView({
   return (
     <View style={{ width: size, height: size }} pointerEvents="none">
       <Animated.View style={[{ width: size, height: size, transformOrigin: "50% 90%" }, motion]}>
-        <SvgXml xml={xml} width={size} height={size} />
+        <Mascote forma={mascot.shape} cor={mascot.color} size={size} />
       </Animated.View>
     </View>
   );
 }
 
 /**
- * An agent's sticker: its ContoBot (the identity's bot for the agent, the ContoBot when nobody is named) saying the mood
- * with its eyes and a small motion of the whole piece, on the UI thread. No pixel art. While `live` it loops, out of
+ * An agent's sticker: its felt mascot (ContoBot's rainbow when nobody is named) saying the mood with a small motion of
+ * the whole piece, on the UI thread. While `live` it loops, out of
  * step with its neighbors by its seed; with reduced motion, on a screen that isn't showing or with the app in the
  * background it stands still. A sticker that plays once (`playFor`) ends at rest, so stopping shows no jump.
  */
@@ -177,9 +142,8 @@ export const StickerCanvas = memo(
     a.playFor === b.playFor &&
     a.from === b.from &&
     a.look.color === b.look.color &&
-    a.look.eyes === b.look.eyes &&
-    a.look.accessory === b.look.accessory &&
     a.look.name === b.look.name &&
     a.look.handle === b.look.handle &&
-    a.look.shape === b.look.shape,
+    a.look.mascot === b.look.mascot &&
+    a.look.mascotColor === b.look.mascotColor,
 );

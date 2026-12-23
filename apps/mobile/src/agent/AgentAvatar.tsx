@@ -1,18 +1,17 @@
 import { type BotKitState, photoMoodOfState, resolveBotState } from "@contobot/client/lib/bot-state";
 import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@contobot/ui/agent/engine";
-import { kitFaceSpec } from "@contobot/ui/brand/bot-kit";
 import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@contobot/ui/sky/avatar";
 import { Image as MovingImage } from "expo-image";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";
-import { botDoAgente } from "@/brand/bots";
 import { appHeaders, lastCookie } from "@/lib/auth";
 import { photoSource } from "@/lib/photo";
 import { serverUrl } from "@/lib/server";
-import { BotVivoMobile } from "./BotVivoMobile";
 import type { AgentLookInput } from "./looks";
+import { MascotBob } from "./MascotBob";
 import { Mascote } from "./Mascote";
+import { mascotFor } from "./mascot";
 import { type AgentMode, agentLayout, framedLayout, poseFor, STILL_T } from "./poses";
 import { asCtx, compile, RecordingContext } from "./recorder";
 
@@ -122,10 +121,8 @@ export function wearsContoLogo(_agent: AgentLookInput): boolean {
 }
 
 /**
- * An agent's face on the phone (docs/adr/doug-0083-bot-alive.md): its real photo when a person gave it one, else its
- * live avatar kit 0.3 bot (`BotVivoMobile`, shared geometry & motion with web/Mac, drawn with Skia + Reanimated under
- * the shared mobile budget). The right hand is the felt rainbow (`Mascote`), as on the web; every other team
- * and free agent uses the kit's figures (`flor`, `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`, …).
+ * An agent's face on the phone: its real photo when a person gave it one, else its felt mascot (`Mascote`) in the form
+ * and color of its look, the same the web shows.
  */
 function AgentAvatarView({
   agent,
@@ -139,42 +136,7 @@ function AgentAvatarView({
   radius,
 }: AgentAvatarProps) {
   const { t: tr } = useTranslation();
-  const bot = useMemo(
-    () =>
-      botDoAgente({
-        name: agent.name ?? name,
-        handle: agent.handle,
-        role: agent.role,
-        builtin: agent.builtin,
-        id: agent.id ?? agent.color,
-        look:
-          agent.shape || agent.figure || agent.material
-            ? {
-                shape: agent.shape,
-                figure: agent.figure,
-                material: agent.material,
-                color: agent.color,
-                eyes: agent.eyes,
-                accessory: agent.accessory,
-              }
-            : null,
-      }),
-    [
-      agent.name,
-      name,
-      agent.handle,
-      agent.role,
-      agent.builtin,
-      agent.id,
-      agent.color,
-      agent.shape,
-      agent.figure,
-      agent.material,
-      agent.eyes,
-      agent.accessory,
-    ],
-  );
-  const spec = useMemo(() => kitFaceSpec(bot), [bot]);
+  const mascot = mascotFor({ ...agent, name: agent.name ?? name });
   const estado = resolveBotState({ estado: estadoProp, bodyless, expression, mode });
   const photo = useMemo(() => photoSource(agent.photo ?? null, serverUrl(), appHeaders(lastCookie())), [agent.photo]);
   const [failed, setFailed] = useState(false);
@@ -194,7 +156,6 @@ function AgentAvatarView({
     ? tr(working ? "mobile.a11y.agentWorking" : "mobile.a11y.agent", { name })
     : tr("mobile.a11y.agentPlain");
   const inset = Math.round(size * PHOTO_INSET);
-  const seedKey = agent.id ?? agent.handle ?? agent.name ?? name ?? spec.nome;
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width: size, height: size }}>
@@ -234,19 +195,12 @@ function AgentAvatarView({
             },
           ]}
         />
-      ) : bot.bot === "doug" ? (
-        <View style={bodyless ? styles.away : undefined}>
-          <Mascote forma="arco-iris" size={size} />
-        </View>
       ) : (
-        <BotVivoMobile
-          spec={spec}
-          estado={estado}
-          size={size}
-          seedKey={seedKey}
-          live={live}
-          material={bot.materialDoKit}
-        />
+        <MascotBob working={working && live} size={size}>
+          <View style={bodyless ? styles.away : undefined}>
+            <Mascote forma={mascot.shape} cor={mascot.color} size={size} />
+          </View>
+        </MascotBob>
       )}
     </View>
   );
@@ -278,5 +232,7 @@ export const AgentAvatar = memo(
     a.agent.figure === b.agent.figure &&
     a.agent.material === b.agent.material &&
     a.agent.eyes === b.agent.eyes &&
-    a.agent.accessory === b.agent.accessory,
+    a.agent.accessory === b.agent.accessory &&
+    a.agent.mascot === b.agent.mascot &&
+    a.agent.mascotColor === b.agent.mascotColor,
 );

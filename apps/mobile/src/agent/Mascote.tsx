@@ -1,9 +1,8 @@
-import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, RAINBOW_ARCS } from "@contobot/tokens/look";
+import type { MascotShape } from "@contobot/tokens/look";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { serverUrl } from "@/lib/server";
-
-const HEX = /^#[0-9a-f]{6}$/i;
+import { mascotArt } from "./mascot";
 
 /** Below this, the form's own small picture (`{forma}-mini.png`) when its color is the default. */
 const MINI_BELOW = 32;
@@ -16,15 +15,13 @@ const MINI_BELOW = 32;
  * and the eyes on top. The rainbow's three arcs keep their colors; its body takes the chosen one.
  */
 export function Mascote({ forma, cor, size }: { forma: MascotShape; cor?: string | null; size: number }) {
-  const shape: MascotShape = (MASCOT_SHAPES as readonly string[]).includes(forma) ? forma : "nuvem";
-  const base = MASCOT_DEFAULT_COLORS[shape];
-  const color = cor && HEX.test(cor) ? cor.toLowerCase() : base;
-  const dir = `${serverUrl()}/mascotes/${shape}/${shape}`;
+  const art = mascotArt(forma, cor);
+  const server = serverUrl();
   const box = { width: size, height: size };
-  if (color === base) {
+  if (art.plain) {
     return (
       <Image
-        source={{ uri: size < MINI_BELOW ? `${dir}-mini.png` : `${dir}.png` }}
+        source={{ uri: `${server}${size < MINI_BELOW ? art.mini : art.plain}` }}
         style={box}
         contentFit="contain"
         cachePolicy="memory-disk"
@@ -32,26 +29,19 @@ export function Mascote({ forma, cor, size }: { forma: MascotShape; cor?: string
       />
     );
   }
-  const pieces =
-    shape === "arco-iris"
-      ? [
-          ...RAINBOW_ARCS.map((c, i) => ({ texture: `${dir}-textura-${i + 1}.png`, color: c as string })),
-          { texture: `${dir}-textura-4.png`, color },
-        ]
-      : [{ texture: `${dir}-textura.png`, color }];
   return (
     <View style={[box, styles.stage]} accessible={false}>
-      {pieces.map((p) => (
+      {art.pieces.map((p) => (
         <View key={p.texture} style={[StyleSheet.absoluteFill, styles.piece]}>
           <Image
-            source={{ uri: p.texture }}
+            source={{ uri: `${server}${p.texture}` }}
             tintColor={p.color}
             style={StyleSheet.absoluteFill}
             contentFit="contain"
             cachePolicy="memory-disk"
           />
           <Image
-            source={{ uri: p.texture }}
+            source={{ uri: `${server}${p.texture}` }}
             style={[StyleSheet.absoluteFill, styles.felt]}
             contentFit="contain"
             cachePolicy="memory-disk"
@@ -59,7 +49,7 @@ export function Mascote({ forma, cor, size }: { forma: MascotShape; cor?: string
         </View>
       ))}
       <Image
-        source={{ uri: `${dir}-detalhes.png` }}
+        source={{ uri: `${server}${art.details}` }}
         style={StyleSheet.absoluteFill}
         contentFit="contain"
         cachePolicy="memory-disk"

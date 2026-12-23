@@ -1,3 +1,4 @@
+import type { MascotShape } from "@contobot/tokens/look";
 import type { AgentColorName, EyeStyle } from "@contobot/ui/agent/engine";
 
 /** What the engine needs to draw an agent. */
@@ -24,6 +25,9 @@ export interface AgentLookInput {
   figure?: string;
   /** The body's material picked for it: glass, plush or flat. */
   material?: string;
+  /** ContBot's felt mascot saved in its look (form and color); without them, the defaults (`mascotFor`). */
+  mascot?: MascotShape;
+  mascotColor?: `#${string}`;
 }
 
 /**
@@ -47,6 +51,8 @@ export function rememberAgentLooks(list: Iterable<{ id: string } & AgentLookInpu
       ...(a.shape ? { shape: a.shape } : {}),
       ...(a.figure ? { figure: a.figure } : {}),
       ...(a.material ? { material: a.material } : {}),
+      ...(a.mascot ? { mascot: a.mascot } : {}),
+      ...(a.mascotColor ? { mascotColor: a.mascotColor } : {}),
     });
 }
 

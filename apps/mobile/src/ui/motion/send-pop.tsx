@@ -156,7 +156,7 @@ export function SendPop({
     };
   });
 
-  const ringColor = dark ? "#CEFF63" : "#5DBE00";
+  const ringColor = dark ? "#7ADBD1" : "#0E7C7B";
 
   return (
     <View style={{ width: size, height: size }}>
@@ -193,7 +193,7 @@ export function SendPop({
               pointerEvents="none"
               style={[
                 styles.ring,
-                { width: size, height: size, borderRadius: radius, borderColor: "#9CFA05" },
+                { width: size, height: size, borderRadius: radius, borderColor: "#33ACA2" },
                 wave2Style,
               ]}
             />

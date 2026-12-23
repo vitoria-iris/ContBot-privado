@@ -294,7 +294,7 @@ describe("the glass costs nothing per frame", () => {
       expect(light.rim.borderTopColor).not.toBe(light.rim.borderBottomColor);
       expect(dark.rim.borderTopColor).not.toBe(dark.rim.borderBottomColor);
     }
-    expect(glassLook("light", "green").ink).toBe("#173A00");
+    expect(glassLook("light", "green").ink).toBe("#143634");
     expect(glassInk("dark").green).not.toBe(glassInk("light").green);
   });
 

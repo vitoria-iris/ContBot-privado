@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Text as RNText, StyleSheet, View } from "react-native";
-import { VERDE_BOTAO } from "../brand/tokens";
 import { GlassFill } from "./GlassFill";
 import { glassLook } from "./glass-look";
 import type { IconName } from "./Icon";
@@ -41,8 +40,8 @@ export interface ButtonProps {
 
 /** `.b.p`'s glow: lime under it in dark, a deeper green in light (`body.light .b.p`). */
 const GLOW = {
-  dark: "0px 10px 24px -10px rgba(156, 250, 5, 0.7)",
-  light: "0px 10px 22px -12px rgba(110, 200, 0, 0.55)",
+  dark: "0px 10px 24px -10px rgba(51, 172, 162, 0.7)",
+  light: "0px 10px 22px -12px rgba(14, 124, 123, 0.55)",
 } as const;
 
 /**
@@ -72,25 +71,25 @@ export function slopOf(height: number) {
 }
 
 /**
- * The green button: the screen's one main action (IDENTIDADE.md §4 "Verde: só o ContoBot e a ação principal"), the three
- * greens top to bottom (`--db-verde-botao`) with ink on it, the same in both themes.
+ * The primary button: the screen's one main action, in the ContoBot teal (`--cb-primaria`) with its ink.
  */
 export function primaryLook(theme: Pick<Theme, "colors">) {
   return {
-    gradient: VERDE_BOTAO.colors,
-    locations: VERDE_BOTAO.locations,
-    // The site's lime button: its own rim and a soft glow under it (`.ac-btn--primary`).
+    // One flat teal (`--cb-primaria`): each theme has its own, with its own ink.
+    gradient: [theme.colors.green, theme.colors.green] as const,
+    locations: [0, 1] as const,
+    // The site's primary button: its own rim and a soft glow under it (`.ac-btn--primary`).
     shadow:
-      "0px 0px 0px 1px rgba(156, 250, 5, 0.5), 0px 10px 30px -8px rgba(156, 250, 5, 0.55), 0px 0px 22px -6px rgba(156, 250, 5, 0.45)",
+      "0px 0px 0px 1px rgba(51, 172, 162, 0.5), 0px 10px 30px -8px rgba(51, 172, 162, 0.55), 0px 0px 22px -6px rgba(51, 172, 162, 0.45)",
     highlight: "rgba(255, 255, 255, 0.35)",
-    lowlight: "rgba(77, 145, 8, 0.35)",
+    lowlight: "rgba(14, 124, 123, 0.35)",
     text: theme.colors.greenInk,
   };
 }
 
 /**
- * The redesign's button (docs/adr/doug-0057-redesign-vidro-celular.md, rule 10): primary is the green action (solid lime with
- * dark words in dark, green glass with dark green words in light), secondary clear glass, both with a rim drawn as a
+ * The redesign's button (docs/adr/doug-0057-redesign-vidro-celular.md, rule 10): primary is the solid teal action (dark words
+ * in dark, white words in light), secondary clear glass, both with a rim drawn as a
  * per-side border. No shadow: a button sits in list rows and cards, where a shadow is a layer redrawn on every frame.
  */
 export function Button({

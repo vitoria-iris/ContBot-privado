@@ -1,4 +1,4 @@
-import { brandTree } from "@contobot/i18n/brand";
+import { BRAND_NAME, brandTree } from "@contobot/i18n/brand";
 import { type AppLocale, appLocale, DEFAULT_LOCALE, isAppLocale } from "@contobot/i18n/locale";
 import { fillPluralGaps, type LocaleStrings } from "@contobot/i18n/plurals";
 import { deepMerge } from "@contobot/i18n/tree";
@@ -41,6 +41,24 @@ export const MOBILE: Record<AppLocale, LocaleStrings> = {
 type Strings = Record<string, unknown>;
 type Resources = Record<string, Record<string, Strings>>;
 
+/** The original project's site and name, as the shared strings still write them (never an address with a path). */
+const LEGACY_SITE = /(^|[^\w@./-])(?:https:\/\/)?dougbot\.app(?![\w/]|\.\w)/g;
+const LEGACY_NAME = /(^|[^\w@./:-])[Dd]oug[Bb]ot(?![\w./-])/g;
+
+/**
+ * The shared strings as the phone shows them: the hosted service the server reaches is named by the product, not by
+ * the original project's address, and so are the names the shared rename keeps on purpose (the card of a server of
+ * this same product on the import screen). The web keeps them: an administrator reads the address there.
+ */
+function phoneTree(value: unknown): unknown {
+  if (typeof value === "string")
+    return value.replace(LEGACY_SITE, `$1${BRAND_NAME} Cloud`).replace(LEGACY_NAME, `$1${BRAND_NAME}`);
+  if (Array.isArray(value)) return value.map(phoneTree);
+  if (value && typeof value === "object")
+    return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, phoneTree(v)]));
+  return value;
+}
+
 /**
  * The shared resources (`@contobot/i18n`, i18next shape: locale -> namespace -> strings) with the app's
  * own strings added under `mobile` in every namespace, so `t("mobile.auth.social.failed")` works with
@@ -59,7 +77,7 @@ export function withMobileKeys(
     const { brand, ...copy } = fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]);
     const mobile = brand ? { ...brandTree(copy), brand } : brandTree(copy);
     const merged: Record<string, Strings> = {};
-    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...brandTree(strings as Strings), mobile };
+    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...(phoneTree(brandTree(strings as Strings)) as Strings), mobile };
     out[locale] = merged;
   }
   return out;

@@ -44,8 +44,8 @@ describe("shared tab places for native and web layouts", () => {
 
   test("hidden legacy routes and active colors are shared constants", () => {
     expect([...HIDDEN_TAB_ROUTES]).toEqual(["you"]);
-    expect(TAB_LIME.dark).toBe("#C5FF52");
-    expect(TAB_LIME.light).toBe("#3F8500");
+    expect(TAB_LIME.dark).toBe("#7ADBD1");
+    expect(TAB_LIME.light).toBe("#0E7C7B");
     expect(TAB_INDICATOR.dark).toContain("197, 255, 82");
     expect(TAB_INDICATOR.light).toContain("63, 133, 0");
   });

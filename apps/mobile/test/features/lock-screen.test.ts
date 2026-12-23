@@ -79,7 +79,7 @@ describe("the Live Activity", () => {
     expect(startsLiveActivity({ ...sent, steered: true })).toBe(false);
     expect(startsLiveActivity({ ...sent, mediaAlone: true })).toBe(false);
     expect(liveColor("#EC4899")).toBe("#ec4899");
-    expect(liveColor("rgb(1,2,3)")).toBe("#9cfa05");
+    expect(liveColor("rgb(1,2,3)")).toBe("#33aca2");
   });
 
   test("the widget's attributes are the module's, and its state is the server's, field for field", () => {

@@ -8,7 +8,7 @@ struct StateInput: Record {
   @Field var agentId: String = ""
   @Field var agentName: String = ""
   @Field var role: String = ""
-  @Field var color: String = "#9cfa05"
+  @Field var color: String = "#33aca2"
   @Field var line: String = ""
   @Field var detail: String = ""
   @Field var stepsDone: Int = 0

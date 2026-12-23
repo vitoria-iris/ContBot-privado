@@ -17,7 +17,7 @@ export interface PresenceBadgeProps {
  * "Available" in the brand's lime (the redesign's rule 7: no teal, no blue): the lime itself on the dark stage, a
  * deeper lime on the light one so the dot still stands out against white (3:1).
  */
-const AVAILABLE = { dark: "#9CFA05", light: "#5AA800" } as const;
+const AVAILABLE = { dark: "#33ACA2", light: "#0E7C7B" } as const;
 
 /**
  * How each presence is drawn (ContoBot):

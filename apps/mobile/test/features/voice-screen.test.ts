@@ -137,6 +137,6 @@ describe("the minimized call's bar", () => {
     expect(bar).toContain("card.rim");
     expect(bar).toContain('<GlassCard kind="clear"');
     expect(bar).toContain("<GlassDisc size={34} chrome");
-    expect(bar).not.toMatch(/c\.danger|#16240A/);
+    expect(bar).not.toMatch(/c\.danger|#143634/);
   });
 });

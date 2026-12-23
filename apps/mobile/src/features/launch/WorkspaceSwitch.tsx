@@ -226,7 +226,7 @@ function SwitchCrystalOrb({
     uDark: darkFlag,
     uOpacity: frame.value.orbOpacity,
     uHandover: 1,
-    uTint: [0.612, 0.98, 0.02] as [number, number, number],
+    uTint: [0.2, 0.675, 0.635] as [number, number, number],
   }));
 
   const orbRefractUniforms = useDerivedValue(() => ({
@@ -240,7 +240,7 @@ function SwitchCrystalOrb({
     uSquash: frame.value.squash,
     uDark: darkFlag,
     uOpacity: frame.value.orbOpacity,
-    uTint: [0.612, 0.98, 0.02] as [number, number, number],
+    uTint: [0.2, 0.675, 0.635] as [number, number, number],
   }));
 
   const headStyle = useAnimatedStyle(() => ({

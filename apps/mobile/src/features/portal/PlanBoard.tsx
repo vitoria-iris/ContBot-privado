@@ -604,8 +604,8 @@ function BoardZoomBox({ style, children }: { style: StyleProp<ViewStyle>; childr
 /**
  * The lifted card's or list's crisp green rim (no blurred offscreen boxShadow per frame).
  */
-const GHOST_RIM_DARK = "rgba(156, 250, 5, 0.65)";
-const GHOST_RIM_LIGHT = "rgba(62, 107, 0, 0.5)";
+const GHOST_RIM_DARK = "rgba(51, 172, 162, 0.65)";
+const GHOST_RIM_LIGHT = "rgba(11, 110, 109, 0.5)";
 
 function Gap() {
   return <View style={styles.gap} />;
@@ -1020,7 +1020,7 @@ function RenameField({
         {
           color: c.ink,
           backgroundColor: scheme === "dark" ? "rgba(0, 0, 0, 0.35)" : "#FFFFFF",
-          borderColor: "#9CFA05",
+          borderColor: "#33ACA2",
           boxShadow: scheme === "dark" ? RENAME_GLOW_DARK : RENAME_GLOW_LIGHT,
         },
       ]}
@@ -1029,8 +1029,8 @@ function RenameField({
 }
 
 /** The field being written in glows lime on the dark stage, a lime halo on the light one (the mockups' `.ed`). */
-const RENAME_GLOW_DARK = "0px 0px 14px -4px rgba(156, 250, 5, 0.6)";
-const RENAME_GLOW_LIGHT = "0px 0px 0px 4px rgba(156, 250, 5, 0.2)";
+const RENAME_GLOW_DARK = "0px 0px 14px -4px rgba(51, 172, 162, 0.6)";
+const RENAME_GLOW_LIGHT = "0px 0px 0px 4px rgba(51, 172, 162, 0.2)";
 
 /** "+ Adicionar …": the plus and the words, quiet, as Trello's list foot. */
 function AddLabel({ label }: { label: string }) {

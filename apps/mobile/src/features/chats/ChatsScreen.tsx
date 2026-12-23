@@ -487,8 +487,8 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
       </CollapsibleSection>
     );
   };
-  const unreadPillBg = scheme === "dark" ? "#9CFA05" : "#CFF57F";
-  const unreadPillInk = scheme === "dark" ? "#0A0A0A" : "#173A00";
+  const unreadPillBg = scheme === "dark" ? "#33ACA2" : "#AAE7E0";
+  const unreadPillInk = scheme === "dark" ? "#0A0A0A" : "#143634";
   const labReady = lab && !org?.deletion && !failed && !empty && !list.loading;
   const labChips = labReady ? (
     <View style={styles.chips}>

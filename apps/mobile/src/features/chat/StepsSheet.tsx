@@ -160,7 +160,7 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
   const { scheme } = useTheme();
   const ink = glassInk(scheme);
   const dark = scheme === "dark";
-  const lime = dark ? "#9CFA05" : "#7FD800";
+  const lime = dark ? "#33ACA2" : "#33ACA2";
   return (
     <View style={styles.timeline}>
       {steps.map((s, i) => (
@@ -174,8 +174,8 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
                 styles.dot,
                 s.state === "done"
                   ? {
-                      backgroundColor: dark ? "#1B2A08" : "#ECFCD0",
-                      borderColor: dark ? "rgba(156, 250, 5, 0.4)" : "transparent",
+                      backgroundColor: dark ? "#143634" : "#E6F4F1",
+                      borderColor: dark ? "rgba(51, 172, 162, 0.4)" : "transparent",
                     }
                   : s.state === "now"
                     ? { backgroundColor: dark ? "#111111" : "#FFFFFF", borderColor: lime, borderWidth: 1.5 }
@@ -183,7 +183,7 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
               ]}
             >
               {s.state === "done" ? (
-                <RNText style={[styles.check, { color: dark ? "#9CFA05" : "#336B00" }]}>✓</RNText>
+                <RNText style={[styles.check, { color: dark ? "#33ACA2" : "#0B6E6D" }]}>✓</RNText>
               ) : s.state === "now" ? (
                 <View style={[styles.nowDot, { backgroundColor: lime }]} />
               ) : null}

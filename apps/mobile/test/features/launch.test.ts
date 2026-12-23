@@ -178,7 +178,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
     expect(splash).toContain("Easing.bezier(0.4, 0, 0.2, 1)");
     expect(splash).toContain("const gradientIn = useSharedValue(0);");
     expect(splash).toContain("const lineIn = useSharedValue(0);");
-    expect(splash).toContain('"#B8FA32"');
+    expect(splash).toContain('"#FFFAF0"');
     expect(splash).toContain('phase === "servers"');
     expect(splash).toContain('phase === "connecting"');
     expect(splash).toContain("drive={dougDrive}");
@@ -196,7 +196,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
 
     const layout = readFileSync(join(import.meta.dir, "../../app/_layout.tsx"), "utf8");
     expect(layout).toContain(
-      '<StatusBar style={launching && down === null ? "dark" : scheme === "dark" ? "light" : "dark"} animated />',
+      '<StatusBar style={scheme === "dark" ? "light" : "dark"} animated />',
     );
 
     const island = readFileSync(join(import.meta.dir, "../../src/features/island/NoticeIsland.tsx"), "utf8");

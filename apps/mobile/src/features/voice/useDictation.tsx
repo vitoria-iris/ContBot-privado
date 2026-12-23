@@ -853,7 +853,7 @@ export function LockPill({ dy }: { dy: SharedValue<number> }) {
     return {
       transform: [{ translateY: Math.max(dy.value * 0.5, -SLIDE_LOCK / 2) }, { scale: 1 + 0.08 * pullY }],
       opacity: Math.max(0.18, 1 - pullY * 0.82),
-      borderBottomColor: pullY > 0.12 ? "#9CFA05" : restBottomRim,
+      borderBottomColor: pullY > 0.12 ? "#33ACA2" : restBottomRim,
     };
   });
   return (
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     height: BUTTON,
     borderRadius: BUTTON / 2,
     borderWidth: 2,
-    borderColor: "#9CFA05",
+    borderColor: "#33ACA2",
   },
   // Over the field's words and its other buttons, leaving the microphone's place (the field's end) free. No surface of
   // its own: the field hides what is under it and its glass shows through, the same look on each platform.

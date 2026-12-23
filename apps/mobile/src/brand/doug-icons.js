@@ -21,9 +21,9 @@ export const ICON_FACES = [
 ];
 export const ICON_POSES = ["front", "peek"];
 
-/** Each color's glass: the brand's green, then the team's bots' own colors (Kiara, Mark, Rosa, Chess, Junin, Sony). */
+/** Each color's glass: the brand's teal (the id stays `green`), then the team's bots' own colors (Kiara, Mark, Rosa, Chess, Junin, Sony). */
 export const ICON_HEX = {
-  green: "#9CFA05",
+  green: "#0E7C7B",
   yellow: "#FACC15",
   orange: "#FB923C",
   pink: "#EC4899",

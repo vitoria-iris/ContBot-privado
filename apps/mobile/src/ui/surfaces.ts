@@ -66,22 +66,22 @@ const LIGHT_PILL: Surface = {
 
 const DARK_CHOSEN: Surface = {
   backgroundColor: "#141615",
-  borderColor: "rgba(156, 250, 5, 0.32)",
+  borderColor: "rgba(51, 172, 162, 0.32)",
   rim: {
-    borderTopColor: "rgba(184, 255, 51, 0.5)",
-    borderLeftColor: "rgba(156, 250, 5, 0.34)",
-    borderRightColor: "rgba(156, 250, 5, 0.22)",
-    borderBottomColor: "rgba(156, 250, 5, 0.18)",
+    borderTopColor: "rgba(122, 219, 209, 0.5)",
+    borderLeftColor: "rgba(51, 172, 162, 0.34)",
+    borderRightColor: "rgba(51, 172, 162, 0.22)",
+    borderBottomColor: "rgba(51, 172, 162, 0.18)",
   },
 };
 const LIGHT_CHOSEN: Surface = {
   backgroundColor: "#FFFFFF",
-  borderColor: "rgba(62, 107, 0, 0.35)",
+  borderColor: "rgba(11, 110, 109, 0.35)",
   rim: {
-    borderTopColor: "rgba(124, 200, 4, 0.55)",
-    borderLeftColor: "rgba(90, 160, 0, 0.34)",
-    borderRightColor: "rgba(62, 107, 0, 0.28)",
-    borderBottomColor: "rgba(62, 107, 0, 0.36)",
+    borderTopColor: "rgba(51, 172, 162, 0.55)",
+    borderLeftColor: "rgba(14, 124, 123, 0.34)",
+    borderRightColor: "rgba(11, 110, 109, 0.28)",
+    borderBottomColor: "rgba(11, 110, 109, 0.36)",
   },
 };
 
@@ -98,8 +98,8 @@ export const chosenBorder = (scheme: Scheme, radius: number): ViewStyle => surfa
 /** The lime's wash over a chosen card, from its top left corner (the site's radial light, as a gradient). */
 export const chosenWash = (scheme: Scheme): readonly [string, string] =>
   scheme === "dark"
-    ? ["rgba(156, 250, 5, 0.16)", "rgba(156, 250, 5, 0)"]
-    : ["rgba(124, 200, 4, 0.14)", "rgba(124, 200, 4, 0)"];
+    ? ["rgba(51, 172, 162, 0.16)", "rgba(51, 172, 162, 0)"]
+    : ["rgba(51, 172, 162, 0.14)", "rgba(51, 172, 162, 0)"];
 
 /** A panel's corner: rows and figures 24, small cards 20 (the site's `--db-r-4` and up). */
 export const PANEL_RADIUS = 24;

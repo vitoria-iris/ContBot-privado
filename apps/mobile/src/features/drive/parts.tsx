@@ -24,11 +24,11 @@ export function useDriveLook() {
 
 const DARK = {
   /** The stage's base, for what must cover it (the page itself lies on the stage). */
-  bg: "#070807",
+  bg: "#0E1114",
   search: "#141514",
   searchInk: "#949592",
   chipLine: "rgba(255,255,255,0.12)",
-  chipOn: "#9CFA05",
+  chipOn: "#33ACA2",
   chipOnInk: "#0A0A0A",
   ink: "#F2F3EF",
   sub: "#949592",
@@ -37,12 +37,12 @@ const DARK = {
   press: "rgba(255,255,255,0.06)",
 };
 const LIGHT: typeof DARK = {
-  bg: "#EEF0EC",
+  bg: "#EEF0F2",
   search: "#FFFFFF",
   searchInk: "#5E605C",
   chipLine: "rgba(13,14,12,0.14)",
-  chipOn: "#D6FF78",
-  chipOnInk: "#1F4A00",
+  chipOn: "#AAE7E0",
+  chipOnInk: "#143634",
   ink: "#0D0E0C",
   sub: "#5E605C",
   card: "#FFFFFF",
@@ -145,7 +145,7 @@ export function ViewGlyph({ grid, color }: { grid: boolean; color: string }) {
 export function NewGlyph() {
   const { scheme } = useTheme();
   // The brand's lime, one stroke (AA green in light).
-  const lime = scheme === "dark" ? "#9CFA05" : "#336B00";
+  const lime = scheme === "dark" ? "#33ACA2" : "#0B6E6D";
   return (
     <Svg width={26} height={26} viewBox="0 0 24 24" accessible={false}>
       <Path d="M12 4v16M4 12h16" stroke={lime} strokeWidth={3} strokeLinecap="round" />

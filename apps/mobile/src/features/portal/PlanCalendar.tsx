@@ -226,7 +226,7 @@ const DayCell = memo(function DayCell({
               : "rgba(255, 255, 255, 0.4)",
         },
         today
-          ? { borderWidth: 1.5, borderColor: dark ? "#9CFA05" : "#7FD800" }
+          ? { borderWidth: 1.5, borderColor: dark ? "#33ACA2" : "#33ACA2" }
           : chosen
             ? { borderWidth: 1, borderColor: dark ? "rgba(255, 255, 255, 0.22)" : "#FFFFFF" }
             : null,
@@ -242,8 +242,8 @@ const DayCell = memo(function DayCell({
                 : "rgba(13, 14, 12, 0.22)"
               : today
                 ? dark
-                  ? "#C5FF52"
-                  : "#336B00"
+                  ? "#7ADBD1"
+                  : "#0B6E6D"
                 : chosen
                   ? ink.ink
                   : ink.ink2,

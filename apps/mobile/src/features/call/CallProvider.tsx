@@ -407,8 +407,8 @@ const styles = StyleSheet.create({
   barBackText: { fontWeight: "600" },
   down: { transform: [{ rotate: "135deg" }] },
   dotBox: { width: 14, height: 14, alignItems: "center", justifyContent: "center" },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#9CFA05" },
-  dotHalo: { position: "absolute", width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(156, 250, 5, 0.35)" },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#33ACA2" },
+  dotHalo: { position: "absolute", width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(51, 172, 162, 0.35)" },
   ring: {
     position: "absolute",
     left: 12,

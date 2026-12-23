@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { mascotFor } from "../src/agent/mascot";
 import { svgDoBot } from "../src/brand/bots";
 import { CONTBOT_MARK, markWithLook } from "../src/brand/doug-icons.js";
 import type { featureKeysEn } from "../src/features/i18n/keys.en";
@@ -21,7 +22,9 @@ test("the right hand's still face is the product's mark in every state", () => {
 });
 
 test("the right hand's face on the phone is the felt rainbow, never the kit's green head", () => {
-  expect(read("src/agent/AgentAvatar.tsx")).toMatch(/bot\.bot === "doug" \? \([\s\S]*?<Mascote forma="arco-iris"/);
+  expect(mascotFor({ handle: "ana", builtin: "right_hand" }).shape).toBe("arco-iris");
+  expect(mascotFor({ name: "ContoBot" }).shape).toBe("arco-iris");
+  expect(read("src/agent/AgentAvatar.tsx")).toContain("<Mascote forma={mascot.shape}");
 });
 
 test("native words name this product", () => {

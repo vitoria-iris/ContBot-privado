@@ -485,7 +485,7 @@ function SavedLine({ count }: { count: number }) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
   const ink = glassInk(scheme);
-  const lime = scheme === "dark" ? "#9CFA05" : ink.green;
+  const lime = scheme === "dark" ? "#33ACA2" : ink.green;
   return (
     <View style={styles.saved}>
       <View style={[styles.savedDot, { borderColor: lime }]}>
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: 13,
-    borderColor: "#9CFA05",
+    borderColor: "#33ACA2",
     borderWidth: 2,
   },
   check: {
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#9CFA05",
+    backgroundColor: "#33ACA2",
     alignItems: "center",
     justifyContent: "center",
   },

@@ -285,7 +285,7 @@ describe("header reconnect pill & concentric AI usage ring", () => {
     const arc = ringStrokeDashoffset(50, 14);
     expect(arc.dashOffset).toBeCloseTo(arc.circumference * 0.5, 4);
     expect(ringStrokeDashoffset(Number.NaN, 14).dashOffset).toBeCloseTo(arc.circumference, 4);
-    expect(ringToneColor("ok", "dark")).toBe("#9CFA05");
+    expect(ringToneColor("ok", "dark")).toBe("#33ACA2");
     expect(ringToneColor("critical", "light")).not.toBe(ringToneColor("ok", "light"));
   });
 });

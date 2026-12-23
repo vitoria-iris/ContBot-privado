@@ -186,10 +186,10 @@ describe("Conversas as one list (the web's lab shape)", () => {
 
     const dark = pinnedContoSurface("dark");
     const light = pinnedContoSurface("light");
-    expect(dark.tint).toBe("rgba(156, 250, 5, 0.11)");
-    expect(light.tint).toBe("rgba(122, 200, 12, 0.14)");
-    expect(dark.rim.borderTopColor).toBe("rgba(156, 250, 5, 0.28)");
-    expect(light.rim.borderTopColor).toBe("rgba(92, 150, 0, 0.22)");
+    expect(dark.tint).toBe("rgba(51, 172, 162, 0.11)");
+    expect(light.tint).toBe("rgba(51, 172, 162, 0.14)");
+    expect(dark.rim.borderTopColor).toBe("rgba(51, 172, 162, 0.28)");
+    expect(light.rim.borderTopColor).toBe("rgba(14, 124, 123, 0.22)");
     expect(dark.rim.borderTopColor).not.toBe(dark.rim.borderBottomColor);
     expect(light.rim.borderTopColor).not.toBe(light.rim.borderBottomColor);
 

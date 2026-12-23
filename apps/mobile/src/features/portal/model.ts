@@ -427,7 +427,7 @@ export function glassBoardPaint(dark: boolean) {
         holeEdge: "rgba(255, 255, 255, 0.14)",
         slot: "rgba(255, 255, 255, 0.04)",
         due: "rgba(255, 255, 255, 0.07)",
-        dueSoon: "#9CFA05",
+        dueSoon: "#33ACA2",
         count: "rgba(255, 255, 255, 0.07)",
       }
     : {
@@ -443,7 +443,7 @@ export function glassBoardPaint(dark: boolean) {
         holeEdge: "rgba(13, 14, 12, 0.12)",
         slot: "rgba(13, 14, 12, 0.04)",
         due: "rgba(13, 14, 12, 0.06)",
-        dueSoon: "#B6F23A",
+        dueSoon: "#7ADBD1",
         count: "rgba(13, 14, 12, 0.07)",
       };
 }
@@ -456,20 +456,20 @@ export function glassBoardPaint(dark: boolean) {
 const STAGE_DOT_DARK: Record<PortalColumn, string> = {
   todo: "#6B6F6A",
   doing: "#C9CED3",
-  approval: "#C5FF52",
+  approval: "#7ADBD1",
   adjusting: "#FFFFFF",
-  approved: "#9CFA05",
-  scheduled: "#84E407",
-  posted: "#4F7D10",
+  approved: "#33ACA2",
+  scheduled: "#33ACA2",
+  posted: "#0E7C7B",
 };
 const STAGE_DOT_LIGHT: Record<PortalColumn, string> = {
   ...STAGE_DOT_DARK,
   doing: "#8D949C",
-  approval: "#9CFA05",
+  approval: "#33ACA2",
   adjusting: "#0D0E0C",
-  approved: "#7FD800",
-  scheduled: "#5FA800",
-  posted: "#3F6B00",
+  approved: "#33ACA2",
+  scheduled: "#0E7C7B",
+  posted: "#0B6E6D",
 };
 export const stageDot = (stage: PortalColumn, dark: boolean) => (dark ? STAGE_DOT_DARK : STAGE_DOT_LIGHT)[stage];
 
@@ -691,9 +691,9 @@ export function cardBadges(card: Pick<PlanCard, "checklist" | "comments" | "file
 /** A label's color, the web's (`[data-color]` in the portal's styles), the same in both themes. */
 export const LABEL_COLOR: Record<PortalLabelColor, string> = {
   // The brand's lime (the mockups' "Impulsionar"); the others are the team's own choices.
-  green: "#9CFA05",
+  green: "#33ACA2",
   mint: "#2bb39a",
-  olive: "#7c8a2a",
+  olive: "#0e7c7b",
   yellow: "#d9a406",
   wine: "#8e2a4a",
   red: "#d93a3a",
@@ -719,7 +719,7 @@ export const LABEL_INK: Record<PortalLabelColor, string> = {
 
 /** A card's kind as its first tag (the mockups' board): a reel on the lime, the rest in silver. */
 export const typeTag = (type: PortalType) =>
-  type === "reel" ? { fill: "#9CFA05", ink: "#0A0A0A" } : { fill: "#C9CED3", ink: "#0A0A0A" };
+  type === "reel" ? { fill: "#33ACA2", ink: "#0A0A0A" } : { fill: "#C9CED3", ink: "#0A0A0A" };
 
 /** A card's labels as the board names them, in the card's order; a label the board no longer has is left out. */
 export function cardLabels(card: Pick<PlanCard, "labels">, labels: readonly PortalLabel[]): PortalLabel[] {

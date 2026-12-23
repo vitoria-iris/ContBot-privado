@@ -38,7 +38,7 @@ export const WIDGET_H = 144;
 /** A small widget's corner: the strip's 22 less the 8 around it (rounded inside rounded). */
 const MINI_RADIUS = 14;
 
-const LIME = ["#E2FF8F", "#9CFA05", "#84E407"] as const;
+const LIME = ["#AAE7E0", "#33ACA2", "#33ACA2"] as const;
 /** The week's seven days, oldest first, as keys. */
 const DAYS = ["d6", "d5", "d4", "d3", "d2", "d1", "d0"] as const;
 
@@ -86,7 +86,7 @@ export const WidgetFrame = memo(function WidgetFrame({
         style={[styles.mini, { backgroundColor: headerCarbonLook(scheme).miniCardFill }]}
       >
         <View style={styles.head}>
-          {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#9CFA05" : "#7FD800" }]} /> : null}
+          {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#33ACA2" : "#33ACA2" }]} /> : null}
           <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.miniLabel, { color: ink.label }]}>
             {label.toUpperCase()}
           </RNText>
@@ -100,7 +100,7 @@ export const WidgetFrame = memo(function WidgetFrame({
   return (
     <GlassCard radius={24} lit={lit} style={styles.card}>
       <View style={styles.head}>
-        {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#9CFA05" : "#7FD800" }]} /> : null}
+        {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#33ACA2" : "#33ACA2" }]} /> : null}
         <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color: ink.label }]}>
           {label.toUpperCase()}
         </RNText>
