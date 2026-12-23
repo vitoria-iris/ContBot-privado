@@ -251,6 +251,9 @@ export async function startOrJoinRun(
         !(await mayJoin(tx, message, run.id))
       )
         continue;
+      // A channel's main timeline, which an agent's message reaches only here: never a turn that acts for somebody
+      // else. An unattended message would otherwise steer a person's run, with what is theirs alone.
+      if (fromAgent && main && !options.joinChannelRun && !(await sameAsker(tx, message, run.id))) continue;
       if (!run.keepsThread) {
         // Background work that leaves this conversation to the agent's other runs: an agent's message waits for its
         // end, then gets a run of its own that reads what the work did, instead of a second one working beside it. A
@@ -692,6 +695,17 @@ export async function mayJoin(
   // An integration app's message joins only a run that answers that same app (ADR 0251).
   if (root.kind === "app") return behind.kind === "unattended" && behind.appId === root.appId;
   return behind.kind === "unattended" && behind.reason !== "agent" && behind.reason !== "app";
+}
+
+/** Whether the run acts for the person behind the message, or both for nobody. A DM keeps its own rule. */
+async function sameAsker(tx: Executor, message: Pick<Message, "id" | "orgId" | "channelId">, runId: string) {
+  const [channel] = await tx
+    .select({ kind: channels.kind })
+    .from(channels)
+    .where(and(eq(channels.orgId, message.orgId), eq(channels.id, message.channelId)));
+  if (channel?.kind === "dm") return true;
+  const behind = await runAuthorityById(tx, message.orgId, runId);
+  return behind.personId === (await personOfMessage(tx, message.orgId, message.id));
 }
 
 /** Active agents among `agentIds` that are members of the channel, or the right hand there (re-checked at dispatch time). */
