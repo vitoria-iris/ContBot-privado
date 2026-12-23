@@ -729,3 +729,25 @@ describe("whose card waits on you (ADR 0095 addendum)", () => {
     expect(askOf([other], ATLAS_ID)?.ask.id).toBe("a-other");
   });
 });
+
+for (const agent of [ADA_ID, ATLAS_ID]) {
+  test(`a single expandable exchange in the DM of ${agent}`, async () => {
+    const state = seedState();
+    const c = consultation({ status: "answered", answer: ANSWER, answeredAt: ago(5) });
+    const api = createFakeApi(state);
+    // Ada asked in her own DM, where the list also carries it; Atlas's DM only gets it from elsewhere.
+    api.agents.consultations = async () => (agent === ADA_ID ? [c] : []);
+    api.agents.agentExchanges = async () => (agent === ADA_ID ? [c] : [c, c]);
+    await renderApp(`/org/${ORG_ID}/dm/agent/${agent}`, { api });
+    await settle(8);
+    const summary = document.querySelector(".agent-exchange__head");
+    expect(summary?.textContent).toContain("2 mensagens");
+    if (!summary) throw new Error("missing exchange");
+    fireEvent.click(summary);
+    expect(document.querySelectorAll(".agent-exchange")).toHaveLength(1);
+    expect(screen().getAllByText(QUESTION)).toHaveLength(1);
+    expect(screen().getAllByText(ANSWER)).toHaveLength(1);
+    expect(summary.getAttribute("aria-expanded")).toBe("true");
+    expect(summary.parentElement?.textContent).toContain(agent === ADA_ID ? "Enviada" : "Recebida");
+  });
+}

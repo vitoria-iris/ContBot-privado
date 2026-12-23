@@ -28686,6 +28686,16 @@
       "someAnswered": "ответили {{done}} из {{total}}",
       "labelMany": "Разговоры {{from}} с {{to}}"
     },
+    "agentExchange": {
+      "summary_one": "{{count}} сообщение: {{a}} и {{b}}",
+      "summary_few": "{{count}} сообщения: {{a}} и {{b}}",
+      "summary_many": "{{count}} сообщений: {{a}} и {{b}}",
+      "summary_other": "{{count}} сообщения: {{a}} и {{b}}",
+      "sentBy": "Сообщение от {{from}} для {{to}}",
+      "replyBy": "Ответ от {{from}} для {{to}}",
+      "sent": "Отправлено",
+      "received": "Получено"
+    },
     "consultPanel": {
       "label": "Разговор между {{from}} и {{to}}",
       "title": "{{from}} ⇄ {{to}}",

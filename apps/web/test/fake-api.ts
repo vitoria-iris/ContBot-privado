@@ -4202,6 +4202,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("agents.activeRuns", channelId);
         return state.activeRuns ? (state.activeRuns[channelId] ?? []) : null;
       },
+      agentExchanges: async () => [],
       consultations: async (_orgId, channelId) => {
         log("agents.consultations", channelId);
         return state.consultations?.[channelId] ?? [];

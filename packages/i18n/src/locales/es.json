@@ -27919,6 +27919,15 @@
       "someAnswered": "respondieron {{done}} de {{total}}",
       "labelMany": "Conversaciones de {{from}} con {{to}}"
     },
+    "agentExchange": {
+      "summary_one": "{{count}} mensaje con {{a}} y {{b}}",
+      "summary_many": "{{count}} mensajes con {{a}} y {{b}}",
+      "summary_other": "{{count}} mensajes con {{a}} y {{b}}",
+      "sentBy": "Mensaje enviado por {{from}} a {{to}}",
+      "replyBy": "Respuesta de {{from}} a {{to}}",
+      "sent": "Enviado",
+      "received": "Recibido"
+    },
     "consultPanel": {
       "label": "Conversación entre {{from}} y {{to}}",
       "title": "{{from}} ⇄ {{to}}",

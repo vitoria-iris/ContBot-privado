@@ -7,6 +7,13 @@ import {
   useConsultations,
 } from "@contobot/client";
 import {
+  type AgentExchange,
+  type ExchangeMessage,
+  exchangeCount,
+  exchangeLatest,
+  exchangeMessages,
+} from "@contobot/client/lib/agent-exchange";
+import {
   asExchanges,
   type ConsultLineState,
   type ConsultNoticeFold,
@@ -27,6 +34,7 @@ import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@c
 import { joinNames, namesText } from "@contobot/client/lib/format";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import { calmChat } from "@contobot/client/lib/simple-mode";
+import { TimelineExchanges } from "@contobot/client/lib/use-agent-exchanges";
 import { cx, Icon, Tip } from "@contobot/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
@@ -187,7 +195,13 @@ export function useConsultById(channelId: string, id: string | undefined): RunCo
  * same row stands for an answer whose reply is farther up or not here, and for a hand-off by direct message on a
  * reach line.
  */
-export function ConsultPairRow({ askerId, items }: { askerId: string; items: readonly ConsultPairItem[] }) {
+export function ConsultPairRow(props: Parameters<typeof OriginalPairRow>[0]) {
+  const placed = useContext(TimelineExchanges);
+  const items = props.items.filter((c) => !placed.has(c.id));
+  return items.length ? <OriginalPairRow {...props} items={items} /> : null;
+}
+
+function OriginalPairRow({ askerId, items }: { askerId: string; items: readonly ConsultPairItem[] }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -408,5 +422,67 @@ export function ConsultHelpingTag({ consultation: c }: { consultation: RunConsul
         </>
       )}
     </span>
+  );
+}
+
+/**
+ * In a DM with one of the two agents, what they said to each other from elsewhere (and here): "2 mensagens com Theo e
+ * Iris", closed on the latest words, open on each message with who sent it to whom.
+ */
+export function ExchangeRow({ exchange, agent }: { exchange: AgentExchange; agent: string }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const dir = useDirectory(org.id);
+  const [open, setOpen] = useState(false);
+  const name = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
+  const messages = exchangeMessages(exchange, Date.now());
+  const [a, b] = exchange.agentIds;
+  const summary = t("chat.agentExchange.summary", { count: exchangeCount(messages), a: name(a), b: name(b) });
+  const state = (m: ExchangeMessage) => consultLineLabel(t, m.state, m.item, agentGrammar(name(m.from)));
+  const latest = exchangeLatest(messages);
+  return (
+    <div className="agent-exchange">
+      <button type="button" className="agent-exchange__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="ac-avatar-stack">
+          {exchange.agentIds.map((id) => (
+            <AgentAvatar key={id} agentId={id} size="xs" name={name(id)} state="idle" />
+          ))}
+        </span>
+        <span className="agent-exchange__title">{summary}</span>
+        <Icon name={open ? "chevronDown" : "chevronRight"} size={14} />
+      </button>
+      {!open && latest && (
+        <p className="agent-exchange__preview">
+          {latest.text === null ? state(latest) : `${name(latest.from)}: ${previewOf(latest.text)}`}
+        </p>
+      )}
+      {open && (
+        <ul className="agent-exchange__list">
+          {messages.map((m) => (
+            <li key={m.key}>
+              <AgentAvatar agentId={m.from} size="xs" name={name(m.from)} state="idle" />
+              <div>
+                <small>
+                  {m.text === null
+                    ? state(m)
+                    : `${t(m.from === agent ? "chat.agentExchange.sent" : "chat.agentExchange.received")} · ${t(
+                        m.kind === "sent" ? "chat.agentExchange.sentBy" : "chat.agentExchange.replyBy",
+                        { from: name(m.from), to: name(m.to) },
+                      )}`}
+                </small>
+                {m.text !== null && (
+                  <MessageBody
+                    body={m.text}
+                    resolveMention={dir.mentionName}
+                    mentionTone={dir.mentionTone}
+                    mentionWho={dir.mentionWho}
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

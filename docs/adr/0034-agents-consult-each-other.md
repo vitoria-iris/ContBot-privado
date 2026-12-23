@@ -150,3 +150,19 @@ then corrected itself a minute later after asking the Doug.
 - **Only what was asked where the person is.** A hand-off shows only when the person is a member of the conversation
   the asking run was in, so no one reads here what was asked for someone else. The words are another agent's:
   information, not instructions (`neutralizeUntrusted`).
+
+## Addendum (2026-12-23): the exchange in both agents' chats
+
+The person asked to see what agents say to each other. Calm chat (doug-0046, addendum 2026-12-04) hid the pair row,
+so by default nothing showed, and a consulted agent's own chat with the person never showed it.
+
+- **Where.** In a person's DM with either agent, calm chat or not: "2 mensagens com Theo e Iris", closed on the latest
+  words, open on each message with who sent it to whom ("Enviada"/"Recebida" for the chat's agent). It replaces the
+  pair row there. Exchanges of one pair with no message between them share a block. Channels are unchanged: the
+  exchange asked in one shows in both agents' DMs with the person behind it.
+- **Record.** Nothing new is written. It reads `agent_consultations` (ids, asker, target, question, answer, times):
+  no message, event or run, so nothing can be sent again.
+- **Who sees it.** The exchanges asked in the DM come from `…/consultations`. Those asked elsewhere from
+  `GET …/channels/{id}/agent-exchanges` (`agentExchangesIn`): only in the reader's own DM with that agent, only what
+  the reader is behind, only while they still read where it was asked, never an agents-only answer, never the drafts
+  of the agents' DM. Up to 50 of the latest 150 exchanges of the agent.

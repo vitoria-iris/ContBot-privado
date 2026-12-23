@@ -1797,6 +1797,8 @@ export interface ApiClient {
     activeRuns(orgId: string, channelId: string): Promise<ActiveRun[] | null>;
     /** The questions agents asked other agents from a conversation, latest first; `[]` while the server lacks it. */
     consultations(orgId: string, channelId: string): Promise<RunConsultation[]>;
+    /** In a DM with an agent: its exchanges with other agents from elsewhere, for the reader. */
+    agentExchanges(orgId: string, channelId: string): Promise<RunConsultation[]>;
     /** One of those questions opened: what the two agents said for it (read only); `null` once it's gone. */
     consultation(orgId: string, channelId: string, consultationId: string): Promise<ConsultationConversation | null>;
     /** This month's usage per agent; `null` without the `view_usage` permission. */

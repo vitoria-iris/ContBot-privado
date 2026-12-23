@@ -27237,6 +27237,14 @@
       "someAnswered": "{{done}} von {{total}} haben geantwortet",
       "labelMany": "Gespräche von {{from}} mit {{to}}"
     },
+    "agentExchange": {
+      "summary_one": "{{count}} Nachricht mit {{a}} und {{b}}",
+      "summary_other": "{{count}} Nachrichten mit {{a}} und {{b}}",
+      "sentBy": "Nachricht von {{from}} an {{to}}",
+      "replyBy": "Antwort von {{from}} an {{to}}",
+      "sent": "Gesendet",
+      "received": "Empfangen"
+    },
     "consultPanel": {
       "label": "Unterhaltung zwischen {{from}} und {{to}}",
       "title": "{{from}} ⇄ {{to}}",

@@ -27165,6 +27165,14 @@
       "someAnswered": "{{total}} ajandan {{done}} tanesi yanıt verdi",
       "labelMany": "{{from}} ile {{to}} arasındaki konuşmalar"
     },
+    "agentExchange": {
+      "summary_one": "{{a}} ve {{b}} arasında {{count}} mesaj",
+      "summary_other": "{{a}} ve {{b}} arasında {{count}} mesaj",
+      "sentBy": "{{from}} tarafından {{to}} kişisine gönderilen mesaj",
+      "replyBy": "{{from}} tarafından {{to}} kişisine yanıt",
+      "sent": "Gönderildi",
+      "received": "Alındı"
+    },
     "consultPanel": {
       "label": "{{from}} ile {{to}} arasındaki konuşma",
       "title": "{{from}} ⇄ {{to}}",
