@@ -41,7 +41,7 @@ import { type CostKind, costlyGate, costlyKind, LONG_STEPS, unrequested } from "
 import { countToolCall } from "../connector-usage";
 import { actionLevel, nameWords, openEnded } from "../connectors/classify";
 import { activeConnections, toolPrefixOfConnection } from "../connectors/connections";
-import { undecidedToolsOf } from "../connectors/custom";
+import { COMPOSIO_EXECUTOR, isComposioSlug, undecidedToolsOf } from "../connectors/custom";
 import { missingConnectors, type ServerCatalog } from "../connectors/listing";
 import { exposedToolName } from "../connectors/mcp";
 import { diagnosisOf } from "../connectors/mcp-recovery";
@@ -1237,9 +1237,21 @@ export function createToolGateway(deps: {
     if (authority?.kind !== "person") return no("Only a person's request can have an action approved ahead.");
     // An approval asked ahead stands until its time (ADR 0250): only for a request the person typed in ContoBot's apps.
     if (authority.relayed) return no(relayedRefusal().content);
-    const tool = (await allToolsWith(ctx, request.tool.trim())).get(request.tool.trim());
-    if (!tool)
+    const tools = await allToolsWith(ctx, request.tool.trim());
+    const name = request.tool.trim();
+    const tool = tools.get(name);
+    if (!tool) {
+      // A Composio action is no tool of its own: it runs through the executor, which names it (`composioActions`).
+      const executors = isComposioSlug(name)
+        ? [...tools.values()].filter((t) => t.actions && t.name.endsWith(COMPOSIO_EXECUTOR)).map((t) => t.name)
+        : [];
+      if (executors.length > 0) {
+        return no(
+          `${name} is an action of a connected app, run through ${executors.join(" or ")}: call schedule_action with that tool and arguments {"tools": [{"tool_slug": "${name}", "arguments": {…}}], "sync_response_to_workbench": false}, adding "account" to the item only to pick one of several accounts.`,
+        );
+      }
       return no(`No tool named "${request.tool}": use its exact name (a big connector's find_tools gives it).`);
+    }
     const input = takeWhy(tool.inputSchema, request.input).input;
     const oneOffSend = request.oneOff === true && ONE_OFF_AHEAD.has(tool.name) && isBuiltIn(tool);
     const refusal = oneOffSend ? null : aheadRefusal(tool, input);
