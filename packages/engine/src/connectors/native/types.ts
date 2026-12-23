@@ -52,6 +52,8 @@ export interface NativeCall {
   http: typeof fetch;
   db: Database;
   ctx: ToolContext;
+  /** The Google Drive folders this connection is limited to; absent: the whole Drive. Only Drive tools read it. */
+  driveFolders?: { id: string; name: string }[];
   /** An uploaded Drive file by its id, read as the agent (refused when it may not read it). */
   file(id: string): Promise<NativeFile>;
   /** Saves downloaded bytes into the agent's Drive as a by-product file and returns its id, reach and text preview. */

@@ -196,7 +196,9 @@ import type {
   DougTeamTemplate,
   DougTeamUnavailable,
   DriveFolder,
+  DriveFolderList,
   DriveFolders,
+  DriveScopeFolder,
   ElevenLabsVoice,
   EmailChange,
   EndpointCheck,
@@ -1929,6 +1931,20 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         ),
       rename: (orgId, connectionId, label) =>
         request<Connection>(`${org(orgId)}/connectors/${enc(connectionId)}`, { method: "PATCH", json: { label } }),
+      driveScope: async (orgId, connectionId) =>
+        (await request<{ folders: DriveScopeFolder[] }>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-scope`))
+          .folders,
+      setDriveScope: async (orgId, connectionId, folderIds) =>
+        (
+          await request<{ folders: DriveScopeFolder[] }>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-scope`, {
+            method: "PUT",
+            json: folderIds ? { mode: "folders", folderIds } : { mode: "all" },
+          })
+        ).folders,
+      driveFolders: (orgId, connectionId, input) =>
+        request<DriveFolderList>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-folders`, {
+          query: { parent: input.parent, query: input.query },
+        }),
       takeOffAgent: (orgId, connectionId, agentId) =>
         request<void>(`${org(orgId)}/connectors/${enc(connectionId)}/agents/${enc(agentId)}`, { method: "DELETE" }),
       moveToTeam: (orgId, connectionId) =>

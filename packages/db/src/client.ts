@@ -3080,6 +3080,18 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
   // MCP calls per 10 min per workspace (agentes.chat #3035, ADR 0119).
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_mcp_calls_per10_min" integer`,
+  // The folders a Google Drive account is limited to (`schema/connectors.ts`); no rows: the whole Drive.
+  `CREATE TABLE IF NOT EXISTS "vault_drive_scopes" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "connection_id" uuid NOT NULL REFERENCES "connector_connections"("id") ON DELETE CASCADE,
+    "folder_id" text NOT NULL,
+    "folder_name" text NOT NULL,
+    "ancestor_ids" text[] NOT NULL DEFAULT '{}'::text[],
+    "created_by_user_id" text REFERENCES "users"("id") ON DELETE SET NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "vault_drive_scopes_connection_id_folder_id_pk" PRIMARY KEY ("connection_id", "folder_id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "vault_drive_scopes_org_id_index" ON "vault_drive_scopes" ("org_id")`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

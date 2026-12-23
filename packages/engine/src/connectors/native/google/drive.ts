@@ -2,11 +2,10 @@ import { ARTIFACT_LIMITS } from "../../../artifacts";
 import { cutText } from "../../../format";
 import { untrustedBlock } from "../../../untrusted";
 import { json, NativeError, type NativeTool, str } from "../types";
+import { createDriveFence, DRIVE_API, type DriveFence, FOLDER_MIME, inParents, quoteDrive } from "./drive-fence";
 import { GOOGLE_DRIVE_FILE_SCOPE, GOOGLE_DRIVE_SCOPE, googleCall, toGoogleNativeError } from "./oauth";
 
-const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-const FOLDER_MIME = "application/vnd.google-apps.folder";
 const TEXT_READ_BYTES = 5 * 1024 * 1024;
 /** Resumable upload chunk size: 8 MiB (multiple of 256 KiB as Google Drive requires). */
 const CHUNK_BYTES = 8 * 1024 * 1024;
@@ -33,7 +32,62 @@ function isTextMime(mime: string) {
   );
 }
 
-const quoteDrive = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+/** The account's fence, when it is limited to folders. */
+const fenceOf = (call: Parameters<NativeTool["run"]>[1]) =>
+  call.driveFolders?.length ? createDriveFence(call, call.driveFolders) : null;
+
+/** Refuses a tool on a file outside the account's folders, before anything is read or changed. */
+async function within(call: Parameters<NativeTool["run"]>[1], fileId: string) {
+  await fenceOf(call)?.require(fileId);
+}
+
+/** Where a new file or folder goes: in a limited account, only inside an allowed folder. */
+async function withinParent(call: Parameters<NativeTool["run"]>[1], parentId: string, field: string) {
+  const fence = fenceOf(call);
+  if (!fence) return;
+  if (!parentId) throw fence.refuse(`Pass ${field}: nothing is created at the root of this Drive.`);
+  await fence.require(parentId);
+}
+
+/** Pages a filtered search reads at most before answering with the next page's token. */
+const SEARCH_PAGES = 5;
+
+/**
+ * Google's search can't say "anywhere under this folder", so what it finds is checked file by file here; the query
+ * names the allowed folders when they are few enough, so the pages aren't spent on the rest of the Drive.
+ */
+async function fencedSearch(
+  call: Parameters<NativeTool["run"]>[1],
+  fence: DriveFence,
+  params: URLSearchParams,
+  clauses: string[],
+  limit: number,
+  folderId: string,
+) {
+  if (folderId) await fence.require(folderId);
+  else {
+    const folders = await fence.subtree();
+    if (folders) clauses.push(inParents(folders));
+  }
+  params.set("q", clauses.join(" and "));
+  params.set("includeItemsFromAllDrives", "false");
+  const files: Record<string, unknown>[] = [];
+  let next: string | null = params.get("pageToken");
+  for (let page = 0; page < SEARCH_PAGES; page++) {
+    if (next) params.set("pageToken", next);
+    const data: { files?: Record<string, unknown>[]; nextPageToken?: string } = await googleCall(
+      call,
+      `${DRIVE_API}/files?${params}`,
+    );
+    for (const file of data.files ?? []) {
+      const parents = Array.isArray(file.parents) ? (file.parents as string[]) : [];
+      if (await fence.inside(str(file.id), parents)) files.push(file);
+    }
+    next = data.nextPageToken ?? null;
+    if (!next || files.length >= limit) break;
+  }
+  return { files, nextPageToken: next };
+}
 
 async function resumableUpload(
   call: Parameters<NativeTool["run"]>[1],
@@ -152,18 +206,22 @@ export const driveTools: Record<string, NativeTool> = {
             : `(name contains ${quoteDrive(rawQ)} or fullText contains ${quoteDrive(rawQ)})`,
         );
       }
+      const limit = Math.min(Math.max(Number(input.limit) || 20, 1), 100);
       const params = new URLSearchParams({
         q: clauses.join(" and "),
         supportsAllDrives: "true",
         includeItemsFromAllDrives: "true",
-        pageSize: String(Math.min(Math.max(Number(input.limit) || 20, 1), 100)),
+        pageSize: String(limit),
         fields: `nextPageToken,files(${FILE_FIELDS})`,
       });
       if (str(input.page_token)) params.set("pageToken", str(input.page_token));
-      const data = await googleCall<{ files?: Record<string, unknown>[]; nextPageToken?: string }>(
-        call,
-        `${DRIVE_API}/files?${params}`,
-      );
+      const fence = fenceOf(call);
+      const data = fence
+        ? await fencedSearch(call, fence, params, clauses, limit, str(input.folder_id).trim())
+        : await googleCall<{ files?: Record<string, unknown>[]; nextPageToken?: string }>(
+            call,
+            `${DRIVE_API}/files?${params}`,
+          );
       const files = data.files ?? [];
       return {
         content: untrustedBlock(
@@ -185,6 +243,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const params = new URLSearchParams({ supportsAllDrives: "true", fields: FILE_FIELDS });
       const file = await googleCall<Record<string, unknown>>(
         call,
@@ -210,6 +269,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const fileId = encodeURIComponent(str(input.file_id));
       const meta = await googleCall<{
         id?: string;
@@ -332,6 +392,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const params = new URLSearchParams({
         pageSize: String(Math.min(Math.max(Number(input.limit) || 20, 1), 100)),
         fields:
@@ -374,6 +435,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["name"],
     },
     async run(input, call) {
+      await withinParent(call, str(input.folder_id), "folder_id");
       const name = str(input.name).trim();
       const metadata: Record<string, unknown> = { name };
       if (str(input.mime_type)) metadata.mimeType = str(input.mime_type);
@@ -417,6 +479,7 @@ export const driveTools: Record<string, NativeTool> = {
     },
     async run(input, call) {
       const fileId = str(input.file_id);
+      await within(call, fileId);
       const metadata: Record<string, unknown> = {};
       if (input.name !== undefined) metadata.name = str(input.name);
       if (input.description !== undefined) metadata.description = str(input.description);
@@ -457,6 +520,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["name"],
     },
     async run(input, call) {
+      await withinParent(call, str(input.parent_id), "parent_id");
       const body: Record<string, unknown> = { name: str(input.name).trim(), mimeType: FOLDER_MIME };
       if (str(input.parent_id)) body.parents = [str(input.parent_id)];
       const created = await googleCall(
@@ -481,10 +545,18 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id", "target_folder_id"],
     },
     async run(input, call) {
+      const fence = fenceOf(call);
+      if (fence) {
+        if (fence.isChosen(str(input.file_id))) throw fence.refuse("An allowed folder itself can't be moved.");
+        await fence.require(str(input.file_id));
+        await fence.require(str(input.target_folder_id));
+      }
       const fileId = encodeURIComponent(str(input.file_id));
-      let remove = Array.isArray(input.remove_parents)
-        ? input.remove_parents.filter((x): x is string => typeof x === "string" && x.length > 0)
-        : null;
+      // In a limited account the parents it leaves are read from Google, never taken from the call.
+      let remove =
+        !fence && Array.isArray(input.remove_parents)
+          ? input.remove_parents.filter((x): x is string => typeof x === "string" && x.length > 0)
+          : null;
       if (!remove) {
         const meta = await googleCall<{ parents?: string[] }>(
           call,
@@ -519,6 +591,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id", "content"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const created = await googleCall(
         call,
         `${DRIVE_API}/files/${encodeURIComponent(str(input.file_id))}/comments?fields=id,content,createdTime`,
@@ -546,6 +619,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id", "role", "type"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const params = new URLSearchParams({ supportsAllDrives: "true", fields: "id,type,role,emailAddress,domain" });
       if (input.send_notification_email !== undefined) {
         params.set("sendNotificationEmail", String(input.send_notification_email === true));
@@ -578,6 +652,7 @@ export const driveTools: Record<string, NativeTool> = {
       required: ["file_id"],
     },
     async run(input, call) {
+      await within(call, str(input.file_id));
       const trashed = input.trashed !== false;
       const updated = await googleCall(
         call,

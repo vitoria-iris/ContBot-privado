@@ -86,6 +86,7 @@ import { useApi } from "@/api/context";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { offerTaken, RoutineOfferRow, useRoutineOffer, useStartRoutine } from "@/components/ConnectRoutine";
 import { ConnectorIcon } from "@/components/connector-icon";
+import { DriveScopeFields, hasDriveAccess, useDriveScopeDraft } from "@/components/DriveScope";
 import { FlowTitle } from "@/components/FlowTitle";
 import { LoadingList, useStepText } from "@/components/Loading";
 import { ForWhom, type OwnerTab } from "@/components/OwnerScope";
@@ -1039,20 +1040,31 @@ function DoneStep({
   // Every agent uses a catalog app once it is connected; a server still waiting for its tools brings nothing yet.
   const offer = useRoutineOffer(waiting ? null : item.def?.id, agents.data, agents.isPending);
   const startRoutine = useStartRoutine();
+  // A Google account with Drive: which folders agents reach, chosen here and saved on the way out.
+  const drive = hasDriveAccess(item);
+  const scope = useDriveScopeDraft(item.id, drive);
+  const finish = async () => {
+    if (drive && !(await scope.save())) return;
+    if (offerTaken(offer)) startRoutine(offer);
+    onClose();
+  };
   return (
     <ConnectedDone
       logo={logo}
       text={item.ownerUserId ? t("connectors.personal.done") : connectedSummary(t, item)}
-      busy={save.isPending}
-      onAdjust={onAdjust}
-      onClose={() => {
-        if (offerTaken(offer)) startRoutine(offer);
-        onClose();
+      busy={save.isPending || scope.saving}
+      onAdjust={async () => {
+        if (!drive || (await scope.save())) onAdjust();
       }}
+      onClose={() => void finish()}
       primary={
         // Done waits for the routine's line to load: pressed now, it would make nothing.
         offer.loading && !waiting ? (
           <Button variant="primary" loading>
+            {t("connectFlow.done.ok")}
+          </Button>
+        ) : drive ? (
+          <Button variant="primary" disabled={!scope.valid} loading={scope.saving} onClick={() => void finish()}>
             {t("connectFlow.done.ok")}
           </Button>
         ) : (
@@ -1079,6 +1091,7 @@ function DoneStep({
       }
     >
       {item.toolsError && <Alert>{t("toolReview.unreadable", { reason: item.toolsError })}</Alert>}
+      {drive && <DriveScopeFields draft={scope} />}
       <RoutineOfferRow offer={offer} />
     </ConnectedDone>
   );

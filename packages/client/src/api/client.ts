@@ -267,7 +267,9 @@ import type {
   DmTarget,
   DougTeamAnswer,
   DriveFolder,
+  DriveFolderList,
   DriveFolders,
+  DriveScopeFolder,
   ElevenLabsVoice,
   ElevenLabsVoiceState,
   EmailChange,
@@ -2044,6 +2046,16 @@ export interface ApiClient {
      * 409 `connector.label_taken`.
      */
     rename(orgId: string, connectionId: string, label: string): Promise<Connection>;
+    /** The Drive folders a Google connection is limited to; none: the whole Drive. */
+    driveScope(orgId: string, connectionId: string): Promise<DriveScopeFolder[]>;
+    /** `null`: the whole Drive; else 1 to 50 folders of its My Drive. Returns what was kept. */
+    setDriveScope(orgId: string, connectionId: string, folderIds: string[] | null): Promise<DriveScopeFolder[]>;
+    /** The folders inside `parent` (My Drive's top without it), or those whose name has `query`, with their path. */
+    driveFolders(
+      orgId: string,
+      connectionId: string,
+      input: { parent?: string; query?: string },
+    ): Promise<DriveFolderList>;
     /** Moves the person's own connection to the team (they must manage connectors). 409: the team already has it. */
     moveToTeam(orgId: string, connectionId: string): Promise<Connection>;
     /**

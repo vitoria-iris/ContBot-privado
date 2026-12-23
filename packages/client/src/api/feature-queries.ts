@@ -458,6 +458,41 @@ export function useRenameConnection(orgId: string) {
   });
 }
 
+export function useGoogleDriveScope(orgId: string, connectionId: string, enabled = true) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.googleDriveScope(orgId, connectionId),
+    queryFn: () => api.connectors.driveScope(orgId, connectionId),
+    enabled,
+  });
+}
+
+export function useGoogleDriveFolders(
+  orgId: string,
+  connectionId: string,
+  input: { parent?: string; query?: string },
+  enabled = true,
+) {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.googleDriveFolders(orgId, connectionId, input.parent ?? "", input.query ?? ""),
+    queryFn: () => api.connectors.driveFolders(orgId, connectionId, input),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/** The failure is the form's to say, not a toast. */
+export function useSetDriveScope(orgId: string, connectionId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (folderIds: string[] | null) => api.connectors.setDriveScope(orgId, connectionId, folderIds),
+    onSuccess: (folders) => qc.setQueryData(keys.googleDriveScope(orgId, connectionId), folders),
+    meta: { silent: true },
+  });
+}
+
 /** What the person can bring into this workspace from their others. For who manages connectors or creates agents. */
 export function useCarrySources(orgId: string, enabled = true) {
   const api = useApi();

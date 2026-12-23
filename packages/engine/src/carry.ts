@@ -509,6 +509,21 @@ async function carryConnection(
       })
       .returning();
     if (!made) throw new Error("connection insert returned nothing");
+    // A limited Drive account stays limited to the same folders where it is taken.
+    const folders = await tx
+      .select()
+      .from(schema.vaultDriveScopes)
+      .where(and(eq(schema.vaultDriveScopes.orgId, source.orgId), eq(schema.vaultDriveScopes.connectionId, c.id)));
+    if (folders.length > 0) {
+      await tx.insert(schema.vaultDriveScopes).values(
+        folders.map((folder) => ({
+          ...folder,
+          orgId: target.orgId,
+          connectionId: made.id,
+          createdByUserId: actorId,
+        })),
+      );
+    }
     if (custom) {
       // How its tools were classified comes along: nothing to review again.
       const tools = await tx
