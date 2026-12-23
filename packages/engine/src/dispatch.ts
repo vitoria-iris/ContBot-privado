@@ -251,9 +251,12 @@ export async function startOrJoinRun(
         !(await mayJoin(tx, message, run.id))
       )
         continue;
-      // A channel's main timeline, which an agent's message reaches only here: never a turn that acts for somebody
-      // else. An unattended message would otherwise steer a person's run, with what is theirs alone.
-      if (fromAgent && main && !options.joinChannelRun && !(await sameAsker(tx, message, run.id))) continue;
+      // A channel's main timeline, where an agent's message reaches a turn at work: never one that acts for somebody
+      // else. An unattended message would otherwise steer a person's run, with what is theirs alone. A run still
+      // waiting for its computer takes it as before (one turn there, not one per mention).
+      if (fromAgent && main && !options.joinChannelRun && !run.waitingForComputer) {
+        if (!(await sameAsker(tx, message, run.id))) continue;
+      }
       if (!run.keepsThread) {
         // Background work that leaves this conversation to the agent's other runs: an agent's message waits for its
         // end, then gets a run of its own that reads what the work did, instead of a second one working beside it. A
