@@ -1,6 +1,6 @@
 # ContoBot (phone app)
 
-This is the ContoBot phone app (AGPL-3.0, see NOTICE). Its rainbow mark follows `apps/web/public/contbot.svg`.
+This is the ContoBot phone app (AGPL-3.0, see NOTICE). Its rainbow mark follows `apps/web/public/contobot.svg`.
 
 - **Brand**: name ContoBot, bundle id / package `app.dougbot` (`.preview`, `.development`), scheme `dougbot` (plus
   `agenteschat`, which the server trusts for sign-in, OAuth returns and its QR codes), default server

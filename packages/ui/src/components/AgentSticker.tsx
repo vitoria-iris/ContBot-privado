@@ -37,7 +37,7 @@ const MOOD_ESTADO: Record<StickerMood, DougBotEstado> = {
 };
 
 /**
- * One of an agent's stickers (ADR 0091). In ContBot (`PIXEL_ART` off) it is the agent's felt mascot (design/mascotes),
+ * One of an agent's stickers (ADR 0091). In ContoBot (`PIXEL_ART` off) it is the agent's felt mascot (design/mascotes),
  * in the form and color saved in its look (the rainbow for the right hand and for a sticker with no agent of its own),
  * its mood a small motion of its own (`.ac-sticker--bot[data-mood]` in doug.css); with the pixel art on, the pixel
  * agent from the agent engine.

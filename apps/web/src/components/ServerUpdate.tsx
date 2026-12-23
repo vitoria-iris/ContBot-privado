@@ -214,7 +214,7 @@ export function useServerUpdateFlow(options: { reload?: () => void } = {}) {
 
 /**
  * The sidebar foot's update button, the server's and the desktop app's alike: one look and one text, "Atualizar
- * ContBot" (`serverUpdate.title`), the words beside the icon on the open sidebar and the icon alone on the rail.
+ * ContoBot" (`serverUpdate.title`), the words beside the icon on the open sidebar and the icon alone on the rail.
  */
 export function UpdateFootButton({
   iconOnly = false,
@@ -239,8 +239,8 @@ export function UpdateFootButton({
   const label = !busy
     ? t("serverUpdate.title")
     : percent === null
-      ? t("contbotUpdate.building")
-      : t("contbotUpdate.buildingPercent", { percent });
+      ? t("contobotUpdate.building")
+      : t("contobotUpdate.buildingPercent", { percent });
   return (
     <Button
       variant="ghost"

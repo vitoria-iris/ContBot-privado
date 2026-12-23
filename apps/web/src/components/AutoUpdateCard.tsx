@@ -7,7 +7,7 @@ import { useToast } from "@/lib/toast";
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /**
- * Configurações › Geral: the daily update (docs/adr/doug-0174-contbot-daily-update.md), on at 10:00 on Brasília's clock
+ * Configurações › Geral: the daily update (docs/adr/doug-0174-contobot-daily-update.md), on at 10:00 on Brasília's clock
  * by default. Only the installation's owner sees and changes it; the server and the desktop apps follow it.
  */
 export function AutoUpdateCard() {

@@ -10,7 +10,9 @@ import { appBundleId, desktopFileSlug, sanitizeLauncherName } from "./names";
  * contributors, Apache-2.0).
  */
 
-export const OWNERSHIP_KEY = "X-ContBot-LocalApp";
+export const OWNERSHIP_KEY = "X-ContoBot-LocalApp";
+/** Launchers made before the rename carry this key and are still the app's own. */
+export const LEGACY_OWNERSHIP_KEY = "X-ContBot-LocalApp";
 
 export interface LauncherEnv {
   platform: NodeJS.Platform;
@@ -42,12 +44,12 @@ function ensureParent(filePath: string) {
 }
 
 export function macApplicationsDir(env: LauncherEnv): string {
-  return join(env.homeDir, "Applications", "ContBot Apps");
+  return join(env.homeDir, "Applications", "ContoBot Apps");
 }
 
 export function winStartMenuDir(env: LauncherEnv): string {
   const appData = env.env.APPDATA || join(env.homeDir, "AppData", "Roaming");
-  return join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "ContBot Apps");
+  return join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "ContoBot Apps");
 }
 
 export function linuxApplicationsDir(env: LauncherEnv): string {
@@ -76,7 +78,7 @@ export function launcherOwnedBy(env: LauncherEnv, targetPath: string, orgId: str
       return plist.includes(xmlEscape(marker));
     }
     const content = readFileSync(targetPath, "utf8");
-    return content.includes(`${OWNERSHIP_KEY}=${marker}`);
+    return [OWNERSHIP_KEY, LEGACY_OWNERSHIP_KEY].some((key) => content.includes(`${key}=${marker}`));
   } catch {
     return false;
   }

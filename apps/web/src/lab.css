@@ -1340,7 +1340,7 @@ body.lab-side-dragging :is(.lab-side__row, .lab-side__pin):active {
   font-size: 12px;
 }
 
-/* The rail of pages, on the window's left edge (ContBot, design/contbot.pen), before the conversations: its icons straight on the window's ground, no pill around them (the owner,
+/* The rail of pages, on the window's left edge (ContoBot, design/contobot.pen), before the conversations: its icons straight on the window's ground, no pill around them (the owner,
    8 December 2026: smaller and cleaner). One column of 32 buttons 4 apart with the same room on its four sides (12):
    from the page, from the window's edge, and inside the page's top and bottom lines, where its first and last buttons
    stand (the owner, the same day: against those lines the pages sat too high and the foot too low). Only the page it
@@ -2695,7 +2695,7 @@ html[data-shape="lab"] .ac-dialog.table-viewer {
   font-weight: 600;
 }
 
-/* The workspace's tree of QGs on Todas at rest (docs/adr/doug-0172-workspace-folders.md, design/contbot.pen screens
+/* The workspace's tree of QGs on Todas at rest (docs/adr/doug-0172-workspace-folders.md, design/contobot.pen screens
    1, 4 and 5): rows of 32, each level 16 further in, loose rows and top-level folders on the sidebar's edge. */
 .qg {
   display: flex;

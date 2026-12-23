@@ -8852,7 +8852,7 @@
       "undoSettings": "Annuler rétablit les réglages. Possible jusqu'à {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Mise à jour…",
     "buildingPercent": "Mise à jour… {{percent}} %",
     "title": "Nouvelle version de DougBot : {{version}}"

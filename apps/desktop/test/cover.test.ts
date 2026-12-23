@@ -339,7 +339,7 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
     const main = read(join(COVER, "main.ts"));
     expect(main).toContain("__contobotCover?: CoverBridge");
     expect(main).toContain(
-      'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"))',
+      'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContoBot app"))',
     );
     expect(main).not.toMatch(/__contobotElectron|__TAURI_INTERNALS__|@tauri-apps/);
   });
@@ -357,7 +357,7 @@ describe("the mascots' opening on the cover", () => {
     expect(introFor()).toBe("brand");
   });
 
-  test("the cover's ground is ContBot's, by the person's theme, else the system's", () => {
+  test("the cover's ground is ContoBot's, by the person's theme, else the system's", () => {
     expect(stageGround(true, dir)).toBe("#1a1f24");
     expect(stageGround(false, dir)).toBe("#ffffff");
     rememberTheme("light", dir);

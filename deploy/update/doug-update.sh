@@ -1,6 +1,6 @@
 #!/bin/sh
 # ContoBot's updater for a docker-compose install
-# (docs/adr/doug-0063-update-from-the-app.md, and docs/adr/doug-0174-contbot-daily-update.md for this fork).
+# (docs/adr/doug-0063-update-from-the-app.md, and docs/adr/doug-0174-contobot-daily-update.md for this fork).
 #
 # The server runs the published image (`ghcr.io/vitoria-iris/contobot:latest`, built once a day on GitHub). It can't
 # replace its own container, so it leaves a request in its files volume (the owner's button, or the daily update at
@@ -10,7 +10,7 @@
 # restored first when the new one had migrated the database (a version refuses a database a newer one migrated;
 # docs/adr/doug-0077-self-host-updates.md).
 #
-# An image of this machine (`contbot:local`, no registry) is still built from the Git checkout, as before.
+# An image of this machine (`contobot:local`, no registry) is still built from the Git checkout, as before.
 #
 # A private GHCR package needs GHCR_TOKEN in .env (a GitHub token with read:packages). A public package pulls
 # without signing in.
@@ -32,7 +32,7 @@
 set -u
 
 DIR=${DOUG_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}
-BRANCH=${CONTBOT_BRANCH:-main}
+BRANCH=${CONTOBOT_BRANCH:-${CONTBOT_BRANCH:-main}}
 DEFAULT_IMAGE=ghcr.io/vitoria-iris/contobot:latest
 SERVICE= # the app's service in docker-compose.yml (`app_service`)
 LOG="$DIR/update.log"
@@ -155,13 +155,13 @@ backup() {
     return 0
   fi
   mkdir -p "$DIR/backups"
-  DUMP="$DIR/backups/contbot-$(date -u +%Y%m%d-%H%M%S)-before-$(printf %.12s "${TO:-new}").dump"
+  DUMP="$DIR/backups/contobot-$(date -u +%Y%m%d-%H%M%S)-before-$(printf %.12s "${TO:-new}").dump"
   if ! (umask 077 && in_db 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' >"$DUMP.part" 2>>"$LOG" </dev/null) || [ ! -s "$DUMP.part" ]; then
     rm -f "$DUMP.part"
     return 1
   fi
   mv "$DUMP.part" "$DUMP"
-  ls -1t "$DIR"/backups/contbot-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
+  ls -1t "$DIR"/backups/contobot-*.dump 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm -f
 }
 
 # The backup restored into a database of its own, which then takes the app's database's name in one transaction: the
@@ -251,15 +251,15 @@ update() {
   say "database integrity check passed"
   status updating "$FROM" "${TO:-}"
 
-  docker tag "$OLD_ID" contbot-previous:latest
+  docker tag "$OLD_ID" contobot-previous:latest
   if local_image "$IMAGE"; then
     if ! build "$TO" "$IMAGE"; then
-      say "build of $TO failed: nothing changed"; docker tag contbot-previous:latest "$IMAGE"
+      say "build of $TO failed: nothing changed"; docker tag contobot-previous:latest "$IMAGE"
       status failed "$FROM" "$TO"; return 1
     fi
   else
     if ! registry_login || ! docker pull "$IMAGE" >>"$LOG" 2>&1; then
-      say "pull of $IMAGE failed: nothing changed"; docker tag contbot-previous:latest "$IMAGE"
+      say "pull of $IMAGE failed: nothing changed"; docker tag contobot-previous:latest "$IMAGE"
       status failed "$FROM"; return 1
     fi
     TO=$(commit_of "$IMAGE")
@@ -270,7 +270,7 @@ update() {
   fi
 
   if ! backup; then
-    say "backup failed: not updating"; docker tag contbot-previous:latest "$IMAGE"
+    say "backup failed: not updating"; docker tag contobot-previous:latest "$IMAGE"
     status failed "$FROM" "$TO"; return 1
   fi
   BEFORE=$(applied)
@@ -309,13 +309,13 @@ update() {
     if [ "$RESTORE" = off ] || ! restore; then
       # The new version fits the database: unhealthy serves more than stopped.
       compose start "$SERVICE" >>"$LOG" 2>&1
-      say "the database was migrated and $DUMP wasn't restored: staying on ${TO:-the new version}, which the old one can't follow. By hand: docker compose stop $SERVICE, restore $DUMP (SELF_HOSTING.md, Backups and restore), docker tag contbot-previous:latest $IMAGE, docker compose up -d $SERVICE"
+      say "the database was migrated and $DUMP wasn't restored: staying on ${TO:-the new version}, which the old one can't follow. By hand: docker compose stop $SERVICE, restore $DUMP (SELF_HOSTING.md, Backups and restore), docker tag contobot-previous:latest $IMAGE, docker compose up -d $SERVICE"
       sleep 20
       F=$(folder) && status failed "$FROM" "$TO"
       return 1
     fi
   fi
-  docker tag contbot-previous:latest "$IMAGE"
+  docker tag contobot-previous:latest "$IMAGE"
   compose up -d "$SERVICE" >>"$LOG" 2>&1
   sleep 20
   F=$(folder) && status failed "$FROM" "$TO"

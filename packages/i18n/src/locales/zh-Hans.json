@@ -8200,7 +8200,7 @@
       "undoSettings": "撤销会恢复设置。有效期至 {{until}}。"
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "正在更新…",
     "buildingPercent": "正在更新… {{percent}}%",
     "title": "DougBot 新版本：{{version}}"

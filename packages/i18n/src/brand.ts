@@ -10,7 +10,7 @@
 export const BRAND_NAME = "ContoBot";
 
 /**
- * The name this build had before ContBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`
+ * The name this build had before ContoBot (the fork it follows still writes it in new strings). Renamed to `BRAND_NAME`
  * as a word, like the upstream name; addresses (`dougbot.app`) and the legal files stay as written.
  */
 export const PREVIOUS_NAME = "DougBot";
@@ -80,7 +80,7 @@ const UPSTREAM_HYPHEN = /(^|[^\w@./:-])agentes-chat(?![\w/-]|\.\w)/g;
  * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`dougbot.app`)
  * never matches. The desktop recovery folder keeps its real name, `DougBot erased YYYY-MM-DD`.
  */
-const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot(?! erased\b)|ContBot)(?![\w/]|-[\d/-]|\.\w)/g;
+const BRAND_WORD = /(^|[^\w@./:-])(?:DougBot(?! erased\b)|ContoBot)(?![\w/]|-[\d/-]|\.\w)/g;
 
 /**
  * The upstream's chief agent and mascot by its own name ("o Doug", "Time Doug", "Doug Wallet", "@Doug" in an example

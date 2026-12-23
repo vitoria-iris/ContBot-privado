@@ -75,7 +75,7 @@ describe("the agent's look", () => {
     expect(block).not.toBeNull();
     expect(within(block).getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
     // No photo yet: going back to the bot has nothing to undo.
-    expect((within(block).getByRole("button", { name: /Usar avatar do ContBot/ }) as HTMLButtonElement).disabled).toBe(
+    expect((within(block).getByRole("button", { name: /Usar avatar do ContoBot/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
     expect(block.querySelector(".ac-avatar--mascote .cb-mascote")).not.toBeNull();

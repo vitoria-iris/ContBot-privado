@@ -3,7 +3,7 @@
  * workspace until it is paired here, on DougBot Cloud as on a self-hosted server. The server here's own homes
  * (`host-sync.ts`) run the same way.
  *
- * Each home lives in `~/.contbot-runner/orgs/<localId>/` and runs the bundled `agentes-runner app --home <dir>`. Its
+ * Each home lives in `~/.contobot-runner/orgs/<localId>/` and runs the bundled `agentes-runner app --home <dir>`. Its
  * stdout carries one JSON line per message of the control protocol; every line goes to the windows as the
  * `runner://line` event, tagged with the home id, and the window's requests are written to its stdin. Product logic
  * stays in the runner and in TypeScript: this file only spawns, relays, restarts with backoff and stops.
@@ -29,7 +29,7 @@ const MOVE_AGAIN_MS = 30_000;
 /** Desktop-managed LaunchAgent preference file in the app's data folder. */
 const BACKGROUND_SERVICE_FILE = "background-service.json";
 /** Label prefix matching the runner's own service (`DESKTOP_LAUNCHD_PREFIX`). */
-export const DESKTOP_LAUNCHD_PREFIX = "app.contbot.runner.desktop.";
+export const DESKTOP_LAUNCHD_PREFIX = "app.contobot.runner.desktop.";
 
 export const LINE_EVENT = "runner://line";
 export const STATE_EVENT = "runner://state";
@@ -276,7 +276,7 @@ export class Runners {
   async startAll(): Promise<void> {
     const unloaded = unloadBackgroundLaunchAgents();
     if (unloaded.length > 0) await waitForReleasedLocks(unloaded);
-    // ContBot starts with its own runner homes.
+    // ContoBot starts with its own runner homes.
     // Login starts only the app's own homes again, even after an app that never quit cleanly (`handoffToBackground`).
     if (backgroundServiceEnabled()) syncBackgroundPlists();
     dropUnpaired(orgsRoot());
@@ -324,7 +324,7 @@ export class Runners {
    */
   async rescan(): Promise<void> {
     if (this.quitting) return;
-    // ContBot starts with its own runner homes.
+    // ContoBot starts with its own runner homes.
     const homes = appHomes(orgsRoot(), ownServer());
     const running: Array<[string, string]> = [...this.map.entries()].map(([id, r]) => [id, r.dir]);
     for (const id of noLongerOurs(running, homes)) {

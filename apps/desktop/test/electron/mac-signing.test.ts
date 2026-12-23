@@ -10,18 +10,18 @@ import {
   signingAdvice,
 } from "../../electron/shared/mac-signing";
 
-const ADHOC_DISPLAY = `Identifier=app.contbot.desktop
+const ADHOC_DISPLAY = `Identifier=app.contobot.desktop
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20400 size=541 flags=0x2(adhoc) hashes=7+7 location=embedded
 Signature=adhoc
 TeamIdentifier=not set`;
 const ADHOC_DR = '# designated => cdhash H"4f2c5a0b8f7e1d3c9a6b5e4d3c2b1a0f9e8d7c6b"';
-const CERT_DISPLAY = `Identifier=app.contbot.desktop
+const CERT_DISPLAY = `Identifier=app.contobot.desktop
 CodeDirectory v=20400 size=541 flags=0x0(none) hashes=7+7 location=embedded
 Signature size=1558
-Authority=ContBot Local
+Authority=ContoBot Local
 TeamIdentifier=not set`;
-const dr = (leaf: string) => `# designated => identifier "app.contbot.desktop" and certificate leaf = H"${leaf}"`;
+const dr = (leaf: string) => `# designated => identifier "app.contobot.desktop" and certificate leaf = H"${leaf}"`;
 
 test("an ad hoc app reads as ad hoc, by its flags, its signature line or its cdhash requirement", () => {
   expect(parseSignature(ADHOC_DISPLAY, ADHOC_DR)).toEqual({ kind: "adhoc" });
@@ -33,7 +33,7 @@ test("a certificate-signed app reads with its authority and the requirement the 
   expect(parseSignature(CERT_DISPLAY, dr("aa11"))).toEqual({
     kind: "certificate",
     authority: LOCAL_IDENTITY,
-    requirement: 'identifier "app.contbot.desktop" and certificate leaf = H"aa11"',
+    requirement: 'identifier "app.contobot.desktop" and certificate leaf = H"aa11"',
   });
 });
 
@@ -67,16 +67,16 @@ test("before the build: no valid certificate means every update, a valid one mea
 });
 
 test("a certificate that was made but is not trusted is told apart from one that is missing", () => {
-  const all = `  1) ABCDEF "ContBot Local"\n     1 identities found`;
+  const all = `  1) ABCDEF "ContoBot Local"\n     1 identities found`;
   const valid = `  0 valid identities found`;
   expect(identityState(LOCAL_IDENTITY, valid, all)).toBe("untrusted");
-  expect(identityState(LOCAL_IDENTITY, `  1) ABCDEF "ContBot Local"\n     1 valid identities found`, all)).toBe(
+  expect(identityState(LOCAL_IDENTITY, `  1) ABCDEF "ContoBot Local"\n     1 valid identities found`, all)).toBe(
     "valid",
   );
   expect(
     identityState(
       LOCAL_IDENTITY,
-      `  1) ABCDEF "ContBot Local" (Missing required extension)\n     1 valid identities found`,
+      `  1) ABCDEF "ContoBot Local" (Missing required extension)\n     1 valid identities found`,
       all,
     ),
   ).toBe("untrusted");
@@ -89,7 +89,7 @@ test("the advice names the Keychain item and the steps only when the password wi
   expect(signingAdvice("steady", "valid")).toBeNull();
   const adhoc = signingAdvice("every-update", "missing");
   expect(adhoc?.message).toContain("ad hoc");
-  expect(adhoc?.detail).toContain("ContBot Safe Storage");
+  expect(adhoc?.detail).toContain("ContoBot Safe Storage");
   expect(adhoc?.detail).toContain(SIGNING_STEPS);
   expect(signingAdvice("every-update", "untrusted")?.detail).toContain("não é confiável");
   expect(signingAdvice("every-update", "valid")?.detail).toContain("não conseguiu assinar");

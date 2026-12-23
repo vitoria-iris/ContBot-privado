@@ -23,7 +23,7 @@ const MIN_API = 1;
  * The product name the app API answers with. An app accepts this and the project's old name (`SERVER_NAMES` in
  * `packages/client` `readInstance`), so a server and an app may be updated in either order.
  */
-const INSTANCE_NAME = "contbot" as const;
+const INSTANCE_NAME = "contobot" as const;
 
 const InstanceResponse = z
   .object({

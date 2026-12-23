@@ -19,7 +19,7 @@ import {
 } from "../src/lib/server";
 
 const instance = (over: Record<string, unknown> = {}) => ({
-  name: "contbot",
+  name: "contobot",
   version: "1.2.0",
   api: APP_API,
   minApi: APP_API,
@@ -168,7 +168,7 @@ describe("connect links", () => {
 
   test("the desktop app's pair link: the server and the connect link's code", () => {
     expect(pairLink("https://app.agentes.chat", "K7QM-4ZPA")).toBe(
-      "contbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
+      "contobot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
     );
     expect(parseConnectLink(pairLink("https://app.agentes.chat", "K7QM-4ZPA"))).toBeNull();
     // Only where the app takes it: https, not on this computer.
@@ -204,8 +204,8 @@ describe("a server refused only for being plain http", () => {
 });
 
 describe("checking a server", () => {
-  test("accepts ContBot and older server names", () => {
-    for (const name of ["contbot", "dougbot", "agentes.chat"]) {
+  test("accepts ContoBot and older server names", () => {
+    for (const name of ["contobot", "dougbot", "agentes.chat"]) {
       expect(readInstance("https://box.tail1234.ts.net", instance({ name }))).toMatchObject({ ok: true });
     }
   });

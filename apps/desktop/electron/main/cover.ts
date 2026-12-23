@@ -49,7 +49,7 @@ export const LABEL = COVER_LABEL;
 export { FADE_MS, introTiming };
 /** A workspace switch's words count for the page load that follows them within this. */
 export const NOTE_FRESH_MS = 10_000;
-/** The ContBot ground (cover.css `--stage`, dark and light), behind the cover's page before it paints. */
+/** The ContoBot ground (cover.css `--stage`, dark and light), behind the cover's page before it paints. */
 export const SKY = "#1a1f24";
 export const SKY_LIGHT = "#ffffff";
 /** The person's theme in DougBot ("light", "dark" or "system"), as the site said it the last time it painted (`page_ready`): the window's ground and the cover follow it from the next opening, not only the system's. */

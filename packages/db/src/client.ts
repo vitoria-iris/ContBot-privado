@@ -1607,7 +1607,7 @@ export const EXTRA_COLUMNS = [
     "results" jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT "instance_model_scan_one_row" CHECK ("instance_model_scan"."id" = 1)
   )`,
-  // The daily update's switch, hour and last day (docs/adr/doug-0174-contbot-daily-update.md).
+  // The daily update's switch, hour and last day (docs/adr/doug-0174-contobot-daily-update.md).
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update" boolean DEFAULT true NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_at" text DEFAULT '10:00' NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_day" text`,
@@ -2874,7 +2874,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "phone_calls" ADD COLUMN IF NOT EXISTS "relay_event_seq" integer`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_id" uuid`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_org" uuid`,
-  // ContBot's felt mascots (design/mascotes): every agent without one gets a form and that form's default color, kept
+  // ContoBot's felt mascots (design/mascotes): every agent without one gets a form and that form's default color, kept
   // in its look (`agents.appearance`: `mascot`, `mascotColor`). The right hand is the rainbow (its body's color); the
   // others one of the six other forms, picked from the agent's id. Runs at every boot and touches only agents without
   // a mascot, so one made since the last boot gets its own then (the apps draw the same default until it does).

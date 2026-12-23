@@ -394,7 +394,7 @@ describe("the main window's navigation: where a link goes", () => {
     }
     for (const url of [
       "mailto:a@b.c",
-      "contbot://desktop/sign-in?code=x",
+      "contobot://desktop/sign-in?code=x",
       "agenteschat://desktop/sign-in?code=x",
       "https://x.example/",
     ]) {

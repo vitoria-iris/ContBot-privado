@@ -8142,7 +8142,7 @@
       "undoSettings": "取り消すと設定が元に戻ります。{{until}}まで有効です。"
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "更新中…",
     "buildingPercent": "更新中… {{percent}}%",
     "title": "DougBot の新しいバージョン: {{version}}"

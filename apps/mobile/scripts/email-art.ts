@@ -28,7 +28,7 @@ import {
 } from "../../../packages/engine/src/email/layout";
 import { BRAND_NAME } from "../../../packages/i18n/src/brand";
 import DougBot from "../../../packages/ui/src/brand/dougbot-avatar.js";
-import { CONTBOT_MARK } from "../src/brand/doug-icons.js";
+import { CONTOBOT_MARK } from "../src/brand/doug-icons.js";
 
 const out = join(import.meta.dir, "..", "..", "web", "public", "email");
 const fonts = join(import.meta.dir, "..", "node_modules", "@expo-google-fonts", "manrope");
@@ -65,14 +65,14 @@ function signature(color: string, tile?: string) {
   const x = doug + t * 0.36;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${
     tile ? `<rect width="${w}" height="${h}" rx="8" fill="${tile}"/>` : ""
-  }<g transform="translate(0 ${(h - doug) / 2}) scale(${k}) translate(0 8)">${CONTBOT_MARK}</g><text x="${x}" y="${h / 2}" dominant-baseline="central" font-family="Manrope" font-size="${t}" letter-spacing="${-0.02 * t}" fill="${color}"><tspan font-weight="800">${BRAND_NAME}</tspan></text></svg>`;
+  }<g transform="translate(0 ${(h - doug) / 2}) scale(${k}) translate(0 8)">${CONTOBOT_MARK}</g><text x="${x}" y="${h / 2}" dominant-baseline="central" font-family="Manrope" font-size="${t}" letter-spacing="${-0.02 * t}" fill="${color}"><tspan font-weight="800">${BRAND_NAME}</tspan></text></svg>`;
 }
 writeFileSync(join(out, LOGO_INK), png(signature("#0A0A0A", LOGO_PAGE), LOGO.width * 2));
 writeFileSync(join(out, LOGO_BONE), png(signature("#EDEDED"), LOGO.width * 2));
 // A browser notification's picture: the Doug whole, as the app's icon.
 writeFileSync(
   join(out, MARK),
-  png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`, 192),
+  png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTOBOT_MARK}</svg>`, 192),
 );
 
 console.log(`${EMAIL_BOTS.length} bots, the signature and the mark written into ${out}`);

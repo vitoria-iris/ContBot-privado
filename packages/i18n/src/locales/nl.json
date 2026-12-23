@@ -8562,7 +8562,7 @@
       "undoSettings": "Ongedaan maken zet de instellingen terug. Kan tot {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Bijwerken…",
     "buildingPercent": "Bijwerken… {{percent}}%",
     "title": "Nieuwe DougBot-versie: {{version}}"

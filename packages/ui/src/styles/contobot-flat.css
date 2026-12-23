@@ -1,6 +1,6 @@
 /*
- * ContBot's look, over every sheet before it (apps/web/src/styles.css imports it last): the design system of
- * design/contbot.pen. The palette lives in dougbot-tokens.css (`--cb-*`, and the kit's `--db-*` pointed at them); this
+ * ContoBot's look, over every sheet before it (apps/web/src/styles.css imports it last): the design system of
+ * design/contobot.pen. The palette lives in dougbot-tokens.css (`--cb-*`, and the kit's `--db-*` pointed at them); this
  * sheet turns the glass layer (vidro.css, `--vd-*`) into the design's flat surfaces, draws the buttons as the design's
  * "CB Botão" and sets the titles in Plus Jakarta Sans. `html[data-theme]` outranks the `[data-theme]` the older sheets
  * use, so a value here wins without `!important`.
@@ -263,7 +263,7 @@ html[data-theme] .ac-avatar.ac-avatar--mascote > .cb-mascote {
   inset: 0;
 }
 
-/* ContBot: the mascot picker on an agent's settings (design/contbot.pen). Its layout follows the card's own
+/* ContoBot: the mascot picker on an agent's settings (design/contobot.pen). Its layout follows the card's own
    width, never the window's: the same card opens on the agent's page and in the narrow pane beside its conversation. */
 .cb-mpick-box {
   container: cb-mpick / inline-size;
@@ -442,7 +442,7 @@ html[data-theme] .ac-btn.ac-btn--primary:hover:not(:disabled) {
   background: var(--cb-primaria-forte);
 }
 
-/* Horizontal signature in design/contbot.pen, relative to its 72-unit wordmark. */
+/* Horizontal signature in design/contobot.pen, relative to its 72-unit wordmark. */
 .ac-logo.db-assina {
   gap: 0.25em;
   font: 800 var(--t, 22px) / 1 var(--cb-fonte-titulo);

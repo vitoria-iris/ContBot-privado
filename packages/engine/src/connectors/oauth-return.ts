@@ -23,7 +23,7 @@ export const DESKTOP_OAUTH_RETURN = "desktop:";
  * `org`, `state` and `code`: the app opens them in its window, which finishes with the window's session.
  */
 // ContoBot: only the desktop app reads this link, so it carries the app's own scheme (it answers to both).
-export const DESKTOP_OAUTH_REDIRECT = "contbot://desktop/connectors/oauth";
+export const DESKTOP_OAUTH_REDIRECT = "contobot://desktop/connectors/oauth";
 
 const sitePath = (input: string | undefined): input is string =>
   Boolean(input?.startsWith("/") && !input.startsWith("//") && !input.startsWith("/\\"));

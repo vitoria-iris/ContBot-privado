@@ -19,7 +19,7 @@ address (the machine's LAN IP and a tunnel hostname, say), list the others in
 `EXTRA_TRUSTED_ORIGINS`, comma-separated; `PUBLIC_URL` stays trusted either way.
 
 The server needs no model key of its own. Each organization adds its own keys (Claude, OpenAI,
-Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `CONTBOT_SECRET` and are
+Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `CONTOBOT_SECRET` and are
 never sent to browsers.
 
 **Requirements**
@@ -206,7 +206,7 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-GitHub Actions builds ContBot's image once a day (`ghcr.io/vitoria-iris/contobot:latest`) and the server pulls it.
+GitHub Actions builds ContoBot's image once a day (`ghcr.io/vitoria-iris/contobot:latest`) and the server pulls it.
 It does not build on this machine. The server can't replace its own container, so a small updater does the swap, run
 every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
 
@@ -231,7 +231,7 @@ isn't healthy within 3 minutes, goes back to the image it had. A pull that fails
 the same folder says what happened. `sudo sh deploy/update/doug-update.sh now` updates right away, and
 `sudo sh deploy/update/doug-update.sh uninstall` turns the timer off. `UPDATES=off` hides the button and stops the
 daily update. The updater reaches the server only through `docker compose exec`
-(docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md).
+(docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contobot-daily-update.md).
 
 </details>
 
@@ -673,7 +673,7 @@ laptop. By hand, in an empty directory:
 
 ```sh
 curl -fsSLO https://dougbot.app/install/docker-compose.yml
-(umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
+(umask 077 && printf 'CONTOBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 docker compose up -d
 ```
 
@@ -682,7 +682,7 @@ open http://localhost:3000 and create the owner account.
 
 `.env` holds three values:
 
-- `CONTBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
+- `CONTOBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
   connectors, mailboxes, databases). Back it up apart from the database: a database restored without
   it has all of those keys unreadable.
 - `POSTGRES_PASSWORD` goes into the database URL the compose file builds, so it stays hex.
@@ -821,10 +821,10 @@ tar -xzf agentes-native-1.4.0-linux-x64.tar.gz -C ~/.agentes/app --strip-compone
 ~/.agentes/app/1.4.0/bin/agentes-server --data ~/.agentes
 ```
 
-The first start makes the folder (readable by you only) and its `.env`, with a new `CONTBOT_SECRET`
+The first start makes the folder (readable by you only) and its `.env`, with a new `CONTOBOT_SECRET`
 and a free port from 4310, migrates the database and answers at `http://127.0.0.1:4310` (it prints the
 address; `PORT` in `.env` changes it). Open it and create the owner account: the first account owns the
-installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `CONTBOT_SECRET`
+installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `CONTOBOT_SECRET`
 encrypts the keys organizations store: it travels with the folder in a backup, and changing it makes
 them unreadable.
 
@@ -877,7 +877,7 @@ version's `service install`:
 1. Stop it (`agentes-server service uninstall`, or Ctrl-C), then dump:
    `agentes-server db dump --data ~/.agentes --out agentes.sql`.
 2. Install with Docker, but don't start the app yet (`curl -fsSL https://dougbot.app/install | sh -s -- --no-start`,
-   or This machine only, by hand). In the new install's `.env`, set `CONTBOT_SECRET` to the master
+   or This machine only, by hand). In the new install's `.env`, set `CONTOBOT_SECRET` to the master
    secret of `~/.agentes/.env` (`DOUGBOT_SECRET` there, or `AGENTES_SECRET` where the desktop app wrote
    it), replacing the one the setup made: with both lines and two values, the server doesn't start. Then
    start only the database, `docker compose up -d postgres`.
@@ -984,7 +984,7 @@ ones a self-hosted instance usually touches:
 | --- | --- | --- |
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
-| `CONTBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContoBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
+| `CONTOBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the ContoBot name has it as `DOUGBOT_SECRET`, or from before the DougBot name as `AGENTES_SECRET`; both are still read when `CONTOBOT_SECRET` is unset: keep that line as it is (with two names set to different values, the server doesn't start). |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
 | `CONTOBOT_IMAGE` / `DOUGBOT_IMAGE` | `ghcr.io/vitoria-iris/contobot:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE_KEEP_DUMPS`, `AUTO_UPDATE_RESTORE` | `7`, `on` | The dumps `deploy/update/doug-update.sh` takes before each update that stay, and whether one is restored when a version that migrated isn't healthy (Upgrades). |
@@ -1116,7 +1116,7 @@ Google Meet decides by itself whether to let a guest without an account ask to c
 
 The bot uses the account from its next Meet call on. Only the browser's cookies are kept, in the volume `meeting-account`, and nothing typed is stored. When Google ends the sign-in the bot goes back to being a guest: do step 2 again. `docker compose run --rm meeting-bot-sign-in bun sign-in.ts --forget` takes the account away.
 
-`deploy/update/doug-update.sh` updates the app alone, never the bot. To take a newer image of it, with nobody in a call: `docker compose pull meeting-egress meeting-bot && docker compose up -d --no-deps meeting-egress meeting-bot`. To run this repository's bot instead of the original project's image, build it and name it in `.env`: `docker build -t contbot-meeting-bot:local deploy/meeting-bot`, `DOUGBOT_MEETING_BOT_IMAGE=contbot-meeting-bot:local`, then the `up` above without the `pull`.
+`deploy/update/doug-update.sh` updates the app alone, never the bot. To take a newer image of it, with nobody in a call: `docker compose pull meeting-egress meeting-bot && docker compose up -d --no-deps meeting-egress meeting-bot`. To run this repository's bot instead of the original project's image, build it and name it in `.env`: `docker build -t contobot-meeting-bot:local deploy/meeting-bot`, `DOUGBOT_MEETING_BOT_IMAGE=contobot-meeting-bot:local`, then the `up` above without the `pull`.
 
 **Changing an account's email** (Settings › Your account › Email). With email set up, the person types the new
 address, then a code sent to the current one, or signs in again when they can't open that inbox (or when the account
@@ -1530,7 +1530,7 @@ There are two ways to set the app up:
 - **From Settings.** The server's owner opens **Settings → Connectors** and, on the card **This server's GitHub
   app**, chooses **Create the app on GitHub**. GitHub creates the app under their GitHub account with everything
   filled in, and sends them back; the app's keys are kept sealed in the database (they open only with this
-  `CONTBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
+  `CONTOBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
   owner sees the card. The phone app's **Create in the browser** opens it on the web.
 - **With environment variables** (they win when set): register a GitHub App by hand and set `GITHUB_APP_ID`,
   `GITHUB_APP_PRIVATE_KEY` (the PEM, raw or base64), `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`,
@@ -1985,7 +1985,7 @@ A computer on your server never measures or reports its public address: only a w
 <summary><b>AI: plans and keys</b></summary>
 
 **API keys.** Each organization adds its own provider keys in **Settings → AI and usage**. They are
-stored encrypted with a key derived from `CONTBOT_SECRET`, never sent back to a browser, and every
+stored encrypted with a key derived from `CONTOBOT_SECRET`, never sent back to a browser, and every
 model call goes through the server, which records its usage and cost per agent.
 
 **Jev (optional).** Jev is a fast model by TypeSafe that ContoBot asks small questions: who should
@@ -2254,7 +2254,7 @@ runs as an unprivileged user, so on a host whose umask is stricter than 022, clo
 <summary><b>Backups and restore</b></summary>
 
 An instance is three things: the database, the `files` volume (uploaded files, with the compose
-file's `FILES_DIR`), and `CONTBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
+file's `FILES_DIR`), and `CONTOBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
 without it has every stored key (model providers, connectors, mailboxes, databases) unreadable, and
 anyone who holds both can read those keys.
 

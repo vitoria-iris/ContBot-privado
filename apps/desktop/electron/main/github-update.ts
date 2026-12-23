@@ -5,11 +5,11 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { updateWords } from "@contobot/i18n/update";
-import { buildNumber, readableVersion, versionLabel } from "../shared/contbot-version";
+import { buildNumber, readableVersion, versionLabel } from "../shared/contobot-version";
 import {
+  defaultIdentity,
   expectedOutlook,
   keychainOutlook,
-  LOCAL_IDENTITY,
   readSignature,
   type Signature,
   signingAdvice,
@@ -33,7 +33,7 @@ import { stopChildrenBeforeUpdate } from "./updater";
 
 const run = promisify(execFile);
 const remote = "https://github.com/vitoria-iris/ContoBot.git";
-const installed = "/Applications/ContBot.app";
+const installed = "/Applications/ContoBot.app";
 const env = {
   ...process.env,
   PATH: `/opt/homebrew/bin:/usr/local/bin:${homedir()}/.bun/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
@@ -42,10 +42,10 @@ const env = {
 
 export function compatibleMain(config: string, paths: string): boolean {
   return (
-    /^appId: app\.contbot\.desktop\s*$/m.test(config) &&
-    /^productName: ContBot\s*$/m.test(config) &&
+    /^appId: app\.contobot\.desktop\s*$/m.test(config) &&
+    /^productName: ContoBot\s*$/m.test(config) &&
     /^publish: null\s*$/m.test(config) &&
-    paths.includes('SERVER_FOLDER = "contbot"')
+    paths.includes('SERVER_FOLDER = "contobot"')
   );
 }
 
@@ -59,10 +59,10 @@ const revision = /^[a-f0-9]{40}$/;
 const command = async (file: string, args: string[], cwd?: string, timeout = 1_800_000) =>
   (await run(file, args, { cwd, env, timeout, maxBuffer: 16 * 1024 * 1024 })).stdout.trim();
 
-/** The revision this app runs (`ContBotRevision` in its Info.plist); throws in a development run. */
+/** The revision this app runs (`ContoBotRevision` in its Info.plist); throws in a development run. */
 async function runningRevision(): Promise<string> {
   const info = join(process.resourcesPath, "..", "Info.plist");
-  const current = await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
+  const current = await command("/usr/bin/plutil", ["-extract", "ContoBotRevision", "raw", info]);
   if (!revision.test(current)) throw new Error();
   return current;
 }
@@ -132,7 +132,7 @@ function latestMain(current: string) {
 
 /**
  * Whether GitHub's main has a version this app could update to (the sidebar's notice): newer than the one running,
- * after it on main and a ContBot build, the same checks the update makes before asking. GitHub is asked at most once a
+ * after it on main and a ContoBot build, the same checks the update makes before asking. GitHub is asked at most once a
  * day (`LOOK_EVERY_MS`, kept across restarts); the sidebar's asks between are answered from that look. Null when there
  * is none, and when GitHub or a development run can't tell: the notice only shows what is sure.
  */
@@ -209,7 +209,7 @@ const enter = (step: BuildStep) => {
  * The shell that swaps the bundles once this app exits, so the switch happens on one filesystem with nothing of this
  * process still open: the installed app is moved into the staging folder (`$3`), the new one takes its place (`$4`),
  * and if the new one doesn't open the old one comes back. The staging folder (`$5`) is removed after either ending:
- * it holds the previous app, so leaving it behind left a hidden `.contbot-update-*` (and a whole old bundle) in
+ * it holds the previous app, so leaving it behind left a hidden `.contobot-update-*` (and a whole old bundle) in
  * Applications at every update. The arguments are `$1` this process, `$2` the installed app.
  */
 export function switchScript(): string {
@@ -241,7 +241,7 @@ export async function sweepStaleStages(now: number = Date.now(), dir: string = "
     return swept;
   }
   for (const name of names) {
-    if (!name.startsWith(".contbot-update-")) continue;
+    if (!name.startsWith(".contobot-update-") && !name.startsWith(".contbot-update-")) continue;
     const path = join(dir, name);
     try {
       if (now - statSync(path).mtimeMs < STALE_STAGE_MS) continue;
@@ -256,7 +256,7 @@ export async function sweepStaleStages(now: number = Date.now(), dir: string = "
 
 /**
  * The update from GitHub's main. `unattended`: the daily update at the owner's hour (daily-update.ts,
- * docs/adr/doug-0174-contbot-daily-update.md): nothing is asked, and what would be a dialog is a notification.
+ * docs/adr/doug-0174-contobot-daily-update.md): nothing is asked, and what would be a dialog is a notification.
  */
 export async function githubUpdate(options: { unattended?: boolean } = {}): Promise<boolean> {
   if (busy) return false;
@@ -282,13 +282,16 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       return true;
     }
     const { sha, changes, version: to, build } = source;
-    if (process.execPath !== `${installed}/Contents/MacOS/ContBot`) {
+    if (process.execPath !== `${installed}/Contents/MacOS/ContoBot`) {
       await inform("Mova o ContoBot para Aplicativos e abra-o de lá para atualizar.");
       return false;
     }
     // The Keychain trusts the app by its signature (mac-signing.ts): say now whether this restart will ask for the Mac's
     // password, before minutes of building, since the build's own log is not seen from here.
-    const wantedIdentity = process.env.CONTBOT_SIGN_IDENTITY?.trim() || LOCAL_IDENTITY;
+    const wantedIdentity =
+      process.env.CONTOBOT_SIGN_IDENTITY?.trim() ||
+      process.env.CONTBOT_SIGN_IDENTITY?.trim() ||
+      (await defaultIdentity());
     const installedSignature: Signature | null = await readSignature(installed).catch(() => null);
     const identity = await signingIdentityState(wantedIdentity);
     const expected = expectedOutlook(installedSignature, identity, wantedIdentity);
@@ -323,11 +326,11 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
       ["--no-env-file", "scripts/package-mac-local.ts", "--revision", sha, "--build", String(build)],
       join(scratch, "apps/desktop"),
     );
-    const built = join(scratch, "apps/desktop/release/mac-arm64/ContBot.app");
+    const built = join(scratch, "apps/desktop/release/mac-arm64/ContoBot.app");
     failure = "Não foi possível verificar ou instalar o ContoBot em Aplicativos.";
     enter("verify");
-    stage = mkdtempSync("/Applications/.contbot-update-");
-    const next = join(stage, "ContBot.app");
+    stage = mkdtempSync("/Applications/.contobot-update-");
+    const next = join(stage, "ContoBot.app");
     await command("/usr/bin/ditto", [built, next]);
     await command("/usr/bin/codesign", ["--verify", "--deep", "--strict", next]);
     // What the build really signed with, read back from the app: a certificate that is missing or untrusted makes the
@@ -347,8 +350,8 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     }
     const plist = join(next, "Contents/Info.plist");
     if (
-      (await command("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", plist])) !== sha ||
-      (await command("/usr/bin/plutil", ["-extract", "CFBundleIdentifier", "raw", plist])) !== "app.contbot.desktop"
+      (await command("/usr/bin/plutil", ["-extract", "ContoBotRevision", "raw", plist])) !== sha ||
+      (await command("/usr/bin/plutil", ["-extract", "CFBundleIdentifier", "raw", plist])) !== "app.contobot.desktop"
     )
       throw new Error();
     failure = "O backup não foi concluído. A versão instalada foi mantida.";
@@ -360,7 +363,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     // Wait for this exact process to exit before switching bundles on the same filesystem.
     const script = switchScript();
     failure = "Não foi possível preparar a reinicialização.";
-    const helper = spawn("/bin/sh", ["-c", script, "contbot", String(process.pid), installed, previous, next, stage], {
+    const helper = spawn("/bin/sh", ["-c", script, "contobot", String(process.pid), installed, previous, next, stage], {
       detached: true,
       stdio: "ignore",
       env,
@@ -371,7 +374,7 @@ export async function githubUpdate(options: { unattended?: boolean } = {}): Prom
     });
     helper.unref();
     stage = undefined;
-    // Read by the next start (github-update-notice.ts): "ContBot atualizado para a versão …".
+    // Read by the next start (github-update-notice.ts): "ContoBot atualizado para a versão …".
     leaveUpdateNote({
       from: current,
       to: sha,

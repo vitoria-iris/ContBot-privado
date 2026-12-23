@@ -110,7 +110,7 @@
 }
 
 /* ContoBot's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
-   the "z"s of his nap and the "?" of a page not found in ContBot's lavender, the confetti in its rainbow of a workspace made, and the
+   the "z"s of his nap and the "?" of a page not found in ContoBot's lavender, the confetti in its rainbow of a workspace made, and the
    tile a workspace without a logo turns into (its color from the host, `--their-color`). */
 .db-scene {
   display: block;
@@ -119,7 +119,7 @@
 }
 .db-scene__z,
 .db-scene__ask {
-  /* ContBot: the rainbow's lavender where the upstream used its lime. */
+  /* ContoBot: the rainbow's lavender where the upstream used its lime. */
   fill: #8e8fe0;
   font-family: var(--db-f-titulo, "Manrope Variable", sans-serif);
   font-weight: 800;

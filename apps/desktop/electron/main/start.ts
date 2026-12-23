@@ -10,11 +10,18 @@ import { BRAND_NAME } from "@contobot/i18n/brand";
  * Nothing here awaits the app being ready: `await app.whenReady()` at the top level of an ES module never returns (the
  * module's load must finish for the app to become ready); the entry uses `app.whenReady().then(…)`.
  */
-import { app, crashReporter, protocol } from "electron";
+import { app, crashReporter, dialog, protocol } from "electron";
+import { adoptContbot, adoptProblem } from "./adopt-contbot";
 import { choose } from "./graphics";
 import { APP_ID, appDataDir } from "./paths";
 import { privilegedScheme } from "./protocol";
 
+// Before anything writes: what the old spelling's folders hold becomes this app's.
+const problem = adoptProblem(adoptContbot());
+if (problem) {
+  dialog.showErrorBox("ContoBot", problem);
+  app.exit(0);
+}
 app.setName(BRAND_NAME);
 app.setPath("userData", appDataDir());
 crashReporter.start({ submitURL: "", uploadToServer: false, compress: false });
@@ -27,7 +34,7 @@ protocol.registerSchemesAsPrivileged([
 // Before any thread starts: Chromium reads how to draw once.
 choose();
 
-if (!app.requestSingleInstanceLock()) {
+if (problem || !app.requestSingleInstanceLock()) {
   // A second launch hands its arguments (a link, a flag) to the running app (`second-instance`) and goes.
   app.exit(0);
 } else {

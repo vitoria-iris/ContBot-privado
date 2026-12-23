@@ -414,7 +414,7 @@ export async function createAgent(
         .insert(agents)
         .values({
           ...values,
-          // ContBot's felt mascot from the first moment: a form picked from its handle, in that form's default color.
+          // ContoBot's felt mascot from the first moment: a form picked from its handle, in that form's default color.
           appearance: { color: "sky", eyes: "round", accessory: "none", ...mascotFor(values.handle) },
           ...brainAuto,
           ...(await approvalsLevelFields(tx, orgId, approvalsLevel)),

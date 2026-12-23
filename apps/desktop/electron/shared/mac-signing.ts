@@ -1,12 +1,12 @@
 /**
- * How the Mac's own build of ContBot is signed, and what that means for the Keychain.
+ * How the Mac's own build of ContoBot is signed, and what that means for the Keychain.
  *
  * Chromium keeps the key that seals the app's cookies (the sign-in) in the login Keychain, in the item
- * "ContBot Safe Storage", and the Keychain lets an app read it by the app's code signature: the item's access list holds
+ * "ContoBot Safe Storage", and the Keychain lets an app read it by the app's code signature: the item's access list holds
  * the app's designated requirement from the moment a person chose "Permitir Sempre". With an ad hoc signature that
  * requirement is the binary's own hash (`cdhash`), new with every build, so every build that is installed over the last
  * one is a stranger to the item and the Mac asks for the login password again. A certificate that stays the same
- * (`ContBot Local`, made once by the person, never by the app) gives a requirement that survives builds.
+ * (`ContoBot Local`, made once by the person, never by the app) gives a requirement that survives builds.
  *
  * Nothing here makes a certificate, changes a Keychain item or turns the cookies' encryption off. It reads, so the build
  * script and the in-app update can say, before and after the build, whether the next restart will ask for the password.
@@ -17,7 +17,9 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 
 /** The name of the self-signed code-signing certificate the person makes once in Keychain Access. */
-export const LOCAL_IDENTITY = "ContBot Local";
+export const LOCAL_IDENTITY = "ContoBot Local";
+/** The name the certificate was made with before the rename: a Mac that has it keeps signing with it. */
+export const LEGACY_IDENTITY = "ContBot Local";
 
 /** What a bundle's signature is, as `codesign` reports it. */
 export type Signature =
@@ -126,13 +128,21 @@ export async function signingIdentityState(name: string = LOCAL_IDENTITY): Promi
   return identityState(name, await list(["-v"]), await list([]));
 }
 
+/** The identity to sign with when none is named: the certificate this Mac already has, under either name. */
+export async function defaultIdentity(
+  state: (name: string) => Promise<IdentityState> = signingIdentityState,
+): Promise<string> {
+  if ((await state(LOCAL_IDENTITY)) === "valid") return LOCAL_IDENTITY;
+  return (await state(LEGACY_IDENTITY)) === "valid" ? LEGACY_IDENTITY : LOCAL_IDENTITY;
+}
+
 /** What a person does once on the Mac so builds keep one signature. Said the same by the build and by the update. */
 export const SIGNING_STEPS = [
   "1. Abra o Acesso às Chaves › menu Acesso às Chaves › Assistente de Certificado › Criar um Certificado…",
   `2. Nome: ${LOCAL_IDENTITY} · Tipo de identidade: Autoassinada · Tipo de certificado: Assinatura de Código › Criar.`,
   "3. Dê dois cliques no certificado, abra Confiar e em “Ao usar este certificado” escolha Sempre Confiar.",
   `4. No Terminal, confira: security find-identity -v -p codesigning (a lista deve mostrar "${LOCAL_IDENTITY}").`,
-  "5. Atualize de novo. Quando o Mac pedir a senha das Chaves (“ContBot Safe Storage”), escolha Permitir Sempre.",
+  "5. Atualize de novo. Quando o Mac pedir a senha das Chaves (“ContoBot Safe Storage”), escolha Permitir Sempre.",
 ].join("\n");
 
 /** Why the Mac will ask for its password, and what to do, for each way the signing can fail. */
@@ -145,7 +155,7 @@ export function signingAdvice(
   if (outlook === "once")
     return {
       message: "A atualização usa o certificado fixo",
-      detail: `Na primeira vez com este certificado o Mac pede a senha de login para o item “ContBot Safe Storage” nas Chaves: escolha Permitir Sempre. Nas próximas atualizações ele não pede de novo.`,
+      detail: `Na primeira vez com este certificado o Mac pede a senha de login para o item “ContoBot Safe Storage” nas Chaves: escolha Permitir Sempre. Nas próximas atualizações ele não pede de novo.`,
     };
   const why =
     identity === "untrusted"
@@ -155,6 +165,6 @@ export function signingAdvice(
         : `Este Mac não tem o certificado "${name}".`;
   return {
     message: "Assinatura ad hoc: o Mac vai pedir a senha a cada atualização",
-    detail: `${why} Sem um certificado fixo, cada versão nova é um app diferente para o macOS e, ao reiniciar, ele pede a senha de login do Mac para liberar o item “ContBot Safe Storage” (a chave do login), a cada atualização.\n\nPara parar de ser pedida, uma vez só:\n${SIGNING_STEPS}`,
+    detail: `${why} Sem um certificado fixo, cada versão nova é um app diferente para o macOS e, ao reiniciar, ele pede a senha de login do Mac para liberar o item “ContoBot Safe Storage” (a chave do login), a cada atualização.\n\nPara parar de ser pedida, uma vez só:\n${SIGNING_STEPS}`,
   };
 }

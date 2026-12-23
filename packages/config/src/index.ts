@@ -96,16 +96,16 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     raw[canonical] = value;
     raw[legacy] = value;
   }
-  // The master secret's ContBot/ContoBot name first, then the names an older install's .env has: one value, read as all four.
-  const secretNames = (["CONTBOT_SECRET", "CONTOBOT_SECRET", "DOUGBOT_SECRET", "AGENTES_SECRET"] as const).filter(
+  // The master secret's ContoBot name first, then the names an older install's .env has: one value, read as all four.
+  const secretNames = (["CONTOBOT_SECRET", "CONTBOT_SECRET", "DOUGBOT_SECRET", "AGENTES_SECRET"] as const).filter(
     (key) => raw[key],
   );
   if (new Set(secretNames.map((key) => raw[key])).size > 1) {
     throw new ConfigError([
-      `${secretNames.join(" and ")} are set to different values: keep CONTBOT_SECRET with the value this server has always used and remove the others`,
+      `${secretNames.join(" and ")} are set to different values: keep CONTOBOT_SECRET with the value this server has always used and remove the others`,
     ]);
   }
-  raw.CONTBOT_SECRET ??= raw.CONTOBOT_SECRET ?? raw.DOUGBOT_SECRET ?? raw.AGENTES_SECRET;
+  raw.CONTOBOT_SECRET ??= raw.CONTBOT_SECRET ?? raw.DOUGBOT_SECRET ?? raw.AGENTES_SECRET;
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ConfigError(
@@ -118,9 +118,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   }
   const config: Config = {
     ...result.data,
-    CONTOBOT_SECRET: result.data.CONTBOT_SECRET,
-    DOUGBOT_SECRET: result.data.CONTBOT_SECRET,
-    AGENTES_SECRET: result.data.CONTBOT_SECRET,
+    CONTOBOT_SECRET: result.data.CONTOBOT_SECRET,
+    CONTBOT_SECRET: result.data.CONTOBOT_SECRET,
+    DOUGBOT_SECRET: result.data.CONTOBOT_SECRET,
+    AGENTES_SECRET: result.data.CONTOBOT_SECRET,
   };
   // Only a real installation goes to ContoBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
@@ -286,7 +287,7 @@ export function testConfig(overrides: Record<string, string> = {}): Config {
   return loadConfig({
     NODE_ENV: "test",
     DATABASE_URL: "postgres://unused/test",
-    CONTBOT_SECRET: "test-secret-".padEnd(48, "x"),
+    CONTOBOT_SECRET: "test-secret-".padEnd(48, "x"),
     PUBLIC_URL: "http://localhost:3000",
     ...overrides,
   });

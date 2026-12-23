@@ -2,7 +2,7 @@ import { and, type Database, eq, isNull, ne, or, schema } from "@contobot/db";
 import { requestServerUpdate, type ServerUpdateDeps, type ServerUpdateView, serverUpdateView } from "./server-update";
 
 /**
- * The daily update (docs/adr/doug-0174-contbot-daily-update.md): on by default, once a day at the hour the
+ * The daily update (docs/adr/doug-0174-contobot-daily-update.md): on by default, once a day at the hour the
  * installation's owner chose (10:00 unless changed), always on Brasília's clock wherever the machine is. At that hour
  * the server leaves the same request the owner's button leaves, and only when a newer image is published and the
  * machine's updater answers; the updater waits for the agents' stopping point and goes back to the old version when

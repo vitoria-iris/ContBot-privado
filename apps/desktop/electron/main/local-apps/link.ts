@@ -1,10 +1,10 @@
 import { goodId } from "../ids";
 
-const SCHEME = "contbot";
+const SCHEME = "contobot";
 const LEGACY_SCHEME = "agenteschat";
 
 /**
- * Deep links & page URLs for installable Mini-Apps (`contbot://app/<orgId>/<appId>?window=1`).
+ * Deep links & page URLs for installable Mini-Apps (`contobot://app/<orgId>/<appId>?window=1`).
  * Adapted from OpenMausBot (`electron/app-link.mjs`, Copyright 2026 Milind Soni and OpenMausBot contributors,
  * Apache-2.0).
  */
@@ -34,7 +34,7 @@ export function parseLocalAppLink(raw: string | URL): ParsedLocalAppLink | null 
     return null;
   }
   if (url.href.length > MAX_LINK_LENGTH) return null;
-  if (url.protocol !== `${SCHEME}:` && url.protocol !== `${LEGACY_SCHEME}:`) return null;
+  if (url.protocol !== `${SCHEME}:` && url.protocol !== "contbot:" && url.protocol !== `${LEGACY_SCHEME}:`) return null;
   if (url.host !== "app") return null;
   const segments = url.pathname.split("/").filter(Boolean);
   if (segments.length !== 2) return null;

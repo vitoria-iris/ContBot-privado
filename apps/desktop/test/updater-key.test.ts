@@ -16,7 +16,7 @@ test("the Tauri-to-Electron bridge keeps the key every released 0.8.4–0.8.19 b
   expect(keyId(pubkey)).toBe("7A0F2B5B27AB4282");
 });
 
-test("Electron packaging keeps ContBot independent from the upstream update feed", async () => {
+test("Electron packaging keeps ContoBot independent from the upstream update feed", async () => {
   const pkg = (await Bun.file(join(desktop, "package.json")).json()) as {
     version: string;
     author?: { name?: string };
@@ -29,8 +29,8 @@ test("Electron packaging keeps ContBot independent from the upstream update feed
     productName: string;
     publish: null;
   };
-  expect(config.appId).toBe("app.contbot.desktop");
-  expect(config.productName).toBe("ContBot");
+  expect(config.appId).toBe("app.contobot.desktop");
+  expect(config.productName).toBe("ContoBot");
   expect(config.publish).toBeNull();
   expect(await installUpdate()).toBe(false);
 });

@@ -327,7 +327,7 @@ export function useRepairServerDatabase() {
   });
 }
 
-/** The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md). */
+/** The daily update's schedule (docs/adr/doug-0174-contobot-daily-update.md). */
 export const useAutoUpdate = () => {
   const api = useApi();
   return useQuery({ queryKey: keys.autoUpdate, queryFn: () => api.system.autoUpdate(), retry: false });

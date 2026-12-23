@@ -71,7 +71,7 @@ export interface MascoteProps extends Omit<HTMLAttributes<HTMLSpanElement>, "chi
 }
 
 /**
- * ContBot's felt mascot in any color. In the form's default color it is the finished render: `{forma}.png`, or under
+ * ContoBot's felt mascot in any color. In the form's default color it is the finished render: `{forma}.png`, or under
  * 32 px its small picture (`{forma}-mini.png`). In any other color each felt piece is drawn in layers: the color, cut
  * to the piece by its texture (`mask-image: {forma}-textura.png`); the texture itself over it in `multiply`, which
  * gives the felt its light and fibers; and the details (`{forma}-detalhes.png`: eyes) on top. The textures' felt is a

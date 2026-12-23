@@ -26,7 +26,7 @@ export interface FullLook {
   figure?: AgentFigure;
   /** The body's material: glass, plush or flat. */
   material?: AgentMaterial;
-  /** ContBot's felt mascot: its form, and its color "#rrggbb" (the rainbow's body). */
+  /** ContoBot's felt mascot: its form, and its color "#rrggbb" (the rainbow's body). */
   mascot?: MascotShape;
   mascotColor?: `#${string}`;
 }

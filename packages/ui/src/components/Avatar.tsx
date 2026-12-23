@@ -321,12 +321,12 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
  * agent engine instead.
  */
 export function Avatar(props: AvatarProps & { ref?: Ref<HTMLSpanElement> }) {
-  // ContBot: every agent is its felt mascot (design/mascotes), in the form and color saved in its look.
+  // ContoBot: every agent is its felt mascot (design/mascotes), in the form and color saved in its look.
   return props.kind === "agent" ? <MascotAvatar {...props} /> : <DrawnAvatar {...props} />;
 }
 
 /**
- * An agent as ContBot's felt mascot: its form and color from its look (`appearance.mascot`, `mascotColor`), the
+ * An agent as ContoBot's felt mascot: its form and color from its look (`appearance.mascot`, `mascotColor`), the
  * defaults where it has none yet (the rainbow for the right hand). The avatar's box, sizes and presence badge stay the
  * kit's; the mascot fills the box.
  */

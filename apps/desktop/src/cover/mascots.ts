@@ -1,5 +1,5 @@
 /**
- * The cover's opening: the ten ContBot mascots on a Canvas 2D, no library (design/mascotes/especificacao-splash-opcoes-v1.md,
+ * The cover's opening: the ten ContoBot mascots on a Canvas 2D, no library (design/mascotes/especificacao-splash-opcoes-v1.md,
  * ported from its prototype design/mascotes/splash-preview.html). "brand" (option 3) drops nine of them around an
  * invisible shield over the name and lands the rainbow on top of it; "daily" (option 2) cascades all ten into a row with
  * one elastic bounce and gathers them toward the sidebar on the way out. With less motion asked for, each is a still

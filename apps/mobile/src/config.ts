@@ -3,8 +3,8 @@ import Constants from "expo-constants";
 /** Removes trailing slashes: "https://app.agentes.chat/" → "https://app.agentes.chat". */
 export const trimBase = (url: string) => url.replace(/\/+$/, "");
 
-/** ContoBot's own server (dougbot.app), the default when the build names none. */
-export const DEFAULT_SERVER = "https://dougbot.app";
+/** ContoBot's own server (app.contobot.com.br), the default when the build names none. */
+export const DEFAULT_SERVER = "https://app.contobot.com.br";
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; variant?: string };
 

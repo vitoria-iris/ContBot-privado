@@ -381,7 +381,7 @@ function swatchInk(hex: string): string {
 }
 
 /**
- * The look as the web's "Mudar visual" has it (ContBot: the agent is its felt mascot): every form once, the rainbow
+ * The look as the web's "Mudar visual" has it (ContoBot: the agent is its felt mascot): every form once, the rainbow
  * included for any agent, each in its own color and the picked one in the agent's; then the color, from the design
  * system's nine and a custom hex. Shared by `AgentLookScreen` and `AgentNewScreen`.
  */

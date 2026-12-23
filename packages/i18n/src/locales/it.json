@@ -8870,7 +8870,7 @@
       "undoSettings": "Annulla ripristina le impostazioni. Vale fino a {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Aggiornamento…",
     "buildingPercent": "Aggiornamento… {{percent}}%",
     "title": "Nuova versione di DougBot: {{version}}"

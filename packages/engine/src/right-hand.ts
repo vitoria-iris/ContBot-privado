@@ -43,7 +43,7 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
-  // ContBot: the right hand carries the product's name (its handle stays `doug`, an identifier other code reads).
+  // ContoBot: the right hand carries the product's name (its handle stays `doug`, an identifier other code reads).
   name: "ContoBot",
   handle: "doug",
   model: AUTO_MODEL,
@@ -148,7 +148,7 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
       model: RIGHT_HAND_DEFAULTS.model,
       brainModel: AUTO_MODEL,
       brainEffort: AUTO_MODEL,
-      // ContBot: the right hand is the rainbow mascot, in its body's default color (design/mascotes).
+      // ContoBot: the right hand is the rainbow mascot, in its body's default color (design/mascotes).
       appearance: {
         ...RIGHT_HAND_DEFAULTS.appearance,
         mascot: "arco-iris",

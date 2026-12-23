@@ -1,4 +1,4 @@
-/** The outer arch of contbot.svg, converted to cubic segments for the canvas trail. */
+/** The outer arch of contobot.svg, converted to cubic segments for the canvas trail. */
 export type OutlinePoint = readonly [number, number];
 export const DOUG_OUTLINE_BOX = { x: 4, y: 12, w: 92, h: 68 } as const;
 export const DOUG_OUTLINE_PATH =

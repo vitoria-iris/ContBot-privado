@@ -31,7 +31,7 @@ export {
 } from "@contobot/tokens/look";
 
 /**
- * A random look ("Sortear"): ContBot's felt mascot form and color (plus legacy ContoBot fields for older clients),
+ * A random look ("Sortear"): ContoBot's felt mascot form and color (plus legacy ContoBot fields for older clients),
  * different from `current` when possible.
  */
 export function randomAppearance(current: AgentAppearance = {}, rand: () => number = Math.random): AgentAppearance {

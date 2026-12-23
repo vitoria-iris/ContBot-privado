@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-// The command line's logo lives in the MIT setup package: it keeps a 12×12 copy of apps/web/public/contbot.svg.
+// The command line's logo lives in the MIT setup package: it keeps a 12×12 copy of apps/web/public/contobot.svg.
 import { LOGO_MARK } from "../../setup/src/term";
 
-/** Classifies a point on contbot.svg's 100×84 viewBox: 0–3 rainbow arches, w eyes, . background. */
+/** Classifies a point on contobot.svg's 100×84 viewBox: 0–3 rainbow arches, w eyes, . background. */
 function pixel(px: number, py: number): string {
   if (py > 80) return ".";
   if (((px - 44.8) / 2.8) ** 2 + ((py - 63) / 3.5) ** 2 <= 1) return "w";
@@ -16,7 +16,7 @@ function pixel(px: number, py: number): string {
   return ".";
 }
 
-test("the command line's logo is the ContoBot rainbow: contbot.svg's arches and eyes on a 12×12 grid", () => {
+test("the command line's logo is the ContoBot rainbow: contobot.svg's arches and eyes on a 12×12 grid", () => {
   const n = 12;
   const side = 92 / n;
   const left = 50 - (n / 2) * side;

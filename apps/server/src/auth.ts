@@ -1374,7 +1374,7 @@ const phoneSignIn = {
 /** The phone app's URL scheme (deep links back from social sign-in). */
 export const APP_SCHEME = "dougbot://";
 /**
- * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `contobot://` and `contbot://` are the
+ * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `contobot://` and `contobot://` are the
  * new ContoBot schemes; `dougbot://` and `agenteschat://` stay trusted for backwards compatibility with published builds.
  */
 export const APP_SCHEMES = ["contobot://", "contbot://", APP_SCHEME, "agenteschat://"];

@@ -325,7 +325,7 @@ export function SettingsTab({
               </div>
               {/* DougBot: the bot comes from the agent's trade (IDENTIDADE.md §6) until a person picks its form, color,
                 eyes and accessory here, or a photo in its place. */}
-              {/* ContBot: the agent is its felt mascot; its form and color are picked here (design/contbot.pen). */}
+              {/* ContoBot: the agent is its felt mascot; its form and color are picked here (design/contobot.pen). */}
               {can("look") && (
                 <MascotPicker
                   look={draft.look}
