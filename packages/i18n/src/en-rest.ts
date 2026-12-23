@@ -17809,6 +17809,8 @@ export const enRest = {
         "Only the person who connected this computer can let agents use its internet. You can turn it off.",
       shareConnectedOnly: "Only a computer someone connected can share its internet with the agents.",
       notHome: "Agents live on the workspace computer and use this one when they name it.",
+    },
+    brain: {
       /** The right hand back on the workspace's AI, which has no key and no plan that answers this person. */
       workspaceNoAi:
         "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first.",
