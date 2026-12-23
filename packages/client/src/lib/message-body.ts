@@ -8,6 +8,7 @@ import { RIGHT_HAND_PLAN_LINES } from "./no-ai";
 import { githubLineKey } from "./notices";
 import { brainName } from "./outages";
 import { usageWhen } from "./plan-usage";
+import { isReminderMessage, reminderBody, reminderWords } from "./routines";
 import { weekDay } from "./team-week";
 import { closedNoteText, usageWaitOf, usageWindowText } from "./usage-pause";
 import { isVoiceMeta, voiceLength, voiceOf, voiceWord } from "./voice";
@@ -283,6 +284,9 @@ export function previewBody(t: TFunction, text: string, meta: Meta | null, media
     const line = t(p.answerFor ? "chat.notice.github.asked" : githubLineKey(p), { ...p, name: p.agent ?? "" });
     return previewOf(p.said ? `${line}: ${p.said}` : line);
   }
+  // A reminder as its card says it: the reader's "Reminder" label, then its words without the server's prefix.
+  if (isReminderMessage(meta ?? undefined))
+    return previewOf(`${t("channel.reminder")}: ${reminderWords(reminderBody(text, meta ?? undefined))}`);
   if (!text.trim()) {
     const kind = mediaKindOf(mediaKind) ?? mediaKindOf(meta?.mediaKind) ?? mediaKindOf(meta?.media);
     if (kind) return mediaWord(t, kind);

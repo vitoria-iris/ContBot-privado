@@ -22,6 +22,9 @@ export function reminderBody(body: string, meta: Record<string, unknown> | undef
   return body.replace(/^((?:@[\w.-]+\s+)*)(?:Reminder|Lembrete): /, "$1");
 }
 
+/** A reminder's words without the mentions the server opens them with ("@ana …"). Words that are only mentions stay. */
+export const reminderWords = (body: string) => body.replace(/^(?:@[\w.-]+\s+)+/, "") || body;
+
 /**
  * The routine an agent's message comes from (ADR 0053 §7): a routine's own message (`meta.routine` with
  * `id`, `name`, the routine run `runId`), or the reply of the run its hand-off woke, which also carries
