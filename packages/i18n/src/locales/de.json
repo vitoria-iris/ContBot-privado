@@ -2631,7 +2631,7 @@
       "geminiPhone": "Gemini Live ruft über die Website und die Desktop-App an. Vom Handy aus laufen Anrufe über GPT-Live, wenn es dafür einen Schlüssel gibt.",
       "pickerLeadGemini": "Hör dir jede Stimme als {{name}} an und wähle eine. Jede Hörprobe ist eine kurze Gemini-Live-Sitzung.",
       "elevenLabs": "ElevenLabs",
-      "elevenLabsHint": "ChatGPT (GPT-Live) hört zu und schreibt jede Antwort. ElevenLabs spricht sie mit dem Schlüssel dieses Workspace. Beide rechnen über ihr eigenes Konto ab.",
+      "elevenLabsHint": "ElevenLabs spricht die Antworten. Wähle unten, wer zuhört und antwortet. Jedes Konto rechnet seine Nutzung selbst ab.",
       "elevenKey": "ElevenLabs-Verbindung",
       "elevenNone": "Nicht verbunden",
       "elevenOk": "Verbunden",
@@ -2639,7 +2639,7 @@
       "elevenNoAccess": "Kein Zugriff",
       "elevenConnect": "Verbinden",
       "elevenOpenSite": "ElevenLabs öffnen",
-      "elevenStepKeyHint": "Erlaube ihm, Stimmen zu lesen und Text-to-Speech zu nutzen. Die Nutzung wird diesem Konto berechnet.",
+      "elevenStepKeyHint": "Erlaube Stimmen lesen, Text-zu-Sprache und Sprache-zu-Text. Die Nutzung wird diesem Konto berechnet.",
       "elevenSealed": "Er wird bei ElevenLabs geprüft und versiegelt aufbewahrt. Niemand sieht ihn wieder.",
       "elevenModel": "ElevenLabs-Modell",
       "elevenFast": "Flash v2.5",
@@ -2649,7 +2649,12 @@
       "elevenRemoveText": "Solange ElevenLabs gewählt bleibt, ruhen Anrufe mit Agenten und Anhören, bis du einen Schlüssel hinzufügst oder eine andere Stimme wählst.",
       "elevenAuto": "Automatisch",
       "elevenAutoHint": "Eine Stimme des Kontos, bei jedem Anruf dieselbe",
-      "elevenPickerLead": "Die Stimmen deines ElevenLabs-Kontos. Eine Hörprobe verbraucht keine Zeichen."
+      "elevenPickerLead": "Die Stimmen deines ElevenLabs-Kontos. Eine Hörprobe verbraucht keine Zeichen.",
+      "elevenEar": "Wer zuhört und antwortet",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "Nur ElevenLabs",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) hört zu und schreibt jede Antwort, ElevenLabs spricht sie. Braucht einen OpenAI-Schlüssel oder Guthaben.",
+      "elevenEarSoloHint": "Ohne OpenAI-Schlüssel: ElevenLabs schreibt auf, was du sagst, und jeder Agent antwortet mit seiner eigenen KI, daher dauert es länger."
     },
     "phoneLine": {
       "title": "Telefonanrufe",
@@ -2737,7 +2742,7 @@
       "tooManyAgents": "Ein Anruf kann höchstens 5 Agenten haben.",
       "elevenlabsOff": "Dieser Workspace hat keinen ElevenLabs-Schlüssel. Verbinde einen unter Einstellungen › Sprache oder wähle eine andere Stimme.",
       "elevenlabsKeyInvalid": "ElevenLabs hat den Schlüssel abgelehnt. Füge unter Einstellungen › Sprache einen gültigen hinzu.",
-      "elevenlabsNoAccess": "Dem ElevenLabs-Schlüssel fehlt eine Berechtigung: erlaube Stimmen und Text-to-Speech und speichere ihn erneut.",
+      "elevenlabsNoAccess": "Dem ElevenLabs-Schlüssel fehlt eine Berechtigung: Erlaube Stimmen, Text-zu-Sprache und Sprache-zu-Text und speichere ihn erneut.",
       "elevenlabsQuota": "Dem ElevenLabs-Konto sind die Zeichen ausgegangen. Prüfe den Tarif oder wähle eine andere Stimme.",
       "elevenlabsBusy": "ElevenLabs ist ausgelastet. Warte kurz und rufe erneut an.",
       "elevenlabsUnreachable": "ElevenLabs ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
@@ -2745,6 +2750,12 @@
       "elevenlabsNoSample": "Zu dieser Stimme gibt es keine Hörprobe.",
       "elevenlabsApp": "Die ElevenLabs-Stimme funktioniert im Web und in der Desktop-App. Rufe von dort an oder wähle unter Einstellungen › Sprache eine andere Stimme.",
       "elevenlabsLimit": "Dieser Anruf hat das Limit für ElevenLabs-Sprache erreicht. Rufe erneut an, um weiterzumachen."
+    },
+    "solo": {
+      "greeting": "Hallo, ich bin im Anruf. Woran arbeiten wir?",
+      "inChat": "Fertig, es steht im Chat.",
+      "busy": "Das dauert länger. Es erscheint im Chat, sobald es fertig ist.",
+      "failed": "Ich konnte das jetzt nicht starten. Frag mich im Chat."
     }
   },
   "missions": {

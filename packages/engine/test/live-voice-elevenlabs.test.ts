@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { userTopic } from "@contobot/adapters";
 import { eq, schema } from "@contobot/db";
 import {
+  askOnElevenLabsCall,
   ELEVENLABS_SESSION_CHARS,
+  hearElevenLabs,
   type LiveVoiceDeps,
   listElevenLabsVoices,
   liveVoiceView,
@@ -10,6 +13,7 @@ import {
   saveElevenLabsKey,
   saveLiveVoiceKey,
   setAgentVoice,
+  setElevenLabsEar,
   setElevenLabsModel,
   setLiveVoiceEngine,
   speakElevenLabs,
@@ -43,10 +47,11 @@ function providers() {
       eleven.push({
         path: u.pathname,
         key: new Headers(init?.headers).get("xi-api-key"),
-        ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}),
+        ...(typeof init?.body === "string" ? { body: JSON.parse(init.body) } : {}),
       });
       if (state.fail === "network") throw new TypeError("fetch failed");
       if (state.fail) return new Response(state.fail.detail, { status: state.fail.status });
+      if (u.pathname === "/v1/speech-to-text") return Response.json({ text: " Qual é o prazo? " });
       if (u.pathname === "/v1/voices") return Response.json({ voices: VOICES });
       return new Response(new Uint8Array([73, 68, 51]), { headers: { "Content-Type": "audio/mpeg" } });
     }
@@ -99,6 +104,7 @@ describe("the workspace's ElevenLabs key", () => {
       state: "none",
       hint: null,
       model: "eleven_flash_v2_5",
+      ear: "elevenlabs",
     });
     await expect(setLiveVoiceEngine(d, f.owner.id, f.org.id, "elevenlabs")).rejects.toMatchObject({
       code: "live_voice.elevenlabs_off",
@@ -107,7 +113,7 @@ describe("the workspace's ElevenLabs key", () => {
     await saveElevenLabsKey(d, f.owner.id, f.org.id, ELEVEN);
     expect(fake.eleven.at(-1)).toMatchObject({ path: "/v1/voices", key: ELEVEN });
     const view = await liveVoiceView(d, f.owner.id, f.org.id);
-    expect(view.elevenlabs).toEqual({ state: "ok", hint: "4b2a", model: "eleven_flash_v2_5" });
+    expect(view.elevenlabs).toEqual({ state: "ok", hint: "4b2a", model: "eleven_flash_v2_5", ear: "gpt-live" });
     expect(JSON.stringify(view)).not.toContain(ELEVEN);
     const [row] = await f.db.select().from(schema.liveVoiceElevenLabsKeys);
     expect(JSON.stringify(row)).not.toContain(ELEVEN);
@@ -234,5 +240,108 @@ describe("a call spoken by ElevenLabs", () => {
       code: "live_voice.elevenlabs_limit",
     });
     expect(fake.eleven.length).toBe(before);
+  });
+});
+
+describe("a call with ElevenLabs alone", () => {
+  /** A workspace with only the ElevenLabs key, and the agent's DM, where its answer lands a moment after being asked. */
+  async function alone() {
+    f = await setup();
+    const fake = providers();
+    const posted: { body: string; meta: Record<string, unknown> }[] = [];
+    let channelId = "";
+    let answer: ReturnType<typeof setTimeout> | undefined;
+    const d: LiveVoiceDeps = {
+      ...deps(fake.fetch),
+      postMessage: async (_userId, _orgId, _channelId, body, meta) => {
+        posted.push({ body, meta });
+        answer = setTimeout(async () => {
+          await f.db.insert(schema.messages).values({
+            id: Bun.randomUUIDv7(),
+            orgId: f.org.id,
+            channelId,
+            authorType: "agent",
+            authorAgentId: f.agent.id,
+            body: "O prazo é sexta.",
+            meta: {},
+          });
+        }, 200);
+        return { id: Bun.randomUUIDv7() };
+      },
+    };
+    await saveElevenLabsKey(d, f.owner.id, f.org.id, ELEVEN);
+    await setLiveVoiceEngine(d, f.owner.id, f.org.id, "elevenlabs");
+    channelId = (await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id })).id;
+    const call = () =>
+      startLiveSession(d, f.owner.id, f.org.id, {
+        kind: "agent",
+        sdp: "v=0 offer",
+        agentId: f.agent.id,
+        channelId,
+        tts: ["elevenlabs"],
+        stt: ["elevenlabs"],
+      });
+    const session = async () => {
+      const s = await call();
+      if (s.transport !== "turns") throw new Error(`opened on ${s.transport}`);
+      return s;
+    };
+    return { d, fake, posted, session, call, stop: () => clearTimeout(answer) };
+  }
+  const piece = { audio: new Uint8Array([1, 2, 3]), contentType: "audio/webm" };
+
+  test("works with no OpenAI key: what is said is written down, asked of the agent and answered in words", async () => {
+    const { d, fake, posted, session, stop } = await alone();
+    expect((await liveVoiceView(d, f.owner.id, f.org.id)).state).toBe("ok");
+    const s = await session();
+    expect(JSON.stringify(s)).not.toContain(ELEVEN);
+    expect(await hearElevenLabs(d, f.owner.id, f.org.id, s.id, piece)).toEqual({ text: "Qual é o prazo?" });
+    expect(fake.eleven.at(-1)).toMatchObject({ path: "/v1/speech-to-text", key: ELEVEN });
+    const told = new Promise<object>((resolve) => {
+      const off = f.pubsub.subscribe(userTopic(f.org.id, f.owner.id), (e) => {
+        if (e.type !== "live.answer") return;
+        off();
+        resolve(e);
+      });
+    });
+    await askOnElevenLabsCall(d, f.owner.id, f.org.id, s.id, "Qual é o prazo?");
+    expect(posted).toEqual([{ body: "Qual é o prazo?", meta: { via: "call", liveSessionId: s.id } }]);
+    expect(await told).toMatchObject({ sessionId: s.id, text: "O prazo é sexta.", inChat: true });
+    expect(fake.openai).toHaveLength(0);
+    stop();
+  }, 30_000);
+
+  test("only its own person hears or asks; an app that can't record is refused", async () => {
+    const { d, posted, session } = await alone();
+    const s = await session();
+    const member = await addMember(f.db, f.org.id, "member", "Bia");
+    await expect(hearElevenLabs(d, member.id, f.org.id, s.id, piece)).rejects.toThrow("Session not found");
+    await expect(askOnElevenLabsCall(d, member.id, f.org.id, s.id, "oi")).rejects.toThrow("Session not found");
+    await expect(setElevenLabsEar(d, member.id, f.org.id, "gpt-live")).rejects.toThrow();
+    expect(posted).toHaveLength(0);
+    await expect(
+      startLiveSession(d, f.owner.id, f.org.id, { kind: "sample", sdp: "v=0 offer", tts: ["elevenlabs"] }),
+    ).rejects.toMatchObject({ code: "live_voice.elevenlabs_app" });
+  });
+
+  test("a failure to hear is said once, and a refused key stops the next one", async () => {
+    const { d, fake, session, call } = await alone();
+    const s = await session();
+    fake.state.fail = { status: 401, detail: "invalid_api_key" };
+    const before = fake.eleven.length;
+    await expect(hearElevenLabs(d, f.owner.id, f.org.id, s.id, piece)).rejects.toMatchObject({
+      code: "live_voice.elevenlabs_key_invalid",
+    });
+    expect(fake.eleven.length).toBe(before + 1);
+    await expect(call()).rejects.toMatchObject({ code: "live_voice.elevenlabs_key_invalid" });
+    expect(fake.eleven.length).toBe(before + 1);
+  });
+
+  test("GPT-Live picked to listen stays picked, and without its key the call says so", async () => {
+    const { d, fake, call } = await alone();
+    await setElevenLabsEar(d, f.owner.id, f.org.id, "gpt-live");
+    expect((await liveVoiceView(d, f.owner.id, f.org.id)).elevenlabs?.ear).toBe("gpt-live");
+    await expect(call()).rejects.toMatchObject({ code: "live_voice.off" });
+    expect(fake.openai).toHaveLength(0);
   });
 });

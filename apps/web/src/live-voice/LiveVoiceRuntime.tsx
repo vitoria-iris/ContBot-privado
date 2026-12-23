@@ -86,8 +86,17 @@ export function LiveVoiceRuntimeHost({
 }) {
   const { org, me } = useOrg();
   const api = useApi();
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const connection = useRealtimeConnection();
+  const phrases = useMemo(
+    () => ({
+      greeting: t("liveVoice.solo.greeting"),
+      inChat: t("liveVoice.solo.inChat"),
+      busy: t("liveVoice.solo.busy"),
+      failed: t("liveVoice.solo.failed"),
+    }),
+    [t],
+  );
   const dir = useDirectory(org.id);
   const [room, setRoom] = useState<{ call: RoomCall; channelId: string; title: string; n: number } | null>(null);
   const [minimized, setMinimized] = useState(false);
@@ -114,12 +123,13 @@ export function LiveVoiceRuntimeHost({
         agents: floorAgents,
         connection,
         language,
+        phrases,
       });
       call.personName = (id) => names.current.get(id)?.name;
       setRoom((was) => ({ call, channelId, title, n: (was?.n ?? 0) + 1 }));
       void call.start(agentIds, options);
     },
-    [room, api, org.id, me.user.id, floorAgents, connection, language],
+    [room, api, org.id, me.user.id, floorAgents, connection, language, phrases],
   );
 
   const callAgent = useCallback(
@@ -127,11 +137,11 @@ export function LiveVoiceRuntimeHost({
       if (agentCall && agentCall.agentId === agentId && agentCall.call.getState().phase !== "ended") return;
       void agentCall?.call.stop();
       void listen?.call.stop();
-      const call = new AgentCall({ api, orgId: org.id, agentId, channelId, language });
+      const call = new AgentCall({ api, orgId: org.id, agentId, channelId, language, connection, phrases });
       setAgentCall((was) => ({ call, agentId, n: (was?.n ?? 0) + 1 }));
       void call.start();
     },
-    [agentCall, listen, api, org.id, language],
+    [agentCall, listen, api, org.id, language, connection, phrases],
   );
 
   const startListen = useCallback(
@@ -648,7 +658,7 @@ function ListenBar({ session, onClose }: { session: ListenSession; onClose: () =
       </div>
       <span className="lv-listen__text">{line}</span>
       <VoiceWave read={session.call.spectrum} pitch={5} className="lv-wave--bar" />
-      {state.phase !== "failed" && state.phase !== "ended" && !state.asking && (
+      {state.phase !== "failed" && state.phase !== "ended" && state.canAsk && !state.asking && (
         <Button size="sm" variant="ghost" icon="mic" onClick={() => void session.call.ask()}>
           {t("liveVoice.listen.ask")}
         </Button>

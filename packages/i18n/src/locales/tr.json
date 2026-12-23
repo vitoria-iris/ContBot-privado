@@ -2629,7 +2629,7 @@
       "geminiPhone": "Gemini Live web sitesinden ve masaüstü uygulamasından arar. Telefondan aramalar, anahtarı varsa GPT-Live kullanır.",
       "pickerLeadGemini": "Her sesi {{name}} olarak dinleyin ve birini seçin. Her örnek kısa bir Gemini Live oturumudur.",
       "elevenLabs": "ElevenLabs",
-      "elevenLabsHint": "ChatGPT (GPT-Live) dinler ve her yanıtı yazar. ElevenLabs bu çalışma alanının anahtarıyla seslendirir. Her biri kendi hesabından ücret alır.",
+      "elevenLabsHint": "Yanıtları ElevenLabs seslendirir. Aşağıda kimin dinleyip yanıtlayacağını seçin. Her hesap kendi kullanımını faturalar.",
       "elevenKey": "ElevenLabs bağlantısı",
       "elevenNone": "Bağlı değil",
       "elevenOk": "Bağlı",
@@ -2637,7 +2637,7 @@
       "elevenNoAccess": "Erişim yok",
       "elevenConnect": "Bağla",
       "elevenOpenSite": "ElevenLabs’i aç",
-      "elevenStepKeyHint": "Sesleri okumaya ve metinden sese izin verin. Kullanım o hesaba faturalanır.",
+      "elevenStepKeyHint": "Ses okuma, metinden sese ve sesten metne izinlerini verin. Kullanım bu hesaba faturalanır.",
       "elevenSealed": "ElevenLabs ile doğrulanır ve mühürlü saklanır. Kimse onu bir daha görmez.",
       "elevenModel": "ElevenLabs modeli",
       "elevenFast": "Flash v2.5",
@@ -2647,7 +2647,12 @@
       "elevenRemoveText": "ElevenLabs seçili kaldıkça, siz bir anahtar ekleyene veya başka bir ses seçene kadar ajanlarla aramalar ve Dinle durur.",
       "elevenAuto": "Otomatik",
       "elevenAutoHint": "Hesabın bir sesi, her aramada aynısı",
-      "elevenPickerLead": "ElevenLabs hesabınızdaki sesler. Örnek dinlemek karakter harcamaz."
+      "elevenPickerLead": "ElevenLabs hesabınızdaki sesler. Örnek dinlemek karakter harcamaz.",
+      "elevenEar": "Kim dinleyip yanıtlasın",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "Yalnızca ElevenLabs",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) dinler ve her yanıtı yazar, ElevenLabs seslendirir. OpenAI anahtarı veya kredi gerekir.",
+      "elevenEarSoloHint": "OpenAI anahtarı olmadan: ElevenLabs söylediklerinizi yazıya döker ve her ajan kendi yapay zekâsıyla yanıtlar, bu yüzden daha uzun sürer."
     },
     "phoneLine": {
       "title": "Telefon aramaları",
@@ -2735,7 +2740,7 @@
       "tooManyAgents": "Bir aramada en fazla 5 ajan olabilir.",
       "elevenlabsOff": "Bu çalışma alanında ElevenLabs anahtarı yok. Ayarlar › Ses bölümünden bağlayın veya başka bir ses seçin.",
       "elevenlabsKeyInvalid": "ElevenLabs anahtarı reddetti. Ayarlar › Ses bölümünden geçerli bir anahtar ekleyin.",
-      "elevenlabsNoAccess": "ElevenLabs anahtarında bir izin eksik: seslere ve metinden sese izin verip yeniden kaydedin.",
+      "elevenlabsNoAccess": "ElevenLabs anahtarında bir izin eksik: ses, metinden sese ve sesten metne izinlerini verip yeniden kaydedin.",
       "elevenlabsQuota": "ElevenLabs hesabında karakter kalmadı. Planını kontrol edin veya başka bir ses seçin.",
       "elevenlabsBusy": "ElevenLabs meşgul. Biraz bekleyip yeniden arayın.",
       "elevenlabsUnreachable": "ElevenLabs’e ulaşılamadı. Bağlantıyı kontrol edip yeniden deneyin.",
@@ -2743,6 +2748,12 @@
       "elevenlabsNoSample": "Bu sesin dinlenecek örneği yok.",
       "elevenlabsApp": "ElevenLabs sesi web ve masaüstü uygulamasında çalışır. Oradan arayın veya Ayarlar › Ses bölümünden başka bir ses seçin.",
       "elevenlabsLimit": "Bu arama ElevenLabs konuşma sınırına ulaştı. Devam etmek için yeniden arayın."
+    },
+    "solo": {
+      "greeting": "Merhaba, aramadayım. Ne üzerinde çalışıyoruz?",
+      "inChat": "Tamam, sohbete bıraktım.",
+      "busy": "Bu daha uzun sürüyor. Hazır olunca sohbette görünecek.",
+      "failed": "Bunu şimdi başlatamadım. Sohbetten isteyin."
     }
   },
   "missions": {

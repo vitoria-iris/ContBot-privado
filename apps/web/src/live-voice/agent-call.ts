@@ -1,5 +1,7 @@
-import type { ApiClient } from "@contobot/client";
+import type { ApiClient, RealtimeConnection } from "@contobot/client";
 import { openVoiceLeg, type VoiceLeg } from "./leg";
+import { hearWith } from "./leg-ear";
+import type { SoloPhrases } from "./room";
 import { foldBands } from "./voice-wave";
 
 /**
@@ -37,9 +39,18 @@ export class AgentCall {
   private frame = 0;
   private done = false;
   private captionIdle: ReturnType<typeof setTimeout> | null = null;
+  private off: (() => void) | null = null;
 
   constructor(
-    private readonly o: { api: ApiClient; orgId: string; agentId: string; channelId: string; language: string },
+    private readonly o: {
+      api: ApiClient;
+      orgId: string;
+      agentId: string;
+      channelId: string;
+      language: string;
+      connection: RealtimeConnection | null;
+      phrases: SoloPhrases;
+    },
   ) {}
 
   subscribe = (fn: () => void) => {
@@ -73,6 +84,13 @@ export class AgentCall {
   async start() {
     try {
       this.ctx = new AudioContext();
+      // With ElevenLabs alone the agent's answer comes from the chat, told to this person as an event.
+      this.off =
+        this.o.connection?.onUserEvent((e) => {
+          const event = e as { type: string; sessionId?: string; text?: string | null; inChat?: boolean };
+          if (event.type !== "live.answer" || !event.sessionId || event.sessionId !== this.leg?.session?.id) return;
+          this.leg.answer("", event.text ?? (event.inChat ? this.o.phrases.inChat : this.o.phrases.busy));
+        }) ?? null;
       // The microphone and the session at once: neither waits for the other.
       this.leg = await openVoiceLeg(
         this.openMic(),
@@ -89,6 +107,11 @@ export class AgentCall {
             if (e.type === "session.started") this.set({ phase: "live", startedAt: Date.now() });
             if (e.type === "session.output_transcript.delta" && e.delta) this.caption("agent", e.delta);
             if (e.type === "session.input_transcript.delta" && e.delta) this.caption("me", e.delta);
+            const id = this.leg?.session?.id;
+            if (e.type === "session.utterance.done" && id)
+              this.o.api.liveVoice
+                .askAgent(this.o.orgId, id, String(e.text))
+                .catch(() => this.leg?.answer("", this.o.phrases.failed));
           },
           voice: (stream) => {
             this.audio = new Audio();
@@ -103,12 +126,14 @@ export class AgentCall {
           },
           closed: () => void this.stop(),
           speak: (id, text, signal) => this.o.api.liveVoice.speak(this.o.orgId, id, text, signal),
+          hear: hearWith(this.o.api, this.o.orgId),
           failed: (error) => this.fail(error),
           // The server takes what it delegates, on its sideband (`agentCall`).
           delegation: () => {},
         },
       );
       if (this.done) void this.leg.close((id) => this.o.api.liveVoice.endSession(this.o.orgId, id));
+      else if ("plain" in this.leg && this.leg.plain) this.leg.answer("", this.o.phrases.greeting);
     } catch (error) {
       this.set({ phase: "failed", error });
       this.cleanup();
@@ -179,6 +204,7 @@ export class AgentCall {
 
   private cleanup() {
     this.done = true;
+    this.off?.();
     cancelAnimationFrame(this.frame);
     if (this.captionIdle) clearTimeout(this.captionIdle);
     for (const t of this.mic?.getTracks() ?? []) t.stop();

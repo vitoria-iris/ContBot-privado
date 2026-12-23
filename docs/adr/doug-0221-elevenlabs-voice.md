@@ -45,3 +45,26 @@ The ElevenLabs adapter of voice notes (`packages/adapters/src/voice-out.ts`), th
 - The first sound comes later than with GPT-Live's own voice: a sentence is written, then spoken.
 - ElevenLabs receives the text the agents say on calls.
 - The room's captions on other people's devices are unchanged; the voice reaches them as the host's audio did.
+
+## Addendum, 2026-12-23: a call with ElevenLabs alone
+
+A workspace with only an ElevenLabs key could not hold a meeting: GPT-Live was still needed to listen and write.
+
+**Who listens is chosen** (`organization_settings.live_voice_elevenlabs_ear`, set by who may `configure`, audited as
+`live_voice.elevenlabs_ear_changed`): `gpt-live`, as above, or `elevenlabs`. With none picked, it is GPT-Live where
+something pays for it, as before, else ElevenLabs alone.
+
+**With ElevenLabs alone there is no model in the call.** A session opens as `turns`. The app watches the microphone,
+records each thing said up to the pause and sends it to `POST …/sessions/{id}/heard`, where ElevenLabs writes it
+down (Scribe). The words go to the agent as a message in the conversation (`…/ask` on a call with one agent, the
+room's asks in a meeting), the agent answers with its own AI, and ElevenLabs speaks what can be read aloud. Code,
+tables, files and cards are only announced as being in the chat. Speaking over the voice stops it.
+
+**Who opens it.** An app says it can record (`stt: ["elevenlabs"]`) besides playing. The web and desktop do.
+
+**Consequences.**
+- No OpenAI key is needed. ElevenLabs bills listening and speaking to its own account.
+- Answers come later than with GPT-Live: a pause, the words written down, the agent's run, the speech.
+- There is no small talk: everything said is asked of an agent, and in a meeting the agents don't answer each other.
+- ElevenLabs also receives the audio of what people say on the call. The audio is not kept here.
+- A session has at most 120 MB of audio written down.

@@ -2542,7 +2542,7 @@
       "geminiPhone": "Gemini Live menelepon dari web dan aplikasi desktop. Dari ponsel, panggilan memakai GPT-Live jika ada kuncinya.",
       "pickerLeadGemini": "Dengarkan setiap suara sebagai {{name}} lalu pilih satu. Setiap contoh adalah sesi Gemini Live yang singkat.",
       "elevenLabs": "ElevenLabs",
-      "elevenLabsHint": "ChatGPT (GPT-Live) mendengarkan dan menulis tiap jawaban. ElevenLabs mengucapkannya, dengan kunci workspace ini. Masing-masing menagih akunnya sendiri.",
+      "elevenLabsHint": "ElevenLabs mengucapkan jawaban. Di bawah, pilih siapa yang mendengar dan menjawab. Tiap akun menagih pemakaiannya sendiri.",
       "elevenKey": "Koneksi ElevenLabs",
       "elevenNone": "Belum terhubung",
       "elevenOk": "Terhubung",
@@ -2550,7 +2550,7 @@
       "elevenNoAccess": "Tanpa akses",
       "elevenConnect": "Hubungkan",
       "elevenOpenSite": "Buka ElevenLabs",
-      "elevenStepKeyHint": "Izinkan membaca suara dan memakai teks ke ucapan. Pemakaian ditagih ke akun itu.",
+      "elevenStepKeyHint": "Izinkan baca suara, teks ke suara, dan suara ke teks. Pemakaian ditagih ke akun itu.",
       "elevenSealed": "Kunci diperiksa ke ElevenLabs dan disimpan tersegel. Tak seorang pun melihatnya lagi.",
       "elevenModel": "Model ElevenLabs",
       "elevenFast": "Flash v2.5",
@@ -2560,7 +2560,12 @@
       "elevenRemoveText": "Selama ElevenLabs tetap dipilih, panggilan dengan agen dan Dengarkan berhenti sampai Anda menambah kunci atau memilih suara lain.",
       "elevenAuto": "Otomatis",
       "elevenAutoHint": "Salah satu suara akun, sama di tiap panggilan",
-      "elevenPickerLead": "Suara di akun ElevenLabs Anda. Mendengar contoh tidak memakai karakter."
+      "elevenPickerLead": "Suara di akun ElevenLabs Anda. Mendengar contoh tidak memakai karakter.",
+      "elevenEar": "Siapa yang mendengar dan menjawab",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "ElevenLabs saja",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) mendengar dan menulis tiap jawaban, lalu ElevenLabs mengucapkannya. Perlu kunci OpenAI atau kredit.",
+      "elevenEarSoloHint": "Tanpa kunci OpenAI: ElevenLabs menuliskan ucapan Anda dan tiap agen menjawab dengan AI-nya sendiri, jadi lebih lama."
     },
     "phoneLine": {
       "title": "Panggilan telepon",
@@ -2648,7 +2653,7 @@
       "tooManyAgents": "Satu panggilan maksimal dapat memiliki 5 agen.",
       "elevenlabsOff": "Workspace ini belum punya kunci ElevenLabs. Hubungkan di Pengaturan › Suara atau pilih suara lain.",
       "elevenlabsKeyInvalid": "ElevenLabs menolak kunci. Tambahkan kunci yang valid di Pengaturan › Suara.",
-      "elevenlabsNoAccess": "Kunci ElevenLabs kurang izin: izinkan suara dan teks ke ucapan, lalu simpan lagi.",
+      "elevenlabsNoAccess": "Kunci ElevenLabs kurang izin: izinkan suara, teks ke suara, dan suara ke teks, lalu simpan lagi.",
       "elevenlabsQuota": "Karakter akun ElevenLabs habis. Periksa paketnya atau pilih suara lain.",
       "elevenlabsBusy": "ElevenLabs sedang sibuk. Tunggu sebentar lalu panggil lagi.",
       "elevenlabsUnreachable": "Tidak bisa menghubungi ElevenLabs. Periksa koneksi lalu coba lagi.",
@@ -2656,6 +2661,12 @@
       "elevenlabsNoSample": "Suara ini tidak punya contoh.",
       "elevenlabsApp": "Suara ElevenLabs berfungsi di web dan aplikasi desktop. Panggil dari sana atau pilih suara lain di Pengaturan › Suara.",
       "elevenlabsLimit": "Panggilan ini mencapai batas ucapan ElevenLabs. Panggil lagi untuk melanjutkan."
+    },
+    "solo": {
+      "greeting": "Halo, saya sudah di panggilan. Kita mengerjakan apa?",
+      "inChat": "Selesai, sudah saya taruh di obrolan.",
+      "busy": "Ini makan waktu lebih lama. Akan muncul di obrolan begitu selesai.",
+      "failed": "Saya belum bisa memulainya. Minta saya di obrolan."
     }
   },
   "missions": {

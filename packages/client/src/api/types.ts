@@ -11690,6 +11690,8 @@ export interface ElevenLabsVoiceState {
   state: "none" | "ok" | "invalid" | "no_access";
   hint: string | null;
   model: "eleven_flash_v2_5" | "eleven_multilingual_v2";
+  /** Who listens and answers: GPT-Live, or ElevenLabs alone; absent from an older server: GPT-Live. */
+  ear?: "gpt-live" | "elevenlabs";
 }
 
 export interface ElevenLabsVoice {
@@ -11822,6 +11824,8 @@ export interface LiveSessionInput {
   transports?: ("webrtc" | "relay")[];
   /** Speech this app can play in the model's place (docs/adr/doug-0221-elevenlabs-voice.md). */
   tts?: "elevenlabs"[];
+  /** Speech this app can send to be written down, for a call with no GPT-Live. */
+  stt?: "elevenlabs"[];
   agentId?: string | null;
   roomId?: string | null;
   /** `agent`: the conversation with the agent, where what is asked by voice goes. */
@@ -11864,8 +11868,23 @@ export interface HouseLiveSession {
   minSeconds: number;
 }
 
+/** A session with ElevenLabs alone: no model in the call; what is said is written down and asked in the chat. */
+export interface TurnsLiveSession {
+  transport: "turns";
+  id: string;
+  voice: string;
+  /** Words to say as soon as it opens (a message listened to). */
+  say: string | null;
+  maxSeconds: number;
+  minSeconds: number;
+}
+
 /** What a session's start answers: a session, or (GPT-Live, asked without an offer) a request for the offer. */
-export type LiveSessionStart = LiveSession | HouseLiveSession | { transport: "offer"; tts?: "elevenlabs" };
+export type LiveSessionStart =
+  | LiveSession
+  | HouseLiveSession
+  | TurnsLiveSession
+  | { transport: "offer"; tts?: "elevenlabs" };
 /** What a Live Activity shows (docs/adr/doug-0021-lock-screen.md), as the server sends it and the widget draws it. */
 export interface LiveActivityState {
   phase: "queued" | "work" | "wait" | "done" | "stopped" | "failed";

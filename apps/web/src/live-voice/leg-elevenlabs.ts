@@ -1,5 +1,6 @@
-import type { LiveSession } from "@contobot/client";
+import type { LiveSession, TurnsLiveSession } from "@contobot/client";
 import { type LegHandlers, type LiveEvent, LiveLeg } from "./leg";
+import { EarLeg } from "./leg-ear";
 import { echoSafe } from "./leg-house";
 import { cutPiece, spokenSteps } from "./speech-pieces";
 
@@ -24,7 +25,9 @@ interface Piece {
 }
 
 export class ElevenLabsLeg {
-  private inner: LiveLeg | null = null;
+  private inner: LiveLeg | EarLeg | null = null;
+  /** ElevenLabs alone: no model in the call, so only words to read aloud may be handed to it. */
+  plain = false;
   private sessionId: string | null = null;
   private readonly ctx = new AudioContext();
   private readonly out = this.ctx.createMediaStreamDestination();
@@ -70,6 +73,36 @@ export class ElevenLabsLeg {
         },
       );
       handlers.voice?.(played.stream);
+      return leg;
+    } catch (error) {
+      leg.dispose();
+      throw error;
+    }
+  }
+
+  /** ElevenLabs alone: its own ears in the GPT-Live session's place. */
+  static async openAlone(input: MediaStreamTrack, session: TurnsLiveSession, handlers: LegHandlers) {
+    const leg = new ElevenLabsLeg(handlers);
+    try {
+      const played = await echoSafe(leg.out.stream);
+      leg.loop = played;
+      if (leg.ctx.state === "suspended") await leg.ctx.resume().catch(() => {});
+      leg.plain = true;
+      leg.sessionId = session.id;
+      leg.inner = new EarLeg(
+        input,
+        session,
+        {
+          event: (e) => leg.fromModel(e),
+          closed: (reason) => handlers.closed?.(reason),
+          failed: (error) => leg.fail(error),
+          ...(handlers.hear ? { hear: handlers.hear } : {}),
+        },
+        { onSpeech: () => leg.hush(), idles: session.maxSeconds > 600 },
+      );
+      handlers.voice?.(played.stream);
+      handlers.event?.({ type: "session.started" });
+      if (session.say) leg.write(`${session.say} `);
       return leg;
     } catch (error) {
       leg.dispose();

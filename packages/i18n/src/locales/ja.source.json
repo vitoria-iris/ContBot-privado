@@ -6531,7 +6531,7 @@
     "value": "ElevenLabs"
   },
   "liveVoice.settings.elevenLabsHint": {
-    "value": "ChatGPT (GPT-Live) listens and writes each answer, and ElevenLabs speaks it, on this workspace's key. Both bill their own account."
+    "value": "ElevenLabs speaks the answers. Below, pick who listens and answers. Each account bills its own use."
   },
   "liveVoice.settings.elevenKey": {
     "value": "ElevenLabs connection"
@@ -6555,7 +6555,7 @@
     "value": "Open ElevenLabs"
   },
   "liveVoice.settings.elevenStepKeyHint": {
-    "value": "Allow it to read voices and use text to speech. Usage is billed to that account."
+    "value": "Allow reading voices, text to speech and speech to text. Use is billed to that account."
   },
   "liveVoice.settings.elevenSealed": {
     "value": "It's checked with ElevenLabs and kept sealed. Nobody sees it again."
@@ -6861,7 +6861,7 @@
     "value": "ElevenLabs refused the key. Add a valid one in Settings › Voice."
   },
   "liveVoice.errors.elevenlabsNoAccess": {
-    "value": "The ElevenLabs key lacks a permission: allow voices and text to speech, then save it again."
+    "value": "The ElevenLabs key lacks a permission: allow voices, text to speech and speech to text, and save it again."
   },
   "liveVoice.errors.elevenlabsQuota": {
     "value": "The ElevenLabs account is out of characters. Check its plan, or pick another voice."
@@ -70655,5 +70655,32 @@
   },
   "channel.schedule.status.canceled": {
     "value": "Canceled"
+  },
+  "liveVoice.settings.elevenEar": {
+    "value": "Who listens and answers"
+  },
+  "liveVoice.settings.elevenEarGpt": {
+    "value": "ChatGPT"
+  },
+  "liveVoice.settings.elevenEarSolo": {
+    "value": "ElevenLabs only"
+  },
+  "liveVoice.settings.elevenEarGptHint": {
+    "value": "ChatGPT (GPT-Live) listens and writes each answer and ElevenLabs speaks it. Needs an OpenAI key or credits."
+  },
+  "liveVoice.settings.elevenEarSoloHint": {
+    "value": "No OpenAI key: ElevenLabs writes down what you say and each agent answers with its own AI, so answers take longer."
+  },
+  "liveVoice.solo.greeting": {
+    "value": "Hi, I'm on the call. What are we working on?"
+  },
+  "liveVoice.solo.inChat": {
+    "value": "Done, I put it in the chat."
+  },
+  "liveVoice.solo.busy": {
+    "value": "This is taking longer. It will be in the chat as soon as it's done."
+  },
+  "liveVoice.solo.failed": {
+    "value": "I couldn't start that now. Ask me in the chat."
   }
 }

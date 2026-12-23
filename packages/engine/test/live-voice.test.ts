@@ -115,7 +115,7 @@ describe("the workspace's GPT-Live key", () => {
       house: null,
       gptLive: { paidBy: "none", perMinute: null, balance: null },
       gemini: null,
-      elevenlabs: { state: "none", hint: null, model: "eleven_flash_v2_5" },
+      elevenlabs: { state: "none", hint: null, model: "eleven_flash_v2_5", ear: "elevenlabs" },
       hint: null,
       editable: true,
       callNotes: "",

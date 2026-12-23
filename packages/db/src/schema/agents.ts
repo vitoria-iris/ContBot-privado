@@ -611,6 +611,8 @@ export const organizationSettings = pgTable("organization_settings", {
   liveVoiceEngine: text().$type<"house" | "gpt-live" | "gemini" | "elevenlabs">(),
   /** The ElevenLabs model calls speak with; null: the fast one. */
   liveVoiceElevenlabsModel: text(),
+  /** With ElevenLabs as the voice, who listens: `gpt-live` or `elevenlabs` (docs/adr/doug-0221-elevenlabs-voice.md). */
+  liveVoiceElevenlabsEar: text(),
   /** The most credits the house voice may spend in a month here; null: no limit but the wallet. */
   liveVoiceMonthlyCredits: integer(),
   /**

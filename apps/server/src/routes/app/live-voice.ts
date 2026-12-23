@@ -2,9 +2,11 @@ import {
   addAgentsToLiveRoom,
   addLiveLines,
   askFromLiveRoom,
+  askOnElevenLabsCall,
   channelLiveRoom,
   endLiveRoom,
   endLiveSession,
+  hearElevenLabs,
   inviteToLiveRoom,
   joinLiveRoom,
   LIVE_ROOM_MAX_AGENTS,
@@ -28,6 +30,7 @@ import {
   saveLiveCallNotes,
   saveLiveVoiceKey,
   savePhoneLine,
+  setElevenLabsEar,
   setElevenLabsModel,
   setLiveFloor,
   setLiveVoiceEngine,
@@ -119,6 +122,9 @@ const View = z
         state: z.enum(["none", "ok", "invalid", "no_access"]),
         hint: z.string().nullable().openapi({ description: "The key's last 4 characters, for who configures." }),
         model: z.enum(ELEVENLABS_CALL_MODELS),
+        ear: z.enum(["gpt-live", "elevenlabs"]).openapi({
+          description: "Who listens and answers: GPT-Live, or ElevenLabs alone with each agent's own AI.",
+        }),
       })
       .openapi({ description: "ElevenLabs as the voice of calls (docs/adr/doug-0221-elevenlabs-voice.md)." }),
     hint: z
@@ -210,6 +216,14 @@ const Session = z
         .optional()
         .openapi({ description: "The microphone's rate when it differs (Gemini Live: 16000)." }),
       voice: z.string(),
+      maxSeconds: z.number().int(),
+      minSeconds: z.number().int(),
+    }),
+    z.object({
+      transport: z.literal("turns"),
+      id: z.uuid(),
+      voice: z.string(),
+      say: z.string().nullable().openapi({ description: "Words to say as soon as it opens (a message listened to)." }),
       maxSeconds: z.number().int(),
       minSeconds: z.number().int(),
     }),
@@ -313,7 +327,7 @@ export function liveVoiceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/live-voice/elevenlabs",
       tags,
       security,
-      summary: "Connect or replace the workspace's ElevenLabs key, or pick its model",
+      summary: "Connect or replace the workspace's ElevenLabs key, pick its model or who listens",
       description:
         "Needs `configure` (docs/adr/doug-0221-elevenlabs-voice.md). The key is checked by listing the account's voices (422 `live_voice.elevenlabs_key_invalid`, `live_voice.elevenlabs_no_access`, `live_voice.elevenlabs_quota`, `live_voice.elevenlabs_unreachable`), sealed like provider keys and never returned. Recorded in the audit log with its last 4 characters.",
       request: {
@@ -322,6 +336,7 @@ export function liveVoiceRoutes(deps: AppDeps) {
           z.object({
             apiKey: z.string().trim().min(20).max(300).optional(),
             model: z.enum(ELEVENLABS_CALL_MODELS).optional(),
+            ear: z.enum(["gpt-live", "elevenlabs"]).optional(),
           }),
         ),
       },
@@ -332,9 +347,10 @@ export function liveVoiceRoutes(deps: AppDeps) {
       if (!(await allowed(`live-voice-key:${user.id}`, KEY_WRITES)))
         return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
       const { orgId } = c.req.valid("param");
-      const { apiKey, model } = c.req.valid("json");
+      const { apiKey, model, ear } = c.req.valid("json");
       if (apiKey !== undefined) await saveElevenLabsKey(live(), user.id, orgId, apiKey);
       if (model !== undefined) await setElevenLabsModel(live(), user.id, orgId, model);
+      if (ear !== undefined) await setElevenLabsEar(live(), user.id, orgId, ear);
       return c.json(await liveVoiceView(live(), user.id, orgId), 200);
     },
   );
@@ -441,6 +457,57 @@ export function liveVoiceRoutes(deps: AppDeps) {
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       }) as never;
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/live-voice/sessions/{sessionId}/heard",
+      tags,
+      security,
+      summary: "What a person just said, written down by ElevenLabs",
+      description:
+        "Only the person's own open session with ElevenLabs alone (404 otherwise). One thing said at a time, up to a limit per session (429 `live_voice.elevenlabs_limit`). The audio is not kept.",
+      request: {
+        params: SessionParams,
+        body: body(z.object({ audio: z.string().min(1).max(3_000_000), contentType: z.string().max(80) })),
+      },
+      responses: { 200: json(z.object({ text: z.string() })), ...errors, ...tooMany },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-heard:${user.id}`, SPEECH)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      const { orgId, sessionId } = c.req.valid("param");
+      const { audio, contentType } = c.req.valid("json");
+      const heard = await hearElevenLabs(live(), user.id, orgId, sessionId, {
+        audio: Uint8Array.from(Buffer.from(audio, "base64")),
+        contentType,
+      });
+      return c.json(heard, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/live-voice/sessions/{sessionId}/ask",
+      tags,
+      security,
+      summary: "What was said on a call with one agent, with ElevenLabs alone",
+      description:
+        "Becomes the person's message in the agent's conversation; the answer comes back as the `live.answer` event.",
+      request: { params: SessionParams, body: body(z.object({ text: z.string().trim().min(1).max(4000) })) },
+      responses: { 204: { description: "Asked" }, ...errors, ...tooMany },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      if (!(await allowed(`live-voice-ask:${user.id}`, SPEECH)))
+        return apiError(c, 429, "rate_limited", "Too many tries. Wait a minute.");
+      const { orgId, sessionId } = c.req.valid("param");
+      await askOnElevenLabsCall(live(), user.id, orgId, sessionId, c.req.valid("json").text);
+      return c.body(null, 204);
     },
   );
 
@@ -568,6 +635,11 @@ export function liveVoiceRoutes(deps: AppDeps) {
               .max(1)
               .nullish()
               .openapi({ description: "Speech the app can play in the model's place (web and desktop)." }),
+            stt: z
+              .array(z.enum(["elevenlabs"]))
+              .max(1)
+              .nullish()
+              .openapi({ description: "Speech the app can send to be written down, for a call with no GPT-Live." }),
             agentId: z.uuid().nullish(),
             roomId: z.uuid().nullish(),
             channelId: z.uuid().nullish(),

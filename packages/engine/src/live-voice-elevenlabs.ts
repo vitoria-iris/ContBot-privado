@@ -19,7 +19,7 @@ import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { openSecret, sealSecret } from "./crypto";
 import { ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
-import type { LiveVoiceDeps } from "./live-voice";
+import { gptLiveOwnKey, type LiveVoiceDeps } from "./live-voice";
 import { getMembership, requirePermission } from "./organizations";
 
 /**
@@ -42,6 +42,8 @@ export interface ElevenLabsView {
   /** The key's last 4 characters, for who configures the workspace. */
   hint: string | null;
   model: ElevenLabsCallModel;
+  /** Who listens and answers: GPT-Live, or ElevenLabs alone with each agent's own AI. */
+  ear: "gpt-live" | "elevenlabs";
 }
 
 const client = (deps: LiveVoiceDeps, apiKey: string) =>
@@ -81,7 +83,43 @@ export async function elevenLabsView(deps: LiveVoiceDeps, orgId: string, editabl
     state: row ? row.status : "none",
     hint: editable ? (row?.keyHint ?? null) : null,
     model: await modelOf(deps, orgId),
+    ear: await elevenLabsEarOf(deps, orgId),
   };
+}
+
+/**
+ * Who listens in a call ElevenLabs speaks. Picked stays picked. With none picked: GPT-Live where something pays for it
+ * (as before there was a choice), else ElevenLabs alone, so a workspace with only that key can call.
+ */
+export async function elevenLabsEarOf(deps: LiveVoiceDeps, orgId: string): Promise<"gpt-live" | "elevenlabs"> {
+  const [s] = await deps.db
+    .select({ ear: organizationSettings.liveVoiceElevenlabsEar })
+    .from(organizationSettings)
+    .where(eq(organizationSettings.orgId, orgId));
+  if (s?.ear === "gpt-live" || s?.ear === "elevenlabs") return s.ear;
+  if (await gptLiveOwnKey(deps, orgId)) return "gpt-live";
+  const ready = deps.gptLiveWallet ? await deps.gptLiveWallet.wallet.ready(orgId, "gpt-live").catch(() => null) : null;
+  return ready === "ready" || ready === "empty" ? "gpt-live" : "elevenlabs";
+}
+
+export async function setElevenLabsEar(
+  deps: LiveVoiceDeps,
+  userId: string,
+  orgId: string,
+  ear: "gpt-live" | "elevenlabs",
+) {
+  await requirePermission(deps.db, userId, orgId, "configure");
+  await deps.db
+    .insert(organizationSettings)
+    .values({ orgId, liveVoiceElevenlabsEar: ear })
+    .onConflictDoUpdate({ target: organizationSettings.orgId, set: { liveVoiceElevenlabsEar: ear } });
+  await recordAudit(deps.db, {
+    orgId,
+    ...actingFor(userId),
+    action: "live_voice.elevenlabs_ear_changed",
+    target: { type: "live_voice", id: orgId },
+    details: { ear },
+  });
 }
 
 /** The key, opened, for a call. Throws what stops one: no key, or one ElevenLabs refused. */
@@ -98,7 +136,7 @@ export async function elevenLabsKey(deps: LiveVoiceDeps, orgId: string) {
 }
 
 /** A refused key stays refused until one is saved again, so calls don't keep asking with it. */
-async function rememberRefusal(deps: LiveVoiceDeps, orgId: string, error: ValidationError | TooManyError) {
+export async function rememberRefusal(deps: LiveVoiceDeps, orgId: string, error: ValidationError | TooManyError) {
   const status =
     error.code === "live_voice.elevenlabs_key_invalid"
       ? "invalid"
@@ -126,7 +164,7 @@ async function accountVoices(deps: LiveVoiceDeps, orgId: string): Promise<VoiceO
   }
 }
 
-async function requireMember(deps: LiveVoiceDeps, userId: string, orgId: string) {
+export async function requireMember(deps: LiveVoiceDeps, userId: string, orgId: string) {
   if (!(await getMembership(deps.db, userId, orgId))) throw new ForbiddenError();
 }
 
