@@ -1,6 +1,7 @@
 import {
   type Approval,
   type ApprovalEmail,
+  useApprovalSource,
   useCancelApproval,
   useCatalog,
   useCustomServers,
@@ -22,6 +23,7 @@ import {
   approvalWarning,
   whereOnCard,
 } from "@contobot/client/lib/approval-review";
+import { approvalSourceWho } from "@contobot/client/lib/approval-source";
 import {
   alwaysRoutineName,
   approvalDoing,
@@ -50,8 +52,9 @@ import { Spans } from "../chat/MessageSpans";
 import { MessageText } from "../chat/MessageText";
 import { ConnectorIcon, IconTile } from "../connectors/ConnectorIcon";
 import { hasOwnMark } from "../connectors/logic";
+import { type AppHref, chatHref, fileHref } from "../links/logic";
 import { AgentFace } from "../shared/Face";
-import { useColors, useDirectory, useOrgId } from "../shared/hooks";
+import { useColors, useDirectory, useMeId, useOrgId } from "../shared/hooks";
 import { genderOf } from "../shared/logic";
 import { successHaptic } from "../shared/parts";
 import {
@@ -905,3 +908,39 @@ const styles = StyleSheet.create({
   warning: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   change: { gap: 4 },
 });
+
+export function ApprovalSourceQuote({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const { data, isError } = useApprovalSource(useOrgId(), id, useMeId());
+  if (isError || data?.status === "unavailable")
+    return (
+      <Text variant="footnote" tone="muted">
+        {t("approval.askedIn.unavailable")}
+      </Text>
+    );
+  if (!data?.message) return null;
+  const m = data.message;
+  const who = approvalSourceWho(m, t("approval.askedIn.someone"));
+  const translate = t as (key: string, options?: Record<string, unknown>) => string;
+  const href: AppHref =
+    m.kind === "task" && m.issueNumber !== null
+      ? `/issues/${m.issueNumber}?m=${m.id}`
+      : m.kind === "file" && m.artifactId
+        ? fileHref(m.artifactId, m.id)
+        : chatHref(m.channelId, m.threadId, m.id);
+  return (
+    <View>
+      <Text variant="footnote" tone="muted">
+        {translate(who.key, who.values)}
+      </Text>
+      <Text variant="subhead" tone="ink2">
+        {m.excerpt || t("approval.askedIn.noText")}
+      </Text>
+      <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push(href)}>
+        <Text variant="footnote" style={{ textDecorationLine: "underline" }}>
+          {t("approval.askedIn.open")}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}

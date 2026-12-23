@@ -6182,6 +6182,18 @@ export const enRest = {
     answerHere: "Answer here on the card, or quote this question in the chat",
   },
   approval: {
+    /** The message an approval came from, on its card. */
+    askedIn: {
+      title: "Original request",
+      open: "Open in conversation",
+      unavailable: "Original message unavailable",
+      noText: "Message with no text",
+      someone: "Someone",
+      inChannel: "{{author}} in #{{name}}",
+      inDm: "{{author}} in a direct message",
+      inTask: "{{author}} on task #{{number}}",
+      inFile: "{{author}} on the file “{{name}}”",
+    },
     expiredChip: "Expired · {{when}}",
     canceledChip: "Canceled · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */

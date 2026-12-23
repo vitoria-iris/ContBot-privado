@@ -1,6 +1,7 @@
 import {
   APPROVAL_REASON_MAX,
   type ApprovalEdits,
+  approvalSource,
   COVER_MODES,
   cancelAheadApproval,
   decideApproval,
@@ -32,6 +33,29 @@ import {
 } from "./context";
 
 const tags = ["Approvals"];
+
+const ApprovalSource = z
+  .object({
+    status: z.enum(["ok", "unavailable", "hidden", "none"]).openapi({
+      description:
+        "`ok`: `message` is what asked for it. `unavailable`: deleted, its conversation gone or too old to trace. `hidden`: the person asking doesn't read that conversation, and nothing of it is sent. `none`: no message asked (a routine).",
+    }),
+    message: z
+      .object({
+        id: z.string(),
+        channelId: z.string(),
+        threadId: z.string().nullable(),
+        authorName: z.string().nullable(),
+        kind: z.enum(["channel", "dm", "task", "file"]),
+        name: z.string().nullable(),
+        issueNumber: z.number().int().nullable(),
+        artifactId: z.string().nullable(),
+        createdAt: z.string(),
+        excerpt: z.string(),
+      })
+      .nullable(),
+  })
+  .openapi("ApprovalSource");
 
 /** Where an approval asked while nobody watched comes from (ADR 0053 §8): a routine, or unattended work. */
 export const ApprovalOrigin = z.union([
@@ -312,6 +336,24 @@ export function approvalRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, approvalId } = c.req.valid("param");
       return c.json(await getApproval(db, c.get("user").id, orgId, approvalId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/approvals/{approvalId}/source",
+      tags,
+      security,
+      summary: "The message an approval came from",
+      description:
+        "Read for the person asking: the words, author and place only when they read that conversation (the channel's own rule). 404 for an approval they can't see.",
+      request: { params: ApprovalParams },
+      responses: { 200: json(ApprovalSource), ...errors },
+    }),
+    async (c) => {
+      const { orgId, approvalId } = c.req.valid("param");
+      return c.json(await approvalSource(db, c.get("user").id, orgId, approvalId), 200);
     },
   );
 

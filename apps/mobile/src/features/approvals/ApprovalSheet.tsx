@@ -45,6 +45,7 @@ import {
   ApprovalAheadLine,
   ApprovalEmailLetter,
   ApprovalMark,
+  ApprovalSourceQuote,
   ApprovalWarningLine,
   approvalHeadline,
   useApprovalWhere,
@@ -358,6 +359,7 @@ function RequestTop({
           {where.target}
         </Text>
       </View>
+      <ApprovalSourceQuote id={a.id} />
       <ApprovalWarningLine approval={a} large />
       {/* The agent's why in plain words, whole: not a row among the facts. */}
       {!brief && said ? (
