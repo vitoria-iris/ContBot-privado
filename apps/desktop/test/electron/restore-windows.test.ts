@@ -98,7 +98,17 @@ class FakeWindow extends EventEmitter {
 
 const fakeSession = () => lenient({ clearCache: () => Promise.resolve(), clearStorageData: () => Promise.resolve() });
 
-const view = () => lenient({ webContents: fakeContents() });
+/** The covers' views, in the order made; while `slow`, each one's page loads only when the test says so. */
+let covers: ReturnType<typeof fakeContents>[] = [];
+let slow = false;
+
+const view = () => {
+  const webContents = fakeContents();
+  const loading = slow;
+  Object.assign(webContents, { isLoading: () => loading });
+  covers.push(webContents);
+  return lenient({ webContents });
+};
 
 const fakeElectron = () =>
   ({
@@ -144,6 +154,8 @@ beforeEach(() => {
   provideApi(fakeElectron());
   screen = [];
   made = [];
+  covers = [];
+  slow = false;
 });
 
 afterEach(async () => {
@@ -169,6 +181,20 @@ describe("the windows of the last quit", () => {
     expect(shown().at(-1)).toBe(HERE);
     expect(saved().current).toBe(HERE);
     expect(saved().open.sort()).toEqual([...three.servers].sort());
+  });
+
+  test("the server last chosen stays in front when its window is ready before the others", async () => {
+    start(three);
+    slow = true;
+    await openAtStart(null);
+    for (const cover of [...covers].reverse()) {
+      cover.emit("did-finish-load");
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    expect(shown()).toHaveLength(3);
+    expect(shown().at(-1)).toBe(HERE);
+    expect(saved().current).toBe(HERE);
   });
 
   test("started in the background, then the icon clicked: none is forgotten", async () => {
