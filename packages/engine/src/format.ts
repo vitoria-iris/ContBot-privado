@@ -231,3 +231,8 @@ export function tableToCsv(columns: string[], rows: string[][]): string {
   const cell = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   return [columns, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
 }
+
+/** The alert and pull request numbers a text names ("#4120", "PR 77", "alerta 4120", "…/pull/77"), each once. */
+export const numberRefs = (text: string): string[] => [
+  ...new Set([...text.matchAll(/(?:#|\b(?:alerta?s?|prs?|pull)[\s/#:-]*)(\d{2,})\b/gi)].map((m) => m[1] ?? "")),
+];

@@ -34,7 +34,8 @@ export interface DeliverNoticeInput {
  * The one way an event reaches an agent's conversation: a notice message
  * (agent-authored, `meta.notice`) plus a run, in the caller's transaction.
  * Like a person's message, it joins the agent's active run in that
- * conversation (read at its next step) or starts one; nothing is ever
+ * conversation (read at its next step), waits for the end of the agent's
+ * background work there (`startOrJoinRun`), or starts one; nothing is ever
  * delivered to a run that already ended. A self-report (`SELF_REPORT_NOTICES`)
  * never starts one. Publish with `publishDelivery`
  * after the commit.
