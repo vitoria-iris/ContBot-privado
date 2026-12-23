@@ -6434,6 +6434,8 @@ export const ptBRRest = {
       stoppedForF: "Parada há {{time}}",
       stoppedForM: "Parado há {{time}}",
       openThread: "Abrir a conversa",
+      /** Under the start of the message an agent wrote just before its question: shows all of it. */
+      whole: "Ver a mensagem inteira",
       approval: "pede uma autorização",
       decide: "Decidir em Pedidos de autorização",
       wants: "<b>{{name}}</b> quer <b>{{action}}</b>",

@@ -4535,7 +4535,8 @@
         "send": "enviar un mensaje hacia afuera",
         "draft": "guardar un borrador"
       },
-      "resolved": "{{name}} recibió tu respuesta y volvió al trabajo"
+      "resolved": "{{name}} recibió tu respuesta y volvió al trabajo",
+      "whole": "Ver el mensaje completo"
     },
     "what": {
       "mention": "<b>{{name}}</b> te mencionó",

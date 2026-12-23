@@ -4566,7 +4566,8 @@
         "draft": "salvare una bozza"
       },
       "resolved": "{{name}} ha ricevuto la tua risposta ed è tornato al lavoro",
-      "resolved_female": "{{name}} ha ricevuto la tua risposta ed è tornata al lavoro"
+      "resolved_female": "{{name}} ha ricevuto la tua risposta ed è tornata al lavoro",
+      "whole": "Vedi il messaggio completo"
     },
     "what": {
       "mention": "<b>{{name}}</b> ti ha menzionato",

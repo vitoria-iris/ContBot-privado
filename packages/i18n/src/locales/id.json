@@ -4184,7 +4184,8 @@
         "draft": "menyimpan draf"
       },
       "resolved": "{{name}} menerima jawabanmu dan kembali bekerja",
-      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja"
+      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja",
+      "whole": "Lihat seluruh pesan"
     },
     "what": {
       "mention": "<b>{{name}}</b> menyebutmu",

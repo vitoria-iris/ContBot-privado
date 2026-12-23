@@ -4545,7 +4545,8 @@
         "send": "envoyer un message à l'extérieur",
         "draft": "enregistrer un brouillon"
       },
-      "resolved": "{{name}} a reçu votre réponse et s'est remis au travail"
+      "resolved": "{{name}} a reçu votre réponse et s'est remis au travail",
+      "whole": "Voir le message en entier"
     },
     "what": {
       "mention": "<b>{{name}}</b> vous a mentionné",

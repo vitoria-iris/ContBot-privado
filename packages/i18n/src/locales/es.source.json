@@ -70670,5 +70670,8 @@
   },
   "noAi.useOwn": {
     "value": "Use {{plan}} on {{computer}}"
+  },
+  "notifications.wait.whole": {
+    "value": "See the whole message"
   }
 }

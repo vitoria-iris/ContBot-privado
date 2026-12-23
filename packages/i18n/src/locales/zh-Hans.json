@@ -4176,7 +4176,8 @@
         "send": "向外部发送消息",
         "draft": "保存草稿"
       },
-      "resolved": "{{name}} 收到了你的回复，已继续工作"
+      "resolved": "{{name}} 收到了你的回复，已继续工作",
+      "whole": "查看完整消息"
     },
     "what": {
       "mention": "<b>{{name}}</b> 提及了你",

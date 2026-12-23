@@ -4361,7 +4361,8 @@
         "send": "dışarıya mesaj gönderme",
         "draft": "taslak kaydetme"
       },
-      "resolved": "{{name}} yanıtınızı aldı ve işine döndü"
+      "resolved": "{{name}} yanıtınızı aldı ve işine döndü",
+      "whole": "Mesajın tamamını gör"
     },
     "what": {
       "mention": "<b>{{name}}</b> sizden bahsetti",

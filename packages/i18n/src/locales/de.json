@@ -4383,7 +4383,8 @@
         "draft": "einen Entwurf speichern"
       },
       "resolved": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
-      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter"
+      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
+      "whole": "Ganze Nachricht ansehen"
     },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",

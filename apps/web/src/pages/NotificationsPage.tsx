@@ -103,6 +103,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { MessageBody } from "@/chat/MessageBody";
 import { AdminAskActions } from "@/components/AdminAsk";
 import { ApprovalAsk, ApprovalGroupAsk } from "@/components/ApprovalAsk";
 import { useConnectAi } from "@/components/ConnectAi";
@@ -1130,6 +1131,8 @@ function WaitCard({
     const title = l.title ?? l.text ?? "";
     const source = sourceOf(t, n, channelName);
     const suggestions = l.suggestions ?? [];
+    // ponytail: guessed from its size (the preview's ~7 lines), as the open item isn't measured; a short one reads whole.
+    const longContext = Boolean(l.context && (l.context.length > 360 || l.context.split("\n").length > 7));
     card = (
       <RequestCard
         id={n.id}
@@ -1140,6 +1143,10 @@ function WaitCard({
         mine
         source={source?.[1]}
         lead={title}
+        // What the question refers to: the message its agent wrote just before asking.
+        preview={l.context && <MessageBody body={l.context} resolveMention={dir.mentionName} className="rq-said" />}
+        details={longContext && <MessageBody body={l.context ?? ""} resolveMention={dir.mentionName} />}
+        more={longContext ? t("notifications.wait.whole") : undefined}
         body={
           <>
             {l.title && l.text && (

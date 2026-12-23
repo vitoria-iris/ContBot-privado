@@ -4396,7 +4396,8 @@
         "draft": "een concept opslaan"
       },
       "resolved": "{{name}} heeft je antwoord gekregen en is weer aan het werk",
-      "resolved_female": "{{name}} heeft je antwoord gekregen en is weer aan het werk"
+      "resolved_female": "{{name}} heeft je antwoord gekregen en is weer aan het werk",
+      "whole": "Het hele bericht bekijken"
     },
     "what": {
       "mention": "<b>{{name}}</b> heeft je vermeld",

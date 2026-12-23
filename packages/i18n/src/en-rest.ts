@@ -6559,6 +6559,8 @@ export const enRest = {
       stoppedForF: "Stopped for {{time}}",
       stoppedForM: "Stopped for {{time}}",
       openThread: "Open the conversation",
+      /** Under the start of the message an agent wrote just before its question: shows all of it. */
+      whole: "See the whole message",
       approval: "asks for approval",
       decide: "Decide in Permission requests",
       wants: "<b>{{name}}</b> wants to <b>{{action}}</b>",

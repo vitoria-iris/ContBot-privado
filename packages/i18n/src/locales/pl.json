@@ -4772,7 +4772,8 @@
         "send": "wysłać wiadomość na zewnątrz",
         "draft": "zapisać wersję roboczą"
       },
-      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy"
+      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy",
+      "whole": "Zobacz całą wiadomość"
     },
     "what": {
       "mention": "Wzmianka od <b>{{name}}</b>",
