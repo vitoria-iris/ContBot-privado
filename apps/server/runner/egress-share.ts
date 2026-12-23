@@ -19,6 +19,36 @@ const RESUME_POLL_MS = 25;
 type Limits = { open: number; connectMs: number };
 
 /**
+ * A connection to the first of `addresses` that answers, IPv4 first, or null when none does. A name often lists an
+ * IPv6 address first on a computer with no IPv6 route, so the first one alone is not enough. Each attempt gets
+ * `timeoutMs`; the caller checks the addresses before (all public), since any of them may be dialed.
+ */
+export async function dialFirst(
+  addresses: string[],
+  connect: (address: string) => Socket,
+  timeoutMs: number,
+): Promise<Socket | null> {
+  for (const address of [...addresses].sort((a, b) => isIP(a) - isIP(b))) {
+    const socket = await new Promise<Socket | null>((resolve) => {
+      const socket = connect(address);
+      const fail = () => {
+        clearTimeout(timer);
+        socket.destroy();
+        resolve(null);
+      };
+      const timer = setTimeout(fail, timeoutMs);
+      socket.once("connect", () => {
+        clearTimeout(timer);
+        resolve(socket);
+      });
+      socket.once("error", fail);
+    });
+    if (socket) return socket;
+  }
+  return null;
+}
+
+/**
  * ADR 0237, on a person's computer: `egress.dial` opens one web connection for the workspace's own computer and
  * carries it on a data socket. Only a public address is reached (the person's own network never is), only on
  * `EGRESS_SHARE.ports`, at most `open` at once. Bytes are not capped: a product decision (ADR 0237 §4).
@@ -69,7 +99,7 @@ export class EgressShare {
     let tcp: Socket | null = null;
     let data: DataSocket | null = null;
     try {
-      tcp = await this.reach(found[0] as string, req.port);
+      tcp = await this.reach(found, req.port);
       data = await dialData(streamId);
     } catch (error) {
       this.open--;
@@ -80,22 +110,11 @@ export class EgressShare {
     return { connected: true };
   }
 
-  private reach(address: string, port: number): Promise<Socket> {
-    return new Promise((resolve, reject) => {
-      const socket = (this.o.connect ?? ((h, p) => tcpConnect({ host: h, port: p })))(address, port);
-      const timer = setTimeout(() => {
-        socket.destroy();
-        reject(new RunnerError("not_found", "The site didn't answer in time"));
-      }, this.limits.connectMs);
-      socket.once("connect", () => {
-        clearTimeout(timer);
-        resolve(socket);
-      });
-      socket.once("error", () => {
-        clearTimeout(timer);
-        reject(new RunnerError("not_found", "The site refused the connection"));
-      });
-    });
+  private async reach(addresses: string[], port: number): Promise<Socket> {
+    const connect = this.o.connect ?? ((h, p) => tcpConnect({ host: h, port: p }));
+    const socket = await dialFirst(addresses, (address) => connect(address, port), this.limits.connectMs);
+    if (!socket) throw new RunnerError("not_found", "The site didn't answer");
+    return socket;
   }
 
   private pipe(tcp: Socket, data: DataSocket) {

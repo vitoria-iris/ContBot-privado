@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { EGRESS_SHARE, isEgressTarget, parseStreamHello, STREAM_CLOSE } from "@contobot/adapters/machine-protocol";
 import { parseConnect, replyFor, SOCKS_REPLY, startEgressRelay } from "../../runner/egress-relay";
-import { EgressShare } from "../../runner/egress-share";
+import { dialFirst, EgressShare } from "../../runner/egress-share";
 import type { DataListener, DataSocket } from "../../runner/streams";
 
 const cleanup: (() => void)[] = [];
@@ -227,4 +227,27 @@ test("the workspace's computer's socket: SOCKS5 CONNECT, mode 600, the server's 
     { host: "gov.example", port: 443 },
     { host: "nobody.example", port: 443 },
   ]);
+});
+
+test("an IPv6 address listed first that refuses: the IPv4 one is reached, lending and on the own way", async () => {
+  const { port } = await echo();
+  const dialed: string[] = [];
+  const addresses = ["2001:db8::1", "203.0.113.7"];
+  // Only IPv4 answers: IPv6 goes to a port nothing listens on, as on a computer with no IPv6 route.
+  const only = (family: 4 | 6) => (address: string) => {
+    dialed.push(address);
+    return connect({ host: "127.0.0.1", port: (address.includes(":") ? 6 : 4) === family ? port : 1 });
+  };
+  const share = new EgressShare({ resolve: async () => addresses, connect: only(4) });
+  const data = fakeData();
+  await share.dial({ op: "egress.dial", streamId: STREAM, host: "gov.example", port: 443 }, async () => data.socket);
+  expect(dialed).toEqual(["203.0.113.7"]);
+  data.socket.close();
+
+  dialed.length = 0;
+  const socket = await dialFirst(addresses, only(6), 1000);
+  expect(dialed).toEqual(["203.0.113.7", "2001:db8::1"]);
+  expect(socket).not.toBeNull();
+  socket?.destroy();
+  expect(await dialFirst(addresses, () => connect({ host: "127.0.0.1", port: 1 }), 1000)).toBeNull();
 });
