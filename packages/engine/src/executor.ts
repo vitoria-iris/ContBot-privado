@@ -1900,6 +1900,8 @@ async function executeRunInner(
   let waitedModel: string | null | undefined;
   /** When its wait's own timer was due: a claim before it was a wake (a turn through, a reading with room). */
   let waitedUntil: string | undefined;
+  /** It had parked again right after a wake (`steady`). */
+  let waitedSteady = false;
   // A CLI-session agent's lanes (docs/adr/doug-0068-agent-as-cli-session.md §7): past them it stays queued, says why,
   // and looks again shortly.
   if (await holdForLane(db, runId, deps.cliLanes)) return;
@@ -1955,6 +1957,7 @@ async function executeRunInner(
       waitedKey = stored?.waitingForBrain?.waitKey;
       waitedModel = stored?.waitingForBrain?.model;
       waitedUntil = stored?.waitingForBrain?.until;
+      waitedSteady = stored?.waitingForBrain?.steady === true;
       // This job runs the run from now on, not its wait: handed back at a shutdown or retried, it goes on with the
       // run instead of finding it no longer waiting and doing nothing.
       if (options.wait && options.jobId) {
@@ -6739,9 +6742,10 @@ async function executeRunInner(
       now - wait.since >= UNKNOWN_RESET_NOTICE_MS;
     if (tellOwner) wait.noticed = true;
     // Woken before its own timer and refused again at once: it goes on at its own reset only, and its note already
-    // says it all.
+    // says it all. A steady wait's next wake comes `REPARK_STEADY_MS` after its park, so the clock alone would call the
+    // park after it a first one, open to the next look a minute later.
     const woken = Date.parse(waitedUntil ?? "") > now;
-    const steady = woken && wait.parkedAt !== undefined && now - wait.parkedAt < REPARK_STEADY_MS;
+    const steady = woken && wait.parkedAt !== undefined && (waitedSteady || now - wait.parkedAt < REPARK_STEADY_MS);
     const sameNote = steady && wait.resetsAt === resetsAt;
     wait.parkedAt = now;
     if (resetsAt) wait.resetsAt = resetsAt;

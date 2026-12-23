@@ -2299,9 +2299,16 @@ test("a wait woken into the same limit backs off to its own reset, with no new n
   expect(await wakePlanWaits(f.db, f.org.id, key, model)).toEqual([]);
   expect(Date.parse(String(waitOf(again)?.until))).toBeGreaterThanOrEqual(Date.parse(reset));
   // Only for a while: a wait behind an unknown reset's head sleeps a day, so a later turn through still wakes it.
-  expect(await wakePlanWaits(f.db, f.org.id, key, model, Date.now() + REPARK_STEADY_MS + 1000)).toEqual([
-    first?.id ?? "",
-  ]);
+  // Woken then, into the same limit again: it stays quiet for those 10 minutes every time, not every other one.
+  try {
+    setSystemTime(new Date(Date.now() + REPARK_STEADY_MS + 1000));
+    expect(await wakePlanWaits(f.db, f.org.id, key, model)).toEqual([first?.id ?? ""]);
+    await drainOutbox(f.db, handlers);
+    expect(waitOf((await runs(f))[0])).toMatchObject({ steady: true });
+    expect(await wakePlanWaits(f.db, f.org.id, key, model)).toEqual([]);
+  } finally {
+    setSystemTime();
+  }
 });
 
 describe("a model its plan's live list dropped", () => {
