@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { Text } from "@/ui";
 import { useOpenMotion } from "@/ui/motion/light";
+import { useRowGrows } from "./ClippedMessage";
 import { keepOpen, keepSize, keptOpen, keptSize, PAST_RULE } from "./kept-sizes";
 import { useLayoutKey } from "./look";
 import { MessageText } from "./MessageText";
@@ -21,6 +22,7 @@ export function FoldedBody({ body, muted = false }: { body: string; muted?: bool
   // view showed the text with no "Ver mais" for a frame, then grew by its line, and folded what had been opened.
   const sizeKey = `folded:${useLayoutKey()}:${body}`;
   const [open, setOpen] = useState(() => keptOpen(`open:${sizeKey}`));
+  const grows = useRowGrows();
   const [height, setHeight] = useState(() => keptSize(sizeKey) ?? 0);
   // Only what this width really cuts: the same text may fit whole on a tablet and not on a phone. The fold stands a
   // point past its rule (`PAST_RULE`): a long paragraph under it reads no taller than the fold, and folded exactly at the
@@ -45,6 +47,7 @@ export function FoldedBody({ body, muted = false }: { body: string; muted?: bool
           accessibilityRole="button"
           hitSlop={13}
           onPress={() => {
+            grows?.(true);
             keepOpen(`open:${sizeKey}`, true);
             setOpen(true);
           }}

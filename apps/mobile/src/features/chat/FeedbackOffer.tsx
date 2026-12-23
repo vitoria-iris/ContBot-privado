@@ -7,6 +7,7 @@ import { useOrg } from "@/providers/org";
 import { LineIcon, ROW_CARD_INSET, RowAction, Text, useTheme } from "@/ui";
 import { useMeId } from "../shared/hooks";
 import { boldRuns } from "./actions";
+import { useRowGrows } from "./ClippedMessage";
 import { useCardTop } from "./look";
 
 /**
@@ -28,6 +29,7 @@ export function FeedbackOfferRow({ message: m }: { message: Message }) {
   const decide = useFeedbackOffer(orgId, { channelId: m.channelId, threadId: m.threadId, messageId: m.id });
   const prefs = useSetChatPrefs(orgId);
   const [open, setOpen] = useState(false);
+  const grows = useRowGrows();
   // A card under the message's words: the body's card gap above it, as every card in a message.
   const cardTop = useCardTop();
   if (!offer) return null;
@@ -99,7 +101,10 @@ export function FeedbackOfferRow({ message: m }: { message: Message }) {
           )}
           <RowAction
             label={t(open ? "feedback.offer.hide" : sent ? "feedback.offer.view" : "feedback.offer.see")}
-            onPress={() => setOpen(!open)}
+            onPress={() => {
+              grows?.(!open);
+              setOpen(!open);
+            }}
           />
           {/* A server from before the choice can't keep it. */}
           {sent && org?.chatPrefs !== undefined ? (

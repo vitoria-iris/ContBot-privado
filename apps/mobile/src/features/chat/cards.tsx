@@ -92,6 +92,7 @@ import { successHaptic, tapHaptic, useSurface } from "../shared/parts";
 import { useSheet } from "../shared/SheetHost";
 import { type AskAnswer, AskCard, AskFoot, AskResult, useAskStore, WHERE_MARK, WhereLine } from "./asks";
 import { calmCardSurface } from "./bubble-glass";
+import { useRowGrows } from "./ClippedMessage";
 import { markName, parseInline, threadFaces } from "./logic";
 import { Spans } from "./MessageSpans";
 import { WaitMark } from "./WaitMark";
@@ -210,6 +211,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
   const all = useDecideApprovals(orgId);
   // Which runs are unfolded, by `runKeys`: one stays open while its requests are decided, the card reshaping or not.
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const grows = useRowGrows();
   const first = items[0];
   if (!first) return null;
   const name = dir.agentById.get(first.agentId)?.name ?? "";
@@ -373,6 +375,7 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
                 <Pressable
                   onPress={() => {
                     tapHaptic();
+                    grows?.(!open);
                     toggle(key);
                   }}
                   accessibilityRole="button"

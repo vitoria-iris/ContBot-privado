@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { openLink } from "@/lib/open-link";
 import { Icon, Text } from "@/ui";
+import { useRowGrows } from "../chat/ClippedMessage";
 import { keepOpen, keptOpen } from "../chat/kept-sizes";
 import { useCardTop } from "../chat/look";
 import { useColors, useDirectory, useMeId, useOrgId, useWhen } from "../shared/hooks";
@@ -81,6 +82,7 @@ export function TrailCard({
   // Opened, it comes back open when its row comes back into view (`keptOpen`), at the size the list kept for it.
   const keep = `trail:${screen}:${runId ?? agentId}:${steps.at(-1)?.at ?? ""}`;
   const [open, setOpen] = useState(() => keptOpen(keep));
+  const grows = useRowGrows();
   const asks = recent && runId !== null && screen === "browser";
   const handoff = useAgentBrowserHandoff(orgId, agentId, asks, HELD_STALE_MS);
   const agent = dir.agentById.get(agentId);
@@ -115,6 +117,7 @@ export function TrailCard({
   const summary = tt("after.summaryNoSite", { steps: count, duration });
   const toggle = () => {
     tapHaptic();
+    grows?.(!open);
     keepOpen(keep, !open);
     setOpen(!open);
   };

@@ -11,6 +11,7 @@ import { StyleSheet, View } from "react-native";
 import { useOrgMaybe } from "@/providers/org";
 import { EventPill, EventPillAction, EventPillText, ProviderLogo, useToast } from "@/ui";
 import { useDirectory, useOrgId, useWhen } from "../shared/hooks";
+import { useRowGrows } from "./ClippedMessage";
 import { ConsultPairRow } from "./ConsultGroup";
 import { keepOpen, keptOpen } from "./kept-sizes";
 import { eventLineOf } from "./logic";
@@ -44,6 +45,7 @@ export const EventLine = memo(function EventLine({
   const when = useWhen();
   const keep = `event:${message.id}`;
   const [open, setOpen] = useState(() => keptOpen(keep));
+  const grows = useRowGrows();
   const inset = useQuietInset();
   // Calm chat (docs/adr/doug-0046-conversation-without-technique.md, addendum 2026-12-04): agents asking each other
   // stay out of the conversation.
@@ -108,6 +110,7 @@ export const EventLine = memo(function EventLine({
               label={open ? t("chat.notice.hide") : t("chat.notice.show")}
               expanded={open}
               onPress={() => {
+                grows?.(!open);
                 keepOpen(keep, !open);
                 setOpen(!open);
               }}

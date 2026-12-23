@@ -1108,6 +1108,20 @@ function Chat({
   const [readHold, setReadHold] = useState(false);
   const readHoldRef = useRef(readHold);
   readHoldRef.current = readHold;
+  // The person is at the end of what they were reading: the list follows again.
+  const releaseAtEnd = useCallback(() => {
+    const state = listRef.current?.getState();
+    if (state && state.distanceFromEnd <= READ_RELEASE_PX) setReadHold(false);
+  }, []);
+  // Something long opening in a row grows down from where it was pressed: at its end the list stops following, and
+  // follows again if closing it leaves the person there.
+  const grows = useCallback(
+    (open: boolean) => {
+      if (!open) requestAnimationFrame(() => requestAnimationFrame(releaseAtEnd));
+      else if (atEndRef.current) setReadHold(true);
+    },
+    [releaseAtEnd],
+  );
   // The messages "Ver mais" opened in place: they stay open while the screen lives (rows unmount off screen).
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const openedMessages = useMemo<OpenedMessages>(
@@ -1115,10 +1129,11 @@ function Chat({
       has: (id) => opened.has(id),
       open: (id) => {
         setOpened((s) => new Set(s).add(id));
-        if (atEndRef.current) setReadHold(true);
+        grows(true);
       },
+      grows,
     }),
-    [opened],
+    [opened, grows],
   );
   const [seenKey, setSeenKey] = useState<string | null>(null);
   // The message posted last when the person was last at the end: one posted since in a place above the last row they
@@ -3284,10 +3299,6 @@ function Chat({
     return state.listen("totalSize", watchList);
   }, [showList, watchList]);
   // The person scrolled down to the end of what they were reading: the list follows again.
-  const releaseAtEnd = useCallback(() => {
-    const state = listRef.current?.getState();
-    if (state && state.distanceFromEnd <= READ_RELEASE_PX) setReadHold(false);
-  }, []);
 
   // ── The list's own props ──
   // The list is drawn again only when what it is handed changes (`ConversationList`): someone typing, a presence, an

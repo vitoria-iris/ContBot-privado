@@ -31,8 +31,10 @@ describe("long messages on the phone", () => {
     const screen = src("features/chat/ChatScreen.tsx");
     expect(screen).toContain("<OpenedMessagesContext.Provider value={openedMessages}>");
     expect(screen).toMatch(
-      /open: \(id\) => \{\s*setOpened\(\(s\) => new Set\(s\)\.add\(id\)\);\s*if \(atEndRef\.current\) setReadHold\(true\);/,
+      /open: \(id\) => \{\s*setOpened\(\(s\) => new Set\(s\)\.add\(id\)\);\s*grows\(true\);/,
     );
+    // At its end, the list stops following what opens.
+    expect(screen).toContain("else if (atEndRef.current) setReadHold(true);");
     // It grows down from the fold on the open spring (at once with Reduce Motion), and the screen reader goes to the
     // words.
     expect(clip).toContain("const reveal = useOpenMotion().slide;");

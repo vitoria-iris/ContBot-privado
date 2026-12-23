@@ -71,6 +71,7 @@ import { accentInk } from "@/ui/palette";
 import { CARD_PAD } from "@/ui/rhythm";
 import { useTheme } from "@/ui/theme";
 import { ChartView } from "../chat/ChartCard";
+import { useRowGrows } from "../chat/ClippedMessage";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
@@ -219,6 +220,7 @@ export function SpecBlock({
       return null;
     }
   }, [raw]);
+  const grows = useRowGrows();
   const values = useBlockValues(orgId, id, version);
   const reply = useBlockReply(orgId, id);
   const acting = useBlockAct(orgId, id);
@@ -273,6 +275,7 @@ export function SpecBlock({
   const capped = !screen && !open && (tall || height === 0);
   const openWhole = () => {
     tapHaptic();
+    grows?.(true);
     keptOf(blockKey).open = true;
     setOpen(true);
   };
@@ -2160,6 +2163,7 @@ function More({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const grows = useRowGrows();
   return (
     <View>
       <Pressable
@@ -2167,7 +2171,8 @@ function More({
         accessibilityState={{ expanded: open }}
         onPress={() => {
           tapHaptic();
-          setOpen((o) => !o);
+          grows?.(!open);
+          setOpen(!open);
         }}
         hitSlop={8}
         style={styles.moreHead}

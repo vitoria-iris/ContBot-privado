@@ -23,8 +23,16 @@ const FADE = 96;
 export interface OpenedMessages {
   has: (id: string) => boolean;
   open: (id: string) => void;
+  /**
+   * A press opens (or closes) something long in a row, starting where it was pressed. The list, at its end, would push
+   * the row up as it grows, its start off the screen: it stops following, so the row grows down.
+   */
+  grows: (open: boolean) => void;
 }
 export const OpenedMessagesContext = createContext<OpenedMessages | null>(null);
+
+/** `grows` of the conversation this is drawn in; nothing to tell outside one. */
+export const useRowGrows = () => useContext(OpenedMessagesContext)?.grows;
 
 /**
  * A message's words in a conversation (the web's `ClippedBody`, the same heights): one taller than the shared rule
