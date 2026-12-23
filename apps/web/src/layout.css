@@ -16567,6 +16567,9 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   max-width: var(--msg-card-w);
   margin-block: var(--space-2);
   margin-inline: auto;
+  /* A message row's own inset, so the two faces stand under the messages'. */
+  padding-inline: var(--space-2);
+  box-sizing: border-box;
   overflow-wrap: anywhere;
 }
 .agent-exchange__head {
@@ -16574,12 +16577,17 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-sm);
+  min-height: var(--control-h-sm);
   color: var(--ink-muted);
   cursor: pointer;
 }
 html:not([data-pointer]) .agent-exchange__head:focus-visible {
   outline: 2px solid var(--accent);
+}
+@media (pointer: coarse) {
+  .agent-exchange__head {
+    min-height: var(--touch-target);
+  }
 }
 .agent-exchange__title {
   flex: 1;
