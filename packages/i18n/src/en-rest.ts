@@ -25423,6 +25423,11 @@ export const enRest = {
     },
     /** The Meetings hub (docs/adr/doug-0127-meetings-hub.md): upcoming meetings, transcripts and minutes, insights. */
     hub: {
+      team: {
+        title: "Voice meeting with your agents",
+        lead: "Pick who joins, up to {{max}} agents. The notes stay in the conversation with whoever leads the call.",
+        agents: "Agents in the meeting",
+      },
       title: "Meetings",
       meta: "Schedule, transcripts and minutes of your calls with the Doug",
       tabs: { upcoming: "Upcoming", library: "Transcripts & minutes", insights: "Insights" },

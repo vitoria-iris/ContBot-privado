@@ -26162,6 +26162,11 @@
       "transcript": "Döküm →"
     },
     "hub": {
+      "team": {
+        "title": "Ajanlarınızla sesli toplantı",
+        "lead": "Kimlerin katılacağını seçin, en fazla {{max}} ajan. Notlar, aramayı yöneten ajanla olan sohbette kalır.",
+        "agents": "Toplantıdaki ajanlar"
+      },
       "title": "Toplantılar",
       "meta": "Doug ile görüşmelerinizin takvimi, dökümleri ve tutanakları",
       "tabs": {

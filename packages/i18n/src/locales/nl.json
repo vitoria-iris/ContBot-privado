@@ -26398,6 +26398,11 @@
       "transcript": "Transcriptie →"
     },
     "hub": {
+      "team": {
+        "title": "Spraakvergadering met je agents",
+        "lead": "Kies wie meedoet, maximaal {{max}} agents. De notities blijven in het gesprek met wie de oproep leidt.",
+        "agents": "Agents in de vergadering"
+      },
       "title": "Vergaderingen",
       "meta": "Planning, transcripties en notulen van je gesprekken met de Doug",
       "tabs": {

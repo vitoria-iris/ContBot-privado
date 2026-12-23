@@ -26232,6 +26232,11 @@
       "transcript": "Transkript →"
     },
     "hub": {
+      "team": {
+        "title": "Sprachmeeting mit deinen Agenten",
+        "lead": "Wähle, wer teilnimmt, bis zu {{max}} Agenten. Die Notizen bleiben in der Unterhaltung mit dem, der den Anruf leitet.",
+        "agents": "Agenten im Meeting"
+      },
       "title": "Besprechungen",
       "meta": "Termine, Transkripte und Protokolle deiner Calls mit dem Doug",
       "tabs": {

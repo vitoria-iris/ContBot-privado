@@ -26878,6 +26878,11 @@
       "transcript": "Transcripción →"
     },
     "hub": {
+      "team": {
+        "title": "Reunión de voz con tus agentes",
+        "lead": "Elige quién entra, hasta {{max}} agentes. Las notas quedan en la conversación con quien dirige la llamada.",
+        "agents": "Agentes en la reunión"
+      },
       "title": "Reuniones",
       "meta": "Agenda, transcripciones y actas de tus llamadas con el Doug",
       "tabs": {

@@ -139,3 +139,11 @@ DougBot's calendar, where outside guests get no invitation.
 3. **Agents use the hub's tool.** `meeting_schedule`'s description says to use it, not a calendar connection's
    create-event tool, for any meeting, so it lands in the Meetings page at once; one made the other way shows at
    the next sync.
+
+## Addendum, 2026-12-23: a voice meeting with the agents
+
+Próximas opens with a card to start a voice meeting with the team: the agents are picked there and "Entrar agora"
+opens it. No new kind of call: it is the voice room of a conversation (ADR doug-0006), in the person's DM with the
+agent that leads it (the right hand, which every call with agents has, ADR 0137), so its notes stay where calls'
+notes already do. The meeting bot (doug-0126) is unchanged: it transcribes an outside call and takes no agent choice.
+The phone app has no Meetings page, so this is on the web and desktop.
