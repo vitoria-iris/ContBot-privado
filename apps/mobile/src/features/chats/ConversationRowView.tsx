@@ -14,6 +14,7 @@ import { TAB_BADGE } from "@/lib/nav";
 import { useOrg } from "@/providers/org";
 import { COMPACT_AVATAR, CONVO_MAX_SCALE, LineIcon, ListRow, PixelOrbit, Text, useConvoPreview } from "@/ui";
 import { glassBox, glassInk, glassLook } from "@/ui/glass-look";
+import { useHeldMenu } from "@/ui/held-menu";
 import { router } from "@/ui/navigation";
 import { PressScale } from "@/ui/PressScale";
 import { useTheme } from "@/ui/theme";
@@ -90,6 +91,7 @@ export const ConversationRowView = memo(function ConversationRowView({
   holdActions?: (row: ConversationRow) => RowAction[];
 }) {
   const { t, i18n } = useTranslation();
+  const [held, hold] = useHeldMenu();
   const dir = useDirectory();
   const c = useColors();
   // The redesign (rule 12): work under way reads in the brand's green, as words.
@@ -535,17 +537,18 @@ export const ConversationRowView = memo(function ConversationRowView({
     />
   );
   if (!peeks || !peekHref) return row(open);
-  const actions = holdActions?.(r) ?? [];
+  // The menu's actions are asked for and drawn as the row is held (`useHeldMenu`), so they are the moment's.
+  const actions = held ? (holdActions?.(r) ?? []) : [];
   return (
-    <Link href={peekHref} asChild>
-      <Link.Trigger>
-        {/* A row that starts a conversation keeps its own press; the link only serves its preview. */}
-        <RowTrigger row={row} onOpen={onOpen} own={starts ? open : undefined} />
-      </Link.Trigger>
-      <Link.Preview />
-      {starts || actions.length > 0 ? (
+    <View onTouchStart={hold}>
+      <Link href={peekHref} asChild>
+        <Link.Trigger>
+          {/* A row that starts a conversation keeps its own press; the link only serves its preview. */}
+          <RowTrigger row={row} onOpen={onOpen} own={starts ? open : undefined} />
+        </Link.Trigger>
+        <Link.Preview />
         <Link.Menu>
-          {starts ? (
+          {starts && held ? (
             <Link.MenuAction icon="bubble.left" onPress={open}>
               {t("mobile.agent.talk")}
             </Link.MenuAction>
@@ -556,8 +559,8 @@ export const ConversationRowView = memo(function ConversationRowView({
             </Link.MenuAction>
           ))}
         </Link.Menu>
-      ) : null}
-    </Link>
+      </Link>
+    </View>
   );
 });
 

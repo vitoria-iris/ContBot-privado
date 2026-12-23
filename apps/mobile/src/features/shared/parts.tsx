@@ -1,6 +1,6 @@
 import { markTerms } from "@contobot/client/lib/search-filters";
 import * as Clipboard from "expo-clipboard";
-import { type NativeStackNavigationOptions, Stack, useIsFocused } from "expo-router";
+import { type NativeStackNavigationOptions, Stack } from "expo-router";
 import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -33,6 +33,7 @@ import {
 } from "@/ui";
 import { glassLook } from "@/ui/glass-look";
 import { withAlpha } from "@/ui/palette";
+import { useSettledFocus } from "@/ui/settled-focus";
 import { useFontScale } from "@/ui/text-scale";
 import { leadBox } from "@/ui/type-scale";
 import { useColors } from "./hooks";
@@ -479,6 +480,6 @@ export function glassSurface(scheme: "light" | "dark") {
 
 /** Agents inside stop moving while the screen is not showing (another screen is on top). */
 export function FocusLive({ children }: { children: ReactNode }) {
-  const focused = useIsFocused();
+  const focused = useSettledFocus();
   return <LivePause paused={!focused}>{children}</LivePause>;
 }

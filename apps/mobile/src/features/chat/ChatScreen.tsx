@@ -108,6 +108,7 @@ import {
   type ComponentRef,
   createContext,
   memo,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -185,6 +186,7 @@ import {
 import { ComposerFloat, createComposerFloat, PILLS_ROOM } from "@/ui/Composer";
 import { useLightMotion } from "@/ui/motion/light";
 import { router } from "@/ui/navigation";
+import { SETTLE_MS } from "@/ui/settled-focus";
 import { headerMenuOf } from "@/ui/system-menu";
 import { openAgentInfo } from "../agents/AgentInfoSheet";
 import { AgentSetupIntro, useSetupSteps } from "../agents/setup/SetupCard";
@@ -444,7 +446,13 @@ const SHOW_LIST_MS = 700;
  * The same when the conversation opened with its messages already kept (a cache, the copy from the disk): the rows are
  * there to place at once, and the skeleton held a conversation the person had just seen (ms).
  */
-const SHOW_KEPT_LIST_MS = 250;
+const SHOW_KEPT_LIST_MS = 120;
+/** How long the list takes to fade in once placed: any longer and the fade reads as a delay (ms). */
+const LIST_FADE_MS = 90;
+/** The list keeps its last row drawn wherever the person reads. */
+const KEEP_LATEST = { alwaysRender: { bottom: 1 } };
+/** How far past the screen the list draws while the conversation opens (points): the messages on show alone. */
+const OPENING_DRAW = 40;
 /** Going to a pinned message: at most this many older pages loaded looking for it. */
 const SEEK_MAX_PAGES = 10;
 /** How long the message gone to stays lit. */
@@ -3070,11 +3078,19 @@ function Chat({
   // Until then the conversation's skeleton stands where the messages will (`ChatSkeleton`), and leaves as they fade in.
   const [placed, setPlaced] = useState(false);
   const revealList = useCallback(() => {
-    listShown.value = withTiming(1, { duration: 160 });
+    listShown.value = withTiming(1, { duration: LIST_FADE_MS });
     listPlaced.current = true;
     setPlaced(true);
     watchList();
   }, [listShown, watchList]);
+  // Standing: the list is placed and the slide is over. Only then does it draw past the screen (a window each side, so
+  // a flick finds its rows drawn); opening, it draws what fits and nothing else (`OPENING_DRAW`).
+  const [standing, setStanding] = useState(false);
+  useEffect(() => {
+    if (!placed) return;
+    const timer = setTimeout(() => startTransition(() => setStanding(true)), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [placed]);
   const [openedKept] = useState(() => (isThread ? threadMessages.data : top.data) !== undefined);
   useEffect(() => {
     if (!showList) return;
@@ -3617,7 +3633,8 @@ function Chat({
                                                 // a message's average, so opening a long conversation corrects few places.
                                                 estimatedItemSize={ESTIMATED_ROW}
                                                 estimatedListSize={listSize}
-                                                drawDistance={Math.round(windowHeight)}
+                                                drawDistance={standing ? Math.round(windowHeight) : OPENING_DRAW}
+                                                {...(standing ? KEEP_LATEST : null)}
                                                 // Opens at the latest message; a short conversation starts under the header and
                                                 // grows down to the composer (the redesign's conversation, as the mockups draw it).
                                                 initialScrollAtEnd
