@@ -124,7 +124,7 @@ const STUCK_MS = 30_000;
 /** The trackpad's height: a thumb's reach, the rest goes to the screen. */
 const PAD_HEIGHT = 224;
 /** The touch's glow on the trackpad: the brand's lime, softer in light (rule 7: only the brand's colors). */
-const PAD_GLOW = { dark: [0.200, 0.675, 0.635, 0.5], light: [0.055, 0.486, 0.482, 0.42] } as const;
+const PAD_GLOW = { dark: [0.2, 0.675, 0.635, 0.5], light: [0.055, 0.486, 0.482, 0.42] } as const;
 /** How long a press holds before it drags. */
 const HOLD_MS = 320;
 /** Points a finger goes before the trackpad follows it: enough that a tap's small roll doesn't move the cursor. */

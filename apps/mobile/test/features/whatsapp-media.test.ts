@@ -357,7 +357,7 @@ describe("ContoBot's look, WhatsApp's behavior", () => {
   test("no WhatsApp green, teal or blue in the WhatsApp screens' colors", () => {
     const look = readFileSync(join(import.meta.dir, "../../src/features/whatsapp/look.tsx"), "utf8");
     const palette = look.slice(look.indexOf("const DARK"), look.indexOf("/** The WhatsApp colors"));
-    for (const theirs of ["#21C063", "#1DAA61", "#005C4B", "#E6F4F1", "#53BDEB", "#027EB5", "#0B141A", "#25D366"]) {
+    for (const theirs of ["#21C063", "#1DAA61", "#005C4B", "#D9FDD3", "#53BDEB", "#027EB5", "#0B141A", "#25D366"]) {
       expect(palette.toUpperCase()).not.toContain(theirs);
     }
   });

@@ -177,7 +177,12 @@ export const focusRim = (scheme: Scheme): GlassRim =>
         "rgba(122, 219, 209, 0.32)",
         "rgba(122, 219, 209, 0.48)",
       )
-    : rim("rgba(11, 110, 109, 0.42)", "rgba(11, 110, 109, 0.32)", "rgba(11, 110, 109, 0.28)", "rgba(11, 110, 109, 0.36)");
+    : rim(
+        "rgba(11, 110, 109, 0.42)",
+        "rgba(11, 110, 109, 0.32)",
+        "rgba(11, 110, 109, 0.28)",
+        "rgba(11, 110, 109, 0.36)",
+      );
 
 /** A glass piece's own box: its rim as a per-side border, its corner, its fill clipped to it. */
 export const glassBox = (look: GlassLook, radius: number): ViewStyle => ({
@@ -401,7 +406,7 @@ export const glassInk = (scheme: Scheme) =>
     ? {
         ink: "#F2F3EF",
         ink2: "rgba(242, 243, 239, 0.62)",
-        ink3: "rgba(242, 243, 239, 0.5)",
+        ink3: "rgba(242, 243, 239, 0.52)",
         label: "rgba(242, 243, 239, 0.62)",
         green: "#7ADBD1",
         hair: "rgba(255, 255, 255, 0.07)",

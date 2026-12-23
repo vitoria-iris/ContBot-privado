@@ -1,5 +1,5 @@
 import { BlendMode, ImageFormat, type SkImage, Skia } from "@shopify/react-native-skia";
-import { mascotArt, mascotFor, type MascotWho } from "@/agent/mascot";
+import { type MascotWho, mascotArt, mascotFor } from "@/agent/mascot";
 import { agentLook } from "@/features/shared/logic";
 import { serverUrl } from "@/lib/server";
 import { FACE_LOOKS, faceFile, liveColor } from "./logic";

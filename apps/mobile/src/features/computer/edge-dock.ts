@@ -66,6 +66,6 @@ export function dockDoneLook(scheme: Scheme): DockDoneLook {
       borderBottomColor: "rgba(11, 110, 109, 0.34)",
     },
     rimWidth: green.rimWidth,
-    ink: green.ink,
+    ink: "#0B3B3C",
   };
 }

@@ -77,7 +77,8 @@ export function withMobileKeys(
     const { brand, ...copy } = fillPluralGaps(code, more ? deepMerge(MOBILE[code], more) : MOBILE[code]);
     const mobile = brand ? { ...brandTree(copy), brand } : brandTree(copy);
     const merged: Record<string, Strings> = {};
-    for (const [ns, strings] of Object.entries(namespaces)) merged[ns] = { ...(phoneTree(brandTree(strings as Strings)) as Strings), mobile };
+    for (const [ns, strings] of Object.entries(namespaces))
+      merged[ns] = { ...(phoneTree(brandTree(strings as Strings)) as Strings), mobile };
     out[locale] = merged;
   }
   return out;

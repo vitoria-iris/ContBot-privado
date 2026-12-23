@@ -8,13 +8,15 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { useLivePaused } from "@/agent/live";
 import { LOOP_TIMING, useAppInFront, useLightMotion } from "@/ui/motion/light";
 
 /** A working agent's mascot rises and settles: light motion (a transform on the UI thread), still otherwise. */
 export function MascotBob({ working, size, children }: { working: boolean; size: number; children: ReactNode }) {
   const light = useLightMotion();
   const inFront = useAppInFront();
-  const moving = working && light && inFront;
+  const paused = useLivePaused();
+  const moving = working && light && inFront && !paused;
   const p = useSharedValue(0);
   useEffect(() => {
     if (!moving) return;

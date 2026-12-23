@@ -29,7 +29,8 @@ export function useStickerLive(id: string | undefined): boolean {
 }
 
 /** A sticker's look: the stored look plus, when the caller knows it, who the agent is (its ContoBot). */
-export type StickerWho = StickerLook & Partial<Pick<AgentLookInput, "name" | "handle" | "role" | "id" | "shape" | "builtin" | "mascot" | "mascotColor">>;
+export type StickerWho = StickerLook &
+  Partial<Pick<AgentLookInput, "name" | "handle" | "role" | "id" | "shape" | "builtin" | "mascot" | "mascotColor">>;
 
 /** How long one loop of each mood lasts, in ms. A loop starts and ends at rest, so a stopped sticker never jumps. */
 const LOOP_MS: Record<StickerMood, number> = {

@@ -1,10 +1,4 @@
-import {
-  MASCOT_DEFAULT_COLORS,
-  MASCOT_SHAPES,
-  type MascotShape,
-  mascotOf,
-  RAINBOW_ARCS,
-} from "@contobot/tokens/look";
+import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, mascotOf, RAINBOW_ARCS } from "@contobot/tokens/look";
 
 /**
  * ContBot's felt mascot on the phone, the rules shared by the views (`Mascote`), the stickers and the Live Activity's

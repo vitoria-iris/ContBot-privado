@@ -195,9 +195,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
     expect(splash).not.toMatch(/curtainStyle[\s\S]{0,200}\bheight:/);
 
     const layout = readFileSync(join(import.meta.dir, "../../app/_layout.tsx"), "utf8");
-    expect(layout).toContain(
-      '<StatusBar style={scheme === "dark" ? "light" : "dark"} animated />',
-    );
+    expect(layout).toContain('<StatusBar style={scheme === "dark" ? "light" : "dark"} animated />');
 
     const island = readFileSync(join(import.meta.dir, "../../src/features/island/NoticeIsland.tsx"), "utf8");
     expect(island).toContain("const launched = useLaunched();");

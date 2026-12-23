@@ -200,7 +200,7 @@ const GLASS_INKS: Record<Scheme, Partial<AppColors>> = {
     info: "#0B6E6D",
     bubble: "#E6F4F1",
     bubbleEdge: "rgba(255, 255, 255, 0.9)",
-    bubbleTheirs: "#FFFFFF",
+    bubbleTheirs: "#F6F7F8",
   },
 };
 
@@ -209,7 +209,7 @@ export function appColors(scheme: Scheme): AppColors {
 }
 
 /** A card inside a dark sheet: one step above the sheet, as the sheet is one above the screen. */
-const DARK_SHEET_CARD = "#262D35";
+const DARK_SHEET_CARD = "#2A323B";
 
 /**
  * The colors inside a form sheet. In dark the sheet is lifted one step above the screen behind it (the dark

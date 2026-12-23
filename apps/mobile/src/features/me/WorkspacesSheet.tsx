@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { CORES_BOTS } from "@/brand/tokens";
 import { useOrg } from "@/providers/org";
 import { Count, SheetScreen, Text, useTheme } from "@/ui";
 import { GlassMenu, GlassMenuRow } from "@/ui/GlassMenu";

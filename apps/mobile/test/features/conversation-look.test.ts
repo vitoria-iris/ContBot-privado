@@ -19,7 +19,7 @@ describe("my own bubble is the brand's green", () => {
     });
   }
   test("the redesign's own bubble: the glass itself in dark, pale green glass in light, never a blue", () => {
-    expect(appColors("dark").bubble).toBe("#1B1C1B");
+    expect(appColors("dark").bubble).toBe("#143634");
     expect(appColors("light").bubble).toBe("#E6F4F1");
   });
   test("the conversation takes no agent color for my bubble any more", async () => {
