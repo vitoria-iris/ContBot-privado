@@ -448,6 +448,8 @@ export interface ContextBlock extends SystemBlock {
   teammates?: { id: string; handle: string }[];
   /** Where the agent's plan stands from 90% (ADR 0118): replaced on every claim of the run. */
   usage?: boolean;
+  /** The turn's language line (`personNotes`): every continuation nudge ends with it (`withLanguageLine`). */
+  language?: boolean;
   /**
    * Holds for the conversation, not for the agent (who asked, where the thread comes from, its brief): a computer
    * brain reads it once at the start of its session (`conversationText`), so its system text is the same in every
@@ -1110,7 +1112,7 @@ export async function buildRunContext(
   const noticePerson = watchedFor(trigger.meta);
   const speakerPerson = trigger.authorUserId ?? incidentAccountable ?? noticePerson;
 
-  const [names, members, zone, talks, personLines, origins] = await Promise.all([
+  const [names, members, zone, talks, personBlocks, origins] = await Promise.all([
     authorNames(db, history),
     caches.channelMembers.getOrLoad(`${run.orgId}:${run.channelId}`, () =>
       db
@@ -1708,7 +1710,7 @@ export async function buildRunContext(
       ? [{ turn: true, text: options.memoryReview.pendingSuggestionNote }]
       : []),
     ...(lostMail.length > 0 ? [{ turn: true, text: lostInvitationsBlock(lostMail) }] : []),
-    ...personLines.map((text) => ({ turn: true, text })),
+    ...personBlocks,
     // Brought in without being named, by another agent or by a mention of everyone (reply-policy.ts): staying quiet
     // is an answer.
     ...(options.mayPass
@@ -2375,12 +2377,12 @@ async function personNotes(
   run: AgentRun,
   authorUserId: string | null,
   want: { language: boolean; style: boolean },
-): Promise<string[]> {
+): Promise<ContextBlock[]> {
   if (!authorUserId) {
     const line = want.style
       ? agentStyleLine(await agentStyleOf(db, run.orgId, wikiPersonOf(await runAuthority(db, run))))
       : null;
-    return line ? [line] : [];
+    return line ? [{ turn: true, text: line }] : [];
   }
   if (!want.language && !want.style) return [];
   const { organizationMembers } = schema;
@@ -2397,7 +2399,10 @@ async function personNotes(
       ? `Unless your instructions name a language, match the person's message language (including English); app language (${row.locale}, ${localeInfo(row.locale).english}) is fallback only.`
       : null;
   const style = want.style ? agentStyleLine(isAgentStyle(row?.style) ? row.style : null) : null;
-  return [language, style].filter((l): l is string => l !== null);
+  return [
+    ...(language ? [{ turn: true, language: true, text: language }] : []),
+    ...(style ? [{ turn: true, text: style }] : []),
+  ];
 }
 
 /** A zone the formatter knows, else "UTC". */

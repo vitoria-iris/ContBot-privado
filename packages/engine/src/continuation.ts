@@ -1,16 +1,16 @@
 import type { PubSub } from "@contobot/adapters";
-import { and, type Database, eq, inArray, schema, sql } from "@contobot/db";
-import type { ModelMessage } from "@contobot/providers";
+import { and, type Database, desc, eq, inArray, isNull, schema, sql } from "@contobot/db";
+import type { ModelMessage, SystemBlock } from "@contobot/providers";
 import { getAgentCached } from "./agents";
 import { unreachableWhy } from "./audience";
 import { accountablePerson, runAuthority } from "./authority";
 import { endsAsking } from "./brakes";
 import { canceledBy } from "./cancel";
-import { getChannelCached } from "./context";
+import { type ContextBlock, getChannelCached } from "./context";
 import { publishDelivery } from "./delivery";
 import { isAgentOnlyDm } from "./dms";
 import { decisionNudge, FOLLOW_THROUGH_NUDGE, FOLLOW_THROUGH_NUDGE_DM, MISSION_ASK_NUDGE } from "./follow-through";
-import { cutText } from "./format";
+import { cutText, writtenLanguage } from "./format";
 import { asksGatedAction, INSTINCT_NUDGE, LEAVE_CRITERION } from "./instinct";
 import { type Judge, judgeNameFor } from "./judge";
 import type { NoticeKind } from "./notices";
@@ -74,6 +74,8 @@ export interface ContinuationState {
   secretNudged?: boolean;
   /** It was told once to write a reply that named its tools again (`toolNamesNudge`): the next one is posted. */
   toolsNudged?: boolean;
+  /** It was told once to write its English reply again in their language (`languageNudge`): the next one is posted. */
+  languageNudged?: boolean;
   /** Instinct mode sent it once to do what it asked leave for (`INSTINCT_NUDGE`): asked again, it goes out. */
   leaveNudged?: boolean;
   /** How many times it was sent back for turning a request away (`turnsAwayWhoAsked`, `TURNED_AWAY_MAX`). */
@@ -369,6 +371,70 @@ export function localPathsNudge(paths: string[]) {
     .map((p) => `\`${p}\``)
     .join(", ");
   return `Not posted: your reply cites files on your computer (${cited}), which nobody else can open. When people need a file, share it with upload_file: it is posted as a file card. A .md, .csv or .html you wrote can go with export_file instead: it becomes a Drive document people open here. Otherwise write what matters from it in your message, or link a wiki page they asked for as [[Title]]. Then write your reply again without those paths. A path in code the person works on can stay.`;
+}
+
+/** What a nudge ends with when its turn's prompt works out no language line (no person behind it, a routine's run). */
+export const NUDGE_LANGUAGE_LINE =
+  "Unless your instructions say which language to write in, write all that people read in the language they write in where you post: notes like this one and tool output never set it.";
+
+/**
+ * `nudge` ending with the language line its turn's prompt works out (`personNotes`), else `NUDGE_LANGUAGE_LINE`. A
+ * nudge is English, and the turn after one wrote English where people write another language.
+ */
+export const withLanguageLine = (nudge: string, system: readonly SystemBlock[]) =>
+  `${nudge}\n\n${(system as readonly ContextBlock[]).find((b) => b.language)?.text ?? NUDGE_LANGUAGE_LINE}`;
+
+const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
+
+/** A request that names English ("em inglês", "in English"): a reply in English is what it asks for. */
+const NAMES_ENGLISH = /\b(?:ingl[eêé]s|english|anglais|englisch|inglese)\b/i;
+
+/**
+ * What a run reads, once, when its reply is in English but people write another language where it posts, or nobody
+ * wrote there yet and its instructions are in another one (`languageHold`): not posted, written again in theirs.
+ */
+export function languageNudge(language: string, from: "people" | "instructions") {
+  const name = LANGUAGE_NAMES.of(language) ?? language;
+  const theirs =
+    from === "people" ? `people here write in ${name}` : `nobody wrote here yet and your instructions are in ${name}`;
+  return `Not posted yet: nobody has seen your reply above. It is in English, but ${theirs}: write it again whole in ${name}, with ids, code, names and quotes as they are. If they asked for English, or your instructions say to write in it, end your turn without any text and it is posted as it is.`;
+}
+
+/**
+ * The nudge for a reply that slipped into English (`languageNudge`), "" for one that didn't: it reads clearly as
+ * English (`writtenLanguage`), and what people need reads clearly as another language. That is the person's own message
+ * that started the run, else the latest messages people wrote in this conversation (only theirs on their turn), else,
+ * when nobody wrote here yet, the agent's instructions. Never when the request names English.
+ * ponytail: only a reply in English is checked, the slip that what a run reads (its prompt, nudges, most tool output)
+ * makes; a reply in another language than the people's rests on the prompt.
+ */
+export async function languageHold(
+  db: Database,
+  run: { orgId: string; channelId: string },
+  input: { reply: string; request: string; person: { id: string; text: string } | null; instructions: string },
+): Promise<string> {
+  if (writtenLanguage(input.reply) !== "en" || NAMES_ENGLISH.test(input.request)) return "";
+  const own = input.person && writtenLanguage(input.person.text);
+  if (own) return own === "en" ? "" : languageNudge(own, "people");
+  const m = schema.messages;
+  const rows = await db
+    .select({ body: m.body })
+    .from(m)
+    .where(
+      and(
+        eq(m.orgId, run.orgId),
+        eq(m.channelId, run.channelId),
+        eq(m.authorType, "person"),
+        input.person ? eq(m.authorUserId, input.person.id) : undefined,
+        isNull(m.deletedAt),
+        sql`${m.createdAt} > now() - interval '30 days'`,
+      ),
+    )
+    .orderBy(desc(m.createdAt))
+    .limit(8);
+  const language =
+    rows.length > 0 ? writtenLanguage(rows.map((r) => r.body).join("\n")) : writtenLanguage(input.instructions);
+  return language && language !== "en" ? languageNudge(language, rows.length > 0 ? "people" : "instructions") : "";
 }
 
 /**
@@ -841,6 +907,8 @@ export interface TurnEnd {
   localPaths?: string[];
   /** The run's own tools its reply names to a person (`toolsNamed`): it writes it again in plain words, once. */
   namedTools?: string[];
+  /** Its reply slipped into English where people write another (`languageHold`, "" none): written again once. */
+  language?: string;
   /**
    * Requests for a person it made in this run and stopped waiting on, still open (`openRequestNudge`, "" none): it
    * says once whether it still needs them before ending.
@@ -935,13 +1003,14 @@ const UNPOSTED = new Set([
   "failed_after_error",
 ]);
 
-/** A person's conversation only: another agent may use a tool's name, or read its computer's shared folder. */
+/** A person's conversation only: another agent may use a tool's name, read its computer's shared folder, or English. */
 function wordingHold(t: TurnEnd): TurnEndDecision | null {
   if (t.kind !== "conversation") return null;
   if (t.localPaths?.length && !t.state.pathsNudged)
     return { outcome: "continue", rule: "local_paths", nudge: localPathsNudge(t.localPaths) };
   if (t.namedTools?.length && !t.state.toolsNudged)
     return { outcome: "continue", rule: "tool_names", nudge: toolNamesNudge(t.namedTools) };
+  if (t.language && !t.state.languageNudged) return { outcome: "continue", rule: "language", nudge: t.language };
   return null;
 }
 
@@ -1071,6 +1140,7 @@ export function advance(state: ContinuationState, d: TurnEndDecision, executed: 
   // A reply held for its wording answers no ask: one it was told to ask still becomes the question card.
   if (d.rule === "local_paths") return { ...state, pathsNudged: true };
   if (d.rule === "tool_names") return { ...state, toolsNudged: true };
+  if (d.rule === "language") return { ...state, languageNudged: true };
   if (d.rule === "leave") return { ...rest, leaveNudged: true, count: state.count + 1, executedAtNudge: executed };
   const untried = d.rule === "untried" ? { untried: (state.untried ?? 0) + 1 } : {};
   return {
