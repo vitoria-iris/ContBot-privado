@@ -10008,6 +10008,17 @@
     "answerHere": "在此卡片上回答，或在聊天中引用这个问题"
   },
   "approval": {
+    "askedIn": {
+      "title": "原始请求",
+      "open": "在对话中打开",
+      "unavailable": "原消息不可用",
+      "noText": "无文字消息",
+      "someone": "某人",
+      "inChannel": "{{author}} 在 #{{name}} 中",
+      "inDm": "{{author}} 在私信中",
+      "inTask": "{{author}} 在任务 #{{number}} 中",
+      "inFile": "{{author}} 在文件“{{name}}”中"
+    },
     "expiredChip": "已过期 · {{when}}",
     "canceledChip": "已取消 · {{when}}",
     "line": {

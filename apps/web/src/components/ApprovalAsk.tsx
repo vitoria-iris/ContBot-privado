@@ -44,6 +44,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalDraftBlock, draftLine } from "@/components/ApprovalDraft";
 import { AheadLine, ApproveAlways, CancelAhead } from "@/components/ApprovalItem";
+import { ApprovalSourceQuote } from "@/components/ApprovalSourceQuote";
 import { DraftSteps, draftSteps } from "@/components/ApprovalSteps";
 import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { hasOwnMark } from "@/components/connector-icon";
@@ -243,7 +244,12 @@ function OneApprovalAsk({
           </>
         )
       }
-      body={<AheadLine approval={approval} className="ap-ask__ahead" />}
+      body={
+        <>
+          <ApprovalSourceQuote id={approval.id} />
+          <AheadLine approval={approval} className="ap-ask__ahead" />
+        </>
+      }
       actions={
         !pending || !approval.canDecide ? undefined : refusing ? (
           <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
@@ -493,6 +499,7 @@ function GroupApprovalAsk({
       onOpenChange={folded ? (open) => setOpen(keys[0], open) : undefined}
       body={
         <>
+          <ApprovalSourceQuote id={first.id} />
           {folded ? (
             isOpen(keys[0]) && <ul className="rq__items">{folded.map((a) => item(a, true))}</ul>
           ) : steps ? (

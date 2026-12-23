@@ -61,6 +61,7 @@ export * from "./approval-portal-tasks";
 export * from "./approval-portal-watch";
 export * from "./approval-requests";
 export * from "./approval-rules";
+export * from "./approval-source";
 export * from "./approvals";
 export * from "./approvals-digest";
 export * from "./apps";

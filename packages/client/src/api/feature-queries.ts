@@ -103,6 +103,22 @@ export const useApproval = (orgId: string, approvalId: string, enabled = true) =
 };
 
 /**
+ * The message an approval came from, read for this person. Off the approvals' key: deciding changes nothing of it.
+ * Discard the excerpt when its last card closes and recheck access on mount.
+ */
+export const useApprovalSource = (orgId: string, approvalId: string, viewer: string | null) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...keys.approvalSource(orgId, approvalId), viewer],
+    enabled: Boolean(viewer),
+    queryFn: () => api.approvals.source(orgId, approvalId),
+    retry: false,
+    gcTime: 0,
+    staleTime: 0,
+  });
+};
+
+/**
  * The requests on one approval card, by its message: for a card older than the org's list reaches. Under the
  * list's key, so whatever refreshes the list refreshes it.
  */

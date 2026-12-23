@@ -80,6 +80,7 @@ import {
   CancelAhead,
   decisionLabel,
 } from "@/components/ApprovalItem";
+import { ApprovalSourceQuote } from "@/components/ApprovalSourceQuote";
 import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { ApprovalsTabs } from "@/components/ApprovalsTabs";
 import { EmailLetter } from "@/components/EmailLetter";
@@ -997,6 +998,7 @@ function ReviewBody({ approval: a, channel }: { approval: Approval; channel: str
 
   return (
     <div className="ap-review__body">
+      <ApprovalSourceQuote id={a.id} />
       <AheadLine approval={a} className="ap-card__ahead" />
       <Outcome approval={a} agent={agent} />
 

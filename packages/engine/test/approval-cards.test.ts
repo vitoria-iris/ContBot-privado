@@ -3,6 +3,7 @@ import { and, eq, schema } from "@contobot/db";
 import { systemText } from "@contobot/providers";
 import {
   ASK_APPROVALS_TOGETHER,
+  approvalSource,
   buildRunContext,
   cancelRun,
   decideApproval,
@@ -336,4 +337,28 @@ test("an action too long for its card is cut with a mark, never passing for the 
   expect(body.length).toBeGreaterThan(2000);
   expect(row?.detail).toHaveLength(2000);
   expect(row?.detail?.endsWith("…")).toBe(true);
+});
+
+test("the source follows the trigger's own access and disappears on deletion", async () => {
+  f = await setup({ toolSources: [goals], reply: fourAtOnce });
+  const { run, rows } = await askFour();
+  const id = rows[0]?.id;
+  if (!id) throw new Error("no approval");
+  const source = () => approvalSource(f.db, f.owner.id, f.org.id, id);
+  const trigger = eq(schema.messages.id, run.triggerMessageId);
+  await f.db
+    .update(schema.messages)
+    .set({ body: `Pedido ${"x".repeat(1000)}` })
+    .where(trigger);
+  const { message } = await source();
+  expect(message?.id).toBe(run.triggerMessageId);
+  expect(message?.authorName).toBe(f.owner.name);
+  expect(message?.excerpt.startsWith("Pedido ")).toBe(true);
+  expect(message?.excerpt.length).toBeLessThanOrEqual(281);
+  const [dm] = await f.db.insert(schema.channels).values({ orgId: f.org.id, name: "private", kind: "dm" }).returning();
+  if (!dm) throw new Error("no DM");
+  await f.db.update(schema.messages).set({ channelId: dm.id }).where(trigger);
+  expect(await source()).toEqual({ status: "hidden", message: null });
+  await f.db.update(schema.messages).set({ channelId: f.general.id, deletedAt: new Date() }).where(trigger);
+  expect(await source()).toEqual({ status: "unavailable", message: null });
 });

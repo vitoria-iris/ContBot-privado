@@ -65,6 +65,10 @@ test("approvals API: list, approve (resumes the run), and decisions are final", 
   };
   expect(messages.messages.at(-1)).toMatchObject({ body: "Approval request: Merge PR #42", meta: { approvalId: id } });
 
+  // The card's way back to what was asked.
+  const source = await (await owner(`/api/app/organizations/${orgId}/approvals/${id}/source`)).json();
+  expect(source).toMatchObject({ status: "ok", message: { channelId, excerpt: "@dev merge 42" } });
+
   const approved = await owner(`/api/app/organizations/${orgId}/approvals/${id}/approve`, { json: {} });
   expect(approved.status).toBe(200);
   expect(await approved.json()).toMatchObject({ status: "approved", canDecide: false });
