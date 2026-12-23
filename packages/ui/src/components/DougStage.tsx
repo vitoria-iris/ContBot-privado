@@ -90,7 +90,7 @@ export function DougStage({
     clock.current.ask();
   }, [leaving]);
 
-  // ContBot: the walk still runs (its clock ends the screen through `onLeft`), unseen, under ContBot's mark.
+  // ContoBot: the walk still runs (its clock ends the screen through `onLeft`), unseen, under ContoBot's mark.
   return (
     <span
       className={cx("db-stage", className)}
@@ -105,7 +105,7 @@ export function DougStage({
         style={{ position: "absolute", inset: 0, visibility: "hidden" }}
       />
       <img
-        src="/contbot.svg"
+        src="/contobot.svg"
         alt=""
         aria-hidden="true"
         draggable={false}

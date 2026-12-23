@@ -8213,7 +8213,7 @@
       "undoSettings": "Membatalkan akan mengembalikan pengaturan. Berlaku hingga {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Memperbarui…",
     "buildingPercent": "Memperbarui… {{percent}}%",
     "title": "Versi DougBot baru: {{version}}"

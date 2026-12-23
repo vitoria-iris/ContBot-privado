@@ -9213,7 +9213,7 @@
       "undoSettings": "Отмена вернёт настройки. Действует до {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Обновление…",
     "buildingPercent": "Обновление… {{percent}}%",
     "title": "Новая версия DougBot: {{version}}"

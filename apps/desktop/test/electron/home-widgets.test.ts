@@ -493,7 +493,7 @@ describe("desktop widget surfaces", () => {
     manager.restoreActiveWidgets();
     expect(rec.opened).toHaveLength(0);
     expect(manager.listDesktopWidgets(ORG, ORIGIN)[0]?.active).toBe(false);
-    const raw = readFileSync(join(dir, ".config", "app.contbot.desktop", "home-widgets-desktop.json"), "utf8");
+    const raw = readFileSync(join(dir, ".config", "app.contobot.desktop", "home-widgets-desktop.json"), "utf8");
     expect(raw).toContain(TOKEN);
   });
 });

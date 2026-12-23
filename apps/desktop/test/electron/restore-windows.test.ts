@@ -26,7 +26,7 @@ import { resetWindowState } from "../../electron/main/window-state";
 import * as workspaces from "../../electron/main/workspaces";
 
 const HERE = "http://127.0.0.1:4311";
-const OWN = "https://contbot.exemplo.com.br";
+const OWN = "https://contobot.exemplo.com.br";
 const OTHER = "https://outro.exemplo.com.br";
 const OLD = "https://antigo.exemplo.com.br";
 
@@ -149,7 +149,7 @@ const settle = () => new Promise((done) => setTimeout(done, 400));
 const shown = () => screen.map((w) => w.origin());
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "contbot-restore-"));
+  home = mkdtempSync(join(tmpdir(), "contobot-restore-"));
   configurePaths({ home, platform: "linux", env: {}, resources: null });
   provideApi(fakeElectron());
   screen = [];

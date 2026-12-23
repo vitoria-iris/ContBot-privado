@@ -191,7 +191,7 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
       expect(src).toContain("COALESCE_MS");
       dir = mkdtempSync(path.join(tmpdir(), "dougbot-window-"));
       configurePaths({ home: dir, platform: "darwin", env: {}, resources: null });
-      const file = path.join(dir, "Library", "Application Support", "app.contbot.desktop", "window.json");
+      const file = path.join(dir, "Library", "Application Support", "app.contobot.desktop", "window.json");
       expect(load().width).toBeNull();
       const before = writeGeneration();
       for (let n = 1; n <= 20; n += 1) {

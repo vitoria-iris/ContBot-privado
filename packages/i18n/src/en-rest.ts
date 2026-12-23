@@ -4107,13 +4107,13 @@ export const enRest = {
       undoSettings: "Undo puts the settings back. It lasts until {{until}}.",
     },
   },
-  /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
-  contbotUpdate: {
+  /** ContoBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContobotUpdate.tsx). */
+  contobotUpdate: {
     building: "Updating…",
     buildingPercent: "Updating… {{percent}}%",
     title: "New DougBot version: {{version}}",
   },
-  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contbot-daily-update.md). */
+  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contobot-daily-update.md). */
   autoUpdate: {
     title: "Automatic update",
     help: "Every day at the chosen time, DougBot checks for a new version. If there is one, it waits for the agents to finish the step they are on and updates itself. It applies to the server and to the desktop apps connected to it.",

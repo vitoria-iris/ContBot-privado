@@ -159,7 +159,7 @@ import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
 import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { MoveChannelDialog, NewCategoryDialog, RenameCategoryDialog } from "./ChannelCategoryDialogs";
-import { SidebarUpdateButton } from "./ContbotUpdate";
+import { SidebarUpdateButton } from "./ContobotUpdate";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
 import { GroupsNameDialog } from "./GroupsNameDialog";

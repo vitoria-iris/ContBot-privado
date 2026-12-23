@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/test/runner/fake-account-cli.mjs, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 // A fake `claude` / `codex` for account tests: signs in to the folder in
 // $CLAUDE_CONFIG_DIR / $CODEX_HOME, printing what Claude Code 2.1.304 and

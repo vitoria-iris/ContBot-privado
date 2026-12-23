@@ -37,7 +37,7 @@ export function appHash(orgId: string, appId: string): string {
 }
 
 export function appBundleId(orgId: string, appId: string): string {
-  return `app.contbot.desktop.localapp.${appHash(orgId, appId)}`;
+  return `app.contobot.desktop.localapp.${appHash(orgId, appId)}`;
 }
 
 export function desktopFileSlug(orgId: string, appId: string): string {

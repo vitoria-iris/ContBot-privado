@@ -79,7 +79,7 @@ export interface UpdateCheck {
   version: string | null;
 }
 
-/** ContBot only checks GitHub on request, from the native menu or Preferences. */
+/** ContoBot only checks GitHub on request, from the native menu or Preferences. */
 export function useUpdateCheck(_auto: boolean): UpdateCheck {
   const version = useAppInfo()?.version ?? null;
   const state = updateStateOf(version ?? "0.0.0", null);

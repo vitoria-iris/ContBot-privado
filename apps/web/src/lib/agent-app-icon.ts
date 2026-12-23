@@ -1,8 +1,8 @@
 import { type AgentAppearance, MASCOT_BASE, MASCOT_DEFAULT_COLORS, type MascotShape, mascotOf } from "@contobot/ui";
 
 /**
- * A workspace's agent as the app icon (ADR 0179): ContBot draws the agent's felt mascot (design/mascotes) in the form
- * and color saved in its look, on ContBot's light stage, where the upstream drew its DougBot. The desktop app can't
+ * A workspace's agent as the app icon (ADR 0179): ContoBot draws the agent's felt mascot (design/mascotes) in the form
+ * and color saved in its look, on ContoBot's light stage, where the upstream drew its DougBot. The desktop app can't
  * draw: it is sent the Dock's and the windows' pictures.
  */
 export interface AgentIcon {
@@ -12,7 +12,7 @@ export interface AgentIcon {
   look: AgentAppearance;
 }
 
-/** ContBot's stage: a light paper, a touch of the rainbow's lavender at the foot (the scenes' tile). */
+/** ContoBot's stage: a light paper, a touch of the rainbow's lavender at the foot (the scenes' tile). */
 const STAGE = "#EEEDF8";
 const STAGE_TOP = "#FFFFFF";
 /** The rainbow's arcs, outside in, as `Mascote` paints them. */

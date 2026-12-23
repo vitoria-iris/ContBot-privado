@@ -3,8 +3,14 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, wri
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_BROWSER_SHA256, agentBrowserUrl } from "../../../packages/adapters/src/machine-protocol";
-import { buildNumber, CLONE_FOLDERS, contbotVersion } from "../electron/shared/contbot-version";
-import { LOCAL_IDENTITY, readSignature, SIGNING_STEPS, signingIdentityState } from "../electron/shared/mac-signing";
+import { buildNumber, CLONE_FOLDERS, contobotVersion } from "../electron/shared/contobot-version";
+import {
+  defaultIdentity,
+  LOCAL_IDENTITY,
+  readSignature,
+  SIGNING_STEPS,
+  signingIdentityState,
+} from "../electron/shared/mac-signing";
 import pkg from "../package.json";
 
 if (process.platform !== "darwin" || process.arch !== "arm64") throw new Error("Use um Mac Apple Silicon.");
@@ -26,7 +32,7 @@ const revision = process.argv.includes("--revision")
   ? (process.argv[process.argv.indexOf("--revision") + 1] ?? "")
   : Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: root }).stdout.toString().trim();
 if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error("Revisão desconhecida");
-// The build's number: the revision's commit count on main (electron/shared/contbot-version.ts). The GitHub update
+// The build's number: the revision's commit count on main (electron/shared/contobot-version.ts). The GitHub update
 // passes it (its snapshot has no git history); otherwise it is counted here, or in the local clone.
 const counted = () => {
   for (const dir of [root, ...CLONE_FOLDERS.map((parts) => join(homedir(), ...parts))]) {
@@ -80,25 +86,25 @@ for (const file of [
 }
 run([...bun, "scripts/install-electron.ts"]);
 run([...bun, "scripts/icons.ts"]);
-run([...bun, "scripts/contbot-art.ts"]);
+run([...bun, "scripts/contobot-art.ts"]);
 run(["node_modules/.bin/electron-vite", "build"]);
 run([...bun, "scripts/verify-preload.ts"]);
-// The signing identity. Chromium keeps the cookie key in the Keychain item "ContBot Safe Storage", and the Keychain
+// The signing identity. Chromium keeps the cookie key in the Keychain item "ContoBot Safe Storage", and the Keychain
 // trusts the app by its signature: an ad hoc one is the binary's own hash, new with every build, so each build or
-// "Atualizar ContBot" asked for the Mac password again. A fixed certificate (CONTBOT_SIGN_IDENTITY, else a
-// "ContBot Local" self-signed code signing certificate the person made once in Keychain Access, and trusted for code
+// "Atualizar ContoBot" asked for the Mac password again. A fixed certificate (CONTOBOT_SIGN_IDENTITY, else a
+// "ContoBot Local" self-signed code signing certificate the person made once in Keychain Access, and trusted for code
 // signing) keeps one identity across builds. Without one the build stays ad hoc and says so; the certificate is never
 // made here. `--require-signature` turns that into a failure instead of a warning.
 const requireSignature = process.argv.includes("--require-signature");
-const named = process.env.CONTBOT_SIGN_IDENTITY?.trim();
-const wanted = named || LOCAL_IDENTITY;
+const named = process.env.CONTOBOT_SIGN_IDENTITY?.trim() || process.env.CONTBOT_SIGN_IDENTITY?.trim();
+const wanted = named || (await defaultIdentity());
 const state = await signingIdentityState(wanted);
 // electron-builder signs only with an identity `security find-identity -v` lists, and when it can't find the one it
 // was told to use it warns and builds unsigned, which on Apple Silicon ends ad hoc. So a name that was asked for and
 // isn't valid stops the build here, instead of quietly becoming ad hoc.
 if (named && state !== "valid")
   throw new Error(
-    `CONTBOT_SIGN_IDENTITY="${named}" não está entre as identidades válidas do Mac (security find-identity -v -p codesigning).`,
+    `CONTOBOT_SIGN_IDENTITY="${named}" não está entre as identidades válidas do Mac (security find-identity -v -p codesigning).`,
   );
 const signIdentity = state === "valid" ? wanted : "-";
 const adhocWarning = (reason: string) =>
@@ -107,7 +113,7 @@ const adhocWarning = (reason: string) =>
     "================ ATENÇÃO: ASSINATURA AD HOC ================",
     reason,
     "Sem um certificado fixo, ao reiniciar depois de instalar este build o Mac pede a senha de login (item",
-    '"ContBot Safe Storage" das Chaves) a cada atualização.',
+    '"ContoBot Safe Storage" das Chaves) a cada atualização.',
     "",
     "Para parar de ser pedida, uma vez só:",
     SIGNING_STEPS,
@@ -139,11 +145,11 @@ Object.assign(config.mac, {
   target: [{ target: "dmg", arch: ["arm64"] }],
 });
 config.dmg.sign = false;
-config.mac.extendInfo.ContBotRevision = revision;
-config.mac.extendInfo.ContBotBuild = String(build);
+config.mac.extendInfo.ContoBotRevision = revision;
+config.mac.extendInfo.ContoBotBuild = String(build);
 config.buildVersion = String(build);
 // The embedded server keeps one copy per version, even if upstream did not bump its version.
-config.extraMetadata = { version: contbotVersion(pkg.version, build) };
+config.extraMetadata = { version: contobotVersion(pkg.version, build) };
 mkdirSync("release", { recursive: true });
 writeFileSync("release/local.json", JSON.stringify(config));
 run([
@@ -157,12 +163,12 @@ run([
   "never",
 ]);
 // What was really signed, read back from the app: the build's own claim ("Assinando com") is not the proof.
-const builtApp = join(desktop, "release/mac-arm64/ContBot.app");
+const builtApp = join(desktop, "release/mac-arm64/ContoBot.app");
 const signature = await readSignature(builtApp);
 if (signature.kind === "certificate") {
   console.log(`Assinatura conferida: certificado "${signature.authority}"; requisito: ${signature.requirement}`);
   console.log(
-    `Confira no Mac: codesign -dr - /Applications/ContBot.app (deve mostrar "certificate leaf", não "cdhash").`,
+    `Confira no Mac: codesign -dr - /Applications/ContoBot.app (deve mostrar "certificate leaf", não "cdhash").`,
   );
 } else {
   const message = adhocWarning(

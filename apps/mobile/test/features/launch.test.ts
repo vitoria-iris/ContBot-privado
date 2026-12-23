@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { png } from "../../scripts/icon-png.mjs";
-import { CONTBOT_MARK } from "../../src/brand/doug-icons.js";
+import { CONTOBOT_MARK } from "../../src/brand/doug-icons.js";
 import { CURTAIN, curtainFrame } from "../../src/features/launch/curtain";
 import {
   LAUNCH,
@@ -84,9 +84,9 @@ describe("launch splash", () => {
 
 describe("the native launch image & Vidro Lima entrance", () => {
   test("the native splash uses the official web mark on transparent ground", () => {
-    const source = readFileSync(join(import.meta.dir, "../../../web/public/contbot.svg"), "utf8");
-    expect(source.split("</title>")[1]?.split("</svg>")[0]?.trim()).toBe(CONTBOT_MARK);
-    const splashSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+    const source = readFileSync(join(import.meta.dir, "../../../web/public/contobot.svg"), "utf8");
+    expect(source.split("</title>")[1]?.split("</svg>")[0]?.trim()).toBe(CONTOBOT_MARK);
+    const splashSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTOBOT_MARK}</svg>`;
     expect(readFileSync(join(import.meta.dir, "../../assets/images/splash-icon.png")).equals(png(splashSvg, 512))).toBe(
       true,
     );

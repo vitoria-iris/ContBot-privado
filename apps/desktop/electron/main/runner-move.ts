@@ -56,7 +56,8 @@ export function dougbotServer(server: unknown, owners: Owners): boolean {
   if (origin) {
     if (owners.dougbot.includes(origin)) return true;
     const host = new URL(origin).hostname;
-    if (under(host, new URL(CLOUD_SERVER).hostname)) return true;
+    // Homes paired before the rename point at the Cloud's earlier address.
+    if (under(host, new URL(CLOUD_SERVER).hostname) || under(host, "dougbot.app")) return true;
     if (under(host, "agentes.chat") || owners.agentes.includes(origin)) return false;
   }
   return !owners.agentesHere;

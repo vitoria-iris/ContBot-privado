@@ -156,7 +156,7 @@ describe("a server on this computer keeps its cookies when it leaves the list or
   let home = "";
   beforeEach(() => {
     home = mkdtempSync(join(tmpdir(), "dougbot-cookies-"));
-    const dir = join(home, "Library", "Application Support", "app.contbot.desktop");
+    const dir = join(home, "Library", "Application Support", "app.contobot.desktop");
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "servers.json"),
@@ -177,7 +177,7 @@ describe("a server on this computer keeps its cookies when it leaves the list or
 
   test("another server on this computer has a jar of its own, and its cookies go with it (ADR doug-0156)", async () => {
     writeFileSync(
-      join(home, "Library", "Application Support", "app.contbot.desktop", "servers.json"),
+      join(home, "Library", "Application Support", "app.contobot.desktop", "servers.json"),
       JSON.stringify({ current: "https://a.example.com", servers: ["https://a.example.com", "http://127.0.0.1:5173"] }),
     );
     servers.load();

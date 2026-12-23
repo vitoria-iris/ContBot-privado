@@ -10,10 +10,10 @@ import { ServerUpdateButton, UpdateFootButton } from "./ServerUpdate";
  */
 const ASK_EVERY_MS = 30 * 60_000;
 const ASK_WHILE_BUILDING_MS = 5_000;
-const KEY = ["desktop", "contbotUpdate"] as const;
+const KEY = ["desktop", "contobotUpdate"] as const;
 
 /**
- * At the sidebar's foot: the desktop app's own update when GitHub's main has a newer ContBot it can update to (a press
+ * At the sidebar's foot: the desktop app's own update when GitHub's main has a newer ContoBot it can update to (a press
  * starts it, its dialog says what changes and asks first), else the server's (ServerUpdate.tsx). Never both: they say
  * the same words, and the app's update brings its server along.
  */
@@ -25,7 +25,7 @@ export function SidebarUpdateButton({ className, iconOnly = false }: { className
   const daily = schedule ? { on: schedule.on, at: schedule.at } : undefined;
   const answer = useQuery({
     queryKey: [...KEY, daily?.on, daily?.at],
-    queryFn: () => thisMac.contbotUpdate(daily),
+    queryFn: () => thisMac.contobotUpdate(daily),
     enabled: inDesktopApp(),
     refetchInterval: (q) => (q.state.data?.busy ? ASK_WHILE_BUILDING_MS : ASK_EVERY_MS),
     retry: false,
@@ -37,11 +37,11 @@ export function SidebarUpdateButton({ className, iconOnly = false }: { className
       iconOnly={iconOnly}
       busy={answer.busy}
       percent={typeof answer.progress === "number" ? answer.progress : null}
-      hint={t("contbotUpdate.title", { version })}
+      hint={t("contobotUpdate.title", { version })}
       className={className}
       onClick={() => {
         void thisMac
-          .installContbotUpdate()
+          .installContobotUpdate()
           .catch(() => {})
           .finally(() => void queries.invalidateQueries({ queryKey: KEY }));
       }}

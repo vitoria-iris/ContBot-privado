@@ -8841,7 +8841,7 @@
       "undoSettings": "Deshacer devuelve la configuración. Vale hasta {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Actualizando…",
     "buildingPercent": "Actualizando… {{percent}}%",
     "title": "Nueva versión de DougBot: {{version}}"

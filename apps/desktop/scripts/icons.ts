@@ -4,11 +4,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { png, rounded } from "../../mobile/scripts/icon-png.mjs";
-import { CONTBOT_MARK, iconSvg, READY_ICONS, SHIPPED_ICON } from "../../mobile/src/brand/doug-icons.js";
+import { CONTOBOT_MARK, iconSvg, READY_ICONS, SHIPPED_ICON } from "../../mobile/src/brand/doug-icons.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const mono = CONTBOT_MARK.replace(/fill="#[a-f0-9]+"/g, 'fill="black"')
+const mono = CONTOBOT_MARK.replace(/fill="#[a-f0-9]+"/g, 'fill="black"')
   .replace(/<ellipse[^>]*\/>/g, "")
   .replace(/<path fill="black" d="M35[^>]*\/>/, "");
 const states = {

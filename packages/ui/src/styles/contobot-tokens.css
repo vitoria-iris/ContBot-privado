@@ -1,5 +1,5 @@
 /*
- * ContBot: the design system's tokens (design/contbot.pen, variables `cb-*`, themes `mode: light | dark`), the same
+ * ContoBot: the design system's tokens (design/contobot.pen, variables `cb-*`, themes `mode: light | dark`), the same
  * names and values, then the older `--db-*` names every sheet of the kit reads, pointed at them. One palette: a deep
  * teal for the main action and what is chosen, cool grays for the stage, the mascots' felt colors for the agents.
  *
@@ -10,7 +10,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* ── ContBot (cb-*), dark ── */
+  /* ── ContoBot (cb-*), dark ── */
   --cb-fundo: #1a1f24;
   --cb-superficie: #14181c;
   --cb-trilho: #0e1114;
@@ -38,7 +38,7 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* ── ContBot (cb-*), light ── */
+  /* ── ContoBot (cb-*), light ── */
   --cb-fundo: #ffffff;
   --cb-superficie: #f6f7f8;
   --cb-trilho: #eef0f2;
@@ -92,7 +92,7 @@
   --cb-fonte-codigo:
     "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* ── The kit's older names (`--db-*`), read by every sheet: now the ContBot palette ── */
+  /* ── The kit's older names (`--db-*`), read by every sheet: now the ContoBot palette ── */
   --db-palco: var(--cb-trilho);
   --db-palco-2: var(--cb-fundo);
   --db-palco-3: var(--cb-elevado);

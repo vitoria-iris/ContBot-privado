@@ -17,7 +17,7 @@ import { appDocsUrl } from "@contobot/i18n/docs";
  *   (docs/adr/doug-0216-database-integrity-and-repair.md);
  * - `repair`: written here when the owner asks for "Reparar banco", `{ at }`, removed by the updater when it starts;
  * - `source`: a Git updater from before the published image (`source: "git"` in `agent`) still builds from its
- *   checkout and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contbot-daily-update.md).
+ *   checkout and says here what its branch has, `{ at, commit, behind, changes }` (docs/adr/doug-0174-contobot-daily-update.md).
  */
 
 export const UPDATE_FOLDER = ".doug-update";
@@ -35,11 +35,11 @@ export const CHANGES_SHOWN = 12;
 export const UPDATE_COMMAND =
   "sudo sh deploy/update/doug-update.sh install && sudo sh deploy/update/doug-update.sh now";
 
-/** ContBot's image, published once a day (`.github/workflows/publish-image.yml`). */
+/** ContoBot's image, published once a day (`.github/workflows/publish-image.yml`). */
 export const PUBLISHED_IMAGE = "ghcr.io/vitoria-iris/contobot:latest";
 
 /** An image of this machine, which the updater still builds from Git: no version held. */
-export const LOCAL_IMAGE = "contbot:local";
+export const LOCAL_IMAGE = "contobot:local";
 
 /** On a server held on a version, the same after taking its pin out of .env (`-i.bak` works on Linux and a Mac). */
 export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_COMMAND}`;
@@ -49,7 +49,7 @@ export const UNPIN_COMMAND = `sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && ${UPDATE_C
  * leaves alone (`held` in deploy/updater/update.sh) and `docker compose pull` brings nothing new of.
  */
 export function holdsVersion(image: string | undefined) {
-  if (!image || image === LOCAL_IMAGE) return false;
+  if (!image || image === LOCAL_IMAGE || image === "contbot:local") return false;
   if (image.includes("@") || !image.includes("/")) return true;
   const tag = image.slice(image.lastIndexOf("/") + 1).split(":")[1];
   return tag !== undefined && tag !== "latest" && tag !== "edge";
@@ -241,7 +241,7 @@ async function readJson(path: string): Promise<Record<string, unknown> | null> {
   }
 }
 
-/** What ContBot's updater said its branch has (`source`), each part checked; nothing for a file it didn't write. */
+/** What ContoBot's updater said its branch has (`source`), each part checked; nothing for a file it didn't write. */
 export function gitSource(file: Record<string, unknown> | null | undefined): {
   commit: string | null;
   behind: number | null;
@@ -277,7 +277,7 @@ export async function serverUpdateView(deps: ServerUpdateDeps): Promise<ServerUp
   let behind: number | null = null;
   let changes: string[] = [];
   if (agent?.source === "git") {
-    // ContBot's updater builds from its checkout and says what the branch has: GitHub is read there, with its access.
+    // ContoBot's updater builds from its checkout and says what the branch has: GitHub is read there, with its access.
     const told = gitSource(source);
     latest = told.commit;
     if (latest !== null && current !== null && !sameCommit(current, latest)) ({ behind, changes } = told);

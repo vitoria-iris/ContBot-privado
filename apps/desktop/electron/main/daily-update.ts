@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { api } from "./api";
 
 /**
- * The daily update on this computer (docs/adr/doug-0174-contbot-daily-update.md): the app updates itself from GitHub's
+ * The daily update on this computer (docs/adr/doug-0174-contobot-daily-update.md): the app updates itself from GitHub's
  * main (github-update.ts) once a day at the hour the installation's owner set in the app, on Brasília's clock, the
  * same schedule the server keeps (`packages/engine/src/auto-update.ts`, whose rules these repeat: the app can't load
- * the engine). The page hands the schedule over when it asks about the update (`contbotUpdate`); until it has, the
+ * the engine). The page hands the schedule over when it asks about the update (`contobotUpdate`); until it has, the
  * default holds: on, at 10:00. Nothing is asked of the person: a build that fails keeps the app as it is and says so.
  */
 
@@ -55,7 +55,7 @@ export function scheduleOf(raw: unknown): DailySchedule | null {
   return typeof on === "boolean" && typeof at === "string" && TIME.test(at) ? { on, at } : null;
 }
 
-const path = () => join(api().app.getPath("userData"), "contbot-daily-update.json");
+const path = () => join(api().app.getPath("userData"), "contobot-daily-update.json");
 
 export function loadSchedule(): Saved {
   try {

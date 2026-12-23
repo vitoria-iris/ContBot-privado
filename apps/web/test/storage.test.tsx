@@ -88,7 +88,7 @@ describe("Configurações → Armazenamento", () => {
     expect(s.textContent?.indexOf("Este servidor")).toBe(0);
     expect(text(server.closest("label"))).toBe("Este servidorOs arquivos ficam no disco dele.Nenhum arquivo");
     // Our storage is the Cloud's: never said where the server is someone's own.
-    expect(s.textContent).not.toMatch(/nosso armazenamento|Armazenamento do ContBot/);
+    expect(s.textContent).not.toMatch(/nosso armazenamento|Armazenamento do ContoBot/);
     // No native Google Drive or OneDrive is coming (they connect through Conectores): never promised here.
     expect(
       within(s)
@@ -123,10 +123,10 @@ describe("Configurações → Armazenamento", () => {
     fakeMachinesOf.get(api)?.setSetup({ state: "ready", machineId: "machine_1" });
     await renderApp(`/org/${ORG_ID}/settings/storage`, { api });
     await settle(5);
-    const ours = within(section()).getByRole("radio", { name: /Armazenamento do ContBot/ });
+    const ours = within(section()).getByRole("radio", { name: /Armazenamento do ContoBot/ });
     expect(ours.getAttribute("aria-checked")).toBe("true");
     expect(text(ours.closest("label"))).toBe(
-      "Armazenamento do ContBotSeus arquivos ficam no nosso armazenamento, separados por workspace.Nenhum arquivo",
+      "Armazenamento do ContoBotSeus arquivos ficam no nosso armazenamento, separados por workspace.Nenhum arquivo",
     );
     expect(section().textContent).not.toContain("Este servidor");
   });

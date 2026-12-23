@@ -1,3 +1,4 @@
+import { BRAND_SITE } from "@contobot/i18n/docs";
 import { createCalibrationApi } from "../calibration/api";
 import { createCliMcpsApi } from "../cli-mcps/api";
 import type {
@@ -28,7 +29,6 @@ import type {
 import { humanCheckHeaders } from "../lib/human-check";
 import type { OnboardingStepId } from "../lib/onboarding";
 import { lodiPrefsOf } from "../lib/right-hand-prefs";
-import { CLOUD_SERVER } from "../lib/server";
 import { type UnreadThreads, unreadThreadsOf } from "../lib/unread-threads";
 import { createLiveApi } from "../live/api";
 import type { FileComment } from "../live/types";
@@ -434,7 +434,7 @@ const artifactQuery = (f: ArtifactFilters) => ({
 
 /** Lazily loaded non-boot feature namespaces for `createHttpApi` (`http-client.ts`). */
 export function createFeatureApis({ request, files, base, nullOn, fetch: fetchImpl }: FeatureApiDeps) {
-  const cloud = createRequester({ baseUrl: CLOUD_SERVER, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
+  const cloud = createRequester({ baseUrl: BRAND_SITE, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
   return {
     system: {
       setTelemetry: (enabled) => request<ServerTelemetry>("/api/app/telemetry", { method: "PUT", json: { enabled } }),

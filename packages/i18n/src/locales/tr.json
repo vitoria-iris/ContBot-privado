@@ -8478,7 +8478,7 @@
       "undoSettings": "Geri almak ayarları eski haline getirir. {{until}} saatine kadar geçerli."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Güncelleniyor…",
     "buildingPercent": "Güncelleniyor… %{{percent}}",
     "title": "Yeni DougBot sürümü: {{version}}"

@@ -1,4 +1,4 @@
-/** Paths and eyes exported from the two reusable ContBot symbols in design/contbot.pen. */
+/** Paths and eyes exported from the two reusable ContoBot symbols in design/contobot.pen. */
 const symbol = `
   <path fill="#f4806e" d="M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"/>
   <path fill="#f5c047" d="M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"/>
@@ -13,7 +13,7 @@ const small = `
   <ellipse fill="#0b2426" cx="41.5" cy="62" rx="3.5" ry="6"/>
   <ellipse fill="#0b2426" cx="58.5" cy="62" rx="3.5" ry="6"/>`;
 
-export const contbotSymbol =
+export const contobotSymbol =
   () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84" role="img" aria-label="ContoBot"><title>ContoBot</title>${symbol}
 </svg>\n`;
 
@@ -22,10 +22,10 @@ export const dougFavicon =
 </svg>\n`;
 
 export const dougBoot = () =>
-  '<img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b>';
+  '<img class="boot__logo" src="/contobot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b>';
 
 /** Self-contained pages cannot rely on external assets. */
-export const dougMark = () => contbotSymbol().trim().replace("<svg ", '<svg aria-hidden="true" ');
+export const dougMark = () => contobotSymbol().trim().replace("<svg ", '<svg aria-hidden="true" ');
 
 export const dougOutageIcon = () =>
   `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(dougFavicon().trim())}">`;

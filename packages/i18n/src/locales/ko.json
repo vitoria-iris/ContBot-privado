@@ -8137,7 +8137,7 @@
       "undoSettings": "되돌리면 설정이 원래대로 돌아가요. {{until}}까지 가능해요."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "업데이트 중…",
     "buildingPercent": "업데이트 중… {{percent}}%",
     "title": "새 DougBot 버전: {{version}}"

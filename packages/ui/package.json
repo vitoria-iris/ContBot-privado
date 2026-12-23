@@ -18,7 +18,7 @@
     "./contobot.css": "./src/styles/contobot.css",
     "./doug.css": "./src/styles/contobot.css",
     "./vidro.css": "./src/styles/vidro.css",
-    "./contbot.css": "./src/styles/contbot.css",
+    "./contobot-flat.css": "./src/styles/contobot-flat.css",
     "./testing": "./testing/index.ts",
     "./testing/dom": "./testing/dom.ts",
     "./testing/property": "./testing/property.ts",

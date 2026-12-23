@@ -166,7 +166,7 @@ import {
   dougTextsCounts,
   dougTextsWithoutSource,
   unlockDougTextsThroughRelay,
-} from "./contbot-texts-unlock";
+} from "./contobot-texts-unlock";
 import { startDailyUpdate } from "./daily-update";
 import { buildEngine } from "./engine";
 import { startFirecrawlLocal } from "./firecrawl-local";
@@ -1070,7 +1070,7 @@ async function boot(
   routeTimingsTimer.unref?.();
   // Whether a newer ContoBot server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
   const serverCheck = worker ? null : startServerUpdateCheck({ db: database.db, config, log });
-  // The daily update at the hour the owner set (docs/adr/doug-0174-contbot-daily-update.md).
+  // The daily update at the hour the owner set (docs/adr/doug-0174-contobot-daily-update.md).
   const dailyUpdate = worker ? null : startDailyUpdate({ db: database.db, config, log });
 
   const auth = createAuth({

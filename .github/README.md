@@ -83,7 +83,7 @@ no próprio servidor, a partir deste repositório.
 ```sh
 git clone https://github.com/vitoria-iris/ContoBot.git contobot
 cd contobot
-(umask 077 && printf 'CONTBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
+(umask 077 && printf 'CONTOBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
 ```
 
 O último comando cria o `.env` com o segredo e a senha do banco já gerados. Troque `PUBLIC_URL` pelo endereço exato que
@@ -103,14 +103,14 @@ Tailscale na frente, como explica o [SELF_HOSTING.md](../SELF_HOSTING.md).
 1. Crie um Postgres com a imagem `pgvector/pgvector:0.8.7-pg18`.
 2. Crie um app com este repositório, a branch `main` e o build por **Dockerfile** (não Nixpacks).
 3. Aponte o domínio para a porta `3000` e monte um volume em `/data/files`.
-4. Defina `PUBLIC_URL`, `DATABASE_URL`, `CONTBOT_SECRET` e `FILES_DIR=/data/files`.
+4. Defina `PUBLIC_URL`, `DATABASE_URL`, `CONTOBOT_SECRET` e `FILES_DIR=/data/files`.
 
 ### Primeiro acesso
 
 Abra o endereço e crie a primeira conta: ela vira a dona do servidor, e as outras pessoas entram por convite. Em
 seguida, conecte a sua IA em **Configurações › IA e uso**.
 
-Guarde uma cópia do `CONTBOT_SECRET` separada do backup do banco. Sem ele, as chaves guardadas não podem ser lidas.
+Guarde uma cópia do `CONTOBOT_SECRET` separada do backup do banco. Sem ele, as chaves guardadas não podem ser lidas.
 
 ## Atualizações
 
@@ -126,7 +126,7 @@ Você precisa do [Bun](https://bun.sh) 1.4.4 e de um PostgreSQL 15 ou mais novo 
 
 ```sh
 bun install
-cp .env.example .env   # preencha DATABASE_URL e CONTBOT_SECRET
+cp .env.example .env   # preencha DATABASE_URL e CONTOBOT_SECRET
 bun run dev            # site em http://localhost:5173, servidor na porta 3000
 ```
 
@@ -137,11 +137,11 @@ bun run dev            # site em http://localhost:5173, servidor na porta 3000
 | [`apps/desktop`](../apps/desktop) | O app de computador |
 | [`apps/mobile`](../apps/mobile) | O app de celular |
 | [`packages`](../packages) | Motor dos agentes, banco, traduções e componentes |
-| [`design`](../design) | Telas e marca (`contbot.pen`) e os mascotes |
+| [`design`](../design) | Telas e marca (`contobot.pen`) e os mascotes |
 | [`docs/adr`](../docs/adr) | As decisões de arquitetura |
 
-As regras de engenharia estão no [CLAUDE.md](../CLAUDE.md). Alguns nomes internos continuam como ContBot ou DougBot
-(pacotes `@dougbot/*`, `CONTBOT_SECRET`, `ContBot.app`), porque as instalações e as atualizações dependem deles.
+As regras de engenharia estão no [CLAUDE.md](../CLAUDE.md). Alguns nomes internos continuam como ContoBot ou DougBot
+(pacotes `@dougbot/*`, `CONTOBOT_SECRET`, `ContoBot.app`), porque as instalações e as atualizações dependem deles.
 
 ## Licença e créditos
 

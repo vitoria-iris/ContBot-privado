@@ -401,7 +401,7 @@ function AgentProfile({
 
   const g = agentGrammar(agent.name);
   const ownerFirst = agent.ownerUserId ? (dir.memberById.get(agent.ownerUserId)?.name.split(/\s+/)[0] ?? null) : null;
-  // ContBot: an agent shows as its mascot, so its form and color are what changed.
+  // ContoBot: an agent shows as its mascot, so its form and color are what changed.
   const lookText = (l: Look) =>
     l.mascot
       ? `${MASCOT_NAMES[l.mascot as MascotShape] ?? l.mascot} · ${l.mascotColor ?? ""}`

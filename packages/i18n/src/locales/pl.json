@@ -9181,7 +9181,7 @@
       "undoSettings": "Cofnięcie przywraca ustawienia. Możliwe do {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Aktualizowanie…",
     "buildingPercent": "Aktualizowanie… {{percent}}%",
     "title": "Nowa wersja DougBota: {{version}}"

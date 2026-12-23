@@ -81,7 +81,7 @@ export const AGENT_LOOK = {
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export interface AgentAppearance {
-  /** ContBot's felt mascot (`MASCOT_SHAPES`) and its color, "#rrggbb". */
+  /** ContoBot's felt mascot (`MASCOT_SHAPES`) and its color, "#rrggbb". */
   mascot?: MascotShape;
   mascotColor?: `#${string}`;
   color: (typeof AGENT_LOOK.colors)[number] | `#${string}`;
@@ -104,7 +104,7 @@ export interface AppearanceInput {
   material?: unknown;
 }
 
-/** A new agent's felt mascot (ContBot, design/mascotes): a form picked from `seed`, in that form's default color. */
+/** A new agent's felt mascot (ContoBot, design/mascotes): a form picked from `seed`, in that form's default color. */
 export function mascotFor(seed: string): { mascot: MascotShape; mascotColor: `#${string}` } {
   const mascot = defaultMascotShape(seed);
   return { mascot, mascotColor: MASCOT_DEFAULT_COLORS[mascot] };
@@ -183,7 +183,7 @@ export function withItsForm(
   if (form.shape) kept.shape = form.shape;
   if (form.figure) kept.figure = form.figure;
   if (now?.material) kept.material = now.material;
-  // ContBot's mascot stays as saved: a card that changes the bot's look leaves the felt form and color alone.
+  // ContoBot's mascot stays as saved: a card that changes the bot's look leaves the felt form and color alone.
   if (now?.mascot) kept.mascot = now.mascot;
   if (now?.mascotColor) kept.mascotColor = now.mascotColor;
   for (const [k, v] of Object.entries(look)) if (v != null) (kept as Record<string, unknown>)[k] = v;
@@ -224,7 +224,7 @@ export async function setAgentAppearance(
   if (!options.checked && !ownsOrManagesAgent(agent, actorId, membership)) {
     throw new ForbiddenError("Only the agent's owner or an admin can change its look");
   }
-  // ContBot: a look sent without the felt mascot (an older editor, the phone, an agent's card) keeps the one saved.
+  // ContoBot: a look sent without the felt mascot (an older editor, the phone, an agent's card) keeps the one saved.
   const saved = (agent.appearance ?? null) as Partial<AgentAppearance> | null;
   const sent =
     appearance && appearance.mascot == null && saved?.mascot

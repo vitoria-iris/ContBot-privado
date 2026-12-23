@@ -1,9 +1,9 @@
 # The desktop app's packages (ADR 0036, docs/adr/doug-0104-desktop-electron.md). `bun run package:mac|win|linux`
 # builds the app (electron-vite) and packs it; CI fills `resources/binaries` (the runner and agent-browser, per system)
-# and `resources/native` (the server's own files and the web app, for "Run ContBot on this computer") before it does.
-# ContBot owns separate preferences, cookies and login items.
-appId: app.contbot.desktop
-productName: ContBot
+# and `resources/native` (the server's own files and the web app, for "Run ContoBot on this computer") before it does.
+# ContoBot owns separate preferences, cookies and login items.
+appId: app.contobot.desktop
+productName: ContoBot
 copyright: Copyright © 2026 ZIM INOVA SIMPLES (I.S.)
 asar: true
 # What is unpacked from the archive: a native module can't be loaded from inside it.
@@ -31,10 +31,10 @@ electronFuses:
   loadBrowserProcessSpecificV8Snapshot: false
   grantFileProtocolExtraPrivileges: false
 protocols:
-  - name: ContBot
+  - name: ContoBot
     schemes:
-      - contbot
       - contobot
+      - contbot
 extraResources:
   - from: resources/icons
     to: icons
@@ -162,7 +162,7 @@ nsis:
   buildUniversalInstaller: false
   # Apps › Installed apps says the name alone, as the Tauri app did.
   uninstallDisplayName: ${productName}
-  # `ContBot_<version>_<arch>-setup.exe`: the name the download page and the update feed know (apps/server routes/desktop.ts).
+  # `ContoBot_<version>_<arch>-setup.exe`: the name the download page and the update feed know (apps/server routes/desktop.ts).
   artifactName: ${productName}_${version}_${arch}-setup.${ext}
   oneClick: false
   perMachine: false

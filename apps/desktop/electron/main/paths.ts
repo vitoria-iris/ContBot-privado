@@ -1,16 +1,16 @@
-/** ContBot keeps its own local server, runner homes and Electron preferences. */
+/** ContoBot keeps its own local server, runner homes and Electron preferences. */
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The app's identifier, the folder's name (`electron-builder.yml` `appId`). */
-export const APP_ID = "app.contbot.desktop";
+export const APP_ID = "app.contobot.desktop";
 
 /** The server here's data folder, under the person's home. */
-export const SERVER_FOLDER = "contbot";
+export const SERVER_FOLDER = "contobot";
 /** The runners' state folder, under the person's home. */
-export const RUNNER_FOLDER = ".contbot-runner";
+export const RUNNER_FOLDER = ".contobot-runner";
 /**
  * The runners' folder the app shared with the agentes.chat app, which still reads it: DougBot's homes move out of it
  * once (`runner-move.ts`), and a terminal install on a Mac keeps its own there.
@@ -97,10 +97,10 @@ export function appLogDir(): string {
 /** The agentes.chat app's config folder (its `servers.json`), where that app keeps it. */
 export const agentesAppConfigDir = (): string => join(configRoot(current()), AGENTES_APP_ID);
 
-/** `~/contbot`, the server here's folder. */
+/** `~/contobot`, the server here's folder. */
 export const serverFolder = (): string => join(current().home, SERVER_FOLDER);
 
-/** `~/.contbot-runner`, the runners' state. */
+/** `~/.contobot-runner`, the runners' state. */
 export const runnerRoot = (): string => join(current().home, RUNNER_FOLDER);
 
 /** One home per organization the app's runners serve. */
@@ -111,7 +111,7 @@ export const sharedOrgsRoot = (): string => join(current().home, SHARED_RUNNER_F
 
 /**
  * Where the homes a terminal install's host wrote may be (the app only reads them): on a Mac its runner keeps the
- * older name's folder, `~/.agentes-runner/host`, and one installed under DougBot's names `~/.contbot-runner/host`.
+ * older name's folder, `~/.agentes-runner/host`, and one installed under DougBot's names `~/.contobot-runner/host`.
  */
 export const hostOrgsRoots = (): string[] => [
   join(current().home, SHARED_RUNNER_FOLDER, "host", "orgs"),

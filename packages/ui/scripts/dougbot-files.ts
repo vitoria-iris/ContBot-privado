@@ -2,10 +2,10 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { contbotSymbol, dougBoot, dougFavicon, dougOutageIcon, dougOutageMark } from "../src/brand/dougbot-files";
+import { contobotSymbol, dougBoot, dougFavicon, dougOutageIcon, dougOutageMark } from "../src/brand/dougbot-files";
 
 const web = join(import.meta.dir, "../../../apps/web");
-writeFileSync(join(web, "public/contbot.svg"), contbotSymbol());
+writeFileSync(join(web, "public/contobot.svg"), contobotSymbol());
 writeFileSync(join(web, "public/favicon.svg"), dougFavicon());
 execFileSync(process.execPath, [join(import.meta.dir, "favicon.mjs")]);
 const html = join(web, "index.html");

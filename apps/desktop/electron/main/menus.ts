@@ -11,7 +11,7 @@ import { BRAND_NAME } from "@contobot/i18n/brand";
  * menus as Electron's templates; what a choice does is `menu-actions.ts`, which the entry hands to `setChooser`.
  */
 import type { MenuItemConstructorOptions } from "electron";
-import { readableVersion } from "../shared/contbot-version";
+import { readableVersion } from "../shared/contobot-version";
 import { api, inElectron } from "./api";
 import { buildingLabel, githubUpdateBuilding } from "./github-update-notice";
 import { isHere, phase } from "./local-server";
@@ -376,7 +376,7 @@ export function rebuild(): void {
   if (!isMac() || !inElectron()) return;
   if (Object.keys(labelsNow).length === 0) return; // the popover hasn't sent them yet
   const { Menu, app } = api();
-  // "Versão 0.8.26.13566" (electron/shared/contbot-version.ts). The Mac adds "(version)" only when it differs from
+  // "Versão 0.8.26.13566" (electron/shared/contobot-version.ts). The Mac adds "(version)" only when it differs from
   // applicationVersion, so both carry the same label and no build number shows in parentheses.
   const label = readableVersion(app.getVersion());
   app.setAboutPanelOptions({

@@ -27,7 +27,7 @@ export const DOWNLOAD_URL = "https://dougbot.app/download";
 export const TESTFLIGHT_URL = "https://testflight.apple.com/join/AEMk4kub";
 /** The Android app before Google Play lists it: the server's own default (`ANDROID_APK_URL`). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
-/** ContBot's image, published once a day from this repository (`.github/workflows/publish-image.yml`). */
+/** ContoBot's image, published once a day from this repository (`.github/workflows/publish-image.yml`). */
 export const IMAGE = "ghcr.io/vitoria-iris/contobot:latest";
 /**
  * ContoBot: the setup's words name this product, not the project it comes from (SYNC-DOUG.md, "Marca"). The same rule
@@ -584,13 +584,14 @@ export function withNetworkProfile(content: string, profile: Profile): string {
 /** What the compose file needs and the .env lacks: the master secret and the database password. */
 export function secretEntries(content: string | null): Record<string, string> {
   return {
-    // CONTBOT_SECRET is ContoBot's name for it and AGENTES_SECRET an older install's (packages/config reads all three):
+    // CONTOBOT_SECRET is ContoBot's name for it and AGENTES_SECRET an older install's (packages/config reads all three):
     // never a second one beside it.
-    ...(envValue(content, "CONTBOT_SECRET") ||
+    ...(envValue(content, "CONTOBOT_SECRET") ||
+    envValue(content, "CONTBOT_SECRET") ||
     envValue(content, "DOUGBOT_SECRET") ||
     envValue(content, "AGENTES_SECRET")
       ? {}
-      : { CONTBOT_SECRET: randomBytes(48).toString("base64") }),
+      : { CONTOBOT_SECRET: randomBytes(48).toString("base64") }),
     // Hex: the compose file puts it inside the database URL.
     ...(envValue(content, "POSTGRES_PASSWORD") ? {} : { POSTGRES_PASSWORD: randomBytes(24).toString("hex") }),
   };

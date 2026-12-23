@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), packages/adapters/test/account-sign-out-protocol.test.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 import { expect, test } from "bun:test";
 import { parseAccounts } from "../src/machine-protocol";

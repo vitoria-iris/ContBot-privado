@@ -1,11 +1,11 @@
 /*
  * The main window's cover (electron/main/cover.ts, ADR 0036) and its opening (mascots.ts,
- * design/mascotes/especificacao-splash-opcoes-v1.md): the ContBot ground, the ten mascots drawn on the canvas, and the
+ * design/mascotes/especificacao-splash-opcoes-v1.md): the ContoBot ground, the ten mascots drawn on the canvas, and the
  * cover's words under them. mascots.ts writes each frame's values here as custom properties (`--l-stage`, `--l-name`,
  * `--l-scale`), so only opacity and transform change.
  */
 .cover {
-  /* The ContBot design system: dark ground and ink, its muted ink, the action color and the border. */
+  /* The ContoBot design system: dark ground and ink, its muted ink, the action color and the border. */
   --stage: #1a1f24;
   --ink: #e6eaee;
   --ink-2: #98a6ae;
@@ -28,7 +28,7 @@
   -webkit-user-select: none;
   cursor: default;
 }
-/* Light: the person's own choice in ContBot (`data-theme`, set by cover.ts from what the site last painted with), else
+/* Light: the person's own choice in ContoBot (`data-theme`, set by cover.ts from what the site last painted with), else
    the system's. */
 :root[data-theme="light"] .cover {
   --stage: #ffffff;
