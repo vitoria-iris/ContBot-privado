@@ -3,9 +3,10 @@ import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
+import { UPDATE_NOTES_SHOWN } from "@contobot/client/lib/update-summary";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { UPDATE_NOTES_SHOWN, UpdateCard } from "@/components/UpdateCard";
+import { UpdateCard } from "@/components/UpdateCard";
 import { createI18n } from "@/i18n";
 import { loadedCommit, updateCard, updateFrom } from "@/lib/release-notes";
 import { RELEASE_LOG_ARGS, RELEASE_NOTES_MAX, releaseInfoOf } from "../vite-release-notes";
@@ -112,7 +113,7 @@ describe("the card", () => {
     act(() => updateCard.show({ version: "1.4.14", commit: "dafc4a6b", ...{ notes: release(39).notes } }));
     expect(within(document.body).getByText("Atualização pronta")).toBeTruthy();
     expect(within(document.body).getByText("1.4.14 · dafc4a6b")).toBeTruthy();
-    expect(within(document.body).getByText("Novo")).toBeTruthy();
+    expect(within(document.body).getByText("Novidade 39")).toBeTruthy();
     expect(document.querySelectorAll(".ac-update__notes li")).toHaveLength(UPDATE_NOTES_SHOWN);
     fireEvent.click(within(document.body).getByRole("button", { name: /Mostrar todas as 39/ }));
     expect(document.querySelectorAll(".ac-update__notes li")).toHaveLength(39);
@@ -120,13 +121,32 @@ describe("the card", () => {
     expect(document.querySelectorAll(".ac-update__notes li")).toHaveLength(UPDATE_NOTES_SHOWN);
   });
 
-  test("few notes need no 'Mostrar todas'; no notes, no 'Novo'", () => {
+  test("few notes need no 'Mostrar todas'; no notes, no list", () => {
     draw();
     act(() => updateCard.show({ version: null, commit: "dafc4a6b", notes: release(2).notes }));
     expect(within(document.body).queryByRole("button", { name: /Mostrar todas/ })).toBeNull();
     expect(within(document.body).getByText("dafc4a6b")).toBeTruthy();
     act(() => updateCard.show({ version: null, commit: "dafc4a6b", notes: [] }));
-    expect(within(document.body).queryByText("Novo")).toBeNull();
+    expect(document.querySelector(".ac-update__notes")).toBeNull();
+  });
+
+  test("a single long note opens intact, and a newer version starts collapsed in the selected language", () => {
+    const source = `fix: busca no chat, ${"detalhe ".repeat(100).trim()}`;
+    const i18n = createI18n("es");
+    render(
+      <I18nextProvider i18n={i18n}>
+        <UpdateCard />
+      </I18nextProvider>,
+    );
+    const show = (commit: string) =>
+      act(() => updateCard.show({ version: "1.4.14", commit, notes: [{ sha: commit, text: source }] }));
+    show("abc");
+    const list = () => document.querySelector(".ac-update__notes")?.textContent;
+    expect(list()).toBe("Búsqueda · Correcciones");
+    fireEvent.click(within(document.body).getByRole("button", { name: "Ver detalles" }));
+    expect(list()).toBe(source);
+    show("def");
+    expect(list()).toBe("Búsqueda · Correcciones");
   });
 
   test("Recarregar reloads, Depois puts it away", () => {

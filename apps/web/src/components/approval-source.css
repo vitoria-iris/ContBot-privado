@@ -1,0 +1,15 @@
+.ap-source {
+  display: block;
+  min-width: 0;
+  margin-block: var(--field-gap);
+  padding-inline-start: var(--field-gap);
+  border-inline-start: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ap-source blockquote {
+  margin: 0;
+  color: var(--ink2);
+}

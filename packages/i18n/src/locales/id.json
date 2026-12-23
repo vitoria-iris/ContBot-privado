@@ -10028,6 +10028,17 @@
     "answerHere": "Jawab di kartu ini, atau kutip pertanyaan ini di obrolan"
   },
   "approval": {
+    "askedIn": {
+      "title": "Permintaan awal",
+      "open": "Buka di percakapan",
+      "unavailable": "Pesan asli tidak tersedia",
+      "noText": "Pesan tanpa teks",
+      "someone": "Seseorang",
+      "inChannel": "{{author}} di #{{name}}",
+      "inDm": "{{author}} dalam pesan langsung",
+      "inTask": "{{author}} di tugas #{{number}}",
+      "inFile": "{{author}} di file “{{name}}”"
+    },
     "expiredChip": "Kedaluwarsa · {{when}}",
     "canceledChip": "Dibatalkan · {{when}}",
     "line": {

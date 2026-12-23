@@ -4892,6 +4892,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (!a) throw new ApiError(404, "not_found", "Approval not found");
         return structuredClone(a);
       },
+      source: async () => ({ status: "none", message: null }),
       approve: async (orgId, approvalId, reason, always, via, edits) => {
         if (via) log("via", via);
         if (edits) log("approvals.edits", approvalId, edits);

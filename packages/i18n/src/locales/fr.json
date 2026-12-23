@@ -10757,6 +10757,17 @@
     "answerHere": "Répondez ici sur la carte, ou citez cette question dans le chat"
   },
   "approval": {
+    "askedIn": {
+      "title": "Demande initiale",
+      "open": "Ouvrir dans la conversation",
+      "unavailable": "Message d’origine indisponible",
+      "noText": "Message sans texte",
+      "someone": "Quelqu’un",
+      "inChannel": "{{author}} dans #{{name}}",
+      "inDm": "{{author}} dans un message privé",
+      "inTask": "{{author}} dans la tâche nº {{number}}",
+      "inFile": "{{author}} dans le fichier « {{name}} »"
+    },
     "expiredChip": "Expirée · {{when}}",
     "canceledChip": "Annulée · {{when}}",
     "line": {

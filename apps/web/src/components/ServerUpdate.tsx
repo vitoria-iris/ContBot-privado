@@ -28,6 +28,7 @@ import { checkAppVersion } from "@/lib/app-version";
 import { useToast } from "@/lib/toast";
 import { useRealtimeConnection } from "@/realtime/live-context";
 import { CommandBlock } from "./machine-bits";
+import { UpdateNotes } from "./UpdateNotes";
 
 /**
  * What the owner runs once in DougBot's folder on the server to turn the button on (`/install/doug-update.sh`). The
@@ -349,13 +350,7 @@ export function ServerUpdateDialog({
         {notes.length > 0 && phase !== "done" && (
           <section className="server-update__changes">
             <GroupHeading title={t("serverUpdate.changes")} level={3} />
-            <ul>
-              {notes.map((line, i) => (
-                // Commit subjects repeat across merges at times: the place keeps the key unique.
-                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list read once
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
+            <UpdateNotes key={to} notes={notes} />
           </section>
         )}
         {!currentUpdate.updater && phase !== "done" && (

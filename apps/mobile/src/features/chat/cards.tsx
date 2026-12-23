@@ -73,6 +73,7 @@ import {
   ApprovalChangePreview,
   ApprovalMark,
   ApprovalPreview,
+  ApprovalSourceQuote,
   ApprovalWarningLine,
   ApproveAlwaysButton,
   ApproveAlwaysInfo,
@@ -436,15 +437,18 @@ function ApprovalGroupAsk({ items }: { items: Approval[] }) {
           : undefined
       }
       body={
-        single ? (
-          partial
-        ) : (
-          <>
-            <View style={styles.items}>{runs.map(runBlock)}</View>
-            {/* From the card's edge, as its words: the blocks above reach past it for their hairlines. */}
-            {partial}
-          </>
-        )
+        <>
+          <ApprovalSourceQuote id={first.id} />
+          {single ? (
+            partial
+          ) : (
+            <>
+              <View style={styles.items}>{runs.map(runBlock)}</View>
+              {/* From the card's edge, as its words: the blocks above reach past it for their hairlines. */}
+              {partial}
+            </>
+          )}
+        </>
       }
       foot={
         decidesAll ? (
@@ -665,7 +669,12 @@ function ApprovalAsk({ approval: a }: { approval: Approval }) {
       lead={decided ? "" : (approvalLeadRest(a, title) ?? "")}
       notice={<ApprovalWarningLine approval={a} />}
       preview={preview}
-      body={!decided && aheadPhase(a) === "asking" && a.runAt ? <ApprovalAheadLine approval={a} /> : undefined}
+      body={
+        <>
+          <ApprovalSourceQuote id={a.id} />
+          {!decided && aheadPhase(a) === "asking" && a.runAt ? <ApprovalAheadLine approval={a} /> : null}
+        </>
+      }
       see={{ label: t("approval.seeRequest"), onPress: () => router.push(`/approval/${a.id}`) }}
       foot={
         footShown ? (

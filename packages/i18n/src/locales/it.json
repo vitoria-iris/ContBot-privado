@@ -10773,6 +10773,17 @@
     "answerHere": "Rispondi qui sulla scheda o cita questa domanda nella chat"
   },
   "approval": {
+    "askedIn": {
+      "title": "Richiesta originale",
+      "open": "Apri nella conversazione",
+      "unavailable": "Messaggio originale non disponibile",
+      "noText": "Messaggio senza testo",
+      "someone": "Qualcuno",
+      "inChannel": "{{author}} in #{{name}}",
+      "inDm": "{{author}} in un messaggio diretto",
+      "inTask": "{{author}} nell’attività #{{number}}",
+      "inFile": "{{author}} nel file «{{name}}»"
+    },
     "expiredChip": "Scaduta · {{when}}",
     "canceledChip": "Annullata · {{when}}",
     "line": {

@@ -9948,6 +9948,17 @@
     "answerHere": "이 카드에서 답하거나 채팅에서 이 질문을 인용하세요"
   },
   "approval": {
+    "askedIn": {
+      "title": "원래 요청",
+      "open": "대화에서 열기",
+      "unavailable": "원본 메시지를 볼 수 없습니다",
+      "noText": "텍스트 없는 메시지",
+      "someone": "누군가",
+      "inChannel": "{{author}} · #{{name}}",
+      "inDm": "{{author}} · 다이렉트 메시지",
+      "inTask": "{{author}} · 작업 #{{number}}",
+      "inFile": "{{author}} · 파일 “{{name}}”"
+    },
     "expiredChip": "만료됨 · {{when}}",
     "canceledChip": "취소됨 · {{when}}",
     "line": {

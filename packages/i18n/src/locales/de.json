@@ -10373,6 +10373,17 @@
     "answerHere": "Antworte hier auf der Karte oder zitiere diese Frage im Chat"
   },
   "approval": {
+    "askedIn": {
+      "title": "Ursprüngliche Anfrage",
+      "open": "In der Unterhaltung öffnen",
+      "unavailable": "Ursprüngliche Nachricht nicht verfügbar",
+      "noText": "Nachricht ohne Text",
+      "someone": "Jemand",
+      "inChannel": "{{author}} in #{{name}}",
+      "inDm": "{{author}} in einer Direktnachricht",
+      "inTask": "{{author}} in Aufgabe #{{number}}",
+      "inFile": "{{author}} in der Datei „{{name}}“"
+    },
     "expiredChip": "Abgelaufen · {{when}}",
     "canceledChip": "Abgebrochen · {{when}}",
     "line": {

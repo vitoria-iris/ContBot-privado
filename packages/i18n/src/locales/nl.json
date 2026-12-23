@@ -10430,6 +10430,17 @@
     "answerHere": "Antwoord hier op de kaart of citeer deze vraag in de chat"
   },
   "approval": {
+    "askedIn": {
+      "title": "Oorspronkelijk verzoek",
+      "open": "Openen in gesprek",
+      "unavailable": "Oorspronkelijk bericht niet beschikbaar",
+      "noText": "Bericht zonder tekst",
+      "someone": "Iemand",
+      "inChannel": "{{author}} in #{{name}}",
+      "inDm": "{{author}} in een privébericht",
+      "inTask": "{{author}} in taak #{{number}}",
+      "inFile": "{{author}} in het bestand ‘{{name}}’"
+    },
     "expiredChip": "Verlopen · {{when}}",
     "canceledChip": "Geannuleerd · {{when}}",
     "line": {

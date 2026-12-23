@@ -10745,6 +10745,17 @@
     "answerHere": "Responde aquí en la tarjeta o cita esta pregunta en el chat"
   },
   "approval": {
+    "askedIn": {
+      "title": "Solicitud original",
+      "open": "Abrir en la conversación",
+      "unavailable": "Origen no disponible",
+      "noText": "Mensaje sin texto",
+      "someone": "Alguien",
+      "inChannel": "{{author}} en #{{name}}",
+      "inDm": "{{author}} en un mensaje directo",
+      "inTask": "{{author}} en la tarea #{{number}}",
+      "inFile": "{{author}} en el archivo «{{name}}»"
+    },
     "expiredChip": "Vencida · {{when}}",
     "canceledChip": "Cancelada · {{when}}",
     "line": {

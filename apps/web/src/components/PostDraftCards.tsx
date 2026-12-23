@@ -5,6 +5,7 @@ import { Button, Carousel } from "@contobot/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalDraftBlock } from "@/components/ApprovalDraft";
+import { ApprovalSourceQuote } from "@/components/ApprovalSourceQuote";
 import { useOrg } from "@/components/org-context";
 import { ApproveButton, useApprovalVia, ViaGlyph } from "@/pages/approvals-helpers";
 import { RequestCard } from "./RequestCard";
@@ -96,6 +97,7 @@ function PostDraftCard({ approval }: { approval: Draft }) {
         </span>
         {!editing && post.text && <CopyText text={post.text} />}
       </header>
+      <ApprovalSourceQuote id={approval.id} />
       {post.to && <p className="pd-card__to">{t("approval.post.to", { to: post.to })}</p>}
       {state === "waiting" ? (
         <ApprovalDraftBlock

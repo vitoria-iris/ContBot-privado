@@ -2946,6 +2946,24 @@ export interface ApprovalDraft {
   from: { value: string; options: string[] } | null;
 }
 
+/** The message an approval came from, as far as the person asking may read it (`GET …/approvals/{id}/source`). */
+export type ApprovalSource =
+  | { status: "ok"; message: ApprovalSourceMessage }
+  | { status: "unavailable" | "hidden" | "none"; message: null };
+
+export interface ApprovalSourceMessage {
+  id: string;
+  channelId: string;
+  threadId: string | null;
+  authorName: string | null;
+  kind: "channel" | "dm" | "task" | "file";
+  name: string | null;
+  issueNumber: number | null;
+  artifactId: string | null;
+  createdAt: string;
+  excerpt: string;
+}
+
 /** An approver's changes: only the fields the request's `editableDraft` offers. */
 export interface ApprovalDraftEdits {
   subject?: string;
