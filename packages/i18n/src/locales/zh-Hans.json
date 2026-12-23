@@ -26654,6 +26654,13 @@
       "someAnswered": "{{total}} 个中 {{done}} 个已回答",
       "labelMany": "{{from}} 与 {{to}} 的对话"
     },
+    "agentExchange": {
+      "summary_other": "{{a}}与{{b}}的{{count}}条消息",
+      "sentBy": "{{from}}发给{{to}}的消息",
+      "replyBy": "{{from}}回复{{to}}",
+      "sent": "已发送",
+      "received": "已收到"
+    },
     "consultPanel": {
       "label": "{{from}} 和 {{to}} 之间的对话",
       "title": "{{from}} ⇄ {{to}}",

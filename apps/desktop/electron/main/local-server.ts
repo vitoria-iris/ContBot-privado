@@ -87,6 +87,7 @@ import {
   localStamp,
   loopbackUrl,
   makePrivateDir,
+  mendVersion,
   moveAway,
   moveParts,
   nightlyDue,
@@ -97,6 +98,7 @@ import {
   prune,
   putBack,
   readEnv,
+  runnable,
   setNotHeldCheck,
   taken,
   telemetryOn,
@@ -605,13 +607,15 @@ export interface LastServerExit {
  */
 export function failureReason(
   last: LastServerExit | null,
-): "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | null {
+): "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | "damaged" | "disk_full" | null {
   switch (last?.reason) {
     case "timed_out":
     case "port_taken":
     case "locked":
     case "database":
     case "repair_failed":
+    case "damaged":
+    case "disk_full":
       return last.reason;
     default:
       return null;
@@ -1085,11 +1089,40 @@ function note(line: string): void {
 /** The state's own notes, for the diagnostics and the tests. */
 export const notes = (): string[] => [...inner.lines];
 
+/** The server's copy lacks files the app can't put back. */
+export class DamagedCopy extends Error {}
+
+/** Said in the diagnostics: which of the server's files came back from the app. */
+function noteMended(files: string[]): void {
+  const more = files.length > 3 ? `, and ${files.length - 3} more` : "";
+  note(`restored ${files.length} of the server's files from the app: ${files.slice(0, 3).join(", ")}${more}`);
+}
+
+/**
+ * The copy to run, checked first: files missing from this version's copy come back from the app, and one that still
+ * can't start throws, so it is never started (and restarted) on files that aren't there.
+ */
 function launchOf(): Launch | null {
   const f = folder();
   const bun = runnerBinary();
   const version = currentVersion(f);
-  return bun && version ? { bun, folder: f, version } : null;
+  if (!bun || !version) return null;
+  const dir = bundle();
+  if (dir && version === appVersion()) {
+    const files = mendVersion(f, dir, version);
+    if (files.length > 0) noteMended(files);
+  }
+  if (!runnable(f, version)) throw new DamagedCopy("the server's files are damaged: reinstall ContBot");
+  return { bun, folder: f, version };
+}
+
+/** A start that failed before there was a server to exit: what the screen can say about it, and no more tries. */
+function startFailed(what: string, error: unknown): void {
+  note(`${what}: ${errorText(error)}`);
+  const full = (error as NodeJS.ErrnoException | null)?.code === "ENOSPC";
+  const reason = error instanceof DamagedCopy ? "damaged" : full ? "disk_full" : "start_failed";
+  inner.lastExit = { code: null, signal: null, reason, at: new Date().toISOString() };
+  failedToStart();
 }
 
 // ───────────────────────────── starting ─────────────────────────────
@@ -1106,9 +1139,7 @@ export function start(): void {
     try {
       await startNow();
     } catch (error) {
-      note(`start: ${error instanceof Error ? error.message : String(error)}`);
-      inner.lastExit = { code: null, signal: null, reason: "start_failed", at: new Date().toISOString() };
-      failedToStart();
+      startFailed("start", error);
     } finally {
       inner.launching = false;
     }
@@ -1121,7 +1152,7 @@ async function startNow(): Promise<void> {
   const current = currentVersion(f);
   // This version's server didn't start before, and it went back: it stays back until the next version.
   const skipped = inner.here.skip === version;
-  if (current !== null && skipped && current !== version && existsSync(f.entry(current))) {
+  if (current !== null && skipped && current !== version && runnable(f, current)) {
     inner.backTo = current;
     setPhase("starting");
     await stopLeftover(f);
@@ -1134,8 +1165,10 @@ async function startNow(): Promise<void> {
   await stopLeftover(f);
   const dir = bundle();
   if (!dir) throw new Error("this build doesn't carry the server");
-  const copied = installVersion(f, dir, version);
-  const from = updateFromAfter(copied, inner.here.updating_from ?? null, version, (v) => existsSync(f.entry(v)));
+  const copied = installVersion(f, dir, version, noteMended);
+  const before = updateFromAfter(copied, inner.here.updating_from ?? null, version, (v) => runnable(f, v));
+  // Never back to a copy that lost files: going back puts the database back too.
+  const from = before !== null && runnable(f, before) ? before : null;
   setUpdateFrom(from);
   await spawnServer(from !== null ? "updating" : "starting");
 }
@@ -1240,7 +1273,8 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
     inner.stops.push(now);
     while (inner.stops.length > 0 && now - (inner.stops[0] ?? now) > STOPS_WINDOW_MS) inner.stops.shift();
   }
-  const next = nextAfter(inner.onPurpose, code, answered, inner.failed, inner.updateFrom);
+  const back = inner.updateFrom !== null && runnable(f, inner.updateFrom) ? inner.updateFrom : null;
+  const next = nextAfter(inner.onPurpose, code, answered, inner.failed, back);
   inner.lastExit = {
     code,
     signal,
@@ -1281,8 +1315,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
         try {
           await spawnServer("starting");
         } catch (error) {
-          note(`restart: ${errorText(error)}`);
-          failedToStart();
+          startFailed("restart", error);
         }
       }
       break;
@@ -1291,8 +1324,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
       try {
         await upgrade(next.from);
       } catch (error) {
-        note(`database upgrade: ${errorText(error)}`);
-        failedToStart();
+        startFailed("database upgrade", error);
       }
       break;
     // Its port was taken meanwhile: the start moves to a free one.
@@ -1300,8 +1332,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
       try {
         await spawnServer("starting");
       } catch (error) {
-        note(`port: ${errorText(error)}`);
-        failedToStart();
+        startFailed("port", error);
       }
       break;
     case "goBack": {
@@ -1325,8 +1356,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
         await spawnServer("starting");
         notify("hereBack", "hereBackBody", next.to);
       } catch (error) {
-        note(`going back: ${errorText(error)}`);
-        failedToStart();
+        startFailed("going back", error);
       }
       break;
     }
@@ -1760,7 +1790,7 @@ async function install(choice: LocalChoice): Promise<void> {
     let first: Copied;
     try {
       await prepare(f, choice.usage, freePort);
-      first = installVersion(f, dir, version);
+      first = installVersion(f, dir, version, noteMended);
     } catch (error) {
       return fail("database", `setting up ${f.path}: ${errorText(error)}`);
     }

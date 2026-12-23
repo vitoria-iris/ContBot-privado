@@ -65828,6 +65828,24 @@
   "chat.consultPair.labelMany": {
     "value": "{{from}}'s talks with {{to}}"
   },
+  "chat.agentExchange.summary": {
+    "value": {
+      "one": "{{count}} message with {{a}} and {{b}}",
+      "other": "{{count}} messages with {{a}} and {{b}}"
+    }
+  },
+  "chat.agentExchange.sentBy": {
+    "value": "Message sent by {{from}} to {{to}}"
+  },
+  "chat.agentExchange.replyBy": {
+    "value": "Reply from {{from}} to {{to}}"
+  },
+  "chat.agentExchange.sent": {
+    "value": "Sent"
+  },
+  "chat.agentExchange.received": {
+    "value": "Received"
+  },
   "chat.consultPanel.label": {
     "value": "Conversation between {{from}} and {{to}}"
   },

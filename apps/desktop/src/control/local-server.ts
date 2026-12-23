@@ -61,7 +61,7 @@ export interface LocalServerStatus {
   /** The start failed on the database: it didn't pass its integrity check, or "Reparar banco" didn't finish. */
   database: "broken" | "repair_failed" | null;
   /** Why it isn't starting, when the last exit says (a fixed word, never the server's own text). */
-  reason: "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | null;
+  reason: "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | "damaged" | "disk_full" | null;
   /** The server's log file: where to look. */
   logs: string;
   /** Where "Start DougBot with a new database" kept the other build's database. */

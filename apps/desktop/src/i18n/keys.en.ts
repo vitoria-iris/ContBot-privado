@@ -1089,6 +1089,8 @@ export const desktopEn = {
       locked: "Another DougBot server is using its folder.",
       database: "Its database didn't pass the integrity check. Nothing was changed.",
       repair_failed: "The database repair didn't finish. The database is as it was.",
+      damaged: "Some of its files are missing. Install DougBot again: your data stays.",
+      disk_full: "The disk is full. Free some space, then try again.",
     },
     /** Where the server's log file is: {{path}}. */
     logsAt: "Logs: {{path}}",

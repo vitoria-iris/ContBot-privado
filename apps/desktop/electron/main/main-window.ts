@@ -833,6 +833,7 @@ export async function showUrl(input: string | URL, options: OpenOptions = {}): P
   const url = local.pageForPeople(asked);
   const origin = url.origin;
   if (!servers.get().servers.includes(origin)) throw "not a server of this app";
+  restoreOpen(origin);
   if (site()?.origin !== origin) servers.choose(origin);
   const existing = serverWindowForOrigin(origin);
   const plan = openPlan(url, existing?.serverOrigin ?? null, existing ? pageOfWindow(existing.window) : null, options);
@@ -967,6 +968,7 @@ export async function open(url?: URL | null, options: OpenOptions = {}): Promise
   if (!origin) throw "no server chosen yet";
   const target = parseUrl(origin) as URL;
   const wanted = url && sameSite(url, target) ? url : null;
+  restoreOpen(origin);
   const existing = options.newWindow ? null : serverWindowForOrigin(origin);
   if (existing) {
     const js = wanted ? goInPage(wanted) : null;
@@ -977,8 +979,34 @@ export async function open(url?: URL | null, options: OpenOptions = {}): Promise
   make(wanted ?? target, origin);
 }
 
-/** A new window on `origin`, with its own cover over it, loading `start`. The first one is the first thing the app does once it is ready. */
-function make(start: URL, origin: string): void {
+/**
+ * Before the first window of this run, however it is asked for (the app opened by hand, its icon clicked after a start
+ * in the background, a notification, a link): a window for each other server that had one at the last quit, behind
+ * `front`, the one the caller is about to show. Without it the first window alone would be kept as what was open.
+ */
+function restoreOpen(front: string): void {
+  if (allServerWindows().length > 0) return;
+  // Read once, before the first window rewrites what is open.
+  const { open: last = [], servers: list } = servers.get();
+  for (const origin of last) {
+    const url = origin === front || !list.includes(origin) ? null : parseUrl(origin);
+    if (url) make(url, origin, { behind: true });
+  }
+}
+
+/** A window shown behind goes back under the one of the server last chosen, when that one is already on screen. */
+function raiseChosen(behind: BrowserWindow): void {
+  const chosen = site();
+  const top = chosen ? serverWindowForOrigin(chosen.origin)?.window : null;
+  if (top && top !== behind && top.isVisible()) top.moveTop();
+}
+
+/**
+ * A new window on `origin`, with its own cover over it, loading `start`. The first one is the first thing the app does
+ * once it is ready. `behind`: it shows without taking the focus, so the windows' covers being ready in any order never
+ * changes which server is in front and last chosen.
+ */
+function make(start: URL, origin: string, { behind = false }: { behind?: boolean } = {}): void {
   const { BrowserWindow, nativeTheme } = api();
   const dark = cover.savedTheme() ? cover.savedTheme() === "dark" : nativeTheme.shouldUseDarkColors;
   const saved = windowState.forServer(windowState.load(), origin);
@@ -1027,6 +1055,12 @@ function make(start: URL, origin: string): void {
     revealed = true;
     if (saved.maximized) win.maximize();
     own.syncBounds();
+    if (behind) {
+      win.showInactive();
+      own.revealed();
+      raiseChosen(win);
+      return;
+    }
     win.show();
     front(win);
     own.revealed();
@@ -1253,7 +1287,9 @@ export function focused(win?: BrowserWindow | null): void {
   const entry = win ? serverWindowFor(win.webContents) : null;
   if (entry) {
     noteFocused(entry.webContentsId);
-    if (site()?.origin !== entry.serverOrigin && servers.get().servers.includes(entry.serverOrigin))
+    // Quitting hides the windows one by one, and the system hands the focus to the next: that is no choice of the
+    // person's, and the next start opens on the server they were on.
+    if (!leaving && site()?.origin !== entry.serverOrigin && servers.get().servers.includes(entry.serverOrigin))
       servers.choose(entry.serverOrigin);
     menus.windowFocused(entry.webContentsId);
   }
@@ -1282,14 +1318,8 @@ export async function openApp(): Promise<void> {
   }
 }
 
-/** At start: a window for each server that had one at the last quit, the one last chosen in front. */
+/** At start: the server last chosen (or `page`'s) in front, with the others that had a window at the last quit (`open`). */
 export async function openAtStart(page: URL | null): Promise<void> {
-  const first = page && servers.get().servers.includes(page.origin) ? page.origin : (site()?.origin ?? null);
-  const others = servers.get().open?.filter((origin) => origin !== first) ?? [];
-  for (const origin of others) {
-    const url = parseUrl(origin);
-    if (url && servers.get().servers.includes(origin)) await open(url).catch(() => {});
-  }
   await open(page);
 }
 
@@ -1798,6 +1828,9 @@ function relay(env: BridgeEnv, request: Request): Promise<unknown> {
 
 /** For tests. */
 export function resetMainWindow(): void {
+  leaving = false;
+  openedOnce = false;
+  held.clear();
   for (const waiter of waiting.values()) if (waiter.timer) clearTimeout(waiter.timer);
   waiting.clear();
   nextId = 0;

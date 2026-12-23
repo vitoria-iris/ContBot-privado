@@ -21,7 +21,12 @@ import { artifactRefs } from "../lib/artifacts";
 import { newerBlockState, stateChanges, stateForPage } from "../lib/blocks";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { ChoiceAnswer } from "../lib/choices";
-import { CONSULT_CONVERSATION_POLL_MS, CONSULT_GROUP_POLL_MS, exchangeIds } from "../lib/consult-group";
+import {
+  AGENT_EXCHANGES_POLL_MS,
+  CONSULT_CONVERSATION_POLL_MS,
+  CONSULT_GROUP_POLL_MS,
+  exchangeIds,
+} from "../lib/consult-group";
 import { forPeople } from "../lib/consultations";
 import { answerWithin, isGone, sendFailureOf, sendWaits, sessionEnded } from "../lib/error-checks";
 import { houseAskAgainMs, houseAwayOf } from "../lib/house-texts";
@@ -4061,6 +4066,23 @@ export const useConsultations = (orgId: string, channelId: string, enabled = tru
     ...consultationsQuery(api, orgId, channelId),
     enabled,
     refetchInterval: (q) => (q.state.data?.some((c) => c.status === "open") ? CONSULT_GROUP_POLL_MS : false),
+  });
+};
+
+/**
+ * In a DM with an agent, its exchanges with other agents asked elsewhere (`GET …/agent-exchanges`). Nothing of them
+ * reaches this conversation's events: it reloads on its own, sooner while one is out. Its key sits under the list's.
+ */
+export const useAgentExchanges = (orgId: string, channelId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: [...keys.consultations(orgId, channelId), "elsewhere"],
+    queryFn: () => api.agents.agentExchanges(orgId, channelId),
+    enabled,
+    refetchOnMount: "always",
+    gcTime: 0,
+    refetchInterval: (q) =>
+      q.state.data?.some((c) => c.status === "open") ? CONSULT_GROUP_POLL_MS : AGENT_EXCHANGES_POLL_MS,
   });
 };
 

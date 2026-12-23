@@ -6,6 +6,13 @@ import {
   useConsultationConversation,
   useConsultations,
 } from "@contobot/client";
+import {
+  type AgentExchange,
+  type ExchangeMessage,
+  exchangeCount,
+  exchangeLatest,
+  exchangeMessages,
+} from "@contobot/client/lib/agent-exchange";
 import { handoffAsk } from "@contobot/client/lib/agent-work";
 import {
   asExchanges,
@@ -21,7 +28,8 @@ import {
 } from "@contobot/client/lib/consult-group";
 import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@contobot/client/lib/consultations";
 import { joinNames, namesText } from "@contobot/client/lib/format";
-import type { agentGrammar } from "@contobot/client/lib/grammar";
+import { agentGrammar as agentGrammarOf } from "@contobot/client/lib/grammar";
+import { TimelineExchanges } from "@contobot/client/lib/use-agent-exchanges";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useContext, useEffect, useMemo, useState } from "react";
@@ -37,6 +45,7 @@ import { askForConsult } from "./ask-store";
 import { useWaitingAsks } from "./asks";
 import { rowBodyInset } from "./logic";
 import { useCardTop, useRowLook } from "./look";
+import { MessageText } from "./MessageText";
 import { withOpacity } from "./turn";
 import { WaitMark } from "./WaitMark";
 import { JumpToMessageContext } from "./WorkLine";
@@ -46,7 +55,7 @@ export const consultLineLabel = (
   t: TFunction,
   state: ConsultLineState,
   c: Pick<RunConsultation, "waiting" | "kind">,
-  to: ReturnType<typeof agentGrammar>,
+  to: ReturnType<typeof agentGrammarOf>,
 ) => t(consultLineKey(state, c), { name: to.name, context: to.context });
 
 /** A clock for the open questions' times; still once none is out. */
@@ -127,7 +136,13 @@ export function useConsultById(channelId: string, id: string | undefined): RunCo
  * lines (`list`, the list spaces it), or alone where an answer's notice arrived (`line`, `gap` above it, on the rows'
  * bodies).
  */
-export function ConsultPairRow({
+export function ConsultPairRow(props: Parameters<typeof OriginalPairRow>[0]) {
+  const placed = useContext(TimelineExchanges);
+  const items = props.items.filter((c) => !placed.has(c.id));
+  return items.length ? <OriginalPairRow {...props} items={items} /> : null;
+}
+
+function OriginalPairRow({
   askerId,
   channelId,
   items,
@@ -361,4 +376,60 @@ const styles = StyleSheet.create({
   relayLine: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 20 },
   relayWho: { flexShrink: 0, maxWidth: "50%", fontWeight: "600" },
   relayWords: { flexShrink: 1 },
+  exchange: { paddingHorizontal: 16, paddingVertical: 8, gap: 4 },
+  exchangeHead: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
+  exchangeTitle: { flex: 1 },
+  exchangeMessage: { gap: 4, paddingTop: 8 },
 });
+
+/** The web's `ExchangeRow` on the phone: what two agents said to each other, in a DM with one of them. */
+export function ExchangeRow({ exchange, agent }: { exchange: AgentExchange; agent: string }) {
+  const { t } = useTranslation();
+  const dir = useDirectory();
+  const c = useColors();
+  const [open, setOpen] = useState(false);
+  const name = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
+  const messages = exchangeMessages(exchange, Date.now());
+  const [a, b] = exchange.agentIds;
+  const summary = t("chat.agentExchange.summary", { count: exchangeCount(messages), a: name(a), b: name(b) });
+  const state = (m: ExchangeMessage) =>
+    t(consultLineKey(m.state, m.item), { name: name(m.from), context: agentGrammarOf(name(m.from)).context });
+  const latest = exchangeLatest(messages);
+  return (
+    <View style={styles.exchange}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((o) => !o)}
+        style={styles.exchangeHead}
+      >
+        <AgentFace agentId={a} size={20} live={false} />
+        <AgentFace agentId={b} size={20} live={false} />
+        <Text variant="footnote" tone="ink2" style={styles.exchangeTitle}>
+          {summary}
+        </Text>
+        <Icon name={open ? "up" : "down"} color={c.ink2} size={16} />
+      </Pressable>
+      {!open && latest ? (
+        <Text variant="caption" tone="ink2" numberOfLines={2}>
+          {latest.text === null ? state(latest) : `${name(latest.from)}: ${previewOf(latest.text)}`}
+        </Text>
+      ) : null}
+      {open
+        ? messages.map((m) => (
+            <View key={m.key} style={styles.exchangeMessage}>
+              <Text variant="caption" tone="ink2">
+                {m.text === null
+                  ? state(m)
+                  : `${t(m.from === agent ? "chat.agentExchange.sent" : "chat.agentExchange.received")} · ${t(
+                      m.kind === "sent" ? "chat.agentExchange.sentBy" : "chat.agentExchange.replyBy",
+                      { from: name(m.from), to: name(m.to) },
+                    )}`}
+              </Text>
+              {m.text !== null ? <MessageText body={m.text} /> : null}
+            </View>
+          ))
+        : null}
+    </View>
+  );
+}

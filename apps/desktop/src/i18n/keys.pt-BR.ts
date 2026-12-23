@@ -1045,6 +1045,8 @@ export const desktopPtBR = {
       locked: "Outro servidor do DougBot está usando a pasta dele.",
       database: "O banco de dados dele não passou na conferência de integridade. Nada foi alterado.",
       repair_failed: "O reparo do banco não terminou. O banco continua como estava.",
+      damaged: "Faltam arquivos dele. Instale o DougBot de novo: seus dados continuam.",
+      disk_full: "O disco está cheio. Libere espaço e tente de novo.",
     },
     logsAt: "Registros: {{path}}",
     repair: "Reparar banco",

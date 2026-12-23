@@ -26483,6 +26483,16 @@ export const enRest = {
       /** Its tip when several were asked: "Theo's talks with Atlas, Rio and Iris". */
       labelMany: "{{from}}'s talks with {{to}}",
     },
+    /** What two agents said to each other, folded into one block that opens to each message. */
+    agentExchange: {
+      summary_one: "{{count}} message with {{a}} and {{b}}",
+      summary_other: "{{count}} messages with {{a}} and {{b}}",
+      sentBy: "Message sent by {{from}} to {{to}}",
+      replyBy: "Reply from {{from}} to {{to}}",
+      /** In a DM with one of the two: what that agent did with the message. */
+      sent: "Sent",
+      received: "Received",
+    },
     /** A question opened in the panel over the conversation ("Theo ⇄ Iris"): what the two agents said, read only. */
     consultPanel: {
       label: "Conversation between {{from}} and {{to}}",

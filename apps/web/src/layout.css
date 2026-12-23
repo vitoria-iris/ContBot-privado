@@ -16557,3 +16557,64 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   display: block;
   border-radius: var(--radius-agent);
 }
+
+/* What two agents said to each other, folded in a DM with one of them (ADR 0034, addendum 2026-12-23). */
+.agent-exchange {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--msg-card-w);
+  margin-block: var(--space-2);
+  margin-inline: auto;
+  /* A message row's own inset, so the two faces stand under the messages'. */
+  padding-inline: var(--space-2);
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.agent-exchange__head {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+html:not([data-pointer]) .agent-exchange__head:focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (pointer: coarse) {
+  .agent-exchange__head {
+    min-height: var(--touch-target);
+  }
+}
+.agent-exchange__title {
+  flex: 1;
+  min-width: 0;
+}
+.agent-exchange__preview {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.agent-exchange__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.agent-exchange__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.agent-exchange__list li > div {
+  min-width: 0;
+}
+.agent-exchange__list small {
+  display: block;
+  color: var(--ink-muted);
+}

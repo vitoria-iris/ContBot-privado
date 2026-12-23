@@ -230,6 +230,10 @@ describe("Quem pensa as one list (the new agent's step)", () => {
       "agentPage.work.brain.modelLine.fable",
     );
     expect(brainModelLine(t, "codex", undefined, { value: "gpt", label: "GPT" })).toBeUndefined();
+    // A Claude model chosen by its full id says what its family is for.
+    expect(brainModelLine(t, "claude_code", undefined, { value: "claude-opus-5-6", label: "Opus 5.6" })).toBe(
+      "agentPage.work.brain.modelLine.opus",
+    );
   });
 
   test("the accounts the agent's page offers: one row per account of mine that can think for it at once", () => {

@@ -45,7 +45,7 @@ export interface LocalServerStatus {
   /** The start failed on the database: its integrity check, or "Reparar banco" that didn't finish. */
   database: "broken" | "repair_failed" | null;
   /** Why it isn't starting, when the last exit says: a fixed word, never the server's own text. */
-  reason: "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | null;
+  reason: "timed_out" | "port_taken" | "locked" | "database" | "repair_failed" | "damaged" | "disk_full" | null;
   /** The server's log file. */
   logs: string;
   keptDb: string | null;

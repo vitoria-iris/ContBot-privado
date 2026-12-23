@@ -113,6 +113,12 @@ export function advancedParts(t: TFunction, _language: string, o: AdvancedOf): s
 export const isClaudeAlias = (v: string): v is "fable" | "opus" | "sonnet" | "haiku" =>
   v === "fable" || v === "opus" || v === "sonnet" || v === "haiku";
 
+/** The family of a Claude Code model: the alias itself, or the one a full id belongs to (`claude-opus-5-6` → `opus`). */
+export const claudeAliasOf = (v: string) => {
+  const family = /^claude-(fable|opus|sonnet|haiku)-/.exec(v)?.[1] ?? v;
+  return isClaudeAlias(family) ? family : undefined;
+};
+
 /** An effort as stored, as the apps show it: `xhigh` is high, none (or an automatic one) medium, the default. */
 export const effortLevel = (e: string | null | undefined): EffortLevel =>
   e === "xhigh"

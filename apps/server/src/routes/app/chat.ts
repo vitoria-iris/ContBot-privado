@@ -2,6 +2,7 @@ import {
   ANNOTATION_FRAMEWORKS,
   activeRunsIn,
   addChannelMember,
+  agentExchangesIn,
   answerNow,
   cancelFollowUp,
   cancelScheduledMessage,
@@ -28,6 +29,7 @@ import {
   PAGE_LIMITS,
   pendingReturns,
   postPersonMessage,
+  type RunConsultation,
   requireChannelAccess,
   STICKER_MOODS,
   setFileComment,
@@ -111,6 +113,15 @@ const Consultation = z.object({
   createdAt: z.string(),
   answeredAt: z.string().nullable(),
   expiresAt: z.string(),
+});
+
+const consultationJson = (q: RunConsultation) => ({
+  ...q,
+  progress: q.progress ? { ...q.progress, at: q.progress.at.toISOString() } : null,
+  waitingSince: q.waitingSince?.toISOString() ?? null,
+  createdAt: q.createdAt.toISOString(),
+  answeredAt: q.answeredAt?.toISOString() ?? null,
+  expiresAt: q.expiresAt.toISOString(),
 });
 
 /** Channels and messages. Real-time updates arrive over the WebSocket (`/api/ws`). */
@@ -631,19 +642,28 @@ export function chatRoutes(deps: AppDeps) {
       const { orgId, channelId } = c.req.valid("param");
       await requireChannelAccess(db, c.get("user").id, orgId, channelId);
       const list = await consultationsIn(db, orgId, channelId);
-      return c.json(
-        {
-          consultations: list.map((q) => ({
-            ...q,
-            progress: q.progress ? { ...q.progress, at: q.progress.at.toISOString() } : null,
-            waitingSince: q.waitingSince?.toISOString() ?? null,
-            createdAt: q.createdAt.toISOString(),
-            answeredAt: q.answeredAt?.toISOString() ?? null,
-            expiresAt: q.expiresAt.toISOString(),
-          })),
-        },
-        200,
-      );
+      return c.json({ consultations: list.map(consultationJson) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/agent-exchanges",
+      tags,
+      security,
+      summary: "In a direct conversation with an agent: what it asked or was asked by other agents elsewhere, for you",
+      description:
+        "Exchanges of this conversation's agent with other agents that the reader is behind and whose conversation of origin they still read, latest first. Those asked from this conversation are in `…/consultations`. Empty for any other conversation.",
+      request: { params: ChannelParams },
+      responses: { 200: json(z.object({ exchanges: z.array(Consultation) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      await requireChannelAccess(db, userId, orgId, channelId);
+      const list = await agentExchangesIn(db, orgId, channelId, userId);
+      return c.json({ exchanges: list.map(consultationJson) }, 200);
     },
   );
 
@@ -665,21 +685,7 @@ export function chatRoutes(deps: AppDeps) {
       await requireChannelAccess(db, userId, orgId, channelId);
       const found = await consultationConversation(db, orgId, channelId, consultationId, userId);
       if (!found) return apiError(c, 404, "not_found", "Question not found");
-      const q = found.consultation;
-      return c.json(
-        {
-          consultation: {
-            ...q,
-            progress: q.progress ? { ...q.progress, at: q.progress.at.toISOString() } : null,
-            waitingSince: q.waitingSince?.toISOString() ?? null,
-            createdAt: q.createdAt.toISOString(),
-            answeredAt: q.answeredAt?.toISOString() ?? null,
-            expiresAt: q.expiresAt.toISOString(),
-          },
-          messages: found.messages,
-        },
-        200,
-      );
+      return c.json({ consultation: consultationJson(found.consultation), messages: found.messages }, 200);
     },
   );
 

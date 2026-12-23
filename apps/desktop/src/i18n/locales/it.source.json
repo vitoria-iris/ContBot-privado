@@ -2528,6 +2528,12 @@
   "cover.reasons.repair_failed": {
     "value": "The database repair didn't finish. The database is as it was."
   },
+  "cover.reasons.damaged": {
+    "value": "Some of its files are missing. Install DougBot again: your data stays."
+  },
+  "cover.reasons.disk_full": {
+    "value": "The disk is full. Free some space, then try again."
+  },
   "cover.logsAt": {
     "value": "Logs: {{path}}"
   },

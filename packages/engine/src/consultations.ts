@@ -25,6 +25,7 @@ import { runAuthorityById, UUID } from "./authority";
 import { routineBriefOfRun } from "./background";
 import { type BrakeOutcome, brakeWakes, callableAgents, LATER_JOB, notCallableText } from "./brakes";
 import { canceledBy, stopRun } from "./cancel";
+import { requireChannelAccess } from "./channels";
 import { getChannelCached } from "./context";
 import { publishDelivery } from "./delivery";
 import { INBOX_JOB, startOrJoinRun } from "./dispatch";
@@ -2130,6 +2131,13 @@ export async function consultationsIn(db: Executor, orgId: string, channelId: st
     .where(and(eq(agentConsultations.orgId, orgId), eq(agentRuns.orgId, orgId), eq(agentRuns.channelId, channelId)))
     .orderBy(desc(agentConsultations.createdAt))
     .limit(LIST_LIMIT);
+  return viewConsultations(db, orgId, rows);
+}
+
+type ListedRow = ConsultationRow & { dmId: string };
+
+/** Each row as the people who may read it see it: where its consulted run is held, how far it got, its answer. */
+async function viewConsultations(db: Executor, orgId: string, rows: ListedRow[]): Promise<RunConsultation[]> {
   // Where the consulted runs of the open ones are: held on a person, on their computer, on what they handed on.
   const held = rows.flatMap((r) => (r.status === "open" && r.targetRunId ? [r.targetRunId] : []));
   const targets = held.length
@@ -2169,6 +2177,108 @@ export async function consultationsIn(db: Executor, orgId: string, channelId: st
       progress: r.status === "open" && r.targetRunId && !kept ? (progressOf.get(r.targetRunId) ?? null) : null,
     };
   });
+}
+
+/** How many exchanges an agent's conversation shows, out of how many of the latest it looks through. */
+const EXCHANGES_LIMIT = 50;
+const EXCHANGES_SCANNED = 150;
+
+/**
+ * What an agent asked, was asked, handed off or was handed for this person from **other** conversations, latest
+ * first, for the person's direct conversation with that agent (both ends of an exchange show it: the sender's chat
+ * and the one of who answered). Only exchanges this person is behind (`runAuthorityById`, or a routine's creator)
+ * and whose conversation of origin they still read; never one whose consulted run answers agents only. Those asked
+ * from this conversation are left out: `consultationsIn` already draws them in the reply that asked. The same words
+ * and cuts as that list, nothing else of the two agents' DM. Empty for any other conversation.
+ */
+export async function agentExchangesIn(
+  db: Database,
+  orgId: string,
+  channelId: string,
+  viewerId: string,
+): Promise<RunConsultation[]> {
+  const [channel] = await db
+    .select({ kind: channels.kind, dmKey: channels.dmKey })
+    .from(channels)
+    .where(and(eq(channels.orgId, orgId), eq(channels.id, channelId)));
+  const parts = channel?.kind === "dm" ? (channel.dmKey ?? "").split("|") : [];
+  const agentId = parts.find((p) => p.startsWith("a:"))?.slice(2);
+  if (parts.length !== 2 || !parts.includes(`u:${viewerId}`) || !agentId) return [];
+  const rows = await db
+    .select({
+      id: agentConsultations.id,
+      kind: agentConsultations.kind,
+      runId: agentConsultations.askerRunId,
+      agentId: agentConsultations.askerAgentId,
+      consultedAgentId: agentConsultations.targetAgentId,
+      targetRunId: agentConsultations.targetRunId,
+      status: agentConsultations.status,
+      question: agentConsultations.question,
+      answer: agentConsultations.answer,
+      createdAt: agentConsultations.createdAt,
+      answeredAt: agentConsultations.answeredAt,
+      expiresAt: agentConsultations.expiresAt,
+      dmId: agentConsultations.channelId,
+      askerChannelId: agentRuns.channelId,
+      askerChannelKind: channels.kind,
+      askerChannelKey: channels.dmKey,
+      askerBackground: agentRuns.background,
+      askerTrigger: agentRuns.triggerMessageId,
+    })
+    .from(agentConsultations)
+    .innerJoin(agentRuns, eq(agentRuns.id, agentConsultations.askerRunId))
+    .innerJoin(channels, eq(channels.id, agentRuns.channelId))
+    .where(
+      and(
+        eq(agentConsultations.orgId, orgId),
+        eq(agentRuns.orgId, orgId),
+        ne(agentRuns.channelId, channelId),
+        or(eq(agentConsultations.askerAgentId, agentId), eq(agentConsultations.targetAgentId, agentId)),
+      ),
+    )
+    .orderBy(desc(agentConsultations.createdAt))
+    .limit(EXCHANGES_SCANNED);
+  // Per asking run: whether this person is behind it, and where they were asked.
+  const origins = new Map<string, Promise<boolean>>();
+  const readable = new Map<string, Promise<boolean>>();
+  const reads = (id: string) => {
+    let found = readable.get(id);
+    if (!found) {
+      // Refused or gone, it shows nothing.
+      found = requireChannelAccess(db, viewerId, orgId, id).then(
+        () => true,
+        () => false,
+      );
+      readable.set(id, found);
+    }
+    return found;
+  };
+  const mine = async (r: (typeof rows)[number]) => {
+    const authority = await runAuthorityById(db, orgId, r.runId);
+    const person = authority.kind === "person" ? authority.personId : routineCreatorOf(authority);
+    if (person !== viewerId) return false;
+    // A routine's run is read where it reports; an agent's own conversation, where its chain began.
+    const origin = r.askerBackground
+      ? (await routineBriefOfRun(db, { orgId, triggerMessageId: r.askerTrigger }))?.deliverTo?.channelId
+      : isAgentOnlyDm({ kind: r.askerChannelKind, dmKey: r.askerChannelKey })
+        ? (await consultationOrigin(db, orgId, r.runId))?.channelId
+        : r.askerChannelId;
+    return !!origin && reads(origin);
+  };
+  const kept: (typeof rows)[number][] = [];
+  for (const r of rows) {
+    let found = origins.get(r.runId);
+    if (!found) {
+      found = mine(r);
+      origins.set(r.runId, found);
+    }
+    if (!(await found)) continue;
+    if (r.targetRunId && (await answersAgentsOnly(db, orgId, r.targetRunId))) continue;
+    kept.push(r);
+    if (kept.length === EXCHANGES_LIMIT) break;
+  }
+  // No working drafts from the agents’ DM. Only the final answer is part of the exchange.
+  return kept.map((row) => consultationView(row, new Map()));
 }
 
 /**

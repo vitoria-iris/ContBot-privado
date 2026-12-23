@@ -26580,6 +26580,13 @@
       "someAnswered": "{{done}} dari {{total}} menjawab",
       "labelMany": "Percakapan {{from}} dengan {{to}}"
     },
+    "agentExchange": {
+      "summary_other": "{{count}} pesan dengan {{a}} dan {{b}}",
+      "sentBy": "Pesan dikirim oleh {{from}} kepada {{to}}",
+      "replyBy": "Balasan dari {{from}} kepada {{to}}",
+      "sent": "Terkirim",
+      "received": "Diterima"
+    },
     "consultPanel": {
       "label": "Percakapan antara {{from}} dan {{to}}",
       "title": "{{from}} ⇄ {{to}}",

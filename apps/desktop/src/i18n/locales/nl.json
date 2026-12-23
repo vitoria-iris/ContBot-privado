@@ -977,7 +977,9 @@
       "port_taken": "Zijn poort wordt door een ander programma gebruikt.",
       "locked": "Een andere DougBot-server gebruikt zijn map.",
       "database": "Zijn database heeft de integriteitscontrole niet doorstaan. Er is niets gewijzigd.",
-      "repair_failed": "Het herstel van de database is niet voltooid. De database is zoals hij was."
+      "repair_failed": "Het herstel van de database is niet voltooid. De database is zoals hij was.",
+      "damaged": "Een aantal bestanden ontbreekt. Installeer DougBot opnieuw: je gegevens blijven bewaard.",
+      "disk_full": "De schijf is vol. Maak ruimte vrij en probeer het opnieuw."
     },
     "logsAt": "Logboeken: {{path}}",
     "repair": "Database herstellen",

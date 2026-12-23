@@ -971,7 +971,9 @@
       "port_taken": "它的端口被其他程序占用。",
       "locked": "另一个 DougBot 服务器正在使用它的文件夹。",
       "database": "它的数据库未通过完整性检查。没有做任何更改。",
-      "repair_failed": "数据库修复未完成。数据库保持原样。"
+      "repair_failed": "数据库修复未完成。数据库保持原样。",
+      "damaged": "它缺少部分文件。请重新安装 DougBot，您的数据会保留。",
+      "disk_full": "磁盘已满。请腾出空间后重试。"
     },
     "logsAt": "日志：{{path}}",
     "repair": "修复数据库",

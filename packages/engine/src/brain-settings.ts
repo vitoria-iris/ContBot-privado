@@ -263,15 +263,18 @@ export const antigravityModels = (listed: readonly { id: string; label?: string 
   });
 
 /**
- * Claude Code's aliases (`--model fable|opus|sonnet|haiku`), mapped to today's ids in the catalog. Each is named by
- * its catalog row without the maker ("Opus 5.5"), so moving an alias to a new id renames it with no copy change.
- * Fable, the strongest, first: Claude's plans run it in Claude Code under its own alias.
+ * Claude Code's aliases (`--model fable|opus|sonnet|haiku`), mapped to the ids its CLI runs them on, and the models
+ * it takes only by their full id (Opus 5.6, Sonnet 5.6: `opus` and `sonnet` still run 5.5). Each is named by its
+ * catalog row without the maker ("Opus 5.5"). Fable, the strongest, first: Claude's plans run it in Claude Code under
+ * its own alias. A full id comes after its family's alias, so a pick by size keeps taking the alias.
  */
 export const CLAUDE_CODE_MODELS: readonly BrainModelOption[] = (
   [
     { value: "fable", modelId: "claude-fable-5-2" },
     { value: "opus", modelId: "claude-opus-5-5" },
+    { value: "claude-opus-5-6", modelId: "claude-opus-5-6" },
     { value: "sonnet", modelId: "claude-sonnet-5-5", recommended: true },
+    { value: "claude-sonnet-5-6", modelId: "claude-sonnet-5-6" },
     { value: "haiku", modelId: "claude-haiku-5-5" },
   ] as const
 ).map((o) => ({ ...o, label: MODEL_CATALOG[o.modelId]?.label.replace(/^Claude /, "") ?? o.value }));

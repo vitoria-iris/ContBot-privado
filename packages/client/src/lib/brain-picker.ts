@@ -13,7 +13,7 @@ import type {
 } from "../api/types";
 import { accountChoices, accountTitle, accountWho, ownSignInReady } from "./ai-accounts";
 import { thinksWith } from "./brain";
-import { type EffortLevel, isClaudeAlias } from "./brain-advanced";
+import { claudeAliasOf, type EffortLevel } from "./brain-advanced";
 import { namesComputers } from "./machines";
 import {
   kindOf,
@@ -105,7 +105,10 @@ export function brainModelLine(
   /** Cursor's CLI said which models the plan includes (ADR 0114). */
   cursorPlanSays = false,
 ): string | undefined {
-  if (!plan && kind === "claude_code" && isClaudeAlias(m.value)) return t(`agentPage.work.brain.modelLine.${m.value}`);
+  if (!plan && kind === "claude_code") {
+    const family = claudeAliasOf(m.value);
+    if (family) return t(`agentPage.work.brain.modelLine.${family}`);
+  }
   if (cursorPlanSays) return t(m.inPlan ? "brain.cursorModel.inPlan" : "brain.cursorModel.apiPrice");
   // OpenCode lists free tier, Zen pay-as-you-go (`opencode/*`), and Go subscription (`opencode-go/*`) models together:
   // name the billing pool so paid Zen models aren't confused with an OpenCode Go plan's quota.

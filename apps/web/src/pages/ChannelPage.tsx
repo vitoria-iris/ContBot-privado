@@ -218,6 +218,7 @@ import {
 } from "@contobot/client/lib/threads";
 import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@contobot/client/lib/timeline";
 import { usageWaitOf } from "@contobot/client/lib/usage-pause";
+import { TimelineExchanges, useTimelineExchanges } from "@contobot/client/lib/use-agent-exchanges";
 import { appAuthor, appVia } from "@contobot/client/lib/via";
 import { listedText, voiceOf } from "@contobot/client/lib/voice";
 import { waitingAway, waitingNotification } from "@contobot/client/lib/waiting";
@@ -376,6 +377,7 @@ import {
   ConsultGroupsProvider,
   ConsultHelpingTag,
   ConsultPairRow,
+  ExchangeRow,
   RelayQuote,
   useConsultGroups,
   useReplyConsults,
@@ -1706,14 +1708,30 @@ function ChannelView({
     const late = lateRepliesIn(top, session);
     return { visible, lines: threadLines, late };
   }, [thread, older, channelMessages.data, threadList, threadLines, session]);
+  const exchangeAgent = readable && !thread ? chrome?.dmAgentId : null;
+  const exchanges = useTimelineExchanges(
+    org.id,
+    channel.id,
+    exchangeAgent,
+    channelList?.visible,
+    session,
+    olderState !== "done" && pageFull ? oldestLoaded : null,
+  );
   const lateLines = useMemo(
     () =>
-      (channelList?.late ?? []).map((late) => ({
-        at: late.createdAt,
-        key: `late-${late.runId}`,
-        line: <LateReplyLine channelId={channel.id} late={late} />,
-      })),
-    [channelList?.late, channel.id],
+      [
+        ...exchanges.rows.map(({ at, exchange }) => ({
+          at,
+          key: exchange.key,
+          line: <ExchangeRow exchange={exchange} agent={exchangeAgent ?? ""} />,
+        })),
+        ...(channelList?.late ?? []).map((late) => ({
+          at: late.createdAt,
+          key: `late-${late.runId}`,
+          line: <LateReplyLine channelId={channel.id} late={late} />,
+        })),
+      ].sort((a, b) => a.at.localeCompare(b.at)),
+    [channelList?.late, channel.id, exchanges, exchangeAgent],
   );
   // The channel's threads as the timeline draws them (none in a thread view). Every row reads this context, so it
   // must not change with the messages: a new message or an older page would draw every row again.
@@ -3607,6 +3625,7 @@ function ChannelView({
                               )}
                               {serverRead &&
                                 timeline.length === 0 &&
+                                exchanges.rows.length === 0 &&
                                 slots.length === 0 &&
                                 !thread &&
                                 !adjusting &&
@@ -3634,58 +3653,60 @@ function ChannelView({
                                     </EmptyState>
                                   </div>
                                 )}
-                              <SeenMessagesContext.Provider value={loadedIds}>
-                                {adjustThreadId ? (
-                                  <RangeRows
-                                    adjust={adjust}
-                                    scroller={scroller}
-                                    renderMessage={(m) => (
-                                      <ErrorBoundary resetKey={m} fallback={unshownLine}>
-                                        <TimelineMessage
-                                          message={m}
-                                          channelName={m.channelId === channel.id ? channel.name : undefined}
-                                          grouped={false}
-                                          entering={false}
-                                          modelLabels={NO_LABELS}
-                                        />
-                                      </ErrorBoundary>
-                                    )}
-                                  />
-                                ) : (
-                                  <>
-                                    <Timeline
-                                      intro={windowIntro && !inNewSession ? intro : undefined}
-                                      items={timeline}
-                                      ready={serverRead}
-                                      slots={slots}
-                                      runKeys={runKeys.current}
-                                      divider={divider}
-                                      channelId={channel.id}
-                                      channelName={channel.name}
+                              <TimelineExchanges.Provider value={exchanges.ids}>
+                                <SeenMessagesContext.Provider value={loadedIds}>
+                                  {adjustThreadId ? (
+                                    <RangeRows
+                                      adjust={adjust}
                                       scroller={scroller}
-                                      focusMessageId={focusTarget}
-                                      runVisible={runVisible}
-                                      dmPersonId={thread ? undefined : chrome?.dmPersonId}
-                                      consultGroups={consultGroups}
-                                      seenId={thread ? null : seenId}
-                                      marks={contextMarkIds}
-                                      progressive={(opensAtEnd || !!focusMessageId) && older.length === 0}
-                                      sessionStart={sessionStart}
-                                      lateLines={lateLines}
+                                      renderMessage={(m) => (
+                                        <ErrorBoundary resetKey={m} fallback={unshownLine}>
+                                          <TimelineMessage
+                                            message={m}
+                                            channelName={m.channelId === channel.id ? channel.name : undefined}
+                                            grouped={false}
+                                            entering={false}
+                                            modelLabels={NO_LABELS}
+                                          />
+                                        </ErrorBoundary>
+                                      )}
                                     />
-                                    {/* A thread's root is on screen from the channel: only its replies are loading. */}
-                                    {thread && messages.isPlaceholderData && thread.replyCount > 0 && (
-                                      <LoadingConversation count={Math.min(thread.replyCount, 6)} />
-                                    )}
-                                    {!thread && (
-                                      <ArchivedThreadsNote
+                                  ) : (
+                                    <>
+                                      <Timeline
+                                        intro={windowIntro && !inNewSession ? intro : undefined}
+                                        items={timeline}
+                                        ready={serverRead}
+                                        slots={slots}
+                                        runKeys={runKeys.current}
+                                        divider={divider}
                                         channelId={channel.id}
-                                        count={archivedThreads.data?.threads.length ?? 0}
+                                        channelName={channel.name}
+                                        scroller={scroller}
+                                        focusMessageId={focusTarget}
+                                        runVisible={runVisible}
+                                        dmPersonId={thread ? undefined : chrome?.dmPersonId}
+                                        consultGroups={consultGroups}
+                                        seenId={thread ? null : seenId}
+                                        marks={contextMarkIds}
+                                        progressive={(opensAtEnd || !!focusMessageId) && older.length === 0}
+                                        sessionStart={sessionStart}
+                                        lateLines={lateLines}
                                       />
-                                    )}
-                                  </>
-                                )}
-                              </SeenMessagesContext.Provider>
+                                      {/* A thread's root is on screen from the channel: only its replies are loading. */}
+                                      {thread && messages.isPlaceholderData && thread.replyCount > 0 && (
+                                        <LoadingConversation count={Math.min(thread.replyCount, 6)} />
+                                      )}
+                                      {!thread && (
+                                        <ArchivedThreadsNote
+                                          channelId={channel.id}
+                                          count={archivedThreads.data?.threads.length ?? 0}
+                                        />
+                                      )}
+                                    </>
+                                  )}
+                                </SeenMessagesContext.Provider>
+                              </TimelineExchanges.Provider>
                               {ephemeral && (
                                 <Suspense fallback={null}>
                                   <LazyMissionEphemeral
@@ -4799,6 +4820,9 @@ const Timeline = memo(function Timeline({
   };
   let sessionPlaced = false;
   let lateAt = 0;
+  // Lines older than the mounted window come with its rows as it grows, never piled on its first one.
+  const unmounted = from > 0 ? items.slice(0, from).findLast((i) => i.kind === "message") : undefined;
+  if (unmounted?.kind === "message") while ((lateLines?.[lateAt]?.at ?? "~") <= unmounted.message.createdAt) lateAt++;
   // A row after a consulted agent's words folded into its asker's quote (or replaced by a pair row) doesn't group under them.
   let afterRelayed = false;
   for (const [at, item] of items.entries()) {
@@ -4811,7 +4835,9 @@ const Timeline = memo(function Timeline({
       afterRelayed = true;
       continue;
     }
-    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed;
+    // A line landing before this message parts it from the one above.
+    const afterLine = item.kind === "message" && (lateLines?.[lateAt]?.at ?? "~") <= item.message.createdAt;
+    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed && !afterLine;
     afterRelayed = false;
     const after = items[at + 1];
     // Where it sits in its author's run: my own rows' bubbles square the corners they share.

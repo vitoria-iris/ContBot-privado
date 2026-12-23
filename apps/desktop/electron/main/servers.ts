@@ -140,7 +140,8 @@ function read(): ServerFile | null {
   if (!Array.isArray(servers) || !servers.every((s) => typeof s === "string")) return null;
   if (current !== null && current !== undefined && typeof current !== "string") return null;
   // Anything that isn't an address the app may open is dropped, whoever wrote it.
-  const kept = (servers as string[]).filter((s) => originOf(s) === s);
+  // Each once: a server listed twice would show twice in every list.
+  const kept = [...new Set((servers as string[]).filter((s) => originOf(s) === s))];
   const file: ServerFile = {
     current: typeof current === "string" && kept.includes(current) ? current : null,
     servers: kept,
