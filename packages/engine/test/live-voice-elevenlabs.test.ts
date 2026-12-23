@@ -9,11 +9,11 @@ import {
   removeElevenLabsKey,
   saveElevenLabsKey,
   saveLiveVoiceKey,
+  setAgentVoice,
   setElevenLabsModel,
   setLiveVoiceEngine,
   speakElevenLabs,
   startLiveSession,
-  setAgentVoice,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
