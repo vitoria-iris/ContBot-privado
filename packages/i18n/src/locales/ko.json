@@ -26453,6 +26453,13 @@
       "someAnswered": "{{total}}명 중 {{done}}명 답함",
       "labelMany": "{{from}}와 {{to}}의 대화"
     },
+    "agentExchange": {
+      "summary_other": "{{a}}와 {{b}}의 메시지 {{count}}개",
+      "sentBy": "{{from}}이(가) {{to}}에게 보낸 메시지",
+      "replyBy": "{{from}}이(가) {{to}}에게 보낸 답장",
+      "sent": "보냄",
+      "received": "받음"
+    },
     "consultPanel": {
       "label": "{{from}}과(와) {{to}}의 대화",
       "title": "{{from}} ⇄ {{to}}",

@@ -936,6 +936,12 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
             request<{ consultations: RunConsultation[] }>(`${org(orgId)}/channels/${enc(channelId)}/consultations`),
           )) ?? { consultations: [] }
         ).consultations,
+      agentExchanges: async (orgId, channelId) =>
+        (
+          (await nullOn(404, () =>
+            request<{ exchanges: RunConsultation[] }>(`${org(orgId)}/channels/${enc(channelId)}/agent-exchanges`),
+          )) ?? { exchanges: [] }
+        ).exchanges,
       consultation: (orgId, channelId, consultationId) =>
         nullOn(404, () =>
           request<ConsultationConversation>(

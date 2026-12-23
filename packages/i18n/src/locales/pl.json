@@ -28759,6 +28759,16 @@
       "someAnswered": "odpowiedziało {{done}} z {{total}}",
       "labelMany": "Rozmowy {{from}} z {{to}}"
     },
+    "agentExchange": {
+      "summary_one": "{{count}} wiadomość: {{a}} i {{b}}",
+      "summary_few": "{{count}} wiadomości: {{a}} i {{b}}",
+      "summary_many": "{{count}} wiadomości: {{a}} i {{b}}",
+      "summary_other": "{{count}} wiadomości: {{a}} i {{b}}",
+      "sentBy": "Wiadomość od {{from}} do {{to}}",
+      "replyBy": "Odpowiedź od {{from}} do {{to}}",
+      "sent": "Wysłana",
+      "received": "Odebrana"
+    },
     "consultPanel": {
       "label": "Rozmowa między {{from}} a {{to}}",
       "title": "{{from}} ⇄ {{to}}",

@@ -27398,6 +27398,14 @@
       "someAnswered": "{{done}} van {{total}} gaven antwoord",
       "labelMany": "Gesprekken van {{from}} met {{to}}"
     },
+    "agentExchange": {
+      "summary_one": "{{count}} bericht met {{a}} en {{b}}",
+      "summary_other": "{{count}} berichten met {{a}} en {{b}}",
+      "sentBy": "Bericht van {{from}} aan {{to}}",
+      "replyBy": "Antwoord van {{from}} aan {{to}}",
+      "sent": "Verzonden",
+      "received": "Ontvangen"
+    },
     "consultPanel": {
       "label": "Gesprek tussen {{from}} en {{to}}",
       "title": "{{from}} ⇄ {{to}}",

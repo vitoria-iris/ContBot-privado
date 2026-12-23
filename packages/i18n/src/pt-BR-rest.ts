@@ -26216,6 +26216,16 @@ export const ptBRRest = {
       /** Its tip when several were asked: "Theo's talks with Atlas, Rio and Iris". */
       labelMany: "Conversas de {{from}} com {{to}}",
     },
+    /** What two agents said to each other, folded into one block that opens to each message. */
+    agentExchange: {
+      summary_one: "{{count}} mensagem com {{a}} e {{b}}",
+      summary_other: "{{count}} mensagens com {{a}} e {{b}}",
+      sentBy: "Mensagem enviada por {{from}} para {{to}}",
+      replyBy: "Resposta de {{from}} para {{to}}",
+      /** In a DM with one of the two: what that agent did with the message. */
+      sent: "Enviada",
+      received: "Recebida",
+    },
     /** A question opened in the panel over the conversation ("Theo ⇄ Iris"): what the two agents said, read only. */
     consultPanel: {
       label: "Conversa entre {{from}} e {{to}}",

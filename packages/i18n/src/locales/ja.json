@@ -26461,6 +26461,13 @@
       "someAnswered": "{{total}}件中{{done}}件回答",
       "labelMany": "{{from}}と{{to}}の会話"
     },
+    "agentExchange": {
+      "summary_other": "{{a}}と{{b}}のメッセージ{{count}}件",
+      "sentBy": "{{from}}から{{to}}へのメッセージ",
+      "replyBy": "{{from}}から{{to}}への返信",
+      "sent": "送信",
+      "received": "受信"
+    },
     "consultPanel": {
       "label": "{{from}}と{{to}}の会話",
       "title": "{{from}} ⇄ {{to}}",

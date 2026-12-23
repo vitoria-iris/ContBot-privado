@@ -6,6 +6,7 @@ import { systemText } from "@contobot/providers";
 import type { FakeReply } from "@contobot/providers/testing";
 import {
   type AgentRun,
+  agentExchangesIn,
   answerNow,
   answerQuestion,
   CONSULTATION_HUNG_MS,
@@ -36,6 +37,7 @@ import {
   type MachineHub,
   onConsultedRunFinished,
   openAgentDm,
+  openDm,
   postPersonMessage,
   recoverStaleRuns,
   releaseInbox,
@@ -53,7 +55,7 @@ import {
 import { chainOfRun } from "../src/consultations";
 import { continueRun } from "../src/continue-run";
 import { runErrorDetail } from "../src/runs";
-import { type Fixture, setup } from "./fixtures";
+import { addMember, type Fixture, setup } from "./fixtures";
 import { fakeRunner, pairMachine, RUNNER } from "./machine-fixtures";
 import { ALL_GITHUB_SCOPES, fakeGithub } from "./tool-fixtures";
 
@@ -115,6 +117,34 @@ const consultReply = (infraSays: (req: ModelRequest) => ReturnType<typeof answer
 const answer = (text: string) => ({ chunks: [text] });
 
 describe("ask_agent", () => {
+  test("both agents show the same exchange only to the person behind it while the origin is readable", async () => {
+    f = await setup({ askAgent: true, reply: consultReply(() => answer("Use staging.sh")) });
+    const infra = await addInfra();
+    const bob = await addMember(f.db, f.org.id, "member", "bob");
+    const dm = async (user: string, agentId: string) => (await openDm(f.db, user, f.org.id, { agentId })).id;
+    const sender = await dm(f.owner.id, f.agent.id);
+    const receiver = await dm(f.owner.id, infra.id);
+    const other = await dm(bob.id, infra.id);
+    await post("@dev how do we deploy?");
+    await drainOutbox(f.db, f.handlers);
+    const read = (id: string, user = f.owner.id) => agentExchangesIn(f.db, f.org.id, id, user);
+    const exchanges = await read(sender);
+    expect(exchanges).toMatchObject([
+      {
+        agentId: f.agent.id,
+        consultedAgentId: infra.id,
+        question: "How is staging deployed?",
+        answer: "Use staging.sh",
+      },
+    ]);
+    expect(await read(receiver)).toEqual(exchanges);
+    expect(await read(receiver, bob.id)).toEqual([]);
+    expect(await read(other, bob.id)).toEqual([]);
+    expect(await read(f.general.id)).toEqual([]);
+    expect(await consultations()).toHaveLength(1);
+    await f.db.delete(schema.organizationMembers).where(eq(schema.organizationMembers.userId, f.owner.id));
+    expect(await read(receiver)).toEqual([]);
+  });
   test("an agent asks another in their private DM, carries on, and relays the answer when it comes", async () => {
     f = await setup({ askAgent: true, reply: consultReply(() => answer("Staging deploys with deploy.sh")) });
     const infra = await addInfra();
