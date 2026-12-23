@@ -58,7 +58,7 @@ import {
   maskCatalogResult,
 } from "../data-catalog";
 import { provenReadOnly } from "../databases/guard";
-import { errorNumber, isUnexpectedError, ToolOffError } from "../errors";
+import { errorNumber, failureWords, isUnexpectedError, ToolOffError } from "../errors";
 import { cutMarked, cutText, pgSafeJson, pgSafeText } from "../format";
 import { mergeReposOfCall, recordMergeDone, reposOfGithubCall } from "../git/repos";
 import {
@@ -1191,7 +1191,7 @@ export function createToolGateway(deps: {
       };
       return withHiddenCue(tool.external ? { ...capped, content: wrapExternal(tool.name, capped.content) } : capped);
     } catch (error) {
-      const message = pgSafeText(error instanceof Error ? error.message : String(error));
+      const message = pgSafeText(failureWords(error));
       // Our own reading of a failed connector call opens the message; only the rest is the server's.
       const lead = pgSafeText(diagnosisOf(error));
       const said = lead && message.startsWith(lead) ? message.slice(lead.length).trimStart() : message;
