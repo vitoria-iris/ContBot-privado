@@ -391,9 +391,11 @@ interface State {
   checked: number | null;
   askedOnFocus: number | null;
   wake: (() => void) | null;
+  /** Asked again while a read was under way: the next one follows it at once. */
+  again: boolean;
 }
 
-const state: State = { list: [], logos: new Map(), checked: null, askedOnFocus: null, wake: null };
+const state: State = { list: [], logos: new Map(), checked: null, askedOnFocus: null, wake: null, again: false };
 let isHereProbe: (origin: string) => boolean = () => false;
 let inFlight: Promise<void> | null = null;
 let stopped = false;
@@ -414,7 +416,8 @@ export const neverRead = (): boolean => state.checked === null;
 
 /** Asks every server again now (the loop does it). */
 export function trigger(): void {
-  state.wake?.();
+  if (state.wake) state.wake();
+  else state.again = true;
 }
 
 /** The window came to the front: the servers are asked again, at most every 15 seconds. */
@@ -438,7 +441,9 @@ export function start(): void {
   onServersChanged(trigger);
   void (async () => {
     while (!stopped) {
+      state.again = false;
       await refreshNow().catch(() => {});
+      if (state.again) continue;
       await new Promise<void>((resolve) => {
         const timer = setTimeout(done, EVERY_MS);
         function done() {
@@ -612,6 +617,7 @@ export function resetWorkspaces(): void {
   state.checked = null;
   state.askedOnFocus = null;
   state.wake = null;
+  state.again = false;
   inFlight = null;
   stopped = true;
   welcomeMode = null;

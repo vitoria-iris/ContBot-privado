@@ -64,7 +64,9 @@ describe("brain settings", () => {
     expect(brainModelOptions("claude_code").map((o) => o.label)).toEqual([
       "Fable 5.2",
       "Opus 5.5",
+      "Opus 5.6",
       "Sonnet 5.5",
+      "Sonnet 5.6",
       "Haiku 5.5",
     ]);
     // Fable runs under Claude Code's own alias, and a full id is kept as its alias.
