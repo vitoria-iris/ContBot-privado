@@ -63305,6 +63305,15 @@
   "meetings.settings.transcript": {
     "value": "Transcript →"
   },
+  "meetings.hub.team.title": {
+    "value": "Voice meeting with your agents"
+  },
+  "meetings.hub.team.lead": {
+    "value": "Pick who joins, up to {{max}} agents. The notes stay in the conversation with whoever leads the call."
+  },
+  "meetings.hub.team.agents": {
+    "value": "Agents in the meeting"
+  },
   "meetings.hub.title": {
     "value": "Meetings"
   },

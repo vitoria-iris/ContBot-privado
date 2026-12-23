@@ -27687,6 +27687,11 @@
       "transcript": "Zapis →"
     },
     "hub": {
+      "team": {
+        "title": "Spotkanie głosowe z agentami",
+        "lead": "Wybierz uczestników, maksymalnie {{max}} agentów. Notatki zostają w rozmowie z prowadzącym.",
+        "agents": "Agenci na spotkaniu"
+      },
       "title": "Spotkania",
       "meta": "Harmonogram, transkrypcje i protokoły rozmów z Dougiem",
       "tabs": {

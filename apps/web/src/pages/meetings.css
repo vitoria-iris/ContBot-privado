@@ -46,6 +46,60 @@
   background: var(--danger);
 }
 
+/* The voice meeting with the team: the agents picked, then in. */
+.mh-team {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.mh-team__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.mh-team__title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.mh-team__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.mh-team__agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 184px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-team__agent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.mh-team__agent[data-on] {
+  border-color: var(--ink);
+}
+.mh-team__name {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 /* Próximas: the calendars, the rule and the days. */
 .mh-upcoming {
   display: grid;

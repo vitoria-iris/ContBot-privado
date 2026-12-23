@@ -7,13 +7,15 @@ import { useOrg } from "@/components/org-context";
 import { ACTIVE_STATES, type MeetingFocus, PLATFORM_NAMES, sessionStatusName } from "@/meetings/hub-format";
 import { InsightsTab } from "@/meetings/InsightsTab";
 import { LibraryTab } from "@/meetings/LibraryTab";
+import { TeamMeetingCard } from "@/meetings/TeamMeetingCard";
 import { UpcomingTab } from "@/meetings/UpcomingTab";
 import "./meetings.css";
 
 type HubTab = "upcoming" | "library" | "insights";
 
 /**
- * Reuniões (docs/adr/doug-0127-meetings-hub.md): the call the bot is in now, the person's upcoming meetings, the
+ * Reuniões (docs/adr/doug-0127-meetings-hub.md): the call the bot is in now, a voice meeting with the agents picked,
+ * the person's upcoming meetings, the
  * transcripts and minutes, and the questions and insights across them. A citation or a decision on Insights opens
  * Transcrições & Atas at its line. Project boards stay in Tarefas and Quadros, never here.
  */
@@ -46,7 +48,12 @@ export function MeetingsPage({ tab, onTab }: { tab: HubTab; onTab: (tab: HubTab)
         </Tabs>
       </div>
       <div className="mh-body">
-        {tab === "upcoming" && <UpcomingTab />}
+        {tab === "upcoming" && (
+          <>
+            <TeamMeetingCard />
+            <UpcomingTab />
+          </>
+        )}
         {tab === "library" && <LibraryTab focus={focus} />}
         {tab === "insights" && <InsightsTab onOpen={openAt} />}
       </div>

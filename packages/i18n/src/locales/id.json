@@ -25603,6 +25603,11 @@
       "transcript": "Transkrip →"
     },
     "hub": {
+      "team": {
+        "title": "Rapat suara dengan agen Anda",
+        "lead": "Pilih siapa yang ikut, hingga {{max}} agen. Catatan tersimpan di percakapan dengan yang memimpin panggilan.",
+        "agents": "Agen dalam rapat"
+      },
       "title": "Rapat",
       "meta": "Jadwal, transkrip, dan notulen panggilan Anda dengan Doug",
       "tabs": {

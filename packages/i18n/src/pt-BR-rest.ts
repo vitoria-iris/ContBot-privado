@@ -25181,6 +25181,11 @@ export const ptBRRest = {
     },
     /** A central de Reuniões (docs/adr/doug-0127-meetings-hub.md): próximas reuniões, transcrições e atas, insights. */
     hub: {
+      team: {
+        title: "Reunião por voz com os agentes",
+        lead: "Escolha quem entra, até {{max}} agentes. A ata fica na conversa com quem conduz a chamada.",
+        agents: "Agentes na reunião",
+      },
       title: "Reuniões",
       meta: "Agenda, transcrições e atas das chamadas com o Doug",
       tabs: { upcoming: "Próximas", library: "Transcrições & Atas", insights: "Insights" },

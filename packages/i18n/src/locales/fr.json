@@ -27010,6 +27010,11 @@
       "transcript": "Transcription →"
     },
     "hub": {
+      "team": {
+        "title": "Réunion vocale avec vos agents",
+        "lead": "Choisissez qui participe, jusqu’à {{max}} agents. Les notes restent dans la conversation avec celui qui mène l’appel.",
+        "agents": "Agents dans la réunion"
+      },
       "title": "Réunions",
       "meta": "Agenda, transcriptions et comptes rendus de vos appels avec le Doug",
       "tabs": {
