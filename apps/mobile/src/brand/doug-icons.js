@@ -50,8 +50,8 @@ export const ICON_LOOKS = {
 /** The shipped icon: the official logo, the existing device preference key. */
 export const SHIPPED_ICON = { ground: "day", color: "green", face: "normal", pose: "peek" };
 
-// Exact paths of apps/web/public/contbot.svg. The parity test guards the native copy.
-export const CONTBOT_MARK = `<path fill="#f4806e" d="M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"/>
+// Exact paths of apps/web/public/contobot.svg. The parity test guards the native copy.
+export const CONTOBOT_MARK = `<path fill="#f4806e" d="M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"/>
   <path fill="#f5c047" d="M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"/>
   <path fill="#4fbfa8" d="M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z"/>
   <path fill="#8e8fe0" d="M35 80l0-22a15 15 0 0 1 30 0l0 22z"/>
@@ -62,14 +62,14 @@ const svg = (body) =>
 
 /** The mark with another look in its eyes (the drawer's `olhar`), on its own 100 × 84 frame. */
 export function markWithLook(look) {
-  if (look === "normal" || look === "ok") return CONTBOT_MARK;
+  if (look === "normal" || look === "ok") return CONTOBOT_MARK;
   const eyes = DougBot.olhosDoDoug(look, "#0b2426");
-  return `${CONTBOT_MARK.replace(/<ellipse[^>]*\/>/g, "")}<g transform="translate(50 63) scale(.39) translate(-60 -69.6)">${eyes}</g>`;
+  return `${CONTOBOT_MARK.replace(/<ellipse[^>]*\/>/g, "")}<g transform="translate(50 63) scale(.39) translate(-60 -69.6)">${eyes}</g>`;
 }
 
 /** Animation layers leave the eyes to the existing motion engine. */
 export function iconParts() {
-  const paths = CONTBOT_MARK.replace(/<ellipse[^>]*\/>/g, "");
+  const paths = CONTOBOT_MARK.replace(/<ellipse[^>]*\/>/g, "");
   const frame = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${body}</svg>`;
   return { ground: frame(""), figure: frame(paths) };
 }
@@ -83,7 +83,7 @@ export function iconSvg(icon, layer = "whole") {
   const fill = i.color === "green" ? base : DougBot.mix(base, ICON_HEX[i.color], 0.32);
   const back = `<rect width="1024" height="1024" fill="${fill}"/>`;
   if (layer === "back") return svg(back);
-  let mark = CONTBOT_MARK;
+  let mark = CONTOBOT_MARK;
   if (layer === "mono") {
     mark = mark
       .replace(/<ellipse[^>]*\/>/g, "")

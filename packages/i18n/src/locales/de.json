@@ -8508,7 +8508,7 @@
       "undoSettings": "Rückgängig stellt die Einstellungen wieder her. Möglich bis {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Wird aktualisiert…",
     "buildingPercent": "Wird aktualisiert… {{percent}} %",
     "title": "Neue DougBot-Version: {{version}}"
@@ -17742,6 +17742,27 @@
       "action": "Auf Google umstellen",
       "done": "Postfach direkt auf Google Workspace umgestellt.",
       "connectFirst": "Verbinde zuerst Google Workspace mit Gmail, um vorhandene Postfächer umzustellen."
+    },
+    "driveScope": {
+      "title": "Google-Drive-Ordner",
+      "all": "Ganzes Drive",
+      "some": "Einige Ordner",
+      "search": "Ordner suchen",
+      "clearSearch": "Suche löschen",
+      "expand": "Ordner in {{name}} anzeigen",
+      "collapse": "Ordner in {{name}} ausblenden",
+      "pickOne": "Wähle mindestens einen Ordner aus.",
+      "tooMany": "Wähle höchstens {{max}} Ordner aus.",
+      "chosen_one": "{{count}} Ordner ausgewählt, mit Unterordnern",
+      "chosen_other": "{{count}} Ordner ausgewählt, mit Unterordnern",
+      "empty": "Keine Ordner vorhanden",
+      "noMatch": "Kein Ordner mit diesem Namen",
+      "truncated": "Nicht alle Ordner werden angezeigt. Suche nach dem Namen.",
+      "saved": "Ordner gespeichert",
+      "menu": "Drive-Ordner",
+      "lineAll": "Drive: das ganze Konto",
+      "lineSome_one": "Drive: {{count}} Ordner",
+      "lineSome_other": "Drive: {{count}} Ordner"
     },
     "googleGmailAccess": {
       "title": "Gmail-Zugriff (getrennt von Kalender & Drive)",

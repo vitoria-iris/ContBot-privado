@@ -14,7 +14,7 @@ import { createContext, createElement, type ReactNode, useContext, useMemo, useS
 import { useTranslation } from "react-i18next";
 import { lookOf } from "@/lib/look";
 
-/** An agent's color in ContBot: its mascot's felt color (saved in its look, else its form's; the rainbow's for the right hand). */
+/** An agent's color in ContoBot: its mascot's felt color (saved in its look, else its form's; the rainbow's for the right hand). */
 const mascotColorOf = (agent: {
   name: string;
   handle?: string | null;
@@ -90,7 +90,7 @@ export function buildDirectory(input: DirectoryInput, t: TFunction) {
    */
   const mentionTone = (handle: string): AgentColor | undefined => {
     const agent = agentByHandle.get(handle.toLowerCase());
-    // Its mascot's felt color (ContBot: an agent's color shows where it is), a hex the chip's gradient takes.
+    // Its mascot's felt color (ContoBot: an agent's color shows where it is), a hex the chip's gradient takes.
     if (agent) return mascotColorOf(agent);
     const person = mentionPerson(handle);
     return person ? (memberRoleColor(person, roleList) as AgentColor | undefined) : undefined;

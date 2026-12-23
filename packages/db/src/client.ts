@@ -1608,7 +1608,7 @@ export const EXTRA_COLUMNS = [
     "results" jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT "instance_model_scan_one_row" CHECK ("instance_model_scan"."id" = 1)
   )`,
-  // The daily update's switch, hour and last day (docs/adr/doug-0174-contbot-daily-update.md).
+  // The daily update's switch, hour and last day (docs/adr/doug-0174-contobot-daily-update.md).
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update" boolean DEFAULT true NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_at" text DEFAULT '10:00' NOT NULL`,
   `ALTER TABLE "instance_telemetry" ADD COLUMN IF NOT EXISTS "auto_update_day" text`,
@@ -2875,7 +2875,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "phone_calls" ADD COLUMN IF NOT EXISTS "relay_event_seq" integer`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_id" uuid`,
   `ALTER TABLE "person_phones" ADD COLUMN IF NOT EXISTS "verify_relay_org" uuid`,
-  // ContBot's felt mascots (design/mascotes): every agent without one gets a form and that form's default color, kept
+  // ContoBot's felt mascots (design/mascotes): every agent without one gets a form and that form's default color, kept
   // in its look (`agents.appearance`: `mascot`, `mascotColor`). The right hand is the rainbow (its body's color); the
   // others one of the six other forms, picked from the agent's id. Runs at every boot and touches only agents without
   // a mascot, so one made since the last boot gets its own then (the apps draw the same default until it does).
@@ -3081,6 +3081,18 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
   // MCP calls per 10 min per workspace (agentes.chat #3035, ADR 0119).
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_mcp_calls_per10_min" integer`,
+  // The folders a Google Drive account is limited to (`schema/connectors.ts`); no rows: the whole Drive.
+  `CREATE TABLE IF NOT EXISTS "vault_drive_scopes" (
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "connection_id" uuid NOT NULL REFERENCES "connector_connections"("id") ON DELETE CASCADE,
+    "folder_id" text NOT NULL,
+    "folder_name" text NOT NULL,
+    "ancestor_ids" text[] NOT NULL DEFAULT '{}'::text[],
+    "created_by_user_id" text REFERENCES "users"("id") ON DELETE SET NULL,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "vault_drive_scopes_connection_id_folder_id_pk" PRIMARY KEY ("connection_id", "folder_id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "vault_drive_scopes_org_id_index" ON "vault_drive_scopes" ("org_id")`,
 ];
 
 /** The advisory lock every process takes around its migrations (`DatabaseHandle.migrate`). */

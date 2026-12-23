@@ -308,7 +308,7 @@ function OrgLayout() {
                         {!focused && (
                           <>
                             <NavScrim />
-                            {/* ContBot (design/contbot.pen, "Telas"): the rail of pages on the window's left edge,
+                            {/* ContoBot (design/contobot.pen, "Telas"): the rail of pages on the window's left edge,
                                 before the conversations, in reading and tab order too. */}
                             {lab && <OrgLabRailSlot />}
                             {lab ? (

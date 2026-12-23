@@ -1,6 +1,13 @@
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { installLauncher, type LauncherEnv, type LauncherInput, OWNERSHIP_KEY, ownershipMarker } from "./launchers";
+import {
+  installLauncher,
+  type LauncherEnv,
+  type LauncherInput,
+  LEGACY_OWNERSHIP_KEY,
+  OWNERSHIP_KEY,
+  ownershipMarker,
+} from "./launchers";
 import { buildLocalAppLink } from "./link";
 import { desktopFileSlug, sanitizeLauncherName } from "./names";
 
@@ -41,7 +48,7 @@ export function desktopOwnedBy(env: DesktopShortcutEnv, shortcutPath: string, or
     }
     if (!existsSync(shortcutPath)) return false;
     const text = readFileSync(shortcutPath, "utf8");
-    return text.includes(`${OWNERSHIP_KEY}=${marker}`);
+    return [OWNERSHIP_KEY, LEGACY_OWNERSHIP_KEY].some((key) => text.includes(`${key}=${marker}`));
   } catch {
     return false;
   }

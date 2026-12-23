@@ -245,7 +245,7 @@ export const desktopEn = {
     haveOne: "Have one already?",
     haveOneLink: "Sign in by its address",
     /** The quiet line at the foot: signs in on DougBot's own server, never makes an account there. */
-    haveAccount: "I already have an account on dougbot.app",
+    haveAccount: "I already have an account on app.contobot.com.br",
   },
   /** "Num computador sempre ligado": the one-command install, and the instructions to send to whoever installs it. */
   install: {

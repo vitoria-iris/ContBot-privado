@@ -38,7 +38,7 @@ export async function sign(secret, timestamp, delivery, to, body) {
  */
 export async function deliver(env, { delivery, to, from, raw }, fetcher = fetch) {
   const url = env.CONTOBOT_URL || env.DOUGBOT_URL;
-  const secret = env.CONTOBOT_SECRET || env.DOUGBOT_SECRET;
+  const secret = env.CONTOBOT_SECRET || env.CONTBOT_SECRET || env.DOUGBOT_SECRET;
   if (!url || !secret) return "failed";
   const timestamp = String(Math.floor(Date.now() / 1000));
   let res;

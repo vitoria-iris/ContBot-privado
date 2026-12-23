@@ -305,7 +305,7 @@ describe("the menus speak of every open server", () => {
   const chosen: string[] = [];
   beforeEach(() => {
     home = mkdtempSync(join(tmpdir(), "dougbot-menus-"));
-    const dir = join(home, "Library", "Application Support", "app.contbot.desktop");
+    const dir = join(home, "Library", "Application Support", "app.contobot.desktop");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "servers.json"), JSON.stringify({ current: CLOUD, servers: [CLOUD, OWN, DEV] }));
     configurePaths({ home, platform: "darwin", env: {}, resources: null });

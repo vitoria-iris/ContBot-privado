@@ -4109,13 +4109,13 @@ export const enRest = {
       undoSettings: "Undo puts the settings back. It lasts until {{until}}.",
     },
   },
-  /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
-  contbotUpdate: {
+  /** ContoBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContobotUpdate.tsx). */
+  contobotUpdate: {
     building: "Updating…",
     buildingPercent: "Updating… {{percent}}%",
     title: "New DougBot version: {{version}}",
   },
-  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contbot-daily-update.md). */
+  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contobot-daily-update.md). */
   autoUpdate: {
     title: "Automatic update",
     help: "Every day at the chosen time, DougBot checks for a new version. If there is one, it waits for the agents to finish the step they are on and updates itself. It applies to the server and to the desktop apps connected to it.",
@@ -15413,6 +15413,27 @@ export const enRest = {
       action: "Switch to Google",
       done: "Mailbox switched to direct Google Workspace.",
       connectFirst: "Connect Google Workspace with Gmail first to switch existing mailboxes.",
+    },
+    driveScope: {
+      title: "Google Drive folders",
+      all: "Whole Drive",
+      some: "Some folders",
+      search: "Search folders",
+      clearSearch: "Clear search",
+      expand: "Show folders inside {{name}}",
+      collapse: "Hide folders inside {{name}}",
+      pickOne: "Tick at least one folder.",
+      tooMany: "Tick at most {{max}} folders.",
+      chosen_one: "{{count}} folder ticked, with its subfolders",
+      chosen_other: "{{count}} folders ticked, with their subfolders",
+      empty: "No folders here",
+      noMatch: "No folder with that name",
+      truncated: "Not every folder is listed. Search by name.",
+      saved: "Folders saved",
+      menu: "Drive folders",
+      lineAll: "Drive: the whole account",
+      lineSome_one: "Drive: {{count}} folder",
+      lineSome_other: "Drive: {{count}} folders",
     },
     googleGmailAccess: {
       title: "Gmail access (separate from Calendar & Drive)",

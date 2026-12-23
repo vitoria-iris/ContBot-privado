@@ -17,7 +17,7 @@ import { INTEGRITY_SQL } from "../../packages/db/src/integrity";
 
 // doug-update.sh against a real Git checkout and a stand-in for docker: `compose exec dougbot sh -c …` runs here with
 // FILES_DIR pointing at a folder of the test, images live in files, and every call is recorded
-// (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md).
+// (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contobot-daily-update.md).
 const script = resolve(import.meta.dir, "doug-update.sh");
 let root: string;
 let dir: string;
@@ -43,10 +43,10 @@ if [ "$1" = compose ]; then shift
               *) echo app >> "$S/integrity_runs"; [ -f "$S/db_broken" ] && exit 1 ;;
             esac
             exit 0 ;;
-          *pg_restore*) cat > "$S/restored"; [ -f "$S/restore_fails" ] && exit 1; echo contbot_rolled_back_1; exit 0 ;;
+          *pg_restore*) cat > "$S/restored"; [ -f "$S/restore_fails" ] && exit 1; echo contobot_rolled_back_1; exit 0 ;;
           *'_repaired_'*) rm -f "$S/swapped"; exit 0 ;;
-          *'before_repair'*) [ -f "$S/swap_fails" ] && exit 1; touch "$S/swapped"; printf %s contbot_before_repair_1; exit 0 ;;
-          *'printf %s "\${POSTGRES_DB}_repairing_'*) printf %s contbot_repairing_1; exit 0 ;;
+          *'before_repair'*) [ -f "$S/swap_fails" ] && exit 1; touch "$S/swapped"; printf %s contobot_before_repair_1; exit 0 ;;
+          *'printf %s "\${POSTGRES_DB}_repairing_'*) printf %s contobot_repairing_1; exit 0 ;;
           *'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'*__drizzle_migrations*) cat "$S/migrations"; exit 0 ;;
           *'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"'*) [ -f "$S/dump_empty" ] || echo DUMP; exit 0 ;;
         esac
@@ -66,7 +66,7 @@ fi
 case "$1" in
   inspect)
     case "$3" in
-      *Config.Image*) echo contbot:local ;;
+      *Config.Image*) echo contobot:local ;;
       *State.Health*)
         if [ -f "$S/sick" ] && [ "$(cat "$S/running")" != sha256:first ]; then echo unhealthy
         elif [ -f "$S/repair_sick" ] && [ -f "$S/swapped" ]; then echo unhealthy
@@ -92,8 +92,8 @@ case "$1" in
     echo "sha256:built-$commit" > "$S/tagged"
     echo "$commit" > "$S/commit-sha256_built-$commit" ;;
   tag)
-    if [ "$3" = contbot-previous:latest ]; then echo "$2" > "$S/previous"; fi
-    if [ "$2" = contbot-previous:latest ]; then cp "$S/previous" "$S/tagged"; fi ;;
+    if [ "$3" = contobot-previous:latest ]; then echo "$2" > "$S/previous"; fi
+    if [ "$2" = contobot-previous:latest ]; then cp "$S/previous" "$S/tagged"; fi ;;
 esac
 exit 0
 `;
@@ -140,7 +140,7 @@ let first: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "doug-update-sh-"));
   origin = join(root, "origin.git");
-  dir = join(root, "contbot");
+  dir = join(root, "contobot");
   files = join(root, "files");
   state = join(root, "state");
   for (const d of [files, state, join(root, "bin")]) mkdirSync(d);
@@ -158,7 +158,7 @@ beforeEach(() => {
   chmodSync(join(root, "bin", "docker"), 0o755);
   chmodSync(join(root, "bin", "sleep"), 0o755);
   chmodSync(join(root, "bin", "flock"), 0o755);
-  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contbot:local\n");
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contobot:local\n");
   writeFileSync(join(state, "running"), "sha256:first\n");
   writeFileSync(join(state, "tagged"), "sha256:first\n");
   writeFileSync(join(state, "commit-sha256_first"), `${first}\n`);
@@ -200,7 +200,7 @@ test("asked: the branch built, backup, the stopping point, the swap, done; the r
   expect(readFileSync(join(state, "running"), "utf8").trim()).toBe(`sha256:built-${next}`);
   expect(JSON.parse(read("status"))).toMatchObject({ state: "done", from: first, to: next });
   const order = calls();
-  expect(order).toContain(`build -q -t contbot:local --build-arg DOUG_COMMIT=${next}`);
+  expect(order).toContain(`build -q -t contobot:local --build-arg DOUG_COMMIT=${next}`);
   // The integrity check comes first, then the build, then the backup.
   expect(order.indexOf("-f -")).toBeLessThan(order.indexOf("build -q"));
   expect(order.indexOf("build -q")).toBeLessThan(order.indexOf("pg_dump"));
@@ -268,7 +268,7 @@ test("a new image that doesn't come up healthy: back to the old one, failed", ()
   expect(run("run").exitCode).toBe(0);
   expect(readFileSync(join(state, "running"), "utf8").trim()).toBe("sha256:first");
   expect(JSON.parse(read("status")).state).toBe("failed");
-  expect(calls()).toContain("tag contbot-previous:latest contbot:local");
+  expect(calls()).toContain("tag contobot-previous:latest contobot:local");
 });
 
 const backups = () => (existsSync(join(dir, "backups")) ? readdirSync(join(dir, "backups")).sort() : []);
@@ -280,7 +280,7 @@ test("a new build that migrated and isn't healthy: the backup is restored before
   writeFileSync(join(state, "migrates"), "8\n");
   ask();
   expect(run("run").exitCode).toBe(0);
-  const order = ["compose stop dougbot", "pg_restore", "tag contbot-previous:latest contbot:local"].map((c) =>
+  const order = ["compose stop dougbot", "pg_restore", "tag contobot-previous:latest contobot:local"].map((c) =>
     calls().indexOf(c),
   );
   expect(order.every((at) => at >= 0)).toBe(true);
@@ -288,7 +288,7 @@ test("a new build that migrated and isn't healthy: the backup is restored before
   expect(readFileSync(join(state, "restored"), "utf8")).toBe("DUMP\n");
   expect(readFileSync(join(state, "running"), "utf8").trim()).toBe("sha256:first");
   expect(JSON.parse(read("status")).state).toBe("failed");
-  expect(log()).toContain("stays as contbot_rolled_back_1");
+  expect(log()).toContain("stays as contobot_rolled_back_1");
 });
 
 test("a new build that migrated nothing goes back without a restore", () => {
@@ -304,7 +304,7 @@ for (const [name, setup] of [
   ["a restore that fails", () => writeFileSync(join(state, "restore_fails"), "")],
   [
     "AUTO_UPDATE_RESTORE=off in .env",
-    () => writeFileSync(join(dir, ".env"), 'CONTOBOT_IMAGE=contbot:local\nAUTO_UPDATE_RESTORE="off"\n'),
+    () => writeFileSync(join(dir, ".env"), 'CONTOBOT_IMAGE=contobot:local\nAUTO_UPDATE_RESTORE="off"\n'),
   ],
 ] as const) {
   test(`${name}: the app stays up on the version its database is of, and the log says what to do`, () => {
@@ -315,7 +315,7 @@ for (const [name, setup] of [
     ask();
     run("run");
     expect(calls()).toContain("compose start dougbot");
-    expect(calls()).not.toContain("tag contbot-previous:latest contbot:local");
+    expect(calls()).not.toContain("tag contobot-previous:latest contobot:local");
     expect(readFileSync(join(state, "running"), "utf8").trim()).toBe(`sha256:built-${next}`);
     expect(JSON.parse(read("status")).state).toBe("failed");
     expect(log()).toContain("Backups and restore");
@@ -324,15 +324,15 @@ for (const [name, setup] of [
 
 test("a backup is its owner's alone, the last 7 stay unless .env says, and an empty one stops the update", () => {
   mkdirSync(join(dir, "backups"));
-  for (let i = 1; i <= 8; i++) writeFileSync(join(dir, "backups", `contbot-2026010${i}-000000-before-x.dump`), "");
+  for (let i = 1; i <= 8; i++) writeFileSync(join(dir, "backups", `contobot-2026010${i}-000000-before-x.dump`), "");
   push("New");
   ask();
   run("run");
   expect(backups()).toHaveLength(7);
-  const made = backups().find((f) => !f.startsWith("contbot-2026010"));
+  const made = backups().find((f) => !f.startsWith("contobot-2026010"));
   expect(made).toBeDefined();
   expect(statSync(join(dir, "backups", made as string)).mode & 0o077).toBe(0);
-  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contbot:local\nAUTO_UPDATE_KEEP_DUMPS=2\n");
+  writeFileSync(join(dir, ".env"), "CONTOBOT_IMAGE=contobot:local\nAUTO_UPDATE_KEEP_DUMPS=2\n");
   push("Newer");
   ask();
   run("run");
@@ -422,7 +422,7 @@ test("Reparar banco: a backup file read back, the copy built and checked, then t
   expect(calls()).not.toContain("dropdb");
   expect(calls()).not.toContain("build");
   expect(JSON.parse(read("status"))).toMatchObject({ state: "done", reason: "database" });
-  expect(log()).toContain("stays as contbot_before_repair_1");
+  expect(log()).toContain("stays as contobot_before_repair_1");
 
   // The held update goes through now that the database passes.
   rmSync(join(state, "db_broken"));

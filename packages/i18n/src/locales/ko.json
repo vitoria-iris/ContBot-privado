@@ -8140,7 +8140,7 @@
       "undoSettings": "되돌리면 설정이 원래대로 돌아가요. {{until}}까지 가능해요."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "업데이트 중…",
     "buildingPercent": "업데이트 중… {{percent}}%",
     "title": "새 DougBot 버전: {{version}}"
@@ -17120,6 +17120,25 @@
       "action": "Google로 전환",
       "done": "메일함이 Google Workspace 직접 연결로 전환되었습니다.",
       "connectFirst": "기존 메일함을 전환하려면 먼저 Gmail이 포함된 Google Workspace를 연결하세요."
+    },
+    "driveScope": {
+      "title": "Google Drive 폴더",
+      "all": "Drive 전체",
+      "some": "일부 폴더",
+      "search": "폴더 검색",
+      "clearSearch": "검색어 지우기",
+      "expand": "{{name}} 안의 폴더 보기",
+      "collapse": "{{name}} 안의 폴더 숨기기",
+      "pickOne": "폴더를 하나 이상 선택하세요.",
+      "tooMany": "폴더는 최대 {{max}}개까지 선택할 수 있습니다.",
+      "chosen_other": "폴더 {{count}}개 선택됨(하위 폴더 포함)",
+      "empty": "여기에 폴더가 없습니다",
+      "noMatch": "그 이름의 폴더가 없습니다",
+      "truncated": "일부 폴더만 표시됩니다. 이름으로 검색하세요.",
+      "saved": "폴더를 저장했습니다",
+      "menu": "Drive 폴더",
+      "lineAll": "Drive: 계정 전체",
+      "lineSome_other": "Drive: 폴더 {{count}}개"
     },
     "googleGmailAccess": {
       "title": "Gmail 액세스(캘린더 및 Drive와 분리됨)",

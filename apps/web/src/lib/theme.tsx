@@ -15,7 +15,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 const media = () =>
   typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-/** ContBot opens light (the design's first theme, design/contbot.pen): dark or the system's only when the person picked it. */
+/** ContoBot opens light (the design's first theme, design/contobot.pen): dark or the system's only when the person picked it. */
 function readPreference(): ThemePreference {
   const saved = storage.get(STORAGE_KEYS.theme);
   return saved === "dark" || saved === "system" ? saved : "light";

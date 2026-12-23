@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
-/** Configurações › Geral: the daily update (docs/adr/doug-0174-contbot-daily-update.md), on at 10:00 by default. */
+/** Configurações › Geral: the daily update (docs/adr/doug-0174-contobot-daily-update.md), on at 10:00 by default. */
 
 afterEach(() => cleanup());
 

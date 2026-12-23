@@ -4,7 +4,7 @@ import { cx } from "../cx";
 import type { IconName } from "../icons/Icon";
 import { Kbd } from "./Kbd";
 
-/** `secondary` and `outline` are ContBot's "secundário" and "contorno" (design/contbot.pen, "CB Botão"); `default` draws as contorno too. */
+/** `secondary` and `outline` are ContoBot's "secundário" and "contorno" (design/contobot.pen, "CB Botão"); `default` draws as contorno too. */
 export type ButtonVariant = "default" | "primary" | "secondary" | "outline" | "agent" | "danger" | "ghost" | "link";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

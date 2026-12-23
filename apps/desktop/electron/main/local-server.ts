@@ -1,12 +1,12 @@
 /**
  * The server here ("Run DougBot on this computer"): DougBot's native server (one program with its database built in)
- * as a child of the app, in `~/contbot`. The app carries the server's files (`server/` and `web/` among its
+ * as a child of the app, in `~/contobot`. The app carries the server's files (`server/` and `web/` among its
  * resources) and runs them with its own runner binary acting as Bun (`BUN_BE_BUN=1`), so nothing downloads and the
  * server moves with the app's updates: on the first start of each version its files are copied into
- * `~/contbot/app/<version>` (the previous copy and a copy of the database stay, so a version that doesn't start
+ * `~/contobot/app/<version>` (the previous copy and a copy of the database stay, so a version that doesn't start
  * goes back to them).
  *
- * The app makes the folder's secrets itself before the first start: `AGENTES_SECRET`, the owner key (only the app
+ * The app makes the folder's secrets itself before the first start: `CONTOBOT_SECRET`, the owner key (only the app
  * holds it, `owner-key`; the server keeps its SHA-256), and `HOST_COMPUTER_TOKEN` (this computer is the agents'
  * computer, `host-sync.ts`). It writes `TELEMETRY` from the person's switch and `INSTALL_MODE=desktop`. Long-lived
  * secrets never reach a web view: the owner key only buys one-time sign-ins (`/desktop/handover#token=…`) for the
@@ -71,6 +71,7 @@ import { type Ran, runProgram, sleep } from "./process";
 import { backoff, runners, hostHomes as runnersHostHomes } from "./runners";
 import {
   autoRestartIn,
+  BACKUP_NAME,
   backupFiles,
   type Copied,
   currentVersion,
@@ -95,7 +96,6 @@ import {
   portFree,
   portOf,
   prepare,
-  prune,
   putBack,
   readEnv,
   runnable,
@@ -1112,7 +1112,7 @@ function launchOf(): Launch | null {
     const files = mendVersion(f, dir, version);
     if (files.length > 0) noteMended(files);
   }
-  if (!runnable(f, version)) throw new DamagedCopy("the server's files are damaged: reinstall ContBot");
+  if (!runnable(f, version)) throw new DamagedCopy("the server's files are damaged: reinstall ContoBot");
   return { bun, folder: f, version };
 }
 
@@ -1382,7 +1382,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
 }
 
 /**
- * The folder's database was migrated by another build (agentes.chat keeps its server in `~/contbot` too): it says so
+ * The folder's database was migrated by another build (agentes.chat keeps its server in `~/contobot` too): it says so
  * like any start that fails, and the welcome window asks whether DougBot starts with a new database or the other app
  * keeps this one (`settleOtherBuild`). A setup under way asks on its own screen.
  */
@@ -1391,7 +1391,7 @@ async function otherBuildFound(): Promise<void> {
   inner.failed = 0;
   // Its previous copy can't open it either: never back to it, now or at the next start.
   setUpdateFrom(null);
-  note("another build (such as agentes.chat) migrated this folder's database: ContBot asks what to do with it");
+  note("another build (such as agentes.chat) migrated this folder's database: ContoBot asks what to do with it");
   failedToStart();
   if (settingUp()) return;
   setWelcomeMode("owner");
@@ -2046,13 +2046,13 @@ function tar(args: string[]): Promise<boolean> {
 
 /**
  * "Back up now": the server stops for a moment while its database, files and settings are copied into
- * `backups/agentes-<date>.tar.gz` (the two newest stay), then starts again.
+ * `backups/contobot-<date>.tar.gz` (the two newest stay), then starts again.
  */
 export async function backup(): Promise<string> {
   const f = folder();
   const wasRunning = inner.pid !== null;
   makePrivateDir(f.backups());
-  const name = `agentes-${localStamp()}.tar.gz`;
+  const name = `contobot-${localStamp()}.tar.gz`;
   const out = join(f.backups(), name);
   if (wasRunning) {
     inner.hadInterruption = true;
@@ -2081,7 +2081,7 @@ export async function backup(): Promise<string> {
     throw "the copy didn't finish";
   }
   if (process.platform !== "win32") chmodSync(out, 0o600);
-  prune(f.backups(), "agentes-", KEEP_BACKUPS, []);
+  for (const old of backupFiles(f.backups()).slice(KEEP_BACKUPS)) rmSync(old.path, { force: true });
   inner.backupProblem = copyOut(out) ? null : "copy";
   emitStatus();
   return out;
@@ -2127,9 +2127,7 @@ export function nightly(): void {
       const now = localStamp();
       const f = folder();
       const newest = backupFiles(f.backups())[0];
-      const last = newest
-        ? (newest.path.split(/[\\/]/).pop() ?? "").replace(/^agentes-/, "").replace(/\.tar\.gz$/, "")
-        : null;
+      const last = newest ? (BACKUP_NAME.exec(newest.path.split(/[\\/]/).pop() ?? "")?.[1] ?? null) : null;
       if (!nightlyDue(now, last, inner.nightlyTried)) return;
       // Not under another long operation (a restart, reach, a backup by hand): the next minute then.
       await busy.tryRun(async () => {

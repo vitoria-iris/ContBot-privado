@@ -107,10 +107,10 @@ export function DesktopSignInPage({
           </div>
         </header>
         {/* Expired or refused: the way back is an action, not only words. The app's own link brings its window
-            forward (`contbot://open`, deep-link.ts), where the person picks the provider again. */}
+            forward (`contobot://open`, deep-link.ts), where the person picks the provider again. */}
         {(state === "expired" || state === "refused") && (
           <Button asChild variant="primary" size="lg" block>
-            <a href="contbot://open">{t("auth.desktop.backToApp")}</a>
+            <a href="contobot://open">{t("auth.desktop.backToApp")}</a>
           </Button>
         )}
         {state === "confirm" && code && (

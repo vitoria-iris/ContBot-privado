@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/src/routes/app/schemas.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@contobot/adapters";
 import {
@@ -504,7 +504,7 @@ export const AgentAppearance = z
     mascot: z
       .enum(MASCOT_SHAPES)
       .optional()
-      .openapi({ description: "ContBot's felt mascot: its form (design/mascotes)." }),
+      .openapi({ description: "ContoBot's felt mascot: its form (design/mascotes)." }),
     mascotColor: z
       .string()
       .regex(/^#[0-9a-fA-F]{6}$/)

@@ -1,5 +1,5 @@
 /**
- * Making this copy of the app the one the system opens `contbot://` (and the older `agenteschat://`) links with, where
+ * Making this copy of the app the one the system opens `contobot://` (and the older `agenteschat://`) links with, where
  * the package doesn't do it. A `.deb` and a Mac's Info.plist register the schemes themselves (`electron-builder.yml`
  * `protocols`); these copies don't:
  *  - an AppImage, which installs nothing: its link handler is a launcher in the person's own applications folder,

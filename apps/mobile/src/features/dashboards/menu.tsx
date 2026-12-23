@@ -109,7 +109,7 @@ export function useBoardMenu(
     ...(more.add ? [{ key: "add" as const, icon: "plus" as const, label: t("widgets.add.label"), run: more.add }] : []),
     ...boardMenuKeys(board, onHome).map((key) => ({ key, ...all[key] })),
     ...(more.newBoard
-      ? [{ key: "newBoard" as const, icon: "chart" as const, label: t("dashboards.new"), run: more.newBoard }]
+      ? [{ key: "newBoard" as const, icon: "dashboard" as const, label: t("dashboards.new"), run: more.newBoard }]
       : []),
   ];
   const open = () => {

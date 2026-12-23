@@ -3,7 +3,7 @@ import { cx } from "../cx";
 import type { DougArt, DougFaceName } from "../motion/doug-face";
 
 /**
- * ContBot's mark where the upstream drew the Doug's face that moves, on the web and the desktop (docs/adr/doug-0060-animations.md): the identity's still
+ * ContoBot's mark where the upstream drew the Doug's face that moves, on the web and the desktop (docs/adr/doug-0060-animations.md): the identity's still
  * drawing as images (decoded once, composited), his eyes drawn over it from `motion/doug-face` (the phone's numbers).
  * He blinks now and then, a face change opens behind a quick squash, a thinking face drifts its eyes, a sleeping one
  * breathes: CSS on transform only (`motion.css`), nothing with prefers-reduced-motion. Decoration unless `label` says
@@ -34,7 +34,7 @@ export function DougFace({
   className?: string;
   style?: CSSProperties;
 }) {
-  // ContBot: its mark, still, in the face's box (the Doug's eyes and blinks are not drawn; the props stay for callers).
+  // ContoBot: its mark, still, in the face's box (the Doug's eyes and blinks are not drawn; the props stay for callers).
   return (
     <span
       className={cx("db-face", className)}
@@ -42,7 +42,7 @@ export function DougFace({
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       <img
-        src="/contbot.svg"
+        src="/contobot.svg"
         alt=""
         draggable={false}
         decoding="async"

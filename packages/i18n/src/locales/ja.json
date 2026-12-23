@@ -8145,7 +8145,7 @@
       "undoSettings": "取り消すと設定が元に戻ります。{{until}}まで有効です。"
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "更新中…",
     "buildingPercent": "更新中… {{percent}}%",
     "title": "DougBot の新しいバージョン: {{version}}"
@@ -17126,6 +17126,25 @@
       "action": "Google に切り替える",
       "done": "メールボックスを Google Workspace 直接接続に切り替えました。",
       "connectFirst": "既存のメールボックスを切り替えるには、先に Gmail を含む Google Workspace を接続してください。"
+    },
+    "driveScope": {
+      "title": "Google Driveのフォルダ",
+      "all": "Drive全体",
+      "some": "一部のフォルダ",
+      "search": "フォルダを検索",
+      "clearSearch": "検索を消去",
+      "expand": "{{name}} 内のフォルダを表示",
+      "collapse": "{{name}} 内のフォルダを隠す",
+      "pickOne": "フォルダを1つ以上選んでください。",
+      "tooMany": "選べるフォルダは{{max}}個までです。",
+      "chosen_other": "{{count}}個のフォルダを選択中（サブフォルダを含む）",
+      "empty": "ここにフォルダはありません",
+      "noMatch": "その名前のフォルダはありません",
+      "truncated": "一部のフォルダは表示されていません。名前で検索してください。",
+      "saved": "フォルダを保存しました",
+      "menu": "Driveのフォルダ",
+      "lineAll": "Drive: アカウント全体",
+      "lineSome_other": "Drive: {{count}}個のフォルダ"
     },
     "googleGmailAccess": {
       "title": "Gmail アクセス（カレンダーと Drive とは別設定）",

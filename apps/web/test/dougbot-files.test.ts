@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  contbotSymbol,
+  contobotSymbol,
   dougBoot,
   dougFavicon,
   dougOutageIcon,
@@ -17,9 +17,9 @@ const read = (p: string) => readFileSync(join(web, p), "utf8").replace(/\r\n/g, 
 describe("DougBot's files", () => {
   test("the small symbol has two arcs and the full one has three", () => {
     expect(read("public/favicon.svg")).toBe(dougFavicon());
-    expect(read("public/contbot.svg")).toBe(contbotSymbol());
+    expect(read("public/contobot.svg")).toBe(contobotSymbol());
     expect(dougFavicon()).not.toContain("#f5c047");
-    expect(contbotSymbol()).toContain("#f5c047");
+    expect(contobotSymbol()).toContain("#f5c047");
     expect(read("index.html")).toContain('rel="icon" href="/favicon.svg"');
   });
   test("the boot screen shows ContoBot's symbol beside its name, as the code writes it", () => {

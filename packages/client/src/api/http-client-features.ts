@@ -1,3 +1,4 @@
+import { BRAND_SITE } from "@contobot/i18n/docs";
 import { createCalibrationApi } from "../calibration/api";
 import { createCliMcpsApi } from "../cli-mcps/api";
 import type {
@@ -28,7 +29,6 @@ import type {
 import { humanCheckHeaders } from "../lib/human-check";
 import type { OnboardingStepId } from "../lib/onboarding";
 import { lodiPrefsOf } from "../lib/right-hand-prefs";
-import { CLOUD_SERVER } from "../lib/server";
 import { type UnreadThreads, unreadThreadsOf } from "../lib/unread-threads";
 import { createLiveApi } from "../live/api";
 import type { FileComment } from "../live/types";
@@ -196,7 +196,9 @@ import type {
   DougTeamTemplate,
   DougTeamUnavailable,
   DriveFolder,
+  DriveFolderList,
   DriveFolders,
+  DriveScopeFolder,
   ElevenLabsVoice,
   EmailChange,
   EndpointCheck,
@@ -432,7 +434,7 @@ const artifactQuery = (f: ArtifactFilters) => ({
 
 /** Lazily loaded non-boot feature namespaces for `createHttpApi` (`http-client.ts`). */
 export function createFeatureApis({ request, files, base, nullOn, fetch: fetchImpl }: FeatureApiDeps) {
-  const cloud = createRequester({ baseUrl: CLOUD_SERVER, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
+  const cloud = createRequester({ baseUrl: BRAND_SITE, ...(fetchImpl ? { fetch: fetchImpl } : {}) });
   return {
     system: {
       setTelemetry: (enabled) => request<ServerTelemetry>("/api/app/telemetry", { method: "PUT", json: { enabled } }),
@@ -1929,6 +1931,20 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         ),
       rename: (orgId, connectionId, label) =>
         request<Connection>(`${org(orgId)}/connectors/${enc(connectionId)}`, { method: "PATCH", json: { label } }),
+      driveScope: async (orgId, connectionId) =>
+        (await request<{ folders: DriveScopeFolder[] }>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-scope`))
+          .folders,
+      setDriveScope: async (orgId, connectionId, folderIds) =>
+        (
+          await request<{ folders: DriveScopeFolder[] }>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-scope`, {
+            method: "PUT",
+            json: folderIds ? { mode: "folders", folderIds } : { mode: "all" },
+          })
+        ).folders,
+      driveFolders: (orgId, connectionId, input) =>
+        request<DriveFolderList>(`${org(orgId)}/connectors/${enc(connectionId)}/drive-folders`, {
+          query: { parent: input.parent, query: input.query },
+        }),
       takeOffAgent: (orgId, connectionId, agentId) =>
         request<void>(`${org(orgId)}/connectors/${enc(connectionId)}/agents/${enc(agentId)}`, { method: "DELETE" }),
       moveToTeam: (orgId, connectionId) =>

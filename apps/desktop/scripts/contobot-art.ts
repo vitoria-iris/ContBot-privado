@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Resvg } from "@resvg/resvg-js";
 
-const mark = readFileSync("../web/public/contbot.svg", "utf8")
+const mark = readFileSync("../web/public/contobot.svg", "utf8")
   .replace(/^<svg[^>]*>/, "")
   .replace(/<\/svg>\s*$/, "");
 function draw(file: string, w: number, h: number, body: string, scale = 1) {

@@ -19,20 +19,20 @@ const FOLDERS = [".agentes", ".dougbot-runner", "DougBot erased", "app.dougbot.d
 describe("the help page on starting over and uninstalling", () => {
   test("the folders it names are the ones the code keeps", () => {
     // The server here's folder, the runners' homes, the app's own folder and the login item, as the code names them.
-    expect(SERVER_FOLDER).toBe("contbot");
-    expect(RUNNER_FOLDER).toBe(".contbot-runner");
-    expect(APP_ID).toBe("app.contbot.desktop");
-    expect(erasedFolder("/home/ana", "2026-12-01", () => false)).toBe("/home/ana/ContBot erased 2026-12-01");
+    expect(SERVER_FOLDER).toBe("contobot");
+    expect(RUNNER_FOLDER).toBe(".contobot-runner");
+    expect(APP_ID).toBe("app.contobot.desktop");
+    expect(erasedFolder("/home/ana", "2026-12-01", () => false)).toBe("/home/ana/ContoBot erased 2026-12-01");
     expect(orgsRoot()).toEndWith(`${RUNNER_FOLDER}${sep}orgs`);
     expect(read("apps/desktop/electron/main/local-server.ts")).toContain("serverFolder");
     // biome-ignore lint/suspicious/noTemplateCurlyInString: source text, written as it is
-    expect(read("apps/desktop/electron/main/server-folder.ts")).toContain("`ContBot erased ${date}`");
-    expect(read("apps/desktop/electron/main/runners.ts")).toContain("~/.contbot-runner/orgs/<localId>/");
+    expect(read("apps/desktop/electron/main/server-folder.ts")).toContain("`ContoBot erased ${date}`");
+    expect(read("apps/desktop/electron/main/runners.ts")).toContain("~/.contobot-runner/orgs/<localId>/");
     // The package keeps the identifier and the product's name: electron-builder's `appId` is the folder's name (the
     // Tauri app's identifier, so a person who updates keeps everything), `productName` the login item's and the app's.
     const builder = Bun.YAML.parse(read("apps/desktop/electron-builder.yml")) as { appId: string; productName: string };
-    expect(builder.appId).toBe("app.contbot.desktop");
-    expect(builder.productName).toBe("ContBot");
+    expect(builder.appId).toBe("app.contobot.desktop");
+    expect(builder.productName).toBe("ContoBot");
     // The login item is named after the app (`migrateLoginItem` in autostart.ts), the Mac's LaunchAgent files included.
     expect(read("apps/desktop/electron/main/index.ts")).not.toContain("migrateLoginItem");
     const selfHosting = read("SELF_HOSTING.md");

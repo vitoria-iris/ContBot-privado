@@ -15,7 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>ContoBot</title>
     <meta name="description" content="AI agents join the chat as teammates: each with a role, tools, a budget and a person in charge. They work in the open in the channel and ask for your approval before anything sensitive." />
-    <!-- Share card: ContBot's mark (public/icon-512.png). -->
+    <!-- Share card: ContoBot's mark (public/icon-512.png). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ContoBot" />
     <meta property="og:url" content="https://contobot.com.br/" />
@@ -36,7 +36,7 @@
     <script>
       // Apply the saved or system theme before the first paint (no flash).
       try {
-        // ContBot opens light unless the person picked dark, or the system's ("system").
+        // ContoBot opens light unless the person picked dark, or the system's ("system").
         var t = localStorage.getItem("agentes.theme");
         if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         else if (t !== "dark") t = "light";
@@ -316,7 +316,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- dougbot:boot --><img class="boot__logo" src="/contbot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b><!-- /dougbot:boot --></span></div>
+    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- dougbot:boot --><img class="boot__logo" src="/contobot.svg" alt="" width="100" height="84"><b class="boot__name">ContoBot</b><!-- /dougbot:boot --></span></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

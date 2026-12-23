@@ -1,4 +1,4 @@
-import { CLOUD_SERVER } from "@contobot/client/lib/server";
+import { BRAND_SITE } from "@contobot/i18n/docs";
 
 /**
  * The "new version" check (ADR 0036 §9): `GET https://dougbot.app/api/desktop/latest?target=…&arch=…`
@@ -7,7 +7,7 @@ import { CLOUD_SERVER } from "@contobot/client/lib/server";
  */
 
 /** Where the app's own updates come from, whichever server it opens. */
-export const SITE_URL = CLOUD_SERVER;
+export const SITE_URL = BRAND_SITE;
 
 /** The release's target for Rust's OS name (`std::env::consts::OS`), as the updater names it too. */
 export function targetParam(os: string): string {

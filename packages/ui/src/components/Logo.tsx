@@ -3,8 +3,8 @@ import { BRAND_NAME, brandName, subscribeBrand } from "../brand/doug";
 import type { DougBotEstado } from "../brand/dougbot-avatar.js";
 import { cx } from "../cx";
 
-/** Shared web asset for the ContBot signature and standalone mark. */
-export const DOUG_LOGO_URL = "/contbot.svg";
+/** Shared web asset for the ContoBot signature and standalone mark. */
+export const DOUG_LOGO_URL = "/contobot.svg";
 
 /** The logo as a picture: ContoBot's avatar everywhere and the product's mark. Decoration unless `label` says it. */
 export function DougLogoImage({
@@ -54,7 +54,7 @@ export function DougMark({
     className: cx("ac-logo__mark", className),
     style: size ? { width: size, height: size, ...style } : style,
   };
-  // ContBot's mark is the rainbow mascot in every state (`estado` is kept for callers; it says nothing now).
+  // ContoBot's mark is the rainbow mascot in every state (`estado` is kept for callers; it says nothing now).
   const face = <DougLogoImage size={size} fill />;
   return label ? (
     <span {...shared} role="img" aria-label={label}>
@@ -81,7 +81,7 @@ export interface LogoProps {
   style?: CSSProperties;
 }
 
-/** ContBot uses a single weight. Client names keep the split at the first space. */
+/** ContoBot uses a single weight. Client names keep the split at the first space. */
 const SignatureName = ({ name }: { name: string }) => {
   if (name === BRAND_NAME) return <b>{BRAND_NAME}</b>;
   const at = name.indexOf(" ");

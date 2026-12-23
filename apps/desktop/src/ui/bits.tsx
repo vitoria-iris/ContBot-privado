@@ -152,7 +152,7 @@ const BRAND_PX = { xs: 18, sm: 24, md: 36, lg: 56, xl: 112 } as const;
 export function BrandFace({ size = "sm" }: { size?: "xs" | "sm" | "md" | "lg" | "xl"; state?: AgentState }) {
   return (
     <img
-      src={new URL("../../../web/public/contbot.svg", import.meta.url).href}
+      src={new URL("../../../web/public/contobot.svg", import.meta.url).href}
       width={BRAND_PX[size]}
       height={BRAND_PX[size]}
       className="dk-brandface"

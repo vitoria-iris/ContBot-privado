@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/runner/handlers.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 import type { Dirent } from "node:fs";
 import { lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";

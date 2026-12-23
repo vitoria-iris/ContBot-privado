@@ -76,11 +76,11 @@ describe("a link opened in a browser that the API refuses: our page, same status
     expect(pageOf(html)).toEqual({
       title: "Este arquivo não está disponível para você",
       text: "Ele pode ter sido apagado ou estar só numa conversa em que você não está. Peça a quem enviou para compartilhar com você pelo botão Compartilhar do arquivo.",
-      action: ["http://localhost:3000/", "Abrir o ContBot"],
+      action: ["http://localhost:3000/", "Abrir o ContoBot"],
     });
     // The product's look: its signature (ContoBot, drawn in the page, and the name) on ContoBot's dark ground.
-    expect(html).toContain('<span class="logo" role="img" aria-label="ContBot"><svg ');
-    expect(html).toContain('<span aria-hidden="true"><b>ContBot</b></span>');
+    expect(html).toContain('<span class="logo" role="img" aria-label="ContoBot"><svg ');
+    expect(html).toContain('<span aria-hidden="true"><b>ContoBot</b></span>');
     expect(html).not.toContain('class="sky"');
     expect(html).toContain("--db-palco:#0a0a0a");
     expect(html).toContain("prefers-color-scheme:light");
@@ -117,7 +117,7 @@ describe("a link opened in a browser that the API refuses: our page, same status
     expect(pageOf(await res.text())).toEqual({
       title: "Este link não está disponível para você",
       text: "Ele pode ter expirado, já ter sido usado ou levar a um lugar em que você não está. Peça um novo a quem enviou.",
-      action: ["http://localhost:3000/", "Abrir o ContBot"],
+      action: ["http://localhost:3000/", "Abrir o ContoBot"],
     });
   });
 

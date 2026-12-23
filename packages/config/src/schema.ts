@@ -263,7 +263,7 @@ export const envVars = {
       .transform((on) => (on ? "on" : "off") as "on" | "off")
       .default("on"),
     description:
-      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which pulls the published image (`UPDATE_IMAGE`) (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contbot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on ContoBot's own servers.",
+      "Offer the installation's owner the update in the app, and the daily update at the hour set there, both carried out by the machine's updater (`deploy/update/doug-update.sh`), which pulls the published image (`UPDATE_IMAGE`) (docs/adr/doug-0063-update-from-the-app.md, docs/adr/doug-0174-contobot-daily-update.md). `off`: no check, no button and no daily update. Only Docker installs with `FILES_DIR` have it; never on ContoBot's own servers.",
     section: "Server",
   },
   UPDATE_IMAGE: {
@@ -272,7 +272,7 @@ export const envVars = {
       .regex(/^[a-z0-9.-]+(:\d+)?\/[a-z0-9._/-]+:[\w.-]+$/, "must be an image such as ghcr.io/org/name:tag")
       .default("ghcr.io/vitoria-iris/contobot:latest"),
     description:
-      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Default: ContBot's image, published once a day (`.github/workflows/publish-image.yml`). The machine's updater pulls it instead of building. A Git updater from before this still builds the branch when its heartbeat says `source: \"git\"`.",
+      "A published image `UPDATES` compares this server with, read from its registry without an account (a registry that hands out anonymous pull tokens at `/token`, as ghcr.io does). Default: ContoBot's image, published once a day (`.github/workflows/publish-image.yml`). The machine's updater pulls it instead of building. A Git updater from before this still builds the branch when its heartbeat says `source: \"git\"`.",
     section: "Server",
     example: "ghcr.io/vitoria-iris/contobot:latest",
   },
@@ -280,7 +280,7 @@ export const envVars = {
   SOURCE_URL: {
     schema: z.url().default("https://github.com/vitoria-iris/ContoBot"),
     description:
-      'Where people get this server\'s source code, shown as "Source code" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. The ContBot repository is private. Offer a source archive or an accessible URL to users without repository access.',
+      'Where people get this server\'s source code, shown as "Source code" on the About screen of every app (AGPL-3.0 section 13). Running a modified version: point it at your modified source. The ContoBot repository is private. Offer a source archive or an accessible URL to users without repository access.',
     section: "Server",
     example: "https://github.com/your-org/your-fork",
   },
@@ -381,21 +381,21 @@ export const envVars = {
       "Apply pending database migrations when the server starts. Disable only if you run migrations as a separate deployment step.",
     section: "Database",
   },
-  CONTBOT_SECRET: {
+  CONTOBOT_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
-      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `CONTOBOT_SECRET`, `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
+      "Master secret. Session signing and the key that encrypts stored provider credentials (API keys of model providers) derive from it. Generate with `openssl rand -base64 48`. **Changing it makes stored credentials unreadable.** Back it up. An install that has it as `CONTBOT_SECRET`, `DOUGBOT_SECRET` or `AGENTES_SECRET` keeps working: those are read when this one is unset.",
     section: "Security",
     example: "<output of openssl rand -base64 48>",
     secret: true,
   },
-  CONTOBOT_SECRET: {
+  CONTBOT_SECRET: {
     schema: z
       .string()
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "Alias for `CONTBOT_SECRET`, read when `CONTBOT_SECRET` is unset. The server reads them as one value: never set them to different ones.",
+      "Alias for `CONTOBOT_SECRET`, read when `CONTOBOT_SECRET` is unset. The server reads them as one value: never set them to different ones.",
     section: "Security",
     secret: true,
   },
@@ -405,7 +405,7 @@ export const envVars = {
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "The master secret under DougBot's name, read when `CONTBOT_SECRET` is unset, so an install made before the ContBot name keeps its .env. The server reads them as one value: never set them to different ones.",
+      "The master secret under DougBot's name, read when `CONTOBOT_SECRET` is unset, so an install made before the ContoBot name keeps its .env. The server reads them as one value: never set them to different ones.",
     section: "Security",
     secret: true,
   },
@@ -415,7 +415,7 @@ export const envVars = {
       .min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`")
       .optional(),
     description:
-      "The master secret under the original project's name, read when `CONTBOT_SECRET` and `DOUGBOT_SECRET` are unset, so an older install keeps its .env. The server reads them as one value: never set them to different ones.",
+      "The master secret under the original project's name, read when `CONTOBOT_SECRET` and `DOUGBOT_SECRET` are unset, so an older install keeps its .env. The server reads them as one value: never set them to different ones.",
     section: "Security",
     secret: true,
   },
@@ -1836,7 +1836,7 @@ export const envVars = {
   AGENT_MAIL_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters").optional(),
     description:
-      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET` (the Worker's name for this server's `CONTBOT_SECRET`). Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
+      "The secret the Email Worker signs each message with (HMAC-SHA256), the same as its `DOUGBOT_SECRET` (the Worker's name for this server's `CONTOBOT_SECRET`). Goes with `AGENT_MAIL_DOMAIN`; it never leaves this server and the Worker.",
     section: "Email for agents",
     secret: true,
   },
@@ -2561,7 +2561,7 @@ export const configSchema = z.object(
 
 /**
  * `AGENTES_SECRET`, `DOUGBOT_SECRET` and `CONTOBOT_SECRET` are always the master secret once loaded (`loadConfig`
- * reads `CONTBOT_SECRET`, or any alias, into all four): the code keeps the earlier names so existing installs stay compatible.
+ * reads `CONTOBOT_SECRET`, or any alias, into all four): the code keeps the earlier names so existing installs stay compatible.
  */
 export type Config = Omit<z.infer<typeof configSchema>, "AGENTES_SECRET" | "DOUGBOT_SECRET" | "CONTOBOT_SECRET"> & {
   AGENTES_SECRET: string;

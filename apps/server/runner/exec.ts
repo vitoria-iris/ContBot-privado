@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/runner/exec.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 import type { EventEmitter } from "node:events";
 import { constants } from "node:os";

@@ -117,7 +117,7 @@ const pairedWith = (store: DesktopStore, orgId: string) =>
 describe("pairing from the app", () => {
   test("a pair link as Rust hands it over: the server and the stored code", () => {
     expect(parsePairLink(pairLink("ABCDEFGH"))).toEqual({ server: FAKE_SERVER, code: "ABCDEFGH" });
-    expect(parsePairLink("agenteschat://pair/?link=abcd-efgh&server=https://dougbot.app")).toEqual({
+    expect(parsePairLink("agenteschat://pair/?link=abcd-efgh&server=https://app.contobot.com.br")).toEqual({
       server: CLOUD_SERVER,
       code: "ABCDEFGH",
     });

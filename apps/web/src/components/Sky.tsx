@@ -54,7 +54,7 @@ export const colorOf = (agent: { appearance?: unknown } | undefined | null): Age
   lookOf(agent)?.color ?? "sky";
 
 /**
- * An agent's color where its look draws in it (a widget's lines and fills): ContBot's, the felt color of its mascot
+ * An agent's color where its look draws in it (a widget's lines and fills): ContoBot's, the felt color of its mascot
  * (saved in its look, else its form's), the rainbow's lavender for the right hand. A hex, as `widgetTileVars` takes it.
  */
 export const botColorOf = (

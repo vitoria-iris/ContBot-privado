@@ -236,7 +236,7 @@ export const desktopPtBR = {
     boxAsk: "Num computador sempre ligado?",
     haveOne: "Já tem um?",
     haveOneLink: "Entrar pelo endereço",
-    haveAccount: "Já tenho conta no dougbot.app",
+    haveAccount: "Já tenho conta no app.contobot.com.br",
   },
   install: {
     title: "Instalar num computador sempre ligado",

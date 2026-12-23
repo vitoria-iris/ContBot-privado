@@ -11,7 +11,7 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
+import { unlockDougTextsThroughRelay } from "../src/contobot-texts-unlock";
 import { createLogger } from "../src/logger";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 

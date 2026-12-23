@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), apps/server/test/runner/accounts.test.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 import { afterEach, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";

@@ -48,9 +48,9 @@ function envFor(platform: NodeJS.Platform): InstallerEnv {
 }
 
 describe("desktop local apps", () => {
-  test("parses and validates contbot:// and legacy agenteschat:// mini-app links", () => {
+  test("parses and validates contobot:// and legacy agenteschat:// mini-app links", () => {
     const link = buildLocalAppLink({ orgId: ORG, appId: APP, window: true });
-    expect(link).toBe(`contbot://app/${ORG}/${APP}?window=1`);
+    expect(link).toBe(`contobot://app/${ORG}/${APP}?window=1`);
     expect(parseLocalAppLink(link)).toEqual({ orgId: ORG, appId: APP, window: true });
     expect(parseLocalAppLink(`agenteschat://app/${ORG}/${APP}`)).toEqual({
       orgId: ORG,
@@ -59,10 +59,10 @@ describe("desktop local apps", () => {
     });
 
     expect(parseLocalAppLink("https://evil.example/app/1/2")).toBeNull();
-    expect(parseLocalAppLink(`contbot://other/${ORG}/${APP}`)).toBeNull();
-    expect(parseLocalAppLink(`contbot://app/bad org!/${APP}`)).toBeNull();
-    expect(parseLocalAppLink(`contbot://app/${ORG}/not_a_local_app`)).toBeNull();
-    expect(parseLocalAppLink(`contbot://app/${ORG}/${APP}/${"a".repeat(600)}`)).toBeNull();
+    expect(parseLocalAppLink(`contobot://other/${ORG}/${APP}`)).toBeNull();
+    expect(parseLocalAppLink(`contobot://app/bad org!/${APP}`)).toBeNull();
+    expect(parseLocalAppLink(`contobot://app/${ORG}/not_a_local_app`)).toBeNull();
+    expect(parseLocalAppLink(`contobot://app/${ORG}/${APP}/${"a".repeat(600)}`)).toBeNull();
   });
 
   test("sanitizes OS launcher names safely", () => {
@@ -100,7 +100,7 @@ describe("desktop local apps", () => {
       const renamed = installLocalApp({ orgId: ORG, appId: APP, name: "Revenue Hub" }, env);
       expect(renamed.name).toBe("Revenue Hub");
       if (platform === "linux") {
-        expect(readFileSync(renamed.launcherPath, "utf8")).toContain("X-ContBot-LocalApp=");
+        expect(readFileSync(renamed.launcherPath, "utf8")).toContain("X-ContoBot-LocalApp=");
       }
 
       // Cleanup removes stale entries not in keepIds.

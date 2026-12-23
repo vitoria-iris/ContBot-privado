@@ -9184,7 +9184,7 @@
       "undoSettings": "Cofnięcie przywraca ustawienia. Możliwe do {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Aktualizowanie…",
     "buildingPercent": "Aktualizowanie… {{percent}}%",
     "title": "Nowa wersja DougBota: {{version}}"
@@ -18918,6 +18918,31 @@
       "action": "Przełącz na Google",
       "done": "Skrzynka została przełączona na bezpośrednie Google Workspace.",
       "connectFirst": "Najpierw połącz Google Workspace z Gmailem, aby przełączyć istniejące skrzynki."
+    },
+    "driveScope": {
+      "title": "Foldery Google Drive",
+      "all": "Cały Drive",
+      "some": "Wybrane foldery",
+      "search": "Szukaj folderów",
+      "clearSearch": "Wyczyść wyszukiwanie",
+      "expand": "Pokaż foldery w {{name}}",
+      "collapse": "Ukryj foldery w {{name}}",
+      "pickOne": "Zaznacz co najmniej jeden folder.",
+      "tooMany": "Zaznacz najwyżej {{max}} folderów.",
+      "chosen_one": "Zaznaczono {{count}} folder wraz z podfolderami",
+      "chosen_few": "Zaznaczono {{count}} foldery wraz z podfolderami",
+      "chosen_many": "Zaznaczono {{count}} folderów wraz z podfolderami",
+      "chosen_other": "Zaznaczono {{count}} folderu wraz z podfolderami",
+      "empty": "Brak folderów",
+      "noMatch": "Nie ma folderu o tej nazwie",
+      "truncated": "Nie wszystkie foldery są widoczne. Wyszukaj po nazwie.",
+      "saved": "Zapisano foldery",
+      "menu": "Foldery Drive",
+      "lineAll": "Drive: całe konto",
+      "lineSome_one": "Drive: wybrany {{count}} folder",
+      "lineSome_few": "Drive: {{count}} foldery",
+      "lineSome_many": "Drive: {{count}} folderów",
+      "lineSome_other": "Drive: {{count}} folderu"
     },
     "googleGmailAccess": {
       "title": "Dostęp do Gmaila (oddzielnie od Kalendarza i Drive)",

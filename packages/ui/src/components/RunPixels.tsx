@@ -29,7 +29,7 @@ export const CELL = 2;
 
 export type RunWho = AgenteParaBot;
 
-/** The agent's felt mascot where the next run stands (ContBot's, its saved look or its form by name). */
+/** The agent's felt mascot where the next run stands (ContoBot's, its saved look or its form by name). */
 const mascotProps = (who: RunWho | undefined) => {
   const { shape, color } = mascotOfWho(who ?? { name: "" });
   return { forma: shape, cor: color };

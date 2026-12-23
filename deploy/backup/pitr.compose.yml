@@ -35,7 +35,7 @@ x-walg-env: &walg-env
   WALG_LIBSODIUM_KEY_TRANSFORM: hex
 
 x-pitr-image: &pitr-image
-  image: "${POSTGRES_PITR_IMAGE:-contbot-postgres-pitr:local}"
+  image: "${POSTGRES_PITR_IMAGE:-contobot-postgres-pitr:local}"
   build:
     context: ./deploy/backup
     dockerfile: Dockerfile.pitr

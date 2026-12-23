@@ -406,7 +406,7 @@ function DecisionView({ item: n }: { item: AppNotification }) {
   const actor = n.actors[0];
   const who = actor ? { type: actor.type === "agent" ? "agent" : "person", id: actor.id } : null;
   const name = dir.nameOf(who);
-  const kind = dash ? { icon: "chart" as const, label: dash.kind } : kindOf(t, card.kind, n.source.screen);
+  const kind = dash ? { icon: "dashboard" as const, label: dash.kind } : kindOf(t, card.kind, n.source.screen);
   // When it was asked (an approval: when the agent asked), never a countdown (ADR 0273).
   const asked = card.kind === "approval" ? (request?.createdAt ?? n.createdAt) : n.updatedAt;
   const place = placeOf(n);

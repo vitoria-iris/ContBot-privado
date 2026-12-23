@@ -346,16 +346,16 @@ export const thisMac = {
   /** A file the app downloaded, selected in its folder: `id` is the token the app gave the page for it (`downloadToasts`). */
   revealDownload: (id: string) => invoke<unknown>({ kind: "revealDownload", id }),
   /**
-   * ContBot's newer version on GitHub's main, if there is one this app can update to (apps/desktop
+   * ContoBot's newer version on GitHub's main, if there is one this app can update to (apps/desktop
    * `github-update.ts`), and whether an update is under way; an older app refuses it. `schedule` hands the app the
-   * server's daily update (docs/adr/doug-0174-contbot-daily-update.md), which it follows from then on.
+   * server's daily update (docs/adr/doug-0174-contobot-daily-update.md), which it follows from then on.
    */
-  contbotUpdate: (schedule?: { on: boolean; at: string }) =>
+  contobotUpdate: (schedule?: { on: boolean; at: string }) =>
     invoke<{ update: { version: string } | null; busy: boolean; progress?: number | null }>(
-      schedule ? { kind: "contbotUpdate", schedule } : { kind: "contbotUpdate" },
+      schedule ? { kind: "contobotUpdate", schedule } : { kind: "contobotUpdate" },
     ),
-  /** Starts ContBot's update from GitHub's main: the app's own dialog asks first. */
-  installContbotUpdate: () => invoke<unknown>({ kind: "contbotUpdate", install: true }),
+  /** Starts ContoBot's update from GitHub's main: the app's own dialog asks first. */
+  installContobotUpdate: () => invoke<unknown>({ kind: "contobotUpdate", install: true }),
   /** The app's own newer version, if its check found one (apps/desktop `app-update.ts`). */
   appUpdate: () => invoke<{ update: { version: string; notes: string } | null }>({ kind: "appUpdate" }),
   /** Downloads the app's newer version and reopens on it; `installing` false when there was nothing newer. */

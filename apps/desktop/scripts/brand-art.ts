@@ -3,7 +3,7 @@
 import { join } from "node:path";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { Resvg } from "@resvg/resvg-js";
-import { CONTBOT_MARK } from "../../mobile/src/brand/doug-icons.js";
+import { CONTOBOT_MARK } from "../../mobile/src/brand/doug-icons.js";
 
 import { Picture } from "./pixel-art";
 
@@ -14,7 +14,7 @@ export const STAGE = "#0A0A0A";
 export const PAPER = "#FFFFFF";
 
 export function mark(x: number, y: number, size: number) {
-  return `<g transform="translate(${x} ${y}) scale(${size / 100}) translate(0 8)">${CONTBOT_MARK}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${size / 100}) translate(0 8)">${CONTOBOT_MARK}</g>`;
 }
 
 export function name(cx: number, y: number, width: number, fill: string) {

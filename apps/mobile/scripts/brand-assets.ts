@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { CONTBOT_MARK, iconSvg, SHIPPED_ICON } from "../src/brand/doug-icons.js";
+import { CONTOBOT_MARK, iconSvg, SHIPPED_ICON } from "../src/brand/doug-icons.js";
 import { opaquePng, png } from "./icon-png.mjs";
 
 const out = join(import.meta.dir, "..", "assets", "images");
@@ -20,6 +20,6 @@ writeFileSync(join(out, "icon-tinted.png"), opaquePng(iconSvg(night, "tinted"), 
 writeFileSync(join(out, "adaptive-icon-background.png"), opaquePng(iconSvg(SHIPPED_ICON, "back"), S));
 writeFileSync(join(out, "adaptive-icon.png"), png(iconSvg(SHIPPED_ICON, "front"), S));
 writeFileSync(join(out, "adaptive-icon-monochrome.png"), png(iconSvg(SHIPPED_ICON, "mono"), S));
-const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTOBOT_MARK}</svg>`;
 writeFileSync(join(out, "splash-icon.png"), png(splash, 512));
 writeFileSync(join(out, "notification-icon.png"), png(iconSvg(SHIPPED_ICON, "mono"), 96));

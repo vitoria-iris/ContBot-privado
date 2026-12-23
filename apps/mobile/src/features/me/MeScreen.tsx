@@ -208,7 +208,7 @@ export function MeScreen({ tab = false }: { tab?: boolean }) {
     dashboards: (
       <GroupedRow
         key="dashboards"
-        icon="chart"
+        icon="dashboard"
         tint="fucsia"
         label={t("mobile.me.dashboards")}
         chevron

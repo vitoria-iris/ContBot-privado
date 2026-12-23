@@ -13,7 +13,7 @@ import { appConfigDir } from "./paths";
 import { DEFAULT_PARTITION, partitionFor } from "./sessions";
 
 /** DougBot Cloud: the app's cloud server is this fork's own site. */
-export const CLOUD_SERVER = "https://dougbot.app";
+export const CLOUD_SERVER = "https://app.contobot.com.br";
 const FILE = "servers.json";
 /** Servers kept in the list; choosing another past this drops the oldest that isn't open. */
 export const MAX_SERVERS = 20;

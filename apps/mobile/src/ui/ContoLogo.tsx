@@ -1,9 +1,9 @@
 import { memo, useId, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { CONTBOT_MARK } from "@/brand/doug-icons.js";
+import { CONTOBOT_MARK } from "@/brand/doug-icons.js";
 
-export const CONTO_LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTBOT_MARK}</svg>`;
+export const CONTO_LOGO_XML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 100 100">${CONTOBOT_MARK}</svg>`;
 
 /**
  * An SVG's ids made its own (`fp` → `fp-r3`, and every `url(#…)`/`href="#…"` with them): a page that draws the logo

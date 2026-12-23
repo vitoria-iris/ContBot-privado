@@ -1,6 +1,6 @@
 import { BRAND_NAME } from "@contobot/i18n/brand";
 /**
- * The main window's cover (cover.ts): the ContBot ground with the mascots' opening (mascots.ts), over the server's page
+ * The main window's cover (cover.ts): the ContoBot ground with the mascots' opening (mascots.ts), over the server's page
  * while it loads, so the window is never blank. Rust shows it and hides it (the page says when it painted); this page
  * only tells, while it shows, whether the server open now can be reached ("No internet connection…" or
  * "Can't reach {{host}}…"), and when it is back it asks to load the page again. Over the server here it says
@@ -43,7 +43,7 @@ interface CoverBridge {
 /** Without the shell (a browser while designing) every call fails, as a call the shell refuses does: the cover's own `.catch`es take it. */
 function invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   const shell = (window as { __contobotCover?: CoverBridge }).__contobotCover;
-  return shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContBot app"));
+  return shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the ContoBot app"));
 }
 
 const platform = platformOf(navigator.userAgent);

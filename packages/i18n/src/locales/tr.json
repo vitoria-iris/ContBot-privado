@@ -8481,7 +8481,7 @@
       "undoSettings": "Geri almak ayarları eski haline getirir. {{until}} saatine kadar geçerli."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Güncelleniyor…",
     "buildingPercent": "Güncelleniyor… %{{percent}}",
     "title": "Yeni DougBot sürümü: {{version}}"
@@ -17679,6 +17679,27 @@
       "action": "Google'a geç",
       "done": "Posta kutusu doğrudan Google Workspace'e geçirildi.",
       "connectFirst": "Mevcut posta kutularını geçirmek için önce Gmail ile Google Workspace'i bağla."
+    },
+    "driveScope": {
+      "title": "Google Drive klasörleri",
+      "all": "Drive’ın tamamı",
+      "some": "Bazı klasörler",
+      "search": "Klasör ara",
+      "clearSearch": "Aramayı temizle",
+      "expand": "{{name}} içindeki klasörleri göster",
+      "collapse": "{{name}} içindeki klasörleri gizle",
+      "pickOne": "En az bir klasör işaretle.",
+      "tooMany": "En fazla {{max}} klasör işaretle.",
+      "chosen_one": "{{count}} klasör işaretli, alt klasörleriyle",
+      "chosen_other": "{{count}} klasör işaretli, alt klasörleriyle",
+      "empty": "Burada klasör yok",
+      "noMatch": "Bu adda klasör yok",
+      "truncated": "Tüm klasörler listelenmiyor. Ada göre ara.",
+      "saved": "Klasörler kaydedildi",
+      "menu": "Drive klasörleri",
+      "lineAll": "Drive: hesabın tamamı",
+      "lineSome_one": "Drive: {{count}} klasör",
+      "lineSome_other": "Drive: {{count}} klasör"
     },
     "googleGmailAccess": {
       "title": "Gmail erişimi (Takvim ve Drive'dan ayrı)",

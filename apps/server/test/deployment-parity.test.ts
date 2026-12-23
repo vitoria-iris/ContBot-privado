@@ -438,11 +438,9 @@ describe("the Docker install on a VPS (docker-compose.yml, packages/setup, insta
 
   test("the setup's first .env gives WhatsApp, the meeting bot, Firecrawl Local and every relay", () => {
     const dotenv = firstRun();
-    expect(Object.keys(dotenv).sort()).toEqual(["CONTBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
+    expect(Object.keys(dotenv).sort()).toEqual(["CONTOBOT_SECRET", "POSTGRES_PASSWORD", "PUBLIC_URL"]);
     const { compose: c } = assertDockerParity("docker-compose.yml", "dougbot", dotenv);
-    expect(c.services.dougbot?.image).toBe(
-      "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/vitoria-iris/contobot:latest}}",
-    );
+    expect(c.services.dougbot?.image).toBe("${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/vitoria-iris/contobot:latest}}");
     // The optional services are pulled from ContoBot's own images, the same ones the setup puts back in a .env.
     expect(c.services.backup?.image).toBe(
       `\${CONTOBOT_BACKUP_IMAGE:-\${DOUGBOT_BACKUP_IMAGE:-${SERVICE_IMAGES.DOUGBOT_BACKUP_IMAGE}}}`,

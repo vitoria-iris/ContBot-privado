@@ -220,7 +220,7 @@
     "boxAsk": "항상 켜져 있는 컴퓨터에 설치할까요?",
     "haveOne": "이미 있나요?",
     "haveOneLink": "주소로 로그인",
-    "haveAccount": "dougbot.app 계정이 이미 있어요"
+    "haveAccount": "app.contobot.com.br 계정이 이미 있어요"
   },
   "install": {
     "title": "항상 켜져 있는 컴퓨터에 설치",

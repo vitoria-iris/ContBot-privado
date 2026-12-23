@@ -1,7 +1,7 @@
 // Demo data for a local UI pilot: one workspace with channels, agents and messages. Fictional data only:
 // the sample studio Estúdio Farol and its clients (Café Aurora, Vento Sul Imóveis, Ipê Investimentos), the same
 // cast as the phone harness (`apps/mobile/harness/fixtures.ts`).
-// Run with the server stopped (PGlite is one process): bun --env-file=../../.env scripts/contbot-demo-seed.ts <email>
+// Run with the server stopped (PGlite is one process): bun --env-file=../../.env scripts/contobot-demo-seed.ts <email>
 // Run again on a seeded database, it only (re)sets the photos: each group's logo and shown name, and the person's photo,
 // through the same engine calls as the photo endpoints (`PUT …/channels/{id}/icon`, `PUT …/me/avatar`).
 // Logos: DOUG_LOGOS, by default the `logos` folder beside the clone.
