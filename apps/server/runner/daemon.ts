@@ -1863,10 +1863,23 @@ export class RunnerDaemon implements RequestObserver {
       // System mode: root runs only the CLIs of sign-ins several agents share; the others are their workers'.
       // Idle CLIs first (`default` LRU → `coding` LRU → `spare`), then idle agents' browsers (their logins stay on disk).
       reclaimBrains: supervisor
-        ? async (spare) =>
-            (await (accountBrains ? accountBrains.reclaim(spare) : supervisor.reclaimBrains(spare))) ||
-            supervisor.reclaimBrowsers()
-        : async (spare) => {
+        ? async (spare, count) =>
+            (await (accountBrains
+              ? accountBrains.reclaim(spare, count)
+              : supervisor.reclaimBrains(spare, undefined, count))) || supervisor.reclaimBrowsers()
+        : async (spare, count) => {
+            // As many as asked close at once, each next one in the same order, the waiting turn's own never among them:
+            // `reclaimIdle` takes its CLI out before it waits for the exit, so the next look finds another.
+            const closing: Promise<boolean>[] = [];
+            while (closing.length < count) {
+              const c = brains.idleCandidate(spare);
+              const x = codexApp.idleCandidate(spare);
+              const codex = x !== null && !x.spare && (c === null || c.spare || compareIdleCandidates(x, c) < 0);
+              if (codex) closing.push(codexApp.reclaimIdle(spare));
+              else if (c !== null && !c.spare) closing.push(brains.reclaimIdle(spare));
+              else break;
+            }
+            if (closing.length > 0) return (await Promise.all(closing)).includes(true);
             const cIdle = brains.idleCandidate(spare);
             const xIdle = codexApp.idleCandidate(spare);
             const codexFirst = xIdle !== null && (cIdle === null || compareIdleCandidates(xIdle, cIdle) < 0);
