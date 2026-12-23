@@ -8,6 +8,7 @@ import {
   isBlockedAddress,
   outboundFetch,
   privateServerAllowed,
+  publicHostAddress,
   publicHttpsFetch,
 } from "../src/net-guard";
 
@@ -317,4 +318,13 @@ test("MCP_PRIVATE_SERVERS: outboundFetch reaches the listed origin itself, never
     if (before === undefined) delete process.env.MCP_PRIVATE_SERVERS;
     else process.env.MCP_PRIVATE_SERVERS = before;
   }
+});
+
+test("publicHostAddress gives the IPv4 address first: the caller dials it with no fallback", async () => {
+  const resolve = async () => ["2606:4700::1111", "93.184.216.34"];
+  expect(await publicHostAddress("shop.example.com", resolve)).toEqual({ ok: true, address: "93.184.216.34" });
+  expect(await publicHostAddress("v6.example.com", async () => ["2606:4700::1111"])).toEqual({
+    ok: true,
+    address: "2606:4700::1111",
+  });
 });

@@ -149,7 +149,8 @@ export function isPublicHostName(host: string): boolean {
  * A host a person typed for a direct connection (a database): an address
  * to connect to that is not private, loopback, link-local or metadata.
  * Resolved on every new connection (DNS rebinding); the caller connects to
- * the returned address, never to the name again.
+ * the returned address, never to the name again. IPv4 first: the one address
+ * is used with no fallback, and a computer without IPv6 can't reach an AAAA one.
  */
 export async function publicHostAddress(
   host: string,
@@ -169,7 +170,7 @@ export async function publicHostAddress(
   } catch {
     return { ok: false, reason: "unreachable" };
   }
-  const first = addresses[0];
+  const first = addresses.find((a) => isIP(a) === 4) ?? addresses[0];
   if (!first) return { ok: false, reason: "unreachable" };
   if (addresses.some(isBlockedAddress)) return { ok: false, reason: "blocked" };
   return { ok: true, address: first };
