@@ -135,7 +135,7 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
       { key: "home", to: "/org/$orgId/home", icon: "home" as const, label: t("shell.home") },
       { key: "notifications", to: "/org/$orgId/notifications", icon: "bell" as const, label: t("shell.notifications") },
       ...(toolAllowed("dashboards")
-        ? [{ key: "dashboards", to: "/org/$orgId/dashboards", icon: "chart" as const, label: t("dashboards.title") }]
+        ? [{ key: "dashboards", to: "/org/$orgId/dashboards", icon: "dashboard" as const, label: t("dashboards.title") }]
         : []),
       ...(toolAllowed("waiting")
         ? [{ key: "waiting", to: "/org/$orgId/waiting", icon: "question" as const, label: t("shell.waiting") }]
@@ -179,7 +179,7 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
         ? [
             { key: "calendar", to: "/org/$orgId/calendar", icon: "calendar" as const, label: t("shell.calendar") },
             // Reuniões (docs/adr/doug-0127-meetings-hub.md): shown wherever the calendar is.
-            { key: "meetings", to: "/org/$orgId/meetings", icon: "video" as const, label: t("meetings.hub.title") },
+            { key: "meetings", to: "/org/$orgId/meetings", icon: "audienceEveryone" as const, label: t("meetings.hub.title") },
           ]
         : []),
       ...(toolAllowed("drive")

@@ -772,6 +772,13 @@ export const extraIcons = {
     ["path", { d: "M4.5 9.4v6.85h11V9.4" }],
     ["path", { d: "M8.25 16.25v-3.5h3.5v3.5" }],
   ],
+  /** Painéis: panels of different heights, unlike `grid`'s four equal tiles. */
+  dashboard: [
+    ["rect", { x: "3.5", y: "3.5", width: "5.5", height: "7.5", rx: "1.4" }],
+    ["rect", { x: "3.5", y: "13.5", width: "5.5", height: "3", rx: "1.2" }],
+    ["rect", { x: "11", y: "3.5", width: "5.5", height: "3", rx: "1.2" }],
+    ["rect", { x: "11", y: "9", width: "5.5", height: "7.5", rx: "1.4" }],
+  ],
   /** Portal: a house with its door. */
   portalHouse: [
     ["path", { d: "M3.5 16.5V8l6.5-4 6.5 4v8.5" }],

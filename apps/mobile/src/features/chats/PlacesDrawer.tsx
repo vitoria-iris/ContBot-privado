@@ -17,7 +17,7 @@ const HREF: Record<DrawerPlaceId, { href: string; icon: IconName }> = {
   tasks: { href: "/issues", icon: "checkc" },
   calendar: { href: "/calendar", icon: "calendar" },
   routines: { href: "/routines", icon: "repeat" },
-  dashboards: { href: "/dashboards", icon: "chart" },
+  dashboards: { href: "/dashboards", icon: "dashboard" },
   marketplace: { href: "/marketplace", icon: "store" },
   usage: { href: "/usage", icon: "chart" },
   wiki: { href: "/wiki", icon: "book" },
