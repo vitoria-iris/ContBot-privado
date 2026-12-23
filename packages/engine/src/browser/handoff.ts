@@ -1561,14 +1561,21 @@ export async function waitIfPersonInControl(
 ): Promise<ToolOutput | null> {
   const open = await openHandoffOn(db, ctx.orgId, ctx.agentId, screen, await screenPersonOf(db, ctx));
   if (!open) return null;
-  const busy = `A person has control of your ${SCREENS[open.screen].what}, or has been asked to take it.`;
+  const what = SCREENS[open.screen].what;
+  // Only asked for: said as such, or the agent tells people somebody is using it.
+  const asked = open.kind === "ask" && !open.controllerUserId;
+  const busy = asked
+    ? `Nobody is using your ${what}: it is kept for the help you asked a person for in it, and nobody has answered yet.`
+    : `A person has control of your ${what}.`;
   if (open.runId !== ctx.runId) {
     const from = open.runId;
     if (from && (await runIsLive(db, ctx.orgId, from))) {
       return {
         // Another task of the agent waits on that screen (docs/adr/doug-0152-task-scoped-cards.md): only the screen is
         // taken, so this task goes on with everything else.
-        content: `${busy} Try again later. Your other tools still work: go on with whatever doesn't need the ${SCREENS[open.screen].what}. In your reply say someone is using your screen and that handing it back lets you go on; never that you can't open it.`,
+        content: asked
+          ? `${busy} If what you are doing now matters more and that request is in "# Your open requests", withdraw it with withdraw_request and go on. Your other tools still work: go on with whatever doesn't need the ${what}. Otherwise say in your reply what it waits for.`
+          : `${busy} Try again later. Your other tools still work: go on with whatever doesn't need the ${what}. In your reply say someone is using your screen and that handing it back lets you go on; never that you can't open it.`,
         isError: true,
       };
     }
