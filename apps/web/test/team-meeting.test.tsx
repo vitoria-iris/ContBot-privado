@@ -67,7 +67,7 @@ describe("a voice meeting from Reuniões", () => {
     await press(agentBox("Ada"));
     await press(screen().getByRole("button", { name: "Entrar agora" }));
     await waitFor(() => expect(joined).toHaveLength(1));
-    expect(joined[0]?.agentIds).toEqual([doug?.id, ADA_ID]);
+    expect(joined[0]?.agentIds).toEqual([doug?.id as string, ADA_ID]);
     expect(joined[0]?.agentIds).not.toContain(ATLAS_ID);
     expect(state.calls.find((c) => c.method === "dms.open")?.args[1]).toEqual({ agentId: doug?.id });
   });
