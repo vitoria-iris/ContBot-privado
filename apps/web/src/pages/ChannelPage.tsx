@@ -120,6 +120,7 @@ import { channelRefsOf } from "@contobot/client/lib/channel-refs";
 import {
   entersWithMotion,
   isScrollUpKey,
+  leapsToEnd,
   messageUsage,
   NEAR_BOTTOM_PX,
   type RunPosition,
@@ -2306,6 +2307,10 @@ function ChannelView({
     if (el) {
       if (smooth && !reducedMotion && typeof el.scrollTo === "function") {
         autoScrollUntil.current = Date.now() + 600;
+        // Far from the end, a glide would run through every row in the way, each drawn and measured as it passes: it
+        // froze and went on. Land a screen above the end and glide only that screen.
+        if (leapsToEnd(el.scrollHeight - el.scrollTop - el.clientHeight, el.clientHeight))
+          el.scrollTop = el.scrollHeight - 2 * el.clientHeight;
         glideEnd.current = el.scrollHeight - el.clientHeight;
         el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       } else el.scrollTop = el.scrollHeight;
@@ -2761,8 +2766,8 @@ function ChannelView({
     setFocusTarget(messageId);
     setFocusDone(false);
   };
-  // Opened with something unread that isn't at its end: a reply in a thread, one line under its root, maybe far
-  // above. That root comes into view, highlighted, instead of an end with nothing new. Once, with what was unread
+  // Opened with something unread that isn't at its end: a reply in a thread, one line under its root in the latest
+  // page. That root comes into view, highlighted, instead of an end with nothing new. Once, with what was unread
   // on opening (reading moves it).
   const [openedUnread] = useState(() => ({
     count: thread || focusMessageId || adjustThreadId ? 0 : (channel.unreadCount ?? dmRead?.unread ?? 0),
@@ -2776,7 +2781,10 @@ function ChannelView({
     threadLanded.current = true;
     // A thread made from a range has no root in the conversation (its marker stands there).
     const threads = (openThreads.data?.threads ?? []).filter((x) => !x.context);
-    const root = unreadThreadRootId(channelList.visible, threads, openedUnread.at, me.user.id);
+    // The latest page alone: older pages kept from an earlier visit would let a long-read root qualify.
+    const latestStart = channelMessages.data?.[0]?.createdAt;
+    const latest = latestStart ? channelList.visible.filter((m) => m.createdAt >= latestStart) : channelList.visible;
+    const root = unreadThreadRootId(latest, threads, openedUnread.at, me.user.id);
     if (root) jumpTo(root);
   }, [serverRead, openThreads.isSuccess, openThreads.isFetching, channelList]);
   // A message link to this same conversation (a pill) changes only `?m=`: the page stays, so jump to it.

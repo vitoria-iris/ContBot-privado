@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
@@ -418,6 +418,37 @@ describe("bottom anchoring", () => {
     log.scrollTop = 1200;
     await act(async () => fireEvent.scroll(log));
     expect(latest()).toBeNull();
+  });
+
+  test("the round button from far up lands a screen above the end and glides only that screen", async () => {
+    // The test DOM asks for reduced motion, which jumps: this one glides.
+    const real = window.matchMedia.bind(window);
+    const media = spyOn(window, "matchMedia").mockImplementation((query: string) =>
+      query.includes("reduce")
+        ? ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} } as never)
+        : real(query),
+    );
+    try {
+      await open();
+      const log = screen().getByRole("region", { name: "Mensagens" });
+      Object.defineProperty(log, "scrollHeight", { configurable: true, value: 5000 });
+      Object.defineProperty(log, "clientHeight", { configurable: true, value: 500 });
+      await sendText("primeira");
+      await settle(3);
+      log.scrollTop = 100;
+      await act(async () => {
+        fireEvent.wheel(log, { deltaY: -40 });
+        fireEvent.scroll(log);
+      });
+      const glides: number[] = [];
+      log.scrollTo = ((o: ScrollToOptions) => {
+        if (o.behavior === "smooth") glides.push(log.scrollTop);
+      }) as typeof log.scrollTo;
+      await act(async () => fireEvent.click(screen().getByRole("button", { name: /Ir para as mensagens mais/ })));
+      expect(glides).toEqual([4000]);
+    } finally {
+      media.mockRestore();
+    }
   });
 
   test("a small scroll up lets go at once: new messages don't pull it back down", async () => {
