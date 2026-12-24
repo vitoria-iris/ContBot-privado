@@ -1961,7 +1961,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         running.delete(rpcId);
       }
     }
-    // The only record of a turn that may have run for an hour.
+    // The only record of a turn that may have run for an hour. A row its caller ended takes none: nobody reads it.
     await untilWritten(() =>
       db
         .update(machineRpc)
@@ -1970,7 +1970,7 @@ export function createMachineHub(deps: MachineHubDeps) {
           reply: reply as unknown as Record<string, unknown>,
           repliedAt: new Date(),
         })
-        .where(eq(machineRpc.id, rpcId)),
+        .where(and(eq(machineRpc.id, rpcId), eq(machineRpc.status, "running"))),
     );
     await pubsub.publish(machineRpcReplyTopic(rpcId), { type: "machine.rpc.reply", rpcId }).catch(() => undefined);
   }

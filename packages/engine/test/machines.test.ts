@@ -243,6 +243,43 @@ describe("a runner that dies mid-request (brain turns never stay working)", () =
     ).toBeNull();
   });
 
+  test("an answer that comes after its caller gave up is not written to machine_rpc", async () => {
+    f = await setup({ machines: true });
+    const hubA = f.machineHub as MachineHub;
+    const hubB = createMachineHub({
+      db: f.db,
+      pubsub: f.pubsub,
+      replicaId: "replica-b",
+      rpcPollMs: 10,
+      rpcLivenessMs: 20,
+    });
+    hubs.push(hubB);
+    const paired = await pair();
+    const runner = fakeRunner(hubA);
+    await runner.hello(paired.token);
+    const turn = within(hubB.call(paired.machineId, brainTurn()), 2000);
+    const asked = () => runner.sent.find((s) => s.type === "request" && s.op === "brain.turn") as Request | undefined;
+    await until(() => !!asked(), "the turn");
+    const [rpc] = await f.db.select().from(schema.machineRpc);
+    // Said once the other replica's write is over.
+    let written = false;
+    const off = f.pubsub.subscribe(`machine-rpc-reply:${rpc?.id}`, () => {
+      written = true;
+    });
+    // For the caller the computer left that replica, which still runs the turn and answers it.
+    await f.db
+      .update(schema.machines)
+      .set({ connectedReplica: "replica-c" })
+      .where(eq(schema.machines.id, paired.machineId));
+    expect(await turn).toBeInstanceOf(MachineDroppedError);
+    const data = { final: { type: "done", text: "The zebra?" } };
+    await runner.frame({ type: "result", id: asked()?.id, ok: true, data });
+    await until(() => written, "the late reply");
+    off();
+    const [row] = await f.db.select().from(schema.machineRpc);
+    expect(row).toMatchObject({ status: "failed", reply: null });
+  });
+
   test("a silent runner is dropped two heartbeats after its last pong, as the runner drops a silent server", async () => {
     f = await setup({ machines: true });
     const hub = createMachineHub({ db: f.db, pubsub: f.pubsub, replicaId: "replica-s", heartbeatMs: 100 });

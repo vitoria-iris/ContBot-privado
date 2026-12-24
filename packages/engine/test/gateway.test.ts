@@ -299,6 +299,23 @@ test("a call is priced as of its day: Gemini 4 Argon at half until December 2026
   ]);
 });
 
+test("a new budget keeps what a background call billed to the agent spent", async () => {
+  f = await setup();
+  const counted = async () => (await f.db.select().from(schema.agentBudgetPeriods)).map((r) => r.spentNanoUsd);
+  const said = await f.gateway.completeForAgent({
+    orgId: f.org.id,
+    agentId: f.agent.id,
+    model: f.agent.model,
+    system: "Review the memory.",
+    messages: [{ role: "user", content: "hello" }],
+    maxTokens: 100,
+  });
+  expect(said.costNanoUsd).toBeGreaterThan(0);
+  expect(await counted()).toEqual([said.costNanoUsd]);
+  await updateAgent(f.db, f.owner.id, f.org.id, f.agent.id, { monthlyBudgetNanoUsd: 20_000_000_000 });
+  expect(await counted()).toEqual([said.costNanoUsd]);
+});
+
 test("a stream that fails midway records partial usage (provider's input count) and releases the reservation", async () => {
   f = await setup({
     budgetNanoUsd: 1_000_000_000,
