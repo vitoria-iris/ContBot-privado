@@ -1934,6 +1934,8 @@ export interface ApiClient {
      * no-AI card or the person's message. 409 `ai.still_missing` while there's still no AI.
      */
     answerNow(orgId: string, messageId: string): Promise<{ runs: { agentId: string; runId: string }[] }>;
+    /** "Enviar agora": my message still held while its agent works goes into that work now. `sent` false: not held. */
+    sendNow(orgId: string, messageId: string): Promise<{ sent: boolean }>;
     /** "Resolver" / "Reabrir" a comment on a live file (doug-0152); everyone there hears `message.comment`. */
     setComment(orgId: string, messageId: string, state: FileComment["state"]): Promise<FileComment>;
     /** The returns agents set in a conversation, still to come, the soonest first (`[]` while the server lacks it). */

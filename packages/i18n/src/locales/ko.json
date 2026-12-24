@@ -26345,6 +26345,7 @@
       "doingTitled": "{{title}} 작업 중",
       "doing": "작업 중",
       "askAfter": "새 요청인가요? 이 작업 다음에 하거나",
+      "sendNow": "지금 보내기",
       "newTab": "새 탭 열기",
       "openTask": "작업 #{{number}} 열기",
       "waitingYou": "응답을 기다리는 중",

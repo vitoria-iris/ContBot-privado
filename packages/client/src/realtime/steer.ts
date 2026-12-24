@@ -432,3 +432,16 @@ export function useContinuedRun(messageId: string): string | null {
     () => null,
   );
 }
+
+/** Of these messages, the ones still held: queued on a run that hasn't read them ("Enviar agora" applies). */
+export const heldMessagesIn = (state: SteerStoreState, ids: readonly string[]) =>
+  ids.filter((id) => steerStateIn(state, id)?.state === "waiting");
+
+export function useHeldMessages(ids: readonly string[]): string[] {
+  const key = useSyncExternalStore(
+    subscribe,
+    () => heldMessagesIn(current, ids).join(" "),
+    () => "",
+  );
+  return useMemo(() => (key ? key.split(" ") : []), [key]);
+}

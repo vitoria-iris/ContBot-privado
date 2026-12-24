@@ -16,7 +16,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 | Field | Answer |
 | --- | --- |
-| App name | DougBot |
+| App name | ContoBot |
 | Bundle ID | app.dougbot |
 | Apple ID of the app (App Store Connect) | 6834280635 |
 | Team / company | `{{legal name of the account}}`, Team ID `{{team id}}` |
@@ -30,13 +30,13 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 ## App description
 
-> DougBot is a conversational AI assistant that does real work. People talk to their assistant by voice, it understands
+> ContoBot is a conversational AI assistant that does real work. People talk to their assistant by voice, it understands
 > the request, carries it out with the tools and accounts the person has connected (messages, calendar, tasks, documents,
 > the web) and answers by voice. On iPhone the same assistant is available by voice and by text.
 
 ## How the app will be used in CarPlay
 
-> In CarPlay, DougBot is a voice assistant and nothing else. Opening it from the CarPlay Home Screen starts a spoken
+> In CarPlay, ContoBot is a voice assistant and nothing else. Opening it from the CarPlay Home Screen starts a spoken
 > conversation with the person's assistant. They can ask a question ("what's my first meeting tomorrow?") or ask for
 > something to be done ("tell the team I'm running ten minutes late", "add this to my tasks") and hear the answer.
 >
@@ -71,7 +71,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 ## Privacy
 
 > Audio is streamed to the voice provider only during the conversation. What was asked becomes a message in the person's
-> own private conversation with the assistant in DougBot. No advertising, no tracking. Privacy policy:
+> own private conversation with the assistant in ContoBot. No advertising, no tracking. Privacy policy:
 > https://dougbot.app/privacy
 
 ## Test account for review
@@ -82,7 +82,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 Taken from the CarPlay window, 800 × 480 or larger, in English, light and dark:
 
-1. The CarPlay Home Screen with the DougBot icon.
+1. The CarPlay Home Screen with the ContoBot icon.
 2. The conversation: "listening".
 3. "Working on it".
 4. "Speaking".

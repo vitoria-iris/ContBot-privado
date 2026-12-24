@@ -65555,6 +65555,9 @@
   "work.chat.queued": {
     "value": "In line · #{{position}}"
   },
+  "work.chat.sendNow": {
+    "value": "Send now"
+  },
   "work.chat.stripMore": {
     "value": "+{{count}} more"
   },
