@@ -272,8 +272,7 @@ export class AppControl {
     // Windows clicks are checked against where the control was.
     if (command === "snapshot" && this.platform === "win32") argv.push("--include-bounds");
     const bin = await this.ensureReady();
-    const state = path.join(this.opts.home, "apps", agent.id.replace(/[^A-Za-z0-9-]/g, ""));
-    await mkdir(state, { recursive: true, mode: 0o700 });
+    const state = await this.stateDir(agent.id);
     if (this.platform === "win32" && CLICKS.has(command) && app) {
       const stale = await this.movedSinceRead(s, bin, state, app, args[0] ?? "", signal);
       if (stale) return stale;
@@ -297,6 +296,17 @@ export class AppControl {
     if (command === "list-apps" || command === "list-windows") return filterOwnEntries(reply, command);
     if (command === "snapshot" || command === "find") return this.keepSnapshot(s, reply, app);
     return reply;
+  }
+
+  /** The agent's own state root for `agent-desktop`. */
+  private async stateDir(agentId: string): Promise<string> {
+    const directory = path.join(this.opts.home, "apps", agentId.replace(/[^A-Za-z0-9-]/g, ""));
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    // POSIX mode bits do not make a Windows ACL private. Let the driver create
+    // and validate its own leaf, including on upgrades with a pre-existing parent.
+    // Never relax its ACL checks or move old references between stores.
+    if (this.platform === "win32") return path.join(directory, "private-refs-v1");
+    return directory;
   }
 
   // ── Checks ─────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   AGENT_DESKTOP_SHA256,
@@ -239,6 +239,21 @@ describe("the person's apps through agent-desktop (ADR 0258)", () => {
     const seen = JSON.parse(readFileSync(log, "utf8").trim()) as Record<string, string>;
     expect(seen.AGENT_DESKTOP_SESSION).toBeUndefined();
     expect(seen.AGENT_DESKTOP_HOME).toBe(path.join(t.home, "apps", dev.id));
+  });
+
+  test("Windows lets the driver create a private leaf per agent and leaves existing files alone", async () => {
+    const fixture = setup({}, { platform: "win32" });
+    const legacy = path.join(fixture.home, "apps", dev.id);
+    mkdirSync(legacy, { recursive: true });
+    writeFileSync(path.join(legacy, "keep"), "unchanged");
+    for (const agent of [dev, dev, { ...dev, id: "another" }])
+      ok(await fixture.apps.run(agent, { command: "snapshot", args: ["--app", "Mail"] }));
+    const homes = fixture.calls().map((c) => c.home);
+    const leaf = path.join(legacy, "private-refs-v1");
+    expect(homes).toEqual([leaf, leaf, path.join(fixture.home, "apps", "another", "private-refs-v1")]);
+    // The fake driver does not create directories. A pre-created leaf would inherit the parent ACL.
+    expect(existsSync(leaf)).toBe(false);
+    expect(readFileSync(path.join(legacy, "keep"), "utf8")).toBe("unchanged");
   });
 
   test("a ref acts only from the same agent's snapshot", async () => {
