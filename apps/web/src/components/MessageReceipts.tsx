@@ -460,6 +460,7 @@ function MessageReceiptsInner({
             <Suspense fallback={null}>
               <LazyFailedRunFix
                 code={failure.code}
+                params={failure.params}
                 agentId={failedAgent}
                 line={(control) => <ReceiptAction>{control}</ReceiptAction>}
               />

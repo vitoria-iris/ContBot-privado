@@ -7010,7 +7010,7 @@ const TimelineRow = memo(function TimelineRow({
                 </p>
                 {live.agentId && (
                   <Suspense fallback={null}>
-                    <LazyFailedRunFix code={live.errorCode} agentId={live.agentId} />
+                    <LazyFailedRunFix code={live.errorCode} params={live.errorParams} agentId={live.agentId} />
                   </Suspense>
                 )}
                 {/* Doug: the copy button joins the close ×, both in the row's last column, 8 apart. */}

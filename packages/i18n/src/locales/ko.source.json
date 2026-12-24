@@ -28573,6 +28573,9 @@
   "agentPage.activity.errors.provider_said": {
     "value": "The answer from {{provider}}: {{detail}}"
   },
+  "agentPage.activity.errors.provider_said_small_context": {
+    "value": "The model server at {{provider}} gives this model too little context for an agent. Raise the context size there (we recommend at least 32,000 tokens) or choose another model."
+  },
   "agentPage.activity.errors.canceled": {
     "value": "Someone stopped the task."
   },

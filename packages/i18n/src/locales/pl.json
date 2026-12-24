@@ -12591,6 +12591,7 @@
         "provider_unreachable": "Połączenie naszego serwera z {{provider}} się nie powiodło. Poproś ponownie za chwilę.",
         "provider_failed": "{{provider}} odpowiedział błędem. Poproś ponownie za chwilę.",
         "provider_said": "Odpowiedź od {{provider}}: {{detail}}",
+        "provider_said_small_context": "Serwer modeli pod adresem {{provider}} daje temu modelowi za mało kontekstu dla agenta. Zwiększ tam rozmiar kontekstu (zalecamy co najmniej 32 000 tokenów) lub wybierz inny model.",
         "canceled": "Ktoś zatrzymał zadanie.",
         "interrupted": "Przerwane przez restart serwera.",
         "missing_credential": "Przestrzeń robocza nie ma klucza {{provider}}.",

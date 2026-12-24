@@ -11697,6 +11697,7 @@
         "provider_unreachable": "Die Verbindung von unserem Server zu {{provider}} ist fehlgeschlagen. Frag gleich noch einmal.",
         "provider_failed": "{{provider}} hat mit einem Fehler geantwortet. Frag gleich noch einmal.",
         "provider_said": "Die Antwort von {{provider}}: {{detail}}",
+        "provider_said_small_context": "Der Modellserver unter {{provider}} gibt diesem Modell zu wenig Kontext für einen Agenten. Erhöhe dort die Kontextgröße (wir empfehlen mindestens 32.000 Token) oder wähle ein anderes Modell.",
         "canceled": "Jemand hat die Aufgabe gestoppt.",
         "interrupted": "Durch einen Neustart des Servers unterbrochen.",
         "missing_credential": "Der Workspace hat keinen Schlüssel für {{provider}}.",

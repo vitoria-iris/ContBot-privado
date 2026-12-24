@@ -12149,6 +12149,7 @@
         "provider_unreachable": "La connexion de notre serveur à {{provider}} a échoué. Redemandez dans un moment.",
         "provider_failed": "{{provider}} a répondu par une erreur. Redemandez dans un moment.",
         "provider_said": "La réponse de {{provider}} : {{detail}}",
+        "provider_said_small_context": "Le serveur de modèles à {{provider}} donne à ce modèle trop peu de contexte pour un agent. Augmentez-y la taille du contexte (nous recommandons au moins 32 000 tokens) ou choisissez un autre modèle.",
         "canceled": "Quelqu'un a arrêté la tâche.",
         "interrupted": "Interrompue par un redémarrage du serveur.",
         "missing_credential": "L'espace de travail n'a pas de clé {{provider}}.",

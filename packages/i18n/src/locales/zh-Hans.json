@@ -11323,6 +11323,7 @@
         "provider_unreachable": "我们的服务器连接 {{provider}} 失败。请稍后再提一次。",
         "provider_failed": "{{provider}} 返回了错误。请稍后再提一次。",
         "provider_said": "{{provider}} 的回复：{{detail}}",
+        "provider_said_small_context": "{{provider}} 上的模型服务器给这个模型的上下文太小，不够智能体使用。请在该服务器上调大上下文大小（建议至少 32,000 个 token），或选择其他模型。",
         "canceled": "有人停止了这项任务。",
         "interrupted": "因服务器重启而中断。",
         "missing_credential": "工作区没有 {{provider}} 密钥。",

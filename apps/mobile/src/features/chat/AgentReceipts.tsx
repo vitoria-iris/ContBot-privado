@@ -132,11 +132,15 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
   const why = failedAgent && failure ? runFailureLine(t, name(failedAgent), failure, i18n.language) : null;
   const fix =
     failedAgent && failure
-      ? failedRunFix(failure.code, {
-          keys: can(org, "manage_credentials") && !held,
-          admin: managesAgent(dir.agentById.get(failedAgent)),
-          owner: meId !== null && dir.agentById.get(failedAgent)?.ownerUserId === meId,
-        })
+      ? failedRunFix(
+          failure.code,
+          {
+            keys: can(org, "manage_credentials") && !held,
+            admin: managesAgent(dir.agentById.get(failedAgent)),
+            owner: meId !== null && dir.agentById.get(failedAgent)?.ownerUserId === meId,
+          },
+          failure.params,
+        )
       : null;
   const only = line.faces.length === 1 && line.more === 0 ? line.faces[0] : undefined;
   // Every plan here serves only someone else: the agent's card has the way out, so the line only says whose.
