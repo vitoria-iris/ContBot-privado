@@ -265,6 +265,9 @@ const turnKey = sql`coalesce(${outbox.orgId}::text, ${outbox.kind}) collate "C"`
  * workspace's burst, however long, queues only that workspace. Ranked without locks (a window can't take
  * `FOR UPDATE`), then locked and checked again: only the first turns, twice the claim and some, so the lock looks each
  * one up by its id, with room for the ones another worker is taking.
+ * The rows are locked in a CTE of their own, which runs once: a planner that expects a job or two in the table joins by
+ * running a plain subquery again for each row of it, and each time `skip locked` passes the ones just claimed and
+ * `limit` lets the next ones through.
  */
 function claimWhere(db: Database, options: ClaimOptions, now: Date, filter: SQL, limit: number) {
   const leaseUntil = new Date(now.getTime() + (options.leaseMs ?? DEFAULT_LEASE_MS));
@@ -311,12 +314,14 @@ function claimWhere(db: Database, options: ClaimOptions, now: Date, filter: SQL,
           where c.nth <= ${room}
           order by turn, c.due_at
           limit ${room}
+        ), taken as materialized (
+          select ${outbox.id} as id from ${outbox} join turns t on t.id = ${outbox.id}
+          where ${due}
+          order by t.turn, t.due_at
+          limit ${limit}
+          for update of ${outbox} skip locked
         )
-        select ${outbox.id} from ${outbox} join turns t on t.id = ${outbox.id}
-        where ${due}
-        order by t.turn, t.due_at
-        limit ${limit}
-        for update of ${outbox} skip locked)`,
+        select id from taken)`,
     )
     .returning();
 }
