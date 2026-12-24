@@ -26353,6 +26353,7 @@
       "doingTitled": "{{title}} に取り組み中",
       "doing": "取り組み中",
       "askAfter": "新しい依頼？ これの後に行います。または",
+      "sendNow": "今すぐ送信",
       "newTab": "新しいタブを開く",
       "openTask": "タスク #{{number}} を開く",
       "waitingYou": "あなたの応答待ち",

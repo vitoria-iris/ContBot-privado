@@ -26066,6 +26066,7 @@ export const ptBRRest = {
       doing: "Trabalhando nisso",
       /** After the person wrote while it works: a new ask waits its turn, or goes to a tab of its own. */
       askAfter: "Pedido novo? Fica para depois desta, ou",
+      sendNow: "Enviar agora",
       newTab: "Abrir nova aba",
       openTask: "Abrir tarefa #{{number}}",
       waitingYou: "Aguardando você",

@@ -69,7 +69,7 @@ import {
 import { StepsSheet } from "./StepsSheet";
 import type { PlanStep } from "./steps-timeline";
 import { WaitMark } from "./WaitMark";
-import { CalmWorkTask } from "./WorkLine";
+import { CalmWorkAsk, CalmWorkTask } from "./WorkLine";
 
 /** The runs at work in their browser, one per agent: each gets its browser card. */
 export function browsingRuns(runs: LiveRun[]): LiveRun[] {
@@ -109,6 +109,7 @@ export function WorkingLine({
   busy = false,
   busyAgentId = null,
   busyWork = null,
+  held = [],
 }: {
   runs: LiveRun[];
   consults: ConsultWithDetails[];
@@ -145,6 +146,8 @@ export function WorkingLine({
   busyAgentId?: string | null;
   /** That long work: calm chat's line says the task it is on (`CalmWorkTask`, ADR 0121 addendum 2026-12-11). */
   busyWork?: WorkView | null;
+  /** My messages still unread by an agent at work here: the line offers "Enviar agora" (`CalmWorkAsk`). */
+  held?: readonly string[];
 }) {
   const { t, i18n } = useTranslation();
   const dir = useDirectory();
@@ -186,6 +189,7 @@ export function WorkingLine({
           <TypingDots color={c.greenText} calm />
           {task && <CalmWorkTask work={task} />}
         </Animated.View>
+        {held.length > 0 && <CalmWorkAsk held={held} />}
       </View>
     );
   if (entries.length === 0) return rest;

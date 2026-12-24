@@ -998,6 +998,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       correct: async (orgId, messageId, body) => {
         await request<unknown>(`${org(orgId)}/messages/${enc(messageId)}/correction`, { json: { body } });
       },
+      sendNow: (orgId, messageId) =>
+        request<{ sent: boolean }>(`${org(orgId)}/messages/${enc(messageId)}/send-now`, { method: "POST" }),
       answerNow: (orgId, messageId) =>
         request<{ runs: { agentId: string; runId: string }[] }>(`${org(orgId)}/messages/${enc(messageId)}/answer-now`, {
           json: {},

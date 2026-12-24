@@ -11,6 +11,7 @@ import {
 } from "@contobot/client";
 import { workApproval } from "@contobot/client/lib/approval-card";
 import { managesAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
 import { heldBack } from "@contobot/client/lib/issues";
 import {
   blockedText,
@@ -146,6 +147,32 @@ export function CalmWorkTask({ work }: { work: WorkView }) {
           onPress={() => stop.mutate(view.stop?.runId as string)}
         />
       )}
+    </View>
+  );
+}
+
+/**
+ * A message of mine is still unread by the agent at work: it waits its turn, or "Enviar agora" puts it into that work
+ * at once, without stopping it.
+ */
+export function CalmWorkAsk({ held }: { held: readonly string[] }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const api = useApi();
+  const toast = useToast();
+  const sendNow = useMutation({
+    mutationFn: async (ids: readonly string[]) => {
+      // In the order they were written.
+      for (const id of ids) await api.chat.sendNow(orgId, id);
+    },
+    onError: (error) => toast({ title: errorText(t, error), icon: "x" }),
+  });
+  return (
+    <View style={styles.calmAsk}>
+      <Text variant="small" tone="muted" style={styles.calmTaskText}>
+        {t("work.chat.askAfter")}
+      </Text>
+      <Action label={t("work.chat.sendNow")} disabled={sendNow.isPending} onPress={() => sendNow.mutate(held)} />
     </View>
   );
 }
@@ -713,6 +740,7 @@ export function useShareWork(issue: Issue): { share: () => void; pending: boolea
 }
 
 const styles = StyleSheet.create({
+  calmAsk: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, paddingTop: 4 },
   calmTask: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1, minWidth: 0 },
   calmTaskText: { flexShrink: 1 },
   calmTaskTitle: { fontWeight: "600" },
