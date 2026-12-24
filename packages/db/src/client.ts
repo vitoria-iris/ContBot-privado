@@ -195,6 +195,9 @@ ON CONFLICT DO NOTHING`;
 
 /** Idempotent: a database that has them already is left as it is. */
 export const EXTRA_COLUMNS = [
+  // What a signed webhook call said, so the same content isn't run twice (ADR 0106, addendum 2026-12-24).
+  `ALTER TABLE "routine_hook_calls" ADD COLUMN IF NOT EXISTS "body_hash" text`,
+  `CREATE INDEX IF NOT EXISTS "routine_hook_calls_routine_id_body_hash_index" ON "routine_hook_calls" ("routine_id", "body_hash")`,
   // Proven routine scripts (ADR doug-0215). Version numbers belong to the routine.
   `ALTER TABLE "routine_runs" ADD COLUMN IF NOT EXISTS "script" jsonb`,
   `CREATE TABLE IF NOT EXISTS "routine_scripts" (

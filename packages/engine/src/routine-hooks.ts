@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { KeyWrapper, PubSub, RateLimiter } from "@contobot/adapters";
 import {
   and,
@@ -10,6 +10,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  or,
   rowsOf,
   schema,
   sql,
@@ -70,7 +71,7 @@ export function hookMethodsOf(raw: readonly string[] | null | undefined): HookMe
 
 /** The largest body an address takes (JSON, a form or text). */
 export const HOOK_MAX_BYTES = 256 * 1024;
-/** How long a call's idempotency key answers with the first call's run. */
+/** How long a call's delivery id, or a signed call's content, answers with the first call's run. */
 export const HOOK_IDEMPOTENCY_MS = 24 * 3600_000;
 export const HOOK_LIMIT_PER_ROUTINE = { limit: 60, windowMs: 60_000 };
 /** Every call from one client address, whatever routine it names (checked before anything is looked up). */
@@ -334,9 +335,9 @@ export type HookAnswer =
 /**
  * A call to `/api/hooks/{token}`. Unknown, malformed, a routine turned off or deleted, or a workspace that is closed:
  * 404. A method the routine doesn't answer: 405. Then the routine's limit (429), the body (`read` gives null past `maxBytes`: 413), the signature when it has a
- * secret (401), a repeat of an `Idempotency-Key` or `X-GitHub-Delivery` within 24 hours (202 with the first call's
- * run), a workspace whose kill switch holds the routine's agent (423, ADR doug-0136), else the call joins the
- * routine's next run (202). No model runs here: the run goes through the outbox.
+ * secret (401), a workspace whose kill switch holds the routine's agent (423, ADR doug-0136), a repeat within 24 hours of a
+ * delivery id or of a signed call's content (202 with the first call's run), else the call joins the routine's next
+ * run (202). No model runs here: the run goes through the outbox.
  */
 export async function receiveRoutineHook(
   deps: RoutineHookDeps,
@@ -401,6 +402,8 @@ export async function receiveRoutineHook(
     test: false,
     token: input.token,
     method,
+    // Only what a signature vouched for: unsigned calls that say the same thing are separate events.
+    ...(hook.secretCiphertext ? { signedHash: createHash("sha256").update(signed).digest("hex") } : {}),
     ...(method === "GET" ? { query: input.query ?? {} } : {}),
   });
   if (!answer.duplicate) await publishRoutineRuns(deps.pubsub, hook.orgId, hook.routineId);
@@ -460,15 +463,22 @@ function logCall(
     bytes: number;
     routineRunId?: string | null;
     idempotencyKey?: string | null;
+    bodyHash?: string | null;
     test?: boolean;
   },
 ) {
   return db.insert(routineHookCalls).values({ orgId: hook.orgId, routineId: hook.routineId, ...call });
 }
 
-/** The sender's delivery id: ours, GitHub's, or Standard Webhooks' (MillionSend, Resend, Svix). */
+/** The sender's delivery id: ours, GitHub's, Standard Webhooks' (MillionSend, Resend, Svix) or Linear's. */
 const idempotencyKeyOf = (headers: Headers) =>
-  (headers.get("idempotency-key") ?? headers.get("x-github-delivery") ?? headers.get("webhook-id") ?? "")
+  (
+    headers.get("idempotency-key") ??
+    headers.get("x-github-delivery") ??
+    headers.get("webhook-id") ??
+    headers.get("linear-delivery") ??
+    ""
+  )
     .trim()
     .slice(0, 200) || null;
 
@@ -480,20 +490,28 @@ async function accept(
 ): Promise<Extract<HookAnswer, { status: 202 }>> {
   const key = call.test ? null : idempotencyKeyOf(call.headers);
   const bytes = call.body.byteLength;
+  const bodyHash = call.signedHash ?? null;
+  // The delivery id is outside the signature: a signed call sent again under another one, or none, is still a repeat.
+  const sameCall = or(
+    key ? eq(routineHookCalls.idempotencyKey, key) : undefined,
+    bodyHash ? eq(routineHookCalls.bodyHash, bodyHash) : undefined,
+  );
   return deps.db.transaction(async (tx) => {
     // Two copies of the same call at once: the second waits here, then finds the first.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`routine-hook:${hook.routineId}`}, 0))`);
-    if (key) {
+    if (sameCall) {
       const [seen] = await tx
         .select({ runId: routineHookCalls.routineRunId })
         .from(routineHookCalls)
         .where(
           and(
             eq(routineHookCalls.routineId, hook.routineId),
-            eq(routineHookCalls.idempotencyKey, key),
+            sameCall,
             gt(routineHookCalls.createdAt, new Date(Date.now() - HOOK_IDEMPOTENCY_MS)),
           ),
         )
+        // The first one, should the id and the content point at different calls.
+        .orderBy(routineHookCalls.createdAt, routineHookCalls.id)
         .limit(1);
       if (seen) {
         await logCall(tx, hook, { outcome: "duplicate", status: 202, bytes, routineRunId: seen.runId });
@@ -516,6 +534,7 @@ async function accept(
       bytes,
       routineRunId: runId,
       idempotencyKey: key,
+      bodyHash,
       test: call.test,
     });
     return { status: 202 as const, runId, duplicate: false };
@@ -546,6 +565,8 @@ interface CallInput {
   test: boolean;
   token?: string;
   method?: string;
+  /** SHA-256 of the bytes a verified signature covers; absent on an unsigned call. */
+  signedHash?: string;
   /** A GET call's query string: its data, kept as its body. */
   query?: Record<string, string>;
 }
@@ -638,7 +659,7 @@ export function webhookEventText(event: Record<string, unknown>): string {
   return `${lead}\n${untrustedBlock("webhook", text, MODEL_CHARS + 4_000)}`;
 }
 
-/** Calls older than a day go (their idempotency is over), except the last ones each routine's page lists. */
+/** Calls older than a day go (repeats of them are no longer held), except the last ones each routine's page lists. */
 export async function pruneRoutineHookCalls(db: Database, now = new Date()) {
   const before = new Date(now.getTime() - HOOK_IDEMPOTENCY_MS).toISOString();
   const rows = await db.execute(sql`
