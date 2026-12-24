@@ -1214,10 +1214,15 @@ export async function buildRunContext(
   // looking inside `data` (often stored out of line). `offset 0` keeps the sort and filter apart.
   const RECENT_RUNS_READ = 50;
   const readsElsewhere = !!workedFor && !options.routine && !background;
+  // Each firing of a routine is a conversation of its own in the routine's room (ADR 0053 §4), under its brief: read
+  // as done here, an earlier firing's work passes for this one's, and the run ends without doing any.
+  const routineRoom = isRoutineRoomKey(channel.dmKey);
   const ownRuns = sql`r.channel_id = ${run.channelId}::uuid and r.id <> ${run.id}::uuid and ${
-    channel.kind === "channel" && !flat
-      ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
-      : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
+    routineRoom
+      ? sql`r.org_id = ${run.orgId}::uuid and r.thread_root_id = ${run.threadRootId}::uuid`
+      : channel.kind === "channel" && !flat
+        ? sql`r.org_id = ${run.orgId}::uuid and ${sameConversation}`
+        : sql`coalesce(r.org_id = ${run.orgId}::uuid${channel.kind === "channel" ? sql` and ${sameConversation}` : sql``}, false)`
   }${session ? sql` and r.created_at >= ${session.from.toISOString()}::timestamptz` : sql``}`;
   // In their own DM with the agent the person it works for is the only reader, and a member of every conversation read.
   const othersRead = !workedFor || channel.dmKey !== personAgentDmKey(workedFor, agent.id);
