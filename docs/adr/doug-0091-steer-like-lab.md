@@ -144,3 +144,22 @@ standing rule says to answer the last message: a small model (Gemini 3.5 Flash-L
 first was lost without a word (6 of 10 runs). Now the reminder repeats every message appended to the turn, and a
 `<dougbot_steer>` note after them (`unansweredNote`) says how many wait and that all must be answered. With the same
 model and questions, 10 of 10 answered both.
+
+## Addendum 2026-12-24: "Enviar agora" on a held message
+
+Asked by the owner. A message a person sends while the agent works can stay unread for a while: left for after the task
+(`queue` mode), waiting for the next step, or passed to a background work that hasn't read it yet. Calm chat's line said
+it comes after, and the only way out was a new tab.
+
+- **The line offers "Enviar agora"** while a message of the reader's is held (the apps' steer state `waiting`). With
+  nothing held it doesn't show, and whoever doesn't press it keeps the behaviour above. The web puts it on the new-ask
+  line (beside "Abrir nova aba" where there are tabs), the phone under the working line.
+- **It sends that message into the run that holds it** (`sendHeldNow`, `POST …/messages/{messageId}/send-now`, only the
+  author): out of `after_message_ids` into `pending_message_ids`, then delivered as "Parar e mandar" delivers
+  (`urgent` on computer brains, `interruptRun` on model brains).
+- **The run is never canceled.** Where a computer brain can't take a message mid-turn, "Parar e mandar" stops the turn
+  and starts it again; this one doesn't, and the message is read at the next step.
+- **What `steer_work` passes to a work** is now announced as held (`agent.run.steered`), so the line knows about it.
+- A background work still never takes a person's message by itself (ADR 0121): a new ask there is answered by a reply
+  turn, and is held only once that turn passed it on. A message already handed to a CLI (`delivered`) offers nothing:
+  sending it again would have it read twice.
