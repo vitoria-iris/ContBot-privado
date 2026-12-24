@@ -16623,6 +16623,8 @@
       "removeBody": "Hiçbir dosya silinmez. İçindekiler bir üst düzeye çıkar.",
       "removeConfirm": "Klasörü kaldır",
       "removed": "{{name}} klasörü kaldırıldı.",
+      "loose": "Klasörsüz",
+      "looseEmpty": "Klasörsüz dosya yok",
       "emptyTitle": "Bu klasör boş",
       "emptyText": "Dosyaları buraya sürükle, yükle ya da bir ajandan işini bu klasöre kaydetmesini iste."
     },

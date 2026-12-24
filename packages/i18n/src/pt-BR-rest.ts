@@ -14470,6 +14470,8 @@ export const ptBRRest = {
       removeBody: "Nenhum arquivo é apagado. O que está dentro sobe um nível.",
       removeConfirm: "Remover pasta",
       removed: "Pasta {{name}} removida.",
+      loose: "Sem pasta",
+      looseEmpty: "Nenhum arquivo sem pasta",
       emptyTitle: "Esta pasta está vazia",
       emptyText: "Arraste arquivos para cá, envie, ou peça a um agente para guardar o trabalho dele nesta pasta.",
     },

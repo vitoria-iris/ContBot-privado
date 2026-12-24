@@ -14478,6 +14478,8 @@ export const enRest = {
       removeBody: "No file is deleted. What is inside goes up one level.",
       removeConfirm: "Remove folder",
       removed: "Folder {{name}} removed.",
+      loose: "No folder",
+      looseEmpty: "No files without a folder",
       emptyTitle: "This folder is empty",
       emptyText: "Drag files here, upload them, or ask an agent to file its work in this folder.",
     },
