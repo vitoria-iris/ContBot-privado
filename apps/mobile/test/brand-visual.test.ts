@@ -73,7 +73,7 @@ test("no legacy brand in the values the phone loads, including shared errors", a
 test("no upstream lime in native resources, the app, or Skia shaders", () => {
   // The legacy drawing library supplies eye paths and color mixing only. No screen may render its head.
   const oldColor =
-    /#(?:ff)?(?:9cfa05|c5ff52|84e407|b8fa32|b8ff33|b8f74a|336b00|3e6b00|7fd800|bff36a)|156,\s*250,\s*5\b|0\.612,\s*0\.980?,\s*0\.020?|0x9C \/ 255, green: 0xFA/i;
+    /#(?:ff)?(?:9cfa05|c5ff52|84e407|b8fa32|b8ff33|b8f74a|336b00|3e6b00|7fd800|bff36a)|156,\s*250,\s*5\b|182,\s*242,\s*62\b|62,\s*107,\s*0\b|0\.612,\s*0\.980?,\s*0\.020?|0x9C \/ 255, green: 0xFA/i;
   const hits = [];
   const files = new Bun.Glob("{src,app,plugins,modules,targets}/**/*.{js,ts,tsx,kt,swift,xml}");
   for (const file of ["app.config.ts", ...files.scanSync({ cwd: root })]) {

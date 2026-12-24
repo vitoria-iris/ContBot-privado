@@ -478,7 +478,7 @@ export const headerCarbonLook = (scheme: Scheme): HeaderCarbonLook => HEADER_CAR
 
 /**
  * Tokens for the travelling thin green gradient line + faint halo along the bottom edge of the daily card and
- * the bottom tab bar. Dark uses bright brand lime; light uses the darker brand green for clear definition.
+ * the bottom tab bar. Dark uses the teal; light the darker teal, for definition.
  */
 export interface BottomEdgeGlowLook {
   /** Horizontal 5-stop gradient for the 1.5 pt edge line: transparent at both ends, bright in the middle. */
@@ -499,16 +499,16 @@ const glowBand = (rgb: string, peak: number): readonly [string, string, string, 
 
 const BOTTOM_EDGE_GLOW: Record<Scheme, BottomEdgeGlowLook> = {
   dark: {
-    line: glowBand("182, 242, 62", 0.95),
-    haloNear: glowBand("182, 242, 62", 0.3),
-    haloMid: glowBand("182, 242, 62", 0.15),
-    haloFar: glowBand("182, 242, 62", 0.07),
+    line: glowBand("51, 172, 162", 0.95),
+    haloNear: glowBand("51, 172, 162", 0.3),
+    haloMid: glowBand("51, 172, 162", 0.15),
+    haloFar: glowBand("51, 172, 162", 0.07),
   },
   light: {
-    line: glowBand("62, 107, 0", 0.85),
-    haloNear: glowBand("62, 107, 0", 0.2),
-    haloMid: glowBand("62, 107, 0", 0.1),
-    haloFar: glowBand("62, 107, 0", 0.045),
+    line: glowBand("14, 124, 123", 0.85),
+    haloNear: glowBand("14, 124, 123", 0.2),
+    haloMid: glowBand("14, 124, 123", 0.1),
+    haloFar: glowBand("14, 124, 123", 0.045),
   },
 };
 
