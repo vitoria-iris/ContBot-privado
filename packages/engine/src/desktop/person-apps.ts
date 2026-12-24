@@ -10,6 +10,7 @@ import type { Database } from "@contobot/db";
 import { getAgentCached } from "../agents";
 import { MAX_PAGE_TEXT } from "../browser/tools";
 import { DESKTOP_SCOPE } from "../browser/types";
+import { TtlCache } from "../cache";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
 import { REMOVED_COMPUTER_MESSAGE } from "../machines";
 import { machineScope, toolMachineId } from "../right-hand-seats";
@@ -371,36 +372,77 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     return { approvals: settings.requireApproval };
   }
 
+  // A dropped acknowledgement must not turn a fresh approval into a second send.
+  // Keep only a digest, never typed text or a key. Scope to the run and paired computer.
+  const unresolved = new TtlCache<true>(30 * 60_000, 1024);
+  /** Whole reads of an app in a run: an action named without a ref may repeat after the app was looked at again. */
+  const reads = new TtlCache<number>(30 * 60_000, 1024);
+  const pending = new Set<string>();
+  const readKey = (ctx: ToolContext, machineId: string, app: string) =>
+    JSON.stringify([ctx.orgId, ctx.agentId, ctx.runId, machineId, app]);
+  const uncertain =
+    "Delivery unknown. Inspect the app with apps_read and confirm the result before retrying. Never replay the previous action automatically.";
+
   /** Runs one command on the agent's computer, or says why it can't. */
   async function run(
     ctx: ToolContext,
     command: AppsCommand,
     args: string[],
     text?: string,
-  ): Promise<{ reply: AppsRunReply; machineName: string; machineId: string } | { refused: string }> {
+    action?: Record<string, unknown>,
+  ): Promise<{ reply: AppsRunReply; machineName: string; machineId: string } | { refused: string; uncertain?: true }> {
     const g = await gate(ctx);
     if ("refused" in g) return { refused: g.refused };
     if (!hub) return { refused: "Connected computers are not available on this server." };
     const status = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
     if (!status.available) return { refused: status.text };
     const caller = hub;
+    const receiptKey = action
+      ? [
+          ctx.orgId,
+          ctx.agentId,
+          ctx.runId,
+          status.machineId,
+          action.ref ? 0 : (reads.get(readKey(ctx, status.machineId, str(action.app))) ?? 0),
+          new Bun.CryptoHasher("sha256").update(JSON.stringify([command, args, text])).digest("hex"),
+        ].join(":")
+      : null;
+    if (receiptKey && unresolved.get(receiptKey)) return { refused: uncertain, uncertain: true };
+    if (receiptKey && pending.has(receiptKey))
+      return { refused: "This action is already pending. Wait for its result." };
+    if (receiptKey) pending.add(receiptKey);
+    let dispatched = false;
     try {
       const agent = await machineScope(caller, ctx, status.machineId);
       const reply = await callWhenBack(
         caller,
         status.machineId,
-        () =>
-          caller.call<"apps.run">(
+        () => {
+          dispatched = true;
+          return caller.call<"apps.run">(
             status.machineId,
             { op: "apps.run", agent, command, args, ...(text !== undefined ? { text } : {}) },
             { signal: ctx.signal, timeoutMs: RUN_MS },
-          ),
+          );
+        },
         ctx.signal,
       );
+      if (receiptKey && !reply.ok && reply.error.retry === "unsafe") unresolved.set(receiptKey, true);
       return { reply, machineName: status.machineName, machineId: status.machineId };
     } catch (error) {
+      if (
+        receiptKey &&
+        dispatched &&
+        (!(error instanceof MachineRequestError) || error.code === "timeout" || error.code === "canceled") &&
+        !(error instanceof SandboxUnavailableError)
+      ) {
+        unresolved.set(receiptKey, true);
+        return { refused: uncertain, uncertain: true };
+      }
       if (error instanceof SandboxUnavailableError) return { refused: error.message };
       return { refused: explain(error, status.machineName) };
+    } finally {
+      if (receiptKey) pending.delete(receiptKey);
     }
   }
 
@@ -417,6 +459,10 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     if (!done.reply.ok) return { content: failureText(done.reply.error, done.machineName), isError: true };
     const seen = appsText(done.reply.data);
     remember(seen.refs, app);
+    if (!find && !args.includes("--root") && seen.wholeTree && seen.text) {
+      const counted = readKey(ctx, done.machineId, app);
+      reads.set(counted, (reads.get(counted) ?? 0) + 1);
+    }
     const key = JSON.stringify([ctx.orgId, ctx.agentId, ctx.runId, done.machineId, app]);
     const text = changes.render(
       key,
@@ -594,15 +640,29 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
       async (input, ctx) => {
         const shaped = actArgs(input);
         if (typeof shaped === "string") return { content: shaped, isError: true };
-        const done = await run(ctx, shaped.command, shaped.args, shaped.text);
-        if ("refused" in done) return { content: done.refused, isError: true };
-        if (!done.reply.ok) return { content: failureText(done.reply.error, done.machineName), isError: true };
+        const done = await run(ctx, shaped.command, shaped.args, shaped.text, input);
+        if ("refused" in done)
+          return {
+            content: done.refused,
+            isError: true,
+            ...(done.uncertain ? { data: { appDelivery: "unknown" } } : {}),
+          };
+        if (!done.reply.ok)
+          return {
+            content: failureText(done.reply.error, done.machineName),
+            isError: true,
+            data: { appDelivery: done.reply.error.retry === "unsafe" ? "unknown" : "rejected" },
+          };
         const snap = snapshotOf(str(input.ref).trim());
         const app = (snap && snapshotApps.get(snap)) || str(input.app).trim();
-        const did = `Done: ${input.do}${app ? ` in ${app}` : ""}. Nothing proves it worked until you see it.`;
-        if (!app || input.do === "quit") return { content: did };
+        const info = done.reply.data;
+        const unverified =
+          isRecord(info) && isRecord(info.disposition) && info.disposition.delivery === "delivered_unverified";
+        const data = { appDelivery: unverified ? "delivered_unverified" : "acknowledged" };
+        const did = `${unverified ? "Sent" : "Done"}: ${input.do}${app ? ` in ${app}` : ""}. Nothing proves it worked until you see it.`;
+        if (!app || input.do === "quit") return { content: did, data };
         const after = await read(ctx, app, ["-i", "--compact"], false);
-        return { content: `${did}\nThe app now:\n${after.content}` };
+        return { content: `${did}\nThe app now:\n${after.content}`, data };
       },
       { sensitive: true, asksNobody },
     ),

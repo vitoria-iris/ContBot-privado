@@ -7,6 +7,7 @@ import {
   costlyElement,
   createPersonAppsToolSource,
   DESKTOP_SCOPE,
+  decideApproval,
   grantScopes,
   type MachineCaller,
   SANDBOX_SCOPE,
@@ -86,7 +87,7 @@ async function appsSetup(opts?: { enabled?: boolean }) {
   const invoke = (name: string, input: Record<string, unknown>) =>
     tools.invoke(ctx, { toolUseId: `tu_${Math.random()}`, name, input });
   const runs = () => fake.calls.filter((c): c is Extract<MachineRequest, { op: "apps.run" }> => c.op === "apps.run");
-  return { ...fake, names, invoke, runs, source, ctx };
+  return { ...fake, names, invoke, runs, source, ctx, tools };
 }
 
 test("off by default: no apps_* tools are offered and calls are refused unless enabled", async () => {
@@ -270,4 +271,34 @@ test("a delayed button stays read-only across complete, ambiguous and interrupte
   expect((await check("change")).content).toContain("Window changed");
   expect((await check("permission")).isError).toBe(true);
   expect(a.runs().every((c) => c.command === "snapshot")).toBe(true);
+});
+
+async function approve(id: string) {
+  await decideApproval(f, f.owner.id, f.org.id, id, { decision: "approve" });
+  const [row] = await f.db.select().from(schema.approvals).where(eq(schema.approvals.id, id));
+  if (!row) throw new Error("Missing approval");
+  return row;
+}
+
+test("an uncertain send cannot be replayed by a second approval for the identical action", async () => {
+  const a = await appsSetup();
+  const original = a.s.respond;
+  let sent = 0;
+  a.s.respond = (r) => {
+    if (r.op === "apps.run" && r.command === "click") {
+      sent++;
+      throw new Error("lost connection");
+    }
+    return original?.(r);
+  };
+  await a.invoke("apps_read", { app: "Mail" });
+  const why = "Ana asked for the Q3 report by mail; sending it to her now.";
+  for (let i = 0; i < 2; i++) {
+    const card = await a.invoke("apps_act", { do: "click", ref: "@s1abc:e1", why });
+    if (card.type !== "approval") throw Error("expected approval");
+    const out = await a.tools.executeApproved(a.ctx, await approve(card.approval.id));
+    expect(out.data).toMatchObject({ appDelivery: "unknown" });
+    expect(out.content).toContain("apps_read");
+  }
+  expect(sent).toBe(1);
 });
