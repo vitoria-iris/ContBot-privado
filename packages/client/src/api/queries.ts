@@ -2581,6 +2581,52 @@ export function cacheMessageMeta(
 }
 
 /**
+ * The pencil (doug-0223): the person's last message with other words. `clientId` is the edit box's own, so sending it
+ * again after a lost answer sends nothing twice.
+ */
+export function useEditMessage(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ message, body, clientId }: { message: Message; body: string; clientId: string }) =>
+      api.chat.edit(orgId, message.channelId, message.id, body, clientId),
+    onSuccess: (sent, { message }) => {
+      cacheMessageVersions(qc, orgId, message.channelId, [message.id]);
+      cacheMessage(qc, orgId, sent);
+    },
+  });
+}
+
+/** The arrows beside an edited message (doug-0223): shows version `number`. */
+export function useShowVersion(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ message, number }: { message: Message; number: number }) =>
+      api.chat.showVersion(orgId, message.channelId, message.id, number),
+    onSuccess: (_shown, { message }) => cacheMessageVersions(qc, orgId, message.channelId, [message.id]),
+  });
+}
+
+/**
+ * A message was edited, or another version of it shown (doug-0223): what left goes from every loaded list of the
+ * channel at once, and the channel is read again for what came.
+ */
+export function cacheMessageVersions(
+  qc: ReturnType<typeof useQueryClient>,
+  orgId: string,
+  channelId: string,
+  removed: string[],
+) {
+  const gone = new Set(removed);
+  const queryKey = ["org", orgId, "channel", channelId];
+  qc.setQueriesData({ queryKey }, (data: unknown) =>
+    Array.isArray(data) && data.some((m) => gone.has(m?.id)) ? data.filter((m) => !gone.has(m?.id)) : data,
+  );
+  void qc.invalidateQueries({ queryKey });
+}
+
+/**
  * An agent's proposal of a new agent was decided (ADR 0081): the decision on its card in the chat, which already
  * holds the draft, and its own query again.
  */

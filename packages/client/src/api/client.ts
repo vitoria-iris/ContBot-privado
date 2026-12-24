@@ -1934,6 +1934,10 @@ export interface ApiClient {
      * no-AI card or the person's message. 409 `ai.still_missing` while there's still no AI.
      */
     answerNow(orgId: string, messageId: string): Promise<{ runs: { agentId: string; runId: string }[] }>;
+    /** The pencil: my last message with other words, sent again as a new version (doug-0223). */
+    edit(orgId: string, channelId: string, messageId: string, body: string, clientId: string): Promise<Message>;
+    /** The arrows: shows version `number`; `messageId` is the one on screen, the answer the one now shown. */
+    showVersion(orgId: string, channelId: string, messageId: string, number: number): Promise<{ messageId: string }>;
     /** "Enviar agora": my message still held while its agent works goes into that work now. `sent` false: not held. */
     sendNow(orgId: string, messageId: string): Promise<{ sent: boolean }>;
     /** "Resolver" / "Reabrir" a comment on a live file (doug-0152); everyone there hears `message.comment`. */

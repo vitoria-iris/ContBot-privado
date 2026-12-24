@@ -4631,6 +4631,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         message.meta = { ...message.meta, comment };
         return comment;
       },
+      edit: async (orgId, channelId, messageId, body) => {
+        log("chat.edit", orgId, channelId, messageId, body);
+        throw new ApiError(404, "not_found", "Not found");
+      },
+      showVersion: async (orgId, channelId, messageId, number) => {
+        log("chat.showVersion", orgId, channelId, messageId, number);
+        return { messageId };
+      },
       sendNow: async (orgId, messageId) => {
         log("chat.sendNow", orgId, messageId);
         return { sent: true };

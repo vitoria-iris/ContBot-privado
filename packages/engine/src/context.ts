@@ -76,6 +76,7 @@ import { type DescribedMessage, describeMessages } from "./message-links";
 import { relayedPersonMessage } from "./message-origin";
 import { postedBySql } from "./message-place";
 import { type Message, unreachedNote } from "./messages";
+import { doneInOtherVersions } from "./message-versions";
 import { missionBrief } from "./mission-brief";
 import { handoffGuidance, noticeForOthers, noticeText, watchedFor } from "./notices";
 import { openRoutineAlerts } from "./notification-producers";
@@ -1096,6 +1097,10 @@ export async function buildRunContext(
   const agentsDm = !background && isAgentOnlyDm(channel) && !isRoutineRoomKey(channel.dmKey);
   const samePerson = agentsDm ? await forSamePerson(db, run, fullHistory, trigger.id) : null;
   const history = samePerson ? samePerson.history : fullHistory;
+  // Only a conversation with an edited message on it asks what its other versions did (doug-0223).
+  const doneBefore = history.some((m) => m.meta.versions != null)
+    ? await doneInOtherVersions(db, run.orgId, run.channelId, run.threadRootId)
+    : null;
   const triggerNotice = trigger.meta?.notice as { kind?: unknown } | undefined;
   const incidentAccountable =
     isRightHand(agent) && triggerNotice?.kind === "team_incident"
@@ -1624,6 +1629,7 @@ export async function buildRunContext(
         ]
       : []),
     ...(handedToYouText ? [{ found: true, text: handedToYouText }] : []),
+    ...(doneBefore ? [{ conversation: true, text: doneBefore }] : []),
     ...(workElsewhere.length > 0
       ? [
           {

@@ -77,6 +77,7 @@ import { issueTakenOf, issueWorkOf, taskConversationOf } from "@contobot/client/
 import { workIsOver, workKeepsBusy } from "@contobot/client/lib/long-work";
 import { supersededBrainNotices } from "@contobot/client/lib/machine-outages";
 import { isMediaAfterReply, isMediaAlone, mediaTabsOf, messageMediaOf, textOrMedia } from "@contobot/client/lib/media";
+import { editableMessageId } from "@contobot/client/lib/message-versions";
 import { isEventLine } from "@contobot/client/lib/notices";
 import { activeLoadNotes, LoadNotesContext } from "@contobot/client/lib/part-loads";
 import { can } from "@contobot/client/lib/permissions";
@@ -1835,6 +1836,11 @@ function Chat({
     (!isThread || thread.data?.state !== "archived") &&
     channel?.can?.post !== false &&
     (!dmAgent || canTalk(dmAgent));
+  // The pencil (doug-0223): my last message here, while nobody else wrote after it. The server decides again.
+  const editableId = useMemo(
+    () => (meId && channel?.can?.post !== false ? editableMessageId(list, meId) : null),
+    [list, meId, channel?.can?.post],
+  );
   // What a message's menu works with: the system's menu (iOS) and the app's sheet (Android) list the same actions.
   // biome-ignore lint/correctness/useExhaustiveDependencies: openNewMission and openRemind read the latest state when called
   const menuOf = useCallback(
@@ -1846,8 +1852,9 @@ function Chat({
       onMission: (goal, rootId) => openNewMission(goal, rootId),
       onRemind: controls.agentActions ? (message) => openRemind({ message }) : undefined,
       onReply: canReply ? onReply : undefined,
+      canEdit: m.id === editableId,
     }),
-    [canMission, controls.agentActions, isThread, linkThreads, canReply, onReply],
+    [canMission, controls.agentActions, isThread, linkThreads, canReply, onReply, editableId],
   );
   // The app's own sheet only where the platform has no menu of its own: on iOS a hold is the system's.
   const sheetMenu = useCallback((m: Message) => sheet.open(<MessageActions {...menuOf(m)} />), [sheet, menuOf]);
@@ -2621,13 +2628,28 @@ function Chat({
         relay={item.relay}
         {...(onLongPress || holdsDecision(item.message) ? { onLongPress: onLongPress ?? sheetMenu } : {})}
         onActions={sheetMenu}
+        editable={item.message.id === editableId}
         onRetry={onRetry}
         onQuote={onQuote}
         receipt={item.message.id === markAt ? receipt : undefined}
         seenBy={item.message.id === seenId ? seenBy : undefined}
       />
     ),
-    [isThread, linkThreads, replying, meId, onLongPress, sheetMenu, onRetry, onQuote, markAt, receipt, seenId, seenBy],
+    [
+      isThread,
+      linkThreads,
+      replying,
+      meId,
+      onLongPress,
+      sheetMenu,
+      onRetry,
+      onQuote,
+      markAt,
+      receipt,
+      seenId,
+      seenBy,
+      editableId,
+    ],
   );
 
   // What a row does when pressed, and whether it is new enough to rise in (read once, as it mounts), through functions
@@ -2826,6 +2848,7 @@ function Chat({
     rhythm,
     quiet,
     meId,
+    editableId,
     channelId,
     openBrowsers,
     receiptId,

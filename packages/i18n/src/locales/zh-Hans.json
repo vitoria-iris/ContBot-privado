@@ -2421,6 +2421,12 @@
       "keyAsk": "请让工作区的管理员添加。",
       "needsKeyTitle": "呼叫{{name}}需要 GPT-Live 密钥"
     },
+    "solo": {
+      "greeting": "你好，我已加入通话。我们要做什么？",
+      "inChat": "好了，我放在聊天里了。",
+      "busy": "这需要更长时间，完成后会出现在聊天里。",
+      "failed": "现在没能开始，请在聊天里告诉我。"
+    },
     "you": "你",
     "invite": {
       "title": "邀请成员加入通话",
@@ -2536,25 +2542,13 @@
       "engine": "通话语音",
       "house": "内置语音（Qwen）",
       "gptLive": "ChatGPT (GPT-Live)",
-      "houseCredits": "用此工作区的点数支付：每分钟 {{perMinute}} 点。余额：{{balance}} 点，约 {{minutes}} 分钟。",
-      "houseNoWallet": "用点数支付，每分钟 {{perMinute}} 点。暂时无法读取余额。",
-      "gptLiveHint": "OpenAI 的语音，使用此工作区自己的密钥。每个智能体每分钟约 0.05 美元。",
-      "addCredits": "购买点数",
-      "monthly": "每月上限（点数）",
-      "monthlyNone": "不限",
-      "spent": "本月已用：{{spent}} / {{limit}} 点。",
-      "spentNoLimit": "本月已用：{{spent}} 点。只有余额用完时通话才会停止。",
-      "pickerLeadHouse": "以 {{name}} 的身份试听每个声音并选择。每次试听消耗一两个点数。",
-      "gemini": "Gemini Live",
-      "geminiOwn": "Google 的语音，使用此工作区的 Gemini 密钥。按 token 计入每个智能体的预算。",
-      "geminiPlatform": "Google 的语音，使用本次安装自己的 Gemini 密钥。按 token 计入每个智能体的预算。",
-      "geminiWallet": "通过 DougBot 使用 Google 的语音，用 Doug Wallet 的额度支付。",
-      "geminiNoKey": "Gemini Live 需要 Gemini 密钥。请添加一个，或选择其他语音。",
-      "geminiAddKey": "添加 Gemini 密钥",
-      "geminiPhone": "Gemini Live 可在网页和桌面应用中通话。在手机上，有对应密钥时通话使用 GPT-Live。",
-      "pickerLeadGemini": "以 {{name}} 的身份试听每种语音并选择一种。每次试听都是一段简短的 Gemini Live 会话。",
       "elevenLabs": "ElevenLabs",
       "elevenLabsHint": "ElevenLabs 朗读回答。请在下方选择谁来听和回答。各账户分别计费。",
+      "elevenEar": "谁来听和回答",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "仅 ElevenLabs",
+      "elevenEarGptHint": "ChatGPT（GPT-Live）负责听和撰写回答，ElevenLabs 负责朗读。需要 OpenAI 密钥或积分。",
+      "elevenEarSoloHint": "无需 OpenAI 密钥：ElevenLabs 将您说的话转成文字，各智能体用自己的 AI 回答，因此需要更长时间。",
       "elevenKey": "ElevenLabs 连接",
       "elevenNone": "未连接",
       "elevenOk": "已连接",
@@ -2573,11 +2567,23 @@
       "elevenAuto": "自动",
       "elevenAutoHint": "账户中的一个声音，每次通话保持一致",
       "elevenPickerLead": "你的 ElevenLabs 账户中的声音。试听不消耗字符。",
-      "elevenEar": "谁来听和回答",
-      "elevenEarGpt": "ChatGPT",
-      "elevenEarSolo": "仅 ElevenLabs",
-      "elevenEarGptHint": "ChatGPT（GPT-Live）负责听和撰写回答，ElevenLabs 负责朗读。需要 OpenAI 密钥或积分。",
-      "elevenEarSoloHint": "无需 OpenAI 密钥：ElevenLabs 将您说的话转成文字，各智能体用自己的 AI 回答，因此需要更长时间。"
+      "houseCredits": "用此工作区的点数支付：每分钟 {{perMinute}} 点。余额：{{balance}} 点，约 {{minutes}} 分钟。",
+      "houseNoWallet": "用点数支付，每分钟 {{perMinute}} 点。暂时无法读取余额。",
+      "gptLiveHint": "OpenAI 的语音，使用此工作区自己的密钥。每个智能体每分钟约 0.05 美元。",
+      "addCredits": "购买点数",
+      "monthly": "每月上限（点数）",
+      "monthlyNone": "不限",
+      "spent": "本月已用：{{spent}} / {{limit}} 点。",
+      "spentNoLimit": "本月已用：{{spent}} 点。只有余额用完时通话才会停止。",
+      "pickerLeadHouse": "以 {{name}} 的身份试听每个声音并选择。每次试听消耗一两个点数。",
+      "gemini": "Gemini Live",
+      "geminiOwn": "Google 的语音，使用此工作区的 Gemini 密钥。按 token 计入每个智能体的预算。",
+      "geminiPlatform": "Google 的语音，使用本次安装自己的 Gemini 密钥。按 token 计入每个智能体的预算。",
+      "geminiWallet": "通过 DougBot 使用 Google 的语音，用 Doug Wallet 的额度支付。",
+      "geminiNoKey": "Gemini Live 需要 Gemini 密钥。请添加一个，或选择其他语音。",
+      "geminiAddKey": "添加 Gemini 密钥",
+      "geminiPhone": "Gemini Live 可在网页和桌面应用中通话。在手机上，有对应密钥时通话使用 GPT-Live。",
+      "pickerLeadGemini": "以 {{name}} 的身份试听每种语音并选择一种。每次试听都是一段简短的 Gemini Live 会话。"
     },
     "phoneLine": {
       "title": "电话",
@@ -2660,9 +2666,6 @@
       "noGemini": "此处无法使用 Gemini Live。",
       "noGeminiKey": "Gemini Live 需要此工作区的 Gemini 密钥。",
       "geminiApp": "这里的通话使用 Gemini Live。请在网页或桌面应用中通话。",
-      "badLimit": "上限须为整数点数。",
-      "agentForbidden": "你无法在此与该智能体对话。",
-      "tooManyAgents": "一次通话最多只能有 5 个智能体。",
       "elevenlabsOff": "此工作区没有 ElevenLabs 密钥。请在设置 › 语音中连接，或改选其他声音。",
       "elevenlabsKeyInvalid": "ElevenLabs 拒绝了该密钥。请在设置 › 语音中添加有效密钥。",
       "elevenlabsNoAccess": "ElevenLabs 密钥缺少权限：请允许声音、文字转语音和语音转文字，然后重新保存。",
@@ -2672,13 +2675,10 @@
       "elevenlabsNoVoice": "ElevenLabs 账户中没有该声音。请在设置 › 语音中另选。",
       "elevenlabsNoSample": "该声音没有可试听的样本。",
       "elevenlabsApp": "ElevenLabs 声音适用于网页版和桌面应用。请从那里拨打，或在设置 › 语音中改选其他声音。",
-      "elevenlabsLimit": "本次通话已达到 ElevenLabs 语音上限。请重拨以继续。"
-    },
-    "solo": {
-      "greeting": "你好，我已加入通话。我们要做什么？",
-      "inChat": "好了，我放在聊天里了。",
-      "busy": "这需要更长时间，完成后会出现在聊天里。",
-      "failed": "现在没能开始，请在聊天里告诉我。"
+      "elevenlabsLimit": "本次通话已达到 ElevenLabs 语音上限。请重拨以继续。",
+      "badLimit": "上限须为整数点数。",
+      "agentForbidden": "你无法在此与该智能体对话。",
+      "tooManyAgents": "一次通话最多只能有 5 个智能体。"
     }
   },
   "missions": {
@@ -3777,6 +3777,7 @@
     },
     "locked": "谁可以为 {{name}} 连接 AI：{{owner}} 或管理员。",
     "lockedAdmins": "只有管理员可以连接 AI。",
+    "useOwn": "使用 {{computer}} 上的 {{plan}}",
     "cheapest": {
       "action": "免费使用 OpenCode",
       "hint": "最省钱的方式：OpenCode 的免费模型，无需账号。"
@@ -3830,8 +3831,7 @@
     "chip": "无 AI",
     "accountOnHold": "{{name}} 不会回复：它用来思考的账号已被暂停。",
     "heldAccount": "{{name}} 无法思考：{{account}} 已被暂停。",
-    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。",
-    "useOwn": "使用 {{computer}} 上的 {{plan}}"
+    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。"
   },
   "searchPage": {
     "label": "搜索",
@@ -4158,6 +4158,7 @@
       "stoppedForF": "已停下 {{time}}",
       "stoppedForM": "已停下 {{time}}",
       "openThread": "打开对话",
+      "whole": "查看完整消息",
       "approval": "请求审批",
       "decide": "在“审批”中决定",
       "wants": "<b>{{name}}</b> 想要<b>{{action}}</b>",
@@ -4176,8 +4177,7 @@
         "send": "向外部发送消息",
         "draft": "保存草稿"
       },
-      "resolved": "{{name}} 收到了你的回复，已继续工作",
-      "whole": "查看完整消息"
+      "resolved": "{{name}} 收到了你的回复，已继续工作"
     },
     "what": {
       "mention": "<b>{{name}}</b> 提及了你",
@@ -4211,6 +4211,7 @@
       "planLent": "<b>{{name}}</b> 把你的 {{plan}} 套餐连接到了 <b>{{agent}}</b>",
       "planServes": "你的 {{plan}} 现在服务整个 workspace",
       "planModelDropped": "{{model}} 已从 {{plan}} 下架。在你选择其他模型之前，<b>{{name}}</b> 会使用 {{runs}}。",
+      "audienceNarrowed": "现在只有你能和 <b>{{name}}</b> 对话：其他人的套餐已移除，你自己的套餐只回应你。",
       "routineWaitingPlan": "<b>{{name}}</b> 正在等待套餐额度重置后运行例行工作",
       "planResetUnknown": "{{plan}} 没有说明额度何时重置。<b>{{name}}</b> 的工作仍在等待。",
       "aiLimit": "你的账号 <b>{{name}}</b> 已达上限。使用它的智能体已停止。",
@@ -4251,8 +4252,7 @@
       "usageLimitReached": "<b>{{name}}</b> 已达到 {{amount}} 的额度",
       "usageLimitRequest": "<b>{{name}}</b> 已达到 {{amount}} 的额度并申请增加",
       "usageLimitRaised": "<b>{{name}}</b> 提高了你本月的额度",
-      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请",
-      "audienceNarrowed": "现在只有你能和 <b>{{name}}</b> 对话：其他人的套餐已移除，你自己的套餐只回应你。"
+      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请"
     },
     "usageLimit": {
       "runs_other": "本月 {{count}} 次请求",
@@ -5446,7 +5446,11 @@
       "hintOne": "一个回答就能满足所有人，所以只有 {{name}} 回答了。其他智能体都读了这条消息。",
       "hintNone": "这条消息没有要求智能体做什么，所以没有智能体回答。大家都读了。"
     },
+    "why": {
+      "provider_plan_no_access": "{{provider}} 账号暂时被拒绝"
+    },
     "retry": "重试",
+    "openProviderLink": "打开链接",
     "retrying": "正在重试…",
     "platformCap": "用 @ 提及智能体，让它来回答。",
     "mentionNeeded": "不用 @ 就没有智能体会回答",
@@ -5458,11 +5462,7 @@
       "follow_up": "延续与 {{name}} 的对话",
       "default": "没有人被呼叫，所以由 {{name}} 回答",
       "lead": "{{name}} 在这里负责统筹"
-    },
-    "why": {
-      "provider_plan_no_access": "{{provider}} 账号暂时被拒绝"
-    },
-    "openProviderLink": "打开链接"
+    }
   },
   "teamPlan": {
     "start": {
@@ -10911,6 +10911,7 @@
           "grokCode": "Grok 验证码",
           "deviceCodeText": "在打开的页面中输入这个验证码。",
           "starting": "正在请求 {{computer}}…",
+          "startingBack": "正在更新电脑… 稍等片刻",
           "waiting": "等待中",
           "reconnecting": "正在重新连接…",
           "failed": "无法登录该账号，请重试。",
@@ -10939,8 +10940,7 @@
           },
           "startFailed": "{{computer}} 没有响应，请稍后重试。",
           "sendFailed": "无法发送代码，请检查后重试。",
-          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。",
-          "startingBack": "正在更新电脑… 稍等片刻"
+          "done": "{{account}} 账号已在 {{computer}} 上重新登录，现在正在使用。"
         },
         "offCloud": "{{computer}} 无响应",
         "v2": {
@@ -11315,6 +11315,7 @@
         "provider_no_credit": "{{provider}} 的余额已用完。请到那里充值，或使用其他密钥。",
         "provider_invalid_key": "{{provider}} 拒绝了这个密钥：它无效或已被撤销。请使用其他密钥。",
         "provider_no_access": "被 {{provider}} 拒绝：{{detail}}",
+        "provider_plan_no_access": "{{provider}} 暂时拒绝了这个账号：{{detail}}",
         "provider_model_unavailable": "这个模型目前在 {{provider}} 不可用。请选择其他模型。",
         "provider_rate_limit": "目前发往 {{provider}} 的请求过多。请稍后再提一次。",
         "provider_daily_quota": "{{provider}} 上此模型的每日额度已用完。请选择其他模型或连接订阅方案。",
@@ -11348,8 +11349,7 @@
         "account_missing": "为这个智能体选择的账号已不在它的电脑上。请在智能体设置中选择另一个账号，或重新添加。",
         "windows_sandbox": "这台 Windows 电脑无法隔离 Codex 的命令：需要 Windows 11 24H2 或更高版本。",
         "our_error": "我们这边出了点问题，任务已停止。请稍后再提一次。",
-        "unknown": "失败。",
-        "provider_plan_no_access": "{{provider}} 暂时拒绝了这个账号：{{detail}}"
+        "unknown": "失败。"
       }
     },
     "computer": {
@@ -14440,10 +14440,10 @@
       },
       "issue": {
         "created": "在 DougBot 中创建了任务",
+        "updated": "在 agentes 中更改了任务",
         "status_changed": "任务状态已变更",
         "assigned": "任务已分配",
-        "overdue": "任务已逾期",
-        "updated": "在 agentes 中更改了任务"
+        "overdue": "任务已逾期"
       },
       "deploy": {
         "succeeded": "部署完成"
@@ -19034,6 +19034,8 @@
       "alreadyDone": "这项已被回答或已结束。请刷新查看最新状态。",
       "changed": "这项在此期间发生了变化。请刷新后重试。",
       "tooLateUndo": "这项已无法撤销。请手动修改。",
+      "versionOthers": "这条消息之后有其他人发言，因此保持原样。",
+      "versionSession": "这条消息之后开始了新会话，因此保持原样。",
       "futureTime": "请选择将来的时间。",
       "tooFar": "请选择一年内的日期。",
       "checkDate": "请检查日期和时间。",
@@ -19543,6 +19545,9 @@
       "shareConnectedOnly": "只有有人连接的电脑才能与智能体共享网络。",
       "notHome": "智能体住在工作区的电脑上，点名时才使用这台电脑。"
     },
+    "brain": {
+      "workspaceNoAi": "工作区的 AI 还无法回复你：它没有 API 密钥，也没有可为你服务的套餐。请保留你自己的 AI，或先添加密钥或套餐。"
+    },
     "machine": {
       "forbidden": "只有管理员或连接这台电脑的人可以执行此操作。",
       "notFound": "这台电脑已不再连接。",
@@ -19682,9 +19687,6 @@
     "feedback": {
       "filesGone": "你添加的文件已经不在了。请重新添加。",
       "filesPending": "等待发送的文件太多。请先发送或移除一些，然后重试。"
-    },
-    "brain": {
-      "workspaceNoAi": "工作区的 AI 还无法回复你：它没有 API 密钥，也没有可为你服务的套餐。请保留你自己的 AI，或先添加密钥或套餐。"
     }
   },
   "machines": {
@@ -20223,6 +20225,7 @@
       "noApp": "无法在上面安装应用？改用终端里的一行命令"
     },
     "thisApp": {
+      "already": "已连接：{{name}}",
       "text": "DougBot 应用一键即可连接，并会先征求你的同意。",
       "open": "打开 DougBot 应用",
       "browserAsks": "浏览器会询问是否打开：选择“打开”，如果有“始终允许”也一并选择。",
@@ -20232,8 +20235,7 @@
       "expired": "这个链接已过期。",
       "again": "生成新链接",
       "failed": "无法生成链接。请稍后重试。",
-      "server": "是服务器？改用终端里的一行命令",
-      "already": "已连接：{{name}}"
+      "server": "是服务器？改用终端里的一行命令"
     },
     "link": {
       "serverTitle": "连接服务器",
@@ -26293,6 +26295,7 @@
     "blockedWeb": "麦克风已被阻止。请通过网站地址旁的锁形图标允许使用。",
     "noMic": "未找到麦克风。",
     "failed": "无法打开麦克风。请重试。",
+    "asking": "浏览器正在请求使用麦克风。请在网站地址旁允许，即可开始录音。",
     "noPlayback": "现在无法播放。你仍然可以发送，或继续录音。",
     "cantPlay": "语音播放失败。",
     "settings": {
@@ -26315,8 +26318,7 @@
       "sealed": "加密保存在你的服务器上，不会再次显示。",
       "leaves": "语音消息的音频会发送到 {{name}} 转成文字。",
       "invalid": "保存的密钥无法在这台服务器上打开。请重新粘贴。"
-    },
-    "asking": "浏览器正在请求使用麦克风。请在网站地址旁允许，即可开始录音。"
+    }
   },
   "look": {
     "mascot": {
@@ -27309,6 +27311,13 @@
     }
   },
   "contextMenu": {
+    "editResend": "编辑并重新发送",
+    "editField": "你的消息",
+    "editSend": "发送",
+    "editNote": "重新发送会从这里重新开始。已经完成的操作不会撤销。",
+    "versionPrevious": "上一个版本",
+    "versionNext": "下一个版本",
+    "versionOf": "第 {{number}} 版，共 {{count}} 版",
     "label": "操作",
     "react": "回应",
     "reply": "回复",

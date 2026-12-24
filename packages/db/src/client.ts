@@ -3081,6 +3081,23 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "outbox_open_created_idx" ON "outbox" USING btree ("created_at","id") WHERE "outbox"."status" in ('pending', 'processing')`,
   // MCP calls per 10 min per workspace (agentes.chat #3035, ADR 0119).
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_mcp_calls_per10_min" integer`,
+  // The versions of an edited message (docs/adr/doug-0223-message-versions.md, `schema/chat.ts`).
+  `CREATE TABLE IF NOT EXISTS "message_versions" (
+    "id" uuid PRIMARY KEY,
+    "org_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "thread_id" uuid,
+    "group_id" uuid NOT NULL,
+    "number" integer NOT NULL,
+    "message_id" uuid NOT NULL,
+    "snapshot" jsonb,
+    "run_ids" uuid[] NOT NULL DEFAULT '{}',
+    "done" jsonb NOT NULL DEFAULT '[]',
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "message_versions_group_id_number_unique" UNIQUE ("group_id", "number"),
+    CONSTRAINT "message_versions_channel_fk" FOREIGN KEY ("org_id", "channel_id") REFERENCES "channels"("org_id", "id") ON DELETE CASCADE
+  )`,
+  `CREATE INDEX IF NOT EXISTS "message_versions_org_id_channel_id_index" ON "message_versions" ("org_id", "channel_id")`,
   // The folders a Google Drive account is limited to (`schema/connectors.ts`); no rows: the whole Drive.
   `CREATE TABLE IF NOT EXISTS "vault_drive_scopes" (
     "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,

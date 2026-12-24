@@ -264,6 +264,7 @@ import type {
   McpEventSubscription,
   Memory,
   MemoryReviewSettings,
+  Message,
   MessageCard,
   MessagePin,
   Mission,
@@ -998,6 +999,14 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       correct: async (orgId, messageId, body) => {
         await request<unknown>(`${org(orgId)}/messages/${enc(messageId)}/correction`, { json: { body } });
       },
+      edit: (orgId, channelId, messageId, body, clientId) =>
+        request<Message>(`${org(orgId)}/channels/${enc(channelId)}/messages/${enc(messageId)}/edit`, {
+          json: { body, clientId },
+        }),
+      showVersion: (orgId, channelId, messageId, number) =>
+        request<{ messageId: string }>(`${org(orgId)}/channels/${enc(channelId)}/messages/${enc(messageId)}/version`, {
+          json: { number },
+        }),
       sendNow: (orgId, messageId) =>
         request<{ sent: boolean }>(`${org(orgId)}/messages/${enc(messageId)}/send-now`, { method: "POST" }),
       answerNow: (orgId, messageId) =>

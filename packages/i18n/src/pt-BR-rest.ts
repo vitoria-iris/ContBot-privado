@@ -17231,6 +17231,8 @@ export const ptBRRest = {
       alreadyDone: "Isso já foi respondido ou encerrado. Atualize para ver como ficou.",
       changed: "Isso mudou nesse meio-tempo. Atualize e tente de novo.",
       tooLateUndo: "Não dá mais para desfazer. Mude à mão.",
+      versionOthers: "Outra pessoa escreveu depois desta mensagem, por isso ela fica como está.",
+      versionSession: "Uma nova sessão começou depois desta mensagem, por isso ela fica como está.",
       futureTime: "Escolha um horário no futuro.",
       tooFar: "Escolha uma data dentro de um ano.",
       checkDate: "Confira a data e o horário.",
@@ -26994,6 +26996,17 @@ export const ptBRRest = {
     },
   },
   contextMenu: {
+    /** The pencil on the person's last message: its words are changed and sent again (doug-0223). */
+    editResend: "Editar e reenviar",
+    /** The name of the box the message is edited in. */
+    editField: "Sua mensagem",
+    editSend: "Enviar",
+    /** Under the box. "Done" are real actions, like an e-mail already sent. */
+    editNote: "Reenviar recomeça daqui. O que já foi feito continua feito.",
+    /** The arrows between the versions of an edited message. */
+    versionPrevious: "Versão anterior",
+    versionNext: "Próxima versão",
+    versionOf: "Versão {{number}} de {{count}}",
     label: "Ações",
     react: "Reagir",
     reply: "Responder",

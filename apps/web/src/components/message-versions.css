@@ -1,0 +1,43 @@
+/* Editing one's last message and its versions (docs/adr/doug-0223-message-versions.md). */
+.msg-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.msg-edit__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.msg-edit__acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* A bubble as wide as its few words would squeeze the box: the row takes the column while editing. */
+.ac-msg--own:has(.msg-edit) .ac-msg__body,
+.ac-msg--own:has(.msg-edit) .ac-msg__text {
+  align-self: stretch;
+  max-width: none;
+}
+
+.msg-versions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ac-msg--own .msg-versions {
+  align-self: flex-end;
+}
+
+.msg-versions__count {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
