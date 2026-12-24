@@ -236,13 +236,16 @@ describe("routine webhooks", () => {
       status: 401,
     });
     expect(await post(d, token, body, { "x-agentes-signature": sign(secret, body) })).toMatchObject({ status: 202 });
-    expect(await post(d, token, body, { "x-hub-signature-256": sign(secret, body) })).toMatchObject({ status: 202 });
+    expect(await post(d, token, body, { "x-hub-signature-256": sign(secret, body) })).toMatchObject({
+      status: 202,
+      duplicate: true,
+    });
     expect((await callsOf(routine.id)).map((c) => c.outcome)).toEqual([
       "bad_signature",
       "bad_signature",
       "bad_signature",
       "accepted",
-      "accepted",
+      "duplicate",
     ]);
     await removeRoutineHookSecret(hookDeps(), f.owner.id, ref);
     expect(await post(d, token, body)).toMatchObject({ status: 202 });
@@ -291,6 +294,62 @@ describe("routine webhooks", () => {
       .set({ createdAt: new Date(Date.now() - 25 * 3600_000) })
       .where(eq(schema.routineHookCalls.idempotencyKey, "k1"));
     expect(await post(d, token, '{"n":1}', { "idempotency-key": "k1" })).toMatchObject({ duplicate: false });
+  });
+
+  test("a signed body sent again, under another delivery id or none, answers with the first run", async () => {
+    f = await setup();
+    const routine = await webhookRoutine();
+    const token = await tokenOf(routine.id);
+    const d = hookDeps();
+    const { secret } = await newRoutineHookSecret(d, f.owner.id, { ...routine, orgId: f.org.id });
+    const body = '{"n":1}';
+    const signed = { "x-hub-signature-256": sign(secret, body) };
+    const first = await post(d, token, body, { ...signed, "x-github-delivery": "d1" });
+    expect(first).toMatchObject({ status: 202, duplicate: false });
+    const repeat = { status: 202, runId: first.status === 202 ? first.runId : "", duplicate: true };
+    expect(await post(d, token, body, { ...signed, "x-github-delivery": "d2" })).toEqual(repeat);
+    expect(await post(d, token, body, signed)).toEqual(repeat);
+    // The other signature header over the same bytes is the same call.
+    expect(await post(d, token, body, { "x-agentes-signature": sign(secret, body) })).toEqual(repeat);
+    // Another body is another call, but not under a delivery id already seen.
+    const other = '{"n":2}';
+    const otherSigned = { "x-hub-signature-256": sign(secret, other) };
+    expect(await post(d, token, other, { ...otherSigned, "x-github-delivery": "d1" })).toEqual(repeat);
+    expect(await post(d, token, other, otherSigned)).toMatchObject({ duplicate: false });
+    const runs = await runsOf(routine.id);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.event?.calls).toHaveLength(2);
+    // A day later the same body runs again.
+    await f.db.update(schema.routineHookCalls).set({ createdAt: new Date(Date.now() - 25 * 3600_000) });
+    expect(await post(d, token, body, signed)).toMatchObject({ duplicate: false });
+  });
+
+  test("a signed body arriving twice at once runs once; another routine takes it on its own", async () => {
+    f = await setup();
+    const d = hookDeps();
+    const calls = async () => {
+      const routine = await webhookRoutine();
+      const token = await tokenOf(routine.id);
+      const { secret } = await newRoutineHookSecret(d, f.owner.id, { ...routine, orgId: f.org.id });
+      const send = (id: string) =>
+        post(d, token, "{}", { "x-agentes-signature": sign(secret, "{}"), "x-github-delivery": id });
+      return Promise.all([send("a"), send("b")]);
+    };
+    for (const answers of [await calls(), await calls()]) {
+      expect(answers.map((a) => a.status === 202 && a.duplicate).sort()).toEqual([false, true]);
+    }
+  });
+
+  test("unsigned calls with the same body stay separate; Linear-Delivery repeats don't", async () => {
+    f = await setup();
+    const routine = await webhookRoutine();
+    const token = await tokenOf(routine.id);
+    const d = hookDeps();
+    expect(await post(d, token, "{}")).toMatchObject({ duplicate: false });
+    expect(await post(d, token, "{}")).toMatchObject({ duplicate: false });
+    expect(await post(d, token, "{}", { "linear-delivery": "l1" })).toMatchObject({ duplicate: false });
+    expect(await post(d, token, "{}", { "linear-delivery": "l1" })).toMatchObject({ duplicate: true });
+    expect((await callsOf(routine.id)).map((c) => c.bodyHash)).toEqual([null, null, null, null]);
   });
 
   test("a new address stops the old one at once; a routine turned off, switched or deleted is not found", async () => {
