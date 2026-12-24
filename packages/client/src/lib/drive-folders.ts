@@ -1,4 +1,4 @@
-import type { DriveFolder } from "../api/types";
+import type { ArtifactFilters, DriveFolder } from "../api/types";
 
 /**
  * The Drive's folders as the apps walk them (docs/adr/doug-0036-drive-folders.md): the way down to one, what is in
@@ -64,4 +64,24 @@ export function folderRows<T extends Folder>(folders: T[], locale?: string): { f
   };
   walk(null, 0);
   return out;
+}
+
+/** "Sem pasta" where a folder's id goes (the address's `?folder=`): the files in no folder. */
+export const LOOSE_FOLDER = "root";
+
+/**
+ * What the list shows for the folder open: every file in it and under it (at the top, null, every file of the Drive),
+ * so a folder's card counts what opening it lists; "Sem pasta", only the files in no folder.
+ */
+export function folderFilter(open: string | null): NonNullable<ArtifactFilters["folder"]> {
+  return open === LOOSE_FOLDER ? { id: null, deep: false } : { id: open, deep: true };
+}
+
+/** The folders with `files` counting their folders' too (the server counts each one's own). */
+export function folderTotals<T extends Folder & { files?: number }>(folders: T[]): T[] {
+  const own = new Map(folders.map((f) => [f.id, f.files ?? 0]));
+  return folders.map((f) => ({
+    ...f,
+    files: [...folderAndBelow(folders, f.id)].reduce((n, id) => n + (own.get(id) ?? 0), 0),
+  }));
 }

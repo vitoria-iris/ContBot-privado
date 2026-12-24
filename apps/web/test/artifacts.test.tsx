@@ -828,7 +828,7 @@ describe("Drive", () => {
 
   test("folders: make one, move a file into it, open it by its tile and go back by the path; search looks in all", async () => {
     const { state } = await goDrive();
-    const files = () => names().filter((n) => !n?.startsWith("Aurora"));
+    const files = () => names().filter((n) => !n?.startsWith("Aurora") && !n?.startsWith("Sem pasta"));
     await click(screen().getByRole("button", { name: "Nova pasta" }));
     const made = screen().getByRole("dialog", { name: "Nova pasta" });
     await type(within(made).getByRole("textbox", { name: "Nome" }), "Aurora");
@@ -844,8 +844,21 @@ describe("Drive", () => {
     await click(within(move).getByRole("button", { name: "Mover para cá" }));
     await settle(6);
     expect(state.calls.filter((c) => c.method === "artifacts.file")).toHaveLength(1);
-    expect(files()).not.toContain("Organograma do time");
+    // The top lists every file, the filed one saying where it is; the cards count them apart.
+    expect(files()).toHaveLength(5);
+    expect([...document.querySelectorAll(".drive-card__where")].map((e) => e.textContent)).toContain("Aurora");
     expect(tile().textContent).toContain("1 arquivo");
+    const looseTile = () => screen().getByRole("button", { name: /^Sem pasta/ });
+    expect(looseTile().textContent).toContain("4 arquivos");
+
+    await click(looseTile());
+    await settle(6);
+    expect(files()).toHaveLength(4);
+    expect(files()).not.toContain("Organograma do time");
+    const loosePath = screen().getByRole("navigation", { name: "Caminho da pasta" });
+    expect(within(loosePath).getByRole("button", { name: "Sem pasta" }).getAttribute("aria-current")).toBe("page");
+    await click(within(loosePath).getByRole("button", { name: "Drive" }));
+    await settle(6);
 
     await click(tile());
     await settle(6);
@@ -854,7 +867,7 @@ describe("Drive", () => {
     expect(within(path).getByRole("button", { name: "Aurora" }).getAttribute("aria-current")).toBe("page");
     await click(within(path).getByRole("button", { name: "Drive" }));
     await settle(6);
-    expect(files()).toHaveLength(4);
+    expect(files()).toHaveLength(5);
 
     // Looking for something at the top: every folder, each found file saying where it is filed.
     await type(screen().getByRole("searchbox", { name: "Buscar arquivos" }), "organograma");
@@ -862,6 +875,24 @@ describe("Drive", () => {
     expect(files()).toEqual(["Organograma do time"]);
     expect(document.querySelector(".drive-card__where")?.textContent).toBe("Aurora");
     expect(screen().queryByRole("button", { name: /^Aurora/ })).toBeNull();
+  });
+
+  test("a folder's card counts its folders' files too, and opening it lists them all", async () => {
+    const api = createFakeApi(seedState());
+    const [first, second] = await api.artifacts.list(ORG_ID);
+    if (!first || !second) throw new Error("two files expected");
+    const outer = await api.artifacts.createFolder(ORG_ID, { name: "Projetos" });
+    const inner = await api.artifacts.createFolder(ORG_ID, { name: "Aurora", parentId: outer.id });
+    await api.artifacts.file(ORG_ID, [first.id], inner.id);
+    await api.artifacts.file(ORG_ID, [second.id], outer.id);
+    await goDrive({ api });
+    const tile = screen().getByRole("button", { name: /^Projetos/ });
+    expect(tile.textContent).toContain("2 arquivos");
+    await click(tile);
+    await settle(6);
+    expect(names().filter((n) => n === first.title || n === second.title)).toHaveLength(2);
+    expect(screen().getByRole("button", { name: /^Aurora/ }).textContent).toContain("1 arquivo");
+    expect(screen().queryByRole("button", { name: /^Sem pasta/ })).toBeNull();
   });
 });
 
