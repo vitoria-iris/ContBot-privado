@@ -1,9 +1,9 @@
 ---
 name: ui-polish
-description: DougBot UI rules and routine. Use before any UI, CSS, layout, spacing, alignment, component, screen, page, dialog, card, chat, menu, toolbar, form, email or on-screen copy change in DougBot (apps/web, packages/ui, apps/mobile, apps/desktop), and for any design review or polish pass. Every rule is a number. The routine fixes the kit component, sweeps every sibling, keeps the CI geometry check green, shoots before and after at 1280 and 390, and runs break-ui and Impeccable's audit.
+description: ContoBot UI rules and routine. Use before any UI, CSS, layout, spacing, alignment, component, screen, page, dialog, card, chat, menu, toolbar, form, email or on-screen copy change in ContoBot (apps/web, packages/ui, apps/mobile, apps/desktop), and for any design review or polish pass. Every rule is a number. The routine fixes the kit component, sweeps every sibling, keeps the CI geometry check green, shoots before and after at 1280 and 390, and runs break-ui and Impeccable's audit.
 ---
 
-# UI polish for DougBot
+# UI polish for ContoBot
 
 Measure, don't eyeball. Vision misses 1 to 2 px errors, source review can't see pixels, and a screenshot diff shows what changed, not what's wrong. Check the rendered screen.
 
@@ -68,7 +68,7 @@ Components
     new message. `apps/web/src/chat/timeline-window.ts`, held by `apps/web/test/timeline-window.test.ts`.
 29a. A control that saves as it is let go of holds what was chosen until its last save is read back. It never goes back to the old value first. Saves go one at a time and the last one wins (`useHeldStep` in packages/ui, `useBrainChoice` on the phone). An option that belongs to a choice (a model's effort) opens right under that choice, never at the foot of the list, and picking the choice doesn't close the card. Held by `packages/ui/test/effort-slider.test.tsx` and `apps/web/test/*model-picker.test.tsx`.
 30. Scrolling columns hide their thumb until hover.
-31. Emails carry the DougBot look in light and dark clients.
+31. Emails carry the ContoBot look in light and dark clients.
 
 Discord-style layout
 32. Members column on the right, open by default on desktop, toggled from the header. Roles have configurable colours and their marks are full circles.

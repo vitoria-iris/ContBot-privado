@@ -1,5 +1,8 @@
 # DougBot no seu servidor: guia para quem foi convidado
 
+> Este guia é do projeto de origem, o DougBot: o convite, a instalação em `dougbot.app` e a imagem abaixo instalam o
+> DougBot, e não o ContoBot. Para instalar o ContoBot, siga [`.github/README.md`](../.github/README.md).
+
 Você foi convidado para o DougBot, o workspace onde pessoas e agentes de IA trabalham juntos. Com este convite você pode
 rodar o DougBot no seu próprio servidor e usar o app no celular. Para ver o código e mandar correções (PRs), aceite o
 convite do GitHub para a organização **DougBotAPP**, se recebeu um.
