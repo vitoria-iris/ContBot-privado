@@ -1584,7 +1584,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // A Vault connection read again (ADR 0144); a source's refusal stays on the connection, never retried here.
     [VAULT_SYNC_JOB]: async (job) => {
       if (!deps.vault) return;
-      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId));
+      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId), job.createdAt);
     },
     "context.consolidate": async (job) => {
       if (!deps.context) return;

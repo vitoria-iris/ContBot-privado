@@ -1968,6 +1968,13 @@
       "when": 1798152296588,
       "tag": "0284_run_foreign_key_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1798152956158,
+      "tag": "0285_search_and_usage_upkeep",
+      "breakpoints": true
     }
   ]
 }
