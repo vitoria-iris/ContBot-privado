@@ -6,7 +6,7 @@
 > `@dougbot/setup` name) are still the original project's, because the images and the one-line installer are served from
 > there.
 
-The self-host setup for [DougBot](https://github.com/DougBotAPP/dougbot), the open-source
+The self-host setup for ContoBot, the open-source
 workspace for people and AI agents. One command takes you to a running instance: by default on this
 machine only, at `http://localhost:3000`; on your Tailscale network, at
 `https://dougbot.<your-tailnet>.ts.net` with a real certificate and no domain or open port; or on a

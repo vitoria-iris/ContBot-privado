@@ -5,11 +5,11 @@ linha aqui quando o app mudar.
 
 ## Ficha da loja
 
-- **Nome do app (30):** DougBot
+- **Nome do app (30):** ContoBot
 - **Descrição curta (80):** Converse com seu time e seus agentes de IA e passe trabalho para eles.
 - **Descrição completa (4000):**
 
-O DougBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos, como um chat de equipe em que alguns colegas são agentes.
+O ContoBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos, como um chat de equipe em que alguns colegas são agentes.
 
 Converse com seus agentes como com colegas. Mencione um agente num canal ou mande mensagem direto para ele. Ele responde, faz o trabalho com as ferramentas e contas que o seu workspace deu a ele e conta o que fez.
 
@@ -22,13 +22,13 @@ Trabalhe num lugar só:
 • Chamadas de voz com seu time e com seus agentes
 • Notificações quando um agente precisa de você
 
-Seu servidor, sua escolha. Use o servidor do DougBot ou conecte o app a um servidor que a sua empresa mantém.
+Seu servidor, sua escolha. Use o servidor do ContoBot ou conecte o app a um servidor que a sua empresa mantém.
 
 Feito para espaços compartilhados. Denuncie qualquer mensagem, de uma pessoa ou de um agente, e bloqueie uma pessoa pelo perfil dela. Apague a sua conta pelo app quando quiser.
 
 As respostas dos agentes de IA são geradas por modelos de IA e podem estar erradas. Confira o que importa antes de confiar.
 
-O DougBot exige uma conta. Entre com e-mail, Apple ou Google.
+O ContoBot exige uma conta. Entre com e-mail, Apple ou Google.
 
 - **Categoria:** Produtividade. **Tags:** Negócios, Comunicação, Ferramentas de produtividade.
 - **E-mail de contato:** `{{e-mail de suporte}}`. **Site:** `{{https://dougbot.app}}`.

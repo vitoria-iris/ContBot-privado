@@ -40378,6 +40378,12 @@
   "drive.folders.removed": {
     "value": "Folder {{name}} removed."
   },
+  "drive.folders.loose": {
+    "value": "No folder"
+  },
+  "drive.folders.looseEmpty": {
+    "value": "No files without a folder"
+  },
   "drive.folders.emptyTitle": {
     "value": "This folder is empty"
   },
