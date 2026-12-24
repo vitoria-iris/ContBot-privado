@@ -1,6 +1,6 @@
 # Revisão da Wiki e da documentação do ContoBot
 
-Feita em 2026-12-24 sobre a `main` em `e1be7ef300`.
+Feita em 2026-12-24, a partir da `main` em `e1be7ef300`, e atualizada no mesmo dia com as decisões da Vitória.
 
 ## Fonte usada e bloqueio
 
@@ -27,29 +27,51 @@ Feita em 2026-12-24 sobre a `main` em `e1be7ef300`.
 | `who-answers` | Nada a corrigir. | |
 | `apps-de-ia` | Nada a corrigir. | Os comandos usam `doug` e `dougbot://…`. São os nomes que o código usa hoje (`app-clients.ts`, `mcp-sessions.ts`), então ficaram. |
 | `integration-apps` | Nada a corrigir. | |
-| `computers` | Nada corrigido. | Cita `.agentes` como a pasta do banco num computador que roda o ContoBot. O app de computador usa `contobot`; um servidor instalado pelo terminal ainda usa `.agentes`. Falta decidir como dizer os dois. Cita "ContoBot Cloud" (decisão 4). |
+| `computers` | A frase sobre o ContoBot Cloud saiu do resumo, e a do computador partilhado agora fala em "servidores diferentes". | Cita `.agentes` como a pasta do banco num computador que roda o ContoBot. O app de computador usa `contobot`; um servidor instalado pelo terminal ainda usa `.agentes`. Falta decidir como dizer os dois. |
 | `ai-plans` | Nada a corrigir. | |
 | `jev` | Link da política do OpenRouter em chinês dava 404, porque o ponto final entrava no endereço. | `console.typesafe.ai` respondeu 403 ao teste automático. Não dá para dizer que está quebrado. |
-| `install-on-a-server` | E-mail da implantação: `dev@dougbot.app` virou `contato@contobot.com.br` (`.github/README.md`, `SUPPORT.md`). | Decisões 1 e 2. |
-| `run-on-your-computer` | Pasta de dados `.agentes` virou `contobot`; `DougBot erased` virou `ContoBot erased`; `.dougbot-runner` virou `.contobot-runner`; `app.dougbot.desktop` virou `app.contobot.desktop`; `DougBot.app` virou `ContoBot.app`; o segredo a copiar é `CONTOBOT_SECRET` (`paths.ts`, `server-folder.ts`, `electron-builder.yml`). | `DougBot.plist` ficou: o código só o conhece como item antigo a remover. O passo "mudar para um servidor" ainda usa o instalador do DougBot (decisão 1). |
-| `workspace-computer` | Nada a corrigir. | A página é da Cloud (decisão 4). |
+| `install-on-a-server` | Reescrita nos 14 idiomas: instalar é clonar o repositório e rodar `deploy/update/doug-update.sh install`, como no README. E-mail da implantação: `contato@contobot.com.br`. Estatísticas: desligadas por padrão, e vão ao ContoBot quando ligadas. | Os textos em 12 idiomas não tiveram revisão de falante nativo. |
+| `run-on-your-computer` | Pastas e nomes (`contobot`, `ContoBot erased`, `.contobot-runner`, `app.contobot.desktop`, `ContoBot.app`, `CONTOBOT_SECRET`). O passo "mudar para um servidor" segue o caminho do README. Saiu a menção à Cloud. | `DougBot.plist` ficou: o código só o conhece como item antigo a remover. |
+| `workspace-computer` | Ganhou o aviso de que é o computador da Nuvem ContoBot, ainda não disponível. | |
 | `open-source` | Nada a corrigir: a atribuição ao projeto original é obrigatória. | |
 
-No `SELF_HOSTING.md`, a seção "From the desktop app" recebeu as mesmas pastas e nomes, além de `/opt/ContoBot` e do nome do arquivo de backup (`contobot-<data>.tar.gz`). Os trechos sobre um servidor instalado pelo terminal continuam com `~/.agentes`. Falta conferir a frase que diz que o app oferece **Use it** para um servidor desses, já que o app agora olha a pasta `~/contobot`.
+No `SELF_HOSTING.md`, a seção "From the desktop app" recebeu as mesmas pastas e nomes, além de `/opt/ContoBot` e do nome do arquivo de backup (`contobot-<data>.tar.gz`). O início rápido, o roteiro para agentes, a instalação manual, a atualização manual e a compilação do código-fonte agora partem do repositório do ContoBot. Outras partes do guia ainda falam do "setup" do projeto original, e o topo do guia avisa que ele não instala o ContoBot. Falta conferir a frase que diz que o app oferece **Use it** para um servidor instalado pelo terminal (`~/.agentes`), já que o app agora olha a pasta `~/contobot`.
 
 ## Links
 
-252 links internos conferidos em todos os idiomas, sem nenhum quebrado. Os links externos responderam 200, salvo os dois casos da linha `jev`.
+252 links internos conferidos em todos os idiomas na primeira passagem, sem nenhum quebrado. Os links externos responderam 200, salvo os dois casos da linha `jev`. Os endereços novos do ContoBot **ainda não respondem**: veja a lista abaixo.
 
-## Decisões da Vitória
+## Decisões da Vitória (24/12/2026) e o que foi feito
 
-1. **Instalação (a mais séria).** `install-on-a-server`, o passo de mudança em `run-on-your-computer` e o `SELF_HOSTING.md` mandam rodar `curl … dougbot.app/install` e usar a imagem `ghcr.io/dougbotapp/dougbot`. O `.github/README.md` avisa que esse comando instala o DougBot, não o ContoBot. Sugestão: trocar pelo caminho do README (clonar o repositório). Não foi feito porque é reescrever o guia, e testes e telas do app repetem o mesmo comando.
-2. **Estatísticas de uso.** A página diz que o servidor manda as estatísticas "ao ContoBot". O padrão do código (`TELEMETRY_URL`) é `painel.dougbot.app`, o projeto original, como o `SELF_HOSTING.md` já diz. Sugestão: corrigir o texto ou mudar o destino. É uma escolha de privacidade.
-3. **Endereço da ajuda.** Os links de ajuda e download dos apps levam a `dougbot.app`, o site do projeto original (`BRAND_SITE`). O `SYNC-DOUG.md` dá `time.zimcontent.com` como o nosso, mas hoje ele redireciona para `dougbot.app`. `app.contobot.com.br`, que o app de computador usa, não resolveu no DNS neste teste.
-4. **Cloud.** As páginas falam em "ContoBot Cloud (só por convite)". O README diz "Nuvem ContoBot (em breve)". Qual vale?
-5. **Wiki da organização.** Para revisá-la: exportar as páginas, ou autorizar o acesso (conta ou token) para uma leitura, com as mudanças propostas antes de qualquer edição.
+1. **Instalação:** pelo caminho do README. Saiu o comando `curl … dougbot.app/install` das páginas de ajuda, do `SELF_HOSTING.md`, da página de apresentação (`CompaniesLanding.tsx`) e do guia de convidados (`docs/self-host-convidados.md`, agora um atalho para o README). O `.github/README.md` deixou de dizer que não há imagem publicada.
+2. **Estatísticas de uso:** `TELEMETRY_URL` passou a ser `https://painel.contobot.com.br/v1/report`. Continua desligado por padrão. Os textos legais e o guia dizem que vai ao ContoBot.
+3. **Links de ajuda e download:** `BRAND_SITE` passou a ser `https://app.contobot.com.br`. O app de computador agora só aceita baixar atualização desse endereço.
+4. **Nuvem:** não há nuvem hoje (`app.contobot.com.br` não resolve e o README diz "em breve"). A documentação passou a dizer "em breve".
 
-## Fora da Wiki, visto de passagem
+A decisão está registrada em [`docs/adr/doug-0223-contobot-addresses.md`](../adr/doug-0223-contobot-addresses.md).
 
-- `apps/web/src/components/install/guide.tsx` ainda usa `/Applications/DougBot.app`, e `CompaniesLanding.tsx` usa `dev@dougbot.app`. São telas do app, não mudadas aqui.
+## O que precisa ser criado ou publicado
+
+| Endereço | O que precisa ter | Enquanto não existir |
+|---|---|---|
+| `app.contobot.com.br` (DNS e HTTPS) | Um servidor ContoBot com `PUBLIC_URL=https://app.contobot.com.br`, servindo `/docs` e `/docs/<página>` (ajuda), `/download`, `/api/desktop/latest` e `/api/desktop/download/…` (atualização do app), `/privacy`, `/terms`, `/privacidade`, `/termos` (lojas; pedem os dados da empresa em `LEGAL_*`) e `/api/app/connectors/oauth/callback`. **Definir `DESKTOP_RELEASES_REPO=vitoria-iris/ContoBot` e `DESKTOP_DOWNLOADS_REPO=off`:** o padrão do código é o repositório do DougBot, e `/download` ofereceria o app deles. Publicar ali as versões do app com a tag `desktop-v<versão>`. | Links de ajuda e de download dos apps não abrem, e o app de computador não acha atualização. |
+| `painel.contobot.com.br` (DNS e HTTPS) | Um serviço que receba `POST /v1/report` com o relatório em JSON (campos em `SELF_HOSTING.md`, "Optional services and what they receive") e responda 2xx. Esse serviço **não está neste repositório**: precisa ser criado. | Relatórios ligados são tentados e descartados. |
+| Caixa `contato@contobot.com.br` | Receber pedidos de implantação, suporte, denúncias e assuntos jurídicos. O domínio já tem e-mail configurado (Google); confirmar que a caixa existe. | Mensagens se perdem. |
+| `contobot.com.br` | Já está no ar. Aparece como site nas fichas das lojas. | |
+| Repositório `github.com/vitoria-iris/ContoBot` e imagem `ghcr.io/vitoria-iris/contobot:latest` | Continuar **públicos** (hoje são). | A instalação do guia falha. |
+| Nuvem ContoBot | Quando lançar: cadastro em `app.contobot.com.br`, e trocar "em breve" nas páginas e no README. | Já está como "em breve". |
+
+## Ainda aponta para o DougBot (precisa de decisão)
+
+Não são links de ajuda, instalação, estatísticas nem nuvem. Trocar exige o ContoBot ter o serviço próprio.
+
+- Serviços intermediários em `dougbot.app`: login com Google, carteira, conectores (Composio), Jev, Marketplace, notificações do celular, aviso de versão nova do servidor e envio de sugestões.
+- Imagens opcionais `ghcr.io/dougbotapp/*` (backup, fala, WhatsApp, reuniões).
+- App de celular: o servidor padrão é `dougbot.app` (`apps/mobile/app.config.ts`, `eas.json`), e as fichas das lojas ainda dizem "Já tenho conta no dougbot.app". O link da App Store na página de apresentação é o do app do DougBot.
+- O instalador do projeto original (`install.sh`, `packages/setup`, `/install`), que o código ainda serve.
+- O e-mail de coautoria `noreply@dougbot.app`.
+
+## Ainda falta
+
+- **Wiki da organização, dentro do app:** para revisá-la, exportar as páginas ou autorizar o acesso (conta ou token), com as mudanças propostas antes de qualquer edição.
 - O `CLAUDE.md` diz que o escopo dos pacotes é `@dougbot/*`; hoje é `@contobot/*`.

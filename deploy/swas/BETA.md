@@ -41,7 +41,7 @@ Assunto: **Seu ContoBot está pronto (beta fechado)**
 > dá para ligar a sua conta do Claude ou do ChatGPT, ou uma chave de API. Com ela o time não tem limite
 > de uso do beta.
 >
-> **4. No Mac e no celular:** baixe o app em https://dougbot.app/download e entre com o mesmo e-mail.
+> **4. No Mac e no celular:** baixe o app em https://app.contobot.com.br/download e entre com o mesmo e-mail.
 >
 > Convide o seu time em Pessoas › Convidar. Qualquer dúvida, é só responder este e-mail ou chamar o ContoBot
 > dentro do app.

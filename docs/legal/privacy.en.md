@@ -139,7 +139,7 @@ Besides model providers, the installation may use external services. Each is tur
 {{/if}}
 - **Hosting**: the servers the Service runs on, contracted by the Provider, in {{serverLocation}}.
 {{#if svc.telemetry}}
-- **Anonymous usage report** to the DougBot project, described in section 11.
+- **Anonymous usage report** to ContoBot, described in section 11.
 {{/if}}
 
 The sub-processors that process data on the Customer's behalf are in Annex II, with each service, its purpose and its state.
@@ -187,7 +187,7 @@ The installation is in {{serverLocation}}. Model providers and the services in s
 ## 11. Anonymous usage report
 
 {{#if svc.telemetry}}
-The installation sends an anonymous usage report once a day to the DougBot project's own usage panel. The report carries counts and sizes: how many people, agents and computers exist, which models were used and how many tokens, the sizes of the machines and how much the agents' browsers carried. It never carries messages, files, names, e-mails, addresses, paths or identifiers of people, workspaces or computers. The only identifier is a random number created at the installation's first start.
+The installation sends an anonymous usage report once a day to ContoBot's own usage panel. The report carries counts and sizes: how many people, agents and computers exist, which models were used and how many tokens, the sizes of the machines and how much the agents' browsers carried. It never carries messages, files, names, e-mails, addresses, paths or identifiers of people, workspaces or computers. The only identifier is a random number created at the installation's first start.
 
 Sending is **on by default** (it is an opt-out, and does not rest on consent), and the legal basis is legitimate interest under Art. 7, IX, of the LGPD: the project's interest in knowing how the software runs so it can maintain and fix it, with data that identifies no one.
 {{#if telemetryForced}}

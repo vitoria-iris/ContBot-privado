@@ -2528,7 +2528,7 @@ export const ptBRRest = {
         server: "Servidor",
         serverTitle: "No seu servidor ou VPS",
         serverNote:
-          "O instalador faz algumas perguntas (Enter aceita o padrão), e o servidor se atualiza sozinho quando sai uma versão nova.",
+          "Você precisa de Git, Docker com Compose e systemd. No .env, troque PUBLIC_URL pelo endereço que as pessoas vão abrir. O servidor se atualiza sozinho quando sai uma versão nova.",
         desktopTitle: "O app para {{system}}",
         docs: "Documentação",
       },

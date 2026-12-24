@@ -57,7 +57,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "another-workspace",
         heading: "Emprestar para outro workspace também",
         blocks: [
-          "Os workspaces do servidor que roda aqui já usam este computador, sem nada a fazer. Para um workspace de outro lugar usar também, como um no agentes.chat Cloud, aperte **Adicionar um workspace…** no fim do primeiro cartão de **Preferências\u00a0›\u00a0Geral**, ou **Adicionar um servidor…** em **Preferências\u00a0›\u00a0Servidores**. Entre nesse workspace e aperte **Permitir** quando o app perguntar.",
+          "Os workspaces do servidor que roda aqui já usam este computador, sem nada a fazer. Para um workspace de outro lugar usar também, aperte **Adicionar um workspace…** no fim do primeiro cartão de **Preferências\u00a0›\u00a0Geral**, ou **Adicionar um servidor…** em **Preferências\u00a0›\u00a0Servidores**. Entre nesse workspace e aperte **Permitir** quando o app perguntar.",
           "Cada workspace tem aqui os próprios agentes e pastas. Os **Comandos** também já vêm ligados para ele. Desligue na pergunta do app antes de apertar **Permitir**, ou depois em **Preferências\u00a0›\u00a0Ferramentas**, onde cada workspace tem a própria chave e o app pergunta antes de ligar de novo.",
         ],
       },
@@ -130,9 +130,9 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
           },
           {
             list: [
-              "[Instale o agentes.chat num servidor](/help/install-on-a-server) sem iniciar ainda: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. No `.env` dele, coloque em `DOUGBOT_SECRET` o valor de `CONTOBOT_SECRET` de `~/contobot/.env`, no lugar do que a configuração criou, e depois suba só o banco de dados: `docker compose up -d postgres`.",
+              "[Instale o ContoBot num servidor](/help/install-on-a-server) até criar o `.env`, sem ligar. Nele, coloque em `CONTOBOT_SECRET` o valor que está em `~/contobot/.env`, no lugar do novo, e suba só o banco de dados: `docker compose up -d postgres`.",
               "Carregue a exportação: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Inicie com `docker compose up -d`, copie `~/contobot/files` para ele como o guia completo mostra e entre como antes.",
+              "Ligue com `sudo sh deploy/update/doug-update.sh install`, copie `~/contobot/files` para ele como o guia completo mostra e entre como antes.",
             ],
           },
         ],
@@ -147,6 +147,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "what",
         heading: "O que é",
         blocks: [
+          "A Nuvem ContoBot ainda não está disponível: esta página descreve o computador que ela vai oferecer.",
           "Um computador só deste workspace, sempre ligado. Cada agente tem nele um usuário próprio, com a própria pasta, tela, navegador e arquivos. Pela página de um agente, dá para ver ele trabalhando e assumir o controle quando precisar.",
         ],
       },
@@ -179,8 +180,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
   },
   computers: {
     title: "Seus computadores e celulares",
-    summary:
-      "Traga um Mac, um PC, um computador com Linux, um servidor ou um celular, e os agentes trabalham nele. Tanto no agentes.chat Cloud quanto num servidor próprio.",
+    summary: "Traga um Mac, um PC, um computador com Linux, um servidor ou um celular, e os agentes trabalham nele.",
     sections: [
       {
         id: "app",
@@ -238,7 +238,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "organizations",
         heading: "Vários workspaces, um computador",
         blocks: [
-          "Entre em cada workspace no mesmo app e aperte **Permitir** para cada um. Workspaces no agentes.chat Cloud e em servidores próprios podem dividir um computador (app 0.6.1 ou mais novo). Cada um tem ali os próprios agentes e pastas, e desconectar um não mexe nos outros.",
+          "Entre em cada workspace no mesmo app e aperte **Permitir** para cada um. Workspaces de servidores diferentes podem dividir um computador (app 0.6.1 ou mais novo). Cada um tem ali os próprios agentes e pastas, e desconectar um não mexe nos outros.",
           "Um servidor que o app roda no próprio computador já está conectado e não precisa de nada. Para emprestar esse computador também a um workspace de outro lugar, veja [Emprestar para outro workspace também](/help/run-on-your-computer#another-workspace).",
           "Usa o app num notebook só como uma janela para o workspace? Quando ele pedir para deixar os agentes usarem o notebook, **Agora não** mantém só a janela.",
           "Um servidor conectado pela linha do terminal atende um workspace só. Conectar ele a partir de outro workspace passa o servidor para esse outro, e o primeiro deixa de alcançá-lo. Para vários workspaces num computador, use o app.",
@@ -715,22 +715,21 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
   },
   "install-on-a-server": {
     title: "Instalar o agentes.chat num servidor",
-    summary: "Rode o agentes.chat num servidor seu, de graça, para a equipe toda. Um comando deixa tudo pronto.",
+    summary: "Rode o ContoBot num servidor seu, de graça, para a equipe toda, direto do repositório.",
     sections: [
       {
         id: "install",
         heading: "Instalar",
         blocks: [
-          "No servidor, rode:",
+          "No servidor, com Git, Docker com Compose e systemd, rode:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "Ele instala o que falta e faz algumas perguntas: como as pessoas chegam até ele, o e-mail, se este servidor também é o computador dos agentes e se manda estatísticas de uso anônimas. Enter aceita a resposta sugerida. Ele fica em `/opt/dougbot` (`~/dougbot` para quem já usa o Docker sem root) e, na primeira vez, baixa cerca de 2 GB.",
-          "No fim, ele mostra o endereço do servidor e um QR code para o celular. Rodar de novo não estraga nada: ele mantém os ajustes e só completa o que falta.",
-          "Sem o instalador, a mesma configuração roda pela imagem do app, na pasta atual, e termina com os comandos que sobem o resto:",
+          "O último comando cria o `.env` com o segredo do servidor e a senha do banco. Troque `PUBLIC_URL` pelo endereço exato que as pessoas vão abrir e depois ligue:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "Ele baixa a imagem publicada, sobe o app e o banco de dados e liga a atualização automática. Quando terminar, abra o endereço.",
         ],
       },
       {
@@ -747,7 +746,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
           {
             list: [
               "Um servidor ou VPS com Linux de 64 bits, em x64 ou arm64. Para uma equipe pequena, 2 CPUs, 4 GB de memória e 20 GB de disco são um bom começo. Num Mac ou num PC, [o app roda o agentes.chat](/help/run-on-your-computer) sem Docker.",
-              "Docker com Compose. No Linux, o instalador coloca os dois quando faltam, depois de perguntar.",
+              "Git, Docker com Compose e systemd.",
               "Um jeito de chegar: uma conta grátis no Tailscale (particular, sem domínio e sem porta aberta) ou um domínio apontado para o servidor, com as portas 80 e 443 abertas.",
             ],
           },
@@ -759,7 +758,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         blocks: [
           {
             list: [
-              "**Um servidor**: para uma equipe maior, no ar o tempo todo. Você atualiza com três comandos, e ele pode fazer backup todo dia sozinho. No Debian 13, cada agente é um usuário só dele.",
+              "**Um servidor**: para uma equipe maior, no ar o tempo todo. Ele se atualiza todo dia e pode fazer backup sozinho. No Debian 13, cada agente é um usuário só dele.",
               "**O seu computador, com o app**: para você ou uma equipe pequena, acessível enquanto esse computador estiver ligado. Um Mac mini que fica ligado funciona bem. Você atualiza com um clique e faz o backup na mão. Os agentes rodam como você nesse computador.",
             ],
           },
@@ -772,8 +771,8 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: HTTPS particular em `https://dougbot.<sua-tailnet>.ts.net`, só para os aparelhos da sua rede no Tailscale. Antes de instalar, ligue MagicDNS e HTTPS em https://console.tailscale.com/admin/dns. Depois a configuração mostra um link e um QR code para entrar no Tailscale e incluir o servidor.",
-              "**Um domínio público**: qualquer pessoa na internet abre, em `https://chat.example.com`, por exemplo. Aponte o domínio para o servidor e abra as portas 80 e 443. A configuração pega o certificado e renova sozinha, e pede para você criar a sua conta antes de o domínio entrar no ar.",
+              "**Tailscale**: HTTPS particular em `https://dougbot.<sua-tailnet>.ts.net`, só para os aparelhos da sua rede no Tailscale. Ligue MagicDNS e HTTPS em https://console.tailscale.com/admin/dns, coloque `COMPOSE_PROFILES=tailscale` e `TS_AUTHKEY=<sua chave>` no `.env`, rode `docker compose up -d tailscale` e ponha o endereço do servidor em `PUBLIC_URL`.",
+              "**Um domínio público**: qualquer pessoa na internet abre, em `https://chat.example.com`, por exemplo. Crie a sua conta antes, aponte o domínio para o servidor, abra as portas 80 e 443, coloque `DOMAIN`, `PUBLIC_URL` e `COMPOSE_PROFILES=https` no `.env` e rode `docker compose up -d`.",
               "**Só esta máquina**, o padrão: `http://localhost:3000`, para experimentar no seu próprio computador, ou num servidor por um túnel SSH.",
             ],
           },
@@ -797,7 +796,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "A configuração aceita o seu próprio servidor de e-mail (SMTP) ou a chave de uma API compatível com o Resend, como o MillionSend ou o próprio Resend. Os e-mails saem de `ping@<domínio do servidor>`, a não ser que você escolha outro remetente, e esse domínio precisa estar verificado no seu provedor de e-mail. Para configurar depois, rode a instalação de novo.",
+          "Para enviar e-mail, coloque no `.env` o seu servidor de e-mail em `SMTP_URL`, ou a chave de uma API compatível com o Resend, como o MillionSend ou o próprio Resend, em `MILLIONSEND_API_KEY`, e rode `docker compose up -d`. Os e-mails saem de `ping@<domínio do servidor>`, a não ser que você defina `EMAIL_FROM`, e esse domínio precisa estar verificado no seu provedor de e-mail.",
         ],
       },
       {
@@ -808,7 +807,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
             list: [
               "No Tailscale, instale o app do Tailscale no celular e entre na mesma tailnet.",
               "Instale o app do agentes.chat.",
-              "Escaneie o QR code que a configuração mostrou, ou o de **Configurações\u00a0›\u00a0Sua conta\u00a0›\u00a0Parear celular**, que também já faz o login.",
+              "Escaneie o QR code de **Configurações\u00a0›\u00a0Sua conta\u00a0›\u00a0Parear celular**, que também já faz o login.",
             ],
           },
         ],
@@ -817,9 +816,9 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "computers",
         heading: "Os computadores dos agentes",
         blocks: [
-          "A configuração pode fazer deste servidor também o computador dos agentes, onde eles rodam comandos, usam um navegador e guardam os arquivos. Ela pergunta, e sugere sim onde o servidor dá conta. No Debian 13, cada agente ganha um usuário só dele, com uma tela. No Ubuntu, os agentes dividem um usuário, `dougbot`. Se você disse não, rode a instalação de novo com `--computer yes`:",
+          "Este servidor também pode ser o computador dos agentes, onde eles rodam comandos, usam um navegador e guardam os arquivos. No Debian 13, onde cada agente ganha um usuário só dele, com uma tela, deixe o cadastro fechado e rode como administrador, na pasta da instalação, os comandos abaixo. Em outro Linux, conecte-o como qualquer outro computador, como explicado abaixo.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "Outros computadores, como um Mac com o app do agentes.chat ou outro servidor, se conectam em **Configurações\u00a0›\u00a0Dispositivos**, como em [Seus computadores e celulares](/help/computers). No Tailscale, eles entram na sua tailnet antes.",
         ],
@@ -828,15 +827,15 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "backups",
         heading: "Backup e restauração",
         blocks: [
-          "O seu servidor é três coisas: o banco de dados, os arquivos enviados e o `DOUGBOT_SECRET` do `.env`. Guarde uma cópia do `.env` num lugar seguro, longe dos backups: sem o segredo, as chaves guardadas num banco restaurado não podem ser lidas.",
+          "O seu servidor é três coisas: o banco de dados, os arquivos enviados e o `CONTOBOT_SECRET` do `.env`. Guarde uma cópia do `.env` num lugar seguro, longe dos backups: sem o segredo, as chaves guardadas num banco restaurado não podem ser lidas.",
           "Para um backup por dia, crie um bucket particular no Cloudflare R2 ou em outro serviço compatível com S3, e uma chave que leia, grave e apague nele. Coloque os dois no `.env`, com `backup` no `COMPOSE_PROFILES` (`https,backup` com um domínio público):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Depois rode `docker compose up -d` na pasta da instalação. O banco é copiado às 03:00 UTC, e cada cópia fica 14 dias. `docker compose run --rm backup now` faz uma na hora, e `docker compose run --rm backup list` lista todas. As cópias têm só o banco: os arquivos enviados, no volume `files`, precisam de uma cópia à parte, e o guia completo, mais abaixo, tem os comandos.",
-          "Para restaurar, baixe uma cópia com `docker compose run --rm -T backup fetch <nome> > dougbot.dump` e carregue num banco vazio, com o app parado:",
+          "Para restaurar, baixe uma cópia com `docker compose run --rm -T backup fetch <nome> > contobot.dump` e carregue num banco vazio, com o app parado:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Restaure na versão que fez a cópia ou numa mais nova.",
         ],
@@ -845,19 +844,19 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "upgrades",
         heading: "Atualizar",
         blocks: [
-          "Na pasta da instalação, rode:",
+          "O servidor se atualiza sozinho todo dia às 10h, no horário de Brasília. Quem é dono muda a hora ou desliga em **Configurações\u00a0›\u00a0Geral**. Para atualizar na hora, rode na pasta da instalação:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "Se um comando responder “permission denied” (uma instalação feita pelo administrador deixa o `.env` só para ele), ponha `sudo` antes do `curl` e de cada `docker compose`, aqui e no resto desta página.",
-          "O banco se atualiza sozinho quando a versão nova sobe. Deixe os seus ajustes no `.env` e nunca edite o `docker-compose.yml`, que cada atualização substitui. Faça um backup antes de um salto grande: um banco que uma versão mais nova atualizou não abre numa mais antiga.",
+          "Sem `sudo`, o comando responde “permission denied”. O mesmo vale para os comandos `docker compose` desta página se a instalação foi feita pelo administrador, porque o `.env` fica só para ele.",
+          "Antes de trocar de versão, ele faz um backup do banco e volta para a versão anterior se a nova não ligar. Deixe os seus ajustes no `.env`.",
         ],
       },
       {
         id: "data",
         heading: "O que ele envia",
         blocks: [
-          "Uma vez por dia, o servidor manda ao agentes.chat estatísticas de uso anônimas: contagens como pessoas, agentes, tamanho das máquinas, tokens de IA usados e quantos dados os navegadores dos agentes enviam e recebem. Nunca mensagens, arquivos, nomes ou sites. `docker compose run --rm dougbot telemetry` mostra exatamente o que seria enviado. Quem é dono desliga em **Configurações\u00a0›\u00a0Geral**, ou com `TELEMETRY=off` no `.env`.",
+          "As estatísticas de uso ficam desligadas até você ligar. Com `TELEMETRY=on` no `.env`, uma vez por dia o servidor manda ao ContoBot estatísticas anônimas: contagens como pessoas, agentes, tamanho das máquinas, tokens de IA usados e quantos dados os navegadores dos agentes enviam e recebem. Nunca mensagens, arquivos, nomes ou sites. `docker compose run --rm dougbot telemetry` mostra exatamente o que seria enviado. Para parar, defina `TELEMETRY=off` ou use **Configurações\u00a0›\u00a0Geral**.",
           "Relatórios de erro não vão para lugar nenhum, a não ser que você defina `SENTRY_DSN` com um servidor compatível com o Sentry que você escolher. Um relatório tem o erro e onde ele aconteceu, nunca mensagens, e-mails, endereços IP, cookies ou tokens.",
         ],
       },

@@ -385,19 +385,14 @@ describe("install.sh", () => {
     expect(Bun.spawnSync([SH, "-n", SCRIPT]).exitCode).toBe(0);
   });
 
-  const GIVEN = "curl -fsSL https://dougbot.app/install | sh";
+  const GIVEN = "git clone https://github.com/vitoria-iris/ContoBot.git contobot";
 
-  test("everywhere people are given the command, it pipes the installer into sh, the install guide in every language included", () => {
-    // Not README.md: it is ContoBot's own, which pulls the published image (docs/adr/doug-0174-contobot-daily-update.md).
-    const places = [
-      "SELF_HOSTING.md",
-      "install.sh",
-      "apps/web/src/pages/CompaniesLanding.tsx",
-      "apps/desktop/src/control/first-run.ts",
-    ];
+  test("everywhere people are told to install, they clone ContoBot, never pipe the other project's installer", () => {
+    // Not install.sh: it is the original project's installer, kept for the servers it made.
+    const places = ["SELF_HOSTING.md", ".github/README.md", "apps/web/src/pages/CompaniesLanding.tsx"];
     for (const file of places) {
       const words = readFileSync(join(import.meta.dir, "../../..", file), "utf8");
-      expect({ file, given: words.includes(GIVEN), other: words.includes("dougbot.app/install | bash") }).toEqual({
+      expect({ file, given: words.includes(GIVEN), other: words.includes("dougbot.app/install") }).toEqual({
         file,
         given: true,
         other: false,
@@ -406,8 +401,9 @@ describe("install.sh", () => {
     for (const [code, pages] of Object.entries(HELP)) {
       const commands = (pages[INSTALL_PAGE]?.sections ?? [])
         .flatMap((s) => s.blocks)
-        .flatMap((b) => (typeof b !== "string" && "code" in b && b.code.includes("/install |") ? [b.code] : []));
-      expect({ code, commands }).toEqual({ code, commands: [GIVEN, `${GIVEN} -s -- --computer yes`] });
+        .flatMap((b) => (typeof b !== "string" && "code" in b ? [b.code] : []));
+      expect({ code, clones: commands.filter((c) => c.startsWith(`${GIVEN}\n`)).length }).toEqual({ code, clones: 1 });
+      expect({ code, other: commands.filter((c) => c.includes("dougbot.app")) }).toEqual({ code, other: [] });
     }
   });
 
@@ -1070,7 +1066,7 @@ describe("install.sh", () => {
       const run = await plan(machine);
       expect(run.code).toBe(1);
       expect(run.err).toContain(`this is ${machine.os} on ${machine.arch}`);
-      expect(run.err).toContain("https://dougbot.app/docs/install-on-a-server");
+      expect(run.err).toContain("https://app.contobot.com.br/docs/install-on-a-server");
     }
     const musl = await plan({ ...linuxRoot, musl: true });
     expect(musl.code).toBe(1);

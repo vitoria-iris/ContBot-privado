@@ -58,7 +58,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Pinjamkan juga ke ruang kerja lain",
         blocks: [
-          "Ruang kerja dari server yang kamu jalankan di sini memakai komputer ini dengan sendirinya. Supaya ruang kerja di tempat lain juga bisa memakainya, misalnya ruang kerja di agentes.chat Cloud, tekan **Tambah ruang kerja…** di bagian bawah kartu pertama di **Preferensi\u00a0›\u00a0Umum**, atau **Tambah server…** di **Preferensi\u00a0›\u00a0Server**. Masuk ke ruang kerja itu, lalu tekan **Izinkan** saat aplikasi bertanya.",
+          "Ruang kerja dari server yang kamu jalankan di sini memakai komputer ini dengan sendirinya. Supaya ruang kerja di tempat lain juga bisa memakainya, tekan **Tambah ruang kerja…** di bagian bawah kartu pertama di **Preferensi\u00a0›\u00a0Umum**, atau **Tambah server…** di **Preferensi\u00a0›\u00a0Server**. Masuk ke ruang kerja itu, lalu tekan **Izinkan** saat aplikasi bertanya.",
           "Tiap ruang kerja punya agen dan foldernya sendiri di sini. **Perintah** juga menyala sejak awal untuknya. Matikan di pertanyaan aplikasi sebelum menekan **Izinkan**, atau nanti di **Preferensi\u00a0›\u00a0Alat**, tempat tiap ruang kerja punya sakelarnya sendiri dan aplikasi bertanya dulu sebelum menyalakannya lagi.",
         ],
       },
@@ -131,9 +131,9 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
           },
           {
             list: [
-              "[Pasang agentes.chat di server](/help/install-on-a-server) tanpa menjalankannya dulu: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Di `.env`-nya, isi `DOUGBOT_SECRET` dengan nilai `CONTOBOT_SECRET` dari `~/contobot/.env`, menggantikan yang dibuat penyiapan, lalu jalankan databasenya saja: `docker compose up -d postgres`.",
+              "[Pasang ContoBot di server](/help/install-on-a-server) sampai membuat `.env`, tanpa menjalankannya. Di sana, isi `CONTOBOT_SECRET` dengan nilai dari `~/contobot/.env`, menggantikan yang baru, lalu jalankan databasenya saja: `docker compose up -d postgres`.",
               "Muat dump-nya: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Jalankan dengan `docker compose up -d`, salin `~/contobot/files` ke dalamnya seperti di panduan lengkap, lalu masuk seperti sebelumnya.",
+              "Jalankan dengan `sudo sh deploy/update/doug-update.sh install`, salin `~/contobot/files` ke dalamnya seperti di panduan lengkap, lalu masuk seperti sebelumnya.",
             ],
           },
         ],
@@ -142,8 +142,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "Komputer dan ponselmu",
-    summary:
-      "Bawa Mac, PC, komputer Linux, server, atau ponsel, dan agen-agenmu bekerja di sana. Sama saja di agentes.chat Cloud maupun di server milikmu sendiri.",
+    summary: "Bawa Mac, PC, komputer Linux, server, atau ponsel, dan agen-agenmu bekerja di sana.",
     sections: [
       {
         id: "app",
@@ -201,7 +200,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "Beberapa ruang kerja, satu komputer",
         blocks: [
-          "Masuk ke tiap ruang kerja di aplikasi yang sama lalu tekan **Izinkan** untuk masing-masing. Ruang kerja di agentes.chat Cloud dan di server milikmu sendiri bisa berbagi satu komputer (aplikasi 0.6.1 ke atas). Masing-masing punya agen dan foldernya sendiri di sana, dan memutuskan satu ruang kerja tidak memengaruhi yang lain.",
+          "Masuk ke tiap ruang kerja di aplikasi yang sama lalu tekan **Izinkan** untuk masing-masing. Ruang kerja dari server yang berbeda bisa berbagi satu komputer (aplikasi 0.6.1 ke atas). Masing-masing punya agen dan foldernya sendiri di sana, dan memutuskan satu ruang kerja tidak memengaruhi yang lain.",
           "Server yang dijalankan aplikasi di komputer ini sudah terhubung dan tidak perlu apa-apa. Untuk meminjamkan komputer itu juga ke ruang kerja di tempat lain, lihat [Pinjamkan juga ke ruang kerja lain](/help/run-on-your-computer#another-workspace).",
           "Memakai aplikasi di laptop hanya sebagai jendela ke ruang kerjamu? Saat aplikasi meminta izin agar agen memakai laptop itu, **Nanti saja** membuatnya tetap jadi jendela biasa.",
           "Server yang dihubungkan dengan baris terminal bekerja untuk satu workspace. Menghubungkannya dari workspace lain memindahkan server ke workspace itu, dan workspace pertama tidak lagi menjangkaunya. Untuk beberapa workspace di satu komputer, gunakan aplikasi.",
@@ -219,7 +218,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "Folder",
         blocks: [
-          "Tiap agen selalu punya foldernya sendiri, di `~/dougbot/<workspace>`. Folder lain hanya bisa diizinkan dari komputer itu sendiri, tidak pernah dari situs: di aplikasi, **Preferensi › Folder**, atau dengan `dougbot-runner folders allow` di server. Tiap ruang kerja mengizinkan foldernya sendiri: yang kamu izinkan untuk satu ruang kerja hanya berlaku untuk agen-agennya. Menghapus folder dari daftar tidak menghapus apa pun. Itu hanya mencabut aksesnya.",
+          "Tiap agen selalu punya foldernya sendiri, di `~/dougbot/<workspace>`. Folder lain hanya bisa diizinkan dari komputer itu sendiri, tidak pernah dari situs: di aplikasi, **Preferensi\u00a0›\u00a0Folder**, atau dengan `dougbot-runner folders allow` di server. Tiap ruang kerja mengizinkan foldernya sendiri: yang kamu izinkan untuk satu ruang kerja hanya berlaku untuk agen-agennya. Menghapus folder dari daftar tidak menghapus apa pun. Itu hanya mencabut aksesnya.",
         ],
       },
       {
@@ -249,6 +248,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "Apa itu",
         blocks: [
+          "Cloud ContoBot belum tersedia: halaman ini menjelaskan komputer yang akan ditawarkannya.",
           "Komputer khusus untuk ruang kerja ini, selalu menyala. Tiap agen punya pengguna sendiri di sana, dengan folder, layar, browser, dan file miliknya. Dari halaman agen kamu bisa melihatnya bekerja, dan mengambil alih saat perlu.",
         ],
       },
@@ -718,23 +718,21 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "Pasang agentes.chat di server",
-    summary:
-      "Jalankan agentes.chat di servermu sendiri, gratis, untuk seluruh timmu. Satu perintah menyiapkan semuanya.",
+    summary: "Jalankan ContoBot di server milikmu sendiri, gratis, untuk seluruh tim, langsung dari repositorinya.",
     sections: [
       {
         id: "install",
         heading: "Pasang",
         blocks: [
-          "Di server, jalankan:",
+          "Di server dengan Git, Docker beserta Compose, dan systemd, jalankan:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "Pemasang memasang yang belum ada, lalu menanyakan beberapa hal: cara orang masuk, email, apakah server ini juga jadi komputer agenmu, dan apakah mengirim statistik pemakaian anonim. Tekan Enter untuk jawaban yang disarankan. Semuanya dipasang di `/opt/dougbot` (`~/dougbot` untuk pengguna yang sudah bisa memakai Docker), dan pertama kali ia mengunduh sekitar 2 GB.",
-          "Di akhir, ia menampilkan alamat servermu dan kode QR untuk ponselmu. Menjalankannya lagi aman: pengaturanmu tetap, dan hanya yang kurang yang dilengkapi.",
-          "Tanpa pemasang, penyiapan yang sama berjalan dari image aplikasi, di folder saat ini, dan diakhiri dengan perintah yang menyalakan sisanya:",
+          "Perintah terakhir membuat `.env` berisi rahasia server dan kata sandi database. Ganti `PUBLIC_URL` dengan alamat persis yang akan dibuka orang, lalu jalankan:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "Ia mengunduh image yang sudah diterbitkan, menyalakan aplikasi dan database, serta menyalakan pembaruan otomatis. Setelah selesai, buka alamatnya.",
         ],
       },
       {
@@ -751,7 +749,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "Server atau VPS dengan Linux 64-bit, di x64 atau arm64. Untuk tim kecil, 2 CPU, memori 4 GB, dan disk 20 GB sudah cukup untuk mulai. Di Mac atau PC, [aplikasinya menjalankan agentes.chat](/help/run-on-your-computer) tanpa Docker.",
-              "Docker dengan Compose. Di Linux, pemasang menambahkannya kalau belum ada, setelah bertanya dulu.",
+              "Git, Docker beserta Compose, dan systemd.",
               "Cara masuk: akun Tailscale gratis (privat, tanpa domain dan tanpa port terbuka), atau domain yang mengarah ke server, dengan port 80 dan 443 terbuka.",
             ],
           },
@@ -763,7 +761,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Server**: untuk tim yang lebih besar, menyala terus. Kamu memperbaruinya dengan tiga perintah, dan server bisa mencadangkan dirinya sendiri setiap hari. Di Debian 13, tiap agen jadi pengguna tersendiri.",
+              "**Server**: untuk tim yang lebih besar, menyala terus. Ia memperbarui diri setiap hari dan bisa membuat cadangan sendiri. Di Debian 13, setiap agen adalah pengguna tersendiri.",
               "**Komputermu, dengan aplikasinya**: untukmu atau tim kecil, bisa diakses selama komputer itu menyala. Mac mini yang tetap menyala cocok sekali. Kamu memperbaruinya dengan satu klik dan mencadangkannya secara manual. Agen berjalan sebagai kamu di komputer itu.",
             ],
           },
@@ -776,8 +774,8 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: HTTPS privat di `https://dougbot.<tailnet-mu>.ts.net`, hanya untuk perangkat di jaringan Tailscale-mu. Sebelum memasang, nyalakan MagicDNS dan HTTPS di https://console.tailscale.com/admin/dns. Penyiapan lalu menampilkan tautan dan kode QR untuk masuk ke Tailscale dan menambahkan server.",
-              "**Domain publik**: siapa pun di internet bisa membukanya, misalnya di `https://chat.example.com`. Arahkan domain ke server dan buka port 80 dan 443. Penyiapan mengambil sertifikat dan memperbaruinya, dan memintamu membuat akun sebelum domain aktif.",
+              "**Tailscale**: HTTPS privat di `https://dougbot.<tailnet-mu>.ts.net`, hanya untuk perangkat di jaringan Tailscale-mu. Nyalakan MagicDNS dan HTTPS di https://console.tailscale.com/admin/dns, tambahkan `COMPOSE_PROFILES=tailscale` dan `TS_AUTHKEY=<kuncimu>` ke `.env`, jalankan `docker compose up -d tailscale`, lalu isi `PUBLIC_URL` dengan alamat server.",
+              "**Domain publik**: siapa pun di internet bisa membukanya, misalnya `https://chat.example.com`. Buat akunmu dulu, arahkan domain ke server, buka port 80 dan 443, tambahkan `DOMAIN`, `PUBLIC_URL`, dan `COMPOSE_PROFILES=https` ke `.env`, lalu jalankan `docker compose up -d`.",
               "**Hanya mesin ini**, bawaan: `http://localhost:3000`, untuk mencoba di komputermu sendiri, atau di server lewat terowongan SSH.",
             ],
           },
@@ -801,7 +799,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "Penyiapan menerima server email milikmu sendiri (SMTP) atau kunci API yang kompatibel dengan Resend, seperti MillionSend atau Resend. Email dikirim dari `ping@` domain servermu kecuali kamu memilih pengirim lain, dan domain itu harus terverifikasi di penyedia emailmu. Untuk menyiapkannya nanti, jalankan pemasangan lagi.",
+          "Untuk mengirim email, isi di `.env` server emailmu pada `SMTP_URL`, atau kunci API yang kompatibel dengan Resend, seperti MillionSend atau Resend, pada `MILLIONSEND_API_KEY`, lalu jalankan `docker compose up -d`. Email dikirim dari `ping@<domain server>` kecuali kamu mengatur `EMAIL_FROM`, dan domain itu harus terverifikasi di penyedia emailmu.",
         ],
       },
       {
@@ -812,7 +810,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Di Tailscale, pasang aplikasi Tailscale di ponselmu dan masuk ke tailnet yang sama.",
               "Pasang aplikasi agentes.chat.",
-              "Pindai kode QR yang ditampilkan penyiapan, atau yang ada di **Pengaturan\u00a0›\u00a0Akunmu\u00a0›\u00a0Buka di ponselmu**, yang juga langsung memasukkanmu.",
+              "Pindai kode QR di **Pengaturan\u00a0›\u00a0Akunmu\u00a0›\u00a0Buka di ponselmu**, yang sekaligus membuatmu masuk.",
             ],
           },
         ],
@@ -821,9 +819,9 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "Komputer agen-agenmu",
         blocks: [
-          "Penyiapan bisa menjadikan server ini juga komputer agenmu, tempat mereka menjalankan perintah, memakai browser, dan menyimpan file. Ia bertanya, dan menyarankan ya kalau server sanggup. Di Debian 13, setiap agen mendapat pengguna sendiri, dengan layar. Di Ubuntu, agen berbagi satu pengguna, `dougbot`. Kalau kamu menjawab tidak, jalankan pemasangan lagi dengan `--computer yes`:",
+          "Server ini juga bisa menjadi komputer para agen, tempat mereka menjalankan perintah, memakai browser, dan menyimpan file. Di Debian 13, tempat tiap agen punya pengguna sendiri dengan layar, biarkan pendaftaran tertutup dan jalankan sebagai administrator, di folder instalasi, perintah berikut. Di Linux lain, hubungkan seperti komputer lain, seperti di bawah.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "Komputer lain, seperti Mac dengan aplikasi agentes.chat atau server lain, terhubung dari **Pengaturan\u00a0›\u00a0Perangkat**, seperti di [Komputer dan ponselmu](/help/computers). Di Tailscale, komputer itu masuk ke tailnet-mu lebih dulu.",
         ],
@@ -832,15 +830,15 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Cadangan dan pemulihan",
         blocks: [
-          "Servermu terdiri dari tiga hal: database, file yang diunggah, dan `DOUGBOT_SECRET` di `.env`. Simpan salinan `.env` di tempat aman, terpisah dari cadangan: tanpa rahasia itu, kunci yang tersimpan di database yang dipulihkan tidak bisa dibaca.",
+          "Servermu terdiri dari tiga hal: database, file yang diunggah, dan `CONTOBOT_SECRET` di `.env`. Simpan salinan `.env` di tempat aman, terpisah dari cadangan: tanpa rahasia itu, kunci yang tersimpan di database yang dipulihkan tidak bisa dibaca.",
           "Untuk cadangan setiap hari, buat bucket privat di Cloudflare R2 atau penyimpanan lain yang kompatibel dengan S3, dan kunci yang bisa membaca, menulis, dan menghapus di sana. Tambahkan ke `.env`, dengan `backup` di `COMPOSE_PROFILES` (`https,backup` dengan domain publik):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Lalu jalankan `docker compose up -d` di folder pemasangan. Database dicadangkan pukul 03:00 UTC dan setiap cadangan disimpan 14 hari. `docker compose run --rm backup now` membuat satu saat itu juga, dan `docker compose run --rm backup list` menampilkan daftarnya. Cadangan hanya berisi database: file yang diunggah, di volume `files`, perlu salinan sendiri, dan panduan lengkap di bawah punya perintahnya.",
-          "Untuk memulihkan, ambil cadangan dengan `docker compose run --rm -T backup fetch <nama> > dougbot.dump`, lalu muat ke database kosong saat aplikasi berhenti:",
+          "Untuk memulihkan, ambil cadangan dengan `docker compose run --rm -T backup fetch <nama> > contobot.dump`, lalu muat ke database kosong saat aplikasi berhenti:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Pulihkan ke versi yang membuat cadangan itu, atau versi yang lebih baru.",
         ],
@@ -849,19 +847,19 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "Pembaruan",
         blocks: [
-          "Di folder pemasangan, jalankan:",
+          "Server memperbarui diri setiap hari pukul 10.00 waktu Brasília. Pemilik mengubah jamnya atau mematikannya di **Pengaturan\u00a0›\u00a0Umum**. Untuk memperbarui sekarang, jalankan di folder instalasi:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "Jika sebuah perintah menjawab “permission denied” (pemasangan sebagai administrator menyimpan `.env` hanya untuknya), tambahkan `sudo` sebelum `curl` dan setiap `docker compose`, di sini dan di bagian lain halaman ini.",
-          "Database memperbarui dirinya sendiri saat versi baru menyala. Simpan pengaturanmu di `.env` dan jangan pernah mengubah `docker-compose.yml`, karena setiap pembaruan menggantinya. Buat cadangan sebelum lompatan besar: database yang diperbarui versi lebih baru tidak bisa dibuka di versi lebih lama.",
+          "Tanpa `sudo`, perintah menjawab “permission denied”. Hal yang sama berlaku untuk perintah `docker compose` di halaman ini jika instalasi dibuat administrator, karena `.env` hanya untuknya.",
+          "Sebelum ganti versi, ia mencadangkan database dan kembali ke versi lama jika yang baru tidak menyala. Simpan pengaturanmu di `.env`.",
         ],
       },
       {
         id: "data",
         heading: "Yang dikirim",
         blocks: [
-          "Sekali sehari server mengirim statistik pemakaian anonim ke agentes.chat: hitungan seperti jumlah orang, agen, ukuran mesin, token AI yang dipakai, dan berapa banyak data yang dikirim dan diterima browser para agen. Tidak pernah pesan, file, nama, atau situs. `docker compose run --rm dougbot telemetry` menampilkan persis apa yang akan dikirim. Pemilik mematikannya di **Pengaturan\u00a0›\u00a0Umum**, atau dengan `TELEMETRY=off` di `.env`.",
+          "Statistik pemakaian mati sampai kamu menyalakannya. Dengan `TELEMETRY=on` di `.env`, sekali sehari server mengirim statistik anonim ke ContoBot: jumlah seperti orang, agen, ukuran mesin, token AI yang terpakai, dan banyaknya data yang dikirim dan diterima browser agen. Tidak pernah pesan, file, nama, atau situs. `docker compose run --rm dougbot telemetry` menampilkan persis apa yang akan dikirim. Untuk berhenti, atur `TELEMETRY=off` atau pakai **Pengaturan\u00a0›\u00a0Umum**.",
           "Laporan galat tidak dikirim ke mana pun kecuali kamu mengatur `SENTRY_DSN` ke server yang kompatibel dengan Sentry pilihanmu. Laporan berisi galat dan tempat terjadinya, tidak pernah pesan, email, alamat IP, cookie, atau token.",
         ],
       },

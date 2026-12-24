@@ -81,11 +81,11 @@ describe("this instance's name (ContoBot)", () => {
   });
 
   test("the apps' help and download links stay on this instance's site", () => {
-    expect(BRAND_SITE).toBe("https://dougbot.app");
-    expect(appDocsUrl()).toBe("https://dougbot.app/docs");
-    expect(appDocsUrl("memory")).toBe("https://dougbot.app/docs/memory");
-    expect(appDocsUrl("computers", "folders")).toBe("https://dougbot.app/docs/computers#folders");
-    expect(DOWNLOAD_URL).toBe("https://dougbot.app/download");
+    expect(BRAND_SITE).toBe("https://app.contobot.com.br");
+    expect(appDocsUrl()).toBe("https://app.contobot.com.br/docs");
+    expect(appDocsUrl("memory")).toBe("https://app.contobot.com.br/docs/memory");
+    expect(appDocsUrl("computers", "folders")).toBe("https://app.contobot.com.br/docs/computers#folders");
+    expect(DOWNLOAD_URL).toBe("https://app.contobot.com.br/download");
     for (const url of [appDocsUrl("wiki"), DOWNLOAD_URL]) expect(url).not.toContain(UPSTREAM_NAME);
   });
 });

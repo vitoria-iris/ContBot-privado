@@ -1029,7 +1029,7 @@ describe("the agents' computer", () => {
     // Ubuntu's systemd can't keep each agent its own user: offered in simple mode instead (ADR 0153 §5).
     expect(why({ ...server, bpf: false })).toBeNull();
     expect(why(server, null, true)?.fix).toBe(
-      "Run the installer on the server for this folder instead, with --dir <folder> --computer yes: https://dougbot.app/docs/install-on-a-server#computers",
+      "Run the installer on the server for this folder instead, with --dir <folder> --computer yes: https://app.contobot.com.br/docs/install-on-a-server#computers",
     );
     expect(why({ ...server, platform: "win32" })?.error).toBe("The agents' computer runs on Linux or a Mac.");
     // Already a computer of some server: its service would be replaced.
@@ -1370,7 +1370,7 @@ describe("the end", () => {
       ownerExists: false,
       appLink: tailnet.link,
       phoneLink: tailnet.link,
-      desktopDownload: "https://dougbot.app/download",
+      desktopDownload: "https://app.contobot.com.br/download",
       testflight: null,
       androidApk: null,
       computer: "on",
@@ -1454,7 +1454,7 @@ describe("the end", () => {
     expect(proxy[0]).toBe("Open https://chat.example.com and sign in.");
     expect(proxy[1]).toStartWith("Phone: install the ContoBot app. Then point the camera at the QR code above");
     expect(proxy[2]).toBe(
-      "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
+      "Mac or Windows: install the ContoBot app from https://app.contobot.com.br/download, then open the App link above on that computer.",
     );
     // An http proxy has no QR code to point at.
     expect(
@@ -1483,7 +1483,7 @@ describe("the end", () => {
         "iPhone: install TestFlight from the App Store, then open https://testflight.apple.com/join/AEMk4kub on the iPhone or type the code AEMk4kub in TestFlight",
       );
       expect(steps).toContain(
-        "Mac or Windows: install the ContoBot app from https://dougbot.app/download, then open the App link above on that computer.",
+        "Mac or Windows: install the ContoBot app from https://app.contobot.com.br/download, then open the App link above on that computer.",
       );
     }
     const end = theEnd({
@@ -1496,7 +1496,7 @@ describe("the end", () => {
       ssh: SSH,
       testflight,
     });
-    expect(end.result).toMatchObject({ desktopDownload: "https://dougbot.app/download", testflight });
+    expect(end.result).toMatchObject({ desktopDownload: "https://app.contobot.com.br/download", testflight });
     expect(
       nextSteps({
         network: "domain",

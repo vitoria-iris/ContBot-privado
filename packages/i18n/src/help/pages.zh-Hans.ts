@@ -57,7 +57,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "也借给其他工作区",
         blocks: [
-          "你在这里运行的服务器上的工作区会自动使用这台电脑。要让别处的工作区也使用它，比如 agentes.chat Cloud 上的工作区，请点 **偏好设置\u00a0›\u00a0通用** 第一张卡片底部的 **添加工作区…**，或 **偏好设置\u00a0›\u00a0服务器** 中的 **添加服务器…**。登录那个工作区，在应用询问时点 **允许**。",
+          "你在这里运行的服务器上的工作区会自动使用这台电脑。要让别处的工作区也使用它，请点 **偏好设置\u00a0›\u00a0通用** 第一张卡片底部的 **添加工作区…**，或 **偏好设置\u00a0›\u00a0服务器** 中的 **添加服务器…**。登录那个工作区，在应用询问时点 **允许**。",
           "每个工作区在这里都有自己的智能体和文件夹。**命令** 对它也默认开启。你可以在应用询问时、按 **允许** 之前关闭，或之后在 **偏好设置\u00a0›\u00a0工具** 中关闭，那里每个工作区都有自己的开关，重新开启前应用会先询问你。",
         ],
       },
@@ -130,9 +130,9 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
           },
           {
             list: [
-              "[把 agentes.chat 安装到服务器上](/help/install-on-a-server)，但先不要启动：`curl -fsSL https://dougbot.app/install | sh -s -- --no-start`。在它的 `.env` 中，把 `DOUGBOT_SECRET` 设为 `~/contobot/.env` 里 `CONTOBOT_SECRET` 的值（替换安装时生成的值），然后只启动数据库：`docker compose up -d postgres`。",
+              "[把 ContoBot 安装到服务器上](/help/install-on-a-server)，做到创建 `.env` 为止，先不要启动。在那里把 `CONTOBOT_SECRET` 改成 `~/contobot/.env` 中的值（替换新生成的值），然后只启动数据库：`docker compose up -d postgres`。",
               "导入导出的文件：`docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`。",
-              "用 `docker compose up -d` 启动它，按完整指南中的方法把 `~/contobot/files` 复制进去，然后像以前一样登录。",
+              "用 `sudo sh deploy/update/doug-update.sh install` 启动它，按完整指南中的方法把 `~/contobot/files` 复制进去，然后像以前一样登录。",
             ],
           },
         ],
@@ -141,8 +141,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "你的电脑和手机",
-    summary:
-      "带上 Mac、PC、Linux 电脑、服务器或手机，你的智能体就能在上面工作。在 agentes.chat Cloud 和你自己的服务器上都一样。",
+    summary: "带上 Mac、PC、Linux 电脑、服务器或手机，你的智能体就能在上面工作。",
     sections: [
       {
         id: "app",
@@ -200,7 +199,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "一台电脑，多个工作区",
         blocks: [
-          "在同一个应用中分别登录每个工作区，并为每个工作区点 **允许**。agentes.chat Cloud 上的工作区和你自己服务器上的工作区可以共用一台电脑（应用 0.6.1 及以上版本）。每个工作区在上面都有自己的智能体和文件夹，断开其中一个不会影响其他工作区。",
+          "在同一个应用中分别登录每个工作区，并为每个工作区点 **允许**。不同服务器上的工作区可以共用一台电脑（应用 0.6.1 及以上版本）。每个工作区在上面都有自己的智能体和文件夹，断开其中一个不会影响其他工作区。",
           "应用在这台电脑上运行的服务器已经连接好，无需任何操作。如果还想把这台电脑借给别处的工作区，请看 [也借给其他工作区](/help/run-on-your-computer#another-workspace)。",
           "只把笔记本电脑上的应用当作打开工作区的窗口？当它询问是否让智能体使用这台笔记本电脑时，点 **以后再说**，它就仍然只是一个窗口。",
           "用终端命令行连接的服务器只为一个工作区工作。从另一个工作区连接它，服务器就会转到那个工作区，原来的工作区将无法再使用它。要在一台电脑上使用多个工作区，请使用应用。",
@@ -218,7 +217,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "文件夹",
         blocks: [
-          "每个智能体始终有自己的文件夹，位于 `~/dougbot/<workspace>`。更多文件夹只能在电脑本机上授权，网页上不行：在应用的 **偏好设置 › 文件夹** 中，或在服务器上用 `dougbot-runner folders allow`。每个工作区单独授权自己的文件夹：你为一个工作区授权的文件夹，只对它的智能体有效。移除文件夹不会删除任何内容，只是收回访问权限。",
+          "每个智能体始终有自己的文件夹，位于 `~/dougbot/<workspace>`。更多文件夹只能在电脑本机上授权，网页上不行：在应用的 **偏好设置\u00a0›\u00a0文件夹** 中，或在服务器上用 `dougbot-runner folders allow`。每个工作区单独授权自己的文件夹：你为一个工作区授权的文件夹，只对它的智能体有效。移除文件夹不会删除任何内容，只是收回访问权限。",
         ],
       },
       {
@@ -248,6 +247,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "它是什么",
         blocks: [
+          "ContoBot 云端服务尚未开放：本页介绍它将提供的电脑。",
           "一台只属于这个工作区、始终开机的电脑。每个智能体在上面都有自己的用户，有自己的文件夹、屏幕、浏览器和文件。在智能体页面上，你可以看着它工作，需要时也可以接管操作。",
         ],
       },
@@ -269,7 +269,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
       {
         id: "size",
         heading: "配置",
-        blocks: ["它的 CPU、内存和磁盘显示在 **设置 › 设备** 中。"],
+        blocks: ["它的 CPU、内存和磁盘显示在 **设置\u00a0›\u00a0设备** 中。"],
       },
       {
         id: "trouble",
@@ -702,22 +702,21 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "在服务器上安装 agentes.chat",
-    summary: "在你自己的服务器上免费运行 agentes.chat，供整个团队使用。一条命令就能装好。",
+    summary: "直接从代码仓库把 ContoBot 运行在你自己的服务器上，免费，供整个团队使用。",
     sections: [
       {
         id: "install",
         heading: "安装",
         blocks: [
-          "在服务器上运行：",
+          "在装有 Git、带 Compose 的 Docker 和 systemd 的服务器上运行：",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "它会装好缺少的东西，然后问几个问题：大家怎么访问、邮件、这台服务器是否也当作智能体的电脑，以及是否发送匿名使用统计。按 Enter 采用建议的答案。它装在 `/opt/dougbot`（已经能用 Docker 的用户装在 `~/dougbot`），第一次会下载大约 2 GB。",
-          "最后它会显示服务器的地址和一个给手机用的二维码。再运行一次也没关系：它会保留你的设置，只补上缺少的部分。",
-          "不用安装程序，同样的设置可以从应用的镜像在当前文件夹里运行，最后会给出启动其余部分的命令：",
+          "最后一条命令会创建 `.env`，其中包含服务器密钥和数据库密码。把 `PUBLIC_URL` 改成大家实际打开的准确地址，然后启动：",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "它会下载已发布的镜像，启动应用和数据库，并开启自动更新。完成后打开该地址。",
         ],
       },
       {
@@ -734,7 +733,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "一台 64 位 Linux（x64 或 arm64）服务器或 VPS。小团队可以从 2 个 CPU、4 GB 内存和 20 GB 磁盘起步。在 Mac 或 PC 上，[应用就能运行 agentes.chat](/help/run-on-your-computer)，不需要 Docker。",
-              "带 Compose 的 Docker。在 Linux 上，缺少时安装程序会先问你，再帮你装上。",
+              "Git、带 Compose 的 Docker 和 systemd。",
               "一种访问方式：一个免费的 Tailscale 账号（私有，不需要域名，也不用开放端口），或者一个指向服务器的域名，并开放 80 和 443 端口。",
             ],
           },
@@ -746,7 +745,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**服务器**：适合更大的团队，一直在线。用三条命令更新，还可以每天自动备份。在 Debian 13 上，每个智能体都是独立的用户。",
+              "**服务器**：适合人数较多的团队，全天在线。它每天自行更新，也可以自行备份。在 Debian 13 上，每个智能体都是一个独立用户。",
               "**你的电脑，配合应用**：适合你自己或小团队，在那台电脑开机时可以访问。一台一直开着的 Mac mini 就很合适。一键更新，手动备份。智能体在那台电脑上以你的身份运行。",
             ],
           },
@@ -759,8 +758,8 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**：在 `https://dougbot.<你的tailnet>.ts.net` 上的私有 HTTPS，只有你 Tailscale 网络里的设备能打开。安装前，先在 https://console.tailscale.com/admin/dns 打开 MagicDNS 和 HTTPS。随后设置会显示一个链接和二维码，用来登录 Tailscale 并添加服务器。",
-              "**公开域名**：互联网上任何人都能打开，比如 `https://chat.example.com`。把域名指向服务器，开放 80 和 443 端口。设置会申请并续期证书，并在域名上线前让你先创建账号。",
+              "**Tailscale**：通过 `https://dougbot.<你的 tailnet>.ts.net` 提供私有 HTTPS，只有你 Tailscale 网络中的设备能访问。在 https://console.tailscale.com/admin/dns 开启 MagicDNS 和 HTTPS，在 `.env` 中加入 `COMPOSE_PROFILES=tailscale` 和 `TS_AUTHKEY=<你的密钥>`，运行 `docker compose up -d tailscale`，再把服务器地址填入 `PUBLIC_URL`。",
+              "**公共域名**：互联网上任何人都能打开，例如 `https://chat.example.com`。先创建自己的账号，把域名指向服务器，开放 80 和 443 端口，在 `.env` 中加入 `DOMAIN`、`PUBLIC_URL` 和 `COMPOSE_PROFILES=https`，然后运行 `docker compose up -d`。",
               "**只在这台机器**，默认方式：`http://localhost:3000`，用来在你自己的电脑上试用，在服务器上则通过 SSH 隧道打开。",
             ],
           },
@@ -784,7 +783,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "设置可以使用你自己的邮件服务器（SMTP），或者一个兼容 Resend 的 API 密钥，比如 MillionSend 或 Resend。除非你另选发件人，邮件会从服务器域名的 `ping@` 发出，这个域名需要在你的邮件服务商那里验证过。以后想配置，再运行一次安装就行。",
+          "要发送邮件，请在 `.env` 的 `SMTP_URL` 中填写邮件服务器，或在 `MILLIONSEND_API_KEY` 中填写兼容 Resend 的 API 密钥（如 MillionSend 或 Resend），然后运行 `docker compose up -d`。未设置 `EMAIL_FROM` 时，邮件从 `ping@<服务器域名>` 发出，该域名需在邮件服务商处验证。",
         ],
       },
       {
@@ -795,7 +794,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "使用 Tailscale 时，在手机上安装 Tailscale 应用，并登录同一个 tailnet。",
               "安装 agentes.chat 应用。",
-              "扫描设置显示的二维码，或者 **设置\u00a0›\u00a0你的账号\u00a0›\u00a0在手机上打开** 里的二维码，后者还会帮你登录。",
+              "扫描 **设置\u00a0›\u00a0你的账号\u00a0›\u00a0在手机上打开** 中的二维码，同时完成登录。",
             ],
           },
         ],
@@ -804,9 +803,9 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "智能体的电脑",
         blocks: [
-          "设置可以把这台服务器也当作智能体的电脑，它们在上面运行命令、使用浏览器、存放文件。设置会先问你，在服务器能胜任时建议选是。在 Debian 13 上，每个智能体都有自己的用户和屏幕。在 Ubuntu 上，智能体共用一个用户 `dougbot`。如果你选了否，加上 `--computer yes` 再运行一次安装：",
+          "这台服务器也可以作为智能体的电脑，供它们运行命令、使用浏览器和保存文件。在 Debian 13 上，每个智能体都有带屏幕的独立用户：请保持注册关闭，在安装目录中以管理员身份运行以下命令。其他 Linux 系统请按下文像普通电脑一样连接。",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "其他电脑，比如装了 agentes.chat 应用的 Mac 或另一台服务器，在 **设置\u00a0›\u00a0设备** 里连接，详见 [你的电脑和手机](/help/computers)。使用 Tailscale 时，它们要先加入你的 tailnet。",
         ],
@@ -815,15 +814,15 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "备份和恢复",
         blocks: [
-          "你的服务器由三样东西组成：数据库、上传的文件，以及 `.env` 里的 `DOUGBOT_SECRET`。把 `.env` 的副本放在安全的地方，和备份分开：没有这个密钥，恢复后的数据库里存的密钥就读不出来。",
+          "你的服务器由三样东西组成：数据库、上传的文件，以及 `.env` 里的 `CONTOBOT_SECRET`。把 `.env` 的副本放在安全的地方，和备份分开：没有这个密钥，恢复后的数据库里存的密钥就读不出来。",
           "要每天备份，在 Cloudflare R2 或其他兼容 S3 的存储上建一个私有存储桶，再建一个能在里面读、写、删除的密钥。把它们加到 `.env`，并在 `COMPOSE_PROFILES` 里加上 `backup`（用公开域名时是 `https,backup`）：",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "然后在安装文件夹里运行 `docker compose up -d`。数据库会在 03:00 UTC 导出，每份导出保留 14 天。`docker compose run --rm backup now` 立即做一份，`docker compose run --rm backup list` 列出所有导出。导出只包含数据库：`files` 卷里上传的文件需要单独复制，命令在下面的完整指南里。",
-          "要恢复，先用 `docker compose run --rm -T backup fetch <名称> > dougbot.dump` 取回一份导出，然后在应用停止时把它载入一个空数据库：",
+          "要恢复，先用 `docker compose run --rm -T backup fetch <名称> > contobot.dump` 取回一份导出，然后在应用停止时把它载入一个空数据库：",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "恢复到做这份导出的版本，或者更新的版本。",
         ],
@@ -832,19 +831,19 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "升级",
         blocks: [
-          "在安装文件夹里运行：",
+          "服务器每天巴西利亚时间 10:00 自行更新。所有者可在 **设置\u00a0›\u00a0常规** 修改时间或关闭。要立即更新，在安装目录中运行：",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "如果命令返回“permission denied”（以管理员身份安装时，`.env` 只有管理员能读），请在本节和本页其他命令的 `curl` 和每条 `docker compose` 前加上 `sudo`。",
-          "新版本启动时，数据库会自动更新。把设置放在 `.env` 里，不要修改 `docker-compose.yml`，每次升级都会替换它。大版本跨越前先备份：被新版本更新过的数据库，旧版本打不开。",
+          "不加 `sudo`，命令会返回 “permission denied”。如果是管理员安装的，`.env` 只对其开放，本页中的 `docker compose` 命令也是如此。",
+          "切换版本前会备份数据库，如果新版本无法启动就退回旧版本。请把你的设置保存在 `.env` 中。",
         ],
       },
       {
         id: "data",
         heading: "它会发送什么",
         blocks: [
-          "服务器每天向 agentes.chat 发送一次匿名使用统计：人数、智能体数量、机器大小、用掉的 AI 令牌，以及智能体的浏览器收发了多少数据等计数。从不发送消息、文件、名字或网站。`docker compose run --rm dougbot telemetry` 会原样显示将要发送的内容。所有者可以在 **设置\u00a0›\u00a0常规** 里关闭，或者在 `.env` 里设置 `TELEMETRY=off`。",
+          "使用统计默认关闭，需要你开启。在 `.env` 中设置 `TELEMETRY=on` 后，服务器每天向 ContoBot 发送一次匿名统计：人数、智能体数、机器规格、已用 AI 令牌以及智能体浏览器收发的数据量等数字。绝不包含消息、文件、名称或网站。`docker compose run --rm dougbot telemetry` 会显示将要发送的全部内容。要停止，请设置 `TELEMETRY=off` 或使用 **设置\u00a0›\u00a0常规**。",
           "除非你把 `SENTRY_DSN` 设为你自己选的兼容 Sentry 的服务器，否则错误报告不会发到任何地方。报告包含错误和发生的位置，从不包含消息、邮箱地址、IP 地址、Cookie 或令牌。",
         ],
       },

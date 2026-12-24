@@ -37,7 +37,7 @@ export const DOC_GROUPS: { id: "using" | "cloud" | "selfhost" | "about"; pages: 
     ],
   },
   { id: "selfhost", pages: ["install-on-a-server", "run-on-your-computer", "jev"] },
-  // DougBot is run on one's own server: the Cloud, which takes accounts by invitation only, comes after and says so.
+  // DougBot is run on one's own server: the Cloud, which isn't available yet, comes after and says so.
   { id: "cloud", pages: ["workspace-computer"] },
   { id: "about", pages: [ABOUT_SLUG] },
 ];
@@ -139,7 +139,7 @@ export function docsWords(locale: string) {
         groups: {
           using: `Usando o ${BRAND}`,
           selfhost: "No seu servidor",
-          cloud: `${BRAND} Cloud (só por convite)`,
+          cloud: `${BRAND} Cloud (em breve)`,
           about: "Sobre",
         },
       }
@@ -151,7 +151,7 @@ export function docsWords(locale: string) {
         groups: {
           using: `Using ${BRAND}`,
           selfhost: "On your server",
-          cloud: `${BRAND} Cloud (invitation only)`,
+          cloud: `${BRAND} Cloud (coming soon)`,
           about: "About",
         },
       };

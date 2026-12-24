@@ -57,7 +57,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "another-workspace",
         heading: "Lend it to another workspace too",
         blocks: [
-          "The workspaces of the server you run here use this computer by themselves. To let a workspace somewhere else use it too, such as one on agentes.chat Cloud, press **Add a workspace…** at the bottom of the first card in **Preferences\u00a0›\u00a0General**, or **Add a server…** in **Preferences\u00a0›\u00a0Servers**. Sign in to that workspace and press **Allow** when the app asks.",
+          "The workspaces of the server you run here use this computer by themselves. To let a workspace somewhere else use it too, press **Add a workspace…** at the bottom of the first card in **Preferences\u00a0›\u00a0General**, or **Add a server…** in **Preferences\u00a0›\u00a0Servers**. Sign in to that workspace and press **Allow** when the app asks.",
           "Each workspace gets its own agents and folders here. **Commands** are on by default for it too. Turn them off in the app's ask before you press **Allow**, or later in **Preferences\u00a0›\u00a0Tools**, where each workspace has its own switch and the app asks before turning one back on.",
         ],
       },
@@ -130,9 +130,9 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
           },
           {
             list: [
-              "[Install agentes.chat on a server](/help/install-on-a-server) without starting it yet: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. In its `.env`, set `DOUGBOT_SECRET` to the value of `CONTOBOT_SECRET` in `~/contobot/.env`, replacing the one the setup made, then start only the database: `docker compose up -d postgres`.",
+              "[Install ContoBot on a server](/help/install-on-a-server) as far as creating `.env`, without starting it. There, set `CONTOBOT_SECRET` to its value in `~/contobot/.env`, replacing the new one, then start only the database: `docker compose up -d postgres`.",
               "Load the dump: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Start it with `docker compose up -d`, copy `~/contobot/files` into it as the full guide shows, and sign in as before.",
+              "Start it with `sudo sh deploy/update/doug-update.sh install`, copy `~/contobot/files` into it as the full guide shows, and sign in as before.",
             ],
           },
         ],
@@ -147,6 +147,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "what",
         heading: "What it is",
         blocks: [
+          "The ContoBot Cloud isn't available yet: this page describes the computer it will offer.",
           "A computer just for this workspace, always on. Each agent has its own user on it, with its own folder, screen, browser and files. From an agent's page you can watch it work, and take control when you need to.",
         ],
       },
@@ -179,8 +180,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
   },
   computers: {
     title: "Your computers and phones",
-    summary:
-      "Bring a Mac, a PC, a Linux computer, a server or a phone, and your agents work on it. On agentes.chat Cloud and on a server of your own alike.",
+    summary: "Bring a Mac, a PC, a Linux computer, a server or a phone, and your agents work on it.",
     sections: [
       {
         id: "app",
@@ -238,7 +238,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "organizations",
         heading: "Several workspaces, one computer",
         blocks: [
-          "Sign in to each workspace in the same app and press **Allow** for each one. Workspaces on agentes.chat Cloud and on your own servers can share a computer (app 0.6.1 and later). Each has its own agents and folders there, and disconnecting one doesn't touch the others.",
+          "Sign in to each workspace in the same app and press **Allow** for each one. Workspaces on different servers can share a computer (app 0.6.1 and later). Each has its own agents and folders there, and disconnecting one doesn't touch the others.",
           "A server the app runs on this computer is connected already and needs nothing. To also lend that computer to a workspace somewhere else, see [Lend it to another workspace too](/help/run-on-your-computer#another-workspace).",
           "Using the app on a laptop only as a window onto your workspace? When it asks to let agents use the laptop, **Not now** keeps it a plain window.",
           "A server connected with the terminal line works for one workspace. Connecting it from another workspace moves the server to that one, and the first no longer reaches it. For several workspaces on one computer, use the app.",
@@ -711,22 +711,21 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
   },
   "install-on-a-server": {
     title: "Install agentes.chat on a server",
-    summary: "Run agentes.chat on a server of your own, free, for your whole team. One command sets it up.",
+    summary: "Run ContoBot on a server of your own, free, for your whole team, straight from its repository.",
     sections: [
       {
         id: "install",
         heading: "Install it",
         blocks: [
-          "On the server, run:",
+          "On the server, with Git, Docker with Compose and systemd, run:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "It installs what's missing, then asks a few questions: how people reach it, email, whether this server is also your agents' computer, and whether to send anonymous usage statistics. Press Enter for the suggested answer. It installs into `/opt/dougbot` (`~/dougbot` for a user who can already use Docker), and the first time it downloads about 2 GB.",
-          "It ends with your server's address and a QR code for your phone. Running it again is safe: it keeps your settings and fills in only what's missing.",
-          "Without the installer, the same setup runs from the app's image, in the current folder, and ends with the commands that start the rest:",
+          "The last command creates `.env` with the server's secret and the database password. Change `PUBLIC_URL` to the exact address people will open, then start it:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "It downloads the published image, starts the app and the database, and turns the automatic update on. When it finishes, open the address.",
         ],
       },
       {
@@ -743,7 +742,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
           {
             list: [
               "A server or VPS with 64-bit Linux, on x64 or arm64. For a small team, 2 CPUs, 4 GB of memory and 20 GB of disk are a good start. On a Mac or a PC, [the app runs agentes.chat](/help/run-on-your-computer) without Docker.",
-              "Docker with Compose. On Linux the installer adds them when they're missing, after asking.",
+              "Git, Docker with Compose, and systemd.",
               "A way in: a free Tailscale account (private, with no domain and no open port), or a domain that points at the server, with ports 80 and 443 open.",
             ],
           },
@@ -755,7 +754,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         blocks: [
           {
             list: [
-              "**A server**: for a bigger team, up all the time. You update it with three commands, and it can back up every day by itself. On Debian 13, each agent is a user of its own.",
+              "**A server**: for a bigger team, up all the time. It updates itself every day, and it can back up by itself. On Debian 13, each agent is a user of its own.",
               "**Your computer, with the app**: for you or a small team, reachable while that computer is on. A Mac mini that stays on works well. You update it with one click and back it up by hand. Agents run as you on that computer.",
             ],
           },
@@ -768,8 +767,8 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: private HTTPS at `https://dougbot.<your-tailnet>.ts.net`, only for devices on your Tailscale network. Before you install, turn on MagicDNS and HTTPS at https://console.tailscale.com/admin/dns. The setup then shows a link and a QR code to sign in to Tailscale and add the server.",
-              "**A public domain**: anyone on the internet can open it, at `https://chat.example.com` for example. Point the domain at the server and open ports 80 and 443. The setup gets the certificate and renews it, and has you create your account before the domain goes live.",
+              "**Tailscale**: private HTTPS at `https://dougbot.<your-tailnet>.ts.net`, only for devices on your Tailscale network. Turn on MagicDNS and HTTPS at https://console.tailscale.com/admin/dns, add `COMPOSE_PROFILES=tailscale` and `TS_AUTHKEY=<your key>` to `.env`, run `docker compose up -d tailscale` and put the server's address in `PUBLIC_URL`.",
+              "**A public domain**: anyone on the internet can open it, at `https://chat.example.com` for example. Create your account first, point the domain at the server, open ports 80 and 443, add `DOMAIN`, `PUBLIC_URL` and `COMPOSE_PROFILES=https` to `.env` and run `docker compose up -d`.",
               "**This machine only**, the default: `http://localhost:3000`, to try it on your own computer, or on a server through an SSH tunnel.",
             ],
           },
@@ -793,7 +792,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "The setup takes your own mail server (SMTP) or a key for a Resend-compatible API, such as MillionSend or Resend. Emails come from `ping@<your server's domain>` unless you pick another sender, and that domain must be verified with your email provider. To set it up later, run the install again.",
+          "To send email, set in `.env` your mail server in `SMTP_URL`, or the key of a Resend-compatible API, such as MillionSend or Resend, in `MILLIONSEND_API_KEY`, then run `docker compose up -d`. Emails come from `ping@<your server's domain>` unless you set `EMAIL_FROM`, and that domain must be verified with your email provider.",
         ],
       },
       {
@@ -804,7 +803,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
             list: [
               "On Tailscale, install the Tailscale app on your phone and sign in to the same tailnet.",
               "Install the agentes.chat app.",
-              "Scan the QR code the setup printed, or the one in **Settings\u00a0›\u00a0Your account\u00a0›\u00a0Open on your phone**, which signs you in too.",
+              "Scan the QR code in **Settings\u00a0›\u00a0Your account\u00a0›\u00a0Open on your phone**, which signs you in too.",
             ],
           },
         ],
@@ -813,9 +812,9 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "computers",
         heading: "Your agents' computers",
         blocks: [
-          "The setup can make this server your agents' computer too, where they run commands, use a browser and keep their files. It asks, and suggests yes where the server can do it well. On Debian 13 each agent gets a user of its own, with a screen. On Ubuntu, agents share one user, `dougbot`. If you said no, run the install again with `--computer yes`:",
+          "This server can be your agents' computer too, where they run commands, use a browser and keep their files. On Debian 13, where each agent gets a user of its own with a screen, keep sign-up closed and run these as the administrator, in the install folder. On another Linux, connect it like any other computer, as below.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "More computers, such as a Mac with the agentes.chat app or another server, connect from **Settings\u00a0›\u00a0Devices**, as in [Your computers and phones](/help/computers). On Tailscale, they join your tailnet first.",
         ],
@@ -824,15 +823,15 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "backups",
         heading: "Backups and restore",
         blocks: [
-          "Your server is three things: the database, the uploaded files, and `DOUGBOT_SECRET` in `.env`. Keep a copy of `.env` somewhere safe, apart from the backups: without the secret, the keys stored in a restored database can't be read.",
+          "Your server is three things: the database, the uploaded files, and `CONTOBOT_SECRET` in `.env`. Keep a copy of `.env` somewhere safe, apart from the backups: without the secret, the keys stored in a restored database can't be read.",
           "For a backup every day, create a private bucket on Cloudflare R2 or another S3-compatible store, and a key that can read, write and delete in it. Add them to `.env`, with `backup` in `COMPOSE_PROFILES` (`https,backup` with a public domain):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Then run `docker compose up -d` in the install folder. The database is dumped at 03:00 UTC and each dump is kept 14 days. `docker compose run --rm backup now` takes one right away, and `docker compose run --rm backup list` lists them. The dumps hold the database only: uploaded files, in the `files` volume, need a copy of their own, and the full guide below has the commands.",
-          "To restore, bring a dump down with `docker compose run --rm -T backup fetch <name> > dougbot.dump`, then load it into an empty database with the app stopped:",
+          "To restore, bring a dump down with `docker compose run --rm -T backup fetch <name> > contobot.dump`, then load it into an empty database with the app stopped:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Restore into the version that took the dump, or a newer one.",
         ],
@@ -841,19 +840,19 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "upgrades",
         heading: "Upgrades",
         blocks: [
-          "In the install folder, run:",
+          "The server updates itself every day at 10:00, Brasília time. The owner changes the hour or turns it off in **Settings\u00a0›\u00a0General**. To update right away, run in the install folder:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "If a command answers “permission denied” (an install made as the administrator keeps `.env` to them), put `sudo` before `curl` and before each `docker compose`, here and elsewhere on this page.",
-          "The database updates itself when the new version starts. Keep your settings in `.env` and never edit `docker-compose.yml`, since each upgrade replaces it. Back up before a big jump: a database a newer version updated doesn't open in an older one.",
+          "Without `sudo` the command answers “permission denied”. The same goes for the `docker compose` commands of this page if the administrator made the install, since `.env` is kept to them.",
+          "Before swapping versions it backs up the database, and it goes back to the old version if the new one doesn't come up. Keep your settings in `.env`.",
         ],
       },
       {
         id: "data",
         heading: "What it sends",
         blocks: [
-          "Once a day the server sends agentes.chat anonymous usage statistics: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `docker compose run --rm dougbot telemetry` prints exactly what it would send. The owner turns it off in **Settings\u00a0›\u00a0General**, or with `TELEMETRY=off` in `.env`.",
+          "Usage statistics are off unless you turn them on. With `TELEMETRY=on` in `.env`, once a day the server sends ContoBot anonymous statistics: counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites. `docker compose run --rm dougbot telemetry` prints exactly what would be sent. To stop, set `TELEMETRY=off` or use **Settings\u00a0›\u00a0General**.",
           "Error reports go nowhere unless you set `SENTRY_DSN` to a Sentry-compatible server you choose. A report holds the error and where it happened, never messages, emails, IP addresses, cookies or tokens.",
         ],
       },

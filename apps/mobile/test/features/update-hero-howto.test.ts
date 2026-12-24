@@ -36,7 +36,7 @@ describe("Atualizar with no updater and no daily notice yet", () => {
     expect(how.message).toContain("\n\ndocker compose pull && docker compose up -d\n\n");
     expect(how.message).toContain(ptBR.serverOutdated.kept);
     expect(how.message).not.toContain("`");
-    expect(how.guideUrl).toBe("https://dougbot.app/docs/install-on-a-server#upgrades");
+    expect(how.guideUrl).toBe("https://app.contobot.com.br/docs/install-on-a-server#upgrades");
   });
 
   test("the server's own answer wins: a held version gets the command that takes the pin out", () => {

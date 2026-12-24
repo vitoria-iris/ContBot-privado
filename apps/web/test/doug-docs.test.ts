@@ -58,7 +58,7 @@ test("the other project's package and image are in no page", () => {
     const blocks = docPage("install-on-a-server", code).sections.flatMap((s) => s.blocks);
     // The package (`@contobot/…`), not the team's address (`dev@dougbot.app`).
     expect(JSON.stringify(blocks)).not.toMatch(/@dougbot\/|agentes-chat/);
-    expect(blocks.some((b) => typeof b !== "string" && "code" in b && b.code.includes("/install | sh"))).toBe(true);
+    expect(blocks.some((b) => typeof b !== "string" && "code" in b && b.code.startsWith("git clone "))).toBe(true);
   }
 });
 
@@ -67,11 +67,10 @@ test("the install guide opens on a server of one's own and the team's help, in e
   for (const { code } of readyLocales()) {
     const [first, second] = docPage("install-on-a-server", code).sections;
     const command = first?.blocks.find((b) => typeof b !== "string" && "code" in b);
-    expect({ code, id: first?.id, command }).toEqual({
-      code,
-      id: "install",
-      command: { code: "curl -fsSL https://dougbot.app/install | sh" },
-    });
+    expect({ code, id: first?.id }).toEqual({ code, id: "install" });
+    expect(command && typeof command !== "string" && "code" in command ? command.code : "").toStartWith(
+      "git clone https://github.com/vitoria-iris/ContoBot.git contobot\n",
+    );
     const links = (second?.blocks ?? []).flatMap((b) =>
       typeof b === "string" ? helpInline(b).flatMap((p) => (p.kind === "link" ? [p.href] : [])) : [],
     );
@@ -88,22 +87,16 @@ test("the install guide shows every block it holds, in every language: no comman
     const shown = docPage("install-on-a-server", code).sections.flatMap((s) => s.blocks);
     const written = helpDocument("install-on-a-server", code).sections.flatMap((s) => s.blocks);
     expect({ code, hidden: written.filter((b) => !shown.includes(b)) }).toEqual({ code, hidden: [] });
-    const at = shown.findIndex((b) => typeof b !== "string" && "code" in b && b.code.startsWith("docker run "));
-    const before = shown[at - 1];
-    expect({
-      code,
-      introduced:
-        typeof before === "string" &&
-        /image|imagem|imagen|Image|immagine|イメージ|이미지|镜像|imaj|obraz|образ/.test(before),
-    }).toEqual({ code, introduced: true });
+    const at = shown.findIndex((b) => typeof b !== "string" && "code" in b && b.code.startsWith("sudo sh deploy/"));
+    expect({ code, introduced: typeof shown[at - 1] === "string" }).toEqual({ code, introduced: true });
   }
 });
 
-test("the docs' menu puts a server of one's own before the Cloud, which says it is by invitation", () => {
+test("the docs' menu puts a server of one's own before the Cloud, which says it is coming soon", () => {
   const order = DOC_GROUPS.map((g) => g.id);
   expect(order.indexOf("selfhost")).toBeLessThan(order.indexOf("cloud"));
-  expect(docsWords("pt-BR").groups.cloud).toBe("ContoBot Cloud (só por convite)");
-  expect(docsWords("en").groups.cloud).toBe("ContoBot Cloud (invitation only)");
+  expect(docsWords("pt-BR").groups.cloud).toBe("ContoBot Cloud (em breve)");
+  expect(docsWords("en").groups.cloud).toBe("ContoBot Cloud (coming soon)");
 });
 
 test("the open source page names where the work comes from", () => {

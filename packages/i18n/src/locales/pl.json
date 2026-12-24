@@ -7600,7 +7600,7 @@
         "label": "Gdzie zainstalować",
         "server": "Serwer",
         "serverTitle": "Na twoim serwerze lub VPS",
-        "serverNote": "Instalator zada kilka pytań (Enter wybiera domyślną opcję), a serwer sam się aktualizuje, gdy wychodzi nowa wersja.",
+        "serverNote": "Potrzebujesz Gita, Dockera z Compose i systemd. W .env zmień PUBLIC_URL na adres, który będą otwierać ludzie. Serwer sam się aktualizuje, gdy wychodzi nowa wersja.",
         "desktopTitle": "Aplikacja na {{system}}",
         "docs": "Dokumentacja"
       },

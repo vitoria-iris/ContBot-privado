@@ -39,8 +39,8 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Openen bij inloggen** gaat na de installatie vanzelf aan.",
-              "Zet op een Mac **Automatisch inloggen** aan in **Systeeminstellingen › Gebruikers en groepen**, zodat de app na een herstart opent. FileVault zet automatisch inloggen uit.",
-              "Zet op een Mac **Start automatisch op na een stroomstoring** aan in **Systeeminstellingen › Energie**.",
+              "Zet op een Mac **Automatisch inloggen** aan in **Systeeminstellingen\u00a0›\u00a0Gebruikers en groepen**, zodat de app na een herstart opent. FileVault zet automatisch inloggen uit.",
+              "Zet op een Mac **Start automatisch op na een stroomstoring** aan in **Systeeminstellingen\u00a0›\u00a0Energie**.",
               "Een Mac blijft wakker zolang de server draait en **Bereik het vanaf je telefoon en je teamgenoten** aanstaat. Zet op Windows en Linux de slaapstand uit in de energie-instellingen van het systeem.",
             ],
           },
@@ -58,7 +58,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Leen hem ook uit aan een andere werkruimte",
         blocks: [
-          "De werkruimtes van de server die je hier draait, gebruiken deze computer vanzelf. Wil je dat een werkruimte ergens anders hem ook gebruikt, zoals een op agentes.chat Cloud, druk dan op **Werkruimte toevoegen…** onderaan de eerste kaart in **Voorkeuren\u00a0›\u00a0Algemeen**, of op **Een server toevoegen…** in **Voorkeuren\u00a0›\u00a0Servers**. Meld je aan bij die werkruimte en druk op **Toestaan** als de app het vraagt.",
+          "De werkruimtes van de server die je hier draait, gebruiken deze computer vanzelf. Wil je dat een werkruimte ergens anders hem ook gebruikt, druk dan op **Werkruimte toevoegen…** onderaan de eerste kaart in **Voorkeuren\u00a0›\u00a0Algemeen**, of op **Een server toevoegen…** in **Voorkeuren\u00a0›\u00a0Servers**. Meld je aan bij die werkruimte en druk op **Toestaan** als de app het vraagt.",
           "Elke werkruimte krijgt hier eigen agents en mappen. Ook daar staan **Opdrachten** standaard aan. Zet ze uit in de vraag van de app voordat je op **Toestaan** drukt, of later in **Voorkeuren\u00a0›\u00a0Tools**, waar elke werkruimte een eigen schakelaar heeft en de app het eerst vraagt voordat er een weer aangaat.",
         ],
       },
@@ -133,9 +133,9 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           },
           {
             list: [
-              "[Installeer agentes.chat op een server](/help/install-on-a-server) zonder het al te starten: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Zet in de `.env` ervan `DOUGBOT_SECRET` op de waarde van `CONTOBOT_SECRET` uit `~/contobot/.env`, in plaats van de waarde die de installatie maakte, en start dan alleen de database: `docker compose up -d postgres`.",
+              "[Installeer ContoBot op een server](/help/install-on-a-server) tot en met het aanmaken van `.env`, zonder te starten. Zet daar `CONTOBOT_SECRET` op de waarde uit `~/contobot/.env`, in plaats van de nieuwe, en start alleen de database: `docker compose up -d postgres`.",
               "Laad de dump: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Start het met `docker compose up -d`, kopieer `~/contobot/files` erin zoals de volledige gids laat zien, en log in zoals eerst.",
+              "Start het met `sudo sh deploy/update/doug-update.sh install`, kopieer `~/contobot/files` erin zoals de volledige gids laat zien, en log in zoals eerst.",
             ],
           },
         ],
@@ -150,6 +150,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "Wat het is",
         blocks: [
+          "De ContoBot-cloud is nog niet beschikbaar: deze pagina beschrijft de computer die hij gaat bieden.",
           "Een computer alleen voor deze werkruimte, die altijd aanstaat. Elke agent heeft er een eigen gebruiker, met een eigen map, scherm, browser en bestanden. Op de pagina van een agent kun je meekijken terwijl hij werkt, en de controle overnemen als dat nodig is.",
         ],
       },
@@ -171,7 +172,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
       {
         id: "size",
         heading: "Hoe groot hij is",
-        blocks: ["De CPU's, het geheugen en de schijf staan in **Instellingen › Apparaten**."],
+        blocks: ["De CPU's, het geheugen en de schijf staan in **Instellingen\u00a0›\u00a0Apparaten**."],
       },
       {
         id: "trouble",
@@ -182,8 +183,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "Je computers en telefoons",
-    summary:
-      "Breng een Mac, een pc, een Linux-computer, een server of een telefoon mee, en je agents werken erop. Op agentes.chat Cloud net zo goed als op een eigen server.",
+    summary: "Breng een Mac, een pc, een Linux-computer, een server of een telefoon mee, en je agents werken erop.",
     sections: [
       {
         id: "app",
@@ -197,7 +197,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "web",
         heading: "Vanaf de website",
         blocks: [
-          "Druk in **Instellingen › Apparaten** op **Apparaat koppelen**:",
+          "Druk in **Instellingen\u00a0›\u00a0Apparaten** op **Apparaat koppelen**:",
           {
             list: [
               "**Deze Mac** of **Deze pc**: opent de app, die het je eerst vraagt.",
@@ -219,7 +219,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "who",
         heading: "Wie hem mag gebruiken",
         blocks: [
-          "Een nieuw apparaat is alleen voor jou: **Alleen ik** betekent jij en de agents die voor jou werken. Open het voor iedereen in de werkruimte, of voor bepaalde mensen en rollen, als je het toestaat of later op de pagina ervan in **Instellingen › Apparaten**.",
+          "Een nieuw apparaat is alleen voor jou: **Alleen ik** betekent jij en de agents die voor jou werken. Open het voor iedereen in de werkruimte, of voor bepaalde mensen en rollen, als je het toestaat of later op de pagina ervan in **Instellingen\u00a0›\u00a0Apparaten**.",
         ],
       },
       {
@@ -241,7 +241,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "Meerdere werkruimtes, één computer",
         blocks: [
-          "Meld je in dezelfde app aan bij elke werkruimte en druk voor elk op **Toestaan**. Werkruimtes op agentes.chat Cloud en op je eigen servers kunnen een computer delen (app 0.6.1 en nieuwer). Elk heeft er eigen agents en mappen, en als je er een loskoppelt, blijven de andere ongemoeid.",
+          "Meld je in dezelfde app aan bij elke werkruimte en druk voor elk op **Toestaan**. Werkruimtes van verschillende servers kunnen een computer delen (app 0.6.1 en nieuwer). Elk heeft er eigen agents en mappen, en als je er een loskoppelt, blijven de andere ongemoeid.",
           "Een server die de app op deze computer draait, is al gekoppeld en heeft niets nodig. Om die computer ook uit te lenen aan een werkruimte ergens anders, zie [Leen hem ook uit aan een andere werkruimte](/help/run-on-your-computer#another-workspace).",
           "Gebruik je de app op een laptop alleen als venster op je werkruimte? Als hij vraagt of agents de laptop mogen gebruiken, houdt **Niet nu** het bij een gewoon venster.",
           "Een server die met de terminalregel is verbonden, werkt voor één workspace. Verbind je hem vanuit een andere workspace, dan gaat de server naar die workspace en bereikt de eerste hem niet meer. Gebruik de app voor meerdere workspaces op één computer.",
@@ -259,7 +259,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "Mappen",
         blocks: [
-          "Elke agent heeft altijd een eigen map, in `~/dougbot/<workspace>`. Meer mappen geef je vrij op de computer zelf, nooit via de website: in de app via **Voorkeuren › Mappen**, of met `dougbot-runner folders allow` op een server. Elke werkruimte geeft zijn eigen mappen vrij: wat je voor de ene vrijgeeft, geldt alleen voor de agents daarvan. Een map weghalen verwijdert niets. Het neemt alleen de toegang weg.",
+          "Elke agent heeft altijd een eigen map, in `~/dougbot/<workspace>`. Meer mappen geef je vrij op de computer zelf, nooit via de website: in de app via **Voorkeuren\u00a0›\u00a0Mappen**, of met `dougbot-runner folders allow` op een server. Elke werkruimte geeft zijn eigen mappen vrij: wat je voor de ene vrijgeeft, geldt alleen voor de agents daarvan. Een map weghalen verwijdert niets. Het neemt alleen de toegang weg.",
         ],
       },
       {
@@ -718,22 +718,21 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "agentes.chat op een server installeren",
-    summary: "Draai agentes.chat op je eigen server, gratis, voor je hele team. Eén opdracht zet alles klaar.",
+    summary: "Draai ContoBot op je eigen server, gratis, voor het hele team, rechtstreeks uit de repository.",
     sections: [
       {
         id: "install",
         heading: "Installeren",
         blocks: [
-          "Voer op de server uit:",
+          "Voer op de server, met Git, Docker met Compose en systemd, uit:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "Het installeert wat ontbreekt en stelt dan een paar vragen: hoe mensen erbij komen, e-mail, of deze server ook de computer van je agents is en of het anonieme gebruiksstatistieken stuurt. Enter neemt het voorgestelde antwoord. Het komt in `/opt/dougbot` (`~/dougbot` voor een gebruiker die Docker al kan gebruiken), en de eerste keer downloadt het ongeveer 2 GB.",
-          "Aan het eind toont het het adres van je server en een QR-code voor je telefoon. Het opnieuw uitvoeren kan geen kwaad: je instellingen blijven, en alleen wat ontbreekt wordt aangevuld.",
-          "Zonder het installatieprogramma draait dezelfde installatie vanuit de image van de app, in de huidige map, en eindigt met de opdrachten die de rest starten:",
+          "De laatste opdracht maakt `.env` met het servergeheim en het databasewachtwoord. Vervang `PUBLIC_URL` door het exacte adres dat mensen openen en start dan:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "Hij haalt de gepubliceerde image op, start de app en de database en zet automatisch bijwerken aan. Open daarna het adres.",
         ],
       },
       {
@@ -750,7 +749,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "Een server of VPS met 64-bit Linux, op x64 of arm64. Voor een klein team zijn 2 CPU's, 4 GB geheugen en 20 GB schijf een goed begin. Op een Mac of een pc [draait de app agentes.chat](/help/run-on-your-computer) zonder Docker.",
-              "Docker met Compose. Op Linux zet het installatieprogramma ze erop als ze ontbreken, nadat het heeft gevraagd.",
+              "Git, Docker met Compose en systemd.",
               "Een manier om erbij te komen: een gratis Tailscale-account (privé, zonder domein en zonder open poort), of een domein dat naar de server wijst, met poort 80 en 443 open.",
             ],
           },
@@ -762,7 +761,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Een server**: voor een groter team, altijd bereikbaar. Je werkt het bij met drie opdrachten, en het kan elke dag vanzelf een back-up maken. Op Debian 13 is elke agent een eigen gebruiker.",
+              "**Een server**: voor een groter team, altijd bereikbaar. Hij werkt zichzelf elke dag bij en kan zelf back-ups maken. Op Debian 13 is elke agent een eigen gebruiker.",
               "**Je computer, met de app**: voor jou of een klein team, bereikbaar zolang die computer aanstaat. Een Mac mini die aan blijft, werkt goed. Je werkt het bij met één klik en maakt zelf back-ups. Agents draaien als jij op die computer.",
             ],
           },
@@ -775,8 +774,8 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: privé HTTPS op `https://dougbot.<jouw-tailnet>.ts.net`, alleen voor apparaten in je Tailscale-netwerk. Zet vóór de installatie MagicDNS en HTTPS aan op https://console.tailscale.com/admin/dns. De installatie toont daarna een link en een QR-code om in te loggen bij Tailscale en de server toe te voegen.",
-              "**Een openbaar domein**: iedereen op internet kan het openen, bijvoorbeeld op `https://chat.example.com`. Laat het domein naar de server wijzen en open poort 80 en 443. De installatie haalt het certificaat op en vernieuwt het, en laat je je account maken voordat het domein online gaat.",
+              "**Tailscale**: privé-HTTPS op `https://dougbot.<jouw-tailnet>.ts.net`, alleen voor apparaten in je Tailscale-netwerk. Zet MagicDNS en HTTPS aan op https://console.tailscale.com/admin/dns, voeg `COMPOSE_PROFILES=tailscale` en `TS_AUTHKEY=<je sleutel>` toe aan `.env`, voer `docker compose up -d tailscale` uit en zet het serveradres in `PUBLIC_URL`.",
+              "**Een openbaar domein**: iedereen op internet kan het openen, bijvoorbeeld op `https://chat.example.com`. Maak eerst je account, laat het domein naar de server wijzen, open poort 80 en 443, voeg `DOMAIN`, `PUBLIC_URL` en `COMPOSE_PROFILES=https` toe aan `.env` en voer `docker compose up -d` uit.",
               "**Alleen deze machine**, de standaard: `http://localhost:3000`, om het op je eigen computer te proberen, of op een server via een SSH-tunnel.",
             ],
           },
@@ -800,7 +799,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "De installatie neemt je eigen mailserver (SMTP) of een key voor een Resend-compatibele API, zoals MillionSend of Resend. E-mails komen van `ping@<domein van je server>`, tenzij je een andere afzender kiest, en dat domein moet geverifieerd zijn bij je e-mailprovider. Om het later in te stellen, voer je de installatie opnieuw uit.",
+          "Om e-mail te versturen zet je in `.env` je mailserver in `SMTP_URL`, of de sleutel van een Resend-compatibele API, zoals MillionSend of Resend, in `MILLIONSEND_API_KEY`, en voer je `docker compose up -d` uit. E-mails komen van `ping@<domein van de server>`, tenzij je `EMAIL_FROM` instelt, en dat domein moet bij je provider geverifieerd zijn.",
         ],
       },
       {
@@ -811,7 +810,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Bij Tailscale installeer je de Tailscale-app op je telefoon en log je in op dezelfde tailnet.",
               "Installeer de agentes.chat-app.",
-              "Scan de QR-code die de installatie toonde, of die in **Instellingen\u00a0›\u00a0Je account\u00a0›\u00a0Openen op je telefoon**, die je ook meteen inlogt.",
+              "Scan de QR-code bij **Instellingen\u00a0›\u00a0Je account\u00a0›\u00a0Openen op je telefoon**, waarmee je ook meteen inlogt.",
             ],
           },
         ],
@@ -820,9 +819,9 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "De computers van je agents",
         blocks: [
-          "De installatie kan van deze server ook de computer van je agents maken, waar ze opdrachten uitvoeren, een browser gebruiken en hun bestanden bewaren. Ze vraagt het, en stelt ja voor waar de server het goed kan. Op Debian 13 krijgt elke agent een eigen gebruiker, met een scherm. Op Ubuntu delen agents één gebruiker, `dougbot`. Zei je nee, voer de installatie dan opnieuw uit met `--computer yes`:",
+          "Deze server kan ook de computer van je agents zijn, waar ze opdrachten uitvoeren, een browser gebruiken en hun bestanden bewaren. Op Debian 13, waar elke agent een eigen gebruiker met een scherm krijgt, houd je registratie gesloten en voer je als beheerder in de installatiemap deze opdrachten uit. Op een andere Linux koppel je hem als elke andere computer, zie hieronder.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "Meer computers, zoals een Mac met de agentes.chat-app of een andere server, koppel je via **Instellingen\u00a0›\u00a0Apparaten**, zoals in [Je computers en telefoons](/help/computers). Bij Tailscale komen ze eerst in je tailnet.",
         ],
@@ -831,15 +830,15 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Back-ups en herstellen",
         blocks: [
-          "Je server bestaat uit drie dingen: de database, de geüploade bestanden en `DOUGBOT_SECRET` in `.env`. Bewaar een kopie van `.env` op een veilige plek, los van de back-ups: zonder het secret zijn de keys in een herstelde database niet te lezen.",
+          "Je server bestaat uit drie dingen: de database, de geüploade bestanden en `CONTOBOT_SECRET` in `.env`. Bewaar een kopie van `.env` op een veilige plek, los van de back-ups: zonder het secret zijn de keys in een herstelde database niet te lezen.",
           "Voor elke dag een back-up maak je een privé bucket op Cloudflare R2 of een andere S3-compatibele opslag, en een key die erin kan lezen, schrijven en verwijderen. Zet ze in `.env`, met `backup` in `COMPOSE_PROFILES` (`https,backup` met een openbaar domein):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Voer daarna `docker compose up -d` uit in de installatiemap. De database wordt om 03:00 UTC gedumpt en elke dump blijft 14 dagen. `docker compose run --rm backup now` maakt er meteen een, en `docker compose run --rm backup list` toont ze. De dumps bevatten alleen de database: de geüploade bestanden, in het volume `files`, hebben een eigen kopie nodig, en de volledige handleiding hieronder heeft de opdrachten.",
-          "Om te herstellen haal je een dump op met `docker compose run --rm -T backup fetch <naam> > dougbot.dump` en laad je die in een lege database, met de app gestopt:",
+          "Om te herstellen haal je een dump op met `docker compose run --rm -T backup fetch <naam> > contobot.dump` en laad je die in een lege database, met de app gestopt:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Herstel in de versie die de dump maakte, of in een nieuwere.",
         ],
@@ -848,19 +847,19 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "Updates",
         blocks: [
-          "Voer in de installatiemap uit:",
+          "De server werkt zichzelf elke dag om 10:00 uur, tijd van Brasília, bij. De eigenaar wijzigt het uur of zet het uit bij **Instellingen\u00a0›\u00a0Algemeen**. Voer in de installatiemap uit om meteen bij te werken:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "Antwoordt een opdracht met “permission denied” (een installatie als beheerder houdt `.env` voor de beheerder), zet dan `sudo` voor `curl` en voor elke `docker compose`, hier en elders op deze pagina.",
-          "De database werkt zichzelf bij als de nieuwe versie start. Houd je instellingen in `.env` en bewerk `docker-compose.yml` nooit, want elke update vervangt het. Maak een back-up vóór een grote sprong: een database die een nieuwere versie heeft bijgewerkt, opent niet in een oudere.",
+          "Zonder `sudo` antwoordt de opdracht met “permission denied”. Hetzelfde geldt voor de `docker compose`-opdrachten op deze pagina als de beheerder heeft geïnstalleerd, want `.env` is alleen voor hem.",
+          "Vóór het wisselen van versie maakt hij een back-up van de database en hij gaat terug als de nieuwe niet start. Bewaar je instellingen in `.env`.",
         ],
       },
       {
         id: "data",
         heading: "Wat het verstuurt",
         blocks: [
-          "Eén keer per dag stuurt de server agentes.chat anonieme gebruiksstatistieken: aantallen zoals mensen, agents, grootte van de machines, gebruikte AI-tokens en hoeveel data de browsers van de agents versturen en ontvangen. Nooit berichten, bestanden, namen of sites. `docker compose run --rm dougbot telemetry` toont precies wat er verstuurd zou worden. De eigenaar zet het uit in **Instellingen\u00a0›\u00a0Algemeen**, of met `TELEMETRY=off` in `.env`.",
+          "Gebruiksstatistieken staan uit totdat je ze aanzet. Met `TELEMETRY=on` in `.env` stuurt de server eenmaal per dag anonieme statistieken naar ContoBot: aantallen zoals personen, agents, machinegroottes, gebruikte AI-tokens en hoeveel gegevens de browsers van de agents versturen en ontvangen. Nooit berichten, bestanden, namen of sites. `docker compose run --rm dougbot telemetry` toont precies wat er verstuurd zou worden. Stoppen doe je met `TELEMETRY=off` of bij **Instellingen\u00a0›\u00a0Algemeen**.",
           "Foutrapporten gaan nergens heen, tenzij je `SENTRY_DSN` instelt op een Sentry-compatibele server die je zelf kiest. Een rapport bevat de fout en waar die gebeurde, nooit berichten, e-mails, IP-adressen, cookies of tokens.",
         ],
       },
