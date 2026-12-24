@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@contobot/i18n/brand";
+import { BRAND_NAME, brandText } from "@contobot/i18n/brand";
 import {
   type HelpBlock,
   type HelpDocument,
@@ -56,7 +56,6 @@ export function docSlug(slug: string): DocSlug | undefined {
  */
 const NAMED: Partial<Record<DocSlug, string[]>> = {};
 
-const NAME = /agentes\.chat/g;
 /** The installer and its compose file, which this server hands out itself (`/install`). */
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
@@ -67,8 +66,8 @@ const INSTALL = /https:\/\/agentes\.chat\/install/g;
 const THEIRS = /@(?:contobot|dougbot)\/|ghcr\.io\/agentes-chat\//;
 const ours = (block: HelpBlock) => !THEIRS.test(typeof block === "string" ? block : "code" in block ? block.code : "");
 
-/** Words a person reads: the product's name becomes DougBot. */
-export const brandProse = (text: string) => text.replace(NAME, BRAND);
+/** Words a person reads: the product's name becomes ContoBot, by the same rule as the apps' strings. */
+export const brandProse = (text: string) => brandText(text);
 
 /**
  * A command or a value to type: only the installer's address changes, to this server's. Folder, program, package and

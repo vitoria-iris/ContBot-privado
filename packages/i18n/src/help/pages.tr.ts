@@ -19,7 +19,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "Nasıl çalışır",
         blocks: [
-          "Uygulamanın içinde, kendi yerleşik veritabanıyla çalışır ve her şeyi bu bilgisayardaki tek bir klasörde, ana klasörünüzdeki `.agentes` içinde tutar. Başka hiçbir şey kurmanız gerekmez: Docker yok, kurulacak bir veritabanı yok.",
+          "Uygulamanın içinde, kendi yerleşik veritabanıyla çalışır ve her şeyi bu bilgisayardaki tek bir klasörde, ana klasörünüzdeki `contobot` içinde tutar. Başka hiçbir şey kurmanız gerekmez: Docker yok, kurulacak bir veritabanı yok.",
           "Uygulamayla birlikte başlar ve uygulamadan çıktığınızda durur. Çıkmadan önce uygulama sorar, çünkü uygulama yeniden açılana kadar kimse agentes.chat'i kullanamaz. Uygulamadan çıkmadan bir süre durdurmak için saatin yanındaki agentes.chat simgesine tıklayın ve kartının **⋯** menüsünden **Durdur**'u seçin.",
         ],
       },
@@ -89,7 +89,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Yedekler",
         blocks: [
-          "**Tercihler\u00a0›\u00a0Sunucular** içinde **Her gece yedekle** açıksa (uygulama 0.8.1 ve sonrası), uygulama her gece saat 3:00'te veritabanını, dosyaları ve `.env` dosyasını ana klasörünüzdeki `.agentes/backups` içine kaydeder. O saatte uykuda olan bir bilgisayar uyandığında yedekler. **Şimdi yedekle** aynısını hemen yapar. Her yedekleme sunucuyu kısa bir süre durdurur ve en yeni iki yedek kalır.",
+          "**Tercihler\u00a0›\u00a0Sunucular** içinde **Her gece yedekle** açıksa (uygulama 0.8.1 ve sonrası), uygulama her gece saat 3:00'te veritabanını, dosyaları ve `.env` dosyasını ana klasörünüzdeki `contobot/backups` içine kaydeder. O saatte uykuda olan bir bilgisayar uyandığında yedekler. **Şimdi yedekle** aynısını hemen yapar. Her yedekleme sunucuyu kısa bir süre durdurur ve en yeni iki yedek kalır.",
           "**Şuraya kopyala**, her yeni yedeği seçtiğiniz bir klasöre de koyar, örneğin bir USB belleğe ya da iCloud Drive'a, ve orada da en yeni iki yedek kalır. İçlerinde anahtarlarınız var: onları gizli tutun. **Geri yükle…** agentes.chat'i bir yedeğe döndürür: mesajlar, dosyalar ve ayarlar. Bir dakikalığına durur ve önceden orada olanlar yedek klasöründe kalır.",
         ],
       },
@@ -98,16 +98,16 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Baştan başlamak veya kaldırmak",
         blocks: [
           "agentes.chat'in bu bilgisayarda tuttuğu her şey uygulamanın içinde değil, ana klasörünüzdeki klasörlerdedir. Bu yüzden uygulamayı Çöp Sepeti'ne taşımak bunların hiçbirini silmez ve çalışıyorsa agentes.chat'i durdurmaz.",
-          "Baştan başlamak için **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sil ve baştan başla…** düğmesine basın. Buradaki agentes.chat durur ve içindeki her şey ana klasörünüzde `DougBot erased` ve günün tarihiyle adlandırılan yeni bir klasöre taşınır, siz silene kadar orada kalır. Ajanlarının bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları, `.dougbot-runner` içinden silinir. Çalışma alanları, onları kullanan herkes için kaybolur. Sonra karşılama penceresi açılır ve onu yeni bir sahip hesabıyla yeniden kurarsınız. Ajanların ana klasörünüzdeki `dougbot` veya `agentes` içinde bulunan dosyaları oldukları yerde kalır.",
-          "Sonradan geri getirmek için uygulamadan çıkın, varsa daha yeni bir `.agentes` klasörünü kenara alın, `DougBot erased` klasörünün adını `.agentes` olarak değiştirin, sonra uygulamayı açıp onu bu bilgisayarda yeniden kurun. Çalışma alanları ve sahibiyle, bıraktığınız gibi açılır. Ajanlarının bu bilgisayarda tuttukları geri gelmez, bu yüzden yeniden oturum açmaları gerekir.",
+          "Baştan başlamak için **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sil ve baştan başla…** düğmesine basın. Buradaki agentes.chat durur ve içindeki her şey ana klasörünüzde `ContoBot erased` ve günün tarihiyle adlandırılan yeni bir klasöre taşınır, siz silene kadar orada kalır. Ajanlarının bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları, `.contobot-runner` içinden silinir. Çalışma alanları, onları kullanan herkes için kaybolur. Sonra karşılama penceresi açılır ve onu yeni bir sahip hesabıyla yeniden kurarsınız. Ajanların ana klasörünüzdeki `dougbot` veya `agentes` içinde bulunan dosyaları oldukları yerde kalır.",
+          "Sonradan geri getirmek için uygulamadan çıkın, varsa daha yeni bir `contobot` klasörünü kenara alın, `ContoBot erased` klasörünün adını `contobot` olarak değiştirin, sonra uygulamayı açıp onu bu bilgisayarda yeniden kurun. Çalışma alanları ve sahibiyle, bıraktığınız gibi açılır. Ajanlarının bu bilgisayarda tuttukları geri gelmez, bu yüzden yeniden oturum açmaları gerekir.",
           "agentes.chat'i bu bilgisayardan tamamen kaldırmak için:",
           {
             list: [
               "**Tercihler\u00a0›\u00a0Genel** içinde **Oturum açılınca başlat** seçeneğini kapatın.",
               "Uygulamadan çıkın. Penceresini kapatmak yetmez. Mac'te Dock'taki simgesine tıklayın, sonra ekranın üstündeki agentes.chat menüsünden **agentes.chat'ten çık** seçeneğini seçin ya da ⌘Q tuşlarına basın. Windows ve Linux'ta saatin yanındaki agentes.chat simgesine tıklayın ve **agentes.chat'ten çık** seçeneğini seçin. **agentes.chat'ten çıkılsın mı?** diye sorarsa **Çık** düğmesine basın.",
               "Uygulamayı silin. Mac'te Çöp Sepeti'ne taşıyın. Windows ve Linux'ta diğer uygulamalar gibi kaldırın.",
-              "Ana klasörünüzdeki şu klasörleri silin. Verileriniz bunlardadır ve silindikten sonra geri gelmez, bu yüzden ileride isteyebilirseniz önce başka bir yerde yedek alın: `.agentes` (mesajlar, dosyalar, hesaplar, ayarlar ve yedekler), her `DougBot erased` klasörü, `.dougbot-runner` (ajanların bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları) ve `dougbot` veya `agentes` (ajanların dosyaları). Adı nokta ile başlayan klasörler gizlidir. Mac'te ana klasörünüzü Finder'da açın ve göstermek için ⇧⌘. (Shift, Command ve nokta tuşu) tuşlarına basın.",
-              "Uygulamanın kendi klasörlerini silin. Bunlarda yalnızca ayarları, penceresinin oturumları ve günlükleri bulunur. Mac'te: `~/Library` içindeki Application Support, Caches, HTTPStorages, Logs, Preferences ve WebKit klasörlerinde adı `app.dougbot.desktop` ile başlayan her şey ve `~/Library/LaunchAgents` içindeki `DougBot.plist`. Windows'ta: `%APPDATA%\\app.dougbot.desktop` ve `%LOCALAPPDATA%\\app.dougbot.desktop`. Linux'ta: `~/.config/app.dougbot.desktop` ve `~/.local/share/app.dougbot.desktop`. Mac'te bu klasörlerden birini açmak için Finder'da ⇧⌘G tuşlarına basıp yolunu yazın, örneğin `~/Library/Caches`.",
+              "Ana klasörünüzdeki şu klasörleri silin. Verileriniz bunlardadır ve silindikten sonra geri gelmez, bu yüzden ileride isteyebilirseniz önce başka bir yerde yedek alın: `contobot` (mesajlar, dosyalar, hesaplar, ayarlar ve yedekler), her `ContoBot erased` klasörü, `.contobot-runner` (ajanların bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları) ve `dougbot` veya `agentes` (ajanların dosyaları). Adı nokta ile başlayan klasörler gizlidir. Mac'te ana klasörünüzü Finder'da açın ve göstermek için ⇧⌘. (Shift, Command ve nokta tuşu) tuşlarına basın.",
+              "Uygulamanın kendi klasörlerini silin. Bunlarda yalnızca ayarları, penceresinin oturumları ve günlükleri bulunur. Mac'te: `~/Library` içindeki Application Support, Caches, HTTPStorages, Logs, Preferences ve WebKit klasörlerinde adı `app.contobot.desktop` ile başlayan her şey ve `~/Library/LaunchAgents` içindeki `DougBot.plist`. Windows'ta: `%APPDATA%\\app.contobot.desktop` ve `%LOCALAPPDATA%\\app.contobot.desktop`. Linux'ta: `~/.config/app.contobot.desktop` ve `~/.local/share/app.contobot.desktop`. Mac'te bu klasörlerden birini açmak için Finder'da ⇧⌘G tuşlarına basıp yolunu yazın, örneğin `~/Library/Caches`.",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["Uygulamadan çıkın, sonra veritabanının dökümünü uygulamanın kendi sunucu kopyasıyla alın. Mac'te:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[agentes.chat'i bir sunucuya kurun](/help/install-on-a-server), henüz başlatmadan: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Onun `.env` dosyasında `DOUGBOT_SECRET` değerini, kurulumun oluşturduğunun yerine `~/.agentes/.env` içindeki `AGENTES_SECRET` değeri yapın, sonra yalnızca veritabanını başlatın: `docker compose up -d postgres`.",
+              "[agentes.chat'i bir sunucuya kurun](/help/install-on-a-server), henüz başlatmadan: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Onun `.env` dosyasında `DOUGBOT_SECRET` değerini, kurulumun oluşturduğunun yerine `~/contobot/.env` içindeki `CONTOBOT_SECRET` değeri yapın, sonra yalnızca veritabanını başlatın: `docker compose up -d postgres`.",
               "Dökümü yükleyin: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "`docker compose up -d` ile başlatın, `~/.agentes/files` klasörünü tam kılavuzda gösterildiği gibi içine kopyalayın ve eskisi gibi giriş yapın.",
+              "`docker compose up -d` ile başlatın, `~/contobot/files` klasörünü tam kılavuzda gösterildiği gibi içine kopyalayın ve eskisi gibi giriş yapın.",
             ],
           },
         ],
@@ -743,7 +743,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "team",
         heading: "Ekip kurulumu",
         blocks: [
-          "Kurulumu bizim yapmamızı mı istersiniz? DougBot ekibi onu şirketinizde kurar. [dev@dougbot.app](mailto:dev@dougbot.app) adresine yazın.",
+          "Kurulumu bizim yapmamızı mı istersiniz? DougBot ekibi onu şirketinizde kurar. [contato@contobot.com.br](mailto:contato@contobot.com.br) adresine yazın.",
         ],
       },
       {

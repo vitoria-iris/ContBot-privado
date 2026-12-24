@@ -19,7 +19,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "動作のしくみ",
         blocks: [
-          "アプリの中でデータベースごと動き、すべてをこのコンピューターの1つのフォルダ (ホームフォルダの `.agentes`) に保存します。ほかにインストールするものはありません。Docker も、データベースの設定も不要です。",
+          "アプリの中でデータベースごと動き、すべてをこのコンピューターの1つのフォルダ (ホームフォルダの `contobot`) に保存します。ほかにインストールするものはありません。Docker も、データベースの設定も不要です。",
           "アプリと一緒に起動し、アプリを終了すると止まります。アプリをもう一度開くまで誰も agentes.chat を使えなくなるため、終了する前に確認が表示されます。アプリを終了せずにしばらく止めるには、時計の横にある agentes.chat のアイコンをクリックし、そのカードの **⋯** メニューで **停止** を選びます。",
         ],
       },
@@ -89,7 +89,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "バックアップ",
         blocks: [
-          "**環境設定\u00a0›\u00a0サーバー** の **毎晩バックアップ** がオンなら (アプリ 0.8.1 以降)、アプリは毎晩 3:00 に、データベース、ファイル、`.env` をホームフォルダの `.agentes/backups` に保存します。その時間にスリープしていたコンピューターは、起きたときにバックアップします。**今すぐバックアップ** は同じことをすぐに行います。バックアップのたびにサーバーが少しの間止まり、新しいほうから 2 つが残ります。",
+          "**環境設定\u00a0›\u00a0サーバー** の **毎晩バックアップ** がオンなら (アプリ 0.8.1 以降)、アプリは毎晩 3:00 に、データベース、ファイル、`.env` をホームフォルダの `contobot/backups` に保存します。その時間にスリープしていたコンピューターは、起きたときにバックアップします。**今すぐバックアップ** は同じことをすぐに行います。バックアップのたびにサーバーが少しの間止まり、新しいほうから 2 つが残ります。",
           "**コピー先** を選ぶと、新しいバックアップを USB ドライブや iCloud Drive などのフォルダにもコピーし、そこにも新しいほうから 2 つが残ります。キーが入っているので、ほかの人には渡さないでください。**復元…** は agentes.chat をバックアップの時点に戻します。メッセージ、ファイル、設定もです。1 分ほど止まり、それまでの内容はバックアップフォルダに残ります。",
         ],
       },
@@ -98,16 +98,16 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "やり直す・アンインストールする",
         blocks: [
           "agentes.chat がこのコンピューターに保存するものは、すべてアプリの中ではなくホームフォルダ内のフォルダにあります。そのため、アプリをゴミ箱に入れても何も削除されず、動いている agentes.chat も止まりません。",
-          "やり直すには、**環境設定\u00a0›\u00a0サーバー** で **消去してやり直す…** を押します。このコンピューターの agentes.chat が止まり、保存されているものはすべてホームフォルダ内の新しいフォルダ (名前は `DougBot erased` とその日の日付) に移動して、削除するまでそこに残ります。エージェントがこのコンピューターに保存していたもの (ブラウザやサインイン情報など) は `.dougbot-runner` から削除されます。そのワークスペースは、使っている全員が使えなくなります。そのあとウェルカムウィンドウが開き、新しいオーナーアカウントでセットアップし直します。ホームフォルダの `dougbot` または `agentes` にあるエージェントのファイルは、そのままの場所に残ります。",
-          "あとで元に戻すには、アプリを終了し、新しい `.agentes` フォルダがあれば別の場所に移してから、`DougBot erased` フォルダの名前を `.agentes` に変更し、アプリを開いてこのコンピューターでもう一度セットアップします。ワークスペースとオーナーは元のままで始まります。エージェントがこのコンピューターに保存していたものは戻らないため、エージェントはもう一度サインインする必要があります。",
+          "やり直すには、**環境設定\u00a0›\u00a0サーバー** で **消去してやり直す…** を押します。このコンピューターの agentes.chat が止まり、保存されているものはすべてホームフォルダ内の新しいフォルダ (名前は `ContoBot erased` とその日の日付) に移動して、削除するまでそこに残ります。エージェントがこのコンピューターに保存していたもの (ブラウザやサインイン情報など) は `.contobot-runner` から削除されます。そのワークスペースは、使っている全員が使えなくなります。そのあとウェルカムウィンドウが開き、新しいオーナーアカウントでセットアップし直します。ホームフォルダの `dougbot` または `agentes` にあるエージェントのファイルは、そのままの場所に残ります。",
+          "あとで元に戻すには、アプリを終了し、新しい `contobot` フォルダがあれば別の場所に移してから、`ContoBot erased` フォルダの名前を `contobot` に変更し、アプリを開いてこのコンピューターでもう一度セットアップします。ワークスペースとオーナーは元のままで始まります。エージェントがこのコンピューターに保存していたものは戻らないため、エージェントはもう一度サインインする必要があります。",
           "agentes.chat をこのコンピューターから完全に取り除くには:",
           {
             list: [
               "**環境設定\u00a0›\u00a0一般** で **ログイン時に開く** をオフにします。",
               "アプリを終了します。ウィンドウを閉じるだけでは終了しません。Mac では、Dock のアイコンをクリックしてから、画面上部の agentes.chat メニューで **agentes.chatを終了** を選ぶか、⌘Q を押します。Windows と Linux では、時計の横にある agentes.chat のアイコンをクリックし、**agentes.chatを終了** を選びます。**agentes.chatを終了しますか？** と聞かれたら、**終了** を押します。",
               "アプリを削除します。Mac ではゴミ箱に入れます。Windows と Linux では、ほかのアプリと同じようにアンインストールします。",
-              "ホームフォルダにある次のフォルダを削除します。あなたのデータが入っていて、削除すると元に戻せないので、あとで必要になりそうなら先にほかの場所へバックアップを取っておいてください。`.agentes` (メッセージ、ファイル、アカウント、設定、バックアップ)、すべての `DougBot erased` フォルダ、`.dougbot-runner` (エージェントがこのコンピューターに保存しているもの。ブラウザやサインイン情報など)、`dougbot` または `agentes` (エージェントのファイル)。名前がドットで始まるフォルダは隠れています。Mac では、Finder でホームフォルダを開き、⇧⌘. (Shift、Command、ピリオドキー) を押すと表示されます。",
-              "アプリ自体のフォルダを削除します。入っているのはアプリの設定、ウィンドウのサインイン情報、ログだけです。Mac: `~/Library` の Application Support、Caches、HTTPStorages、Logs、Preferences、WebKit フォルダ内で名前が `app.dougbot.desktop` で始まるものすべてと、`~/Library/LaunchAgents` の `DougBot.plist`。Windows: `%APPDATA%\\app.dougbot.desktop` と `%LOCALAPPDATA%\\app.dougbot.desktop`。Linux: `~/.config/app.dougbot.desktop` と `~/.local/share/app.dougbot.desktop`。Mac でこれらのフォルダを開くには、Finder で ⇧⌘G を押してパス (`~/Library/Caches` など) を入力します。",
+              "ホームフォルダにある次のフォルダを削除します。あなたのデータが入っていて、削除すると元に戻せないので、あとで必要になりそうなら先にほかの場所へバックアップを取っておいてください。`contobot` (メッセージ、ファイル、アカウント、設定、バックアップ)、すべての `ContoBot erased` フォルダ、`.contobot-runner` (エージェントがこのコンピューターに保存しているもの。ブラウザやサインイン情報など)、`dougbot` または `agentes` (エージェントのファイル)。名前がドットで始まるフォルダは隠れています。Mac では、Finder でホームフォルダを開き、⇧⌘. (Shift、Command、ピリオドキー) を押すと表示されます。",
+              "アプリ自体のフォルダを削除します。入っているのはアプリの設定、ウィンドウのサインイン情報、ログだけです。Mac: `~/Library` の Application Support、Caches、HTTPStorages、Logs、Preferences、WebKit フォルダ内で名前が `app.contobot.desktop` で始まるものすべてと、`~/Library/LaunchAgents` の `DougBot.plist`。Windows: `%APPDATA%\\app.contobot.desktop` と `%LOCALAPPDATA%\\app.contobot.desktop`。Linux: `~/.config/app.contobot.desktop` と `~/.local/share/app.contobot.desktop`。Mac でこれらのフォルダを開くには、Finder で ⇧⌘G を押してパス (`~/Library/Caches` など) を入力します。",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["アプリを終了してから、アプリに入っているサーバーでデータベースをダンプします。Mac の場合:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[サーバーに agentes.chat をインストール](/help/install-on-a-server)しますが、まだ起動しません: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`。その `.env` の `DOUGBOT_SECRET` を、セットアップが作った値の代わりに `~/.agentes/.env` の `AGENTES_SECRET` の値にしてから、データベースだけを起動します: `docker compose up -d postgres`。",
+              "[サーバーに agentes.chat をインストール](/help/install-on-a-server)しますが、まだ起動しません: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`。その `.env` の `DOUGBOT_SECRET` を、セットアップが作った値の代わりに `~/contobot/.env` の `CONTOBOT_SECRET` の値にしてから、データベースだけを起動します: `docker compose up -d postgres`。",
               "ダンプを読み込みます: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`。",
-              "`docker compose up -d` で起動し、完全なガイドのとおりに `~/.agentes/files` をコピーして、これまでどおりサインインします。",
+              "`docker compose up -d` で起動し、完全なガイドのとおりに `~/contobot/files` をコピーして、これまでどおりサインインします。",
             ],
           },
         ],
@@ -740,7 +740,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "team",
         heading: "チームによる導入",
         blocks: [
-          "導入をまかせたい場合は、DougBot チームがあなたの会社に導入します。[dev@dougbot.app](mailto:dev@dougbot.app) までご連絡ください。",
+          "導入をまかせたい場合は、DougBot チームがあなたの会社に導入します。[contato@contobot.com.br](mailto:contato@contobot.com.br) までご連絡ください。",
         ],
       },
       {

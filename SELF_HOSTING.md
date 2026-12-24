@@ -737,25 +737,25 @@ switch.
 
 **From the desktop app** (macOS, Windows and Linux). On its first screen, click **Use your own server**,
 then **Run ContoBot on this Mac** (this PC on Windows, this computer on Linux). On Windows the folder is
-`%USERPROFILE%\.agentes`. Your name comes from this computer; type
+`%USERPROFILE%\contobot`. Your name comes from this computer; type
 your email (your team sees it). **Reach it from your phone and teammates** puts it on your tailnet
 (off; you can turn it on later), and **Send anonymous usage statistics** is on (it writes `TELEMETRY`
-in `~/.agentes/.env`). **Start ContoBot** then prepares the folder and the database (the first time
+in `~/contobot/.env`). **Start ContoBot** then prepares the folder and the database (the first time
 takes a little longer), starts it, creates your owner account, makes this computer your agents'
 computer and opens ContoBot, signed in.
 
 - **It runs inside the app.** It starts with the app (Open at login turns on), starts again by itself
   if it stops, and stops when you quit the app (which asks first: nobody can use it until you open the
   app again). Its files come with the app and update with it; the previous version and a copy of the
-  database stay in `~/.agentes`, and an update that doesn't answer within 3 minutes goes back to them by
+  database stay in `~/contobot`, and an update that doesn't answer within 3 minutes goes back to them by
   itself, and stays there until the next version.
 - **Only its own answer counts.** Other programs and accounts on this computer can listen on its port,
   so the app trusts the server only once its own process answers there (it names itself in
-  `~/.agentes/server.json`, which only you can write). Until then nothing of yours goes to that port: not
+  `~/contobot/server.json`, which only you can write). Until then nothing of yours goes to that port: not
   your sign-in, not this computer's token, not your agents' connections (they pause while it is down).
   If something else holds the port when it starts, it moves to a free one. With reach on, Tailscale
   shares it only while it runs.
-- **Agents with Commands on can reach everything on this Mac**, the server's data in `~/.agentes`
+- **Agents with Commands on can reach everything on this Mac**, the server's data in `~/contobot`
   included. Commands are on by default. Turn them off in the app's **Preferences › Tools**.
 - **No password:** the app signs you in, and on its sign-in screen **Continue on this Mac** does it again
   whenever your session ends, for as long as your account exists. For a browser on another device, add one in
@@ -768,16 +768,16 @@ computer and opens ContoBot, signed in.
 - **Preferences › Servers › ContoBot on this Mac:** reach (Tailscale needs HTTPS turned on for your
   tailnet, which **Turn it on** opens; on Linux, connect Tailscale with `sudo tailscale up`, and run
   `sudo tailscale set --operator=$USER` once), the phone's QR code, usage statistics, **Back up now**
-  (`~/.agentes/backups/agentes-<date>.tar.gz`, with the database, the files and `.env`), Restart, Stop,
+  (`~/contobot/backups/contobot-<date>.tar.gz`, with the database, the files and `.env`), Restart, Stop,
   and **Stop running it here…**, which keeps its data and stops its agents here; **Start it here** there
   brings both back.
-- **Erase and start over…**, beside it: stops it, moves `~/.agentes` whole to
-  `~/DougBot erased <YYYY-MM-DD>` (a number after it when that name is taken), deletes its agents'
-  homes for this computer in `~/.dougbot-runner/orgs`, forgets its addresses and their sign-ins in the
+- **Erase and start over…**, beside it: stops it, moves `~/contobot` whole to
+  `~/ContoBot erased <YYYY-MM-DD>` (a number after it when that name is taken), deletes its agents'
+  homes for this computer in `~/.contobot-runner/orgs`, forgets its addresses and their sign-ins in the
   app, and opens the welcome window for a new setup with a new owner. Its workspaces go for everyone; the
   agents' files in `~/dougbot` stay. Only for the folder the app made, never a terminal install's.
-  To bring it back: quit the app, move a newer `~/.agentes` out of the way, rename the erased folder to
-  `~/.agentes`, and set it up on this computer again. It starts with its workspaces and its owner (the
+  To bring it back: quit the app, move a newer `~/contobot` out of the way, rename the erased folder to
+  `~/contobot`, and set it up on this computer again. It starts with its workspaces and its owner (the
   owner key is in the folder); its agents' homes are gone, so they sign in again.
 - **The Trash removes nothing.** All of the above lives outside the app, so trashing it leaves every folder
   and doesn't stop a running app. To remove it entirely, in this order: turn off **Open at login**
@@ -785,23 +785,23 @@ computer and opens ContoBot, signed in.
   ⌘Q, on Windows and Linux from its icon by the clock; **Quit** if it asks; closing the window only hides
   it), delete the app, stop a server you installed in `~/.agentes` from the terminal with its own
   `~/.agentes/app/<version>/bin/agentes-server service uninstall` (quitting the app doesn't stop it), then
-  delete your data, `~/.agentes`, every `~/DougBot erased …`, `~/.dougbot-runner`
+  delete your data, `~/contobot`, every `~/ContoBot erased …`, `~/.contobot-runner`
   (the agents' homes: their browsers and sign-ins; app versions before December 2026 kept them in
   `~/.agentes-runner`, which the agentes.chat app also uses) and `~/dougbot` (the agents' files), and the app's own
-  settings, window sign-ins and logs: on a Mac every `app.dougbot.desktop*` in
+  settings, window sign-ins and logs: on a Mac every `app.contobot.desktop*` in
   `~/Library/Application Support`, `Caches`, `HTTPStorages`, `Logs`, `Preferences` and `WebKit`, and
-  `~/Library/LaunchAgents/DougBot.plist`; on Windows `%APPDATA%\app.dougbot.desktop` and
-  `%LOCALAPPDATA%\app.dougbot.desktop`; on Linux `~/.config/app.dougbot.desktop` and
-  `~/.local/share/app.dougbot.desktop`.
+  `~/Library/LaunchAgents/DougBot.plist`; on Windows `%APPDATA%\app.contobot.desktop` and
+  `%LOCALAPPDATA%\app.contobot.desktop`; on Linux `~/.config/app.contobot.desktop` and
+  `~/.local/share/app.contobot.desktop`.
 - **Something went wrong?** **Copy details** copies what the app knows, the setup's steps and the end of
-  `~/.agentes/logs/server.log`.
+  `~/contobot/logs/server.log`.
 - A server you installed in `~/.agentes` from the terminal stays the terminal's: while it runs, the app
   offers **Use it** instead, and opens its owner link while it waits for its owner; when it isn't
   running, start it the way you installed it.
 - **Moving it to a server:** quit the app, dump the database with the app's own copy of the server,
   then follow Moving to Docker (below) from step 2. On a Mac:
-  `BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql`
-  (on Linux, the deb's `/opt/DougBot/resources/bin/agentes-runner` in its place, `/usr/bin/agentes-runner`
+  `BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql`
+  (on Linux, the deb's `/opt/ContoBot/resources/bin/agentes-runner` in its place, `/usr/bin/agentes-runner`
   in app 0.8.19 and earlier).
 
 **Usage statistics.** With `TELEMETRY=on`, it sends the original project (DougBot) an anonymous usage report

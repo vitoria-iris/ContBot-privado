@@ -75,7 +75,7 @@ test("the install guide opens on a server of one's own and the team's help, in e
     const links = (second?.blocks ?? []).flatMap((b) =>
       typeof b === "string" ? helpInline(b).flatMap((p) => (p.kind === "link" ? [p.href] : [])) : [],
     );
-    expect({ code, id: second?.id, links }).toEqual({ code, id: "team", links: ["mailto:dev@dougbot.app"] });
+    expect({ code, id: second?.id, links }).toEqual({ code, id: "team", links: ["mailto:contato@contobot.com.br"] });
     // "Cloudflare" is the backups' store, not the product.
     expect(JSON.stringify(docPage("install-on-a-server", code))).not.toMatch(/Cloud(?!flare)/);
   }
@@ -102,8 +102,8 @@ test("the install guide shows every block it holds, in every language: no comman
 test("the docs' menu puts a server of one's own before the Cloud, which says it is by invitation", () => {
   const order = DOC_GROUPS.map((g) => g.id);
   expect(order.indexOf("selfhost")).toBeLessThan(order.indexOf("cloud"));
-  expect(docsWords("pt-BR").groups.cloud).toBe("DougBot Cloud (só por convite)");
-  expect(docsWords("en").groups.cloud).toBe("DougBot Cloud (invitation only)");
+  expect(docsWords("pt-BR").groups.cloud).toBe("ContoBot Cloud (só por convite)");
+  expect(docsWords("en").groups.cloud).toBe("ContoBot Cloud (invitation only)");
 });
 
 test("the open source page names where the work comes from", () => {

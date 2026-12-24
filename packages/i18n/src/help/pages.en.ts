@@ -18,7 +18,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "how",
         heading: "How it runs",
         blocks: [
-          "It runs inside the app, with its own database built in, and keeps everything in one folder on this computer, `.agentes` in your home folder. Nothing else to install: no Docker, no database to set up.",
+          "It runs inside the app, with its own database built in, and keeps everything in one folder on this computer, `contobot` in your home folder. Nothing else to install: no Docker, no database to set up.",
           "It starts with the app and stops when you quit it. Quitting asks first, because nobody can use agentes.chat until the app opens again. To stop it for a while without quitting, click the agentes.chat icon by the clock and choose **Stop** in the **⋯** menu of its card.",
         ],
       },
@@ -88,7 +88,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "backups",
         heading: "Backups",
         blocks: [
-          "With **Back up every night** on (app 0.8.1 and later), in **Preferences\u00a0›\u00a0Servers**, the app saves the database, the files and `.env` in `.agentes/backups`, in your home folder, every night at 3:00. A computer that was asleep then backs up once it's awake. **Back up now** does the same at once. Each backup stops the server for a moment, and the two newest stay.",
+          "With **Back up every night** on (app 0.8.1 and later), in **Preferences\u00a0›\u00a0Servers**, the app saves the database, the files and `.env` in `contobot/backups`, in your home folder, every night at 3:00. A computer that was asleep then backs up once it's awake. **Back up now** does the same at once. Each backup stops the server for a moment, and the two newest stay.",
           "**Copy to** also puts each new backup in a folder you pick, like a USB drive or iCloud Drive, where the two newest stay. They hold your keys: keep them private. **Restore…** takes agentes.chat back to a backup: messages, files and settings. It stops for a minute, and what was there before is kept in the backups folder.",
         ],
       },
@@ -97,16 +97,16 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         heading: "Start over or uninstall",
         blocks: [
           "Everything agentes.chat keeps on this computer is in folders in your home folder, not inside the app. So moving the app to the Trash removes none of it, and doesn't stop agentes.chat if it's running.",
-          "To start over, press **Erase and start over…** in **Preferences\u00a0›\u00a0Servers**. It stops agentes.chat here and moves everything it holds to a new folder in your home folder, named `DougBot erased` and the day's date, where it stays until you delete it. What its agents kept on this computer, such as their browsers and sign-ins, is deleted from `.dougbot-runner`. Its workspaces go for everyone who uses them. Then the welcome window opens, and you set it up again with a new owner account. The agents' files, in `dougbot` or `agentes` in your home folder, stay where they are.",
-          "To bring it back later, quit the app, move a newer `.agentes` folder out of the way if there is one, rename the `DougBot erased` folder to `.agentes`, then open the app and set it up on this computer again. It starts with its workspaces and its owner as they were. What its agents kept on this computer doesn't come back, so they need their sign-ins again.",
+          "To start over, press **Erase and start over…** in **Preferences\u00a0›\u00a0Servers**. It stops agentes.chat here and moves everything it holds to a new folder in your home folder, named `ContoBot erased` and the day's date, where it stays until you delete it. What its agents kept on this computer, such as their browsers and sign-ins, is deleted from `.contobot-runner`. Its workspaces go for everyone who uses them. Then the welcome window opens, and you set it up again with a new owner account. The agents' files, in `dougbot` or `agentes` in your home folder, stay where they are.",
+          "To bring it back later, quit the app, move a newer `contobot` folder out of the way if there is one, rename the `ContoBot erased` folder to `contobot`, then open the app and set it up on this computer again. It starts with its workspaces and its owner as they were. What its agents kept on this computer doesn't come back, so they need their sign-ins again.",
           "To remove agentes.chat from this computer entirely:",
           {
             list: [
               "Turn off **Open at login** in **Preferences\u00a0›\u00a0General**.",
               "Quit the app. Closing its window isn't enough. On a Mac, click its icon in the Dock, then choose **Quit agentes.chat** in the agentes.chat menu at the top of the screen, or press ⌘Q. On Windows and Linux, click the agentes.chat icon by the clock and choose **Quit agentes.chat**. If it asks **Quit agentes.chat?**, press **Quit**.",
               "Delete the app. On a Mac, move it to the Trash. On Windows and Linux, uninstall it like any other app.",
-              "Delete these folders in your home folder. They hold your data, and once they're deleted it can't come back, so keep a backup somewhere else first if you might want it: `.agentes` (messages, files, accounts, settings and backups), every `DougBot erased` folder, `.dougbot-runner` (what the agents keep on this computer, such as their browsers and sign-ins) and `dougbot` or `agentes` (the agents' files). Folders whose name starts with a dot are hidden. On a Mac, open your home folder in Finder and press ⇧⌘. (Shift, Command and the period key) to show them.",
-              "Delete the app's own folders. They hold only its settings, its window's sign-ins and its logs. On a Mac: everything whose name starts with `app.dougbot.desktop` in the Application Support, Caches, HTTPStorages, Logs, Preferences and WebKit folders of `~/Library`, and `DougBot.plist` in `~/Library/LaunchAgents`. On Windows: `%APPDATA%\\app.dougbot.desktop` and `%LOCALAPPDATA%\\app.dougbot.desktop`. On Linux: `~/.config/app.dougbot.desktop` and `~/.local/share/app.dougbot.desktop`. On a Mac, to open one of these folders, press ⇧⌘G in Finder and type its path, such as `~/Library/Caches`.",
+              "Delete these folders in your home folder. They hold your data, and once they're deleted it can't come back, so keep a backup somewhere else first if you might want it: `contobot` (messages, files, accounts, settings and backups), every `ContoBot erased` folder, `.contobot-runner` (what the agents keep on this computer, such as their browsers and sign-ins) and `dougbot` or `agentes` (the agents' files). Folders whose name starts with a dot are hidden. On a Mac, open your home folder in Finder and press ⇧⌘. (Shift, Command and the period key) to show them.",
+              "Delete the app's own folders. They hold only its settings, its window's sign-ins and its logs. On a Mac: everything whose name starts with `app.contobot.desktop` in the Application Support, Caches, HTTPStorages, Logs, Preferences and WebKit folders of `~/Library`, and `DougBot.plist` in `~/Library/LaunchAgents`. On Windows: `%APPDATA%\\app.contobot.desktop` and `%LOCALAPPDATA%\\app.contobot.desktop`. On Linux: `~/.config/app.contobot.desktop` and `~/.local/share/app.contobot.desktop`. On a Mac, to open one of these folders, press ⇧⌘G in Finder and type its path, such as `~/Library/Caches`.",
             ],
           },
         ],
@@ -126,13 +126,13 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
             list: ["Quit the app, then dump the database with the app's own copy of the server. On a Mac:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[Install agentes.chat on a server](/help/install-on-a-server) without starting it yet: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. In its `.env`, set `DOUGBOT_SECRET` to the value of `AGENTES_SECRET` in `~/.agentes/.env`, replacing the one the setup made, then start only the database: `docker compose up -d postgres`.",
+              "[Install agentes.chat on a server](/help/install-on-a-server) without starting it yet: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. In its `.env`, set `DOUGBOT_SECRET` to the value of `CONTOBOT_SECRET` in `~/contobot/.env`, replacing the one the setup made, then start only the database: `docker compose up -d postgres`.",
               "Load the dump: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "Start it with `docker compose up -d`, copy `~/.agentes/files` into it as the full guide shows, and sign in as before.",
+              "Start it with `docker compose up -d`, copy `~/contobot/files` into it as the full guide shows, and sign in as before.",
             ],
           },
         ],
@@ -733,7 +733,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "team",
         heading: "Implementation by the team",
         blocks: [
-          "Want it done for you? The DougBot team implements it at your company. Write to [dev@dougbot.app](mailto:dev@dougbot.app).",
+          "Want it done for you? The DougBot team implements it at your company. Write to [contato@contobot.com.br](mailto:contato@contobot.com.br).",
         ],
       },
       {
