@@ -249,7 +249,7 @@ function* filesUnder(root: string, prefix = ""): Generator<{ path: string; regul
 
 const rebuildNotes = (commit: string, date: string) => `# Source of this server
 
-DougBot, licensed AGPL-3.0-only (LICENSE, with the term in NOTICE). This is the source of the commit the server that
+ContoBot, licensed AGPL-3.0-only (LICENSE, with the term in NOTICE). This is the source of the commit the server that
 offered it was built from.
 
 commit: ${commit}

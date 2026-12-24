@@ -7,7 +7,7 @@ Last updated on December 3, 2026.
 
 ## 1. Overview and roles
 
-This Policy explains which personal data DougBot processes, for what purpose, for how long, with whom it is shared, and how each person can exercise their rights under Law No. 13.709/2018 (LGPD) and, for people in the European Economic Area, the United Kingdom and California, under the GDPR, the UK GDPR and the California Consumer Privacy Act (CCPA/CPRA).
+This Policy explains which personal data ContoBot processes, for what purpose, for how long, with whom it is shared, and how each person can exercise their rights under Law No. 13.709/2018 (LGPD) and, for people in the European Economic Area, the United Kingdom and California, under the GDPR, the UK GDPR and the California Consumer Privacy Act (CCPA/CPRA).
 
 There are two roles, and they must be clear:
 
@@ -15,7 +15,7 @@ There are two roles, and they must be clear:
 - **The Provider is the processor** of that data: it processes workspace content only to operate the installation, following the customer company's instructions and the Data Processing Addendum in Annex I, which applies without a separate signature.
 - **The Provider is the controller** of the account data it creates and keeps to give access to the Service (name, e-mail, credentials, sessions), and of the installation's security and operation data.
 
-DougBot is a hosted service shared by many workspaces. It runs on servers in {{serverLocation}}, and the Service ties every record to the workspace it belongs to, so one workspace's data is kept apart from another's. It is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps and in a browser extension, and this Policy covers all of them.
+ContoBot is a hosted service shared by many workspaces. It runs on servers in {{serverLocation}}, and the Service ties every record to the workspace it belongs to, so one workspace's data is kept apart from another's. It is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps and in a browser extension, and this Policy covers all of them.
 
 ## 2. Data we process
 
@@ -135,7 +135,7 @@ Besides model providers, the installation may use external services. Each is tur
 - **Error reports** to a Sentry-compatible server configured by the installation, from the server and, where an address is set for them, from browsers. The report carries the error, the stack, the version and internal identifiers, never message content, e-mails, IPs, cookies or tokens.
 {{/if}}
 {{#if svc.billing}}
-- **Billing**, through a separate service. When a person opens the plan and billing page, the server hands it, in a signed link, the workspace's name and identifier, the person's identifier, name, e-mail, role and language, and usage counts (members, agents, messages, channels, files, storage). DougBot stores no card numbers.
+- **Billing**, through a separate service. When a person opens the plan and billing page, the server hands it, in a signed link, the workspace's name and identifier, the person's identifier, name, e-mail, role and language, and usage counts (members, agents, messages, channels, files, storage). ContoBot stores no card numbers.
 {{/if}}
 - **Hosting**: the servers the Service runs on, contracted by the Provider, in {{serverLocation}}.
 {{#if svc.telemetry}}
@@ -191,7 +191,7 @@ The installation sends an anonymous usage report once a day to the DougBot proje
 
 Sending is **on by default** (it is an opt-out, and does not rest on consent), and the legal basis is legitimate interest under Art. 7, IX, of the LGPD: the project's interest in knowing how the software runs so it can maintain and fix it, with data that identifies no one.
 {{#if telemetryForced}}
-On DougBot's own servers the report cannot be turned off.
+On ContoBot's own servers the report cannot be turned off.
 {{else}}
 To turn it off, the installation's owner sets `TELEMETRY=off` in the server's configuration or uses the switch in Settings › General. Turned off, nothing is sent. The server's `telemetry` command shows exactly what would be sent.
 {{/if}}
@@ -213,7 +213,7 @@ This installation has no waiting-list form, and nothing is collected that way.
 
 The Service uses a session cookie to keep the person signed in. The browser and the apps keep preferences on the device itself, such as language, theme, app icon and unsent message drafts. We use no advertising or cross-site tracking cookies.
 
-**Browser extension (DougBot):** the extension reads the URL, title, text selection, readable page text, visual annotations and screenshots of the open tab only when the person explicitly asks for it ("Use this page", "Annotate elements" or opening a chat link beside the conversation) or authorizes an agent to use tabs in the window. That data goes exclusively to the DougBot server configured by the person and is never sold, used for advertising or sent to third parties outside the providers configured by the workspace. In the browser's local `storage`, the extension stores only the chosen server address and extension preferences (tab grouping, idle tab cleanup and approval mode). Optional permissions (`debugger` and `notifications`) are requested only after explicit consent: while tab control is active, every step is visible with an immediate **Stop** button, access ends when the panel closes, agents ask for approval before irreversible actions (sending, paying, deleting or publishing) and never type or read passwords. All extension code is bundled locally with no remote code execution.
+**Browser extension (ContoBot):** the extension reads the URL, title, text selection, readable page text, visual annotations and screenshots of the open tab only when the person explicitly asks for it ("Use this page", "Annotate elements" or opening a chat link beside the conversation) or authorizes an agent to use tabs in the window. That data goes exclusively to the ContoBot server configured by the person and is never sold, used for advertising or sent to third parties outside the providers configured by the workspace. In the browser's local `storage`, the extension stores only the chosen server address and extension preferences (tab grouping, idle tab cleanup and approval mode). Optional permissions (`debugger` and `notifications`) are requested only after explicit consent: while tab control is active, every step is visible with an immediate **Stop** button, access ends when the panel closes, agents ask for approval before irreversible actions (sending, paying, deleting or publishing) and never type or read passwords. All extension code is bundled locally with no remote code execution.
 
 ## 14. Rights of the people whose data we process
 
