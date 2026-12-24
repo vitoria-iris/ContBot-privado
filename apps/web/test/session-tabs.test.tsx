@@ -403,7 +403,14 @@ describe("a long work at it in a DM with tabs", () => {
     // Nothing held: the line is as it was.
     expect(within(ask()).queryByRole("button", { name: "Enviar agora" })).toBeNull();
     const channelId = seededChannel;
-    const steered = { type: "agent.run.steered", channelId, runId: "r-up", agentId: ADA_ID, messageId: "again" };
+    const steered = {
+      type: "agent.run.steered" as const,
+      channelId,
+      runId: "r-up",
+      agentId: ADA_ID,
+      messageId: "again",
+      now: false,
+    };
     await act(async () => steerStore.apply(steered));
     await settle(10);
     expect(within(ask()).getByRole("button", { name: "Abrir nova aba" })).toBeTruthy();
