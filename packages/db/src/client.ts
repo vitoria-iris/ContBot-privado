@@ -2920,7 +2920,7 @@ export const EXTRA_COLUMNS = [
     ('pentagono', '#24303c', '#3d4c5c')
   ) AS d("shape", "old", "new")
   WHERE a."appearance" ->> 'mascot' = d."shape" AND lower(a."appearance" ->> 'mascotColor') = d."old"`,
-  // The main agent is called Conti, `@conti` (docs/adr/doug-0223-main-agent-conti.md): a right hand still on a default
+  // The main agent is called Conti, `@conti` (docs/adr/doug-0224-main-agent-conti.md): a right hand still on a default
   // name takes it (a name someone chose stays), and one still on `@doug` moves to `@conti`, or `@conti-2` where that is
   // taken, keeping the old one so mentions of it arrive. One renamed back to `@doug` by hand has `conti` among its old
   // handles and is left alone. Matches nothing once moved.

@@ -1,5 +1,5 @@
 /**
- * The name of the workspace's main agent, the right hand (docs/adr/doug-0223-main-agent-conti.md): Conti, `@conti`.
+ * The name of the workspace's main agent, the right hand (docs/adr/doug-0224-main-agent-conti.md): Conti, `@conti`.
  * It was `@doug` before, so text written then (memories, the organization's context, rules, the house's material) is
  * read under the name it has now, and `@doug` still reaches it (`previous_handles`).
  */
