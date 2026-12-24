@@ -506,6 +506,12 @@ export const machineAccounts = pgTable(
     lastFailureCause: text(),
     lastFailureAt: timestamp({ withTimezone: true }),
     lastSuccessAt: timestamp({ withTimezone: true }),
+    /**
+     * Since when the computer's list of its accounts leaves this one out (`syncMachineAccounts`): it goes, and its
+     * agents are released, only once it is still missing `ACCOUNT_MISSING_GRACE_MS` later, never on one list a runner
+     * sent while starting or moving. Null: the last list had it.
+     */
+    missingSince: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp({ withTimezone: true }),

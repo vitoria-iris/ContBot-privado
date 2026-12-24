@@ -204,6 +204,7 @@ export const ptBRRest = {
     },
     locked: "Quem conecta a IA de {{name}}: {{owner}} ou um admin.",
     lockedAdmins: "Só um admin pode conectar uma IA.",
+    useOwn: "Usar {{plan}} em {{computer}}",
     cheapest: {
       action: "Usar o OpenCode grátis",
       hint: "O jeito mais barato: os modelos grátis do OpenCode, sem conta.",
@@ -289,7 +290,7 @@ export const ptBRRest = {
     /** The ⓘ on the computer's name. */
     users: "Um usuário para cada agente: cada um tem a própria pasta.",
     specs:
-      "{{cpus}}\u00a0CPUs\u00a0· {{memoryGb}}\u00a0GB\u00a0de\u00a0memória\u00a0· {{diskGb}}\u00a0GB\u00a0de\u00a0disco",
+      "{{cpus}}\u00a0CPUs\u00a0· {{memoryGb}}\u00a0GB\u00a0de\u00a0memória\u00a0· {{storage}}\u00a0de\u00a0armazenamento",
     chip: {
       preparing: "Sendo preparado",
       capacity: "Na fila",
@@ -6445,6 +6446,8 @@ export const ptBRRest = {
       stoppedForF: "Parada há {{time}}",
       stoppedForM: "Parado há {{time}}",
       openThread: "Abrir a conversa",
+      /** Under the start of the message an agent wrote just before its question: shows all of it. */
+      whole: "Ver a mensagem inteira",
       approval: "pede uma autorização",
       decide: "Decidir em Pedidos de autorização",
       wants: "<b>{{name}}</b> quer <b>{{action}}</b>",
@@ -6512,6 +6515,9 @@ export const ptBRRest = {
       /** The agent's model left its plan's list (`plan_model_dropped`): `runs` the model it uses now. */
       planModelDropped:
         "O {{model}} saiu do {{plan}}. <b>{{name}}</b> está usando o {{runs}} até você escolher outro modelo.",
+      /** Someone else's plan left the agent (`audience_narrowed`): its owner's own plan answers only them. */
+      audienceNarrowed:
+        "Só você fala com <b>{{name}}</b> agora: o plano de outra pessoa saiu, e o seu só responde a você.",
       routineWaitingPlan: "<b>{{name}}</b> espera o plano renovar para rodar uma tarefa que se repete",
       planResetUnknown: "O {{plan}} não disse quando o limite renova. O trabalho de <b>{{name}}</b> segue esperando.",
       aiLimit: "Sua conta <b>{{name}}</b> chegou ao limite. Os agentes nela pararam.",
@@ -17779,6 +17785,10 @@ export const ptBRRest = {
       shareConnectedOnly: "Só um computador que alguém conectou pode compartilhar a internet com os agentes.",
       notHome: "Os agentes moram no computador do workspace e usam este quando o citam pelo nome.",
     },
+    brain: {
+      workspaceNoAi:
+        "A IA do workspace ainda não consegue te responder: ela não tem chave de API nem um plano que te atenda. Fique com a sua IA ou adicione uma chave ou um plano antes.",
+    },
     machine: {
       forbidden: "Só um admin, ou quem conectou o computador, pode fazer isso.",
       notFound: "Este computador não está mais conectado.",
@@ -18464,6 +18474,7 @@ export const ptBRRest = {
       noApp: "Não dá para instalar o app nele? Use uma linha no terminal",
     },
     thisApp: {
+      already: "Já conectado: {{name}}.",
       text: "O app do DougBot conecta com um clique, e pergunta a você antes.",
       open: "Abrir o app do DougBot",
       browserAsks: "O navegador pergunta se pode abrir: escolha Abrir, e Sempre permitir se ele oferecer.",
@@ -25826,6 +25837,7 @@ export const ptBRRest = {
     blockedWeb: "O microfone está bloqueado. Libere pelo cadeado ao lado do endereço do site.",
     noMic: "Nenhum microfone encontrado.",
     failed: "Não deu para abrir o microfone. Tente de novo.",
+    asking: "O navegador está pedindo o microfone. Permita ao lado do endereço do site para começar a gravar.",
     noPlayback: "Não deu para tocar agora. Você ainda pode enviar ou continuar gravando.",
     cantPlay: "Não deu para tocar o áudio.",
     settings: {

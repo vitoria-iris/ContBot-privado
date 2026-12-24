@@ -85,7 +85,7 @@ function ComputerPortraitView({ kind, state, size = 48, label }: ComputerPortrai
       accessible={Boolean(label)}
       accessibilityRole={label ? "image" : undefined}
       accessibilityLabel={label}
-      importantForAccessibility={label ? "yes" : "no-hide-descendants"}
+      aria-hidden={!label}
       style={{ width: size, height: size }}
     >
       <Svg width={size} height={size} viewBox={`0 0 ${GRID} ${GRID}`}>

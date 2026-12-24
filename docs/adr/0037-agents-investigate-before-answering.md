@@ -127,3 +127,15 @@ conversation could cancel it, with no context. So:
 
 - Answers take more tool calls (cost and latency) but come back with evidence; budgets still apply through the Model Gateway.
 - Computer brains get a slightly different system text than the model brain for the same run; the prompt-cache prefix for the model brain is unchanged.
+
+## Addendum 2026-12-20: two returns to the same item are one
+
+Two runs of one agent, in two conversations, each set a return to the same pull request a few minutes apart, and both
+came: two turns of the agent then did the same check side by side and posted the same result twice.
+
+- **`follow_up` merges into a return already waiting** (`twinFollowUp`) when that one is the agent's, for the same
+  person (or nobody), comes due less than `FOLLOW_UP_LIMITS.mergeMinutes` (10) from the new time and names one of the
+  same alert or pull request numbers ("#4120", "PR 77", "alerta 4120", `numberRefs`). Waiting in the same place, it takes
+  the new note too and wakes the agent once with both. Waiting elsewhere, nothing is set here and the result says where
+  it waits; no words go on to another conversation. For a person it is only one in a conversation they read.
+- A routine's resume, a helper's return (`own` unset) and a confidential thread's (ADR 0190) are never merged.

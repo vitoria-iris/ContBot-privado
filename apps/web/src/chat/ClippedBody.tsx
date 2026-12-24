@@ -2,7 +2,6 @@ import { fullMessagesOf } from "@contobot/client/lib/chat-look";
 import { LONG_MESSAGE } from "@contobot/client/lib/message-length";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useChannelActions } from "@/components/channel-actions";
 import { useOrg } from "@/components/org-context";
 import { useOverflows } from "@/hooks/useOverflows";
 import { useReveal } from "@/hooks/useReveal";
@@ -26,7 +25,6 @@ export function ClippedBody({
   children: (className: string, lead?: string) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const actions = useChannelActions();
   const fullMessages = fullMessagesOf(useOrg().org.chatPrefs);
   const foot = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLElement | null>(null);
@@ -50,7 +48,6 @@ export function ClippedBody({
             className="ac-link msg-clip__more"
             onClick={() => {
               reveal();
-              actions?.letGo?.();
               setOpen(true);
             }}
           >

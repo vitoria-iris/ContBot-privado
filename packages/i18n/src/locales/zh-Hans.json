@@ -3830,7 +3830,8 @@
     "chip": "无 AI",
     "accountOnHold": "{{name}} 不会回复：它用来思考的账号已被暂停。",
     "heldAccount": "{{name}} 无法思考：{{account}} 已被暂停。",
-    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。"
+    "heldVia": "{{account}} 已被暂停：{{name}} 暂时用 {{via}} 思考。",
+    "useOwn": "使用 {{computer}} 上的 {{plan}}"
   },
   "searchPage": {
     "label": "搜索",
@@ -4175,7 +4176,8 @@
         "send": "向外部发送消息",
         "draft": "保存草稿"
       },
-      "resolved": "{{name}} 收到了你的回复，已继续工作"
+      "resolved": "{{name}} 收到了你的回复，已继续工作",
+      "whole": "查看完整消息"
     },
     "what": {
       "mention": "<b>{{name}}</b> 提及了你",
@@ -4249,7 +4251,8 @@
       "usageLimitReached": "<b>{{name}}</b> 已达到 {{amount}} 的额度",
       "usageLimitRequest": "<b>{{name}}</b> 已达到 {{amount}} 的额度并申请增加",
       "usageLimitRaised": "<b>{{name}}</b> 提高了你本月的额度",
-      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请"
+      "usageLimitRefused": "<b>{{name}}</b> 拒绝了你增加使用的申请",
+      "audienceNarrowed": "现在只有你能和 <b>{{name}}</b> 对话：其他人的套餐已移除，你自己的套餐只回应你。"
     },
     "usageLimit": {
       "runs_other": "本月 {{count}} 次请求",
@@ -4878,7 +4881,7 @@
     "titleInSentence": "{{org}} 的电脑",
     "titleInSentencePersonal": "你的智能体的电脑",
     "users": "每个智能体一个用户，各有自己的文件夹。",
-    "specs": "{{cpus}} 个 CPU · {{memoryGb}} GB 内存 · {{diskGb}} GB 磁盘",
+    "specs": "{{cpus}} 个 CPU · {{memoryGb}} GB 内存 · {{storage}} 存储空间",
     "chip": {
       "preparing": "准备中",
       "capacity": "排队中",
@@ -19679,6 +19682,9 @@
     "feedback": {
       "filesGone": "你添加的文件已经不在了。请重新添加。",
       "filesPending": "等待发送的文件太多。请先发送或移除一些，然后重试。"
+    },
+    "brain": {
+      "workspaceNoAi": "工作区的 AI 还无法回复你：它没有 API 密钥，也没有可为你服务的套餐。请保留你自己的 AI，或先添加密钥或套餐。"
     }
   },
   "machines": {
@@ -20226,7 +20232,8 @@
       "expired": "这个链接已过期。",
       "again": "生成新链接",
       "failed": "无法生成链接。请稍后重试。",
-      "server": "是服务器？改用终端里的一行命令"
+      "server": "是服务器？改用终端里的一行命令",
+      "already": "已连接：{{name}}"
     },
     "link": {
       "serverTitle": "连接服务器",
@@ -26308,7 +26315,8 @@
       "sealed": "加密保存在你的服务器上，不会再次显示。",
       "leaves": "语音消息的音频会发送到 {{name}} 转成文字。",
       "invalid": "保存的密钥无法在这台服务器上打开。请重新粘贴。"
-    }
+    },
+    "asking": "浏览器正在请求使用麦克风。请在网站地址旁允许，即可开始录音。"
   },
   "look": {
     "mascot": {

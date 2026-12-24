@@ -1,5 +1,5 @@
 import { BRAND_NAME } from "@contobot/i18n/brand";
-import { useIsFocused, usePathname, useScrollToTop } from "expo-router";
+import { useRoute, useScrollToTop } from "expo-router";
 import { type ReactElement, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,6 +41,7 @@ import { router } from "@/ui/navigation";
 import { PressScale } from "@/ui/PressScale";
 import { PAGE_X } from "@/ui/rhythm";
 import { Stage } from "@/ui/Stage";
+import { useSettledFocus } from "@/ui/settled-focus";
 import { useReducedTransparency } from "@/ui/transparency";
 import { CHROME_MAX_SCALE } from "@/ui/type-scale";
 import { OrgAvatar } from "../shared/OrgAvatar";
@@ -615,6 +616,8 @@ export interface TabScreenProps {
  * A tab root of the redesign: the stage, the fixed top bar, the small title and search, then the content, scrolling
  * under the top bar and clear of the system's tab bar. Agents inside stop moving while the tab is not on show.
  */
+const tabPath = (name: string) => (name === "index" ? "/" : `/${name}`);
+
 export function TabScreen({
   title,
   actions,
@@ -631,7 +634,7 @@ export function TabScreen({
   large = false,
 }: TabScreenProps) {
   const safe = useSafeAreaInsets();
-  const focused = useIsFocused();
+  const focused = useSettledFocus();
   const foot = useContext(TabFoot);
   const { y, onScroll } = useTabScroll();
   // Pull to refresh with the ContoBot (docs/adr/doug-0060-animations.md): he rises in the gap under the top bar.
@@ -639,7 +642,9 @@ export function TabScreen({
   // A press on the tab already on show takes its list back to the top, as the system's bar did.
   const list = useRef<Animated.ScrollView>(null);
   useScrollToTop(list);
-  const route = usePathname();
+  // The tab's own name, for what it records: the address is the whole app's, and reading it drew every tab again on
+  // each navigation.
+  const route = tabPath(useRoute().name);
   const search = find ? observeSearch(find, route) : null;
   // A large page (Conversas) searches from the tab bar's round button on iOS 26 (`noSearch`), else from a field under
   // its title (`SearchUnderTitle`): never from the top bar, which keeps the bell, the face and the name's room.

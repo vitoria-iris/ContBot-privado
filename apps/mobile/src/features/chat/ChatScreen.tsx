@@ -109,6 +109,7 @@ import {
   type ComponentRef,
   createContext,
   memo,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -169,6 +170,7 @@ import {
   type ComposerProps,
   type ComposerWorking,
   Count,
+  EmptyState,
   FloatingMenu,
   type FloatingMenuGroup,
   type HeaderAction,
@@ -186,6 +188,7 @@ import {
 import { ComposerFloat, createComposerFloat, PILLS_ROOM } from "@/ui/Composer";
 import { useLightMotion } from "@/ui/motion/light";
 import { router } from "@/ui/navigation";
+import { SETTLE_MS } from "@/ui/settled-focus";
 import { headerMenuOf } from "@/ui/system-menu";
 import { openAgentInfo } from "../agents/AgentInfoSheet";
 import { AgentSetupIntro, useSetupSteps } from "../agents/setup/SetupCard";
@@ -452,7 +455,13 @@ const SHOW_LIST_MS = 700;
  * The same when the conversation opened with its messages already kept (a cache, the copy from the disk): the rows are
  * there to place at once, and the skeleton held a conversation the person had just seen (ms).
  */
-const SHOW_KEPT_LIST_MS = 250;
+const SHOW_KEPT_LIST_MS = 120;
+/** How long the list takes to fade in once placed: any longer and the fade reads as a delay (ms). */
+const LIST_FADE_MS = 90;
+/** The list keeps its last row drawn wherever the person reads. */
+const KEEP_LATEST = { alwaysRender: { bottom: 1 } };
+/** How far past the screen the list draws while the conversation opens (points): the messages on show alone. */
+const OPENING_DRAW = 40;
 /** Going to a pinned message: at most this many older pages loaded looking for it. */
 const SEEK_MAX_PAGES = 10;
 /** How long the message gone to stays lit. */
@@ -1125,6 +1134,20 @@ function Chat({
   const [readHold, setReadHold] = useState(false);
   const readHoldRef = useRef(readHold);
   readHoldRef.current = readHold;
+  // The person is at the end of what they were reading: the list follows again.
+  const releaseAtEnd = useCallback(() => {
+    const state = listRef.current?.getState();
+    if (state && state.distanceFromEnd <= READ_RELEASE_PX) setReadHold(false);
+  }, []);
+  // Something long opening in a row grows down from where it was pressed: at its end the list stops following, and
+  // follows again if closing it leaves the person there.
+  const grows = useCallback(
+    (open: boolean) => {
+      if (!open) requestAnimationFrame(() => requestAnimationFrame(releaseAtEnd));
+      else if (atEndRef.current) setReadHold(true);
+    },
+    [releaseAtEnd],
+  );
   // The messages "Ver mais" opened in place: they stay open while the screen lives (rows unmount off screen).
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const openedMessages = useMemo<OpenedMessages>(
@@ -1132,10 +1155,11 @@ function Chat({
       has: (id) => opened.has(id),
       open: (id) => {
         setOpened((s) => new Set(s).add(id));
-        if (atEndRef.current) setReadHold(true);
+        grows(true);
       },
+      grows,
     }),
-    [opened],
+    [opened, grows],
   );
   const [seenKey, setSeenKey] = useState<string | null>(null);
   // The message posted last when the person was last at the end: one posted since in a place above the last row they
@@ -3051,7 +3075,8 @@ function Chat({
   const listSize = useMemo(() => ({ width: windowWidth, height: windowHeight }), [windowWidth, windowHeight]);
   const lift = Math.max(0, bottomPad - KEYBOARD_GAP);
   // A conversation whose messages couldn't be read shows its error and "Tentar de novo", whatever runs are live here.
-  const showList = !loading && !openFailed && !(rows.length === 0 && runs.length === 0);
+  // Out of the channel, what was read of it before stays kept here and is no longer shown.
+  const showList = readable && !loading && !openFailed && !(rows.length === 0 && runs.length === 0);
   // The conversation starts below the clear bar by our own padding, on both platforms (the pinned card, when there
   // is one, already holds that room). iOS's automatic inset made keyboard moves land short at the end.
   const hasPin = pinned !== null;
@@ -3098,11 +3123,19 @@ function Chat({
   // Until then the conversation's skeleton stands where the messages will (`ChatSkeleton`), and leaves as they fade in.
   const [placed, setPlaced] = useState(false);
   const revealList = useCallback(() => {
-    listShown.value = withTiming(1, { duration: 160 });
+    listShown.value = withTiming(1, { duration: LIST_FADE_MS });
     listPlaced.current = true;
     setPlaced(true);
     watchList();
   }, [listShown, watchList]);
+  // Standing: the list is placed and the slide is over. Only then does it draw past the screen (a window each side, so
+  // a flick finds its rows drawn); opening, it draws what fits and nothing else (`OPENING_DRAW`).
+  const [standing, setStanding] = useState(false);
+  useEffect(() => {
+    if (!placed) return;
+    const timer = setTimeout(() => startTransition(() => setStanding(true)), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [placed]);
   const [openedKept] = useState(() => (isThread ? threadMessages.data : top.data) !== undefined);
   useEffect(() => {
     if (!showList) return;
@@ -3294,10 +3327,6 @@ function Chat({
     return state.listen("totalSize", watchList);
   }, [showList, watchList]);
   // The person scrolled down to the end of what they were reading: the list follows again.
-  const releaseAtEnd = useCallback(() => {
-    const state = listRef.current?.getState();
-    if (state && state.distanceFromEnd <= READ_RELEASE_PX) setReadHold(false);
-  }, []);
 
   // ── The list's own props ──
   // The list is drawn again only when what it is handed changes (`ConversationList`): someone typing, a presence, an
@@ -3646,7 +3675,8 @@ function Chat({
                                                   // a message's average, so opening a long conversation corrects few places.
                                                   estimatedItemSize={ESTIMATED_ROW}
                                                   estimatedListSize={listSize}
-                                                  drawDistance={Math.round(windowHeight)}
+                                                  drawDistance={standing ? Math.round(windowHeight) : OPENING_DRAW}
+                                                  {...(standing ? KEEP_LATEST : null)}
                                                   // Opens at the latest message; a short conversation starts under the header and
                                                   // grows down to the composer (the redesign's conversation, as the mockups draw it).
                                                   initialScrollAtEnd
@@ -3722,6 +3752,16 @@ function Chat({
                               }
                             }}
                           />
+                        ) : !readable ? (
+                          // There may be messages: what I'm not in isn't read. The dock holds the way in.
+                          <View style={[styles.center, { paddingBottom: composerHeight }]}>
+                            <EmptyState
+                              size="panel"
+                              icon="hash"
+                              title={t("channel.notMemberTitle")}
+                              subtitle={t("channel.notMemberText")}
+                            />
+                          </View>
                         ) : start === "fresh" ? (
                           <FreshSession
                             doug={rightHand}

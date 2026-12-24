@@ -338,7 +338,7 @@ export function notificationHref(
     return routineHref(s.routineId);
   // Asking for one more browser profile: the agent's page, where its browsers are (or Devices without an agent id).
   if (n.kind === "browser_profile_request") return isSafeId(s.agentId) ? `/agent/${s.agentId}` : "/settings/devices";
-  if (n.kind === "agent_unreached" || n.kind === "desktop_taken")
+  if (n.kind === "agent_unreached" || n.kind === "desktop_taken" || n.kind === "audience_narrowed")
     return isSafeId(s.agentId) ? `/agent/${s.agentId}` : null;
   if (n.kind === "approval") return isSafeId(s.approvalId) ? `/approval/${s.approvalId}` : "/activity";
   // The agent's model left its plan's list: its model, to choose another.

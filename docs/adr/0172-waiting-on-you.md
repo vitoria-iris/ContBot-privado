@@ -81,3 +81,9 @@ two to open.
 - Go to… still names each page.
 
 Aprovações keeps everything §5 says only it has; it is reached as a tab, not as a second entry.
+
+## Addendum (2026-12-16). Help on a screen lights a thread
+
+A thread whose reply is the card of an agent's pending request for help on its screen (`browser_ask_person`, nobody
+in control yet) needs whom it asked (whom its inbox item went to: who may drive that screen), as a question or an
+approval there does. Its line under the root, its chip and the Threads page's "Esperando você" say so.

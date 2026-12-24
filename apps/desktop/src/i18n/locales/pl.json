@@ -552,7 +552,8 @@
     "denied": "Brak zgody od {{by}}. Nic się nie zmieniło.",
     "letOrg": "Pozwól agentom z {{org}} używać tego urządzenia ({{device}})",
     "canUse": "Agenci mogą go używać",
-    "notUsing": "Agenci tej przestrzeni roboczej nie używają tego urządzenia ({{device}})"
+    "notUsing": "Agenci tej przestrzeni roboczej nie używają tego urządzenia ({{device}})",
+    "already": "To urządzenie ({{device}}) jest już połączone z {{org}}"
   },
   "prepare": {
     "title": "Przygotuj to urządzenie ({{device}})",

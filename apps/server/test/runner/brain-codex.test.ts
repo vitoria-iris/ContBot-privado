@@ -1236,7 +1236,7 @@ test("docs/adr/doug-0152-cli-mcps.md: a work turn turns the computer's own serve
   expect(table).toBeGreaterThan(0);
   expect(bridge).toBeGreaterThan(table);
   const plan = codexTurnArgs({ cwd: "/w/app", lastFile: "/l.txt", runId: RUN, profile: "plan", mcpDisabled: off });
-  expect(plan.join(" ")).not.toContain("enabled=false");
+  expect(plan.join(" ")).not.toMatch(/mcp_servers[^ ]*enabled=false/);
   const chat = codexTurnArgs({ cwd: "/w/app", lastFile: "/l.txt", runId: RUN, chat: true, mcpDisabled: off });
   expect(chat.join(" ")).not.toContain("mcp_servers.web");
 

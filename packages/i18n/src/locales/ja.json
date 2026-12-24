@@ -3816,7 +3816,8 @@
     "chip": "AIなし",
     "accountOnHold": "{{name}}は返信しません：使っているアカウントが保留中です。",
     "heldAccount": "{{name}}は考えられません：{{account}}が保留中です。",
-    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。"
+    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。",
+    "useOwn": "{{computer}} の {{plan}} を使う"
   },
   "searchPage": {
     "label": "検索",
@@ -4161,7 +4162,8 @@
         "send": "外部にメッセージを送信",
         "draft": "下書きを保存"
       },
-      "resolved": "{{name}}はあなたの答えを受け取り、作業に戻りました"
+      "resolved": "{{name}}はあなたの答えを受け取り、作業に戻りました",
+      "whole": "メッセージ全体を見る"
     },
     "what": {
       "mention": "<b>{{name}}</b>があなたをメンションしました",
@@ -4235,7 +4237,8 @@
       "usageLimitReached": "<b>{{name}}</b>さんが上限{{amount}}に達しました",
       "usageLimitRequest": "<b>{{name}}</b>さんが上限{{amount}}に達し、追加を求めています",
       "usageLimitRaised": "<b>{{name}}</b>さんが今月のあなたの上限を引き上げました",
-      "usageLimitRefused": "<b>{{name}}</b>さんが追加利用のリクエストを断りました"
+      "usageLimitRefused": "<b>{{name}}</b>さんが追加利用のリクエストを断りました",
+      "audienceNarrowed": "<b>{{name}}</b> と話せるのは今はあなただけです。ほかの人のプランが外れ、あなた自身のプランはあなたにだけ応答します。"
     },
     "usageLimit": {
       "runs_other": "今月{{count}}件のリクエスト",
@@ -4864,7 +4867,7 @@
     "titleInSentence": "{{org}}のコンピューター",
     "titleInSentencePersonal": "エージェントのコンピューター",
     "users": "エージェントごとに1ユーザー。それぞれ専用のフォルダがあります。",
-    "specs": "CPU {{cpus}}個 · メモリ {{memoryGb}} GB · ディスク {{diskGb}} GB",
+    "specs": "CPU {{cpus}}個 · メモリ {{memoryGb}} GB · ストレージ {{storage}}",
     "chip": {
       "preparing": "準備中",
       "capacity": "順番待ち",
@@ -19567,6 +19570,9 @@
     "feedback": {
       "filesGone": "追加したファイルがなくなりました。もう一度追加してください。",
       "filesPending": "送信待ちのファイルが多すぎます。いくつか送信するか外してから、もう一度お試しください。"
+    },
+    "brain": {
+      "workspaceNoAi": "ワークスペースのAIはまだあなたに返答できません。APIキーも、あなたが使えるプランもありません。自分のAIのままにするか、先にキーかプランを追加してください。"
     }
   },
   "machines": {
@@ -20114,7 +20120,8 @@
       "expired": "このリンクは期限切れです。",
       "again": "新しいリンクを作成",
       "failed": "リンクを作成できませんでした。少し待ってからもう一度お試しください。",
-      "server": "サーバーの場合は、ターミナルの1行を使う"
+      "server": "サーバーの場合は、ターミナルの1行を使う",
+      "already": "接続済み: {{name}}"
     },
     "link": {
       "serverTitle": "サーバーを接続",
@@ -26140,7 +26147,8 @@
       "sealed": "サーバーに暗号化して保存され、二度と表示されません。",
       "leaves": "ボイスメッセージの音声は、テキストにするために{{name}}に送られます。",
       "invalid": "保存されたキーはこのサーバーでは開けません。もう一度貼り付けてください。"
-    }
+    },
+    "asking": "ブラウザがマイクの使用を求めています。サイトのアドレスの横で許可すると録音が始まります。"
   },
   "look": {
     "mascot": {

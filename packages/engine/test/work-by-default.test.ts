@@ -60,9 +60,15 @@ async function runOn(id: string, options: { background?: boolean } = {}) {
   return run;
 }
 
-/** Ana asks @dev in #general: a run she is behind. */
-const anaAsks = async (body = "@dev faz o deploy de staging") =>
-  runOn(
+const finish = (runId: string) =>
+  f.db.update(schema.agentRuns).set({ status: "done", finishedAt: new Date() }).where(eq(schema.agentRuns.id, runId));
+
+/**
+ * Ana asks @dev in #general: a run she is behind, whose turn is over by the time what it set going comes back (at work,
+ * it would take that in instead of a run of its own).
+ */
+const anaAsks = async (body = "@dev faz o deploy de staging") => {
+  const run = await runOn(
     (
       await insertMessage(f.db, {
         orgId: f.org.id,
@@ -72,6 +78,9 @@ const anaAsks = async (body = "@dev faz o deploy de staging") =>
       })
     ).id,
   );
+  await finish(run.id);
+  return run;
+};
 
 /** A line @dev wrote on its own (a reminder, an offline notice): nobody is behind what it wakes. */
 const agentLine = (body: string) =>
@@ -216,7 +225,10 @@ describe("work that comes back goes on for the person behind it", () => {
         .returning();
       const woke = await wakeConversationForTask({ db: f.db }, task?.id ?? "", { maxHops: 100 });
       expect(woke?.runs).toHaveLength(1);
-      return woke?.runs[0]?.id ?? "";
+      const id = woke?.runs[0]?.id ?? "";
+      // Its turn is over before the next one ends (at work, it would take that in instead).
+      await finish(id);
+      return id;
     };
     const started = await anaAsks("@dev roda os testes em segundo plano");
     expect(await howItWorks(await ended(started.id))).toEqual(forAna());
@@ -442,6 +454,8 @@ describe("with nobody behind it, a run works as the agent itself", () => {
       const read = { ...brief, access: "act" as const };
       expect(behind).toEqual({ kind: "unattended", personId: null, reason: "routine_report", brief: read });
       expect(decisions(behind)).toEqual(["allow", "allow", "allow", "allow", "allow"]);
+      // Over before the next one reports: at work, it would take that report in.
+      await finish(woken.id);
     }
   });
 

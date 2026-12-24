@@ -4378,7 +4378,8 @@
     "chip": "Brak AI",
     "accountOnHold": "{{name}} nie odpowie: konto AI jest wstrzymane.",
     "heldAccount": "{{name}} nie może myśleć: konto {{account}} jest wstrzymane.",
-    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}."
+    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}.",
+    "useOwn": "Użyj {{plan}} na {{computer}}"
   },
   "searchPage": {
     "label": "Szukaj",
@@ -4771,7 +4772,8 @@
         "send": "wysłać wiadomość na zewnątrz",
         "draft": "zapisać wersję roboczą"
       },
-      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy"
+      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy",
+      "whole": "Zobacz całą wiadomość"
     },
     "what": {
       "mention": "Wzmianka od <b>{{name}}</b>",
@@ -4866,7 +4868,8 @@
       "usageLimitReached": "<b>{{name}}</b> osiąga limit {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> osiąga limit {{amount}} i prosi o więcej",
       "usageLimitRaised": "<b>{{name}}</b> podnosi Twój limit na ten miesiąc",
-      "usageLimitRefused": "<b>{{name}}</b> odrzuca Twoją prośbę o więcej użycia"
+      "usageLimitRefused": "<b>{{name}}</b> odrzuca Twoją prośbę o więcej użycia",
+      "audienceNarrowed": "Teraz tylko ty możesz rozmawiać z <b>{{name}}</b>: plan innej osoby został odłączony, a twój odpowiada tylko tobie."
     },
     "usageLimit": {
       "runs_one": "{{count}} prośba w tym miesiącu",
@@ -5534,7 +5537,7 @@
     "titleInSentence": "komputer przestrzeni {{org}}",
     "titleInSentencePersonal": "komputer twoich agentów",
     "users": "Jeden użytkownik na agenta: każdy ma własny folder.",
-    "specs": "{{cpus}} CPU · {{memoryGb}} GB pamięci · {{diskGb}} GB dysku",
+    "specs": "{{cpus}} CPU · {{memoryGb}} GB pamięci · {{storage}} miejsca",
     "chip": {
       "preparing": "W przygotowaniu",
       "capacity": "W kolejce",
@@ -21476,6 +21479,9 @@
     "feedback": {
       "filesGone": "Dodany plik zniknął. Dodaj go ponownie.",
       "filesPending": "Zbyt wiele plików czeka na wysłanie. Wyślij lub usuń część i spróbuj ponownie."
+    },
+    "brain": {
+      "workspaceNoAi": "AI obszaru roboczego nie może Ci jeszcze odpowiedzieć: nie ma klucza API ani planu, który Cię obsługuje. Zostań przy własnej AI albo najpierw dodaj klucz lub plan."
     }
   },
   "machines": {
@@ -22035,7 +22041,8 @@
       "expired": "Ten link wygasł.",
       "again": "Utwórz nowy link",
       "failed": "Nie udało się utworzyć linku. Spróbuj ponownie za chwilę.",
-      "server": "Serwer? Użyj polecenia w terminalu"
+      "server": "Serwer? Użyj polecenia w terminalu",
+      "already": "Już połączono: {{name}}."
     },
     "link": {
       "serverTitle": "Podłącz serwer",
@@ -28426,7 +28433,8 @@
       "sealed": "Przechowywany w postaci zaszyfrowanej na twoim serwerze i nigdy więcej nie pokazywany.",
       "leaves": "Dźwięk z wiadomości głosowych trafia do {{name}}, aby stać się tekstem.",
       "invalid": "Zapisany klucz nie otwiera się na tym serwerze. Wklej go ponownie."
-    }
+    },
+    "asking": "Przeglądarka prosi o dostęp do mikrofonu. Zezwól na niego obok adresu strony, aby zacząć nagrywać."
   },
   "look": {
     "mascot": {

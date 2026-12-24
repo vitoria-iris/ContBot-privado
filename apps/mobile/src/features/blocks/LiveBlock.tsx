@@ -22,6 +22,7 @@ import { openLink } from "@/lib/open-link";
 import { Button, IconButton, Sky, Text, useTheme, useToast } from "@/ui";
 import { useStillMotion } from "@/ui/motion/still";
 import { router } from "@/ui/navigation";
+import { useRowGrows } from "../chat/ClippedMessage";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { PushedHeader, tapHaptic } from "../shared/parts";
@@ -235,10 +236,12 @@ export function LiveBlock({
   const [height, setHeight] = useState(keptOf(blockKey).height ?? 0);
   const [open, setOpen] = useState(keptOf(blockKey).open ?? false);
   const [run, setRun] = useState(screen || (keptOf(blockKey).run ?? false));
+  const grows = useRowGrows();
   const changedAt = useRef(0);
   // Taller than the card: cut with a fade, "Ver mais" under it, which opens it whole for good.
   const tall = !screen && height > INLINE_HEIGHT;
   const openWhole = () => {
+    grows?.(true);
     tapHaptic();
     keptOf(blockKey).open = true;
     setOpen(true);
@@ -298,6 +301,7 @@ export function LiveBlock({
           label={t("mobile.blocks.runPage")}
           onPress={() => {
             tapHaptic();
+            grows?.(true);
             keptOf(blockKey).run = true;
             setRun(true);
           }}

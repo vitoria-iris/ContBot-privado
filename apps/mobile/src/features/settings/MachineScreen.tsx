@@ -17,7 +17,7 @@ import {
   useMachines,
   useReduceMachineAccess,
 } from "@contobot/client";
-import { computerName, setupView } from "@contobot/client/lib/computer";
+import { computerName, setupView, specsValues } from "@contobot/client/lib/computer";
 import { offlineCauseText } from "@contobot/client/lib/devices";
 import { errorText } from "@contobot/client/lib/errors";
 import { clockAt, firstName, formatTime, joinNames } from "@contobot/client/lib/format";
@@ -220,7 +220,7 @@ export function MachineScreen({ machineId }: { machineId: string }) {
     managed ? t("computerSetup.users") : null,
     managed
       ? setup?.specs
-        ? t("computerSetup.specs", setup.specs)
+        ? t("computerSetup.specs", specsValues(i18n.language, setup.specs))
         : null
       : t("machines.details", {
           os: t(`machines.os.${osOf(m.os)}`),

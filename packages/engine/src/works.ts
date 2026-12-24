@@ -260,6 +260,21 @@ export function cleanPlan(input: unknown): WorkPlanItem[] | null {
   });
 }
 
+/**
+ * A finished work's plan: once its run has ended no step is in progress, so a step the agent left `doing` (it
+ * reported no plan after it) is open again. Steps it marked done stay done; nothing is marked done on its behalf.
+ */
+export function settledPlan(plan: WorkPlanItem[]): WorkPlanItem[] {
+  return plan.some((p) => p.state === "doing")
+    ? plan.map((p) => (p.state === "doing" ? { ...p, state: "todo" as const } : p))
+    : plan;
+}
+
+/** `settledPlan` in SQL, for the update that ends a work: the same steps, in order, none left `doing`. */
+const settledPlanSql = sql<WorkPlanItem[]>`coalesce((select jsonb_agg(case when step->>'state' = 'doing'
+  then jsonb_set(step, '{state}', '"todo"') else step end order by at)
+  from jsonb_array_elements(${agentWorks.plan}) with ordinality as steps(step, at)), '[]'::jsonb)`;
+
 /** What the apps draw for a work: its line under the anchor, its card's block and the agent's status. */
 export interface WorkView {
   id: string;
@@ -504,7 +519,7 @@ export async function workViews(db: Executor, orgId: string, ids: string[]): Pro
             requestedForUserId: asked.requestedForUserId,
           }
         : null,
-      plan: w.plan,
+      plan: w.finishedAt ? settledPlan(w.plan) : w.plan,
       issue: w.issueId && numbers.has(w.issueId) ? { id: w.issueId, number: numbers.get(w.issueId) as number } : null,
       resultMessageId: replyId,
       queuePosition: state === "queued" ? Math.max(1, mine.findIndex((l) => l.id === w.id) + 1) : null,
@@ -1117,7 +1132,7 @@ export async function endWork(
       (report && runStatus === "done" && posted?.status === "failed") || emptyAfterFailure ? "failed" : runStatus;
     const [work] = await tx
       .update(agentWorks)
-      .set({ status, finishedAt: now, nextUpdateAt: null, updatedAt: now })
+      .set({ status, finishedAt: now, nextUpdateAt: null, plan: settledPlanSql, updatedAt: now })
       .where(and(eq(agentWorks.id, run.workId as string), inArray(agentWorks.status, ["live", "queued"])))
       .returning();
     if (!work) return null;
@@ -1552,7 +1567,13 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
         // Its run is gone: closed without a message (nothing to post it as).
         const [gone] = await deps.db
           .update(agentWorks)
-          .set({ status: "failed", finishedAt: new Date(), nextUpdateAt: null, updatedAt: new Date() })
+          .set({
+            status: "failed",
+            finishedAt: new Date(),
+            nextUpdateAt: null,
+            plan: settledPlanSql,
+            updatedAt: new Date(),
+          })
           .where(and(eq(agentWorks.id, w.id), inArray(agentWorks.status, ["live", "queued"])))
           .returning({ id: agentWorks.id });
         if (gone) {

@@ -1,5 +1,5 @@
 import { type LiveRoom, useLivePeers } from "@contobot/client/live";
-import type { SlideView as SlideData } from "@contobot/live/slides";
+import { type SlideView as SlideData, slideText } from "@contobot/live/slides";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -198,7 +198,13 @@ function Show({
             style={[styles.fill, styles.middle]}
             onPress={() => setChrome((v) => !v)}
             accessibilityRole="image"
-            accessibilityLabel={t("live.slides.stage.label", { n: i + 1, total: shown.length })}
+            // One place to press, which a screen reader says whole: the slide's words come from its content.
+            accessibilityLabel={[
+              t("live.slides.stage.label", { n: i + 1, total: shown.length }),
+              Math.abs(i - index) <= 1 ? slideText(slide) : "",
+            ]
+              .join("\n")
+              .trim()}
           >
             {Math.abs(i - index) <= 1 ? (
               <SlideView
@@ -228,7 +234,7 @@ function Show({
       <Animated.View
         pointerEvents={chrome ? "box-none" : "none"}
         style={[StyleSheet.absoluteFill, chromeStyle]}
-        accessibilityElementsHidden={!chrome}
+        aria-hidden={!chrome}
       >
         <View
           style={[

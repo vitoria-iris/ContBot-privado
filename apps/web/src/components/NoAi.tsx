@@ -1,5 +1,7 @@
 import type { Message } from "@contobot/client";
 import {
+  keys,
+  useAiAccounts,
   useAiStatus,
   useAuthConfig,
   useHouseAi,
@@ -10,18 +12,23 @@ import {
 import { withoutApiKeys } from "@contobot/client/lib/api-key-text";
 import { managesAgent } from "@contobot/client/lib/audience";
 import type { BillingHold } from "@contobot/client/lib/billing";
-import { FIX_BRAIN_SCREEN, failedRunFix } from "@contobot/client/lib/errors";
+import { errorText, FIX_BRAIN_SCREEN, failedRunFix } from "@contobot/client/lib/errors";
 import { agentGrammar } from "@contobot/client/lib/grammar";
 import {
   aiStateOf,
   cheapestWayOut,
   houseWayOut,
   keptCardState,
+  kindOf,
   mayConnectAi,
   type NoAiCard as NoAiCardMeta,
   noAiCardOf,
   noAiLineKey,
   noAiStatusKey,
+  type OwnSignInElsewhere,
+  ownSignInElsewhere,
+  type PlanChoice,
+  planLabel,
   planLineFix,
   planLineKey,
   planLinePasses,
@@ -31,20 +38,25 @@ import {
   signInAgainPlan,
   standInKey,
   standInVia,
+  thinkOnOwnSignIn,
 } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { isRightHand } from "@contobot/client/lib/right-hand";
 import { modeKey } from "@contobot/client/lib/workspace-mode";
 import { Button, Chip, Dialog, DialogFooter, EventPill, EventPillAction, Icon, InfoHint } from "@contobot/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useApi } from "@/api/context";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useOpenBilling } from "@/components/BillingLinkButton";
 import { useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";
 import { RequestDone, RequestNote, RequestOpen } from "@/components/RequestCard";
+import { useComputerEdition } from "@/components/WorkspaceComputer";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useToast } from "@/lib/toast";
 
 const LazyTeamTemplatesDialog = lazy(() =>
   import("@/components/TeamPlan").then((m) => ({ default: m.TeamTemplatesDialog })),
@@ -133,6 +145,7 @@ export function NoAiCard({ message }: { message: Message }) {
   const hold = usePlanHold();
   const card = noAiCardOf(message.meta);
   const houseWay = useHouseWay(card ? dir.agentById.get(card.agentId) : undefined);
+  const ownSignIn = useOwnSignInOffer(card, message.id);
   if (!card) return null;
   if (card.standIn) return <StandInLine agentId={card.agentId} standIn={card.standIn} />;
   // Any card on a billing hold is the wall: a Connect or a key from before it leads nowhere until the plan.
@@ -190,6 +203,7 @@ export function NoAiCard({ message }: { message: Message }) {
   // The Doug with nothing at all to think with: the cheapest way out first (`cheapestWayOut`), never over Sign in again.
   const cheap = !plan ? cheapestWayOut(agent, me.user.id, org) : null;
   const house = !plan && mine ? houseWay : null;
+  const offer = mine ? ownSignIn.offer(plan) : null;
   return (
     <RequestOpen
       mine={mine}
@@ -198,9 +212,15 @@ export function NoAiCard({ message }: { message: Message }) {
       action={
         connect && mine ? (
           <>
+            {offer && (
+              <EventPillAction primary disabled={ownSignIn.busy} onClick={() => void ownSignIn.move(offer)}>
+                {t("noAi.useOwn", { plan: planLabel(t, planOfKind(offer.kind)), computer: offer.name })}
+              </EventPillAction>
+            )}
             {cheap && (
               <EventPillAction
-                primary
+                primary={!offer}
+                disabled={ownSignIn.busy}
                 onClick={() => connect.open({ agentId: card.agentId, plan: cheap, from: message.id })}
               >
                 {t("noAi.cheapest.action")}
@@ -208,7 +228,8 @@ export function NoAiCard({ message }: { message: Message }) {
             )}
             {house?.pill}
             <EventPillAction
-              primary={!cheap}
+              primary={!cheap && !offer}
+              disabled={ownSignIn.busy}
               onClick={() =>
                 connect.open({
                   intent: card.intent,
@@ -267,6 +288,47 @@ function useHouseWay(agent: Parameters<typeof houseWayOut>[0], line?: RightHandP
       </span>
     ),
   };
+}
+
+/**
+ * "Use Claude on MacBook": on a self-hosted server, the agent's owner with a computer of theirs whose Claude Code or
+ * Codex is signed in moves the agent there in one click (`ownSignInElsewhere`), then it answers the message.
+ */
+function useOwnSignInOffer(card: NoAiCardMeta | null, messageId: string) {
+  const { t } = useTranslation();
+  const { org, me } = useOrg();
+  const api = useApi();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const connect = useConnectAi();
+  const dir = useDirectory(org.id);
+  const edition = useComputerEdition(org.id);
+  const agent = card ? dir.agentById.get(card.agentId) : undefined;
+  const asks = edition === "selfhost" && agent?.ownerUserId === me.user.id;
+  const computers = useAiAccounts(org.id, asks).data?.computers;
+  const [busy, setBusy] = useState(false);
+  const offer = (plan: PlanChoice | null) =>
+    ownSignInElsewhere({ agent, meId: me.user.id, computers, edition, kind: card?.own ?? (plan && kindOf(plan)) });
+  const move = async (to: OwnSignInElsewhere) => {
+    if (!card) return;
+    setBusy(true);
+    try {
+      await thinkOnOwnSignIn(api, org.id, card.agentId, to);
+      for (const key of [
+        keys.aiStatus(org.id),
+        keys.agentBrain(org.id, card.agentId),
+        keys.computer(org.id, card.agentId),
+        keys.agents(org.id),
+      ])
+        void qc.invalidateQueries({ queryKey: key });
+      await connect?.answer(messageId);
+    } catch (e) {
+      toast.show(errorText(t, e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { offer, move, busy };
 }
 
 /**

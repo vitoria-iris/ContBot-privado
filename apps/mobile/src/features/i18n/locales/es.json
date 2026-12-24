@@ -1299,7 +1299,10 @@
       "computer_no_chrome_other": "Computadoras necesitan Google Chrome. Descárgalo en google.com/chrome",
       "app_created_one": "Una app de IA creó cosas para ti",
       "app_created_many": "Una app de IA creó cosas para ti",
-      "app_created_other": "Una app de IA creó cosas para ti"
+      "app_created_other": "Una app de IA creó cosas para ti",
+      "audience_narrowed_one": "Ahora solo tú puedes hablar con {{names}}: el plan de otra persona dejó de usarse",
+      "audience_narrowed_many": "Ahora solo tú puedes hablar con {{names}}: el plan de otra persona dejó de usarse",
+      "audience_narrowed_other": "Ahora solo tú puedes hablar con {{names}}: el plan de otra persona dejó de usarse"
     },
     "markRead": "Marcar como leído",
     "markUnread": "Marcar como no leído",

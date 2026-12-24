@@ -123,7 +123,7 @@ export const REACH_EVENT = "local-server://reach";
 const HERE_FILE = "local-server.json";
 /** Starts in a row that don't answer `/api/health` in this long, all together, failed: no more tries (a first start migrates a new database). */
 export const ANSWER_WITHIN_MS = 180_000;
-/** How long the server gets to drain on a stop before it is killed (it drains in 20 s itself). */
+/** How long the server gets to drain on a stop before it is killed (in the desktop app it drains in 2 s itself). */
 export const STOP_GRACE_MS = 25_000;
 /** Starts in a row that never answered before the app stops trying (and an update goes back). */
 export const MAX_FAILED_STARTS = 3;

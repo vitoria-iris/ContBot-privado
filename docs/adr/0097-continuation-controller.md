@@ -127,3 +127,10 @@ eligible backup with the original prompt, and fails immediately with `empty_repl
 **Unposted content.** A reply, or a question card it posted (`ask_choices`, whose questions the judge now reads in `tried`), that asks people to approve, validate or review a plan, a text or a file nobody in the conversation can see is held back once (`unposted`, `UNPOSTED_NUDGE`) so the agent posts it whole first.
 
 **Checks on a plan.** A server with no Jev key and no small model on the workspace's keys falls back to `createPlanJudge` (`withPlanCheck`, `follow_through` only, 20 s budget) so replies are still checked before an agent finishes.
+
+## Addendum (2026-12-23): no "I can't" before trying
+
+1. **Never tried is `untried`.** The judge's `untried` names a reply that says it can't, or that a tool, a connector or an access isn't available, with `tried` empty; `done` says such a reply is not it.
+2. **A blind give-up is replaced, never joined.** A reply judged `untried` before the run executed any call is held, like every `untried` reply here, and marked (`Transcript.heldBlind`). Once a call ran after it, the run's next words replace it; a turn that only says there is nothing to add posts it as it was.
+
+Tests: `kept-replies.test.ts`.

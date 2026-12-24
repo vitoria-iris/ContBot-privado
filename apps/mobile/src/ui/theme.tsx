@@ -11,7 +11,12 @@ import {
   useState,
 } from "react";
 import { AccessibilityInfo, Appearance, Platform, useColorScheme } from "react-native";
-import { Easing } from "react-native-reanimated";
+import {
+  Easing,
+  ReducedMotionConfig,
+  ReduceMotion,
+  useReducedMotion as useInitialReducedMotion,
+} from "react-native-reanimated";
 import { readValueSync, STORED, writeValue, writeValueSync } from "@/lib/storage";
 import { DB_FONTES, DB_RAIO } from "../brand/tokens";
 import { CALM } from "./calm";
@@ -144,6 +149,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [preference, setPref] = useState<ThemePreference>(() => readThemePreference(readValueSync, STORED.theme));
   const reducedMotion = useReducedMotionSetting();
+  const startedReduced = useInitialReducedMotion();
 
   useLayoutEffect(() => {
     applyNativeAppearance(preference);
@@ -169,7 +175,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void SystemUI.setBackgroundColorAsync(value.colors.bg).catch(() => {});
   }, [scheme, value.colors.bg]);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      {/* Reanimated keeps the setting the app opened with. Changed since, it is told: what may move again would still end
+          in its first frame, which on Android can leave a part that comes in unseen. */}
+      {reducedMotion !== startedReduced ? (
+        <ReducedMotionConfig mode={reducedMotion ? ReduceMotion.Always : ReduceMotion.Never} />
+      ) : null}
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 /** A part of the screen with colors of its own (a sheet's content): the same theme, other colors. */

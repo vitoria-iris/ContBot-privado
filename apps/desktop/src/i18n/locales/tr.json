@@ -544,7 +544,8 @@
     "denied": "{{by}} içeri almadı. Hiçbir şey değişmedi.",
     "letOrg": "{{org}} ajanları bu {{device}} cihazını kullanabilsin",
     "canUse": "Ajanlar kullanabilir",
-    "notUsing": "Ajanları bu {{device}} cihazını kullanmıyor"
+    "notUsing": "Ajanları bu {{device}} cihazını kullanmıyor",
+    "already": "Bu {{device}} zaten {{org}} ile bağlı"
   },
   "prepare": {
     "title": "Bu {{device}} cihazını hazırla",

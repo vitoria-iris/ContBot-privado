@@ -596,6 +596,13 @@ const MCP_REPEAT_WAIT_MS = 30_000;
 const MCP_CUT_OFF =
   "This call was cut off before it finished (the server restarted or lost the connection): it may have run in part. Check before doing it again.";
 
+/**
+ * The most of a bridge answer's text that is kept and sent, well inside a frame. The gateway already cut the tool's own
+ * result (`MAX_RESULT_CHARS`); what people wrote meanwhile rides after it (`readAtToolBoundary`) and counts as read
+ * once handed over, so this never falls on it: it holds several messages of the longest kind.
+ */
+const MCP_TEXT_CHARS = 1_000_000;
+
 type McpOutcome =
   | { ok: true; text: string; images?: ToolImage[] }
   | { ok: false; error: { code: string; message: string } };
@@ -953,10 +960,12 @@ export function createMachineHub(deps: MachineHubDeps) {
     // and must land after this older list, never under it.
     const removed =
       frame.protocol >= ACCOUNTS_PROTOCOL && frame.accounts
-        ? await syncMachineAccounts({ db, pubsub }, machine.orgId, machine.id, frame.accounts).catch((error) => {
-            deps.log?.warn("account sync failed", { machineId: machine.id, error: String(error) });
-            return [];
-          })
+        ? await syncMachineAccounts({ db, pubsub }, machine.orgId, machine.id, frame.accounts, { hello: true }).catch(
+            (error) => {
+              deps.log?.warn("account sync failed", { machineId: machine.id, error: String(error) });
+              return [];
+            },
+          )
         : [];
     // The fixed IP (docs/adr/doug-0075-ip-fixo.md), for the workspace's own computers: read before `welcome`.
     const upstream =
@@ -1229,7 +1238,7 @@ export function createMachineHub(deps: MachineHubDeps) {
         ok: false as const,
         error: { code: "internal", message: error instanceof Error ? error.message : String(error) },
       }));
-      const kept: McpOutcome = out.ok ? { ...out, text: cutText(out.text, 50_000) } : out;
+      const kept: McpOutcome = out.ok ? { ...out, text: cutText(out.text, MCP_TEXT_CHARS) } : out;
       await db
         .update(machineMcpCalls)
         .set({ result: kept })

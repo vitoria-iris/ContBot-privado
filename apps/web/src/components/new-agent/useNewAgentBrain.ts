@@ -10,6 +10,7 @@ import { newAgentStart } from "@contobot/client/lib/agent-setup";
 import {
   brainPickInput,
   brainPickOptions,
+  ownSignInOption,
   planAccountOption,
   planAccountOptionOf,
 } from "@contobot/client/lib/brain-picker";
@@ -25,7 +26,8 @@ import { useOrg } from "@/components/org-context";
 /**
  * What a new agent made from its card thinks with (ADR 0164), as "Criar agente" starts it (ADR 0094): the last setup
  * saved or used on other agents, where it can think for it; else a plan account of the person's own with room for one
- * more agent; else Automático on the API. `hasAi`: it will be able to think right away (else its chat asks for an AI).
+ * more agent; else a computer of theirs whose Claude Code or Codex is signed in; else Automático on the API.
+ * `hasAi`: it will be able to think right away (else its chat asks for an AI).
  * `accountId`: a plan account of the person's own it starts on instead ("Criar um agente com este plano").
  */
 export function useNewAgentBrain(accountId?: string) {
@@ -63,7 +65,11 @@ export function useNewAgentBrain(accountId?: string) {
   );
   const asked = accountId ? planAccountOptionOf(options, accountId)?.pick : undefined;
   const last = asked ? null : start;
-  const own = asked ?? (start === null ? planAccountOption(options)?.pick : undefined);
+  const own =
+    asked ??
+    (start === null
+      ? (planAccountOption(options) ?? ownSignInOption(options, aiAccounts.data?.computers))?.pick
+      : undefined);
   const plan: PlanChoice | null =
     last && last.brain !== "model"
       ? {
@@ -71,8 +77,13 @@ export function useNewAgentBrain(accountId?: string) {
           machineId: last.machineId,
           ...(last.account ? { accountId: last.account.id, label: last.account.label } : {}),
         }
-      : own && "accountId" in own && own.accountId
-        ? { kind: own.kind, machineId: own.machineId, accountId: own.accountId, label: own.account, model: AUTO }
+      : own && own.kind !== "model" && own.kind !== "connect"
+        ? {
+            kind: own.kind,
+            machineId: own.machineId,
+            ...(own.accountId ? { accountId: own.accountId, label: own.account } : {}),
+            model: AUTO,
+          }
         : null;
   const onModel = last?.brain === "model" ? last : null;
   return {

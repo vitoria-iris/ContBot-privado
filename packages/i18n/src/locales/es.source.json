@@ -12722,7 +12722,7 @@
     "value": "One user per agent: each one has its own folder."
   },
   "computerSetup.specs": {
-    "value": "{{cpus}} CPUs · {{memoryGb}} GB of memory · {{diskGb}} GB of disk"
+    "value": "{{cpus}} CPUs · {{memoryGb}} GB of memory · {{storage}} of storage"
   },
   "computerSetup.chip.preparing": {
     "value": "Being prepared"
@@ -70760,5 +70760,23 @@
   },
   "liveVoice.solo.failed": {
     "value": "I couldn't start that now. Ask me in the chat."
+  },
+  "voice.asking": {
+    "value": "Your browser is asking for the microphone. Allow it next to the site's address to start recording."
+  },
+  "errors.brain.workspaceNoAi": {
+    "value": "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first."
+  },
+  "notifications.what.audienceNarrowed": {
+    "value": "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you."
+  },
+  "noAi.useOwn": {
+    "value": "Use {{plan}} on {{computer}}"
+  },
+  "notifications.wait.whole": {
+    "value": "See the whole message"
+  },
+  "devices.thisApp.already": {
+    "value": "Already connected: {{name}}."
   }
 }

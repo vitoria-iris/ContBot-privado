@@ -3,7 +3,7 @@ import { setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, keys, type Message } from "@contobot/client";
+import { type ApiClient, ApiError, keys, type Message } from "@contobot/client";
 import { LONG_MESSAGE, MAX_MESSAGE_LENGTH } from "@contobot/client/lib/message-length";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, comfortable, createFakeApi, ENG_ID, NOW, ORG_ID, seedState, withChatPrefs } from "./fake-api";
@@ -46,11 +46,16 @@ const said = (id: string, who: string, body: string, minutes: number, extra: Par
     ...extra,
   }) as Message;
 
-const open = async (state = seedState(), { fullMessages = false }: { fullMessages?: boolean } = {}) => {
+const open = async (
+  state = seedState(),
+  { fullMessages = false, prepare }: { fullMessages?: boolean; prepare?: (api: ApiClient) => Promise<void> } = {},
+) => {
   const prefs = state.me?.organizations[0]?.chatPrefs;
   comfortable(state);
   withChatPrefs(state, { fullMessages, ...state.me?.organizations[0]?.chatPrefs, ...prefs });
-  const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+  const api = createFakeApi(state);
+  await prepare?.(api);
+  const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(10);
   return { ...r, state };
 };
@@ -60,6 +65,37 @@ const row = (id: string) => {
   return el;
 };
 const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+
+/** The page's resize observers, held to be told by hand: `list().grow` makes the conversation that tall. */
+const watchSizes = () => {
+  const native = globalThis.ResizeObserver;
+  const observers: ResizeObserverCallback[] = [];
+  globalThis.ResizeObserver = class {
+    constructor(cb: ResizeObserverCallback) {
+      observers.push(cb);
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  return {
+    list: () => {
+      const log = screen().getByRole("region", { name: "Mensagens" });
+      let height = 2000;
+      Object.defineProperty(log, "scrollHeight", { configurable: true, get: () => height });
+      Object.defineProperty(log, "clientHeight", { configurable: true, value: 500 });
+      const grow = (to: number) =>
+        act(async () => {
+          height = to;
+          for (const cb of observers) cb([], {} as ResizeObserver);
+        });
+      return { log, grow };
+    },
+    undo: () => {
+      globalThis.ResizeObserver = native;
+    },
+  };
+};
 
 describe("a tall message in the conversation", () => {
   const body = `${TALL}\n\n${Array.from({ length: 80 }, (_, i) => `Linha ${i + 1} com **números**.`).join("\n\n")}`;
@@ -213,6 +249,62 @@ describe("a tall message in the conversation", () => {
       const src = await Bun.file(`${ROOT}apps/web/src/components/blocks/${file}`).text();
       const once = src.includes("{tall && !open && (") && src.includes('{t("channel.long.more")}');
       expect({ file, once, less: src.includes("blocks.showLess") }).toEqual({ file, once: true, less: false });
+    }
+  });
+
+  /** The conversation with one message, an agent's page in it. */
+  const withPage = async () => {
+    const state = seedState({ messages: [] });
+    return open(state, {
+      prepare: async (api) => {
+        const { id } = await api.artifacts.create(ORG_ID, {
+          title: "Jogo",
+          channelId: ENG_ID,
+          content: { kind: "block", subtitle: "", html: "<p>oi</p>" },
+        });
+        state.messages.push(said("b1", ADA_ID, "Pronto.", 2, { meta: { artifacts: [{ id, version: 1 }] } }));
+      },
+    });
+  };
+
+  test.each([
+    ["a conversation longer than the window", 2100],
+    ["one that still fits it", 500],
+  ])("an agent's page in %s grows down from where it is opened, and stays near the list's edge", async (_, tallest) => {
+    const watched: (IntersectionObserverInit | undefined)[] = [];
+    const native = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor(
+        private readonly answer: IntersectionObserverCallback,
+        private readonly options?: IntersectionObserverInit,
+      ) {}
+      observe(target: Element) {
+        if (!target.querySelector(":scope > .live-block__view")) return;
+        watched.push(this.options);
+        this.answer([{ isIntersecting: true, target } as IntersectionObserverEntry], this as never);
+      }
+      unobserve() {}
+      disconnect() {}
+      takeRecords = () => [];
+    } as unknown as typeof IntersectionObserver;
+    const sizes = watchSizes();
+    try {
+      await withPage();
+      const { log, grow } = sizes.list();
+      // No stylesheet here: the list is told apart by scrolling.
+      log.style.overflowY = "auto";
+      await grow(tallest);
+      expect(log.scrollTop).toBe(tallest);
+      await act(async () => fireEvent.click(within(row("b1")).getByRole("button", { name: "Abrir bloco" })));
+      await grow(2460);
+      expect(log.scrollTop).toBe(tallest);
+      // Near the list, though it had nothing to scroll yet: the window's own margin never reaches past what it cuts.
+      expect(watched.map((o) => [o?.root === log, Number.parseInt(o?.rootMargin ?? "", 10)])).toEqual([[true, 600]]);
+      await settle(4);
+      expect(row("b1").querySelector("iframe")).not.toBeNull();
+    } finally {
+      sizes.undo();
+      globalThis.IntersectionObserver = native;
     }
   });
 });

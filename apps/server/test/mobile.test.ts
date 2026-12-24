@@ -143,7 +143,9 @@ describe("app sessions: CSRF without an Origin", () => {
     expect(await upgrade({ origin: ORIGIN, cookie: owner.cookie() })).toBe("upgraded");
     expect(await upgrade({ ...MOBILE, cookie: owner.cookie() })).toBe("upgraded");
     expect(await upgrade({ cookie: owner.cookie() })).toBe(403);
-    expect(await upgrade({ origin: "https://evil.example", ...MOBILE, cookie: owner.cookie() })).toBe(403);
+    // The app's header is enough beside a foreign Origin (ADR 0035, addendum 2026-12-23); a page can't send it.
+    expect(await upgrade({ origin: "https://evil.example", ...MOBILE, cookie: owner.cookie() })).toBe("upgraded");
+    expect(await upgrade({ origin: "https://evil.example", cookie: owner.cookie() })).toBe(403);
     expect(await upgrade({ ...MOBILE })).toBe(401);
   });
 });

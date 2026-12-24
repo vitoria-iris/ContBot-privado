@@ -52,6 +52,7 @@ import {
 } from "../notification-producers";
 import { can, getMembership } from "../organizations";
 import { enqueue } from "../outbox";
+import { tabLinkOf } from "../person-browser/link";
 import { isRightHand, isRightHandId } from "../right-hand";
 import {
   machineScope,
@@ -265,6 +266,17 @@ export function handoffResultText(
   return `${outcomeText(result, kind, screen)}${factsText(result, facts, screen)}`;
 }
 
+/**
+ * A site whose check (a captcha, Cloudflare's) refuses the agent's browser even after a person passed it there, or that
+ * a person couldn't get past in it: asking again only loops. The person's own browser is what the site trusts.
+ */
+const siteRefusesText = (personal: boolean | null) =>
+  personal === true
+    ? "The site refuses your browser, so don't ask a person again: do this step in the person's own browser (person_browser_read, person_browser_do), the one they use every day."
+    : personal === false
+      ? "The site refuses your browser, so don't ask a person again: say in one reply that they can open ContoBot's panel of the browser extension in their own Chrome, then ask you again."
+      : "If the site's check comes back (it refuses your browser), don't ask a person again: do the step in the person's own browser (person_browser_do) when you have it, else say in one reply that they can open ContoBot's browser extension panel in their Chrome.";
+
 function outcomeText(result: BrowserHandoffResult, kind: "ask" | "takeover", screen: ScreenKind): string {
   const { what, thing, read } = SCREENS[screen];
   if (kind === "takeover") {
@@ -276,17 +288,37 @@ function outcomeText(result: BrowserHandoffResult, kind: "ask" | "takeover", scr
     }
     return `A person used your ${what} and handed it back. The ${thing} may have changed: read it again (${read}) before acting.`;
   }
+  const refused = screen === "browser" ? ` ${siteRefusesText(null)}` : "";
   if (result.result === "done") {
-    return `The person says it's done. Read the ${thing} again (${read}) and check it worked before going on; if it didn't, say so instead of carrying on.`;
+    return `The person says it's done. Read the ${thing} again (${read}) and check it worked before going on; if it didn't, say so instead of carrying on.${refused}`;
   }
   if (result.result === "failed") {
-    return `The person couldn't do it. Read the ${thing} again and decide what to do; if you are stuck, say what you need in your reply.`;
+    return `The person couldn't do it. Read the ${thing} again and decide what to do; if you are stuck, say what you need in your reply.${refused}`;
   }
   if (result.result === "withdrawn") return "You withdrew this request: nobody will do it.";
   if (result.result === "cancelled") {
     return `A person closed the request without doing it: don't ask them for this again. Read the ${thing} again and find another way on your own; only if nothing works, say what is missing in your reply.`;
   }
   return `No one did it in time. Read the ${thing} again; if it still needs a person, say so in your reply instead of asking again right away.`;
+}
+
+/** Whether this run's last browser request to a person ended with them unable to do it. */
+async function lastAskFailed(db: Database, orgId: string, runId: string): Promise<boolean> {
+  const [last] = await db
+    .select({ status: browserHandoffs.status })
+    .from(browserHandoffs)
+    .where(
+      and(
+        eq(browserHandoffs.orgId, orgId),
+        eq(browserHandoffs.runId, runId),
+        eq(browserHandoffs.screen, "browser"),
+        eq(browserHandoffs.kind, "ask"),
+        isNotNull(browserHandoffs.resolvedAt),
+      ),
+    )
+    .orderBy(desc(browserHandoffs.createdAt))
+    .limit(1);
+  return last?.status === "failed";
 }
 
 /** A page as the agent reads it: the title (the site's words, quoted) and the address. */
@@ -1042,6 +1074,13 @@ export function createBrowserHandoffToolSource(
       .from(agentRuns)
       .where(and(eq(agentRuns.id, ctx.runId), eq(agentRuns.orgId, ctx.orgId)));
     if (!run) return { content: "This call can't wait for a person here.", isError: true };
+    if (screen === "browser" && (await lastAskFailed(ctx.db, ctx.orgId, ctx.runId))) {
+      const personal = !!person && (await tabLinkOf(ctx.db, ctx.orgId, person)) !== null;
+      return {
+        content: `Nothing was asked: a person already couldn't do it in your browser. ${siteRefusesText(personal)}`,
+        isError: true,
+      };
+    }
     const open = await openHandoffOn(ctx.db, ctx.orgId, ctx.agentId, screen, person);
     if (open) {
       return {
@@ -1522,14 +1561,21 @@ export async function waitIfPersonInControl(
 ): Promise<ToolOutput | null> {
   const open = await openHandoffOn(db, ctx.orgId, ctx.agentId, screen, await screenPersonOf(db, ctx));
   if (!open) return null;
-  const busy = `A person has control of your ${SCREENS[open.screen].what}, or has been asked to take it.`;
+  const what = SCREENS[open.screen].what;
+  // Only asked for: said as such, or the agent tells people somebody is using it.
+  const asked = open.kind === "ask" && !open.controllerUserId;
+  const busy = asked
+    ? `Nobody is using your ${what}: it is kept for the help you asked a person for in it, and nobody has answered yet.`
+    : `A person has control of your ${what}.`;
   if (open.runId !== ctx.runId) {
     const from = open.runId;
     if (from && (await runIsLive(db, ctx.orgId, from))) {
       return {
         // Another task of the agent waits on that screen (docs/adr/doug-0152-task-scoped-cards.md): only the screen is
         // taken, so this task goes on with everything else.
-        content: `${busy} Try again later. Your other tools still work: go on with whatever doesn't need the ${SCREENS[open.screen].what}. In your reply say someone is using your screen and that handing it back lets you go on; never that you can't open it.`,
+        content: asked
+          ? `${busy} If what you are doing now matters more and that request is in "# Your open requests", withdraw it with withdraw_request and go on. Your other tools still work: go on with whatever doesn't need the ${what}. Otherwise say in your reply what it waits for.`
+          : `${busy} Try again later. Your other tools still work: go on with whatever doesn't need the ${what}. In your reply say someone is using your screen and that handing it back lets you go on; never that you can't open it.`,
         isError: true,
       };
     }

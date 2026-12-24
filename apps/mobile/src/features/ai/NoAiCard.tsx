@@ -1,5 +1,7 @@
 import {
   type Message,
+  keys as queryKeys,
+  useAiAccounts,
   useAiStatus,
   useApi,
   useHouseAi,
@@ -15,10 +17,14 @@ import {
   cheapestWayOut,
   houseWayOut,
   keptCardState,
+  kindOf,
   mayConnectAi,
   type NoAiCard as NoAiCardMeta,
   noAiCardOf,
   noAiLineKey,
+  type OwnSignInElsewhere,
+  ownSignInElsewhere,
+  planLabel,
   planLineFix,
   planLineKey,
   planLinePasses,
@@ -27,10 +33,12 @@ import {
   signInAgainPlan,
   standInKey,
   standInVia,
+  thinkOnOwnSignIn,
 } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { isRightHand } from "@contobot/client/lib/right-hand";
 import { modeKey } from "@contobot/client/lib/workspace-mode";
+import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { paysHere } from "@/lib/store";
@@ -39,7 +47,8 @@ import { Button, EventPill, EventPillAction, EventPillText, Text } from "@/ui";
 import { router } from "@/ui/navigation";
 import { AskButtons, AskDone, AskFoot, AskNote, AskWaiting } from "../chat/asks";
 import { TeamTemplatesSheet } from "../right-hand/TeamCard";
-import { useDirectory, useMeId } from "../shared/hooks";
+import { useFailed } from "../routines/hooks";
+import { useDirectory, useEdition, useMeId } from "../shared/hooks";
 import { useOpenCredits } from "../wallet/hooks";
 import { usePlanHold } from "./parts";
 
@@ -109,6 +118,14 @@ export function NoAiCard({ message: m }: { message: Message }) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const meId = useMeId();
   const hold = usePlanHold(orgId, org);
+  // On a self-hosted server, the agent's owner may move it to a computer of theirs whose Claude Code or Codex is
+  // signed in, in one press (`ownSignInElsewhere`), as on the web.
+  const qc = useQueryClient();
+  const edition = useEdition();
+  const ownerId = dir.agentById.get(noAiCardOf(m.meta)?.agentId ?? "")?.ownerUserId;
+  const computers = useAiAccounts(orgId, edition === "selfhost" && !!ownerId && ownerId === meId).data?.computers;
+  const [moving, setMoving] = useState(false);
+  const failed = useFailed();
   const card = noAiCardOf(m.meta);
   if (!card || m.author.type !== "agent") return null;
   if (card.standIn) return <StandInLine standIn={card.standIn} />;
@@ -160,6 +177,28 @@ export function NoAiCard({ message: m }: { message: Message }) {
       setAnswer(code === "ai.still_missing" ? "still_missing" : null);
     }
   };
+  const offer =
+    mayConnect && !planLine
+      ? ownSignInElsewhere({ agent, meId, computers, edition, kind: card.own ?? (plan && kindOf(plan)) })
+      : null;
+  const moveToOwn = async (to: OwnSignInElsewhere) => {
+    setMoving(true);
+    try {
+      await thinkOnOwnSignIn(api, orgId, card.agentId, to);
+      for (const key of [
+        queryKeys.aiStatus(orgId),
+        queryKeys.agentBrain(orgId, card.agentId),
+        queryKeys.computer(orgId, card.agentId),
+        queryKeys.agents(orgId),
+      ])
+        void qc.invalidateQueries({ queryKey: key });
+      await answerNow();
+    } catch (error) {
+      failed(error);
+    } finally {
+      setMoving(false);
+    }
+  };
   // Its agent has an AI now (or is answering): a decided request, one pill with "Answer now" in it.
   if (answering || (!planLine && (ready || answer === "pending")))
     return (
@@ -194,7 +233,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
     fix ? (
       <EventPillAction
         key="connect"
-        primary={!cheap}
+        primary={!cheap && !offer}
         label={t(fix === "connectMine" ? "rightHand.settings.connectMine" : "noAi.rightHand.useKey")}
         onPress={() =>
           openConnectAi({
@@ -208,7 +247,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
   ) : mayConnect ? (
     <EventPillAction
       key="connect"
-      primary={!cheap}
+      primary={!cheap && !offer}
       label={t(again ? "agentPage.work.brain.signInAgain" : "noAi.action")}
       onPress={() =>
         openConnectAi({
@@ -228,13 +267,22 @@ export function NoAiCard({ message: m }: { message: Message }) {
       </Text>
     </EventPillText>
   ) : null;
+  const ownAction = offer ? (
+    <EventPillAction
+      key="own"
+      primary
+      loading={moving}
+      label={t("noAi.useOwn", { plan: planLabel(t, planOfKind(offer.kind)), computer: offer.name })}
+      onPress={() => void moveToOwn(offer)}
+    />
+  ) : null;
   return (
     <HouseWay agent={agent} line={planLine}>
       {(house) => {
-        const actions = [cheapest, house.pill, action].filter((a) => a !== null);
+        const actions = [ownAction, cheapest, house.pill, action].filter((a) => a !== null);
         return (
           <AskWaiting
-            forMe={action !== null || house.pill !== null}
+            forMe={action !== null || house.pill !== null || ownAction !== null}
             mark="bolt"
             words={title}
             actions={actions.length > 1 ? actions : (actions[0] ?? null)}

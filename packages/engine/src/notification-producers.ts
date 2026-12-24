@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, isNull, rowsOf, schema, sql } from "@contobot/db";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, rowsOf, schema, sql } from "@contobot/db";
 import { appLocale } from "@contobot/i18n/locale";
 import type { PlanModel } from "@contobot/providers/plans";
 import { approvalActionTitle } from "./approval-action-title";
@@ -6,8 +6,9 @@ import { approvalCardThreads, approvalOriginOf, notifiedIds } from "./approvals"
 import { agentManagerIds } from "./audience";
 import { accountablePerson, runAuthorityById } from "./authority";
 import { autonomyNoteFor, proposalCardOf } from "./brakes";
-import { readableChannelIds } from "./channels";
+import { readableChannelIds, readsOrMayJoin } from "./channels";
 import { followThread, threadFollowChoices } from "./follows";
+import { cutMarked } from "./format";
 import { type Assignee, assigneesOfIssue } from "./issue-assignees";
 import { boardReadersAmong } from "./kanban-access";
 import { fileOfConversation } from "./live/conversation";
@@ -452,6 +453,10 @@ export async function notifyQuestion(deps: NotificationDeps, q: QuestionRow) {
     .from(channels)
     .where(eq(channels.id, q.channelId));
   if (q.threadId) await followThread(deps.db, q.orgId, q.channelId, q.threadId, [to]).catch(() => {});
+  const latest = { text: notificationSnippet(q.text), suggestions: q.choices ?? undefined };
+  const context = await questionContext(deps, q);
+  // The message before it only for who reads its channel: an owner it falls back to may not.
+  const withContext = Boolean(context) && (await readsOrMayJoin(deps.db, q.orgId, to, [q.channelId])).has(q.channelId);
   await notify(deps, {
     orgId: q.orgId,
     userIds: [to],
@@ -467,8 +472,43 @@ export async function notifyQuestion(deps: NotificationDeps, q: QuestionRow) {
       ...(channel?.kind === "channel" ? { label: channel.name } : {}),
       questionId: q.id,
     },
-    latest: { text: notificationSnippet(q.text), suggestions: q.choices ?? undefined },
+    latest: withContext ? { ...latest, context } : latest,
   });
+}
+
+/** How much of the message before a question its inbox entry carries, line breaks kept. */
+const QUESTION_CONTEXT_LENGTH = 1500;
+
+/**
+ * What a question refers to: `ask_user` posts the turn's own reply and the question as two messages, so a short
+ * question ("ship it now?") leans on what only the message just before it says. That message, by the
+ * same run in the same place, as written (markdown, lines kept), up to `QUESTION_CONTEXT_LENGTH`.
+ */
+async function questionContext(deps: Pick<NotificationDeps, "db">, q: QuestionRow) {
+  if (!q.runId || !q.messageId) return "";
+  const [before] = await deps.db
+    .select({ body: messages.body, meta: messages.meta })
+    .from(messages)
+    .where(
+      and(
+        eq(messages.orgId, q.orgId),
+        eq(messages.channelId, q.channelId),
+        eq(messages.agentRunId, q.runId),
+        q.threadId ? eq(messages.threadId, q.threadId) : isNull(messages.threadId),
+        ne(messages.id, q.messageId),
+        isNull(messages.deletedAt),
+        // An earlier question card of the same run is not what this one refers to.
+        sql`${messages.meta}->'question' is null`,
+        lte(messages.createdAt, q.createdAt),
+        // Bounds the scan to recent partitions (ADR 0009): a run's reply and its question are seconds apart.
+        gte(messages.createdAt, new Date(q.createdAt.getTime() - 86_400_000)),
+      ),
+    )
+    .orderBy(desc(messages.createdAt), desc(messages.id))
+    .limit(1);
+  if (!before) return "";
+  const text = readableBody(before.body, before.meta).trim();
+  return cutMarked(text, QUESTION_CONTEXT_LENGTH);
 }
 
 /** Answered (by anyone) or expired: out of everyone's inbox. */
@@ -1242,6 +1282,29 @@ export async function notifyPlanModelDropped(
     actor: agent(input.agentId),
     source: { agentId: input.agentId, label: input.agentName },
     latest: { title: input.model.label, plan: input.plan, nowModel: input.runs },
+  });
+}
+
+/** The inbox note of an agent whose audience narrowed to its owner as someone else's plan left it (`audience_narrowed`). */
+export const audienceNarrowedGroup = (agentId: string) => `audience_narrowed:${agentId}`;
+
+/**
+ * Someone else's plan left the agent and its owner's own sign-in answers only them (ADR 0059 §3): its owner hears that
+ * only they talk to it now, so other people and agents finding it closed is never a surprise.
+ */
+export async function notifyAudienceNarrowed(
+  deps: NotificationDeps,
+  input: { orgId: string; agentId: string; agentName: string },
+) {
+  const owner = await agentOwner(deps, input.agentId);
+  await notify(deps, {
+    orgId: input.orgId,
+    userIds: owner ? [owner] : await agentManagerIds(deps.db, input.orgId, input.agentId),
+    kind: "audience_narrowed",
+    groupKey: audienceNarrowedGroup(input.agentId),
+    actor: agent(input.agentId),
+    source: { agentId: input.agentId, label: input.agentName },
+    latest: {},
   });
 }
 

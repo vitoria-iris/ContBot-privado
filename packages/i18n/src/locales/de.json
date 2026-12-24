@@ -4019,7 +4019,8 @@
     "chip": "Keine KI",
     "accountOnHold": "{{name}} antwortet nicht: Das KI-Konto ist vorübergehend gesperrt.",
     "heldAccount": "{{name}} kann nicht denken: {{account}} ist vorübergehend gesperrt.",
-    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}."
+    "heldVia": "{{account}} ist vorübergehend gesperrt: {{name}} denkt vorerst mit {{via}}.",
+    "useOwn": "{{plan}} auf {{computer}} nutzen"
   },
   "searchPage": {
     "label": "Suche",
@@ -4382,7 +4383,8 @@
         "draft": "einen Entwurf speichern"
       },
       "resolved": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
-      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter"
+      "resolved_female": "{{name}} hat deine Antwort bekommen und arbeitet weiter",
+      "whole": "Ganze Nachricht ansehen"
     },
     "what": {
       "mention": "<b>{{name}}</b> hat dich erwähnt",
@@ -4463,7 +4465,8 @@
       "usageLimitReached": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht",
       "usageLimitRequest": "<b>{{name}}</b> hat das Limit von {{amount}} erreicht und bittet um mehr",
       "usageLimitRaised": "<b>{{name}}</b> hat dein Limit für diesen Monat erhöht",
-      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt"
+      "usageLimitRefused": "<b>{{name}}</b> hat deine Bitte um mehr Nutzung abgelehnt",
+      "audienceNarrowed": "Nur du kannst jetzt mit <b>{{name}}</b> sprechen: Der Tarif einer anderen Person ist weg, und dein eigener antwortet nur dir."
     },
     "usageLimit": {
       "runs_one": "{{count}} Anfrage diesen Monat",
@@ -5106,7 +5109,7 @@
     "titleInSentence": "Computer von {{org}}",
     "titleInSentencePersonal": "Computer deiner Agenten",
     "users": "Ein Benutzer pro Agent: Jeder hat seinen eigenen Ordner.",
-    "specs": "{{cpus}} CPUs · {{memoryGb}} GB Arbeitsspeicher · {{diskGb}} GB Speicherplatz",
+    "specs": "{{cpus}} CPUs · {{memoryGb}} GB Arbeitsspeicher · {{storage}} Speicher",
     "chip": {
       "preparing": "Wird vorbereitet",
       "capacity": "In der Warteschlange",
@@ -20222,6 +20225,9 @@
     "feedback": {
       "filesGone": "Eine Datei, die du hinzugefügt hast, ist weg. Füg sie noch einmal hinzu.",
       "filesPending": "Zu viele Dateien warten darauf, gesendet zu werden. Sende oder entferne einige und versuch es noch einmal."
+    },
+    "brain": {
+      "workspaceNoAi": "Die KI des Workspace kann dir noch nicht antworten: Sie hat keinen API-Schlüssel und kein Abo, das dich bedient. Behalte deine eigene KI oder füge zuerst einen Schlüssel oder ein Abo hinzu."
     }
   },
   "machines": {
@@ -20773,7 +20779,8 @@
       "expired": "Dieser Link ist abgelaufen.",
       "again": "Neuen Link erstellen",
       "failed": "Der Link konnte nicht erstellt werden. Versuch es gleich noch einmal.",
-      "server": "Ein Server? Nutze eine Terminal-Zeile"
+      "server": "Ein Server? Nutze eine Terminal-Zeile",
+      "already": "Bereits verbunden: {{name}}."
     },
     "link": {
       "serverTitle": "Server verbinden",
@@ -26903,7 +26910,8 @@
       "sealed": "Verschlüsselt auf deinem Server gespeichert und nie wieder angezeigt.",
       "leaves": "Audio aus Sprachnachrichten geht an {{name}}, um zu Text zu werden.",
       "invalid": "Der gespeicherte Schlüssel lässt sich auf diesem Server nicht öffnen. Füge ihn noch mal ein."
-    }
+    },
+    "asking": "Dein Browser fragt nach dem Mikrofon. Erlaube es neben der Adresse der Website, um mit der Aufnahme zu beginnen."
   },
   "look": {
     "mascot": {

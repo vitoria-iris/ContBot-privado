@@ -3811,7 +3811,8 @@
     "chip": "AI 없음",
     "accountOnHold": "{{name}}은(는) 답하지 않아요: 생각에 쓰는 계정이 보류됐어요.",
     "heldAccount": "{{name}}은(는) 생각할 수 없어요: {{account}}이(가) 보류됐어요.",
-    "heldVia": "{{account}}이(가) 보류됐어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요."
+    "heldVia": "{{account}}이(가) 보류됐어요: {{name}}은(는) 당분간 {{via}}(으)로 생각해요.",
+    "useOwn": "{{computer}}의 {{plan}} 사용"
   },
   "searchPage": {
     "label": "검색",
@@ -4156,7 +4157,8 @@
         "send": "외부로 메시지 보내기",
         "draft": "초안 저장"
       },
-      "resolved": "{{name}}이(가) 내 답을 받고 다시 일하고 있어요"
+      "resolved": "{{name}}이(가) 내 답을 받고 다시 일하고 있어요",
+      "whole": "메시지 전체 보기"
     },
     "what": {
       "mention": "<b>{{name}}</b>이(가) 나를 멘션했어요",
@@ -4230,7 +4232,8 @@
       "usageLimitReached": "<b>{{name}}</b> 님이 {{amount}} 한도에 도달했어요",
       "usageLimitRequest": "<b>{{name}}</b> 님이 {{amount}} 한도에 도달해 추가를 요청했어요",
       "usageLimitRaised": "<b>{{name}}</b> 님이 이번 달 내 한도를 올렸어요",
-      "usageLimitRefused": "<b>{{name}}</b> 님이 추가 사용 요청을 거절했어요"
+      "usageLimitRefused": "<b>{{name}}</b> 님이 추가 사용 요청을 거절했어요",
+      "audienceNarrowed": "이제 <b>{{name}}</b>와 대화할 수 있는 사람은 나뿐이에요. 다른 사람의 플랜이 빠졌고, 내 플랜은 나에게만 응답해요."
     },
     "usageLimit": {
       "runs_other": "이번 달 요청 {{count}}건",
@@ -4859,7 +4862,7 @@
     "titleInSentence": "{{org}}의 컴퓨터",
     "titleInSentencePersonal": "내 에이전트의 컴퓨터",
     "users": "에이전트마다 사용자가 하나씩 있고, 각자 자기 폴더를 써요.",
-    "specs": "CPU {{cpus}}개 · 메모리 {{memoryGb}}GB · 디스크 {{diskGb}}GB",
+    "specs": "CPU {{cpus}}개 · 메모리 {{memoryGb}}GB · 저장 공간 {{storage}}",
     "chip": {
       "preparing": "준비 중",
       "capacity": "대기 중",
@@ -19561,6 +19564,9 @@
     "feedback": {
       "filesGone": "추가한 파일이 사라졌어요. 다시 추가해 주세요.",
       "filesPending": "보내기를 기다리는 파일이 너무 많아요. 일부를 보내거나 빼고 다시 시도해 주세요."
+    },
+    "brain": {
+      "workspaceNoAi": "워크스페이스의 AI가 아직 답할 수 없어요. API 키도, 당신이 쓸 수 있는 플랜도 없습니다. 내 AI를 그대로 두거나, 먼저 키나 플랜을 추가하세요."
     }
   },
   "machines": {
@@ -20106,7 +20112,8 @@
       "expired": "이 링크는 만료됐어요.",
       "again": "새 링크 만들기",
       "failed": "링크를 만들지 못했어요. 잠시 후 다시 시도하세요.",
-      "server": "서버인가요? 터미널 한 줄을 사용하세요"
+      "server": "서버인가요? 터미널 한 줄을 사용하세요",
+      "already": "이미 연결됨: {{name}}"
     },
     "link": {
       "serverTitle": "서버 연결",
@@ -26132,7 +26139,8 @@
       "sealed": "서버에 암호화되어 보관되고 다시는 표시되지 않아요.",
       "leaves": "음성 메시지의 오디오는 텍스트로 바꾸기 위해 {{name}}(으)로 보내져요.",
       "invalid": "저장된 키를 이 서버에서 열 수 없어요. 다시 붙여넣어 주세요."
-    }
+    },
+    "asking": "브라우저가 마이크 사용을 요청하고 있어요. 사이트 주소 옆에서 허용하면 녹음이 시작돼요."
   },
   "look": {
     "mascot": {

@@ -85,8 +85,9 @@ describe("links the app opens from", () => {
 
   test("the live link's answer", () => {
     const live =
-      '{ "org": { "name": " Acme " }, "by": { "name": "Sam Rivera" }, "kind": "computer", "expiresAt": "2026-11-09T12:10:00.000Z" }';
+      '{ "org": { "id": "o1", "name": " Acme " }, "by": { "name": "Sam Rivera" }, "kind": "computer", "expiresAt": "2026-11-09T12:10:00.000Z" }';
     expect(d.readLinkInfo(200, live)).toEqual({
+      orgId: "o1",
       org: "Acme",
       by: "Sam Rivera",
       kind: "computer",

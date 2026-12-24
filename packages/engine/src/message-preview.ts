@@ -139,6 +139,8 @@ export interface PreviewMeta {
   voice?: { durationMs: number };
   /** An integration app's message (ADR 0251): the line names the app, which no directory lists. */
   app?: { name: string };
+  /** A plain reminder (`meta.reminder`): the apps lead its words with their own "Reminder" label, not the server's. */
+  reminder?: true;
   /** The first file of a message with files: of one with no words, the line is this (`mediaKind` photo or file). */
   file?: MessageFile;
 }
@@ -173,6 +175,7 @@ export function previewMeta(meta: Record<string, unknown> | null | undefined): P
   if (app) out.app = { name: app.name };
   const file = messageFileOf(meta);
   if (file) out.file = { kind: file.kind, name: oneLine(file.name) };
+  if (meta.reminder === true) out.reminder = true;
   if (meta.bodyParams && typeof meta.bodyParams === "object") {
     out.bodyParams = meta.bodyParams as Record<string, unknown>;
   }

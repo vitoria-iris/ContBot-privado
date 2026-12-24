@@ -2,7 +2,7 @@ import { type StickerLook, type StickerMood, WAVE_SECONDS } from "@contobot/ui/a
 import type { DougFaceName } from "@contobot/ui/motion/doug-face";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { AgentAvatar } from "@/agent/AgentAvatar";
 import type { AgentLookInput } from "@/agent/looks";
 import { StickerCanvas } from "@/agent/StickerCanvas";
@@ -50,8 +50,8 @@ export function dougFaceOfMood(mood: StickerMood): DougFaceName {
 /** The ContoBot's side over the words. */
 const CONTO_SIDE = { page: 88, panel: 72 } as const;
 
-/** The ContoBot comes up a little as the place shows empty (a fade with reduced motion: the system's setting). */
-const CONTO_IN = FadeInDown.duration(320).springify().damping(16).reduceMotion(ReduceMotion.System);
+/** The ContoBot comes up a little as the place shows empty (with reduced motion it is simply there). */
+const CONTO_IN = FadeInDown.duration(320).springify().damping(16);
 
 /** The agent's side: whole multiples of the sticker's 64-cell grid at the phones' densities. */
 const AGENT_SIDE = { page: 128, panel: 96 } as const;
@@ -83,13 +83,13 @@ export function EmptyState({
   mood = "wave",
   doug,
 }: EmptyStateProps) {
-  const { colors } = useTheme();
+  const { colors, reducedMotion } = useTheme();
   const inline = size === "inline";
   const face = doug ?? (agent === true ? dougFaceOfMood(mood) : undefined);
   return (
     <View style={[styles.wrap, size === "page" && styles.page, inline && styles.inline]}>
       {face && !inline ? (
-        <Animated.View entering={CONTO_IN} style={styles.doug}>
+        <Animated.View entering={reducedMotion ? undefined : CONTO_IN} style={styles.doug}>
           <ContoFace size={CONTO_SIDE[size === "panel" ? "panel" : "page"]} face={face} seed={7} />
         </Animated.View>
       ) : agent && !inline ? (

@@ -95,7 +95,7 @@ export interface AgentWorkers {
    * `task` doesn't live on that session, so it hears only of the worker's own end.
    */
   hold(agentId: string, dropped: (err: RunnerError) => void, task?: boolean): () => void;
-  reclaimBrains(spare?: string, before?: IdleCandidate): Promise<boolean>;
+  reclaimBrains(spare?: string, before?: IdleCandidate, count?: number): Promise<boolean>;
   hasHandoff?(agentId: string): boolean;
 }
 
@@ -172,18 +172,33 @@ export class AccountBrains {
     return this.brains.warm(key);
   }
 
-  /** The computer is short of memory: an idle CLI closes, here or a worker's (`default` LRU → `coding` LRU → `spare`). */
-  async reclaim(spare: string) {
+  /**
+   * The computer is short of memory: idle CLIs close, `count` at once at most, here or a worker's (`default` LRU →
+   * `coding` LRU → `spare`).
+   */
+  async reclaim(spare: string, count = 1) {
+    // `reclaimIdle` takes its CLI out before it waits for the exit, so the next look finds another.
+    const here: Promise<boolean>[] = [];
+    while (here.length < count) {
+      const next = this.brains.idleCandidate(spare);
+      if (!next || next.spare || next.tier === "coding") break;
+      here.push(this.brains.reclaimIdle(spare));
+    }
+    if (here.length > 0) {
+      const left = count - here.length;
+      const theirs = left > 0 ? [this.o.workers.reclaimBrains(spare, undefined, left)] : [];
+      return (await Promise.all([...here, ...theirs])).includes(true);
+    }
     const idle = this.brains.idleCandidate(spare);
     if (idle && !idle.spare && idle.tier !== "coding" && (await this.brains.reclaimIdle(spare))) return true;
     if (idle && !idle.spare && idle.tier === "coding") {
       return (
-        (await this.o.workers.reclaimBrains(spare, idle)) ||
+        (await this.o.workers.reclaimBrains(spare, idle, count)) ||
         (await this.brains.reclaimIdle(spare)) ||
-        this.o.workers.reclaimBrains(spare)
+        this.o.workers.reclaimBrains(spare, undefined, count)
       );
     }
-    return (await this.o.workers.reclaimBrains(spare)) || this.brains.reclaimIdle(spare);
+    return (await this.o.workers.reclaimBrains(spare, undefined, count)) || this.brains.reclaimIdle(spare);
   }
 
   releaseAllIdle(opts?: { includeCoding?: boolean }): Promise<number> {

@@ -29,7 +29,7 @@ import {
   withoutContainers,
   withoutSignIns,
 } from "./accounts";
-import { CODEX_ROUTE_OFF } from "./brain-route";
+import { CODEX_EXEC_NO_ANALYTICS, CODEX_ROUTE_OFF } from "./brain-route";
 import { codexDisabledOverrides, codexServerNames } from "./cli-mcp";
 import {
   CODEX_WINDOWS_CONFIG,
@@ -657,6 +657,8 @@ export function codexTurnArgs(input: {
     input.cwd,
     "--sandbox",
     sandbox,
+    "-c",
+    CODEX_EXEC_NO_ANALYTICS,
     ...(sandbox === "workspace-write"
       ? ["-c", CODEX_NO_NETWORK, "-c", codexWritableRoots(input.writableRoots ?? [])]
       : []),

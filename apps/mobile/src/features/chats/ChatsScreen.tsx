@@ -24,7 +24,17 @@ import { WORKING_POLL_MS } from "@contobot/client/lib/working";
 import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, Text as RNText, StyleSheet, View } from "react-native";
 import { LivePause } from "@/agent/live";
@@ -47,10 +57,12 @@ import {
 } from "@/ui";
 import { glassInk } from "@/ui/glass-look";
 import { router } from "@/ui/navigation";
+import { useSettledFocus } from "@/ui/settled-focus";
 import { useCreateAgent } from "../agents/elsewhere";
 import { HouseTextsNotice } from "../agents/HouseTexts";
 import { AiLimitNotices } from "../ai/AiLimitNotices";
 import { useCategoryMenus } from "../categories/menus";
+import { warmConversation } from "../chat/warm";
 import { SetupNotice } from "../computer/SetupWait";
 import { AddWidgetSheet } from "../home/AddWidgetSheet";
 import { HomeWidgets } from "../home/HomeWidgets";
@@ -180,10 +192,7 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const { org } = useOrg();
   const personal = isPersonal(org);
   const hideGeneral = useHidesQuietGeneral();
-  const qc = useQueryClient();
-  const focused = useIsFocused();
-  // What the person chose to open when the app starts goes over Início, once (ADR 0108).
-  useOpenStart(focused && summary);
+  const focused = useSettledFocus();
   // The bar holds ContoBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
   const header = useTabHeader();
   const createAgent = useCreateAgent();
@@ -231,12 +240,6 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const archived = useArchivedChannels(orgId).data?.length ?? 0;
   const menus = useCategoryMenus();
   const mute = useMuteChannel(orgId);
-
-  useEffect(() => {
-    if (!focused) return;
-    const timer = setInterval(() => void qc.invalidateQueries({ queryKey: keys.working(orgId) }), WORKING_POLL_MS);
-    return () => clearInterval(timer);
-  }, [focused, qc, orgId]);
 
   const outages = useMachineOutages();
   const offline = useMemo(() => waitingComputerByAgent(outages.outages), [outages.outages]);
@@ -287,6 +290,25 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const openSector = unreadOnly ? null : openSectorOf(labTab, sectors);
   const openFolder = labTab && !unreadOnly ? (labMenus.folders.find((f) => f.id === labTab) ?? null) : null;
   const chosenTab = unreadOnly ? UNREAD_TAB : openSector ? sectorTab(openSector.id) : (openFolder?.id ?? ALL_TAB);
+  // A press answers in the chips and in the lists already drawn at once (`usePressedTab`); the rest of the screen
+  // follows in a transition.
+  const [pressed] = useState(createPressedTab);
+  const [picks, setPicks] = useState(0);
+  const pickTab = useCallback(
+    (k: string) => {
+      pressed.set(k);
+      startTransition(() => {
+        setLabTab(k === ALL_TAB ? null : k);
+        setPicks((n) => n + 1);
+      });
+    },
+    [pressed],
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each press the screen caught up with, the same chip again too.
+  useEffect(() => {
+    // One pressed since is still on its way.
+    if (pressed.get() === chosenTab) pressed.set(null);
+  }, [picks, chosenTab, pressed]);
   const unreadCount = allRows.filter((r) => r.unread > 0).length;
   const showPinnedConto = shouldShowPinnedConto({
     hasPinnedRow: Boolean(pinnedRow),
@@ -426,10 +448,16 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   // as the kit's chips from the first day: Todas, Não lidas, the person's categories (held: Editar, Excluir) and the
   // round "+" that makes one, choosing its conversations as it is made (or from a conversation's long press, "Mover
   // para categoria").
-  const labRowsOf = (rows: readonly LabRow[], pinned: boolean, after: boolean) =>
-    rows.map((r, i) =>
+  // A chip shows its first screen of conversations at once and the rest right after, and stays drawn once seen.
+  const keptTabs = useKeptTabs(chosenTab);
+  let room = keptTabs.includes(chosenTab) ? Number.POSITIVE_INFINITY : FIRST_ROWS;
+  const labRowsOf = (rows: readonly LabRow[], pinned: boolean, after: boolean) => {
+    const now = rows.slice(0, room);
+    room -= now.length;
+    return now.map((r, i) =>
       rowOf(r.row, true, pinned && !(r.row.kind === "dm" && r.row.with.id === pinnedId), after || i > 0),
     );
+  };
   const unreadWords = unreadSectionWords(i18n.language);
   // Todas in the team's sectors, under the ContoBot and the pinned rows, each a part that closes, then "Outras
   // conversas" (the web's). Here the unread conversations stay in their own part instead of a group on top: each
@@ -492,7 +520,8 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const labReady = lab && !org?.deletion && !failed && !empty && !list.loading;
   const labChips = labReady ? (
     <View style={styles.chips}>
-      <Filters
+      <TabFilters
+        pressed={pressed}
         items={[
           { key: ALL_TAB, label: t("lab.all") },
           { key: UNREAD_TAB, label: t("lab.unread"), ...(unreadCount > 0 ? { count: unreadCount } : {}) },
@@ -505,7 +534,7 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
           ...labMenus.folders.map((f) => ({ key: f.id, label: f.name })),
         ]}
         value={chosenTab}
-        onChange={(k) => setLabTab(k === ALL_TAB ? null : k)}
+        onChange={pickTab}
         onHold={{
           keys: [...sectors.map((g) => sectorTab(g.id)), ...labMenus.folders.map((f) => f.id)],
           label: (k) => {
@@ -574,68 +603,69 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
       </CollapsibleSection>
     );
   };
-  const labView = labList ? (
-    <>
-      {unreadSplit && unreadSplit.unread.length > 0 ? (
-        <View>
-          <View style={styles.unreadHead}>
-            <RNText
-              accessibilityRole="header"
-              maxFontSizeMultiplier={1.3}
-              style={[styles.unreadLabel, { color: ink.ink3 }]}
-            >
-              {unreadWords.unread.toUpperCase()}
-            </RNText>
-            <View style={[styles.unreadCountPill, { backgroundColor: unreadPillBg }]}>
-              <RNText maxFontSizeMultiplier={1.2} style={[styles.unreadCountText, { color: unreadPillInk }]}>
-                {String(unreadSplit.unread.length)}
+  const labView =
+    labList && !onTodas ? (
+      <>
+        {unreadSplit && unreadSplit.unread.length > 0 ? (
+          <View>
+            <View style={styles.unreadHead}>
+              <RNText
+                accessibilityRole="header"
+                maxFontSizeMultiplier={1.3}
+                style={[styles.unreadLabel, { color: ink.ink3 }]}
+              >
+                {unreadWords.unread.toUpperCase()}
               </RNText>
+              <View style={[styles.unreadCountPill, { backgroundColor: unreadPillBg }]}>
+                <RNText maxFontSizeMultiplier={1.2} style={[styles.unreadCountText, { color: unreadPillInk }]}>
+                  {String(unreadSplit.unread.length)}
+                </RNText>
+              </View>
             </View>
+            {labRowsOf(unreadSplit.unread, false, false)}
+            {unreadSplit.pinned.length > 0 || unreadSplit.rest.length > 0 ? (
+              <SectionLabel text={unreadWords.all} />
+            ) : null}
+            {unreadSplit.pinned.length > 0 ? <View>{labRowsOf(unreadSplit.pinned, pins.chosen, false)}</View> : null}
+            {unreadSplit.rest.length > 0 ? (
+              <View>{labRowsOf(unreadSplit.rest, false, unreadSplit.pinned.length > 0)}</View>
+            ) : null}
           </View>
-          {labRowsOf(unreadSplit.unread, false, false)}
-          {unreadSplit.pinned.length > 0 || unreadSplit.rest.length > 0 ? (
-            <SectionLabel text={unreadWords.all} />
-          ) : null}
-          {unreadSplit.pinned.length > 0 ? <View>{labRowsOf(unreadSplit.pinned, pins.chosen, false)}</View> : null}
-          {unreadSplit.rest.length > 0 ? (
-            <View>{labRowsOf(unreadSplit.rest, false, unreadSplit.pinned.length > 0)}</View>
-          ) : null}
-        </View>
-      ) : parts ? (
-        <>
-          {labList.pinned.length > 0 ? <View>{labRowsOf(labList.pinned, pins.chosen, false)}</View> : null}
-          {parts.sectors.map(({ sector, rows }) => partOf(sectorPart(sector.id), sector.name, rows, sector))}
-          {parts.rest.length > 0 ? partOf(REST_PART, t("lab.sectors.rest"), parts.rest) : null}
-        </>
-      ) : (
-        <>
-          {labList.pinned.length > 0 ? <View>{labRowsOf(labList.pinned, pins.chosen, false)}</View> : null}
-          {labList.rest.length > 0 ? <View>{labRowsOf(labList.rest, false, labList.pinned.length > 0)}</View> : null}
-        </>
-      )}
-      {tree?.folders.map(folderView)}
-      {channels.length ? (
-        <CollapsibleSection
-          title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
-          count={channels.length}
-          collapsed={collapsed.includes("channels")}
-          onToggle={() => toggle("channels")}
-          summary={unreadIn(channels.map((r) => r.row))}
-        >
-          {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
-        </CollapsibleSection>
-      ) : null}
-      {labNothing && (openFolder || unreadOnly) ? (
-        <Text variant="small" tone="faint" style={styles.folderEmpty}>
-          {openFolder ? t("lab.folders.empty") : t("lab.noUnread")}
-        </Text>
-      ) : null}
-      {/* An empty category's way to fill it, as the web's: the screen that made it. */}
-      {labNothing && openFolder ? (
-        <SeeAllRow label={t("lab.folders.edit")} onPress={() => router.push(categoryHref({ id: openFolder.id }))} />
-      ) : null}
-    </>
-  ) : null;
+        ) : parts ? (
+          <>
+            {labList.pinned.length > 0 ? <View>{labRowsOf(labList.pinned, pins.chosen, false)}</View> : null}
+            {parts.sectors.map(({ sector, rows }) => partOf(sectorPart(sector.id), sector.name, rows, sector))}
+            {parts.rest.length > 0 ? partOf(REST_PART, t("lab.sectors.rest"), parts.rest) : null}
+          </>
+        ) : (
+          <>
+            {labList.pinned.length > 0 ? <View>{labRowsOf(labList.pinned, pins.chosen, false)}</View> : null}
+            {labList.rest.length > 0 ? <View>{labRowsOf(labList.rest, false, labList.pinned.length > 0)}</View> : null}
+          </>
+        )}
+        {tree?.folders.map(folderView)}
+        {channels.length ? (
+          <CollapsibleSection
+            title={clientsHere ? t("mobile.vidro.home.clients") : t("shell.channels")}
+            count={channels.length}
+            collapsed={collapsed.includes("channels")}
+            onToggle={() => toggle("channels")}
+            summary={unreadIn(channels.map((r) => r.row))}
+          >
+            {channels.map((r, i) => rowOf(r.row, true, pins.chosen && !!baseLab?.pinned.includes(r), i > 0))}
+          </CollapsibleSection>
+        ) : null}
+        {labNothing && (openFolder || unreadOnly) ? (
+          <Text variant="small" tone="faint" style={styles.folderEmpty}>
+            {openFolder ? t("lab.folders.empty") : t("lab.noUnread")}
+          </Text>
+        ) : null}
+        {/* An empty category's way to fill it, as the web's: the screen that made it. */}
+        {labNothing && openFolder ? (
+          <SeeAllRow label={t("lab.folders.edit")} onPress={() => router.push(categoryHref({ id: openFolder.id }))} />
+        ) : null}
+      </>
+    ) : null;
 
   const me = useMe();
   const serverUpdate = useServerUpdate();
@@ -1000,9 +1030,10 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
           ) : summary ? (
             summaryRoster
           ) : (
-            cleanView
+            <KeptLists key={orgId} shown={chosenTab} kept={keptTabs} pressed={pressed}>
+              {labView ?? cleanView}
+            </KeptLists>
           )}
-          {labView ? null : null}
           {!summary && others.length > 0 ? (
             <CollapsibleSection
               title={t(modeKey(org, "shell.otherChannels"))}
@@ -1029,6 +1060,7 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   const notesShown = Boolean(showHero && heroModel && notesOpen);
   return (
     <View style={styles.root}>
+      <WhileOnShow orgId={orgId} summary={summary} />
       {/* Under the open release notes the page rests: its loops stop (its own reconnect banner too, one is enough) and
           a screen reader stays in the notes. */}
       <LivePause paused={notesShown}>
@@ -1056,8 +1088,112 @@ function Home({ pane }: { pane: "summary" | "chats" }) {
   );
 }
 
+/** Conversations drawn in the frame a chip is pressed: a tall phone's screen of them. */
+const FIRST_ROWS = 12;
+
+/** Lists kept drawn behind the one on show: the last chips the person was in. */
+const KEPT_TABS = 4;
+
+/**
+ * The chips whose whole list is drawn, the latest first. A chip pressed for the first time draws its first rows now and
+ * joins them right after, in a transition: the tap answers in the next frame however long the list is.
+ */
+function useKeptTabs(tab: string): readonly string[] {
+  const [kept, setKept] = useState<readonly string[]>([]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      startTransition(() =>
+        setKept((k) => (k[0] === tab ? k : [tab, ...k.filter((x) => x !== tab)].slice(0, KEPT_TABS))),
+      ),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [tab]);
+  return kept;
+}
+
+/**
+ * The chosen chip's list, the ones seen before drawn out of sight as they were left: going back to Todas shows rows
+ * that already exist instead of making each again. A hidden one costs nothing meanwhile (its element is the same, its
+ * loops rest) and is brought up to date as it shows.
+ */
+function KeptLists({
+  shown,
+  kept,
+  pressed,
+  children,
+}: {
+  shown: string;
+  kept: readonly string[];
+  pressed: PressedTab;
+  children: ReactNode;
+}) {
+  const lists = useRef(new Map<string, ReactNode>());
+  lists.current.set(shown, children);
+  for (const tab of lists.current.keys()) if (tab !== shown && !kept.includes(tab)) lists.current.delete(tab);
+  const now = usePressedTab(pressed, shown);
+  const front = lists.current.has(now) ? now : shown;
+  return [...lists.current].map(([tab, list]) => (
+    <View key={tab} style={tab === front ? null : styles.away}>
+      <LivePause paused={tab !== front}>{list}</LivePause>
+    </View>
+  ));
+}
+
+/** The chip just pressed, until the screen has caught up with it: read by the two parts that answer the press. */
+type PressedTab = ReturnType<typeof createPressedTab>;
+function createPressedTab() {
+  let tab: string | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => tab,
+    set: (next: string | null) => {
+      if (next === tab) return;
+      tab = next;
+      for (const l of listeners) l();
+    },
+    follow: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+const usePressedTab = (pressed: PressedTab, chosen: string) =>
+  useSyncExternalStore(pressed.follow, pressed.get, pressed.get) ?? chosen;
+
+/** The chips, the one pressed lit in the frame of the press. */
+function TabFilters({
+  pressed,
+  value,
+  ...rest
+}: ComponentProps<typeof Filters> & { value: string; pressed: PressedTab }) {
+  return <Filters {...rest} value={usePressedTab(pressed, value)} />;
+}
+
+/**
+ * What follows the screen's focus at once, drawing nothing: the screen the person chose to open when the app starts
+ * goes over Conversas, once (ADR 0108), and who is working is asked again while the list shows. Read in the list
+ * itself, the focus drew every row again in the middle of opening a conversation.
+ */
+function WhileOnShow({ orgId, summary }: { orgId: string; summary: boolean }) {
+  const qc = useQueryClient();
+  const focused = useIsFocused();
+  useOpenStart(focused && summary);
+  useEffect(() => {
+    if (!focused) return;
+    const timer = setInterval(() => void qc.invalidateQueries({ queryKey: keys.working(orgId) }), WORKING_POLL_MS);
+    return () => clearInterval(timer);
+  }, [focused, qc, orgId]);
+  // The first conversation opens as fast as the next ones.
+  useEffect(() => (focused ? warmConversation() : undefined), [focused]);
+  return null;
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  away: { display: "none" },
   summaryHead: { paddingHorizontal: SCREEN_X, paddingTop: 8, paddingBottom: 8, gap: 8 },
   summaryActs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   folderContents: { paddingLeft: 16 },

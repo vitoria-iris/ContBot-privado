@@ -68,6 +68,7 @@ import {
   secretRequestOf,
   timerDelay,
 } from "./ask-store";
+import { useRowGrows } from "./ClippedMessage";
 import { LineStop, type RunAbout } from "./LiveRows";
 import { approvalIdOf, lineStops, markedParts, markName, parseInline, questionOf, workingEntries } from "./logic";
 import { useBubbleHead, useCardTop, useOwnTop } from "./look";
@@ -580,8 +581,10 @@ export function AskCard({
   const slot = useRef<ComponentRef<typeof View>>(null);
   const [openHere, setOpen] = useState(false);
   const open = well?.more?.open ?? openHere;
+  const grows = useRowGrows();
   const toggle = () => {
     tapHaptic();
+    grows?.(!open);
     if (well?.more?.onToggle) well.more.onToggle();
     else setOpen((o) => !o);
   };

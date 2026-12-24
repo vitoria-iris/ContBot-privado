@@ -1,17 +1,16 @@
 import type { PubSub } from "@contobot/adapters";
-import { and, type Database, eq, inArray, schema, sql } from "@contobot/db";
-import type { ModelMessage } from "@contobot/providers";
-import { type Agent, getAgentCached } from "./agents";
-import { answersOthers, audienceOf } from "./audience";
+import { and, type Database, desc, eq, inArray, isNull, schema, sql } from "@contobot/db";
+import type { ModelMessage, SystemBlock } from "@contobot/providers";
+import { getAgentCached } from "./agents";
+import { unreachableWhy } from "./audience";
 import { accountablePerson, runAuthority } from "./authority";
-import { isComputerBrain } from "./brains/types";
 import { endsAsking } from "./brakes";
 import { canceledBy } from "./cancel";
-import { getChannelCached } from "./context";
+import { type ContextBlock, getChannelCached } from "./context";
 import { publishDelivery } from "./delivery";
 import { isAgentOnlyDm } from "./dms";
 import { decisionNudge, FOLLOW_THROUGH_NUDGE, FOLLOW_THROUGH_NUDGE_DM, MISSION_ASK_NUDGE } from "./follow-through";
-import { cutText } from "./format";
+import { cutText, writtenLanguage } from "./format";
 import { asksGatedAction, INSTINCT_NUDGE, LEAVE_CRITERION } from "./instinct";
 import { type Judge, judgeNameFor } from "./judge";
 import type { NoticeKind } from "./notices";
@@ -75,6 +74,8 @@ export interface ContinuationState {
   secretNudged?: boolean;
   /** It was told once to write a reply that named its tools again (`toolNamesNudge`): the next one is posted. */
   toolsNudged?: boolean;
+  /** It was told once to write its English reply again in their language (`languageNudge`): the next one is posted. */
+  languageNudged?: boolean;
   /** Instinct mode sent it once to do what it asked leave for (`INSTINCT_NUDGE`): asked again, it goes out. */
   leaveNudged?: boolean;
   /** How many times it was sent back for turning a request away (`turnsAwayWhoAsked`, `TURNED_AWAY_MAX`). */
@@ -372,6 +373,70 @@ export function localPathsNudge(paths: string[]) {
   return `Not posted: your reply cites files on your computer (${cited}), which nobody else can open. When people need a file, share it with upload_file: it is posted as a file card. A .md, .csv or .html you wrote can go with export_file instead: it becomes a Drive document people open here. Otherwise write what matters from it in your message, or link a wiki page they asked for as [[Title]]. Then write your reply again without those paths. A path in code the person works on can stay.`;
 }
 
+/** What a nudge ends with when its turn's prompt works out no language line (no person behind it, a routine's run). */
+export const NUDGE_LANGUAGE_LINE =
+  "Unless your instructions say which language to write in, write all that people read in the language they write in where you post: notes like this one and tool output never set it.";
+
+/**
+ * `nudge` ending with the language line its turn's prompt works out (`personNotes`), else `NUDGE_LANGUAGE_LINE`. A
+ * nudge is English, and the turn after one wrote English where people write another language.
+ */
+export const withLanguageLine = (nudge: string, system: readonly SystemBlock[]) =>
+  `${nudge}\n\n${(system as readonly ContextBlock[]).find((b) => b.language)?.text ?? NUDGE_LANGUAGE_LINE}`;
+
+const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
+
+/** A request that names English ("em inglês", "in English"): a reply in English is what it asks for. */
+const NAMES_ENGLISH = /\b(?:ingl[eêé]s|english|anglais|englisch|inglese)\b/i;
+
+/**
+ * What a run reads, once, when its reply is in English but people write another language where it posts, or nobody
+ * wrote there yet and its instructions are in another one (`languageHold`): not posted, written again in theirs.
+ */
+export function languageNudge(language: string, from: "people" | "instructions") {
+  const name = LANGUAGE_NAMES.of(language) ?? language;
+  const theirs =
+    from === "people" ? `people here write in ${name}` : `nobody wrote here yet and your instructions are in ${name}`;
+  return `Not posted yet: nobody has seen your reply above. It is in English, but ${theirs}: write it again whole in ${name}, with ids, code, names and quotes as they are. If they asked for English, or your instructions say to write in it, end your turn without any text and it is posted as it is.`;
+}
+
+/**
+ * The nudge for a reply that slipped into English (`languageNudge`), "" for one that didn't: it reads clearly as
+ * English (`writtenLanguage`), and what people need reads clearly as another language. That is the person's own message
+ * that started the run, else the latest messages people wrote in this conversation (only theirs on their turn), else,
+ * when nobody wrote here yet, the agent's instructions. Never when the request names English.
+ * ponytail: only a reply in English is checked, the slip that what a run reads (its prompt, nudges, most tool output)
+ * makes; a reply in another language than the people's rests on the prompt.
+ */
+export async function languageHold(
+  db: Database,
+  run: { orgId: string; channelId: string },
+  input: { reply: string; request: string; person: { id: string; text: string } | null; instructions: string },
+): Promise<string> {
+  if (writtenLanguage(input.reply) !== "en" || NAMES_ENGLISH.test(input.request)) return "";
+  const own = input.person && writtenLanguage(input.person.text);
+  if (own) return own === "en" ? "" : languageNudge(own, "people");
+  const m = schema.messages;
+  const rows = await db
+    .select({ body: m.body })
+    .from(m)
+    .where(
+      and(
+        eq(m.orgId, run.orgId),
+        eq(m.channelId, run.channelId),
+        eq(m.authorType, "person"),
+        input.person ? eq(m.authorUserId, input.person.id) : undefined,
+        isNull(m.deletedAt),
+        sql`${m.createdAt} > now() - interval '30 days'`,
+      ),
+    )
+    .orderBy(desc(m.createdAt))
+    .limit(8);
+  const language =
+    rows.length > 0 ? writtenLanguage(rows.map((r) => r.body).join("\n")) : writtenLanguage(input.instructions);
+  return language && language !== "en" ? languageNudge(language, rows.length > 0 ? "people" : "instructions") : "";
+}
+
 /**
  * What a run reads, once, when its reply says something was made, sent or done that none of its calls did (ADR 0167):
  * its reply is not posted, since it claims a result nobody gets.
@@ -487,9 +552,9 @@ export async function continuationVerdict(
           instructions:
             "An AI agent in a team chat was asked `request` and ended its turn with `reply`, its last message. `tried`: each tool call it made in this run, with its argument and outcome. `means`: the general ways it has (web search, browser, terminal, tool directory, teammates). It won't act again until someone writes to it or something it set up wakes it. `background_work`, when given: its own work already running in the background in this conversation, which posts its results here by itself when it ends. `goal`, when given: what the agent itself wrote down before the work as the end and the checks (`done_when`) that say it is reached; it is the agent's reading of `request`, and `request` wins where they differ. Is it done, should it go on by itself, does it still have untried ways, or does it need something only a person can give?",
           criteria: {
-            done: "It gave the result or the answer `request` asked for, also when it adds a caveat, latent risks, optional follow-up suggestions, a limit of the data or a part it couldn't get (noting latent risks or areas that could use more tests/hardening after finishing and verifying the requested work is done, never continue or untried). When `request` asked for a deliverable (document, proposal, report, file) and `proof` or `tried` confirms it was created/saved and `reply` summarizes it — even with clearly marked placeholders for unknown commercial details or an optional offer to refine/share — that is done (never ask or continue). When `tried` shows `request_connection` or `apps_catalog` failed because the integration/connector relay is disabled or unavailable on this installation (e.g. COMPOSIO_RELAY_URL=off or nobody can connect apps), stating that installation blocker and who must enable it is done (never untried). When `request` carries a colleague's reply (`consult_reply`) reporting `Status: blocked` (or waiting on the person) with an `Unblock:` step, passing that blocker and its single `Unblock:` action straight to the person without redoing the colleague's work or re-sending the request is done (never untried). Or it said what it couldn't do, and either `tried` shows several different attempts (another query, another source, another tool or the browser), or what blocks it is something only a person can give (a code, a sign-in, a payment, a permission, a decision) and it already asked them for it (with its request: `tried` shows browser_ask_person, desktop_ask_person, request_secret, request_approval, request_permission, request_connection or ask_user; for a decision, one direct question) or `means` has no way to hand it to them. Several attempts don't make it done when each was stopped by a sign-in or a bot check a person could pass in its browser (a login wall, a site that blocks the server) and `means` can hand that step over: an older note, a wiki page or an earlier analysis given in place of what it couldn't open is untried. A reply that says it can't, stops, or only offers in passing, because a step needs the person (a sign-in, a QR code, a code, a captcha, an approval, a permission) is not done while `means` can hand that step to them: that is untried. When the request left open how to do it, one direct question offering to start a way it names, with the step the person will do ('I can do it in my browser: you'll scan a QR code. Shall I start?'), is done. A refusal because the account or the data is someone else's, not the asking person's own, is done. Saying it or the team has no access, or asking people for one, without having looked in the workspace (search_context, find_agent, ask_agent or tell_agent in `tried`) is not done: that is untried. An offer that needs someone else's decision (a sensitive or external action, a choice between their options) counts as done only when asked as one direct question. When `request` asks only for information or advice (what the options are, which is best or cheapest, how something works) and the reply gives it, it is done, also when it offers to start one of the ways: starting is the person's choice. Work asked as a question ('can you…?', 'consegue…?', 'pode ver…?', 'dá pra…?') is work, not a question: offering to do it is not done. When what it says will come later is what its `background_work` will bring (its findings, its result, word when it ends), that work posts it here by itself: done. When `goal` is given, done also needs each of its `done_when` met as `tried` or `proof` show it, or the reply saying plainly which one couldn't be and why.",
+            done: "It gave the result or the answer `request` asked for, also when it adds a caveat, latent risks, optional follow-up suggestions, a limit of the data or a part it couldn't get (noting latent risks or areas that could use more tests/hardening after finishing and verifying the requested work is done, never continue or untried). When `request` asked for a deliverable (document, proposal, report, file) and `proof` or `tried` confirms it was created/saved and `reply` summarizes it — even with clearly marked placeholders for unknown commercial details or an optional offer to refine/share — that is done (never ask or continue). When `tried` shows `request_connection` or `apps_catalog` failed because the integration/connector relay is disabled or unavailable on this installation (e.g. COMPOSIO_RELAY_URL=off or nobody can connect apps), stating that installation blocker and who must enable it is done (never untried). When `request` carries a colleague's reply (`consult_reply`) reporting `Status: blocked` (or waiting on the person) with an `Unblock:` step, passing that blocker and its single `Unblock:` action straight to the person without redoing the colleague's work or re-sending the request is done (never untried). Or it said what it couldn't do, and either `tried` shows several different attempts (another query, another source, another tool or the browser), or what blocks it is something only a person can give (a code, a sign-in, a payment, a permission, a decision) and it already asked them for it (with its request: `tried` shows browser_ask_person, desktop_ask_person, request_secret, request_approval, request_permission, request_connection or ask_user; for a decision, one direct question) or `means` has no way to hand it to them. Several attempts don't make it done when each was stopped by a sign-in or a bot check a person could pass in its browser (a login wall, a site that blocks the server) and `means` can hand that step over: an older note, a wiki page or an earlier analysis given in place of what it couldn't open is untried. A reply that says it can't, stops, or only offers in passing, because a step needs the person (a sign-in, a QR code, a code, a captcha, an approval, a permission) is not done while `means` can hand that step to them: that is untried. When the request left open how to do it, one direct question offering to start a way it names, with the step the person will do ('I can do it in my browser: you'll scan a QR code. Shall I start?'), is done. A refusal because the account or the data is someone else's, not the asking person's own, is done. Saying it or the team has no access, or asking people for one, without having looked in the workspace (search_context, find_agent, ask_agent or tell_agent in `tried`) is not done: that is untried. An offer that needs someone else's decision (a sensitive or external action, a choice between their options) counts as done only when asked as one direct question. When `request` asks only for information or advice (what the options are, which is best or cheapest, how something works) and the reply gives it, it is done, also when it offers to start one of the ways: starting is the person's choice. Work asked as a question ('can you…?', 'consegue…?', 'pode ver…?', 'dá pra…?') is work, not a question: offering to do it is not done. When what it says will come later is what its `background_work` will bring (its findings, its result, word when it ends), that work posts it here by itself: done. When `goal` is given, done also needs each of its `done_when` met as `tried` or `proof` show it, or the reply saying plainly which one couldn't be and why. Saying it can't, or that a tool or an access isn't available, with `tried` empty is not done (not on a rule or a refusal).",
             untried:
-              "What `request` asked for is still missing: it said it couldn't or that it lacks a tool, or asked a person to do or connect something, or asked a person for information its means could find (an address, docs, what a name refers to), while `means` has ways that fit the task it hasn't used in `tried`, or it gave up after one empty or failed attempt without varying it. Also when it turned `request` down for who sent it, for coming from a colleague and not its lead, or for its format, or told them to have another agent send it: every agent takes work from anyone here, in any words. Handing the work to a teammate counts as an attempt. Never untried when `request` is a colleague's `Status: blocked` reply with an `Unblock:` step and the reply relays that blocker and `Unblock:` action to the person: that is done. Also when it said it or the team lacks an access, a login or an account, or asked people for one or who has it, without first looking in the workspace (`tried` has no search_context, find_agent, ask_agent or tell_agent): a teammate or an earlier conversation may hold it. Also when a site blocked it or asked it to sign in (a social profile, a feed) and it answered from older material instead (a wiki page, an earlier note or analysis), while `means` can hand that sign-in over and `tried` has no browser_ask_person. Also when it said it couldn't, stopped, or only offered in passing ('one option would be…', 'only if you want'), because a step needs the person (a sign-in, a QR code scanned with their phone, a code sent to them, a captcha, an approval, a permission, their consent to their own account) instead of doing everything up to it and handing that step over, while `means` can hand it over: a step that needs the person is never a blocker. Also when it said it has no access to an app or service, that one isn't connected, or asked a person to connect it, while `means` offers request_connection and `tried` has no request_connection or request_permission call: a missing connection is handed over with its card, never a reason to stop. Also when it handed a person, or refused as unsafe, a sign-in to an account it was given to use whose link or code goes to a mailbox `means` can read: getting it there is its own work. A call refused for safety ([refused for safety]) is final for that data: counting it as a way left to try is wrong. A caveat beside an answer it gave is not this: that answer is done. Nor a step it offers beyond information or advice `request` asked for (a connection, a key, a trial run): that step is the person's choice, not work left undone. Work asked as a question ('can you…?', 'consegue…?') is still work.",
+              "What `request` asked for is still missing: it said it couldn't or that it lacks a tool, or asked a person to do or connect something, or asked a person for information its means could find (an address, docs, what a name refers to), while `means` has ways that fit the task it hasn't used in `tried`, or it gave up after one empty or failed attempt without varying it. Also when it turned `request` down for who sent it, for coming from a colleague and not its lead, or for its format, or told them to have another agent send it: every agent takes work from anyone here, in any words. Handing the work to a teammate counts as an attempt. Never untried when `request` is a colleague's `Status: blocked` reply with an `Unblock:` step and the reply relays that blocker and `Unblock:` action to the person: that is done. Also when it said it or the team lacks an access, a login or an account, or asked people for one or who has it, without first looking in the workspace (`tried` has no search_context, find_agent, ask_agent or tell_agent): a teammate or an earlier conversation may hold it. Also when a site blocked it or asked it to sign in (a social profile, a feed) and it answered from older material instead (a wiki page, an earlier note or analysis), while `means` can hand that sign-in over and `tried` has no browser_ask_person. Also when it said it couldn't, stopped, or only offered in passing ('one option would be…', 'only if you want'), because a step needs the person (a sign-in, a QR code scanned with their phone, a code sent to them, a captcha, an approval, a permission, their consent to their own account) instead of doing everything up to it and handing that step over, while `means` can hand it over: a step that needs the person is never a blocker. Also when it said it has no access to an app or service, that one isn't connected, or asked a person to connect it, while `means` offers request_connection and `tried` has no request_connection or request_permission call: a missing connection is handed over with its card, never a reason to stop. Also when it handed a person, or refused as unsafe, a sign-in to an account it was given to use whose link or code goes to a mailbox `means` can read: getting it there is its own work. A call refused for safety ([refused for safety]) is final for that data: counting it as a way left to try is wrong. A caveat beside an answer it gave is not this: that answer is done. Nor a step it offers beyond information or advice `request` asked for (a connection, a key, a trial run): that step is the person's choice, not work left undone. Also: `tried` is empty and it says it can't, or that a tool, a connector or an access isn't available: it never tried. Work asked as a question ('can you…?', 'consegue…?') is still work.",
             continue:
               "It said it will do more itself (next, later, after a build), or stopped midway, and nothing it set up brings it back. A promise about what its `background_work` will bring is kept by that work, not this. A reply that asks the person whether to do something ('want me to…?', 'quer que eu faça?') is not this: it waits for their answer. Also when `goal` is given and a `done_when` is neither met in `tried` or `proof` nor said in the reply to be out of reach, while the reply reads as finished. Also when `unreached` is set and the reply hands work or a question to an agent it names, or says it told a person it names (that mention reached nobody); merely naming one is not that.",
             ask: "To go on it needs something only a person can give (a decision, a test, access) that its `means` can't find, but it described the need or listed what's missing instead of asking one direct question. Not when it says it needs nothing from them, or what's missing only blocks optional extra work the request doesn't need, or `request` asked what is missing or left to do and the list answers it: that is done. A way to do the request itself, even worded 'only if you want', is never optional extra work.",
@@ -842,6 +907,8 @@ export interface TurnEnd {
   localPaths?: string[];
   /** The run's own tools its reply names to a person (`toolsNamed`): it writes it again in plain words, once. */
   namedTools?: string[];
+  /** Its reply slipped into English where people write another (`languageHold`, "" none): written again once. */
+  language?: string;
   /**
    * Requests for a person it made in this run and stopped waiting on, still open (`openRequestNudge`, "" none): it
    * says once whether it still needs them before ending.
@@ -936,13 +1003,14 @@ const UNPOSTED = new Set([
   "failed_after_error",
 ]);
 
-/** A person's conversation only: another agent may use a tool's name, or read its computer's shared folder. */
+/** A person's conversation only: another agent may use a tool's name, read its computer's shared folder, or English. */
 function wordingHold(t: TurnEnd): TurnEndDecision | null {
   if (t.kind !== "conversation") return null;
   if (t.localPaths?.length && !t.state.pathsNudged)
     return { outcome: "continue", rule: "local_paths", nudge: localPathsNudge(t.localPaths) };
   if (t.namedTools?.length && !t.state.toolsNudged)
     return { outcome: "continue", rule: "tool_names", nudge: toolNamesNudge(t.namedTools) };
+  if (t.language && !t.state.languageNudged) return { outcome: "continue", rule: "language", nudge: t.language };
   return null;
 }
 
@@ -1072,6 +1140,7 @@ export function advance(state: ContinuationState, d: TurnEndDecision, executed: 
   // A reply held for its wording answers no ask: one it was told to ask still becomes the question card.
   if (d.rule === "local_paths") return { ...state, pathsNudged: true };
   if (d.rule === "tool_names") return { ...state, toolsNudged: true };
+  if (d.rule === "language") return { ...state, languageNudged: true };
   if (d.rule === "leave") return { ...rest, leaveNudged: true, count: state.count + 1, executedAtNudge: executed };
   const untried = d.rule === "untried" ? { untried: (state.untried ?? 0) + 1 } : {};
   return {
@@ -1233,20 +1302,6 @@ export async function tellWakeSkipped(
 /** What the author does about agents its mention didn't wake: hand it over once, in words, and stop. */
 export const WAKE_SKIPPED_STEP =
   "The people here see that under your message. Don't mention it again for this: if the work still needs it, say once what it should do, without the @, so someone who can reach it hands it over, and leave it there.";
-
-/**
- * Why an agent's mention couldn't reach `a` for the person behind it (`person`, null for nobody): the real cause, so
- * the author says it right. Its owner's own plan answering only its owner (ADR 0059 §5) keeps everyone else out,
- * consultations too.
- */
-function unreachableWhy(a: Agent, person: string | null) {
-  if (isComputerBrain(a.brain) && !answersOthers({ ...audienceOf(a), consultable: false }, a.ownerUserId))
-    return "it thinks with its owner's own AI plan, which answers only its owner";
-  const who = person ? "the person you work for isn't one" : "nobody is behind this work";
-  return a.consultable
-    ? `only certain people may talk to it, and ${who}`
-    : `only certain people may talk to it, it takes no requests from other agents for anyone else, and ${who}`;
-}
 
 /**
  * Agents an agent's @mention selected that dispatch couldn't wake because only certain people may talk to them and

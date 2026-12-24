@@ -155,6 +155,8 @@ export async function nextAccountPlan(
     origin?: AccountRunOrigin;
     forPerson?: string | null;
     own?: string;
+    /** The session the run goes on in on that account; absent or null, a fresh one. */
+    session?: (machineId: string, accountId: string) => Promise<Pick<BrainSession, "id" | "resume"> | null>;
   } = {},
 ): Promise<NextAccount> {
   const machineId = plan.session?.machineId;
@@ -200,6 +202,12 @@ export async function nextAccountPlan(
   const now = Date.now();
   const chain: SeatRow[] = [];
   let earliest: number | null = null;
+  const sessionOn = async (accountId: string): Promise<BrainSession> => ({
+    ...(plan.session as BrainSession),
+    id: Bun.randomUUIDv7(),
+    resume: false,
+    ...(await options.session?.(machineId, accountId)),
+  });
   for (const r of rows) {
     // Back on the agent's own account: its own level.
     const account: BrainAccount = {
@@ -234,7 +242,7 @@ export async function nextAccountPlan(
         account,
         ...(plan.model ? { model: plan.model } : {}),
         ...(usage ? { usage } : {}),
-        session: { ...(plan.session as BrainSession), id: Bun.randomUUIDv7(), resume: false },
+        session: await sessionOn(r.id),
       },
       lentBy: r.createdBy === owner ? null : r.createdBy,
       ...(r.createdBy !== owner && r.ownerName ? { lenderName: r.ownerName } : {}),

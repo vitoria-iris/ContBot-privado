@@ -10,6 +10,7 @@ import { isSlideLayout, isThemeId } from "@contobot/live/slides";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { objectUrls } from "@/components/artifacts/FileView";
+import { watchNear } from "@/components/blocks/near-screen";
 import { Scaled, SlideBody, SlideImages, type SlideImageUrl, themeFrom } from "./render";
 import { useBoxSize } from "./useBoxSize";
 
@@ -58,14 +59,9 @@ function LazySlide({
   const [seen, setSeen] = useState(typeof IntersectionObserver === "undefined");
   useEffect(() => {
     if (!el || seen) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setSeen(true);
-      },
-      { rootMargin: "600px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return watchNear(el, (near) => {
+      if (near) setSeen(true);
+    });
   }, [el, seen]);
   const scale = width / w;
   return (

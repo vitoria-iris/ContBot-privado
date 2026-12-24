@@ -202,6 +202,7 @@ const KNOWN = {
   "machine.name_required": "errors.machine.nameRequired",
   "account.method_unsupported": "errors.machine.accountMethodUnsupported",
   "account.not_installed": "errors.machine.accountCliMissing",
+  "brain.workspace_no_ai": "errors.brain.workspaceNoAi",
   "machine.pairing_invalid": "errors.machine.pairingInvalid",
   "machine.pairing_off": "errors.machine.pairingOff",
   "machine.target_offline": "errors.machine.targetOffline",
@@ -1113,11 +1114,11 @@ export function knownErrorText(t: TFunction, error: unknown, locale = "en"): str
       typeof error.params?.name === "string" && error.params.name.trim()
         ? error.params.name
         : t("errors.machine.thisComputer");
-    return t(key, { ...error.params, name });
+    return (t as unknown as (key: string, options?: Record<string, unknown>) => string)(key, { ...error.params, name });
   }
   // The limit the server said (`maxMb`: an import's file keeps 50 MB), else a conversation's file's.
   if (key)
-    return t(key, {
+    return (t as unknown as (key: string, options?: Record<string, unknown>) => string)(key, {
       max: typeof error.params?.maxMb === "number" ? error.params.maxMb : MAX_UPLOAD_MB,
       ...error.params,
     });
@@ -1287,7 +1288,11 @@ const OAUTH_RETURNS = {
 export const oauthReturnText = (t: TFunction, code: string, params?: Record<string, unknown>): string => {
   if (Object.hasOwn(OAUTH_RETURNS, code)) return t(OAUTH_RETURNS[code as keyof typeof OAUTH_RETURNS]);
   // A connector account's own refusal comes as its full code (`connector.other_account`).
-  if (code.startsWith("connector.") && Object.hasOwn(KNOWN, code)) return t(KNOWN[code as keyof typeof KNOWN], params);
+  if (code.startsWith("connector.") && Object.hasOwn(KNOWN, code))
+    return (t as unknown as (key: string, options?: Record<string, unknown>) => string)(
+      KNOWN[code as keyof typeof KNOWN],
+      params,
+    );
   return t("oauthReturn.failed");
 };
 

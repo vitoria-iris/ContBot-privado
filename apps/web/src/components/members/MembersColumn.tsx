@@ -320,7 +320,8 @@ function AgentRow({ agent, channelId, busy }: { agent: Agent; channelId: string;
   const state = useStreams((s) => agentStateIn(s, agent.id, channelId));
   const shown = useAgentPresence(agent.id);
   const work = shown?.work ?? null;
-  const clock = useNow(work !== null, WORK_TICK_MS);
+  // Background work's line counts its minutes too.
+  const clock = useNow(work !== null || shown?.line?.kind === "work", WORK_TICK_MS);
   const now = workLine(
     t,
     i18n.language,

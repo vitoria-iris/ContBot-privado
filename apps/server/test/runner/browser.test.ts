@@ -6,7 +6,6 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
-  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -19,7 +18,7 @@ import {
   BROWSER_PROTOCOL,
   browserSetupOf,
   CHROME_FAILURES,
-  CHROMIUM_LINUX,
+  CHROME_LINUX_COMMAND,
   chromeExitCause,
   chromeExitText,
   chromeFailureKind,
@@ -30,7 +29,6 @@ import {
   parseServerFrame,
   type RunnerAccess,
   type RunnerFrame,
-  usesChromium,
 } from "@contobot/adapters/machine-protocol";
 import { sealSecret, secretAad, vaultAad } from "@contobot/adapters/secret-box";
 import { browserErrorText, formatPlanReport, runPlan } from "@contobot/engine";
@@ -50,10 +48,8 @@ import {
   chromeCandidates,
   chromeLaunchArgs,
   chromeMainPid,
-  chromeName,
   chromeUserAgent,
   chromeVersion,
-  confinedChrome,
   crashPage,
   DRAG_GAP_MAX_MS,
   DRAG_LAG_MAX_MS,
@@ -71,13 +67,13 @@ import {
   mouseScript,
   NAME_CONTROLS,
   type OwnChrome,
-  readableDisplay,
   relayCommands,
   SAVED_TABS,
   type StreamSocket,
   selectFieldScript,
 } from "../../runner/browser";
 import { BrowserViews } from "../../runner/browser-views";
+import { ChromeInstaller } from "../../runner/chrome-install";
 import { handleRequest, type RequestScope } from "../../runner/handlers";
 import { agentWorkspace } from "../../runner/paths";
 import { handleSecret, secretValue } from "../../runner/secrets";
@@ -295,22 +291,8 @@ test("only the computer's Google Chrome is driven, at its standard path on each 
     path.join("/Applications", app),
     path.join(home, "Applications", app),
   ]);
-  expect(chromeCandidates(home, "linux", {}, "x64")).toEqual(["/opt/google/chrome/chrome"]);
-  // Linux on ARM, where Google makes no Chrome: Debian's Chromium, then Ubuntu's snap (ADR 0153).
-  expect(chromeCandidates(home, "linux", {}, "arm64")).toEqual([
-    "/opt/google/chrome/chrome",
-    "/usr/bin/chromium",
-    "/snap/bin/chromium",
-  ]);
-  expect(usesChromium("linux", "arm64")).toBe(true);
-  expect(usesChromium("linux", "x64")).toBe(false);
-  expect(usesChromium("darwin", "arm64")).toBe(false);
-  expect(chromeName("/opt/google/chrome/chrome")).toBe("Google Chrome");
-  for (const exe of CHROMIUM_LINUX) expect(chromeName(exe)).toBe("Chromium");
-  // Only the snap reads no hidden folder at the top of the home, so its start pages move.
-  expect(confinedChrome("/snap/bin/chromium")).toBe(true);
-  expect(confinedChrome("/usr/bin/chromium")).toBe(false);
-  expect(confinedChrome(null)).toBe(false);
+  // Linux on ARM too: Google's own Chrome, never the distribution's Chromium.
+  expect(chromeCandidates(home, "linux", {})).toEqual(["/opt/google/chrome/chrome"]);
   expect(
     chromeCandidates(home, "win32", {
       ProgramFiles: "C:\\Program Files",
@@ -2741,8 +2723,11 @@ test.if(posix)(
       () => null,
       (e: unknown) => e as { code?: string; message?: string },
     );
-    // On Linux on ARM the agent is told to install Chromium instead (ADR 0153), read as missing all the same.
-    const missing = usesChromium() ? CHROME_FAILURES.missingChromium : CHROME_FAILURES.missing;
+    // On Linux the person also gets the one command that installs it.
+    const missing =
+      process.platform === "linux"
+        ? `${CHROME_FAILURES.missing} On Debian or Ubuntu: ${CHROME_LINUX_COMMAND}`
+        : CHROME_FAILURES.missing;
     expect(err).toMatchObject({ code: "browser_unavailable", message: missing });
     expect(chromeFailureKind(err?.message ?? "")).toBe("missing");
     // No Chrome for Testing fallback: agent-browser is never asked to install one, and no Chrome started.
@@ -2761,6 +2746,48 @@ test.if(posix)(
     const said = await root.act("open", ["https://a/"]).catch((e: Error) => e.message);
     expect(said).toBe(CHROME_FAILURES.missingServer);
     expect(chromeFailureKind(CHROME_FAILURES.missingServer)).toBe("missing");
+  },
+);
+
+test.if(posix)(
+  "no Google Chrome: the runner installs Google's own Chrome, never Chrome for Testing, and says so while it does",
+  async () => {
+    let installed = false;
+    const ran: string[][] = [];
+    const asked: string[] = [];
+    const installer = new ChromeInstaller({
+      log: () => {},
+      find: () => (installed ? CHROME_EXE : null),
+      plan: { kind: "deb", url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb" },
+      fetch: (async (url: string) => {
+        asked.push(url);
+        return new Response("deb");
+      }) as unknown as typeof fetch,
+      run: async (file, args) => {
+        ran.push([file, ...args.slice(0, 3)]);
+        installed = true;
+      },
+    });
+    const exes: string[] = [];
+    const chromes = fakeChromes();
+    const t = setup({
+      chrome: () => (installed ? CHROME_EXE : null),
+      chromeInstall: installer,
+      startChrome: (exe, args, profile) => {
+        exes.push(exe);
+        return chromes.start(exe, args, profile);
+      },
+    });
+    // Not installed yet, but on its way: the computer isn't said to have no browser.
+    expect(t.manager.info()).toEqual({
+      available: true,
+      version: AGENT_BROWSER_VERSION,
+      chrome: "Google Chrome",
+    });
+    expect(await t.act("open", ["https://a.example/"])).toMatchObject({ success: true });
+    expect(asked).toEqual(["https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"]);
+    expect(ran).toEqual([["/usr/bin/apt-get", "install", "-y", "--no-install-recommends"]]);
+    expect(exes).toEqual([CHROME_EXE]);
   },
 );
 
@@ -2904,42 +2931,6 @@ test.if(posix)(
       .at(-1);
     expect(last?.cwd).toBe(moved);
     expect(t.chromes.at(-1)?.args).toContain(`--user-data-dir=${path.join(moved, ".agentes", "browser")}`);
-  },
-);
-
-test.if(posix)("Ubuntu's snap Chromium on a desktop: a copy of its Xauthority it can read, the agent's alone", () => {
-  const home = tempDir("xauth-");
-  dirs.push(home);
-  const source = path.join(home, ".agentes-runner", "desktop", "d1", "Xauthority");
-  mkdirSync(path.dirname(source), { recursive: true });
-  writeFileSync(source, "cookie 1", { mode: 0o600 });
-  const folder = path.join(home, "agentes", "plano");
-  const on = readableDisplay({ display: 7, xauthority: source }, folder);
-  expect(on).toEqual({ display: 7, xauthority: path.join(folder, ".agentes", "Xauthority") });
-  expect(readFileSync(on.xauthority, "utf8")).toBe("cookie 1");
-  expect(statSync(on.xauthority).mode & 0o777).toBe(0o600);
-  // The desktop started again with a new cookie: the next start copies it again.
-  writeFileSync(source, "cookie 2");
-  expect(readFileSync(readableDisplay({ display: 7, xauthority: source }, folder).xauthority, "utf8")).toBe("cookie 2");
-});
-
-test.if(posix)(
-  "Ubuntu's snap Chromium: the start page goes in the agent's own folder, which the snap can read (ADR 0153)",
-  async () => {
-    const snap = setup({ chrome: () => "/snap/bin/chromium" });
-    const folder = await snap.folder();
-    await snap.manager.warm(dev, folder, false);
-    const page = new URL(snap.chromes[0]?.args.at(-1) ?? "");
-    expect(page.protocol).toBe("file:");
-    expect(decodeURIComponent(page.pathname)).toBe(path.join(folder, ".agentes", "start", "agentes-start.html"));
-    expect(existsSync(path.join(folder, ".agentes", "start", "agentes-start.html"))).toBe(true);
-    // Any other browser keeps it under the runner's home, out of the agent's folder.
-    const other = setup();
-    const otherFolder = await other.folder();
-    await other.manager.warm(dev, otherFolder, false);
-    const kept = decodeURIComponent(new URL(other.chromes[0]?.args.at(-1) ?? "").pathname);
-    expect(kept.startsWith(path.join(other.home, "start"))).toBe(true);
-    expect(existsSync(path.join(otherFolder, ".agentes", "start"))).toBe(false);
   },
 );
 
@@ -4957,6 +4948,8 @@ function chromeWithDevtools() {
   return { t, devtools, chromes: chromes.started };
 }
 
+/** What every tab of a headless Chrome gets first (`headlessIdentity`). */
+const HEADLESS_IDENTITY = ["Emulation.setUserAgentOverride", "Emulation.setTimezoneOverride"];
 const emulationOn = (socket: FakeSocket | undefined, sessionId: string) =>
   (socket?.sent ?? []).filter((m) => m.sessionId === sessionId && String(m.method).startsWith("Emulation."));
 
@@ -4980,19 +4973,21 @@ test.if(posix)(
       method: "Target.attachedToTarget",
       params: { sessionId: "tab-1", targetInfo: { type: "page", targetId: "t1" } },
     });
+    // First the headless Chrome's own identity (client hints matching its user agent), then the size.
     expect(emulationOn(cdp, "tab-1").map((m) => m.method)).toEqual([
+      ...HEADLESS_IDENTITY,
       "Emulation.setDeviceMetricsOverride",
       "Emulation.setTouchEmulationEnabled",
       "Emulation.setUserAgentOverride",
     ]);
-    expect(emulationOn(cdp, "tab-1")[0]?.params).toMatchObject({
+    expect(emulationOn(cdp, "tab-1")[2]?.params).toMatchObject({
       width: 390,
       height: 844,
       deviceScaleFactor: 3,
       mobile: true,
     });
     // The user agent is this Chrome's version, as Chrome on Android says it.
-    expect(JSON.stringify(emulationOn(cdp, "tab-1")[2]?.params)).toContain("Chrome/156.0.0.0 Mobile Safari");
+    expect(JSON.stringify(emulationOn(cdp, "tab-1")[4]?.params)).toContain("Chrome/156.0.0.0 Mobile Safari");
     // Every answer says it, so an agent in a later run is told.
     expect(await t.act("open", ["https://shop.example.com/"])).toMatchObject({
       emulated: { device: "phone", width: 390, height: 844 },
@@ -5025,14 +5020,14 @@ test.if(posix)(
       method: "Target.attachedToTarget",
       params: { sessionId: "tab-2", targetInfo: { type: "page", targetId: "t2" } },
     });
-    expect(emulationOn(devtools[1], "tab-2")[0]?.params).toMatchObject({ width: 390, mobile: true });
+    expect(emulationOn(devtools[1], "tab-2")[2]?.params).toMatchObject({ width: 390, mobile: true });
     // `desktop` alone ends it on every tab.
     const ended = await t.act("agentes:viewport", ["desktop"]);
     expect(ended).toMatchObject({ success: true, data: { device: "desktop" } });
     expect(ended).not.toHaveProperty("emulated");
     expect(
       emulationOn(devtools[1], "tab-2")
-        .slice(3)
+        .slice(5)
         .map((m) => m.method),
     ).toEqual([
       "Emulation.clearDeviceMetricsOverride",
@@ -5048,7 +5043,7 @@ test.if(posix)(
       method: "Target.attachedToTarget",
       params: { sessionId: "tab-3", targetInfo: { type: "page", targetId: "t3" } },
     });
-    expect(emulationOn(devtools[2], "tab-3")).toEqual([]);
+    expect(emulationOn(devtools[2], "tab-3").map((m) => m.method)).toEqual(HEADLESS_IDENTITY);
   },
 );
 

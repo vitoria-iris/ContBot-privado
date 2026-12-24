@@ -858,6 +858,7 @@ function BlockField({
       }}
       onBlur={onBlur}
       placeholder={t("mobile.live.doc.placeholder")}
+      accessibilityLabel={t("mobile.live.doc.placeholder")}
       placeholderTextColor={c.faint}
       scrollEnabled={false}
       style={[

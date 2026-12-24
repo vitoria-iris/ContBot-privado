@@ -317,6 +317,20 @@ describe("pairing from the app", () => {
     );
   });
 
+  test("a pair link to a workspace this Mac works for already: said at once, and no second computer is made", () =>
+    mount(
+      "welcome",
+      <WindowView name="welcome" />,
+      async (el, _host, store) => {
+        await until(() => el.querySelector("h1")?.textContent === "This Mac is already connected to Acme");
+        expect(button(el, "Connect")).toBeUndefined();
+        const homes = store.getSnapshot().homes.length;
+        await act(async () => button(el, "Close")?.click());
+        expect(store.getSnapshot().homes).toHaveLength(homes);
+      },
+      { link: pairLink(FAKE_LINKS.here), macReady: true },
+    ));
+
   test("a pair link: who asked, from where, this computer; Connect waits for its maker, then it's in", () =>
     mount(
       "welcome",

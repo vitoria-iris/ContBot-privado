@@ -4167,7 +4167,8 @@
     "chip": "Sans IA",
     "accountOnHold": "{{name}} ne répondra pas : son compte est suspendu.",
     "heldAccount": "{{name}} ne peut pas réfléchir : {{account}} est suspendu.",
-    "heldVia": "{{account}} est suspendu : {{name}} réfléchit avec {{via}} pour l’instant."
+    "heldVia": "{{account}} est suspendu : {{name}} réfléchit avec {{via}} pour l’instant.",
+    "useOwn": "Utiliser {{plan}} sur {{computer}}"
   },
   "searchPage": {
     "label": "Rechercher",
@@ -4544,7 +4545,8 @@
         "send": "envoyer un message à l'extérieur",
         "draft": "enregistrer un brouillon"
       },
-      "resolved": "{{name}} a reçu votre réponse et s'est remis au travail"
+      "resolved": "{{name}} a reçu votre réponse et s'est remis au travail",
+      "whole": "Voir le message en entier"
     },
     "what": {
       "mention": "<b>{{name}}</b> vous a mentionné",
@@ -4632,7 +4634,8 @@
       "usageLimitReached": "<b>{{name}}</b> a atteint sa limite de {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> a atteint sa limite de {{amount}} et en demande plus",
       "usageLimitRaised": "<b>{{name}}</b> a relevé votre limite pour ce mois",
-      "usageLimitRefused": "<b>{{name}}</b> a refusé votre demande d'utilisation supplémentaire"
+      "usageLimitRefused": "<b>{{name}}</b> a refusé votre demande d'utilisation supplémentaire",
+      "audienceNarrowed": "Vous êtes désormais seul à pouvoir parler à <b>{{name}}</b> : le forfait d'une autre personne lui a été retiré, et le vôtre ne répond qu'à vous."
     },
     "usageLimit": {
       "runs_one": "{{count}} demande ce mois-ci",
@@ -5287,7 +5290,7 @@
     "titleInSentence": "l'ordinateur de {{org}}",
     "titleInSentencePersonal": "l'ordinateur de vos agents",
     "users": "Un utilisateur par agent : chacun a son propre dossier.",
-    "specs": "{{cpus}} CPU · {{memoryGb}} Go de mémoire · {{diskGb}} Go de disque",
+    "specs": "{{cpus}} CPU · {{memoryGb}} Go de mémoire · {{storage}} de stockage",
     "chip": {
       "preparing": "En préparation",
       "capacity": "En file d'attente",
@@ -20867,6 +20870,9 @@
     "feedback": {
       "filesGone": "Un fichier que vous avez ajouté n'est plus là. Ajoutez-le de nouveau.",
       "filesPending": "Trop de fichiers attendent d'être envoyés. Envoyez-en ou retirez-en quelques-uns, puis réessayez."
+    },
+    "brain": {
+      "workspaceNoAi": "L'IA de l'espace de travail ne peut pas encore te répondre : elle n'a ni clé d'API ni forfait qui te serve. Garde ta propre IA, ou ajoute d'abord une clé ou un forfait."
     }
   },
   "machines": {
@@ -21422,7 +21428,8 @@
       "expired": "Ce lien a expiré.",
       "again": "Créer un nouveau lien",
       "failed": "Impossible de créer le lien. Réessayez dans un instant.",
-      "server": "Un serveur ? Utilisez une ligne de terminal"
+      "server": "Un serveur ? Utilisez une ligne de terminal",
+      "already": "Déjà connecté : {{name}}."
     },
     "link": {
       "serverTitle": "Connecter un serveur",
@@ -27715,7 +27722,8 @@
       "sealed": "Conservée chiffrée sur votre serveur et plus jamais affichée.",
       "leaves": "L'audio des messages vocaux est envoyé à {{name}} pour devenir du texte.",
       "invalid": "La clé enregistrée ne s'ouvre pas sur ce serveur. Collez-la à nouveau."
-    }
+    },
+    "asking": "Votre navigateur demande l'accès au microphone. Autorisez-le à côté de l'adresse du site pour commencer l'enregistrement."
   },
   "look": {
     "mascot": {

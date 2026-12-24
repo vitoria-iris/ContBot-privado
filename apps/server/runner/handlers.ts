@@ -105,8 +105,15 @@ export const LOCKED_TURNS_PAST_COUNT = 2;
 export const PERSON_TURN_MIN_FREE_BYTES = TURN_BYTES + 0.4e9;
 /** A CLI takes seconds to grow: a turn admitted this recently isn't in the memory reading yet, so it is counted. */
 export const TURN_SETTLE_MS = 30_000;
-/** How long a turn without room may wait while idle warm CLIs close for it, before `no_slot`. */
+/** How long a turn without room may wait in all while idle warm CLIs close for it, before `no_slot`. */
 export const RECLAIM_MS = 5_000;
+/** What an idle CLI gives back when it closes (measured: 110 to 210 MB): far less than a turn asks for. */
+const IDLE_CLI_BYTES = 0.2e9;
+/**
+ * The most idle CLIs one turn closes at once: as many as the memory is short of, by `IDLE_CLI_BYTES`. One at a time,
+ * each waiting for its process to exit, held the turn's start for seconds on a computer several short.
+ */
+export const RECLAIM_AT_ONCE = 4;
 /**
  * Never refused for room nor at the ceiling: a brain turn holds its request for the whole turn, so a computer
  * full of agents' work would otherwise keep people from watching or taking control, or a person in control from
@@ -334,12 +341,12 @@ export interface HandlerContext {
   /** System mode: the turns of Claude sign-ins several agents share, which never reach a worker. */
   accountBrains?: AccountBrains;
   /**
-   * A brain turn found no room: closes one idle warm CLI on this computer (any agent's in system mode), least
+   * A brain turn found no room: closes idle warm CLIs on this computer (any agent's in system mode), `count` at once at most, least
    * recently used first, `spare` (the waiting turn's own session, `brainKey`) last, never one mid-turn or
    * holding the agent's work; with none left, an agent's browser idle for `BROWSER_RECLAIM_IDLE_MS`; false when
    * nothing could close.
    */
-  reclaimBrains?: (spare: string) => Promise<boolean>;
+  reclaimBrains?: (spare: string, count: number) => Promise<boolean>;
   /** Whether the session `spare` (`brainKey`) has an open CLI: a turn on it takes no new process's memory. */
   warmBrain?: (spare: string) => Promise<boolean>;
   /**
@@ -2172,21 +2179,31 @@ export class RequestRunner {
   }
 
   /**
-   * No room for a turn: idle warm CLIs, then idle browsers, close one at a time until there is, for up to `RECLAIM_MS`. Not where
-   * memory isn't known: room there is a count of turns, which closing idle CLIs doesn't change.
+   * No room for a turn: idle warm CLIs, then idle browsers, close until there is, as many at once as the memory is short
+   * of (`shortBy`), until `late` (a close still going then frees its memory for the turn's next ask). Not where memory
+   * isn't known: room there is a count of turns, which closing idle CLIs doesn't change.
    */
   private async reclaim(
-    close: () => Promise<boolean>,
+    close: (count: number) => Promise<boolean>,
     signal: AbortSignal,
+    late: Promise<"late">,
     locked: boolean,
     person: boolean,
   ): Promise<boolean> {
-    const until = Date.now() + (this.admission.reclaimMs ?? RECLAIM_MS);
-    while (!signal.aborted && Date.now() < until) {
-      if (!(await close())) return false;
+    while (!signal.aborted) {
+      const closed = await Promise.race([close(this.shortBy(locked)), late]);
+      if (!closed) return false;
       if (!signal.aborted && this.admit(locked, person)) return true;
+      if (closed === "late") return false;
     }
     return false;
+  }
+
+  /** How many idle CLIs to close at once for a turn: what the floor lacks, by `IDLE_CLI_BYTES` (1 to `RECLAIM_AT_ONCE`). */
+  private shortBy(locked: boolean) {
+    const floor = locked ? LOCKED_TURN_MIN_FREE_BYTES : MIN_FREE_BYTES;
+    const short = floor + this.admitted.length * TURN_BYTES - (this.memAvailable() ?? 0);
+    return Math.min(RECLAIM_AT_ONCE, Math.max(1, Math.ceil(short / IDLE_CLI_BYTES)));
   }
 
   get size() {
@@ -2220,12 +2237,19 @@ export class RequestRunner {
       const session = (req as { session?: { id?: unknown } }).session?.id;
       const spare = brainKey(req.agent?.id ?? "", String(session ?? ""));
       // A turn on its session's open CLI starts no process: the turns still settling don't count against it, the floor does.
+      // The limit holds for all of it: the warm look and every close.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<"late">((resolve) => {
+        timer = setTimeout(() => resolve("late"), this.admission.reclaimMs ?? RECLAIM_MS);
+      });
       const warm = this.ctx.warmBrain ? this.ctx.warmBrain(spare).catch(() => false) : Promise.resolve(false);
-      return warm
+      return Promise.race([warm, late])
         .then(
           (open) =>
-            (open && this.floorHolds(locked)) || this.reclaim(() => close(spare), controller.signal, locked, person),
+            (open === true && this.floorHolds(locked)) ||
+            (open !== "late" && this.reclaim((count) => close(spare, count), controller.signal, late, locked, person)),
         )
+        .finally(() => clearTimeout(timer))
         .then((room) => {
           if (!this.closed && (room || (!controller.signal.aborted && this.reserve(id, person))))
             return this.run(id, req, controller);

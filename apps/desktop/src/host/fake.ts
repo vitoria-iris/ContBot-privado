@@ -425,9 +425,10 @@ export function createFakeHost(
     onWorkspaces: () => () => {},
     pairLinkInfo: async (_server, code): Promise<LinkInfo> => {
       await wait(300);
-      if (code !== FAKE_LINKS.live && code !== FAKE_LINKS.denied) throw "link_expired";
+      if (code !== FAKE_LINKS.live && code !== FAKE_LINKS.denied && code !== FAKE_LINKS.here) throw "link_expired";
       return {
-        org: "Estúdio Norte",
+        orgId: code === FAKE_LINKS.here ? "org_acme" : "o-norte",
+        org: code === FAKE_LINKS.here ? "Acme" : "Estúdio Norte",
         by: "Sam Rivera",
         kind: "computer",
         expiresAt: new Date(Date.now() + 600_000).toISOString(),

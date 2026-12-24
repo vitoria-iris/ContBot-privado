@@ -27,6 +27,7 @@ import {
   LOCKED_TURN_MIN_FREE_BYTES,
   MAX_IN_FLIGHT,
   PERSON_TURN_MIN_FREE_BYTES,
+  RECLAIM_AT_ONCE,
   RequestRunner,
   TURN_BYTES,
   TURN_SETTLE_MS,
@@ -544,7 +545,7 @@ describe("the slot held for a person's turn", () => {
       release.get(id)?.();
       await waitFor(() => sent.some((f) => f.id === id));
     };
-    return { s, runner, turn, person, refused, end };
+    return { s, runner, turn, person, refused, end, started: (id: string) => release.has(id) };
   };
 
   test("below the floor a person's turn goes ahead and an agent's waits; an old server's turn has no flag and waits", async () => {
@@ -676,14 +677,95 @@ describe("the slot held for a person's turn", () => {
     });
     // Enough came back: an ordinary admission, the slot stays free for the next person.
     void r.person("floor");
-    await waitFor(() => r.runner.size === 1 && closes === 1);
+    await waitFor(() => r.started("floor") && closes === 1);
     r.s.free = MIN_FREE_BYTES - 1;
     r.s.now += TURN_SETTLE_MS;
     void r.person("slot");
-    await waitFor(() => r.runner.size === 2);
+    await waitFor(() => r.started("slot"));
     expect(closes).toBe(2);
     expect(r.refused()).toEqual([]);
     r.runner.close();
+  });
+});
+
+describe("making room doesn't hold a turn's start", () => {
+  type Sent = { type: string; id: string; ok: boolean; error?: { code: string } };
+  const setup = (o: {
+    free: () => number;
+    close: (count: number) => Promise<boolean>;
+    warm?: () => Promise<boolean>;
+    reclaimMs?: number;
+  }) => {
+    const ws = tempDir();
+    dirs.push(ws);
+    const sent: Sent[] = [];
+    const ran: string[] = [];
+    const clock = { now: 1_000_000 };
+    const runner = new RequestRunner(
+      {
+        workspaceReal: ws,
+        exec: true,
+        token: "agm_x",
+        reclaimBrains: (_spare, count) => o.close(count),
+        ...(o.warm ? { warmBrain: o.warm } : {}),
+      },
+      (f) => sent.push(f as unknown as Sent),
+      () => {},
+      async (_ctx, req) => {
+        const { runId } = req as { runId: string };
+        ran.push(runId);
+        return { runId };
+      },
+      { memAvailable: o.free, now: () => clock.now, ...(o.reclaimMs ? { reclaimMs: o.reclaimMs } : {}) },
+    );
+    const turn = (id: string) =>
+      runner.start(id, { op: "brain.turn", runId: id, agent: { id: "ada" } } as unknown as MachineRequest);
+    return { runner, sent, ran, turn, clock };
+  };
+
+  test("asks for as many idle CLIs at once as the memory is short of, a few at most", async () => {
+    let free = 0;
+    const asked: number[] = [];
+    const t = setup({
+      free: () => free,
+      close: async (count) => {
+        asked.push(count);
+        free = MIN_FREE_BYTES + 10 * TURN_BYTES;
+        return true;
+      },
+    });
+    for (const [id, short] of [
+      ["r1", 1],
+      ["r2", TURN_BYTES],
+      ["r3", MIN_FREE_BYTES],
+    ] as const) {
+      // Settled turns only: nothing admitted before counts.
+      t.clock.now += TURN_SETTLE_MS;
+      free = MIN_FREE_BYTES - short;
+      await t.turn(id);
+    }
+    expect(asked).toEqual([1, 3, RECLAIM_AT_ONCE]);
+    expect(t.ran).toEqual(["r1", "r2", "r3"]);
+    t.runner.close();
+  });
+
+  test("a close or a worker that hangs holds the turn for RECLAIM_MS in all: then it is refused, to wait in the line", async () => {
+    let hang: "close" | "warm" = "close";
+    const never = () => new Promise<boolean>(() => {});
+    const t = setup({
+      free: () => PERSON_TURN_MIN_FREE_BYTES - 1,
+      close: () => (hang === "close" ? never() : Promise.resolve(false)),
+      warm: () => (hang === "warm" ? never() : Promise.resolve(false)),
+      reclaimMs: 60,
+    });
+    for (hang of ["close", "warm"] as const) {
+      const id = `r-${hang}`;
+      const from = Date.now();
+      await Promise.race([t.turn(id), Bun.sleep(1_000)]);
+      expect(Date.now() - from).toBeLessThan(900);
+      expect(t.sent.find((f) => f.id === id)?.error?.code).toBe("no_slot");
+    }
+    t.runner.close();
   });
 });
 
@@ -751,7 +833,7 @@ test("a brain turn starts only while the computer has room; recent ones count un
   await Promise.all(running);
 });
 
-test("no room for a turn: idle warm CLIs close first, one at a time, before no_slot; never where memory isn't known", async () => {
+test("no room for a turn: idle warm CLIs close first, before no_slot; never where memory isn't known", async () => {
   const ws = tempDir();
   dirs.push(ws);
   const sent: { id: string; ok: boolean; error?: { code: string; message: string } }[] = [];

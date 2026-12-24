@@ -540,7 +540,8 @@
     "denied": "{{by}} tidak mengizinkannya masuk. Tidak ada yang berubah.",
     "letOrg": "Izinkan agen {{org}} memakai {{device}} ini",
     "canUse": "Agen bisa memakainya",
-    "notUsing": "Agennya tidak memakai {{device}} ini"
+    "notUsing": "Agennya tidak memakai {{device}} ini",
+    "already": "{{device}} ini sudah terhubung ke {{org}}"
   },
   "prepare": {
     "title": "Siapkan {{device}} ini",

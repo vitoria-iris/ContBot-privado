@@ -544,7 +544,8 @@
     "denied": "{{by}} heeft hem niet binnengelaten. Er is niets veranderd.",
     "letOrg": "Agents van {{org}} deze {{device}} laten gebruiken",
     "canUse": "Agents kunnen hem gebruiken",
-    "notUsing": "De agents daarvan gebruiken deze {{device}} niet"
+    "notUsing": "De agents daarvan gebruiken deze {{device}} niet",
+    "already": "Deze {{device}} is al verbonden met {{org}}"
   },
   "prepare": {
     "title": "Maak deze {{device}} klaar",

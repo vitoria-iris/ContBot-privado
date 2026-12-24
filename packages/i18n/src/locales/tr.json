@@ -3999,7 +3999,8 @@
     "chip": "Yapay zeka yok",
     "accountOnHold": "{{name}} yanıt vermeyecek: düşündüğü hesap askıya alındı.",
     "heldAccount": "{{name}} düşünemiyor: {{account}} hesabı askıya alındı.",
-    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor."
+    "heldVia": "{{account}} hesabı askıya alındı: {{name}} şimdilik {{via}} ile düşünüyor.",
+    "useOwn": "{{computer}} üzerinde {{plan}} kullan"
   },
   "searchPage": {
     "label": "Ara",
@@ -4360,7 +4361,8 @@
         "send": "dışarıya mesaj gönderme",
         "draft": "taslak kaydetme"
       },
-      "resolved": "{{name}} yanıtınızı aldı ve işine döndü"
+      "resolved": "{{name}} yanıtınızı aldı ve işine döndü",
+      "whole": "Mesajın tamamını gör"
     },
     "what": {
       "mention": "<b>{{name}}</b> sizden bahsetti",
@@ -4441,7 +4443,8 @@
       "usageLimitReached": "<b>{{name}}</b> {{amount}} limitine ulaştı",
       "usageLimitRequest": "<b>{{name}}</b> {{amount}} limitine ulaştı ve daha fazlasını istiyor",
       "usageLimitRaised": "<b>{{name}}</b> bu ayki limitini artırdı",
-      "usageLimitRefused": "<b>{{name}}</b> daha fazla kullanım isteğini reddetti"
+      "usageLimitRefused": "<b>{{name}}</b> daha fazla kullanım isteğini reddetti",
+      "audienceNarrowed": "Artık <b>{{name}}</b> ile yalnızca sen konuşabilirsin: başka birinin planı ayrıldı ve senin planın yalnızca sana yanıt veriyor."
     },
     "usageLimit": {
       "runs_one": "Bu ay {{count}} istek",
@@ -5083,7 +5086,7 @@
     "titleInSentence": "{{org}} bilgisayarı",
     "titleInSentencePersonal": "ajanlarınızın bilgisayarı",
     "users": "Her ajan için bir kullanıcı: her birinin kendi klasörü var.",
-    "specs": "{{cpus}} CPU · {{memoryGb}} GB bellek · {{diskGb}} GB disk",
+    "specs": "{{cpus}} CPU · {{memoryGb}} GB bellek · {{storage}} depolama",
     "chip": {
       "preparing": "Hazırlanıyor",
       "capacity": "Sırada",
@@ -20159,6 +20162,9 @@
     "feedback": {
       "filesGone": "Eklediğiniz bir dosya artık yok. Yeniden ekleyin.",
       "filesPending": "Gönderilmeyi bekleyen çok fazla dosya var. Bazılarını gönderip ya da kaldırıp tekrar deneyin."
+    },
+    "brain": {
+      "workspaceNoAi": "Çalışma alanının yapay zekâsı sana henüz yanıt veremiyor: API anahtarı da sana hizmet eden bir plan da yok. Kendi yapay zekânı koru ya da önce bir anahtar veya plan ekle."
     }
   },
   "machines": {
@@ -20710,7 +20716,8 @@
       "expired": "Bu bağlantının süresi doldu.",
       "again": "Yeni bağlantı oluştur",
       "failed": "Bağlantı oluşturulamadı. Birazdan tekrar deneyin.",
-      "server": "Sunucu mu? Terminalde bir satır kullanın"
+      "server": "Sunucu mu? Terminalde bir satır kullanın",
+      "already": "Zaten bağlı: {{name}}."
     },
     "link": {
       "serverTitle": "Sunucu bağlayın",
@@ -26833,7 +26840,8 @@
       "sealed": "Sunucunuzda şifreli olarak saklanır ve bir daha gösterilmez.",
       "leaves": "Sesli mesajların sesi metne dönüşmek için {{name}} hizmetine gider.",
       "invalid": "Kayıtlı anahtar bu sunucuda açılmıyor. Tekrar yapıştırın."
-    }
+    },
+    "asking": "Tarayıcınız mikrofon izni istiyor. Kayda başlamak için site adresinin yanından izin verin."
   },
   "look": {
     "mascot": {

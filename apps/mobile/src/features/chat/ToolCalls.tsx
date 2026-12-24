@@ -52,6 +52,7 @@ import { useLightMotion, useOpenMotion } from "@/ui/motion/light";
 import { ConnectorIcon, IconTile } from "../connectors/ConnectorIcon";
 import { useColors, useOrgId } from "../shared/hooks";
 import { MONO, tapHaptic } from "../shared/parts";
+import { useRowGrows } from "./ClippedMessage";
 import { CodeCard } from "./CodeCard";
 import { keepOpen, keptOpen } from "./kept-sizes";
 import { MessageText } from "./MessageText";
@@ -369,6 +370,7 @@ function Line({
   const c = useColors();
   const shows = useOpenMotion();
   const [open, setOpen] = useState(() => line.defaultOpen === true || keptOpen(keep));
+  const grows = useRowGrows();
   // Open while it runs (its code), it folds when the call ends; a tap opens it again.
   const running = useRef(line.state === "run");
   useEffect(() => {
@@ -419,6 +421,7 @@ function Line({
         <Pressable
           onPress={() => {
             tapHaptic();
+            grows?.(!open);
             setOpen(!open);
             keepOpen(keep, !open);
             onToggle?.(!open);

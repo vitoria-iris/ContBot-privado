@@ -1,16 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { EventEmitter } from "node:events";
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { chmod, mkdir, readFile, readlink, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -38,7 +28,7 @@ import {
   type BrowserViewport,
   browserViewportOf,
   CHROME_FAILURES,
-  CHROMIUM_LINUX,
+  CHROME_LINUX_COMMAND,
   chromeExitCause,
   chromeExitText,
   DESKTOP_SIZE,
@@ -48,7 +38,6 @@ import {
   type RunnerBrowserInfo,
   type RunnerFrame,
   SITE_SECRET_TTL_MS,
-  usesChromium,
   type VaultTypeRefusal,
 } from "@contobot/adapters/machine-protocol";
 import type { ControlBrowser, ControlBrowserDoing } from "@contobot/adapters/runner-control";
@@ -56,7 +45,14 @@ import { SECRET_NAME } from "@contobot/adapters/secret-box";
 import { vaultRuleLabel, vaultRuleMatches } from "@contobot/adapters/vault/site";
 import { inspectElementExpression, parseInspectReply } from "./browser-inspect";
 import type { BrowserPorts } from "./browser-ports";
-import { type CrashedPage, countChromeTraffic, emulationCommands, type TrafficCounter } from "./browser-traffic";
+import {
+  type CrashedPage,
+  countChromeTraffic,
+  emulationCommands,
+  headlessIdentity,
+  type TrafficCounter,
+} from "./browser-traffic";
+import { ChromeInstaller, forgetChromeForTesting } from "./chrome-install";
 import { BROWSER_WM_CLASS } from "./desktop-look";
 import type { DesktopSessions } from "./desktop-session";
 import { egressProxyChromeArgs } from "./egress-relay";
@@ -120,13 +116,15 @@ import {
  * - Chrome: Google Chrome stable, the computer's own install at its standard
  *   path (`findChrome`), never a copy of our own: it updates itself the normal
  *   way (Google's apt repository on Linux, Google's updater on macOS and
- *   Windows), with no version pinned. On Linux on ARM, where Google makes
- *   none, the distribution's Chromium (ADR 0153). Each agent has its own profile, so the
+ *   Windows), with no version pinned. Each agent has its own profile, so the
  *   person's own Chrome profile is never touched, and our Chrome never starts
  *   Google's updater itself (`--disable-updater-scheduler`: macOS blamed our
  *   app for it, "agentes was prevented from modifying apps"), nor clones its
  *   own app at start (`MacAppCodeSignClone`, see `CHROME_ARGS`). A new version on
  *   disk restarts an agent's Chrome on the same page once it is idle (`sweep`).
+ *   A computer with no Chrome (outside system mode) gets Google Chrome from Google's
+ *   own installer (`ChromeInstaller`, ADR 0133 addendum 2026-12-22); never Chrome
+ *   for Testing nor Chromium.
  *   A Chrome that is missing or won't start is told to the agent in plain words
  *   (`CHROME_FAILURES`), and the server reports it. A runner outside system mode
  *   gets `agent-browser` as it starts, once the browser is on (`prepareInBackground`).
@@ -547,15 +545,11 @@ export function isWebPage(url: string): boolean {
   }
 }
 
-/**
- * Where Google Chrome stable installs itself, in the order looked at. On Linux on ARM, where Google makes no Chrome,
- * the distribution's Chromium after it (`CHROMIUM_LINUX`, ADR 0153).
- */
+/** Where Google Chrome stable installs itself, in the order looked at. */
 export function chromeCandidates(
   home: string = os.homedir(),
   platform: string = process.platform,
   env: NodeJS.ProcessEnv = process.env,
-  arch: string = process.arch,
 ): string[] {
   if (platform === "darwin") {
     const app = path.join("Google Chrome.app", "Contents", "MacOS", "Google Chrome");
@@ -566,28 +560,17 @@ export function chromeCandidates(
       .filter((dir): dir is string => !!dir)
       .map((dir) => path.win32.join(dir, "Google", "Chrome", "Application", "chrome.exe"));
   }
-  return usesChromium(platform, arch) ? [GOOGLE_CHROME_LINUX, ...CHROMIUM_LINUX] : [GOOGLE_CHROME_LINUX];
+  return [GOOGLE_CHROME_LINUX];
 }
 
-/** The computer's Google Chrome (Chromium on Linux on ARM), or null when it has none. */
+/** The computer's Google Chrome, or null when it has none. */
 export function findChrome(
   home: string = os.homedir(),
   platform: string = process.platform,
   env: NodeJS.ProcessEnv = process.env,
-  arch: string = process.arch,
 ): string | null {
-  return chromeCandidates(home, platform, env, arch).find((exe) => existsSync(exe)) ?? null;
+  return chromeCandidates(home, platform, env).find((exe) => existsSync(exe)) ?? null;
 }
-
-/** What people call the browser at `exe`: "Chromium" for one of `CHROMIUM_LINUX`, else "Google Chrome". */
-export const chromeName = (exe: string) =>
-  (CHROMIUM_LINUX as readonly string[]).includes(exe) ? "Chromium" : "Google Chrome";
-
-/**
- * Whether the browser at `exe` is a snap (Ubuntu's Chromium), which reads no hidden folder at the top of the home
- * (`~/.agentes-runner` included), so its agents' start pages go in their own folders (`agentStartDir`).
- */
-export const confinedChrome = (exe: string | null) => !!exe?.startsWith("/snap/");
 
 const VERSION = /^\d+\.\d+\.\d+\.\d+$/;
 
@@ -660,7 +643,6 @@ const HEADLESS_ARGS = ["--headless=new", "--window-size=1280,800", "--screen-inf
  * them there.
  */
 const HEADED_ARGS = ["--start-maximized", "--test-type", "--ozone-platform=x11", `--class=${BROWSER_WM_CLASS}`];
-
 /**
  * A normal Chrome user agent for this Chrome's version, as Chrome itself
  * reduces it (major version only, a fixed platform string), for a headless
@@ -761,20 +743,6 @@ export function chromeEnv(on: ChromeDisplay, base: NodeJS.ProcessEnv = process.e
     if (v !== undefined && k !== "WAYLAND_DISPLAY" && k !== "DBUS_SESSION_BUS_ADDRESS") env[k] = v;
   }
   return { ...env, DISPLAY: `:${on.display}`, XAUTHORITY: on.xauthority };
-}
-
-/**
- * `on` for a snap's Chromium (`confinedChrome`): it can't read the desktop's Xauthority under the runner's hidden
- * home, so it gets a copy beside the agent's profile (`.agentes/Xauthority`, owner only), made at each start since the
- * desktop writes a new one when it starts again (ADR 0153 §2).
- */
-export function readableDisplay(on: ChromeDisplay, folder: string): ChromeDisplay {
-  const dir = path.join(folder, path.dirname(AGENT_BROWSER_PROFILE));
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const xauthority = path.join(dir, "Xauthority");
-  copyFileSync(on.xauthority, xauthority);
-  chmodSync(xauthority, 0o600);
-  return { ...on, xauthority };
 }
 
 /** The version of Chrome that last ran on `profile` (its `extensions.last_chrome_version`), or null. */
@@ -1959,18 +1927,11 @@ export interface BrowserManagerOptions {
   userHome?: string;
   /** System mode: root installed Chrome, so a missing one is the installer's to fix, not the person's. */
   installedByRoot?: boolean;
-  /** Tests: the shared install's folder (default `SYSTEM_BROWSER_DIR`). */
-  sharedDir?: string;
-  maxSessions?: number;
-  idleMs?: number;
   /**
-   * The agent holds its browser (`keep_running`, ADR 0176): a page that must stay live, so meanwhile it is never
-   * closed as idle or moved to or from the agent's desktop, and restarted for an update only once that waited a day.
+   * Installs Google Chrome from Google when the computer has none (default: one, except with `installedByRoot` or a
+   * test's `chrome`); false: none (system mode's root, whose agents' workers serve the browser).
    */
-  kept?: (agentId: string) => boolean;
-  now?: () => number;
-  /** Tests: this boot of the computer (default: `bootId`). */
-  bootId?: () => string;
+  chromeInstall?: ChromeInstaller | false;
   /** Tests: opens the session's stream socket. */
   connectStream?: (url: string) => StreamSocket;
   /** Tests: opens a tab's own DevTools socket, where a person's input goes (`PageLink`). */
@@ -2011,6 +1972,18 @@ export interface BrowserManagerOptions {
   startedAt?: (pid: number) => Promise<number | null>;
   /** What `states()` returns may have changed (the desktop app's tray shows it). */
   onChange?: () => void;
+  /** Tests: the shared install's folder (default `SYSTEM_BROWSER_DIR`). */
+  sharedDir?: string;
+  maxSessions?: number;
+  idleMs?: number;
+  /**
+   * The agent holds its browser (`keep_running`, ADR 0176): a page that must stay live, so meanwhile it is never
+   * closed as idle or moved to or from the agent's desktop, and restarted for an update only once that waited a day.
+   */
+  kept?: (agentId: string) => boolean;
+  now?: () => number;
+  /** Tests: this boot of the computer (default: `bootId`). */
+  bootId?: () => string;
 }
 
 interface Stream {
@@ -2359,6 +2332,7 @@ export class BrowserManager {
   /** Each agent's session while it opens: commands that come meanwhile get the same one (one queue, one Chrome). */
   private readonly opening = new Map<string, Promise<Session>>();
   private failure: { reason: string; code: string; at: number } | null = null;
+  private readonly installer: ChromeInstaller | null;
   private closed = false;
   /** Every `closeAll` still running; a new session starts only after them. */
   private closing: Promise<void> = Promise.resolve();
@@ -2385,6 +2359,14 @@ export class BrowserManager {
     this.namespace = `agentes-${createHash("sha256").update(opts.home).digest("hex").slice(0, 8)}`;
     this.configFile = path.join(opts.home, "browser", "config.json");
     this.pidFile = path.join(opts.home, "browser", "chromes.json");
+    this.installer =
+      opts.chromeInstall === false
+        ? null
+        : (opts.chromeInstall ??
+          (opts.installedByRoot || opts.chrome
+            ? null
+            : new ChromeInstaller({ log: opts.log, find: () => findChrome(this.userHome), home: this.userHome })));
+    if (!opts.chrome) void forgetChromeForTesting(opts.home);
   }
 
   // ── Readiness ──────────────────────────────────────────────────────────────
@@ -2401,9 +2383,12 @@ export class BrowserManager {
       };
     }
     const exe = this.chrome();
-    const chrome = exe
-      ? { chrome: version ? `${chromeName(exe)} ${version}` : chromeName(exe) }
-      : { chromeMissing: true as const };
+    // Google Chrome on its way (installed as the runner starts, or by the first command) is the browser already.
+    const coming = !exe && this.installer?.possible && !this.installer.lastFailure();
+    const chrome =
+      exe || coming
+        ? { chrome: exe && version ? `Google Chrome ${version}` : "Google Chrome" }
+        : { chromeMissing: true as const };
     if (recent)
       return { available: false, version: AGENT_BROWSER_VERSION, reason: recent.reason, code: recent.code, ...chrome };
     return { available: true, version: AGENT_BROWSER_VERSION, ...chrome };
@@ -2432,6 +2417,13 @@ export class BrowserManager {
   /** The computer's Google Chrome (tests: `opts.chrome`). */
   private chrome(): string | null {
     return this.opts.chrome ? this.opts.chrome() : findChrome(this.userHome);
+  }
+
+  /** No Google Chrome on the computer: installed now from Google, unless that failed a moment ago. */
+  private async installChrome(): Promise<string | null> {
+    if (!this.installer || this.chrome()) return null;
+    const exe = await this.installer.ensure();
+    return exe;
   }
 
   /** The version of Chrome on disk, read again after `VERSION_CHECK_MS` or when `fresh`; null without a Chrome. */
@@ -2533,12 +2525,15 @@ export class BrowserManager {
    * command to try again at once. Never rejects.
    */
   prepareInBackground(): Promise<void> {
-    return this.ensureReady().then(
-      () => undefined,
-      () => {
-        this.failure = null;
-      },
-    );
+    return this.ensureReady()
+      .then(
+        () => undefined,
+        () => {
+          this.failure = null;
+        },
+      )
+      .then(() => this.installChrome())
+      .then(() => undefined);
   }
 
   /** `code`: the reason as the apps word it (`machines.reasons.<code>`); `reason` is its English. */
@@ -3607,15 +3602,19 @@ export class BrowserManager {
     }
     const profile = path.join(session.folder, AGENT_BROWSER_PROFILE);
     const starting = (async () => {
-      const exe = this.chrome();
+      const exe = this.chrome() ?? (await this.installChrome());
       if (!exe) {
+        const why = this.installer?.lastFailure();
         throw new RunnerError(
           "browser_unavailable",
           this.opts.installedByRoot
             ? CHROME_FAILURES.missingServer
-            : usesChromium()
-              ? CHROME_FAILURES.missingChromium
-              : CHROME_FAILURES.missing,
+            : CHROME_FAILURES.missing +
+                (why
+                  ? ` (Installing it from Google failed: ${why}.)`
+                  : process.platform === "linux"
+                    ? ` On Debian or Ubuntu: ${CHROME_LINUX_COMMAND}`
+                    : ""),
         );
       }
       const version = this.diskVersion(true);
@@ -3634,7 +3633,7 @@ export class BrowserManager {
         prepareProfile(profile);
         const startPage = this.opts.startPageDirectory
           ? path.join(this.opts.startPageDirectory, START_FILE)
-          : prepareStartPage(this.startDir(agent, session.folder, exe), agent, this.opts.startPageData?.(agent));
+          : prepareStartPage(this.startDir(agent), agent, this.opts.startPageData?.(agent));
         await forgetTabs(profile);
         const args = chromeLaunchArgs(
           version,
@@ -3649,8 +3648,7 @@ export class BrowserManager {
           egressProxyChromeArgs(),
         );
         try {
-          const display = on && confinedChrome(exe) ? readableDisplay(on, session.folder) : on;
-          const env = display ? chromeEnv(display) : undefined;
+          const env = on ? chromeEnv(on) : undefined;
           const started = await start(exe, args, profile, env).catch(async (err: unknown) => {
             // It exited at once, its start handed to a Chrome that took the profile meanwhile: that one stops, and
             // this starts once more.
@@ -3765,6 +3763,9 @@ export class BrowserManager {
         session.keptTabs.add(targetId);
       },
       (targetId) => this.followTab(session, targetId, false),
+      chrome.display === undefined
+        ? headlessIdentity(chromeUserAgent(session.version ?? null), session.version ?? null)
+        : null,
     );
     this.counters.set(chrome, counter);
     if (session.viewport) counter.emulate(emulationCommands(session.viewport, session.version ?? null));
@@ -4065,10 +4066,7 @@ export class BrowserManager {
       return;
     }
     if (!s.chrome || this.closed) return;
-    const exe = this.chrome();
-    this.opts.log(
-      `the browser of ${s.name} restarts on ${exe ? chromeName(exe) : "Chrome"} ${version} (was ${s.version ?? "unknown"})`,
-    );
+    this.opts.log(`the browser of ${s.name} restarts on Google Chrome ${version} (was ${s.version ?? "unknown"})`);
     await this.ensureOwnChrome(s.agent, s, s.chrome.display !== undefined, s.allowed ?? [], false, undefined, true);
   }
 
@@ -5158,25 +5156,15 @@ export class BrowserManager {
     };
   }
 
-  /**
-   * The folder of the agent's start page: under the runner's home, or, for a snap's Chromium (`confinedChrome`), which
-   * can't read that hidden folder, beside its profile in the agent's own folder (`.agentes/start`).
-   */
-  private startDir(agent: AgentScope, folder: string, exe: string | null = this.chrome()): string {
-    return confinedChrome(exe)
-      ? path.join(folder, path.dirname(AGENT_BROWSER_PROFILE), "start")
-      : path.join(this.opts.home, "start", agentFolderName(agent).suffix);
+  /** The folder of the agent's start page, under the runner's home. */
+  private startDir(agent: AgentScope): string {
+    return path.join(this.opts.home, "start", agentFolderName(agent).suffix);
   }
 
   updateStartPages() {
     if (this.opts.startPageDirectory) return;
-    const exe = this.chrome();
     for (const session of this.sessions.values()) {
-      prepareStartPage(
-        this.startDir(session.agent, session.folder, exe),
-        session.agent,
-        this.opts.startPageData?.(session.agent),
-      );
+      prepareStartPage(this.startDir(session.agent), session.agent, this.opts.startPageData?.(session.agent));
     }
   }
 

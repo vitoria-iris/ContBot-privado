@@ -35,7 +35,10 @@ beforeEach(async () => {
         toolUses: [
           {
             name: "github_merge_pr",
-            input: { pr: 42, why: "CI passed and the review is done: merging ships the fix today." },
+            input: {
+              pr: last.includes("43") ? 43 : 42,
+              why: "CI passed and the review is done: merging ships the fix today.",
+            },
           },
         ],
       };

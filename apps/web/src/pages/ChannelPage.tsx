@@ -3102,6 +3102,8 @@ function ChannelView({
                   run: () => askApp(() => thisMac.openMicrophoneSettings()),
                 });
               else toast.show(t("voice.blockedWeb"), "error");
+            } else if (notice === "asking") {
+              toast.show(t("voice.asking"));
             } else {
               toast.show(t(`voice.${notice}`), notice === "deleted" ? undefined : "error");
             }

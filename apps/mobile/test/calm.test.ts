@@ -117,7 +117,8 @@ test("light motion: open and close share one spring, and the press gives under t
 
 /**
  * Under `CALM` the theme's `reducedMotion` is always on, so `entering={reducedMotion ? undefined : …}` never moves:
- * dead motion. What opens or closes takes `useOpenMotion` instead. The count only goes down.
+ * dead motion. What opens or closes takes `useOpenMotion` instead. The count only goes down, but for an entrance that
+ * had another still branch (a short fade), which Android could leave unseen: none at all is the fix (#3236).
  */
 test("no new motion gated by the theme's still switch", () => {
   const files = (dir: string): string[] =>
@@ -126,5 +127,5 @@ test("no new motion gated by the theme's still switch", () => {
     );
   const dead = /(entering|exiting|layout)=\{\s*(reduced|reducedMotion)\s*\?\s*undefined\s*:/g;
   const count = [...files("src"), ...files("app")].reduce((n, path) => n + (read(path).match(dead)?.length ?? 0), 0);
-  expect(count).toBeLessThanOrEqual(74);
+  expect(count).toBeLessThanOrEqual(85);
 });

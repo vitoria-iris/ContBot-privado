@@ -17,6 +17,13 @@ import { listedText, voiceOf } from "./voice";
 export { upsertMessage };
 
 /**
+ * When a message stands in the conversation, for its day and its group: its own time or, on its way, no earlier than
+ * the row above it (`above`, that row's time), since it stands under it whatever its own clock says (`byTime`).
+ */
+export const placedAt = (m: Pick<Message, "createdAt" | "local">, above: string) =>
+  m.local === "pending" && m.createdAt < above ? above : m.createdAt;
+
+/**
  * How far before its post a message's `createdAt` can be (replies were once placed where their streamed words first
  * showed): what landed in such a place still reads as new. Mirrors the engine's `PLACE_KEPT_MS`
  * (packages/engine/src/message-place.ts).
@@ -124,6 +131,7 @@ export function buildTimeline(messages: Message[], approvals: Approval[], runs: 
 
   const out: TimelineItem[] = [];
   let lastDay = "";
+  let lastAt = "";
   let prev: Message | null = null;
   const byId = new Map(messages.map((m) => [m.id, m]));
   // Routine reports an agent's message already answers: they fold into it.
@@ -138,9 +146,11 @@ export function buildTimeline(messages: Message[], approvals: Approval[], runs: 
     isRoutineCall(m) || isAnsweredNotice(m, answered) || isAgentOnlyNotice(m.meta) || settled.has(m.id);
   for (const entry of entries) {
     if (entry.item.kind === "message" && unshown(entry.item.message)) continue;
-    const day = dayKey(entry.at);
+    const before = lastAt;
+    lastAt = entry.item.kind === "message" ? placedAt(entry.item.message, before) : entry.at;
+    const day = dayKey(lastAt);
     if (day !== lastDay) {
-      out.push({ kind: "day", key: `day-${day}`, iso: entry.at });
+      out.push({ kind: "day", key: `day-${day}`, iso: lastAt });
       lastDay = day;
       prev = null;
     }
@@ -175,7 +185,7 @@ export function buildTimeline(messages: Message[], approvals: Approval[], runs: 
           !routine &&
           !prevRoutine &&
           !isTalkerReply(m.meta) &&
-          groupsWith(prev, m.author, m.createdAt),
+          groupsWith(prev && { author: prev.author, createdAt: before }, m.author, lastAt),
         ...(context ? { context } : {}),
       });
       prev = m;

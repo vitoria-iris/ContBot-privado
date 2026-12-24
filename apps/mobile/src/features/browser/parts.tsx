@@ -192,6 +192,7 @@ export function TypeBar({
     const copied = await Clipboard.getStringAsync().catch(() => "");
     if (copied) onText(copied);
   };
+  const asks = secret ? t("mobile.browser.live.typeMarkedSecret") : t("mobile.browser.live.typeMarked");
   const tool = (on: boolean) => [styles.tool, { backgroundColor: on ? c.sunken : "transparent" }];
   return (
     <View style={styles.typeWrap}>
@@ -233,7 +234,8 @@ export function TypeBar({
             if (e.nativeEvent.key === "Backspace" && keyPastDraft(draft.current, "Backspace")) onKey("Backspace");
           }}
           autoFocus={autoFocus}
-          placeholder={secret ? t("mobile.browser.live.typeMarkedSecret") : t("mobile.browser.live.typeMarked")}
+          placeholder={asks}
+          accessibilityLabel={asks}
           placeholderTextColor={c.faint}
           style={[fieldText("body"), styles.input, { color: c.ink }]}
           secureTextEntry={secret}

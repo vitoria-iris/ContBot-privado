@@ -3836,7 +3836,8 @@
     "chip": "Tanpa AI",
     "accountOnHold": "{{name}} tidak akan membalas: akun yang dipakainya untuk berpikir ditangguhkan.",
     "heldAccount": "{{name}} tidak bisa berpikir: {{account}} ditangguhkan.",
-    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara."
+    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara.",
+    "useOwn": "Pakai {{plan}} di {{computer}}"
   },
   "searchPage": {
     "label": "Cari",
@@ -4183,7 +4184,8 @@
         "draft": "menyimpan draf"
       },
       "resolved": "{{name}} menerima jawabanmu dan kembali bekerja",
-      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja"
+      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja",
+      "whole": "Lihat seluruh pesan"
     },
     "what": {
       "mention": "<b>{{name}}</b> menyebutmu",
@@ -4257,7 +4259,8 @@
       "usageLimitReached": "<b>{{name}}</b> mencapai batas {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> mencapai batas {{amount}} dan meminta tambahan",
       "usageLimitRaised": "<b>{{name}}</b> menaikkan batasmu bulan ini",
-      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu"
+      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu",
+      "audienceNarrowed": "Sekarang hanya kamu yang bisa bicara dengan <b>{{name}}</b>: paket milik orang lain sudah dilepas, dan paketmu sendiri hanya menjawab kamu."
     },
     "usageLimit": {
       "runs_other": "{{count}} permintaan bulan ini",
@@ -4887,7 +4890,7 @@
     "titleInSentence": "komputer {{org}}",
     "titleInSentencePersonal": "komputer agen-agenmu",
     "users": "Satu pengguna per agen: masing-masing punya folder sendiri.",
-    "specs": "{{cpus}} CPU · memori {{memoryGb}} GB · disk {{diskGb}} GB",
+    "specs": "{{cpus}} CPU · memori {{memoryGb}} GB · penyimpanan {{storage}}",
     "chip": {
       "preparing": "Sedang disiapkan",
       "capacity": "Dalam antrean",
@@ -19666,6 +19669,9 @@
     "feedback": {
       "filesGone": "File yang ditambahkan sudah hilang. Tambahkan lagi.",
       "filesPending": "Terlalu banyak file menunggu dikirim. Kirim atau hapus beberapa, lalu coba lagi."
+    },
+    "brain": {
+      "workspaceNoAi": "AI workspace belum bisa menjawabmu: tidak ada kunci API maupun paket yang melayanimu. Tetap pakai AI milikmu, atau tambahkan kunci atau paket terlebih dahulu."
     }
   },
   "machines": {
@@ -20213,7 +20219,8 @@
       "expired": "Tautan ini sudah kedaluwarsa.",
       "again": "Buat tautan baru",
       "failed": "Tidak bisa membuat tautannya. Coba lagi sebentar lagi.",
-      "server": "Server? Pakai satu baris di terminal"
+      "server": "Server? Pakai satu baris di terminal",
+      "already": "Sudah terhubung: {{name}}."
     },
     "link": {
       "serverTitle": "Hubungkan server",
@@ -26240,7 +26247,8 @@
       "sealed": "Disimpan terenkripsi di servermu dan tidak akan ditampilkan lagi.",
       "leaves": "Audio dari pesan suara dikirim ke {{name}} untuk diubah menjadi teks.",
       "invalid": "Kunci yang tersimpan tidak bisa dibuka di server ini. Tempel lagi."
-    }
+    },
+    "asking": "Browser kamu meminta izin mikrofon. Izinkan di samping alamat situs untuk mulai merekam."
   },
   "look": {
     "mascot": {

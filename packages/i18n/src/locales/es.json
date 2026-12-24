@@ -4157,7 +4157,8 @@
     "chip": "Sin IA",
     "accountOnHold": "{{name}} no va a responder: la cuenta con la que piensa está en espera.",
     "heldAccount": "{{name}} no puede pensar: {{account}} está en espera.",
-    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora."
+    "heldVia": "{{account}} está en espera: {{name}} piensa con {{via}} por ahora.",
+    "useOwn": "Usar {{plan}} en {{computer}}"
   },
   "searchPage": {
     "label": "Buscar",
@@ -4534,7 +4535,8 @@
         "send": "enviar un mensaje hacia afuera",
         "draft": "guardar un borrador"
       },
-      "resolved": "{{name}} recibió tu respuesta y volvió al trabajo"
+      "resolved": "{{name}} recibió tu respuesta y volvió al trabajo",
+      "whole": "Ver el mensaje completo"
     },
     "what": {
       "mention": "<b>{{name}}</b> te mencionó",
@@ -4622,7 +4624,8 @@
       "usageLimitReached": "<b>{{name}}</b> llegó al límite de {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> llegó al límite de {{amount}} y pide más",
       "usageLimitRaised": "<b>{{name}}</b> subió tu límite de este mes",
-      "usageLimitRefused": "<b>{{name}}</b> rechazó tu pedido de más uso"
+      "usageLimitRefused": "<b>{{name}}</b> rechazó tu pedido de más uso",
+      "audienceNarrowed": "Ahora solo tú puedes hablar con <b>{{name}}</b>: el plan de otra persona dejó de usarse y el tuyo solo te responde a ti."
     },
     "usageLimit": {
       "runs_one": "{{count}} pedido este mes",
@@ -5277,7 +5280,7 @@
     "titleInSentence": "la computadora de {{org}}",
     "titleInSentencePersonal": "la computadora de tus agentes",
     "users": "Un usuario por agente: cada uno tiene su propia carpeta.",
-    "specs": "{{cpus}} CPU · {{memoryGb}} GB de memoria · {{diskGb}} GB de disco",
+    "specs": "{{cpus}} CPU · {{memoryGb}} GB de memoria · {{storage}} de almacenamiento",
     "chip": {
       "preparing": "En preparación",
       "capacity": "En espera",
@@ -20796,6 +20799,9 @@
     "feedback": {
       "filesGone": "Un archivo que añadiste ya no está. Añádelo de nuevo.",
       "filesPending": "Hay demasiados archivos esperando para enviarse. Envía o quita algunos e inténtalo de nuevo."
+    },
+    "brain": {
+      "workspaceNoAi": "La IA del espacio de trabajo aún no puede responderte: no tiene clave de API ni un plan que te atienda. Quédate con tu propia IA, o añade antes una clave o un plan."
     }
   },
   "machines": {
@@ -21351,7 +21357,8 @@
       "expired": "Este enlace venció.",
       "again": "Generar un enlace nuevo",
       "failed": "No se pudo generar el enlace. Inténtalo de nuevo en un momento.",
-      "server": "¿Un servidor? Usa una línea en la terminal"
+      "server": "¿Un servidor? Usa una línea en la terminal",
+      "already": "Ya conectado: {{name}}."
     },
     "link": {
       "serverTitle": "Conectar un servidor",
@@ -27583,7 +27590,8 @@
       "sealed": "Se guarda cifrada en tu servidor y no se vuelve a mostrar.",
       "leaves": "El audio de los mensajes de voz va a {{name}} para convertirse en texto.",
       "invalid": "La clave guardada no se puede abrir en este servidor. Pégala de nuevo."
-    }
+    },
+    "asking": "Tu navegador está pidiendo el micrófono. Permítelo junto a la dirección del sitio para empezar a grabar."
   },
   "look": {
     "mascot": {
