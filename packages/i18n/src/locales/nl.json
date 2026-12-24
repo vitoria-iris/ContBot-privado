@@ -7074,7 +7074,7 @@
         "label": "Waar installeren",
         "server": "Eigen server",
         "serverTitle": "Op je server of VPS",
-        "serverNote": "Het installatieprogramma stelt een paar vragen (Enter kiest de standaard), en de server werkt zichzelf bij als er een nieuwe versie uitkomt.",
+        "serverNote": "Je hebt Git, Docker met Compose en systemd nodig. Zet in .env PUBLIC_URL op het adres dat mensen openen. De server werkt zichzelf bij als er een nieuwe versie is.",
         "desktopTitle": "De app voor {{system}}",
         "docs": "Documentatie"
       },
@@ -16797,6 +16797,8 @@
       "removeBody": "Er wordt geen bestand verwijderd. Wat erin zit, gaat een niveau omhoog.",
       "removeConfirm": "Map verwijderen",
       "removed": "Map {{name}} verwijderd.",
+      "loose": "Zonder map",
+      "looseEmpty": "Geen bestanden zonder map",
       "emptyTitle": "Deze map is leeg",
       "emptyText": "Sleep bestanden hierheen, upload ze of vraag een agent zijn werk in deze map te zetten."
     },

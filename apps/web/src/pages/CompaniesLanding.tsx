@@ -45,16 +45,17 @@ const NAMES: Record<DougBotNome, string> = {
 /** The comparison's rows: what a cloud bot service does (from its own page), and what DougBot does instead. */
 const ROWS = ["where", "talk", "setup", "price"] as const;
 const STEPS = ["join", "talk", "install"] as const;
-/**
- * The one line that installs DougBot on a server of one's own. The installer speaks Portuguese where the server's
- * locale names no language (most fresh servers, install.sh), so a page in any other language asks it for English.
- */
-const SELF_HOST_COMMAND = "curl -fsSL https://dougbot.app/install | sh";
-const SELF_HOST_COMMAND_EN = `${SELF_HOST_COMMAND} -s -- --lang en`;
-/** The official repository: the code, the issues and the pull requests (docs/adr/doug-0044-dougbot-official-repo.md). */
-const GITHUB_URL = "https://github.com/DougBotAPP/DougBot";
-/** Where people who run DougBot on their own server, and developers, write to the team. */
-const SUPPORT_EMAIL = "dev@dougbot.app";
+/** The commands that install ContoBot on a server of one's own, as the README gives them. */
+const SELF_HOST_COMMAND = [
+  "git clone https://github.com/vitoria-iris/ContoBot.git contobot",
+  "cd contobot",
+  '(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
+  "sudo sh deploy/update/doug-update.sh install",
+].join("\n");
+/** ContoBot's repository: the code, the issues and the pull requests. */
+const GITHUB_URL = "https://github.com/vitoria-iris/ContoBot";
+/** Where people who run ContoBot on their own server, and developers, write to the team. */
+const SUPPORT_EMAIL = "contato@contobot.com.br";
 
 /**
  * Real screens of the app, the same set the repository's README shows, served from `/landing/<en|pt>-<file>.webp`:
@@ -894,15 +895,14 @@ function GetStarted() {
   );
 }
 
-/** A server of one's own: the one line to paste, and what happens after it. */
+/** A server of one's own: the commands to paste, and what happens after them. */
 function ServerWay() {
-  const { t, i18n } = useTranslation();
-  const inPt = i18n.language?.toLowerCase().startsWith("pt");
+  const { t } = useTranslation();
   return (
     <div className="cl-way">
       <h3 className="cl-way__title">{t("companies.landing.start.serverTitle")}</h3>
       <p className="cl-way__lead">{t("companies.landing.self.lead")}</p>
-      <CommandBlock command={inPt ? SELF_HOST_COMMAND : SELF_HOST_COMMAND_EN} labelled />
+      <CommandBlock command={SELF_HOST_COMMAND} labelled />
       <p className="cl-way__note">{t("companies.landing.start.serverNote")}</p>
     </div>
   );

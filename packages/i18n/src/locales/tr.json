@@ -6990,7 +6990,7 @@
         "label": "Nereye kurulacak",
         "server": "Sunucu",
         "serverTitle": "Kendi sunucunda ya da VPS'inde",
-        "serverNote": "Kurulum programı birkaç soru sorar (Enter varsayılanı seçer) ve yeni bir sürüm çıktığında sunucu kendini günceller.",
+        "serverNote": "Git, Compose'lu Docker ve systemd gerekir. .env içinde PUBLIC_URL değerini insanların açacağı adresle değiştirin. Yeni sürüm çıkınca sunucu kendini günceller.",
         "desktopTitle": "{{system}} için uygulama",
         "docs": "Belgeler"
       },
@@ -16623,6 +16623,8 @@
       "removeBody": "Hiçbir dosya silinmez. İçindekiler bir üst düzeye çıkar.",
       "removeConfirm": "Klasörü kaldır",
       "removed": "{{name}} klasörü kaldırıldı.",
+      "loose": "Klasörsüz",
+      "looseEmpty": "Klasörsüz dosya yok",
       "emptyTitle": "Bu klasör boş",
       "emptyText": "Dosyaları buraya sürükle, yükle ya da bir ajandan işini bu klasöre kaydetmesini iste."
     },

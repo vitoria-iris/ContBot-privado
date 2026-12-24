@@ -31,8 +31,8 @@ As respostas dos agentes de IA são geradas por modelos de IA e podem estar erra
 O ContoBot exige uma conta. Entre com e-mail, Apple ou Google.
 
 - **Categoria:** Produtividade. **Tags:** Negócios, Comunicação, Ferramentas de produtividade.
-- **E-mail de contato:** `{{e-mail de suporte}}`. **Site:** `{{https://dougbot.app}}`.
-- **URL da política de privacidade:** `{{https://dougbot.app/privacidade}}`.
+- **E-mail de contato:** `{{e-mail de suporte}}`. **Site:** `{{https://contobot.com.br}}`.
+- **URL da política de privacidade:** `{{https://app.contobot.com.br/privacidade}}`.
 
 ## Classificação de conteúdo (questionário IARC)
 

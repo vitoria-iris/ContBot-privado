@@ -7017,7 +7017,7 @@
         "label": "Wo installieren",
         "server": "Eigener Server",
         "serverTitle": "Auf deinem Server oder VPS",
-        "serverNote": "Der Installer stellt ein paar Fragen (Enter übernimmt den Standard), und der Server aktualisiert sich selbst, wenn eine neue Version erscheint.",
+        "serverNote": "Du brauchst Git, Docker mit Compose und systemd. Ändere in .env PUBLIC_URL auf die Adresse, die die Leute öffnen. Der Server aktualisiert sich selbst, wenn eine neue Version erscheint.",
         "desktopTitle": "Die App für {{system}}",
         "docs": "Dokumentation"
       },
@@ -16682,6 +16682,8 @@
       "removeBody": "Es wird keine Datei gelöscht. Der Inhalt rückt eine Ebene nach oben.",
       "removeConfirm": "Ordner entfernen",
       "removed": "Ordner {{name}} entfernt.",
+      "loose": "Ohne Ordner",
+      "looseEmpty": "Keine Dateien ohne Ordner",
       "emptyTitle": "Dieser Ordner ist leer",
       "emptyText": "Zieh Dateien hierher, lade sie hoch oder bitte einen Agenten, seine Arbeit in diesem Ordner abzulegen."
     },

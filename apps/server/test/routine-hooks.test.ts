@@ -84,7 +84,8 @@ test("its address: POST only, 202 with the run; signed calls with a secret; a ne
 
   // Its page lists the calls, newest first, each with its run.
   const hook = (await (await api(`/routines/${routine.id}/hook`)).json()) as Hook;
-  expect(hook.calls.map((c) => c.outcome)).toEqual(["accepted", "accepted", "accepted", "bad_signature", "accepted"]);
+  // The signed body sent again, under the other header or to the new address, is a repeat.
+  expect(hook.calls.map((c) => c.outcome)).toEqual(["duplicate", "duplicate", "accepted", "bad_signature", "accepted"]);
   expect(hook.calls.at(-1)).toMatchObject({ status: 202, runId, test: false });
 
   // The run goes through the outbox, after the answer.

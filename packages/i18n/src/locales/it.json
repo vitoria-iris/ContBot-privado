@@ -7335,7 +7335,7 @@
         "label": "Dove installarlo",
         "server": "Il tuo server",
         "serverTitle": "Sul tuo server o VPS",
-        "serverNote": "Il programma di installazione fa qualche domanda (Invio accetta il valore predefinito), e il server si aggiorna da solo quando esce una nuova versione.",
+        "serverNote": "Servono Git, Docker con Compose e systemd. In .env, cambia PUBLIC_URL con l’indirizzo che le persone apriranno. Il server si aggiorna da solo quando esce una nuova versione.",
         "desktopTitle": "L'app per {{system}}",
         "docs": "Documentazione"
       },
@@ -17296,6 +17296,8 @@
       "removeBody": "Nessun file viene eliminato. Il contenuto sale di un livello.",
       "removeConfirm": "Rimuovi cartella",
       "removed": "Cartella {{name}} rimossa.",
+      "loose": "Senza cartella",
+      "looseEmpty": "Nessun file senza cartella",
       "emptyTitle": "Questa cartella è vuota",
       "emptyText": "Trascina i file qui, caricali oppure chiedi a un agente di archiviare il suo lavoro in questa cartella."
     },

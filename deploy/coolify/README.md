@@ -139,9 +139,10 @@ resets and budget alerts; without them those emails go to the container log inst
 for this instance's source, AGPL-3.0 §13 — set it if you run a modified version), `S3_*` (files
 in a bucket instead of the volume), `LOG_LEVEL`.
 
-Two defaults send data to the original project (DougBot, which ContoBot is a fork of), not to ContoBot:
+Two switches send data off the server, both off by default: the usage report to ContoBot, and the feedback form to the
+original project (DougBot, which ContoBot is a fork of):
 
-- `TELEMETRY=on` posts one anonymous usage report a day to `https://painel.dougbot.app/v1/report`
+- `TELEMETRY=on` posts one anonymous usage report a day to `https://painel.contobot.com.br/v1/report`
   (counts, sizes, tokens used; never messages, files, names or sites).
 - `FEEDBACK_RELAY=true` sends what someone types into the feedback form, when they press send.
 

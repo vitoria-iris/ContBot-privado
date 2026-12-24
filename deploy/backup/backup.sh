@@ -5,7 +5,7 @@
 # the database also ships its WAL to the bucket, for a restore to a moment (deploy/backup/pitr.sh,
 # docs/adr/doug-0217-continuous-backup-pitr.md). With BACKUP_AGE_RECIPIENT set, an age public key, every part
 # is encrypted to it before it leaves the server, and the bucket alone is not enough to read it. Settings
-# and the restore (deploy/backup/restore.sh): https://dougbot.app/docs/install-on-a-server#backups
+# and the restore (deploy/backup/restore.sh): https://app.contobot.com.br/docs/install-on-a-server#backups
 #   backup.sh             the schedule (what the service runs)
 #   backup.sh now         one backup, right away
 #   backup.sh list        the backups in the bucket
@@ -20,7 +20,7 @@ set -eu
 . "$(dirname "$0")/schedule.sh"
 
 if [ -z "${S3_BACKUP_BUCKET:-}" ]; then
-  echo "backup: off, S3_BACKUP_BUCKET is not set (https://dougbot.app/docs/install-on-a-server#backups)" >&2
+  echo "backup: off, S3_BACKUP_BUCKET is not set (https://app.contobot.com.br/docs/install-on-a-server#backups)" >&2
   # The service idles instead of exiting, which restart: unless-stopped would turn into a loop.
   [ "$#" -gt 0 ] || exec sleep infinity
   exit 1

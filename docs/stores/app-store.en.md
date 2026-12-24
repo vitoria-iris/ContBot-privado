@@ -46,10 +46,10 @@ ContoBot requires an account. Sign in with email, Apple or Google.
 
 ## Links
 
-- **Privacy Policy URL:** `{{https://dougbot.app/privacy}}`
-- **Terms of Use (EULA):** `{{https://dougbot.app/terms}}` (the app links both on the sign-in screens)
+- **Privacy Policy URL:** `{{https://app.contobot.com.br/privacy}}`
+- **Terms of Use (EULA):** `{{https://app.contobot.com.br/terms}}` (the app links both on the sign-in screens)
 - **Support URL:** `{{support page or address}}`
-- **Marketing URL:** `{{https://dougbot.app}}`
+- **Marketing URL:** `{{https://contobot.com.br}}`
 
 ## App Privacy ("Nutrition label")
 

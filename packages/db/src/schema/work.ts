@@ -426,8 +426,8 @@ export const routineHooks = pgTable("routine_hooks", {
 });
 
 /**
- * The calls a routine's address answered (the latest show on its page), with their idempotency keys: a call repeated
- * within 24 hours answers with the first one's run and starts nothing.
+ * The calls a routine's address answered (the latest show on its page), with their delivery ids and, for signed calls,
+ * the hash of what was signed: a call repeated within 24 hours answers with the first one's run and starts nothing.
  */
 export const routineHookCalls = pgTable(
   "routine_hook_calls",
@@ -446,11 +446,17 @@ export const routineHookCalls = pgTable(
     bytes: integer().notNull().default(0),
     routineRunId: uuid(),
     idempotencyKey: text(),
+    /** SHA-256 of the bytes an accepted call's signature covers (column made by `EXTRA_COLUMNS`). */
+    bodyHash: text(),
     /** Sent from the routine's page ("Testar"). */
     test: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index().on(t.routineId, t.createdAt), index().on(t.routineId, t.idempotencyKey)],
+  (t) => [
+    index().on(t.routineId, t.createdAt),
+    index().on(t.routineId, t.idempotencyKey),
+    index().on(t.routineId, t.bodyHash),
+  ],
 );
 
 /**

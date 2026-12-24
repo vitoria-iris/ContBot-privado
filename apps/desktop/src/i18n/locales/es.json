@@ -181,7 +181,7 @@
     "refusedBody": "Reconecta para volver con los mismos agentes y permisos.",
     "reconnectMac": "Reconectar esta {{device}}",
     "incompatibleTitle": "Instala la app de nuevo",
-    "incompatibleBody": "Una parte de la app no coincide con la otra. Descarga la última versión en dougbot.app.",
+    "incompatibleBody": "Una parte de la app no coincide con la otra. Descarga la última versión en app.contobot.com.br.",
     "requests": "Solicitudes",
     "wantsFolder": "{{agent}} quiere usar una carpeta",
     "allowFor": "Permitir para",

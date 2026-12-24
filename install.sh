@@ -38,7 +38,7 @@ main() {
   # nobody signs in to pull it. 1 asks for a GitHub token first, as when the image was private; --github still signs in.
   REGISTRY=ghcr.io
   REGISTRY_PRIVATE=0
-  GUIDE=https://dougbot.app/docs/install-on-a-server
+  GUIDE=https://app.contobot.com.br/docs/install-on-a-server
   DOCKER_DOCS=https://docs.docker.com/engine/install/
   BREW_INSTALL=https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
 

@@ -178,7 +178,7 @@
     "refusedBody": "Verbinde dich neu, um mit denselben Agenten und Berechtigungen zurückzukommen.",
     "reconnectMac": "Diesen {{device}} neu verbinden",
     "incompatibleTitle": "Installiere die App neu",
-    "incompatibleBody": "Ein Teil der App passt nicht zum anderen. Lade die neueste Version auf dougbot.app herunter.",
+    "incompatibleBody": "Ein Teil der App passt nicht zum anderen. Lade die neueste Version auf app.contobot.com.br herunter.",
     "requests": "Anfragen",
     "wantsFolder": "{{agent}} möchte einen Ordner nutzen",
     "allowFor": "Erlauben für",

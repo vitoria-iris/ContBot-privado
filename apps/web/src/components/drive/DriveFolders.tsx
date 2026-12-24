@@ -1,6 +1,6 @@
 import type { DriveFolder } from "@contobot/client";
 import { useDriveOrganize } from "@contobot/client";
-import { folderAndBelow, folderChain, folderRows } from "@contobot/client/lib/drive-folders";
+import { folderAndBelow, folderChain, folderRows, LOOSE_FOLDER } from "@contobot/client/lib/drive-folders";
 import { errorText } from "@contobot/client/lib/errors";
 import { relativeTime } from "@contobot/client/lib/format";
 import {
@@ -17,7 +17,7 @@ import {
   Menu,
   OptionList,
 } from "@contobot/ui";
-import { type DragEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
 import { useAuthorName } from "@/components/artifacts/ArtifactViewer";
@@ -100,6 +100,7 @@ export function FolderPath({
   canChange,
 }: {
   folders: DriveFolder[];
+  /** The folder open, `LOOSE_FOLDER` for "Sem pasta". */
   folderId: string | null;
   onOpen: (id: string | null) => void;
   actions: FolderActions;
@@ -108,23 +109,32 @@ export function FolderPath({
   const { t } = useTranslation();
   const chain = folderChain(folders, folderId);
   const current = chain.at(-1);
+  const loose = folderId === LOOSE_FOLDER;
   return (
     <nav className="drive-path" aria-label={t("drive.folders.path")}>
       <ol className="drive-path__list">
         <PathStep
           label={t("drive.title")}
           icon="drive"
-          current={!current}
+          current={!current && !loose}
           onOpen={() => onOpen(null)}
-          onDrop={(ids) => actions.fileInto(ids, null, folderId)}
+          onDrop={(ids) => actions.fileInto(ids, null)}
         />
+        {loose && (
+          <PathStep
+            label={t("drive.folders.loose")}
+            current
+            onOpen={() => onOpen(LOOSE_FOLDER)}
+            onDrop={(ids) => actions.fileInto(ids, null)}
+          />
+        )}
         {chain.map((f) => (
           <PathStep
             key={f.id}
             label={f.name}
             current={f.id === current?.id}
             onOpen={() => onOpen(f.id)}
-            onDrop={(ids) => actions.fileInto(ids, f.id, folderId)}
+            onDrop={(ids) => actions.fileInto(ids, f.id)}
           />
         ))}
       </ol>
@@ -180,36 +190,36 @@ function PathStep({
   );
 }
 
-/** The folders in the one open: a card each (`FolderTile`), its files' count, a drop target. */
+/**
+ * The folders in the one open: a card each (`FolderTile`), its files' count, a drop target. With `loose`, "Sem pasta"
+ * comes after them.
+ */
 export function FolderTiles({
   folders,
-  folderId = null,
+  loose,
   onOpen,
   actions,
   canChange,
 }: {
   folders: DriveFolder[];
-  folderId?: string | null;
+  /** How many files are in no folder, at the top of the Drive; absent elsewhere. */
+  loose?: number;
   onOpen: (id: string) => void;
   actions: FolderActions;
   canChange: boolean;
 }) {
   const { t } = useTranslation();
-  if (folders.length === 0) return null;
+  if (folders.length === 0 && loose === undefined) return null;
   return (
     <section className="drive-group">
       <GroupHeading className="drive-group__head" title={t("drive.folders.title")} count={folders.length} />
       <ul className="drive-folders" aria-label={t("drive.folders.title")}>
         {folders.map((f) => (
-          <FolderTile
-            key={f.id}
-            folder={f}
-            from={folderId}
-            onOpen={() => onOpen(f.id)}
-            actions={actions}
-            canChange={canChange}
-          />
+          <FolderTile key={f.id} folder={f} onOpen={() => onOpen(f.id)} actions={actions} canChange={canChange} />
         ))}
+        {loose !== undefined && (
+          <LooseTile count={loose} onOpen={() => onOpen(LOOSE_FOLDER)} actions={actions} canChange={canChange} />
+        )}
       </ul>
     </section>
   );
@@ -282,33 +292,122 @@ function CountLine({ text, count }: { text: string; count: number }) {
  */
 function FolderTile({
   folder,
-  from,
   onOpen,
   actions,
   canChange,
 }: {
   folder: DriveFolder;
-  from: string | null;
   onOpen: () => void;
   actions: FolderActions;
   canChange: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const authorName = useAuthorName();
-  const drop = useDropTarget((ids) => actions.fileInto(ids, folder.id, from));
+  const drop = useDropTarget((ids) => actions.fileInto(ids, folder.id));
   const menu = entityMenu(() => [{ kind: "header", label: folder.name }, ...actions.entries(folder)]);
   const label = t("drive.folders.menu", { name: folder.name });
+  const by = authorName(folder.createdBy);
+  return (
+    <FolderCard
+      name={folder.name}
+      count={folder.files ?? 0}
+      over={drop.over}
+      onOpen={onOpen}
+      props={canChange ? { ...drop.props, ...menu } : {}}
+      sub={
+        by && (
+          <span className="drive-folder__sub">
+            <ActorAvatar size="xs" actor={folder.createdBy} name={by} />
+            <span className="drive-folder__by">{by}</span>
+          </span>
+        )
+      }
+      when={
+        <time className="drive-folder__when tabular" dateTime={folder.updatedAt}>
+          {relativeTime(t, i18n.language, folder.updatedAt)}
+        </time>
+      }
+      more={
+        canChange && (
+          <span className="drive-folder__more">
+            <Menu
+              align="end"
+              label={label}
+              trigger={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  iconOnly
+                  icon="more"
+                  aria-label={label}
+                  title={t("drive.folders.menuShort")}
+                />
+              }
+            >
+              <MenuEntries entries={actions.entries(folder)} />
+            </Menu>
+          </span>
+        )
+      }
+    />
+  );
+}
+
+/** "Sem pasta": the files in no folder, as a folder's card with no maker and no menu; dropped files leave their folder. */
+function LooseTile({
+  count,
+  onOpen,
+  actions,
+  canChange,
+}: {
+  count: number;
+  onOpen: () => void;
+  actions: FolderActions;
+  canChange: boolean;
+}) {
+  const { t } = useTranslation();
+  const drop = useDropTarget((ids) => actions.fileInto(ids, null));
+  return (
+    <FolderCard
+      name={t("drive.folders.loose")}
+      count={count}
+      over={drop.over}
+      onOpen={onOpen}
+      props={canChange ? drop.props : {}}
+    />
+  );
+}
+
+function FolderCard({
+  name,
+  count,
+  over,
+  onOpen,
+  props,
+  sub,
+  when,
+  more,
+}: {
+  name: string;
+  count: number;
+  over: boolean;
+  onOpen: () => void;
+  /** The card's drop and context menu handlers. */
+  props: HTMLAttributes<HTMLLIElement>;
+  sub?: ReactNode;
+  when?: ReactNode;
+  more?: ReactNode;
+}) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => (ref.current ? watchSleep(ref.current) : undefined), []);
-  const count = folder.files ?? 0;
-  const by = authorName(folder.createdBy);
   return (
     <li
       ref={ref}
-      className={cx("drive-folder", drop.over && "drive-folder--over")}
+      className={cx("drive-folder", over && "drive-folder--over")}
       onPointerMove={(e) => followPointer(e.currentTarget, e)}
       onPointerLeave={(e) => restPointer(e.currentTarget)}
-      {...(canChange ? { ...drop.props, ...menu } : {})}
+      {...props}
     >
       <button type="button" className="drive-folder__open drive-hit" onClick={onOpen}>
         <span className="drive-folder__canvas" aria-hidden="true">
@@ -326,45 +425,19 @@ function FolderTile({
         </span>
         <span className="drive-folder__sheet">
           <span className="drive-folder__tab">
-            <span className="drive-folder__name">{folder.name}</span>
-            {by && (
-              <span className="drive-folder__sub">
-                <ActorAvatar size="xs" actor={folder.createdBy} name={by} />
-                <span className="drive-folder__by">{by}</span>
-              </span>
-            )}
+            <span className="drive-folder__name">{name}</span>
+            {sub}
             <svg className="drive-folder__fillet" viewBox="0 0 12 13" aria-hidden="true" focusable="false">
               <path d="M0 0A12 12 0 0 0 12 12V13H0Z" />
             </svg>
           </span>
           <span className="drive-folder__foot">
             <CountLine text={t("drive.folders.files", { count })} count={count} />
-            <time className="drive-folder__when tabular" dateTime={folder.updatedAt}>
-              {relativeTime(t, i18n.language, folder.updatedAt)}
-            </time>
+            {when}
           </span>
         </span>
       </button>
-      {canChange && (
-        <span className="drive-folder__more">
-          <Menu
-            align="end"
-            label={label}
-            trigger={
-              <Button
-                size="sm"
-                variant="ghost"
-                iconOnly
-                icon="more"
-                aria-label={label}
-                title={t("drive.folders.menuShort")}
-              />
-            }
-          >
-            <MenuEntries entries={actions.entries(folder)} />
-          </Menu>
-        </span>
-      )}
+      {more}
     </li>
   );
 }
@@ -373,7 +446,7 @@ type Asking =
   | { kind: "new"; parentId: string | null }
   | { kind: "rename"; folder: DriveFolder }
   | { kind: "move-folder"; folder: DriveFolder }
-  | { kind: "move-files"; ids: string[]; from: string | null }
+  | { kind: "move-files"; ids: string[]; from: string | null | undefined }
   | { kind: "remove"; folder: DriveFolder }
   | null;
 
@@ -381,7 +454,12 @@ type Asking =
  * Every folder action with its dialog: "Nova pasta", "Renomear", "Mover para…" (a folder or files), "Remover pasta",
  * and files dropped on a folder. `dialog` goes on the page once.
  */
-export function useFolderActions(folders: DriveFolder[], onRemoved?: (folder: DriveFolder) => void) {
+export function useFolderActions(
+  folders: DriveFolder[],
+  /** The folder a file listed is in (null: none): "Mover para…" marks it and "Desfazer" goes back to it. */
+  folderOf: (fileId: string) => string | null,
+  onRemoved?: (folder: DriveFolder) => void,
+) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const toast = useToast();
@@ -391,21 +469,26 @@ export function useFolderActions(folders: DriveFolder[], onRemoved?: (folder: Dr
   const nameOf = (id: string | null) =>
     id ? (folders.find((f) => f.id === id)?.name ?? t("drive.title")) : t("drive.title");
 
-  const fileInto = (ids: string[], folderId: string | null, undoTo?: string | null) => {
+  const fileInto = (ids: string[], folderId: string | null) => {
+    // Read before moving: a list shows files of many folders at once.
+    const before = new Map<string | null, string[]>();
+    for (const id of ids) {
+      const at = folderOf(id);
+      const there = before.get(at);
+      if (there) there.push(id);
+      else before.set(at, [id]);
+    }
     organize.file.mutate(
       { ids, folderId },
       {
         onSuccess: (moved) =>
-          toast.show(
-            t("drive.folders.filed", { count: moved.length, folder: nameOf(folderId) }),
-            "info",
-            undoTo !== undefined
-              ? {
-                  label: t("artifacts.undo"),
-                  run: () => organize.file.mutate({ ids, folderId: undoTo }, { onError: failed }),
-                }
-              : undefined,
-          ),
+          toast.show(t("drive.folders.filed", { count: moved.length, folder: nameOf(folderId) }), "info", {
+            label: t("artifacts.undo"),
+            run: () => {
+              for (const [back, files] of before)
+                organize.file.mutate({ ids: files, folderId: back }, { onError: failed });
+            },
+          }),
         onError: failed,
       },
     );
@@ -499,7 +582,7 @@ export function useFolderActions(folders: DriveFolder[], onRemoved?: (folder: Dr
             );
           } else if (asking?.kind === "move-files") {
             close();
-            fileInto(asking.ids, to, asking.from);
+            fileInto(asking.ids, to);
           }
         }}
       />
@@ -539,9 +622,13 @@ export function useFolderActions(folders: DriveFolder[], onRemoved?: (folder: Dr
   return {
     entries,
     dialog,
-    fileInto: (ids: string[], folderId: string | null, undoTo?: string | null) => fileInto(ids, folderId, undoTo),
+    fileInto,
     newFolder: (parentId: string | null) => setAsking({ kind: "new", parentId }),
-    moveFiles: (ids: string[], from: string | null) => setAsking({ kind: "move-files", ids, from }),
+    moveFiles: (ids: string[]) => {
+      const at = new Set(ids.map(folderOf));
+      // Files of different folders: none is "here".
+      setAsking({ kind: "move-files", ids, from: at.size === 1 ? [...at][0] : undefined });
+    },
   };
 }
 
@@ -624,7 +711,7 @@ function MoveDialog({
   title: string;
   /** A folder can't go inside itself or under its own folders. */
   hidden: Set<string>;
-  current: string | null;
+  current: string | null | undefined;
   busy: boolean;
   onClose: () => void;
   onMove: (folderId: string | null) => void;

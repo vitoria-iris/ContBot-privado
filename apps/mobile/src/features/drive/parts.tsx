@@ -153,7 +153,7 @@ export function NewGlyph() {
   );
 }
 
-/** A row of the list: the tile, the name, who changed it and when, and its menu. */
+/** A row of the list: the tile, the name, who changed it and when, and its menu when it has one. */
 export const DriveRow = memo(function DriveRow({
   tile,
   title,
@@ -168,10 +168,10 @@ export const DriveRow = memo(function DriveRow({
   title: string;
   sub: string;
   label: string;
-  menuLabel: string;
+  menuLabel?: string;
   highlighted?: boolean;
   onPress: () => void;
-  onMenu: () => void;
+  onMenu?: () => void;
 }) {
   const look = useDriveLook();
   return (
@@ -196,17 +196,19 @@ export const DriveRow = memo(function DriveRow({
           </RNText>
         </View>
       </PressScale>
-      <PressScale
-        to={0.85}
-        onPress={onMenu}
-        accessibilityRole="button"
-        accessibilityLabel={menuLabel}
-        hitSlop={4}
-        style={styles.dots}
-        contentStyle={styles.centered}
-      >
-        <DotsGlyph color={look.sub} />
-      </PressScale>
+      {onMenu ? (
+        <PressScale
+          to={0.85}
+          onPress={onMenu}
+          accessibilityRole="button"
+          accessibilityLabel={menuLabel}
+          hitSlop={4}
+          style={styles.dots}
+          contentStyle={styles.centered}
+        >
+          <DotsGlyph color={look.sub} />
+        </PressScale>
+      ) : null}
     </View>
   );
 });

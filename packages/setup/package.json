@@ -18,7 +18,7 @@
     "url": "git+https://github.com/DougBotAPP/dougbot.git",
     "directory": "packages/setup"
   },
-  "homepage": "https://dougbot.app/docs/install-on-a-server",
+  "homepage": "https://app.contobot.com.br/docs/install-on-a-server",
   "bugs": {
     "url": "https://github.com/DougBotAPP/dougbot/issues"
   },

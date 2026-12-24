@@ -63,21 +63,22 @@ export function isSignInUrl(url: string): boolean {
   ].some((prefix) => url.startsWith(prefix));
 }
 
-/** Upstream downloads cannot replace this private build. */
-export const isAppDownload = (url: string): boolean => url.startsWith("https://dougbot.app/api/desktop/download/");
+/** Only this instance's own builds: another project's download cannot replace this app. */
+export const isAppDownload = (url: string): boolean =>
+  url.startsWith("https://app.contobot.com.br/api/desktop/download/");
 
 /**
- * The help pages on the docs site ("Which one to choose?", "How folders work"), whichever server it opens: DougBot's
- * own `https://dougbot.app/docs/<page>`, or the older address with a language folder (`/pt/docs/<page>`).
+ * The help pages on the docs site ("Which one to choose?", "How folders work"), whichever server it opens: ContoBot's
+ * own `https://app.contobot.com.br/docs/<page>`, or the older addresses with a language folder (`/pt/docs/<page>`).
  */
 export function isHelpPage(url: string): boolean {
-  const rest = url.startsWith("https://contobot.com.br/")
-    ? url.slice("https://contobot.com.br/".length)
-    : url.startsWith("https://dougbot.app/")
-      ? url.slice("https://dougbot.app/".length)
-      : url.startsWith("https://agentes.chat/")
-        ? url.slice("https://agentes.chat/".length)
-        : null;
+  const site = [
+    "https://app.contobot.com.br/",
+    "https://contobot.com.br/",
+    "https://dougbot.app/",
+    "https://agentes.chat/",
+  ].find((prefix) => url.startsWith(prefix));
+  const rest = site ? url.slice(site.length) : null;
   if (rest === null) return false;
   const slash = rest.indexOf("/");
   const lang = slash >= 0 ? rest.slice(0, slash) : "";
@@ -99,6 +100,7 @@ export function isSourceArchive(url: string, knownServers: readonly string[] = s
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
   if (!parsed.pathname.startsWith("/source/")) return false;
   return (
+    parsed.origin === "https://app.contobot.com.br" ||
     parsed.origin === "https://contobot.com.br" ||
     parsed.origin === "https://dougbot.app" ||
     knownServers.includes(parsed.origin)
