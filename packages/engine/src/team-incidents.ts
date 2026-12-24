@@ -32,6 +32,7 @@ import { getMembership } from "./organizations";
 import { enqueue } from "./outbox";
 import { actingRoutineOfCall, personBehindCall, personLocale } from "./requester";
 import { isRightHand, isRightHandId, membersAmong, soleReader } from "./right-hand";
+import { PRINCIPAL } from "./principal-name";
 import { lodiSwitches } from "./right-hand-proactive";
 import { isRoutineRoomKey } from "./routine-brief";
 import type { RoutineTarget } from "./routines";
@@ -1151,7 +1152,7 @@ export async function retryThread(
     .where(and(eq(agents.orgId, ctx.orgId), eq(agents.id, ctx.agentId)));
   const note = typeof input.note === "string" && input.note.trim() ? cutText(input.note.trim(), 1500) : null;
   const retryLine = note
-    ? `[Retry after interruption — keep existing context and files. Guidance from @${rightHand?.handle ?? "doug"}: ${note}]`
+    ? `[Retry after interruption — keep existing context and files. Guidance from @${rightHand?.handle ?? PRINCIPAL.handle}: ${note}]`
     : `[Retry after interruption — continue the task from where it stopped, keeping all existing context and files.]`;
 
   const storedTranscript = stoppedRun.transcript as Transcript | null;
@@ -1185,7 +1186,7 @@ export async function retryThread(
         retrying: true,
         notice: {
           kind: "team_incident",
-          from: `@${rightHand?.handle ?? "doug"}`,
+          from: `@${rightHand?.handle ?? PRINCIPAL.handle}`,
           text: retryLine,
           refs: { runId: stoppedRun.id, retryOfRunId: stoppedRun.id },
         },

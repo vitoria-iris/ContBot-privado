@@ -27,7 +27,7 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to ContoBo
   t = await createTestServer({
     reply: (req) => {
       const sys = typeof req.system === "string" ? req.system : req.system.map((b) => b.text).join("\n");
-      if (sys.includes("You are ContoBot (@doug)")) return { chunks: ["ContoBot coordenando o pedido."] };
+      if (sys.includes("You are Conti (@conti)")) return { chunks: ["ContoBot coordenando o pedido."] };
       if (sys.includes("You are Dev (@dev)")) return { chunks: ["Dev respondendo diretamente."] };
       return { chunks: ["ok"] };
     },
@@ -487,7 +487,7 @@ test("Scenario 10 (Blocker b — ContoBot personal rules #156): rule taught to C
       if (Array.isArray(last?.content) && last.content.some((p) => p.type === "tool_result")) {
         return { chunks: ["Combinado, salvo!"] };
       }
-      if (sys.includes("You are ContoBot (@doug)") && lastText.includes("resume o deploy em #general")) {
+      if (sys.includes("You are Conti (@conti)") && lastText.includes("resume o deploy em #general")) {
         seenInGeneral.push(sys);
         return { chunks: ["- Deploy ok"] };
       }

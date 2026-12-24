@@ -17,6 +17,7 @@ import {
   sql,
 } from "@contobot/db";
 import type { ContentBlock, ModelMessage } from "@contobot/providers";
+import { principalText } from "../principal-name";
 import { resolveApps } from "../access";
 import { recordAgentActions } from "../agent-actions";
 import { agentsByHandle, handleOf } from "../agents";
@@ -47,7 +48,7 @@ import {
   typedPersonBehindCall,
   wikiActorOfCall,
 } from "../requester";
-import { isRightHandId, rightHandReader } from "../right-hand";
+import { isRightHandId, rightHandReader, principalRenameOf } from "../right-hand";
 import { parseSchedule } from "../schedule";
 import {
   agentOwnChannels,
@@ -2098,7 +2099,7 @@ export async function teamMemoryForPrompt(db: Database, orgId: string): Promise<
       used += line.length;
     }
   }
-  return [
+  const text = [
     "# Team memory",
     "What people asked every agent to keep, in their words: it holds in all your work.",
     ...lines,
@@ -2106,6 +2107,8 @@ export async function teamMemoryForPrompt(db: Database, orgId: string): Promise<
       ? [`More team memory, open with expand: ${rest.map((i) => `${cutText(nameOf(i), 50)} (id ${i.id})`).join("; ")}`]
       : []),
   ].join("\n");
+  const principal = /doug/i.test(text) ? await principalRenameOf(db, orgId) : null;
+  return principal ? principalText(text, principal) : text;
 }
 
 /** The team's memory in the cached prompt, at most (characters); the rest is named by title. */

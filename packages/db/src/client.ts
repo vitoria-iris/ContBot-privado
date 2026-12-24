@@ -2917,6 +2917,32 @@ export const EXTRA_COLUMNS = [
     ('pentagono', '#24303c', '#3d4c5c')
   ) AS d("shape", "old", "new")
   WHERE a."appearance" ->> 'mascot' = d."shape" AND lower(a."appearance" ->> 'mascotColor') = d."old"`,
+  // The main agent is called Conti, `@conti` (docs/adr/doug-0223-main-agent-conti.md): a right hand still on a default
+  // name takes it (a name someone chose stays), and one still on `@doug` moves to `@conti`, or `@conti-2` where that is
+  // taken, keeping the old one so mentions of it arrive. One renamed back to `@doug` by hand has `conti` among its old
+  // handles and is left alone. Matches nothing once moved.
+  `UPDATE "agents" SET "name" = 'Conti'
+    WHERE "builtin" = 'right_hand' AND "name" IN ('Doug', 'DougBot', 'ContoBot', 'Conto')
+      AND NOT ("previous_handles" @> ARRAY['conti']::text[])
+      AND NOT ("handle" ~ '^conti(-[0-9]+)?$' AND "previous_handles" @> ARRAY['doug']::text[])`,
+  `UPDATE "agents" AS a
+    SET "handle" = free."handle",
+      "previous_handles" = array_append(array_remove(a."previous_handles", a."handle"), a."handle")
+    FROM (
+      SELECT DISTINCT ON (r."id") r."id", c."handle"
+      FROM "agents" r
+      CROSS JOIN LATERAL (
+        SELECT CASE n WHEN 1 THEN 'conti' ELSE 'conti-' || n END AS "handle", n FROM generate_series(1, 20) AS n
+      ) AS c
+      WHERE r."builtin" = 'right_hand' AND r."handle" ~ '^doug(-[0-9]+)?$' AND r."deleted_at" IS NULL
+        AND NOT (r."previous_handles" && ARRAY['conti', 'conti-2']::text[])
+        AND NOT EXISTS (SELECT 1 FROM "agents" o WHERE o."org_id" = r."org_id"
+          AND (o."handle" = c."handle" OR (o."id" <> r."id" AND o."previous_handles" @> ARRAY[c."handle"])))
+        AND NOT EXISTS (SELECT 1 FROM "organization_members" m
+          WHERE m."org_id" = r."org_id" AND m."handle" = c."handle")
+      ORDER BY r."id", c.n
+    ) AS free
+    WHERE a."id" = free."id"`,
   // Partial/composite indexes for high-frequency relay polling and per-conversation usage queries (avoids full scans on PGlite).
   `CREATE INDEX IF NOT EXISTS "phone_calls_relay_active_index" ON "phone_calls" ("created_at") WHERE "relay_event_seq" IS NOT NULL AND "ended_at" IS NULL`,
   `CREATE INDEX IF NOT EXISTS "person_phones_verify_relay_index" ON "person_phones" ("user_id") WHERE "verify_relay_id" IS NOT NULL`,
