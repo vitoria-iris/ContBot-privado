@@ -140,6 +140,23 @@ export const MASCOT_PALETTE = [
   "#8c8dee",
 ] as const;
 
+/** The tone of a mascot's eyes, as its pictures are named (`{forma}-olhos-{tom}.png`). */
+export type MascotEyes = "pretos" | "brancos";
+
+/**
+ * The eyes that stand out on a felt color, whatever the form: black on a light one, white on a dark one. The one with
+ * the higher WCAG contrast wins; 0.179 is the relative luminance where black and white tie. A color that isn't
+ * "#rrggbb" takes black.
+ */
+export function mascotEyes(color: string): MascotEyes {
+  if (!HEX_COLOR.test(color)) return "pretos";
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((at) => {
+    const c = Number.parseInt(color.slice(at, at + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "pretos" : "brancos";
+}
+
 export const isMascotShape = (v: unknown): v is MascotShape =>
   typeof v === "string" && (MASCOT_SHAPES as readonly string[]).includes(v);
 

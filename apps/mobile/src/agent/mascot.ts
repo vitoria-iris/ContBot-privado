@@ -1,4 +1,11 @@
-import { MASCOT_DEFAULT_COLORS, MASCOT_SHAPES, type MascotShape, mascotOf, RAINBOW_ARCS } from "@contobot/tokens/look";
+import {
+  MASCOT_DEFAULT_COLORS,
+  MASCOT_SHAPES,
+  type MascotShape,
+  mascotEyes,
+  mascotOf,
+  RAINBOW_ARCS,
+} from "@contobot/tokens/look";
 
 /**
  * ContBot's felt mascot on the phone, the rules shared by the views (`Mascote`), the stickers and the Live Activity's
@@ -31,7 +38,7 @@ export function mascotFor(who: MascotWho): { shape: MascotShape; color: `#${stri
 
 /**
  * The pictures (under the server's `/mascotes`) that draw a mascot: the finished render in the form's default color,
- * else the felt pieces to tint and the eyes over them.
+ * else the felt pieces to tint and, over them, the eyes in the tone that color asks for (`mascotEyes`).
  */
 export function mascotArt(forma: string, cor?: string | null) {
   const shape: MascotShape = (MASCOT_SHAPES as readonly string[]).includes(forma) ? (forma as MascotShape) : "nuvem";
@@ -46,5 +53,5 @@ export function mascotArt(forma: string, cor?: string | null) {
           { texture: `${dir}-textura-4.png`, color },
         ]
       : [{ texture: `${dir}-textura.png`, color }];
-  return { plain: null, mini: null, pieces, details: `${dir}-detalhes.png` };
+  return { plain: null, mini: null, pieces, details: `${dir}-olhos-${mascotEyes(color)}.png` };
 }
