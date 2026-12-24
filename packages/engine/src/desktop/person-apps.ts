@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import {
   APPS_LIMITS,
   type AppsCommand,
@@ -144,6 +145,33 @@ function elementLine(n: Record<string, unknown>, depth: number): string {
   return `${"  ".repeat(Math.min(depth, 20))}${oneLine(n.role, 40) || "element"}${name ? ` "${name}"` : ""}${
     value ? ` = "${value}"` : ""
   }${states.length ? ` (${states.join(", ")})` : ""}${ref ? ` [${ref}]` : ""}`;
+}
+
+const buttonKey = (name: string) => name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
+
+const hidden = (n: Record<string, unknown>) =>
+  n.hidden === true ||
+  n.visible === false ||
+  (Array.isArray(n.states) && n.states.some((state) => /^(?:hidden|invisible)$/i.test(str(state))));
+const disabled = (n: Record<string, unknown>) =>
+  n.disabled === true ||
+  n.enabled === false ||
+  (Array.isArray(n.states) && n.states.some((state) => /^(?:disabled|unavailable|insensitive)$/i.test(str(state))));
+
+/** The visible buttons of a whole tree, by name: the ref of the one, or null when it is disabled or not the only one. */
+function enabledButtons(tree: unknown): Map<string, string | null> {
+  const found = new Map<string, string | null>();
+  const walk = (n: unknown, parentDisabled: boolean) => {
+    if (!isRecord(n) || hidden(n)) return;
+    const inactive = parentDisabled || disabled(n);
+    if (/^(?:ax|push[ _-]?)?button$/i.test(str(n.role))) {
+      const key = buttonKey(str(n.name));
+      found.set(key, inactive || found.has(key) ? null : str(n.ref_id));
+    }
+    if (Array.isArray(n.children)) for (const c of n.children) walk(c, inactive);
+  };
+  walk(tree, false);
+  return found;
 }
 
 /** A snapshot's tree, or a find's matches, as screen text, and the refs in it. */
@@ -385,6 +413,69 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     return { content: `${app} on ${done.machineName}:${partial}\n${screenBlock(seen.text)}` };
   }
 
+  /** `wait_for_button`: reads until one enabled button shows in the named window. Never acts. */
+  async function waitForButton(ctx: ToolContext, app: string, input: Record<string, unknown>): Promise<ToolOutput> {
+    const spec = input.wait_for_button;
+    if (
+      !isRecord(spec) ||
+      !str(spec.window).trim() ||
+      !str(spec.name).trim() ||
+      input.find !== undefined ||
+      input.root !== undefined
+    )
+      return { content: "Give an exact window and button on a whole app read.", isError: true };
+    const signal = AbortSignal.any([AbortSignal.timeout(3000), ...(ctx.signal ? [ctx.signal] : [])]);
+    const stopped = { content: "Stopped waiting for the button. Nothing clicked.", isError: true };
+    const scoped = { ...ctx, signal };
+    const computer = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
+    const machineId = computer.available ? computer.machineId : null;
+    let windowId: string | undefined;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (signal.aborted) return stopped;
+      const res = await run(scoped, "snapshot", ["--app", app]);
+      if (signal.aborted) return stopped;
+      if ("refused" in res) return { content: res.refused, isError: true };
+      if (!res.reply.ok) return { content: failureText(res.reply.error, res.machineName), isError: true };
+      const data = res.reply.data;
+      if (
+        !isRecord(data) ||
+        data.complete !== true ||
+        appsText(data).text.length > MAX_PAGE_TEXT ||
+        !isRecord(data.window) ||
+        !str(data.window.id) ||
+        !isRecord(data.tree) ||
+        !str(data.tree.name) ||
+        !/^(ax)?window$/i.test(str(data.tree.role))
+      )
+        return { content: "Incomplete window read. The button may still be present.", isError: true };
+      if (data.tree.name !== spec.window || (windowId && windowId !== data.window.id))
+        return { content: "Window changed. Read the app again.", isError: true };
+      windowId = str(data.window.id);
+      const buttons = enabledButtons(data.tree);
+      const key = buttonKey(str(spec.name));
+      if (buttons.has(key)) {
+        const ref = buttons.get(key);
+        if (!ref || !snapshotOf(ref))
+          return { content: "Button ambiguous, disabled or unavailable. Nothing clicked.", isError: true };
+        // Still the same computer, and still allowed, when the answer goes out.
+        const gated = await gate(scoped);
+        const current = await agentPersonAppsStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
+        if (signal.aborted) return stopped;
+        if ("refused" in gated || !current.available || current.machineId !== machineId)
+          return { content: "The computer changed. Read the app again.", isError: true };
+        return {
+          content: "One enabled button found. Nothing clicked. Read the app for a current reference before acting.",
+          data: { buttonReady: true },
+        };
+      }
+      if (attempt < 2) await delay(400, undefined, { signal }).catch(() => {});
+    }
+    return {
+      content: "No matching button in three complete window reads. Nothing clicked.",
+      data: { buttonReady: false },
+    };
+  }
+
   const tool = (
     name: (typeof APPS_TOOLS)[number],
     description: string,
@@ -437,6 +528,17 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
             description: "Only the elements whose name, value or text has these words.",
             maxLength: 200,
           },
+          wait_for_button: {
+            type: "object",
+            description:
+              "Read only. Wait up to three seconds for one enabled button in the exact named window. Use a fresh read before deciding what to do. No click.",
+            properties: {
+              window: { type: "string", minLength: 1, maxLength: 200 },
+              name: { type: "string", minLength: 1, maxLength: 100 },
+            },
+            required: ["window", "name"],
+            additionalProperties: false,
+          },
           root: { type: "string", description: "A ref of a region (a list, a pane) to read inside.", maxLength: 60 },
         },
         required: ["app"],
@@ -446,6 +548,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
         const app = str(input.app).trim();
         if (!app) return { content: "Give `app`.", isError: true };
         const find = str(input.find).trim();
+        if (input.wait_for_button !== undefined) return waitForButton(ctx, app, input);
         if (find) return read(ctx, app, ["--text", find, "--limit", "40"], true);
         const root = str(input.root).trim();
         return read(ctx, app, ["-i", "--compact", ...(root ? ["--root", root] : [])], false);

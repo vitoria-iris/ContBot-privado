@@ -228,3 +228,46 @@ test("apps_act input as agent-desktop's arguments", () => {
   expect(typeof actArgs({ do: "click" })).toBe("string");
   expect(appsText({ matches: [{ role: "button", name: "OK", ref_id: "@s2:e1" }] }).text).toBe('button "OK" [@s2:e1]');
 });
+
+test("a delayed button stays read-only across complete, ambiguous and interrupted reads", async () => {
+  const a = await appsSetup();
+  const button = { role: "button", name: "Submit", ref_id: "@s9win:e2" };
+  let n = 0;
+  let mode = "late";
+  a.s.respond = (r) => {
+    if (r.op !== "apps.run" || r.command !== "snapshot") return undefined;
+    n++;
+    if (mode === "permission") a.s.status = { ...a.s.status, executors: { apps: { available: false } } };
+    const children =
+      mode === "duplicate"
+        ? [button, { ...button, ref_id: "@s9win:e3" }]
+        : (mode === "late" || mode === "switch") && n === 1
+          ? []
+          : [{ ...button, enabled: mode !== "disabled" }];
+    return {
+      ok: true,
+      data: {
+        ...SNAPSHOT,
+        window: { id: mode === "switch" && n > 1 ? "another" : "first" },
+        complete: mode !== "partial",
+        tree: { ...SNAPSHOT.tree, name: mode === "change" ? "Other" : "Form", children },
+      },
+    };
+  };
+  const check = async (id: string) => {
+    mode = id;
+    n = 0;
+    const r = await a.invoke("apps_read", { app: "Mail", wait_for_button: { window: "Form", name: "Submit" } });
+    if (r.type !== "result") throw Error("expected a read");
+    return r.output;
+  };
+  expect((await check("late")).content).toContain("One enabled");
+  expect(n).toBe(2);
+  expect((await check("switch")).content).toContain("Window changed");
+  expect((await check("duplicate")).content).toContain("ambiguous");
+  expect((await check("disabled")).isError).toBe(true);
+  expect((await check("partial")).content).toContain("Incomplete");
+  expect((await check("change")).content).toContain("Window changed");
+  expect((await check("permission")).isError).toBe(true);
+  expect(a.runs().every((c) => c.command === "snapshot")).toBe(true);
+});
