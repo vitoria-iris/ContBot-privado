@@ -5512,3 +5512,31 @@ test("a computer turn whose CLI never got the tools of agentes.chat goes once mo
   expect(twice.seen).toHaveLength(2);
   expect(twice.run).toMatchObject({ status: "failed", error: "computer_tools" });
 });
+
+test("a computer turn that ends in an error is closed, so its brain lets go of the run", async () => {
+  f = await setup({ reply: () => ({ chunks: ["Respondi pela API."] }) });
+  await computerAgent(f);
+  let turns = 0;
+  let listening = 0;
+  const brain: Brain = {
+    kind: "claude_code",
+    async *run() {
+      turns++;
+      listening++;
+      try {
+        yield { type: "error", code: "claude_failed", message: "boom", retryable: false };
+      } finally {
+        listening--;
+      }
+    },
+  };
+  const handlers = createJobHandlers({
+    ...f.jobDeps,
+    brains: { claude_code: () => brain },
+    machines: { status: async (id) => statusOf(id) },
+  });
+  await post(f, "@dev oi");
+  await drainOutbox(f.db, handlers);
+  expect(turns).toBeGreaterThan(0);
+  expect(listening).toBe(0);
+});

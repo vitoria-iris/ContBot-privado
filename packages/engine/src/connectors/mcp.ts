@@ -839,6 +839,8 @@ export function createConnectorToolSource(
     const forced = options.forced === true;
     const background = options.background === true;
     let pending = listing.get(key);
+    // One listing kept per connection: a change's takes the place of the one before it.
+    for (const k of cache.keys()) if (k !== key && k.startsWith(`${connection.id}:`)) cache.delete(k);
     if (!pending) {
       /** The last list with tools in it, while it is young enough to serve. */
       const lastGood = (at: number, maxAge: number) => {
