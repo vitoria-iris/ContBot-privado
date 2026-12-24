@@ -11269,6 +11269,7 @@ export const ptBRRest = {
       stopped: "Parada por alguém",
       stoppedBy: "Parada por {{name}}",
       stalled: "Liberada: nada andou nela por 20 minutos",
+      ahead_lapsed: "Uma ação aprovada para este horário não aconteceu",
       no_report: "Terminou sem contar o resultado",
       handoff_blocked: "Não pôde contar: a tarefa que se repete foi pausada ou quem criou não pode mais falar ali",
       deleted: "Parou: a tarefa que se repete foi apagada",

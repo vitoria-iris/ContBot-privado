@@ -18,7 +18,7 @@ import {
   routineJobAlive,
   tellRoutineFinished,
 } from "./routine-state";
-import { type AgentRun, canceledBy, runErrorDetail } from "./runs";
+import { type AgentRun, canceledBy, runErrorDetail, STALLED_ERROR } from "./runs";
 import { USAGE_CAP_ERROR } from "./usage-caps";
 
 const { routineRuns, routines, agentRuns, outbox } = schema;
@@ -434,7 +434,8 @@ export async function afterRoutineRunEnded(
             routineId: r.id,
             routineRunId: ended.routineRunId,
             routineName: r.name,
-            kind: "routine_failed",
+            // A run the sweep let go of stays "stalled": this is the first report of it, and the only one kept.
+            kind: ended.code === STALLED_ERROR ? "stalled" : "routine_failed",
             error: runInfo?.error ?? ended.code ?? "routine_failed",
             cause: ended.code ? { code: ended.code } : undefined,
             preferredUserId: r.createdByUserId,

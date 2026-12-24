@@ -15132,6 +15132,7 @@
       "stopped": "Von jemandem gestoppt",
       "stoppedBy": "Von {{name}} gestoppt",
       "stalled": "Freigegeben: 20 Minuten lang hat sich nichts bewegt",
+      "ahead_lapsed": "Eine für diese Zeit genehmigte Aktion wurde nicht ausgeführt",
       "no_report": "Fertig, ohne das Ergebnis mitzuteilen",
       "handoff_blocked": "Konnte nicht berichten: Die Routine wurde pausiert oder wer sie erstellt hat, kann dort nicht mehr posten",
       "deleted": "Gestoppt: Die Routine wurde gelöscht",

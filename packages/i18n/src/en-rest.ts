@@ -11301,6 +11301,7 @@ export const enRest = {
       stopped: "Stopped by someone",
       stoppedBy: "Stopped by {{name}}",
       stalled: "Let go: nothing moved in it for 20 minutes",
+      ahead_lapsed: "An action approved for this time didn't run",
       no_report: "Finished without telling the result",
       handoff_blocked: "Couldn't tell: the recurring task was paused or its creator can no longer post there",
       deleted: "Stopped: the recurring task was deleted",

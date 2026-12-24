@@ -15227,6 +15227,7 @@
       "stopped": "Door iemand gestopt",
       "stoppedBy": "Gestopt door {{name}}",
       "stalled": "Vrijgegeven: er bewoog 20 minuten niets",
+      "ahead_lapsed": "Een actie die voor dit tijdstip was goedgekeurd, is niet uitgevoerd",
       "no_report": "Klaar zonder het resultaat te melden",
       "handoff_blocked": "Kon het niet melden: de routine is gepauzeerd of wie hem maakte, kan daar niet meer posten",
       "deleted": "Gestopt: de routine is verwijderd",
