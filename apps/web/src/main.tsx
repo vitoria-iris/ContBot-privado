@@ -8,6 +8,9 @@ import "./boot-styles";
 import "./styles.css";
 // The side panel's chat-first look, unlayered after the rest (docs/adr/doug-0078-browser-extension.md).
 import "./extension.css";
+// Here and not beside UpdatesPanel: the sidebar is a file of the first screen, and a stylesheet of its own made that
+// file and the lazy sidebar import each other (vite-first-screen.ts).
+import "./components/updates/updates.css";
 import {
   authConfigQuery,
   createApiClient,

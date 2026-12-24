@@ -320,6 +320,7 @@ import { LongDraftNotice } from "@/chat/LongDraftNotice";
 import { useConversationLook } from "@/chat/look";
 import { MessageBody } from "@/chat/MessageBody";
 import { useBrowserOffline } from "@/chat/offline";
+import { onScreen } from "@/chat/on-screen";
 import {
   type PendingQuote,
   type QuoteAsk,
@@ -1244,7 +1245,7 @@ function ChannelView({
   }, [setAgentPlace]);
   // The conversation stays in use beside the page: what would take the panel's place asks first over unsaved edits.
   const profileKeeps = useCallback(() => {
-    if (!document.querySelector(".thread-panel [data-dirty], .vd-runpane__settings [data-dirty]")) return false;
+    if (!onScreen(".thread-panel [data-dirty], .vd-runpane__settings [data-dirty]")) return false;
     askProfileClose();
     return true;
   }, [askProfileClose]);
@@ -2480,7 +2481,7 @@ function ChannelView({
   const newTab = tabbed
     ? () =>
         startSession.mutate(undefined, {
-          onSuccess: () => document.querySelector<HTMLTextAreaElement>(".ac-composer textarea")?.focus(),
+          onSuccess: () => onScreen(".ac-composer textarea")?.focus(),
         })
     : undefined;
   const waitingHere = useMemo(

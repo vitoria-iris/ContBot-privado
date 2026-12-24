@@ -1,4 +1,5 @@
 import { installLiquidGlass, sight } from "@contobot/ui/boot";
+import { installBeat } from "@contobot/ui/motion/beat";
 import { installHoverPill } from "@contobot/ui/motion/hover-pill";
 import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
@@ -32,6 +33,7 @@ export function startPostBoot({
   router: AnyRouter;
   queryClient: QueryClient;
 }) {
+  installBeat();
   installLiquidGlass();
   installHoverPill();
   installSounds();
