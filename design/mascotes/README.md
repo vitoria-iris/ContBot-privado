@@ -5,7 +5,10 @@ Catálogo das formas que um agente pode ter. O registro que o sistema lê é `pa
 - `{id}.png`: o render 1024 na cor padrão.
 - `{id}-mini.png`: 256 px, para os tamanhos abaixo de 32 px.
 - `{id}-textura.png`: o feltro cinza, usado para tingir qualquer cor do seletor.
-- `{id}-detalhes.png`: os olhos, por cima do feltro tingido.
+- `{id}-detalhes.png`: os olhos da arte entregue (brancos no Pentágono, pretos nas demais).
+- `{id}-olhos-pretos.png` e `{id}-olhos-brancos.png`: os olhos que os apps põem por cima do feltro tingido.
+
+A cor dos olhos vem da cor do mascote, nunca da forma (`mascotEyes`, pela luminância): feltro claro, olhos pretos; feltro escuro, olhos brancos. No Arco-íris vale a cor do corpo. `bun scripts/mascot-eyes.ts` gera os dois arquivos a partir das camadas entregues (os olhos brancos do Pentágono e os pretos da Nuvem) e, quando os olhos do render não são os que a cor padrão pede (Nuvem e Torre, brancos), refaz `{id}.png` e `{id}-mini.png`. Rode-o ao acrescentar uma forma ou mudar uma cor padrão.
 
 O Arco-íris é a exceção: quatro texturas (`-textura-1` a `-textura-4`), os três arcos nas cores próprias e o corpo na cor do agente.
 

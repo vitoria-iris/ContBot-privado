@@ -1,4 +1,11 @@
-import { type AgentAppearance, MASCOT_BASE, MASCOT_DEFAULT_COLORS, type MascotShape, mascotOf } from "@contobot/ui";
+import {
+  type AgentAppearance,
+  MASCOT_BASE,
+  MASCOT_DEFAULT_COLORS,
+  type MascotShape,
+  mascotEyes,
+  mascotOf,
+} from "@contobot/ui";
 
 /**
  * A workspace's agent as the app icon (ADR 0179): ContoBot draws the agent's felt mascot (design/mascotes) in the form
@@ -78,8 +85,8 @@ async function mascotPicture(shape: MascotShape, color: string, px: number) {
     const texture = await loadImage(piece.src);
     if (texture) g.drawImage(feltPiece(texture, piece.color, px), 0, 0);
   }
-  const details = await loadImage(`${dir}-detalhes.png`);
-  if (details) g.drawImage(details, 0, 0, px, px);
+  const eyes = await loadImage(`${dir}-olhos-${mascotEyes(color)}.png`);
+  if (eyes) g.drawImage(eyes, 0, 0, px, px);
   return c;
 }
 
