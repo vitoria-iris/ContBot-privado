@@ -86,6 +86,7 @@ import { alongsideHere } from "./parallel-work";
 import { parkedOnBlock } from "./parked-asks";
 import { PartLoads } from "./part-loads";
 import { portalCardContextBlock } from "./portal-card-links";
+import { principalText } from "./principal-name";
 import type { PromptSection } from "./prompt-snapshots";
 import { qaModeLine } from "./qa-mode";
 import { isQuickAck } from "./quick-ack";
@@ -101,7 +102,6 @@ import {
 } from "./reply-policy";
 import { linePrompt } from "./reporting";
 import { wikiPersonOf } from "./requester";
-import { principalText } from "./principal-name";
 import { isRightHand, principalRenameOf } from "./right-hand";
 import { RIGHT_HAND_RESOLVE } from "./right-hand-defaults";
 import { rightHandPrompt, rightHandTools } from "./right-hand-prompt";

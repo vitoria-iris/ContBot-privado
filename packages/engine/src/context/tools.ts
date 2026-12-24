@@ -17,7 +17,6 @@ import {
   sql,
 } from "@contobot/db";
 import type { ContentBlock, ModelMessage } from "@contobot/providers";
-import { principalText } from "../principal-name";
 import { resolveApps } from "../access";
 import { recordAgentActions } from "../agent-actions";
 import { agentsByHandle, handleOf } from "../agents";
@@ -40,6 +39,7 @@ import { quietNoticeSql } from "../notices";
 import { can, getMembership } from "../organizations";
 import { personWords, runReadOutsideById, UNASKED_DESTINATION, unaskedDestination } from "../outside";
 import type { PartLoads } from "../part-loads";
+import { principalText } from "../principal-name";
 import {
   personBehindCall,
   relayedRefusal,
@@ -48,7 +48,7 @@ import {
   typedPersonBehindCall,
   wikiActorOfCall,
 } from "../requester";
-import { isRightHandId, rightHandReader, principalRenameOf } from "../right-hand";
+import { isRightHandId, principalRenameOf, rightHandReader } from "../right-hand";
 import { parseSchedule } from "../schedule";
 import {
   agentOwnChannels,

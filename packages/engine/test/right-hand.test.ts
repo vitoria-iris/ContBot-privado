@@ -1,7 +1,7 @@
-import { applyExtraSchema, EXTRA_COLUMNS } from "../../db/src/client";
 import { afterEach, expect, test } from "bun:test";
 import { and, eq, schema } from "@contobot/db";
 import { systemText } from "@contobot/providers";
+import { applyExtraSchema, EXTRA_COLUMNS } from "../../db/src/client";
 import {
   AI_PLAN_ANSWER,
   addChannelMember,
@@ -12,6 +12,7 @@ import {
   createAgent,
   createChannel,
   createOrganization,
+  currentHandles,
   DEFAULT_ROUTER_POLICY,
   deleteAgent,
   drainOutbox,
@@ -26,6 +27,7 @@ import {
   NOT_IN_ALL,
   openPersonAgentDm,
   postPersonMessage,
+  principalRenameOf,
   RIGHT_HAND,
   RIGHT_HAND_GRANTS,
   type RouterStrategy,
@@ -38,8 +40,6 @@ import {
   setBillingHold,
   toolAccess,
   updateAgent,
-  currentHandles,
-  principalRenameOf,
 } from "../src";
 import { addMember, addUser, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
