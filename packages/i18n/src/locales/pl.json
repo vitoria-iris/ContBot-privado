@@ -28646,6 +28646,7 @@
       "doingTitled": "Pracuje nad: {{title}}",
       "doing": "Pracuje nad tym",
       "askAfter": "Coś nowego? Będzie po tym zadaniu, albo",
+      "sendNow": "Wyślij teraz",
       "newTab": "Otwórz nową kartę",
       "openTask": "Otwórz zadanie #{{number}}",
       "waitingYou": "Czeka na Ciebie",

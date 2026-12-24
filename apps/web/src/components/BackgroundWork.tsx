@@ -11,6 +11,7 @@ import {
 } from "@contobot/client";
 import { approvalCardItems, asOfNow, cardDeadline, workApproval } from "@contobot/client/lib/approval-card";
 import { managesAgent } from "@contobot/client/lib/audience";
+import { errorText } from "@contobot/client/lib/errors";
 import { heldBack } from "@contobot/client/lib/issues";
 import {
   type WorkChatLineView,
@@ -422,16 +423,42 @@ export function CalmWorkTask({ work }: { work: WorkView }) {
   );
 }
 
-/** After the person wrote while it works: a new ask waits its turn, or opens a tab of its own. */
-export function CalmWorkAsk({ onNewTab }: { onNewTab: () => void }) {
+/**
+ * After the person wrote while it works: a new ask waits its turn, or opens a tab of its own. While a message of theirs
+ * is still held (`held`, unread by the work), "Enviar agora" puts it into the work at once, without stopping it.
+ */
+export function CalmWorkAsk({ held, onNewTab }: { held: readonly string[]; onNewTab?: () => void }) {
   const { t } = useTranslation();
+  const { org } = useOrg();
+  const api = useApi();
+  const toast = useToast();
+  const sendNow = useMutation({
+    mutationFn: async (ids: readonly string[]) => {
+      // In the order they were written.
+      for (const id of ids) await api.chat.sendNow(org.id, id);
+    },
+    onError: (error) => toast.show(errorText(t, error), "error"),
+  });
   return (
     <span className="calm-work calm-work--ask">
       <span className="calm-work__text">{t("work.chat.askAfter")}</span>
-      <button type="button" className="work-chat-line__act work-chat-line__act--primary" onClick={onNewTab}>
-        <Icon name="plus" size={14} />
-        {t("work.chat.newTab")}
-      </button>
+      {held.length > 0 && (
+        <button
+          type="button"
+          className="work-chat-line__act work-chat-line__act--primary"
+          disabled={sendNow.isPending}
+          onClick={() => sendNow.mutate(held)}
+        >
+          <Icon name="send" size={14} />
+          {t("work.chat.sendNow")}
+        </button>
+      )}
+      {onNewTab && (
+        <button type="button" className="work-chat-line__act work-chat-line__act--primary" onClick={onNewTab}>
+          <Icon name="plus" size={14} />
+          {t("work.chat.newTab")}
+        </button>
+      )}
     </span>
   );
 }

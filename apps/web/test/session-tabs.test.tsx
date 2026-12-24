@@ -3,7 +3,7 @@ import { domWindow, setupDom } from "@contobot/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, ConversationSession, Message, WorkView } from "@contobot/client";
+import { type ApiClient, type ConversationSession, type Message, steerStore, type WorkView } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -26,7 +26,10 @@ import { renderApp, screen, settle } from "./render";
  */
 
 beforeEach(() => localStorage.clear());
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  steerStore.reset();
+});
 
 const EPOCH = "1970-01-01T00:00:00.000Z";
 let clock = Date.parse("2026-12-10T12:00:00.000Z");
@@ -345,7 +348,9 @@ describe("a long work at it in a DM with tabs", () => {
     canceledByUserId: null,
     errorCode: null,
   });
+  let seededChannel = "";
   const prepare = (wroteSince: boolean) => (state: FakeState, channelId: string) => {
+    seededChannel = channelId;
     // Calm chat, the default (ADR doug-0046 addendum 2026-12-04).
     const org = state.me?.organizations[0];
     if (org) org.showActivity = false;
@@ -384,6 +389,37 @@ describe("a long work at it in a DM with tabs", () => {
     );
     expect(within(line).getByRole("button", { name: "Abrir tarefa #97" })).toBeTruthy();
     expect(document.querySelector(".calm-work--ask")).toBeNull();
+    expect(screen().queryByRole("button", { name: "Enviar agora" })).toBeNull();
+  });
+
+  test("a held ask gets 'Enviar agora': it goes into the work now, in this tab, and the button leaves", async () => {
+    const { api, server } = await open(ADA_ID, seedSessions(), prepare(true));
+    const sent: string[] = [];
+    api.chat.sendNow = async (_org, messageId) => {
+      sent.push(messageId);
+      return { sent: true };
+    };
+    const ask = () => document.querySelector(".calm-work--ask") as HTMLElement;
+    // Nothing held: the line is as it was.
+    expect(within(ask()).queryByRole("button", { name: "Enviar agora" })).toBeNull();
+    const channelId = seededChannel;
+    const steered = {
+      type: "agent.run.steered" as const,
+      channelId,
+      runId: "r-up",
+      agentId: ADA_ID,
+      messageId: "again",
+      now: false,
+    };
+    await act(async () => steerStore.apply(steered));
+    await settle(10);
+    expect(within(ask()).getByRole("button", { name: "Abrir nova aba" })).toBeTruthy();
+    await press(within(ask()).getByRole("button", { name: "Enviar agora" }));
+    expect(sent).toEqual(["again"]);
+    expect(server.calls.start).toBe(0);
+    await act(async () => steerStore.apply({ ...steered, now: true }));
+    await settle(10);
+    expect(within(ask()).queryByRole("button", { name: "Enviar agora" })).toBeNull();
   });
 
   test("once the person wrote while it works, a new ask can go to a new tab", async () => {

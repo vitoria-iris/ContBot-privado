@@ -26519,6 +26519,7 @@
       "doingTitled": "正在处理 {{title}}",
       "doing": "正在处理",
       "askAfter": "有新请求？它会排在这个之后，或者",
+      "sendNow": "立即发送",
       "newTab": "打开新标签页",
       "openTask": "打开任务 #{{number}}",
       "waitingYou": "等待你的回复",

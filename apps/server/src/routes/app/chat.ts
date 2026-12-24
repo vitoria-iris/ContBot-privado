@@ -32,6 +32,7 @@ import {
   type RunConsultation,
   requireChannelAccess,
   STICKER_MOODS,
+  sendMessageNow,
   setFileComment,
   updateScheduledMessage,
   ValidationError,
@@ -1029,6 +1030,33 @@ export function chatRoutes(deps: AppDeps) {
         orgId,
         messageId,
       );
+      deps.wakeWorkers?.();
+      return c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/messages/{messageId}/send-now",
+      tags,
+      security,
+      summary: "Sends a held message into the agent's work now (Enviar agora)",
+      description:
+        'The caller\'s own message still unread by the run at work in its conversation (held for its next step, or left for after the task) goes into that run now, as `steer: "now"` would have sent it (docs/adr/doug-0091-steer-like-lab.md, addendum 2026-12-24). The run is never canceled and no other run starts. `sent` false: nothing held it any more, and nothing changed.',
+      request: { params: OrgParams.extend({ messageId: z.uuid() }) },
+      responses: {
+        200: json(z.object({ sent: z.boolean() })),
+        429: errorResponse("Too many requests"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      const user = c.get("user");
+      const limit = await adapters.rateLimiter.consume(`post:${user.id}`, { limit: 30, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const result = await sendMessageNow({ db, pubsub: adapters.pubsub }, user.id, orgId, messageId);
       deps.wakeWorkers?.();
       return c.json(result, 200);
     },
