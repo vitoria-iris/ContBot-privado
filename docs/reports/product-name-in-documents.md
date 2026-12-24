@@ -5,6 +5,7 @@ it **ContoBot** (ADR doug-0222). Only words changed: no folder, package, variabl
 
 ## Changed
 
+- `CODE_OF_CONDUCT.md`: conduct reports go to `contato@contobot.com.br`, not to the original project's maintainers.
 - Terms of Use and Privacy Policy (`docs/legal/*`, shown at `/terms`, `/privacy`, `/termos`, `/privacidade`).
 - Store listings and the CarPlay request (`docs/stores/*`).
 - Desktop release notes (`apps/desktop/RELEASE_NOTES.md`).
@@ -20,7 +21,7 @@ it **ContoBot** (ADR doug-0222). Only words changed: no folder, package, variabl
 | What | Where | Why |
 |---|---|---|
 | Licence, attribution and third-party notices | `NOTICE`, `THIRD_PARTY.md`, `deploy/speech/NOTICE`, "Derivado de DougBot" in the desktop's About | Legal attribution. |
-| "Fork of DougBot", problems that come from DougBot, the DougBot organization on GitHub | `README.md`, `.github/README.md`, `CONTRIBUTING.md`, `.github/CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`, `CLAUDE.md`, `deploy/coolify/README.md` | They name the original project. |
+| "Fork of DougBot", problems that come from DougBot, the DougBot organization on GitHub | `README.md`, `.github/README.md`, `CONTRIBUTING.md`, `.github/CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CLAUDE.md`, `deploy/coolify/README.md` | They name the original project. |
 | The original project's services: wallet relay, notification relay, usage report, Jev's courtesy week, sign-in account | `docs/legal/*`, `SELF_HOSTING.md` | They say where data goes. Calling them ContoBot would be false. |
 | The invited person's guide and the upstream sync notes | `docs/self-host-convidados.md` (now says so at the top), `SYNC-DOUG.md` | They describe the original project's installer, image and repository. |
 | Decision records | `docs/adr/*` | Dated records; `CLAUDE.md` keeps the original name in them. |
@@ -39,4 +40,3 @@ and identifiers:
   `apps/desktop/test/help-own-data.test.ts` requires some of the old ones.
 - `apps/web/src/components/install/guide.tsx` shows `xattr -dr com.apple.quarantine /Applications/DougBot.app`.
 - `docs/social-apps-checklist.md` and the store listings keep `dougbot.app` as the website and sign-in server.
-- `CODE_OF_CONDUCT.md` sends conduct reports to the original project's maintainers.
