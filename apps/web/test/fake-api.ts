@@ -4640,6 +4640,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         message.meta = { ...message.meta, comment };
         return comment;
       },
+      sendNow: async (orgId, messageId) => {
+        log("chat.sendNow", orgId, messageId);
+        return { sent: true };
+      },
       answerNow: async (orgId, messageId) => {
         log("chat.answerNow", orgId, messageId);
         if (state.answerNowError) throw state.answerNowError;

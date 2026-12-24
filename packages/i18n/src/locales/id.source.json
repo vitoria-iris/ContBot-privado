@@ -40156,6 +40156,12 @@
   "drive.folders.removed": {
     "value": "Folder {{name}} removed."
   },
+  "drive.folders.loose": {
+    "value": "No folder"
+  },
+  "drive.folders.looseEmpty": {
+    "value": "No files without a folder"
+  },
   "drive.folders.emptyTitle": {
     "value": "This folder is empty"
   },
@@ -65554,6 +65560,9 @@
   },
   "work.chat.queued": {
     "value": "In line · #{{position}}"
+  },
+  "work.chat.sendNow": {
+    "value": "Send now"
   },
   "work.chat.stripMore": {
     "value": "+{{count}} more"

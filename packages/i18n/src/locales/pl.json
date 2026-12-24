@@ -17834,6 +17834,8 @@
       "removeBody": "Żaden plik nie zostanie usunięty. Zawartość trafi o poziom wyżej.",
       "removeConfirm": "Usuń folder",
       "removed": "Folder {{name}} został usunięty.",
+      "loose": "Bez folderu",
+      "looseEmpty": "Brak plików bez folderu",
       "emptyTitle": "Ten folder jest pusty",
       "emptyText": "Przeciągnij pliki tutaj, prześlij je albo poproś agenta, żeby zapisał swoją pracę w tym folderze."
     },
@@ -28646,6 +28648,7 @@
       "doingTitled": "Pracuje nad: {{title}}",
       "doing": "Pracuje nad tym",
       "askAfter": "Coś nowego? Będzie po tym zadaniu, albo",
+      "sendNow": "Wyślij teraz",
       "newTab": "Otwórz nową kartę",
       "openTask": "Otwórz zadanie #{{number}}",
       "waitingYou": "Czeka na Ciebie",

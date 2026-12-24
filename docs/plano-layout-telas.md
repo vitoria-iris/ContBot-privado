@@ -70,7 +70,7 @@ contas no mesmo aparelho), então é preciso conferir cada uma depois.
 - **Barra recolhida (tela 3)**: o botão de recolher esconde a lista de conversas por inteiro (hoje ela vira uma faixa
   de rostinhos). Sobra a barra de ícones, e no topo do chat aparece um botão para abrir a lista de novo.
 
-**Decidido**: as páginas da barra ficam como no DougBot hoje (Início, Revisão, Portal, Tarefas, WhatsApp etc.,
+**Decidido**: as páginas da barra ficam como no ContoBot hoje (Início, Revisão, Portal, Tarefas, WhatsApp etc.,
 cada pessoa escolhendo as suas). Neste momento muda só o lado da barra.
 
 **Arquivos**: `apps/web/src/routes/org.$orgId.tsx` (a ordem das peças na tela), `apps/web/src/components/lab/LabShell.tsx`
@@ -184,7 +184,7 @@ mensagem reaproveitada do chat.
 
 ## Decisões tomadas (12 de dezembro de 2026)
 
-- **Barra de ícones**: as páginas ficam como no DougBot. Agora só muda o lado (para a esquerda).
+- **Barra de ícones**: as páginas ficam como no ContoBot. Agora só muda o lado (para a esquerda).
 - **Abas**: ficam só Todos e Não lidas.
 - **Início**: mostra só o que está no design. O resto fica escondido e pode ser ligado em "Personalizar".
 - **Login**: continua com senha, só com a cara nova.

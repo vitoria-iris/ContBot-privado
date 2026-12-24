@@ -16074,6 +16074,8 @@
       "removeBody": "파일은 삭제되지 않아요. 안에 있던 항목은 한 단계 위로 올라가요.",
       "removeConfirm": "폴더 삭제",
       "removed": "폴더 {{name}}을(를) 삭제했어요.",
+      "loose": "폴더 없음",
+      "looseEmpty": "폴더에 없는 파일이 없습니다",
       "emptyTitle": "이 폴더는 비어 있어요",
       "emptyText": "파일을 여기로 끌어다 놓거나 업로드하세요. 에이전트에게 작업물을 이 폴더에 정리해 달라고 할 수도 있어요."
     },
@@ -26345,6 +26347,7 @@
       "doingTitled": "{{title}} 작업 중",
       "doing": "작업 중",
       "askAfter": "새 요청인가요? 이 작업 다음에 하거나",
+      "sendNow": "지금 보내기",
       "newTab": "새 탭 열기",
       "openTask": "작업 #{{number}} 열기",
       "waitingYou": "응답을 기다리는 중",

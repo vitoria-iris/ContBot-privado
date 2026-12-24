@@ -43,6 +43,8 @@ export const OPEN_SECONDS = 60;
  * after the load wait, counts from the last change, so on a page that didn't
  * navigate it returns at once. A navigation cuts the first wait short (its
  * document goes away), and the second one starts fresh on the new document.
+ * A page that never goes quiet (a clock, an animation) takes the first wait's
+ * whole time, and the ones after it on the same document don't wait again.
  * `lateMs`: after a click nothing may change at first (a submit the server
  * answers later): the wait gives the page that long for its first change. A
  * document the wait meets for the first time is that change (the action took
@@ -82,6 +84,7 @@ export const settleScript = (fromStart: boolean, lateMs = 0) =>
     if (X && X.send) { const send = X.send; X.send = function (...a) { const r = begin(); this.addEventListener("loadend", () => end(r), { once: true }); try { return send.apply(this, a); } catch (e) { end(r); throw e; } }; }
     window[key] = s;
   }
+  if (!${fromStart} && s.busy) return true;
   const start = performance.now();
   const from = ${fromStart} || fresh;
   const pending = () => { let n = 0; for (const r of s.reqs) if (r.at >= start - 1000) n++; return n; };
@@ -102,8 +105,10 @@ export const settleScript = (fromStart: boolean, lateMs = 0) =>
       const changed = s.last > start;
       const waiting = pending();
       const ready = document.readyState !== "loading" && quiet >= ${QUIET_MS} && waiting === 0 && (changed || fresh || now - start >= ${lateMs}) && !busy();
-      if (ready || now - start >= (waiting > 0 ? ${PENDING_MS} : 2000)) resolve(true);
-      else {
+      if (ready || now - start >= (waiting > 0 ? ${PENDING_MS} : 2000)) {
+        s.busy = !ready && waiting === 0;
+        resolve(true);
+      } else {
         const left = ${QUIET_MS} - quiet;
         setTimeout(tick, waiting > 0 || left <= 0 ? 16 : Math.max(10, left));
       }
@@ -186,8 +191,16 @@ export function actionCommands(
       return [{ command: "open", args: [action.url], timeoutSeconds: OPEN_SECONDS }];
     case "back":
       return [c("back")];
-    case "press":
-      return [c("press", action.key)];
+    case "press": {
+      const again: BrowserBatchCommand[] = [
+        { command: "wait", args: [String(action.intervalMs ?? 0)], timeoutSeconds: 5 },
+        { command: "press", args: [action.key], timeoutSeconds: 5 },
+      ];
+      return [
+        c("press", action.key),
+        ...Array.from({ length: (action.count ?? 1) - 1 }, () => (action.intervalMs ? again : again.slice(1))).flat(),
+      ];
+    }
     case "scroll":
       return [c("scroll", action.direction, String(action.pixels))];
     case "pause":

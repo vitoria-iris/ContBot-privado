@@ -33,6 +33,7 @@ import {
   useCreateMission,
   useDmReads,
   useDms,
+  useHeldMessages,
   useHeldPlaces,
   useJoinChannel,
   useMarkChannelRead,
@@ -1965,6 +1966,8 @@ function Chat({
   // 2026-12-04).
   const busyWork = worksHere.find((m) => m.author.type === "agent" && m.longWork && workKeepsBusy(m.longWork));
   const longBusy = Boolean(busyWork);
+  // My messages still held by an agent at work here (unread): the working line offers "Enviar agora" for them.
+  const heldMessages = useHeldMessages(list.filter((m) => m.author.id === meId).map((m) => m.id));
   // The working line's words and what it does, for the timeline's last row (`WorkRow`). It stays beside a waiting
   // card's bar (`AskBar`, `WaitingHereBar`): a card holds only its own task, so the others' work still shows
   // (docs/adr/doug-0152-task-scoped-cards.md).
@@ -1974,6 +1977,7 @@ function Chat({
         busy: longBusy,
         busyAgentId: busyWork?.author.id ?? null,
         busyWork: busyWork?.longWork ?? null,
+        held: heldMessages,
         consults: lineConsults,
         typing,
         plans,

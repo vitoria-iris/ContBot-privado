@@ -22,12 +22,12 @@ Este documento é o contrato versionado para o time dos apps nativos (`docs/adr/
 ### iOS (WidgetKit + App Intents, iOS 17+ para botões; 26.4+ para o widget)
 
 1. Extensão WidgetKit com App Group próprio; `TimelineProvider` lê o último snapshot JSON do App Group, tenta `GET snapshot` com o token (timeout curto, `If-None-Match`/304, cache em falha) e devolve timeline com `.after(refreshAfter + jitter)`.
-2. `AppIntentConfiguration` com uma entidade de widget salvo (o seletor da galeria do sistema mostra DougBot › tamanhos › widget salvo). A pessoa escolhe qual dos até 5 widgets colocar na Tela de Início.
+2. `AppIntentConfiguration` com uma entidade de widget salvo (o seletor da galeria do sistema mostra ContoBot › tamanhos › widget salvo). A pessoa escolhe qual dos até 5 widgets colocar na Tela de Início.
 3. Renderizar as primitivas de `HomeWidgetSpec` v1 com SwiftUI (`vstack`, `hstack`, `card`, `text`, `number`, `badge`, `icon`, `list`, `progress`, `button`, `counter`, `check`, `toggle`, `input`, `sparkline`, `bars`, `image`). Nada de HTML/JS/WebView.
 4. `Text(timerInterval:)` para contagem regressiva; `containerBackground` para claro/escuro; tamanhos P/M/G (e XL no iOS 27+ quando o sistema oferecer).
 5. Botões: `App Intents`/`Link`; `state` altera o cache local e enfileira a operação; `open_url` abre o link aprovado; `ask` abre o app/folha de pergunta; `write`/`server` abre o app para confirmação.
 6. Estado bloqueado: campos `private` viram placeholder quando o aparelho está bloqueado (ler `locked=1` ou mascarar localmente com o mesmo critério).
-7. Adicionar à Tela de Início: não é programático no iOS; o app mostra o guia do picker (`Editar → Adicionar Widget → DougBot → Widgets → Adicionar Widget → Escolher`) e reconcilia instalações removidas ao abrir (`WidgetCenter.shared.getCurrentConfigurations()`), marcando `removedAt` no servidor.
+7. Adicionar à Tela de Início: não é programático no iOS; o app mostra o guia do picker (`Editar → Adicionar Widget → ContoBot → Widgets → Adicionar Widget → Escolher`) e reconcilia instalações removidas ao abrir (`WidgetCenter.shared.getCurrentConfigurations()`), marcando `removedAt` no servidor.
 8. Push: só para alerta/mudança de schema (`content-available`/alerta) e recarregar timelines; não usar push para dados a cada toque.
 9. Cache/fila: snapshot + estado + fila de operações em arquivo atômico no App Group (limite 64 KiB, proteção `NSFileProtectionCompleteUntilFirstUserAuthentication`), limpos ao sair/trocar workspace/revogar/apagar.
 
@@ -44,7 +44,7 @@ Este documento é o contrato versionado para o time dos apps nativos (`docs/adr/
 ### Widget fixo de atalhos do Android (Nova conversa, Câmera, Voz) — débito
 
 - Mesma flag `HOME_WIDGETS`; separado dos Douggy Widgets personalizados; não conta no limite de 5, não tem spec/estado/conector/rotina.
-- Provider fixo (RemoteViews/Glance) visível no seletor como widget do DougBot, Android 8.0 Oreo+ ou `minSdk` do app; arrastável/redimensionável; segue tema claro/escuro.
+- Provider fixo (RemoteViews/Glance) visível no seletor como widget do ContoBot, Android 8.0 Oreo+ ou `minSdk` do app; arrastável/redimensionável; segue tema claro/escuro.
 - Três botões acessíveis (TalkBack, alvo ≥44 px, contraste ≥4,5:1): **Nova conversa** (faísca), **Câmera**, **Voz** (microfone).
 - Nova conversa: abre o app direto em chat novo, campo focado, agente padrão; cancelar/voltar não cria conversa vazia.
 - Câmera: novo chat + câmera do sistema; primeira vez pede permissão no contexto; foto entra como anexo do chat novo; cancelar descarta sem órfão; negada/revogada explica e abre Configurações; sem câmera, botão desabilitado com motivo.
@@ -59,13 +59,13 @@ O app desktop (`apps/desktop`) usa a mesma conta e o mesmo runtime, mas com uma 
 - **Janela:** `widget.html` local (`dougbot-desktop://app/widget.html`), preload `widget.cjs`, uma `BrowserWindow` por `orgId:widgetId` (sem moldura, transparente, redimensionável, `backgroundThrottling: false`), sem duplicar ao adicionar duas vezes; restaurar ativos no boot, desativados ficam salvos e só abrem ao ativar.
 - **Instalação:** `platform: "desktop"`; `deviceId` persistido em `home-widgets-desktop.json`; pausa/ativação por `POST …/installs/{installId}/pause`; remoção por `DELETE …/installs/{installId}`; exclusão por `DELETE …/{id}`; token só no processo principal, logs estruturados sem token/conteúdo.
 - **Sincronização:** snapshot a cada 2 s com `If-None-Match`/304 + notificação imediata entre a página web e o widget (`homeWidgetNotifyChange` / `main:home-widgets-changed`); estado otimista com `opId`, fila persistida offline e retomada automática com backoff; 5xx mantém último estado com mensagem amigável; 401 limpa cache/fila e pede login; 404 fecha e limpa.
-- **Gestão:** painel inline no widget (Editar no DougBot, Desativar/Ativar, Remover da área de trabalho, tema, tamanhos P/M/G/XL, Apagar de vez com confirmação) e controles na página/lista/cartão do chat quando abertos no app desktop.
+- **Gestão:** painel inline no widget (Editar no ContoBot, Desativar/Ativar, Remover da área de trabalho, tema, tamanhos P/M/G/XL, Apagar de vez com confirmação) e controles na página/lista/cartão do chat quando abertos no app desktop.
 - **Contrato para os apps nativos:** usem a mesma rota `pause` para pausar/retomar instalações sem perder token/estado e a mesma distinção de instalação pausada (401 no runtime). O desktop é a prova atual de uso real do widget no computador; o instalador Windows assinado continua etapa de distribuição.
 
 ## 3. Fluxo da folha "Permitir" no app
 
 1. Widget com conector/host/IA/escrita começa `pending`; snapshot vem com `permissionRequired: true`, dados externos vazios e estado local preservado.
-2. O app mostra a folha com conector (ler / ler e alterar), hosts aprovados, uso de IA (30/dia) e o aviso literal: "O que você digita no widget fica guardado na sua conta DougBot e sincroniza entre aparelhos."
+2. O app mostra a folha com conector (ler / ler e alterar), hosts aprovados, uso de IA (30/dia) e o aviso literal: "O que você digita no widget fica guardado na sua conta ContoBot e sincroniza entre aparelhos."
 3. Permitir chama `POST …/permission {action:"grant"}` (sessão do app). Se havia uma revisão pendente por ampliação de manifesto, ela é promovida a nova `specRev`; senão só registra o consentimento (`permissionRev++`/`permissionHash`). Recusar/revogar vale na hora (`refuse|revoke`).
 4. Sem permissão, ações de escrita e perguntas respondem 403 `home_widget.permission_required`; estado local continua funcionando offline.
 

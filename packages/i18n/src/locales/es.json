@@ -17205,6 +17205,8 @@
       "removeBody": "No se borra ningún archivo. Lo que hay dentro sube un nivel.",
       "removeConfirm": "Quitar carpeta",
       "removed": "Carpeta {{name}} quitada.",
+      "loose": "Sin carpeta",
+      "looseEmpty": "No hay archivos sin carpeta",
       "emptyTitle": "Esta carpeta está vacía",
       "emptyText": "Arrastra archivos aquí, súbelos o pide a un agente que guarde su trabajo en esta carpeta."
     },
@@ -27802,6 +27804,7 @@
       "doingTitled": "Trabajando en {{title}}",
       "doing": "Trabajando en ello",
       "askAfter": "¿Algo nuevo? Va después de esta, o",
+      "sendNow": "Enviar ahora",
       "newTab": "Abrir una pestaña nueva",
       "openTask": "Abrir tarea #{{number}}",
       "waitingYou": "Esperando por ti",

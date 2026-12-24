@@ -14493,6 +14493,8 @@ export const ptBRRest = {
       removeBody: "Nenhum arquivo é apagado. O que está dentro sobe um nível.",
       removeConfirm: "Remover pasta",
       removed: "Pasta {{name}} removida.",
+      loose: "Sem pasta",
+      looseEmpty: "Nenhum arquivo sem pasta",
       emptyTitle: "Esta pasta está vazia",
       emptyText: "Arraste arquivos para cá, envie, ou peça a um agente para guardar o trabalho dele nesta pasta.",
     },
@@ -26089,6 +26091,7 @@ export const ptBRRest = {
       doing: "Trabalhando nisso",
       /** After the person wrote while it works: a new ask waits its turn, or goes to a tab of its own. */
       askAfter: "Pedido novo? Fica para depois desta, ou",
+      sendNow: "Enviar agora",
       newTab: "Abrir nova aba",
       openTask: "Abrir tarefa #{{number}}",
       waitingYou: "Aguardando você",

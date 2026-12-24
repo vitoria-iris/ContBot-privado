@@ -17276,6 +17276,8 @@
       "removeBody": "Aucun fichier n’est supprimé. Le contenu remonte d’un niveau.",
       "removeConfirm": "Supprimer le dossier",
       "removed": "Dossier {{name}} supprimé.",
+      "loose": "Sans dossier",
+      "looseEmpty": "Aucun fichier sans dossier",
       "emptyTitle": "Ce dossier est vide",
       "emptyText": "Faites glisser des fichiers ici, importez-les ou demandez à un agent de classer son travail dans ce dossier."
     },
@@ -27934,6 +27936,7 @@
       "doingTitled": "Travaille sur {{title}}",
       "doing": "Travaille dessus",
       "askAfter": "Autre chose ? Ça viendra après celle-ci, ou",
+      "sendNow": "Envoyer maintenant",
       "newTab": "Ouvrir un nouvel onglet",
       "openTask": "Ouvrir la tâche #{{number}}",
       "waitingYou": "En attente de votre réponse",

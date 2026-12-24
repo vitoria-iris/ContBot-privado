@@ -8,7 +8,7 @@ Deixar os agentes programadores do ContBot (`@junin` e agentes com cargo de prog
 
 - Comando do runner `dougbot-runner t3 use <argumento>` (`apps/server/runner/t3-command.ts`), com o argumento obrigatório em uma de duas formas:
   - **link de pareamento** (qualquer máquina online): o link que o T3 Code gera com `t3 pair` ou "parear dispositivo" (`https://host/pair#token=…`, ou o endereço com `--code`). O código é trocado na hora pelo token de acesso (`pairWithT3`), que fica guardado no `config.json` do runner (modo 600). Pela internet só `https`. `http` só no próprio computador, em rede privada ou Tailscale (`t3UrlRefusal`). O token vale 30 dias e o runner nunca pareia de novo sozinho.
-  - **pasta de dados** (mesma máquina): o runner lê o endereço em `<pasta>/userdata/server-runtime.json` (só loopback) e pareia sozinho com `t3 auth pairing create --base-dir … --label "DougBot agents"`.
+  - **pasta de dados** (mesma máquina): o runner lê o endereço em `<pasta>/userdata/server-runtime.json` (só loopback) e pareia sozinho com `t3 auth pairing create --base-dir … --label "ContoBot agents"`.
   - `t3 status [--json]` e `t3 off`. A mudança vale sem reiniciar o runner, que lê a configuração a cada pedido.
 - `T3CodeManager` (`apps/server/runner/t3-code.ts`): modo externo, sem iniciar processo e sem espelhar contas de IA. Responde com `external: true` (e `remote: true` para link) no `t3.status`. Erros claros (`tool_missing`): "abra o T3 Code", "pareie de novo".
 - Config `t3Code` (`apps/server/runner/config.ts`), `config.set`/`config.get` com `t3CodeDir`/`t3CodeUrl` (`packages/adapters/src/runner-control.ts`), daemon ligado (`apps/server/runner/daemon.ts`). Recusado em modo sistema.

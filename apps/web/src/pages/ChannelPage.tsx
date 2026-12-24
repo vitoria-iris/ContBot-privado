@@ -63,6 +63,7 @@ import {
   useDmReads,
   useDms,
   useFollowUps,
+  useHeldMessages,
   useHeldPlaces,
   useJoinChannel,
   useMarkChannelRead,
@@ -2444,6 +2445,12 @@ function ChannelView({
           i.message.createdAt > busyWork.startedAt,
       ),
   );
+  // My messages still held by an agent at work here (unread): calm chat's line offers "Enviar agora" for them.
+  const myMessageIds = useMemo(
+    () => timeline.flatMap((i) => (i.kind === "message" && i.message.author.id === me.user.id ? [i.message.id] : [])),
+    [timeline, me.user.id],
+  );
+  const held = useHeldMessages(myMessageIds);
   // Safety net for background works left showing after a missed WebSocket event while the tab stayed visible:
   // reconcile against `/active-runs` once a minute while any active work strip is mounted (zero traffic when none).
   const activeWorkKey = activeLongWorks.map((w) => `${w.id}:${w.runId ?? ""}`).join(",");
@@ -3780,6 +3787,7 @@ function ChannelView({
                               longWorkingAgentId={busyWork?.agentId ?? null}
                               longWork={busyWork}
                               {...(askedSince && newTab ? { onNewTab: newTab } : {})}
+                              held={held}
                               named={!side}
                               onSeePane={(agentId) => {
                                 if (side) {
@@ -5580,6 +5588,7 @@ function ActivityBar({
   longWorkingAgentId = null,
   longWork = null,
   onNewTab,
+  held,
   named = true,
   onSeePane,
 }: {
@@ -5617,6 +5626,8 @@ function ActivityBar({
   longWork?: WorkView | null;
   /** I wrote while it works: a new ask may go to a tab of its own (`CalmWorkAsk`). */
   onNewTab?: () => void;
+  /** My messages still unread by the work here: that line offers "Enviar agora" (`CalmWorkAsk`). */
+  held: readonly string[];
   /** That line says the agent's name (a group; a DM with an agent is only ever that agent). */
   named?: boolean;
   /** The line's name or face: the agent's profile (a DM's side panel, else its panel). */
@@ -5993,9 +6004,9 @@ function ActivityBar({
                         </Suspense>
                       )}
                     </CalmTyping>
-                    {task && onNewTab && (
+                    {((task && onNewTab) || held.length > 0) && (
                       <Suspense fallback={null}>
-                        <LazyCalmWorkAsk onNewTab={onNewTab} />
+                        <LazyCalmWorkAsk held={held} {...(task && onNewTab ? { onNewTab } : {})} />
                       </Suspense>
                     )}
                   </>

@@ -16179,6 +16179,8 @@
       "removeBody": "Tidak ada file yang dihapus. Isinya naik satu tingkat.",
       "removeConfirm": "Hapus folder",
       "removed": "Folder {{name}} dihapus.",
+      "loose": "Tanpa folder",
+      "looseEmpty": "Tidak ada file tanpa folder",
       "emptyTitle": "Folder ini kosong",
       "emptyText": "Tarik file ke sini, unggah, atau minta agen menyimpan hasil kerjanya di folder ini."
     },
@@ -26453,6 +26455,7 @@
       "doingTitled": "Mengerjakan {{title}}",
       "doing": "Sedang mengerjakan",
       "askAfter": "Permintaan baru? Dikerjakan setelah ini, atau",
+      "sendNow": "Kirim sekarang",
       "newTab": "Buka tab baru",
       "openTask": "Buka tugas #{{number}}",
       "waitingYou": "Menunggu Anda",

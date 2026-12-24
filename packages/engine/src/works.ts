@@ -1833,6 +1833,15 @@ export async function steerWork(
     delivered++;
     if (deps.pubsub) {
       const live = { db: deps.db, pubsub: deps.pubsub };
+      // Held on the work until it reads it: the apps say so, and offer "Enviar agora" (`sendHeldNow`).
+      await publishChannelEvent(deps.pubsub, {
+        type: "agent.run.steered",
+        channelId: from.channelId,
+        threadId: replyThreadOf(target),
+        runId: target.id,
+        agentId: target.agentId,
+        messageId: m.id,
+      });
       await deliverLive(live, target, { messageId: m.id, urgent: false });
       // Read again: it may have stopped, or been moved on by the message before this one.
       const [now] = await deps.db.select().from(agentRuns).where(eq(agentRuns.id, target.id));

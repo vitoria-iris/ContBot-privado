@@ -14501,6 +14501,8 @@ export const enRest = {
       removeBody: "No file is deleted. What is inside goes up one level.",
       removeConfirm: "Remove folder",
       removed: "Folder {{name}} removed.",
+      loose: "No folder",
+      looseEmpty: "No files without a folder",
       emptyTitle: "This folder is empty",
       emptyText: "Drag files here, upload them, or ask an agent to file its work in this folder.",
     },
@@ -26336,6 +26338,7 @@ export const enRest = {
       doing: "Working on it",
       /** After the person wrote while it works: a new ask waits its turn, or goes to a tab of its own. */
       askAfter: "Something new? It comes after this one, or",
+      sendNow: "Send now",
       newTab: "Open a new tab",
       openTask: "Open task #{{number}}",
       waitingYou: "Waiting for you",

@@ -23,7 +23,14 @@ import {
   PRIVATE_SECTION,
   rangeOf,
 } from "@contobot/client/lib/drive";
-import { folderChain, folderPathOf, foldersIn } from "@contobot/client/lib/drive-folders";
+import {
+  folderChain,
+  folderFilter,
+  folderPathOf,
+  foldersIn,
+  folderTotals,
+  LOOSE_FOLDER,
+} from "@contobot/client/lib/drive-folders";
 import { errorText } from "@contobot/client/lib/errors";
 import { joinNames } from "@contobot/client/lib/format";
 import { can } from "@contobot/client/lib/permissions";
@@ -125,14 +132,23 @@ export function DrivePage({
   const folders = folderList.data?.folders ?? [];
   const organize = useDriveOrganize(org.id);
   // A folder removed or not there any more (an old link): the top of the Drive.
-  const here = folderList.isSuccess && folderId && !folders.some((f) => f.id === folderId) ? null : folderId;
+  const gone = folderList.isSuccess && folderId !== LOOSE_FOLDER && !folders.some((f) => f.id === folderId);
+  const here = gone ? null : folderId;
+  // "Sem pasta" is a view of the top: what is made or uploaded there stays in no folder.
+  const loose = here === LOOSE_FOLDER;
+  const target = loose ? null : here;
   const openFolder = (id: string | null) => {
     setSelected(new Set());
     onFolder?.(id);
   };
-  const folderActions = useFolderActions(folders, (removed) => {
-    if (folderChain(folders, here).some((f) => f.id === removed.id)) openFolder(removed.parentId);
-  });
+  const listedRef = useRef<Artifact[]>([]);
+  const folderActions = useFolderActions(
+    folders,
+    (id) => listedRef.current.find((a) => a.id === id)?.folderId ?? null,
+    (removed) => {
+      if (folderChain(folders, here).some((f) => f.id === removed.id)) openFolder(removed.parentId);
+    },
+  );
   const qc = useQueryClient();
   const api = useApi();
   const navigate = useNavigate();
@@ -198,9 +214,7 @@ export function DrivePage({
     if (picked.length > 0) f.authors = picked;
     if (who !== "all") f.who = who;
     if (sort !== "recent") f.sort = sort;
-    // Looking for something: this folder and every one under it (at the top, the whole Drive), Google Drive's way.
-    const looking = Boolean(search) || kinds.length > 0 || channelIds.length > 0 || picked.length > 0 || who !== "all";
-    f.folder = { id: here, deep: looking };
+    f.folder = folderFilter(here);
     return f;
   }, [search, kinds, channelIds, authors, who, sort, here]);
   const list = useArtifacts(org.id, filters);
@@ -210,9 +224,9 @@ export function DrivePage({
   });
   const uploader = useDriveUpload((saved) => {
     // Uploaded inside a folder: it goes in that folder.
-    if (here)
+    if (target)
       organize.file.mutate(
-        { ids: [saved.id], folderId: here },
+        { ids: [saved.id], folderId: target },
         { onError: (e) => toast.show(errorText(t, e), "error") },
       );
     toast.show(t("files.uploaded", { name: saved.title }), "info", {
@@ -266,6 +280,7 @@ export function DrivePage({
         : t("artifacts.noChannel");
 
   const rows = list.artifacts ?? [];
+  listedRef.current = rows;
   const sections = driveSections(rows, group);
   const shown = sections.flatMap((s) => s.items);
   const counts = new Map(Object.entries(list.counts ?? {}) as [ArtifactKind, number][]);
@@ -275,12 +290,13 @@ export function DrivePage({
     : rows.length;
 
   const filtered = Boolean(search) || kinds.length > 0 || channelIds.length > 0 || authors.length > 0 || who !== "all";
-  // Found across folders: where each one is filed says more than its conversation.
+  // Listed from another folder: where it is filed says more than its conversation.
   const channelLabel = (a: Artifact) =>
-    filtered && a.folderId && a.folderId !== here ? folderPathOf(folders, a.folderId) : conversationLabel(a);
-  const subfolders = filtered ? [] : foldersIn(folders, here, i18n.language);
+    a.folderId && a.folderId !== here && folders.length > 0 ? folderPathOf(folders, a.folderId) : conversationLabel(a);
+  const subfolders = filtered || loose ? [] : foldersIn(folderTotals(folders), here, i18n.language);
+  const looseCount = !filtered && here === null && folders.length > 0 ? folderList.data?.loose : undefined;
   const canFile = uploads;
-  const moveFiles = (ids: string[]) => folderActions.moveFiles(ids, here);
+  const moveFiles = (ids: string[]) => folderActions.moveFiles(ids);
   const dragStart = (a: Artifact, e: DragEvent) => {
     const ids = selected.has(a.id) ? [...selected] : [a.id];
     e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(ids));
@@ -400,7 +416,7 @@ export function DrivePage({
     if (group === "date")
       return t(s.key === "today" ? "drive.today" : s.key === "week" ? "drive.thisWeek" : "drive.earlier");
     const first = s.items[0];
-    if (group === "channel") return s.key && first ? channelLabel(first) : t("drive.noChannel");
+    if (group === "channel") return s.key && first ? conversationLabel(first) : t("drive.noChannel");
     return first ? authorName(first.createdBy) : "";
   };
   const sectionHead = (s: DriveSection) => {
@@ -490,7 +506,7 @@ export function DrivePage({
                   {t("artifacts.trash")}
                 </Button>
                 {uploads && (
-                  <Button variant="ghost" icon="folderPlus" onClick={() => folderActions.newFolder(here)}>
+                  <Button variant="ghost" icon="folderPlus" onClick={() => folderActions.newFolder(target)}>
                     {t("drive.folders.new")}
                   </Button>
                 )}
@@ -498,7 +514,7 @@ export function DrivePage({
                   <>
                     {/* A document, a spreadsheet, a presentation or a canvas (ADR 0196 §9), in the folder open;
                         Upload stays the one primary. */}
-                    <NewFileMenu iconOnly={phone} folderId={here} />
+                    <NewFileMenu iconOnly={phone} folderId={target} />
                     <UploadButton
                       size="md"
                       label={t("files.upload")}
@@ -715,7 +731,7 @@ export function DrivePage({
             )}
             <FolderTiles
               folders={subfolders}
-              folderId={here}
+              loose={looseCount}
               onOpen={openFolder}
               actions={folderActions}
               canChange={canFile}
@@ -743,7 +759,7 @@ export function DrivePage({
             {list.isSuccess && rows.length === 0 && !filtered && here !== null && subfolders.length === 0 && (
               <EmptyState
                 size="panel"
-                title={t("drive.folders.emptyTitle")}
+                title={t(loose ? "drive.folders.looseEmpty" : "drive.folders.emptyTitle")}
                 actions={
                   uploads && (
                     <UploadButton
@@ -757,7 +773,7 @@ export function DrivePage({
                   )
                 }
               >
-                {t("drive.folders.emptyText")}
+                {loose ? null : t("drive.folders.emptyText")}
               </EmptyState>
             )}
             {list.isSuccess && rows.length === 0 && !filtered && here === null && folders.length === 0 && (
