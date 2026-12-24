@@ -186,7 +186,8 @@ export const desktopEn = {
     refusedBody: "Reconnect to come back with the same agents and permissions.",
     reconnectMac: "Reconnect this {{device}}",
     incompatibleTitle: "Install the app again",
-    incompatibleBody: "One part of the app doesn't match the other. Download the latest version at dougbot.app.",
+    incompatibleBody:
+      "One part of the app doesn't match the other. Download the latest version at app.contobot.com.br.",
     requests: "Requests",
     wantsFolder: "{{agent}} wants to use a folder",
     allowFor: "Allow for",

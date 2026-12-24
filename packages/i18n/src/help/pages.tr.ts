@@ -19,7 +19,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "Nasıl çalışır",
         blocks: [
-          "Uygulamanın içinde, kendi yerleşik veritabanıyla çalışır ve her şeyi bu bilgisayardaki tek bir klasörde, ana klasörünüzdeki `.agentes` içinde tutar. Başka hiçbir şey kurmanız gerekmez: Docker yok, kurulacak bir veritabanı yok.",
+          "Uygulamanın içinde, kendi yerleşik veritabanıyla çalışır ve her şeyi bu bilgisayardaki tek bir klasörde, ana klasörünüzdeki `contobot` içinde tutar. Başka hiçbir şey kurmanız gerekmez: Docker yok, kurulacak bir veritabanı yok.",
           "Uygulamayla birlikte başlar ve uygulamadan çıktığınızda durur. Çıkmadan önce uygulama sorar, çünkü uygulama yeniden açılana kadar kimse agentes.chat'i kullanamaz. Uygulamadan çıkmadan bir süre durdurmak için saatin yanındaki agentes.chat simgesine tıklayın ve kartının **⋯** menüsünden **Durdur**'u seçin.",
         ],
       },
@@ -58,7 +58,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "Başka bir çalışma alanına da açın",
         blocks: [
-          "Burada çalıştırdığınız sunucunun çalışma alanları bu bilgisayarı kendiliğinden kullanır. Başka bir yerdeki bir çalışma alanının da, örneğin agentes.chat Cloud'daki birinin, kullanmasını istiyorsanız **Tercihler\u00a0›\u00a0Genel** içindeki ilk kartın en altında bulunan **Çalışma alanı ekle…** düğmesine ya da **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sunucu ekle…** düğmesine basın. O çalışma alanında oturum açın ve uygulama sorduğunda **İzin ver** düğmesine basın.",
+          "Burada çalıştırdığınız sunucunun çalışma alanları bu bilgisayarı kendiliğinden kullanır. Başka bir yerdeki bir çalışma alanının da, kullanmasını istiyorsanız **Tercihler\u00a0›\u00a0Genel** içindeki ilk kartın en altında bulunan **Çalışma alanı ekle…** düğmesine ya da **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sunucu ekle…** düğmesine basın. O çalışma alanında oturum açın ve uygulama sorduğunda **İzin ver** düğmesine basın.",
           "Her çalışma alanının burada kendi ajanları ve klasörleri olur. **Komutlar** onun için de varsayılan olarak açıktır. Onları uygulamanın sorusunda **İzin ver**'e basmadan önce ya da daha sonra **Tercihler\u00a0›\u00a0Araçlar** içinde kapatın. Orada her çalışma alanının kendi anahtarı vardır ve uygulama birini yeniden açmadan önce sorar.",
         ],
       },
@@ -89,7 +89,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Yedekler",
         blocks: [
-          "**Tercihler\u00a0›\u00a0Sunucular** içinde **Her gece yedekle** açıksa (uygulama 0.8.1 ve sonrası), uygulama her gece saat 3:00'te veritabanını, dosyaları ve `.env` dosyasını ana klasörünüzdeki `.agentes/backups` içine kaydeder. O saatte uykuda olan bir bilgisayar uyandığında yedekler. **Şimdi yedekle** aynısını hemen yapar. Her yedekleme sunucuyu kısa bir süre durdurur ve en yeni iki yedek kalır.",
+          "**Tercihler\u00a0›\u00a0Sunucular** içinde **Her gece yedekle** açıksa (uygulama 0.8.1 ve sonrası), uygulama her gece saat 3:00'te veritabanını, dosyaları ve `.env` dosyasını ana klasörünüzdeki `contobot/backups` içine kaydeder. O saatte uykuda olan bir bilgisayar uyandığında yedekler. **Şimdi yedekle** aynısını hemen yapar. Her yedekleme sunucuyu kısa bir süre durdurur ve en yeni iki yedek kalır.",
           "**Şuraya kopyala**, her yeni yedeği seçtiğiniz bir klasöre de koyar, örneğin bir USB belleğe ya da iCloud Drive'a, ve orada da en yeni iki yedek kalır. İçlerinde anahtarlarınız var: onları gizli tutun. **Geri yükle…** agentes.chat'i bir yedeğe döndürür: mesajlar, dosyalar ve ayarlar. Bir dakikalığına durur ve önceden orada olanlar yedek klasöründe kalır.",
         ],
       },
@@ -98,16 +98,16 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Baştan başlamak veya kaldırmak",
         blocks: [
           "agentes.chat'in bu bilgisayarda tuttuğu her şey uygulamanın içinde değil, ana klasörünüzdeki klasörlerdedir. Bu yüzden uygulamayı Çöp Sepeti'ne taşımak bunların hiçbirini silmez ve çalışıyorsa agentes.chat'i durdurmaz.",
-          "Baştan başlamak için **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sil ve baştan başla…** düğmesine basın. Buradaki agentes.chat durur ve içindeki her şey ana klasörünüzde `DougBot erased` ve günün tarihiyle adlandırılan yeni bir klasöre taşınır, siz silene kadar orada kalır. Ajanlarının bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları, `.dougbot-runner` içinden silinir. Çalışma alanları, onları kullanan herkes için kaybolur. Sonra karşılama penceresi açılır ve onu yeni bir sahip hesabıyla yeniden kurarsınız. Ajanların ana klasörünüzdeki `dougbot` veya `agentes` içinde bulunan dosyaları oldukları yerde kalır.",
-          "Sonradan geri getirmek için uygulamadan çıkın, varsa daha yeni bir `.agentes` klasörünü kenara alın, `DougBot erased` klasörünün adını `.agentes` olarak değiştirin, sonra uygulamayı açıp onu bu bilgisayarda yeniden kurun. Çalışma alanları ve sahibiyle, bıraktığınız gibi açılır. Ajanlarının bu bilgisayarda tuttukları geri gelmez, bu yüzden yeniden oturum açmaları gerekir.",
+          "Baştan başlamak için **Tercihler\u00a0›\u00a0Sunucular** içindeki **Sil ve baştan başla…** düğmesine basın. Buradaki agentes.chat durur ve içindeki her şey ana klasörünüzde `ContoBot erased` ve günün tarihiyle adlandırılan yeni bir klasöre taşınır, siz silene kadar orada kalır. Ajanlarının bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları, `.contobot-runner` içinden silinir. Çalışma alanları, onları kullanan herkes için kaybolur. Sonra karşılama penceresi açılır ve onu yeni bir sahip hesabıyla yeniden kurarsınız. Ajanların ana klasörünüzdeki `dougbot` veya `agentes` içinde bulunan dosyaları oldukları yerde kalır.",
+          "Sonradan geri getirmek için uygulamadan çıkın, varsa daha yeni bir `contobot` klasörünü kenara alın, `ContoBot erased` klasörünün adını `contobot` olarak değiştirin, sonra uygulamayı açıp onu bu bilgisayarda yeniden kurun. Çalışma alanları ve sahibiyle, bıraktığınız gibi açılır. Ajanlarının bu bilgisayarda tuttukları geri gelmez, bu yüzden yeniden oturum açmaları gerekir.",
           "agentes.chat'i bu bilgisayardan tamamen kaldırmak için:",
           {
             list: [
               "**Tercihler\u00a0›\u00a0Genel** içinde **Oturum açılınca başlat** seçeneğini kapatın.",
               "Uygulamadan çıkın. Penceresini kapatmak yetmez. Mac'te Dock'taki simgesine tıklayın, sonra ekranın üstündeki agentes.chat menüsünden **agentes.chat'ten çık** seçeneğini seçin ya da ⌘Q tuşlarına basın. Windows ve Linux'ta saatin yanındaki agentes.chat simgesine tıklayın ve **agentes.chat'ten çık** seçeneğini seçin. **agentes.chat'ten çıkılsın mı?** diye sorarsa **Çık** düğmesine basın.",
               "Uygulamayı silin. Mac'te Çöp Sepeti'ne taşıyın. Windows ve Linux'ta diğer uygulamalar gibi kaldırın.",
-              "Ana klasörünüzdeki şu klasörleri silin. Verileriniz bunlardadır ve silindikten sonra geri gelmez, bu yüzden ileride isteyebilirseniz önce başka bir yerde yedek alın: `.agentes` (mesajlar, dosyalar, hesaplar, ayarlar ve yedekler), her `DougBot erased` klasörü, `.dougbot-runner` (ajanların bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları) ve `dougbot` veya `agentes` (ajanların dosyaları). Adı nokta ile başlayan klasörler gizlidir. Mac'te ana klasörünüzü Finder'da açın ve göstermek için ⇧⌘. (Shift, Command ve nokta tuşu) tuşlarına basın.",
-              "Uygulamanın kendi klasörlerini silin. Bunlarda yalnızca ayarları, penceresinin oturumları ve günlükleri bulunur. Mac'te: `~/Library` içindeki Application Support, Caches, HTTPStorages, Logs, Preferences ve WebKit klasörlerinde adı `app.dougbot.desktop` ile başlayan her şey ve `~/Library/LaunchAgents` içindeki `DougBot.plist`. Windows'ta: `%APPDATA%\\app.dougbot.desktop` ve `%LOCALAPPDATA%\\app.dougbot.desktop`. Linux'ta: `~/.config/app.dougbot.desktop` ve `~/.local/share/app.dougbot.desktop`. Mac'te bu klasörlerden birini açmak için Finder'da ⇧⌘G tuşlarına basıp yolunu yazın, örneğin `~/Library/Caches`.",
+              "Ana klasörünüzdeki şu klasörleri silin. Verileriniz bunlardadır ve silindikten sonra geri gelmez, bu yüzden ileride isteyebilirseniz önce başka bir yerde yedek alın: `contobot` (mesajlar, dosyalar, hesaplar, ayarlar ve yedekler), her `ContoBot erased` klasörü, `.contobot-runner` (ajanların bu bilgisayarda tuttukları, örneğin tarayıcıları ve oturumları) ve `dougbot` veya `agentes` (ajanların dosyaları). Adı nokta ile başlayan klasörler gizlidir. Mac'te ana klasörünüzü Finder'da açın ve göstermek için ⇧⌘. (Shift, Command ve nokta tuşu) tuşlarına basın.",
+              "Uygulamanın kendi klasörlerini silin. Bunlarda yalnızca ayarları, penceresinin oturumları ve günlükleri bulunur. Mac'te: `~/Library` içindeki Application Support, Caches, HTTPStorages, Logs, Preferences ve WebKit klasörlerinde adı `app.contobot.desktop` ile başlayan her şey ve `~/Library/LaunchAgents` içindeki `DougBot.plist`. Windows'ta: `%APPDATA%\\app.contobot.desktop` ve `%LOCALAPPDATA%\\app.contobot.desktop`. Linux'ta: `~/.config/app.contobot.desktop` ve `~/.local/share/app.contobot.desktop`. Mac'te bu klasörlerden birini açmak için Finder'da ⇧⌘G tuşlarına basıp yolunu yazın, örneğin `~/Library/Caches`.",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["Uygulamadan çıkın, sonra veritabanının dökümünü uygulamanın kendi sunucu kopyasıyla alın. Mac'te:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[agentes.chat'i bir sunucuya kurun](/help/install-on-a-server), henüz başlatmadan: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Onun `.env` dosyasında `DOUGBOT_SECRET` değerini, kurulumun oluşturduğunun yerine `~/.agentes/.env` içindeki `AGENTES_SECRET` değeri yapın, sonra yalnızca veritabanını başlatın: `docker compose up -d postgres`.",
+              "[ContoBot'u bir sunucuya kurun](/help/install-on-a-server): `.env` oluşturulana kadar ilerleyin, başlatmayın. Orada `CONTOBOT_SECRET` değerini yenisinin yerine `~/contobot/.env` içindeki değer yapın, sonra yalnızca veritabanını başlatın: `docker compose up -d postgres`.",
               "Dökümü yükleyin: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
-              "`docker compose up -d` ile başlatın, `~/.agentes/files` klasörünü tam kılavuzda gösterildiği gibi içine kopyalayın ve eskisi gibi giriş yapın.",
+              "`sudo sh deploy/update/doug-update.sh install` ile başlatın, `~/contobot/files` klasörünü tam kılavuzda gösterildiği gibi içine kopyalayın ve eskisi gibi giriş yapın.",
             ],
           },
         ],
@@ -142,8 +142,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "Bilgisayarlarınız ve telefonlarınız",
-    summary:
-      "Bir Mac, PC, Linux bilgisayar, sunucu ya da telefon getirin, ajanlarınız onun üzerinde çalışsın. Hem agentes.chat Cloud'da hem kendi sunucunuzda.",
+    summary: "Bir Mac, PC, Linux bilgisayar, sunucu ya da telefon getirin, ajanlarınız onun üzerinde çalışsın.",
     sections: [
       {
         id: "app",
@@ -201,7 +200,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "Birden çok çalışma alanı, tek bilgisayar",
         blocks: [
-          "Aynı uygulamada her çalışma alanında oturum açın ve her biri için **İzin ver** düğmesine basın. agentes.chat Cloud'daki ve kendi sunucularınızdaki çalışma alanları aynı bilgisayarı paylaşabilir (uygulama 0.6.1 ve sonrası). Her birinin orada kendi ajanları ve klasörleri olur ve birinin bağlantısını kesmek diğerlerini etkilemez.",
+          "Aynı uygulamada her çalışma alanında oturum açın ve her biri için **İzin ver** düğmesine basın. Farklı sunuculardaki çalışma alanları aynı bilgisayarı paylaşabilir (uygulama 0.6.1 ve sonrası). Her birinin orada kendi ajanları ve klasörleri olur ve birinin bağlantısını kesmek diğerlerini etkilemez.",
           "Uygulamanın bu bilgisayarda çalıştırdığı bir sunucu zaten bağlıdır ve hiçbir şey gerektirmez. Bu bilgisayarı başka bir yerdeki bir çalışma alanına da açmak için [Başka bir çalışma alanına da açın](/help/run-on-your-computer#another-workspace) bölümüne bakın.",
           "Uygulamayı bir dizüstünde yalnızca çalışma alanınıza açılan bir pencere olarak mı kullanıyorsunuz? Ajanların dizüstünü kullanması için izin istediğinde **Şimdi değil** derseniz uygulama sade bir pencere olarak kalır.",
           "Terminal satırıyla bağlanan bir sunucu tek bir çalışma alanı için çalışır. Onu başka bir çalışma alanından bağlamak sunucuyu o alana taşır ve ilki artık ona ulaşamaz. Bir bilgisayarda birden çok çalışma alanı için uygulamayı kullanın.",
@@ -219,7 +218,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "Klasörler",
         blocks: [
-          "Her ajanın `~/dougbot/<workspace>` içinde her zaman kendi klasörü vardır. Başka klasörlere izin bilgisayarın kendisinden verilir, asla web sitesinden verilmez: uygulamada **Tercihler › Klasörler** bölümünden, bir sunucudaysa `dougbot-runner folders allow` ile. Her çalışma alanı kendi klasörlerine izin verir: birine verdiğiniz izin yalnızca onun ajanları için geçerlidir. Bir klasörü kaldırmak hiçbir şeyi silmez. Yalnızca erişimi kaldırır.",
+          "Her ajanın `~/dougbot/<workspace>` içinde her zaman kendi klasörü vardır. Başka klasörlere izin bilgisayarın kendisinden verilir, asla web sitesinden verilmez: uygulamada **Tercihler\u00a0›\u00a0Klasörler** bölümünden, bir sunucudaysa `dougbot-runner folders allow` ile. Her çalışma alanı kendi klasörlerine izin verir: birine verdiğiniz izin yalnızca onun ajanları için geçerlidir. Bir klasörü kaldırmak hiçbir şeyi silmez. Yalnızca erişimi kaldırır.",
         ],
       },
       {
@@ -249,6 +248,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "Nedir",
         blocks: [
+          "ContoBot Bulut henüz kullanıma açık değil: bu sayfa onun sunacağı bilgisayarı anlatır.",
           "Yalnızca bu çalışma alanına ait, hep açık bir bilgisayar. Her ajanın üzerinde kendi klasörü, ekranı, tarayıcısı ve dosyaları olan ayrı bir kullanıcısı vardır. Bir ajanın sayfasından onun çalışmasını izleyebilir, gerektiğinde kontrolü alabilirsiniz.",
         ],
       },
@@ -720,30 +720,28 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "agentes.chat'i bir sunucuya kurun",
-    summary:
-      "agentes.chat'i kendi sunucunuzda, ücretsiz, tüm ekibiniz için çalıştırın. Tek bir komut her şeyi hazırlar.",
+    summary: "ContoBot'u kendi sunucunuzda, ücretsiz olarak, tüm ekip için, doğrudan deposundan çalıştırın.",
     sections: [
       {
         id: "install",
         heading: "Kurun",
         blocks: [
-          "Sunucuda şunu çalıştırın:",
+          "Git, Compose'lu Docker ve systemd bulunan sunucuda şunu çalıştırın:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "Eksikleri kurar, sonra birkaç soru sorar: insanların nasıl erişeceği, e-posta, bu sunucunun ajanlarınızın bilgisayarı da olup olmayacağı ve anonim kullanım istatistikleri gönderip göndermeyeceği. Önerilen cevap için Enter'a basın. `/opt/dougbot` içine kurulur (Docker'ı zaten kullanabilen bir kullanıcı için `~/dougbot`) ve ilk seferde yaklaşık 2 GB indirir.",
-          "Sonunda sunucunuzun adresini ve telefonunuz için bir QR kodu gösterir. Tekrar çalıştırmak güvenlidir: ayarlarınızı korur ve yalnızca eksik olanı tamamlar.",
-          "Kurulum programı olmadan aynı kurulum uygulamanın imajından, geçerli klasörde çalışır ve gerisini başlatan komutlarla biter:",
+          "Son komut, sunucu gizli anahtarı ve veritabanı parolasıyla `.env` dosyasını oluşturur. `PUBLIC_URL` değerini insanların açacağı tam adresle değiştirin, sonra başlatın:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "Yayımlanmış imajı indirir, uygulamayı ve veritabanını başlatır ve otomatik güncellemeyi açar. Bitince adresi açın.",
         ],
       },
       {
         id: "team",
         heading: "Ekip kurulumu",
         blocks: [
-          "Kurulumu bizim yapmamızı mı istersiniz? DougBot ekibi onu şirketinizde kurar. [dev@dougbot.app](mailto:dev@dougbot.app) adresine yazın.",
+          "Kurulumu bizim yapmamızı mı istersiniz? DougBot ekibi onu şirketinizde kurar. [contato@contobot.com.br](mailto:contato@contobot.com.br) adresine yazın.",
         ],
       },
       {
@@ -753,7 +751,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "64 bit Linux'lu bir sunucu ya da VPS, x64 veya arm64. Küçük bir ekip için 2 CPU, 4 GB bellek ve 20 GB disk iyi bir başlangıçtır. Bir Mac'te ya da PC'de [agentes.chat'i uygulama çalıştırır](/help/run-on-your-computer), Docker gerekmez.",
-              "Compose ile Docker. Linux'ta eksikse kurulum programı önce sorar, sonra kurar.",
+              "Git, Compose'lu Docker ve systemd.",
               "Bir erişim yolu: ücretsiz bir Tailscale hesabı (özel, alan adı ve açık port gerekmez) ya da sunucuyu gösteren bir alan adı ve açık 80 ile 443 portları.",
             ],
           },
@@ -765,7 +763,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Bir sunucu**: daha büyük bir ekip için, her zaman açık. Üç komutla güncellenir ve her gün kendiliğinden yedek alabilir. Debian 13'te her ajan ayrı bir kullanıcıdır.",
+              "**Bir sunucu**: daha büyük bir ekip için, her zaman açık. Her gün kendini günceller ve kendi yedeğini alabilir. Debian 13'te her ajan ayrı bir kullanıcıdır.",
               "**Uygulamayla kendi bilgisayarınız**: sizin ya da küçük bir ekip için, o bilgisayar açıkken erişilebilir. Açık kalan bir Mac mini iyi iş görür. Tek tıkla güncellenir, yedeğini elle alırsınız. Ajanlar o bilgisayarda sizin adınıza çalışır.",
             ],
           },
@@ -778,8 +776,8 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: `https://dougbot.<tailnetiniz>.ts.net` adresinde özel HTTPS, yalnızca Tailscale ağınızdaki cihazlar için. Kurmadan önce https://console.tailscale.com/admin/dns sayfasında MagicDNS ve HTTPS'i açın. Ardından kurulum, Tailscale'de oturum açıp sunucuyu eklemeniz için bir bağlantı ve QR kodu gösterir.",
-              "**Herkese açık bir alan adı**: internetteki herkes açabilir, örneğin `https://chat.example.com` adresinde. Alan adını sunucuya yönlendirin ve 80 ile 443 portlarını açın. Kurulum sertifikayı alır ve yeniler, alan adı yayına girmeden önce de hesabınızı oluşturmanızı ister.",
+              "**Tailscale**: `https://dougbot.<tailnet>.ts.net` adresinde, yalnızca Tailscale ağınızdaki cihazlar için özel HTTPS. https://console.tailscale.com/admin/dns adresinde MagicDNS ve HTTPS'i açın, `.env` dosyasına `COMPOSE_PROFILES=tailscale` ve `TS_AUTHKEY=<anahtarınız>` ekleyin, `docker compose up -d tailscale` çalıştırın ve sunucunun adresini `PUBLIC_URL` değerine yazın.",
+              "**Herkese açık bir alan adı**: internetteki herkes açabilir, örneğin `https://chat.example.com`. Önce hesabınızı oluşturun, alan adını sunucuya yönlendirin, 80 ve 443 portlarını açın, `.env` dosyasına `DOMAIN`, `PUBLIC_URL` ve `COMPOSE_PROFILES=https` ekleyip `docker compose up -d` çalıştırın.",
               "**Yalnızca bu makine**, varsayılan: `http://localhost:3000`, kendi bilgisayarınızda denemek için ya da bir sunucuda SSH tüneliyle.",
             ],
           },
@@ -803,7 +801,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "Kurulum kendi posta sunucunuzu (SMTP) ya da MillionSend veya Resend gibi Resend uyumlu bir API anahtarını kabul eder. Başka bir gönderen seçmezseniz e-postalar sunucunuzun alan adındaki `ping@` adresinden gider ve bu alan adının e-posta sağlayıcınızda doğrulanmış olması gerekir. Sonra ayarlamak için kurulumu yeniden çalıştırın.",
+          "E-posta göndermek için `.env` dosyasında posta sunucunuzu `SMTP_URL` değerine ya da MillionSend veya Resend gibi Resend uyumlu bir API anahtarını `MILLIONSEND_API_KEY` değerine yazın, sonra `docker compose up -d` çalıştırın. E-postalar, `EMAIL_FROM` ayarlamadıkça `ping@<sunucu alan adı>` adresinden gider ve bu alan adı sağlayıcınızda doğrulanmış olmalıdır.",
         ],
       },
       {
@@ -814,7 +812,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Tailscale'de telefonunuza Tailscale uygulamasını kurun ve aynı tailnet'e giriş yapın.",
               "agentes.chat uygulamasını kurun.",
-              "Kurulumun gösterdiği QR kodunu ya da **Ayarlar\u00a0›\u00a0Hesabınız\u00a0›\u00a0Telefonunuzda açın** içindekini tarayın. İkincisi oturumunuzu da açar.",
+              "**Ayarlar\u00a0›\u00a0Hesabınız\u00a0›\u00a0Telefonunuzda açın** içindeki QR kodunu okutun; oturumunuz da açılır.",
             ],
           },
         ],
@@ -823,9 +821,9 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "Ajanlarınızın bilgisayarları",
         blocks: [
-          "Kurulum bu sunucuyu ajanlarınızın bilgisayarı da yapabilir: komutları orada çalıştırır, bir tarayıcı kullanır ve dosyalarını orada tutarlar. Kurulum sorar ve sunucu bunu iyi kaldırabiliyorsa evet önerir. Debian 13'te her ajanın ekranı olan kendi kullanıcısı olur. Ubuntu'da ajanlar tek bir kullanıcıyı, `dougbot` kullanıcısını paylaşır. Hayır dediyseniz kurulumu `--computer yes` ile yeniden çalıştırın:",
+          "Bu sunucu ajanlarınızın bilgisayarı da olabilir; komut çalıştırır, tarayıcı kullanır ve dosyalarını burada tutarlar. Her ajanın ekranlı kendi kullanıcısı olduğu Debian 13'te kaydı kapalı tutun ve kurulum klasöründe yönetici olarak şu komutları çalıştırın. Başka bir Linux'ta onu aşağıdaki gibi diğer bilgisayarlar gibi bağlayın.",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "agentes.chat uygulamalı bir Mac ya da başka bir sunucu gibi diğer bilgisayarlar **Ayarlar\u00a0›\u00a0Cihazlar** üzerinden bağlanır, [Bilgisayarlarınız ve telefonlarınız](/help/computers) sayfasındaki gibi. Tailscale'de önce tailnet'inize katılırlar.",
         ],
@@ -834,15 +832,15 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Yedekler ve geri yükleme",
         blocks: [
-          "Sunucunuz üç şeyden oluşur: veritabanı, yüklenen dosyalar ve `.env` içindeki `DOUGBOT_SECRET`. `.env` dosyasının bir kopyasını yedeklerden ayrı, güvenli bir yerde tutun: bu sır olmadan, geri yüklenen bir veritabanındaki anahtarlar okunamaz.",
+          "Sunucunuz üç şeyden oluşur: veritabanı, yüklenen dosyalar ve `.env` içindeki `CONTOBOT_SECRET`. `.env` dosyasının bir kopyasını yedeklerden ayrı, güvenli bir yerde tutun: bu sır olmadan, geri yüklenen bir veritabanındaki anahtarlar okunamaz.",
           "Her gün yedek için Cloudflare R2'de ya da S3 uyumlu başka bir depolamada özel bir bucket ve orada okuyup yazabilen ve silebilen bir anahtar oluşturun. Bunları `.env` içine ekleyin, `COMPOSE_PROFILES` içine de `backup` ekleyin (herkese açık bir alan adıyla `https,backup`):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Ardından kurulum klasöründe `docker compose up -d` çalıştırın. Veritabanının dökümü 03:00 UTC'de alınır ve her döküm 14 gün tutulur. `docker compose run --rm backup now` hemen bir tane alır, `docker compose run --rm backup list` hepsini listeler. Dökümlerde yalnızca veritabanı vardır: `files` biriminde duran yüklenen dosyaların ayrı bir kopyası gerekir, komutları aşağıdaki tam kılavuzda.",
-          "Geri yüklemek için bir dökümü `docker compose run --rm -T backup fetch <ad> > dougbot.dump` ile indirin, sonra uygulama durmuşken boş bir veritabanına yükleyin:",
+          "Geri yüklemek için bir dökümü `docker compose run --rm -T backup fetch <ad> > contobot.dump` ile indirin, sonra uygulama durmuşken boş bir veritabanına yükleyin:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "Dökümü alan sürüme ya da daha yeni bir sürüme geri yükleyin.",
         ],
@@ -851,19 +849,19 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "Güncellemeler",
         blocks: [
-          "Kurulum klasöründe şunu çalıştırın:",
+          "Sunucu her gün Brasília saatiyle 10:00'da kendini günceller. Sahibi saati **Ayarlar\u00a0›\u00a0Genel** bölümünde değiştirir ya da kapatır. Hemen güncellemek için kurulum klasöründe çalıştırın:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "Bir komut “permission denied” yanıtı verirse (yönetici olarak yapılan kurulumda `.env` yalnızca yöneticiye aittir), burada ve bu sayfanın geri kalanında `curl` ile her `docker compose` komutunun başına `sudo` ekleyin.",
-          "Yeni sürüm başlarken veritabanı kendini günceller. Ayarlarınızı `.env` içinde tutun ve `docker-compose.yml` dosyasını asla düzenlemeyin, çünkü her güncelleme onu değiştirir. Büyük bir sıçramadan önce yedek alın: daha yeni bir sürümün güncellediği bir veritabanı eski bir sürümde açılmaz.",
+          "`sudo` olmadan komut “permission denied” yanıtı verir. Kurulumu yönetici yaptıysa bu sayfadaki `docker compose` komutları için de aynısı geçerlidir, çünkü `.env` yalnızca ona açıktır.",
+          "Sürüm değiştirmeden önce veritabanını yedekler ve yeni sürüm açılmazsa eskisine döner. Ayarlarınızı `.env` dosyasında tutun.",
         ],
       },
       {
         id: "data",
         heading: "Ne gönderir",
         blocks: [
-          "Sunucu günde bir kez agentes.chat'e anonim kullanım istatistikleri gönderir: kişi, ajan sayısı, makine boyutları, kullanılan yapay zekâ token'ları ve ajanların tarayıcılarının ne kadar veri gönderip aldığı gibi sayılar. Asla mesajlar, dosyalar, adlar ya da siteler. `docker compose run --rm dougbot telemetry` tam olarak ne gönderileceğini gösterir. Sahip bunu **Ayarlar\u00a0›\u00a0Genel** içinden ya da `.env` içinde `TELEMETRY=off` ile kapatır.",
+          "Kullanım istatistikleri siz açmadıkça kapalıdır. `.env` içinde `TELEMETRY=on` ile sunucu günde bir kez ContoBot'a anonim istatistik gönderir: kişi ve ajan sayıları, makine boyutları, kullanılan yapay zekâ jetonları ve ajan tarayıcılarının gönderip aldığı veri miktarı. Asla mesaj, dosya, ad veya site gönderilmez. `docker compose run --rm dougbot telemetry` tam olarak neyin gönderileceğini gösterir. Durdurmak için `TELEMETRY=off` yazın ya da **Ayarlar\u00a0›\u00a0Genel** bölümünü kullanın.",
           "Hata raporları, `SENTRY_DSN` ile kendi seçtiğiniz Sentry uyumlu bir sunucu ayarlamadıkça hiçbir yere gitmez. Bir rapor hatayı ve nerede olduğunu içerir, asla mesajları, e-postaları, IP adreslerini, çerezleri ya da token'ları içermez.",
         ],
       },

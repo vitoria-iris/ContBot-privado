@@ -6694,7 +6694,7 @@
         "label": "설치할 곳",
         "server": "서버",
         "serverTitle": "내 서버나 VPS에",
-        "serverNote": "설치 프로그램이 몇 가지를 물어보고(Enter를 누르면 기본값), 새 버전이 나오면 서버가 알아서 업데이트돼요.",
+        "serverNote": "Git, Compose가 포함된 Docker, systemd가 필요해요. .env의 PUBLIC_URL을 사람들이 열 주소로 바꾸세요. 새 버전이 나오면 서버가 스스로 업데이트해요.",
         "desktopTitle": "{{system}}용 앱",
         "docs": "문서"
       },

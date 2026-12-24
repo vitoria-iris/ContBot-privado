@@ -93,7 +93,7 @@ curl -fsSL https://dougbot.app/install | DOUGBOT_SETUP_TAILSCALE_KEY='tskey-clie
 
 Exit code 0: done; 1: a check failed; 2: a wrong option.
 
-The guide, with the phone app, backups and upgrades: https://dougbot.app/docs/install-on-a-server. The full reference, with a
+The guide, with the phone app, backups and upgrades: https://app.contobot.com.br/docs/install-on-a-server. The full reference, with a
 runbook for agents and troubleshooting, is `SELF_HOSTING.md` in the ContoBot repository.
 
 ## License

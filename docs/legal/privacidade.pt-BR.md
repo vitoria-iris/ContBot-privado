@@ -139,7 +139,7 @@ Além dos provedores de modelo, a instalação pode usar serviços externos. Cad
 {{/if}}
 - **Hospedagem**: os servidores onde o Serviço roda, contratados pelo Prestador, em {{serverLocation}}.
 {{#if svc.telemetry}}
-- **Relatório de uso anônimo** ao projeto DougBot, descrito no item 11.
+- **Relatório de uso anônimo** ao ContoBot, descrito no item 11.
 {{/if}}
 
 Os suboperadores que tratam dados em nome do Cliente estão no Anexo II, com o serviço, a finalidade e o estado de cada um.
@@ -187,7 +187,7 @@ A instalação fica em {{serverLocation}}. Os provedores de modelo e os serviço
 ## 11. Relatório de uso anônimo
 
 {{#if svc.telemetry}}
-A instalação envia uma vez por dia um relatório de uso anônimo para o painel de uso do próprio projeto DougBot. O relatório leva contagens e tamanhos: quantas pessoas, agentes e computadores existem, quais modelos foram usados e quantos tokens, o tamanho das máquinas e o quanto os navegadores dos agentes trafegaram. Ele nunca leva mensagens, arquivos, nomes, e-mails, endereços, caminhos ou identificadores de pessoas, de workspaces ou de computadores. O único identificador é um número aleatório criado na primeira inicialização da instalação.
+A instalação envia uma vez por dia um relatório de uso anônimo para o painel de uso do próprio ContoBot. O relatório leva contagens e tamanhos: quantas pessoas, agentes e computadores existem, quais modelos foram usados e quantos tokens, o tamanho das máquinas e o quanto os navegadores dos agentes trafegaram. Ele nunca leva mensagens, arquivos, nomes, e-mails, endereços, caminhos ou identificadores de pessoas, de workspaces ou de computadores. O único identificador é um número aleatório criado na primeira inicialização da instalação.
 
 O envio vem **ligado por padrão** (é uma opção de saída, e não depende de consentimento), e a base legal é o legítimo interesse do art. 7º, IX, da LGPD: o do projeto em saber como o software funciona para mantê-lo e corrigi-lo, com dados que não identificam ninguém.
 {{#if telemetryForced}}

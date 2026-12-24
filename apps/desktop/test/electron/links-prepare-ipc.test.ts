@@ -155,19 +155,22 @@ describe("links the app opens from", () => {
 
 describe("what opens in the browser", () => {
   test("ContoBot rejects the upstream desktop installer", async () => {
-    await expect(openExternal("https://dougbot.app/api/desktop/download/x")).rejects.toBe(
+    await expect(openExternal("https://app.contobot.com.br/api/desktop/download/x")).rejects.toBe(
       "Use the ContoBot GitHub update menu",
     );
   });
   test("the providers' sign-in, the app's own downloads and the help pages", () => {
     expect(isSignInUrl("https://claude.ai/oauth/authorize?client_id=x")).toBe(true);
     expect(isSignInUrl("https://claude.ai.evil.com/oauth/authorize?")).toBe(false);
-    expect(isAppDownload("https://dougbot.app/api/desktop/download/0.6.0/DougBot_0.6.0_universal.dmg")).toBe(true);
-    expect(isAppDownload("https://dougbot.app.evil.com/api/desktop/download/x")).toBe(false);
+    expect(isAppDownload("https://app.contobot.com.br/api/desktop/download/0.6.0/ContoBot_0.6.0_universal.dmg")).toBe(
+      true,
+    );
+    expect(isAppDownload("https://dougbot.app/api/desktop/download/0.6.0/DougBot_0.6.0_universal.dmg")).toBe(false);
+    expect(isAppDownload("https://app.contobot.com.br.evil.com/api/desktop/download/x")).toBe(false);
     expect(isAppDownload("https://app.agentes.chat/api/desktop/download/0.6.0/agentes_0.6.0_universal.dmg")).toBe(
       false,
     );
-    expect(isHelpPage("https://dougbot.app/docs/run-on-your-computer#who")).toBe(true);
+    expect(isHelpPage("https://app.contobot.com.br/docs/run-on-your-computer#who")).toBe(true);
     expect(isHelpPage("https://dougbot.app.evil.com/docs/x")).toBe(false);
     expect(isHelpPage("https://agentes.chat/docs/run-on-your-computer#who")).toBe(true);
     expect(isHelpPage("https://agentes.chat/pt/docs/computers#folders")).toBe(true);
@@ -187,7 +190,7 @@ describe("what opens in the browser", () => {
     for (const bad of [
       "https://dougbot.app.evil.com/source/dougbot-source-abcdef1.tar.gz",
       "https://unknown.example.com/source/dougbot-source-abcdef1.tar.gz",
-      "https://dougbot.app/docs/source",
+      "https://app.contobot.com.br/docs/source",
       "ftp://dougbot.app/source/dougbot-source-abcdef1.tar.gz",
       "not a url",
     ]) {

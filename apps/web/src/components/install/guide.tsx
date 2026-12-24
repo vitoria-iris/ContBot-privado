@@ -55,7 +55,7 @@ export function appImageCommand(url: string): string {
 
 /** What `xattr` clears on a Mac when the button never shows: the mark every browser download carries. */
 // DougBot: the app bundle is named after the product, DougBot.
-export const QUARANTINE_FIX = "xattr -dr com.apple.quarantine /Applications/DougBot.app";
+export const QUARANTINE_FIX = "xattr -dr com.apple.quarantine /Applications/ContoBot.app";
 /** System Settings › Privacy & Security, scrolled to Security (a Mac's browser asks before it opens it). */
 const MAC_SECURITY = "x-apple.systempreferences:com.apple.preference.security?Security";
 

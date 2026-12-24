@@ -181,7 +181,7 @@
     "refusedBody": "Riconnettiti per tornare con gli stessi agenti e permessi.",
     "reconnectMac": "Riconnetti questo {{device}}",
     "incompatibleTitle": "Installa di nuovo l'app",
-    "incompatibleBody": "Una parte dell'app non corrisponde all'altra. Scarica l'ultima versione su dougbot.app.",
+    "incompatibleBody": "Una parte dell'app non corrisponde all'altra. Scarica l'ultima versione su app.contobot.com.br.",
     "requests": "Richieste",
     "wantsFolder": "{{agent}} vuole usare una cartella",
     "allowFor": "Consenti per",

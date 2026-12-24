@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@contobot/i18n/brand";
+import { BRAND_NAME, brandText } from "@contobot/i18n/brand";
 import {
   type HelpBlock,
   type HelpDocument,
@@ -37,7 +37,7 @@ export const DOC_GROUPS: { id: "using" | "cloud" | "selfhost" | "about"; pages: 
     ],
   },
   { id: "selfhost", pages: ["install-on-a-server", "run-on-your-computer", "jev"] },
-  // DougBot is run on one's own server: the Cloud, which takes accounts by invitation only, comes after and says so.
+  // DougBot is run on one's own server: the Cloud, which isn't available yet, comes after and says so.
   { id: "cloud", pages: ["workspace-computer"] },
   { id: "about", pages: [ABOUT_SLUG] },
 ];
@@ -56,7 +56,6 @@ export function docSlug(slug: string): DocSlug | undefined {
  */
 const NAMED: Partial<Record<DocSlug, string[]>> = {};
 
-const NAME = /agentes\.chat/g;
 /** The installer and its compose file, which this server hands out itself (`/install`). */
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
@@ -67,8 +66,8 @@ const INSTALL = /https:\/\/agentes\.chat\/install/g;
 const THEIRS = /@(?:contobot|dougbot)\/|ghcr\.io\/agentes-chat\//;
 const ours = (block: HelpBlock) => !THEIRS.test(typeof block === "string" ? block : "code" in block ? block.code : "");
 
-/** Words a person reads: the product's name becomes DougBot. */
-export const brandProse = (text: string) => text.replace(NAME, BRAND);
+/** Words a person reads: the product's name becomes ContoBot, by the same rule as the apps' strings. */
+export const brandProse = (text: string) => brandText(text);
 
 /**
  * A command or a value to type: only the installer's address changes, to this server's. Folder, program, package and
@@ -140,7 +139,7 @@ export function docsWords(locale: string) {
         groups: {
           using: `Usando o ${BRAND}`,
           selfhost: "No seu servidor",
-          cloud: `${BRAND} Cloud (só por convite)`,
+          cloud: `${BRAND} Cloud (em breve)`,
           about: "Sobre",
         },
       }
@@ -152,7 +151,7 @@ export function docsWords(locale: string) {
         groups: {
           using: `Using ${BRAND}`,
           selfhost: "On your server",
-          cloud: `${BRAND} Cloud (invitation only)`,
+          cloud: `${BRAND} Cloud (coming soon)`,
           about: "About",
         },
       };

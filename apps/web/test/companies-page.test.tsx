@@ -103,22 +103,24 @@ describe("the landing and its waiting list", () => {
       expect(screen().getAllByText("Num servidor só seu").length).toBeGreaterThan(0);
       for (const name of ["Doug", "Rosa", "Sony", "Mark", "Chess", "Kiara", "Junin"])
         expect(screen().getAllByText(name).length).toBeGreaterThan(0);
-      // Whoever runs a server of their own finds the one-line install, the code on GitHub, the docs and the team.
+      // Whoever runs a server of their own finds the install commands, the code on GitHub, the docs and the team.
       const own = document.querySelector("#instalar") as HTMLElement;
-      expect(own.querySelector("pre")?.textContent).toBe("curl -fsSL https://dougbot.app/install | sh");
+      expect(own.querySelector("pre")?.textContent).toStartWith(
+        "git clone https://github.com/vitoria-iris/ContoBot.git contobot\n",
+      );
       expect([...own.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
-        "https://github.com/DougBotAPP/DougBot",
+        "https://github.com/vitoria-iris/ContoBot",
         "https://apps.apple.com/us/app/dougbot/id6834280635",
         "/docs",
         "/docs/install-on-a-server",
-        "mailto:dev@dougbot.app",
+        "mailto:contato@contobot.com.br",
       ]);
       // The hero leads to the implementation list and GitHub (no "Instalar grátis" CTA in hero, PR #443); nav links to #instalar.
       expect(screen().getByRole("link", { name: "Implementar na minha empresa" }).getAttribute("href")).toBe("#lista");
       expect(screen().queryByRole("link", { name: /Instalar grátis/ })).toBeNull();
       expect(screen().getByRole("link", { name: "Instalar" }).getAttribute("href")).toBe("#instalar");
       for (const link of screen().getAllByRole("link", { name: "ContoBot no GitHub (abre em outra aba)" })) {
-        expect(link.getAttribute("href")).toBe("https://github.com/DougBotAPP/DougBot");
+        expect(link.getAttribute("href")).toBe("https://github.com/vitoria-iris/ContoBot");
         expect(link.getAttribute("target")).toBe("_blank");
       }
       await typeEmail("ana@aurora.com");

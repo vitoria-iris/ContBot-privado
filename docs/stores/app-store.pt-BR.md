@@ -46,10 +46,10 @@ O ContoBot exige uma conta. Entre com e-mail, Apple ou Google.
 
 ## Links
 
-- **URL da Política de Privacidade:** `{{https://dougbot.app/privacidade}}`
-- **Termos de Uso (EULA):** `{{https://dougbot.app/termos}}` (o app mostra os dois nas telas de entrada)
+- **URL da Política de Privacidade:** `{{https://app.contobot.com.br/privacidade}}`
+- **Termos de Uso (EULA):** `{{https://app.contobot.com.br/termos}}` (o app mostra os dois nas telas de entrada)
 - **URL de suporte:** `{{página ou endereço de suporte}}`
-- **URL de marketing:** `{{https://dougbot.app}}`
+- **URL de marketing:** `{{https://contobot.com.br}}`
 
 ## Privacidade do app ("rótulo de privacidade")
 
