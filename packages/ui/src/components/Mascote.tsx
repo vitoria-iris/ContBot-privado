@@ -4,6 +4,7 @@ import {
   MASCOT_DEFAULT_COLORS,
   MASCOT_SHAPES,
   type MascotShape,
+  mascotEyes,
   mascotOf,
   RAINBOW_ARCS,
 } from "@contobot/tokens/look";
@@ -16,6 +17,7 @@ export {
   MASCOT_PALETTE,
   MASCOT_SHAPES,
   type MascotShape,
+  mascotEyes,
   mascotOf,
 } from "@contobot/tokens/look";
 
@@ -74,7 +76,8 @@ export interface MascoteProps extends Omit<HTMLAttributes<HTMLSpanElement>, "chi
  * ContoBot's felt mascot in any color. In the form's default color it is the finished render: `{forma}.png`, or under
  * 32 px its small picture (`{forma}-mini.png`). In any other color each felt piece is drawn in layers: the color, cut
  * to the piece by its texture (`mask-image: {forma}-textura.png`); the texture itself over it in `multiply`, which
- * gives the felt its light and fibers; and the details (`{forma}-detalhes.png`: eyes) on top. The textures' felt is a
+ * gives the felt its light and fibers; and the eyes on top, black or white by the
+ * color's luminance, whatever the form (`mascotEyes`: `{forma}-olhos-{pretos|brancos}.png`). The textures' felt is a
  * light gray (about #dedede), so the tinted piece is brightened by 1.15 to bring the chosen color back to its value.
  * The rainbow has four pieces (`arco-iris-textura-1..4`): three arcs in their own colors and the body, which takes the
  * chosen color.
@@ -136,7 +139,13 @@ export function Mascote({ forma, cor, tamanho = 40, medida, rotulo, className, s
               />
             </span>
           ))}
-          <img className="cb-mascote__camada" src={`${dir}-detalhes.png`} alt="" draggable={false} decoding="async" />
+          <img
+            className="cb-mascote__camada"
+            src={`${dir}-olhos-${mascotEyes(color)}.png`}
+            alt=""
+            draggable={false}
+            decoding="async"
+          />
         </>
       )}
     </span>
