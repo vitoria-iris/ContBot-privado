@@ -48,6 +48,7 @@ import type { Judge } from "../judge";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
 import { requestMadePassword, requestVaultKey, vaultUpdateText } from "../machine-provider";
 import { MachineOfflineError, MachinePausedError } from "../machines";
+import { isMeetingPage, MEETING_IN_BROWSER_REFUSAL } from "../meetings";
 import { missionOfRun } from "../mission-context";
 import { isRightHand } from "../right-hand";
 import { machineScope, screenKey } from "../right-hand-seats";
@@ -520,6 +521,12 @@ function pageOrigin(url: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/** Why a page isn't opened. */
+async function openRefusal(ctx: ToolContext, url: string): Promise<ToolOutput | null> {
+  if (!isMeetingPage(url)) return outboundRefusal(ctx, url);
+  return { content: MEETING_IN_BROWSER_REFUSAL, isError: true, data: { code: "browser.meeting" } };
 }
 
 /** A login id the run can't use: the same words whether it exists or not (ADR 0144). */
@@ -1362,7 +1369,7 @@ export function createBrowserToolSource(
     options: { trail?: boolean; made?: boolean; computer?: string; onReport?: (report: PlanReport) => void } = {},
   ): Promise<ToolOutput> {
     for (const s of steps) {
-      const refused = s.do === "open" && s.url ? await outboundRefusal(ctx, s.url) : null;
+      const refused = s.do === "open" && s.url ? await openRefusal(ctx, s.url) : null;
       if (refused) return refused;
     }
     const linked = await linkFor(ctx, { computer: options.computer });
@@ -1841,7 +1848,7 @@ export function createBrowserToolSource(
           if (url && !/^https?:\/\//i.test(url)) {
             return Promise.resolve({ content: "Give a full web address starting with https://.", isError: true });
           }
-          const refused = url ? await outboundRefusal(ctx, url) : null;
+          const refused = url ? await openRefusal(ctx, url) : null;
           if (refused) return refused;
           args = ["new", ...(url ? [url] : [])];
         } else if (action === "switch") {
