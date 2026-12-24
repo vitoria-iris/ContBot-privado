@@ -33,6 +33,7 @@ import { channelLeadPrompt, resolveChannelLead } from "./channel-lead";
 import { channelBrowserRuleLine, ISOLATED_MEMORY_RULE } from "./channel-policies";
 import { peopleAllIn } from "./channels";
 import { creativeStudioPlaybook } from "./chess-studio";
+import { THIS_TURN_INTRO } from "./cli-session/said";
 import {
   commonInstructionsBlock,
   commonInstructionsForOrg,
@@ -444,6 +445,11 @@ export interface ContextBlock extends SystemBlock {
    * Without `turn` the model brain reads it among the stable blocks, where it always was.
    */
   found?: boolean;
+  /**
+   * It holds until its words change (how to answer the person, where the conversation is): a bound CLI session that
+   * read it isn't told again, and the turn's first line names it by this (`cli-session/said.ts`).
+   */
+  standing?: string;
   /** The "# Now" block's inputs, so each turn renders the time it runs at (`gapMs`: since the message before). */
   now?: { zone: string; who: string | null; gapMs: number | null };
   /** The agents "# Your teammates now" lists, so a run that resumes reads how they are then (`teammatesNowAgain`). */
@@ -500,8 +506,6 @@ export const stableFirst = <T extends SystemBlock>(system: T[]): T[] => [
   ...system.filter(isTurnBlock),
 ];
 
-const THIS_TURN_INTRO = "What is true now, for this turn (it replaces what earlier turns said here):";
-
 /** How long the fixed part of "# This turn" may be: the time, where it is, why it was called, a routine's time line. */
 export const THIS_TURN_MAX_CHARS = 2000;
 
@@ -545,6 +549,12 @@ export function thisTurnText(
   const { head, found } = thisTurnParts(system, now, options);
   return [head, found].filter(Boolean).join("\n\n");
 }
+
+/** The per-turn blocks that hold until they change, as `thisTurnParts` writes them. */
+export const standingTexts = (system: readonly ContextBlock[]): { name: string; text: string }[] =>
+  system.flatMap((b) =>
+    b.standing && isComputerTurnBlock(b) && !b.found ? [{ name: b.standing, text: b.text.replace(/^# /, "## ") }] : [],
+  );
 
 /** `thisTurnText` in two: the clipped part (time, place, why) and what was found for the trigger after it. */
 export function thisTurnParts(
@@ -1736,6 +1746,7 @@ export async function buildRunContext(
     {
       turn: true,
       section: "where",
+      standing: "where you are",
       ...(routedHere ? { perMessage: routedHere } : {}),
       text: routine
         ? routine.whereYouAre
@@ -2394,7 +2405,7 @@ async function personNotes(
     const line = want.style
       ? agentStyleLine(await agentStyleOf(db, run.orgId, wikiPersonOf(await runAuthority(db, run))))
       : null;
-    return line ? [{ turn: true, text: line }] : [];
+    return line ? [{ turn: true, standing: "reply style", text: line }] : [];
   }
   if (!want.language && !want.style) return [];
   const { organizationMembers } = schema;
@@ -2412,8 +2423,8 @@ async function personNotes(
       : null;
   const style = want.style ? agentStyleLine(isAgentStyle(row?.style) ? row.style : null) : null;
   return [
-    ...(language ? [{ turn: true, language: true, text: language }] : []),
-    ...(style ? [{ turn: true, text: style }] : []),
+    ...(language ? [{ turn: true, standing: "reply language", language: true, text: language }] : []),
+    ...(style ? [{ turn: true, standing: "reply style", text: style }] : []),
   ];
 }
 

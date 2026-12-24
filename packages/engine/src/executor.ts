@@ -231,7 +231,7 @@ import { holdForLane } from "./cli-session/lanes";
 import { jobSkills } from "./cli-session/lean";
 import { pieceOf } from "./cli-session/pieces";
 import { catalogBrain } from "./cli-session/tool-catalog";
-import { type CliSessionTurn, cliSessionTurn } from "./cli-session/turn-context";
+import { type CliSessionTurn, cliSessionTurn, forgetSaid } from "./cli-session/turn-context";
 import { kickRoomQueue, publishQueueChanged, roomGate, roomHead } from "./computer-queue";
 import {
   announceConsultationChange,
@@ -252,6 +252,7 @@ import {
   isConversationBlock,
   restatesReaction,
   stableFirst,
+  standingTexts,
   teammatesNowAgain,
   thisTurnParts,
   type WorkspaceComputer,
@@ -7930,6 +7931,7 @@ async function executeRunInner(
               : {}),
           }),
           loads,
+          { compactFirst },
         );
         // Where the weight is (cli-session/weight.ts): the sizes of what this session's turn sends, its first turn.
         const cliWeight = sessionTurn.weight;
@@ -8047,6 +8049,8 @@ async function executeRunInner(
               sessionCompaction = outcome.next;
               if (outcome.awaitingPostCompactionUsage) awaitingPostCompactionUsage = true;
               later(() => saveBrainSessionBudget(db, run.orgId, activeSessionId, outcome.next));
+              if (ev.status === "completed" && sessionTurn?.bound)
+                later(() => forgetSaid(db, run.orgId, run.agentId, activeSessionId));
               if (outcome.notice) {
                 const brake = outcome.notice;
                 later(() =>
@@ -10300,6 +10304,9 @@ function brainTurnOf(
     },
     get thisTurnFound() {
       return turnParts()?.found || undefined;
+    },
+    get thisTurnStanding() {
+      return plan.kind === "model" ? undefined : standingTexts(t.system);
     },
     get messages() {
       return cutOldToolSteps(t.messages, tools).map((m) => ({ role: m.role, content: flattenContent(m.content) }));

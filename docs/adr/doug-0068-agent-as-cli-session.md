@@ -579,3 +579,24 @@ search.
 The same tool of two accounts of one app (`photos_3_get_posts`, `photos_get_posts`) is never offered as "the exact
 name" of the other: an account that stopped working had its calls pointed at somebody else's (`otherAccount` in
 `tools/directory.ts`). The error says it is another account.
+
+## Addendum 2026-12-24: each thing told once, fewer tools
+
+Ported from the original project (its pull request #939), which measured it on a real Claude plan.
+
+- **Said once.** The blocks of "# This turn" that hold until they change (where the conversation is, the person's
+  language and reply style) and the built-in guides named for a turn are written once per session, again when their
+  words change; the turn's first line names what is unchanged (`cli-session/said.ts`, `CliSessionDelivered.said`).
+- **Memory line by line.** A resumed session is told the new lines of the essential memory and what is no longer
+  true, not the whole block each time (`cli-session/held-memory.ts`). The lines are written in an order that doesn't
+  follow their use.
+- Both only for the brains whose compaction the engine hears of (Claude Code and Codex); when one compacts, the next
+  turn says the changes and these blocks whole again (`forgetSaid`). A thread that goes on with its channel's session
+  keeps what that session was told.
+- **Fewer tools.** `Task`, `Agent`, `Glob` and `Grep` go only to turns that program (a coding agent, or a turn in a
+  checkout). `request_approval`, `image_search`, `create_issue` and `update_issue` wait behind Claude Code's
+  ToolSearch; `send_message`, `await_event` and `edit_instructions` are no longer marked up front.
+- `run_code`'s description writes the conversation's session as `$DOUGBOT_SESSION`, filled in as the code runs, so
+  the tools' text is the same in every conversation.
+
+Not ported: the choice between a quick answer's short prompt and the full one, which this installation doesn't have.

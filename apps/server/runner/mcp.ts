@@ -1278,7 +1278,6 @@ export const ALWAYS_LOADED: ReadonlySet<string> = new Set([
   "ask_choices",
   // The line before slow work (ADR 0207): in hand from the first round. The server also marks it `upFront`.
   "say_now",
-  "request_approval",
   "remember",
   "update_memory",
   "forget",
@@ -1300,7 +1299,6 @@ export const ALWAYS_LOADED: ReadonlySet<string> = new Set([
   "show_block",
   "web_search",
   "web_fetch",
-  "image_search",
   "browser_open",
   "browser_do",
   "browser_read",
@@ -1309,12 +1307,10 @@ export const ALWAYS_LOADED: ReadonlySet<string> = new Set([
   "run_code",
   "create_artifact",
   "upload_file",
-  // How a routine delivers, and the tasks a CLI session lists directly (`DIRECT_TOOLS`): behind ToolSearch, every new
-  // session of a routine (one every few firings, doug-0068 addendum 2026-12-06) spent its first call finding
-  // `hand_off` before it could report.
+  // How a routine delivers: behind ToolSearch, every new session of a routine (one every few firings, doug-0068
+  // addendum 2026-12-06) spent its first call finding `hand_off` before it could report. The tasks' two, the picture
+  // search and `request_approval` are named there again (addendum 2026-12-24): their schemas were read on every step.
   "hand_off",
-  "create_issue",
-  "update_issue",
   "find_tools",
   "use_tool",
   PERMISSION_TOOL,
