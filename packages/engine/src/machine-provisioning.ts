@@ -1,6 +1,18 @@
 import { randomBytes } from "node:crypto";
 import type { PubSub } from "@contobot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@contobot/db";
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  inArray,
+  isNull,
+  schema,
+  sql,
+  type Transaction,
+} from "@contobot/db";
 import { serverText } from "@contobot/i18n";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import { caches } from "./cache";
@@ -334,12 +346,22 @@ export const managedMachineName = (orgName: string, locale: EmailLocale, persona
       : serverText(locale, "computerSetup.title", { org: orgName }),
   );
 
-/** The workspace was renamed: its computer, still under the name it got for the old one, takes the new one. */
-export async function followWorkspaceName(db: Executor, orgId: string, from: string, to: string) {
+/**
+ * The workspace takes the name `to`: its computer, still under the name it got for the old one, follows. Call it in
+ * the transaction that saves the name, before the save: the old name is read under the lock the save takes, since
+ * after a rename at the same moment, or from a cache, the computer would never match again. Returns the old name.
+ */
+export async function followWorkspaceName(tx: Transaction, orgId: string, to: string) {
+  const [org] = await tx
+    .select({ name: organizations.name })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .for("no key update");
+  if (!org) return null;
   for (const locale of USER_LOCALES) {
-    const [old, next] = [managedMachineName(from, locale), managedMachineName(to, locale)];
+    const [old, next] = [managedMachineName(org.name, locale), managedMachineName(to, locale)];
     if (old === next) continue;
-    await db
+    await tx
       .update(machines)
       .set({ name: next, updatedAt: new Date() })
       .where(
@@ -351,6 +373,7 @@ export async function followWorkspaceName(db: Executor, orgId: string, from: str
         ),
       );
   }
+  return org.name;
 }
 
 /** Codes issued for this computer and not redeemed yet stop working (a poll with one gets `access_denied`). */
