@@ -86,6 +86,9 @@ export const keys = {
   approvalSource: (orgId: string, approvalId: string) => ["org", orgId, "approval-source", approvalId] as const,
   catalog: ["connector-catalog"] as const,
   connections: (orgId: string) => ["org", orgId, "connections"] as const,
+  googleDriveScope: (orgId: string, connectionId: string) => ["org", orgId, "drive-scope", connectionId] as const,
+  googleDriveFolders: (orgId: string, connectionId: string, parent: string, query: string) =>
+    ["org", orgId, "google-drive-folders", connectionId, parent, query] as const,
   carrySources: (orgId: string) => ["org", orgId, "carry-sources"] as const,
   agentTwins: (orgId: string, agentId: string) => ["org", orgId, "agent-twins", agentId] as const,
   separateOperation: (orgId: string) => ["org", orgId, "separate-operation"] as const,

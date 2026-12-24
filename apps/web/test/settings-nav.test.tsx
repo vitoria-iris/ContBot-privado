@@ -170,7 +170,7 @@ describe("finding the settings", () => {
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");
-      return screen().queryByRole("option", { name: /Sobre o ContBot/ }) !== null;
+      return screen().queryByRole("option", { name: /Sobre o ContoBot/ }) !== null;
     };
     // Sobre is a part of Sua conta in the redesign's five entries (docs/adr/doug-0055-redesign-vidro.md): the nav marks
     // Sua conta, and Sobre o DougBot is its open part.

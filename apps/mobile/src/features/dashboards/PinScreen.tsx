@@ -147,7 +147,7 @@ export function PinScreen() {
                 {destinations.map((d) => (
                   <GroupedRow
                     key={d.id}
-                    icon={d.home ? "home" : "chart"}
+                    icon={d.home ? "home" : "dashboard"}
                     label={d.home ? t("dashboards.home") : (d.title ?? "")}
                     checked={d.id === destination?.id}
                     onPress={() => setDest(d.id)}

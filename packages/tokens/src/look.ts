@@ -77,7 +77,7 @@ export const AGENT_MATERIALS = ["vidro", "pelucia", "chapado"] as const;
 export type AgentMaterial = (typeof AGENT_MATERIALS)[number];
 
 /**
- * ContBot's felt mascots (design/mascotes): each agent is one of twelve forms, in a color of its own. The forms' default
+ * ContoBot's felt mascots (design/mascotes): each agent is one of twelve forms, in a color of its own. The forms' default
  * felt is the design's (`cb-m-*`); the rainbow's default is its body's, its three arcs keep their colors. Torre and
  * Cadeado take the felt color of the delivered art; the other ten keep the colors they had.
  */
@@ -178,7 +178,7 @@ export function mascotOf(
 }
 
 export interface AgentAppearance {
-  /** ContBot's felt mascot: its form (design/mascotes). */
+  /** ContoBot's felt mascot: its form (design/mascotes). */
   mascot?: MascotShape;
   /** The mascot's felt color, "#rrggbb" (for the rainbow, its body's). */
   mascotColor?: `#${string}`;

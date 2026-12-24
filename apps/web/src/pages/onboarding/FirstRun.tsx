@@ -29,7 +29,7 @@ import "./first-run.css";
  */
 
 /**
- * ContBot's felt mascots, the rainbow in the middle and tallest (design/contbot.pen): this instance's own faces where
+ * ContoBot's felt mascots, the rainbow in the middle and tallest (design/contobot.pen): this instance's own faces where
  * the upstream drew its house team, whose agents this server does not offer (`DOUG_TEAM_TEXTS=off`).
  */
 const TEAM: readonly MascotShape[] = ["nuvem", "gota", "triangulo", "arco-iris", "hexagono", "quadrado", "pentagono"];
@@ -42,7 +42,7 @@ export function FirstRunTeam({
   small?: boolean;
   /** Counts the steps taken: each new one makes the team hop, one after the other. */
   beat?: number;
-  /** Kept for callers; ContBot's felt mascots have no moods. */
+  /** Kept for callers; ContoBot's felt mascots have no moods. */
   mood?: StickerMood;
 }) {
   return (

@@ -8,7 +8,7 @@ import { mascotArt } from "./mascot";
 const MINI_BELOW = 32;
 
 /**
- * ContBot's felt mascot on the phone, the web's `Mascote` (packages/ui) drawn with native views. The pictures come from
+ * ContoBot's felt mascot on the phone, the web's `Mascote` (packages/ui) drawn with native views. The pictures come from
  * the server (`/mascotes`, the web app's public folder), so the app carries none of them; expo-image keeps them cached.
  * In the form's default color it is the finished render; in any other color each felt piece is its texture tinted to
  * the color, the texture again over it in `multiply` for the felt's light and fibers, brightened by 1.15 as on the web,

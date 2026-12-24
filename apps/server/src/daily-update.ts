@@ -8,7 +8,7 @@ import { serverUpdateDeps, serverUpdateOffered } from "./routes/app/server-updat
 export const DAILY_UPDATE_TICK_MS = 60_000;
 
 /**
- * The daily update (docs/adr/doug-0174-contbot-daily-update.md): once a minute, whether the hour the owner set has
+ * The daily update (docs/adr/doug-0174-contobot-daily-update.md): once a minute, whether the hour the owner set has
  * come; then, once that day, the same request the owner's button leaves for the machine's updater, when the branch has
  * something new. Only where the button is offered.
  */

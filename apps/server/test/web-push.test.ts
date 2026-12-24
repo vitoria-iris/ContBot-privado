@@ -205,7 +205,7 @@ describe("the service worker", () => {
       expect(missing.status).toBe(404);
       expect(await missing.text()).not.toContain("root");
 
-      writeFileSync(join(web, "manifest.webmanifest"), '{"name":"ContBot","display":"standalone"}');
+      writeFileSync(join(web, "manifest.webmanifest"), '{"name":"ContoBot","display":"standalone"}');
       const res = await app().request("/manifest.webmanifest");
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type")).toStartWith("application/manifest+json");

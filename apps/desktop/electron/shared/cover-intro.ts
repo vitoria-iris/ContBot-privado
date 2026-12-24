@@ -2,7 +2,7 @@
  * The main window's opening, shared by the shell (electron/main/cover.ts: how long the cover stays at least and how
  * long its way out takes) and the cover's page (src/cover/mascots.ts: what it plays in that time). The choreography is
  * design/mascotes/especificacao-splash-opcoes-v1.md: every app opening plays "brand" (option 3: the mascots framing
- * the ContBot name with the rainbow on top, ~4.7 s); "daily" (option 2, ~3.6 s) remains available in the engine and
+ * the ContoBot name with the rainbow on top, ~4.7 s); "daily" (option 2, ~3.6 s) remains available in the engine and
  * its still row is used on reloads and workspace switches.
  */
 

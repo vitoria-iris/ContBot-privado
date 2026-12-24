@@ -1,6 +1,6 @@
 /*
  * Adaptado de agentes.chat (AGPL-3.0), packages/client/src/api/types.ts, commit 5ee4b6c.
- * Modificado para o ContBot em 2026-12-14.
+ * Modificado para o ContoBot em 2026-12-14.
  */
 /** Types of the private web-app API (`/api/app/*`, apps/server/src/routes/app). */
 
@@ -67,7 +67,7 @@ export interface ServerUpdate {
 }
 
 /**
- * The daily update's schedule (`GET /api/app/auto-update`, docs/adr/doug-0174-contbot-daily-update.md): on by default,
+ * The daily update's schedule (`GET /api/app/auto-update`, docs/adr/doug-0174-contobot-daily-update.md): on by default,
  * at 10:00 on Brasília's clock; the server and the desktop apps update at that hour. Only the installation's owner edits.
  */
 export interface AutoUpdate {
@@ -520,7 +520,7 @@ export interface SignInOptions {
 
 /** `GET /api/instance`: what the phone and desktop apps check before using a server. Public, nothing secret. */
 export interface Instance {
-  /** "contbot", or "dougbot" and "agentes.chat" on older servers. */
+  /** "contobot", or "dougbot" and "agentes.chat" on older servers. */
   name: string;
   version: string;
   /** The app API contract the server speaks, and the oldest one it still serves. */
@@ -12027,4 +12027,17 @@ export interface AgentPictureStudio {
   upload: { moving: boolean; maxBytes: number };
   portraits: AgentPicture[];
   moods: Partial<Record<PhotoMood, AgentPicture>>;
+}
+
+/** A Google Drive folder a connection is limited to; `ancestorIds`: the folders above it, nearest first. */
+export interface DriveScopeFolder {
+  id: string;
+  name: string;
+  ancestorIds: string[];
+}
+
+/** One level of a connection's My Drive, or a search of it (`path` and `ancestorIds` on a search's matches). */
+export interface DriveFolderList {
+  folders: { id: string; name: string; ancestorIds?: string[]; path?: string }[];
+  truncated: boolean;
 }

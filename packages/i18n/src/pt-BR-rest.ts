@@ -4044,13 +4044,13 @@ export const ptBRRest = {
       undoSettings: "Desfazer volta as configurações. Vale até {{until}}.",
     },
   },
-  /** ContBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContbotUpdate.tsx). */
-  contbotUpdate: {
+  /** ContoBot's update from GitHub's main, at the sidebar's foot in the desktop app (apps/web ContobotUpdate.tsx). */
+  contobotUpdate: {
     building: "Atualizando…",
     buildingPercent: "Atualizando… {{percent}}%",
     title: "Nova versão do DougBot: {{version}}",
   },
-  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contbot-daily-update.md). */
+  /** The daily update's schedule, in Configurações › Geral (docs/adr/doug-0174-contobot-daily-update.md). */
   autoUpdate: {
     title: "Atualização automática",
     help: "Todo dia, no horário escolhido, o DougBot confere se há versão nova. Se houver, ele espera os agentes terminarem o passo em que estão e se atualiza sozinho. Vale para o servidor e para os apps de computador conectados a ele.",
@@ -15407,6 +15407,27 @@ export const ptBRRest = {
       action: "Migrar para Google",
       done: "Caixa migrada para o Google Workspace direto.",
       connectFirst: "Conecte o Google Workspace com Gmail primeiro para migrar esta caixa.",
+    },
+    driveScope: {
+      title: "Pastas do Google Drive",
+      all: "Drive inteiro",
+      some: "Algumas pastas",
+      search: "Buscar pastas",
+      clearSearch: "Limpar busca",
+      expand: "Mostrar as pastas dentro de {{name}}",
+      collapse: "Esconder as pastas dentro de {{name}}",
+      pickOne: "Marque pelo menos uma pasta.",
+      tooMany: "Marque no máximo {{max}} pastas.",
+      chosen_one: "{{count}} pasta marcada, com as subpastas",
+      chosen_other: "{{count}} pastas marcadas, com as subpastas",
+      empty: "Nenhuma pasta aqui",
+      noMatch: "Nenhuma pasta com esse nome",
+      truncated: "Nem todas as pastas aparecem. Busque pelo nome.",
+      saved: "Pastas salvas",
+      menu: "Pastas do Drive",
+      lineAll: "Drive: a conta inteira",
+      lineSome_one: "Drive: {{count}} pasta",
+      lineSome_other: "Drive: {{count}} pastas",
     },
     googleGmailAccess: {
       title: "Acesso ao Gmail (separado de Agenda e Drive)",

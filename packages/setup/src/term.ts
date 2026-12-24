@@ -139,9 +139,9 @@ const ACCENT: Record<Depth, string> = { 24: "38;2;63;127;0", 8: "38;5;64", 4: "3
 const BADGE: Record<Depth, string> = { 24: "48;2;156;250;5;38;2;10;10;10", 8: "48;5;118;38;5;16", 4: "102;30", 1: "" };
 
 /**
- * The logo's mark: the ContoBot rainbow (apps/web/public/contbot.svg) on a 12×12 grid, its two eyes cut out:
+ * The logo's mark: the ContoBot rainbow (apps/web/public/contobot.svg) on a 12×12 grid, its two eyes cut out:
  * 0–3 the rainbow arches (coral, yellow, teal, lavender), w its eyes, . outside it.
- * A literal, since this package is MIT: packages/ui/test/logo-mark.test.ts rebuilds it from contbot.svg's geometry
+ * A literal, since this package is MIT: packages/ui/test/logo-mark.test.ts rebuilds it from contobot.svg's geometry
  * and compares.
  */
 export const LOGO_MARK = [

@@ -226,7 +226,7 @@
     "boxAsk": "Sur un ordinateur toujours allumé ?",
     "haveOne": "Vous en avez déjà un ?",
     "haveOneLink": "Se connecter par son adresse",
-    "haveAccount": "J’ai déjà un compte sur dougbot.app"
+    "haveAccount": "J’ai déjà un compte sur app.contobot.com.br"
   },
   "install": {
     "title": "Installer sur un ordinateur toujours allumé",

@@ -4,7 +4,7 @@ import { DOCS_SITE } from "@contobot/i18n/docs";
 import { Button } from "@contobot/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { readableVersion } from "../../../electron/shared/contbot-version";
+import { readableVersion } from "../../../electron/shared/contobot-version";
 import { useHost } from "../../app";
 import { type UpdateCheck, useAppInfo, useOnShown } from "../../hooks";
 import { PrefCard, PrefHead, PrefRow } from "../../ui/settings";

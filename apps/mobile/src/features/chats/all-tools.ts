@@ -59,7 +59,7 @@ export const TOOLS: readonly ToolDef[] = [
   // "team" is the web's key for the agents' tool: Agentes here, as Início's "Mais" had it.
   { key: "team", href: "/agents", icon: "grid" },
   { key: "routines", href: "/routines", icon: "repeat" },
-  { key: "dashboards", href: "/dashboards", icon: "chart" },
+  { key: "dashboards", href: "/dashboards", icon: "dashboard" },
   // The Marketplace (docs/adr/doug-0114-marketplace-bots-skills.md): "marketplace" is the web's key too.
   { key: "marketplace", href: "/marketplace", icon: "store" },
   { key: "wiki", href: "/wiki", icon: "book" },

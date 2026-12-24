@@ -9213,7 +9213,7 @@
       "undoSettings": "Отмена вернёт настройки. Действует до {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Обновление…",
     "buildingPercent": "Обновление… {{percent}}%",
     "title": "Новая версия DougBot: {{version}}"
@@ -18901,6 +18901,31 @@
       "action": "Перейти на Google",
       "done": "Почтовый ящик переведён на прямое подключение к Google Workspace.",
       "connectFirst": "Сначала подключите Google Workspace с Gmail, чтобы перенести почтовые ящики."
+    },
+    "driveScope": {
+      "title": "Папки Google Drive",
+      "all": "Весь Drive",
+      "some": "Некоторые папки",
+      "search": "Поиск папок",
+      "clearSearch": "Очистить поиск",
+      "expand": "Показать папки внутри {{name}}",
+      "collapse": "Скрыть папки внутри {{name}}",
+      "pickOne": "Отметьте хотя бы одну папку.",
+      "tooMany": "Отметьте не больше {{max}} папок.",
+      "chosen_one": "Отмечена {{count}} папка с подпапками",
+      "chosen_few": "Отмечено {{count}} папки с подпапками",
+      "chosen_many": "Отмечено {{count}} папок с подпапками",
+      "chosen_other": "Отмечено {{count}} папки с подпапками",
+      "empty": "Здесь нет папок",
+      "noMatch": "Нет папки с таким названием",
+      "truncated": "Показаны не все папки. Ищите по названию.",
+      "saved": "Папки сохранены",
+      "menu": "Папки Drive",
+      "lineAll": "Drive: весь аккаунт",
+      "lineSome_one": "Drive: {{count}} папка",
+      "lineSome_few": "Drive: {{count}} папки",
+      "lineSome_many": "Drive: {{count}} папок",
+      "lineSome_other": "Drive: {{count}} папки"
     },
     "googleGmailAccess": {
       "title": "Доступ к Gmail (отдельно от Календаря и Drive)",

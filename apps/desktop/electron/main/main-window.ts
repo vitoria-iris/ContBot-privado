@@ -130,6 +130,7 @@ export function outsideOrDrop(url: URL): "outside" | "drop" {
     case "http:":
     case "https:":
     case "mailto:":
+    case "contobot:":
     case "contbot:":
     case "agenteschat:":
       return "outside";
@@ -217,7 +218,7 @@ export function windowTitle(title: string): string {
     t === "" ||
     t.startsWith("agentes.chat ·") ||
     t.startsWith("DougBot ·") ||
-    t.startsWith("ContBot ·") ||
+    t.startsWith("ContoBot ·") ||
     t.startsWith("ContoBot ·")
   )
     return BRAND_NAME;
@@ -392,14 +393,14 @@ export function checked(raw: unknown): Request {
     case "files":
       return { kind: "files" };
     // A finished download in its folder: the page names the token the app gave it (`downloads.ts`), never a path.
-    // ContBot's update from GitHub's main: whether one is there (the sidebar's notice), or start it (its own dialog asks).
-    case "contbotUpdate": {
-      if (raw.install === true) return { kind: "contbotUpdate", install: true };
-      // The server's daily update schedule (docs/adr/doug-0174-contbot-daily-update.md), checked again where it lands.
+    // ContoBot's update from GitHub's main: whether one is there (the sidebar's notice), or start it (its own dialog asks).
+    case "contobotUpdate": {
+      if (raw.install === true) return { kind: "contobotUpdate", install: true };
+      // The server's daily update schedule (docs/adr/doug-0174-contobot-daily-update.md), checked again where it lands.
       const schedule = raw.schedule;
       return schedule && typeof schedule === "object"
-        ? { kind: "contbotUpdate", schedule: schedule as Record<string, unknown> }
-        : { kind: "contbotUpdate" };
+        ? { kind: "contobotUpdate", schedule: schedule as Record<string, unknown> }
+        : { kind: "contobotUpdate" };
     }
     case "revealDownload": {
       const id = text("id") ?? "";
@@ -1725,7 +1726,7 @@ export async function thisMac(caller: Caller, raw: unknown, env: BridgeEnv = rea
     case "newWindow":
       await env.actions.newWindow(origin);
       return {};
-    case "contbotUpdate": {
+    case "contobotUpdate": {
       const updater = await import("./github-update");
       if (request.install === true) {
         void updater.githubUpdate();

@@ -26,7 +26,7 @@ export interface DougStageHandle {
 }
 
 /**
- * The tile of every scene, as an image address. ContBot's: a light paper with the rainbow's lavender in the corner
+ * The tile of every scene, as an image address. ContoBot's: a light paper with the rainbow's lavender in the corner
  * where its symbol stands (the upstream's was the Doug logo's green glass).
  */
 export const DOUG_GROUND_URI = uri(
@@ -34,7 +34,7 @@ export const DOUG_GROUND_URI = uri(
 );
 /**
  * The night's ground (the app icons' `night` stage, `doug-icons.js`): near black with the lime light where his head is,
- * for the theme turning dark; its light is ContBot's lavender.
+ * for the theme turning dark; its light is ContoBot's lavender.
  */
 export const DOUG_NIGHT_URI = uri(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#2A2D31"/><stop offset=".45" stop-color="#16171A"/><stop offset="1" stop-color="#08080A"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="655" cy="740" r="560"><stop offset="0" stop-color="#8E8FE0" stop-opacity=".28"/><stop offset=".5" stop-color="#8E8FE0" stop-opacity=".1"/><stop offset="1" stop-color="#8E8FE0" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
@@ -74,15 +74,15 @@ export interface DougHeadHandle {
   draw(pose: DougPose, eyes: DougEyes, opacity?: number): void;
 }
 
-/** ContBot's rainbow (design/contbot.pen, `contbotSymbol`), without its eyes: the arcs and the body, in 100×84. */
-const CONTBOT_ARCS: readonly [string, string][] = [
+/** ContoBot's rainbow (design/contobot.pen, `contobotSymbol`), without its eyes: the arcs and the body, in 100×84. */
+const CONTOBOT_ARCS: readonly [string, string][] = [
   ["#f4806e", "M4 80l0-22a46 46 0 0 1 92 0l0 22-9 0 0-22a37 37 0 0 0-74 0l0 22z"],
   ["#f5c047", "M15 80l0-22a35 35 0 0 1 70 0l0 22-9 0 0-22a26 26 0 0 0-52 0l0 22z"],
   ["#4fbfa8", "M26 80l0-22a24 24 0 0 1 48 0l0 22-7 0 0-22a17 17 0 0 0-34 0l0 22z"],
   ["#8e8fe0", "M35 80l0-22a15 15 0 0 1 30 0l0 22z"],
 ];
 /** The symbol's eyes: centers, radii and ink. */
-const CONTBOT_EYES = { y: 63, xs: [44.8, 55.2], rx: 2.8, ry: 3.5, ink: "#0b2426" } as const;
+const CONTOBOT_EYES = { y: 63, xs: [44.8, 55.2], rx: 2.8, ry: 3.5, ink: "#0b2426" } as const;
 /** How far the eyes go when he looks all the way to one side, in the symbol's units. */
 const LOOK_REACH = 2.2;
 /** How open each face leaves the eyes (1 open, 0 shut). */
@@ -98,7 +98,7 @@ const FACE_OPEN: Record<DougFaceName, number> = {
 };
 
 /**
- * His head in `parent`, in its user units (a 120 box). ContBot draws its rainbow there (the same symbol as its logo)
+ * His head in `parent`, in its user units (a 120 box). ContoBot draws its rainbow there (the same symbol as its logo)
  * where the upstream drew the Doug's head, so every scene (`DougScenes`) and the stage keep their timing and motion
  * in this instance's identity: the eyes look where the scene looks, close on a blink and follow the face. `material`
  * is kept for the callers (black in a tile, green outside it); the rainbow is the same in both.
@@ -107,9 +107,13 @@ export function createDougHead(parent: Element, _material: "black" | "green"): D
   const g = el("g", {}, parent);
   // The symbol's 100×84 centered in the 120 box, standing on the same base as the head it replaces.
   const art = el("g", { transform: "translate(6 18) scale(1.08)" }, g);
-  for (const [fill, d] of CONTBOT_ARCS) el("path", { fill, d }, art);
-  const eyes = CONTBOT_EYES.xs.map((cx) =>
-    el("ellipse", { fill: CONTBOT_EYES.ink, cx, cy: CONTBOT_EYES.y, rx: CONTBOT_EYES.rx, ry: CONTBOT_EYES.ry }, art),
+  for (const [fill, d] of CONTOBOT_ARCS) el("path", { fill, d }, art);
+  const eyes = CONTOBOT_EYES.xs.map((cx) =>
+    el(
+      "ellipse",
+      { fill: CONTOBOT_EYES.ink, cx, cy: CONTOBOT_EYES.y, rx: CONTOBOT_EYES.rx, ry: CONTOBOT_EYES.ry },
+      art,
+    ),
   );
   let last = "";
   return {
@@ -128,9 +132,9 @@ export function createDougHead(parent: Element, _material: "black" | "green"): D
       const open = Math.max(0.08, (FACE_OPEN[e.face] ?? 1) * (1 - Math.max(0, Math.min(1, e.blink))));
       eyes.forEach((eye, i) => {
         const shut = e.face === "wink" && i === 1 ? 0.12 : open;
-        eye.setAttribute("cx", String((CONTBOT_EYES.xs[i] ?? 50) + dx));
-        eye.setAttribute("cy", String(CONTBOT_EYES.y + dy));
-        eye.setAttribute("ry", String(CONTBOT_EYES.ry * shut));
+        eye.setAttribute("cx", String((CONTOBOT_EYES.xs[i] ?? 50) + dx));
+        eye.setAttribute("cy", String(CONTOBOT_EYES.y + dy));
+        eye.setAttribute("ry", String(CONTOBOT_EYES.ry * shut));
       });
     },
   };

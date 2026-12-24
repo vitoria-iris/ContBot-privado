@@ -55,9 +55,9 @@ export const pickedAgent = (pick: AppIconPick) => (typeof pick === "string" ? nu
 
 let current: AppIconPick = inDesktopApp() ? DEFAULT_APP_ICON : parsePick(storage.get(STORAGE_KEYS.appIcon));
 
-export const CONTBOT_FAVICON = "/favicon.svg";
+export const CONTOBOT_FAVICON = "/favicon.svg";
 export const appIconPicture = (id: AppIconId) => (id === DEFAULT_APP_ICON ? "/icon-512.png" : `/app-icons/${id}.png`);
-export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? CONTBOT_FAVICON : `/app-icons/${id}.ico`);
+export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? CONTOBOT_FAVICON : `/app-icons/${id}.ico`);
 
 /** Whether this device can change its icon here (a browser, or a desktop app that keeps one). */
 export const picksAppIcon = () => !inDesktopApp() || desktopPicksAppIcon();

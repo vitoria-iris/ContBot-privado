@@ -48,7 +48,7 @@ test("owners and administrators arrange the tree, every member reads it", async 
 test("a folder holds agents and channels in order, each in one place, and goes back to the top when taken out", async () => {
   const design = await createWorkspaceFolder(f.db, f.owner.id, f.org.id, { name: "QG Design" });
   const code = await createWorkspaceFolder(f.db, f.owner.id, f.org.id, { name: "QG Código" });
-  const room = await createChannel(f.db, f.owner.id, f.org.id, { name: "contbot-design" });
+  const room = await createChannel(f.db, f.owner.id, f.org.id, { name: "contobot-design" });
   const agent = { kind: "agent" as const, itemId: f.agent.id };
   const channel = { kind: "channel" as const, itemId: room.id };
   await placeWorkspaceFolderItem(f.db, f.owner.id, f.org.id, { ...channel, folderId: design.id });

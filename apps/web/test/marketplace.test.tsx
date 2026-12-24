@@ -981,7 +981,7 @@ describe("the Doug team's highlight (docs/adr/doug-0051-team-by-business.md, add
     const state = seedState();
     state.dougTemplate = doug(["doug", "rosa"]);
     await open({ state });
-    expect(screen().getByRole("heading", { name: /Time ContBot/ })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: /Time ContoBot/ })).toBeTruthy();
     card("SONY");
     noCard("ROSA");
     noCard("DOUG");
@@ -995,7 +995,7 @@ describe("the Doug team's highlight (docs/adr/doug-0051-team-by-business.md, add
     const state = seedState();
     state.dougTemplate = doug(["doug", "rosa", "sony"]);
     await open({ state });
-    expect(screen().queryByRole("heading", { name: /Time ContBot/ })).toBeNull();
+    expect(screen().queryByRole("heading", { name: /Time ContoBot/ })).toBeNull();
   });
 });
 

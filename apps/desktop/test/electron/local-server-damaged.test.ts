@@ -22,7 +22,7 @@ const BUNDLE = {
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "contbot-damaged-"));
+  root = mkdtempSync(join(tmpdir(), "contobot-damaged-"));
 });
 afterEach(() => {
   ls.resetLocalServer();
@@ -30,7 +30,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-const folder = () => new f.Folder(join(root, "contbot"));
+const folder = () => new f.Folder(join(root, "contobot"));
 const read = (path: string) => readFileSync(path, "utf8");
 
 function write(dir: string, files: Record<string, string>): string {

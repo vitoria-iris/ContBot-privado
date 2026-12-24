@@ -8213,7 +8213,7 @@
       "undoSettings": "Membatalkan akan mengembalikan pengaturan. Berlaku hingga {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Memperbarui…",
     "buildingPercent": "Memperbarui… {{percent}}%",
     "title": "Versi DougBot baru: {{version}}"
@@ -17222,6 +17222,25 @@
       "action": "Pindah ke Google",
       "done": "Kotak surat dialihkan ke Google Workspace langsung.",
       "connectFirst": "Hubungkan Google Workspace dengan Gmail terlebih dahulu untuk mengalihkan kotak surat."
+    },
+    "driveScope": {
+      "title": "Folder Google Drive",
+      "all": "Seluruh Drive",
+      "some": "Sebagian folder",
+      "search": "Cari folder",
+      "clearSearch": "Hapus pencarian",
+      "expand": "Tampilkan folder di dalam {{name}}",
+      "collapse": "Sembunyikan folder di dalam {{name}}",
+      "pickOne": "Centang setidaknya satu folder.",
+      "tooMany": "Centang paling banyak {{max}} folder.",
+      "chosen_other": "{{count}} folder dicentang, beserta subfoldernya",
+      "empty": "Tidak ada folder di sini",
+      "noMatch": "Tidak ada folder dengan nama itu",
+      "truncated": "Tidak semua folder ditampilkan. Cari berdasarkan nama.",
+      "saved": "Folder disimpan",
+      "menu": "Folder Drive",
+      "lineAll": "Drive: seluruh akun",
+      "lineSome_other": "Drive: {{count}} folder"
     },
     "googleGmailAccess": {
       "title": "Akses Gmail (terpisah dari Kalender & Drive)",

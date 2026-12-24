@@ -15,7 +15,7 @@ import {
   zonedClock,
 } from "../src";
 
-/** docs/adr/doug-0174-contbot-daily-update.md */
+/** docs/adr/doug-0174-contobot-daily-update.md */
 
 const OLD = "1".repeat(40);
 const NEW = "2".repeat(40);
@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 const put = (name: string, body: unknown) => writeFile(join(files, UPDATE_FOLDER, name), JSON.stringify(body));
-/** ContBot's updater: building from Git, its branch at `commit`. */
+/** ContoBot's updater: building from Git, its branch at `commit`. */
 const gitUpdater = async (at: Date, commit = NEW) => {
   await put("agent", { at: at.toISOString(), source: "git", branch: "main" });
   await put("source", { at: at.toISOString(), commit, behind: 2, changes: ["Chat: faster", 'Say "hi"'] });

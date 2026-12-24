@@ -29,7 +29,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-const folder = () => new f.Folder(join(root, "contbot"));
+const folder = () => new f.Folder(join(root, "contobot"));
 /** A bundle of the app's server files, marked so a copy can be told from another. */
 function fakeBundle(mark: string): string {
   const bundle = join(root, `bundle-${mark}`);
@@ -90,19 +90,19 @@ describe("a new folder", () => {
     expect(f.envGet(env, "TELEMETRY")).toBe("on");
     expect(f.envGet(env, "INSTALL_MODE")).toBe("desktop");
     expect(f.envGet(env, "HOST_COMPUTER_TOKEN")).toBe(readFileSync(dir.hostToken(), "utf8"));
-    expect(f.envGet(env, "AGENTES_SECRET")?.length).toBe(64);
+    expect(f.envGet(env, "CONTOBOT_SECRET")?.length).toBe(64);
     expect(key.length).toBeGreaterThanOrEqual(43);
     expect(key).toMatch(/^[A-Za-z0-9_-]+$/);
-    expect(env.startsWith("# ContBot on this computer")).toBe(true);
+    expect(env.startsWith("# ContoBot on this computer")).toBe(true);
     if (process.platform !== "win32") {
       expect(statSync(dir.path).mode & 0o777).toBe(0o700);
       for (const file of [dir.ownerKey(), dir.hostToken(), dir.env()]) expect(statSync(file).mode & 0o777).toBe(0o600);
     }
     // Again, with the usage switch off: nothing it made is replaced.
-    const secret = f.envGet(env, "AGENTES_SECRET");
+    const secret = f.envGet(env, "CONTOBOT_SECRET");
     await f.prepare(dir, false, async () => 4999);
     const again = f.readEnv(dir);
-    expect(f.envGet(again, "AGENTES_SECRET")).toBe(secret);
+    expect(f.envGet(again, "CONTOBOT_SECRET")).toBe(secret);
     expect(f.envGet(again, "PORT")).toBe("4317");
     expect(f.envGet(again, "TELEMETRY")).toBe("off");
     expect(readFileSync(dir.ownerKey(), "utf8")).toBe(key);
@@ -369,7 +369,7 @@ describe("erase and start over", () => {
   });
 
   test("an erased folder is named with the day and a number when that name is taken", () => {
-    const first = "/home/ana/ContBot erased 2026-11-14";
+    const first = "/home/ana/ContoBot erased 2026-11-14";
     expect(f.erasedFolder("/home/ana", "2026-11-14", () => false)).toBe(first);
     expect(f.erasedFolder("/home/ana", "2026-11-14", (p) => p === first)).toBe(`${first} 2`);
     expect(f.erasedFolder("/home/ana", "2026-11-14", (p) => p === first || p === `${first} 2`)).toBe(`${first} 3`);
@@ -381,15 +381,15 @@ describe("erase and start over", () => {
     mkdirSync(join(data, "db"), { recursive: true });
     writeFileSync(join(data, "owner-key"), "k");
     const to = f.moveAway(data, root, "2026-11-14");
-    expect(to).toBe(join(root, "ContBot erased 2026-11-14"));
+    expect(to).toBe(join(root, "ContoBot erased 2026-11-14"));
     expect(existsSync(data)).toBe(false);
     expect(readFileSync(join(to, "owner-key"), "utf8")).toBe("k");
     mkdirSync(data);
-    expect(f.moveAway(data, root, "2026-11-14")).toBe(join(root, "ContBot erased 2026-11-14 2"));
+    expect(f.moveAway(data, root, "2026-11-14")).toBe(join(root, "ContoBot erased 2026-11-14 2"));
     expect(readFileSync(join(to, "owner-key"), "utf8")).toBe("k");
     // A folder that isn't there doesn't move, and no name is made for it.
     expect(() => f.moveAway(data, root, "2026-11-15")).toThrow();
-    expect(existsSync(join(root, "ContBot erased 2026-11-15"))).toBe(false);
+    expect(existsSync(join(root, "ContoBot erased 2026-11-15"))).toBe(false);
   });
 
   test("it stops first and cleans up only once the folder moved", async () => {
@@ -398,11 +398,11 @@ describe("erase and start over", () => {
       () => void steps.push("stop"),
       () => {
         steps.push("move");
-        return { ok: true as const, to: "/home/ana/ContBot erased 2026-11-14" };
+        return { ok: true as const, to: "/home/ana/ContoBot erased 2026-11-14" };
       },
       () => void steps.push("clean up"),
     );
-    expect(done).toEqual({ ok: true, to: "/home/ana/ContBot erased 2026-11-14" });
+    expect(done).toEqual({ ok: true, to: "/home/ana/ContoBot erased 2026-11-14" });
     expect(steps).toEqual(["stop", "move", "clean up"]);
     steps.length = 0;
     const failed = await f.eraseInOrder(
@@ -594,7 +594,7 @@ describe("what the windows ask", () => {
     expect(status.phase).toBe("off");
     expect(status.installed).toBe("none");
     expect(status.run).toBe(false);
-    expect(status.dir).toBe(join(root, "contbot"));
+    expect(status.dir).toBe(join(root, "contobot"));
     expect(status.backups).toEqual({ nightly: true, files: [], copyTo: null, problem: null });
     expect(status.usage).toBe(false);
     expect(status.eraseTo).toBeNull();

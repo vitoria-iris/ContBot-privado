@@ -121,7 +121,7 @@ describe("the rail of pages, its icons straight on the window's ground", () => {
     expect([margin.top, margin.bottom]).toEqual([0, 0]);
     expect([padding.top, padding.bottom]).toEqual([air, air]);
     // Sideways it reaches into the shell's gap and takes it back as padding, so the column stays put. ContoBot puts it
-    // on the window's left edge (design/contbot.pen), so the gap it reaches into is the one on its right.
+    // on the window's left edge (design/contobot.pen), so the gap it reaches into is the one on its right.
     expect(margin.right + padding.right).toBe(0);
     expect(margin.left).toBe(0);
     expect([padding.left, padding.right]).toEqual([air, air]);

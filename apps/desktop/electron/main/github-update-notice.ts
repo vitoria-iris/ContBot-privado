@@ -57,7 +57,7 @@ export interface SavedLook {
   update: { version: string } | null;
 }
 
-const lookPath = () => join(api().app.getPath("userData"), "contbot-update-check.json");
+const lookPath = () => join(api().app.getPath("userData"), "contobot-update-check.json");
 
 /** Undefined allows a new check. After installing another revision, hide stale results until the day is up. */
 export function cachedUpdate(saved: SavedLook | null, running: string, now: number): SavedLook["update"] | undefined {
@@ -112,7 +112,7 @@ export interface UpdateNote {
   signing?: string;
 }
 
-const notePath = () => join(api().app.getPath("userData"), "contbot-update.json");
+const notePath = () => join(api().app.getPath("userData"), "contobot-update.json");
 
 /** Written just before the app quits for the switch. Never fails the update: without it the app only says nothing. */
 export function leaveUpdateNote(note: UpdateNote): void {
@@ -200,7 +200,7 @@ export async function announceGithubUpdate(): Promise<void> {
   const { dialog } = api();
   try {
     const info = join(process.resourcesPath, "..", "Info.plist");
-    const { stdout } = await promisify(execFile)("/usr/bin/plutil", ["-extract", "ContBotRevision", "raw", info]);
+    const { stdout } = await promisify(execFile)("/usr/bin/plutil", ["-extract", "ContoBotRevision", "raw", info]);
     const notice = updateNotice(note, stdout.trim(), noticeLanguage(note.language));
     if (notice) await dialog.showMessageBox({ ...notice, buttons: ["OK"] });
   } catch {

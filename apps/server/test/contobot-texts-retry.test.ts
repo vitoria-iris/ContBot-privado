@@ -14,7 +14,7 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { dougTextsRetryDelay, unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
+import { dougTextsRetryDelay, unlockDougTextsThroughRelay } from "../src/contobot-texts-unlock";
 import type { Logger } from "../src/logger";
 
 // What a server that boots without the key goes on doing (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md,

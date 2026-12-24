@@ -8852,7 +8852,7 @@
       "undoSettings": "Annuler rétablit les réglages. Possible jusqu'à {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Mise à jour…",
     "buildingPercent": "Mise à jour… {{percent}} %",
     "title": "Nouvelle version de DougBot : {{version}}"
@@ -18347,6 +18347,29 @@
       "action": "Passer à Google",
       "done": "Boîte passée sur Google Workspace direct.",
       "connectFirst": "Connectez d'abord Google Workspace avec Gmail pour transférer les boîtes existantes."
+    },
+    "driveScope": {
+      "title": "Dossiers Google Drive",
+      "all": "Tout Drive",
+      "some": "Certains dossiers",
+      "search": "Rechercher des dossiers",
+      "clearSearch": "Effacer la recherche",
+      "expand": "Afficher les dossiers dans {{name}}",
+      "collapse": "Masquer les dossiers dans {{name}}",
+      "pickOne": "Cochez au moins un dossier.",
+      "tooMany": "Cochez au maximum {{max}} dossiers.",
+      "chosen_one": "{{count}} dossier coché, avec ses sous-dossiers",
+      "chosen_many": "{{count}} dossiers cochés, avec leurs sous-dossiers",
+      "chosen_other": "{{count}} dossiers cochés, avec leurs sous-dossiers",
+      "empty": "Aucun dossier ici",
+      "noMatch": "Aucun dossier à ce nom",
+      "truncated": "Tous les dossiers ne sont pas affichés. Cherchez par nom.",
+      "saved": "Dossiers enregistrés",
+      "menu": "Dossiers Drive",
+      "lineAll": "Drive : tout le compte",
+      "lineSome_one": "Drive : {{count}} dossier",
+      "lineSome_many": "Drive : {{count}} dossiers",
+      "lineSome_other": "Drive : {{count}} dossiers"
     },
     "googleGmailAccess": {
       "title": "Accès Gmail (séparé d'Agenda et Drive)",

@@ -234,7 +234,7 @@ export type LookPhoto = {
 type MascotWho = { seed: string; rightHand?: boolean };
 
 /**
- * ContBot's look: the agent is its felt mascot, so the picker offers only its form and its color (design/contbot.pen).
+ * ContoBot's look: the agent is its felt mascot, so the picker offers only its form and its color (design/contobot.pen).
  * Every form once, the rainbow included, each in its own color and the picked one in the agent's.
  */
 function MascotChoices({ look, onPick, onPreview, seed, rightHand }: LookPickProps & MascotWho) {

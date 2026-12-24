@@ -147,7 +147,7 @@ export function serverUpdateRoutes(deps: AppDeps, options: { fetch?: typeof fetc
     },
   );
 
-  // The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md): everyone signed in reads it, since the
+  // The daily update's schedule (docs/adr/doug-0174-contobot-daily-update.md): everyone signed in reads it, since the
   // desktop apps update themselves at the same hour; only the installation's owner changes it.
   const scheduleView = async (userId: string) => {
     const { on, at } = await autoUpdateSchedule(db);

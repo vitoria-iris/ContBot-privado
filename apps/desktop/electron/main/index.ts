@@ -93,10 +93,10 @@ export async function bootLate(): Promise<void> {
   linkTimer.unref();
   // After an update from GitHub's main: says it was updated, once (github-update-notice.ts).
   void import("./github-update-notice").then((m) => m.announceGithubUpdate()).catch(() => {});
-  // The hidden `.contbot-update-*` folders earlier updates left in Applications (github-update.ts), each a whole old
+  // The hidden `.contobot-update-*` folders earlier updates left in Applications (github-update.ts), each a whole old
   // bundle: swept at start, keeping the fresh ones a helper may still be switching.
   void import("./github-update").then((m) => m.sweepStaleStages()).catch(() => {});
-  // The daily update at the owner's hour, on Brasília's clock (docs/adr/doug-0174-contbot-daily-update.md).
+  // The daily update at the owner's hour, on Brasília's clock (docs/adr/doug-0174-contobot-daily-update.md).
   void Promise.all([import("./daily-update"), import("./github-update")])
     .then(([daily, updater]) =>
       daily.startDailyUpdate({

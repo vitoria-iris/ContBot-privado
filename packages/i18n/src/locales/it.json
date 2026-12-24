@@ -8870,7 +8870,7 @@
       "undoSettings": "Annulla ripristina le impostazioni. Vale fino a {{until}}."
     }
   },
-  "contbotUpdate": {
+  "contobotUpdate": {
     "building": "Aggiornamento…",
     "buildingPercent": "Aggiornamento… {{percent}}%",
     "title": "Nuova versione di DougBot: {{version}}"
@@ -18363,6 +18363,29 @@
       "action": "Passa a Google",
       "done": "Casella passata a Google Workspace diretto.",
       "connectFirst": "Collega prima Google Workspace con Gmail per trasferire le caselle esistenti."
+    },
+    "driveScope": {
+      "title": "Cartelle di Google Drive",
+      "all": "Tutto Drive",
+      "some": "Alcune cartelle",
+      "search": "Cerca cartelle",
+      "clearSearch": "Cancella ricerca",
+      "expand": "Mostra le cartelle in {{name}}",
+      "collapse": "Nascondi le cartelle in {{name}}",
+      "pickOne": "Seleziona almeno una cartella.",
+      "tooMany": "Seleziona al massimo {{max}} cartelle.",
+      "chosen_one": "{{count}} cartella selezionata, con le sottocartelle",
+      "chosen_many": "{{count}} cartelle selezionate, con le sottocartelle",
+      "chosen_other": "{{count}} cartelle selezionate, con le sottocartelle",
+      "empty": "Nessuna cartella qui",
+      "noMatch": "Nessuna cartella con questo nome",
+      "truncated": "Non tutte le cartelle sono elencate. Cerca per nome.",
+      "saved": "Cartelle salvate",
+      "menu": "Cartelle di Drive",
+      "lineAll": "Drive: tutto l'account",
+      "lineSome_one": "Drive: {{count}} cartella",
+      "lineSome_many": "Drive: {{count}} cartelle",
+      "lineSome_other": "Drive: {{count}} cartelle"
     },
     "googleGmailAccess": {
       "title": "Accesso Gmail (separato da Calendar e Drive)",

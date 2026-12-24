@@ -5,6 +5,6 @@
 
 **Windows** (`x64-setup.exe`, or `arm64-setup.exe` on an ARM computer): the installer isn't signed by Microsoft yet, so the first open asks once. If your browser asks, choose **Keep**. When **Windows protected your PC** shows up, click **More info**, then **Run anyway**.
 
-**Linux**: `sudo apt install ./ContBot_{{version}}_amd64.deb` (`_arm64.deb` on an ARM computer).
+**Linux**: `sudo apt install ./ContoBot_{{version}}_amd64.deb` (`_arm64.deb` on an ARM computer).
 
 After that the app updates by itself.

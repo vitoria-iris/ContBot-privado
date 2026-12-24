@@ -150,6 +150,7 @@ export * from "./connectors/classify";
 export * from "./connectors/composio";
 export * from "./connectors/connections";
 export * from "./connectors/custom";
+export * from "./connectors/drive-scope";
 export * from "./connectors/listing";
 export * from "./connectors/mcp";
 export * from "./connectors/mcp-events";

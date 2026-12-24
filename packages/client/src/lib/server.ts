@@ -9,7 +9,7 @@ import type { Instance } from "../api/types";
  */
 
 // ContoBot: the apps' cloud server is this fork's own site.
-export const CLOUD_SERVER = "https://dougbot.app";
+export const CLOUD_SERVER = "https://app.contobot.com.br";
 
 /**
  * A help page on the public docs site, in the reader's language, at a section. Every edition and app links there,
@@ -42,7 +42,7 @@ export const webSettingsUrl = (server: string, orgId: string, section: string) =
  * `dougbot://connect?server=<origin>[&token=<one-time sign-in>][&claim=<owner claim>]` opens the phone or
  * the desktop app on that server. Legacy `agenteschat://` links are also read for backwards compatibility.
  */
-const CONNECT_LINK = /^(?:contbot|dougbot|agenteschat):\/\/\/?connect\/?(?:\?(.*))?$/i;
+const CONNECT_LINK = /^(?:contobot|contbot|dougbot|agenteschat):\/\/\/?connect\/?(?:\?(.*))?$/i;
 /** A one-time sign-in or an owner claim inside a connect link. */
 const LINK_SECRET = /^[A-Za-z0-9_-]{20,200}$/;
 const MAX_LINK = 2048;
@@ -138,7 +138,7 @@ export function connectLink(server: string, { token, claim }: Omit<ConnectLink, 
  * person confirms in the app; the link's maker still lets it join on the web.
  */
 // ContoBot: only the desktop app reads a pair link, so it carries the app's own scheme.
-export const pairLink = (server: string, link: string) => `contbot://pair?${new URLSearchParams({ server, link })}`;
+export const pairLink = (server: string, link: string) => `contobot://pair?${new URLSearchParams({ server, link })}`;
 
 /**
  * Whether the desktop app takes a `pairLink` of `server`: https, and not on this computer itself. The app drops any
@@ -192,7 +192,7 @@ export type ServerCheck =
   | { ok: false; server: string; problem: ServerProblem };
 
 /** Keep older servers reachable while clients and servers upgrade independently. */
-const SERVER_NAMES = ["contbot", "dougbot", "agentes.chat"] as const;
+const SERVER_NAMES = ["contobot", "contbot", "dougbot", "agentes.chat"] as const;
 
 /** What `GET /api/instance` answered: a ContoBot server these apps can use, or why not. */
 export function readInstance(server: string, body: unknown): ServerCheck {

@@ -663,7 +663,7 @@ function NewWidget({ dashboardId }: { dashboardId: string }) {
             <View style={styles.gap} />
             <GroupedList>
               <GroupedRow
-                icon="chart"
+                icon="dashboard"
                 label={t("dashboards.newWidget.destination")}
                 value={where}
                 chevron

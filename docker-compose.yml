@@ -72,7 +72,7 @@ services:
       DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
       BACKUP_FILES: "${BACKUP_FILES:-on}"
       BACKUP_SECRET: "${BACKUP_SECRET:-off}"
-      DOUGBOT_SECRET: "${BACKUP_SECRET:+${CONTBOT_SECRET:-${CONTOBOT_SECRET:-${DOUGBOT_SECRET:-${AGENTES_SECRET:-}}}}}"
+      DOUGBOT_SECRET: "${BACKUP_SECRET:+${CONTOBOT_SECRET:-${CONTBOT_SECRET:-${DOUGBOT_SECRET:-${AGENTES_SECRET:-}}}}}"
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-}"
       S3_PROVIDER: "${S3_PROVIDER:-}"
@@ -99,8 +99,8 @@ services:
 
   dougbot:
     logging: *logging
-    # ContBot's image, published once a day from this repository (`.github/workflows/publish-image.yml`).
-    # The updater pulls it; it does not build on this machine (docs/adr/doug-0174-contbot-daily-update.md).
+    # ContoBot's image, published once a day from this repository (`.github/workflows/publish-image.yml`).
+    # The updater pulls it; it does not build on this machine (docs/adr/doug-0174-contobot-daily-update.md).
     image: "${CONTOBOT_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/vitoria-iris/contobot:latest}}"
     env_file: .env
     environment:

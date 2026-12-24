@@ -267,7 +267,9 @@ import type {
   DmTarget,
   DougTeamAnswer,
   DriveFolder,
+  DriveFolderList,
   DriveFolders,
+  DriveScopeFolder,
   ElevenLabsVoice,
   ElevenLabsVoiceState,
   EmailChange,
@@ -920,7 +922,7 @@ export interface ApiClient {
     requestServerUpdate(): Promise<ServerUpdate>;
     /** "Reparar banco": only while an update is held for the database (or a repair failed). */
     repairServerDatabase(): Promise<ServerUpdate>;
-    /** The daily update's schedule (docs/adr/doug-0174-contbot-daily-update.md); `null` from a server without it. */
+    /** The daily update's schedule (docs/adr/doug-0174-contobot-daily-update.md); `null` from a server without it. */
     autoUpdate(): Promise<AutoUpdate | null>;
     /** Changes it: the installation's owner only. */
     setAutoUpdate(input: { on: boolean; at: string }): Promise<AutoUpdate>;
@@ -2044,6 +2046,16 @@ export interface ApiClient {
      * 409 `connector.label_taken`.
      */
     rename(orgId: string, connectionId: string, label: string): Promise<Connection>;
+    /** The Drive folders a Google connection is limited to; none: the whole Drive. */
+    driveScope(orgId: string, connectionId: string): Promise<DriveScopeFolder[]>;
+    /** `null`: the whole Drive; else 1 to 50 folders of its My Drive. Returns what was kept. */
+    setDriveScope(orgId: string, connectionId: string, folderIds: string[] | null): Promise<DriveScopeFolder[]>;
+    /** The folders inside `parent` (My Drive's top without it), or those whose name has `query`, with their path. */
+    driveFolders(
+      orgId: string,
+      connectionId: string,
+      input: { parent?: string; query?: string },
+    ): Promise<DriveFolderList>;
     /** Moves the person's own connection to the team (they must manage connectors). 409: the team already has it. */
     moveToTeam(orgId: string, connectionId: string): Promise<Connection>;
     /**

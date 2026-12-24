@@ -5,6 +5,7 @@ import {
   agentScopesFor,
   appOAuthRedirect,
   BUILTIN_SCOPES,
+  browseDriveFolders,
   type ConnectorDeps,
   completeOAuth,
   composioConnectorsOf,
@@ -15,9 +16,11 @@ import {
   connectorGrantValidator,
   connectorListing,
   createApiKeyConnection,
+  DRIVE_SCOPE_MAX_FOLDERS,
   desktopOAuthRedirect,
   desktopReturnPath,
   GITHUB_APP_AUTH,
+  getDriveScope,
   isAgentesCloud,
   isAppReturn,
   isCustom,
@@ -35,6 +38,7 @@ import {
   revokeAtProvider,
   revokeConnection,
   setAgentScopes,
+  setDriveScope,
   startOAuth,
   syncCustomTools,
   takeConnectionOffAgent,
@@ -306,6 +310,105 @@ export function connectorRoutes(deps: AppDeps) {
       if (personal === false) row = await moveConnectionToTeam(db, userId, orgId, connectionId);
       if (!row) throw new ValidationError("Nothing to change: send a label, or personal: false");
       return c.json(connectionViewFor(row, userId, undefined, oauthApps), 200);
+    },
+  );
+
+  const DriveScopeParams = OrgParams.extend({ connectionId: z.uuid() });
+  const DriveFolder = z.object({ id: z.string(), name: z.string(), ancestorIds: z.array(z.string()) });
+  const DriveScope = z.object({ folders: z.array(DriveFolder) });
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/connectors/{connectionId}/drive-scope",
+      tags,
+      security,
+      summary: "The Google Drive folders a connection is limited to",
+      description:
+        "Empty `folders`: the whole Drive. The team's connection by who manages connectors, a personal one by its person.",
+      request: { params: DriveScopeParams },
+      responses: { 200: json(DriveScope), ...errors },
+    }),
+    async (c) => {
+      const { orgId, connectionId } = c.req.valid("param");
+      const folders = await getDriveScope(connectorDeps, c.get("user").id, orgId, connectionId);
+      return c.json({ folders }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/connectors/{connectionId}/drive-scope",
+      tags,
+      security,
+      summary: "Limit a Google Drive connection to folders, or give it the whole Drive back",
+      description:
+        "`mode: folders` takes 1 to 50 folders of the account's My Drive (their subfolders included); `mode: all` removes the limit. The Drive tools refuse anything outside before acting.",
+      request: {
+        params: DriveScopeParams,
+        body: body(
+          z.discriminatedUnion("mode", [
+            z.object({ mode: z.literal("all") }),
+            z.object({
+              mode: z.literal("folders"),
+              folderIds: z.array(z.string().min(1).max(300)).min(1).max(DRIVE_SCOPE_MAX_FOLDERS),
+            }),
+          ]),
+        ),
+      },
+      responses: { 200: json(DriveScope), ...errors },
+    }),
+    async (c) => {
+      const { orgId, connectionId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const folders = await setDriveScope(
+        connectorDeps,
+        c.get("user").id,
+        orgId,
+        connectionId,
+        input.mode === "folders" ? input.folderIds : null,
+      );
+      return c.json({ folders }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/connectors/{connectionId}/drive-folders",
+      tags,
+      security,
+      summary: "Folders of a connection's My Drive, to choose from",
+      description:
+        "The folders inside `parent` (the top of My Drive without it), or those whose name has `query`, each with its path.",
+      request: {
+        params: DriveScopeParams,
+        query: z.object({ parent: z.string().max(300).optional(), query: z.string().max(200).optional() }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            folders: z.array(
+              z.object({
+                id: z.string(),
+                name: z.string(),
+                ancestorIds: z.array(z.string()).optional(),
+                path: z.string().optional(),
+              }),
+            ),
+            truncated: z.boolean(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, connectionId } = c.req.valid("param");
+      return c.json(
+        await browseDriveFolders(connectorDeps, c.get("user").id, orgId, connectionId, c.req.valid("query")),
+        200,
+      );
     },
   );
 

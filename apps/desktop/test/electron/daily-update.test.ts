@@ -12,7 +12,7 @@ import {
   setSchedule,
 } from "../../electron/main/daily-update";
 
-/** docs/adr/doug-0174-contbot-daily-update.md */
+/** docs/adr/doug-0174-contobot-daily-update.md */
 
 let dir: string;
 beforeEach(() => {
@@ -62,7 +62,7 @@ test("at its hour with a new version: the update runs once that day, with nobody
   const first = deps(AT_TEN);
   expect(await dailyLook(first.deps)).toBe("started");
   expect(first.installs).toHaveLength(1);
-  expect(JSON.parse(readFileSync(join(dir, "contbot-daily-update.json"), "utf8")).day).toBe("2026-12-14");
+  expect(JSON.parse(readFileSync(join(dir, "contobot-daily-update.json"), "utf8")).day).toBe("2026-12-14");
   expect(await dailyLook(deps(new Date("2026-12-14T13:30:00Z")).deps)).toBe("not_due");
   expect(await dailyLook(deps(new Date("2026-12-15T13:00:00Z")).deps)).toBe("started");
 });

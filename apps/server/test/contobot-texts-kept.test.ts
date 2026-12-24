@@ -15,7 +15,7 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
+import { unlockDougTextsThroughRelay } from "../src/contobot-texts-unlock";
 import { createLogger } from "../src/logger";
 
 // The key ContoBot's wallet relay hands is kept sealed, so a restart with the relay out of reach keeps ContoBot team

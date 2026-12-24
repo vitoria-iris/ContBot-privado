@@ -63,6 +63,8 @@ export const RESET_KEEPS = [
   "machine_calibrations",
   "connector_connections",
   "connector_tool_pins",
+  // Which Drive folders a connection is limited to: it goes and stays with the connection.
+  "vault_drive_scopes",
   "custom_tools",
   "oauth_clients",
   "oauth_states",

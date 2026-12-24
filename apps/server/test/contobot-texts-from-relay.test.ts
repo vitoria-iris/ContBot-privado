@@ -12,7 +12,7 @@ import {
   setDougTeamTexts,
   setDougTeamTrouble,
 } from "@contobot/engine";
-import { dougTextsWithoutSource, RELAY_BUNDLE_FILE, unlockDougTextsThroughRelay } from "../src/contbot-texts-unlock";
+import { dougTextsWithoutSource, RELAY_BUNDLE_FILE, unlockDougTextsThroughRelay } from "../src/contobot-texts-unlock";
 import { createLogger } from "../src/logger";
 import { WALLET_RELAY_CRAFT_BUNDLE_LIMIT } from "../src/routes/wallet-relay/craft";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";

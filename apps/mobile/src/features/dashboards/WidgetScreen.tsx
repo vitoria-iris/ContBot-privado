@@ -426,7 +426,7 @@ function Detail({ widget: w, refetch }: { widget: WidgetDetail; refetch: () => P
             />
           ) : null}
           <GroupedRow
-            icon="chart"
+            icon="dashboard"
             label={home ? t("dashboards.home") : w.dashboard.title}
             sub={t("mobile.dashboards.widget.onBoard")}
             chevron

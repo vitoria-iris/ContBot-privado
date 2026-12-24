@@ -1,11 +1,11 @@
 /**
- * `contbot://` links (and `agenteschat://`, which servers and the phone app's QR codes still emit): the setup's end, a
+ * `contobot://` links (and `agenteschat://`, which servers and the phone app's QR codes still emit): the setup's end, a
  * QR code's link, a teammate's. The welcome window shows them, with the server in large type, and nothing changes
  * before the person confirms there. The main process keeps only the newest link until the window takes it
  * (`takeLink`), and passes nothing it didn't check is one of ours. A connector's sign-in that the browser hands back
- * (`contbot://desktop/connectors/oauth`) goes to the window of the server whose workspace it names instead (with
+ * (`contobot://desktop/connectors/oauth`) goes to the window of the server whose workspace it names instead (with
  * several open side by side, docs/adr/doug-0156-desktop-multi-server-windows.md), which finishes it with its own session. A
- * pair link (`contbot://pair?server=&link=`, the web's "Open the DougBot app") goes there too, rebuilt from its two
+ * pair link (`contobot://pair?server=&link=`, the web's "Open the DougBot app") goes there too, rebuilt from its two
  * checked fields: the window asks the server who made the link (`pairLinkInfo`) and pairs this computer only after the
  * person confirms there, and then the link's maker still lets it in on the web.
  * On macOS a link reaches the running app as an event; on Windows and Linux as a second launch's arguments.
@@ -22,7 +22,7 @@ import { emitTo } from "./windows";
 import { list as workspacesList } from "./workspaces";
 
 /** This app's own scheme; links only this app reads are made with it. */
-export const SCHEME = "contbot";
+export const SCHEME = "contobot";
 /** Servers and the phone app's QR code still emit this scheme, so the app answers to both. */
 export const LEGACY_SCHEME = "agenteschat";
 /** A connect link is short (a server and a token or a claim); anything longer isn't one. */
@@ -33,7 +33,7 @@ const INFO_TIMEOUT_MS = 10_000;
 const INFO_BODY_MAX = 64 * 1024;
 
 const isOurs = (scheme: string): boolean =>
-  scheme === `${SCHEME}:` || scheme === "contobot:" || scheme === "dougbot:" || scheme === `${LEGACY_SCHEME}:`;
+  scheme === `${SCHEME}:` || scheme === "contbot:" || scheme === "dougbot:" || scheme === `${LEGACY_SCHEME}:`;
 
 /** One of ours, of a size a link can be. */
 export const accept = (url: URL): boolean => isOurs(url.protocol) && url.href.length <= MAX_LINK;
@@ -94,7 +94,7 @@ export function linkCode(raw: string): string | null {
 }
 
 /**
- * `contbot://pair?server=<origin>&link=<code>`: a server the app may open (https, or http on loopback) and a connect
+ * `contobot://pair?server=<origin>&link=<code>`: a server the app may open (https, or http on loopback) and a connect
  * link's code. Other fields are ignored; null when it isn't one.
  */
 export function pairLink(url: URL): PairLink | null {
@@ -115,13 +115,16 @@ export function pairUrl(pair: PairLink): string {
   return url.toString();
 }
 
+/** The schemes an argument list is searched for: the app's own, and the ones older links were written with. */
+const ARG_SCHEMES = [`${SCHEME}:`, "contbot:", "agenteschat:"];
+const isLinkArg = (a: string): boolean => ARG_SCHEMES.some((scheme) => a.startsWith(scheme));
+
 /** A second launch carrying a link (Windows, Linux): the link is handled, the main window stays as it is. */
-export const inArgs = (args: readonly string[]): boolean =>
-  args.some((a) => a.startsWith(`${SCHEME}:`) || a.startsWith("agenteschat:"));
+export const inArgs = (args: readonly string[]): boolean => args.some(isLinkArg);
 
 /** The links an argument list carries. */
 export function urlsIn(args: readonly string[]): string[] {
-  return args.filter((a) => a.startsWith(`${SCHEME}:`) || a.startsWith("agenteschat:"));
+  return args.filter(isLinkArg);
 }
 
 let pending: string | null = null;

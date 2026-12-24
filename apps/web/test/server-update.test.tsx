@@ -152,7 +152,7 @@ test("in the desktop app with a newer ContoBot on main: one button, the same wor
   w.__TAURI_INTERNALS__ = {
     invoke: async (cmd: string, args: { request?: { kind?: string; install?: boolean } }) => {
       if (cmd !== "this_mac") return {};
-      if (args.request?.kind === "contbotUpdate") {
+      if (args.request?.kind === "contobotUpdate") {
         asked.push(args.request);
         return { update: { version: "0.8.26 (13570)" }, busy: false };
       }
@@ -170,7 +170,7 @@ test("in the desktop app with a newer ContoBot on main: one button, the same wor
     await click(button);
     await click(within(nav()).getByRole("button", { name: "Minimizar barra lateral" }));
     expect(within(nav()).getByRole("button", { name: "Atualizar ContoBot" }).textContent).toBe("");
-    expect(asked).toContainEqual({ kind: "contbotUpdate", install: true });
+    expect(asked).toContainEqual({ kind: "contobotUpdate", install: true });
     expect(screen().queryByRole("dialog", { name: "Atualizar ContoBot" })).toBeNull();
   } finally {
     delete w.__agentesDesktop;
@@ -184,7 +184,7 @@ test("while the app builds its update, the button says how far it is", async () 
   w.__TAURI_INTERNALS__ = {
     invoke: async (cmd: string, args: { request?: { kind?: string } }) => {
       if (cmd !== "this_mac") return {};
-      if (args.request?.kind === "contbotUpdate")
+      if (args.request?.kind === "contobotUpdate")
         return { update: { version: "0.8.26 (13570)" }, busy: true, progress: 42 };
       return { orgs: [] };
     },
