@@ -305,3 +305,9 @@ Later, each when there is a reason:
 - A second native executable to sign and ship in the app, and a download path for terminal installs.
 - One Chrome per active agent costs memory; the per-machine cap bounds it.
 - Until protected mode, a login in an agent's profile is readable by other unprotected agents and the owner on that computer, hence the test-or-agent-accounts rule.
+
+## Addendum (2026-12-24): the agent keeps to its own tab
+
+`agent-browser` starts on the first tab Chrome names and moves to any tab that opens later, whoever opened it, so an agent's next key could land on another page while the one people see is its own. The runner now holds the agent's tab by its target id, follows only the tabs that tab opened, puts it in front around a command, and refuses an action when the tab was closed. Tabs reopened after the computer restarted open behind the first one, because headless Chrome closes when it is started on several pages. A command and the waits and looks after it share one `agent-browser` process; an address on its own keeps going through the daemon's relay, so it still answers at DOMContentLoaded. A Chrome that is slow to start is not replaced by one without a window, and the agent is told when its browser has none.
+
+This comes from agentes.chat pull request 3207. Its change to the start page (written into a blank tab, without the computer's internet address) was not brought: the start page here stays as it was.
