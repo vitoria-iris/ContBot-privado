@@ -552,7 +552,7 @@ type ChipEnd = {
   why?: string;
   refusal?: string;
   requestId?: string;
-  autoApproved?: { by: string | null; reads: boolean };
+  autoApproved?: { by: string | null; reads: boolean; skipped?: true };
 };
 
 /** The end's fields that say something. */

@@ -4775,6 +4775,29 @@ export const ptBRRest = {
     },
   },
   /** How much an agent asks before acting (ADR 0173): the row on its page and the three choices behind it. */
+  approvalSkip: {
+    title: "Pular aprovações",
+    lead: "{{name}} age sem pedir sua aprovação nesta conversa, até você desligar. Vale só para o que você pede aqui.",
+    passesTitle: "Passa direto:",
+    passes: "enviar mensagens e publicações, e criar ou editar itens nos apps conectados.",
+    staysTitle: "Continua pedindo:",
+    stays:
+      "apagar, pagar, dados de login, configurações de segurança, merge e deploy, ferramentas marcadas para sempre perguntar e o que as regras do workspace mandam uma pessoa aprovar.",
+    turnOn: "Pular aprovações",
+    turnOff: "Desligar",
+    on: "As aprovações estão sendo puladas nesta conversa.",
+    allowed: "Permitido: aprovações puladas",
+    failed: "Não foi possível mudar. Tente de novo.",
+    admin: {
+      label: "Pular aprovações",
+      help: "Deixa quem decide as aprovações de um agente pulá-las na própria conversa com ele. Apagar, pagar, dados de login e configurações de segurança continuam pedindo.",
+    },
+    audit: {
+      on: "Pulou as aprovações em uma conversa",
+      off: "Voltou a pedir aprovações em uma conversa",
+      setting: "Mudou se as pessoas podem pular aprovações",
+    },
+  },
   approvalsLevel: {
     title: "Pedidos de autorização",
     lead: "Quando {{name}} pergunta a uma pessoa antes de agir.",

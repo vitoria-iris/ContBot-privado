@@ -161,6 +161,7 @@ import type {
   ApprovalCovers,
   ApprovalDraftEdits,
   ApprovalRule,
+  ApprovalSkipState,
   ApprovalSource,
   ApprovalsLevel,
   AppsList,
@@ -1354,6 +1355,11 @@ export interface ApiClient {
         autoModels?: Partial<Record<string, Partial<Record<ModelTier, string | null>>>>;
       },
     ): Promise<OrgSettings>;
+    /** Your "skip approvals" in your direct message with an agent (docs/adr/doug-0223). */
+    approvalSkip(orgId: string, channelId: string): Promise<ApprovalSkipState>;
+    setApprovalSkip(orgId: string, channelId: string, on: boolean): Promise<ApprovalSkipState>;
+    /** Owners and administrators: allow or stop skipping approvals in the workspace. */
+    setSkipApprovalsAllowed(orgId: string, allowed: boolean): Promise<{ allowed: boolean }>;
     /** The workspace's approvals level; `everyAgent` also clears every agent's own choice. */
     setApprovalsLevel(
       orgId: string,

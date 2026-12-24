@@ -16623,3 +16623,34 @@ html:not([data-pointer]) .agent-exchange__head:focus-visible {
   display: block;
   color: var(--ink-muted);
 }
+
+/* "Skip approvals" (docs/adr/doug-0223): the line over the message box and what the shield beside the model opens. */
+.approval-skip__line {
+  margin-bottom: var(--space-2, 8px);
+  color: var(--ink);
+}
+.approval-skip__text {
+  flex: 1;
+  min-width: 0;
+}
+.approval-skip__on {
+  color: var(--warn);
+}
+.approval-skip__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.approval-skip__card p {
+  margin: 0;
+  color: var(--muted);
+}
+.approval-skip__head {
+  color: var(--ink);
+  font-weight: 600;
+}

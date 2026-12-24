@@ -227,6 +227,7 @@ import { retryVoice, type VoiceRefusal } from "../voice/outbox";
 import { type PreparedVoiceSend, useDictation } from "../voice/useDictation";
 import { AgentReceiptLine, EveryoneLine } from "./AgentReceipts";
 import type { ReplyAnswers } from "./Answers";
+import { ApprovalSkipLine, useApprovalSkipAction } from "./ApprovalSkip";
 import { AttachmentStrip, MAX_PENDING, type PendingFile } from "./AttachmentStrip";
 import { markRowId, receiptMessageId } from "./agent-receipts";
 import { AskStore, askForConsult } from "./ask-store";
@@ -2342,6 +2343,7 @@ function Chat({
   const liveVoice = useLiveVoiceButton(channelId, callTitle, dmAgentId ?? null);
   const callAction = useCallAction(channelId, callTitle, dmAgentId ?? null);
   const voiceOffHint = useVoiceMessagesOffHint();
+  const approvalSkip = useApprovalSkipAction(channelId, dmAgent && canTalk(dmAgent) ? dmAgent.name : null);
   const barActions: HeaderAction[] =
     (isThread && info) || dm || channel
       ? [
@@ -2380,6 +2382,17 @@ function Chat({
                   sf: "phone" as const,
                   label: callAction.label,
                   onPress: callAction.run,
+                },
+              ]
+            : []),
+          // The shield: skip approvals in this conversation, or ask again (ADR doug-0223).
+          ...(approvalSkip.state?.available
+            ? [
+                {
+                  icon: "shield" as const,
+                  sf: approvalSkip.state.on ? ("shield.slash" as const) : ("shield" as const),
+                  label: approvalSkip.state.on ? t("approvalSkip.turnOff") : t("approvalSkip.title"),
+                  onPress: approvalSkip.press,
                 },
               ]
             : []),
@@ -3851,6 +3864,9 @@ function Chat({
                       {/* A call with this agent, had here (its bar at the top is on every other screen). */}
                       <CallVoiceBar channelId={channelId} />
                       {banner && !org?.deletion ? <NoAiBanner banner={banner} /> : null}
+                      {approvalSkip.state?.on ? (
+                        <ApprovalSkipLine pending={approvalSkip.pending} onTurnOff={approvalSkip.turnOff} />
+                      ) : null}
                       <UnavailableLines notices={notices} />
                       {/* A request waiting out of view, right above the composer (as on the web), with "Ver" (and the
                     working line's stop while one agent works); the working line stays in the timeline beside it. */}

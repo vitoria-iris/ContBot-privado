@@ -57,16 +57,20 @@ export interface WorkItem extends Activity {
 export interface AutoApproved {
   by: string | null;
   reads: boolean;
+  /** No rule: the person had "skip approvals" on in the conversation (ADR doug-0223). */
+  skipped?: boolean;
 }
 
 function autoApprovedOf(value: unknown): AutoApproved | null {
   const v = value as Partial<AutoApproved> | null | undefined;
   if (!v || typeof v !== "object") return null;
-  return { by: typeof v.by === "string" ? v.by : null, reads: v.reads === true };
+  const skipped = v.skipped === true ? { skipped: true } : {};
+  return { by: typeof v.by === "string" ? v.by : null, reads: v.reads === true, ...skipped };
 }
 
 /** The quiet words after a call a rule approved: "Aprovado automaticamente (leitura sempre aprovada por Ana)". */
 export function autoApprovedWords(t: TFunction, a: AutoApproved): string {
+  if (a.skipped) return t("approvalSkip.allowed");
   if (!a.by) return t("chat.work.autoApprovedNobody");
   return t(a.reads ? "chat.work.autoApprovedReads" : "chat.work.autoApproved", { name: a.by });
 }

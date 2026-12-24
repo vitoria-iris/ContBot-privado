@@ -119,6 +119,7 @@ import type {
   Approval,
   ApprovalCovers,
   ApprovalRule,
+  ApprovalSkipState,
   ApprovalSource,
   ApprovalsLevel,
   AppsList,
@@ -599,6 +600,15 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       settings: (orgId) => request<OrgSettings>(`${org(orgId)}/settings`),
       updateSettings: (orgId, input) =>
         request<OrgSettings>(`${org(orgId)}/settings`, { method: "PATCH", json: input }),
+      approvalSkip: (orgId, channelId) =>
+        request<ApprovalSkipState>(`${org(orgId)}/channels/${enc(channelId)}/approval-skip`),
+      setApprovalSkip: (orgId, channelId, on) =>
+        request<ApprovalSkipState>(`${org(orgId)}/channels/${enc(channelId)}/approval-skip`, {
+          method: "PUT",
+          json: { on },
+        }),
+      setSkipApprovalsAllowed: (orgId, allowed) =>
+        request<{ allowed: boolean }>(`${org(orgId)}/skip-approvals`, { method: "PUT", json: { allowed } }),
       setApprovalsLevel: (orgId, input) =>
         request<{ level: ApprovalsLevel; ownAgents: number }>(`${org(orgId)}/approvals-level`, {
           method: "PUT",
