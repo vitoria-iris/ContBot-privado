@@ -203,69 +203,70 @@ export async function rightHandPrompt(
   const { db } = deps;
   const { orgId, agent, personId } = input;
   const membership = await getMembership(db, personId, orgId);
-  const [person, team, people, channels, budgets, apps, workspace, computers, self, personal] = await Promise.all([
-    db.select({ name: users.name }).from(users).where(eq(users.id, personId)),
-    db
-      .select()
-      .from(agents)
-      .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt), isNull(agents.builtin)))
-      .orderBy(agents.createdAt)
-      .limit(SNAPSHOT_MAX),
-    db
-      .select({ name: users.name, handle: organizationMembers.handle, role: organizationMembers.role })
-      .from(organizationMembers)
-      .innerJoin(users, eq(users.id, organizationMembers.userId))
-      .where(and(eq(organizationMembers.orgId, orgId), accountInUse))
-      .orderBy(organizationMembers.createdAt)
-      .limit(SNAPSHOT_MAX + 1),
-    listChannels(db, personId, orgId),
-    agentBudgetsThisMonth(db, orgId),
-    db
-      .select({ label: connectorConnections.label })
-      .from(connectorConnections)
-      .where(
-        and(
-          eq(connectorConnections.orgId, orgId),
-          isNull(connectorConnections.revokedAt),
-          // The team's and the person's own: someone else's personal connection isn't theirs to know of.
-          or(isNull(connectorConnections.ownerUserId), eq(connectorConnections.ownerUserId, personId)),
-        ),
-      ),
-    db.select({ context: organizations.context }).from(organizations).where(eq(organizations.id, orgId)),
-    // A deleted computer keeps its row without a token.
-    db
-      .select({ id: machines.id })
-      .from(machines)
-      .where(and(eq(machines.orgId, orgId), isNotNull(machines.tokenHash)))
-      .limit(1),
-    db
-      .select({ setup: agents.setup })
-      .from(agents)
-      .where(and(eq(agents.orgId, orgId), eq(agents.id, agent.id))),
-    // A personal workspace (ADR 0159): one person and their agents, so no team words and no nudge to invite people.
-    isPersonalWorkspace(db, orgId),
-  ]);
-  // The computers this person connected themselves, read only in their private conversation.
-  const own = input.inDm
-    ? await db
-        .select({ name: machines.name, os: machines.os })
-        .from(machines)
+  const [person, team, people, channels, budgets, apps, workspace, computers, self, personal, own, [settings]] =
+    await Promise.all([
+      db.select({ name: users.name }).from(users).where(eq(users.id, personId)),
+      db
+        .select()
+        .from(agents)
+        .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt), isNull(agents.builtin)))
+        .orderBy(agents.createdAt)
+        .limit(SNAPSHOT_MAX),
+      db
+        .select({ name: users.name, handle: organizationMembers.handle, role: organizationMembers.role })
+        .from(organizationMembers)
+        .innerJoin(users, eq(users.id, organizationMembers.userId))
+        .where(and(eq(organizationMembers.orgId, orgId), accountInUse))
+        .orderBy(organizationMembers.createdAt)
+        .limit(SNAPSHOT_MAX + 1),
+      listChannels(db, personId, orgId),
+      agentBudgetsThisMonth(db, orgId),
+      db
+        .select({ label: connectorConnections.label })
+        .from(connectorConnections)
         .where(
           and(
-            eq(machines.orgId, orgId),
-            eq(machines.kind, "connected"),
-            eq(machines.pairedByUserId, personId),
-            isNull(machines.deletedAt),
-            isNotNull(machines.tokenHash),
+            eq(connectorConnections.orgId, orgId),
+            isNull(connectorConnections.revokedAt),
+            // The team's and the person's own: someone else's personal connection isn't theirs to know of.
+            or(isNull(connectorConnections.ownerUserId), eq(connectorConnections.ownerUserId, personId)),
           ),
-        )
-        .limit(5)
-    : [];
-  // ContoBot team made here (docs/adr/doug-0030-time-doug.md): the right hand is its ContoBot, with ContoBot's role.
-  const [settings] = await db
-    .select({ dougTeam: schema.organizationSettings.dougTeam })
-    .from(schema.organizationSettings)
-    .where(eq(schema.organizationSettings.orgId, orgId));
+        ),
+      db.select({ context: organizations.context }).from(organizations).where(eq(organizations.id, orgId)),
+      // A deleted computer keeps its row without a token.
+      db
+        .select({ id: machines.id })
+        .from(machines)
+        .where(and(eq(machines.orgId, orgId), isNotNull(machines.tokenHash)))
+        .limit(1),
+      db
+        .select({ setup: agents.setup })
+        .from(agents)
+        .where(and(eq(agents.orgId, orgId), eq(agents.id, agent.id))),
+      // A personal workspace (ADR 0159): one person and their agents, so no team words and no nudge to invite people.
+      isPersonalWorkspace(db, orgId),
+      // The computers this person connected themselves, read only in their private conversation.
+      input.inDm
+        ? db
+            .select({ name: machines.name, os: machines.os })
+            .from(machines)
+            .where(
+              and(
+                eq(machines.orgId, orgId),
+                eq(machines.kind, "connected"),
+                eq(machines.pairedByUserId, personId),
+                isNull(machines.deletedAt),
+                isNotNull(machines.tokenHash),
+              ),
+            )
+            .limit(5)
+        : [],
+      // ContoBot team made here (docs/adr/doug-0030-time-doug.md): the right hand is its ContoBot, with ContoBot's role.
+      db
+        .select({ dougTeam: schema.organizationSettings.dougTeam })
+        .from(schema.organizationSettings)
+        .where(eq(schema.organizationSettings.orgId, orgId)),
+    ]);
   // ContoBot team's role is this agent's only while it is the workspace's ContoBot (the right hand the team was made on):
   // another agent made the right hand afterwards talks as itself, never with ContoBot's instructions.
   const dougRole =

@@ -1128,7 +1128,33 @@ export async function buildRunContext(
   const noticePerson = watchedFor(trigger.meta);
   const speakerPerson = trigger.authorUserId ?? incidentAccountable ?? noticePerson;
 
-  const [names, members, zone, talks, personBlocks, origins] = await Promise.all([
+  // The task's or file's brief, read beside the names and members below rather than after them.
+  const briefsRead = (async () => {
+    // A task's conversation (ADR 0145), or an older work thread in a DM (asked to implement it): the task, read from
+    // the issue now, never shown in the chat. In the conversation an assignee works on it; another agent was called in.
+    const issueWork = root ? issueWorkOf(root.meta) : null;
+    // A thread a task holds (ADR doug-0018) is its conversation too, though its root is an ordinary message.
+    const taskHere = root
+      ? (taskConversationOf(root.meta) ??
+        (await taskOfThread(db, run.orgId, root.id).then((t) => (t ? { issueId: t.id } : null))))
+      : null;
+    const workIssueId = issueWork && issueWork.agentId === agent.id ? issueWork.issueId : null;
+    const taskAsked = taskHere ? await assignedTo(db, run.orgId, taskHere.issueId, agent.id) : false;
+    const issueBrief = workIssueId
+      ? await issueWorkBrief(db, run.orgId, workIssueId, { inConversation: false, personal }).catch(() => null)
+      : taskHere
+        ? await issueWorkBrief(db, run.orgId, taskHere.issueId, { asked: taskAsked, personal }).catch(() => null)
+        : null;
+    // A live file's conversation (ADR 0199): the file in focus, read from the artifact now.
+    const fileBrief =
+      root && channel.kind === "file"
+        ? await fileConversationBrief(db, run.orgId, root.meta, agent.id).catch(() => null)
+        : null;
+    return { issueBrief, fileBrief, workIssueId, taskAsked, taskHere };
+  })();
+  briefsRead.catch(() => {});
+
+  const [names, members, zone, talks, personBlocks, origins, teamRows] = await Promise.all([
     authorNames(db, history),
     caches.channelMembers.getOrLoad(`${run.orgId}:${run.channelId}`, () =>
       db
@@ -1176,12 +1202,14 @@ export async function buildRunContext(
     // No person reads the agents' DM: the asking agent words the answer for its person.
     personNotes(db, run, trigger.authorUserId ?? noticePerson, { language: !background, style: !agentsDm }),
     originNotes(db, run.orgId, agent.id, run.channelId, history, trigger.authorUserId),
+    options.team ? loadTeam(db, run.orgId) : [],
   ]);
+  const routineRead = background ? routineContext(db, run, agent, trigger, zone, personal) : null;
+  routineRead?.catch(() => {});
   // What the other agents here can do, so this one never answers for them.
   const requester = trigger.authorUserId;
   const others = members.filter((m) => m.agentId && m.agentId !== agent.id);
   const here = new Set(others.map((m) => m.agentId as string));
-  const teamRows = options.team ? await loadTeam(db, run.orgId) : [];
   const teamPerson = requester ?? incidentAccountable ?? noticePerson;
   // Who "# Your team" names (past TEAM_IN_PROMPT, only how many).
   const named = teammatesFor(teamRows, agent.id, teamPerson, here, talks);
@@ -1201,6 +1229,22 @@ export async function buildRunContext(
       : Promise.resolve(new Map<string, TeamMachine>()),
   ]);
   teammatesRead.catch(() => {});
+  // The router (or the addressee check of a message mentioning several agents) sent this message to
+  // several agents (ADR 0034): each answers its own part, at the same time.
+  const routedRead =
+    (run.trigger === "router" || run.trigger === "mention") && others.length > 0
+      ? db
+          .select({ selected: schema.routingDecisions.selectedAgentIds })
+          .from(schema.routingDecisions)
+          .where(
+            and(
+              eq(schema.routingDecisions.orgId, run.orgId),
+              eq(schema.routingDecisions.messageId, run.triggerMessageId),
+            ),
+          )
+          .execute()
+      : null;
+  routedRead?.catch(() => {});
   // One statement, two parts: what agents already did in this thread (or DM),
   // and this agent's own work in other conversations the requester is in.
   // Another agent's request made for a person: this agent's work with that person elsewhere counts too.
@@ -1370,20 +1414,7 @@ export async function buildRunContext(
       return `${m.agentName} (@${m.agentHandle}${m.agentRole ? `, ${m.agentRole}` : ""}${computer ? `, on ${machineWords(computer)}` : ""}): ${summarizeScopes(scopes)}`;
     })
     .join("; ");
-  // The router (or the addressee check of a message mentioning several agents) sent this message to
-  // several agents (ADR 0034): each answers its own part, at the same time.
-  const [routed] =
-    (run.trigger === "router" || run.trigger === "mention") && others.length > 0
-      ? await db
-          .select({ selected: schema.routingDecisions.selectedAgentIds })
-          .from(schema.routingDecisions)
-          .where(
-            and(
-              eq(schema.routingDecisions.orgId, run.orgId),
-              eq(schema.routingDecisions.messageId, run.triggerMessageId),
-            ),
-          )
-      : [];
+  const [routed] = (await routedRead) ?? [];
   const alsoAnswering = others
     .filter((m) => m.agentId && routed?.selected.includes(m.agentId))
     .map((m) => `@${m.agentHandle}`);
@@ -1421,29 +1452,10 @@ export async function buildRunContext(
     )
     .join(", ");
 
-  // A task's conversation (ADR 0145), or an older work thread in a DM (asked to implement it): the task, read from
-  // the issue now, never shown in the chat. In the conversation an assignee works on it; another agent was called in.
-  const issueWork = root ? issueWorkOf(root.meta) : null;
-  // A thread a task holds (ADR doug-0018) is its conversation too, though its root is an ordinary message.
-  const taskHere = root
-    ? (taskConversationOf(root.meta) ??
-      (await taskOfThread(db, run.orgId, root.id).then((t) => (t ? { issueId: t.id } : null))))
-    : null;
-  const workIssueId = issueWork && issueWork.agentId === agent.id ? issueWork.issueId : null;
-  const taskAsked = taskHere ? await assignedTo(db, run.orgId, taskHere.issueId, agent.id) : false;
-  const issueBrief = workIssueId
-    ? await issueWorkBrief(db, run.orgId, workIssueId, { inConversation: false, personal }).catch(() => null)
-    : taskHere
-      ? await issueWorkBrief(db, run.orgId, taskHere.issueId, { asked: taskAsked, personal }).catch(() => null)
-      : null;
-  // A live file's conversation (ADR 0199): the file in focus, read from the artifact now.
-  const fileBrief =
-    root && channel.kind === "file"
-      ? await fileConversationBrief(db, run.orgId, root.meta, agent.id).catch(() => null)
-      : null;
+  const { issueBrief, fileBrief, workIssueId, taskAsked, taskHere } = await briefsRead;
 
   // A routine's background run: its routine block, time line and where it reports (ADR 0053 §4).
-  const routine = background ? await routineContext(db, run, agent, trigger, zone, personal) : null;
+  const routine = background ? await routineRead : null;
   const previous = history[history.findIndex((m) => m.id === trigger.id) - 1];
   const nowFor: NonNullable<ContextBlock["now"]> = routine
     ? { zone: routine.zone, who: null, gapMs: null }
