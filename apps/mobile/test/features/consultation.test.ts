@@ -105,3 +105,12 @@ test("consulted agents' plain talk folds into relays or their pair row on mobile
   expect(row).toContain("<RelayQuote relay={relay} channelId={m.channelId} />");
   expect(row).toContain("<ThreadReplyingLink");
 });
+
+test("the closed exchange's preview is two lines at most, and the head opens the whole messages", () => {
+  const group = readFileSync(join(import.meta.dir, "../../src/features/chat/ConsultGroup.tsx"), "utf8");
+  const row = group.slice(group.indexOf("export function ExchangeRow"));
+  expect(row).toMatch(/\{!open && latest \? \(\s*<Text [^>]*numberOfLines=\{2\}>/);
+  expect(row).toContain("onPress={() => setOpen((o) => !o)}");
+  // Opened, each message is whole.
+  expect(row).toContain("<MessageText body={m.text} />");
+});
