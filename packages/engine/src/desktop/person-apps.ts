@@ -18,6 +18,7 @@ import type { JsonSchema } from "../tools/json-schema";
 import { accessWithNeeds, grantedScopeKeys, isAllowed, toolAccess } from "../tools/scopes";
 import type { ListedFor, ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
 import { untrustedBlock } from "../untrusted";
+import { AppChanges } from "./app-changes";
 
 /**
  * The person's own apps on their connected computer (ADR 0258): `apps_list`, `apps_read` and `apps_act`, through
@@ -175,7 +176,13 @@ function enabledButtons(tree: unknown): Map<string, string | null> {
 }
 
 /** A snapshot's tree, or a find's matches, as screen text, and the refs in it. */
-export function appsText(data: unknown): { text: string; refs: Map<string, Element>; complete: boolean } {
+export function appsText(data: unknown): {
+  text: string;
+  refs: Map<string, Element>;
+  complete: boolean;
+  /** Every element of one window's tree, none cut off. */
+  wholeTree: boolean;
+} {
   const refs = new Map<string, Element>();
   const lines: string[] = [];
   let size = 0;
@@ -197,7 +204,8 @@ export function appsText(data: unknown): { text: string; refs: Map<string, Eleme
   const matches = Array.isArray(d.matches) ? d.matches : isRecord(d.match) ? [d.match] : [];
   for (const m of matches) if (isRecord(m)) add(m, 0);
   const cut = size > MAX_PAGE_TEXT;
-  return { text: lines.join("\n"), refs, complete: d.complete !== false && !cut };
+  const wholeTree = d.complete === true && !cut && isRecord(d.tree) && !matches.length;
+  return { text: lines.join("\n"), refs, wholeTree, complete: d.complete !== false && !cut };
 }
 
 /** Screen text is untrusted: any app or page can put words in its windows. */
@@ -309,6 +317,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
   const enabled = deps.enabled === true;
   /** Ref -> what it names, for whether acting on it asks a person. */
   const refs = new Map<string, Element>();
+  const changes = new AppChanges();
   /** Snapshot -> the app it read, so an action's answer can read that app again. */
   const snapshotApps = new Map<string, string>();
   const remember = (found: Map<string, Element>, app: string) => {
@@ -368,7 +377,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
     command: AppsCommand,
     args: string[],
     text?: string,
-  ): Promise<{ reply: AppsRunReply; machineName: string } | { refused: string }> {
+  ): Promise<{ reply: AppsRunReply; machineName: string; machineId: string } | { refused: string }> {
     const g = await gate(ctx);
     if ("refused" in g) return { refused: g.refused };
     if (!hub) return { refused: "Connected computers are not available on this server." };
@@ -388,7 +397,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
           ),
         ctx.signal,
       );
-      return { reply, machineName: status.machineName };
+      return { reply, machineName: status.machineName, machineId: status.machineId };
     } catch (error) {
       if (error instanceof SandboxUnavailableError) return { refused: error.message };
       return { refused: explain(error, status.machineName) };
@@ -396,12 +405,25 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
   }
 
   /** An app read (`snapshot` or `find`) as the agent's screen text, its refs remembered. */
-  async function read(ctx: ToolContext, app: string, args: string[], find: boolean): Promise<ToolOutput> {
+  async function read(
+    ctx: ToolContext,
+    app: string,
+    args: string[],
+    find: boolean,
+    changesOnly = false,
+  ): Promise<ToolOutput> {
     const done = await run(ctx, find ? "find" : "snapshot", ["--app", app, ...args]);
     if ("refused" in done) return { content: done.refused, isError: true };
     if (!done.reply.ok) return { content: failureText(done.reply.error, done.machineName), isError: true };
     const seen = appsText(done.reply.data);
     remember(seen.refs, app);
+    const key = JSON.stringify([ctx.orgId, ctx.agentId, ctx.runId, done.machineId, app]);
+    const text = changes.render(
+      key,
+      done.reply.data,
+      seen.text,
+      changesOnly && !find && !args.includes("--root") && seen.wholeTree,
+    );
     if (!seen.text) {
       return {
         content: find
@@ -410,7 +432,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
       };
     }
     const partial = seen.complete ? "" : "\nThis is only part of it: name a region with `root` to read inside it.";
-    return { content: `${app} on ${done.machineName}:${partial}\n${screenBlock(seen.text)}` };
+    return { content: `${app} on ${done.machineName}:${partial}\n${screenBlock(text)}` };
   }
 
   /** `wait_for_button`: reads until one enabled button shows in the named window. Never acts. */
@@ -539,6 +561,11 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
             required: ["window", "name"],
             additionalProperties: false,
           },
+          changes_only: {
+            type: "boolean",
+            description:
+              "Opt in on consecutive whole app reads. Omit unchanged table rows after the first. Old refs expire. Omit this option to see all current refs.",
+          },
           root: { type: "string", description: "A ref of a region (a list, a pane) to read inside.", maxLength: 60 },
         },
         required: ["app"],
@@ -551,7 +578,13 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
         if (input.wait_for_button !== undefined) return waitForButton(ctx, app, input);
         if (find) return read(ctx, app, ["--text", find, "--limit", "40"], true);
         const root = str(input.root).trim();
-        return read(ctx, app, ["-i", "--compact", ...(root ? ["--root", root] : [])], false);
+        return read(
+          ctx,
+          app,
+          ["-i", "--compact", ...(root ? ["--root", root] : [])],
+          false,
+          input.changes_only === true,
+        );
       },
     ),
     tool(
