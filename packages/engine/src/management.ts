@@ -34,6 +34,7 @@ import { ConflictError, ForbiddenError, isUniqueViolation, NotFoundError, Valida
 import { publishChannelEvent, publishChannelsChanged } from "./events";
 import { agentBudgetState } from "./gateway";
 import { instinctModeCacheKey } from "./instinct";
+import { billedToPlatform } from "./limits";
 import { followWorkspaceName } from "./machine-provisioning";
 import {
   AGENT_MEDIA_LEVELS,
@@ -1022,9 +1023,7 @@ export async function usageReport(db: Database, actorId: string, orgId: string, 
   const [platform] = await db
     .select({ calls: sql<number>`count(*)::int`, cost: sql<string>`coalesce(sum(${usageRecords.costNanoUsd}), 0)` })
     .from(usageRecords)
-    .where(
-      and(eq(usageRecords.orgId, orgId), gte(usageRecords.createdAt, since), eq(usageRecords.billedTo, "platform")),
-    );
+    .where(and(eq(usageRecords.orgId, orgId), gte(usageRecords.createdAt, since), billedToPlatform));
   const perAgent = await db
     .select({
       agentId: agents.id,
