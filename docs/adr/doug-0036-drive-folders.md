@@ -32,3 +32,12 @@ A team found the same project under two folder names an agent had made a day apa
 - When filing makes a new folder, the agent is told of folders already there whose name is like the new one (`likeFolders` in `drive-folders.ts`: the words of the names, accents and case ignored, at least half shared and one of them not a number), with the way to move the file and remove the new folder. Nothing is moved by itself.
 - A folder stays a shared name, never a private place: a file's audience is its conversation's, as before. An agent asked for a private folder says so.
 - What an agent can do with files reads "Files (Drive), spreadsheets and documents included" when it may read them, else "Files (Drive), without reading them" (`summarizeScopes` in `capabilities.ts`), the line `find_agent` and the teammates' list show, so a coordinator hands a spreadsheet to one that reads it.
+
+## Addendum 2026-12-24: the top lists every file, "Sem pasta", and counts that take in the folders below
+
+An owner saw folders saying "0 arquivos" or a handful while the workspace had far more, and missed files on opening the Drive. Two rules of decision 7 caused it: a card counted only the folder's own files (a folder with everything in its subfolders said 0), and the top listed only the files in no folder, so filed ones looked gone.
+
+- The list shows every file under the folder open, at the top every file of the Drive, each one filed elsewhere saying its folder. A card counts the same: its folder's files and those of the folders under it (`folderTotals`, `folderFilter` in `packages/client/src/lib/drive-folders.ts`; the API's `files` stays each folder's own).
+- "Sem pasta" comes after the folders at the top, with how many files are in none; it opens just those (`?folder=root`) and takes dropped files out of their folder.
+- "Desfazer" after moving files puts each one back where it was, since a list may show several folders at once.
+- The phone app, which shows no Drive folders yet, has a "Sem pasta" row among its conversation folders when the workspace has Drive folders.

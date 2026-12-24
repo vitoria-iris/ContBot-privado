@@ -16682,6 +16682,8 @@
       "removeBody": "Es wird keine Datei gelöscht. Der Inhalt rückt eine Ebene nach oben.",
       "removeConfirm": "Ordner entfernen",
       "removed": "Ordner {{name}} entfernt.",
+      "loose": "Ohne Ordner",
+      "looseEmpty": "Keine Dateien ohne Ordner",
       "emptyTitle": "Dieser Ordner ist leer",
       "emptyText": "Zieh Dateien hierher, lade sie hoch oder bitte einen Agenten, seine Arbeit in diesem Ordner abzulegen."
     },

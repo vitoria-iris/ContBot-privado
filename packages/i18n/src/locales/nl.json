@@ -16797,6 +16797,8 @@
       "removeBody": "Er wordt geen bestand verwijderd. Wat erin zit, gaat een niveau omhoog.",
       "removeConfirm": "Map verwijderen",
       "removed": "Map {{name}} verwijderd.",
+      "loose": "Zonder map",
+      "looseEmpty": "Geen bestanden zonder map",
       "emptyTitle": "Deze map is leeg",
       "emptyText": "Sleep bestanden hierheen, upload ze of vraag een agent zijn werk in deze map te zetten."
     },

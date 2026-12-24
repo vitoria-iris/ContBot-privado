@@ -17296,6 +17296,8 @@
       "removeBody": "Nessun file viene eliminato. Il contenuto sale di un livello.",
       "removeConfirm": "Rimuovi cartella",
       "removed": "Cartella {{name}} rimossa.",
+      "loose": "Senza cartella",
+      "looseEmpty": "Nessun file senza cartella",
       "emptyTitle": "Questa cartella è vuota",
       "emptyText": "Trascina i file qui, caricali oppure chiedi a un agente di archiviare il suo lavoro in questa cartella."
     },

@@ -16196,6 +16196,8 @@
       "removeBody": "不会删除任何文件。其中的内容会上移一级。",
       "removeConfirm": "移除文件夹",
       "removed": "已移除文件夹 {{name}}。",
+      "loose": "无文件夹",
+      "looseEmpty": "没有未归入文件夹的文件",
       "emptyTitle": "此文件夹为空",
       "emptyText": "将文件拖到这里、上传文件，或让智能体把它的工作归档到此文件夹。"
     },
