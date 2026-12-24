@@ -1,5 +1,5 @@
 import type { PubSub } from "@contobot/adapters";
-import { and, type Database, eq, inArray, schema } from "@contobot/db";
+import { and, type Database, eq, inArray, schema, sql } from "@contobot/db";
 import { getAgentCached } from "./agents";
 import { runBrainOf } from "./brains/select";
 import { effectiveBusyMessageMode } from "./busy-mode";
@@ -232,6 +232,67 @@ export async function afterSteered(deps: SteeringDeps, input: SteeredInput) {
       })(),
     );
   }
+}
+
+/**
+ * "Enviar agora" on a request still held while its agent works (docs/adr/doug-0091-steer-like-lab.md, addendum
+ * 2026-12-24): the author's own message, unread in a run's inbox (`pending_message_ids`, or `after_message_ids` when it
+ * was left for after the task), goes into that run now, as "Parar e mandar" would have sent it. The run is never
+ * canceled: a computer brain that can't take it live reads it at its next step. `sent` false: no run still holds it
+ * unread (read, handed on or ended meanwhile), so nothing changed.
+ */
+export async function sendHeldNow(
+  deps: SteeringDeps,
+  input: { orgId: string; userId: string; channelId: string; messageId: string },
+): Promise<{ sent: boolean }> {
+  const { orgId, userId, channelId, messageId } = input;
+  const holds = sql`(${messageId}::uuid = any(${agentRuns.pendingMessageIds})
+    or ${messageId}::uuid = any(${agentRuns.afterMessageIds}))`;
+  // A run parked on a card keeps it: chat text never moves a decision.
+  const moved = await deps.db
+    .update(agentRuns)
+    .set({
+      pendingMessageIds: sql`array_append(array_remove(${agentRuns.pendingMessageIds}, ${messageId}::uuid), ${messageId}::uuid)`,
+      afterMessageIds: sql`array_remove(${agentRuns.afterMessageIds}, ${messageId}::uuid)`,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(agentRuns.orgId, orgId),
+        eq(agentRuns.channelId, channelId),
+        inArray(agentRuns.status, ["queued", "running"]),
+        holds,
+      ),
+    )
+    .returning();
+  for (const run of moved) {
+    await publishChannelEvent(deps.pubsub, {
+      type: "agent.run.steered",
+      channelId,
+      threadId: replyThreadOf(run),
+      runId: run.id,
+      agentId: run.agentId,
+      messageId,
+      now: true,
+    });
+    if (run.status !== "running") continue;
+    const agent = await getAgentCached(deps.db, orgId, run.agentId);
+    if (agent && runBrainOf(run, agent) !== "model") {
+      await deliverLiveResult(deps, run, { messageId, urgent: true }).catch(() => undefined);
+    } else {
+      await interruptRun(deps.pubsub, run.id, messageId);
+    }
+  }
+  if (moved.length > 0) await recordSentNow(deps.db, orgId, userId, messageId);
+  return { sent: moved.length > 0 };
+}
+
+/** Kept on the message as "Parar e mandar" keeps it (`meta.steerNow`): a stop right after still carries it on. */
+async function recordSentNow(db: Database, orgId: string, userId: string, messageId: string) {
+  await db
+    .update(messages)
+    .set({ meta: sql`${messages.meta} || '{"steerNow":true}'::jsonb` })
+    .where(and(eq(messages.orgId, orgId), eq(messages.id, messageId), eq(messages.authorUserId, userId)));
 }
 
 /**
