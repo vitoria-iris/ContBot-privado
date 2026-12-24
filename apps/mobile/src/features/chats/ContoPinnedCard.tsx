@@ -146,7 +146,7 @@ export function ContoIcon({ size = CONTO_FACE }: { size?: number }) {
  */
 function ContoTexture({ dark }: { dark: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const lime = dark ? "#9CFA05" : "#5A9A00";
+  const lime = dark ? "#33ACA2" : "#0E7C7B";
   return (
     <View
       style={StyleSheet.absoluteFill}

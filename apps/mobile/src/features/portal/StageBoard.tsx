@@ -47,8 +47,8 @@ type Paint = ReturnType<typeof glassBoardPaint>;
 type TeamColumn = "todo" | "doing";
 
 /** The held card's crisp green rim (no blurred offscreen boxShadow per frame). */
-const GHOST_RIM_DARK = "rgba(156, 250, 5, 0.65)";
-const GHOST_RIM_LIGHT = "rgba(62, 107, 0, 0.5)";
+const GHOST_RIM_DARK = "rgba(51, 172, 162, 0.65)";
+const GHOST_RIM_LIGHT = "rgba(11, 110, 109, 0.5)";
 /** The lists' first line on the board (`styles.lists`' top padding, as the schedule's), and the ring around a list. */
 const LISTS_TOP = 4;
 /** Room under the lists, over the dots: a list's foot is never cut. */

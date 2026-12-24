@@ -138,7 +138,7 @@ export const FeaturedReview = memo(function FeaturedReview({
             style={[styles.track, { backgroundColor: dark ? "rgba(255, 255, 255, 0.1)" : "rgba(13, 14, 12, 0.1)" }]}
           />
           <LinearGradient
-            colors={["#E2FF8F", "#9CFA05"]}
+            colors={["#AAE7E0", "#33ACA2"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={[styles.progress, { width: `${Math.round(lastHandled(pins) * 100)}%` }]}
@@ -223,7 +223,7 @@ function NoteRow({
   return (
     <View style={[styles.note, first ? null : { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: ink.hair }]}>
       <View style={[styles.tc, dark ? styles.tcDark : styles.tcLight]}>
-        <RNText style={[styles.tcWord, { color: dark ? "#C5FF52" : "#1F4A00" }]}>
+        <RNText style={[styles.tcWord, { color: dark ? "#7ADBD1" : "#143634" }]}>
           {note.atMs === null ? whole : noteTime(note.atMs)}
         </RNText>
       </View>
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
   none: { paddingVertical: 12 },
   note: { flexDirection: "row", gap: 10, paddingVertical: 10 },
   tc: { borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, alignSelf: "flex-start" },
-  tcDark: { backgroundColor: "rgba(156, 250, 5, 0.1)" },
-  tcLight: { backgroundColor: "rgba(156, 250, 5, 0.45)", borderWidth: 1, borderColor: "#FFFFFF" },
+  tcDark: { backgroundColor: "rgba(51, 172, 162, 0.1)" },
+  tcLight: { backgroundColor: "rgba(51, 172, 162, 0.45)", borderWidth: 1, borderColor: "#FFFFFF" },
   tcWord: { fontFamily: DB_FONTES.titulo800, fontSize: 12 },
   noteWords: { flex: 1, minWidth: 0, gap: 2 },
   noteBody: { fontFamily: DB_FONTES.texto400, fontSize: 14.5, lineHeight: 20 },

@@ -300,7 +300,7 @@ function Field({
           multiline={multiline}
           keyboardAppearance={scheme}
           placeholderTextColor={ink.ink3}
-          selectionColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
+          selectionColor={scheme === "dark" ? "#7ADBD1" : "#0B6E6D"}
           style={[styles.input, multiline ? styles.inputTall : null, { color: ink.ink }]}
         />
       </GlassCard>

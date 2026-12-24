@@ -49,8 +49,8 @@ const HERO_BOTTOM_RADIUS = 30;
 const OVERSCROLL_BLEED = 240;
 
 const HERO_LIME = {
-  dark: ["#C8FF57", "#B8FA32", "#A4F01A"] as const,
-  light: ["#D8FF7A", "#C4FC4C", "#B0F228"] as const,
+  dark: ["#7ADBD1", "#7ADBD1", "#33ACA2"] as const,
+  light: ["#AAE7E0", "#7ADBD1", "#7ADBD1"] as const,
 };
 
 const HERO_INK = "#0A0A0A";

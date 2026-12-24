@@ -93,8 +93,8 @@ describe("theme preference resolution and persistence", () => {
       | [string, { imageWidth: number; backgroundColor: string; dark: { backgroundColor: string } }]
       | undefined;
     expect(splash?.[1].imageWidth).toBe(CURTAIN.splashHead);
-    expect(splash?.[1].backgroundColor).toBe("#B8FA32");
-    expect(splash?.[1].dark.backgroundColor).toBe("#B8FA32");
+    expect(splash?.[1].backgroundColor).toBe("#FFFAF0");
+    expect(splash?.[1].dark.backgroundColor).toBe("#0B2426");
   });
 });
 

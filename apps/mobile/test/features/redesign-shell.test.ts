@@ -281,7 +281,7 @@ describe("the glass costs nothing per frame", () => {
   });
 
   test("light has no black or gray fills (rule 10): its stage, cards and controls are light with directional white top bevels", () => {
-    expect(stageLook("light").base).toBe("#EEF0EC");
+    expect(stageLook("light").base).toBe("#EEF0F2");
     // Flat fill (docs/adr/doug-0070-native-chrome.md, §5) paired with directional per-side specular bevels (addendum 2026-12-03).
     expect(glassLook("light", "card").solid).toBe("#FFFFFF");
     expect(glassLook("light", "clear").solid).toBe("#F8F9F7");
@@ -294,7 +294,7 @@ describe("the glass costs nothing per frame", () => {
       expect(light.rim.borderTopColor).not.toBe(light.rim.borderBottomColor);
       expect(dark.rim.borderTopColor).not.toBe(dark.rim.borderBottomColor);
     }
-    expect(glassLook("light", "green").ink).toBe("#173A00");
+    expect(glassLook("light", "green").ink).toBe("#FFFFFF");
     expect(glassInk("dark").green).not.toBe(glassInk("light").green);
   });
 

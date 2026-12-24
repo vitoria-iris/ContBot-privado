@@ -78,8 +78,9 @@ describe("vidro-lima worklet curves & color shifts", () => {
       const mid = warningShiftRgb(0.5, dark);
       const end = warningShiftRgb(1, dark);
 
-      // Start is pure Vidro Lima (G dominant, high B-low).
-      expect(start[1]).toBeGreaterThan(0.95);
+      // Start is the ContoBot teal (green and blue over red).
+      expect(start[1]).toBeGreaterThan(start[0] + 0.3);
+      expect(start[2]).toBeGreaterThan(start[0] + 0.3);
       // Midpoint is warm amber (#FACC15): high R (>0.95), high G (~0.80), low B (<0.12).
       expect(mid[0]).toBeGreaterThan(0.95);
       expect(mid[1]).toBeGreaterThan(0.75);

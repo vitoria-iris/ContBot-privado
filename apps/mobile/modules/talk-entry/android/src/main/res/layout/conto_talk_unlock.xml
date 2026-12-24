@@ -2,7 +2,7 @@
     android:id="@+id/conto_talk_unlock"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF070807"
+    android:background="#FF0E1114"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp">

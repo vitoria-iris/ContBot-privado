@@ -80,8 +80,8 @@ export function WebTabBar({ state, emitter, navigateToTab, insets, tabs }: WebTa
               styles.lens,
               {
                 backgroundColor: indicator,
-                borderTopColor: dark ? "rgba(206, 255, 99, 0.34)" : "rgba(93, 190, 0, 0.28)",
-                borderColor: dark ? "rgba(156, 250, 5, 0.16)" : "rgba(63, 133, 0, 0.14)",
+                borderTopColor: dark ? "rgba(122, 219, 209, 0.34)" : "rgba(14, 124, 123, 0.28)",
+                borderColor: dark ? "rgba(51, 172, 162, 0.16)" : "rgba(14, 124, 123, 0.14)",
               },
               lensStyle,
             ]}

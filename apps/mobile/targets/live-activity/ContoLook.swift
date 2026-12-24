@@ -6,10 +6,12 @@ import WidgetKit
 /// identity's stage, ink and green (apps/mobile/src/brand/tokens.ts, `DB_DARK` and `DB_LIGHT`), the agent's face as the
 /// app drew it, the green glow under the card the app's bars have, and the marks of where the work is.
 enum Palette {
-  static let stage = Color(red: 0x12 / 255, green: 0x12 / 255, blue: 0x12 / 255)
-  static let ink = Color(red: 0xED / 255, green: 0xED / 255, blue: 0xED / 255)
-  static let ink2 = Color(red: 0x99 / 255, green: 0x99 / 255, blue: 0x99 / 255)
-  static let green = Color(red: 0x9C / 255, green: 0xFA / 255, blue: 0x05 / 255)
+  static let stage = Color(red: 0x0E / 255, green: 0x11 / 255, blue: 0x14 / 255)
+  static let ink = Color(red: 0xE6 / 255, green: 0xEA / 255, blue: 0xEE / 255)
+  static let ink2 = Color(red: 0x9B / 255, green: 0xA6 / 255, blue: 0xB0 / 255)
+  static let green = Color(red: 0x33 / 255, green: 0xAC / 255, blue: 0xA2 / 255)
+  /// The words and marks over a green (or face-colored) fill.
+  static let onGreen = Color(red: 0x0E / 255, green: 0x11 / 255, blue: 0x14 / 255)
   static let attention = Color(red: 0xF5 / 255, green: 0xB5 / 255, blue: 0x44 / 255)
   static let error = Color(red: 0xF2 / 255, green: 0x55 / 255, blue: 0x5A / 255)
 
@@ -33,14 +35,14 @@ struct Ink {
 
   /// The card's glass: the stage, see-through enough for the wallpaper's color to come through.
   var glass: Color {
-    dark ? Color(red: 0x16 / 255, green: 0x18 / 255, blue: 0x14 / 255).opacity(0.74) : Color.white.opacity(0.78)
+    dark ? Color(red: 0x1A / 255, green: 0x1F / 255, blue: 0x24 / 255).opacity(0.74) : Color.white.opacity(0.78)
   }
-  var text: Color { dark ? Color(red: 0xF4 / 255, green: 0xF6 / 255, blue: 0xF0 / 255) : Color(red: 0.04, green: 0.04, blue: 0.04) }
-  var text2: Color { dark ? text.opacity(0.64) : Color(red: 0x55 / 255, green: 0x59 / 255, blue: 0x4F / 255) }
-  var text3: Color { dark ? text.opacity(0.42) : Color(red: 0x6A / 255, green: 0x6E / 255, blue: 0x63 / 255) }
+  var text: Color { dark ? Color(red: 0xE6 / 255, green: 0xEA / 255, blue: 0xEE / 255) : Color(red: 0x0B / 255, green: 0x3B / 255, blue: 0x3C / 255) }
+  var text2: Color { dark ? text.opacity(0.64) : Color(red: 0x59 / 255, green: 0x64 / 255, blue: 0x66 / 255) }
+  var text3: Color { dark ? text.opacity(0.42) : Color(red: 0x5F / 255, green: 0x6A / 255, blue: 0x6C / 255) }
   var track: Color { dark ? Color.white.opacity(0.13) : Color.black.opacity(0.09) }
   /// The green as words and thin marks: itself on the dark, the dark green (AA) on the light.
-  var green: Color { dark ? Palette.green : Color(red: 0x3E / 255, green: 0x6B / 255, blue: 0x00 / 255) }
+  var green: Color { dark ? Palette.green : Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x6D / 255) }
   var attention: Color { dark ? Palette.attention : Color(red: 0x9A / 255, green: 0x5B / 255, blue: 0x00 / 255) }
   var error: Color { dark ? Palette.error : Color(red: 0xC4 / 255, green: 0x2B / 255, blue: 0x30 / 255) }
   /// A quiet button's plate.
@@ -131,7 +133,7 @@ struct AgentFace: View {
         .overlay(
           Text(String(name.prefix(1)).uppercased())
             .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-            .foregroundStyle(Color(red: 0.04, green: 0.04, blue: 0.04))
+            .foregroundStyle(Palette.onGreen)
         )
         .frame(width: size, height: size)
     }
@@ -225,7 +227,7 @@ struct RoundMark: View {
       .overlay(
         Image(systemName: symbol)
           .font(.system(size: size * 0.52, weight: .heavy))
-          .foregroundStyle(Color(red: 0.05, green: 0.08, blue: 0))
+          .foregroundStyle(Palette.onGreen)
       )
   }
 }

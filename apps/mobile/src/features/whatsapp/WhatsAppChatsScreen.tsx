@@ -307,8 +307,8 @@ const ChatRow = memo(function ChatRow({
   w: WhatsAppWords;
 }) {
   const { colors, scheme } = useTheme();
-  const count = scheme === "dark" ? { backgroundColor: "#9CFA05" } : { backgroundColor: "rgba(156, 250, 5, 0.55)" };
-  const countInk = scheme === "dark" ? "#0A0A0A" : "#1F4A00";
+  const count = scheme === "dark" ? { backgroundColor: "#33ACA2" } : { backgroundColor: "rgba(51, 172, 162, 0.55)" };
+  const countInk = scheme === "dark" ? "#0A0A0A" : "#143634";
   const orgId = useOrgId();
   const when = useWhen();
   const title = chatTitle(chat, w);

@@ -210,7 +210,7 @@ describe("the conversation's glass", () => {
   test("mine is neutral in dark and pale green in light, flat; a bubble's rim is a border", () => {
     // One solid surface each (docs/adr/doug-0070-native-chrome.md, §5): mine a step lighter than theirs in dark.
     expect(bubbleGlass("dark", true).base).not.toBe(bubbleGlass("dark", false).base);
-    expect(bubbleGlass("light", true).look.solid).toBe("#E6F5CB");
+    expect(bubbleGlass("light", true).look.solid).toBe("#E6F4F1");
     for (const scheme of ["dark", "light"] as const)
       for (const mine of [true, false]) {
         const g = bubbleGlass(scheme, mine);
@@ -236,7 +236,7 @@ describe("the conversation's glass", () => {
     expect(contrast("#F2F3EF", under(mine.base))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mine.stamp ?? "", under(mine.base))).toBeGreaterThanOrEqual(4.5);
     // The light theme keeps its pale green and the theme's own muted time.
-    expect(bubbleGlass("light", true).base).toBe("#E6F5CB");
+    expect(bubbleGlass("light", true).base).toBe("#E6F4F1");
     expect(bubbleGlass("light", true).stamp).toBeNull();
   });
 

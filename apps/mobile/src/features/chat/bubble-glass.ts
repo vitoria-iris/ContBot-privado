@@ -17,7 +17,7 @@ export interface BubbleGlass {
 
 // Mine is a step lighter on the dark stage, so it stands apart from the page and from someone else's (the owner's
 // call); its time a touch lighter with it, keeping 4.5:1 on it.
-const OWN_BASE: Record<Scheme, string> = { dark: "#202E17", light: "#E6F5CB" };
+const OWN_BASE: Record<Scheme, string> = { dark: "#143634", light: "#E6F4F1" };
 const OWN_STAMP: Record<Scheme, string | null> = { dark: "#BCC6B6", light: null };
 const THEIRS_BASE: Record<Scheme, string> = { dark: "#1A1D21", light: "#FFFFFF" };
 
@@ -29,10 +29,10 @@ const DARK_THEIRS_RIM = {
 };
 
 const DARK_OWN_RIM = {
-  borderTopColor: "rgba(208, 248, 124, 0.22)",
-  borderLeftColor: "rgba(197, 255, 82, 0.14)",
-  borderRightColor: "rgba(197, 255, 82, 0.08)",
-  borderBottomColor: "rgba(197, 255, 82, 0.05)",
+  borderTopColor: "rgba(170, 231, 224, 0.22)",
+  borderLeftColor: "rgba(122, 219, 209, 0.14)",
+  borderRightColor: "rgba(122, 219, 209, 0.08)",
+  borderBottomColor: "rgba(122, 219, 209, 0.05)",
 };
 
 const LIGHT_THEIRS_RIM = {
@@ -44,9 +44,9 @@ const LIGHT_THEIRS_RIM = {
 
 const LIGHT_OWN_RIM = {
   borderTopColor: "#FFFFFF",
-  borderLeftColor: "rgba(80, 150, 0, 0.18)",
-  borderRightColor: "rgba(80, 150, 0, 0.24)",
-  borderBottomColor: "rgba(80, 150, 0, 0.3)",
+  borderLeftColor: "rgba(14, 124, 123, 0.18)",
+  borderRightColor: "rgba(14, 124, 123, 0.24)",
+  borderBottomColor: "rgba(14, 124, 123, 0.3)",
 };
 
 export function bubbleGlass(scheme: Scheme, mine: boolean): BubbleGlass {

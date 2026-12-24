@@ -89,9 +89,10 @@ export function warningShiftRgb(t: number, dark: boolean): [number, number, numb
   const w1 = smoothstepW(0, 0.5, p);
   const w2 = smoothstepW(0.5, 1, p);
 
-  const limeR = dark ? 0.612 : 0.58;
-  const limeG = dark ? 0.98 : 0.96;
-  const limeB = 0.02;
+  // Starts on the ContoBot teal (`--cb-primaria` of each theme).
+  const limeR = dark ? 0.2 : 0.055;
+  const limeG = dark ? 0.675 : 0.486;
+  const limeB = dark ? 0.635 : 0.482;
 
   const amberR = 0.98;
   const amberG = 0.8;
@@ -173,10 +174,10 @@ float sdRoundBox(float2 p, float2 b, float r) {
 }
 
 float3 vidroLimaPalette(float2 rel, float halfSpan, float dark) {
-  float3 s0 = dark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.796, 1.000, 0.345);
-  float3 s1 = dark > 0.5 ? float3(0.808, 1.000, 0.388) : float3(0.686, 0.992, 0.140);
-  float3 s2 = float3(0.612, 0.980, 0.020);
-  float3 s3 = dark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.365, 0.745, 0.000);
+  float3 s0 = dark > 0.5 ? float3(0.078, 0.212, 0.204) : float3(1.000, 0.996, 0.980);
+  float3 s1 = dark > 0.5 ? float3(0.043, 0.141, 0.149) : float3(1.000, 0.980, 0.941);
+  float3 s2 = dark > 0.5 ? float3(0.043, 0.141, 0.149) : float3(1.000, 0.980, 0.941);
+  float3 s3 = dark > 0.5 ? float3(0.031, 0.106, 0.114) : float3(0.902, 0.957, 0.945);
 
   float span = max(halfSpan * 2.0, 1.0);
   float vy = clamp((rel.y / span) + 0.5, 0.0, 1.0);
@@ -193,7 +194,7 @@ float3 vidroLimaPalette(float2 rel, float halfSpan, float dark) {
   col = mix(col, float3(1.0), topSun * (dark > 0.5 ? 0.34 : 0.18));
 
   float botDeep = smoothstep(0.62, 1.0, vy);
-  col = mix(col, float3(0.247, 0.541, 0.0), botDeep * (dark > 0.5 ? 0.24 : 0.32));
+  col = mix(col, float3(0.055, 0.486, 0.482), botDeep * (dark > 0.5 ? 0.24 : 0.32));
   return col;
 }
 
@@ -228,8 +229,8 @@ half4 main(float2 p) {
   float haloA = exp(-outDist / max(safeR * 0.42, 4.0)) * (0.28 + 0.72 * causticArc) * (uDark > 0.5 ? 0.56 : 0.36) * haloTaper;
 
   float3 haloLime = uDark > 0.5
-    ? mix(float3(0.612, 0.980, 0.020), float3(0.84, 1.00, 0.44), 0.35 + 0.35 * bottomArc)
-    : mix(float3(0.54, 0.95, 0.02), float3(0.76, 1.00, 0.28), 0.35 + 0.35 * bottomArc);
+    ? mix(float3(0.200, 0.675, 0.635), float3(0.478, 0.859, 0.820), 0.35 + 0.35 * bottomArc)
+    : mix(float3(0.200, 0.675, 0.635), float3(0.478, 0.859, 0.820), 0.35 + 0.35 * bottomArc);
   float3 haloColor = mix(haloLime, uTint, 0.25);
 
   // Inside crystal lens: Beer-Lambert tint, focused top-left wet specular, and bottom caustic reflection.
@@ -244,22 +245,22 @@ half4 main(float2 p) {
   float innerCaustic = pow(max(dot(n, normalize(float2(0.38, 0.92))), 0.0001), 2.2)
     * smoothstep(0.22, 0.96, rimCurve) * edgeScale;
 
-  float3 glassCol = mix(bodyLime, float3(0.90, 1.00, 0.48), clamp(innerCaustic * (uDark > 0.5 ? 0.54 : 0.40), 0.0, 0.64));
-  glassCol = mix(glassCol, float3(0.76, 1.00, 0.38) * glassCol + bodyLime * 0.45, uHandover * 0.15);
+  float3 glassCol = mix(bodyLime, float3(0.667, 0.906, 0.878), clamp(innerCaustic * (uDark > 0.5 ? 0.54 : 0.40), 0.0, 0.64));
+  glassCol = mix(glassCol, float3(0.478, 0.859, 0.820) * glassCol + bodyLime * 0.45, uHandover * 0.15);
 
   if (uDark < 0.5) {
     float tirRim = smoothstep(0.56, 0.96, rimCurve) * (1.0 - wetTopLeft) * edgeScale;
-    glassCol = mix(glassCol, float3(0.24, 0.56, 0.00), tirRim * 0.28);
+    glassCol = mix(glassCol, float3(0.055, 0.486, 0.482), tirRim * 0.28);
   }
 
   glassCol += float3(1.0) * (wetTopLeft * (uDark > 0.5 ? 0.78 : 0.66));
 
   float edgeLine = smoothstep(-1.4, -0.15, d) * (1.0 - smoothstep(-0.15, 0.9, d)) * edgeScale;
   if (uDark > 0.5) {
-    float3 rimCol = mix(float3(0.86, 1.00, 0.48), float3(1.0), wetTopLeft * 0.7 + 0.22);
+    float3 rimCol = mix(float3(0.667, 0.906, 0.878), float3(1.0), wetTopLeft * 0.7 + 0.22);
     glassCol += rimCol * (edgeLine * 0.58);
   } else {
-    float3 lightEdge = mix(float3(0.26, 0.58, 0.00), float3(0.98, 1.00, 0.94), wetTopLeft * 0.85 + 0.15);
+    float3 lightEdge = mix(float3(0.055, 0.486, 0.482), float3(0.98, 1.00, 0.94), wetTopLeft * 0.85 + 0.15);
     glassCol = mix(glassCol, lightEdge, edgeLine * 0.82);
   }
 
@@ -309,10 +310,10 @@ float sdRoundBox(float2 p, float2 b, float r) {
 }
 
 float3 vidroLimaPalette(float2 rel, float halfSpan, float dark) {
-  float3 s0 = dark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.796, 1.000, 0.345);
-  float3 s1 = dark > 0.5 ? float3(0.808, 1.000, 0.388) : float3(0.686, 0.992, 0.140);
-  float3 s2 = float3(0.612, 0.980, 0.020);
-  float3 s3 = dark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.365, 0.745, 0.000);
+  float3 s0 = dark > 0.5 ? float3(0.078, 0.212, 0.204) : float3(1.000, 0.996, 0.980);
+  float3 s1 = dark > 0.5 ? float3(0.043, 0.141, 0.149) : float3(1.000, 0.980, 0.941);
+  float3 s2 = dark > 0.5 ? float3(0.043, 0.141, 0.149) : float3(1.000, 0.980, 0.941);
+  float3 s3 = dark > 0.5 ? float3(0.031, 0.106, 0.114) : float3(0.902, 0.957, 0.945);
 
   float span = max(halfSpan * 2.0, 1.0);
   float vy = clamp((rel.y / span) + 0.5, 0.0, 1.0);
@@ -329,7 +330,7 @@ float3 vidroLimaPalette(float2 rel, float halfSpan, float dark) {
 
   float2 botOff = rel - float2(0.0, halfSpan * 1.15);
   float botDeep = exp(-dot(botOff, botOff) / (minH * minH * 1.6));
-  col = mix(col, float3(0.247, 0.541, 0.0), botDeep * (dark > 0.5 ? 0.28 : 0.34));
+  col = mix(col, float3(0.055, 0.486, 0.482), botDeep * (dark > 0.5 ? 0.28 : 0.34));
   return col;
 }
 
@@ -367,8 +368,8 @@ half4 main(float2 p) {
   float greenHalo = exp(-outDist / max(effR * 0.44, 4.0)) * (0.28 + 0.72 * causticArc) * haloTaper;
 
   float3 haloLime = uDark > 0.5
-    ? mix(float3(0.612, 0.980, 0.020), float3(0.84, 1.00, 0.44), 0.35 + 0.35 * bottomArc)
-    : mix(float3(0.54, 0.95, 0.02), float3(0.76, 1.00, 0.28), 0.35 + 0.35 * bottomArc);
+    ? mix(float3(0.200, 0.675, 0.635), float3(0.478, 0.859, 0.820), 0.35 + 0.35 * bottomArc)
+    : mix(float3(0.200, 0.675, 0.635), float3(0.478, 0.859, 0.820), 0.35 + 0.35 * bottomArc);
   haloLime = mix(haloLime, uTint, 0.22);
 
   float shadowA = dropShadow * (uDark > 0.5 ? 0.44 : 0.24);
@@ -391,7 +392,7 @@ half4 main(float2 p) {
   );
 
   float3 brandLime = vidroLimaPalette(rel, safeR, uDark);
-  float3 transmitted = refracted * (uDark > 0.5 ? float3(0.90, 1.00, 0.72) : float3(0.88, 1.00, 0.70));
+  float3 transmitted = refracted * (uDark > 0.5 ? float3(0.667, 0.906, 0.878) : float3(0.667, 0.906, 0.878));
   float bodyMix = clamp(uGlassBody, 0.0, 0.98) * (1.0 - (uDark > 0.5 ? 0.55 : 0.48) * pow(max(rimCurve, 0.0001), 1.15));
   float3 glassCol = mix(transmitted, brandLime, bodyMix);
   float rimGlow = pow(max(rimCurve, 0.0001), 2.1) * (1.0 - bodyMix);
@@ -399,21 +400,21 @@ half4 main(float2 p) {
 
   float wetTopLeft = pow(max(dot(n, normalize(float2(-0.56, -0.83))), 0.0001), uDark > 0.5 ? 2.8 : 4.2) * smoothstep(0.28, 0.98, rimCurve) * centerScale;
   float innerCaustic = pow(max(dot(n, normalize(float2(0.38, 0.92))), 0.0001), 2.2) * smoothstep(0.22, 0.96, rimCurve) * centerScale;
-  glassCol = mix(glassCol, float3(0.90, 1.00, 0.48), clamp(innerCaustic * (uDark > 0.5 ? 0.58 : 0.44), 0.0, 0.66));
+  glassCol = mix(glassCol, float3(0.667, 0.906, 0.878), clamp(innerCaustic * (uDark > 0.5 ? 0.58 : 0.44), 0.0, 0.66));
 
   if (uDark < 0.5) {
     float tirRim = smoothstep(0.56, 0.96, rimCurve) * (1.0 - wetTopLeft) * centerScale;
-    glassCol = mix(glassCol, float3(0.24, 0.56, 0.00), tirRim * 0.30);
+    glassCol = mix(glassCol, float3(0.055, 0.486, 0.482), tirRim * 0.30);
   }
 
   glassCol += float3(1.0) * (wetTopLeft * (uDark > 0.5 ? 0.85 : 0.72));
 
   float edgeLine = (1.0 - smoothstep(0.5, 2.4, depth)) * centerScale;
   if (uDark > 0.5) {
-    float3 edgeTint = mix(float3(0.94, 1.00, 0.80), float3(1.0), wetTopLeft * 0.85);
+    float3 edgeTint = mix(float3(0.902, 0.957, 0.945), float3(1.0), wetTopLeft * 0.85);
     glassCol += edgeTint * (edgeLine * 0.58);
   } else {
-    float3 lightEdge = mix(float3(0.24, 0.56, 0.00), float3(1.0), wetTopLeft * 0.90);
+    float3 lightEdge = mix(float3(0.055, 0.486, 0.482), float3(1.0), wetTopLeft * 0.90);
     glassCol = mix(glassCol, lightEdge, edgeLine * 0.80);
   }
 
@@ -479,7 +480,7 @@ half4 main(float2 p) {
       half4 cB = sampleSky(coord - rn * (rb - rp), sc);
       half wA = clamp(max(cR.a, max(cG.a, cB.a)), half(0.0), half(1.0));
       half4 wSky = half4(cR.r, cG.g, cB.b, wA);
-      half3 wLime = uDark > 0.5 ? half3(0.612, 0.980, 0.020) : half3(0.45, 0.86, 0.02);
+      half3 wLime = uDark > 0.5 ? half3(0.200, 0.675, 0.635) : half3(0.200, 0.675, 0.635);
       basePx = overPm(wLime, half(ringBand * (uDark > 0.5 ? 0.34 : 0.26)), wSky);
     }
   }
@@ -505,7 +506,7 @@ half4 main(float2 p) {
   float causticArc = max(bottomArc, topLeftArc * 0.72);
   float greenHalo = exp(-outDist / max(safeR * 0.55, 4.0)) * (0.28 + 0.72 * causticArc) * clamp(uGlow, 0.0, 2.0) * act;
 
-  half3 haloTone = uDark > 0.5 ? half3(0.612, 0.980, 0.020) : half3(0.48, 0.88, 0.02);
+  half3 haloTone = uDark > 0.5 ? half3(0.200, 0.675, 0.635) : half3(0.200, 0.675, 0.635);
   half4 shadowedPx = overPm(half3(0.0), half(shadow * (uDark > 0.5 ? 0.28 : 0.08)), basePx);
   half4 outerPx = overPm(haloTone, half(clamp(greenHalo * (uDark > 0.5 ? 0.42 : 0.28), 0.0, 0.52)), shadowedPx);
 
@@ -524,23 +525,23 @@ half4 main(float2 p) {
   half sA = clamp(max(kR.a, max(kG.a, kB.a)), half(0.0), half(1.0));
   half4 refractedPx = half4(kR.r, kG.g, kB.b, sA);
 
-  half3 tintCol = uDark > 0.5 ? half3(0.612, 0.980, 0.020) : half3(0.55, 0.95, 0.04);
+  half3 tintCol = uDark > 0.5 ? half3(0.200, 0.675, 0.635) : half3(0.200, 0.675, 0.635);
   float tintA = (uDark > 0.5 ? 0.14 : 0.16) + 0.18 * pow(max(rimCurve, 0.0001), 1.6);
   half4 crystalPx = overPm(tintCol, half(tintA), refractedPx);
 
   float wetTopLeft = pow(max(dot(n, normalize(float2(-0.56, -0.83))), 0.0001), uDark > 0.5 ? 2.8 : 4.0) * smoothstep(0.45, 0.98, r);
   float innerBot = pow(max(dot(n, normalize(float2(0.32, 0.95))), 0.0001), 2.2) * smoothstep(0.42, 0.97, r);
-  crystalPx = overPm(half3(0.88, 1.00, 0.44), half(innerBot * 0.36), crystalPx);
+  crystalPx = overPm(half3(0.478, 0.859, 0.820), half(innerBot * 0.36), crystalPx);
   if (uDark < 0.5) {
     float tir = smoothstep(0.72, 0.98, r) * (1.0 - wetTopLeft);
-    crystalPx = overPm(half3(0.24, 0.56, 0.00), half(tir * 0.26), crystalPx);
+    crystalPx = overPm(half3(0.055, 0.486, 0.482), half(tir * 0.26), crystalPx);
   }
   crystalPx = overPm(half3(1.0), half(clamp(wetTopLeft * (uDark > 0.5 ? 0.72 : 0.62), 0.0, 0.85)), crystalPx);
 
   float edgeLine = smoothstep(0.93, 0.985, r) * (1.0 - smoothstep(0.985, 1.02, r));
   half3 rimCol = uDark > 0.5
-    ? mix(half3(0.78, 1.00, 0.36), half3(1.0), half(wetTopLeft * 0.85))
-    : mix(half3(0.26, 0.62, 0.00), half3(1.0), half(wetTopLeft * 0.85));
+    ? mix(half3(0.478, 0.859, 0.820), half3(1.0), half(wetTopLeft * 0.85))
+    : mix(half3(0.055, 0.486, 0.482), half3(1.0), half(wetTopLeft * 0.85));
   crystalPx = overPm(rimCol, half(edgeLine * (uDark > 0.5 ? 0.72 : 0.78)), crystalPx);
 
   float insideMask = (1.0 - smoothstep(0.97, 1.03, r)) * act;
@@ -629,10 +630,10 @@ half4 main(float2 p) {
   float wSum = max(wC + w0 + w1 + w2 + w3, 1e-4);
 
   float3 cC = uGlowRgb;
-  float3 c0 = uDark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.320, 0.680, 0.000);
-  float3 c1 = uDark > 0.5 ? float3(0.612, 0.980, 0.020) : float3(0.450, 0.840, 0.020);
-  float3 c2 = uDark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.240, 0.540, 0.000);
-  float3 c3 = mix(uGlowRgb, float3(0.95, 1.00, 0.52), 0.35);
+  float3 c0 = uDark > 0.5 ? float3(0.667, 0.906, 0.878) : float3(0.055, 0.486, 0.482);
+  float3 c1 = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.200, 0.675, 0.635);
+  float3 c2 = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.055, 0.486, 0.482);
+  float3 c3 = mix(uGlowRgb, float3(0.667, 0.906, 0.878), 0.35);
   float3 blobColor = (cC * wC + c0 * w0 + c1 * w1 + c2 * w2 + c3 * w3) / wSum;
 
   float dist = length(rel);
@@ -656,7 +657,7 @@ half4 main(float2 p) {
   deepTone += float3(1.0) * (fresnel * 0.34 + spec * (uDark > 0.5 ? 0.28 : 0.42));
 
   float edgeAA = smoothstep(-1.4, -0.15, d) * (1.0 - smoothstep(-0.15, 1.2, d)) * radialFade;
-  deepTone += float3(0.95, 1.00, 0.76) * (edgeAA * (uDark > 0.5 ? 0.48 : 0.34));
+  deepTone += float3(0.902, 0.957, 0.945) * (edgeAA * (uDark > 0.5 ? 0.48 : 0.34));
 
   float bodyAlpha = bodyMask * (uDark > 0.5 ? 0.94 : 0.88);
   float alpha = clamp(max(outerA, bodyAlpha), 0.0, 1.0);
@@ -718,7 +719,7 @@ half4 main(float2 p) {
   float glowStrength = (0.14 + 0.86 * fill) * (0.28 + 0.72 * fill);
   float burstFlash = exp(-burst * 4.5) * 0.55 * step(0.005, burst);
   float haloA = exp(-haloOut / (14.0 + 14.0 * fill)) * (glowStrength * (uDark > 0.5 ? 0.52 : 0.36) + burstFlash) * bleedTaper;
-  float3 outerRgb = uDark > 0.5 ? float3(0.612, 0.980, 0.020) : float3(0.45, 0.86, 0.02);
+  float3 outerRgb = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.200, 0.675, 0.635);
 
   float burstRingA = 0.0;
   float3 burstRingRgb = outerRgb;
@@ -747,15 +748,15 @@ half4 main(float2 p) {
   float depth = max(0.0, -dBtn);
   float rimCurve = 1.0 - smoothstep(0.0, 10.0, depth);
 
-  float3 restBase = uDark > 0.5 ? float3(0.095, 0.130, 0.068) : float3(0.895, 0.942, 0.840);
+  float3 restBase = uDark > 0.5 ? float3(0.095, 0.130, 0.068) : float3(0.902, 0.957, 0.945);
   float topRest = exp(-pow((vy - 0.10) * 5.0, 2.0));
   restBase += float3(1.0) * (topRest * (uDark > 0.5 ? 0.07 : 0.22));
   float restAlpha = uDark > 0.5 ? 0.82 : 0.86;
 
-  float3 s0 = uDark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.796, 1.000, 0.345);
-  float3 s1 = uDark > 0.5 ? float3(0.808, 1.000, 0.388) : float3(0.686, 0.992, 0.140);
-  float3 s2 = float3(0.612, 0.980, 0.020);
-  float3 s3 = uDark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.365, 0.745, 0.000);
+  float3 s0 = uDark > 0.5 ? float3(0.667, 0.906, 0.878) : float3(0.478, 0.859, 0.820);
+  float3 s1 = uDark > 0.5 ? float3(0.478, 0.859, 0.820) : float3(0.478, 0.859, 0.820);
+  float3 s2 = float3(0.200, 0.675, 0.635);
+  float3 s3 = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.055, 0.486, 0.482);
 
   float3 limeBody = vy < 0.30
     ? mix(s0, s1, vy / 0.30)
@@ -764,13 +765,13 @@ half4 main(float2 p) {
       : mix(s2, s3, (vy - 0.66) / 0.34);
 
   float caustic = 0.5 + 0.5 * sin(rel.x * 0.075 - uTime * 4.6 + sin(rel.y * 0.14 + uTime * 2.1) * 1.4);
-  limeBody = mix(limeBody, float3(0.90, 1.00, 0.52), pow(max(caustic, 0.0001), 2.2) * (uDark > 0.5 ? 0.22 : 0.16));
+  limeBody = mix(limeBody, float3(0.667, 0.906, 0.878), pow(max(caustic, 0.0001), 2.2) * (uDark > 0.5 ? 0.22 : 0.16));
   limeBody += float3(1.0) * (exp(-pow((vy - 0.10) * 5.2, 2.0)) * (uDark > 0.5 ? 0.34 : 0.24));
 
   if (uDark < 0.5) {
-    limeBody = mix(limeBody, float3(0.24, 0.56, 0.00), rimCurve * 0.30);
+    limeBody = mix(limeBody, float3(0.055, 0.486, 0.482), rimCurve * 0.30);
   } else {
-    limeBody += float3(0.94, 1.00, 0.78) * (rimCurve * 0.18);
+    limeBody += float3(0.902, 0.957, 0.945) * (rimCurve * 0.18);
   }
 
   float distFront = abs(rel.x - ex);
@@ -778,15 +779,15 @@ half4 main(float2 p) {
   float frontZone = exp(-pow(distFront / 13.0, 2.0)) * hasFront;
   float crestLine = exp(-pow(distFront / 2.6, 2.0)) * hasFront;
 
-  float3 restEdge = mix(restBase, float3(0.84, 1.00, 0.42), frontZone * 0.48);
+  float3 restEdge = mix(restBase, float3(0.478, 0.859, 0.820), frontZone * 0.48);
   float liquidMask = (1.0 - smoothstep(-1.4, 1.4, rel.x - ex)) * step(0.004, fill);
   float3 pillCol = mix(restEdge, limeBody, liquidMask);
-  pillCol = mix(pillCol, float3(0.98, 1.00, 0.90), crestLine * 0.85);
+  pillCol = mix(pillCol, float3(0.902, 0.957, 0.945), crestLine * 0.85);
 
   float pillRim = 1.0 - smoothstep(0.5, 2.0, depth);
   float3 rimCol = uDark > 0.5
-    ? mix(float3(0.45, 0.78, 0.08), float3(0.94, 1.00, 0.84), liquidMask)
-    : mix(float3(0.32, 0.72, 0.02), float3(0.24, 0.56, 0.00), liquidMask);
+    ? mix(float3(0.200, 0.675, 0.635), float3(0.902, 0.957, 0.945), liquidMask)
+    : mix(float3(0.055, 0.486, 0.482), float3(0.055, 0.486, 0.482), liquidMask);
   if (uDark > 0.5) {
     pillCol += rimCol * (pillRim * 0.62);
   } else {
@@ -844,9 +845,9 @@ half4 main(float2 p) {
   float w1 = smoothstep(0.18, 0.54, pullX);
   float w2 = smoothstep(0.54, 0.90, pullX);
 
-  float3 limeHi = uDark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.796, 1.000, 0.345);
-  float3 limeMd = uDark > 0.5 ? float3(0.612, 0.980, 0.020) : float3(0.580, 0.960, 0.020);
-  float3 limeLo = uDark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.365, 0.745, 0.000);
+  float3 limeHi = uDark > 0.5 ? float3(0.667, 0.906, 0.878) : float3(0.478, 0.859, 0.820);
+  float3 limeMd = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.200, 0.675, 0.635);
+  float3 limeLo = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.055, 0.486, 0.482);
 
   float3 amberHi = float3(1.000, 0.920, 0.450);
   float3 amberMd = float3(0.985, 0.745, 0.090);
@@ -901,14 +902,14 @@ half4 main(float2 p) {
   float wetTop = pow(max(dot(n, normalize(float2(-0.56, -0.83))), 0.0001), uDark > 0.5 ? 2.6 : 3.8)
     * (1.0 - smoothstep(0.0, 0.72, rimDepth));
   float botBounce = pow(max(dot(n, normalize(float2(0.32, 0.95))), 0.0001), 2.0) * (1.0 - smoothstep(0.0, 0.70, rimDepth));
-  bodyCol = mix(bodyCol, float3(0.92, 1.00, 0.62), botBounce * 0.36);
+  bodyCol = mix(bodyCol, float3(0.667, 0.906, 0.878), botBounce * 0.36);
   bodyCol += float3(1.0) * (wetTop * (uDark > 0.5 ? 0.72 : 0.58));
 
   float edgeLine = smoothstep(-1.5, -0.15, d) * (1.0 - smoothstep(-0.15, 0.9, d));
   if (uDark > 0.5) {
-    bodyCol += float3(0.94, 1.00, 0.78) * (edgeLine * 0.58);
+    bodyCol += float3(0.902, 0.957, 0.945) * (edgeLine * 0.58);
   } else {
-    float3 tirEdge = mix(float3(0.24, 0.56, 0.00), float3(1.0), wetTop * 0.75 + 0.20);
+    float3 tirEdge = mix(float3(0.055, 0.486, 0.482), float3(1.0), wetTop * 0.75 + 0.20);
     bodyCol = mix(bodyCol, tirEdge, edgeLine * 0.74);
   }
 
@@ -984,8 +985,8 @@ half4 main(float2 p) {
 
   float wetTop = pow(max(dot(fn, normalize(float2(-0.52, -0.85))), 0.0001), 3.2) * smoothstep(0.22, 0.98, rimCurve);
   float innerBot = pow(max(dot(fn, normalize(float2(0.24, 0.97))), 0.0001), 1.9) * smoothstep(0.24, 0.98, rimCurve);
-  glassCol += float3(0.612, 0.980, 0.020) * (innerBot * 0.42 * (0.45 + 0.55 * clamp(uGlow, 0.0, 1.0)));
-  glassCol += float3(0.92, 1.00, 0.78) * (wetTop * (uDark > 0.5 ? 0.52 : 0.62));
+  glassCol += float3(0.200, 0.675, 0.635) * (innerBot * 0.42 * (0.45 + 0.55 * clamp(uGlow, 0.0, 1.0)));
+  glassCol += float3(0.902, 0.957, 0.945) * (wetTop * (uDark > 0.5 ? 0.52 : 0.62));
 
   // Bioluminescent Vidro Lima perimeter sweep on notice arrival/expand/brand settle.
   float sw = clamp(uSweep, 0.0, 1.0);
@@ -996,7 +997,7 @@ half4 main(float2 p) {
     float phase = angle - (sw * 6.2831853 - 1.5707963);
     float biolum = pow(max(0.5 + 0.5 * cos(phase), 0.0001), 5.0) * smoothstep(0.26, 0.98, rimCurve) * sweepEnv;
     biolumMask = biolum * 0.92 * max(0.45, clamp(uGlow, 0.0, 1.0));
-    glassCol += float3(0.78, 1.00, 0.28) * biolumMask;
+    glassCol += float3(0.478, 0.859, 0.820) * biolumMask;
   }
 
   // Expanding internal arrival/approval optical ripple wave.
@@ -1008,11 +1009,11 @@ half4 main(float2 p) {
     float ringR = mix(10.0, maxDiag, 1.0 - pow(1.0 - rp, 3.0));
     float ringBand = exp(-pow((length(rel) - ringR) / 18.0, 2.0)) * rippleEnv;
     ripMask = ringBand * 0.58;
-    glassCol += float3(0.74, 1.00, 0.24) * ripMask;
+    glassCol += float3(0.478, 0.859, 0.820) * ripMask;
   }
 
   float edgeLine = smoothstep(-1.6, -0.15, d) * (1.0 - smoothstep(-0.15, 0.9, d));
-  float3 rimTint = mix(float3(0.52, 0.96, 0.04), float3(0.92, 1.00, 0.74), wetTop * 0.65 + 0.25);
+  float3 rimTint = mix(float3(0.200, 0.675, 0.635), float3(0.667, 0.906, 0.878), wetTop * 0.65 + 0.25);
   glassCol += rimTint * (edgeLine * (uDark > 0.5 ? 0.68 : 0.78));
 
   float centerAlpha = mix(0.22, uDark > 0.5 ? 0.42 : 0.48, clamp(uActive, 0.0, 1.0));
@@ -1064,7 +1065,7 @@ half4 main(float2 p) {
   // 1. Expanding arrival / approval optical shockwave ring across the top viewport.
   float rip = clamp(uRipple, 0.0, 1.0);
   float ripA = 0.0;
-  float3 limeWave = uDark > 0.5 ? float3(0.72, 1.00, 0.24) : float3(0.45, 0.88, 0.02);
+  float3 limeWave = uDark > 0.5 ? float3(0.478, 0.859, 0.820) : float3(0.200, 0.675, 0.635);
   float3 ripRgb = limeWave;
   if (rip > 0.004 && rip < 0.995) {
     float rDist = length(p - uIslandCenter);
@@ -1092,7 +1093,7 @@ half4 main(float2 p) {
     float cov = 1.0 - smoothstep(-0.85, 0.85, dUnion);
     float maskOutsideIsland = smoothstep(-2.0, 3.0, dIsl);
     float neckRim = smoothstep(-1.6, -0.1, dUnion) * (1.0 - smoothstep(-0.1, 1.0, dUnion));
-    neckRgb = mix(float3(0.04, 0.05, 0.04), float3(0.612, 0.980, 0.020), neckRim * 0.72);
+    neckRgb = mix(float3(0.04, 0.05, 0.04), float3(0.200, 0.675, 0.635), neckRim * 0.72);
     neckA = cov * maskOutsideIsland * clamp(uDragY / 6.0, 0.0, 1.0) * 0.94;
   }
 
@@ -1146,16 +1147,16 @@ half4 main(float2 p) {
 
   float2 n = length(rel) > 1e-4 ? normalize(rel) : float2(0.0, -1.0);
   float vy = clamp(0.5 + (rel.y / max(r * 2.0, 1.0)), 0.0, 1.0);
-  float3 hi = uDark > 0.5 ? float3(0.886, 1.000, 0.596) : float3(0.796, 1.000, 0.345);
-  float3 md = float3(0.612, 0.980, 0.020);
-  float3 lo = uDark > 0.5 ? float3(0.447, 0.831, 0.000) : float3(0.365, 0.745, 0.000);
+  float3 hi = uDark > 0.5 ? float3(0.667, 0.906, 0.878) : float3(0.478, 0.859, 0.820);
+  float3 md = float3(0.200, 0.675, 0.635);
+  float3 lo = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.055, 0.486, 0.482);
   float3 dropCol = vy < 0.45 ? mix(hi, md, vy / 0.45) : mix(md, lo, (vy - 0.45) / 0.55);
 
   float rim = clamp(1.0 - max(0.0, -d) / max(r * 0.45, 4.0), 0.0, 1.0);
   float wetTop = pow(max(dot(n, normalize(float2(-0.56, -0.83))), 0.0001), 3.0) * smoothstep(0.2, 0.95, rim);
   dropCol += float3(1.0) * (wetTop * (uDark > 0.5 ? 0.65 : 0.55));
   float edgeLine = smoothstep(-1.5, -0.15, d) * (1.0 - smoothstep(-0.15, 0.9, d));
-  dropCol += float3(0.94, 1.00, 0.76) * (edgeLine * 0.52);
+  dropCol += float3(0.902, 0.957, 0.945) * (edgeLine * 0.52);
 
   // Expanding optical catch ring when refresh locks in.
   float pl = clamp(uPulse, 0.0, 1.0);
@@ -1168,7 +1169,7 @@ half4 main(float2 p) {
 
   float dropA = clamp(max(cov * 0.62, outerGlow), 0.0, 0.78);
   float outA = clamp(max(dropA, pulseA), 0.0, 1.0) * masterA;
-  float3 outRgb = pulseA > dropA ? float3(0.88, 1.00, 0.52) : mix(md, dropCol, cov);
+  float3 outRgb = pulseA > dropA ? float3(0.667, 0.906, 0.878) : mix(md, dropCol, cov);
   return half4(half3(outRgb * outA), half(outA));
 }
 `;
@@ -1195,8 +1196,8 @@ half4 main(float2 p) {
   float sw = clamp(uSwell, 0.0, 1.0);
   float outD = max(0.0, dist - max(uBtnR, 8.0));
   float swellA = exp(-outD / 14.0) * sw * (uDark > 0.5 ? 0.58 : 0.42) * bleedTaper;
-  float3 lime = uDark > 0.5 ? float3(0.612, 0.980, 0.020) : float3(0.420, 0.840, 0.020);
-  float3 hi = float3(0.92, 1.00, 0.72);
+  float3 lime = uDark > 0.5 ? float3(0.200, 0.675, 0.635) : float3(0.200, 0.675, 0.635);
+  float3 hi = float3(0.667, 0.906, 0.878);
 
   float w1 = clamp(uWave1, 0.0, 1.0);
   float w1Env = smoothstep(0.0, 0.08, w1) * (1.0 - smoothstep(0.45, 1.0, w1)) * step(0.004, w1);

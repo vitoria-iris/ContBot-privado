@@ -19,7 +19,7 @@ export interface BackdropTones {
 }
 
 /** The brand's green (`CORES_BOTS.verde`), the glow where no bot gives its own. */
-export const BRAND_GREEN = "#9CFA05";
+export const BRAND_GREEN = "#33ACA2";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

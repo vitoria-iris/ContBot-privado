@@ -721,7 +721,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
           ? { backgroundColor: TAB_BADGE.background }
           : light
             ? pillStyles.lightRim
-            : { backgroundColor: "#9CFA05" },
+            : { backgroundColor: "#33ACA2" },
       ]}
     >
       {light ? (
@@ -736,7 +736,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
       ) : null}
       <RNText
         maxFontSizeMultiplier={CHROME_MAX_SCALE}
-        style={[pillStyles.figure, { color: mention ? TAB_BADGE.text : light ? "#1F4A00" : "#0A0A0A" }]}
+        style={[pillStyles.figure, { color: mention ? TAB_BADGE.text : light ? "#143634" : "#0A0A0A" }]}
       >
         {label}
       </RNText>
@@ -745,7 +745,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
 }
 
 /** The light pill's green glass (`body.light .n`). */
-const LIGHT_PILL = ["rgba(214, 255, 120, 0.62)", "rgba(156, 250, 5, 0.32)", "rgba(190, 255, 80, 0.5)"] as const;
+const LIGHT_PILL = ["rgba(170, 231, 224, 0.62)", "rgba(51, 172, 162, 0.32)", "rgba(122, 219, 209, 0.5)"] as const;
 
 const pillStyles = StyleSheet.create({
   pill: {

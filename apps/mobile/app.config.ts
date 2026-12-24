@@ -266,8 +266,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       foregroundImage: "./assets/images/adaptive-icon.png",
       backgroundImage: "./assets/images/adaptive-icon-background.png",
       monochromeImage: "./assets/images/adaptive-icon-monochrome.png",
-      // The glass's own green, under its picture.
-      backgroundColor: "#9CFA05",
+      // The icon's own cream ground, under its picture.
+      backgroundColor: "#FFFAF0",
     },
     predictiveBackGestureEnabled: false,
     // Never read the phone's photos or play in the background: the image picker is Android's photo picker, Salvar em
@@ -337,8 +337,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         image: "./assets/images/splash-icon.png",
         imageWidth: 88,
         resizeMode: "contain",
-        backgroundColor: "#B8FA32",
-        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#B8FA32" },
+        // The icon's grounds (`brand/doug-icons.js`): cream by day, deep teal by night.
+        backgroundColor: "#FFFAF0",
+        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#0B2426" },
       },
     ],
     [
@@ -349,7 +350,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#9CFA05",
+        color: "#0E7C7B",
       },
     ],
     // Android release builds signed with the upload key from the environment (the Android build workflow).

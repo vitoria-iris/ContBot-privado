@@ -629,7 +629,7 @@ function DefaultBudgetCard() {
           editable={editable && saved !== undefined}
           accessibilityLabel={t("settings.defaultBudget")}
           keyboardAppearance={scheme}
-          selectionColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
+          selectionColor={scheme === "dark" ? "#7ADBD1" : "#0B6E6D"}
           style={[styles.input, { color: c.ink }, field]}
         />
         <Text variant="small" tone={invalid ? "danger" : "muted"}>

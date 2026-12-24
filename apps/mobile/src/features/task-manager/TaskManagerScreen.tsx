@@ -350,7 +350,7 @@ function Overview({
   return (
     <View style={styles.tiles}>
       <StatTile
-        mark={<PixelOrbit color="#9CFA05" size={14} />}
+        mark={<PixelOrbit color="#33ACA2" size={14} />}
         value={working}
         label={t("mobile.taskManager.stat.working")}
         dim={working === 0}

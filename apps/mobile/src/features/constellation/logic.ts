@@ -267,24 +267,24 @@ export function nodeRadius(star: Pick<Star, "kind" | "weight">): number {
 export function skyInk(scheme: "dark" | "light") {
   return scheme === "dark"
     ? {
-        line: "#9CFA05",
+        line: "#33ACA2",
         lineDim: 0.18,
-        hot: "#C5FF52",
+        hot: "#7ADBD1",
         dot: "#E6EAEE",
         dotDim: 0.7,
-        ring: "#C5FF52",
-        glow: "rgba(156, 250, 5, 0.18)",
+        ring: "#7ADBD1",
+        glow: "rgba(51, 172, 162, 0.18)",
         label: "rgba(7, 8, 7, 0.78)",
         labelInk: "#F2F3EF",
       }
     : {
-        line: "#336B00",
+        line: "#0B6E6D",
         lineDim: 0.22,
-        hot: "#336B00",
+        hot: "#0B6E6D",
         dot: "#0D0E0C",
         dotDim: 0.5,
-        ring: "#336B00",
-        glow: "rgba(127, 216, 0, 0.22)",
+        ring: "#0B6E6D",
+        glow: "rgba(51, 172, 162, 0.22)",
         label: "rgba(255, 255, 255, 0.9)",
         labelInk: "#0D0E0C",
       };

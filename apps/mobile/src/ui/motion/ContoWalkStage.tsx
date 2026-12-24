@@ -191,10 +191,10 @@ export function ContoWalkStage({
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
       <Group matrix={allMatrix}>
         {/* The light on the floor under him while he walks outside, and the tile's lime glow. */}
-        <Oval rect={floorRect} color="#9CFA05" opacity={floorOpacity}>
+        <Oval rect={floorRect} color="#33ACA2" opacity={floorOpacity}>
           <BlurMask blur={0.045} style="normal" />
         </Oval>
-        <RoundedRect x={0} y={0} width={1} height={1} r={CORNER} color="#9CFA05" opacity={glow}>
+        <RoundedRect x={0} y={0} width={1} height={1} r={CORNER} color="#33ACA2" opacity={glow}>
           <BlurMask blur={0.13} style="normal" />
         </RoundedRect>
         <Group matrix={tileMatrix} opacity={tileOpacity} clip={unit}>

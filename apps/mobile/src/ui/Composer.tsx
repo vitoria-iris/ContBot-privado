@@ -961,7 +961,7 @@ function SendButton({
                   style="stroke"
                   strokeWidth={5.5}
                   strokeCap="round"
-                  color={scheme === "dark" ? "rgba(156, 250, 5, 0.30)" : "rgba(93, 190, 0, 0.25)"}
+                  color={scheme === "dark" ? "rgba(51, 172, 162, 0.30)" : "rgba(14, 124, 123, 0.25)"}
                   start={0}
                   end={ring}
                   opacity={trackOpacity}
@@ -979,7 +979,7 @@ function SendButton({
                   cx={tipX}
                   cy={tipY}
                   r={3}
-                  color={scheme === "dark" ? "#E2FF98" : "#5DBE00"}
+                  color={scheme === "dark" ? "#AAE7E0" : "#0E7C7B"}
                   opacity={tipOpacity}
                 />
               </Group>

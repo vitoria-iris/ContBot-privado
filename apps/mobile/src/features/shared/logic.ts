@@ -6,7 +6,14 @@
 
 import { isFeminineName } from "@contobot/client/lib/grammar";
 import { plainLine } from "@contobot/client/lib/markdown";
-import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@contobot/tokens/look";
+import {
+  AGENT_FIGURES,
+  AGENT_MATERIALS,
+  type AgentFigure,
+  type AgentMaterial,
+  MASCOT_SHAPES,
+  type MascotShape,
+} from "@contobot/tokens/look";
 import { type AgentColorName, isHexColor } from "@contobot/ui/agent/engine";
 
 /** The preset colors; a custom "#rrggbb" ("Personalizar") is a color too. */
@@ -56,6 +63,9 @@ export interface AgentLook {
   figure?: AgentFigure;
   /** The body's material (glass, plush or flat). */
   material?: AgentMaterial;
+  /** ContBot's felt mascot saved in its look. */
+  mascot?: MascotShape;
+  mascotColor?: `#${string}`;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
@@ -87,6 +97,8 @@ export function agentLook(
   const shape = pick(AGENT_SHAPES, o.shape);
   const figure = pick(AGENT_FIGURES, o.figure);
   const material = pick(AGENT_MATERIALS, o.material);
+  const mascot = pick(MASCOT_SHAPES, o.mascot);
+  const mascotColor = isHexColor(o.mascotColor) ? (o.mascotColor.toLowerCase() as `#${string}`) : undefined;
   const text = (v: unknown) => (typeof v === "string" && v ? v : undefined);
   const id = text(agent?.id);
   const name = text(agent?.name);
@@ -109,6 +121,8 @@ export function agentLook(
     ...(shape ? { shape } : {}),
     ...(figure ? { figure } : {}),
     ...(material ? { material } : {}),
+    ...(mascot ? { mascot } : {}),
+    ...(mascotColor ? { mascotColor } : {}),
   };
 }
 

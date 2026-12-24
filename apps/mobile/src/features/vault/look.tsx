@@ -34,13 +34,13 @@ const DARK = {
   sheet: "#171816",
   field: "#20221F",
   fieldSep: "#2C2E2A",
-  label: "#C5FF52",
-  link: "#9CFA05",
+  label: "#7ADBD1",
+  link: "#33ACA2",
   chip: "#20221F",
   face: "#3A3D37",
 };
 const LIGHT: typeof DARK = {
-  bg: "#EEF0EC",
+  bg: "#EEF0F2",
   // Clear glass: white with a bright rim, never a gray well.
   pill: "rgba(255, 255, 255, 0.62)",
   pillRim: "rgba(255, 255, 255, 0.95)",
@@ -49,11 +49,11 @@ const LIGHT: typeof DARK = {
   sub: "#5A5E57",
   card: "#FFFFFF",
   sep: "#E2E5DF",
-  sheet: "#EEF0EC",
+  sheet: "#EEF0F2",
   field: "#FFFFFF",
   fieldSep: "#E2E5DF",
-  label: "#336B00",
-  link: "#336B00",
+  label: "#0B6E6D",
+  link: "#0B6E6D",
   chip: "#FFFFFF",
   face: "#D6DAD2",
 };

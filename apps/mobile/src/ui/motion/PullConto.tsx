@@ -49,7 +49,7 @@ import { getVidroEffect } from "./vidro-skia";
 export const PULL_WITH_CONTO = Platform.OS === "ios";
 
 /** The lime the system's wheel takes where it stays (Android), on the stage's dark glass. */
-const WHEEL = { dark: { tint: "#C5FF52", disc: "#1A1C1A" }, light: { tint: "#336B00", disc: "#FFFFFF" } };
+const WHEEL = { dark: { tint: "#7ADBD1", disc: "#1A1C1A" }, light: { tint: "#0B6E6D", disc: "#FFFFFF" } };
 
 /**
  * A screen's refresh control with the ContoBot in it: on iOS the wheel goes clear (he stands in for it) and the list stays
@@ -291,8 +291,8 @@ function PullContoCanvas({
 
   const pullDropEffect = getVidroEffect("pull-drop", PULL_DROP_SHADER);
   const dropColors = dark
-    ? ["rgba(226, 255, 152, 0.34)", "rgba(156, 250, 5, 0.24)", "rgba(156, 250, 5, 0)"]
-    : ["rgba(203, 255, 88, 0.42)", "rgba(93, 190, 0, 0.22)", "rgba(93, 190, 0, 0)"];
+    ? ["rgba(170, 231, 224, 0.34)", "rgba(51, 172, 162, 0.24)", "rgba(51, 172, 162, 0)"]
+    : ["rgba(122, 219, 209, 0.42)", "rgba(14, 124, 123, 0.22)", "rgba(14, 124, 123, 0)"];
   const dropUniforms = useDerivedValue(() => ({
     uSize: [Math.max(1, winW.value), CANVAS_H] as [number, number],
     uHeadCenter: [winW.value * 0.5, headTopY.value + PULL_HEAD * 0.5] as [number, number],
@@ -330,7 +330,7 @@ function PullContoCanvas({
                 r={catchRingR}
                 style="stroke"
                 strokeWidth={1.6}
-                color={dark ? "#CEFF63" : "#5DBE00"}
+                color={dark ? "#7ADBD1" : "#0E7C7B"}
                 opacity={catchRingOpacity}
               />
             </>

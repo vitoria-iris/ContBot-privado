@@ -268,29 +268,29 @@ describe("Atividade: cards and what comes next", () => {
 });
 
 describe("the native look", () => {
-  test("light: the redesign's ice stage, white cards, AA secondary text, the lime for waiting, green only as its own tokens", () => {
+  test("light: the redesign's ice stage, white cards, AA secondary text, the teal for waiting, green only as its own tokens", () => {
     const c = appColors("light");
-    expect(c.bg).toBe("#EEF0EC");
+    expect(c.bg).toBe("#EEF0F2");
     expect(c.raised).toBe("#FFFFFF");
     expect(c.grouped).toBe(c.bg);
-    // Only the brand's colors: what waits on you reads in the lime's deep tone, never amber, at AA on the stage.
-    expect(c.amber).toBe("#336B00");
+    // Only the brand's colors: what waits on you reads in the teal's deep tone, never amber, at AA on the stage.
+    expect(c.amber).toBe("#0B6E6D");
     expect(contrastRatio(c.amber, c.bg)).toBeGreaterThanOrEqual(4.5);
     // The green is never a theme color: only its own tokens, and words in it take the dark variant (AA).
-    expect(c.agent).not.toBe("#9CFA05");
-    expect(c.green).toBe("#9CFA05");
-    expect(c.greenText).toBe("#3E6B00");
+    expect(c.agent).not.toBe("#0E7C7B");
+    expect(c.green).toBe("#0E7C7B");
+    expect(c.greenText).toBe("#0B6E6D");
   });
 
   test("dark: the redesign's near-black stage (grouped is the background, my bubble the glass itself)", () => {
     const c = appColors("dark");
-    expect(c.bg).toBe("#070807");
+    expect(c.bg).toBe("#0E1114");
     expect(c.grouped).toBe(c.bg);
     // The mockups' `.mine.g`: my bubble is the glass card's own step (docs/adr/doug-0057-redesign-vidro-celular.md).
-    expect(c.bubble).toBe("#1B1C1B");
+    expect(c.bubble).toBe("#143634");
     // Theirs a step lighter than the glass, so it stands off the backdrop.
-    expect(c.bubbleTheirs).toBe("#1C1D1C");
-    expect(c.greenText).toBe("#9CFA05");
+    expect(c.bubbleTheirs).toBe("#20262D");
+    expect(c.greenText).toBe("#33ACA2");
     expect(appShadows("dark").e1.length).toBeGreaterThan(0);
   });
 

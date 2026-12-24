@@ -106,7 +106,7 @@ export function TodayStrip() {
           >
             <View style={styles.line}>
               {/* Amber while something stopped or waits on the person (the only waiting color), else the green. */}
-              <View style={[styles.dot, { backgroundColor: summary.calls ? DB_DARK.atencao : "#7FD800" }]} />
+              <View style={[styles.dot, { backgroundColor: summary.calls ? DB_DARK.atencao : "#33ACA2" }]} />
               <RNText maxFontSizeMultiplier={CHROME_MAX_SCALE} style={[styles.words, { color: ink.ink }]}>
                 {words}
               </RNText>

@@ -19,7 +19,7 @@ export function startsLiveActivity(input: {
 
 /** The agent's color as the widget reads it: `#rrggbb`, else the identity's green. */
 export function liveColor(color: string | null | undefined): string {
-  return color && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#9cfa05";
+  return color && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#33aca2";
 }
 
 /**

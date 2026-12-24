@@ -28,12 +28,12 @@ export const RECONNECT_CONTO_SIZE = 24;
 
 export const RECONNECT_BANNER_COLORS = {
   dark: {
-    bg: "#B8FA32",
+    bg: "#7ADBD1",
     ink: "#0A0A0A",
     shimmer: ["rgba(255, 255, 255, 0)", "rgba(255, 255, 255, 0.42)", "rgba(255, 255, 255, 0)"] as const,
   },
   light: {
-    bg: "#B8FA32",
+    bg: "#7ADBD1",
     ink: "#0A0A0A",
     shimmer: ["rgba(255, 255, 255, 0)", "rgba(255, 255, 255, 0.52)", "rgba(255, 255, 255, 0)"] as const,
   },

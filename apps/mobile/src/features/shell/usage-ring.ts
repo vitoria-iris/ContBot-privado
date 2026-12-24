@@ -86,5 +86,5 @@ export function ringToneColor(level: PlanLevel, scheme: Scheme): string {
   const dark = scheme === "dark";
   if (level === "limited" || level === "critical") return dark ? "#FF5A5F" : "#DC2626";
   if (level === "almost") return dark ? "#F59E0B" : "#B45309";
-  return dark ? "#9CFA05" : "#4A8C00";
+  return dark ? "#33ACA2" : "#0E7C7B";
 }

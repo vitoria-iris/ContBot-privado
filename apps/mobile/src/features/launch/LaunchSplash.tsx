@@ -41,10 +41,10 @@ const SPLASH_HEAD = CURTAIN.splashHead;
 const CURTAIN_EASE = Easing.bezier(0.4, 0, 0.2, 1);
 
 const CURTAIN_FILL = {
-  darkLime: ["#D9FF7A", "#B8FA32", "#8CE606"] as const,
-  lightLime: ["#E6FFAA", "#C8FA56", "#A4E816"] as const,
-  darkWait: ["#141615", "#0B0D0B", "#070807"] as const,
-  lightWait: ["#F4F6F2", "#EEF0EC", "#E5E8E2"] as const,
+  darkLime: ["#102E2F", "#0B2426", "#081B1D"] as const,
+  lightLime: ["#FFFDF8", "#FFFAF0", "#F3EFE3"] as const,
+  darkWait: ["#1A1F24", "#0E1114", "#0B0E11"] as const,
+  lightWait: ["#F6F7F8", "#EEF0F2", "#E6EAEB"] as const,
 };
 
 export interface LaunchSplashProps {
@@ -350,7 +350,7 @@ export function LaunchSplash({
     uDark: isDark,
     uOpacity: orbFrame.value.orbOpacity,
     uHandover: gradientIn.value,
-    uTint: [0.612, 0.98, 0.02] as [number, number, number],
+    uTint: [0.2, 0.675, 0.635] as [number, number, number],
   }));
   const orbRefractUniforms = useDerivedValue(() => ({
     uSize: [width, height],
@@ -363,7 +363,7 @@ export function LaunchSplash({
     uSquash: orbFrame.value.squash,
     uDark: isDark,
     uOpacity: orbFrame.value.orbOpacity,
-    uTint: [0.612, 0.98, 0.02] as [number, number, number],
+    uTint: [0.2, 0.675, 0.635] as [number, number, number],
   }));
 
   const curtainStyle = useAnimatedStyle(() => ({
@@ -417,8 +417,8 @@ export function LaunchSplash({
       ? CURTAIN_FILL.darkLime
       : CURTAIN_FILL.lightLime;
 
-  const baseColor = asking ? (scheme === "dark" ? "#0B0D0B" : "#EEF0EC") : "#B8FA32";
-  const statusColor = asking ? c.muted : "rgba(33, 66, 0, 0.78)";
+  const baseColor = asking ? (scheme === "dark" ? "#0E1114" : "#EEF0F2") : scheme === "dark" ? "#0B2426" : "#FFFAF0";
+  const statusColor = asking ? c.muted : scheme === "dark" ? "rgba(230, 234, 238, 0.72)" : "rgba(11, 59, 60, 0.72)";
 
   return (
     <View

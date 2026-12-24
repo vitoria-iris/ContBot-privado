@@ -193,8 +193,8 @@ function NowLine({ left, height, label }: { left: number; height: number; label:
 }
 
 const NOW_TAG = {
-  dark: { line: "#C5FF52", fill: "rgba(156, 250, 5, 0.12)", rim: "rgba(156, 250, 5, 0.3)", ink: "#C5FF52" },
-  light: { line: "#336B00", fill: "rgba(156, 250, 5, 0.32)", rim: "rgba(255, 255, 255, 0.85)", ink: "#1F4A00" },
+  dark: { line: "#7ADBD1", fill: "rgba(51, 172, 162, 0.12)", rim: "rgba(51, 172, 162, 0.3)", ink: "#7ADBD1" },
+  light: { line: "#0B6E6D", fill: "rgba(51, 172, 162, 0.32)", rim: "rgba(255, 255, 255, 0.85)", ink: "#143634" },
 } as const;
 
 const styles = StyleSheet.create({

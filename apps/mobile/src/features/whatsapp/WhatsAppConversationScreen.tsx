@@ -1155,7 +1155,7 @@ const Bubble = memo(function Bubble({
   const whiteStamp = (
     <View style={styles.stamp}>
       <RNText style={[styles.clock, { color: "#FFFFFF" }]}>{clock}</RNText>
-      {mine ? <WaTicks status={tickStatus} color="#FFFFFF" read="#9CFA05" failed="#FFFFFF" /> : null}
+      {mine ? <WaTicks status={tickStatus} color="#FFFFFF" read="#33ACA2" failed="#FFFFFF" /> : null}
     </View>
   );
   return (

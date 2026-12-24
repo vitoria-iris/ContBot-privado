@@ -285,7 +285,7 @@ const GateContent = memo(function GateContent({
 
   return (
     <>
-      <StatusBar style={launching && down === null ? "dark" : scheme === "dark" ? "light" : "dark"} animated />
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} animated />
       {/* Under the suspended screen, app lock or waiting splash the app stays mounted, out of screen readers' reach. */}
       <View
         ref={appViewRef}

@@ -51,7 +51,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { botDoAgente, corDoBot } from "@/brand/bots";
 import { openLink } from "@/lib/open-link";
 import { serverUrl } from "@/lib/server";
 import {
@@ -75,6 +74,7 @@ import { useRowGrows } from "../chat/ClippedMessage";
 import { keepSize, keptHeightAfter, keptSize, PAST_RULE } from "../chat/kept-sizes";
 import { useLayoutKey } from "../chat/look";
 import { Table } from "../chat/MessageSpans";
+import { botColor } from "../shared/bot-color";
 import { useColors, useDirectory, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
 import { tapHaptic } from "../shared/parts";
@@ -118,8 +118,8 @@ const Copy = createContext<{
   acting: boolean;
   open: (to: BlockOpen) => void;
 }>({
-  accent: "#9be22d",
-  accentInk: "#336B00",
+  accent: "#33aca2",
+  accentInk: "#0B6E6D",
   say: () => {},
   said: new Set(),
   busy: false,
@@ -203,15 +203,7 @@ export function SpecBlock({
   const agent = dir.agentById.get(agentId);
   const look = agentLook(agent);
   const accent = look.color;
-  const botColor = corDoBot(
-    botDoAgente({
-      name: agent?.name ?? "",
-      handle: agent?.handle,
-      role: agent?.role,
-      id: agent?.id ?? look.color,
-      look: look.shape ? { shape: look.shape, color: look.color, eyes: look.eyes, accessory: look.accessory } : null,
-    }),
-  );
+  const faceColor = botColor(look);
   const blockKey = `${id}@${version}`;
   const compiled = useMemo(() => {
     try {
@@ -385,8 +377,8 @@ export function SpecBlock({
         >
           <Copy.Provider
             value={{
-              accent: botColor,
-              accentInk: accentInk(botColor, scheme),
+              accent: faceColor,
+              accentInk: accentInk(faceColor, scheme),
               say,
               said,
               busy: reply.isPending,

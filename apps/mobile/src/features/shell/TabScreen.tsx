@@ -431,7 +431,7 @@ function SearchInPlace({
     input.current?.blur();
     setOpen(false);
   };
-  const lime = scheme === "dark" ? "#C5FF52" : ink.green;
+  const lime = scheme === "dark" ? "#7ADBD1" : ink.green;
   return (
     <View>
       <View
@@ -556,7 +556,7 @@ export function SmallSearchField({
         autoCorrect={false}
         maxFontSizeMultiplier={CHROME_MAX_SCALE}
         keyboardAppearance={scheme}
-        selectionColor={scheme === "dark" ? "#C5FF52" : ink.green}
+        selectionColor={scheme === "dark" ? "#7ADBD1" : ink.green}
         style={[styles.searchText, styles.searchInput, { color: ink.ink }]}
       />
     </View>

@@ -124,7 +124,7 @@ const STUCK_MS = 30_000;
 /** The trackpad's height: a thumb's reach, the rest goes to the screen. */
 const PAD_HEIGHT = 224;
 /** The touch's glow on the trackpad: the brand's lime, softer in light (rule 7: only the brand's colors). */
-const PAD_GLOW = { dark: [0.61, 0.98, 0.02, 0.5], light: [0.38, 0.72, 0.0, 0.42] } as const;
+const PAD_GLOW = { dark: [0.2, 0.675, 0.635, 0.5], light: [0.055, 0.486, 0.482, 0.42] } as const;
 /** How long a press holds before it drags. */
 const HOLD_MS = 320;
 /** Points a finger goes before the trackpad follows it: enough that a tap's small roll doesn't move the cursor. */
@@ -1167,7 +1167,7 @@ function Trackpad({
         look.rim,
         { borderWidth: look.rimWidth },
         // Holding to drag: the rim takes the lime.
-        holding ? { borderColor: scheme === "dark" ? "rgba(156, 250, 5, 0.55)" : "rgba(63, 133, 0, 0.5)" } : null,
+        holding ? { borderColor: scheme === "dark" ? "rgba(51, 172, 162, 0.55)" : "rgba(14, 124, 123, 0.5)" } : null,
       ]}
     >
       <GlassFill look={look} />

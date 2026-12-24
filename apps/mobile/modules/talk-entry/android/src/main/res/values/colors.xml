@@ -1,7 +1,7 @@
 <resources>
-  <color name="doug_talk_lime">#FF9CFA05</color>
-  <color name="doug_talk_panel">#F2EEF0EC</color>
+  <color name="doug_talk_lime">#FF33ACA2</color>
+  <color name="doug_talk_panel">#F2EEF0F2</color>
   <color name="doug_talk_plate">#FFFFFFFF</color>
-  <color name="doug_talk_text">#FF070807</color>
-  <color name="doug_talk_on_lime">#FF070807</color>
+  <color name="doug_talk_text">#FF0B3B3C</color>
+  <color name="doug_talk_on_lime">#FF0E1114</color>
 </resources>

@@ -12,12 +12,12 @@ export type Scheme = "light" | "dark";
 export interface AppColors extends ThemeColors {
   /** The grouped background (Settings-like screens, Atividade, sheets); white cards sit on it. */
   grouped: string;
-  /** My own message bubble: the lime's wash over the glass (the site's own bubble, `--own-bubble`). */
+  /** My own message bubble: the soft teal (`--cb-primaria-suave`). */
   bubble: string;
   /** Someone else's bubble: the glass's own step (the site's `.ac-msg__text`). */
   bubbleTheirs: string;
   /**
-   * A bubble's 1 px rim as a plain border color (mine in the lime, theirs in white), never a box shadow: a box shadow
+   * A bubble's 1 px rim as a plain border color (mine in the teal, theirs in white), never a box shadow: a box shadow
    * on every row is an offscreen layer redrawn each frame on iOS (`surfaces.ts`).
    */
   bubbleEdge: string;
@@ -32,9 +32,9 @@ export interface AppColors extends ThemeColors {
   badge: string;
   /** A sheet's grabber where we draw it (Android; iOS draws its own), the system's tone for it. */
   grabber: string;
-  /** ContoBot's green (#9CFA05): only the ContoBot and the screen's main action. */
+  /** The ContoBot teal (`--cb-primaria`): the screen's main action. */
   green: string;
-  /** Ink on the green. */
+  /** Ink on the teal (`--cb-primaria-tinta`). */
   greenInk: string;
   /** The green as words, an icon or a thin edge: the dark variant in light, for AA. */
   greenText: string;
@@ -51,10 +51,8 @@ export interface AppColors extends ThemeColors {
 }
 
 /**
- * ContoBot (identidade/dougbot-identidade, `src/brand/tokens.ts`): the app's colors are the identity's palco, vidro,
- * texto and lines in both themes. Green (#9CFA05) is never a theme color here: only the ContoBot and the screen's main
- * action (Button primary, the composer's send) paint it, and a chosen item uses the soft green (`chosen`). The
- * "agent" accent of the old theme (links, work in progress) is the ink: color comes from the bots.
+ * The ContoBot design system (`packages/ui/src/styles/contobot-tokens.css`, mirrored in `src/brand/tokens.ts`): one teal
+ * for the main action and what is chosen, cool grays for the stage. An agent's own color stays on its mascot.
  */
 function fromBrand(scheme: Scheme): AppColors {
   const t = dbTokens(scheme);
@@ -72,16 +70,15 @@ function fromBrand(scheme: Scheme): AppColors {
     line2: t.linha2,
     lineStrong: t.linha3,
     ink: t.texto,
-    ink2: dark ? "#D4D4D4" : "#1F211C",
+    ink2: dark ? "#C9D0D6" : "#1F2B2D",
     muted: t.texto2,
-    // The quiet words at 4.6:1 on the dark stage (the site's `--db-texto-leve`); the identity's #6B6B6B stays for marks.
-    faint: dark ? "#8A8A8A" : t.texto3,
+    faint: t.texto3,
     focusColor: t.verdeTexto,
     agent: t.texto,
     agent2: t.texto2,
-    agentSoft: dark ? "#1A1A1A" : "#ECEFE8",
+    agentSoft: t.palco3,
     onAgent: t.palco,
-    ok: dark ? "#D4D4D4" : "#1F211C",
+    ok: dark ? "#C9D0D6" : "#1F2B2D",
     warn: t.atencao,
     warnSoft: dark ? "#33270F" : "#FBEED5",
     onWarn: t.verdeTinta,
@@ -101,12 +98,11 @@ function fromBrand(scheme: Scheme): AppColors {
     attentionSoft: dark ? "#33270F" : "#FBEED5",
     success: t.texto,
     grouped: t.palco,
-    // The person's own message: 14% of the lime over the glass's step, with a lime rim (dougbot.app's bubbles).
-    bubble: dark ? "#2C3917" : "#E4F3C8",
-    // Someone else's bubble: on the dark stage well past the glass's step (#1A1A1A read as the textured backdrop
-    // itself, the conversation ran together). Its words, time and quiet words in it (`muted`) stay AA.
-    bubbleTheirs: dark ? "#2A2A2A" : t.palco3,
-    bubbleEdge: dark ? "rgba(156, 250, 5, 0.22)" : "rgba(62, 107, 0, 0.2)",
+    // The person's own message: the soft teal with a teal rim.
+    bubble: t.verdeSuave,
+    // Someone else's bubble: one step off the stage, its words and quiet words AA.
+    bubbleTheirs: t.palco3,
+    bubbleEdge: t.verdeLuz,
     bubbleTheirsEdge: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(10, 10, 10, 0.07)",
     amber: t.atencao,
     amberInk: dark ? t.atencao : "#7A4700",
@@ -125,88 +121,86 @@ function fromBrand(scheme: Scheme): AppColors {
 }
 
 /**
- * The redesign's stage, inks and lines (docs/adr/doug-0057-redesign-vidro-celular.md), the mockups' own: the near-black
- * (dark) and ice (light) stage, `--t` for words, `--t2` for quiet words, `--t3` for the quietest (taken to about 4.5:1,
- * so a time or a fact still reads), and the hairlines at 6–8%. Every screen that reads the theme takes them.
+ * The redesign's stage, inks and lines (docs/adr/doug-0057-redesign-vidro-celular.md) in the ContoBot palette. Every
+ * screen that reads the theme takes them.
  */
 const GLASS_INKS: Record<Scheme, Partial<AppColors>> = {
   dark: {
-    bg: "#070807",
-    side: "#070807",
-    surface: "#070807",
-    grouped: "#070807",
-    ink: "#F2F3EF",
-    ink2: "#DADBD7",
-    muted: "#949592",
-    inkMuted: "#949592",
-    faint: "#898A87",
-    line: "rgba(255, 255, 255, 0.07)",
-    line2: "rgba(255, 255, 255, 0.1)",
-    lineStrong: "rgba(255, 255, 255, 0.16)",
-    raised: "#121312",
-    pane: "#121312",
-    glassSolid: "#121312",
-    surfaceRaised: "#121312",
-    raised2: "#191A19",
-    sunken: "#0C0D0C",
-    surfaceSunken: "#0C0D0C",
-    agentSoft: "#161716",
-    plate: "rgba(255, 255, 255, 0.06)",
-    plateSoft: "rgba(255, 255, 255, 0.04)",
-    chip: "rgba(255, 255, 255, 0.05)",
-    // What waits on you: the brand's lime as words (`--accT`), never amber (only the brand's colors, rule 7).
-    amber: "#BFF36A",
-    amberInk: "#BFF36A",
-    warn: "#BFF36A",
-    attention: "#BFF36A",
-    warnSoft: "rgba(156, 250, 5, 0.12)",
-    attentionSoft: "rgba(156, 250, 5, 0.12)",
-    // No blue: a found word's mark and the few words that point somewhere are the lime too (rule 7).
-    info: "#BFF36A",
-    // My bubble in dark is the glass itself (the mockups' `.mine.g`); theirs carry no bubble.
-    bubble: "#1B1C1B",
-    bubbleEdge: "rgba(255, 255, 255, 0.16)",
-    bubbleTheirs: "#1C1D1C",
+    bg: "#0E1114",
+    side: "#0E1114",
+    surface: "#0E1114",
+    grouped: "#0E1114",
+    ink: "#E6EAEE",
+    ink2: "#C9D0D6",
+    muted: "#9BA6B0",
+    inkMuted: "#9BA6B0",
+    faint: "#87919B",
+    line: "rgba(230, 234, 238, 0.08)",
+    line2: "rgba(230, 234, 238, 0.12)",
+    lineStrong: "rgba(230, 234, 238, 0.18)",
+    raised: "#1A1F24",
+    pane: "#1A1F24",
+    glassSolid: "#1A1F24",
+    surfaceRaised: "#1A1F24",
+    raised2: "#20262D",
+    sunken: "#14181C",
+    surfaceSunken: "#14181C",
+    agentSoft: "#20262D",
+    plate: "rgba(230, 234, 238, 0.06)",
+    plateSoft: "rgba(230, 234, 238, 0.04)",
+    chip: "rgba(230, 234, 238, 0.05)",
+    // What waits on you: the teal's light step as words.
+    amber: "#7ADBD1",
+    amberInk: "#7ADBD1",
+    warn: "#7ADBD1",
+    attention: "#7ADBD1",
+    warnSoft: "rgba(51, 172, 162, 0.16)",
+    attentionSoft: "rgba(51, 172, 162, 0.16)",
+    // No blue: a found word's mark and the few words that point somewhere are the teal too (rule 7).
+    info: "#7ADBD1",
+    // My bubble is the soft teal (`--cb-primaria-suave`), theirs one step off the stage.
+    bubble: "#143634",
+    bubbleEdge: "rgba(122, 219, 209, 0.22)",
+    bubbleTheirs: "#20262D",
   },
   light: {
-    bg: "#EEF0EC",
-    side: "#EEF0EC",
-    surface: "#EEF0EC",
-    grouped: "#EEF0EC",
-    ink: "#0D0E0C",
-    ink2: "#1A1B19",
-    muted: "#5E605C",
-    inkMuted: "#5E605C",
-    // Times and the quietest words: 4.5:1 on the light stage's gray too (AA), a step under the mockups' token.
-    faint: "#626360",
-    line: "rgba(13, 14, 12, 0.08)",
-    line2: "rgba(13, 14, 12, 0.12)",
-    lineStrong: "rgba(13, 14, 12, 0.2)",
+    bg: "#EEF0F2",
+    side: "#EEF0F2",
+    surface: "#EEF0F2",
+    grouped: "#EEF0F2",
+    ink: "#0B3B3C",
+    ink2: "#1F2B2D",
+    muted: "#596466",
+    inkMuted: "#596466",
+    // Times and the quietest words: 4.5:1 on the light stage's gray too (AA).
+    faint: "#5F6A6C",
+    line: "rgba(11, 59, 60, 0.09)",
+    line2: "rgba(11, 59, 60, 0.13)",
+    lineStrong: "rgba(11, 59, 60, 0.22)",
     raised: "#FFFFFF",
     pane: "#FFFFFF",
-    glassSolid: "#FAFBF9",
+    glassSolid: "#FFFFFF",
     surfaceRaised: "#FFFFFF",
-    raised2: "#F7F8F6",
-    sunken: "#E5E7E3",
-    surfaceSunken: "#E5E7E3",
-    agentSoft: "#F1F3EF",
-    plate: "rgba(13, 14, 12, 0.05)",
-    plateSoft: "rgba(13, 14, 12, 0.03)",
+    raised2: "#F6F7F8",
+    sunken: "#E6EAEB",
+    surfaceSunken: "#E6EAEB",
+    agentSoft: "#F6F7F8",
+    plate: "rgba(11, 59, 60, 0.05)",
+    plateSoft: "rgba(11, 59, 60, 0.03)",
     chip: "rgba(255, 255, 255, 0.7)",
-    // What waits on you: the lime's deep tone as words, 5.6:1 on the ice stage (#3F8500 was 4.0:1).
-    amber: "#336B00",
-    amberInk: "#2E6100",
-    warn: "#336B00",
+    // What waits on you: the teal's deep step as words.
+    amber: "#0B6E6D",
+    amberInk: "#0B6E6D",
+    warn: "#0B6E6D",
     onWarn: "#FFFFFF",
-    attention: "#336B00",
+    attention: "#0B6E6D",
     onAttention: "#FFFFFF",
-    warnSoft: "rgba(156, 250, 5, 0.2)",
-    attentionSoft: "rgba(156, 250, 5, 0.2)",
-    info: "#336B00",
-    // My bubble in light: pale green glass (the mockups' `.mine` in light).
-    bubble: "#E6F6CC",
+    warnSoft: "#E6F4F1",
+    attentionSoft: "#E6F4F1",
+    info: "#0B6E6D",
+    bubble: "#E6F4F1",
     bubbleEdge: "rgba(255, 255, 255, 0.9)",
-    bubbleTheirs: "#F7F8F6",
+    bubbleTheirs: "#F6F7F8",
   },
 };
 
@@ -215,7 +209,7 @@ export function appColors(scheme: Scheme): AppColors {
 }
 
 /** A card inside a dark sheet: one step above the sheet, as the sheet is one above the screen. */
-const DARK_SHEET_CARD = "#262626";
+const DARK_SHEET_CARD = "#2A323B";
 
 /**
  * The colors inside a form sheet. In dark the sheet is lifted one step above the screen behind it (the dark
@@ -283,10 +277,10 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
  */
 export function accentInk(hex: string, scheme: Scheme): string {
   if (scheme === "dark") return hex;
-  if (hex.toLowerCase() === "#9cfa05") return "#336B00";
+  if (hex.toLowerCase() === "#33aca2") return "#0B6E6D";
   const rgb = parseHexRgb(hex);
-  if (!rgb) return "#336B00";
-  const stageLum = relativeLuminance([0xee, 0xf0, 0xec]);
+  if (!rgb) return "#0B6E6D";
+  const stageLum = relativeLuminance([0xee, 0xf0, 0xf2]);
   const ratio = (c: [number, number, number]) => {
     const l = relativeLuminance(c);
     return (Math.max(l, stageLum) + 0.05) / (Math.min(l, stageLum) + 0.05);
@@ -303,7 +297,7 @@ export function accentInk(hex: string, scheme: Scheme): string {
       return `#${next.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
     }
   }
-  return "#1F211C";
+  return "#0B3B3C";
 }
 
 export type ToastTone = "success" | "info" | "warning" | "danger" | "neutral";
