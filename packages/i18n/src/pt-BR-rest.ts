@@ -21093,6 +21093,13 @@ export const ptBRRest = {
       goNotAllowed_female: "Fora dos sites que a {{name}} pode abrir.",
       goBadAddress: "Isso não parece um endereço. Tente loja.com.br.",
       goFailed: "O site não abriu. Confira o endereço.",
+      chromeMissing: "{{computer}} não tem o Google Chrome, que o navegador usa. Instale lá e tente de novo.",
+      chromeMissingAdmin:
+        "{{computer}} não tem o Google Chrome, que o navegador usa. Quem administra precisa rodar o instalador do ContoBot nele de novo.",
+      chromeMissingCloud:
+        "Falta o Google Chrome em {{computer}}, e quem resolve é o ContoBot. Tente de novo mais tarde.",
+      chromeOutdated:
+        "O Google Chrome em {{computer}} é mais antigo que o último em que este navegador rodou. Atualize lá e tente de novo.",
       backTitle: "Devolver ao {{name}}",
       backTitle_female: "Devolver à {{name}}",
       backLabel: "Recado para o {{name}}",

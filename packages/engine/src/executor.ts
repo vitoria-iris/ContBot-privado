@@ -188,6 +188,7 @@ import {
   type ToolResult,
 } from "./brains/types";
 import { splitLastQuestion } from "./brakes";
+import { browserElsewhere } from "./browser/handoff";
 import { agentBrowserProfiles } from "./browser/profiles";
 import { browserPlacePrompt, browsersPrompt } from "./browser/tools";
 import { BROWSER_SCOPE } from "./browser/types";
@@ -3417,7 +3418,9 @@ async function executeRunInner(
           ? agentBrowserProfiles(db, run.orgId, agent.id).then((p) => browsersPrompt(p, agent.browserProfileId))
           : "",
         granted.some((t) => t.name === "browser_open")
-          ? browserPlacePrompt(db, agent.browserMachineId ?? agent.machineId).catch(() => "")
+          ? browserElsewhere(db, agent)
+              .then((at) => browserPlacePrompt(db, at ?? agent.machineId))
+              .catch(() => "")
           : "",
       ]).then((parts) => parts.filter(Boolean).join(" ")),
       // Listed in every run of the agent (`EVERY_TOOL`): the prompt speaks of them only where they apply.
