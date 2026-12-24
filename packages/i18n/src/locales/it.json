@@ -27943,6 +27943,7 @@
       "doingTitled": "Sta lavorando a {{title}}",
       "doing": "Ci sta lavorando",
       "askAfter": "Qualcosa di nuovo? Viene dopo questa, oppure",
+      "sendNow": "Invia ora",
       "newTab": "Apri una nuova scheda",
       "openTask": "Apri attività #{{number}}",
       "waitingYou": "In attesa di te",

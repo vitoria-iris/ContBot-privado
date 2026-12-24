@@ -304,9 +304,14 @@ test("end to end: asked about a running work, the reply turn answers from what i
   expect((await works())[0]?.status).toBe("live");
 
   const change = await ask("testa só a LP", anchor.id);
+  const heard = f.listen(f.general.id);
   await drainOutbox(f.db, f.handlers);
   const [steered] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, run.id));
   expect(steered).toMatchObject({ status: "running", pendingMessageIds: [change.id] });
+  // The apps hear it is held on the work, to offer "Enviar agora".
+  expect(heard).toContainEqual(
+    expect.objectContaining({ type: "agent.run.steered", runId: run.id, messageId: change.id }),
+  );
   expect((await saidAfter(anchor.id, change.id)).map((m) => m.body)).toEqual([
     "Combinado: passei para o trabalho, ele testa só a LP a partir do próximo passo.",
   ]);

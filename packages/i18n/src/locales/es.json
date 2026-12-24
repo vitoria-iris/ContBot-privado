@@ -27802,6 +27802,7 @@
       "doingTitled": "Trabajando en {{title}}",
       "doing": "Trabajando en ello",
       "askAfter": "¿Algo nuevo? Va después de esta, o",
+      "sendNow": "Enviar ahora",
       "newTab": "Abrir una pestaña nueva",
       "openTask": "Abrir tarea #{{number}}",
       "waitingYou": "Esperando por ti",

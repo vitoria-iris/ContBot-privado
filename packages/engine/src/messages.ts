@@ -84,7 +84,7 @@ import {
   usageWaitSql,
 } from "./runs";
 import { accountInUse, closedRefusal } from "./standing";
-import { afterSteered } from "./steering";
+import { afterSteered, sendHeldNow } from "./steering";
 import {
   admitTaskAgents,
   conversationReaderSql,
@@ -1508,6 +1508,24 @@ async function markOpenedByReply(db: Database, reply: Message, userId: string): 
  * `post` permission are checked, then message + outbox event commit together,
  * then the message is published to real-time subscribers.
  */
+/**
+ * "Enviar agora" (`sendHeldNow`): only the person who wrote the message, who may still post in that conversation.
+ */
+export async function sendMessageNow(
+  deps: Parameters<typeof sendHeldNow>[0],
+  userId: string,
+  orgId: string,
+  messageId: string,
+): Promise<{ sent: boolean }> {
+  const message = await getMessage(deps.db, orgId, messageId);
+  if (!message || message.deletedAt || message.authorUserId !== userId) throw new NotFoundError("Message not found");
+  const { membership, workspace } = await requireChannelAccess(deps.db, userId, orgId, message.channelId);
+  const closed = closedRefusal(membership.standing);
+  if (closed) throw closed;
+  if (!can(membership, "post")) throw postRefusal(workspace);
+  return sendHeldNow(deps, { orgId, userId, channelId: message.channelId, messageId });
+}
+
 /**
  * A resend's answer: the message already written. Its runs, receipts and jobs went out with the first send;
  * only `message.created` goes again (idempotent), in case the first send died before publishing it.
