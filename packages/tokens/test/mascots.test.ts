@@ -18,7 +18,7 @@ test("twelve mascots to pick from, each once, with a name, a color and every pic
   expect(MASCOT_PALETTE).toHaveLength(9);
   for (const shape of MASCOT_SHAPES) {
     const felt = shape === "arco-iris" ? [1, 2, 3, 4].map((n) => `-textura-${n}`) : ["-textura"];
-    for (const part of ["", "-mini", "-detalhes", ...felt])
+    for (const part of ["", "-mini", "-detalhes", "-olhos-pretos", "-olhos-brancos", ...felt])
       expect(existsSync(path.join(pictures, shape, `${shape}${part}.png`)), `${shape}${part}.png`).toBe(true);
   }
   // The delivered pair for each new form stays in the design folder, at the four sizes it arrived in.
