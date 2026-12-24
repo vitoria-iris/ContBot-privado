@@ -306,7 +306,7 @@ describe("routine webhooks", () => {
     const signed = { "x-hub-signature-256": sign(secret, body) };
     const first = await post(d, token, body, { ...signed, "x-github-delivery": "d1" });
     expect(first).toMatchObject({ status: 202, duplicate: false });
-    const repeat = { status: 202, runId: first.status === 202 ? first.runId : "", duplicate: true };
+    const repeat = { status: 202 as const, runId: first.status === 202 ? first.runId : "", duplicate: true };
     expect(await post(d, token, body, { ...signed, "x-github-delivery": "d2" })).toEqual(repeat);
     expect(await post(d, token, body, signed)).toEqual(repeat);
     // The other signature header over the same bytes is the same call.
