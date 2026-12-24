@@ -600,3 +600,17 @@ Ported from the original project (its pull request #939), which measured it on a
   the tools' text is the same in every conversation.
 
 Not ported: the choice between a quick answer's short prompt and the full one, which this installation doesn't have.
+
+## Addendum 2026-12-24 (2): the agent's text never depends on which apps answered
+
+Ported from the original project (its pull request #940). "# What you can do" wrote each connected app's tools as its
+server had listed them: names, counts, or "its tools didn't load just now", so two conversations could read two texts
+and the provider wrote the whole text to its cache again.
+
+- A CLI session's text names the connected apps the agent may use and nothing of their listings (`appsLine` in
+  `capabilities.ts`); `tool_search` lists an app's tools and says when its server doesn't answer.
+- `tool_search`'s description says the same in every run: it counted the catalog by group, and the tools come before
+  everything else the provider caches.
+- `create_issue` and `update_issue` are loaded from the start again: named only, each task took two more steps.
+
+Not ported: the handling of a listing that is still cold at the start of a run, which this installation doesn't have.
