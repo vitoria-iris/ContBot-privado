@@ -295,6 +295,7 @@ export {
   Mascote,
   type MascoteProps,
   type MascotShape,
+  mascotEyes,
   mascotOf,
   mascotOfBot,
   mascotOfWho,
