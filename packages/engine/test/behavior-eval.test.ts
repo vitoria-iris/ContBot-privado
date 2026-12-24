@@ -41,6 +41,7 @@ test("every case is well formed: known presets, connectors and tools", () => {
     "create_artifact",
     "show_block",
     "start_poll",
+    "ask_choices",
     "hand_off",
     "pass",
   ]);
