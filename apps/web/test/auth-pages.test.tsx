@@ -304,9 +304,9 @@ describe("Entrar (e-mail primeiro)", () => {
     const sheet = screen().getByRole("dialog", { name: "Onde fica o seu workspace?" });
     expect((within(sheet).getByLabelText("Endereço do servidor") as HTMLInputElement).value).not.toBe("");
     // A sign-in for who has an account there, never a sign-up.
-    expect(within(sheet).getByRole("link", { name: "Já tenho conta no app.contobot.com.br" }).getAttribute("href")).toBe(
-      "https://app.contobot.com.br/login",
-    );
+    expect(
+      within(sheet).getByRole("link", { name: "Já tenho conta no app.contobot.com.br" }).getAttribute("href"),
+    ).toBe("https://app.contobot.com.br/login");
   });
 
   test("on DougBot's own server with sign-up by invitation: only a sign-in, and an unknown e-mail is told why", async () => {
