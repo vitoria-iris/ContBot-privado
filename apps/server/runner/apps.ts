@@ -91,6 +91,7 @@ const POSITIONAL: Readonly<Record<AppsCommand, readonly ("ref" | "app" | "word")
 const NEEDS_APP: ReadonlySet<AppsCommand> = new Set(["snapshot", "find", "press"]);
 /** Commands whose text goes on stdin. */
 const TAKES_TEXT: ReadonlySet<AppsCommand> = new Set(["type", "set-value"]);
+const CLICKS: ReadonlySet<AppsCommand> = new Set(["click", "double-click", "right-click"]);
 /** Commands that only read: they don't mark the agent as using the app. */
 const READS: ReadonlySet<AppsCommand> = new Set(["list-apps", "list-windows", "snapshot", "find", "get", "is"]);
 
@@ -182,9 +183,16 @@ export interface AppControlOptions {
   now?: () => number;
 }
 
+interface Snapshot {
+  app: string;
+  window?: { id: string; title: string };
+  /** Ref -> a digest of the control as it was read: its identity, name and place (Windows only). */
+  clickTargets?: Map<string, string>;
+}
+
 interface AgentState {
-  /** Snapshot id -> the app it read, newest last. */
-  snapshots: Map<string, string>;
+  /** Snapshot id -> the app it read (and, on Windows, what a click must still find), newest last. */
+  snapshots: Map<string, Snapshot>;
   use?: { app: string; at: number };
   stoppedUntil?: number;
 }
@@ -261,9 +269,15 @@ export class AppControl {
     }
     const { command, args, text, app } = this.checked(s, req);
     const argv = [command, ...args, ...(text !== undefined ? ["--stdin"] : [])];
+    // Windows clicks are checked against where the control was.
+    if (command === "snapshot" && this.platform === "win32") argv.push("--include-bounds");
     const bin = await this.ensureReady();
     const state = path.join(this.opts.home, "apps", agent.id.replace(/[^A-Za-z0-9-]/g, ""));
     await mkdir(state, { recursive: true, mode: 0o700 });
+    if (this.platform === "win32" && CLICKS.has(command) && app) {
+      const stale = await this.movedSinceRead(s, bin, state, app, args[0] ?? "", signal);
+      if (stale) return stale;
+    }
     if (!READS.has(command) && app) this.used(s, app);
     const out = await this.spawn(
       [...bin, ...argv],
@@ -347,7 +361,7 @@ export class AppControl {
   /** The app of the snapshot `ref` came from; refused unless this agent's own snapshot gave it. */
   private refApp(s: AgentState, ref: string): string {
     const snapshot = REF.exec(ref)?.[1];
-    const app = snapshot ? s.snapshots.get(snapshot) : undefined;
+    const app = snapshot ? s.snapshots.get(snapshot)?.app : undefined;
     if (!app) {
       throw new RunnerError(
         "not_allowed",
@@ -355,6 +369,54 @@ export class AppControl {
       );
     }
     return app;
+  }
+
+  /**
+   * Windows: reads the clicked control again before the click. A stable window title isn't enough when controls move
+   * while a person approves, and the probe's own refs never replace the one asked for.
+   */
+  private async movedSinceRead(
+    s: AgentState,
+    bin: string[],
+    state: string,
+    app: string,
+    ref: string,
+    signal?: AbortSignal,
+  ): Promise<AppsRunReply | null> {
+    const snapshot = REF.exec(ref)?.[1] ?? "";
+    const saved = s.snapshots.get(snapshot);
+    const previous = saved?.clickTargets?.get(ref);
+    if (!saved?.window || !previous) {
+      throw new RunnerError("not_allowed", "Read the full app again to verify this control before clicking.");
+    }
+    const probe = await this.spawn(
+      [...bin, "snapshot", "--app", app, "--root", ref, "--include-bounds"],
+      { AGENT_DESKTOP_HOME: state },
+      undefined,
+      ACT_TIMEOUT_MS,
+      signal,
+    );
+    const response = parseEnvelope(probe.stdout, probe.code);
+    const data = response.ok && isRecord(response.data) ? response.data : null;
+    const window = data && isRecord(data.window) ? data.window : null;
+    const same =
+      data?.complete === true &&
+      data.snapshot_id === snapshot &&
+      data.app === app &&
+      window?.id === saved.window.id &&
+      window?.title === saved.window.title &&
+      isRecord(data.tree) &&
+      windowsClickTarget(data.tree) === previous;
+    if (same && s.snapshots.get(snapshot) === saved) return null;
+    if (s.snapshots.get(snapshot) === saved) s.snapshots.delete(snapshot);
+    return {
+      ok: false,
+      error: {
+        code: "STALE_REF",
+        message: "The window or control changed. Read the app again before clicking.",
+        retry: "unsafe",
+      },
+    };
   }
 
   /** A snapshot of an allowed app: its refs may act. One of ContoBot (or a window showing it) never leaves. */
@@ -373,8 +435,16 @@ export class AppControl {
     }
     const id = typeof data.snapshot_id === "string" ? data.snapshot_id : null;
     if (id && app) {
+      const before = s.snapshots.get(id);
+      const window = windowOf(data);
+      const clickTargets = this.platform === "win32" && isRecord(data.tree) ? takeClickTargets(data.tree) : undefined;
       s.snapshots.delete(id);
-      s.snapshots.set(id, app);
+      // A read inside a region (`--root`) keeps what the whole read knew.
+      s.snapshots.set(id, {
+        app,
+        window: window ?? before?.window,
+        clickTargets: clickTargets ? new Map([...(before?.clickTargets ?? []), ...clickTargets]) : undefined,
+      });
       while (s.snapshots.size > SNAPSHOTS_KEPT) s.snapshots.delete(s.snapshots.keys().next().value as string);
     }
     return reply;
@@ -546,6 +616,53 @@ function filterOwnEntries(
     return false;
   };
   return { ok: true, data: { ...reply.data, [key]: items.filter((entry) => !isOwn(entry)) } };
+}
+
+function windowOf(data: Record<string, unknown>): Snapshot["window"] {
+  const w = data.window;
+  return isRecord(w) && typeof w.id === "string" && typeof w.title === "string"
+    ? { id: w.id, title: w.title }
+    : undefined;
+}
+
+/** A control a click may land on, as a digest of what it is and where: undefined when it can't be clicked. */
+function windowsClickTarget(node: Record<string, unknown>): string | undefined {
+  const b = node.bounds;
+  if (
+    !isRecord(b) ||
+    ![b.x, b.y, b.width, b.height].every(Number.isFinite) ||
+    Number(b.width) <= 0 ||
+    Number(b.height) <= 0 ||
+    node.disabled === true ||
+    node.enabled === false ||
+    node.visible === false ||
+    node.hidden === true ||
+    (Array.isArray(node.states) &&
+      node.states.some(
+        (state) => typeof state === "string" && /^(disabled|unavailable|hidden|invisible|insensitive)$/i.test(state),
+      ))
+  )
+    return;
+  const native = isRecord(node.native_id) ? node.native_id : null;
+  return createHash("sha256")
+    .update(JSON.stringify([native?.kind, native?.value, node.role, node.name, b.x, b.y, b.width, b.height]))
+    .digest("hex");
+}
+
+/** Every clickable ref of a tree with its digest; the positions don't leave this computer. */
+function takeClickTargets(tree: Record<string, unknown>): Map<string, string> {
+  const found = new Map<string, string>();
+  const walk = (node: unknown) => {
+    if (!isRecord(node)) return;
+    if (typeof node.ref_id === "string") {
+      const target = windowsClickTarget(node);
+      if (target) found.set(node.ref_id, target);
+    }
+    delete node.bounds;
+    if (Array.isArray(node.children)) for (const c of node.children) walk(c);
+  };
+  walk(tree);
+  return found;
 }
 
 /**
