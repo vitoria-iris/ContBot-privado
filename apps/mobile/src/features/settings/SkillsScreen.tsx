@@ -136,7 +136,7 @@ export function SkillsScreen() {
   const removeOthers = (id: string, name: string) =>
     confirmAction({
       title: t("skills.removeTitle", { name }),
-      text: skillRemovalText(t, []),
+      text: skillRemovalText(t, [], { theirs: true }),
       action: t("skills.remove"),
       cancel: t("common.cancel"),
       onConfirm: () =>
@@ -353,7 +353,13 @@ export function SkillScreen({ id }: { id: string }) {
           { type: "remove", id: item.id },
           {
             onSuccess: () => {
-              toast({ title: t("skills.removed", { name: item.name }), icon: "check" });
+              // This screen is gone by the time it is pressed: only the promise still says that it failed.
+              const undo = () => void action.mutateAsync({ type: "restore", id: item.id }).catch(failed);
+              toast({
+                title: t("skills.removed", { name: item.name }),
+                icon: "check",
+                action: { label: t("skills.undo"), onPress: undo },
+              });
               goBack();
             },
             onError: failed,

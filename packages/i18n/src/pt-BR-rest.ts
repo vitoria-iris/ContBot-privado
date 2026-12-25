@@ -12496,6 +12496,7 @@ export const ptBRRest = {
     removeAgents_other: "{{names}} usam esta habilidade e deixam de ter acesso a ela.",
     removeNone: "Nenhum agente usa esta habilidade.",
     removeGone: "Ela sai do workspace e não dá para desfazer.",
+    removeLeaves: "Ela sai do workspace.",
     removed: "{{name}} removida.",
     agentTitle: "Habilidades",
     agentSubtitle: "O que {{name}} pode abrir quando precisar.",
