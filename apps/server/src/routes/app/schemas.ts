@@ -1049,6 +1049,9 @@ const MessageBase = z.object({
             .literal("no_ai")
             .optional()
             .openapi({ description: "It couldn't answer: the agent has no AI connected." }),
+          kept: z.literal(true).optional().openapi({
+            description: "With `no_ai`: a billing hold stopped it, and the message is answered once the hold lifts.",
+          }),
           outage: z
             .literal(true)
             .optional()

@@ -121,6 +121,7 @@ import { useOrg } from "@/components/org-context";
 import { InstallSkillDialog, SkillPicker } from "@/components/Skills";
 import { AgentBornSky, AgentPreviewSky, OnboardingHorizon } from "@/components/Sky";
 import { StepRail } from "@/components/StepRail";
+import { useComputerEdition } from "@/components/WorkspaceComputer";
 import { useFlowExit } from "@/hooks/useFlowExit";
 import { useKeeperName, usePersonalView } from "@/hooks/usePersonalView";
 import { useTextLimit } from "@/hooks/useTextLimit";
@@ -480,6 +481,7 @@ function NewAgentFlow({
   );
   const usable = useMemo(() => usableModels(choices), [choices]);
   const held = usePlanHold() !== null;
+  const edition = useComputerEdition(org.id);
   // "Quem pensa": what the agent's page offers, every plan on every computer that runs it, in one list.
   const brainOptions = useMemo(
     () =>
@@ -489,8 +491,9 @@ function NewAgentFlow({
         accounts: aiAccounts.data?.accounts ?? [],
         ownerIsMe: owner === me.user.id,
         held,
+        edition,
       }),
-    [t, locale, choices, brainMachines.data, aiAccounts.data, owner, me.user.id, held],
+    [t, locale, choices, brainMachines.data, aiAccounts.data, owner, me.user.id, held, edition],
   );
   const taken = useMemo(() => takenHandles(agents.data ?? [], members.data ?? []), [agents.data, members.data]);
 

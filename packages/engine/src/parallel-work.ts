@@ -181,7 +181,7 @@ export async function moveToSibling(
 }
 
 /** The message's `steeredRunIds` names the run that has it now, never the one it left (receipts, the router). */
-async function steeredInto(
+export async function steeredInto(
   tx: Executor,
   message: Pick<Message, "id" | "orgId" | "createdAt">,
   from: string,
@@ -196,6 +196,27 @@ async function steeredInto(
         eq(messages.orgId, message.orgId),
         eq(messages.id, message.id),
         sql`${messages.createdAt} >= ${new Date(new Date(message.createdAt).getTime() - 1000).toISOString()}::timestamptz`,
+      ),
+    );
+}
+
+/** Every message sent into a run that is gone, or stopped for good, follows the one that takes its place (receipts). */
+export async function steeredFollow(
+  tx: Executor,
+  from: Pick<AgentRun, "id" | "orgId" | "channelId" | "createdAt">,
+  to: string,
+) {
+  const runs = sql`((${messages.meta}->'steeredRunIds') - ${from.id}::text - ${to}::text) || jsonb_build_array(${to}::text)`;
+  await tx
+    .update(messages)
+    .set({ meta: sql`jsonb_set(${messages.meta}, '{steeredRunIds}', ${runs})` })
+    .where(
+      and(
+        eq(messages.orgId, from.orgId),
+        eq(messages.channelId, from.channelId),
+        sql`${messages.meta}->'steeredRunIds' ? ${from.id}::text`,
+        // Its month's partitions: a message a run is handed was sent at most a long task before it.
+        sql`${messages.createdAt} >= ${new Date(from.createdAt.getTime() - 86_400_000).toISOString()}::timestamptz`,
       ),
     );
 }

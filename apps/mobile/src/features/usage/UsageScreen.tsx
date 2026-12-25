@@ -92,7 +92,7 @@ export function UsageScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const usage = usePlanUsage(orgId);
-  const hold = usePlanHold(orgId, org);
+  const hold = usePlanHold(org);
   const allowed = can(org, "view_usage");
   const usesApi = useWorkspaceUsesApi(orgId);
   const report = useUsageReport(orgId, allowed && usesApi);

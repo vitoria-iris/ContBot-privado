@@ -653,3 +653,19 @@ test("on a billing hold a no-AI line reads as kept, with no alert and nothing to
   expect(keptLine(null)).toBeNull();
   expect(phaseKey("no_ai", true)).toBe("noAi.kept.receipt");
 });
+
+test("a billing hold on the phone: any server's, and the open conversation asks for what it kept", () => {
+  // The hold is the workspace's standing: never the computers' edition, which reads "no provisioner" as "no billing".
+  expect(src("features/ai/parts.tsx")).toContain(
+    "usePlanHold = (org: OrgSummary | null | undefined) => billingHoldOf(org?.standing)",
+  );
+  const receipts = src("features/chat/AgentReceipts.tsx");
+  expect(receipts).toContain("const line = held || waitsAnswer ? keptLine(read) : read;");
+  expect(receipts).toContain(
+    "useKeptAnswers({ orgId, meId: useMeId(), messages, receipts, held: usePlanHold(org) !== null })",
+  );
+  // Messages of the open conversation or thread, and only for who is in it.
+  expect(src("features/chat/ChatScreen.tsx")).toContain(
+    "{member ? <KeptAnswers messages={list} receipts={live.receipts} /> : null}",
+  );
+});

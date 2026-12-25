@@ -27,8 +27,18 @@ import { holdsMessages } from "./run-hold";
 import { inChannelRun, inCurrentSession, inSessionOf } from "./run-scope";
 import { type AgentRun, addRunStep, replyThreadOf } from "./runs";
 
-const { agentConsultations, agentRunSteps, agentRuns, agentWorks, agents, approvals, channels, messages, users } =
-  schema;
+const {
+  agentConsultations,
+  agentRunSteps,
+  agentRuns,
+  agentWorks,
+  agents,
+  approvals,
+  channels,
+  messages,
+  organizations,
+  users,
+} = schema;
 
 /**
  * A run's inbox (`agent_runs.pending_message_ids`): messages sent to the agent's conversation while
@@ -286,6 +296,42 @@ export async function unreadNow(db: Executor, runId: string, options: { awaitTri
     if (!row?.triaging || Date.now() >= deadline) return row?.pending ?? [];
     await Bun.sleep(TRIAGE_POLL_MS);
   }
+}
+
+/**
+ * A billing hold stopped a run midway (ADR 0079 §7): what people sent it since the hold, which it read but had no model
+ * to answer with, waits in its inbox again for the ending to hand on (`releaseInbox`), so none is lost with the task.
+ */
+export async function backToInboxSinceHold(db: Database, run: Pick<AgentRun, "id" | "orgId" | "channelId">) {
+  await db.transaction(async (tx) => {
+    const sent = await tx
+      .select({ id: messages.id })
+      .from(messages)
+      .innerJoin(organizations, eq(organizations.id, messages.orgId))
+      .where(
+        and(
+          eq(messages.orgId, run.orgId),
+          eq(messages.channelId, run.channelId),
+          eq(messages.authorType, "person"),
+          isNull(messages.deletedAt),
+          gte(messages.createdAt, organizations.standingChangedAt),
+          sql`${messages.meta}->'steeredRunIds' ? ${run.id}::text`,
+        ),
+      )
+      .orderBy(asc(messages.createdAt));
+    const [row] = await tx
+      .select({ pending: agentRuns.pendingMessageIds, after: agentRuns.afterMessageIds })
+      .from(agentRuns)
+      .where(eq(agentRuns.id, run.id))
+      .for("update");
+    const waiting = [...(row?.pending ?? []), ...(row?.after ?? [])];
+    const back = sent.map((m) => m.id).filter((id) => !waiting.includes(id));
+    if (!row || back.length === 0) return;
+    await tx
+      .update(agentRuns)
+      .set({ pendingMessageIds: [...back, ...row.pending] })
+      .where(eq(agentRuns.id, run.id));
+  });
 }
 
 /**
