@@ -17,6 +17,7 @@ import {
   updateIssue,
   webhookEvent,
 } from "../src";
+import { queueEventRun } from "../src/routine-events";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { giveMail, imapAccount, type MailFixture, mailSetup } from "./mail-fixtures";
 import { agentRunRow, channelRoutine, fire, routineDeps } from "./routine-fixtures";
@@ -248,6 +249,68 @@ describe("issue.updated", () => {
     await byAgent(undefined, "Passo 4");
     expect(await eventsOf(first.id)).toHaveLength(1);
     expect(await eventsOf(next.id)).toHaveLength(2);
+  });
+
+  test("two routines that save the same task start each other 20 times a day at most; a person's change still starts them", async () => {
+    f = await setup();
+    const deps = { db: f.db, pubsub: f.pubsub };
+    const event = { trigger: { type: "event" as const, event: "issue.updated" as const } };
+    const pair = [await channelRoutine(f, event), await channelRoutine(f, event)];
+    const person = { type: "person" as const, userId: f.owner.id };
+    const task = await createIssue(deps, person, f.org.id, { title: "Relatório" });
+    let step = 0;
+    /** A routine's waiting run works, saving the task, and ends; false: none waits. */
+    const work = async (routineId: string) => {
+      const waiting = (await runsOf(routineId)).find((r) => r.status === "queued");
+      if (!waiting) return false;
+      await executeRoutineRun(routineDeps(f), waiting.id);
+      const run = await agentRunRow(f, (await runsOf(routineId)).find((r) => r.id === waiting.id)?.agentRunId ?? null);
+      const agent = { type: "agent" as const, agentId: f.agent.id, channelId: f.general.id, runId: run.id };
+      await updateIssue(deps, agent, f.org.id, task.id, { description: `Passo ${++step}` });
+      await f.db.update(schema.agentRuns).set({ status: "done" }).where(eq(schema.agentRuns.id, run.id));
+      await closeRoutineRun(deps, run, { status: "done", text: "Salvo." });
+      return true;
+    };
+    const settle = async () => {
+      for (let round = 0; round < 60; round++) {
+        let worked = false;
+        for (const r of pair) worked = (await work(r.id)) || worked;
+        if (!worked) return true;
+      }
+      return false;
+    };
+    await updateIssue(deps, person, f.org.id, task.id, { description: "Começo" });
+    expect(await settle()).toBe(true);
+    const chained = async (id: string) =>
+      (await runsOf(id)).filter((r) => JSON.stringify(r.event).includes('"origin":"routine"')).length;
+    const counts = [await chained(pair[0]?.id ?? ""), await chained(pair[1]?.id ?? "")];
+    expect(Math.max(...counts)).toBe(20);
+    expect(Math.min(...counts)).toBeGreaterThan(0);
+
+    const before = (await runsOf(pair[0]?.id ?? "")).length;
+    await updateIssue(deps, person, f.org.id, task.id, { description: "Outro pedido" });
+    expect(await runsOf(pair[0]?.id ?? "")).toHaveLength(before + 1);
+  }, 60_000);
+
+  test("past the day's runs, another routine's change still joins the run already waiting", async () => {
+    f = await setup();
+    const routine = await channelRoutine(f, { trigger: { type: "event", event: "issue.updated" } });
+    const send = (key: string, origin: string, dailyCap?: number) =>
+      queueEventRun({ db: f.db }, routine, {
+        event: { type: "issue.updated", summary: key, origin },
+        dedupeKey: key,
+        dailyCap,
+      });
+    expect(await send("a", "routine", 1)).toMatchObject({ outcome: "queued" });
+    expect(await send("b", "routine", 1)).toMatchObject({ outcome: "merged" });
+    const [first] = await runsOf(routine.id);
+    await executeRoutineRun(routineDeps(f), first?.id ?? "");
+    expect(await send("c", "routine", 1)).toEqual({ outcome: "capped", runId: null });
+    // A person's change waits for the working run to end, and what a routine changes meanwhile goes with it.
+    expect(await send("d", "person")).toMatchObject({ outcome: "gathered" });
+    expect(await send("e", "routine", 1)).toMatchObject({ outcome: "gathered" });
+    const [, waiting] = await runsOf(routine.id);
+    expect(waiting?.event?.dedupeKeys).toEqual(["d", "e"]);
   });
 });
 

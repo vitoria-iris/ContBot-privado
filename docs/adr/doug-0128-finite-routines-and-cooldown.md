@@ -70,3 +70,11 @@ month is a yearly schedule, and the tool says so.
 - The cooldown has no control in the apps yet; people ask the agent for it.
 - Text from outside could still talk a routine's run into ending its own routine. It can reach no other routine, the
   stop is visible, reported and reversible, and an agent set to always ask needs a person first.
+
+## Addendum 2026-12-25: at most 20 runs a day that other routines' changes start
+
+A change to a task made by a routine, or by an agent with nobody behind it, starts the routines watching it at most 20
+times a day each (`CHAINED_RUNS_PER_DAY`), so two routines that change what the other watches settle by themselves. The
+count is of the last day's runs with such a change in them, checked just before a new run is queued (`queueEventRun`,
+outcome `capped`). A change that a run already waiting can take still joins it, and people's changes neither count nor
+are held.
