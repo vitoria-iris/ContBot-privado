@@ -376,6 +376,7 @@ export async function runDevinTurn(input: DevinTurnInput, opts: DevinTurnOptions
       opencodeBridge({
         runId: input.runId,
         token: input.mcp.token,
+        name: CODEX_MCP_SERVER,
         ...(input.mcp.url ? { url: input.mcp.url } : {}),
         ...(opts.mcpCommand ? { command: opts.mcpCommand } : {}),
         ...(opts.socketPath ? { socketPath: opts.socketPath } : {}),
