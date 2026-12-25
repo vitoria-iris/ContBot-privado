@@ -335,11 +335,18 @@ export function codexChatBreach(ev: Record<string, unknown>): string | null {
   if (item.type === "agent_message" || item.type === "reasoning" || item.type === "error") return null;
   // `update_plan`: the steps the model wrote for itself, shown as the run's plan. It runs, reads and writes nothing.
   if (item.type === "todo_list") return null;
+  // A result handed to the thread as input, no call (0.178.0): the model's own calls come as their own items.
+  if (item.type === "function_call_output") return null;
   if (item.type === "mcp_tool_call" && item.server === CODEX_MCP_SERVER) return null;
   if (item.type === "tool_call" && typeof item.tool === "string" && CODEX_CHAT_INERT.has(item.tool)) return null;
   const what = typeof item.type === "string" ? item.type.slice(0, 64) : "unknown";
-  const tool = [item.server, item.tool].filter((v) => typeof v === "string" && v).join("/");
-  return `Codex used a tool of its own (${tool ? `${what}: ${tool.slice(0, 64)}` : what}), so the turn stopped.`;
+  // The model writes these names: only what a tool's name is made of, cut.
+  const tool = [item.server, item.tool]
+    .map((v) => (typeof v === "string" ? v.replace(/[^\w.:-]+/g, "") : ""))
+    .filter(Boolean)
+    .join("/")
+    .slice(0, 64);
+  return `Codex used a tool of its own (${tool ? `${what}: ${tool}` : what}), so the turn stopped.`;
 }
 
 /**

@@ -1401,3 +1401,12 @@ test.skipIf(!posix)(
   },
   15_000,
 );
+
+test("a chat turn's kill lets a supplied result by and cuts the name the model wrote (Codex 0.178)", () => {
+  const event = (item: Record<string, unknown>) => ({ type: "item.started", item: { id: "item_0", ...item } });
+  expect(codexChatBreach(event({ type: "function_call_output", name: "agent.notes" }))).toBeNull();
+  expect(codexChatBreach(event({ type: "hook_prompt" }))).toContain("hook_prompt");
+  expect(codexChatBreach(event({ type: "tool_call", tool: `a b\n"<c>${"x".repeat(200)}` }))).toBe(
+    `Codex used a tool of its own (tool_call: abc${"x".repeat(61)}), so the turn stopped.`,
+  );
+});
