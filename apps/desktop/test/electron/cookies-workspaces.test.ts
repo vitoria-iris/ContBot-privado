@@ -192,10 +192,7 @@ describe("workspaces across servers", () => {
       "Oficina · agentes.exemplo.com.br",
       "3 notificações novas",
     ]);
-    expect(w.noticeText(labels, CLOUD_SERVER, false, "Acme", 1)).toEqual([
-      "Acme · DougBot",
-      "1 notificação nova",
-    ]);
+    expect(w.noticeText(labels, CLOUD_SERVER, false, "Acme", 1)).toEqual(["Acme · DougBot", "1 notificação nova"]);
     expect(w.noticeText(labels, "https://macbook-air.tail1234.ts.net", true, "Oficina", 1)).toEqual([
       "Oficina · O DougBot neste Mac",
       "1 notificação nova",
