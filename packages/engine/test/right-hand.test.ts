@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { and, eq, schema } from "@contobot/db";
 import { systemText } from "@contobot/providers";
+import { applyExtraSchema, EXTRA_COLUMNS } from "../../db/src/client";
 import {
   AI_PLAN_ANSWER,
   addChannelMember,
@@ -11,6 +12,7 @@ import {
   createAgent,
   createChannel,
   createOrganization,
+  currentHandles,
   DEFAULT_ROUTER_POLICY,
   deleteAgent,
   drainOutbox,
@@ -25,6 +27,7 @@ import {
   NOT_IN_ALL,
   openPersonAgentDm,
   postPersonMessage,
+  principalRenameOf,
   RIGHT_HAND,
   RIGHT_HAND_GRANTS,
   type RouterStrategy,
@@ -52,13 +55,14 @@ const rightHandOf = async (orgId: string) =>
     .from(schema.agents)
     .where(and(eq(schema.agents.orgId, orgId), eq(schema.agents.builtin, RIGHT_HAND)));
 
-test("every workspace comes with one right hand, ContoBot, owned by its owner", async () => {
+test("every workspace comes with one right hand, Conti, owned by its owner", async () => {
   f = await setup({ rightHand: true });
   const [lodi, ...more] = await rightHandOf(f.org.id);
   expect(more).toEqual([]);
   expect(lodi).toMatchObject({
-    name: "ContoBot",
-    handle: "doug",
+    name: "Conti",
+    handle: "conti",
+    previousHandles: ["doug"],
     model: "auto",
     ownerUserId: f.owner.id,
     monthlyBudgetNanoUsd: null,
@@ -71,10 +75,10 @@ test("every workspace comes with one right hand, ContoBot, owned by its owner", 
   expect(await rightHandOf(f.org.id)).toHaveLength(1);
 });
 
-test("the boot backfill gives older workspaces theirs, not one being deleted, and takes the next free handle", async () => {
+test("the boot backfill gives older workspaces theirs, not one being deleted, and takes the next free handle of its own", async () => {
   f = await setup();
-  // `setup` leaves the workspace without it, as one made before it; `@doug` is taken there.
-  await createAgent(f.db, f.owner.id, f.org.id, { name: "Doug", handle: "doug" }, { model: "claude-sonnet-5-5" });
+  // `setup` leaves the workspace without it, as one made before it; `@conti` is taken there.
+  await createAgent(f.db, f.owner.id, f.org.id, { name: "Conti", handle: "conti" }, { model: "claude-sonnet-5-5" });
   const other = await addUser(f.db, "bia");
   const { organization: closing } = await createOrganization(f.db, other.id, { name: "Closing" });
   await f.db.delete(schema.agents).where(eq(schema.agents.orgId, closing.id));
@@ -83,7 +87,7 @@ test("the boot backfill gives older workspaces theirs, not one being deleted, an
     .set({ deletionDueAt: new Date(Date.now() + 86_400_000) })
     .where(eq(schema.organizations.id, closing.id));
   expect(await ensureRightHands(f.db)).toBe(1);
-  expect((await rightHandOf(f.org.id))[0]?.handle).toBe("doug-2");
+  expect((await rightHandOf(f.org.id))[0]?.handle).toBe("conti-2");
   expect(await rightHandOf(closing.id)).toEqual([]);
   expect(await ensureRightHands(f.db)).toBe(0);
 });
@@ -215,7 +219,7 @@ test("its prompt says what the person may do, and shows only the agents they may
   const prompt = (personId: string) =>
     rightHandPrompt({ db: f.db }, { orgId: f.org.id, agent: lodi, personId, inDm: true });
   const owner = await prompt(f.owner.id);
-  expect(owner).toContain("You are ContoBot (@doug)");
+  expect(owner).toContain("You are Conti (@conti)");
   expect(owner).toContain("an owner of this workspace");
   expect(owner).toContain(AI_PLAN_ANSWER);
   expect(AI_PLAN_ANSWER).toContain("ContoBot supports signing the agents in with a person's own plan");
@@ -551,4 +555,32 @@ test("a sign-in or a key in its reply is taken out before it is posted, in the p
   expect(audit).toHaveLength(1);
   expect(audit[0]).toMatchObject({ actorId: lodi.id, onBehalfOfUserId: f.owner.id, details: { found: 2 } });
   expect(JSON.stringify(audit[0]?.details)).not.toContain("sk-ant-");
+});
+
+test("a right hand made as @doug becomes Conti, a chosen name stays, and old text reads under the new one", async () => {
+  f = await setup({ rightHand: true });
+  const [made] = await rightHandOf(f.org.id);
+  if (!made) throw new Error("no right hand");
+  const before = (name: string) =>
+    f.db.update(schema.agents).set({ name, handle: "doug", previousHandles: [] }).where(eq(schema.agents.id, made.id));
+  const update = () =>
+    applyExtraSchema(f.db, crypto.randomUUID(), {
+      statements: EXTRA_COLUMNS.filter((s) => s.includes("'conti")),
+    });
+  await before("ContoBot");
+  await update();
+  await update();
+  expect((await rightHandOf(f.org.id))[0]).toMatchObject({
+    name: "Conti",
+    handle: "conti",
+    previousHandles: ["doug"],
+  });
+  expect(await currentHandles(f.db, f.org.id, ["doug"])).toEqual(["conti"]);
+  expect(await principalRenameOf(f.db, f.org.id)).toEqual({ name: "Conti", handle: "conti" });
+  await before("Nina");
+  await update();
+  expect((await rightHandOf(f.org.id))[0]).toMatchObject({ name: "Nina", handle: "conti" });
+  // Someone who is really called Doug keeps their name: nothing is renamed there.
+  await addMember(f.db, f.org.id, "member", "Doug");
+  expect(await principalRenameOf(f.db, f.org.id)).toBeNull();
 });

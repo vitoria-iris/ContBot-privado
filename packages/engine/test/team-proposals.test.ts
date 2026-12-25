@@ -680,7 +680,7 @@ describe("ContoBot team's own card (docs/adr/doug-0030-time-doug.md)", () => {
       .from(schema.agents)
       .where(and(eq(schema.agents.orgId, f.org.id), isNull(schema.agents.archivedAt)));
     // The fixture's own `@dev`, and the right hand: nothing the forged card would have made.
-    expect(live.map((a) => a.handle).sort()).toEqual(["dev", "doug"].sort());
+    expect(live.map((a) => a.handle).sort()).toEqual(["dev", "conti"].sort());
   });
 
   test("a step that fails takes ContoBot card to denied, with its reason, never leaving it pending", async () => {
