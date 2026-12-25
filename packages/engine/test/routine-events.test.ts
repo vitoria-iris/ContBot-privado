@@ -296,11 +296,15 @@ describe("issue.updated", () => {
     f = await setup();
     const routine = await channelRoutine(f, { trigger: { type: "event", event: "issue.updated" } });
     const send = (key: string, origin: string, dailyCap?: number) =>
-      queueEventRun({ db: f.db }, routine, {
-        event: { type: "issue.updated", summary: key, origin },
-        dedupeKey: key,
-        dailyCap,
-      });
+      queueEventRun(
+        { db: f.db },
+        { id: routine.id, orgId: f.org.id },
+        {
+          event: { type: "issue.updated", summary: key, origin },
+          dedupeKey: key,
+          dailyCap,
+        },
+      );
     expect(await send("a", "routine", 1)).toMatchObject({ outcome: "queued" });
     expect(await send("b", "routine", 1)).toMatchObject({ outcome: "merged" });
     const [first] = await runsOf(routine.id);
