@@ -2643,11 +2643,8 @@ function WorkspaceMenu({
               <span className="sidebar__menu-crew">
                 {/* The bots drawn by code, the Doug first (DougBot's chief). */}
                 {[...dir.agents]
-                  .filter((a) => !isRightHand(a) || a.handle === "doug")
-                  .sort(
-                    (x, y) =>
-                      Number(y.handle === "doug" || isRightHand(y)) - Number(x.handle === "doug" || isRightHand(x)),
-                  )
+                  .filter((a) => !isRightHand(a) || a.handle === "conti")
+                  .sort((x, y) => Number(isRightHand(y)) - Number(isRightHand(x)))
                   .slice(0, 4)
                   .map((a) => (
                     <AgentAvatar key={a.id} agent={a} name={a.name} size="xs" />
