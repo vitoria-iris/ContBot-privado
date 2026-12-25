@@ -49,6 +49,7 @@ import { callWhenBack, type MachineCaller, MachineRequestError } from "../machin
 import { requestMadePassword, requestVaultKey, vaultUpdateText } from "../machine-provider";
 import { MachineOfflineError, MachinePausedError } from "../machines";
 import { isMeetingPage, MEETING_IN_BROWSER_REFUSAL } from "../meetings";
+import { fileLinkLine } from "../message-links";
 import { missionOfRun } from "../mission-context";
 import { isRightHand } from "../right-hand";
 import { machineScope, screenKey } from "../right-hand-seats";
@@ -2307,7 +2308,7 @@ export function createBrowserToolSource(
           return {
             content:
               made.channelId === ctx.channelId
-                ? `${captured.content} It is shown in this conversation: its card goes with your reply ("${made.title}" in the Drive, ${formatBytes(bytes.byteLength)}, artifact ${made.id}).`
+                ? `${captured.content} It is shown in this conversation: its card goes with your reply ("${made.title}" in the Drive, ${formatBytes(bytes.byteLength)}, artifact ${made.id}). ${fileLinkLine(ctx.orgId, made.id)}`
                 : `${captured.content} Saved as "${made.title}" (${formatBytes(bytes.byteLength)}), artifact ${made.id}. ${await fileReach(ctx.db, ctx.orgId, made.id)}`,
             data: {
               ...captured.data,
