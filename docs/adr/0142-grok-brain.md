@@ -40,3 +40,7 @@ What the CLI does, read in its bundled docs (`docs/user-guide/02-authentication.
 
 - A Grok plan thinks for its owner's agents on any computer whose runner is 43 or newer with Grok Build installed, and for Lodi locked to its tools.
 - Everything Grok-specific is behind runner protocol 43 and `kind: "grok"`: older runners and servers never see it.
+
+## Addendum (2026-12-24): a long prompt goes in a file
+
+Linux refuses one argument of 128 KiB or more (`E2BIG`), so a prompt past 120,000 bytes goes in a file (`--prompt-file`, removed after the turn) instead of `-p`, whole; before, it lost the middle of its context.

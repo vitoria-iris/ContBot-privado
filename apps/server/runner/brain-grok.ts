@@ -1,7 +1,9 @@
 import type { EventEmitter } from "node:events";
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { ARGUMENT_MAX_BYTES } from "@contobot/adapters/argument-limit";
 import type { CommandProfile } from "@contobot/adapters/command-policy";
 import type { AgentScope, BrainEffort } from "@contobot/adapters/machine-protocol";
 import { GROK_BALANCE_EXHAUSTED, isAccountId } from "@contobot/adapters/machine-protocol";
@@ -17,7 +19,6 @@ import {
 } from "./accounts";
 import { ClaudeStreamParser, LIMIT_TEXT } from "./brain";
 import { type CodexBrainEvent, CodexThreads, chatFolder, codexProfileOf, codexThreadKey } from "./brain-codex";
-import { cursorPrompt } from "./brain-cursor";
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { GROK_BIN, resolveCommand } from "./executors";
@@ -39,7 +40,9 @@ import { type ChildProcess, spawn } from "./spawn";
  *   `~/.grok`): refused, our bridge would have to go into the person's own config.
  * - The chat: `system`/`init` names Grok's session (`session_id`); our session → that session lives in
  *   `<runner home>/brain/grok-chats.json` (per account). The first turn of a chat leads its prompt with the engine's
- *   context (`cursorPrompt`); a runner that lost it, or a resume Grok can't find, starts a new chat with it again.
+ *   context, whole; a runner that lost it, or a resume Grok can't find, starts a new chat with it again. Linux
+ *   refuses an argument of 128 KiB or more (`E2BIG`), so a prompt past `ARGUMENT_MAX_BYTES` goes in a file
+ *   (`--prompt-file`), as every prompt does on Windows.
  * - ADR 0053 §3: `work` is `--permission-mode bypassPermissions` inside Grok's `workspace` sandbox (writes in the
  *   turn's folder only); `plan` is `dontAsk` (read-only tools and our bridge) with edits denied. Every turn runs in a
  *   sandbox profile, which also keeps it off Grok's shared leader process.
@@ -170,12 +173,13 @@ export function grokTurnArgs(input: {
   profile?: CommandProfile;
   /** The team's right hand: the meta-tools alone. */
   locked?: boolean;
+  /** The file the prompt was written to, instead of `-p` (a prompt too long for an argument). */
+  promptFile?: string;
 }): string[] {
   const ours = `MCPTool(${CODEX_MCP_SERVER}__*)`;
   const effort = grokEffort(input.effort);
   return [
-    "-p",
-    input.prompt,
+    ...(input.promptFile ? ["--prompt-file", input.promptFile] : ["-p", input.prompt]),
     "--output-format",
     "streaming-messages-json",
     "--include-partial-messages",
@@ -384,8 +388,20 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
   // One retry, as a new chat, when Grok can't find the chat it was to resume.
   for (let attempt = 0; ; attempt++) {
     const chat = opts.chats.get(chatKey);
+    const prompt = [chat ? "" : input.system.trim(), input.prompt].filter(Boolean).join("\n\n");
+    let promptDir: string | undefined;
+    try {
+      if (Buffer.byteLength(prompt) > ARGUMENT_MAX_BYTES) {
+        promptDir = mkdtempSync(path.join(os.tmpdir(), "agentes-grok-"));
+        writeFileSync(path.join(promptDir, "prompt.txt"), prompt, { mode: 0o600 });
+      }
+    } catch (err) {
+      if (promptDir) rmSync(promptDir, { recursive: true, force: true });
+      return fail("grok_failed", `Couldn't hand Grok the prompt: ${(err as Error).message}`, true);
+    }
     const args = grokTurnArgs({
-      prompt: cursorPrompt(input.system, input.prompt, !chat),
+      prompt,
+      ...(promptDir ? { promptFile: path.join(promptDir, "prompt.txt") } : {}),
       ...(chat ? { chat } : {}),
       ...(input.model ? { model: input.model } : {}),
       ...(input.effort ? { effort: input.effort } : {}),
@@ -404,6 +420,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
         detached: true,
       });
     } catch (err) {
+      if (promptDir) rmSync(promptDir, { recursive: true, force: true });
       return fail("grok_failed", err instanceof Error ? err.message : String(err));
     }
     let stderr = "";
@@ -491,6 +508,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
     opts.signal.removeEventListener("abort", abort);
     if (killTimer) clearTimeout(killTimer);
     lines.close();
+    if (promptDir) rmSync(promptDir, { recursive: true, force: true });
     if (opts.signal.aborted) return fail("canceled", "The turn was canceled.");
     if (breach) return fail("tools_not_locked", breach);
     if (exit.error) {
