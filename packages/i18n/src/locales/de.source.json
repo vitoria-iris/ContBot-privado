@@ -11822,7 +11822,7 @@
     "value": "What your agents know about you, and how this workspace works."
   },
   "settings.sectionText.usagePersonal": {
-    "value": "How much AI your agents use, and your plan."
+    "value": "Your AIs, and how much your agents use."
   },
   "settings.sectionText.connectorsPersonal": {
     "value": "Your apps and MCP servers, connected once for your agents."

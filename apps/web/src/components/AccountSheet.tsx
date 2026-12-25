@@ -8,6 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useSignOut } from "@/hooks/useSignOut";
+import { useBillingAccess } from "./Limits";
 import { useOrg } from "./org-context";
 import { MyFace } from "./ProfilePhoto";
 import "./account-sheet.css";
@@ -18,7 +19,7 @@ type Row = { section: string; icon: IconName; label: string; count?: string | nu
  * The phone's account sheet (docs/adr/doug-0055-redesign-vidro.md, phone.html's `conta`): the person's face from the
  * narrow top bar opens it over the page. Their name, their role and the workspace, "Trocar" for another workspace;
  * then their own settings (Sua conta, Notificações), the workspace's (Empresa, Pessoas e agentes, Apps conectados, IA e
- * plano), and Sair. Each row opens its page in Ajustes.
+ * plano, Plano e cobrança where a billing service runs), and Sair. Each row opens its page in Ajustes.
  */
 export function AccountSheet({
   open,
@@ -34,6 +35,7 @@ export function AccountSheet({
   const { org, me } = useOrg();
   const navigate = useNavigate();
   const { signOut } = useSignOut();
+  const managesPlan = useBillingAccess();
   // The mock's counts beside the workspace's rows: who is in it, the apps connected, how much of the AI's plan is used
   // (its fullest window), each only once it is known. Read only while the sheet is open.
   const dir = useDirectory(org.id);
@@ -76,6 +78,7 @@ export function AccountSheet({
       label: t("places.settings.entry.usage"),
       count: fullest >= 0 ? `${Math.round(fullest)}%` : null,
     },
+    ...(managesPlan ? [{ section: "billing", icon: "coin" as const, label: t("settings.section.billing") }] : []),
     ...(can(org, "read")
       ? [{ section: "devices", icon: "computer" as const, label: t("settings.section.devices") }]
       : []),

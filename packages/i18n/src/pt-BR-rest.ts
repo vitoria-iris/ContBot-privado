@@ -19687,7 +19687,7 @@ export const ptBRRest = {
       support: "Quem cuida desta instalação, e como falar com eles.",
       about: "Quem faz, a licença e onde está o código-fonte.",
       generalPersonal: "O que os seus agentes sabem de você, e como este workspace funciona.",
-      usagePersonal: "Quanto de IA os seus agentes usam, e o seu plano.",
+      usagePersonal: "As suas IAs, e quanto os seus agentes usam.",
       connectorsPersonal: "Seus apps, conectados uma vez para os seus agentes.",
       membersPersonal: "Quem está aqui com você.",
       rolesPersonal: "O que cada pessoa daqui pode fazer. Quem é dono pode tudo.",

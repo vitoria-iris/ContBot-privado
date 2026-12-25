@@ -34,7 +34,7 @@ means nothing to someone who only wants an agent to do a job.
    answers to, its day; not a second line of what the blocks say), as on the phone: one step at a time, and Ajustes,
    the full page where everything else stays, one more. With the choice on, the page is doug-0017's front as it was.
 4. **The settings in simple mode list four entries and Advanced**: Conta, Equipe (members, invitations and roles as its
-   tabs), Apps conectados (the connectors alone) and Uso e plano (usage, with billing under it). Every other section the
+   tabs), Apps conectados (the connectors alone) and Uso e plano (usage; billing was under it until the addendum of 2026-12-25). Every other section the
    person may open is under Avançado, closed, at the end of the list. Who may open what (`allowed`) is unchanged; a
    member who can't manage roles sees no Cargos tab. Opening the settings with no section names the first entry, so they
    don't open inside Avançado. A personal workspace keeps its own short list (ADR 0159).
@@ -615,3 +615,20 @@ to find from Configurações.
 account sheet list the same row (`computers`, the existing `/settings/devices`). Who may open it is unchanged: the
 section's `allowed` (`can(org, "read")`) still decides, and a person who cannot open it still sees the settings refuse
 the address. Desenvolvedor's computers row stays for who has Modo Dev on. A personal workspace already listed Devices.
+
+## Addendum 2026-12-25: Plano e cobrança on the settings list
+
+Plano e cobrança (`/settings/billing`, ADR 0079) was a part at the foot of IA e uso, and the owner of a workspace who
+looked for it didn't find it. It is now an entry of its own on the web, right under IA e plano (IA e uso in a personal
+workspace), with Modo Dev on or off, and a row of the account sheet at a phone's width. IA e uso no longer repeats it.
+Its address is the same and marks the new entry.
+
+Who sees it is unchanged: the section's `allowed` asks for a billing service (`billingUrl`) and `manage_billing`, so an
+installation without billing lists what it always did. `SIMPLE_SETTINGS`, `TEAM_SETTINGS` and `PERSONAL_SETTINGS` list
+`billing` after `usage`, and no `*_PARTS` holds it any more. The phone app reads the same lists and has no `billing`
+section (a plan is paid on the website, `store-rules.ts`), so its settings are as they were.
+
+IA e plano keeps its name: the plan there is the AI's own (Claude, ChatGPT), and it is the name on every installation.
+A personal workspace's line under IA e uso stopped promising "o seu plano", which the page no longer shows. Held by
+`apps/web/test/settings-entries.test.tsx`, `settings-personal.test.tsx`, `account-sheet.test.tsx` and
+`apps/mobile/test/features/simple-mode.test.ts`.
