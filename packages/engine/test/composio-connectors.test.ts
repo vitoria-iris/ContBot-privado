@@ -2,11 +2,11 @@ import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
   ComposioActionError,
   type ComposioTool,
+  createComposioClient,
   createFakeComposioClient,
   createFakeMailConnector,
   FAKE_COMPOSIO_SIGNATURE,
   FileTooLargeError,
-  createComposioClient,
   fakeMailAuthError,
   MailError,
 } from "@contobot/adapters";
