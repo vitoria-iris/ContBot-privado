@@ -1556,6 +1556,15 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
     orgs.add(w.orgId);
     // One bad row never stops the sweep: the next tick tries it again.
     try {
+      // Nearly every open work has its run going: its status says so without reading the whole run, transcript included.
+      const [glance] = await deps.db
+        .select({ id: agentRuns.id, status: agentRuns.status })
+        .from(agentRuns)
+        .where(eq(agentRuns.workId, w.id))
+        .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
+        .limit(1);
+      if (glance && !isTerminal(glance.status)) continue;
+      // The latest run again, whole: one that started or resumed since the look above is still left alone.
       const [run] = await deps.db
         .select()
         .from(agentRuns)

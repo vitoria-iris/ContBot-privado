@@ -1106,6 +1106,38 @@ test("a work whose run chose to say nothing closes with no line and no notificat
   ]);
 });
 
+test("the sweep reads a whole run only once it ended, and leaves alone one that came back between the two reads", async () => {
+  f = await setup();
+  const run = await working("@dev roda a migração");
+  await moved(run);
+  const client = (f.db as unknown as { $client: { query: (q: string, ...rest: unknown[]) => Promise<unknown> } })
+    .$client;
+  const query = client.query.bind(client);
+  const reads: boolean[] = [];
+  let comesBack = false;
+  client.query = async (q, ...rest) => {
+    if (q.startsWith("select") && q.includes('from "agent_runs" where "agent_runs"."work_id"')) {
+      reads.push(q.includes('"transcript"'));
+      if (comesBack && reads.length === 2)
+        await query("update agent_runs set status = 'running' where id = $1", [run.id]);
+    }
+    return query(q, ...rest);
+  };
+  expect(await reconcileWorks(deps())).toBe(0);
+  expect(reads).toEqual([false]);
+
+  await f.db.update(schema.agentRuns).set({ status: "failed" }).where(eq(schema.agentRuns.id, run.id));
+  reads.length = 0;
+  comesBack = true;
+  expect(await reconcileWorks(deps())).toBe(0);
+  expect(reads).toEqual([false, true]);
+  expect((await works())[0]?.status).toBe("live");
+
+  comesBack = false;
+  await f.db.update(schema.agentRuns).set({ status: "failed" }).where(eq(schema.agentRuns.id, run.id));
+  expect(await reconcileWorks(deps())).toBe(1);
+});
+
 test("the sweep closes a work whose run is gone without stopping at it", async () => {
   f = await setup();
   const orphan = await moved(await working("@dev um"), { title: "Um" });
