@@ -40,6 +40,7 @@ import {
   publishMachineAgentsChanged,
   requireComputerDriver,
 } from "./machines";
+import { sessionHoldReason } from "./member-access";
 import { can, requireActiveMembership } from "./organizations";
 import { isRightHand, isRightHandId } from "./right-hand";
 import { SHARED_SEAT, seatName, seatOf, toolMachineId, viewerScope, viewerSeat } from "./right-hand-seats";
@@ -239,6 +240,9 @@ export async function recheckStream(db: Database, stream: Stream) {
       .from(sessions)
       .where(and(eq(sessions.token, stream.sessionToken), gt(sessions.expiresAt, new Date())));
     if (!alive) return refused(STREAM_CLOSE.forbidden, "signed_out");
+    // Or this workspace ended it, or suspended them (docs/adr/doug-0226-suspend-a-member.md).
+    const held = await sessionHoldReason(db, stream.userId, stream.orgId, stream.sessionToken);
+    if (held) return refused(STREAM_CLOSE.forbidden, held);
   }
   if (stream.request.kind === "phone") return recheckPhoneStream(db, stream);
   const access = await streamAccess(db, stream);

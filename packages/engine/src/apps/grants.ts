@@ -3,6 +3,7 @@ import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { sha256 } from "../crypto";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
+import { memberHold } from "../member-access";
 import { can, getMembership, requireActiveMembership } from "../organizations";
 import { accountInUse, workRefusal } from "../standing";
 import { queueReceipt } from "./oauth";
@@ -80,11 +81,13 @@ export async function appPrincipal(
     refusal = "This ContoBot account can't be used right now.";
   } else {
     const membership = await getMembership(db, grant.userId, grant.orgId);
-    if (!membership) {
+    if (!membership && (await memberHold(db, grant.userId, grant.orgId)).suspended) {
+      // Suspended here (docs/adr/doug-0226-suspend-a-member.md): refused, and the app comes back with them.
+      refusal = "Your access to this workspace is paused.";
+    } else if (!membership) {
       await db.transaction((tx) => revokeMemberApps(tx, grant.orgId, grant.userId));
       return null;
-    }
-    if (workRefusal(membership.standing))
+    } else if (workRefusal(membership.standing))
       refusal = "This workspace is paused in ContoBot. Nothing can be read or sent through this app now.";
   }
   const [org] = await db

@@ -124,7 +124,10 @@ export const settingUp = <O extends { role?: string; onboarding?: unknown }>(org
 export function landingFor(me: Me, lastOrgId: string | null): { to: "/onboarding" } | { orgId: string } {
   const ready = me.organizations.filter((o) => !settingUp(o));
   const org = ready.find((o) => o.id === lastOrgId) ?? ready[0];
-  return org ? { orgId: org.id } : { to: "/onboarding" };
+  if (org) return { orgId: org.id };
+  // Every workspace of theirs is held: its address says why, never the first run.
+  const held = me.heldWorkspaces?.[0];
+  return held ? { orgId: held.id } : { to: "/onboarding" };
 }
 
 /** The membership for an org route, or null when the person isn't a member. */

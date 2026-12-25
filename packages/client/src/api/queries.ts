@@ -890,6 +890,17 @@ export const useRemovalPreview = (orgId: string, userId: string | null) => {
 };
 
 /** Removes a member, or leaves: the row goes at once; their agents' new owner and the counts follow. */
+/** Suspending, reactivating and signing a member out of this workspace (docs/adr/doug-0226-suspend-a-member.md). */
+export function useMemberAccess(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, action }: { userId: string; action: "suspend" | "reactivate" | "signOut" }) =>
+      api.orgs[`${action}Member`](orgId, userId),
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.people(orgId) }),
+  });
+}
+
 export function useRemoveMember(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();

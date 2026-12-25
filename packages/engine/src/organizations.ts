@@ -81,6 +81,7 @@ import {
   closedRefusal,
   cloudNotice,
   isUserBlocked,
+  memberInUse,
   openOrg,
   readRefusal,
   refusesNewWorkspace,
@@ -208,7 +209,7 @@ export async function listMemberships(db: Database, userId: string): Promise<Mem
     .innerJoin(organizations, eq(organizations.id, organizationMembers.orgId))
     .innerJoin(users, eq(users.id, organizationMembers.userId))
     .leftJoin(schema.organizationSettings, eq(schema.organizationSettings.orgId, organizations.id))
-    .where(and(eq(organizationMembers.userId, userId), accountInUse))
+    .where(and(eq(organizationMembers.userId, userId), memberInUse))
     .orderBy(asc(organizations.createdAt));
   return rows.map(({ startPage, startChannelId, chatPrefs, mode, hiddenTools, ...row }) => ({
     ...withPermissions(row),
@@ -220,8 +221,8 @@ export async function listMemberships(db: Database, userId: string): Promise<Mem
 }
 
 /**
- * A person's membership, or null. A blocked account (`standing.ts`) has none, so every permission check
- * refuses it at once; `includeBlocked` is for acting on them (removing them, changing their role).
+ * A person's membership, or null. A blocked account (`standing.ts`) or a suspended member has none, so every
+ * permission check refuses it at once; `includeBlocked` is for acting on them (removing them, changing their role).
  */
 export async function getMembership(
   db: Executor,
@@ -245,7 +246,7 @@ export async function getMembership(
         and(
           eq(organizationMembers.userId, userId),
           eq(organizationMembers.orgId, orgId),
-          options.includeBlocked ? undefined : accountInUse,
+          options.includeBlocked ? undefined : memberInUse,
         ),
       );
     return row ? withPermissions(row) : null;
@@ -759,6 +760,8 @@ export async function listMembers(db: Database, orgId: string) {
         /** Their roles (`org_roles`), not `everyone`; ordered by the apps. */
         roleIds: MEMBER_ROLE_IDS,
         joinedAt: organizationMembers.createdAt,
+        /** Set while an admin paused their access here (docs/adr/doug-0226-suspend-a-member.md). */
+        suspendedAt: organizationMembers.suspendedAt,
         lastSeenAt: organizationMembers.lastSeenAt,
         handle: organizationMembers.handle,
         availability: organizationMembers.availability,
@@ -1041,7 +1044,13 @@ async function ownerCount(db: Pick<Database, "select">, orgId: string) {
     .from(organizationMembers)
     .innerJoin(users, eq(users.id, organizationMembers.userId))
     .where(
-      and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.role, "owner"), isNull(users.deletionDueAt)),
+      and(
+        eq(organizationMembers.orgId, orgId),
+        eq(organizationMembers.role, "owner"),
+        isNull(users.deletionDueAt),
+        // A suspended owner can't run it (docs/adr/doug-0226-suspend-a-member.md).
+        isNull(organizationMembers.suspendedAt),
+      ),
     );
   return row?.n ?? 0;
 }
@@ -1089,7 +1098,7 @@ export async function announceProfile(db: Database, pubsub: PubSub | undefined, 
  * A change to who is in the workspace, in the audit log: the person's name and address as they were then
  * (the row outlives the account).
  */
-async function auditMember(
+export async function auditMember(
   tx: Executor,
   orgId: string,
   actorId: string,
@@ -1149,7 +1158,7 @@ export async function changeMemberRole(
  * The member someone may remove, or themselves leaving: refused unless the actor may (`manage_members`, owners only by
  * `manage_owners`, and only someone above them, ADR 0085). Null when they aren't a member.
  */
-async function removableMember(db: Database, actorId: string, orgId: string, targetUserId: string) {
+export async function removableMember(db: Database, actorId: string, orgId: string, targetUserId: string) {
   // Admins can remove a blocked member; a blocked person can't act, not even to leave.
   const target = await getMembership(db, targetUserId, orgId, { includeBlocked: actorId !== targetUserId });
   if (!target) return null;
@@ -1183,7 +1192,7 @@ async function heirOf(db: Executor, actorId: string, orgId: string, targetUserId
         ne(organizationMembers.userId, targetUserId),
       ),
     )
-    .orderBy(sql`not ${accountInUse}`, asc(organizationMembers.createdAt))
+    .orderBy(sql`not ${memberInUse}`, asc(organizationMembers.createdAt))
     .limit(1);
   return owner?.userId ?? null;
 }
