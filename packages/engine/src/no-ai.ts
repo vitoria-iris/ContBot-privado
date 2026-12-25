@@ -173,13 +173,12 @@ export async function postNoAiCard(
   const { db } = deps;
   const threadId = replyThreadOf(run);
   const kept = reason === KEPT_ON_HOLD;
-  let orgHasNoAi: boolean | undefined;
+  // Read before the transaction below: it asks the database on a connection of its own.
+  const orgHasNoAi = !kept && !(await orgHasAi(deps, run.orgId));
   const repeated = async (tx: Executor) => {
     if (kept) return keptCardWaits(tx, run, threadId);
     const posted = await cardsPosted(tx, run, threadId);
-    if (posted.length === 0 || posted.includes(run.agentId)) return posted.length > 0;
-    if (orgHasNoAi === undefined) orgHasNoAi = !(await orgHasAi(deps, run.orgId));
-    return orgHasNoAi;
+    return posted.includes(run.agentId) || (posted.length > 0 && orgHasNoAi);
   };
   if (await repeated(db)) return null;
   const trigger = await getMessage(db, run.orgId, run.triggerMessageId);
