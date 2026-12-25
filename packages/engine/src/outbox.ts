@@ -358,21 +358,24 @@ export async function completeJob(db: Database, job: OutboxJob, now = new Date()
   return rows.length > 0;
 }
 
-/** Back in the queue, due `now`, with the attempt it was claimed for given back: its worker stopped, not the job. */
-const handedBack = (now: Date) => ({
+/** Back in the queue, due `at`, with the attempt it was claimed for given back: its worker stopped, not the job. */
+const handedBack = (at: Date) => ({
   status: "pending" as const,
   attempts: sql`greatest(${outbox.attempts} - 1, 0)`,
   lockedUntil: null,
   lockedBy: null,
-  nextAttemptAt: now,
+  nextAttemptAt: at,
 });
 
-/** A handler that stopped because its worker is shutting down throws an error with `handback: true`. */
+/**
+ * A handler that stopped because its worker is shutting down throws an error with `handback: true`; so does one whose
+ * work must wait for something else, with `retryAt` (when to look again).
+ */
 export const isHandback = (error: unknown) => (error as { handback?: unknown } | null)?.handback === true;
 
 /**
  * Records a failure: schedules a retry with backoff, or marks the job `failed`. A handback (`isHandback`) is no
- * failure: the job is due again at once, the attempt not spent.
+ * failure: the job is due again at once (or at its `retryAt`), the attempt not spent.
  */
 export async function failJob(
   db: Database,
@@ -385,9 +388,10 @@ export async function failJob(
   // An adapter's error says the status its provider answered (`EmailError`, `PushError`): kept beside the words.
   const said = { lastError: message, lastErrorStatus: errorNumber(error, "status", 100, 599) };
   if (isHandback(error)) {
+    const { retryAt } = error as { retryAt?: unknown };
     await db
       .update(outbox)
-      .set({ ...handedBack(now), ...said })
+      .set({ ...handedBack(retryAt instanceof Date ? retryAt : now), ...said })
       .where(held(job));
     return "retry";
   }

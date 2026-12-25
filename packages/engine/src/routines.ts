@@ -54,6 +54,7 @@ import { nextCronTime, zonedTimeForward } from "./cron";
 import { dashboardRights, viewerOf } from "./dashboards/access";
 import { isWidgetChangeRun, widgetFiring, widgetRunStarting } from "./dashboards/refresh-fire";
 import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboards/refresh-ledger";
+import { atTaskLimit } from "./dispatch";
 import { openDm } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishListChanged, publishMessageCreated, publishRoutineRuns, publishUserEvent } from "./events";
@@ -118,7 +119,7 @@ import {
   WEBHOOK_EVENT,
 } from "./routine-hooks";
 import { afterRoutineRunEnded, endRoutineRun } from "./routine-ledger";
-import { startRoutineRun } from "./routine-room";
+import { AgentBusyError, startRoutineRun } from "./routine-room";
 import { scriptKey } from "./routine-script";
 import {
   pauseRoutine,
@@ -2818,7 +2819,8 @@ const isPermanent = (error: unknown) =>
 
 /**
  * Job `routine.run` (ADR 0053 §6): claims the routine run (`queued` → `starting`), then fires it.
- * A transient error gives the row back and rethrows, so the job retries; a permanent one fails the
+ * A transient error gives the row back and rethrows, so the job retries (one for an agent with no room for another
+ * task waits as long as its slot may, `AgentBusyError`); a permanent one fails the
  * run (its ledger and failure streak as on any ending).
  */
 export async function executeRoutineRun(deps: RoutineDeps, routineRunId: string) {
@@ -3054,6 +3056,8 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     if (once) await ran();
     return;
   }
+  // Its agent has no room for one more task: the run waits in the queue, before anything below reads or posts.
+  if (await atTaskLimit(db, routine.orgId, agent.id)) throw new AgentBusyError();
   // A ronda (ADR 9004): what changed, in code, then the judge; nothing worth it passes the slot without a model run.
   let opening = false;
   if (isRondaTarget(routine.target)) {
