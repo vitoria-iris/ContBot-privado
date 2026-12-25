@@ -334,6 +334,10 @@ export const Member = z
     joinedAt: z.string(),
     handle: z.string(),
     timezone: z.string(),
+    suspended: z
+      .boolean()
+      .optional()
+      .openapi({ description: "Their access here is paused; only said to who has `manage_members`." }),
   })
   .openapi("Member");
 

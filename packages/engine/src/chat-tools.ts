@@ -27,7 +27,7 @@ import { isRoutineRoomKey } from "./routine-brief";
 import { personCanPost } from "./routine-state";
 import type { ArtifactLink } from "./run-tools";
 import { replyThreadOf } from "./runs";
-import { accountInUse } from "./standing";
+import { memberInUse } from "./standing";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
 import { withWikiLinks } from "./wiki-links";
 import { movableRun, moveRun } from "./works";
@@ -145,7 +145,7 @@ export async function findMember(
     })
     .from(schema.organizationMembers)
     .innerJoin(schema.users, eq(schema.users.id, schema.organizationMembers.userId))
-    .where(and(eq(schema.organizationMembers.orgId, ctx.orgId), options.includeBlocked ? undefined : accountInUse));
+    .where(and(eq(schema.organizationMembers.orgId, ctx.orgId), options.includeBlocked ? undefined : memberInUse));
   const q = plainName(who);
   if (!q) return [];
   const exact = people.filter(

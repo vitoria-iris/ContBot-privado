@@ -54,7 +54,7 @@ import {
   resolvePermissions,
 } from "./permissions";
 import { isRoutineRoomKey } from "./routine-brief";
-import { accountInUse, readRefusal, STANDING_COLUMNS } from "./standing";
+import { memberInUse, readRefusal, STANDING_COLUMNS } from "./standing";
 import {
   adminChannelSql,
   channelReaderSql,
@@ -673,7 +673,7 @@ export async function requireChannelAccess(db: Database, userId: string, orgId: 
       channelMembers,
       and(eq(channelMembers.channelId, channelId), eq(channelMembers.orgId, orgId), eq(channelMembers.userId, userId)),
     )
-    .where(and(eq(organizationMembers.userId, userId), eq(organizationMembers.orgId, orgId), accountInUse));
+    .where(and(eq(organizationMembers.userId, userId), eq(organizationMembers.orgId, orgId), memberInUse));
   if (!row) throw new ForbiddenError("You are not a member of this organization");
   const closed = readRefusal(row.standing);
   if (closed) throw closed;

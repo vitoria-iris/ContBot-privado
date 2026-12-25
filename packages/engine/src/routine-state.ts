@@ -36,6 +36,7 @@ export const OPEN_ROUTINE_RUN = ["queued", "starting", "started", "reported"] as
 export const ROUTINE_CODE_TEXT: Record<string, string> = {
   completed: "Finished: its goal was met",
   creator_left: "The routine's creator left the organization",
+  creator_suspended: "Skipped: the routine's creator is suspended",
   creator_no_access: "The routine's creator can no longer post where it reports",
   agent_archived: "The agent was archived",
   agent_not_in_channel: "The agent isn't in the conversation it reports to",

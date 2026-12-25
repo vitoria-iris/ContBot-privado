@@ -13,7 +13,9 @@ import {
   type DougWallet,
   ForbiddenError,
   getMembership,
+  holdReason,
   MisconfiguredError,
+  memberHold,
   OrgDeletingError,
   orgStanding,
   type RoutineHookConfig,
@@ -25,7 +27,7 @@ import {
 import type { ClientOverrides } from "@contobot/modules";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { createMiddleware } from "hono/factory";
-import { type Auth, type SessionUser, sessionUser, signInPageUrl } from "../../auth";
+import { type Auth, type SessionUser, sessionOf, sessionUser, signInPageUrl } from "../../auth";
 import { apiError, errorResponse, validationHook } from "../../http/errors";
 import type { Logger } from "../../logger";
 import type { AppExtras } from "./extras";
@@ -258,6 +260,28 @@ export function requireSession(auth: Auth) {
     await asPersonRequest(user.id, next);
   });
 }
+
+/**
+ * Before everything under a workspace (docs/adr/doug-0226-suspend-a-member.md): a suspended member is refused it all
+ * (403 `membership.suspended`), and a session the workspace ended too (403 `membership.signed_out`) until they sign in
+ * again. Mounted before the read cache, so a kept answer is never given to either. No session: the route answers 401.
+ */
+export function memberAccessGate(deps: Pick<AppDeps, "auth" | "db">) {
+  return createMiddleware<AppEnv>(async (c, next) => {
+    const orgId = c.req.param("orgId");
+    if (!orgId || !z.uuid().safeParse(orgId).success) return next();
+    const found = await sessionOf(deps.auth, c.req.raw.headers);
+    if (!found) return next();
+    const held = holdReason(await memberHold(deps.db, found.user.id, orgId), found.session.createdAt);
+    if (!held) return next();
+    return apiError(c, 403, `membership.${held}`, MEMBER_HELD_MESSAGES[held]);
+  });
+}
+
+export const MEMBER_HELD_MESSAGES = {
+  suspended: "Your access to this workspace is paused",
+  signed_out: "Your session in this workspace was ended. Sign in again",
+} as const;
 
 /** What an agent's page reads about how it works, under `/organizations/{orgId}/agents/{agentId}/{part}`. */
 const AGENT_DETAIL_READS = new Set([

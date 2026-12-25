@@ -141,7 +141,8 @@ export function pushRoutes(deps: AppDeps) {
       if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many registrations. Try again later.");
       const input = c.req.valid("json");
       if (input.platform !== "web") {
-        await registerPushDevice(db, user.id, input);
+        const signedInAt = (await sessionOf(deps.auth, c.req.raw.headers))?.session.createdAt;
+        await registerPushDevice(db, user.id, { ...input, ...(signedInAt ? { signedInAt } : {}) });
         return c.body(null, 204);
       }
       // A browser hears pushes only while the session that turned them on lasts (ADR 0071).

@@ -175,6 +175,8 @@ describe("a person", () => {
       "Fixar no topo",
       "Copiar @joao",
       "Bloquear",
+      "Suspender",
+      "Encerrar sessões",
       "Remover do workspace",
       "Copiar ID",
     ]);

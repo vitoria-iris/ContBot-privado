@@ -19,7 +19,7 @@ import {
 import { agentsTalkSql, quietNoticeSql } from "./notices";
 import { readWholeConversation } from "./notifications";
 import { getMembership, requirePermission } from "./organizations";
-import { accountInUse, closedRefusal } from "./standing";
+import { closedRefusal, memberInUse } from "./standing";
 
 const { channels, channelMembers, channelReads, messages, agents, users, organizationMembers } = schema;
 
@@ -38,7 +38,7 @@ async function presentPeople(db: Executor, orgId: string, userIds: string[]) {
     .select({ userId: organizationMembers.userId })
     .from(organizationMembers)
     .innerJoin(users, eq(users.id, organizationMembers.userId))
-    .where(and(eq(organizationMembers.orgId, orgId), inArray(organizationMembers.userId, userIds), accountInUse));
+    .where(and(eq(organizationMembers.orgId, orgId), inArray(organizationMembers.userId, userIds), memberInUse));
   return rows.map((r) => r.userId);
 }
 

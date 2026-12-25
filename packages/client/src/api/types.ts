@@ -793,6 +793,11 @@ export interface OrgOnboarding {
 export interface Me {
   user: User;
   organizations: OrgSummary[];
+  /**
+   * Workspaces the person belongs to that this session can't open, left out of `organizations`: their access there is
+   * suspended, or the session was ended there (docs/adr/doug-0226-suspend-a-member.md). Absent: none.
+   */
+  heldWorkspaces?: { id: string; name: string; reason: "suspended" | "signed_out" }[];
   /** This installation's client code (`DOUG_CLIENT_CODE`), shown in Support; null or absent: none. Sign-in doesn't
    * carry it: only a signed-in person reads it. */
   clientCode?: string | null;
@@ -860,6 +865,8 @@ export interface Member {
   joinedAt: string;
   /** `@ana`: unique in the organization; mentions resolve by it. */
   handle: string;
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   /** IANA zone (the organization's if the person didn't pick one). */
   timezone: string;
 }
@@ -3719,6 +3726,8 @@ export interface OrgOverview {
 }
 
 export interface Person {
+  /** Their access here is paused (docs/adr/doug-0226-suspend-a-member.md); said only to who manages members. */
+  suspended?: boolean;
   userId: string;
   name: string;
   email: string;

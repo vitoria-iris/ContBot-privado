@@ -84,9 +84,15 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       offs.push(
         c.onError((code) => {
           if (code === "membership_ended") void queryClient.invalidateQueries({ queryKey: keys.me });
-          if (code !== "membership_revoked") return;
           const name = queryClient.getQueryData<Me>(keys.me)?.organizations.find((o) => o.id === orgId)?.name ?? "";
-          Alert.alert(i18n.t("members.remove.goneTitle", { org: name }), i18n.t("members.remove.goneText"));
+          // Suspended or signed out of this workspace (docs/adr/doug-0226-suspend-a-member.md).
+          if (code === "membership_suspended") {
+            Alert.alert(i18n.t("members.hold.pausedTitle", { org: name }), i18n.t("members.hold.pausedText"));
+          } else if (code === "session_ended") {
+            Alert.alert(i18n.t("members.hold.endedTitle", { org: name }), i18n.t("members.hold.endedText"));
+          } else if (code === "membership_revoked") {
+            Alert.alert(i18n.t("members.remove.goneTitle", { org: name }), i18n.t("members.remove.goneText"));
+          } else return;
           void queryClient.invalidateQueries({ queryKey: keys.me });
         }),
       );
