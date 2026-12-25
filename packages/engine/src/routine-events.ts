@@ -1,4 +1,17 @@
-import { and, type Database, desc, type Executor, eq, inArray, isNotNull, isNull, or, schema, sql } from "@contobot/db";
+import {
+  and,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+  rowsOf,
+  schema,
+  sql,
+} from "@contobot/db";
 import { cutText } from "./format";
 import { enqueue } from "./outbox";
 import { routineJobAlive } from "./routine-state";
@@ -245,6 +258,44 @@ export async function queueEventRun(
     await enqueueRoutineJob(tx, row);
     return { outcome: "queued" as const, runId: row.id };
   });
+}
+
+/**
+ * Which of these events have nothing left to fire, read in one statement: the keys that EVERY active routine listening
+ * to that event in that workspace already got, by `queueEventRun`'s own rule (the run's key, or one its event gathered,
+ * in any status). A sweep that finds the same things on every tick skips these. One routine without the key (made
+ * later, or whose creator can't see the thing) keeps it out, and `queueEventRun` still decides what fires.
+ */
+export async function seenEventKeys(
+  db: Database,
+  candidates: { orgId: string; event: string; key: string }[],
+): Promise<Set<string>> {
+  if (candidates.length === 0) return new Set();
+  const rows = rowsOf<{ key: string }>(
+    await db.execute(sql`with listening as (
+        select w.key, r.id as routine_id
+        from jsonb_to_recordset(${JSON.stringify(candidates)}::jsonb) as w("orgId" uuid, event text, key text)
+        join routines r on r.org_id = w."orgId" and r.event = w.event
+        where r.active and r.deleted_at is null and r.trigger_type = 'event'
+      ), got as (
+        select rr.routine_id, rr.dedupe_key as key
+        from routine_runs rr
+        where rr.routine_id in (select routine_id from listening) and rr.dedupe_key is not null
+        union
+        select rr.routine_id, k.key
+        from routine_runs rr
+        cross join lateral jsonb_array_elements_text(
+          case when jsonb_typeof(rr.event->'dedupeKeys') = 'array' then rr.event->'dedupeKeys' else '[]'::jsonb end
+        ) as k(key)
+        where rr.routine_id in (select routine_id from listening)
+      )
+      select l.key
+      from listening l
+      left join got g on g.routine_id = l.routine_id and g.key = l.key
+      group by l.key
+      having bool_and(g.key is not null)`),
+  );
+  return new Set(rows.map((r) => r.key));
 }
 
 /**

@@ -2,6 +2,7 @@ import { and, type Database, eq, gte, inArray, isNotNull, isNull, lte, schema, s
 import { sweepKanbanRoutineEvents } from "./kanban-events";
 import { can, getMembership } from "./organizations";
 import { RONDA_KANBAN_STALE_HOURS, RONDA_WHATSAPP_UNANSWERED_MS } from "./ronda-changes";
+import { seenEventKeys } from "./routine-events";
 import { fireRoutineEvent } from "./routines";
 
 const { calendarEvents, issues, routines, whatsappAccounts, whatsappChats } = schema;
@@ -30,7 +31,8 @@ export interface ProactiveSweepResult {
  * - `whatsapp.chat_unanswered`
  *
  * Only queries tables for organizations that actually have an active routine listening to that event, and uses
- * deterministic window-scoped `dedupeKey`s so the same window never triggers twice.
+ * deterministic window-scoped `dedupeKey`s so the same window never triggers twice. What every listening routine
+ * already got is skipped before the loops (`seenEventKeys`), so a task that stays overdue costs no statement of its own per tick.
  */
 export async function sweepProactiveRoutineEvents(
   deps: { db: Database },
@@ -101,7 +103,14 @@ export async function sweepProactiveRoutineEvents(
           lte(calendarEvents.startAt, horizon),
         ),
       );
+    const keyOf = (ev: (typeof events)[number]) => `calendar.event_starting_soon:${ev.id}:${ev.startAt.toISOString()}`;
+    const seen = await seenEventKeys(
+      db,
+      events.map((ev) => ({ orgId: ev.orgId, event: "calendar.event_starting_soon", key: keyOf(ev) })),
+    );
     for (const ev of events) {
+      const dedupeKey = keyOf(ev);
+      if (seen.has(dedupeKey)) continue;
       result.calendarStartingSoon += await fireRoutineEvent(
         deps,
         ev.orgId,
@@ -113,7 +122,7 @@ export async function sweepProactiveRoutineEvents(
           startAt: ev.startAt.toISOString(),
           endAt: ev.endAt.toISOString(),
         },
-        { dedupeKey: `calendar.event_starting_soon:${ev.id}:${ev.startAt.toISOString()}` },
+        { dedupeKey },
       ).catch(() => 0);
     }
   }
@@ -139,7 +148,14 @@ export async function sweepProactiveRoutineEvents(
           lte(calendarEvents.endAt, now),
         ),
       );
+    const keyOf = (ev: (typeof events)[number]) => `calendar.event_ended:${ev.id}:${ev.endAt.toISOString()}`;
+    const seen = await seenEventKeys(
+      db,
+      events.map((ev) => ({ orgId: ev.orgId, event: "calendar.event_ended", key: keyOf(ev) })),
+    );
     for (const ev of events) {
+      const dedupeKey = keyOf(ev);
+      if (seen.has(dedupeKey)) continue;
       result.calendarEnded += await fireRoutineEvent(
         deps,
         ev.orgId,
@@ -151,7 +167,7 @@ export async function sweepProactiveRoutineEvents(
           startAt: ev.startAt.toISOString(),
           endAt: ev.endAt.toISOString(),
         },
-        { dedupeKey: `calendar.event_ended:${ev.id}:${ev.endAt.toISOString()}` },
+        { dedupeKey },
       ).catch(() => 0);
     }
   }
@@ -178,10 +194,17 @@ export async function sweepProactiveRoutineEvents(
           sql`${issues.dueDate} < ${todayUtc}`,
         ),
       );
+    const keyOf = (iss: (typeof rows)[number]) => `issue.overdue:${iss.id}:${iss.dueDate}`;
+    const seen = await seenEventKeys(
+      db,
+      rows.map((iss) => ({ orgId: iss.orgId, event: "issue.overdue", key: keyOf(iss) })),
+    );
     for (const iss of rows) {
       if (!iss.dueDate) continue;
       const dueEnd = Date.parse(`${iss.dueDate}T23:59:59Z`);
       if (Number.isNaN(dueEnd) || dueEnd >= nowMs) continue;
+      const dedupeKey = keyOf(iss);
+      if (seen.has(dedupeKey)) continue;
       result.issueOverdue += await fireRoutineEvent(
         deps,
         iss.orgId,
@@ -194,7 +217,7 @@ export async function sweepProactiveRoutineEvents(
           status: iss.status,
           dueDate: iss.dueDate,
         },
-        { dedupeKey: `issue.overdue:${iss.id}:${iss.dueDate}` },
+        { dedupeKey },
       ).catch(() => 0);
     }
   }
@@ -228,9 +251,20 @@ export async function sweepProactiveRoutineEvents(
           gte(whatsappChats.lastAt, maxLookbackDate),
         ),
       );
+    const keyOf = (chatId: string, lastAt: Date) =>
+      `whatsapp.chat_unanswered:${chatId}:${Math.floor(lastAt.getTime() / 1000)}`;
+    // A chat hidden from a routine's creator is never recorded for that routine, so it isn't seen by all: it goes on
+    // to `visibleTo` as before.
+    const seen = await seenEventKeys(
+      db,
+      rows.flatMap((r) =>
+        r.lastAt ? [{ orgId: r.orgId, event: "whatsapp.chat_unanswered", key: keyOf(r.chatId, r.lastAt) }] : [],
+      ),
+    );
     for (const r of rows) {
       if (!r.lastAt) continue;
-      const msgSec = Math.floor(r.lastAt.getTime() / 1000);
+      const dedupeKey = keyOf(r.chatId, r.lastAt);
+      if (seen.has(dedupeKey)) continue;
       const who = r.name || r.jid.replace(/@.*/, "");
       result.whatsappUnanswered += await fireRoutineEvent(
         deps,
@@ -245,7 +279,7 @@ export async function sweepProactiveRoutineEvents(
           lastAt: r.lastAt.toISOString(),
         },
         {
-          dedupeKey: `whatsapp.chat_unanswered:${r.chatId}:${msgSec}`,
+          dedupeKey,
           visibleTo: async (userId) => {
             if (r.people.includes(userId)) return true;
             const m = await getMembership(db, userId, r.orgId);

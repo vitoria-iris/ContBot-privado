@@ -2,6 +2,7 @@ import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@contobot/
 import { runAuthorityById } from "./authority";
 import type { KanbanActor, KanbanCardView } from "./kanban";
 import { RONDA_DUE_SOON_MS, RONDA_KANBAN_STALE_HOURS } from "./ronda-changes";
+import { seenEventKeys } from "./routine-events";
 import { fireRoutineEvent } from "./routines";
 
 const { routineRuns, routines } = schema;
@@ -125,7 +126,8 @@ export async function fireKanbanCardUpdated(
 /**
  * Time-based sweep for `kanban.card_due_soon` (next 24–48h) and `kanban.card_stale` (unmoved > threshold hours),
  * reading `stage_entered_at` and `stale_after_hours` defensively via `to_jsonb`. Only queries organizations that have
- * an active routine listening to the corresponding event, and uses window-scoped `dedupeKey`s so it never fires twice.
+ * an active routine listening to the corresponding event, and uses window-scoped `dedupeKey`s so it never fires twice;
+ * the cards every listening routine already got are skipped before firing (`seenEventKeys`).
  */
 export async function sweepKanbanRoutineEvents(
   deps: { db: Database },
@@ -181,19 +183,23 @@ export async function sweepKanbanRoutineEvents(
         and c.done = false`),
   );
 
-  let dueSoon = 0;
-  let stale = 0;
+  const found: {
+    orgId: string;
+    event: "kanban.card_due_soon" | "kanban.card_stale";
+    key: string;
+    payload: { summary: string; [key: string]: unknown };
+  }[] = [];
   const nowMs = now.getTime();
 
   for (const c of cards) {
     if (wantsDueSoon.has(c.org_id) && c.due) {
       const dueEnd = Date.parse(`${c.due}T23:59:59Z`);
       if (dueEnd >= nowMs && dueEnd <= nowMs + RONDA_DUE_SOON_MS) {
-        dueSoon += await fireRoutineEvent(
-          deps,
-          c.org_id,
-          "kanban.card_due_soon",
-          {
+        found.push({
+          orgId: c.org_id,
+          event: "kanban.card_due_soon",
+          key: `kanban.card_due_soon:${c.id}:${c.due}`,
+          payload: {
             summary: `Kanban card "${c.title}" in [${c.board_name} / ${c.list_name}] is due on ${c.due} (card ${c.id})`,
             cardId: c.id,
             boardId: c.board_id,
@@ -203,8 +209,7 @@ export async function sweepKanbanRoutineEvents(
             title: c.title,
             due: c.due,
           },
-          { dedupeKey: `kanban.card_due_soon:${c.id}:${c.due}` },
-        ).catch(() => 0);
+        });
       }
     }
     if (wantsStale.has(c.org_id)) {
@@ -216,11 +221,11 @@ export async function sweepKanbanRoutineEvents(
           : defaultStaleHours;
       if (nowMs - stageAt >= hours * 3_600_000) {
         const stageWindow = Math.floor(stageAt / 1000);
-        stale += await fireRoutineEvent(
-          deps,
-          c.org_id,
-          "kanban.card_stale",
-          {
+        found.push({
+          orgId: c.org_id,
+          event: "kanban.card_stale",
+          key: `kanban.card_stale:${c.id}:${c.list_id}:${stageWindow}`,
+          payload: {
             summary: `Kanban card "${c.title}" in [${c.board_name} / ${c.list_name}] has been stalled for over ${hours}h (card ${c.id})`,
             cardId: c.id,
             boardId: c.board_id,
@@ -230,10 +235,22 @@ export async function sweepKanbanRoutineEvents(
             title: c.title,
             staleHours: hours,
           },
-          { dedupeKey: `kanban.card_stale:${c.id}:${c.list_id}:${stageWindow}` },
-        ).catch(() => 0);
+        });
       }
     }
+  }
+
+  const seen = await seenEventKeys(
+    deps.db,
+    found.map(({ orgId, event, key }) => ({ orgId, event, key })),
+  );
+  let dueSoon = 0;
+  let stale = 0;
+  for (const { orgId, event, key, payload } of found) {
+    if (seen.has(key)) continue;
+    const fired = await fireRoutineEvent(deps, orgId, event, payload, { dedupeKey: key }).catch(() => 0);
+    if (event === "kanban.card_due_soon") dueSoon += fired;
+    else stale += fired;
   }
 
   return { dueSoon, stale };
