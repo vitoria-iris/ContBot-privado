@@ -33,6 +33,7 @@ import {
   setAgentAccess,
   setAgentSkills,
   type TooManyError,
+  updateSkill,
   updateSkillFromSource,
   ValidationError,
 } from "../src";
@@ -258,6 +259,48 @@ describe("import", () => {
       source: "manual",
     });
     expect(again.version).toBe(2);
+  });
+
+  test("an edit of the text or the description keeps the files; a new zip brings its own", async () => {
+    f = await setup();
+    const folder = zip({
+      "relatorio-semanal/SKILL.md": SKILL_MD,
+      "relatorio-semanal/templates/relatorio.md": "# Semana {{n}}",
+      "relatorio-semanal/scripts/build.py": "print('no')",
+    });
+    for (const personal of [false, true]) {
+      const skill = await importSkillZip(skillDeps(), f.owner.id, f.org.id, folder, { personal });
+      const edit = (input: Parameters<typeof updateSkill>[4]) =>
+        updateSkill(skillDeps(), f.owner.id, f.org.id, skill.id, input);
+      const described = await edit({ description: "Quando pedirem o relatório da semana." });
+      expect(described).toMatchObject({ version: 2, description: "Quando pedirem o relatório da semana." });
+      expect(described.files).toEqual(skill.files);
+      const rewritten = await edit({ body: "# Relatório\n\nUse templates/relatorio.md." });
+      expect(rewritten.version).toBe(3);
+      expect(rewritten.files).toEqual(skill.files);
+      const read = await getSkillFile(skillDeps(), f.owner.id, f.org.id, skill.id, "templates/relatorio.md");
+      expect(read).toMatchObject({ version: 3, content: "# Semana {{n}}" });
+      const shorter = zip({ "relatorio-semanal/SKILL.md": SKILL_MD, "relatorio-semanal/novo.md": "novo" });
+      const again = await importSkillZip(skillDeps(), f.owner.id, f.org.id, shorter, { personal });
+      expect(again.files.map((x) => x.path)).toEqual(["novo.md"]);
+    }
+  });
+
+  test("two edits at once: both versions have the files", async () => {
+    f = await setup();
+    const folder = zip({ "relatorio-semanal/SKILL.md": SKILL_MD, "relatorio-semanal/modelo.md": "# Semana" });
+    const skill = await importSkillZip(skillDeps(), f.owner.id, f.org.id, folder);
+    await Promise.all(
+      ["Um texto.", "Outro texto."].map((body) =>
+        updateSkill(skillDeps(), f.owner.id, f.org.id, skill.id, { body: `# Relatório\n\n${body}` }),
+      ),
+    );
+    const rows = await f.db.select().from(schema.skillFiles).where(eq(schema.skillFiles.skillId, skill.id));
+    expect(rows.map((r) => [r.version, r.path]).sort()).toEqual([
+      [1, "modelo.md"],
+      [2, "modelo.md"],
+      [3, "modelo.md"],
+    ]);
   });
 
   test("a folder zipped by the Mac's Finder installs: its __MACOSX copies and .DS_Store are left out", async () => {

@@ -9,10 +9,12 @@ import {
   createOrganization,
   deleteSkill,
   ForbiddenError,
+  getSkill,
   type ImportInput,
   type ImportPlan,
   insertMessage,
   type MigrationBundle,
+  saveSkill,
   setAgentSkills,
   updateMyProfile,
   ValidationError,
@@ -269,6 +271,25 @@ describe("planning and applying an import", () => {
     await run({ bundle: bundle() });
     const after = await f.db.select().from(schema.agentSkills).where(eq(schema.agentSkills.skillId, skillId));
     expect(after.filter((r) => r.enabled)).toEqual([]);
+  });
+
+  test("a skill whose text changed at the source keeps the files it got here", async () => {
+    f = await setup();
+    await run({ bundle: bundle() });
+    const [skill] = await f.db.select().from(schema.skills).where(eq(schema.skills.slug, "relatorio-semanal"));
+    if (!skill) throw new Error("the import made no skill");
+    const data = new TextEncoder().encode("# Semana");
+    const files = [{ path: "modelo.md", data }];
+    const { name, description, body, metadata } = skill;
+    const input = { name, description, body, metadata, source: "upload" as const, files };
+    await saveSkill(deps(), f.owner.id, f.org.id, input);
+
+    const changed = bundle({ skills: [{ key: "weekly", markdown: `${SKILL_MD}\n\nE os números.` }] });
+    expect(byKey((await run({ bundle: changed })).items).get("skill:weekly")?.action).toBe("update");
+    const after = await getSkill(f.db, f.owner.id, f.org.id, skill.id);
+    expect(after.version).toBe(3);
+    expect(after.body).toContain("E os números.");
+    expect(after.files.map((x) => x.path)).toEqual(["modelo.md"]);
   });
 
   test("an agent that comes back with no instructions never clears what an earlier import brought", async () => {

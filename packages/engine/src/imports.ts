@@ -757,6 +757,8 @@ export async function applyImport(
         const saved = await saveSkill({ db, blobs: deps.blobs }, actorId, orgId, {
           ...work.skill,
           source: "upload",
+          // A bundle holds a skill's text alone: one already here keeps the files it has.
+          keepFiles: !create,
           ...(create ? { defaultForNewAgents: false } : {}),
         });
         // A skill deleted here comes back with its agents' old assignments: only the agents that bring it get it on.
