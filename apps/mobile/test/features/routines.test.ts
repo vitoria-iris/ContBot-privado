@@ -563,7 +563,7 @@ test("Nova rotina's templates: one row opens the search, by area, and picking on
   expect(form).toContain('t("routines.presets.fillBlank")');
   expect(form).toContain("rule: templateRule(picked, x.rule)");
   expect(form).not.toContain("PRESETS");
-  expect(picker).toContain("routineTemplateOptions(t, catalog)");
+  expect(picker).toContain("routineTemplateOptions(t, catalog, portalPlaced)");
   expect(picker).toContain("<PickList");
   // An app not connected yet has its way there, as a mailbox does.
   expect(picker).toContain('router.push("/connectors")');

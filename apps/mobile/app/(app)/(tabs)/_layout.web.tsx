@@ -33,7 +33,11 @@ export default function WebTabsLayout() {
       tabBar={renderTabBar}
     >
       {PLACES.map((p) => (
-        <Tabs.Screen key={p.route} name={p.route} />
+        <Tabs.Screen
+          key={p.route}
+          name={p.route}
+          {...(tabs.some((tab) => tab.route === p.route) ? {} : { options: { href: null } })}
+        />
       ))}
       <Tabs.Screen name={SEARCH_TAB_ROUTE} options={{ href: null }} />
       {HIDDEN_TAB_ROUTES.map((route) => (

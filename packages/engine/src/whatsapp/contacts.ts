@@ -1,6 +1,7 @@
 import { bareJid, type WhatsAppMessage } from "@contobot/adapters";
 import { and, desc, eq, gt, lt, schema, sql } from "@contobot/db";
 import { type AnswerCard, answerCardsAsText } from "@contobot/ui/answer/cards";
+import { approvalPortalOn } from "../approval-portal-switch";
 import type { ArtifactDeps } from "../artifacts";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -46,6 +47,7 @@ export const WHATSAPP_MIRROR_MS = 2 * 60 * 60_000;
 
 /** The portal's clients this workspace has work for, from its tasks (`approval-portal-tasks.ts`). */
 export async function whatsappPortalClients(deps: Pick<WhatsAppDeps, "db">, orgId: string): Promise<string[]> {
+  if (!approvalPortalOn()) return [];
   const rows = await deps.db
     .selectDistinct({ client: sql<string>`${schema.issues.source}->>'client'` })
     .from(schema.issues)

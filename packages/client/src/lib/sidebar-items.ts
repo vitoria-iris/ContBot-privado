@@ -112,11 +112,22 @@ type ToolsOf = { hiddenTools?: string[]; portal?: boolean };
 /**
  * Whether the approval portal is this workspace's (ADR 9001 §18): the server has one (`AuthConfig.approvalPortal`)
  * and it belongs here. An older server, which says nothing per workspace, shows it wherever it has one. The one check
- * the web and the phone app read: where it is false Portal says "Em breve" (no data, no count), and what only the
+ * the web and the phone app read: where it is false Portal says "Em breve" (no data, no count; `portalPlaced`), and what only the
  * portal fills doesn't show (the clients' change requests, a client's portal link).
  */
 export const portalHere = (org: ToolsOf | null | undefined, serverHasOne: boolean | undefined) =>
   serverHasOne === true && org?.portal !== false;
+
+/**
+ * Whether Gestão has a place in the apps at all (`AuthConfig.approvalPortal`): a server with no approval portal, its
+ * default (`APPROVAL_PORTAL_EMBEDDED`), shows it nowhere, not even as "Em breve", which stays for a workspace whose
+ * server keeps the portal for another one. While the server hasn't said, the place stays.
+ */
+export const portalPlaced = (serverHasOne: boolean | undefined) => serverHasOne !== false;
+
+/** The events a routine may wait for here: the approval portal's only where there is one, or where one is chosen. */
+export const eventsHere = <E extends string>(events: readonly E[], portal: boolean, chosen?: E | null): E[] =>
+  events.filter((e) => portal || e === chosen || !e.startsWith("portal."));
 
 /** The tools' default order in a workspace of this mode: the list's and More's. */
 export const sidebarItemOrder = (personal = false) => (personal ? PERSONAL_SIDEBAR_ITEMS : SIDEBAR_ITEMS);

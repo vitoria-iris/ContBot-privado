@@ -629,7 +629,7 @@ export function accountRoutes(deps: AppDeps) {
           cloud: isAgentesCloud(config.PUBLIC_URL),
           sourceDownload: deps.sourceDownload ?? null,
           landingPage: landingPageOn(config),
-          companyRequests: await signedInOwner(c),
+          companyRequests: config.COMPANY_REQUESTS && (await signedInOwner(c)),
           turnstileSiteKey: deps.adapters.humanCheck?.siteKey ?? null,
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),

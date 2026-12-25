@@ -471,6 +471,15 @@ describe("CHESS creative studio extensions (ADR doug-0138)", () => {
     expect(p.developSay).toContain("ASMR da extração de madrugada");
     expect(p.developSay).not.toContain("20% OFF");
     expect(p.scheduleSay).toContain("Gestão, etapa Ideia");
+    expect(p.scheduleLabel).toBe("+ Jogar no Cronograma");
+    // A server with no approval portal has no board to put them on (doug-0031, off by default).
+    const boardless = viewBlock(compiled, {}, { ...words, board: false }).parts[0];
+    expect(boardless?.kind === "ideas" && boardless.scheduleLabel).toBeNull();
+    for (const locale of ["pt-BR", "en"]) {
+      const say = copyStudioWords(locale, false);
+      const said = [say.scheduleCommitDefault(2), say.scheduleCommitSay([]), say.meetingCommitSay([])].join(" ");
+      expect(said).not.toMatch(/Gestão|Cronograma|Schedule|Calendar/);
+    }
 
     // Toggle selection via state + inputValue sanitization
     const picked = inputValue(p, ["i3", "unknown", "i3"]);

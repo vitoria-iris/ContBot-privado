@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull, schema, sql } from "@contobot/db";
 import { type ActionRecord, type AgentActionParams, actWithUndo } from "./agent-actions";
 import { issueDiff, issueSnapshot } from "./agent-undo";
 import { currentHandles } from "./agents";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { type ArtifactDeps, fileRefOf, shareArtifact } from "./artifacts";
 import { canTalkTo, speakerFor } from "./audience";
 import { UUID } from "./authority";
@@ -130,7 +131,7 @@ async function handOverLine(deps: IssueDeps, ctx: ToolContext, i: IssueView, add
 async function describeIssue(deps: ArtifactDeps, ctx: ToolContext, i: IssueView) {
   const criteria = i.criteria.map((c, k) => `${k + 1}. [${c.done ? "x" : " "}] ${c.text}`).join("\n");
   const portalLine =
-    i.source.type === "portal"
+    i.source.type === "portal" && approvalPortalOn()
       ? (() => {
           const synced = (i.source.synced as { card?: { item?: string } } | undefined)?.card;
           return `Gestão de projetos: client ${i.source.client}, card ${i.source.cardId}${synced?.item ? `, item ${synced.item}` : ""}`;
@@ -622,8 +623,7 @@ export function createIssueToolSource(deps: ArtifactDeps): ToolSource {
     },
     {
       name: UPDATE_ISSUE_TOOL,
-      description:
-        "Change an issue's status, priority, title, description, assignees, labels, project or due date, check criteria you met, attach files or link a pull request. A linked PR, a final deliverable, a review or the portal's steps (client approval, adjustment, published) move its status on their own: don't override those unless asked. No permission needed: the person sees the change with Undo.",
+      description: `Change an issue's status, priority, title, description, assignees, labels, project or due date, check criteria you met, attach files or link a pull request. A linked PR, a final deliverable${approvalPortalOn() ? ", a review or the portal's steps (client approval, adjustment, published)" : " or a review"} move its status on their own: don't override those unless asked. No permission needed: the person sees the change with Undo.`,
       scope: "issues:write",
       inputSchema: {
         type: "object",

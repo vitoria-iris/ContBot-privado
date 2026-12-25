@@ -12,6 +12,7 @@ import {
 import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, schema, sql } from "@contobot/db";
 import { isAutoModel, modelProvider, ProviderError } from "@contobot/providers";
 import { type Agent, getAgent } from "../agents";
+import { approvalPortalOn } from "../approval-portal-switch";
 import type { ArtifactDeps } from "../artifacts";
 import { autoModelFor, autoProvider, orgAutoModels } from "../auto-model";
 import { recordPlanUsage, toolOff } from "../brains/claude-code";
@@ -1233,12 +1234,13 @@ export async function answerWhatsAppChat(
   // What the agent knows from its work, found for what this conversation is about (docs/adr/doug-0004-whatsapp-bridge.md).
   const knowledge = await knowledgeFor(deps, agent, lines.join("\n"));
   // A portal client reads their own work (`whatsapp/contacts.ts`), read here by code: nothing of anyone else's.
-  const client = chat.portalClient
-    ? {
-        name: chat.portalClient,
-        work: await clientWorkFor(deps, account.orgId, chat.portalClient, now()).catch(() => ""),
-      }
-    : null;
+  const client =
+    chat.portalClient && approvalPortalOn()
+      ? {
+          name: chat.portalClient,
+          work: await clientWorkFor(deps, account.orgId, chat.portalClient, now()).catch(() => ""),
+        }
+      : null;
   // The group's own instructions follow the number's (written by someone who manages connectors).
   const instructed = config?.instructions
     ? { ...account, instructions: `${account.instructions}\n\n## In this group\n${config.instructions}`.trim() }
@@ -1662,12 +1664,13 @@ export async function simulateWhatsAppReply(
     lines: [line],
     now,
     ...(await knowledgeFor(deps, agent, line)),
-    client: input.portalClient
-      ? {
-          name: input.portalClient,
-          work: await clientWorkFor(deps, orgId, input.portalClient, now).catch(() => ""),
-        }
-      : null,
+    client:
+      input.portalClient && approvalPortalOn()
+        ? {
+            name: input.portalClient,
+            work: await clientWorkFor(deps, orgId, input.portalClient, now).catch(() => ""),
+          }
+        : null,
   };
   const thinker = await whatsappMind(deps.db, agent, account);
   const routePrompt = fitWhatsAppPrompt(asked, ROUTE_LIMITS.prompt);
@@ -1709,7 +1712,9 @@ async function loadCopilotBase(deps: Pick<WhatsAppDeps, "db">, account: WhatsApp
       .select({ name: organizations.name, context: organizations.context })
       .from(organizations)
       .where(eq(organizations.id, account.orgId)),
-    chat.portalClient ? clientWorkFor(deps, account.orgId, chat.portalClient, now).catch(() => "") : "",
+    chat.portalClient && approvalPortalOn()
+      ? clientWorkFor(deps, account.orgId, chat.portalClient, now).catch(() => "")
+      : "",
   ]);
   if (rows.length === 0) throw new ValidationError("This conversation has no message yet");
   const latestInboundId = rows.find((r) => !r.fromMe)?.id ?? null;

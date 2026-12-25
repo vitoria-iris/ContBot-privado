@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createMemoryRateLimiter } from "@contobot/adapters";
 import { eq, schema } from "@contobot/db";
-import { COMPANY_MAX_EMAILS_PER_ADDRESS_DAY, companyEmailLimitKey } from "@contobot/engine";
+import { COMPANY_MAX_EMAILS_PER_ADDRESS_DAY, companyEmailLimitKey, sweepCompanyRequests } from "@contobot/engine";
 import {
   browser,
   createTestServer,
@@ -14,7 +14,7 @@ import {
 
 let t: TestServer;
 beforeEach(async () => {
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true" } });
+  t = await createTestServer({ env: { COMPANY_REQUESTS: "true", ALLOW_SIGNUP: "true" } });
 });
 afterEach(async () => {
   await t.close();
@@ -142,7 +142,10 @@ test("the consent is required, and a bad field is refused with its own code", as
 test("the form is guarded by the bot check when this server has one", async () => {
   await t.close();
   const cloud = fakeCloudflare();
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true" }, humanCheck: turnstileCheck(cloud.fetch) });
+  t = await createTestServer({
+    env: { COMPANY_REQUESTS: "true", ALLOW_SIGNUP: "true" },
+    humanCheck: turnstileCheck(cloud.fetch),
+  });
   // No token: refused before the form is read.
   const refused = await browser(t)("/api/companies", { json: ana });
   expect(refused.status).toBe(403);
@@ -165,7 +168,9 @@ test("only our own origin may join", async () => {
 
 test("agentes.chat's own servers serve neither the form, its confirmation nor its delete", async () => {
   await t.close();
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", PUBLIC_URL: "https://app.agentes.chat" } });
+  t = await createTestServer({
+    env: { COMPANY_REQUESTS: "true", ALLOW_SIGNUP: "true", PUBLIC_URL: "https://app.agentes.chat" },
+  });
   const res = await browser(t)("/api/companies", {
     json: ana,
     origin: "https://app.agentes.chat",
@@ -354,7 +359,9 @@ test("auth-config tells the installation owner their section, and nobody else", 
 /** The `COMPANY_REQUESTS_NOTIFY_EMAIL` case: the owner hears it by email too, at the address the server was told. */
 test("with COMPANY_REQUESTS_NOTIFY_EMAIL the owner's email goes out once the address confirms", async () => {
   await t.close();
-  t = await createTestServer({ env: { ALLOW_SIGNUP: "true", COMPANY_REQUESTS_NOTIFY_EMAIL: "team@doug.example" } });
+  t = await createTestServer({
+    env: { COMPANY_REQUESTS: "true", ALLOW_SIGNUP: "true", COMPANY_REQUESTS_NOTIFY_EMAIL: "team@doug.example" },
+  });
   const b = browser(t);
   await owner(b);
   await browser(t)("/api/companies", { json: ana });
@@ -387,4 +394,32 @@ test("a resend of a confirmed request mails once, and the team keeps the old dat
   };
   expect(kept.company).toBe("Aurora Bakery");
   expect(kept.pendingResendAt).not.toBeNull();
+});
+
+test("off by default: no public form, no owner's list or link, and what is kept is still swept", async () => {
+  // Made while it was on, and its confirmation never opened.
+  expect((await browser(t)("/api/companies", { json: ana })).status).toBe(202);
+  const [kept] = await t.db.select().from(schema.companyRequests);
+  await t.close();
+  t = await createTestServer({ env: { ALLOW_SIGNUP: "true" } });
+  expect(t.config.COMPANY_REQUESTS).toBe(false);
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  for (const path of ["/api/companies", "/api/companies/confirm", "/api/companies/delete"]) {
+    expect((await browser(t)(path, { json: { ...ana, token: "a".repeat(32) } })).status).toBe(404);
+  }
+  expect((await owner("/api/app/companies")).status).toBe(404);
+  const config = (await (await owner("/api/app/auth-config")).json()) as { companyRequests: boolean };
+  expect(config.companyRequests).toBe(false);
+  await t.db.insert(schema.companyRequests).values({ ...kept!, confirmSentAt: new Date("2020-01-01T00:00:00Z") });
+  expect((await sweepCompanyRequests(t.db, t.config.COMPANY_REQUESTS_RETENTION_DAYS)).swept).toBe(1);
+  expect(await t.db.select().from(schema.companyRequests)).toEqual([]);
+});
+
+test("on, the installation's owner gets the list and its place in Settings", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  expect((await owner("/api/app/companies")).status).toBe(200);
+  const config = (await (await owner("/api/app/auth-config")).json()) as { companyRequests: boolean };
+  expect(config.companyRequests).toBe(true);
 });

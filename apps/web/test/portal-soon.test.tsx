@@ -21,8 +21,8 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOSt
  * A server with the approval portal and a client who asked for a change. `here`: whether this workspace is the one
  * the portal belongs to (one per server, ADR 9001 §18; `portalHere`).
  */
-async function go(path: string, here: boolean) {
-  const state = seedState({ authConfig: { approvalPortal: true } });
+async function go(path: string, here: boolean, approvalPortal = true) {
+  const state = seedState({ authConfig: { approvalPortal } });
   const org = state.me?.organizations[0];
   if (org) org.portal = here;
   const api = createFakeApi(state);
@@ -79,5 +79,19 @@ describe("Portal where the workspace has it", () => {
     cleanup();
     await go("waiting", true);
     expect(screen().getByRole("region", { name: "Pedidos de alteração dos clientes" })).toBeTruthy();
+  });
+});
+
+describe("Portal on a server with no approval portal (doug-0031, off by default)", () => {
+  test("Gestão has no place, and its old address is a page that isn't there", async () => {
+    await go("home", true, false);
+    expect(document.querySelectorAll(".places a[data-place]").length).toBeGreaterThan(0);
+    expect(portalPlace()).toBeNull();
+    expect(widgets()).not.toContain("changes");
+    cleanup();
+    await go("portal", true, false);
+    expect(screen().queryByText("Em breve")).toBeNull();
+    expect(screen().queryByText("Promoção de sexta")).toBeNull();
+    expect(document.body.textContent).toContain("Página não encontrada");
   });
 });

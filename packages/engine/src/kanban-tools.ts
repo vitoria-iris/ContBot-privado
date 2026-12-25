@@ -1,3 +1,4 @@
+import { approvalPortalOn } from "./approval-portal-switch";
 import { runPerson } from "./authority";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import {
@@ -263,7 +264,7 @@ export function createKanbanToolSource(deps: Omit<KanbanDeps, "db">): ToolSource
         try {
           card = await getCard(ctx.db, actor, ctx.orgId, cardId);
         } catch (error) {
-          if (/^(c|up)-[a-z0-9_-]+$/i.test(cardId)) {
+          if (approvalPortalOn() && /^(c|up)-[a-z0-9_-]+$/i.test(cardId)) {
             return {
               content: `Card ${cardId} is a card or post of Gestão de projetos, not a Kanban board card. Read it in full (with all attachments) using portal_board(card="${cardId}") or portal_work(card="${cardId}").`,
               isError: true,

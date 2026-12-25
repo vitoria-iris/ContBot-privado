@@ -15,6 +15,7 @@ import {
   type VideoCopies,
 } from "@contobot/adapters";
 import { and, asc, type Database, desc, eq, inArray, isNull, ne, schema, sql } from "@contobot/db";
+import { approvalPortalOn } from "./approval-portal-switch";
 import { type ArtifactActor, type ArtifactDeps, storedFileOfArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
 import { rangePart } from "./byte-range";
@@ -602,7 +603,7 @@ export async function reviewPlace(
 }
 
 /** The `card` field both review tools take (docs/adr/doug-0162-manual-client-approval-upload.md). */
-export const REVIEW_CARD_SCHEMA = {
+const REVIEW_CARD_SCHEMA = {
   type: "string",
   maxLength: 300,
   description:
@@ -610,7 +611,7 @@ export const REVIEW_CARD_SCHEMA = {
 } as const;
 
 /** The `task` field both review tools take. */
-export const REVIEW_TASK_SCHEMA = {
+const REVIEW_TASK_SCHEMA = {
   type: "string",
   maxLength: 12,
   description:
@@ -618,11 +619,20 @@ export const REVIEW_TASK_SCHEMA = {
 } as const;
 
 /** The `portal_client` field both review tools take. */
-export const REVIEW_PORTAL_CLIENT_SCHEMA = {
+const REVIEW_PORTAL_CLIENT_SCHEMA = {
   type: "string",
   maxLength: 60,
   description: "The client's id at the approval portal (e.g. `acme`), when the piece has no card or task.",
 } as const;
+
+/**
+ * How the piece is tied to what it is for, in both review tools: a Gestão card, its task or the portal's client, or
+ * the task alone on a server with no approval portal.
+ */
+export const reviewLinkSchemas = () =>
+  approvalPortalOn()
+    ? { card: REVIEW_CARD_SCHEMA, task: REVIEW_TASK_SCHEMA, portal_client: REVIEW_PORTAL_CLIENT_SCHEMA }
+    : { task: { type: "string", maxLength: 12, description: "The task this piece is for (e.g. `#125`)." } as const };
 
 /** The `channel` field both review tools take. */
 export const REVIEW_CHANNEL_SCHEMA = {
@@ -649,9 +659,7 @@ function sendTool(deps: VideoReviewDeps): ToolDefinition {
         brief: BRIEF_SCHEMA,
         links: LINKS_SCHEMA,
         channel: REVIEW_CHANNEL_SCHEMA,
-        card: REVIEW_CARD_SCHEMA,
-        task: REVIEW_TASK_SCHEMA,
-        portal_client: REVIEW_PORTAL_CLIENT_SCHEMA,
+        ...reviewLinkSchemas(),
         timeline: {
           ...TIMELINE_JSON_SCHEMA,
           description:
@@ -945,8 +953,11 @@ const reviewLine = (r: VideoReviewSummary & { link: string }) =>
 function findTool(deps: VideoReviewDeps): ToolDefinition {
   return {
     name: FIND_REVIEWS_TOOL,
-    description:
-      "Find videos and design pieces of the team's Review (what was sent with `send_for_review` or `send_design_for_review`, by any agent or person), newest first, each with its link. Whenever someone asks for a piece (to see it again, review it, its link, how it stands), find it here and put its link in your reply, one per line: every app draws the link as that piece's card, with its player and its approve button. Never answer that you can't open the portal for it, never send a file or a portal address in its place, and never build a link yourself. `query`: words of its title, client or task (e.g. 'Fontes v2', 'Aurora reel', '#12'); none: the newest.",
+    description: `Find videos and design pieces of the team's Review (what was sent with \`send_for_review\` or \`send_design_for_review\`, by any agent or person), newest first, each with its link. Whenever someone asks for a piece (to see it again, review it, its link, how it stands), find it here and put its link in your reply, one per line: every app draws the link as that piece's card, with its player and its approve button. ${
+      approvalPortalOn()
+        ? "Never answer that you can't open the portal for it, never send a file or a portal address in its place, and never build a link yourself."
+        : "Never send a file in its place, and never build a link yourself."
+    } \`query\`: words of its title, client or task (e.g. 'Fontes v2', 'Aurora reel', '#12'); none: the newest.`,
     scope: "",
     inputSchema: {
       type: "object",
@@ -1421,16 +1432,17 @@ export async function getVideoReview(
       : null,
     rounds: review.senderUserId ? await roundsOf(deps.db, review.id) : [],
     // On a Gestão card: the Review screen lets people confirm the caption that goes onto the card with the piece.
-    portal: review.portalClient
-      ? {
-          client: review.portalClient,
-          afterApprove: portalSetting[0]?.afterApprove === "direct" ? "direct" : "portal",
-          // The caption that goes up with it, while it can still be changed: read from the card only then.
-          ...(review.status !== "approved" || !review.delivery
-            ? { caption: review.post?.caption || (await cardCaptionOf(deps.db, deps.portal, review)) }
-            : {}),
-        }
-      : null,
+    portal:
+      review.portalClient && approvalPortalOn()
+        ? {
+            client: review.portalClient,
+            afterApprove: portalSetting[0]?.afterApprove === "direct" ? "direct" : "portal",
+            // The caption that goes up with it, while it can still be changed: read from the card only then.
+            ...(review.status !== "approved" || !review.delivery
+              ? { caption: review.post?.caption || (await cardCaptionOf(deps.db, deps.portal, review)) }
+              : {}),
+          }
+        : null,
     delivery: review.delivery ?? null,
     brief: review.brief,
     links: review.links ?? [],
