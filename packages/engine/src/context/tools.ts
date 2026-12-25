@@ -39,6 +39,7 @@ import { quietNoticeSql } from "../notices";
 import { can, getMembership } from "../organizations";
 import { personWords, runReadOutsideById, UNASKED_DESTINATION, unaskedDestination } from "../outside";
 import type { PartLoads } from "../part-loads";
+import { principalText } from "../principal-name";
 import {
   personBehindCall,
   relayedRefusal,
@@ -47,7 +48,7 @@ import {
   typedPersonBehindCall,
   wikiActorOfCall,
 } from "../requester";
-import { isRightHandId, rightHandReader } from "../right-hand";
+import { isRightHandId, principalRenameOf, rightHandReader } from "../right-hand";
 import { parseSchedule } from "../schedule";
 import {
   agentOwnChannels,
@@ -2098,7 +2099,7 @@ export async function teamMemoryForPrompt(db: Database, orgId: string): Promise<
       used += line.length;
     }
   }
-  return [
+  const text = [
     "# Team memory",
     "What people asked every agent to keep, in their words: it holds in all your work.",
     ...lines,
@@ -2106,6 +2107,8 @@ export async function teamMemoryForPrompt(db: Database, orgId: string): Promise<
       ? [`More team memory, open with expand: ${rest.map((i) => `${cutText(nameOf(i), 50)} (id ${i.id})`).join("; ")}`]
       : []),
   ].join("\n");
+  const principal = /doug/i.test(text) ? await principalRenameOf(db, orgId) : null;
+  return principal ? principalText(text, principal) : text;
 }
 
 /** The team's memory in the cached prompt, at most (characters); the rest is named by title. */

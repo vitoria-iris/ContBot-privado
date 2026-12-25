@@ -1,4 +1,5 @@
 import { ValidationError } from "../errors";
+import { principalText } from "../principal-name";
 import { parseSkillMarkdown } from "../skills";
 import { AGENT_FILES, SKILL_FILES } from "./files.gen";
 import { dougAgentHere, dougSkillHere, dougTeamTexts, onDougTeamTexts } from "./texts";
@@ -115,7 +116,7 @@ export function parseDougAgent(file: string, text: string): DougAgentTemplate {
       return { slug: str(o.slug), source: str(o.source), license: str(o.license) };
     }),
     // The roster file has no body: the text is the house's, given to the server at boot (`texts.ts`).
-    instructions: (dougTeamTexts()?.agents[handle] ?? m[2] ?? "").trim(),
+    instructions: principalText((dougTeamTexts()?.agents[handle] ?? m[2] ?? "").trim()),
   };
 }
 
@@ -166,7 +167,7 @@ export function dougSkills(): ReadonlyMap<string, DougHouseSkill> {
   skillsRead ??= new Map(
     Object.entries(SKILL_FILES).map(([slug, text]) => {
       const parsed = parseSkillMarkdown(text);
-      const body = (dougTeamTexts()?.skills[slug] ?? parsed.body).trim();
+      const body = principalText((dougTeamTexts()?.skills[slug] ?? parsed.body).trim());
       return [slug, { slug, description: parsed.description, body, metadata: parsed.metadata }];
     }),
   );

@@ -87,6 +87,7 @@ import { alongsideHere } from "./parallel-work";
 import { parkedOnBlock } from "./parked-asks";
 import { PartLoads } from "./part-loads";
 import { portalCardContextBlock } from "./portal-card-links";
+import { principalText } from "./principal-name";
 import type { PromptSection } from "./prompt-snapshots";
 import { qaModeLine } from "./qa-mode";
 import { isQuickAck } from "./quick-ack";
@@ -102,7 +103,7 @@ import {
 } from "./reply-policy";
 import { linePrompt } from "./reporting";
 import { wikiPersonOf } from "./requester";
-import { isRightHand } from "./right-hand";
+import { isRightHand, principalRenameOf } from "./right-hand";
 import { RIGHT_HAND_RESOLVE } from "./right-hand-defaults";
 import { rightHandPrompt, rightHandTools } from "./right-hand-prompt";
 import { rightHandRondaBrief, specialistRondaBrief } from "./right-hand-ronda";
@@ -1820,6 +1821,11 @@ export async function buildRunContext(
   // its skills block isn't in its system, and the breakpoint stays on the block before.
   const settled = (ownSkills.length > 0 ? skillsBlock : null) ?? teamBlock ?? capBlock ?? system[2];
   if (settled) settled.cache = true;
+  // Memories, rules, the organization's context and the roster name the main agent as it is called now.
+  if (system.some((b) => /doug/i.test(b.text))) {
+    const principal = await principalRenameOf(db, run.orgId);
+    if (principal) for (const b of system) b.text = principalText(b.text, principal);
+  }
   const systemChars = system.reduce((n, b) => n + b.text.length, 0);
 
   return {
