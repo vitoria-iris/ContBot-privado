@@ -410,6 +410,17 @@ test("a provider refused this server's own OAuth app: what's wrong and who fixes
  * hit goes in `KNOWN` instead.
  */
 const PLAIN_LINE = new Set([
+  // Where a workspace's AI calls go: the screen offers only known routes and locks the decision model with Europe.
+  "ai_privacy.europe_decision_model",
+  "ai_privacy.route",
+  // The folders of a Google Drive account: the picker opens only on a Drive connection, offers its own folders and
+  // saves from one to the maximum. Google not answering takes the plain line, which says to try again.
+  "connector.drive_scope_folder",
+  "connector.drive_scope_folders",
+  "connector.drive_scope_unsupported",
+  "connector.drive_unavailable",
+  // A piece of a call's audio: cut and sized by the app itself.
+  "live_voice.bad_audio",
   // ContoBot's mail relay answering another installation's server (docs/adr/doug-0134-agent-mailbox.md): read by that
   // server, which turns each into its own `agent_mail.*` code (`relayRefusal`), never by a person.
   "address_limit",

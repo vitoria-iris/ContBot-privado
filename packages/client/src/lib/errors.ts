@@ -350,6 +350,7 @@ const KNOWN = {
   "connector.unfinished": "errors.connector.unfinished",
   "connector.unavailable": "errors.connector.unavailable",
   "connector.busy": "errors.connector.busy",
+  "connector.needs_reconnect": "mail.agent.needsReconnect",
   "whatsapp.no_agent": "errors.connector.whatsappNoAgent",
   "connector.misconfigured": "errors.connector.misconfigured",
   "connector.header_name": "errors.connector.headerName",
