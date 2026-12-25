@@ -24,6 +24,7 @@ import { AUTO } from "@contobot/client/lib/providers";
 import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer, rightHandOf } from "@contobot/client/lib/right-hand";
 import { type LodiPrefsPatch, type LodiSwitch, teamWeekOn } from "@contobot/client/lib/right-hand-prefs";
 import { dayText, hourText } from "@contobot/client/lib/team-week";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";
@@ -432,14 +433,14 @@ function Form({ agent }: { agent: Agent }) {
   const planKind = agent.brain && agent.brain.kind !== "model" ? agent.brain.kind : null;
   const roles = useRoles(orgId).data?.roles ?? [];
   const update = useUpdateAgent(orgId, agent.id);
-  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : String(agent.monthlyBudgetUsd));
+  const [budget, setBudget] = useState(agent.monthlyBudgetUsd == null ? "" : amountText(agent.monthlyBudgetUsd));
   const g = agentGrammar(agent.name);
   const audience = audienceOf(agent);
   const picked = audience.mode === "people" ? audience.roleIds : [];
   const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch, { onError: failed });
   const saveBudget = () => {
-    const typed = budget.trim().replace(",", ".");
-    const amount = typed === "" ? null : Number(typed);
+    const typed = budget.trim();
+    const amount = typed === "" ? null : parseAmount(typed);
     if (amount !== null && (!Number.isFinite(amount) || amount <= 0)) {
       toast({ title: t("agent.budgetInvalid"), icon: "x" });
       return;

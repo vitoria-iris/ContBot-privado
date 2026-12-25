@@ -43,7 +43,7 @@ import {
   usagePeriod,
 } from "@contobot/client/lib/person-usage";
 import { rolePicksInSight, settingsSectionNameKey } from "@contobot/client/lib/personal-view";
-import { parseAmount } from "@contobot/client/lib/text";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import {
   AvatarStack,
   agentGradient,
@@ -734,7 +734,11 @@ function PersonDrawer({ userId, onClose }: { userId: string | null; onClose: () 
               </span>
               {raising === null ? (
                 <span className="pu-limit__acts">
-                  <Button size="sm" variant="primary" onClick={() => setRaising(String(l.raiseToUsd ?? l.limitUsd))}>
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={() => setRaising(amountText(l.raiseToUsd ?? l.limitUsd ?? 0, i18n.language))}
+                  >
                     {l.requested && l.raiseToUsd
                       ? t("peopleUsage.actions.raise", { amount: formatUsd(i18n.language, l.raiseToUsd) })
                       : t("peopleUsage.drawer.raise")}
@@ -847,7 +851,7 @@ function LimitPick({
 }) {
   const { t, i18n } = useTranslation();
   const choice = choiceOf(value, has, allowDefault);
-  const [text, setText] = useState(value ? new Intl.NumberFormat(i18n.language).format(value) : "");
+  const [text, setText] = useState(value ? amountText(value, i18n.language) : "");
   return (
     <span className="pu-pick">
       {choice === "amount" && (
@@ -856,7 +860,7 @@ function LimitPick({
           <Input
             aria-label={label}
             inputMode="decimal"
-            value={text || (value ? String(value) : "")}
+            value={text || (value ? amountText(value, i18n.language) : "")}
             onChange={(e) => {
               setText(e.target.value);
               const n = parseAmount(e.target.value);
