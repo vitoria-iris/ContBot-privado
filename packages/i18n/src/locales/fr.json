@@ -4986,7 +4986,12 @@
       "exportTitle": "Exporter",
       "download": "Télécharger le fichier",
       "neverLine": "N'inclut jamais de clés, mots de passe, connexions ou conversations.",
-      "whatsIn": "Ce que contient le fichier"
+      "whatsIn": "Ce que contient le fichier",
+      "chooseTitle": "Choisir quoi exporter",
+      "chooseHint": "Une tâche répétée qui publie dans un canal ne part qu’avec ce canal.",
+      "driveFiles": "Fichiers du Drive",
+      "driveLine": "{{size}} · tous ceux que vous y voyez, dans un .zip à part",
+      "driveTooLarge": "Trop volumineux pour être téléchargé d’un coup ({{size}})"
     },
     "readOnly": "Seuls les admins modifient les paramètres.",
     "default": "Par défaut de l'espace de travail",

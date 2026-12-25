@@ -4438,6 +4438,23 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return sources;
       },
       exportUrl: (orgId) => `/api/app/organizations/${orgId}/export`,
+      driveExportSummary: async () => ({ files: 2, bytes: 2048, tooLarge: false }),
+      driveExportUrl: (orgId) => `/api/app/organizations/${orgId}/export/drive`,
+      exportBundle: async (orgId) => {
+        log("imports.exportBundle", orgId);
+        return {
+          format: "agenteschat.bundle",
+          version: 1,
+          source: { app: "agenteschat", ref: orgId, name: "Acme", files: [] },
+          agents: [],
+          skills: [],
+          channels: [],
+          routines: [],
+          notes: [],
+          todo: [],
+          leftOut: [],
+        };
+      },
       // Like the backend: `<agent's name>/<path>` in the Drive, never over a name already there, never a key file.
       copyFile: async (orgId, { file, ...input }) => {
         log("imports.copyFile", orgId, input);

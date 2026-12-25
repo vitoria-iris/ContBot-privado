@@ -4596,7 +4596,12 @@
       "exportTitle": "Ekspor",
       "download": "Unduh file",
       "neverLine": "Tidak pernah menyertakan kunci, kata sandi, login, atau percakapan.",
-      "whatsIn": "Isi file ini"
+      "whatsIn": "Isi file ini",
+      "chooseTitle": "Pilih yang akan diekspor",
+      "chooseHint": "Tugas berulang yang memposting di kanal hanya ikut bersama kanalnya.",
+      "driveFiles": "File Drive",
+      "driveLine": "{{size}} · semua yang kamu lihat di sana, dalam .zip terpisah",
+      "driveTooLarge": "Terlalu besar untuk diunduh sekaligus ({{size}})"
     },
     "readOnly": "Hanya admin yang bisa mengubah pengaturan.",
     "default": "Default ruang kerja",

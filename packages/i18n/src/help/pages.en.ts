@@ -343,6 +343,8 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "export",
         heading: "Export a workspace",
         blocks: [
+          "Before the file is made, you choose what goes: skills, groups, routines, memory and which agents. Everything starts chosen.",
+          "**Drive files** are a separate option, off at first: they download as a .zip, in their folders, with every file you see in the Drive. An import doesn't bring them back.",
           "**Settings\u00a0›\u00a0Import and export\u00a0›\u00a0Export** downloads a .json file, to take your agents to another workspace or to keep a copy. In the file:",
           {
             list: [
