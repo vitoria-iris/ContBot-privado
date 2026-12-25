@@ -2336,6 +2336,24 @@
       }
     },
     /**
+     * What scrolls inside a column whose thumb is clear (`scroll-column` in layout.css) has a clear one too. The color
+     * doesn't inherit there, so a box in neither list of names (layout.css, the kit's components.css) shows its thumb
+     * while the column hides its own.
+     */
+    scrollthumb(out) {
+      const thumb = (el) => style(el).getPropertyValue("--scroll-thumb");
+      const columns = [...document.querySelectorAll("body *")].filter(
+        (el) => style(el).containerName.split(" ").includes("scroll-column") && thumb(el) === "transparent",
+      );
+      const scrolls = (s) =>
+        s.scrollbarWidth !== "none" && [s.overflowX, s.overflowY].some((o) => o === "auto" || o === "scroll");
+      const found = new Map();
+      for (const column of columns)
+        for (const el of column.querySelectorAll("*"))
+          if (scrolls(style(el)) && thumb(el) !== "transparent") found.set(el, column);
+      for (const [el, column] of found) out.push({ rule: "scrollthumb", node: el, el: sig(el), box: sig(column) });
+    },
+    /**
      * The conversations sidebar keeps one edge on each side (ui-polish 71): what starts a line of it (the workspace's
      * mark, the first tab's word or the open search's glyph, the Doug's face, the first pinned face, every row's face)
      * starts on one left edge, and what ends one (the last glyph of the workspace's line and of the tabs', every time)
