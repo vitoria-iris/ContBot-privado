@@ -25,9 +25,13 @@ export const locales = readyLocales().map((l) => ({ code: l.code, label: l.nativ
 /**
  * `<Trans>` props for values people typed (a name): interpolated escaped, then shown as the same text. The app's
  * `escapeValue: false` leaves escaping to React, but `<Trans>` parses the interpolated string first, so a typed
- * `<strong>` would become an element.
+ * `<strong>` would become an element. `context: undefined` changes nothing on the screen: react-i18next's types ask
+ * for the property whenever `tOptions` is given.
  */
-export const TYPED_VALUES = { tOptions: { interpolation: { escapeValue: true } }, shouldUnescape: true };
+export const TYPED_VALUES = {
+  tOptions: { context: undefined, interpolation: { escapeValue: true } },
+  shouldUnescape: true,
+};
 
 /** This browser's language choice: a code, or "auto" (the browser's own). */
 const STORAGE_KEY = "agentes.locale";
