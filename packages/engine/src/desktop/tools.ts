@@ -10,7 +10,7 @@ import { recordAudit } from "../audit";
 import { handedBackSince, markPageRead, requirePageRead, waitIfPersonInControl } from "../browser/handoff";
 import { agentFolderPath, MAX_PAGE_TEXT, MAX_PLAN_STEPS } from "../browser/tools";
 import { DESKTOP_SCOPE, DESKTOP_TOOL_INFO } from "../browser/types";
-import { type DeviceComputer, pickDevice, workspaceDevices } from "../device-resolve";
+import { checkDeviceUse, type DeviceComputer, noteDeviceInUse, pickDevice, workspaceDevices } from "../device-resolve";
 import { ToolOffError } from "../errors";
 import type { Judge } from "../judge";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
@@ -300,11 +300,14 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     return out;
   }
 
-  /** Resolves a `computer` target if given, enforcing strict owner-only access on connected Macs. */
-  async function resolveMacTarget(
+  /**
+   * The computer named in `computer`, once the call may use it: a connected Mac is its owner's alone; any other goes
+   * by its own rule of who uses it (`checkDeviceUse`), as the browser's, the code's and the Mac's tools do.
+   */
+  async function resolveTarget(
     ctx: ToolContext,
     computer: string,
-  ): Promise<{ ok: true; computer: DeviceComputer } | { ok: false; text: string }> {
+  ): Promise<{ ok: true; computer: DeviceComputer; requester: string | null } | { ok: false; text: string }> {
     const { computers } = await workspaceDevices(ctx.db, ctx.orgId);
     const picked = pickDevice(computers, computer, "computer");
     if (!picked.ok) return { ok: false, text: picked.message };
@@ -314,8 +317,16 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
       if (!person || !comp.pairedByUserId || comp.pairedByUserId !== person) {
         return { ok: false, text: MAC_OWNER_ONLY_MESSAGE };
       }
+      return { ok: true, computer: comp, requester: person };
     }
-    return { ok: true, computer: comp };
+    const allowed = await checkDeviceUse(
+      { db: ctx.db, ...(deps.pubsub ? { pubsub: deps.pubsub } : {}) },
+      ctx,
+      { kind: "computer", computer: comp },
+      "Use the desktop on this computer",
+    );
+    if (!allowed.ok) return { ok: false, text: allowed.message };
+    return { ok: true, computer: comp, requester: allowed.requester };
   }
 
   /** Resolves a connected Mac by machineId and verifies owner-only access. */
@@ -374,11 +385,13 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     const asked = computer?.trim() ?? "";
     let status: Awaited<ReturnType<typeof machineDesktopUseStatus>>;
     let remoteMachineId: string | undefined;
+    let named: { computer: DeviceComputer; requester: string | null } | undefined;
     if (asked) {
-      const target = await resolveMacTarget(ctx, asked);
+      const target = await resolveTarget(ctx, asked);
       if (!target.ok) return target;
       status = await machineDesktopUseStatus(hub, ctx.orgId, target.computer.id);
       remoteMachineId = target.computer.id;
+      named = target;
     } else {
       status = await agentDesktopUseStatus(ctx.db, hub, ctx.orgId, ctx.agentId);
     }
@@ -396,6 +409,15 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     } catch (error) {
       if (error instanceof SandboxUnavailableError) return { ok: false, text: error.message };
       throw error;
+    }
+    if (named) {
+      await noteDeviceInUse(
+        { db: ctx.db, ...(deps.pubsub ? { pubsub: deps.pubsub } : {}) },
+        ctx,
+        { kind: "computer", computer: named.computer },
+        named.requester,
+        "Desktop",
+      );
     }
     const options = { signal: ctx.signal };
     // A computer just gone or asleep in standby is waited for, as the browser's and the sandbox's calls do (ADR 0161).
@@ -538,11 +560,11 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
 
   const strArg = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-  /** Check owner-only access on connected Macs before the gateway creates any approval card. */
+  /** Whether the call may use its computer, checked before the gateway creates any approval card. */
   async function checkMacAccess(input: Record<string, unknown>, ctx: ToolContext) {
     const asked = strArg(input.computer);
     if (asked) {
-      const target = await resolveMacTarget(ctx, asked);
+      const target = await resolveTarget(ctx, asked);
       if (!target.ok) return { ok: false as const, message: target.text };
       return { ok: true as const };
     }
@@ -559,7 +581,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
     const asked = strArg(input.computer);
     let mac: { ownerUserId: string; name: string } | null = null;
     if (asked) {
-      const target = await resolveMacTarget(ctx, asked);
+      const target = await resolveTarget(ctx, asked);
       if (!target.ok) return { ok: false as const, message: target.text };
       if (target.computer.kind === "connected" && target.computer.os === "darwin") {
         if (!target.computer.pairedByUserId) return { ok: false as const, message: MAC_OWNER_ONLY_MESSAGE };
