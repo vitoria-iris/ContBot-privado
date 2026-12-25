@@ -3,11 +3,13 @@
  * Gate local de um pull request: substitui a checagem de CI do GitHub, desligada neste fork por custo.
  *
  * Compara a branch atual com `origin/main` (pelo merge-base) e roda, só no que a branch mudou:
- *   - typecheck dos pacotes alterados e dos que dependem deles, um por vez (`cd <pacote> && timeout 300 bun run typecheck`);
+ *   - typecheck dos pacotes alterados e dos que dependem deles (`cd <pacote> && timeout 300 bun run typecheck`);
  *   - lint (Biome, a ferramenta de `bun run lint`) nos arquivos alterados;
  *   - `bun run check:boundaries`;
  *   - `bun run i18n:missing <idioma>` para cada idioma, quando a branch mexe em textos;
- *   - os arquivos de teste alterados e os que importam um arquivo alterado, um arquivo por vez.
+ *   - os arquivos de teste alterados e os que importam um arquivo alterado, cada um no seu processo.
+ * As checagens andam ao mesmo tempo, até `--vagas` por vez e só enquanto a memória livre cobre a próxima
+ * (`verificar-fila.ts`); a mais demorada começa primeiro. Um teste que falha assim roda de novo depois, sozinho.
  * Cada falha roda de novo em `origin/main`, numa worktree temporária limpa, e sai como "regressão" (só a branch
  * falha, ou falha com erros a mais) ou "já falhava na main" (os mesmos erros lá). Falhas da main não são corrigidas
  * aqui, e a suíte inteira nunca roda.
@@ -16,14 +18,16 @@
  * `main` de antes dele, o primeiro pai do commit: testa o que o merge trouxe, junto com o que já estava na `main`.
  *
  * Uso: bun run verificar [--repo <worktree>] [--base origin/main] [--markdown [arquivo]] [--max-testes N]
- *                        [--todos-testes] [--sem-fetch] [--manter-logs]
+ *                        [--todos-testes] [--sem-fetch] [--manter-logs] [--vagas N]
  * --todos-testes inclui os testes de quem importa um arquivo muito usado (um `index.ts`, as fixtures comuns).
+ * --vagas muda quantas checagens andam ao mesmo tempo (o padrão são os núcleos menos um, até 3; 1 é uma por vez).
  * Sai com 1 só quando há regressão; 2 quando o próprio gate não pôde rodar.
  */
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, normalize } from "node:path";
 import { $ } from "bun";
+import { defaultSlots, runQueue } from "./verificar-fila";
 
 export type Status = "ok" | "ja-falhava" | "regressao" | "inconclusivo";
 
@@ -278,16 +282,23 @@ export function affectedTests(
 // ---------------------------------------------------------------------------------------------------------------
 // Execução.
 
+/** O que está rodando agora, para um Ctrl-C não deixar processo solto (o `timeout` repassa o sinal ao comando). */
+const running = new Set<Bun.Subprocess>();
+let stopping = false;
+
 /** Roda um comando com limite de tempo. Os caminhos absolutos da árvore saem da saída, para a branch e a main baterem. */
 async function run(cwd: string, command: string[], seconds: number, root = cwd): Promise<Run> {
+  if (stopping) throw new Error("interrompido");
   const proc = Bun.spawn(["timeout", String(seconds), ...command], {
     cwd,
     env: { ...process.env, CI: "true", FORCE_COLOR: "0", NO_COLOR: "1" },
     stdout: "pipe",
     stderr: "pipe",
   });
+  running.add(proc);
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   const code = await proc.exited;
+  running.delete(proc);
   const out = `${stdout}\n${stderr}`.replaceAll(`${root}/`, "");
   const killed = code === 137 || /terminated by signal SIG(KILL|SEGV|ABRT)/.test(out);
   return { code, out, timedOut: code === 124, broken: code === 124 || killed };
@@ -309,6 +320,7 @@ function parseArgs(argv: string[]) {
     allTests: false,
     fetch: true,
     keepLogs: false,
+    slots: defaultSlots(),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -326,7 +338,11 @@ function parseArgs(argv: string[]) {
     else if (a === "--todos-testes") opts.allTests = true;
     else if (a === "--sem-fetch") opts.fetch = false;
     else if (a === "--manter-logs") opts.keepLogs = true;
-    else if (a === "-h" || a === "--help") {
+    else if (a === "--vagas") {
+      opts.slots = Number(next());
+      if (!Number.isInteger(opts.slots) || opts.slots < 1)
+        throw new Error("--vagas precisa de um número a partir de 1");
+    } else if (a === "-h" || a === "--help") {
       const doc = readFileSync(import.meta.path, "utf8").split("*/")[0] ?? "";
       console.log(doc.replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""));
       process.exit(0);
@@ -396,6 +412,9 @@ async function main() {
   interface Target {
     check: string;
     target: string;
+    /** A memória que costuma pedir, em MB, e o quanto demora perto das outras: a maior começa primeiro. */
+    mb: number;
+    weight: number;
     /** Roda e diz se falhou; `null` quando o alvo não existe nessa árvore (um teste novo, um pacote novo). */
     exec: (tree: Tree) => Promise<(Outcome & { detail: string }) | null>;
   }
@@ -404,6 +423,7 @@ async function main() {
     targets.push({
       check: "typecheck",
       target: dir,
+      ...typecheckCost(dir),
       exec: async (tree) => {
         if (!existsSync(join(tree.root, dir, "package.json"))) return null;
         const r = await run(join(tree.root, dir), ["bun", "run", "typecheck"], TYPECHECK_SECONDS, tree.root);
@@ -421,6 +441,8 @@ async function main() {
     targets.push({
       check: "lint",
       target: `${lintFiles.length} arquivos`,
+      mb: 500,
+      weight: 10,
       exec: async (tree) => {
         const here = lintFiles.filter((f) => existsSync(join(tree.root, f)));
         if (here.length === 0) return null;
@@ -451,6 +473,8 @@ async function main() {
   targets.push({
     check: "boundaries",
     target: "repositório",
+    mb: 500,
+    weight: 25,
     exec: async (tree) => {
       const r = await run(tree.root, ["bun", "run", "check:boundaries"], 600);
       saveLog(logs, tree, "boundaries", r.out);
@@ -467,6 +491,8 @@ async function main() {
       targets.push({
         check: "i18n:missing",
         target: code,
+        mb: 300,
+        weight: 1,
         exec: async (tree) => {
           const keys = await i18nMissing(tree.root, code, logs, tree);
           if (keys === null) return null;
@@ -480,6 +506,9 @@ async function main() {
     targets.push({
       check: "teste",
       target: file,
+      mb: 1200,
+      // Um arquivo de teste maior costuma demorar mais; o teto deixa os typechecks grandes na frente.
+      weight: Math.min(30, statSync(join(root, file)).size / 4000),
       exec: async (tree) => {
         if (!existsSync(join(tree.root, file))) return null;
         const r = await run(tree.root, ["bun", "test", `./${file}`], TEST_SECONDS);
@@ -500,65 +529,85 @@ async function main() {
   }
 
   const tree: Tree = { root, label: "branch" };
-  let mainTree: Tree | null = null;
-  const rows: Row[] = [];
+  // Uma só worktree da main, criada na primeira falha e esperada por quem mais precisar dela.
+  let mainTree: Promise<Tree> | null = null;
+  const base = () => (mainTree ??= mainWorktree(root, opts.base, say));
+  const placed: (Row | null)[] = new Array(targets.length).fill(null);
   const cleanup = async () => {
     if (mainTree) {
-      await $`git -C ${root} worktree remove --force ${mainTree.root}`.nothrow().quiet();
-      rmSync(mainTree.root, { recursive: true, force: true });
-      await $`git -C ${root} worktree prune`.nothrow().quiet();
+      const made = await mainTree.catch(() => null);
       mainTree = null;
+      if (made) {
+        await $`git -C ${root} worktree remove --force ${made.root}`.nothrow().quiet();
+        rmSync(made.root, { recursive: true, force: true });
+      }
+      await $`git -C ${root} worktree prune`.nothrow().quiet();
     }
-    if (!opts.keepLogs && rows.every((r) => r.status === "ok")) rmSync(logs, { recursive: true, force: true });
+    dropEmpty(join(root, "i18n-work"));
+    if (!opts.keepLogs && placed.every((r) => !r || r.status === "ok")) rmSync(logs, { recursive: true, force: true });
   };
   for (const sig of ["SIGINT", "SIGTERM"] as const) {
     process.on(sig, () => {
+      stopping = true;
+      for (const p of running) p.kill();
       void cleanup().then(() => process.exit(130));
     });
   }
 
-  try {
-    let i = 0;
-    for (const t of targets) {
-      i++;
-      say(`[${i}/${targets.length}] ${t.check} ${t.target}`);
-      const mine = await t.exec(tree);
-      if (mine === null) continue;
-      if (!mine.failed) {
-        rows.push({ check: t.check, target: t.target, status: "ok", detail: mine.detail, lines: [] });
-        continue;
+  /** Compara com a main o que falhou na branch. `alone`: nada mais roda agora, então um teste pode tirar a prova. */
+  const judge = async (t: Target, mine: Outcome & { detail: string }, alone: boolean): Promise<Row> => {
+    const mainRoot = await base();
+    say(`    ${t.check} ${t.target} falhou; rodando o mesmo alvo em ${opts.base}…`);
+    const theirs = await t.exec(mainRoot);
+    let { status, lines } = classify(mine, theirs);
+    let flaky = false;
+    // Testes de tempo falham às vezes numa máquina ocupada: uma regressão de teste roda mais uma vez na branch.
+    if (alone && status === "regressao" && t.check === "teste" && (theirs !== null || opts.slots > 1)) {
+      say("    parece regressão; rodando de novo na branch para descartar instabilidade…");
+      const again = await t.exec(tree);
+      if (again) {
+        const second = classify(again, theirs);
+        if (second.status !== "regressao") flaky = true;
+        ({ status, lines } = second);
       }
-      if (!mainTree) mainTree = await mainWorktree(root, opts.base, say);
-      say(`    falhou; rodando o mesmo alvo em ${opts.base}…`);
-      const theirs = await t.exec(mainTree);
-      let { status, lines } = classify(mine, theirs);
-      let flaky = false;
-      // Testes de tempo falham às vezes numa máquina ocupada: uma regressão de teste roda mais uma vez na branch.
-      if (status === "regressao" && t.check === "teste" && theirs !== null) {
-        say("    parece regressão; rodando de novo na branch para descartar instabilidade…");
-        const again = await t.exec(tree);
-        if (again) {
-          const second = classify(again, theirs);
-          if (second.status !== "regressao") {
-            ({ status, lines } = second);
-            flaky = true;
-          }
-        }
-      }
-      const detail =
-        theirs === null
-          ? `${mine.detail}; não existe em ${opts.base}`
-          : status === "regressao"
-            ? `${mine.detail}; ${lines.length} a mais que em ${opts.base}`
-            : status === "inconclusivo"
-              ? `${mine.detail}; o mesmo em ${opts.base}, rode de novo numa máquina com mais memória`
-              : `${mine.detail}; igual em ${opts.base}`;
-      const shown = flaky ? `${detail} (instável: na 1ª rodada falhou mais, na 2ª igual à main ou ok)` : detail;
-      rows.push({ check: t.check, target: t.target, status, detail: shown, lines });
     }
+    const detail =
+      theirs === null
+        ? `${mine.detail}; não existe em ${opts.base}`
+        : status === "regressao"
+          ? `${mine.detail}; ${lines.length} a mais que em ${opts.base}`
+          : status === "inconclusivo"
+            ? `${mine.detail}; o mesmo em ${opts.base}, rode de novo numa máquina com mais memória`
+            : `${mine.detail}; igual em ${opts.base}`;
+    const shown = flaky ? `${detail} (instável: na 1ª rodada falhou mais, na 2ª igual à main ou ok)` : detail;
+    return { check: t.check, target: t.target, status, detail: shown, lines };
+  };
+
+  try {
+    // Todas as checagens na branch, as mais demoradas primeiro. Um erro de typecheck, lint ou fronteira é sempre o
+    // mesmo, então a comparação com a main segue na mesma vaga; um teste pode ter falhado só pela máquina cheia, e
+    // espera a fila esvaziar para ser comparado sozinho.
+    const order = targets.map((t, at) => ({ t, at })).sort((a, b) => b.t.weight - a.t.weight || a.at - b.at);
+    const suspects: { t: Target; at: number; mine: Outcome & { detail: string } }[] = [];
+    await runQueue(
+      order,
+      ({ t }) => t.mb,
+      async ({ t, at }, i) => {
+        say(`[${i + 1}/${targets.length}] ${t.check} ${t.target}`);
+        const mine = await t.exec(tree);
+        if (mine === null) return;
+        if (!mine.failed)
+          placed[at] = { check: t.check, target: t.target, status: "ok", detail: mine.detail, lines: [] };
+        else if (t.check === "teste") suspects.push({ t, at, mine });
+        else placed[at] = await judge(t, mine, false);
+      },
+      { slots: opts.slots },
+    );
+    for (const { t, at, mine } of suspects.sort((a, b) => a.at - b.at)) placed[at] = await judge(t, mine, true);
   } finally {
     await cleanup();
   }
+  const rows = placed.filter((r) => r !== null);
 
   const report = {
     branch,
@@ -617,7 +666,10 @@ async function mainWorktree(root: string, base: string, say: (s: string) => void
   say(`criando worktree temporária de ${base} em ${dir}…`);
   await $`git -C ${root} worktree add --quiet --detach ${dir} ${base}`;
   const r = await run(dir, ["bun", "install", "--frozen-lockfile"], 900);
-  if (r.code !== 0) throw new Error(`bun install falhou na worktree de ${base}:\n${r.out.slice(-2000)}`);
+  if (r.code !== 0) {
+    await $`git -C ${root} worktree remove --force ${dir}`.nothrow().quiet();
+    throw new Error(`bun install falhou na worktree de ${base}:\n${r.out.slice(-2000)}`);
+  }
   return { root: dir, label: "main" };
 }
 
@@ -657,16 +709,30 @@ async function i18nMissing(root: string, code: string, logs: string, tree: Tree)
   } finally {
     if (kept) writeFileSync(out, kept);
     else {
+      // A pasta fica até o fim do gate (`dropEmpty`): outro idioma pode estar escrevendo nela agora.
       rmSync(out, { force: true });
-      const dir = join(root, "i18n-work");
-      if (existsSync(dir) && readdirSync(dir).length === 0) rmSync(dir, { recursive: true, force: true });
     }
   }
+}
+
+function dropEmpty(dir: string) {
+  if (existsSync(dir) && readdirSync(dir).length === 0) rmSync(dir, { recursive: true, force: true });
 }
 
 function saveLog(logs: string, tree: Tree, name: string, out: string) {
   writeFileSync(join(logs, `${tree.label}--${name.replace(/[^\w.-]+/g, "_")}.log`), out);
 }
+
+/**
+ * Memória de pico e peso (perto do tempo, em segundos) dos typechecks grandes, medidos no servidor em dez/2026, para a
+ * fila. O resto dos pacotes é leve.
+ */
+const TYPECHECK_COST: Record<string, { mb: number; weight: number }> = {
+  "apps/web": { mb: 3000, weight: 90 },
+  "apps/server": { mb: 3000, weight: 40 },
+  "packages/engine": { mb: 3000, weight: 35 },
+};
+const typecheckCost = (dir: string) => TYPECHECK_COST[dir] ?? { mb: 1700, weight: 12 };
 
 /** Quantos arquivos a branch mudou em cada pacote (e fora deles). */
 export function summarizeChanged(changed: string[], deleted: string[]): [string, number][] {
