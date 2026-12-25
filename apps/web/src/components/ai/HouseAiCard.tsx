@@ -1,5 +1,6 @@
 import { useHouseAi, useSetHouseAi } from "@contobot/client";
 import { errorText } from "@contobot/client/lib/errors";
+import { parseAmount } from "@contobot/client/lib/text";
 import { Button, Card, CardFooter, CardHeader, Input, List, Switch } from "@contobot/ui";
 import type { TFunction } from "i18next";
 import { useId, useState } from "react";
@@ -70,7 +71,7 @@ function MonthlyLimit({ limit, spent, editable }: { limit: number | null; spent:
   const [draft, setDraft] = useState(limit === null ? "" : String(limit));
   const [error, setError] = useState<string | null>(null);
   const id = useId();
-  const value = draft.trim() === "" ? null : Number(draft);
+  const value = draft.trim() === "" ? null : parseAmount(draft);
   const valid = value === null || (Number.isInteger(value) && value >= 0);
   return (
     <div className="ac-list__row jev__body">

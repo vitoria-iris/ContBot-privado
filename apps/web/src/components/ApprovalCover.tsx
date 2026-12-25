@@ -11,6 +11,7 @@ import { coveringLine } from "@contobot/client/lib/approval-words";
 import { FIELD_LIMITS } from "@contobot/client/lib/field-limits";
 import { endOfDay, toYmd } from "@contobot/client/lib/format";
 import { isRightHand } from "@contobot/client/lib/right-hand";
+import { parseAmount } from "@contobot/client/lib/text";
 import {
   AffixInput,
   Avatar,
@@ -295,7 +296,7 @@ function RightHandCard({ view, name, flat }: { view: RightHandApprovals; name: s
   const title = t("rightHandApprovals.title", { name });
   const saveBudget = () => {
     if (budget === null) return;
-    const usd = Number(budget.replace(",", "."));
+    const usd = parseAmount(budget);
     setBudget(null);
     if (!Number.isFinite(usd)) return;
     const nano = Math.round(Math.min(50, Math.max(0, usd)) * USD);

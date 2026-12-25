@@ -45,7 +45,7 @@ import type { RoleTab } from "@contobot/client/lib/roles";
 import { settingsNav, settingsTabs } from "@contobot/client/lib/settings-nav";
 import { DEV_SETTINGS, LIST_ENTRIES, SIMPLE_SETTINGS, showsAdvanced } from "@contobot/client/lib/simple-mode";
 import { setSupportCameFrom } from "@contobot/client/lib/support";
-import { parseAmount } from "@contobot/client/lib/text";
+import { amountText, parseAmount } from "@contobot/client/lib/text";
 import { isPersonal, modeKey } from "@contobot/client/lib/workspace-mode";
 import {
   Alert,
@@ -1422,7 +1422,7 @@ function DefaultBudgetCard() {
   const saved = settings.data?.defaultAgentBudgetUsd;
   const [value, setValue] = useState("");
   useEffect(() => {
-    if (saved !== undefined) setValue(new Intl.NumberFormat(i18n.language).format(saved));
+    if (saved !== undefined) setValue(amountText(saved, i18n.language));
   }, [saved, i18n.language]);
   const amount = parseAmount(value);
   const invalid = value.trim() !== "" && !(amount > 0);
