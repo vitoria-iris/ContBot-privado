@@ -38,8 +38,7 @@ async function dm() {
   return (await openPersonAgentDm(f.db, f.org.id, f.owner.id, f.agent.id)).id;
 }
 
-const say = (channelId: string, body: string) =>
-  postPersonMessage(deps(), f.owner.id, f.org.id, channelId, { body });
+const say = (channelId: string, body: string) => postPersonMessage(deps(), f.owner.id, f.org.id, channelId, { body });
 
 const shown = async (channelId: string) =>
   (

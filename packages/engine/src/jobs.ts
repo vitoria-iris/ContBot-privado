@@ -117,8 +117,8 @@ import {
   runMarketplaceListingSync,
 } from "./marketplace/sync";
 import { isMediaAfterReply, isMediaOnly } from "./media";
-import { getMessage, type Message, referencedOf } from "./messages";
 import { sweepHiddenVersion, VERSIONS_SWEEP_JOB } from "./message-versions";
+import { getMessage, type Message, referencedOf } from "./messages";
 import { checkMissionDone } from "./mission-delivery";
 import { onMissionTaskEnded, syncMissionFiles } from "./mission-sync";
 import { afterMachineTaskEnded, afterMissionRunEnded, startQueuedMissionTasks } from "./mission-worktree";

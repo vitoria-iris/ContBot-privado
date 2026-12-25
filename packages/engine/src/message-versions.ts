@@ -12,12 +12,12 @@ import type { PubSub } from "@contobot/adapters";
 import { type Database, type Executor, eq, rowsOf, type SQL, schema, sql } from "@contobot/db";
 import { TOOL_CALL } from "./agent-audit";
 import { stopRun } from "./cancel";
-import { requireChannelAccess, postRefusal } from "./channels";
+import { postRefusal, requireChannelAccess } from "./channels";
 import { sessionClosedSince } from "./conversation-sessions";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent } from "./events";
 import type { Judge } from "./judge";
-import { MAX_MESSAGE_LENGTH, type Message, postPersonMessage, sentWithClientId, messageView } from "./messages";
+import { MAX_MESSAGE_LENGTH, type Message, messageView, postPersonMessage, sentWithClientId } from "./messages";
 import { can } from "./organizations";
 import { enqueue } from "./outbox";
 import { isTerminal } from "./runs";
@@ -279,8 +279,7 @@ async function hide(deps: Deps, m: Message, editor: string, versionId: string) {
     const moved = await move(tx, m.orgId, m.channelId, empty(), messageIds, runIds);
     await tx.execute(sql`update message_versions set snapshot = ${json(moved.snapshot)}, done = ${json(done)},
       run_ids = ${ids(runIds)} where id = ${versionId}::uuid`);
-    for (const id of moved.removed)
-      await enqueueIndex(tx, { orgId: m.orgId, kind: "message", sourceId: id });
+    for (const id of moved.removed) await enqueueIndex(tx, { orgId: m.orgId, kind: "message", sourceId: id });
     await enqueue(tx, {
       orgId: m.orgId,
       kind: VERSIONS_SWEEP_JOB,
@@ -304,7 +303,9 @@ export async function sweepHiddenVersion(db: Database, orgId: string, versionId:
     const runIds = new Set(row.runIds);
     if (runIds.size === 0) return;
     const strays = rowsOf<{ id: string }>(
-      await tx.execute(sql`select id from messages where org_id = ${orgId}::uuid and agent_run_id = any(${ids(runIds)})`),
+      await tx.execute(
+        sql`select id from messages where org_id = ${orgId}::uuid and agent_run_id = any(${ids(runIds)})`,
+      ),
     ).map((r) => r.id);
     const done = merged(row.done, await doneBy(tx, orgId, runIds));
     const moved = await move(tx, orgId, row.channelId, snapshot, new Set(strays), runIds);
@@ -316,9 +317,7 @@ export async function sweepHiddenVersion(db: Database, orgId: string, versionId:
 
 /** Puts a version's rows back as they were. Nothing is queued: what it did is done, what it waited for is over. */
 async function restore(tx: Executor, orgId: string, snapshot: VersionSnapshot) {
-  const users = new Set(
-    rowsOf<{ id: string }>(await tx.execute(sql`select id from users`)).map((u) => u.id),
-  );
+  const users = new Set(rowsOf<{ id: string }>(await tx.execute(sql`select id from users`)).map((u) => u.id));
   const agents = new Set(
     rowsOf<{ id: string }>(await tx.execute(sql`select id from agents where org_id = ${orgId}::uuid`)).map((a) => a.id),
   );
@@ -350,8 +349,7 @@ async function restore(tx: Executor, orgId: string, snapshot: VersionSnapshot) {
       where org_id = ${orgId}::uuid and id = any(${ids(snapshot.memories)}) and status = 'archived'`);
     for (const id of snapshot.memories) await enqueueIndex(tx, { orgId, kind: "context_item", sourceId: id });
   }
-  for (const m of rows)
-    await enqueueIndex(tx, { orgId, kind: "message", sourceId: (m as Row).id as string });
+  for (const m of rows) await enqueueIndex(tx, { orgId, kind: "message", sourceId: (m as Row).id as string });
 }
 
 /** The person's own message on screen, checked and claimed so two requests never move it at once. */
@@ -415,9 +413,11 @@ async function show(deps: Deps, current: Message, userId: string, target: number
   const removed = await hide(deps, current, userId, from.id);
   await db.transaction(async (tx) => {
     await restore(tx, current.orgId, to.snapshot as unknown as VersionSnapshot);
-    await tx.execute(sql`update messages set meta = (meta - 'versioning') || ${json({
-      versions: { groupId: group.groupId, number: target, count: group.count },
-    })} where org_id = ${current.orgId}::uuid and id = ${to.messageId}::uuid`);
+    await tx.execute(
+      sql`update messages set meta = (meta - 'versioning') || ${json({
+        versions: { groupId: group.groupId, number: target, count: group.count },
+      })} where org_id = ${current.orgId}::uuid and id = ${to.messageId}::uuid`,
+    );
     await tx.execute(
       sql`update message_versions set snapshot = null, done = '[]', run_ids = '{}' where id = ${to.id}::uuid`,
     );

@@ -384,6 +384,7 @@ import { getMachine } from "./machines";
 import { MEDIA_TOOLS } from "./media";
 import { ownTypedSql } from "./message-origin";
 import { PLACE_KEPT_MS } from "./message-place";
+import { MESSAGE_EDITED } from "./message-versions";
 import {
   getMessage,
   insertMessage,
@@ -394,7 +395,6 @@ import {
   unreachedNote,
   unreachedPeople,
 } from "./messages";
-import { MESSAGE_EDITED } from "./message-versions";
 import { missionAsksPerson, missionReportSince, scheduleKeepGoing } from "./missions-engine";
 import {
   forgetSpentModel,
