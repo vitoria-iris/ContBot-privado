@@ -150,7 +150,7 @@ describe("skipping approvals", () => {
     expect(await outcome(again, EXECUTOR, { slugs: ["GMAIL_SEND_EMAIL"], why: WHY })).toBe("ran");
     expect(await outcome(again, EXECUTOR, { slugs: ["GMAIL_DELETE_MESSAGE"], why: WHY })).toBe("asked");
     // A credential in the arguments keeps the card, whatever the tool.
-    expect(await outcome(again, SEND, { id: "ghp_abcdefghijklmnopqrstuvwxyz0123456789", why: WHY })).toBe("asked");
+    expect(await outcome(again, SEND, { id: `ghp_${"abcdefghijklmnopqrstuvwxyz0123456789"}`, why: WHY })).toBe("asked");
 
     const [step] = await f.db
       .select({ data: schema.agentRunSteps.data })
