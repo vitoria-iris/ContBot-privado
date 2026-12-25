@@ -13,6 +13,12 @@ import { parseUsageCapRunError, USAGE_CAP_ERROR } from "./usage-caps";
 
 const { agentRuns, agentRunSteps } = schema;
 
+/**
+ * The turn's session can't hold its work: the CLI compacted it and a file or a result filled it again (Claude Code's
+ * "Autocompact is thrashing: …"), or its prompt is over the model's window. Every later turn there ends the same way.
+ */
+export const contextFull = (message: string) => /\b(?:autocompact is thrashing|prompt is too long)\b/i.test(message);
+
 export type AgentRun = typeof agentRuns.$inferSelect;
 export type RunStatus = AgentRun["status"];
 
@@ -289,7 +295,8 @@ export function cliWords(failure: CliFailure): string {
 /**
  * A CLI's failure as its run stores it (`runErrorDetail` reads it back): the provider's as a key's
  * (`provider_error: cause@Claude: …`, `gave_up: …` after the outage's waits), else `cli_failed: Claude Code: what it
- * said`, `cli_sandbox: Grok Build` when its sandbox didn't start, or `cli_closed: Claude Code: exit 1` when it ended
+ * said`, `cli_sandbox: Grok Build` when its sandbox didn't start,
+ * `cli_full: Claude Code` when its session couldn't hold the work, or `cli_closed: Claude Code: exit 1` when it ended
  * without a word. Null for any other code.
  */
 export function cliFailureText(
@@ -306,6 +313,7 @@ export function cliFailureText(
     return brain && PLAN_BRAINS.has(brain) && refused ? text.replace(/^(\w+): \w+@/, "$1: plan_no_access@") : text;
   }
   if (SANDBOX_FAILED.test(failure.message)) return `cli_sandbox: ${of.brain}`;
+  if (contextFull(failure.message)) return `cli_full: ${of.brain}`;
   if (of.words) return `cli_failed: ${of.brain}: ${of.words}`;
   return of.ended ? `cli_closed: ${of.brain}: ${of.ended}` : `cli_failed: ${of.brain}`;
 }
@@ -324,7 +332,7 @@ export function brainFailureText(failure: CliFailure, kind: ComputerBrainKind): 
 }
 
 /** `cli_failed: Claude Code: what it said` (`cliFailureText`); `cli_closed` when it ended without a word. */
-const CLI_FAILURE = /^cli_(failed|closed|sandbox): ([^:]+?)(?:: ([\s\S]*))?$/;
+const CLI_FAILURE = /^cli_(failed|closed|sandbox|full): ([^:]+?)(?:: ([\s\S]*))?$/;
 
 /** A run that stopped on an error of ours that kept repeating (`gave up` in the executor): its stored text's start. */
 export const OUR_ERROR = "Stopped after an error";
@@ -433,7 +441,8 @@ export function runErrorDetail(error: string | null | undefined): {
   const cli = CLI_FAILURE.exec(error);
   if (cli) {
     const [, how, brain = "", detail = ""] = cli;
-    if (how === "closed" || how === "sandbox") return { errorCode: `run.cli_${how}`, errorParams: { brain } };
+    if (how === "closed" || how === "sandbox" || how === "full")
+      return { errorCode: `run.cli_${how}`, errorParams: { brain } };
     return detail
       ? { errorCode: "run.cli_failed", errorParams: { brain, detail } }
       : { errorCode: "run.cli_stopped", errorParams: { brain } };

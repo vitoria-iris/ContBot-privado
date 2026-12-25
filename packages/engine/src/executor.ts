@@ -532,6 +532,7 @@ import {
   cliFailureText,
   cliRefusedStart,
   cliWords,
+  contextFull,
   DISK_FULL,
   guardrailPausedRunError,
   isTerminal,
@@ -1292,6 +1293,11 @@ export interface Transcript {
    * on in a fresh session in the agent's own folder, whose first turn is told so (`sessionLostNote`).
    */
   sessionLost?: string;
+  /**
+   * Its computer session couldn't hold the work (`contextFull`): the run went on in a fresh one, once, whose first turn
+   * reads what was already done (`contextFullNote`).
+   */
+  contextFull?: string[];
   /** The expected CLI session was not found on disk (`session_not_found`): replaced with a fresh session and handoff. */
   sessionReplaced?: boolean;
   /** Codex refused the agent's model before anything ran (`codexModelRefused`): switched to default model in a fresh session. */
@@ -1357,13 +1363,20 @@ export class BrainFailure extends Error {
 export const sessionLostNote = (folder: string) =>
   `# Your session\nYour previous session on the computer was lost: the folder it worked in (${folder}) isn't there anymore. This is a fresh session in your own folder: it knows this conversation, not what you ran before. Look at what is on disk before you go on, and tell the person if work was lost.`;
 
+/** What a computer brain reads when its session couldn't hold the work and a fresh one took the turn. */
+export const contextFullNote = (done: readonly string[]) =>
+  `# Your session\nYour previous session filled up: something you read (a file, a page, a command's output) was too large for it. This is a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on, and read large things in parts: a range of lines, a search, or their output cut short.`;
+
+const alreadyDone = (done: readonly string[]) =>
+  done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : "";
+
 /**
  * What a computer brain reads first in the fresh session of the account its run moved to (`Transcript.accountMove`):
  * `done`, what the run already ran, as a dropped turn's resume names it.
  */
 const MOVED_NOTE_HEAD = "# Your session\nYour plan's account hit its limit";
 export const movedSessionNote = (done: readonly string[]) =>
-  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${done.length > 0 ? ` Already done in this run, do not repeat: ${[...new Set(done)].join(", ")}.` : ""} Look at what is on disk before you go on.`;
+  `${MOVED_NOTE_HEAD}, so this run goes on with another account, in a fresh session: it knows this conversation, not what you ran before in this run.${alreadyDone(done)} Look at what is on disk before you go on.`;
 
 /**
  * What a mission's main session reads when its agent's settings changed since it started (`BrainPlan.settingsChanged`);
@@ -6247,7 +6260,9 @@ async function executeRunInner(
     // The apps show `brainInterrupted.text`: held to what happened, as the body is (`publishable`).
     const said = wrote && t.checkClaims ? await holdUnmadeClaims(db, run.orgId, run.id, wrote) : wrote;
     // What the CLI said goes where everyone in the conversation reads it: without its paths, stack or secrets.
-    const why = cliErrorWords(failure.message);
+    const why = contextFull(failure.message)
+      ? "what it read was too large for it to hold"
+      : cliErrorWords(failure.message);
     const note = `_${name} stopped before finishing (${why}). Already done, not repeated: ${executed.join(", ")}._`;
     await addRunStep(db, run, "error", {
       reason: "brain_interrupted",
@@ -8452,6 +8467,27 @@ async function executeRunInner(
             await saveTranscript(db, transcript);
             continue;
           }
+          // Its session can't hold the work anymore. The run leaves that session either way, so no later turn picks it
+          // up; the first time it goes on in a fresh one. A mission's session is the mission's to keep.
+          if (error instanceof BrainFailure && contextFull(error.message) && plan.session && !plan.missionId) {
+            const oldSessionId = plan.session.id;
+            const fresh = Bun.randomUUIDv7();
+            await db.update(agentRuns).set({ brainSessionId: fresh }).where(eq(agentRuns.id, run.id));
+            if (agent.cliSession === true) {
+              await replaceBoundSession(db, run.orgId, agent.id, oldSessionId, fresh);
+            }
+            if (!transcript.contextFull) {
+              transcript.contextFull = [...new Set([...(await doneInRun()), ...executed.map((c) => c.label)])].slice(
+                -60,
+              );
+              delete transcript.interruptedTurn;
+              plan = { ...plan, session: { ...plan.session, id: fresh, resume: false } };
+              nextPrompt = prompt;
+              await saveTranscript(db, transcript);
+              later(() => addRunStep(db, run, "context", { contextFull: true }));
+              continue;
+            }
+          }
           // The folder its session works in isn't on the computer anymore: every later turn would be refused the
           // same way. A fresh session takes the turn in the agent's own folder, told the one before was lost. A
           // mission's folder is the mission's to make again.
@@ -10309,6 +10345,8 @@ function brainTurnOf(
     // The turn that starts the session taking over from a lost one reads why, whole; its later turns don't.
     const lost: ContextBlock[] =
       t.sessionLost && !plan.session?.resume ? [{ turn: true, found: true, text: sessionLostNote(t.sessionLost) }] : [];
+    if (t.contextFull && !plan.session?.resume)
+      lost.push({ turn: true, found: true, text: contextFullNote(t.contextFull) });
     return thisTurnParts([...t.system, ...lost], new Date(), options);
   };
   return {
