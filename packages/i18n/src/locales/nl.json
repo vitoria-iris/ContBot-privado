@@ -29359,5 +29359,27 @@
     "linksFrom": "Uit {{workspace}}",
     "linksFailed": "Kon het niet wijzigen. Probeer het opnieuw.",
     "sameWorkspace": "Deze computer hoort al bij deze werkruimte."
+  },
+  "approvalSkip": {
+    "title": "Goedkeuringen overslaan",
+    "lead": "{{name}} handelt in dit gesprek zonder je eerst te vragen, tot je het uitschakelt. Het geldt alleen voor wat je hier vraagt.",
+    "passesTitle": "Gaat direct door:",
+    "passes": "berichten en posts versturen, en items maken of bewerken in gekoppelde apps.",
+    "staysTitle": "Vraagt nog steeds:",
+    "stays": "verwijderen, betalen, inloggegevens, beveiligingsinstellingen, merges en deploys, tools die altijd moeten vragen en wat de regels van je werkruimte aan een persoon voorbehouden.",
+    "turnOn": "Goedkeuringen overslaan",
+    "turnOff": "Uitschakelen",
+    "on": "Goedkeuringen worden in dit gesprek overgeslagen.",
+    "allowed": "Toegestaan: goedkeuringen zijn overgeslagen",
+    "failed": "Wijzigen is niet gelukt. Probeer het opnieuw.",
+    "admin": {
+      "label": "Goedkeuringen overslaan",
+      "help": "Wie over de goedkeuringen van een agent beslist, kan ze in het eigen gesprek met die agent overslaan. Verwijderen, betalen, inloggegevens en beveiligingsinstellingen worden nog steeds gevraagd."
+    },
+    "audit": {
+      "on": "Goedkeuringen in een gesprek overgeslagen",
+      "off": "Goedkeuringen in een gesprek weer ingeschakeld",
+      "setting": "Gewijzigd of goedkeuringen mogen worden overgeslagen"
+    }
   }
 }

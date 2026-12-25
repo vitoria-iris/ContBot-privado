@@ -70787,5 +70787,53 @@
   },
   "devices.thisApp.already": {
     "value": "Already connected: {{name}}."
+  },
+  "approvalSkip.title": {
+    "value": "Skip approvals"
+  },
+  "approvalSkip.lead": {
+    "value": "{{name}} acts without asking you first in this conversation, until you turn it off. It only covers what you ask here."
+  },
+  "approvalSkip.passesTitle": {
+    "value": "Goes ahead:"
+  },
+  "approvalSkip.passes": {
+    "value": "sending messages and posts, and creating or editing items in connected apps."
+  },
+  "approvalSkip.staysTitle": {
+    "value": "Still asks:"
+  },
+  "approvalSkip.stays": {
+    "value": "deleting, paying, sign-in details, security settings, merges and deploys, tools set to always ask, and what your workspace's rules hold for a person."
+  },
+  "approvalSkip.turnOn": {
+    "value": "Skip approvals"
+  },
+  "approvalSkip.turnOff": {
+    "value": "Turn off"
+  },
+  "approvalSkip.on": {
+    "value": "Approvals are skipped in this conversation."
+  },
+  "approvalSkip.allowed": {
+    "value": "Allowed: approvals were skipped"
+  },
+  "approvalSkip.failed": {
+    "value": "Couldn't change it. Try again."
+  },
+  "approvalSkip.admin.label": {
+    "value": "Skipping approvals"
+  },
+  "approvalSkip.admin.help": {
+    "value": "Lets whoever decides an agent's approvals skip them in their own conversation with it. Deleting, paying, sign-in details and security settings still ask."
+  },
+  "approvalSkip.audit.on": {
+    "value": "Skipped approvals in a conversation"
+  },
+  "approvalSkip.audit.off": {
+    "value": "Turned approvals back on in a conversation"
+  },
+  "approvalSkip.audit.setting": {
+    "value": "Changed whether people may skip approvals"
   }
 }

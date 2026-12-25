@@ -30760,5 +30760,27 @@
     "linksFrom": "Z {{workspace}}",
     "linksFailed": "Nie udało się zmienić. Spróbuj ponownie.",
     "sameWorkspace": "Ten komputer jest już w tej przestrzeni roboczej."
+  },
+  "approvalSkip": {
+    "title": "Pomijaj zatwierdzenia",
+    "lead": "{{name}} działa w tej rozmowie bez pytania Cię o zgodę, dopóki tego nie wyłączysz. Dotyczy tylko tego, o co prosisz tutaj.",
+    "passesTitle": "Przechodzi od razu:",
+    "passes": "wysyłanie wiadomości i postów oraz tworzenie i edytowanie elementów w połączonych aplikacjach.",
+    "staysTitle": "Nadal pyta o:",
+    "stays": "usuwanie, płatności, dane logowania, ustawienia zabezpieczeń, scalenia i wdrożenia, narzędzia ustawione na „zawsze pytaj” oraz to, co reguły przestrzeni roboczej zostawiają człowiekowi.",
+    "turnOn": "Pomijaj zatwierdzenia",
+    "turnOff": "Wyłącz",
+    "on": "W tej rozmowie zatwierdzenia są pomijane.",
+    "allowed": "Dozwolone: zatwierdzenia pominięto",
+    "failed": "Nie udało się zmienić. Spróbuj ponownie.",
+    "admin": {
+      "label": "Pomijanie zatwierdzeń",
+      "help": "Pozwala osobie, która decyduje o zatwierdzeniach agenta, pomijać je we własnej rozmowie z nim. Usuwanie, płatności, dane logowania i ustawienia zabezpieczeń nadal wymagają potwierdzenia."
+    },
+    "audit": {
+      "on": "Pominięto zatwierdzenia w rozmowie",
+      "off": "Ponownie włączono zatwierdzenia w rozmowie",
+      "setting": "Zmieniono, czy można pomijać zatwierdzenia"
+    }
   }
 }

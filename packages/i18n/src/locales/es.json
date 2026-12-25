@@ -29881,5 +29881,27 @@
     "linksFrom": "De {{workspace}}",
     "linksFailed": "No se pudo cambiar. Inténtalo de nuevo.",
     "sameWorkspace": "Esta computadora ya es de este espacio de trabajo."
+  },
+  "approvalSkip": {
+    "title": "Omitir aprobaciones",
+    "lead": "{{name}} actúa sin pedirte permiso en esta conversación, hasta que lo desactives. Solo cubre lo que pidas aquí.",
+    "passesTitle": "Pasa directo:",
+    "passes": "enviar mensajes y publicaciones, y crear o editar elementos en las apps conectadas.",
+    "staysTitle": "Sigue preguntando:",
+    "stays": "eliminar, pagar, datos de acceso, ajustes de seguridad, merges y despliegues, herramientas configuradas para preguntar siempre y lo que las reglas de tu espacio de trabajo reservan a una persona.",
+    "turnOn": "Omitir aprobaciones",
+    "turnOff": "Desactivar",
+    "on": "Las aprobaciones se omiten en esta conversación.",
+    "allowed": "Permitido: se omitieron las aprobaciones",
+    "failed": "No se pudo cambiar. Inténtalo de nuevo.",
+    "admin": {
+      "label": "Omisión de aprobaciones",
+      "help": "Permite que quien decide las aprobaciones de un agente las omita en su propia conversación con él. Eliminar, pagar, datos de acceso y ajustes de seguridad siguen preguntando."
+    },
+    "audit": {
+      "on": "Omitió las aprobaciones en una conversación",
+      "off": "Volvió a activar las aprobaciones en una conversación",
+      "setting": "Cambió si las personas pueden omitir aprobaciones"
+    }
   }
 }
