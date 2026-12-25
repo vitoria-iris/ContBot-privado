@@ -19,7 +19,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "how",
         heading: "動作のしくみ",
         blocks: [
-          "アプリの中でデータベースごと動き、すべてをこのコンピューターの1つのフォルダ (ホームフォルダの `.agentes`) に保存します。ほかにインストールするものはありません。Docker も、データベースの設定も不要です。",
+          "アプリの中でデータベースごと動き、すべてをこのコンピューターの1つのフォルダ (ホームフォルダの `contobot`) に保存します。ほかにインストールするものはありません。Docker も、データベースの設定も不要です。",
           "アプリと一緒に起動し、アプリを終了すると止まります。アプリをもう一度開くまで誰も agentes.chat を使えなくなるため、終了する前に確認が表示されます。アプリを終了せずにしばらく止めるには、時計の横にある agentes.chat のアイコンをクリックし、そのカードの **⋯** メニューで **停止** を選びます。",
         ],
       },
@@ -58,7 +58,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "another-workspace",
         heading: "ほかのワークスペースにも貸す",
         blocks: [
-          "ここで動かしているサーバーのワークスペースは、何もしなくてもこのコンピューターを使えます。agentes.chat Cloud のワークスペースなど、ほかの場所にあるワークスペースにも使わせるには、**環境設定\u00a0›\u00a0一般** の最初のカードのいちばん下にある **ワークスペースを追加…** か、**環境設定\u00a0›\u00a0サーバー** の **サーバーを追加…** を押します。そのワークスペースにサインインして、アプリに聞かれたら **許可** を押します。",
+          "ここで動かしているサーバーのワークスペースは、何もしなくてもこのコンピューターを使えます。ほかの場所にあるワークスペースにも使わせるには、**環境設定\u00a0›\u00a0一般** の最初のカードのいちばん下にある **ワークスペースを追加…** か、**環境設定\u00a0›\u00a0サーバー** の **サーバーを追加…** を押します。そのワークスペースにサインインして、アプリに聞かれたら **許可** を押します。",
           "ワークスペースごとに、ここに専用のエージェントとフォルダがあります。**コマンド** はそのワークスペースでも最初からオンです。アプリの確認画面で **許可** を押す前に、またはあとから **環境設定\u00a0›\u00a0ツール** でオフにできます。そこにはワークスペースごとのスイッチがあり、もう一度オンにする前にアプリが確認します。",
         ],
       },
@@ -89,7 +89,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "バックアップ",
         blocks: [
-          "**環境設定\u00a0›\u00a0サーバー** の **毎晩バックアップ** がオンなら (アプリ 0.8.1 以降)、アプリは毎晩 3:00 に、データベース、ファイル、`.env` をホームフォルダの `.agentes/backups` に保存します。その時間にスリープしていたコンピューターは、起きたときにバックアップします。**今すぐバックアップ** は同じことをすぐに行います。バックアップのたびにサーバーが少しの間止まり、新しいほうから 2 つが残ります。",
+          "**環境設定\u00a0›\u00a0サーバー** の **毎晩バックアップ** がオンなら (アプリ 0.8.1 以降)、アプリは毎晩 3:00 に、データベース、ファイル、`.env` をホームフォルダの `contobot/backups` に保存します。その時間にスリープしていたコンピューターは、起きたときにバックアップします。**今すぐバックアップ** は同じことをすぐに行います。バックアップのたびにサーバーが少しの間止まり、新しいほうから 2 つが残ります。",
           "**コピー先** を選ぶと、新しいバックアップを USB ドライブや iCloud Drive などのフォルダにもコピーし、そこにも新しいほうから 2 つが残ります。キーが入っているので、ほかの人には渡さないでください。**復元…** は agentes.chat をバックアップの時点に戻します。メッセージ、ファイル、設定もです。1 分ほど止まり、それまでの内容はバックアップフォルダに残ります。",
         ],
       },
@@ -98,16 +98,16 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "やり直す・アンインストールする",
         blocks: [
           "agentes.chat がこのコンピューターに保存するものは、すべてアプリの中ではなくホームフォルダ内のフォルダにあります。そのため、アプリをゴミ箱に入れても何も削除されず、動いている agentes.chat も止まりません。",
-          "やり直すには、**環境設定\u00a0›\u00a0サーバー** で **消去してやり直す…** を押します。このコンピューターの agentes.chat が止まり、保存されているものはすべてホームフォルダ内の新しいフォルダ (名前は `DougBot erased` とその日の日付) に移動して、削除するまでそこに残ります。エージェントがこのコンピューターに保存していたもの (ブラウザやサインイン情報など) は `.dougbot-runner` から削除されます。そのワークスペースは、使っている全員が使えなくなります。そのあとウェルカムウィンドウが開き、新しいオーナーアカウントでセットアップし直します。ホームフォルダの `dougbot` または `agentes` にあるエージェントのファイルは、そのままの場所に残ります。",
-          "あとで元に戻すには、アプリを終了し、新しい `.agentes` フォルダがあれば別の場所に移してから、`DougBot erased` フォルダの名前を `.agentes` に変更し、アプリを開いてこのコンピューターでもう一度セットアップします。ワークスペースとオーナーは元のままで始まります。エージェントがこのコンピューターに保存していたものは戻らないため、エージェントはもう一度サインインする必要があります。",
+          "やり直すには、**環境設定\u00a0›\u00a0サーバー** で **消去してやり直す…** を押します。このコンピューターの agentes.chat が止まり、保存されているものはすべてホームフォルダ内の新しいフォルダ (名前は `ContoBot erased` とその日の日付) に移動して、削除するまでそこに残ります。エージェントがこのコンピューターに保存していたもの (ブラウザやサインイン情報など) は `.contobot-runner` から削除されます。そのワークスペースは、使っている全員が使えなくなります。そのあとウェルカムウィンドウが開き、新しいオーナーアカウントでセットアップし直します。ホームフォルダの `dougbot` または `agentes` にあるエージェントのファイルは、そのままの場所に残ります。",
+          "あとで元に戻すには、アプリを終了し、新しい `contobot` フォルダがあれば別の場所に移してから、`ContoBot erased` フォルダの名前を `contobot` に変更し、アプリを開いてこのコンピューターでもう一度セットアップします。ワークスペースとオーナーは元のままで始まります。エージェントがこのコンピューターに保存していたものは戻らないため、エージェントはもう一度サインインする必要があります。",
           "agentes.chat をこのコンピューターから完全に取り除くには:",
           {
             list: [
               "**環境設定\u00a0›\u00a0一般** で **ログイン時に開く** をオフにします。",
               "アプリを終了します。ウィンドウを閉じるだけでは終了しません。Mac では、Dock のアイコンをクリックしてから、画面上部の agentes.chat メニューで **agentes.chatを終了** を選ぶか、⌘Q を押します。Windows と Linux では、時計の横にある agentes.chat のアイコンをクリックし、**agentes.chatを終了** を選びます。**agentes.chatを終了しますか？** と聞かれたら、**終了** を押します。",
               "アプリを削除します。Mac ではゴミ箱に入れます。Windows と Linux では、ほかのアプリと同じようにアンインストールします。",
-              "ホームフォルダにある次のフォルダを削除します。あなたのデータが入っていて、削除すると元に戻せないので、あとで必要になりそうなら先にほかの場所へバックアップを取っておいてください。`.agentes` (メッセージ、ファイル、アカウント、設定、バックアップ)、すべての `DougBot erased` フォルダ、`.dougbot-runner` (エージェントがこのコンピューターに保存しているもの。ブラウザやサインイン情報など)、`dougbot` または `agentes` (エージェントのファイル)。名前がドットで始まるフォルダは隠れています。Mac では、Finder でホームフォルダを開き、⇧⌘. (Shift、Command、ピリオドキー) を押すと表示されます。",
-              "アプリ自体のフォルダを削除します。入っているのはアプリの設定、ウィンドウのサインイン情報、ログだけです。Mac: `~/Library` の Application Support、Caches、HTTPStorages、Logs、Preferences、WebKit フォルダ内で名前が `app.dougbot.desktop` で始まるものすべてと、`~/Library/LaunchAgents` の `DougBot.plist`。Windows: `%APPDATA%\\app.dougbot.desktop` と `%LOCALAPPDATA%\\app.dougbot.desktop`。Linux: `~/.config/app.dougbot.desktop` と `~/.local/share/app.dougbot.desktop`。Mac でこれらのフォルダを開くには、Finder で ⇧⌘G を押してパス (`~/Library/Caches` など) を入力します。",
+              "ホームフォルダにある次のフォルダを削除します。あなたのデータが入っていて、削除すると元に戻せないので、あとで必要になりそうなら先にほかの場所へバックアップを取っておいてください。`contobot` (メッセージ、ファイル、アカウント、設定、バックアップ)、すべての `ContoBot erased` フォルダ、`.contobot-runner` (エージェントがこのコンピューターに保存しているもの。ブラウザやサインイン情報など)、`dougbot` または `agentes` (エージェントのファイル)。名前がドットで始まるフォルダは隠れています。Mac では、Finder でホームフォルダを開き、⇧⌘. (Shift、Command、ピリオドキー) を押すと表示されます。",
+              "アプリ自体のフォルダを削除します。入っているのはアプリの設定、ウィンドウのサインイン情報、ログだけです。Mac: `~/Library` の Application Support、Caches、HTTPStorages、Logs、Preferences、WebKit フォルダ内で名前が `app.contobot.desktop` で始まるものすべてと、`~/Library/LaunchAgents` の `DougBot.plist`。Windows: `%APPDATA%\\app.contobot.desktop` と `%LOCALAPPDATA%\\app.contobot.desktop`。Linux: `~/.config/app.contobot.desktop` と `~/.local/share/app.contobot.desktop`。Mac でこれらのフォルダを開くには、Finder で ⇧⌘G を押してパス (`~/Library/Caches` など) を入力します。",
             ],
           },
         ],
@@ -127,13 +127,13 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["アプリを終了してから、アプリに入っているサーバーでデータベースをダンプします。Mac の場合:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/ContoBot.app/Contents -type f -name agentes-runner)" \\\n  ~/contobot/app/current/server/native.js db dump --data ~/contobot --out agentes.sql',
           },
           {
             list: [
-              "[サーバーに agentes.chat をインストール](/help/install-on-a-server)しますが、まだ起動しません: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`。その `.env` の `DOUGBOT_SECRET` を、セットアップが作った値の代わりに `~/.agentes/.env` の `AGENTES_SECRET` の値にしてから、データベースだけを起動します: `docker compose up -d postgres`。",
+              "[サーバーに ContoBot をインストール](/help/install-on-a-server)し、`.env` を作るところまで進めて、まだ起動しません。そこの `CONTOBOT_SECRET` を新しい値の代わりに `~/contobot/.env` の値にしてから、データベースだけを起動します: `docker compose up -d postgres`。",
               "ダンプを読み込みます: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`。",
-              "`docker compose up -d` で起動し、完全なガイドのとおりに `~/.agentes/files` をコピーして、これまでどおりサインインします。",
+              "`sudo sh deploy/update/doug-update.sh install` で起動し、完全なガイドのとおりに `~/contobot/files` をコピーして、これまでどおりサインインします。",
             ],
           },
         ],
@@ -142,8 +142,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   computers: {
     title: "あなたのコンピューターとスマートフォン",
-    summary:
-      "Mac、PC、Linux コンピューター、サーバー、スマートフォンを持ち込めば、エージェントがそこで働きます。agentes.chat Cloud でも、自分のサーバーでも同じです。",
+    summary: "Mac、PC、Linux コンピューター、サーバー、スマートフォンを持ち込めば、エージェントがそこで働きます。",
     sections: [
       {
         id: "app",
@@ -201,7 +200,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "organizations",
         heading: "1台のコンピューターで複数のワークスペース",
         blocks: [
-          "同じアプリでそれぞれのワークスペースにサインインし、ワークスペースごとに **許可** を押します。agentes.chat Cloud のワークスペースと自分のサーバーのワークスペースで、1台のコンピューターを共有できます (アプリ 0.6.1 以降)。それぞれがそこに専用のエージェントとフォルダを持ち、1つを切断してもほかには影響しません。",
+          "同じアプリでそれぞれのワークスペースにサインインし、ワークスペースごとに **許可** を押します。別々のサーバーのワークスペースで、1台のコンピューターを共有できます (アプリ 0.6.1 以降)。それぞれがそこに専用のエージェントとフォルダを持ち、1つを切断してもほかには影響しません。",
           "このコンピューターでアプリが動かしているサーバーは最初から接続されていて、何もする必要はありません。そのコンピューターをほかの場所にあるワークスペースにも貸すには、[ほかのワークスペースにも貸す](/help/run-on-your-computer#another-workspace) を参照してください。",
           "ノートパソコンのアプリを、ワークスペースを見るためのウインドウとしてだけ使っていますか？ エージェントにノートパソコンを使わせるか聞かれたら、**今はしない** を選べば、ふつうのウインドウのままです。",
           "ターミナルの1行で接続したサーバーは、1つのワークスペースのために働きます。別のワークスペースから接続すると、サーバーはそちらに移り、最初のワークスペースからは使えなくなります。1台のコンピューターで複数のワークスペースを使うには、アプリを使ってください。",
@@ -219,7 +218,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "フォルダ",
         blocks: [
-          "各エージェントには必ず専用のフォルダが `~/dougbot/<workspace>` にあります。ほかのフォルダの許可はコンピューター側でしかできず、Web サイトからはできません。アプリでは **環境設定 › フォルダ**、サーバーでは `dougbot-runner folders allow` を使います。フォルダの許可はワークスペースごとで、あるワークスペースで許可したフォルダはそのワークスペースのエージェントにしか適用されません。フォルダを外しても何も削除されません。アクセスがなくなるだけです。",
+          "各エージェントには必ず専用のフォルダが `~/dougbot/<workspace>` にあります。ほかのフォルダの許可はコンピューター側でしかできず、Web サイトからはできません。アプリでは **環境設定\u00a0›\u00a0フォルダ**、サーバーでは `dougbot-runner folders allow` を使います。フォルダの許可はワークスペースごとで、あるワークスペースで許可したフォルダはそのワークスペースのエージェントにしか適用されません。フォルダを外しても何も削除されません。アクセスがなくなるだけです。",
         ],
       },
       {
@@ -249,6 +248,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "what",
         heading: "どんなものか",
         blocks: [
+          "ContoBot クラウドはまだ利用できません。このページは、提供予定のコンピューターの説明です。",
           "このワークスペース専用の、常に起動しているコンピューターです。エージェントごとに専用のユーザーがあり、それぞれのフォルダ、画面、ブラウザ、ファイルを持っています。エージェントのページから作業の様子を見られ、必要なときは操作を代わることもできます。",
         ],
       },
@@ -270,7 +270,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
       {
         id: "size",
         heading: "スペック",
-        blocks: ["CPU、メモリ、ディスクは **設定 › デバイス** で確認できます。"],
+        blocks: ["CPU、メモリ、ディスクは **設定\u00a0›\u00a0デバイス** で確認できます。"],
       },
       {
         id: "trouble",
@@ -718,29 +718,28 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
   },
   "install-on-a-server": {
     title: "サーバーに agentes.chat をインストールする",
-    summary: "自分のサーバーで agentes.chat を無料で動かし、チーム全員で使えます。コマンドひとつで準備できます。",
+    summary: "ContoBot を自分のサーバーで、無料で、チーム全員向けに、リポジトリから直接動かします。",
     sections: [
       {
         id: "install",
         heading: "インストール",
         blocks: [
-          "サーバーで次を実行します。",
+          "Git、Compose 付きの Docker、systemd があるサーバーで実行します:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: 'git clone https://github.com/vitoria-iris/ContoBot.git contobot\ncd contobot\n(umask 077 && printf \'CONTOBOT_SECRET=%s\\nPOSTGRES_PASSWORD=%s\\nPUBLIC_URL=http://localhost:3000\\n\' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)',
           },
-          "足りないものを入れてから、いくつか質問します。アクセスの方法、メール、このサーバーをエージェントのコンピューターにもするか、匿名の利用統計を送るかです。Enter で提案された答えになります。インストール先は `/opt/dougbot` (すでに Docker を使えるユーザーなら `~/dougbot`) で、初回は約 2 GB をダウンロードします。",
-          "最後に、サーバーのアドレスとスマートフォン用の QR コードが表示されます。もう一度実行しても問題ありません。設定はそのままで、足りないものだけを補います。",
-          "インストーラーを使わなくても、同じセットアップをアプリのイメージから現在のフォルダーで実行できます。最後に残りを起動するコマンドが表示されます。",
+          "最後のコマンドが、サーバーのシークレットとデータベースのパスワードを入れた `.env` を作ります。`PUBLIC_URL` を利用者が開く正確なアドレスに変えてから起動します:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: "sudo sh deploy/update/doug-update.sh install",
           },
+          "公開済みのイメージをダウンロードし、アプリとデータベースを起動して、自動更新を有効にします。終わったらアドレスを開きます。",
         ],
       },
       {
         id: "team",
         heading: "チームによる導入",
         blocks: [
-          "導入をまかせたい場合は、DougBot チームがあなたの会社に導入します。[dev@dougbot.app](mailto:dev@dougbot.app) までご連絡ください。",
+          "導入をまかせたい場合は、DougBot チームがあなたの会社に導入します。[contato@contobot.com.br](mailto:contato@contobot.com.br) までご連絡ください。",
         ],
       },
       {
@@ -750,7 +749,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "64 ビット Linux (x64 または arm64) のサーバーか VPS。小さなチームなら、2 CPU、メモリ 4 GB、ディスク 20 GB から始めるのがおすすめです。Mac や PC なら、[アプリで agentes.chat を動かせます](/help/run-on-your-computer)。Docker は不要です。",
-              "Docker と Compose。Linux では、足りなければインストーラーが確認したうえで入れます。",
+              "Git、Compose 付きの Docker、systemd。",
               "アクセスの方法。無料の Tailscale アカウント (非公開で、ドメインも開いたポートも不要) か、サーバーを指すドメインとポート 80 と 443 の開放のどちらかです。",
             ],
           },
@@ -762,7 +761,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**サーバー**: もっと大きなチーム向けで、いつも動いています。アップデートは 3 つのコマンドで、毎日自動でバックアップすることもできます。Debian 13 では、エージェントごとに専用のユーザーになります。",
+              "**サーバー**: 大きめのチーム向けで、常時稼働します。毎日自分で更新し、バックアップも自動で取れます。Debian 13 では、エージェントごとに専用のユーザーになります。",
               "**自分のコンピューターとアプリ**: あなた自身や小さなチーム向けで、そのコンピューターが起動している間アクセスできます。つけたままの Mac mini が向いています。アップデートはワンクリックで、バックアップは手動です。エージェントはそのコンピューターであなたとして動きます。",
             ],
           },
@@ -775,8 +774,8 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: `https://dougbot.<あなたのtailnet>.ts.net` で非公開の HTTPS。Tailscale のネットワークにある端末だけが開けます。インストール前に https://console.tailscale.com/admin/dns で MagicDNS と HTTPS をオンにしておきます。セットアップがリンクと QR コードを表示するので、それで Tailscale にサインインしてサーバーを追加します。",
-              "**公開ドメイン**: インターネット上の誰でも開けます (例: `https://chat.example.com`)。ドメインをサーバーに向け、ポート 80 と 443 を開けます。セットアップが証明書を取得して更新し、ドメインを公開する前にアカウントを作るよう案内します。",
+              "**Tailscale**: `https://dougbot.<あなたの tailnet>.ts.net` のプライベートな HTTPS で、Tailscale ネットワークの端末だけが使えます。https://console.tailscale.com/admin/dns で MagicDNS と HTTPS を有効にし、`.env` に `COMPOSE_PROFILES=tailscale` と `TS_AUTHKEY=<キー>` を追加して `docker compose up -d tailscale` を実行し、サーバーのアドレスを `PUBLIC_URL` に入れます。",
+              "**公開ドメイン**: `https://chat.example.com` のように、インターネットの誰でも開けます。先にアカウントを作り、ドメインをサーバーに向け、ポート 80 と 443 を開け、`.env` に `DOMAIN`、`PUBLIC_URL`、`COMPOSE_PROFILES=https` を追加して `docker compose up -d` を実行します。",
               "**このマシンだけ** (標準): `http://localhost:3000`。自分のコンピューターで試すためのもので、サーバーでは SSH トンネルで開きます。",
             ],
           },
@@ -800,7 +799,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             code: "docker compose logs dougbot | grep 'email (not sent'",
           },
-          "セットアップでは、自分のメールサーバー (SMTP) か、MillionSend や Resend など Resend 互換 API のキーを使えます。差出人を選ばなければ、メールはサーバーのドメインの `ping@` から送られます。そのドメインはメールの提供元で認証しておく必要があります。あとで設定するには、インストールをもう一度実行します。",
+          "メールを送るには、`.env` の `SMTP_URL` にメールサーバーを、または `MILLIONSEND_API_KEY` に MillionSend や Resend などの Resend 互換 API のキーを入れて、`docker compose up -d` を実行します。`EMAIL_FROM` を設定しなければ `ping@<サーバーのドメイン>` から送られ、そのドメインはメール事業者で認証が必要です。",
         ],
       },
       {
@@ -811,7 +810,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
             list: [
               "Tailscale の場合は、スマートフォンに Tailscale アプリを入れ、同じ tailnet にサインインします。",
               "agentes.chat アプリを入れます。",
-              "セットアップが表示した QR コードか、**設定\u00a0›\u00a0アカウント\u00a0›\u00a0スマートフォンで開く** の QR コードを読み取ります。後者はサインインもします。",
+              "**設定\u00a0›\u00a0アカウント\u00a0›\u00a0スマートフォンで開く** の QR コードを読み取ると、サインインもできます。",
             ],
           },
         ],
@@ -820,9 +819,9 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "エージェントのコンピューター",
         blocks: [
-          "セットアップでは、このサーバーをエージェントのコンピューターにもできます。エージェントはそこでコマンドを実行し、ブラウザーを使い、ファイルを置きます。確認があり、サーバーが十分に対応できるときは「はい」が提案されます。Debian 13 では、エージェントごとに専用のユーザーと画面があります。Ubuntu では、エージェントは `dougbot` という1つのユーザーを共有します。「いいえ」と答えた場合は、`--computer yes` を付けてもう一度インストールします。",
+          "このサーバーはエージェントのコンピューターにもできます。そこでコマンドを実行し、ブラウザーを使い、ファイルを保管します。エージェントごとに画面付きの専用ユーザーができる Debian 13 では、登録を閉じたまま、インストールフォルダで管理者として次のコマンドを実行します。ほかの Linux では、下記のようにほかのコンピューターと同じように接続します。",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "(umask 077 && openssl rand -base64 48 | tr -d '\\n' | sudo tee /root/host-computer-token >/dev/null)\necho \"HOST_COMPUTER_TOKEN=$(sudo cat /root/host-computer-token)\" | sudo tee -a .env >/dev/null\nsudo docker compose up -d\ncurl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --system --desktop --server http://127.0.0.1:3000 --host-token-file /root/host-computer-token",
           },
           "agentes.chat アプリを入れた Mac や別のサーバーなど、ほかのコンピューターは **設定\u00a0›\u00a0デバイス** からつなぎます ([あなたのコンピューターとスマートフォン](/help/computers) を参照)。Tailscale の場合は、先にあなたの tailnet に入れます。",
         ],
@@ -831,15 +830,15 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "バックアップと復元",
         blocks: [
-          "サーバーは 3 つでできています。データベース、アップロードされたファイル、`.env` の `DOUGBOT_SECRET` です。`.env` のコピーはバックアップとは別の安全な場所に保管してください。この秘密がないと、復元したデータベースに保存されたキーは読めません。",
+          "サーバーは 3 つでできています。データベース、アップロードされたファイル、`.env` の `CONTOBOT_SECRET` です。`.env` のコピーはバックアップとは別の安全な場所に保管してください。この秘密がないと、復元したデータベースに保存されたキーは読めません。",
           "毎日バックアップするには、Cloudflare R2 などの S3 互換ストレージに非公開のバケットと、その中で読み書きと削除ができるキーを作ります。それらを `.env` に追加し、`COMPOSE_PROFILES` に `backup` を加えます (公開ドメインなら `https,backup`)。",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=contobot-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "それからインストールフォルダーで `docker compose up -d` を実行します。データベースは 03:00 UTC にダンプされ、各ダンプは 14 日間保存されます。`docker compose run --rm backup now` ですぐに 1 つ作り、`docker compose run --rm backup list` で一覧を出せます。ダンプに入るのはデータベースだけです。`files` ボリュームにあるアップロードされたファイルは別にコピーが必要で、そのコマンドは下の完全なガイドにあります。",
-          "復元するには、`docker compose run --rm -T backup fetch <名前> > dougbot.dump` でダンプを取り出し、アプリを止めて空のデータベースに読み込みます。",
+          "復元するには、`docker compose run --rm -T backup fetch <名前> > contobot.dump` でダンプを取り出し、アプリを止めて空のデータベースに読み込みます。",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < contobot.dump\ndocker compose start dougbot",
           },
           "復元先は、ダンプを作ったバージョンかそれより新しいバージョンにします。",
         ],
@@ -848,19 +847,19 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "upgrades",
         heading: "アップデート",
         blocks: [
-          "インストールフォルダーで次を実行します。",
+          "サーバーは毎日ブラジリア時間の 10:00 に自分で更新します。所有者は **設定\u00a0›\u00a0一般** で時刻を変えたり、無効にしたりできます。すぐ更新するには、インストールフォルダで実行します:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "sudo sh deploy/update/doug-update.sh now",
           },
-          "コマンドが「permission denied」と返す場合（管理者としてインストールすると `.env` は管理者専用になります）は、このページのどのコマンドでも `curl` と各 `docker compose` の前に `sudo` を付けてください。",
-          "新しいバージョンが起動すると、データベースは自動で更新されます。設定は `.env` に置き、`docker-compose.yml` は編集しないでください。アップデートのたびに置き換わります。大きく上げる前にはバックアップを取ってください。新しいバージョンが更新したデータベースは、古いバージョンでは開けません。",
+          "`sudo` を付けないと “permission denied” になります。管理者がインストールした場合は `.env` が管理者専用なので、このページの `docker compose` コマンドも同じです。",
+          "バージョンを切り替える前にデータベースをバックアップし、新しい版が起動しなければ元に戻します。設定は `.env` に保管します。",
         ],
       },
       {
         id: "data",
         heading: "送信される情報",
         blocks: [
-          "サーバーは 1 日に 1 回、匿名の利用統計を agentes.chat に送ります。人数、エージェント数、マシンのサイズ、使った AI トークン、エージェントのブラウザーが送受信したデータ量などの数です。メッセージ、ファイル、名前、サイトは送りません。`docker compose run --rm dougbot telemetry` で送られる内容をそのまま表示できます。オーナーは **設定\u00a0›\u00a0一般** か、`.env` の `TELEMETRY=off` でオフにできます。",
+          "利用統計は、有効にするまで送られません。`.env` に `TELEMETRY=on` を設定すると、サーバーは 1 日 1 回、匿名の統計を ContoBot に送ります。人数、エージェント数、マシンの大きさ、使った AI トークン、エージェントのブラウザーが送受信したデータ量などの数値で、メッセージ、ファイル、名前、サイトは送りません。`docker compose run --rm dougbot telemetry` で送信内容を確認できます。止めるには `TELEMETRY=off` を設定するか、**設定\u00a0›\u00a0一般** を使います。",
           "エラーレポートは、自分で選んだ Sentry 互換サーバーを `SENTRY_DSN` に設定しない限りどこにも送られません。レポートにはエラーと発生場所が入り、メッセージ、メールアドレス、IP アドレス、Cookie、トークンは入りません。",
         ],
       },

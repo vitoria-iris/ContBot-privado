@@ -21,7 +21,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 | Apple ID of the app (App Store Connect) | 6834280635 |
 | Team / company | `{{legal name of the account}}`, Team ID `{{team id}}` |
 | Contact | `{{name, email, phone}}` |
-| Website | https://dougbot.app |
+| Website | https://contobot.com.br |
 | CarPlay app category | **Voice-based conversational** |
 | Entitlement | `com.apple.developer.carplay-voice-based-conversation` |
 | Minimum iOS | 26.4 for CarPlay (the app itself supports earlier versions) |
@@ -72,7 +72,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 > Audio is streamed to the voice provider only during the conversation. What was asked becomes a message in the person's
 > own private conversation with the assistant in ContoBot. No advertising, no tracking. Privacy policy:
-> https://dougbot.app/privacy
+> https://app.contobot.com.br/privacy
 
 ## Test account for review
 

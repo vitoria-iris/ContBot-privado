@@ -261,13 +261,13 @@ describe("Entrar (e-mail primeiro)", () => {
       await settle(2);
       const get = screen().getByRole("dialog", { name: "Ter o seu próprio servidor" });
       expect(within(get).getByRole("link", { name: "Baixar o app" }).getAttribute("href")).toBe(
-        "https://dougbot.app/download",
+        "https://app.contobot.com.br/download",
       );
       expect(within(get).getByRole("link", { name: "Como funciona" }).getAttribute("href")).toBe(
-        "https://dougbot.app/docs/run-on-your-computer",
+        "https://app.contobot.com.br/docs/run-on-your-computer",
       );
       expect(within(get).getByRole("link", { name: "Ver o passo a passo" }).getAttribute("href")).toBe(
-        "https://dougbot.app/docs/install-on-a-server",
+        "https://app.contobot.com.br/docs/install-on-a-server",
       );
       expect(get.textContent).not.toContain("Cloud");
       await act(async () => fireEvent.click(within(get).getByRole("button", { name: "Fechar" })));
@@ -304,9 +304,9 @@ describe("Entrar (e-mail primeiro)", () => {
     const sheet = screen().getByRole("dialog", { name: "Onde fica o seu workspace?" });
     expect((within(sheet).getByLabelText("Endereço do servidor") as HTMLInputElement).value).not.toBe("");
     // A sign-in for who has an account there, never a sign-up.
-    expect(within(sheet).getByRole("link", { name: "Já tenho conta no dougbot.app" }).getAttribute("href")).toBe(
-      "https://dougbot.app/login",
-    );
+    expect(
+      within(sheet).getByRole("link", { name: "Já tenho conta no app.contobot.com.br" }).getAttribute("href"),
+    ).toBe("https://app.contobot.com.br/login");
   });
 
   test("on DougBot's own server with sign-up by invitation: only a sign-in, and an unknown e-mail is told why", async () => {

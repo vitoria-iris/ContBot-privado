@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restores one backup of deploy/backup/backup.sh (https://dougbot.app/docs/install-on-a-server#backups),
+# Restores one backup of deploy/backup/backup.sh (https://app.contobot.com.br/docs/install-on-a-server#backups),
 # with the app and the WhatsApp gateway stopped, from the same bucket settings (S3_*, S3_BACKUP_BUCKET):
 #   restore.sh STAMP      the backup agentes-STAMP (as `backup.sh list` shows, 20261020-030000)
 #   restore.sh latest     the newest one

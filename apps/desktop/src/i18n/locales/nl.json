@@ -178,7 +178,7 @@
     "refusedBody": "Verbind opnieuw om terug te komen met dezelfde agents en rechten.",
     "reconnectMac": "Deze {{device}} opnieuw verbinden",
     "incompatibleTitle": "Installeer de app opnieuw",
-    "incompatibleBody": "Een deel van de app past niet bij de rest. Download de nieuwste versie op dougbot.app.",
+    "incompatibleBody": "Een deel van de app past niet bij de rest. Download de nieuwste versie op app.contobot.com.br.",
     "requests": "Verzoeken",
     "wantsFolder": "{{agent}} wil een map gebruiken",
     "allowFor": "Toestaan voor",

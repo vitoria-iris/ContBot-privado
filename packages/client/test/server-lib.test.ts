@@ -105,11 +105,11 @@ describe("server addresses", () => {
 
 describe("help links", () => {
   test("a page of this instance's own docs, with only the section after it", () => {
-    expect(helpUrl("memory", "en")).toBe("https://dougbot.app/docs/memory");
-    expect(helpUrl("computers", "pt-BR", "folders")).toBe("https://dougbot.app/docs/computers#folders");
+    expect(helpUrl("memory", "en")).toBe("https://app.contobot.com.br/docs/memory");
+    expect(helpUrl("computers", "pt-BR", "folders")).toBe("https://app.contobot.com.br/docs/computers#folders");
     // The page reads the reader's language itself: the address is the same in every language.
-    expect(helpUrl("wiki", "fr-CA")).toBe("https://dougbot.app/docs/wiki");
-    expect(helpUrl("wiki", "xx")).toBe("https://dougbot.app/docs/wiki");
+    expect(helpUrl("wiki", "fr-CA")).toBe("https://app.contobot.com.br/docs/wiki");
+    expect(helpUrl("wiki", "xx")).toBe("https://app.contobot.com.br/docs/wiki");
   });
 });
 

@@ -178,7 +178,7 @@
     "refusedBody": "Aynı ajanlar ve izinlerle geri dönmek için yeniden bağlanın.",
     "reconnectMac": "Bu {{device}} bağlantısını yeniden kur",
     "incompatibleTitle": "Uygulamayı yeniden yükleyin",
-    "incompatibleBody": "Uygulamanın bir parçası diğeriyle uyuşmuyor. En son sürümü dougbot.app adresinden indirin.",
+    "incompatibleBody": "Uygulamanın bir parçası diğeriyle uyuşmuyor. En son sürümü app.contobot.com.br adresinden indirin.",
     "requests": "İstekler",
     "wantsFolder": "{{agent}} bir klasörü kullanmak istiyor",
     "allowFor": "Kimler için izin verilsin",

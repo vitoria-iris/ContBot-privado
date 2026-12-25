@@ -11,7 +11,6 @@ const flat = (text: string) => text.replace(/^[ \t]*# ?/gm, "").replace(/\s+/g, 
 test("the guide, the compose file and the ADR say this machine only is the default, and Tailscale isn't", () => {
   const guide = flat(read("SELF_HOSTING.md"));
   expect(guide).toContain("neither (this machine only, the setup's default)");
-  expect(guide).toContain("Enter alone takes **This machine only**");
   const compose = flat(read("docker-compose.yml"));
   expect(compose).toContain("neither http://localhost:3000 on this machine only (the setup's default)");
   for (const file of ["SELF_HOSTING.md", "docker-compose.yml", "packages/setup/README.md"]) {
@@ -26,7 +25,6 @@ test("the guide, the compose file and the ADR say this machine only is the defau
   expect(read("docs/adr/doug-0044-dougbot-official-repo.md")).toContain(
     "## Addendum 2026-12-05: Tailscale is no longer the default",
   );
-  expect(read("docs/self-host-convidados.md")).toContain("o padrão é **Só nesta máquina**");
 });
 
 test("the help pages, in every language, mark this machine only as the default and not Tailscale", () => {

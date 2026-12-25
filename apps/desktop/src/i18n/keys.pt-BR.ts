@@ -187,7 +187,7 @@ export const desktopPtBR = {
     refusedBody: "Reconecte para voltar com os mesmos agentes e permissões.",
     reconnectMac: "Reconectar este {{device}}",
     incompatibleTitle: "Instale o app de novo",
-    incompatibleBody: "Uma parte do app não combina com a outra. Baixe a versão mais nova em dougbot.app.",
+    incompatibleBody: "Uma parte do app não combina com a outra. Baixe a versão mais nova em app.contobot.com.br.",
     requests: "Pedidos",
     wantsFolder: "{{agent}} quer usar uma pasta",
     allowFor: "Liberar para",

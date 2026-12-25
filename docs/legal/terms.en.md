@@ -55,7 +55,7 @@ You agree not to use the Service, or let agents be used, to:
 - access a service, computer or data you are not authorized to use, or use a connected service against its own terms
 - violate the usage policies of the AI model providers that run your agents
 
-**Reporting and moderation.** To report abuse, unlawful content or an infringement of your rights, write to {{#if telemetryForced}}legal@dougbot.app{{else}}the contact in section 18{{/if}}. We may use automated checks for signs of abuse, review reports, remove content, pause an agent, a connector or a workspace, and suspend or close an account, with notice and a way to contest it where practicable, and we may pass information to the authorities where the law requires. When an account, a workspace or an agent is held, the Service says so and gives the contact to contest it.
+**Reporting and moderation.** To report abuse, unlawful content or an infringement of your rights, write to {{#if telemetryForced}}contato@contobot.com.br{{else}}the contact in section 18{{/if}}. We may use automated checks for signs of abuse, review reports, remove content, pause an agent, a connector or a workspace, and suspend or close an account, with notice and a way to contest it where practicable, and we may pass information to the authorities where the law requires. When an account, a workspace or an agent is held, the Service says so and gives the contact to contest it.
 
 ## 6. Your content
 
@@ -125,4 +125,4 @@ The Provider may change these Terms. A material change is announced with reasona
 
 ## 18. Contact
 
-Questions about these Terms, reports and requests go to the data protection officer: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Legal matters and restrictions on an account can also be sent to legal@dougbot.app.{{/if}}
+Questions about these Terms, reports and requests go to the data protection officer: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Legal matters and restrictions on an account can also be sent to contato@contobot.com.br.{{/if}}
