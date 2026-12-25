@@ -70,6 +70,8 @@ export const MEETING_LEASE_MS = 30_000;
 export const MEETING_EMPTY_ROOM_TIMEOUT_SEC = 120;
 /** A little past the 10 minutes after which a worker nobody asks for leaves the call by itself. */
 export const MEETING_WORKER_LOST_MS = 11 * 60_000;
+/** Longer than a start takes: a session still with no worker by then was cut half-way, and holds the place for nothing. */
+export const MEETING_START_LOST_MS = 3 * 60_000;
 /** Since when each session's worker has not answered this process. */
 const workerUnreachableSince = new Map<string, number>();
 /** What an ending without a transcript means, for the agent that tells it: a bare code reads as "someone refused it". */
@@ -787,34 +789,62 @@ export async function startMeetingSession(
     );
   }
 
-  // Post anchor live card in the conversation (`meta.meeting`)
-  const cardMsg = await insertMessage(deps.db, {
-    orgId: input.orgId,
-    channelId,
-    threadId: input.threadId ?? null,
-    author: { type: "agent", agentId, runId: null, hop: 1, stretchId: null },
-    body: `${cfg.displayName} entrando na reunião (${parsed.urlLabel})`,
-    meta: {
-      meeting: {
-        sessionId,
-        platform: parsed.platform,
-        urlLabel: parsed.urlLabel,
-        title: title || null,
-        displayName: cfg.displayName,
-      },
-    },
-  });
+  const outOfTheCall = async () => {
+    await deps.bridge?.leave(started.workerUrl, sessionId).catch(() => {});
+    await deps.bridge?.cleanup(started.workerUrl, sessionId).catch(() => {});
+  };
 
-  const [updated] = await deps.db
+  // The worker's address first, before anything else can fail: with it the session is pulled, left and ended as any.
+  // A state it took meanwhile stays (someone asked it to leave, the workspace was stopped).
+  const [placed] = await deps.db
     .update(schema.meetingSessions)
     .set({
-      status: started.state,
+      status: sql`case when ${schema.meetingSessions.status} = 'requested' then ${started.state} else ${schema.meetingSessions.status} end`,
       workerId: started.workerId,
       workerUrl: started.workerUrl,
       workerBootId: started.bootId,
-      cardMessageId: cardMsg.id,
       updatedAt: now,
     })
+    .where(eq(schema.meetingSessions.id, sessionId))
+    .returning({ status: schema.meetingSessions.status });
+  if (!placed || MEETING_TERMINAL_STATES.has(placed.status as MeetingSessionState)) {
+    await outOfTheCall();
+    throw new ValidationError("The meeting bot was stopped before it joined.", "meeting.start_failed");
+  }
+  if (placed.status === "leaving") await deps.bridge.leave(started.workerUrl, sessionId).catch(() => {});
+
+  // Post anchor live card in the conversation (`meta.meeting`)
+  let cardMsg: Awaited<ReturnType<typeof insertMessage>>;
+  try {
+    cardMsg = await insertMessage(deps.db, {
+      orgId: input.orgId,
+      channelId,
+      threadId: input.threadId ?? null,
+      author: { type: "agent", agentId, runId: null, hop: 1, stretchId: null },
+      body: `${cfg.displayName} entrando na reunião (${parsed.urlLabel})`,
+      meta: {
+        meeting: {
+          sessionId,
+          platform: parsed.platform,
+          urlLabel: parsed.urlLabel,
+          title: title || null,
+          displayName: cfg.displayName,
+        },
+      },
+    });
+  } catch (error) {
+    // With no card nobody would see the bot in the call: it leaves, and the workspace's place is free again.
+    await deps.db
+      .update(schema.meetingSessions)
+      .set({ status: "failed", failureReason: "bridge_lost", endedAt: now, updatedAt: now })
+      .where(eq(schema.meetingSessions.id, sessionId));
+    await outOfTheCall();
+    throw error;
+  }
+
+  const [updated] = await deps.db
+    .update(schema.meetingSessions)
+    .set({ cardMessageId: cardMsg.id, updatedAt: now })
     .where(eq(schema.meetingSessions.id, sessionId))
     .returning();
 
@@ -1292,7 +1322,14 @@ export async function pollOneMeetingSession(
       ),
     )
     .returning();
-  if (!leased || !leased.workerUrl) return false;
+  if (!leased) return false;
+  if (!leased.workerUrl) {
+    // Still starting, or a start cut half-way (the server stopped in the middle): that one ends here, or it would keep
+    // the workspace from sending the bot to any other meeting.
+    if (now.getTime() - leased.createdAt.getTime() < MEETING_START_LOST_MS) return false;
+    await finalizeMeetingSession(deps, leased, "failed", "bridge_lost", 0);
+    return true;
+  }
 
   // Enforce workspace standing (suspension / deletion) on every pull tick.
   const standing = await orgStanding(deps.db, leased.orgId);

@@ -14,6 +14,7 @@ import {
   leaveMeetingSession,
   listMeetingSessions,
   MEETING_JOIN_TOOL,
+  MEETING_START_LOST_MS,
   MEETING_WORKER_LOST_MS,
   type MeetingDeps,
   meetingSettingsView,
@@ -436,6 +437,75 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     bridge.pullFeed = pull;
     await bridge.cleanup("http://fake-meeting-egress:8090", session.id);
     expect((await start("xyz-abcd-efg")).session.id).not.toBe(session.id);
+  });
+
+  test("a start cut half-way ends by itself, and the next meeting can have the bot", async () => {
+    const { db, ws, bridge, deps } = await setup([silentEngine]);
+    let now = new Date();
+    const d = { ...deps, now: () => now };
+    const start = (code: string, threadId?: string) =>
+      startMeetingSession(d, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: `https://meet.google.com/${code}`,
+        channelId: ws.channel.id,
+        threadId,
+        source: "ui",
+      });
+    const rowOf = async (id: string) =>
+      (await db.select().from(schema.meetingSessions).where(eq(schema.meetingSessions.id, id)))[0]!;
+
+    // The server stopped between the session's row and its worker's address.
+    const { session } = await start("abc-defg-hij");
+    await db
+      .update(schema.meetingSessions)
+      .set({ status: "requested", workerId: null, workerUrl: null, workerBootId: null, cardMessageId: null })
+      .where(eq(schema.meetingSessions.id, session.id));
+    now = new Date(now.getTime() + MEETING_START_LOST_MS - 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect((await rowOf(session.id)).status).toBe("requested");
+    now = new Date(now.getTime() + 1000);
+    await pollDueMeetingSessions(d, "p", { waitSec: 0 });
+    expect(await rowOf(session.id)).toMatchObject({ status: "failed", failureReason: "bridge_lost" });
+    await bridge.cleanup("http://fake-meeting-egress:8090", session.id);
+
+    // Its card can't be posted: the bot leaves the call and the place is free at once.
+    await expect(start("xyz-abcd-efg", "00000000-0000-4000-8000-000000000001")).rejects.toThrow();
+    const [failed] = await db
+      .select()
+      .from(schema.meetingSessions)
+      .where(eq(schema.meetingSessions.urlLabel, "meet.google.com/xyz-abcd-efg"));
+    expect(failed?.status).toBe("failed");
+    expect(bridge.leaveCalls).toContain(failed!.id);
+    expect((await start("klm-nopq-rst")).deduplicated).toBe(false);
+  });
+
+  test("a session stopped or asked to leave while its worker starts stays so", async () => {
+    const { db, ws, bridge, deps } = await setup([silentEngine]);
+    const begin = bridge.startSession;
+    const start = (code: string) =>
+      startMeetingSession(deps, {
+        orgId: ws.org.id,
+        userId: ws.user.id,
+        meetingUrl: `https://meet.google.com/${code}`,
+        channelId: ws.channel.id,
+        source: "ui",
+      });
+    bridge.startSession = async (...args) => {
+      await stopOrgActiveMeetings(deps, ws.org.id);
+      return begin(...args);
+    };
+    await expect(start("abc-defg-hij")).rejects.toMatchObject({ code: "meeting.start_failed" });
+    expect((await db.select().from(schema.meetingSessions)).map((s) => s.status)).toEqual(["interrupted"]);
+    expect(bridge.leaveCalls).toHaveLength(1);
+
+    bridge.startSession = async (tunnel, session) => {
+      await leaveMeetingSession(deps, ws.user.id, ws.org.id, session.sessionId);
+      return begin(tunnel, session);
+    };
+    const { session } = await start("xyz-abcd-efg");
+    expect(session.status).toBe("leaving");
+    expect(bridge.leaveCalls).toContain(session.id);
   });
 
   test("the platform's own refusal reaches ContoBot in words, never as someone turning the bot down", async () => {
