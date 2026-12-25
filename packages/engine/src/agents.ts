@@ -266,6 +266,13 @@ export async function validateAgentFields(db: Database, orgId: string, input: Pa
 /** What a person's new agent thinks with when nobody picks a model: "Automático". */
 export const NEW_AGENT_DEFAULTS = { model: AUTO_MODEL } as const;
 
+/** A new agent's media limits and where it draws when nobody says (the columns' own defaults). */
+const NEW_AGENT_MEDIA = {
+  monthlyCredits: agents.mediaMonthlyCredits.default as number,
+  askAbove: agents.mediaAskAbove.default as number,
+  imageVia: agents.mediaImageVia.default as string,
+};
+
 /**
  * An agent's "Quem pensa" and its Autonomia as new agents take them (ADR 0094). Who it answers stays out: a new agent
  * on a plan answers only its owner (ADR 0059 §5).
@@ -373,6 +380,21 @@ export async function createAgent(
     input.monthlyBudgetNanoUsd > (await orgDefaultAgentBudget(db, orgId))
   ) {
     throw new ForbiddenError("Only an admin can give an agent more than the workspace's default budget");
+  }
+  // So is what it may spend on pictures and videos and where it draws (ADR doug-0011): as an edit, with the default or
+  // less open to whoever creates one.
+  if (!can(membership, "manage_agents")) {
+    const { mediaMonthlyCredits: credits, mediaAskAbove: askAbove, mediaImageVia: via } = input;
+    if (
+      (credits !== undefined && credits > NEW_AGENT_MEDIA.monthlyCredits) ||
+      askAbove === null ||
+      (askAbove !== undefined && askAbove > NEW_AGENT_MEDIA.askAbove)
+    ) {
+      throw new ForbiddenError("Only who manages agents can raise an agent's media limits over the default");
+    }
+    if (via !== undefined && via !== NEW_AGENT_MEDIA.imageVia) {
+      throw new ForbiddenError("Only who manages agents can choose where an agent draws its pictures");
+    }
   }
   // "Nunca perguntar" says why (docs/adr/doug-0152-auditable-ai-governance.md, part 2).
   if (approvalsLevel === "never") requireNeverAskReason(reason, null);
