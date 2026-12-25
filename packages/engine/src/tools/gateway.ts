@@ -14,6 +14,7 @@ import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubjec
 import { getAgentCached } from "../agents";
 import { approvalActionTitle } from "../approval-action-title";
 import { editedFields, editNote } from "../approval-drafts";
+import { type FloorCategory, floorCategory } from "../approval-floor";
 import { grantCovering } from "../approval-grants";
 import {
   COMMAND_RULE_TOOL,
@@ -27,6 +28,7 @@ import {
   SQL_READS,
   sqlReadsTarget,
 } from "../approval-rules";
+import { skipCovering } from "../approval-skips";
 import { recordAudit } from "../audit";
 import {
   fedByRoutine,
@@ -337,6 +339,26 @@ const plainAction = (name: string) =>
   actionLevel(name) !== "sensitive" &&
   !neverInRoutine(name) &&
   !nameWords(name).some((w) => RUNS_ITS_INPUT.has(w) || REACHES_FAR.has(w));
+
+/**
+ * "Skip approvals" (docs/adr/doug-0223-skip-approvals-in-a-conversation.md): why a call that would open a card keeps it
+ * while the mode is on, or null when the mode may lift it. It keeps: what asks by choice or is set to always ask, what
+ * someone else decides (`approvers`, a mission, a mailbox), a credential, a payment, and by the names of what it runs
+ * a deletion, a payment, sign-in details, security settings, and whatever `alwaysAsks` names or runs its input.
+ */
+export function skipFloor(tool: ToolDefinition, input: Record<string, unknown>): FloorCategory | "always" | null {
+  if (asksByChoice(tool) || tool.alwaysAsk || tool.approvers || tool.missionId || tool.scope.startsWith("mail:")) {
+    return "always";
+  }
+  if (paymentStepOf(tool.name, input)) return "pay";
+  if (carriesCredential(input)) return "credentials";
+  if (tool.sqlReads) return "opaque";
+  // A tool that runs other actions is read by those actions; one that can't say which is opaque.
+  const actions = tool.actions?.(input);
+  if (tool.actions && !actions?.length) return "opaque";
+  const names = actions?.length ? actions : [tool.rememberAs ?? tool.name, tool.scope];
+  return floorCategory(names, input) ?? (names.some(alwaysAsks) ? "always" : null);
+}
 
 type AskedCall = Pick<
   Approval,
@@ -726,12 +748,15 @@ function asListed(tool: ToolDefinition, decision: PolicyDecision, never = false)
 export type ToolCall = { toolUseId: string; name: string; input: Record<string, unknown> };
 export type Approval = typeof approvals.$inferSelect;
 
+/** A call that ran without its card: under a rule or a yes in words, or with approvals skipped. */
+export type AutoApproval = { by: string | null; reads: boolean; skipped?: true };
+
 export type InvokeResult =
   /**
    * `ran`: the action approved ahead this call did, as it is now (its cards are told, `invokeWithChip`).
    * `autoApproved`: a rule ("Aprovar sempre") let it run, whose person and whether a reads one (its live line).
    */
-  | { type: "result"; output: ToolOutput; ran?: Approval; autoApproved?: { by: string | null; reads: boolean } }
+  | { type: "result"; output: ToolOutput; ran?: Approval; autoApproved?: AutoApproval }
   | { type: "approval"; approval: Approval }
   /** `ask_user`: the executor posts the question and suspends the run. */
   | { type: "question"; text: string; choices: string[] | null; requestedForUserId: string | null; why: string }
@@ -1902,9 +1927,11 @@ export function createToolGateway(deps: {
       /** The yes in words (`approval_grants`) this call ran under instead of asking. */
       let approvedByGrants: string[] | null = null;
       /** What the call's line in the chat says of it: approved by a rule, whose person, a read-only SQL one or not. */
-      let autoApproved: { by: string | null; reads: boolean } | null = null;
+      let autoApproved: AutoApproval | null = null;
       /** It ran without the card it would have opened, because its agent never asks (`unaskedAtNever`). */
       let unasked = false;
+      /** The person of this run turned "skip approvals" on here, and the call ran without its card. */
+      let skipped = false;
       /** The workspace's DLP found something in this call: its audit rows keep the input with it masked (ADR doug-0136). */
       let dlpFound: DlpConfig | null = null;
       const auditedInput = () => (dlpFound ? scanDlpInput(call.input, dlpFound).redactedInput : call.input);
@@ -1942,6 +1969,7 @@ export function createToolGateway(deps: {
             approvalRules: approvedBy,
             approvalGrants: approvedByGrants,
             unasked: unasked && outcome !== "refused",
+            skipped: skipped && outcome !== "refused",
             personalOf: at.ownerUserId ?? null,
             data: catalogLineage(catalogEntryOf(catalog, at.connectionId)),
             ...extra,
@@ -2371,6 +2399,29 @@ export function createToolGateway(deps: {
             ? mergeOfCall(tool, call.input)
             : null;
       if (mergeAlone) approves = false;
+      // "Skip approvals" in the person's own conversation with the agent. Never what the workspace holds for a person
+      // (`forced`), what the agent asked for itself with `why`, Vault keys, nor anything on the floor.
+      if (
+        approves &&
+        !forced &&
+        !askedByWhy &&
+        keysAsk === null &&
+        level === "risky" &&
+        authority?.kind === "person" &&
+        skipFloor(tool, call.input) === null
+      ) {
+        const by = await skipCovering(ctx.db, {
+          orgId: ctx.orgId,
+          agentId: ctx.agentId,
+          channelId: ctx.channelId,
+          personId: authority.personId,
+        });
+        if (by) {
+          approves = false;
+          skipped = true;
+          autoApproved = { by: by.by, reads: false, skipped: true };
+        }
+      }
       // Approved ahead: the exact call a person approved for this routine run's slot runs like an allowed one, why
       // or not; the one they refused never runs, whatever the agent's level, a write its creator's run does unasked too.
       const ahead =
@@ -2390,7 +2441,16 @@ export function createToolGateway(deps: {
       if (ahead?.status === "refused") {
         return finish({ content: AHEAD_REFUSED, isError: true, data: { code: "approval.ahead_refused" } }, "refused");
       }
-      if (whyMissing && !approvedBy && !approvedByGrants && !ahead && !ownJob && !mergeAlone && !byStandingRule)
+      if (
+        whyMissing &&
+        !approvedBy &&
+        !approvedByGrants &&
+        !ahead &&
+        !ownJob &&
+        !mergeAlone &&
+        !byStandingRule &&
+        !skipped
+      )
         return finish({ content: WHY_REFUSAL, isError: true, data: { code: "tool.why_missing" } });
       // Costly work nobody asked for directly (ADR 0131 §3): a person's go first, on every brain.
       const isPrompt = tool.name === PERMISSION_TOOL && builtIn;

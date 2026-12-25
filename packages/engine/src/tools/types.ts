@@ -169,6 +169,11 @@ export interface ToolDefinition {
    */
   drafts?: true;
   /**
+   * An admin set this connected tool to ask a person every time: "skip approvals" never lifts it
+   * (docs/adr/doug-0223-skip-approvals-in-a-conversation.md).
+   */
+  alwaysAsk?: true;
+  /**
    * Set by the gateway's listing, never by a source: this agent never asks (ADR 0173), so a call of this tool opens
    * no card whatever its name or marks say.
    */

@@ -2831,6 +2831,19 @@ export const EXTRA_COLUMNS = [
     CONSTRAINT "approval_grants_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE
   )`,
   `CREATE INDEX IF NOT EXISTS "approval_grants_lookup" ON "approval_grants" ("org_id", "agent_id", "channel_id", "expires_at")`,
+  // "Skip approvals" in a person's own conversation with an agent, and the administrator's switch for it
+  // (docs/adr/doug-0223-skip-approvals-in-a-conversation.md).
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "skip_approvals" boolean`,
+  `CREATE TABLE IF NOT EXISTS "approval_skips" (
+    "id" uuid PRIMARY KEY NOT NULL,
+    "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE CASCADE,
+    "agent_id" uuid NOT NULL,
+    "channel_id" uuid NOT NULL,
+    "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT "approval_skips_agent_fk" FOREIGN KEY ("org_id", "agent_id") REFERENCES "agents"("org_id", "id") ON DELETE CASCADE
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "approval_skips_person" ON "approval_skips" ("org_id", "channel_id", "user_id")`,
   // Per-conversation and per-section usage lookups (ADR 0063 addendum): `usage_records_run_id_index` is already above.
   `CREATE INDEX IF NOT EXISTS "agent_runs_org_channel_idx" ON "agent_runs" ("org_id", "channel_id")`,
   // The house line through ContoBot's wallet relay (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-11): the relay's

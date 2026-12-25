@@ -133,6 +133,8 @@ export const keys = {
     ["org", orgId, "machine", machineId, "account-login", loginId] as const,
   agentChannels: (orgId: string, agentId: string) => ["org", orgId, "agent", agentId, "channels"] as const,
   settings: (orgId: string) => ["org", orgId, "settings"] as const,
+  approvalSkips: (orgId: string) => ["org", orgId, "approval-skip"] as const,
+  approvalSkip: (orgId: string, channelId: string) => ["org", orgId, "approval-skip", channelId] as const,
   overview: (orgId: string) => ["org", orgId, "overview"] as const,
   people: (orgId: string) => ["org", orgId, "people"] as const,
   agentStatus: (orgId: string) => ["org", orgId, "agent-status"] as const,

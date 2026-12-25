@@ -4,6 +4,7 @@ import {
   type ApprovalsLevel,
   useAgents,
   useChangeWhenAsks,
+  useSetSkipApprovalsAllowed,
   useSettings,
   useSetWorkspaceApprovalsLevel,
   useUndoWhenAsks,
@@ -15,7 +16,7 @@ import {
   ownApprovalsCount,
 } from "@contobot/client/lib/approvals-level";
 import { can } from "@contobot/client/lib/permissions";
-import { Button, Checkbox, cx, Dialog, DialogBody, Field, InfoHint, OptionList, Textarea } from "@contobot/ui";
+import { Button, Checkbox, cx, Dialog, DialogBody, Field, InfoHint, OptionList, Switch, Textarea } from "@contobot/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -213,41 +214,67 @@ export function WorkspaceApprovalsRow() {
   const settings = useSettings(org.id);
   const agents = useAgents(org.id).data ?? [];
   const set = useSetWorkspaceApprovalsLevel(org.id);
+  const setSkip = useSetSkipApprovalsAllowed(org.id);
+  const toast = useToast();
   const [open, setOpen] = useState(false);
   if (!can(org, "administrator")) return null;
   const title = t("approvalsLevel.title");
   const level = (set.isPending ? set.variables?.level : undefined) ?? settings.data?.approvalsLevel ?? "risky";
   const own = ownApprovalsCount(agents);
+  const skipTitle = t("approvalSkip.admin.label");
+  const skipAllowed = setSkip.isPending ? setSkip.variables : settings.data?.skipApprovals;
   return (
-    <div className="settings-row ac-actrow">
-      <div className="settings-row__text ac-actrow__text">
-        <span className="ac-hintline">
-          <span className="settings-row__label">{title}</span>
-          <InfoHint name={t("common.about", { label: title })}>{t("approvalsLevel.workspaceHelp")}</InfoHint>
-        </span>
+    <>
+      <div className="settings-row ac-actrow">
+        <div className="settings-row__text ac-actrow__text">
+          <span className="ac-hintline">
+            <span className="settings-row__label">{title}</span>
+            <InfoHint name={t("common.about", { label: title })}>{t("approvalsLevel.workspaceHelp")}</InfoHint>
+          </span>
+        </div>
+        <div className="settings-row__control">
+          <span className="settings-row__value">{t(`approvalsLevel.${level}.title`)}</span>
+          <Button size="sm" type="button" disabled={!settings.data} onClick={() => setOpen(true)}>
+            {t("approvalsLevel.edit")}
+          </Button>
+        </div>
+        <ApprovalsLevelDialog
+          open={open}
+          onOpenChange={setOpen}
+          description={t("approvalsLevel.workspaceLead")}
+          value={level}
+          saving={set.isPending}
+          onChoose={(next, neverAskReason) =>
+            set.mutate(
+              { level: next, ...(neverAskReason ? { neverAskReason } : {}) },
+              { onSuccess: () => setOpen(false) },
+            )
+          }
+          askReason
+        >
+          {own > 0 && <p className="small muted">{t("approvalsLevel.ownAgents", { count: own })}</p>}
+        </ApprovalsLevelDialog>
       </div>
-      <div className="settings-row__control">
-        <span className="settings-row__value">{t(`approvalsLevel.${level}.title`)}</span>
-        <Button size="sm" type="button" disabled={!settings.data} onClick={() => setOpen(true)}>
-          {t("approvalsLevel.edit")}
-        </Button>
+      <div className="settings-row ac-actrow">
+        <div className="settings-row__text ac-actrow__text">
+          <span className="ac-hintline">
+            <label className="settings-row__label" htmlFor="set-skip-approvals">
+              {skipTitle}
+            </label>
+            <InfoHint name={t("common.about", { label: skipTitle })}>{t("approvalSkip.admin.help")}</InfoHint>
+          </span>
+        </div>
+        <div className="settings-row__control">
+          <Switch
+            id="set-skip-approvals"
+            checked={Boolean(skipAllowed)}
+            disabled={!settings.data || setSkip.isPending}
+            onCheckedChange={(on) =>
+              setSkip.mutate(on, { onError: () => toast.show(t("approvalSkip.failed"), "error") })
+            }
+          />
+        </div>
       </div>
-      <ApprovalsLevelDialog
-        open={open}
-        onOpenChange={setOpen}
-        description={t("approvalsLevel.workspaceLead")}
-        value={level}
-        saving={set.isPending}
-        onChoose={(next, neverAskReason) =>
-          set.mutate(
-            { level: next, ...(neverAskReason ? { neverAskReason } : {}) },
-            { onSuccess: () => setOpen(false) },
-          )
-        }
-        askReason
-      >
-        {own > 0 && <p className="small muted">{t("approvalsLevel.ownAgents", { count: own })}</p>}
-      </ApprovalsLevelDialog>
-    </div>
+    </>
   );
 }

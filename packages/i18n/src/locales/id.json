@@ -28493,5 +28493,27 @@
     "linksFrom": "Dari {{workspace}}",
     "linksFailed": "Tidak bisa diubah. Coba lagi.",
     "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini."
+  },
+  "approvalSkip": {
+    "title": "Lewati persetujuan",
+    "lead": "{{name}} bertindak tanpa meminta persetujuan Anda dulu di percakapan ini, sampai Anda mematikannya. Hanya berlaku untuk yang Anda minta di sini.",
+    "passesTitle": "Langsung berjalan:",
+    "passes": "mengirim pesan dan postingan, serta membuat atau mengedit item di aplikasi yang terhubung.",
+    "staysTitle": "Tetap bertanya:",
+    "stays": "menghapus, membayar, data masuk, pengaturan keamanan, merge dan deploy, alat yang diatur untuk selalu bertanya, dan hal yang menurut aturan ruang kerja Anda harus diputuskan seseorang.",
+    "turnOn": "Lewati persetujuan",
+    "turnOff": "Matikan",
+    "on": "Persetujuan dilewati di percakapan ini.",
+    "allowed": "Diizinkan: persetujuan dilewati",
+    "failed": "Tidak bisa diubah. Coba lagi.",
+    "admin": {
+      "label": "Melewati persetujuan",
+      "help": "Memungkinkan orang yang memutuskan persetujuan agen melewatinya di percakapan mereka sendiri dengan agen itu. Menghapus, membayar, data masuk, dan pengaturan keamanan tetap ditanyakan."
+    },
+    "audit": {
+      "on": "Melewati persetujuan di sebuah percakapan",
+      "off": "Menyalakan kembali persetujuan di sebuah percakapan",
+      "setting": "Mengubah apakah orang boleh melewati persetujuan"
+    }
   }
 }

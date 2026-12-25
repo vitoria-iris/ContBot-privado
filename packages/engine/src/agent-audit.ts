@@ -151,6 +151,8 @@ export async function recordToolCall(
     approvalGrants?: string[] | null;
     /** A call that ran without the card its tool would open, because its agent never asks (ADR 0173). */
     unasked?: boolean;
+    /** It ran without its card because the person skipped approvals in the conversation (ADR doug-0223). */
+    skipped?: boolean;
     about?: ToolCallSubject | null;
     /** A call in a person's own connection: that person, the only one whose audit log shows what it asked. */
     personalOf?: string | null;
@@ -186,6 +188,7 @@ export async function recordToolCall(
       ...(call.approvalRules?.length ? { approvalRules: call.approvalRules } : {}),
       ...(call.approvalGrants?.length ? { approvalGrants: call.approvalGrants } : {}),
       ...(call.unasked ? { approvalsLevel: "never" } : {}),
+      ...(call.skipped ? { approvalsSkipped: true } : {}),
       ...(call.about ? { about: call.about } : {}),
       ...(call.personalOf ? { personalOf: call.personalOf } : {}),
       ...(call.data ? { data: call.data } : {}),
