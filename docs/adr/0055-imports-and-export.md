@@ -144,3 +144,15 @@ Two things people hit bringing agents from another app with `EXPORT_PROMPT`: the
 ## Addendum (2026-11-10): the onboarding's team step brings the agents (§3, §4)
 
 The onboarding no longer sends a person who has agents elsewhere to Settings › Import after it ends: its team step asks first whether they have agents in another app, and brings them there (ADR 0162, amended 2026-11-10). The step uses the same flow as the import page: an app that answers `EXPORT_PROMPT` is asked from the step, a file or a folder goes through the picker, the preview shows what was found and applying it makes the team. Agents brought there arrive with no model (`model: null`), so they take the new agent's default and think with the AI connected in the next step: a model kept from the other app (§4) could be one the workspace never connects. A step that brought no agent goes on as if the person had none.
+
+## Addendum (2026-12-25): the person chooses what goes in our own export (§6)
+
+The export button no longer downloads the whole bundle at once: the web and the phone first show what there is and let the person leave out kinds (skills, public channels, routines, memory) and single agents. Everything starts chosen, so accepting the screen gives the same file as before.
+
+- The choice is made in the app, on the bundle `GET …/export` already returns (`chooseExport`, `packages/client/src/lib/export-choice.ts`). The server, its permission and the bundle's format don't change, so any server's export can be narrowed and any import reads the result.
+- An agent left out takes its own memory and routines with it. A skill only it had stays behind; a skill no agent has still goes. A channel only it was in stays behind, unless a chosen agent's routine posts there.
+- A routine that posts in a channel goes only with that channel: with channels left out, those stay behind, and the screen says so.
+- The notes on what was left out are cut to what still applies: a skill's extra files only for a skill that goes, and the routines that can't be exported only while routines and every agent are chosen.
+- No period or format is offered: the bundle holds the workspace as it is now, in one format.
+- The behaviour follows the instance transfer of OpenBot.run (choose what goes and which agents, then export). Its source is under a licence that doesn't allow copying into an AGPL project, so none of its code is used.
+- "Export them first" on the delete workspace dialog still downloads everything.

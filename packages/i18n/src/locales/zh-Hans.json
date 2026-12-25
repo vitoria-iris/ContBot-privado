@@ -4587,7 +4587,9 @@
       "exportTitle": "导出",
       "download": "下载文件",
       "neverLine": "绝不包含密钥、密码、登录信息或对话。",
-      "whatsIn": "文件中包含什么"
+      "whatsIn": "文件中包含什么",
+      "chooseTitle": "选择要导出的内容",
+      "chooseHint": "发布到频道的重复任务只会随该频道一起导出。"
     },
     "readOnly": "只有管理员可以修改设置。",
     "default": "工作区默认",

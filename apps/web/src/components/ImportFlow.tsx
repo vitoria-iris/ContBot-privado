@@ -49,6 +49,7 @@ import { useApi } from "@/api/context";
 import { failedOffline } from "@/chat/offline";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ClientSteps } from "@/components/AiApps";
+import { ExportDialog } from "@/components/ExportDialog";
 import { HelpLink } from "@/components/HelpLink";
 import { ImportFailureNote } from "@/components/ImportFailure";
 import { useOrg } from "@/components/org-context";
@@ -97,7 +98,6 @@ import {
 import { hasFiles } from "@/lib/obsidian";
 import { useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
-import { saveExport } from "@/lib/workspace-export";
 import "./import-flow.css";
 
 const KIND_ICON: Record<ImportItemKind, IconName> = {
@@ -1754,10 +1754,9 @@ export function ImportReport({
 export function ImportExportSection() {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const api = useApi();
   const flow = useImportFlow(org.id);
+  const [exporting, setExporting] = useState(false);
   if (!can(org, "create_agents")) return null;
-  const download = () => saveExport(api, org.id);
   return (
     <>
       {makesAgents(org) && (
@@ -1772,7 +1771,7 @@ export function ImportExportSection() {
           id="imp-export-title"
           title={t("settings.import.exportTitle")}
           action={
-            <Button icon="download" onClick={download}>
+            <Button icon="download" onClick={() => setExporting(true)}>
               {t("settings.import.download")}
             </Button>
           }
@@ -1787,6 +1786,7 @@ export function ImportExportSection() {
           </HelpLink>
         </p>
       </Card>
+      {exporting && <ExportDialog orgId={org.id} onClose={() => setExporting(false)} />}
     </>
   );
 }

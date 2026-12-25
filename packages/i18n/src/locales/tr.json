@@ -4787,7 +4787,9 @@
       "exportTitle": "Dışa aktar",
       "download": "Dosyayı indir",
       "neverLine": "Asla anahtar, şifre, oturum bilgisi ya da konuşma içermez.",
-      "whatsIn": "Dosyada neler var"
+      "whatsIn": "Dosyada neler var",
+      "chooseTitle": "Neyin dışa aktarılacağını seç",
+      "chooseHint": "Bir kanala gönderi yapan tekrarlanan görev yalnızca kanalla birlikte gider."
     },
     "readOnly": "Ayarları yalnızca yöneticiler değiştirir.",
     "default": "Çalışma alanı varsayılanı",

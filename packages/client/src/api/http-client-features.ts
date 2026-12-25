@@ -266,6 +266,7 @@ import type {
   MemoryReviewSettings,
   MessageCard,
   MessagePin,
+  MigrationBundle,
   Mission,
   MissionBrain,
   MissionCommand,
@@ -1781,6 +1782,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         return files.upload<ImportedFile>(`${org(orgId)}/imports/files`, form);
       },
       exportUrl: (orgId) => `${base}${org(orgId)}/export`,
+      exportBundle: (orgId) => request<MigrationBundle>(`${org(orgId)}/export`),
     },
     fixedIp: {
       get: (orgId) => request<FixedIp>(`${org(orgId)}/fixed-ip`),

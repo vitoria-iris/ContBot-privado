@@ -4976,7 +4976,9 @@
       "exportTitle": "Exportar",
       "download": "Descargar el archivo",
       "neverLine": "Nunca incluye claves, contraseñas, sesiones ni conversaciones.",
-      "whatsIn": "Qué hay en el archivo"
+      "whatsIn": "Qué hay en el archivo",
+      "chooseTitle": "Elige qué exportar",
+      "chooseHint": "Una tarea que se repite y publica en un grupo solo va junto con el grupo."
     },
     "readOnly": "Solo los admins cambian la configuración.",
     "default": "Predeterminada del espacio de trabajo",

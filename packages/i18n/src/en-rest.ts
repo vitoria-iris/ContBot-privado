@@ -19918,6 +19918,9 @@ export const enRest = {
       download: "Download the file",
       neverLine: "Never includes keys, passwords, logins or conversations.",
       whatsIn: "What's in the file",
+      chooseTitle: "Choose what to export",
+      /** Over the checkboxes of what goes in the file. */
+      chooseHint: "A recurring task that posts in a group only goes with the group.",
     },
     readOnly: "Only admins change settings.",
     default: "Workspace default",

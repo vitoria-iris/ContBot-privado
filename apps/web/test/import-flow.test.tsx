@@ -5,7 +5,14 @@ setupDom();
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import type { ApiClient, ImportFileInput, ImportInput, ImportItemResult, ImportPlan } from "@contobot/client";
+import type {
+  ApiClient,
+  ImportFileInput,
+  ImportInput,
+  ImportItemResult,
+  ImportPlan,
+  MigrationBundle,
+} from "@contobot/client";
 import { ApiError } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/fileSaver";
@@ -175,10 +182,61 @@ describe("Configurações → Importar e exportar", () => {
     expect(whatsIn.getAttribute("href")).toBe("https://dougbot.app/docs/import#export");
     expect(whatsIn.className).toBe("ac-link ac-link--muted");
     expect([whatsIn.getAttribute("target"), whatsIn.getAttribute("rel")]).toEqual(["_blank", "noopener noreferrer"]);
-    await click(within(card).getByRole("button", { name: "Baixar o arquivo" }));
-    expect(saved).toHaveLength(1);
-    expect(saved[0]?.[0]).toBe(`/api/app/organizations/${ORG_ID}/export`);
-    expect(saved[0]?.[1]).toMatch(/^dougbot-\d{4}-\d{2}-\d{2}\.json$/);
+  });
+
+  test("the export asks what goes, and the file holds exactly what stayed checked", async () => {
+    const blobs: Blob[] = [];
+    const create = URL.createObjectURL;
+    URL.createObjectURL = (blob: Blob) => {
+      blobs.push(blob);
+      return `blob:export-${blobs.length}`;
+    };
+    const saved: [string, string][] = [];
+    fileSaver.save = (url, name) => saved.push([url, name]);
+    try {
+      const agent = (key: string, name: string, skills: string[]) => ({
+        key,
+        name,
+        handle: key,
+        role: "",
+        instructions: "",
+        model: null,
+        appearance: {},
+        skills,
+      });
+      const bundle: MigrationBundle = {
+        format: "agenteschat.bundle",
+        version: 1,
+        source: { app: "agenteschat", ref: ORG_ID, name: "Acme", files: [] },
+        agents: [agent("ana", "Ana", ["s1"]), agent("bia", "Bia", [])],
+        skills: [{ key: "s1", markdown: "---\nname: resumo\ndescription: x\n---\n\nb\n" }],
+        channels: [],
+        routines: [],
+        notes: [{ key: "n1", agent: null, kind: "fact", title: "t", content: "c" }],
+        todo: [],
+        leftOut: [],
+      };
+      const state = seedState();
+      const api = createFakeApi(state);
+      api.imports = { ...api.imports, exportBundle: async () => bundle };
+      await go(state, api);
+      const card = screen().getByRole("region", { name: "Exportar" });
+      await click(within(card).getByRole("button", { name: "Baixar o arquivo" }));
+      expect(saved).toHaveLength(0);
+      const dialog = within(screen().getByRole("dialog", { name: "Escolha o que exportar" }));
+      await click(dialog.getByRole("checkbox", { name: "Memória" }));
+      await click(dialog.getByRole("checkbox", { name: "Bia" }));
+      await click(dialog.getByRole("button", { name: "Baixar o arquivo" }));
+      expect(saved[0]?.[0]).toBe("blob:export-1");
+      expect(saved[0]?.[1]).toMatch(/^dougbot-\d{4}-\d{2}-\d{2}\.json$/);
+      const file = JSON.parse((await blobs[0]?.text()) ?? "") as MigrationBundle;
+      expect(file.agents.map((a) => a.key)).toEqual(["ana"]);
+      expect(file.skills.map((x) => x.key)).toEqual(["s1"]);
+      expect(file.notes).toEqual([]);
+      expect(screen().queryByRole("dialog")).toBeNull();
+    } finally {
+      URL.createObjectURL = create;
+    }
   });
 
   test("members don't see it", async () => {

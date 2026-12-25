@@ -394,6 +394,7 @@ function AppStack() {
       <Stack.Screen name="settings/voice" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="settings/storage" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="settings/import" options={{ ...pushed, ...scrollUnder }} />
+      <Stack.Screen name="settings/export" options={{ ...pushed, ...scrollUnder }} />
       <Stack.Screen name="settings/vault" options={{ ...pushed, headerShown: false }} />
       <Stack.Screen name="settings/vault-sheet" options={pushSheet} />
       <Stack.Screen name="settings/vault-item" options={{ ...pushed, ...scrollUnder }} />

@@ -19780,6 +19780,8 @@ export const ptBRRest = {
       download: "Baixar o arquivo",
       neverLine: "Nunca leva chaves, senhas, logins nem conversas.",
       whatsIn: "O que vai no arquivo",
+      chooseTitle: "Escolha o que exportar",
+      chooseHint: "Uma tarefa que publica num grupo só vai junto com o grupo.",
     },
     readOnly: "Só admins mudam as configurações.",
     default: "Padrão do workspace",

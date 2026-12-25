@@ -543,6 +543,31 @@ const cloud = process.env.HARNESS_CLOUD === "1";
 
 /** The core answers: the workspace, its people, conversations and files (`server.ts` puts each area's before them). */
 export const FIXTURES: Fixture[] = [
+  // Configurações › Importar e exportar › O que exportar: the workspace as a bundle.
+  fixed("GET", `/api/app/organizations/${ID}/export`, {
+    format: "dougbot.bundle",
+    version: 1,
+    source: { app: "agenteschat", ref: "farol", name: "Estúdio Farol", files: [] },
+    agents: AGENTS.filter((a) => a.handle !== "doug").map((a) => ({
+      key: a.id,
+      name: a.name,
+      handle: a.handle,
+      role: a.role,
+      instructions: "",
+      model: null,
+      appearance: {},
+      skills: a.handle === "rosa" ? ["s-capas"] : [],
+    })),
+    skills: [{ key: "s-capas", markdown: "---\nname: capas\ndescription: Faz capas.\n---\n" }],
+    channels: [{ key: "c-geral", name: "geral", topic: "", agents: [] }],
+    routines: [
+      { key: "r1", name: "Posts", agent: "a-rosa", prompt: "p", channel: "c-geral", trigger: { cron: "0 9 * * 1", timezone: null } },
+      { key: "r2", name: "Cobranças", agent: "a-kiara", prompt: "p", channel: null, trigger: { cron: "0 9 1 * *", timezone: null } },
+    ],
+    notes: [{ key: "n1", agent: null, kind: "fact", title: "Horário", content: "9h às 18h" }],
+    todo: [],
+    leftOut: [],
+  }),
   fixed("GET", "/api/app/auth-config", {
     socialProviders: { google: true, github: false, apple: true },
     signupOpen: !cloud,

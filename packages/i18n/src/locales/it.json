@@ -5008,7 +5008,9 @@
       "exportTitle": "Esporta",
       "download": "Scarica il file",
       "neverLine": "Non include mai chiavi, password, accessi o conversazioni.",
-      "whatsIn": "Cosa c'è nel file"
+      "whatsIn": "Cosa c'è nel file",
+      "chooseTitle": "Scegli cosa esportare",
+      "chooseHint": "Un’attività ricorrente che pubblica in un canale va solo insieme al canale."
     },
     "readOnly": "Solo gli admin modificano le impostazioni.",
     "default": "Predefinita dello spazio di lavoro",
