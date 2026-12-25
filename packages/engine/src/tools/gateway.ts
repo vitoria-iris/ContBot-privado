@@ -14,6 +14,7 @@ import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubjec
 import { getAgentCached } from "../agents";
 import { approvalActionTitle } from "../approval-action-title";
 import { editedFields, editNote } from "../approval-drafts";
+import { type FloorCategory, floorCategory } from "../approval-floor";
 import { grantCovering } from "../approval-grants";
 import {
   COMMAND_RULE_TOOL,
@@ -27,8 +28,10 @@ import {
   SQL_READS,
   sqlReadsTarget,
 } from "../approval-rules";
+import { skipCovering } from "../approval-skips";
 import { recordAudit } from "../audit";
 import {
+  authorityOfRun,
   fedByRoutine,
   MAX_AUTHORITY_CHAIN,
   type RunAuthority,
@@ -337,6 +340,26 @@ const plainAction = (name: string) =>
   actionLevel(name) !== "sensitive" &&
   !neverInRoutine(name) &&
   !nameWords(name).some((w) => RUNS_ITS_INPUT.has(w) || REACHES_FAR.has(w));
+
+/**
+ * "Skip approvals" (docs/adr/doug-0223-skip-approvals-in-a-conversation.md): why a call that would open a card keeps it
+ * while the mode is on, or null when the mode may lift it. It keeps: what asks by choice or is set to always ask, what
+ * someone else decides (`approvers`, a mission, a mailbox), a credential, a payment, and by the names of what it runs
+ * a deletion, a payment, sign-in details, security settings, and whatever `alwaysAsks` names or runs its input.
+ */
+export function skipFloor(tool: ToolDefinition, input: Record<string, unknown>): FloorCategory | "always" | null {
+  if (asksByChoice(tool) || tool.alwaysAsk || tool.approvers || tool.missionId || tool.scope.startsWith("mail:")) {
+    return "always";
+  }
+  if (paymentStepOf(tool.name, input)) return "pay";
+  if (carriesCredential(input)) return "credentials";
+  if (tool.sqlReads) return "opaque";
+  // A tool that runs other actions is read by those actions; one that can't say which is opaque.
+  const actions = tool.actions?.(input);
+  if (tool.actions && !actions?.length) return "opaque";
+  const names = actions?.length ? actions : [tool.rememberAs ?? tool.name, tool.scope];
+  return floorCategory(names, input) ?? (names.some(alwaysAsks) ? "always" : null);
+}
 
 type AskedCall = Pick<
   Approval,
@@ -661,8 +684,10 @@ async function costOf(ctx: ToolContext, name: string, input: Record<string, unkn
 }
 
 /** Who is behind the call's run (ADR 0053). Null for a mission task's call: no run, the mission's own gates. */
-const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> =>
-  ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(null);
+const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> => {
+  if (ctx.readRun) return authorityOfRun(ctx.db, ctx.readRun);
+  return ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(null);
+};
 
 /** Whether the run answers another agent's `ask_agent` consultation (ADR 0034). */
 const askConsultationOf = (ctx: ToolContext): Promise<boolean> =>
@@ -726,12 +751,15 @@ function asListed(tool: ToolDefinition, decision: PolicyDecision, never = false)
 export type ToolCall = { toolUseId: string; name: string; input: Record<string, unknown> };
 export type Approval = typeof approvals.$inferSelect;
 
+/** A call that ran without its card: under a rule or a yes in words, or with approvals skipped. */
+export type AutoApproval = { by: string | null; reads: boolean; skipped?: true };
+
 export type InvokeResult =
   /**
    * `ran`: the action approved ahead this call did, as it is now (its cards are told, `invokeWithChip`).
    * `autoApproved`: a rule ("Aprovar sempre") let it run, whose person and whether a reads one (its live line).
    */
-  | { type: "result"; output: ToolOutput; ran?: Approval; autoApproved?: { by: string | null; reads: boolean } }
+  | { type: "result"; output: ToolOutput; ran?: Approval; autoApproved?: AutoApproval }
   | { type: "approval"; approval: Approval }
   /** `ask_user`: the executor posts the question and suspends the run. */
   | { type: "question"; text: string; choices: string[] | null; requestedForUserId: string | null; why: string }
@@ -864,7 +892,7 @@ export function createToolGateway(deps: {
    * Every tool this agent may call now: every source, filtered by granted scopes and by the run's
    * policy (a refused tool isn't listed), by name. Tools that ask a person carry the required `why`.
    * `heldBack` collects the names its scopes grant that the run's policy refused. `claimed`: the run and who is
-   * behind it, from the executor that just claimed it, which nobody else writes to.
+   * behind it, from the executor that just claimed it or the bridge that just read it.
    */
   async function granted(
     ctx: ToolContext,
@@ -886,11 +914,13 @@ export function createToolGateway(deps: {
     authority: RunAuthority | null,
     known?: Map<string, ToolDefinition> | Promise<Map<string, ToolDefinition>>,
     heldBack?: string[],
+    /** This call's approvals level, when it already read it. */
+    asks?: ApprovalsLevel,
   ): Promise<ToolDefinition[]> {
     const [keys, all, level, decides, catalog, consultation] = await Promise.all([
       grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
       known ?? allTools(ctx, Promise.resolve(authority)),
-      effectiveApprovalsLevel(ctx.db, ctx, authority),
+      asks ?? effectiveApprovalsLevel(ctx.db, ctx, authority),
       creatorDecides(ctx, authority),
       getDataCatalog(ctx.db, ctx.orgId),
       askConsultationOf(ctx),
@@ -1115,8 +1145,8 @@ export function createToolGateway(deps: {
    * (`ctx.loadedGroups`, ADR 0043) the groups not loaded behind `find_tools` /
    * `use_tool` (tools/directory.ts).
    */
-  async function list(ctx: ToolContext): Promise<ToolDefinition[]> {
-    return presentTools(await granted(ctx), isSensitive, ctx.loadedGroups);
+  async function list(ctx: ToolContext, read?: Parameters<typeof granted>[2]): Promise<ToolDefinition[]> {
+    return presentTools(await granted(ctx, undefined, read), isSensitive, ctx.loadedGroups);
   }
 
   /** A connector's call counts toward its usage (ADR 0103), whatever it returned. `approvalsGiven` 1: an approved one. */
@@ -1794,7 +1824,8 @@ export function createToolGateway(deps: {
       // The model's arguments land in jsonb and text columns (steps, approvals, the audit): a NUL would fail them.
       const requested = { ...raw, input: pgSafeJson(raw.input) };
       // Who is behind the run decides what it may do: listing already hid refused tools, this is the call.
-      const [listed, authority] = await Promise.all([allTools(ctx), authorityOf(ctx)]);
+      // Read once for the sources too.
+      const [listed, authority] = await withListingMemo(() => Promise.all([allTools(ctx), authorityOf(ctx)]));
       let all = listed;
       const level = await effectiveApprovalsLevel(ctx.db, ctx, authority);
       // A directory (tools/directory.ts): `use_tool` runs the tool it names by that tool's own name, so everything
@@ -1838,7 +1869,7 @@ export function createToolGateway(deps: {
         directoryTool = undefined;
         unknownInDirectory = null;
         if (all.has(call.name)) return;
-        const usable = await grantedFor(ctx, authority, all);
+        const usable = await grantedFor(ctx, authority, all, undefined, level);
         const blocked = async () => ({ ...(await lacking(ctx, authority, all, usable)), notes: appsNotes });
         const resolved = resolveCall(presentTools(usable, isSensitive, ctx.loadedGroups, blocked), all, call);
         if ("error" in resolved) unknownInDirectory = resolved.error;
@@ -1902,9 +1933,11 @@ export function createToolGateway(deps: {
       /** The yes in words (`approval_grants`) this call ran under instead of asking. */
       let approvedByGrants: string[] | null = null;
       /** What the call's line in the chat says of it: approved by a rule, whose person, a read-only SQL one or not. */
-      let autoApproved: { by: string | null; reads: boolean } | null = null;
+      let autoApproved: AutoApproval | null = null;
       /** It ran without the card it would have opened, because its agent never asks (`unaskedAtNever`). */
       let unasked = false;
+      /** The person of this run turned "skip approvals" on here, and the call ran without its card. */
+      let skipped = false;
       /** The workspace's DLP found something in this call: its audit rows keep the input with it masked (ADR doug-0136). */
       let dlpFound: DlpConfig | null = null;
       const auditedInput = () => (dlpFound ? scanDlpInput(call.input, dlpFound).redactedInput : call.input);
@@ -1942,6 +1975,7 @@ export function createToolGateway(deps: {
             approvalRules: approvedBy,
             approvalGrants: approvedByGrants,
             unasked: unasked && outcome !== "refused",
+            skipped: skipped && outcome !== "refused",
             personalOf: at.ownerUserId ?? null,
             data: catalogLineage(catalogEntryOf(catalog, at.connectionId)),
             ...extra,
@@ -2371,6 +2405,29 @@ export function createToolGateway(deps: {
             ? mergeOfCall(tool, call.input)
             : null;
       if (mergeAlone) approves = false;
+      // "Skip approvals" in the person's own conversation with the agent. Never what the workspace holds for a person
+      // (`forced`), what the agent asked for itself with `why`, Vault keys, nor anything on the floor.
+      if (
+        approves &&
+        !forced &&
+        !askedByWhy &&
+        keysAsk === null &&
+        level === "risky" &&
+        authority?.kind === "person" &&
+        skipFloor(tool, call.input) === null
+      ) {
+        const by = await skipCovering(ctx.db, {
+          orgId: ctx.orgId,
+          agentId: ctx.agentId,
+          channelId: ctx.channelId,
+          personId: authority.personId,
+        });
+        if (by) {
+          approves = false;
+          skipped = true;
+          autoApproved = { by: by.by, reads: false, skipped: true };
+        }
+      }
       // Approved ahead: the exact call a person approved for this routine run's slot runs like an allowed one, why
       // or not; the one they refused never runs, whatever the agent's level, a write its creator's run does unasked too.
       const ahead =
@@ -2390,7 +2447,16 @@ export function createToolGateway(deps: {
       if (ahead?.status === "refused") {
         return finish({ content: AHEAD_REFUSED, isError: true, data: { code: "approval.ahead_refused" } }, "refused");
       }
-      if (whyMissing && !approvedBy && !approvedByGrants && !ahead && !ownJob && !mergeAlone && !byStandingRule)
+      if (
+        whyMissing &&
+        !approvedBy &&
+        !approvedByGrants &&
+        !ahead &&
+        !ownJob &&
+        !mergeAlone &&
+        !byStandingRule &&
+        !skipped
+      )
         return finish({ content: WHY_REFUSAL, isError: true, data: { code: "tool.why_missing" } });
       // Costly work nobody asked for directly (ADR 0131 §3): a person's go first, on every brain.
       const isPrompt = tool.name === PERMISSION_TOOL && builtIn;
@@ -2594,7 +2660,8 @@ export function createToolGateway(deps: {
             : null;
         return askPerson(why, forced ? null : (own ?? remember));
       }
-      const runCtx: ToolContext = { ...ctx, toolUseId: call.toolUseId };
+      // `readRun` ends here: a tool may work for minutes and call others, which read the run as it then is.
+      const runCtx: ToolContext = { ...ctx, toolUseId: call.toolUseId, readRun: undefined };
       // Our own tools only (`schedule_action`), never a connected server's.
       if (!tool.connectionId) runCtx.prepareAhead = (request) => prepareAhead(runCtx, authority, request);
       let output = withRepo(await run(tool, call.input, runCtx));

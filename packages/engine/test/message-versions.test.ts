@@ -12,7 +12,7 @@ import {
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-/** Editing one's last message, with the earlier versions behind arrows (docs/adr/doug-0223-message-versions.md). */
+/** Editing one's last message, with the earlier versions behind arrows (docs/adr/doug-0225-message-versions.md). */
 
 let f = undefined as unknown as Fixture;
 afterEach(async () => {

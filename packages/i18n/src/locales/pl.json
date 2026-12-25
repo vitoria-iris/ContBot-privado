@@ -2687,12 +2687,6 @@
       "keyAsk": "Poproś osobę, która zarządza obszarem roboczym, o dodanie go.",
       "needsKeyTitle": "Rozmowa z: {{name}} wymaga klucza GPT-Live"
     },
-    "solo": {
-      "greeting": "Cześć, jestem na rozmowie. Nad czym pracujemy?",
-      "inChat": "Gotowe, zostawiłem to na czacie.",
-      "busy": "To trwa dłużej. Pojawi się na czacie, gdy będzie gotowe.",
-      "failed": "Nie udało mi się tego teraz zacząć. Poproś na czacie."
-    },
     "you": "Ty",
     "invite": {
       "title": "Zaproś kogoś do rozmowy",
@@ -2808,13 +2802,25 @@
       "engine": "Głos rozmów",
       "house": "Głos domowy (Qwen)",
       "gptLive": "ChatGPT (GPT-Live)",
+      "houseCredits": "Płatne kredytami tego workspace’u: {{perMinute}} kredytów za minutę. Saldo: {{balance}} kredytów, około {{minutes}} min.",
+      "houseNoWallet": "Płatne kredytami, {{perMinute}} za minutę. Salda nie da się teraz odczytać.",
+      "gptLiveHint": "Głos OpenAI, na kluczu tego workspace’u. Około 0,05 USD za minutę na agenta.",
+      "addCredits": "Kup kredyty",
+      "monthly": "Miesięczny limit w kredytach",
+      "monthlyNone": "Bez limitu",
+      "spent": "Zużyte w tym miesiącu: {{spent}} z {{limit}} kredytów.",
+      "spentNoLimit": "Zużyte w tym miesiącu: {{spent}} kredytów. Rozmowy zatrzymują się dopiero, gdy skończy się saldo.",
+      "pickerLeadHouse": "Posłuchaj każdego głosu jako {{name}} i wybierz. Każda próbka kosztuje jeden lub dwa kredyty.",
+      "gemini": "Gemini Live",
+      "geminiOwn": "Głos Google z kluczem Gemini tego workspace’u. Rozliczany za token z budżetu każdego agenta.",
+      "geminiPlatform": "Głos Google z własnym kluczem Gemini tej instalacji. Rozliczany za token z budżetu każdego agenta.",
+      "geminiWallet": "Głos Google przez DougBot, opłacany kredytami z Doug Wallet.",
+      "geminiNoKey": "Gemini Live potrzebuje klucza Gemini. Dodaj klucz albo wybierz inny głos.",
+      "geminiAddKey": "Dodaj klucz Gemini",
+      "geminiPhone": "Gemini Live dzwoni ze strony i z aplikacji na komputer. Z telefonu rozmowy idą przez GPT-Live, gdy jest do niego klucz.",
+      "pickerLeadGemini": "Posłuchaj każdego głosu jako {{name}} i wybierz jeden. Każda próbka to krótka sesja Gemini Live.",
       "elevenLabs": "ElevenLabs",
       "elevenLabsHint": "ElevenLabs wypowiada odpowiedzi. Niżej wybierz, kto słucha i odpowiada. Każde konto rozlicza własne użycie.",
-      "elevenEar": "Kto słucha i odpowiada",
-      "elevenEarGpt": "ChatGPT",
-      "elevenEarSolo": "Tylko ElevenLabs",
-      "elevenEarGptHint": "ChatGPT (GPT-Live) słucha i pisze każdą odpowiedź, a ElevenLabs ją wypowiada. Wymaga klucza OpenAI lub kredytów.",
-      "elevenEarSoloHint": "Bez klucza OpenAI: ElevenLabs spisuje Twoje słowa, a każdy agent odpowiada własną AI, więc trwa to dłużej.",
       "elevenKey": "Połączenie z ElevenLabs",
       "elevenNone": "Niepołączone",
       "elevenOk": "Połączone",
@@ -2833,23 +2839,11 @@
       "elevenAuto": "Automatyczny",
       "elevenAutoHint": "Jeden z głosów konta, ten sam w każdej rozmowie",
       "elevenPickerLead": "Głosy z twojego konta ElevenLabs. Odsłuchanie próbki nie zużywa znaków.",
-      "houseCredits": "Płatne kredytami tego workspace’u: {{perMinute}} kredytów za minutę. Saldo: {{balance}} kredytów, około {{minutes}} min.",
-      "houseNoWallet": "Płatne kredytami, {{perMinute}} za minutę. Salda nie da się teraz odczytać.",
-      "gptLiveHint": "Głos OpenAI, na kluczu tego workspace’u. Około 0,05 USD za minutę na agenta.",
-      "addCredits": "Kup kredyty",
-      "monthly": "Miesięczny limit w kredytach",
-      "monthlyNone": "Bez limitu",
-      "spent": "Zużyte w tym miesiącu: {{spent}} z {{limit}} kredytów.",
-      "spentNoLimit": "Zużyte w tym miesiącu: {{spent}} kredytów. Rozmowy zatrzymują się dopiero, gdy skończy się saldo.",
-      "pickerLeadHouse": "Posłuchaj każdego głosu jako {{name}} i wybierz. Każda próbka kosztuje jeden lub dwa kredyty.",
-      "gemini": "Gemini Live",
-      "geminiOwn": "Głos Google z kluczem Gemini tego workspace’u. Rozliczany za token z budżetu każdego agenta.",
-      "geminiPlatform": "Głos Google z własnym kluczem Gemini tej instalacji. Rozliczany za token z budżetu każdego agenta.",
-      "geminiWallet": "Głos Google przez DougBot, opłacany kredytami z Doug Wallet.",
-      "geminiNoKey": "Gemini Live potrzebuje klucza Gemini. Dodaj klucz albo wybierz inny głos.",
-      "geminiAddKey": "Dodaj klucz Gemini",
-      "geminiPhone": "Gemini Live dzwoni ze strony i z aplikacji na komputer. Z telefonu rozmowy idą przez GPT-Live, gdy jest do niego klucz.",
-      "pickerLeadGemini": "Posłuchaj każdego głosu jako {{name}} i wybierz jeden. Każda próbka to krótka sesja Gemini Live."
+      "elevenEar": "Kto słucha i odpowiada",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "Tylko ElevenLabs",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) słucha i pisze każdą odpowiedź, a ElevenLabs ją wypowiada. Wymaga klucza OpenAI lub kredytów.",
+      "elevenEarSoloHint": "Bez klucza OpenAI: ElevenLabs spisuje Twoje słowa, a każdy agent odpowiada własną AI, więc trwa to dłużej."
     },
     "phoneLine": {
       "title": "Połączenia telefoniczne",
@@ -2932,6 +2926,9 @@
       "noGemini": "Gemini Live nie jest tu dostępny.",
       "noGeminiKey": "Gemini Live potrzebuje klucza Gemini w tego workspace’u.",
       "geminiApp": "Rozmowy tutaj używają Gemini Live. Zadzwoń ze strony lub z aplikacji na komputer.",
+      "badLimit": "Limit to całkowita liczba kredytów.",
+      "agentForbidden": "Nie możesz tutaj rozmawiać z tym agentem.",
+      "tooManyAgents": "W rozmowie może być najwyżej 5 agentów.",
       "elevenlabsOff": "Ten workspace nie ma klucza ElevenLabs. Połącz go w Ustawienia › Głos lub wybierz inny głos.",
       "elevenlabsKeyInvalid": "ElevenLabs odrzuciło klucz. Dodaj prawidłowy w Ustawienia › Głos.",
       "elevenlabsNoAccess": "Kluczowi ElevenLabs brakuje uprawnienia: zezwól na głosy, tekst na mowę i mowę na tekst i zapisz go ponownie.",
@@ -2941,10 +2938,13 @@
       "elevenlabsNoVoice": "Tego głosu nie ma na koncie ElevenLabs. Wybierz inny w Ustawienia › Głos.",
       "elevenlabsNoSample": "Ten głos nie ma próbki.",
       "elevenlabsApp": "Głos ElevenLabs działa w przeglądarce i aplikacji na komputer. Zadzwoń stamtąd lub wybierz inny głos w Ustawienia › Głos.",
-      "elevenlabsLimit": "Ta rozmowa osiągnęła limit mowy ElevenLabs. Zadzwoń ponownie, aby kontynuować.",
-      "badLimit": "Limit to całkowita liczba kredytów.",
-      "agentForbidden": "Nie możesz tutaj rozmawiać z tym agentem.",
-      "tooManyAgents": "W rozmowie może być najwyżej 5 agentów."
+      "elevenlabsLimit": "Ta rozmowa osiągnęła limit mowy ElevenLabs. Zadzwoń ponownie, aby kontynuować."
+    },
+    "solo": {
+      "greeting": "Cześć, jestem na rozmowie. Nad czym pracujemy?",
+      "inChat": "Gotowe, zostawiłem to na czacie.",
+      "busy": "To trwa dłużej. Pojawi się na czacie, gdy będzie gotowe.",
+      "failed": "Nie udało mi się tego teraz zacząć. Poproś na czacie."
     }
   },
   "missions": {
@@ -4325,7 +4325,6 @@
     },
     "locked": "Kto podłącza AI agenta {{name}}: {{owner}} albo administrator.",
     "lockedAdmins": "AI może podłączyć tylko administrator.",
-    "useOwn": "Użyj {{plan}} na {{computer}}",
     "cheapest": {
       "action": "Użyj OpenCode za darmo",
       "hint": "Najtańszy sposób: darmowe modele OpenCode, bez konta."
@@ -4379,7 +4378,8 @@
     "chip": "Brak AI",
     "accountOnHold": "{{name}} nie odpowie: konto AI jest wstrzymane.",
     "heldAccount": "{{name}} nie może myśleć: konto {{account}} jest wstrzymane.",
-    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}."
+    "heldVia": "Konto {{account}} jest wstrzymane: {{name}} na razie myśli z {{via}}.",
+    "useOwn": "Użyj {{plan}} na {{computer}}"
   },
   "searchPage": {
     "label": "Szukaj",
@@ -4751,7 +4751,6 @@
       "stoppedForF": "Zatrzymana od {{time}}",
       "stoppedForM": "Zatrzymany od {{time}}",
       "openThread": "Otwórz rozmowę",
-      "whole": "Zobacz całą wiadomość",
       "approval": "prosi o zatwierdzenie",
       "decide": "Zdecyduj w Zatwierdzeniach",
       "wants": "<b>{{name}}</b> chce <b>{{action}}</b>",
@@ -4773,7 +4772,8 @@
         "send": "wysłać wiadomość na zewnątrz",
         "draft": "zapisać wersję roboczą"
       },
-      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy"
+      "resolved": "{{name}} ma twoją odpowiedź i wraca do pracy",
+      "whole": "Zobacz całą wiadomość"
     },
     "what": {
       "mention": "Wzmianka od <b>{{name}}</b>",
@@ -4822,7 +4822,6 @@
       "planLent": "<b>{{name}}</b> połączył(a) twój plan {{plan}} z agentem <b>{{agent}}</b>",
       "planServes": "Twój {{plan}} obsługuje teraz cały workspace",
       "planModelDropped": "{{model}} zniknął z {{plan}}. <b>{{name}}</b> używa {{runs}}, dopóki nie wybierzesz innego modelu.",
-      "audienceNarrowed": "Teraz tylko ty możesz rozmawiać z <b>{{name}}</b>: plan innej osoby został odłączony, a twój odpowiada tylko tobie.",
       "routineWaitingPlan": "<b>{{name}}</b> czeka na odnowienie limitu planu, by uruchomić rutynę",
       "planResetUnknown": "{{plan}} nie podaje, kiedy odnowi się limit. Praca <b>{{name}}</b> nadal czeka.",
       "aiLimit": "Twoje konto <b>{{name}}</b> osiągnęło limit. Agenci na nim się zatrzymali.",
@@ -4869,7 +4868,8 @@
       "usageLimitReached": "<b>{{name}}</b> osiąga limit {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> osiąga limit {{amount}} i prosi o więcej",
       "usageLimitRaised": "<b>{{name}}</b> podnosi Twój limit na ten miesiąc",
-      "usageLimitRefused": "<b>{{name}}</b> odrzuca Twoją prośbę o więcej użycia"
+      "usageLimitRefused": "<b>{{name}}</b> odrzuca Twoją prośbę o więcej użycia",
+      "audienceNarrowed": "Teraz tylko ty możesz rozmawiać z <b>{{name}}</b>: plan innej osoby został odłączony, a twój odpowiada tylko tobie."
     },
     "usageLimit": {
       "runs_one": "{{count}} prośba w tym miesiącu",
@@ -6151,11 +6151,7 @@
       "hintOne": "Jedna odpowiedź wystarczała dla wszystkich, więc odpowiedział tylko {{name}}. Pozostali agenci przeczytali wiadomość.",
       "hintNone": "Wiadomość nie wymagała niczego od agentów, więc żaden nie odpowiedział. Wszyscy ją przeczytali."
     },
-    "why": {
-      "provider_plan_no_access": "konto {{provider}} zostało na razie odrzucone"
-    },
     "retry": "Spróbuj ponownie",
-    "openProviderLink": "Otwórz link",
     "retrying": "Ponawianie…",
     "platformCap": "Wspomnij agenta przez @, aby odpowiedział.",
     "mentionNeeded": "Bez @ żaden agent nie odpowie",
@@ -6167,7 +6163,11 @@
       "follow_up": "Kontynuuje rozmowę z: {{name}}",
       "default": "Nikogo nie wywołano, więc odpowiada {{name}}",
       "lead": "{{name}} przejął tu prowadzenie"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "konto {{provider}} zostało na razie odrzucone"
+    },
+    "openProviderLink": "Otwórz link"
   },
   "teamPlan": {
     "start": {
@@ -12120,7 +12120,6 @@
           "grokCode": "Kod do Grok",
           "deviceCodeText": "Wpisz ten kod na stronie, która się otworzy.",
           "starting": "Pytanie komputera {{computer}}…",
-          "startingBack": "Aktualizowanie komputera… chwileczkę",
           "waiting": "Czekanie",
           "reconnecting": "Ponowne łączenie…",
           "failed": "Nie udało się zalogować na to konto. Spróbuj ponownie.",
@@ -12149,7 +12148,8 @@
           },
           "startFailed": "Brak odpowiedzi od komputera {{computer}}. Spróbuj ponownie za chwilę.",
           "sendFailed": "Nie udało się wysłać kodu. Sprawdź go i spróbuj ponownie.",
-          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu."
+          "done": "Konto {{account}} jest znowu zalogowane na komputerze {{computer}}. Jest teraz w użyciu.",
+          "startingBack": "Aktualizowanie komputera… chwileczkę"
         },
         "offCloud": "{{computer}} nie odpowiada",
         "v2": {
@@ -12583,7 +12583,6 @@
         "provider_no_credit": "Brak środków w {{provider}}. Doładuj tam konto albo użyj innego klucza.",
         "provider_invalid_key": "Klucz został odrzucony przez {{provider}}: jest nieprawidłowy albo unieważniony. Użyj innego klucza.",
         "provider_no_access": "Odrzucone przez {{provider}}: {{detail}}",
-        "provider_plan_no_access": "{{provider}} na razie odrzucił to konto: {{detail}}",
         "provider_model_unavailable": "Ten model nie jest teraz dostępny w {{provider}}. Wybierz inny model.",
         "provider_rate_limit": "Teraz za dużo żądań do {{provider}}. Poproś ponownie za chwilę.",
         "provider_daily_quota": "Dzienny limit tego modelu u dostawcy {{provider}} został wyczerpany. Wybierz inny model albo podłącz plan.",
@@ -12617,7 +12616,8 @@
         "account_missing": "Konta wybranego dla tego agenta nie ma już na jego komputerze. Wybierz inne w ustawieniach agenta albo dodaj je ponownie.",
         "windows_sandbox": "Ten komputer z Windows nie może odizolować poleceń Codex: potrzebuje Windows 11 24H2 lub nowszego.",
         "our_error": "Coś poszło nie tak po naszej stronie i zadanie się zatrzymało. Poproś ponownie za chwilę.",
-        "unknown": "Błąd."
+        "unknown": "Błąd.",
+        "provider_plan_no_access": "{{provider}} na razie odrzucił to konto: {{detail}}"
       }
     },
     "computer": {
@@ -15935,10 +15935,10 @@
       },
       "issue": {
         "created": "Zadanie utworzone w DougBot",
-        "updated": "Zadanie zmienione w agentes",
         "status_changed": "Zmienił się status zadania",
         "assigned": "Przypisano zadanie",
-        "overdue": "Zadanie przekroczyło termin"
+        "overdue": "Zadanie przekroczyło termin",
+        "updated": "Zadanie zmienione w agentes"
       },
       "deploy": {
         "succeeded": "Wdrożenie zakończone"
@@ -20830,8 +20830,6 @@
       "alreadyDone": "To już ma odpowiedź lub się zakończyło. Odśwież, żeby zobaczyć stan.",
       "changed": "W międzyczasie to się zmieniło. Odśwież i spróbuj ponownie.",
       "tooLateUndo": "Tego nie można już cofnąć. Zmień to ręcznie.",
-      "versionOthers": "Po tej wiadomości napisała inna osoba, więc zostaje bez zmian.",
-      "versionSession": "Po tej wiadomości zaczęła się nowa sesja, więc zostaje bez zmian.",
       "futureTime": "Wybierz czas w przyszłości.",
       "tooFar": "Wybierz datę w ciągu roku.",
       "checkDate": "Sprawdź datę i godzinę.",
@@ -20887,7 +20885,9 @@
       "serverKey": "Ten klucz jest w ustawieniach serwera.",
       "input": "Nie udało się. Sprawdź, co wpisano, i spróbuj ponownie.",
       "conflict": "Teraz nie można tego zrobić. Odśwież i spróbuj ponownie.",
-      "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie."
+      "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie.",
+      "versionOthers": "Po tej wiadomości napisała inna osoba, więc zostaje bez zmian.",
+      "versionSession": "Po tej wiadomości zaczęła się nowa sesja, więc zostaje bez zmian."
     },
     "webhook": {
       "githubNoAccess": "GitHub tego workspace’u nie może tworzyć webhooków w {{repo}}. Wykonaj kroki poniżej, żeby utworzyć go ręcznie.",
@@ -21341,9 +21341,6 @@
       "shareConnectedOnly": "Internetem z agentami może dzielić się tylko komputer, który ktoś podłączył.",
       "notHome": "Agenci działają na komputerze workspace i używają tego, gdy podadzą jego nazwę."
     },
-    "brain": {
-      "workspaceNoAi": "AI obszaru roboczego nie może Ci jeszcze odpowiedzieć: nie ma klucza API ani planu, który Cię obsługuje. Zostań przy własnej AI albo najpierw dodaj klucz lub plan."
-    },
     "machine": {
       "forbidden": "Może to zrobić tylko administrator albo osoba, która podłączyła komputer.",
       "notFound": "Ten komputer nie jest już podłączony.",
@@ -21486,6 +21483,9 @@
     "feedback": {
       "filesGone": "Dodany plik zniknął. Dodaj go ponownie.",
       "filesPending": "Zbyt wiele plików czeka na wysłanie. Wyślij lub usuń część i spróbuj ponownie."
+    },
+    "brain": {
+      "workspaceNoAi": "AI obszaru roboczego nie może Ci jeszcze odpowiedzieć: nie ma klucza API ani planu, który Cię obsługuje. Zostań przy własnej AI albo najpierw dodaj klucz lub plan."
     }
   },
   "machines": {
@@ -22036,7 +22036,6 @@
       "noApp": "Nie możesz zainstalować na nim aplikacji? Użyj polecenia w terminalu"
     },
     "thisApp": {
-      "already": "Już połączono: {{name}}.",
       "text": "Aplikacja DougBot połączy go jednym kliknięciem i najpierw zapyta.",
       "open": "Otwórz aplikację DougBot",
       "browserAsks": "Przeglądarka zapyta, czy może ją otworzyć: wybierz Otwórz, a jeśli zaproponuje, także Zawsze zezwalaj.",
@@ -22046,7 +22045,8 @@
       "expired": "Ten link wygasł.",
       "again": "Utwórz nowy link",
       "failed": "Nie udało się utworzyć linku. Spróbuj ponownie za chwilę.",
-      "server": "Serwer? Użyj polecenia w terminalu"
+      "server": "Serwer? Użyj polecenia w terminalu",
+      "already": "Już połączono: {{name}}."
     },
     "link": {
       "serverTitle": "Podłącz serwer",
@@ -28415,7 +28415,6 @@
     "blockedWeb": "Mikrofon jest zablokowany. Zezwól na niego przez kłódkę obok adresu strony.",
     "noMic": "Nie znaleziono mikrofonu.",
     "failed": "Nie udało się otworzyć mikrofonu. Spróbuj ponownie.",
-    "asking": "Przeglądarka prosi o dostęp do mikrofonu. Zezwól na niego obok adresu strony, aby zacząć nagrywać.",
     "noPlayback": "Nie można teraz odtworzyć. Nadal możesz je wysłać lub nagrywać dalej.",
     "cantPlay": "Nie udało się odtworzyć nagrania.",
     "settings": {
@@ -28438,7 +28437,8 @@
       "sealed": "Przechowywany w postaci zaszyfrowanej na twoim serwerze i nigdy więcej nie pokazywany.",
       "leaves": "Dźwięk z wiadomości głosowych trafia do {{name}}, aby stać się tekstem.",
       "invalid": "Zapisany klucz nie otwiera się na tym serwerze. Wklej go ponownie."
-    }
+    },
+    "asking": "Przeglądarka prosi o dostęp do mikrofonu. Zezwól na niego obok adresu strony, aby zacząć nagrywać."
   },
   "look": {
     "mascot": {
@@ -29470,13 +29470,6 @@
     }
   },
   "contextMenu": {
-    "editResend": "Edytuj i wyślij ponownie",
-    "editField": "Twoja wiadomość",
-    "editSend": "Wyślij",
-    "editNote": "Ponowne wysłanie zaczyna od tego miejsca. To, co już zrobiono, zostaje zrobione.",
-    "versionPrevious": "Poprzednia wersja",
-    "versionNext": "Następna wersja",
-    "versionOf": "Wersja {{number}} z {{count}}",
     "label": "Akcje",
     "react": "Zareaguj",
     "reply": "Odpowiedz",
@@ -29523,7 +29516,14 @@
     "openPage": "Otwórz na pełnej stronie",
     "moveUp": "Przenieś wyżej",
     "moveDown": "Przenieś niżej",
-    "restoreOrder": "Przywróć domyślną kolejność"
+    "restoreOrder": "Przywróć domyślną kolejność",
+    "editResend": "Edytuj i wyślij ponownie",
+    "editField": "Twoja wiadomość",
+    "editSend": "Wyślij",
+    "editNote": "Ponowne wysłanie zaczyna od tego miejsca. To, co już zrobiono, zostaje zrobione.",
+    "versionPrevious": "Poprzednia wersja",
+    "versionNext": "Następna wersja",
+    "versionOf": "Wersja {{number}} z {{count}}"
   },
   "widgets": {
     "tab": "Widżety",
@@ -30769,5 +30769,27 @@
     "linksFrom": "Z {{workspace}}",
     "linksFailed": "Nie udało się zmienić. Spróbuj ponownie.",
     "sameWorkspace": "Ten komputer jest już w tej przestrzeni roboczej."
+  },
+  "approvalSkip": {
+    "title": "Pomijaj zatwierdzenia",
+    "lead": "{{name}} działa w tej rozmowie bez pytania Cię o zgodę, dopóki tego nie wyłączysz. Dotyczy tylko tego, o co prosisz tutaj.",
+    "passesTitle": "Przechodzi od razu:",
+    "passes": "wysyłanie wiadomości i postów oraz tworzenie i edytowanie elementów w połączonych aplikacjach.",
+    "staysTitle": "Nadal pyta o:",
+    "stays": "usuwanie, płatności, dane logowania, ustawienia zabezpieczeń, scalenia i wdrożenia, narzędzia ustawione na „zawsze pytaj” oraz to, co reguły przestrzeni roboczej zostawiają człowiekowi.",
+    "turnOn": "Pomijaj zatwierdzenia",
+    "turnOff": "Wyłącz",
+    "on": "W tej rozmowie zatwierdzenia są pomijane.",
+    "allowed": "Dozwolone: zatwierdzenia pominięto",
+    "failed": "Nie udało się zmienić. Spróbuj ponownie.",
+    "admin": {
+      "label": "Pomijanie zatwierdzeń",
+      "help": "Pozwala osobie, która decyduje o zatwierdzeniach agenta, pomijać je we własnej rozmowie z nim. Usuwanie, płatności, dane logowania i ustawienia zabezpieczeń nadal wymagają potwierdzenia."
+    },
+    "audit": {
+      "on": "Pominięto zatwierdzenia w rozmowie",
+      "off": "Ponownie włączono zatwierdzenia w rozmowie",
+      "setting": "Zmieniono, czy można pomijać zatwierdzenia"
+    }
   }
 }

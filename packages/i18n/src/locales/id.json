@@ -2409,12 +2409,6 @@
       "keyAsk": "Minta pengelola ruang kerja untuk menambahkannya.",
       "needsKeyTitle": "Menelepon {{name}} perlu kunci GPT-Live"
     },
-    "solo": {
-      "greeting": "Halo, saya sudah di panggilan. Kita mengerjakan apa?",
-      "inChat": "Selesai, sudah saya taruh di obrolan.",
-      "busy": "Ini makan waktu lebih lama. Akan muncul di obrolan begitu selesai.",
-      "failed": "Saya belum bisa memulainya. Minta saya di obrolan."
-    },
     "you": "Kamu",
     "invite": {
       "title": "Ajak ke panggilan",
@@ -2530,13 +2524,25 @@
       "engine": "Suara panggilan",
       "house": "Suara bawaan (Qwen)",
       "gptLive": "ChatGPT (GPT-Live)",
+      "houseCredits": "Dibayar dengan kredit workspace ini: {{perMinute}} kredit per menit. Saldo: {{balance}} kredit, sekitar {{minutes}} menit.",
+      "houseNoWallet": "Dibayar dengan kredit, {{perMinute}} per menit. Saldo tidak dapat dibaca sekarang.",
+      "gptLiveHint": "Suara OpenAI, dengan kunci workspace ini. Sekitar US$ 0,05 per menit per agen.",
+      "addCredits": "Beli kredit",
+      "monthly": "Batas bulanan dalam kredit",
+      "monthlyNone": "Tanpa batas",
+      "spent": "Terpakai bulan ini: {{spent}} dari {{limit}} kredit.",
+      "spentNoLimit": "Terpakai bulan ini: {{spent}} kredit. Panggilan hanya berhenti saat saldo habis.",
+      "pickerLeadHouse": "Dengarkan setiap suara sebagai {{name}} lalu pilih. Setiap contoh memakai satu atau dua kredit.",
+      "gemini": "Gemini Live",
+      "geminiOwn": "Suara Google, dengan kunci Gemini workspace ini. Ditagih per token dari anggaran setiap agen.",
+      "geminiPlatform": "Suara Google, dengan kunci Gemini milik instalasi ini sendiri. Ditagih per token dari anggaran setiap agen.",
+      "geminiWallet": "Suara Google lewat DougBot, dibayar dengan kredit dari Doug Wallet.",
+      "geminiNoKey": "Gemini Live butuh kunci Gemini. Tambahkan satu, atau pilih suara lain.",
+      "geminiAddKey": "Tambahkan kunci Gemini",
+      "geminiPhone": "Gemini Live menelepon dari web dan aplikasi desktop. Dari ponsel, panggilan memakai GPT-Live jika ada kuncinya.",
+      "pickerLeadGemini": "Dengarkan setiap suara sebagai {{name}} lalu pilih satu. Setiap contoh adalah sesi Gemini Live yang singkat.",
       "elevenLabs": "ElevenLabs",
       "elevenLabsHint": "ElevenLabs mengucapkan jawaban. Di bawah, pilih siapa yang mendengar dan menjawab. Tiap akun menagih pemakaiannya sendiri.",
-      "elevenEar": "Siapa yang mendengar dan menjawab",
-      "elevenEarGpt": "ChatGPT",
-      "elevenEarSolo": "ElevenLabs saja",
-      "elevenEarGptHint": "ChatGPT (GPT-Live) mendengar dan menulis tiap jawaban, lalu ElevenLabs mengucapkannya. Perlu kunci OpenAI atau kredit.",
-      "elevenEarSoloHint": "Tanpa kunci OpenAI: ElevenLabs menuliskan ucapan Anda dan tiap agen menjawab dengan AI-nya sendiri, jadi lebih lama.",
       "elevenKey": "Koneksi ElevenLabs",
       "elevenNone": "Belum terhubung",
       "elevenOk": "Terhubung",
@@ -2555,23 +2561,11 @@
       "elevenAuto": "Otomatis",
       "elevenAutoHint": "Salah satu suara akun, sama di tiap panggilan",
       "elevenPickerLead": "Suara di akun ElevenLabs Anda. Mendengar contoh tidak memakai karakter.",
-      "houseCredits": "Dibayar dengan kredit workspace ini: {{perMinute}} kredit per menit. Saldo: {{balance}} kredit, sekitar {{minutes}} menit.",
-      "houseNoWallet": "Dibayar dengan kredit, {{perMinute}} per menit. Saldo tidak dapat dibaca sekarang.",
-      "gptLiveHint": "Suara OpenAI, dengan kunci workspace ini. Sekitar US$ 0,05 per menit per agen.",
-      "addCredits": "Beli kredit",
-      "monthly": "Batas bulanan dalam kredit",
-      "monthlyNone": "Tanpa batas",
-      "spent": "Terpakai bulan ini: {{spent}} dari {{limit}} kredit.",
-      "spentNoLimit": "Terpakai bulan ini: {{spent}} kredit. Panggilan hanya berhenti saat saldo habis.",
-      "pickerLeadHouse": "Dengarkan setiap suara sebagai {{name}} lalu pilih. Setiap contoh memakai satu atau dua kredit.",
-      "gemini": "Gemini Live",
-      "geminiOwn": "Suara Google, dengan kunci Gemini workspace ini. Ditagih per token dari anggaran setiap agen.",
-      "geminiPlatform": "Suara Google, dengan kunci Gemini milik instalasi ini sendiri. Ditagih per token dari anggaran setiap agen.",
-      "geminiWallet": "Suara Google lewat DougBot, dibayar dengan kredit dari Doug Wallet.",
-      "geminiNoKey": "Gemini Live butuh kunci Gemini. Tambahkan satu, atau pilih suara lain.",
-      "geminiAddKey": "Tambahkan kunci Gemini",
-      "geminiPhone": "Gemini Live menelepon dari web dan aplikasi desktop. Dari ponsel, panggilan memakai GPT-Live jika ada kuncinya.",
-      "pickerLeadGemini": "Dengarkan setiap suara sebagai {{name}} lalu pilih satu. Setiap contoh adalah sesi Gemini Live yang singkat."
+      "elevenEar": "Siapa yang mendengar dan menjawab",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "ElevenLabs saja",
+      "elevenEarGptHint": "ChatGPT (GPT-Live) mendengar dan menulis tiap jawaban, lalu ElevenLabs mengucapkannya. Perlu kunci OpenAI atau kredit.",
+      "elevenEarSoloHint": "Tanpa kunci OpenAI: ElevenLabs menuliskan ucapan Anda dan tiap agen menjawab dengan AI-nya sendiri, jadi lebih lama."
     },
     "phoneLine": {
       "title": "Panggilan telepon",
@@ -2654,6 +2648,9 @@
       "noGemini": "Gemini Live tidak tersedia di sini.",
       "noGeminiKey": "Gemini Live butuh kunci Gemini di workspace ini.",
       "geminiApp": "Panggilan di sini memakai Gemini Live. Telepon dari web atau aplikasi desktop.",
+      "badLimit": "Batas berupa bilangan bulat kredit.",
+      "agentForbidden": "Anda tidak dapat berbicara dengan agen ini di sini.",
+      "tooManyAgents": "Satu panggilan maksimal dapat memiliki 5 agen.",
       "elevenlabsOff": "Workspace ini belum punya kunci ElevenLabs. Hubungkan di Pengaturan › Suara atau pilih suara lain.",
       "elevenlabsKeyInvalid": "ElevenLabs menolak kunci. Tambahkan kunci yang valid di Pengaturan › Suara.",
       "elevenlabsNoAccess": "Kunci ElevenLabs kurang izin: izinkan suara, teks ke suara, dan suara ke teks, lalu simpan lagi.",
@@ -2663,10 +2660,13 @@
       "elevenlabsNoVoice": "Suara itu tidak ada di akun ElevenLabs. Pilih yang lain di Pengaturan › Suara.",
       "elevenlabsNoSample": "Suara ini tidak punya contoh.",
       "elevenlabsApp": "Suara ElevenLabs berfungsi di web dan aplikasi desktop. Panggil dari sana atau pilih suara lain di Pengaturan › Suara.",
-      "elevenlabsLimit": "Panggilan ini mencapai batas ucapan ElevenLabs. Panggil lagi untuk melanjutkan.",
-      "badLimit": "Batas berupa bilangan bulat kredit.",
-      "agentForbidden": "Anda tidak dapat berbicara dengan agen ini di sini.",
-      "tooManyAgents": "Satu panggilan maksimal dapat memiliki 5 agen."
+      "elevenlabsLimit": "Panggilan ini mencapai batas ucapan ElevenLabs. Panggil lagi untuk melanjutkan."
+    },
+    "solo": {
+      "greeting": "Halo, saya sudah di panggilan. Kita mengerjakan apa?",
+      "inChat": "Selesai, sudah saya taruh di obrolan.",
+      "busy": "Ini makan waktu lebih lama. Akan muncul di obrolan begitu selesai.",
+      "failed": "Saya belum bisa memulainya. Minta saya di obrolan."
     }
   },
   "missions": {
@@ -3783,7 +3783,6 @@
     },
     "locked": "Siapa yang menghubungkan AI {{name}}: {{owner}} atau admin.",
     "lockedAdmins": "Hanya admin yang bisa menghubungkan AI.",
-    "useOwn": "Pakai {{plan}} di {{computer}}",
     "cheapest": {
       "action": "Pakai OpenCode gratis",
       "hint": "Cara termurah: model gratis OpenCode, tanpa akun."
@@ -3837,7 +3836,8 @@
     "chip": "Tanpa AI",
     "accountOnHold": "{{name}} tidak akan membalas: akun yang dipakainya untuk berpikir ditangguhkan.",
     "heldAccount": "{{name}} tidak bisa berpikir: {{account}} ditangguhkan.",
-    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara."
+    "heldVia": "{{account}} ditangguhkan: {{name}} berpikir dengan {{via}} untuk sementara.",
+    "useOwn": "Pakai {{plan}} di {{computer}}"
   },
   "searchPage": {
     "label": "Cari",
@@ -4165,7 +4165,6 @@
       "stoppedForF": "Berhenti selama {{time}}",
       "stoppedForM": "Berhenti selama {{time}}",
       "openThread": "Buka percakapan",
-      "whole": "Lihat seluruh pesan",
       "approval": "meminta persetujuan",
       "decide": "Putuskan di Persetujuan",
       "wants": "<b>{{name}}</b> ingin <b>{{action}}</b>",
@@ -4185,7 +4184,8 @@
         "draft": "menyimpan draf"
       },
       "resolved": "{{name}} menerima jawabanmu dan kembali bekerja",
-      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja"
+      "resolved_female": "{{name}} menerima jawabanmu dan kembali bekerja",
+      "whole": "Lihat seluruh pesan"
     },
     "what": {
       "mention": "<b>{{name}}</b> menyebutmu",
@@ -4219,7 +4219,6 @@
       "planLent": "<b>{{name}}</b> menghubungkan paket {{plan}} kamu ke <b>{{agent}}</b>",
       "planServes": "{{plan}} kamu sekarang melayani seluruh workspace",
       "planModelDropped": "{{model}} keluar dari {{plan}}. <b>{{name}}</b> memakai {{runs}} sampai kamu memilih model lain.",
-      "audienceNarrowed": "Sekarang hanya kamu yang bisa bicara dengan <b>{{name}}</b>: paket milik orang lain sudah dilepas, dan paketmu sendiri hanya menjawab kamu.",
       "routineWaitingPlan": "<b>{{name}}</b> menunggu paketnya direset untuk menjalankan rutinitas",
       "planResetUnknown": "{{plan}} tidak memberi tahu kapan batasnya direset. Pekerjaan <b>{{name}}</b> masih menunggu.",
       "aiLimit": "Akun <b>{{name}}</b> Anda mencapai batasnya. Agen yang memakainya berhenti.",
@@ -4260,7 +4259,8 @@
       "usageLimitReached": "<b>{{name}}</b> mencapai batas {{amount}}",
       "usageLimitRequest": "<b>{{name}}</b> mencapai batas {{amount}} dan meminta tambahan",
       "usageLimitRaised": "<b>{{name}}</b> menaikkan batasmu bulan ini",
-      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu"
+      "usageLimitRefused": "<b>{{name}}</b> menolak permintaan tambahan pemakaianmu",
+      "audienceNarrowed": "Sekarang hanya kamu yang bisa bicara dengan <b>{{name}}</b>: paket milik orang lain sudah dilepas, dan paketmu sendiri hanya menjawab kamu."
     },
     "usageLimit": {
       "runs_other": "{{count}} permintaan bulan ini",
@@ -5455,11 +5455,7 @@
       "hintOne": "Satu jawaban cukup untuk semua, jadi hanya {{name}} yang menjawab. Agen lain membaca pesannya.",
       "hintNone": "Pesan itu tidak meminta apa pun dari agen, jadi tidak ada yang menjawab. Semua membacanya."
     },
-    "why": {
-      "provider_plan_no_access": "akun {{provider}}-nya ditolak untuk sementara"
-    },
     "retry": "Coba lagi",
-    "openProviderLink": "Buka tautan",
     "retrying": "Mencoba lagi…",
     "platformCap": "Sebut agen dengan @ agar dia menjawab.",
     "mentionNeeded": "Tidak ada agen yang akan menjawab tanpa @",
@@ -5475,7 +5471,11 @@
       "default": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "default_female": "Tidak ada yang dipanggil, jadi {{name}} yang menjawab",
       "lead": "{{name}} memimpin respons di sini"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "akun {{provider}}-nya ditolak untuk sementara"
+    },
+    "openProviderLink": "Buka tautan"
   },
   "teamPlan": {
     "start": {
@@ -10912,7 +10912,6 @@
           "grokCode": "Kode untuk Grok",
           "deviceCodeText": "Ketik kode ini di halaman yang terbuka.",
           "starting": "Menghubungi {{computer}}…",
-          "startingBack": "Memperbarui komputer… sebentar",
           "waiting": "Menunggu",
           "reconnecting": "Menghubungkan ulang…",
           "failed": "Tidak bisa masuk ke akun itu. Coba lagi.",
@@ -10941,7 +10940,8 @@
           },
           "startFailed": "Tidak ada jawaban dari {{computer}}. Coba lagi sebentar lagi.",
           "sendFailed": "Tidak bisa mengirim kode. Periksa lalu coba lagi.",
-          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai."
+          "done": "Akun {{account}} sudah masuk lagi di {{computer}}. Sekarang sedang dipakai.",
+          "startingBack": "Memperbarui komputer… sebentar"
         },
         "offCloud": "{{computer}} tidak merespons",
         "v2": {
@@ -11304,7 +11304,6 @@
         "provider_no_credit": "Kredit di {{provider}} habis. Tambah kredit di sana atau pakai kunci lain.",
         "provider_invalid_key": "Kuncinya ditolak oleh {{provider}}: tidak valid atau sudah dicabut. Pakai kunci lain.",
         "provider_no_access": "Ditolak oleh {{provider}}: {{detail}}",
-        "provider_plan_no_access": "{{provider}} menolak akun ini untuk sementara: {{detail}}",
         "provider_model_unavailable": "Model ini sedang tidak tersedia di {{provider}}. Pilih model lain.",
         "provider_rate_limit": "Terlalu banyak permintaan ke {{provider}} saat ini. Minta lagi sebentar lagi.",
         "provider_daily_quota": "Batas harian model ini di {{provider}} sudah habis. Pilih model lain atau hubungkan paket.",
@@ -11338,7 +11337,8 @@
         "account_missing": "Akun yang dipilih untuk agen ini sudah tidak ada di komputernya. Pilih akun lain di pengaturan agen, atau tambahkan lagi.",
         "windows_sandbox": "Komputer Windows ini tidak dapat mengisolasi perintah Codex: perlu Windows 11 24H2 atau yang lebih baru.",
         "our_error": "Ada yang salah di pihak kami dan tugasnya berhenti. Minta lagi sebentar lagi.",
-        "unknown": "Gagal."
+        "unknown": "Gagal.",
+        "provider_plan_no_access": "{{provider}} menolak akun ini untuk sementara: {{detail}}"
       }
     },
     "computer": {
@@ -14442,10 +14442,10 @@
       },
       "issue": {
         "created": "Tugas dibuat di DougBot",
-        "updated": "Tugas diubah di agentes",
         "status_changed": "Status tugas berubah",
         "assigned": "Tugas ditugaskan",
-        "overdue": "Tugas melewati tenggat"
+        "overdue": "Tugas melewati tenggat",
+        "updated": "Tugas diubah di agentes"
       },
       "deploy": {
         "succeeded": "Deploy selesai"
@@ -19023,8 +19023,6 @@
       "alreadyDone": "Ini sudah dijawab atau selesai. Muat ulang untuk melihat statusnya.",
       "changed": "Ini berubah sementara itu. Muat ulang dan coba lagi.",
       "tooLateUndo": "Ini tidak bisa dibatalkan lagi. Ubah secara manual.",
-      "versionOthers": "Orang lain menulis setelah pesan ini, jadi pesan ini tetap seperti semula.",
-      "versionSession": "Sesi baru dimulai setelah pesan ini, jadi pesan ini tetap seperti semula.",
       "futureTime": "Pilih waktu di masa depan.",
       "tooFar": "Pilih tanggal dalam satu tahun.",
       "checkDate": "Periksa tanggal dan waktunya.",
@@ -19080,7 +19078,9 @@
       "serverKey": "Kunci ini ada di pengaturan server.",
       "input": "Itu tidak berhasil. Periksa isianmu dan coba lagi.",
       "conflict": "Itu tidak bisa dilakukan sekarang. Muat ulang dan coba lagi.",
-      "computer": "Komputer tidak bisa melakukan ini sekarang. Pastikan komputer menyala dan coba lagi."
+      "computer": "Komputer tidak bisa melakukan ini sekarang. Pastikan komputer menyala dan coba lagi.",
+      "versionOthers": "Orang lain menulis setelah pesan ini, jadi pesan ini tetap seperti semula.",
+      "versionSession": "Sesi baru dimulai setelah pesan ini, jadi pesan ini tetap seperti semula."
     },
     "webhook": {
       "githubNoAccess": "GitHub workspace ini tidak bisa membuat webhook di {{repo}}. Ikuti langkah di bawah untuk membuatnya manual.",
@@ -19534,9 +19534,6 @@
       "shareConnectedOnly": "Hanya komputer yang dihubungkan seseorang yang bisa berbagi internet dengan agen.",
       "notHome": "Agen tinggal di komputer workspace dan memakai komputer ini saat menyebut namanya."
     },
-    "brain": {
-      "workspaceNoAi": "AI workspace belum bisa menjawabmu: tidak ada kunci API maupun paket yang melayanimu. Tetap pakai AI milikmu, atau tambahkan kunci atau paket terlebih dahulu."
-    },
     "machine": {
       "forbidden": "Hanya Admin, atau orang yang menghubungkan komputer, yang bisa melakukan itu.",
       "notFound": "Komputer ini sudah tidak terhubung.",
@@ -19676,6 +19673,9 @@
     "feedback": {
       "filesGone": "File yang ditambahkan sudah hilang. Tambahkan lagi.",
       "filesPending": "Terlalu banyak file menunggu dikirim. Kirim atau hapus beberapa, lalu coba lagi."
+    },
+    "brain": {
+      "workspaceNoAi": "AI workspace belum bisa menjawabmu: tidak ada kunci API maupun paket yang melayanimu. Tetap pakai AI milikmu, atau tambahkan kunci atau paket terlebih dahulu."
     }
   },
   "machines": {
@@ -20214,7 +20214,6 @@
       "noApp": "Tidak bisa memasang aplikasinya di sana? Pakai satu baris di terminal"
     },
     "thisApp": {
-      "already": "Sudah terhubung: {{name}}.",
       "text": "Aplikasi DougBot menghubungkannya dengan satu klik, dan bertanya dulu kepada Anda.",
       "open": "Buka aplikasi DougBot",
       "browserAsks": "Browser akan bertanya apakah boleh membukanya: pilih Buka, dan Selalu izinkan jika ditawarkan.",
@@ -20224,7 +20223,8 @@
       "expired": "Tautan ini sudah kedaluwarsa.",
       "again": "Buat tautan baru",
       "failed": "Tidak bisa membuat tautannya. Coba lagi sebentar lagi.",
-      "server": "Server? Pakai satu baris di terminal"
+      "server": "Server? Pakai satu baris di terminal",
+      "already": "Sudah terhubung: {{name}}."
     },
     "link": {
       "serverTitle": "Hubungkan server",
@@ -26229,7 +26229,6 @@
     "blockedWeb": "Mikrofon diblokir. Izinkan lewat ikon gembok di samping alamat situs.",
     "noMic": "Mikrofon tidak ditemukan.",
     "failed": "Mikrofon tidak bisa dibuka. Coba lagi.",
-    "asking": "Browser kamu meminta izin mikrofon. Izinkan di samping alamat situs untuk mulai merekam.",
     "noPlayback": "Tidak bisa diputar sekarang. Kamu tetap bisa mengirimnya atau lanjut merekam.",
     "cantPlay": "Audio tidak bisa diputar.",
     "settings": {
@@ -26252,7 +26251,8 @@
       "sealed": "Disimpan terenkripsi di servermu dan tidak akan ditampilkan lagi.",
       "leaves": "Audio dari pesan suara dikirim ke {{name}} untuk diubah menjadi teks.",
       "invalid": "Kunci yang tersimpan tidak bisa dibuka di server ini. Tempel lagi."
-    }
+    },
+    "asking": "Browser kamu meminta izin mikrofon. Izinkan di samping alamat situs untuk mulai merekam."
   },
   "look": {
     "mascot": {
@@ -27235,13 +27235,6 @@
     }
   },
   "contextMenu": {
-    "editResend": "Edit dan kirim ulang",
-    "editField": "Pesan Anda",
-    "editSend": "Kirim",
-    "editNote": "Mengirim ulang memulai lagi dari sini. Yang sudah dikerjakan tetap selesai.",
-    "versionPrevious": "Versi sebelumnya",
-    "versionNext": "Versi berikutnya",
-    "versionOf": "Versi {{number}} dari {{count}}",
     "label": "Tindakan",
     "react": "Beri reaksi",
     "reply": "Balas",
@@ -27288,7 +27281,14 @@
     "openPage": "Buka halaman penuh",
     "moveUp": "Pindah ke atas",
     "moveDown": "Pindah ke bawah",
-    "restoreOrder": "Kembalikan urutan bawaan"
+    "restoreOrder": "Kembalikan urutan bawaan",
+    "editResend": "Edit dan kirim ulang",
+    "editField": "Pesan Anda",
+    "editSend": "Kirim",
+    "editNote": "Mengirim ulang memulai lagi dari sini. Yang sudah dikerjakan tetap selesai.",
+    "versionPrevious": "Versi sebelumnya",
+    "versionNext": "Versi berikutnya",
+    "versionOf": "Versi {{number}} dari {{count}}"
   },
   "widgets": {
     "tab": "Widget",
@@ -28502,5 +28502,27 @@
     "linksFrom": "Dari {{workspace}}",
     "linksFailed": "Tidak bisa diubah. Coba lagi.",
     "sameWorkspace": "Komputer ini sudah ada di ruang kerja ini."
+  },
+  "approvalSkip": {
+    "title": "Lewati persetujuan",
+    "lead": "{{name}} bertindak tanpa meminta persetujuan Anda dulu di percakapan ini, sampai Anda mematikannya. Hanya berlaku untuk yang Anda minta di sini.",
+    "passesTitle": "Langsung berjalan:",
+    "passes": "mengirim pesan dan postingan, serta membuat atau mengedit item di aplikasi yang terhubung.",
+    "staysTitle": "Tetap bertanya:",
+    "stays": "menghapus, membayar, data masuk, pengaturan keamanan, merge dan deploy, alat yang diatur untuk selalu bertanya, dan hal yang menurut aturan ruang kerja Anda harus diputuskan seseorang.",
+    "turnOn": "Lewati persetujuan",
+    "turnOff": "Matikan",
+    "on": "Persetujuan dilewati di percakapan ini.",
+    "allowed": "Diizinkan: persetujuan dilewati",
+    "failed": "Tidak bisa diubah. Coba lagi.",
+    "admin": {
+      "label": "Melewati persetujuan",
+      "help": "Memungkinkan orang yang memutuskan persetujuan agen melewatinya di percakapan mereka sendiri dengan agen itu. Menghapus, membayar, data masuk, dan pengaturan keamanan tetap ditanyakan."
+    },
+    "audit": {
+      "on": "Melewati persetujuan di sebuah percakapan",
+      "off": "Menyalakan kembali persetujuan di sebuah percakapan",
+      "setting": "Mengubah apakah orang boleh melewati persetujuan"
+    }
   }
 }

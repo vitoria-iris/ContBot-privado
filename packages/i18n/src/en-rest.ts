@@ -4862,6 +4862,29 @@ export const enRest = {
     },
   },
   /** How much an agent asks before acting (ADR 0173): the row on its page and the three choices behind it. */
+  approvalSkip: {
+    title: "Skip approvals",
+    lead: "{{name}} acts without asking you first in this conversation, until you turn it off. It only covers what you ask here.",
+    passesTitle: "Goes ahead:",
+    passes: "sending messages and posts, and creating or editing items in connected apps.",
+    staysTitle: "Still asks:",
+    stays:
+      "deleting, paying, sign-in details, security settings, merges and deploys, tools set to always ask, and what your workspace's rules hold for a person.",
+    turnOn: "Skip approvals",
+    turnOff: "Turn off",
+    on: "Approvals are skipped in this conversation.",
+    allowed: "Allowed: approvals were skipped",
+    failed: "Couldn't change it. Try again.",
+    admin: {
+      label: "Skipping approvals",
+      help: "Lets whoever decides an agent's approvals skip them in their own conversation with it. Deleting, paying, sign-in details and security settings still ask.",
+    },
+    audit: {
+      on: "Skipped approvals in a conversation",
+      off: "Turned approvals back on in a conversation",
+      setting: "Changed whether people may skip approvals",
+    },
+  },
   approvalsLevel: {
     title: "Permission requests",
     lead: "When {{name}} asks a person before acting.",
@@ -27246,7 +27269,7 @@ export const enRest = {
     },
   },
   contextMenu: {
-    /** The pencil on the person's last message: its words are changed and sent again (doug-0223). */
+    /** The pencil on the person's last message: its words are changed and sent again (doug-0225). */
     editResend: "Edit and resend",
     /** The name of the box the message is edited in. */
     editField: "Your message",

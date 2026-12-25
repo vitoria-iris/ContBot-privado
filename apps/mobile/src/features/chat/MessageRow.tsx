@@ -293,7 +293,7 @@ interface RowProps {
   readOnly?: boolean;
   /** On its thread's own screen: a long message between agents is read whole there. */
   inThread?: boolean;
-  /** My last message here, while nobody else wrote after it: it has the pencil (doug-0223). */
+  /** My last message here, while nobody else wrote after it: it has the pencil (doug-0225). */
   editable?: boolean;
   /** True while the run that posted this message is still open/waiting (never show "✓ Feito" on a paused turn). */
   runOpen?: boolean;

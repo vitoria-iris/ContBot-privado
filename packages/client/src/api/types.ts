@@ -2513,7 +2513,7 @@ export type ChannelEvent =
     }
   /** A message was unpinned. */
   | { type: "message.unpinned"; channelId: string; messageId: string }
-  /** A message was edited, or another version of it shown (doug-0223): `removed` left, so the conversation is read again. */
+  /** A message was edited, or another version of it shown (doug-0225): `removed` left, so the conversation is read again. */
   | { type: "message.versions"; channelId: string; threadId: string | null; removed: string[] }
   /**
    * "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md): someone started a session here (`started`: the
@@ -3668,12 +3668,27 @@ export interface OrgSettings {
   mode?: WorkspaceMode;
   /** What agents without their own choice ask before acting (ADR 0173); absent from an older server. */
   approvalsLevel?: ApprovalsLevel;
+  /** Whether people may skip approvals in their conversations (ADR doug-0223); absent from an older server. */
+  skipApprovals?: boolean;
   /** Default busy-message mode for agents without an override (docs/adr/doug-0091-steer-like-lab.md). */
   busyMessageMode?: BusyMessageMode;
 }
 
 /** `OrgSettings` the server works out itself, or sets through its own call: never in a PATCH. */
+/** Why "skip approvals" can't be on in a conversation (docs/adr/doug-0223-skip-approvals-in-a-conversation.md). */
+export type ApprovalSkipUnavailable = "not_direct" | "off_by_admin" | "not_decider" | "asks_always" | "never_asks";
+
+export interface ApprovalSkipState {
+  /** Calls of your runs in this conversation run without a card. */
+  on: boolean;
+  /** Whether you may turn it on here. */
+  available: boolean;
+  reason: ApprovalSkipUnavailable | null;
+  agentId: string | null;
+}
+
 export type ReadOnlyOrgSettings =
+  | "skipApprovals"
   | "gifsAvailable"
   | "agentMediaAvailable"
   | "voiceAvailable"

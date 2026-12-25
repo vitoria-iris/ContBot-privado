@@ -10,6 +10,7 @@ import {
   getApproval,
   getMyCovers,
   getRightHandApprovals,
+  getSkipState,
   listApprovalRules,
   listApprovals,
   memoryJudging,
@@ -17,6 +18,8 @@ import {
   removeApprovalRule,
   setMyCover,
   setRightHandApprovals,
+  setSkip,
+  setSkipAllowed,
   undoRightHandDecision,
 } from "@contobot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
@@ -270,6 +273,16 @@ export const ApprovalRule = z
   })
   .openapi("ApprovalRule");
 
+const SkipState = z
+  .object({
+    on: z.boolean().openapi({ description: "Calls of your runs in this conversation run without a card." }),
+    available: z.boolean().openapi({ description: "Whether you may turn it on here." }),
+    reason: z.enum(["not_direct", "off_by_admin", "not_decider", "asks_always", "never_asks"]).nullable(),
+    agentId: z.uuid().nullable(),
+  })
+  .openapi("ApprovalSkipState");
+
+const ChannelParams = OrgParams.extend({ channelId: z.uuid() });
 const ApprovalParams = OrgParams.extend({ approvalId: z.uuid() });
 const AgentParams = OrgParams.extend({ agentId: z.uuid() });
 /** The card it was decided from, for the audit's "via" (ADR 0137 §4): ignored unless that card lists it. */
@@ -298,6 +311,60 @@ export function approvalRoutes(deps: AppDeps) {
   const { db, adapters } = deps;
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/approval-skip",
+      tags,
+      security,
+      summary: "Whether you skip approvals in this conversation, and whether you may",
+      request: { params: ChannelParams },
+      responses: { 200: json(SkipState), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      return c.json(await getSkipState(db, c.get("user").id, orgId, channelId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/channels/{channelId}/approval-skip",
+      tags,
+      security,
+      summary: "Skip approvals, or ask again, in your direct message with an agent",
+      description:
+        "Deleting, paying, sign-in details, security settings, tools set to always ask and what the workspace holds for a person still ask (docs/adr/doug-0223-skip-approvals-in-a-conversation.md).",
+      request: { params: ChannelParams, body: body(z.object({ on: z.boolean() })) },
+      responses: { 200: json(SkipState), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const { on } = c.req.valid("json");
+      const out = await setSkip(db, c.get("user").id, orgId, channelId, on, { pubsub: adapters.pubsub });
+      return c.json(out, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/skip-approvals",
+      tags,
+      security,
+      summary: "Allow or stop skipping approvals in the workspace (owners and administrators)",
+      request: { params: OrgParams, body: body(z.object({ allowed: z.boolean() })) },
+      responses: { 200: json(z.object({ allowed: z.boolean() })), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      const { allowed } = c.req.valid("json");
+      const out = await setSkipAllowed(db, c.get("user").id, orgId, allowed, { pubsub: adapters.pubsub });
+      return c.json(out, 200);
+    },
+  );
 
   app.openapi(
     createRoute({

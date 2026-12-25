@@ -305,7 +305,7 @@ export const messages = pgTable(
 );
 
 /**
- * The versions of a message its author edited (docs/adr/doug-0223-message-versions.md). `message_id` is that
+ * The versions of a message its author edited (docs/adr/doug-0225-message-versions.md). `message_id` is that
  * version's message. `snapshot` is null while it is the one on screen; off the screen it holds the rows taken out of
  * `messages` and the runs' tables, `run_ids` its runs, `done` what they really did. Made by `EXTRA_COLUMNS`.
  */

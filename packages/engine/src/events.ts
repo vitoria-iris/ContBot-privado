@@ -252,7 +252,7 @@ export type ChannelEvent =
       /** On the end: it didn't run, it waits on a person (an approval, a question, a secret). */
       held?: boolean;
       /** On the end: a rule ("Aprovar sempre") let it run without asking, whose person, a reads one or not. */
-      autoApproved?: { by: string | null; reads: boolean };
+      autoApproved?: { by: string | null; reads: boolean; skipped?: true };
       /** On the end of a permission check it refused (`failed`): the policy's own reason, to the agent. */
       why?: string;
       /** With `why`: the refusal's code (`person`, `outside`…), which the apps say in the person's words. */
@@ -674,7 +674,7 @@ export type ChannelEvent =
   /** A message was unpinned. */
   | { type: "message.unpinned"; channelId: string; messageId: string }
   /**
-   * The person edited a message, or showed another version of it (docs/adr/doug-0223-message-versions.md): the
+   * The person edited a message, or showed another version of it (docs/adr/doug-0225-message-versions.md): the
    * messages in `removed` left the conversation, and others may have come back, so it is read again.
    */
   | { type: "message.versions"; channelId: string; threadId: string | null; removed: string[] }

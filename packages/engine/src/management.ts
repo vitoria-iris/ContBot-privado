@@ -110,6 +110,8 @@ export interface OrgSettings extends MediaSettings {
   hiddenTools: WorkspaceTool[];
   /** What agents without their own choice ask before acting (ADR 0173). Set with `setWorkspaceApprovalsLevel`. */
   approvalsLevel: ApprovalsLevel;
+  /** Whether people may skip approvals in their conversations (ADR doug-0223). Set with `setSkipAllowed`. */
+  skipApprovals: boolean;
   /** Default busy-message mode for agents without an override (docs/adr/doug-0091-steer-like-lab.md). */
   busyMessageMode: BusyMessageMode;
 }
@@ -140,6 +142,7 @@ export async function getOrgSettings(db: Database, actorId: string, orgId: strin
     welcomePeople: s?.welcomePeople ?? true,
     hiddenTools: hiddenToolsOf(s?.hiddenTools),
     approvalsLevel: s?.approvalsLevel ?? DEFAULT_APPROVALS_LEVEL,
+    skipApprovals: s?.skipApprovals ?? s?.mode === "personal",
     busyMessageMode: isBusyMessageMode(s?.busyMessageMode) ? s.busyMessageMode : DEFAULT_BUSY_MESSAGE_MODE,
     ...mediaSettingsFrom(s),
   };

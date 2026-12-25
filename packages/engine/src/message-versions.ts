@@ -1,6 +1,6 @@
 /*
  * Editing one's last message and sending it again, with the earlier versions behind arrows
- * (docs/adr/doug-0223-message-versions.md).
+ * (docs/adr/doug-0225-message-versions.md).
  *
  * The version off the screen leaves the tables everything reads: its messages, run steps, questions, handed-on
  * requests and long works move into `message_versions.snapshot`, its runs are emptied (the row stays, for the

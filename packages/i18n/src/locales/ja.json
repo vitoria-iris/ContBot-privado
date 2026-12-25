@@ -2407,12 +2407,6 @@
       "keyAsk": "ワークスペースの管理者に追加を依頼してください。",
       "needsKeyTitle": "{{name}}への発信にはGPT-Liveのキーが必要です"
     },
-    "solo": {
-      "greeting": "こんにちは、通話に参加しました。何に取り組みますか？",
-      "inChat": "完了しました。チャットに入れました。",
-      "busy": "少し時間がかかっています。できしだいチャットに表示されます。",
-      "failed": "今は開始できませんでした。チャットで頼んでください。"
-    },
     "you": "あなた",
     "invite": {
       "title": "人を通話に呼ぶ",
@@ -2528,13 +2522,25 @@
       "engine": "通話の音声",
       "house": "標準の音声（Qwen）",
       "gptLive": "ChatGPT (GPT-Live)",
+      "houseCredits": "このワークスペースのクレジットで支払います。1分あたり{{perMinute}}クレジット。残高: {{balance}}クレジット（約{{minutes}}分）。",
+      "houseNoWallet": "クレジットで支払います（1分あたり{{perMinute}}）。いまは残高を読み取れません。",
+      "gptLiveHint": "OpenAIの音声。このワークスペースのキーを使います。エージェント1人あたり1分約0.05米ドル。",
+      "addCredits": "クレジットを購入",
+      "monthly": "月の上限（クレジット）",
+      "monthlyNone": "上限なし",
+      "spent": "今月の使用量: {{limit}}クレジット中{{spent}}。",
+      "spentNoLimit": "今月の使用量: {{spent}}クレジット。残高がなくなるまで通話は止まりません。",
+      "pickerLeadHouse": "{{name}}として各音声を聞いて選んでください。試聴1回につき1〜2クレジットかかります。",
+      "gemini": "Gemini Live",
+      "geminiOwn": "Googleの音声を、このワークスペースのGeminiキーで使います。トークンごとに各エージェントの予算から支払われます。",
+      "geminiPlatform": "Googleの音声を、インストール先のGeminiキーで使います。トークンごとに各エージェントの予算から支払われます。",
+      "geminiWallet": "DougBot経由のGoogleの音声です。Doug Walletのクレジットで支払われます。",
+      "geminiNoKey": "Gemini LiveにはGeminiキーが必要です。キーを追加するか、別の音声を選んでください。",
+      "geminiAddKey": "Geminiキーを追加",
+      "geminiPhone": "Gemini Liveはウェブとデスクトップアプリから通話できます。スマートフォンからは、キーがあればGPT-Liveで通話します。",
+      "pickerLeadGemini": "{{name}}として各音声を聞いて、1つ選んでください。各サンプルは短いGemini Liveセッションです。",
       "elevenLabs": "ElevenLabs",
       "elevenLabsHint": "ElevenLabsが回答を読み上げます。下で聞いて答える担当を選んでください。利用料は各アカウントで請求されます。",
-      "elevenEar": "聞いて答える担当",
-      "elevenEarGpt": "ChatGPT",
-      "elevenEarSolo": "ElevenLabsのみ",
-      "elevenEarGptHint": "ChatGPT（GPT-Live）が聞いて回答を書き、ElevenLabsが読み上げます。OpenAIキーかクレジットが必要です。",
-      "elevenEarSoloHint": "OpenAIキー不要：ElevenLabsが発言を文字にし、各エージェントが自分のAIで答えるため、返答に時間がかかります。",
       "elevenKey": "ElevenLabsとの接続",
       "elevenNone": "未接続",
       "elevenOk": "接続済み",
@@ -2553,23 +2559,11 @@
       "elevenAuto": "自動",
       "elevenAutoHint": "アカウントの声のひとつを毎回同じように使います",
       "elevenPickerLead": "ElevenLabsアカウントの声です。サンプルの再生では文字数を消費しません。",
-      "houseCredits": "このワークスペースのクレジットで支払います。1分あたり{{perMinute}}クレジット。残高: {{balance}}クレジット（約{{minutes}}分）。",
-      "houseNoWallet": "クレジットで支払います（1分あたり{{perMinute}}）。いまは残高を読み取れません。",
-      "gptLiveHint": "OpenAIの音声。このワークスペースのキーを使います。エージェント1人あたり1分約0.05米ドル。",
-      "addCredits": "クレジットを購入",
-      "monthly": "月の上限（クレジット）",
-      "monthlyNone": "上限なし",
-      "spent": "今月の使用量: {{limit}}クレジット中{{spent}}。",
-      "spentNoLimit": "今月の使用量: {{spent}}クレジット。残高がなくなるまで通話は止まりません。",
-      "pickerLeadHouse": "{{name}}として各音声を聞いて選んでください。試聴1回につき1〜2クレジットかかります。",
-      "gemini": "Gemini Live",
-      "geminiOwn": "Googleの音声を、このワークスペースのGeminiキーで使います。トークンごとに各エージェントの予算から支払われます。",
-      "geminiPlatform": "Googleの音声を、インストール先のGeminiキーで使います。トークンごとに各エージェントの予算から支払われます。",
-      "geminiWallet": "DougBot経由のGoogleの音声です。Doug Walletのクレジットで支払われます。",
-      "geminiNoKey": "Gemini LiveにはGeminiキーが必要です。キーを追加するか、別の音声を選んでください。",
-      "geminiAddKey": "Geminiキーを追加",
-      "geminiPhone": "Gemini Liveはウェブとデスクトップアプリから通話できます。スマートフォンからは、キーがあればGPT-Liveで通話します。",
-      "pickerLeadGemini": "{{name}}として各音声を聞いて、1つ選んでください。各サンプルは短いGemini Liveセッションです。"
+      "elevenEar": "聞いて答える担当",
+      "elevenEarGpt": "ChatGPT",
+      "elevenEarSolo": "ElevenLabsのみ",
+      "elevenEarGptHint": "ChatGPT（GPT-Live）が聞いて回答を書き、ElevenLabsが読み上げます。OpenAIキーかクレジットが必要です。",
+      "elevenEarSoloHint": "OpenAIキー不要：ElevenLabsが発言を文字にし、各エージェントが自分のAIで答えるため、返答に時間がかかります。"
     },
     "phoneLine": {
       "title": "電話",
@@ -2652,6 +2646,9 @@
       "noGemini": "ここではGemini Liveを利用できません。",
       "noGeminiKey": "Gemini Liveには、このワークスペースのGeminiキーが必要です。",
       "geminiApp": "ここでの通話はGemini Liveを使います。ウェブかデスクトップアプリから通話してください。",
+      "badLimit": "上限はクレジットの整数で指定します。",
+      "agentForbidden": "ここではこのエージェントと話せません。",
+      "tooManyAgents": "通話に参加できるエージェントは最大5人です。",
       "elevenlabsOff": "このワークスペースにはElevenLabsのキーがありません。設定 › 音声で接続するか、別の声を選んでください。",
       "elevenlabsKeyInvalid": "ElevenLabsがキーを拒否しました。設定 › 音声で有効なキーを追加してください。",
       "elevenlabsNoAccess": "ElevenLabsキーの権限が不足しています。音声、読み上げ、文字起こしを許可して保存し直してください。",
@@ -2661,10 +2658,13 @@
       "elevenlabsNoVoice": "その声はElevenLabsアカウントにありません。設定 › 音声で別の声を選んでください。",
       "elevenlabsNoSample": "この声には試聴サンプルがありません。",
       "elevenlabsApp": "ElevenLabsの声はウェブ版とデスクトップアプリで使えます。そちらからかけるか、設定 › 音声で別の声を選んでください。",
-      "elevenlabsLimit": "この通話はElevenLabsの読み上げ上限に達しました。続けるにはかけ直してください。",
-      "badLimit": "上限はクレジットの整数で指定します。",
-      "agentForbidden": "ここではこのエージェントと話せません。",
-      "tooManyAgents": "通話に参加できるエージェントは最大5人です。"
+      "elevenlabsLimit": "この通話はElevenLabsの読み上げ上限に達しました。続けるにはかけ直してください。"
+    },
+    "solo": {
+      "greeting": "こんにちは、通話に参加しました。何に取り組みますか？",
+      "inChat": "完了しました。チャットに入れました。",
+      "busy": "少し時間がかかっています。できしだいチャットに表示されます。",
+      "failed": "今は開始できませんでした。チャットで頼んでください。"
     }
   },
   "missions": {
@@ -3763,7 +3763,6 @@
     },
     "locked": "{{name}}のAIを接続できるのは、{{owner}}さんか管理者です。",
     "lockedAdmins": "AIを接続できるのは管理者だけです。",
-    "useOwn": "{{computer}} の {{plan}} を使う",
     "cheapest": {
       "action": "OpenCode を無料で使う",
       "hint": "いちばん安い方法: OpenCode の無料モデル。アカウントは不要です。"
@@ -3817,7 +3816,8 @@
     "chip": "AIなし",
     "accountOnHold": "{{name}}は返信しません：使っているアカウントが保留中です。",
     "heldAccount": "{{name}}は考えられません：{{account}}が保留中です。",
-    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。"
+    "heldVia": "{{account}}が保留中です：{{name}}は当面{{via}}で考えます。",
+    "useOwn": "{{computer}} の {{plan}} を使う"
   },
   "searchPage": {
     "label": "検索",
@@ -4144,7 +4144,6 @@
       "stoppedForF": "{{time}}停止中",
       "stoppedForM": "{{time}}停止中",
       "openThread": "会話を開く",
-      "whole": "メッセージ全体を見る",
       "approval": "が承認を求めています",
       "decide": "承認で決定",
       "wants": "<b>{{name}}</b>が<b>{{action}}</b>しようとしています",
@@ -4163,7 +4162,8 @@
         "send": "外部にメッセージを送信",
         "draft": "下書きを保存"
       },
-      "resolved": "{{name}}はあなたの答えを受け取り、作業に戻りました"
+      "resolved": "{{name}}はあなたの答えを受け取り、作業に戻りました",
+      "whole": "メッセージ全体を見る"
     },
     "what": {
       "mention": "<b>{{name}}</b>があなたをメンションしました",
@@ -4197,7 +4197,6 @@
       "planLent": "<b>{{name}}</b>さんがあなたの {{plan}} プランを<b>{{agent}}</b>に接続しました",
       "planServes": "あなたの{{plan}}は workspace 全体で使えるようになりました",
       "planModelDropped": "{{model}}が{{plan}}から外れました。別のモデルを選ぶまで、<b>{{name}}</b>は{{runs}}を使います。",
-      "audienceNarrowed": "<b>{{name}}</b> と話せるのは今はあなただけです。ほかの人のプランが外れ、あなた自身のプランはあなたにだけ応答します。",
       "routineWaitingPlan": "<b>{{name}}</b>はルーティンを実行するため、プランのリセットを待っています",
       "planResetUnknown": "{{plan}}は上限がいつリセットされるかを伝えませんでした。<b>{{name}}</b>の作業はまだ待機中です。",
       "aiLimit": "アカウント <b>{{name}}</b> が上限に達しました。このアカウントのエージェントが止まっています。",
@@ -4238,7 +4237,8 @@
       "usageLimitReached": "<b>{{name}}</b>さんが上限{{amount}}に達しました",
       "usageLimitRequest": "<b>{{name}}</b>さんが上限{{amount}}に達し、追加を求めています",
       "usageLimitRaised": "<b>{{name}}</b>さんが今月のあなたの上限を引き上げました",
-      "usageLimitRefused": "<b>{{name}}</b>さんが追加利用のリクエストを断りました"
+      "usageLimitRefused": "<b>{{name}}</b>さんが追加利用のリクエストを断りました",
+      "audienceNarrowed": "<b>{{name}}</b> と話せるのは今はあなただけです。ほかの人のプランが外れ、あなた自身のプランはあなたにだけ応答します。"
     },
     "usageLimit": {
       "runs_other": "今月{{count}}件のリクエスト",
@@ -5384,11 +5384,7 @@
       "hintOne": "1 つの回答で全員に足りるため、{{name}} だけが回答しました。ほかのエージェントはメッセージを読みました。",
       "hintNone": "エージェントへの依頼はなかったため、どのエージェントも回答しませんでした。全員が読みました。"
     },
-    "why": {
-      "provider_plan_no_access": "{{provider}}のアカウントが現在拒否されています"
-    },
     "retry": "もう一度試す",
-    "openProviderLink": "リンクを開く",
     "retrying": "もう一度試しています…",
     "platformCap": "回答させるには、@でエージェントをメンションしてください。",
     "mentionNeeded": "@がないと、どのエージェントも回答しません",
@@ -5404,7 +5400,11 @@
       "default": "誰も呼ばれなかったため、{{name}}が回答しました",
       "default_female": "誰も呼ばれなかったため、{{name}}が回答しました",
       "lead": "{{name}} がここで主導しました"
-    }
+    },
+    "why": {
+      "provider_plan_no_access": "{{provider}}のアカウントが現在拒否されています"
+    },
+    "openProviderLink": "リンクを開く"
   },
   "teamPlan": {
     "start": {
@@ -10837,7 +10837,6 @@
           "grokCode": "Grok用のコード",
           "deviceCodeText": "開いたページでこのコードを入力してください。",
           "starting": "{{computer}}に問い合わせています…",
-          "startingBack": "パソコンを更新しています… 少々お待ちください",
           "waiting": "待機中",
           "reconnecting": "再接続しています…",
           "failed": "そのアカウントにログインできませんでした。もう一度お試しください。",
@@ -10866,7 +10865,8 @@
           },
           "startFailed": "{{computer}}から応答がありません。少し待ってからもう一度お試しください。",
           "sendFailed": "コードを送信できませんでした。確認してもう一度お試しください。",
-          "done": "{{account}}アカウントで{{computer}}に再ログインしました。現在使用中です。"
+          "done": "{{account}}アカウントで{{computer}}に再ログインしました。現在使用中です。",
+          "startingBack": "パソコンを更新しています… 少々お待ちください"
         },
         "offCloud": "{{computer}}が応答していません",
         "v2": {
@@ -11229,7 +11229,6 @@
         "provider_no_credit": "{{provider}}のクレジットがありません。そちらでクレジットを追加するか、別のキーを使ってください。",
         "provider_invalid_key": "{{provider}}がキーを拒否しました。無効か、取り消されています。別のキーを使ってください。",
         "provider_no_access": "{{provider}}に拒否されました: {{detail}}",
-        "provider_plan_no_access": "{{provider}}がこのアカウントを現在拒否しています：{{detail}}",
         "provider_model_unavailable": "このモデルは現在{{provider}}で利用できません。別のモデルを選んでください。",
         "provider_rate_limit": "現在{{provider}}へのリクエストが多すぎます。少し時間をおいてもう一度依頼してください。",
         "provider_daily_quota": "{{provider}}のこのモデルの1日の上限に達しました。別のモデルを選ぶか、プランを接続してください。",
@@ -11263,7 +11262,8 @@
         "account_missing": "このエージェント用に選んだアカウントが、もうコンピューターにありません。エージェントの設定で別のアカウントを選ぶか、もう一度追加してください。",
         "windows_sandbox": "この Windows コンピューターでは Codex のコマンドを隔離できません。Windows 11 24H2 以降が必要です。",
         "our_error": "こちら側で問題が発生し、タスクが止まりました。少し時間をおいてもう一度依頼してください。",
-        "unknown": "失敗しました。"
+        "unknown": "失敗しました。",
+        "provider_plan_no_access": "{{provider}}がこのアカウントを現在拒否しています：{{detail}}"
       }
     },
     "computer": {
@@ -14345,10 +14345,10 @@
       },
       "issue": {
         "created": "agentesでタスクが作成されたとき",
-        "updated": "agentesでタスクが変更されたとき",
         "status_changed": "タスクのステータスが変わったとき",
         "assigned": "タスクが割り当てられたとき",
-        "overdue": "タスクの期限が過ぎたとき"
+        "overdue": "タスクの期限が過ぎたとき",
+        "updated": "agentesでタスクが変更されたとき"
       },
       "deploy": {
         "succeeded": "デプロイが完了したとき"
@@ -18924,8 +18924,6 @@
       "alreadyDone": "これはすでに回答済みか終了しています。更新して状況を確認してください。",
       "changed": "その間に変更がありました。更新して、もう一度お試しください。",
       "tooLateUndo": "これはもう元に戻せません。手動で変更してください。",
-      "versionOthers": "このメッセージの後にほかの人が書き込んだため、変更できません。",
-      "versionSession": "このメッセージの後に新しいセッションが始まったため、変更できません。",
       "futureTime": "未来の時刻を選んでください。",
       "tooFar": "1年以内の日付を選んでください。",
       "checkDate": "日付と時刻を確認してください。",
@@ -18981,7 +18979,9 @@
       "serverKey": "このキーはサーバーの設定で指定されています。",
       "input": "うまくいきませんでした。入力内容を確認して、もう一度お試しください。",
       "conflict": "今はできません。更新して、もう一度お試しください。",
-      "computer": "コンピューターが今はこれを実行できませんでした。電源が入っているか確認して、もう一度お試しください。"
+      "computer": "コンピューターが今はこれを実行できませんでした。電源が入っているか確認して、もう一度お試しください。",
+      "versionOthers": "このメッセージの後にほかの人が書き込んだため、変更できません。",
+      "versionSession": "このメッセージの後に新しいセッションが始まったため、変更できません。"
     },
     "webhook": {
       "githubNoAccess": "このワークスペースのGitHubは{{repo}}にWebhookを作成できません。下の手順で手動で作成してください。",
@@ -19435,9 +19435,6 @@
       "shareConnectedOnly": "インターネットをエージェントと共有できるのは、誰かが接続したコンピューターだけです。",
       "notHome": "エージェントはワークスペースのコンピューターにいて、名前を指定したときにこのコンピューターを使います。"
     },
-    "brain": {
-      "workspaceNoAi": "ワークスペースのAIはまだあなたに返答できません。APIキーも、あなたが使えるプランもありません。自分のAIのままにするか、先にキーかプランを追加してください。"
-    },
     "machine": {
       "forbidden": "それができるのは、管理者かコンピューターを接続した人だけです。",
       "notFound": "このコンピューターはもう接続されていません。",
@@ -19577,6 +19574,9 @@
     "feedback": {
       "filesGone": "追加したファイルがなくなりました。もう一度追加してください。",
       "filesPending": "送信待ちのファイルが多すぎます。いくつか送信するか外してから、もう一度お試しください。"
+    },
+    "brain": {
+      "workspaceNoAi": "ワークスペースのAIはまだあなたに返答できません。APIキーも、あなたが使えるプランもありません。自分のAIのままにするか、先にキーかプランを追加してください。"
     }
   },
   "machines": {
@@ -20115,7 +20115,6 @@
       "noApp": "アプリを入れられない場合は、ターミナルの1行を使う"
     },
     "thisApp": {
-      "already": "接続済み: {{name}}",
       "text": "DougBotアプリならワンクリックで接続できます。先に確認があります。",
       "open": "DougBotアプリを開く",
       "browserAsks": "ブラウザーが開いてよいか聞いてきます。「開く」を選び、表示されたら「常に許可」も選んでください。",
@@ -20125,7 +20124,8 @@
       "expired": "このリンクは期限切れです。",
       "again": "新しいリンクを作成",
       "failed": "リンクを作成できませんでした。少し待ってからもう一度お試しください。",
-      "server": "サーバーの場合は、ターミナルの1行を使う"
+      "server": "サーバーの場合は、ターミナルの1行を使う",
+      "already": "接続済み: {{name}}"
     },
     "link": {
       "serverTitle": "サーバーを接続",
@@ -26129,7 +26129,6 @@
     "blockedWeb": "マイクがブロックされています。サイトのアドレスの横にある鍵アイコンから許可してください。",
     "noMic": "マイクが見つかりません。",
     "failed": "マイクを開けませんでした。もう一度試してください。",
-    "asking": "ブラウザがマイクの使用を求めています。サイトのアドレスの横で許可すると録音が始まります。",
     "noPlayback": "今は再生できません。このまま送信するか、録音を続けられます。",
     "cantPlay": "音声を再生できませんでした。",
     "settings": {
@@ -26152,7 +26151,8 @@
       "sealed": "サーバーに暗号化して保存され、二度と表示されません。",
       "leaves": "ボイスメッセージの音声は、テキストにするために{{name}}に送られます。",
       "invalid": "保存されたキーはこのサーバーでは開けません。もう一度貼り付けてください。"
-    }
+    },
+    "asking": "ブラウザがマイクの使用を求めています。サイトのアドレスの横で許可すると録音が始まります。"
   },
   "look": {
     "mascot": {
@@ -27135,13 +27135,6 @@
     }
   },
   "contextMenu": {
-    "editResend": "編集して再送信",
-    "editField": "あなたのメッセージ",
-    "editSend": "送信",
-    "editNote": "再送信すると、ここからやり直します。すでに実行したことはそのまま残ります。",
-    "versionPrevious": "前のバージョン",
-    "versionNext": "次のバージョン",
-    "versionOf": "バージョン {{number}}/{{count}}",
     "label": "操作",
     "react": "リアクション",
     "reply": "返信",
@@ -27188,7 +27181,14 @@
     "openPage": "ページ全体を開く",
     "moveUp": "上へ移動",
     "moveDown": "下へ移動",
-    "restoreOrder": "デフォルトの順番に戻す"
+    "restoreOrder": "デフォルトの順番に戻す",
+    "editResend": "編集して再送信",
+    "editField": "あなたのメッセージ",
+    "editSend": "送信",
+    "editNote": "再送信すると、ここからやり直します。すでに実行したことはそのまま残ります。",
+    "versionPrevious": "前のバージョン",
+    "versionNext": "次のバージョン",
+    "versionOf": "バージョン {{number}}/{{count}}"
   },
   "widgets": {
     "tab": "ウィジェット",
@@ -28400,5 +28400,27 @@
     "linksFrom": "{{workspace}} から",
     "linksFailed": "変更できませんでした。もう一度お試しください。",
     "sameWorkspace": "このコンピューターはすでにこのワークスペースにあります。"
+  },
+  "approvalSkip": {
+    "title": "承認をスキップ",
+    "lead": "オフにするまで、この会話では{{name}}は事前に確認せずに実行します。ここで依頼した内容にのみ適用されます。",
+    "passesTitle": "そのまま実行:",
+    "passes": "メッセージや投稿の送信、接続済みアプリでの項目の作成や編集。",
+    "staysTitle": "引き続き確認:",
+    "stays": "削除、支払い、ログイン情報、セキュリティ設定、マージとデプロイ、常に確認する設定のツール、ワークスペースのルールで人の判断が必要なもの。",
+    "turnOn": "承認をスキップ",
+    "turnOff": "オフにする",
+    "on": "この会話では承認がスキップされます。",
+    "allowed": "許可: 承認はスキップされました",
+    "failed": "変更できませんでした。もう一度お試しください。",
+    "admin": {
+      "label": "承認のスキップ",
+      "help": "エージェントの承認を決める人が、そのエージェントとの自分の会話で承認をスキップできるようにします。削除、支払い、ログイン情報、セキュリティ設定は引き続き確認します。"
+    },
+    "audit": {
+      "on": "会話で承認をスキップしました",
+      "off": "会話で承認を再びオンにしました",
+      "setting": "承認のスキップ可否を変更しました"
+    }
   }
 }

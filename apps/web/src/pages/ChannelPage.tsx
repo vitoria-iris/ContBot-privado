@@ -783,6 +783,8 @@ export interface ChannelChrome {
   composerPlaceholder?: string;
   /** In place of the composer (an archived thread's read-only note). */
   composerReplacement?: ReactNode;
+  /** Over the message box, for as long as it holds (approvals skipped here, ADR doug-0223). */
+  composerBanner?: ReactNode;
   /** Under the composer (a mission someone only reads: "para pedir algo, peça para participar"). */
   composerNote?: ReactNode;
   /** A thread in the panel beside its channel: a section, not the page's main. */
@@ -1788,7 +1790,7 @@ function ChannelView({
     return ungroupAfter(items, special);
   }, [thread, channelList, channelMessages.data, threadMessages.data, threadsView, org, threadLines]);
 
-  // The pencil (doug-0223): the person's last message here, while nobody else wrote after it.
+  // The pencil (doug-0225): the person's last message here, while nobody else wrote after it.
   const editableId = useMemo(
     () =>
       channel.can?.post === false
@@ -3852,6 +3854,7 @@ function ChannelView({
                                     onSee={seeAsk}
                                     onShown={setDocked}
                                   />
+                                  {chrome?.composerBanner}
                                   <ChannelComposerDock
                                     bridgeRef={draftBridgeRef}
                                     orgId={org.id}

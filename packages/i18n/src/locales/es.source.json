@@ -1733,51 +1733,6 @@
   "channel.reminder": {
     "value": "Reminder"
   },
-  "channel.schedule.open": {
-    "value": "Schedule message"
-  },
-  "channel.schedule.title": {
-    "value": "Schedule a message"
-  },
-  "channel.schedule.sub": {
-    "value": "It is sent as you in this conversation at the chosen time."
-  },
-  "channel.schedule.message": {
-    "value": "Message"
-  },
-  "channel.schedule.placeholder": {
-    "value": "What should be sent?"
-  },
-  "channel.schedule.when": {
-    "value": "Date and time"
-  },
-  "channel.schedule.timezone": {
-    "value": "Time zone"
-  },
-  "channel.schedule.submit": {
-    "value": "Schedule"
-  },
-  "channel.schedule.listLabel": {
-    "value": "Your scheduled messages"
-  },
-  "channel.schedule.empty": {
-    "value": "No scheduled messages here yet."
-  },
-  "channel.schedule.new": {
-    "value": "New message"
-  },
-  "channel.schedule.status.scheduled": {
-    "value": "Scheduled"
-  },
-  "channel.schedule.status.sent": {
-    "value": "Sent"
-  },
-  "channel.schedule.status.failed": {
-    "value": "Failed"
-  },
-  "channel.schedule.status.canceled": {
-    "value": "Canceled"
-  },
   "channel.reactions": {
     "value": "Reactions"
   },
@@ -3055,60 +3010,6 @@
   },
   "places.searchShort": {
     "value": "Search"
-  },
-  "places.clean.favorites": {
-    "value": "Favorites"
-  },
-  "places.clean.search": {
-    "value": "Search or type @ to start a topic"
-  },
-  "places.clean.more": {
-    "value": "More"
-  },
-  "places.clean.drawer": {
-    "value": "Places"
-  },
-  "places.clean.menu": {
-    "value": "Menu"
-  },
-  "places.clean.addAgent": {
-    "value": "Add an agent"
-  },
-  "places.clean.newFolder": {
-    "value": "New folder"
-  },
-  "places.clean.newChannel": {
-    "value": "New channel"
-  },
-  "places.clean.sortLatest": {
-    "value": "Latest first"
-  },
-  "places.clean.sortName": {
-    "value": "By name"
-  },
-  "places.clean.markRead": {
-    "value": "Mark all as read"
-  },
-  "places.clean.archived": {
-    "value": "Archived channels"
-  },
-  "places.clean.usage": {
-    "value": "Usage"
-  },
-  "places.clean.computer": {
-    "value": "Computer"
-  },
-  "places.clean.limitsTitle": {
-    "value": "Plan limits"
-  },
-  "places.clean.limitsEmpty": {
-    "value": "No plan usage to show yet."
-  },
-  "places.clean.limitsUnknown": {
-    "value": "No window yet"
-  },
-  "places.clean.limitsLeft": {
-    "value": "{{percent}}% left"
   },
   "places.fixed": {
     "value": "Pinned"
@@ -6353,18 +6254,6 @@
   "liveVoice.call.needsKeyTitle": {
     "value": "Calling {{name}} needs a GPT-Live key"
   },
-  "liveVoice.solo.greeting": {
-    "value": "Hi, I'm on the call. What are we working on?"
-  },
-  "liveVoice.solo.inChat": {
-    "value": "Done, I put it in the chat."
-  },
-  "liveVoice.solo.busy": {
-    "value": "This is taking longer. It will be in the chat as soon as it's done."
-  },
-  "liveVoice.solo.failed": {
-    "value": "I couldn't start that now. Ask me in the chat."
-  },
   "liveVoice.you": {
     "value": "You"
   },
@@ -6643,21 +6532,6 @@
   },
   "liveVoice.settings.elevenLabsHint": {
     "value": "ElevenLabs speaks the answers. Below, pick who listens and answers. Each account bills its own use."
-  },
-  "liveVoice.settings.elevenEar": {
-    "value": "Who listens and answers"
-  },
-  "liveVoice.settings.elevenEarGpt": {
-    "value": "ChatGPT"
-  },
-  "liveVoice.settings.elevenEarSolo": {
-    "value": "ElevenLabs only"
-  },
-  "liveVoice.settings.elevenEarGptHint": {
-    "value": "ChatGPT (GPT-Live) listens and writes each answer and ElevenLabs speaks it. Needs an OpenAI key or credits."
-  },
-  "liveVoice.settings.elevenEarSoloHint": {
-    "value": "No OpenAI key: ElevenLabs writes down what you say and each agent answers with its own AI, so answers take longer."
   },
   "liveVoice.settings.elevenKey": {
     "value": "ElevenLabs connection"
@@ -10066,9 +9940,6 @@
   "noAi.lockedAdmins": {
     "value": "Only an admin can connect an AI."
   },
-  "noAi.useOwn": {
-    "value": "Use {{plan}} on {{computer}}"
-  },
   "noAi.cheapest.action": {
     "value": "Use OpenCode for free"
   },
@@ -10185,15 +10056,6 @@
   },
   "noAi.chip": {
     "value": "No AI"
-  },
-  "noAi.accountOnHold": {
-    "value": "{{name}} won't reply: the account it thinks with is on hold."
-  },
-  "noAi.heldAccount": {
-    "value": "{{name}} can't think: {{account}} is on hold."
-  },
-  "noAi.heldVia": {
-    "value": "{{account}} is on hold: {{name}} thinks with {{via}} for now."
   },
   "searchPage.label": {
     "value": "Search"
@@ -10885,12 +10747,6 @@
   "notifications.teamWatch.act.computer": {
     "value": "Switch computer"
   },
-  "notifications.teamWatch.sign_in_hold": {
-    "value": {
-      "one": "The provider put {{names}} on hold. Appeal, or choose another account for its agents.",
-      "other": "The provider put {{names}} on hold. Appeal, or choose other accounts for their agents."
-    }
-  },
   "notifications.docTitleUnread": {
     "value": "({{count}}) Notifications"
   },
@@ -11010,9 +10866,6 @@
   },
   "notifications.wait.openThread": {
     "value": "Open the conversation"
-  },
-  "notifications.wait.whole": {
-    "value": "See the whole message"
   },
   "notifications.wait.approval": {
     "value": "asks for approval"
@@ -11175,9 +11028,6 @@
   },
   "notifications.what.planModelDropped": {
     "value": "{{model}} left {{plan}}. <b>{{name}}</b> is using {{runs}} until you choose another model."
-  },
-  "notifications.what.audienceNarrowed": {
-    "value": "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you."
   },
   "notifications.what.routineWaitingPlan": {
     "value": "<b>{{name}}</b> is waiting for its plan to reset to run a routine"
@@ -14036,14 +13886,8 @@
   "receipts.everyone.hintNone": {
     "value": "The message asked nothing of the agents, so none answered. They all read it."
   },
-  "receipts.why.provider_plan_no_access": {
-    "value": "its {{provider}} account was refused for now"
-  },
   "receipts.retry": {
     "value": "Try again"
-  },
-  "receipts.openProviderLink": {
-    "value": "Open the link"
   },
   "receipts.retrying": {
     "value": "Trying again…"
@@ -15447,42 +15291,6 @@
   },
   "rightHand.settings.groupAdmins": {
     "value": "admins only"
-  },
-  "rightHand.connect.mine": {
-    "value": "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI."
-  },
-  "rightHand.connect.workspace": {
-    "value": "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI."
-  },
-  "rightHand.connect.key": {
-    "value": "An API key is the workspace's. Without a plan of your own, your conversation uses that key too."
-  },
-  "rightHand.connect.pick": {
-    "value": "Who this AI is for"
-  },
-  "rightHand.connect.pickMine": {
-    "value": "Your conversation"
-  },
-  "rightHand.connect.pickWorkspace": {
-    "value": "People without their own plan"
-  },
-  "rightHand.connect.noComputer": {
-    "value": "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own."
-  },
-  "rightHand.connect.noComputerAdmin": {
-    "value": "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key."
-  },
-  "rightHand.connect.noComputerPhone": {
-    "value": "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in."
-  },
-  "rightHand.connect.noComputerPhoneAdmin": {
-    "value": "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key."
-  },
-  "rightHand.connect.locked": {
-    "value": "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own."
-  },
-  "rightHand.connect.offline": {
-    "value": "{{computer}} is off. Turn it on and this step continues from here."
   },
   "rightHand.computerYours": {
     "value": "Your own place on the workspace's computer. Only you can watch or control it."
@@ -21904,27 +21712,6 @@
   "routing.by.noSmall": {
     "value": "{{provider}} has no small model for this. Agents answer mentions, replies and follow-ups."
   },
-  "routing.checks.label": {
-    "value": "Reply check"
-  },
-  "routing.checks.jev": {
-    "value": "Jev checks each reply before an agent finishes."
-  },
-  "routing.checks.model": {
-    "value": "{{model}} checks each reply before an agent finishes."
-  },
-  "routing.checks.plan": {
-    "value": "Your {{plan}} plan checks each reply to you before an agent finishes."
-  },
-  "routing.checks.agentPlan": {
-    "value": "The plan each agent thinks with checks its replies before it finishes."
-  },
-  "routing.checks.off": {
-    "value": "Replies aren't checked before an agent finishes: add a Jev key or a provider key."
-  },
-  "routing.checks.hint": {
-    "value": "Before an agent finishes, a quick second look reads its reply: did it really do what was asked, or did it stop halfway, say it would carry on later with nothing running, or ask you to approve something it never showed you? Then the agent goes back and finishes first. You get complete answers and rarely need to ask twice. Each check uses a little of the plan or key that runs it."
-  },
   "connectAi.title.any": {
     "value": "Connect an AI"
   },
@@ -27699,9 +27486,6 @@
   "agentPage.work.brain.add.starting": {
     "value": "Asking {{computer}}…"
   },
-  "agentPage.work.brain.add.startingBack": {
-    "value": "Updating the computer… one moment"
-  },
   "agentPage.work.brain.add.waiting": {
     "value": "Waiting"
   },
@@ -28764,9 +28548,6 @@
   },
   "agentPage.activity.errors.provider_no_access": {
     "value": "Refused by {{provider}}: {{detail}}"
-  },
-  "agentPage.activity.errors.provider_plan_no_access": {
-    "value": "{{provider}} refused this account for now: {{detail}}"
   },
   "agentPage.activity.errors.provider_model_unavailable": {
     "value": "This model isn't available at {{provider}} right now. Choose another model."
@@ -36093,9 +35874,6 @@
   "routines.event.issue.created": {
     "value": "Task created in DougBot"
   },
-  "routines.event.issue.updated": {
-    "value": "Task changed in DougBot"
-  },
   "routines.event.issue.status_changed": {
     "value": "Task status changed"
   },
@@ -42349,15 +42127,6 @@
   "connectors.can.zimstudio.ask": {
     "value": "Anything that spends credits asks for your approval first"
   },
-  "connectors.can.elevenlabs.1": {
-    "value": "See voices, agents and their conversations"
-  },
-  "connectors.can.elevenlabs.2": {
-    "value": "Make speech and set up voice agents"
-  },
-  "connectors.can.elevenlabs.ask": {
-    "value": "Deleting an agent always asks for your approval"
-  },
   "connectors.can.semrush.1": {
     "value": "Research keywords, domains and backlinks"
   },
@@ -43017,9 +42786,6 @@
   },
   "connectors.descriptions.zimstudio": {
     "value": "Images, videos, voices and marketing pieces, paid in Zim Studio credits."
-  },
-  "connectors.descriptions.elevenlabs": {
-    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
   },
   "connectors.descriptions.semrush": {
     "value": "Keyword, domain and backlink data."
@@ -47558,12 +47324,6 @@
   "errors.said.tooLateUndo": {
     "value": "This can't be undone anymore. Change it by hand."
   },
-  "errors.said.versionOthers": {
-    "value": "Someone else wrote after this message, so it stays as it is."
-  },
-  "errors.said.versionSession": {
-    "value": "A new session started after this message, so it stays as it is."
-  },
   "errors.said.futureTime": {
     "value": "Pick a time in the future."
   },
@@ -48814,9 +48574,6 @@
   },
   "errors.device.notHome": {
     "value": "Agents live on the workspace computer and use this one when they name it."
-  },
-  "errors.brain.workspaceNoAi": {
-    "value": "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first."
   },
   "errors.machine.forbidden": {
     "value": "Only an admin, or whoever connected the computer, can do that."
@@ -50556,9 +50313,6 @@
   },
   "devices.computer.noApp": {
     "value": "Can't install the app on it? Use a terminal line"
-  },
-  "devices.thisApp.already": {
-    "value": "Already connected: {{name}}."
   },
   "devices.thisApp.text": {
     "value": "The agentes.chat app connects it in one click, and asks you first."
@@ -65198,9 +64952,6 @@
   "voice.failed": {
     "value": "Couldn't open the microphone. Try again."
   },
-  "voice.asking": {
-    "value": "Your browser is asking for the microphone. Allow it next to the site's address to start recording."
-  },
   "voice.noPlayback": {
     "value": "Can't play it right now. You can still send it or keep recording."
   },
@@ -65771,9 +65522,6 @@
   "work.chat.askAfter": {
     "value": "Something new? It comes after this one, or"
   },
-  "work.chat.sendNow": {
-    "value": "Send now"
-  },
   "work.chat.newTab": {
     "value": "Open a new tab"
   },
@@ -65788,6 +65536,9 @@
   },
   "work.chat.queued": {
     "value": "In line · #{{position}}"
+  },
+  "work.chat.sendNow": {
+    "value": "Send now"
   },
   "work.chat.stripMore": {
     "value": "+{{count}} more"
@@ -67911,30 +67662,6 @@
   },
   "chat.body.stuck": {
     "value": "I got stuck and stopped before finishing."
-  },
-  "chat.body.no_ai_account_on_hold": {
-    "value": "I can't answer yet: the account I think with is on hold."
-  },
-  "contextMenu.editResend": {
-    "value": "Edit and resend"
-  },
-  "contextMenu.editField": {
-    "value": "Your message"
-  },
-  "contextMenu.editSend": {
-    "value": "Send"
-  },
-  "contextMenu.editNote": {
-    "value": "Sending again starts over from here. What was already done stays done."
-  },
-  "contextMenu.versionPrevious": {
-    "value": "Previous version"
-  },
-  "contextMenu.versionNext": {
-    "value": "Next version"
-  },
-  "contextMenu.versionOf": {
-    "value": "Version {{number}} of {{count}}"
   },
   "contextMenu.label": {
     "value": "Actions"
@@ -70814,5 +70541,326 @@
   },
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
+  },
+  "connectors.can.elevenlabs.1": {
+    "value": "See voices, agents and their conversations"
+  },
+  "connectors.can.elevenlabs.2": {
+    "value": "Make speech and set up voice agents"
+  },
+  "connectors.can.elevenlabs.ask": {
+    "value": "Deleting an agent always asks for your approval"
+  },
+  "connectors.descriptions.elevenlabs": {
+    "value": "Voices, speech and voice agents, paid in ElevenLabs credits."
+  },
+  "rightHand.connect.mine": {
+    "value": "Only for your conversation with {{name}} (Your AI). People without their own plan use the workspace AI."
+  },
+  "rightHand.connect.workspace": {
+    "value": "For people who talk to {{name}} without their own plan. Your conversation keeps Your AI."
+  },
+  "rightHand.connect.key": {
+    "value": "An API key is the workspace's. Without a plan of your own, your conversation uses that key too."
+  },
+  "rightHand.connect.pick": {
+    "value": "Who this AI is for"
+  },
+  "rightHand.connect.pickMine": {
+    "value": "Your conversation"
+  },
+  "rightHand.connect.pickWorkspace": {
+    "value": "People without their own plan"
+  },
+  "rightHand.connect.noComputer": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. The main agent has no computer of its own."
+  },
+  "rightHand.connect.noComputerAdmin": {
+    "value": "A plan needs a computer that is on, with the program installed and signed in. Without a computer, use an API key."
+  },
+  "rightHand.connect.noComputerPhone": {
+    "value": "Open DougBot on the computer, connect it, then come back here. The plan needs that computer with the program and the sign-in."
+  },
+  "rightHand.connect.noComputerPhoneAdmin": {
+    "value": "Open DougBot on the computer, connect it, then come back here. Without a computer, an admin can add an API key."
+  },
+  "rightHand.connect.locked": {
+    "value": "Only {{name}} signs the plan in on {{computer}}. Ask {{name}}, or connect a computer of your own."
+  },
+  "rightHand.connect.offline": {
+    "value": "{{computer}} is off. Turn it on and this step continues from here."
+  },
+  "places.clean.favorites": {
+    "value": "Favorites"
+  },
+  "places.clean.search": {
+    "value": "Search or type @ to start a topic"
+  },
+  "places.clean.more": {
+    "value": "More"
+  },
+  "places.clean.drawer": {
+    "value": "Places"
+  },
+  "places.clean.menu": {
+    "value": "Menu"
+  },
+  "places.clean.addAgent": {
+    "value": "Add an agent"
+  },
+  "places.clean.newFolder": {
+    "value": "New folder"
+  },
+  "places.clean.newChannel": {
+    "value": "New channel"
+  },
+  "places.clean.sortLatest": {
+    "value": "Latest first"
+  },
+  "places.clean.sortName": {
+    "value": "By name"
+  },
+  "places.clean.markRead": {
+    "value": "Mark all as read"
+  },
+  "places.clean.archived": {
+    "value": "Archived channels"
+  },
+  "places.clean.usage": {
+    "value": "Usage"
+  },
+  "places.clean.computer": {
+    "value": "Computer"
+  },
+  "places.clean.limitsTitle": {
+    "value": "Plan limits"
+  },
+  "places.clean.limitsEmpty": {
+    "value": "No plan usage to show yet."
+  },
+  "places.clean.limitsUnknown": {
+    "value": "No window yet"
+  },
+  "places.clean.limitsLeft": {
+    "value": "{{percent}}% left"
+  },
+  "receipts.why.provider_plan_no_access": {
+    "value": "its {{provider}} account was refused for now"
+  },
+  "receipts.openProviderLink": {
+    "value": "Open the link"
+  },
+  "noAi.accountOnHold": {
+    "value": "{{name}} won't reply: the account it thinks with is on hold."
+  },
+  "noAi.heldAccount": {
+    "value": "{{name}} can't think: {{account}} is on hold."
+  },
+  "noAi.heldVia": {
+    "value": "{{account}} is on hold: {{name}} thinks with {{via}} for now."
+  },
+  "notifications.teamWatch.sign_in_hold": {
+    "value": {
+      "one": "The provider put {{names}} on hold. Appeal, or choose another account for its agents.",
+      "other": "The provider put {{names}} on hold. Appeal, or choose other accounts for their agents."
+    }
+  },
+  "agentPage.activity.errors.provider_plan_no_access": {
+    "value": "{{provider}} refused this account for now: {{detail}}"
+  },
+  "chat.body.no_ai_account_on_hold": {
+    "value": "I can't answer yet: the account I think with is on hold."
+  },
+  "routing.checks.label": {
+    "value": "Reply check"
+  },
+  "routing.checks.jev": {
+    "value": "Jev checks each reply before an agent finishes."
+  },
+  "routing.checks.model": {
+    "value": "{{model}} checks each reply before an agent finishes."
+  },
+  "routing.checks.plan": {
+    "value": "Your {{plan}} plan checks each reply to you before an agent finishes."
+  },
+  "routing.checks.agentPlan": {
+    "value": "The plan each agent thinks with checks its replies before it finishes."
+  },
+  "routing.checks.off": {
+    "value": "Replies aren't checked before an agent finishes: add a Jev key or a provider key."
+  },
+  "routing.checks.hint": {
+    "value": "Before an agent finishes, a quick second look reads its reply: did it really do what was asked, or did it stop halfway, say it would carry on later with nothing running, or ask you to approve something it never showed you? Then the agent goes back and finishes first. You get complete answers and rarely need to ask twice. Each check uses a little of the plan or key that runs it."
+  },
+  "routines.event.issue.updated": {
+    "value": "Task changed in DougBot"
+  },
+  "agentPage.work.brain.add.startingBack": {
+    "value": "Updating the computer… one moment"
+  },
+  "channel.schedule.open": {
+    "value": "Schedule message"
+  },
+  "channel.schedule.title": {
+    "value": "Schedule a message"
+  },
+  "channel.schedule.sub": {
+    "value": "It is sent as you in this conversation at the chosen time."
+  },
+  "channel.schedule.message": {
+    "value": "Message"
+  },
+  "channel.schedule.placeholder": {
+    "value": "What should be sent?"
+  },
+  "channel.schedule.when": {
+    "value": "Date and time"
+  },
+  "channel.schedule.timezone": {
+    "value": "Time zone"
+  },
+  "channel.schedule.submit": {
+    "value": "Schedule"
+  },
+  "channel.schedule.listLabel": {
+    "value": "Your scheduled messages"
+  },
+  "channel.schedule.empty": {
+    "value": "No scheduled messages here yet."
+  },
+  "channel.schedule.new": {
+    "value": "New message"
+  },
+  "channel.schedule.status.scheduled": {
+    "value": "Scheduled"
+  },
+  "channel.schedule.status.sent": {
+    "value": "Sent"
+  },
+  "channel.schedule.status.failed": {
+    "value": "Failed"
+  },
+  "channel.schedule.status.canceled": {
+    "value": "Canceled"
+  },
+  "liveVoice.settings.elevenEar": {
+    "value": "Who listens and answers"
+  },
+  "liveVoice.settings.elevenEarGpt": {
+    "value": "ChatGPT"
+  },
+  "liveVoice.settings.elevenEarSolo": {
+    "value": "ElevenLabs only"
+  },
+  "liveVoice.settings.elevenEarGptHint": {
+    "value": "ChatGPT (GPT-Live) listens and writes each answer and ElevenLabs speaks it. Needs an OpenAI key or credits."
+  },
+  "liveVoice.settings.elevenEarSoloHint": {
+    "value": "No OpenAI key: ElevenLabs writes down what you say and each agent answers with its own AI, so answers take longer."
+  },
+  "liveVoice.solo.greeting": {
+    "value": "Hi, I'm on the call. What are we working on?"
+  },
+  "liveVoice.solo.inChat": {
+    "value": "Done, I put it in the chat."
+  },
+  "liveVoice.solo.busy": {
+    "value": "This is taking longer. It will be in the chat as soon as it's done."
+  },
+  "liveVoice.solo.failed": {
+    "value": "I couldn't start that now. Ask me in the chat."
+  },
+  "voice.asking": {
+    "value": "Your browser is asking for the microphone. Allow it next to the site's address to start recording."
+  },
+  "errors.brain.workspaceNoAi": {
+    "value": "The workspace's AI can't answer you yet: it has no API key and no plan that serves you. Keep your own AI, or add a key or a plan first."
+  },
+  "notifications.what.audienceNarrowed": {
+    "value": "Only you can talk to <b>{{name}}</b> now: someone else's plan left it, and your own answers only you."
+  },
+  "noAi.useOwn": {
+    "value": "Use {{plan}} on {{computer}}"
+  },
+  "notifications.wait.whole": {
+    "value": "See the whole message"
+  },
+  "devices.thisApp.already": {
+    "value": "Already connected: {{name}}."
+  },
+  "approvalSkip.title": {
+    "value": "Skip approvals"
+  },
+  "approvalSkip.lead": {
+    "value": "{{name}} acts without asking you first in this conversation, until you turn it off. It only covers what you ask here."
+  },
+  "approvalSkip.passesTitle": {
+    "value": "Goes ahead:"
+  },
+  "approvalSkip.passes": {
+    "value": "sending messages and posts, and creating or editing items in connected apps."
+  },
+  "approvalSkip.staysTitle": {
+    "value": "Still asks:"
+  },
+  "approvalSkip.stays": {
+    "value": "deleting, paying, sign-in details, security settings, merges and deploys, tools set to always ask, and what your workspace's rules hold for a person."
+  },
+  "approvalSkip.turnOn": {
+    "value": "Skip approvals"
+  },
+  "approvalSkip.turnOff": {
+    "value": "Turn off"
+  },
+  "approvalSkip.on": {
+    "value": "Approvals are skipped in this conversation."
+  },
+  "approvalSkip.allowed": {
+    "value": "Allowed: approvals were skipped"
+  },
+  "approvalSkip.failed": {
+    "value": "Couldn't change it. Try again."
+  },
+  "approvalSkip.admin.label": {
+    "value": "Skipping approvals"
+  },
+  "approvalSkip.admin.help": {
+    "value": "Lets whoever decides an agent's approvals skip them in their own conversation with it. Deleting, paying, sign-in details and security settings still ask."
+  },
+  "approvalSkip.audit.on": {
+    "value": "Skipped approvals in a conversation"
+  },
+  "approvalSkip.audit.off": {
+    "value": "Turned approvals back on in a conversation"
+  },
+  "approvalSkip.audit.setting": {
+    "value": "Changed whether people may skip approvals"
+  },
+  "contextMenu.editResend": {
+    "value": "Edit and resend"
+  },
+  "contextMenu.editField": {
+    "value": "Your message"
+  },
+  "contextMenu.editSend": {
+    "value": "Send"
+  },
+  "contextMenu.editNote": {
+    "value": "Sending again starts over from here. What was already done stays done."
+  },
+  "contextMenu.versionPrevious": {
+    "value": "Previous version"
+  },
+  "contextMenu.versionNext": {
+    "value": "Next version"
+  },
+  "contextMenu.versionOf": {
+    "value": "Version {{number}} of {{count}}"
+  },
+  "errors.said.versionOthers": {
+    "value": "Someone else wrote after this message, so it stays as it is."
+  },
+  "errors.said.versionSession": {
+    "value": "A new session started after this message, so it stays as it is."
   }
 }

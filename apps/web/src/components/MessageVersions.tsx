@@ -11,7 +11,7 @@ import "./message-versions.css";
 /** The message of this conversation that has the pencil (`editableMessageId`). */
 export const EditableMessageContext = createContext<string | null>(null);
 
-/** The message's words in a box: Enter sends them again as a new version, Esc gives up (doug-0223). */
+/** The message's words in a box: Enter sends them again as a new version, Esc gives up (doug-0225). */
 export function EditMessageBox({ message, onDone }: { message: Message; onDone: () => void }) {
   const { t } = useTranslation();
   const { org } = useOrg();

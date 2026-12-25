@@ -86,7 +86,7 @@ export function PersonMessageActions({
   message: Message;
   authorName: string;
   more: MenuEntry[];
-  /** The pencil: only on the person's last message (doug-0223). */
+  /** The pencil: only on the person's last message (doug-0225). */
   onEdit?: () => void;
 }) {
   const { t } = useTranslation();

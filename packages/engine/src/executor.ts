@@ -4099,7 +4099,7 @@ async function executeRunInner(
     const t = transcript as Transcript;
     const [row] = await db.select({ error: agentRuns.error }).from(agentRuns).where(eq(agentRuns.id, run.id));
     // Who stopped it (`stopError`): a person, the right hand at their word, or the system's reason.
-    // The message it answers was edited (docs/adr/doug-0223-message-versions.md): it ends without a word, and
+    // The message it answers was edited (docs/adr/doug-0225-message-versions.md): it ends without a word, and
     // nothing of it is kept or handed on; its rows are leaving for the version off the screen.
     if (row?.error === MESSAGE_EDITED) {
       await closeWorkNow("canceled");

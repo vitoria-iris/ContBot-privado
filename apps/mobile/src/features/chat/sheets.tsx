@@ -75,7 +75,7 @@ export interface MessageActionsContext {
   onRemind?: ((m: Message) => void) | undefined;
   /** "Responder": the next message answers this one, in the conversation (a quote). Absent where nothing can be written. */
   onReply?: ((m: Message) => void) | undefined;
-  /** My last message here, while nobody else wrote after it: "Editar e reenviar" (doug-0223). */
+  /** My last message here, while nobody else wrote after it: "Editar e reenviar" (doug-0225). */
   canEdit?: boolean | undefined;
 }
 

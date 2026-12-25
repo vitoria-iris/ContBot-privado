@@ -1,4 +1,4 @@
-/* Editing one's last message and its versions (docs/adr/doug-0223-message-versions.md). */
+/* Editing one's last message and its versions (docs/adr/doug-0225-message-versions.md). */
 .msg-edit {
   display: flex;
   flex-direction: column;

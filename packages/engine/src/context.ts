@@ -1098,7 +1098,7 @@ export async function buildRunContext(
   const agentsDm = !background && isAgentOnlyDm(channel) && !isRoutineRoomKey(channel.dmKey);
   const samePerson = agentsDm ? await forSamePerson(db, run, fullHistory, trigger.id) : null;
   const history = samePerson ? samePerson.history : fullHistory;
-  // Only a conversation with an edited message on it asks what its other versions did (doug-0223).
+  // Only a conversation with an edited message on it asks what its other versions did (doug-0225).
   const doneBefore = history.some((m) => m.meta.versions != null)
     ? await doneInOtherVersions(db, run.orgId, run.channelId, run.threadRootId)
     : null;

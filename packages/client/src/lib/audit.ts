@@ -203,6 +203,9 @@ export function auditPhrase(t: TFunction, row: AuditRow, locale?: string): strin
     const what = GUARDRAIL_ACTIONS.find((s) => s === row.action.slice("guardrails.".length));
     if (what) return t(`audit.change.guardrails.${what}`);
   }
+  if (row.action === "approvals.skip_on") return t("approvalSkip.audit.on");
+  if (row.action === "approvals.skip_off") return t("approvalSkip.audit.off");
+  if (row.action === "approvals.skip_setting_changed") return t("approvalSkip.audit.setting");
   if (row.action === "agent.merged_without_asking") {
     return t("audit.change.mergedWithoutAsking", { repo: row.target.id ?? "" });
   }

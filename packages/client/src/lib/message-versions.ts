@@ -1,5 +1,5 @@
 /*
- * Editing one's last message (docs/adr/doug-0223-message-versions.md): which message has the pencil, and which have
+ * Editing one's last message (docs/adr/doug-0225-message-versions.md): which message has the pencil, and which have
  * arrows. The server decides again on each request.
  */
 import type { Message } from "../api/types";

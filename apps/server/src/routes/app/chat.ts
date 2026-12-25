@@ -1014,7 +1014,7 @@ export function chatRoutes(deps: AppDeps) {
       security,
       summary: "Edits your last message and sends it again as a new version",
       description:
-        "What the old words started stops, their messages leave the conversation and what was learned only from them is put away; the new words call whoever they call. 403 `message.version_author`; 409 `message.not_last`, `message.version_others` (someone else wrote after it), `message.version_session` (a new session started after it), `message.version_busy`; 422 `message.not_editable` (a voice message, a GIF, a routine or a notice). A resend with the same `clientId` returns the version already sent. docs/adr/doug-0223-message-versions.md.",
+        "What the old words started stops, their messages leave the conversation and what was learned only from them is put away; the new words call whoever they call. 403 `message.version_author`; 409 `message.not_last`, `message.version_others` (someone else wrote after it), `message.version_session` (a new session started after it), `message.version_busy`; 422 `message.not_editable` (a voice message, a GIF, a routine or a notice). A resend with the same `clientId` returns the version already sent. docs/adr/doug-0225-message-versions.md.",
       request: {
         params: VersionParams,
         body: body(z.object({ body: z.string().max(MAX_MESSAGE_LENGTH), clientId: z.string().max(100).optional() })),

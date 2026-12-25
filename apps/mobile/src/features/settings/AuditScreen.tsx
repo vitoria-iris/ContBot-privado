@@ -344,6 +344,8 @@ export function AuditRowScreen({ id }: { id: string }) {
         {connector ? <GroupedRow label={t("audit.panel.via")} value={connector} /> : null}
         {row.approval ? (
           <GroupedRow label={t("audit.panel.approval")} value={auditApprovalText(t, row.approval)} />
+        ) : row.details.approvalsSkipped === true ? (
+          <GroupedRow label={t("audit.panel.approval")} value={t("approvalSkip.allowed")} />
         ) : auditUnasked(row) ? (
           <GroupedRow
             label={t("audit.panel.approval")}

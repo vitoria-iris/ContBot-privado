@@ -9,7 +9,7 @@ import { useOrgId } from "../shared/hooks";
 import { PromptForm } from "../shared/PromptForm";
 import { useSheet } from "../shared/SheetHost";
 
-/** The pencil's sheet (docs/adr/doug-0223-message-versions.md): my last message's words, sent again as a new version. */
+/** The pencil's sheet (docs/adr/doug-0225-message-versions.md): my last message's words, sent again as a new version. */
 export function EditMessageSheet({ message }: { message: Message }) {
   const { t } = useTranslation();
   const sheet = useSheet();
