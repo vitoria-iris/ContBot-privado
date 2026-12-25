@@ -76,7 +76,7 @@ import {
   useScrollSides,
 } from "@contobot/ui";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AboutSection } from "@/components/AboutSettings";
 import { AccessMatrixSection } from "@/components/AccessLevels";
@@ -247,7 +247,6 @@ function Settings({
   const refused = section && current !== section && !serverLacks ? section : null;
   const setup = useComputerSetup(org.id);
   const edition = computerEdition(setup.data);
-  const opens = (id: SettingsSection) => visible.some((s) => s.id === id);
   const open = visible.map((s) => s.id);
   // A team's list is the five sections and Desenvolvedor (docs/adr/doug-0055-redesign-vidro.md): a section none of them
   // lists (a technical one without Modo Dev) still opens by its address, under Geral.
@@ -369,16 +368,7 @@ function Settings({
       {current === "storage" && <StorageSection />}
       {current === "mcps" && <CliMcpsSection machineId={machine} />}
       {current === "devices" && (device ? <DevicePage path={device} /> : <DevicesSection start={connect} />)}
-      {current === "usage" && (
-        <>
-          <UsageTabs person={person} summary={<UsageSection />} />
-          {opens("billing") && (
-            <SettingsPart id="billing">
-              <BillingSection />
-            </SettingsPart>
-          )}
-        </>
-      )}
+      {current === "usage" && <UsageTabs person={person} summary={<UsageSection />} />}
       {current === "import" && <ImportExportSection />}
       {current === "billing" && <BillingSection />}
       {current === "companies" && <CompanyRequestsSection />}
@@ -470,26 +460,11 @@ function Settings({
   );
 }
 
-const isPlaceEntry = (id: string): id is Exclude<(typeof SIMPLE_SETTINGS)[number], "devices"> | typeof DEV_SETTINGS =>
-  // Dispositivos keeps the section's own name (`settings.section.devices`), already translated.
-  ((SIMPLE_SETTINGS as readonly string[]).includes(id) && id !== "devices") || id === DEV_SETTINGS;
-
-/** A section that stands on another one's page under its own heading: Plan and billing on AI and usage. */
-function SettingsPart({ id, children }: { id: "billing"; children: ReactNode }) {
-  const { t } = useTranslation();
-  const { org } = useOrg();
-  return (
-    <section className="settings__section" aria-labelledby={`settings-part-${id}`}>
-      <PageHeader
-        level={2}
-        titleId={`settings-part-${id}`}
-        title={t(settingsSectionNameKey(org, id))}
-        meta={t(settingsSectionTextKey(org, id))}
-      />
-      {children}
-    </section>
-  );
-}
+const isPlaceEntry = (
+  id: string,
+): id is Exclude<(typeof SIMPLE_SETTINGS)[number], "billing" | "devices"> | typeof DEV_SETTINGS =>
+  // Plano e cobrança and Dispositivos keep the section's own name (`settings.section.*`), already translated.
+  ((SIMPLE_SETTINGS as readonly string[]).includes(id) && id !== "billing" && id !== "devices") || id === DEV_SETTINGS;
 
 /**
  * Plano e cobrança (ADR 0079): people and files against the plan's limits; the plan, card and invoices live on the

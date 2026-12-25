@@ -10,7 +10,8 @@ import { isPersonal } from "./workspace-mode";
 type Org = Pick<OrgSummary, "mode"> | null | undefined;
 
 /**
- * Settings in a personal workspace (ADR 0159 §3), in this order: Your account, About you, AI and usage, Connectors,
+ * Settings in a personal workspace (ADR 0159 §3), in this order: Your account, About you, AI and usage, Plan and
+ * billing (only where a billing service runs, for who may open it; the phone app has no such section), Connectors,
  * Vault, Devices (the web's `devices`, the phone's `computers`). Every other section the person may open is under
  * Advanced. Ids are the settings sections' (`/settings/{id}` on the web).
  */
@@ -18,6 +19,7 @@ export const PERSONAL_SETTINGS = [
   "account",
   "general",
   "usage",
+  "billing",
   "connectors",
   "vault",
   "devices",
@@ -25,12 +27,10 @@ export const PERSONAL_SETTINGS = [
 ] as const;
 
 /**
- * Sections a personal workspace shows on another one's page: AI and usage holds billing. Its own address still opens
- * it alone.
+ * Sections a personal workspace shows on another one's page, by the page that holds them. None today: Plan and billing
+ * has a line of its own.
  */
-export const PERSONAL_SETTINGS_PARTS: Readonly<Record<string, (typeof PERSONAL_SETTINGS)[number]>> = {
-  billing: "usage",
-};
+export const PERSONAL_SETTINGS_PARTS: Readonly<Record<string, (typeof PERSONAL_SETTINGS)[number]>> = {};
 
 /** The section whose page also shows `id` in a personal workspace, when the person may open it; null otherwise. */
 export function personalSettingsHost(id: string, open: ReadonlySet<string>): string | null {
@@ -47,6 +47,7 @@ const PERSONAL_SETTINGS_SHARED = [
   "general",
   "members",
   "usage",
+  "billing",
   "connectors",
   "vault",
   "devices",

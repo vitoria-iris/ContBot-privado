@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spendWords } from "../../src/features/agents/logic";
-import { simpleSections, visibleSections } from "../../src/features/settings/logic";
+import { personalSections, simpleSections, visibleSections } from "../../src/features/settings/logic";
 import { screenSectionLabelKey, screenSections } from "../../src/features/shell/settings-sheet";
 import { translator } from "./fixtures";
 
@@ -31,6 +31,16 @@ describe("a team's settings in simple mode", () => {
     expect(ids(advanced)).toEqual(["general", "voice", "skills", "vault", "access", "apps", "storage", "audit"]);
     // Each section this person opens is listed once, in one place or another.
     expect(main.length + team.length + advanced.length).toBe(visibleSections(org).length);
+  });
+
+  test("the shared list's Plan and billing is the web's alone: the phone lists no such row for who manages billing", () => {
+    const org = as("owner", [...ALL, "manage_roles", "manage_billing"]);
+    const { main, team, advanced } = simpleSections(org);
+    expect(ids(main)).toEqual(["members", "governance", "connectors", "usage", "computers"]);
+    expect(ids([...main, ...team, ...advanced])).not.toContain("billing");
+    const personal = personalSections({ ...org, mode: "personal" }, 0);
+    expect(ids(personal.main)).toEqual(["general", "usage", "connectors", "vault", "computers"]);
+    expect(ids(personal.advanced)).not.toContain("billing");
   });
 
   test("permissions still decide: a member who may not invite or manage roles sees neither under Team", () => {

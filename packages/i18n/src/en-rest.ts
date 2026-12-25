@@ -19811,7 +19811,7 @@ export const enRest = {
       support: "Who runs this installation, and how to reach them.",
       about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
-      usagePersonal: "How much AI your agents use, and your plan.",
+      usagePersonal: "Your AIs, and how much your agents use.",
       connectorsPersonal: "Your apps, connected once for your agents.",
       membersPersonal: "Who's here with you.",
       rolesPersonal: "What each person here can do. The owner can do everything.",
