@@ -2,6 +2,7 @@ import {
   type BrainIdleTier,
   type BrainTurnTimings,
   CODEX_FOLDER_PROTOCOL,
+  GROK_BALANCE_EXHAUSTED,
   PERMISSION_TOOL,
   type PlanUsage,
   type ProviderFailureCause,
@@ -6811,6 +6812,8 @@ async function executeRunInner(
           const modelWords: Record<string, string> = ownModel
             ? { ...(picked ? {} : { model: ownModel.label }), agent: agent.name }
             : {};
+          // Grok Build's spent balance is its week's: the note says so (it names no reset to say when).
+          const weekly = plan.kind === "grok" && !known && GROK_BALANCE_EXHAUSTED.test(u.message);
           const code = budget
             ? "budget_wait"
             : ownModel && scope === "region"
@@ -6833,13 +6836,17 @@ async function executeRunInner(
                         ? known
                           ? "plan_limit_all_wait"
                           : "plan_limit_all_wait_unknown"
-                        : cut
-                          ? known
-                            ? "plan_limit_cut"
-                            : "plan_limit_cut_unknown"
-                          : known
-                            ? "plan_limit_wait"
-                            : "plan_limit_wait_unknown";
+                        : weekly
+                          ? cut
+                            ? "plan_limit_week_cut_unknown"
+                            : "plan_limit_week_wait_unknown"
+                          : cut
+                            ? known
+                              ? "plan_limit_cut"
+                              : "plan_limit_cut_unknown"
+                            : known
+                              ? "plan_limit_wait"
+                              : "plan_limit_wait_unknown";
           const params = {
             plan: name,
             ...modelWords,

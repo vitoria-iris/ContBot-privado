@@ -27149,6 +27149,10 @@ export const enRest = {
         "The {{plan}} account reached the {{percent}}% cap {{window}} set in DougBot. There's no confirmed reset time yet.",
       plan_limit_wait: "The {{plan}} plan hit its limit. I'll try again {{when}} or sooner if usage becomes available.",
       plan_limit_wait_unknown: "The {{plan}} plan hit its limit. I'll answer as soon as it resets.",
+      /** A weekly balance spent, with no reset said (Grok Build). */
+      plan_limit_week_wait_unknown: "{{plan}} weekly limit reached. I'll answer as soon as it resets.",
+      plan_limit_week_cut_unknown:
+        "{{plan}} weekly limit reached. I'll go on from where I stopped as soon as it resets.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "The {{from}} account hit its limit. I'm going on with the {{to}} account.",
       plan_account_moved_ceiling: "The {{from}} account reached the cap set in DougBot. I'm continuing on {{to}}.",

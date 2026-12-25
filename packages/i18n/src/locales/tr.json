@@ -27749,6 +27749,8 @@
       "plan_ceiling_wait_unknown": "{{plan}} hesabı DougBot'ta belirlenen {{window}} %{{percent}} üst sınırına ulaştı. Henüz onaylanmış bir yenileme zamanı yok.",
       "plan_limit_wait": "{{plan}} planı limitine ulaştı. {{when}} veya kullanım açılırsa daha erken tekrar deneyeceğim.",
       "plan_limit_wait_unknown": "{{plan}} planı sınırına ulaştı. Sıfırlanır sıfırlanmaz yanıt vereceğim.",
+      "plan_limit_week_wait_unknown": "{{plan}} haftalık sınırına ulaşıldı. Sıfırlanır sıfırlanmaz yanıt vereceğim.",
+      "plan_limit_week_cut_unknown": "{{plan}} haftalık sınırına ulaşıldı. Sıfırlanır sıfırlanmaz kaldığım yerden devam edeceğim.",
       "plan_account_moved": "{{from}} hesabı sınırına ulaştı. {{to}} hesabıyla devam ediyorum.",
       "plan_account_moved_ceiling": "{{from}} hesabı DougBot'ta belirlenen üst sınıra ulaştı. {{to}} üzerinden devam ediyorum.",
       "plan_account_moved_line": "{{from}} hesabı sınırına yaklaştı. {{to}} hesabıyla devam ediyorum.",

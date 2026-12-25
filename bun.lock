@@ -44,7 +44,7 @@
     },
     "apps/extension": {
       "name": "@contobot/extension",
-      "version": "0.3.10",
+      "version": "0.3.11",
     },
     "apps/mobile": {
       "name": "@contobot/mobile",
