@@ -308,6 +308,9 @@ export function saidIn(error: InstanceType<typeof OpenAI.APIError>) {
   return shortSaid(upstream || (typeof body?.message === "string" ? body.message : "")) || undefined;
 }
 
+/** OpenAI's codes for an account with no credit: it answers with either (seen 2026-12). */
+const NO_CREDIT_CODES: ReadonlySet<string> = new Set(["insufficient_quota", "credit_balance_exhausted"]);
+
 /**
  * `mapped`, or, for a failure inside a reply under way that names no status and no refusal (the connection, a garbled
  * stream, the server's own `server_error`), the same words as a reply that broke off (`ProviderError.dropped`).
@@ -327,9 +330,9 @@ export function brokenOff(error: unknown, mapped: ProviderError): ProviderError 
 export function openAIError(error: unknown): ProviderError {
   if (error instanceof ProviderError) return error;
   if (error instanceof OpenAI.APIError) {
-    if (error.code === "insufficient_quota") {
+    if (error.code && NO_CREDIT_CODES.has(error.code)) {
       const said = saidIn(error);
-      const why = `no prepaid credit left at the provider (429 insufficient_quota)${said ? `: ${said}` : ""}`;
+      const why = `no prepaid credit left at the provider (429 ${error.code})${said ? `: ${said}` : ""}`;
       return new ProviderError(why, false, error.status ?? 429, undefined, said);
     }
     if (error.status === undefined) {
