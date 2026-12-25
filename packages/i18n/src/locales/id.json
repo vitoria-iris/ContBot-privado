@@ -19079,6 +19079,7 @@
       "sendAgain": "File tidak sampai utuh. Kirim lagi.",
       "serverKey": "Kunci ini ada di pengaturan server.",
       "input": "Itu tidak berhasil. Periksa isianmu dan coba lagi.",
+      "card": "Kartu ini tidak bisa diterapkan apa adanya. Minta kartu baru ke agen.",
       "conflict": "Itu tidak bisa dilakukan sekarang. Muat ulang dan coba lagi.",
       "computer": "Komputer tidak bisa melakukan ini sekarang. Pastikan komputer menyala dan coba lagi.",
       "versionOthers": "Orang lain menulis setelah pesan ini, jadi pesan ini tetap seperti semula.",

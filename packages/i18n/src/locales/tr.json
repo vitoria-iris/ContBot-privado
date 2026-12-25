@@ -19571,6 +19571,7 @@
       "sendAgain": "Dosya tam olarak ulaşmadı. Yeniden gönderin.",
       "serverKey": "Bu anahtar sunucunun ayarlarında tanımlı.",
       "input": "Olmadı. Doldurduklarınızı kontrol edip tekrar deneyin.",
+      "card": "Bu kart bu haliyle uygulanamıyor. Ajandan yeni bir kart isteyin.",
       "conflict": "Bu şu anda yapılamıyor. Yenileyip tekrar deneyin.",
       "computer": "Bilgisayar bunu şu anda yapamadı. Açık olduğunu kontrol edip tekrar deneyin.",
       "versionOthers": "Bu mesajdan sonra başka biri yazdı, bu yüzden olduğu gibi kalıyor.",

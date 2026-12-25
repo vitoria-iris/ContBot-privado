@@ -1175,6 +1175,8 @@ function untranslatedText(t: TFunction, error: ApiError): string {
   if (!told || !error.message) return t("common.ourSide");
   if (isGone(error)) return t("errors.said.gone");
   if (readsEnglish(t)) return error.message;
+  // An agent's card (`cardRefusal`): the person filled nothing in there.
+  if (error.code === "card.not_applicable") return t("errors.said.card");
   if (error.status >= 500) return t("errors.said.computer");
   return t(error.status === 409 ? "errors.said.conflict" : "errors.said.input");
 }

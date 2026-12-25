@@ -20886,6 +20886,7 @@
       "sendAgain": "Plik nie dotarł w całości. Wyślij go ponownie.",
       "serverKey": "Ten klucz jest w ustawieniach serwera.",
       "input": "Nie udało się. Sprawdź, co wpisano, i spróbuj ponownie.",
+      "card": "Tej karty nie można zastosować w obecnej postaci. Poproś agenta o nową.",
       "conflict": "Teraz nie można tego zrobić. Odśwież i spróbuj ponownie.",
       "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie.",
       "versionOthers": "Po tej wiadomości napisała inna osoba, więc zostaje bez zmian.",

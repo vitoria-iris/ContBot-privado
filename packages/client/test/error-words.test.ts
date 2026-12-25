@@ -196,6 +196,9 @@ describe("a failed request in the person's words (errorText)", () => {
     expect(errorText(lang("en"), error)).toBe("That thing is busy right now.");
     expect(errorText(lang("pt-BR"), error)).toBe(ptBR.errors.said.conflict);
     expect(errorText(lang("pt-BR"), new ApiError(400, "thing.bad", "Bad thing"))).toBe(ptBR.errors.said.input);
+    const card = new ApiError(400, "card.not_applicable", "At most 5 agents");
+    expect(errorText(lang("pt-BR"), card)).toBe(ptBR.errors.said.card);
+    expect(errorText(lang("en"), card)).toBe("At most 5 agents");
     expect(errorText(lang("pt-BR"), new ApiError(404, "thing.gone", "No thing"))).toBe(ptBR.errors.said.gone);
     expect(errorText(lang("pt-BR"), new ApiError(503, "machine.busy", "Busy computer"))).toBe(
       ptBR.errors.said.computer,
@@ -423,6 +426,8 @@ const PLAIN_LINE = new Set([
   "version_conflict",
   // Usage by run (ADR 0063 addendum 2026-12-11): the apps always send a period that runs forward.
   "usage.period_backwards",
+  // An agent's card refused by its values: the server's sentence in English, `errors.said.card` in any other language.
+  "card.not_applicable",
   // Integration apps (ADR 0251): refusals of the app's own public API and `/mcp`, read by a program, never by the
   // apps (a color comes from the swatches, a new webhook secret is offered only with a webhook); a rate limit says
   // `common.tooMany` by its status.

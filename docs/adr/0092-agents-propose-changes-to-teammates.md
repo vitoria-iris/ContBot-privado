@@ -105,3 +105,10 @@ A customer moving 18 agents clicked one card per change, for changes he had just
 Accepting one row moved the text every other open row on the same field was made against. Only rows that just added rules were carried onto the new text. A swap or a removal read as stale, even when it touched other lines. An agent that proposed three separate changes to the workspace context lost two of them when the first was accepted, and had to make a fourth card that combined them.
 
 `carryOpenRows` now rebuilds the text a row was made against from its own diff (every base line is there, kept or removed). When that text is the one the accepted row changed, it merges the two by line (`mergeLines`): changes on different lines, neighbors included, apply together and the row moves onto the new text. Changes to the same lines, or additions at one place, still read as stale, since only a person can settle them. The notice the proposing agent gets on a decision quotes a text change in full, up to 4,000 characters with "…" past that. Before, it was cut at 300 with no mark.
+
+## Amendment (2026-12-23): accepting one card keeps the others that change something else
+
+Accepting a change moved the text or the grants the other open cards for that agent were made against, so they read as outdated with no button, although most changed something else.
+
+- **Carried** (`carryOpenRows`, in the acceptance's transaction): a text change on lines the accepted one left alone, or a rule it adds (`mergeLines`, above); now also an access change, when it and the accepted one come to the same whichever goes first.
+- **Ended**: a change to the same lines or the same app. It becomes stale, nothing made in between is overwritten, and the agent that proposed it reads a `proposal_result` notice, since nobody clicked that card.
