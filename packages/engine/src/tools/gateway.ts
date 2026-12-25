@@ -238,7 +238,8 @@ export const highRisk = (tool: string, scope: string) =>
  *
  * - A mailbox's tools are never kept: a rule belongs to a connector's connection and theirs is the mail account, and
  *   whether a send asks is the mailbox's own setting, with its owner the one who decides.
- * - A tool that names one exact target per call (`rememberTarget`) is kept by that target alone.
+ * - A tool that names one exact target per call (`rememberTarget`) is kept by that target alone; one whose call names
+ *   none (null: a script for a Mac, a Mac's screen) is never kept.
  * - Our tools whose job is asking (`asksByChoice`) are never kept: the agent chose to ask.
  * - A tool that runs one shell command on the agent's computer (`rememberCommand`) is kept by the command's kind
  *   (`commandKind`: `gh pr merge`), for that agent alone. Only a command with no kind (a script, a pipeline) is kept
@@ -256,7 +257,7 @@ export async function rememberKinds(
   if (!authority || level !== "risky" || tool.scope.startsWith("mail:")) return [];
   if (tool.rememberTarget) {
     const target = tool.rememberTarget(input);
-    return target ? [{ tool: tool.name, actions: [target] }] : [];
+    if (target !== undefined) return target ? [{ tool: tool.name, actions: [target] }] : [];
   }
   if (asksByChoice(tool)) return [];
   const kinds: RememberedKind[] = [];

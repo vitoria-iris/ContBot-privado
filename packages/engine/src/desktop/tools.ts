@@ -737,6 +737,9 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
       }
       const hasMacs = ownIsConnectedMac || macs.length > 0;
       const alwaysApproveMac = ownIsConnectedMac || (!own.available && macs.length > 0);
+      // A Mac's screen is asked for on every call: only a card of the agent's own desktop is kept, by the tool.
+      const onMac = (input: Record<string, unknown>) =>
+        alwaysApproveMac || pickDevice(macs, strArg(input.computer), "computer").ok;
       return definitions.map((t) => {
         const withCheck: ToolDefinition = { ...t, checkCall: checkMacAccess };
         if (t.name !== "desktop_do") return withCheck;
@@ -747,7 +750,7 @@ export function createDesktopToolSource(deps: DesktopToolDeps): ToolSource {
           ...(hasMacs && !alwaysApproveMac && !gate.approvals
             ? { asksNobody: (input: Record<string, unknown>) => !strArg(input.computer) }
             : {}),
-          ...(alwaysApproveMac ? { rememberTarget: () => null } : {}),
+          ...(hasMacs ? { rememberTarget: (input: Record<string, unknown>) => (onMac(input) ? null : undefined) } : {}),
           ...(hasMacs ? { approvers: macApprovers } : {}),
         };
       });

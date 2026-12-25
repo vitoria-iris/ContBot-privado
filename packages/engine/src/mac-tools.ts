@@ -323,14 +323,13 @@ export function createMacToolSource(deps: MacToolDeps): ToolSource {
     {
       name: "mac_applescript",
       description:
-        "Run an AppleScript on a connected Mac targeting a specific application. Always requires approval per target app before running.",
+        "Run an AppleScript on a connected Mac targeting a specific application. Always requires approval of the exact script before running.",
       scope: SANDBOX_SCOPE,
       sensitive: true,
       readsOutside: true,
-      rememberTarget: (input) => {
-        const app = str(input.app).trim().toLowerCase();
-        return app ? `app:${app}` : null;
-      },
+      // `app` is the title of its card: a yes is for the script the person read, never for the next one
+      // (docs/adr/doug-0100-vps-to-mac-direct-bridge.md, addendum 2026-12-25).
+      rememberTarget: () => null,
       inputSchema: {
         type: "object",
         properties: {
