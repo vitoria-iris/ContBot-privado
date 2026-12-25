@@ -582,4 +582,95 @@ describe("Fase 5B: Direct VPS -> Mac bridge", () => {
       expect(interrupted.output.content).toContain("Paused immediately");
     }
   });
+
+  test("desktop_* on a named computer that isn't a Mac follows who may use that device, and its owner is asked and told", async () => {
+    const ids = new Map<string, string>();
+    const calls: { machineId: string; op: string }[] = [];
+    const hub: MachineCaller = {
+      async status(id) {
+        const name = ids.get(id);
+        if (!name) return null;
+        const status: MachineStatus = {
+          id,
+          orgId: f.org.id,
+          name,
+          kind: "connected",
+          online: true,
+          execAllowed: true,
+          os: "linux",
+          protocol: MAC_DESKTOP_PROTOCOL,
+          executors: { desktop: { available: true }, desktopUse: { available: true } },
+          paused: null,
+          access: MAC_ACCESS,
+        };
+        return status;
+      },
+      async call(id, req) {
+        calls.push({ machineId: id, op: (req as MachineRequest).op });
+        const look = {
+          snapshot: '- button "Save" [ref=e1]',
+          refs: {},
+          address: "desktop://notes/main",
+          title: "Notes",
+          screen: { width: 1280, height: 800 },
+        };
+        return ((req as MachineRequest).op === "desktop.act" ? { look, settled: true } : look) as never;
+      },
+    };
+    f = await setup({ toolSources: [createDesktopToolSource({ machines: { hub } })] });
+    await grantScopes(f.db, f.org.id, f.agent.id, [
+      { connectionId: null, scope: DESKTOP_SCOPE },
+      { connectionId: null, scope: SANDBOX_SCOPE },
+    ]);
+    const bia = await addMember(f.db, f.org.id, "member", "Bia");
+    const pair = async (name: string, own = false) => {
+      const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name });
+      await f.db
+        .update(schema.machines)
+        .set({ kind: "connected", os: "linux", audienceMode: "owner", access: MAC_ACCESS as never })
+        .where(eq(schema.machines.id, machineId));
+      if (own) await f.db.update(schema.agents).set({ machineId }).where(eq(schema.agents.id, f.agent.id));
+      ids.set(machineId, name);
+      return machineId;
+    };
+    await pair("Box", true);
+    const server = await pair("Servidor");
+
+    const tools = f.tools as NonNullable<Fixture["tools"]>;
+    const biaCtx = await makeRunCtx(f.agent.id, bia.id);
+    let n = 0;
+    const call = async (ctx: ToolContext, name: string, input: Record<string, unknown>) => {
+      const r = await tools.invoke(ctx, { toolUseId: `tu-${++n}`, name, input });
+      if (r.type !== "result") throw new Error("expected a result");
+      return r.output;
+    };
+    const requests = () => f.db.select().from(schema.deviceAccessRequests);
+    for (const [name, input] of [
+      ["desktop_read", {}],
+      ["desktop_screenshot", {}],
+      ["desktop_do", { steps: [{ do: "click", target: "e1" }] }],
+    ] as const) {
+      const out = await call(biaCtx, name, { ...input, computer: "Servidor" });
+      expect(out.isError).toBe(true);
+      expect(out.content).toContain("was asked to let you");
+    }
+    expect(calls).toEqual([]);
+    expect(await requests()).toMatchObject([{ requesterUserId: bia.id, machineId: server, status: "pending" }]);
+
+    // The agent's own computer and the owner's own request go on as before.
+    expect((await call(biaCtx, "desktop_read", {})).isError).toBeUndefined();
+    const ownerCtx = await makeRunCtx(f.agent.id, f.owner.id);
+    expect((await call(ownerCtx, "desktop_read", { computer: "Servidor" })).isError).toBeUndefined();
+    const told = () => f.db.select().from(schema.notifications).where(eq(schema.notifications.kind, "device.in_use"));
+    expect(await told()).toEqual([]);
+
+    // Shared with Bia: her run uses it, and its owner is told.
+    await f.db
+      .update(schema.machines)
+      .set({ audienceMode: "people", audienceUserIds: [bia.id] })
+      .where(eq(schema.machines.id, server));
+    expect((await call(biaCtx, "desktop_read", { computer: "Servidor" })).isError).toBeUndefined();
+    expect(calls.at(-1)).toEqual({ machineId: server, op: "desktop.look" });
+    expect(await told()).toMatchObject([{ userId: f.owner.id }]);
+  });
 });
