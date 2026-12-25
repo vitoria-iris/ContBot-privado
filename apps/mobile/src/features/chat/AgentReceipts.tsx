@@ -24,11 +24,11 @@ import { mayConnectAi, plansNotYoursOf } from "@contobot/client/lib/no-ai";
 import { can } from "@contobot/client/lib/permissions";
 import { deciderOf, everyoneLineOf } from "@contobot/client/lib/routing";
 import { helpUrl } from "@contobot/client/lib/server";
-import * as WebBrowser from "expo-web-browser";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { openLink } from "@/lib/open-link";
 import { useOrg } from "@/providers/org";
 import {
   Button,
@@ -221,7 +221,7 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
           variant="secondary"
           size="sm"
           label={t("receipts.openProviderLink")}
-          onPress={() => void WebBrowser.openBrowserAsync(planLinkOf(failure) as string)}
+          onPress={() => openLink(planLinkOf(failure) as string)}
         />
       ) : null}
       {act && (action !== "connect" || connectInline) ? (
