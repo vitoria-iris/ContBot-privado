@@ -134,7 +134,7 @@ function DriveChoice({
             onCheckedChange={(on) => onChange(on === true)}
           />
           <span className="imp-row__lead">
-            <Icon name="folder" size={16} />
+            <Icon name="drive" size={16} />
           </span>
           <label htmlFor="export-drive" className="imp-row__text">
             <span className="imp-row__title">{t("settings.import.driveFiles")}</span>

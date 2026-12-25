@@ -168,7 +168,7 @@ export function ExportScreen() {
               <Gap />
               <GroupedList>
                 <GroupedRow
-                  icon="folder"
+                  icon="drive"
                   label={t("settings.import.driveFiles")}
                   sub={t(files.tooLarge ? "settings.import.driveTooLarge" : "settings.import.driveLine", {
                     size: formatBytes(i18n.language, files.bytes),
