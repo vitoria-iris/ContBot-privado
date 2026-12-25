@@ -228,13 +228,13 @@ export function copiesHouseMaterial(text: string) {
  * half of a character, takes no accent that comes after it, and stops the look-around of a lowercased final sigma,
  * which goes through a full stop, a colon or an apostrophe (so those are not here).
  */
-const PARTS_WORDS = new Set(" \n\t\r,;!?()[]{}|/*<>=+\"&。，、！？；");
+const PARTS_WORDS = new Set(' \n\t\r,;!?()[]{}|/*<>=+"&。，、！？；');
 
 /**
  * `copiesHouseMaterial` for a text that grows (a reply as it is written): each call takes the whole text so far and
  * answers what the full check would, reading only what came since the last one. What is before the last separator is
  * counted once; the words after it, which may still change, are counted again each time. A text that doesn't go on from
- * the last one, or another material, starts over.
+ * the last one, or another material, gets the full check and starts over.
  */
 export function createHouseMaterialCheck() {
   let prints: ReturnType<typeof materialPrints> | null = null;
@@ -248,9 +248,11 @@ export function createHouseMaterialCheck() {
     const now = materialPrints();
     if (now !== prints || !text.startsWith(last)) {
       prints = now;
+      last = "";
       settled = 0;
       shared = 0;
       tail = [];
+      return copiesHouseMaterial(text);
     }
     last = text;
     let cut = text.length;

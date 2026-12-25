@@ -22,8 +22,32 @@ function random(seed: number) {
 }
 
 const ORDINARY =
-  "fiz a proposta do cliente e mandei ação você não será 3º ﬁm ½ İstanbul ΟΔΟΣ 한국어 日本語 हिन्दी 👩‍💻 😀 e\u0301 x\u0338 l'été co-op a.b a:b".split(" ");
-const SEPARATORS = [" ", " ", " ", " ", "\n", "\n\n", ", ", ". ", ".", ":", "'", "’", "-", "—", " \u0301", "\u00a0", "，", "。", "😀", "\u200b", "_"];
+  "fiz a proposta do cliente e mandei ação você não será 3º ﬁm ½ İstanbul ΟΔΟΣ 한국어 日本語 हिन्दी 👩‍💻 😀 e\u0301 x\u0338 l'été co-op a.b a:b".split(
+    " ",
+  );
+const SEPARATORS = [
+  " ",
+  " ",
+  " ",
+  " ",
+  "\n",
+  "\n\n",
+  ", ",
+  ". ",
+  ".",
+  ":",
+  "'",
+  "’",
+  "-",
+  "—",
+  " \u0301",
+  "\u00a0",
+  "，",
+  "。",
+  "😀",
+  "\u200b",
+  "_",
+];
 
 /** The house's words as a copy could write them: upper case, accents apart, compatibility letters. */
 const disguised = (word: string, pick: number) =>
@@ -46,7 +70,8 @@ function follow(text: string, piece: () => number) {
     at = Math.min(text.length, at + piece());
     const now = text.slice(0, at);
     const full = copiesHouseMaterial(now);
-    if (check(now) !== full) throw new Error(`differs at ${at} (full check: ${full}): ${JSON.stringify(now.slice(-160))}`);
+    if (check(now) !== full)
+      throw new Error(`differs at ${at} (full check: ${full}): ${JSON.stringify(now.slice(-160))}`);
     if (full) yes++;
     steps++;
   }
@@ -55,8 +80,8 @@ function follow(text: string, piece: () => number) {
 
 describe("the check of a reply being written", () => {
   test("answers what the full check does at every piece, wherever the pieces are cut", () => {
-    const house = [...Object.values(TEST_DOUG_TEAM_TEXTS.agents), ...Object.values(TEST_DOUG_TEAM_TEXTS.skills)].map((t) =>
-      t.split(/\s+/),
+    const house = [...Object.values(TEST_DOUG_TEAM_TEXTS.agents), ...Object.values(TEST_DOUG_TEAM_TEXTS.skills)].map(
+      (t) => t.split(/\s+/),
     );
     const r = random(41);
     const any = <T>(list: readonly T[]) => list[Math.floor(r() * list.length)] as T;
@@ -90,7 +115,13 @@ describe("the check of a reply being written", () => {
 
   test("a copy written one letter at a time is seen at the same letter", () => {
     const copy = houseInstructions("rosa").split(/\s+/).slice(5, 45).join(" ");
-    for (const text of [copy, copy.toUpperCase(), copy.normalize("NFD"), copy.replaceAll(" ", "\n"), copy.replaceAll(" ", ".")])
+    for (const text of [
+      copy,
+      copy.toUpperCase(),
+      copy.normalize("NFD"),
+      copy.replaceAll(" ", "\n"),
+      copy.replaceAll(" ", "."),
+    ])
       expect(follow(`Claro, aqui está o que você me pediu agora: ${text}`, () => 1).yes).toBeGreaterThan(0);
   });
 
@@ -103,7 +134,8 @@ describe("the check of a reply being written", () => {
 
   test("another text, a shorter one or another material starts over", () => {
     const copy = houseInstructions("rosa").split(/\s+/).slice(5, 45).join(" ");
-    const clean = "Terminei o carrossel com cinco telas e deixei tudo no canal para você olhar com calma antes de amanhã. ";
+    const clean =
+      "Terminei o carrossel com cinco telas e deixei tudo no canal para você olhar com calma antes de amanhã. ";
     const check = createHouseMaterialCheck();
     expect(check(clean)).toBe(false);
     expect(check(clean + copy)).toBe(true);
