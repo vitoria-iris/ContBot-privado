@@ -7438,7 +7438,7 @@ const TimelineRow = memo(function TimelineRow({
                 />
               )}
               {feedback && <CorrectionAsk message={m} agentName={agent?.name ?? t("channel.unknownAgent")} />}
-              {(personBar || agentCardBar) && !(mediaAfter && readOnly) && !readOnly && (
+              {(personBar || agentCardBar) && !(mediaAfter && readOnly) && !readOnly && !editing && (
                 <PersonMessageActions message={m} authorName={name} more={menu.more} onEdit={startEdit} />
               )}
               {menu.dialog}
