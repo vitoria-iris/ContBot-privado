@@ -64,6 +64,7 @@ import {
   toolGroupKey,
 } from "./tools/directory";
 import { type Approval, type InvokeResult, isSensitive, TASK_CANT_ASK, type ToolGateway } from "./tools/gateway";
+import { withListingMemo } from "./tools/listing-memo";
 import { WIDGET_UP_FRONT_MAX, widgetUpFront, withWhy } from "./tools/run-policy";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
 import { withWikiLinks } from "./wiki-links";
@@ -458,7 +459,20 @@ async function recordBridgeEffects(
   const update = outcome.type === "result" ? absorbToolData(effects, outcome.output.data) : null;
   // Its line on the way (`say_now`, ADR 0207) is talk, never counted as work done.
   const executed = outcome.type === "result" && !isSayNow(call.name) ? 1 : 0;
-  if (!hasEffects(effects) && executed === 0) return;
+  if (!hasEffects(effects)) {
+    if (executed === 0) return;
+    // The usual call leaves nothing to merge: counted in place, the transcript (tens of KB) never leaving the database.
+    const calls = sql`${agentRuns.transcript} -> ${BRIDGE_CALLS}::text`;
+    await deps.db
+      .update(agentRuns)
+      .set({
+        transcript: sql`${agentRuns.transcript} || jsonb_build_object(${BRIDGE_CALLS}::text,
+          case when jsonb_typeof(${calls}) = 'number' then (${calls})::int else 0 end + ${executed}::int)`,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(agentRuns.id, run.id), sql`jsonb_typeof(${agentRuns.transcript}) = 'object'`));
+    return;
+  }
   await deps.db.transaction(async (tx) => {
     const [row] = await tx
       .select({ transcript: agentRuns.transcript })
@@ -725,9 +739,10 @@ type Located = { ctx: ToolContext; run: AgentRun | null };
 /**
  * The tool context of an identity. A run: its row (org and agent must match).
  * A mission task (`taskId`): the task's channel and thread, no run (the
- * gateway records no steps), marked as the task's bridge call.
+ * gateway records no steps), marked as the task's bridge call. `read`: the run's
+ * row, when the token's check just read it.
  */
-async function locate(db: Database, id: BridgeIdentity): Promise<Located> {
+async function locate(db: Database, id: BridgeIdentity, read?: AgentRun): Promise<Located> {
   if (id.taskId) {
     const [task] = await db
       .select()
@@ -750,10 +765,12 @@ async function locate(db: Database, id: BridgeIdentity): Promise<Located> {
       },
     };
   }
-  const [run] = await db
-    .select()
-    .from(agentRuns)
-    .where(and(eq(agentRuns.id, id.runId), eq(agentRuns.orgId, id.orgId), eq(agentRuns.agentId, id.agentId)));
+  const [run] = read
+    ? [read]
+    : await db
+        .select()
+        .from(agentRuns)
+        .where(and(eq(agentRuns.id, id.runId), eq(agentRuns.orgId, id.orgId), eq(agentRuns.agentId, id.agentId)));
   if (!run) throw new NotFoundError("Run not found");
   return {
     run,
@@ -765,6 +782,7 @@ async function locate(db: Database, id: BridgeIdentity): Promise<Located> {
       channelId: run.channelId,
       threadRootId: run.threadRootId,
       triggerMessageId: run.triggerMessageId,
+      readRun: run,
       replyInThread: run.replyInThread,
       ...(id.machineId ? { bridge: { machineId: id.machineId } } : {}),
       // Tools on demand (ADR 0043): the same list the run's turns see.
@@ -819,14 +837,14 @@ const TASK_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
  * list with its scopes, mission tools when in a mission thread) or a mission
  * task's (its own gateway). `machineId` marks the context as a bridge call.
  * The run's policy applies as for the model loop (`run-policy.ts`): a tool the
- * run may not use isn't listed, and every call is checked again.
+ * run may not use isn't listed, and every call is checked again. `read`: see `locate`.
  */
-export async function bridgeToolsFor(deps: RunToolsDeps, id: BridgeIdentity): Promise<BrainTool[]> {
+export async function bridgeToolsFor(deps: RunToolsDeps, id: BridgeIdentity, read?: AgentRun): Promise<BrainTool[]> {
   // The agent as a CLI session (docs/adr/doug-0068-agent-as-cli-session.md §4): few direct tools and `tool_call`.
   if (!id.taskId && (await cliSessionOn(deps.db, id.orgId, id.agentId))) {
-    return catalogList((await allBridgeTools(deps, id, {})).tools);
+    return catalogList((await allBridgeTools(deps, id, {}, read)).tools);
   }
-  return (await allBridgeTools(deps, id)).tools;
+  return (await allBridgeTools(deps, id, undefined, read)).tools;
 }
 
 /**
@@ -838,10 +856,21 @@ async function allBridgeTools(
   deps: RunToolsDeps,
   id: BridgeIdentity,
   catalog?: { queries?: string[]; names?: string[]; limit?: number },
+  read?: AgentRun,
+): Promise<{ tools: BrainTool[]; notes: string[]; why: Map<string, string> }> {
+  // One listing: the gateway, its sources and the widget check below share who is behind the run.
+  return withListingMemo(() => listBridgeTools(deps, id, catalog, read));
+}
+
+async function listBridgeTools(
+  deps: RunToolsDeps,
+  id: BridgeIdentity,
+  catalog?: { queries?: string[]; names?: string[]; limit?: number },
+  read?: AgentRun,
 ): Promise<{ tools: BrainTool[]; notes: string[]; why: Map<string, string> }> {
   const nothing = { notes: [], why: new Map<string, string>() };
   if (!deps.tools) return { tools: [], ...nothing };
-  const { ctx, run } = await locate(deps.db, id);
+  const { ctx, run } = await locate(deps.db, id, read);
   const asked = catalog?.queries || catalog?.names ? await deps.tools.reach(ctx, catalog) : null;
   const rawTools = asked?.tools ?? (await (catalog ? deps.tools.granted(ctx) : deps.tools.list(ctx)));
   const tools = id.agentTools ? rawTools.filter((t) => !TASK_HIDDEN_TOOLS.has(t.name)) : rawTools;
@@ -904,6 +933,7 @@ export async function invokeToolForRun(
   deps: RunToolsDeps,
   id: BridgeIdentity,
   call: { id: string; name: string; input: unknown },
+  read?: AgentRun,
 ): Promise<BridgeCallResult> {
   const tools = deps.tools;
   if (!tools) return { result: { content: "No tools are available in this run.", isError: true }, code: "tool.none" };
@@ -931,7 +961,7 @@ export async function invokeToolForRun(
       return { result: { content: JSON.stringify(await awaitedEvents(deps.db, { id: id.runId, orgId: id.orgId })) } };
     const inner = sendMessageCall(input);
     if (!inner.ok) return { result: { content: inner.error, isError: true }, code: "tool.invalid_input" };
-    return invokeToolForRun(deps, id, { id: call.id, name: inner.name, input: inner.input });
+    return invokeToolForRun(deps, id, { id: call.id, name: inner.name, input: inner.input }, read);
   }
   if (DISCOVERY_TOOLS.has(call.name) && !id.taskId && (await cliSessionOn(deps.db, id.orgId, id.agentId))) {
     const input = (call.input && typeof call.input === "object" ? call.input : {}) as Record<string, unknown>;
@@ -941,17 +971,17 @@ export async function invokeToolForRun(
       // Other runs' search and way in, which nudges and older turns of the conversation name: here they are these two.
       const name =
         inner.name === ON_DEMAND_FIND ? CATALOG_SEARCH : inner.name === ON_DEMAND_USE ? CATALOG_CALL : inner.name;
-      return invokeToolForRun(deps, id, { id: call.id, name, input: inner.input });
+      return invokeToolForRun(deps, id, { id: call.id, name, input: inner.input }, read);
     }
     if (call.name === CATALOG_SEARCH) {
-      const { tools: all, notes } = await allBridgeTools(deps, id, { queries: catalogQueriesOf(input) });
+      const { tools: all, notes } = await allBridgeTools(deps, id, { queries: catalogQueriesOf(input) }, read);
       return { result: { content: JSON.stringify(searchAnswer(all, input, notes)) } };
     }
-    const { tools: all, why } = await allBridgeTools(deps, id, { names: catalogNamesOf(input) });
-    const read = describeTools(all, input, why);
-    return { result: { content: JSON.stringify(read.length > 0 ? read : { found: [] }) } };
+    const { tools: all, why } = await allBridgeTools(deps, id, { names: catalogNamesOf(input) }, read);
+    const described = describeTools(all, input, why);
+    return { result: { content: JSON.stringify(described.length > 0 ? described : { found: [] }) } };
   }
-  const { ctx, run } = await locate(deps.db, id);
+  const { ctx, run } = await locate(deps.db, id, read);
   const input = (
     call.input && typeof call.input === "object" && !Array.isArray(call.input) ? call.input : {}
   ) as Record<string, unknown>;

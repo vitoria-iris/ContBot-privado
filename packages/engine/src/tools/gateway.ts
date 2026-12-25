@@ -31,6 +31,7 @@ import {
 import { skipCovering } from "../approval-skips";
 import { recordAudit } from "../audit";
 import {
+  authorityOfRun,
   fedByRoutine,
   MAX_AUTHORITY_CHAIN,
   type RunAuthority,
@@ -683,8 +684,10 @@ async function costOf(ctx: ToolContext, name: string, input: Record<string, unkn
 }
 
 /** Who is behind the call's run (ADR 0053). Null for a mission task's call: no run, the mission's own gates. */
-const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> =>
-  ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(null);
+const authorityOf = (ctx: ToolContext): Promise<RunAuthority | null> => {
+  if (ctx.readRun) return authorityOfRun(ctx.db, ctx.readRun);
+  return ctx.runId ? runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : Promise.resolve(null);
+};
 
 /** Whether the run answers another agent's `ask_agent` consultation (ADR 0034). */
 const askConsultationOf = (ctx: ToolContext): Promise<boolean> =>
@@ -889,7 +892,7 @@ export function createToolGateway(deps: {
    * Every tool this agent may call now: every source, filtered by granted scopes and by the run's
    * policy (a refused tool isn't listed), by name. Tools that ask a person carry the required `why`.
    * `heldBack` collects the names its scopes grant that the run's policy refused. `claimed`: the run and who is
-   * behind it, from the executor that just claimed it, which nobody else writes to.
+   * behind it, from the executor that just claimed it or the bridge that just read it.
    */
   async function granted(
     ctx: ToolContext,
@@ -911,11 +914,13 @@ export function createToolGateway(deps: {
     authority: RunAuthority | null,
     known?: Map<string, ToolDefinition> | Promise<Map<string, ToolDefinition>>,
     heldBack?: string[],
+    /** This call's approvals level, when it already read it. */
+    asks?: ApprovalsLevel,
   ): Promise<ToolDefinition[]> {
     const [keys, all, level, decides, catalog, consultation] = await Promise.all([
       grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
       known ?? allTools(ctx, Promise.resolve(authority)),
-      effectiveApprovalsLevel(ctx.db, ctx, authority),
+      asks ?? effectiveApprovalsLevel(ctx.db, ctx, authority),
       creatorDecides(ctx, authority),
       getDataCatalog(ctx.db, ctx.orgId),
       askConsultationOf(ctx),
@@ -1140,8 +1145,8 @@ export function createToolGateway(deps: {
    * (`ctx.loadedGroups`, ADR 0043) the groups not loaded behind `find_tools` /
    * `use_tool` (tools/directory.ts).
    */
-  async function list(ctx: ToolContext): Promise<ToolDefinition[]> {
-    return presentTools(await granted(ctx), isSensitive, ctx.loadedGroups);
+  async function list(ctx: ToolContext, read?: Parameters<typeof granted>[2]): Promise<ToolDefinition[]> {
+    return presentTools(await granted(ctx, undefined, read), isSensitive, ctx.loadedGroups);
   }
 
   /** A connector's call counts toward its usage (ADR 0103), whatever it returned. `approvalsGiven` 1: an approved one. */
@@ -1819,7 +1824,8 @@ export function createToolGateway(deps: {
       // The model's arguments land in jsonb and text columns (steps, approvals, the audit): a NUL would fail them.
       const requested = { ...raw, input: pgSafeJson(raw.input) };
       // Who is behind the run decides what it may do: listing already hid refused tools, this is the call.
-      const [listed, authority] = await Promise.all([allTools(ctx), authorityOf(ctx)]);
+      // Read once for the sources too.
+      const [listed, authority] = await withListingMemo(() => Promise.all([allTools(ctx), authorityOf(ctx)]));
       let all = listed;
       const level = await effectiveApprovalsLevel(ctx.db, ctx, authority);
       // A directory (tools/directory.ts): `use_tool` runs the tool it names by that tool's own name, so everything
@@ -1863,7 +1869,7 @@ export function createToolGateway(deps: {
         directoryTool = undefined;
         unknownInDirectory = null;
         if (all.has(call.name)) return;
-        const usable = await grantedFor(ctx, authority, all);
+        const usable = await grantedFor(ctx, authority, all, undefined, level);
         const blocked = async () => ({ ...(await lacking(ctx, authority, all, usable)), notes: appsNotes });
         const resolved = resolveCall(presentTools(usable, isSensitive, ctx.loadedGroups, blocked), all, call);
         if ("error" in resolved) unknownInDirectory = resolved.error;
@@ -2654,7 +2660,8 @@ export function createToolGateway(deps: {
             : null;
         return askPerson(why, forced ? null : (own ?? remember));
       }
-      const runCtx: ToolContext = { ...ctx, toolUseId: call.toolUseId };
+      // `readRun` ends here: a tool may work for minutes and call others, which read the run as it then is.
+      const runCtx: ToolContext = { ...ctx, toolUseId: call.toolUseId, readRun: undefined };
       // Our own tools only (`schedule_action`), never a connected server's.
       if (!tool.connectionId) runCtx.prepareAhead = (request) => prepareAhead(runCtx, authority, request);
       let output = withRepo(await run(tool, call.input, runCtx));

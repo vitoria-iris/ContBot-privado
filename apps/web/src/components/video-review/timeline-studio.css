@@ -392,6 +392,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   --scroll-thumb: transparent;
+  --scroll-thumb-rest: var(--line-strong);
 }
 .vr-tl-scroll:hover {
   --scroll-thumb: var(--line-strong);
