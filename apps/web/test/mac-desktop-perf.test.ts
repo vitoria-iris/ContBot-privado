@@ -125,11 +125,11 @@ describe("Mac desktop web performance regressions", () => {
     document.documentElement.dataset.desktop = "mac";
     const avatarView = render(createElement(Avatar, { kind: "agent", name: "Rosa", size: "md", state: "idle" }));
     expect(avatarView.container.querySelectorAll("canvas").length).toBe(0);
-    expect(avatarView.container.querySelector(".ac-bot")).toBeTruthy();
+    expect(avatarView.container.querySelector(".cb-mascote")).toBeTruthy();
 
     const stillVivo = render(createElement(BotVivo, { bot: { bot: "rosa" }, parado: true }));
     expect(stillVivo.container.querySelectorAll("canvas").length).toBe(0);
-    expect(stillVivo.container.querySelector(".ac-bot__img")).toBeTruthy();
+    expect(stillVivo.container.querySelector(".ac-bot")).toBeTruthy();
   });
 
   test("mermaidRunsApart short-circuits on all desktop platforms without probing via busy-wait iframe", async () => {

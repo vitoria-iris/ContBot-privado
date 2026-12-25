@@ -285,7 +285,7 @@ describe("ask_user", () => {
     // Detailed ask_user rules (when to ask and what not to ask) live in the tool's own description (ADR doug-0098).
     const askDesc = request.tools?.find((t) => t.name === "ask_user")?.description;
     expect(askDesc).toContain("still ambiguous after you looked with your tools");
-    expect(askDesc).toContain("Don't ask before what you can just do and undo");
+    expect(askDesc).toContain("only when you can't go on without it");
   });
 
   test("a person skips the question: the card says so and the run goes on without an answer", async () => {

@@ -30,7 +30,9 @@ function mebibytes(value: string): number {
 
 /** `${VAR:-default}` as Compose interpolates it with `env` as the .env. */
 function interpolate(value: string, env: Record<string, string>): string {
-  return value.replace(/\$\{(\w+):-([^}]*)\}/g, (_, key: string, fallback: string) => env[key] || fallback);
+  // Innermost first: a default can hold another variable (`${CONTOBOT_MEMORY:-${DOUGBOT_MEMORY:-8g}}`).
+  const once = value.replace(/\$\{(\w+):-([^${}]*)\}/g, (_, key: string, fallback: string) => env[key] || fallback);
+  return once === value ? value : interpolate(once, env);
 }
 
 /** The services that run all the time in an install with these profiles: not one-shot jobs. */

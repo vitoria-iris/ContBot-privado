@@ -61,7 +61,7 @@ async function start(options: Options & { gateway?: ReturnType<typeof createFake
   const server = await createTestServer({
     ...rest,
     ...(gateway ? { whatsapp: gateway } : {}),
-    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", DOUGBOT_SECRET: SECRET, ...env },
+    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", CONTOBOT_SECRET: SECRET, ...env },
   });
   t = server;
   const owner = browser(server);
