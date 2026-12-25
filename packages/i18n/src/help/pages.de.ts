@@ -348,6 +348,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Einen Workspace exportieren",
         blocks: [
           "Bevor die Datei erstellt wird, wählst du aus, was hineinkommt: Fähigkeiten, Gruppen, Routinen, Gedächtnis und welche Agenten. Anfangs ist alles ausgewählt.",
+          "Die **Drive-Dateien** sind eine eigene Option, anfangs aus: Sie werden als .zip in ihren Ordnern heruntergeladen, mit allen Dateien, die du im Drive siehst. Ein Import bringt sie nicht zurück.",
           "**Einstellungen\u00a0›\u00a0Import und Export\u00a0›\u00a0Export** lädt eine .json-Datei herunter, um deine Agenten in einen anderen Workspace mitzunehmen oder eine Kopie zu behalten. In der Datei:",
           {
             list: [

@@ -4789,7 +4789,10 @@
       "neverLine": "Asla anahtar, şifre, oturum bilgisi ya da konuşma içermez.",
       "whatsIn": "Dosyada neler var",
       "chooseTitle": "Neyin dışa aktarılacağını seç",
-      "chooseHint": "Bir kanala gönderi yapan tekrarlanan görev yalnızca kanalla birlikte gider."
+      "chooseHint": "Bir kanala gönderi yapan tekrarlanan görev yalnızca kanalla birlikte gider.",
+      "driveFiles": "Drive dosyaları",
+      "driveLine": "{{size}} · orada gördüğünüz tüm dosyalar, ayrı bir .zip içinde",
+      "driveTooLarge": "Tek seferde indirmek için çok büyük ({{size}})"
     },
     "readOnly": "Ayarları yalnızca yöneticiler değiştirir.",
     "default": "Çalışma alanı varsayılanı",

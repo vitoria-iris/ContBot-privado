@@ -1783,6 +1783,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       },
       exportUrl: (orgId) => `${base}${org(orgId)}/export`,
       exportBundle: (orgId) => request<MigrationBundle>(`${org(orgId)}/export`),
+      driveExportSummary: (orgId) => request(`${org(orgId)}/export/drive/summary`),
+      driveExportUrl: (orgId) => `${base}${org(orgId)}/export/drive`,
     },
     fixedIp: {
       get: (orgId) => request<FixedIp>(`${org(orgId)}/fixed-ip`),

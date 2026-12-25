@@ -12064,6 +12064,15 @@
   "settings.import.chooseHint": {
     "value": "A recurring task that posts in a group only goes with the group."
   },
+  "settings.import.driveFiles": {
+    "value": "Drive files"
+  },
+  "settings.import.driveLine": {
+    "value": "{{size}} · every file you see there, in a separate .zip"
+  },
+  "settings.import.driveTooLarge": {
+    "value": "Too large to download at once ({{size}})"
+  },
   "settings.readOnly": {
     "value": "Only admins change settings."
   },

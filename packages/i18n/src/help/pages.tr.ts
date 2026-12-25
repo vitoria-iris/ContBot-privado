@@ -347,6 +347,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Bir çalışma alanını dışa aktarın",
         blocks: [
           "Dosya oluşturulmadan önce nelerin gideceğini seçersiniz: beceriler, gruplar, rutinler, hafıza ve hangi ajanlar. Başlangıçta hepsi seçilidir.",
+          "**Drive dosyaları** ayrı bir seçenektir ve başta kapalıdır: Drive'da gördüğünüz tüm dosyalar, klasörleriyle birlikte bir .zip olarak iner. İçe aktarma onları geri getirmez.",
           "**Ayarlar › İçe ve dışa aktarma › Dışa aktar**, ajanlarınızı başka bir çalışma alanına götürmek ya da bir kopyasını saklamak için bir .json dosyası indirir. Dosyada şunlar var:",
           {
             list: [

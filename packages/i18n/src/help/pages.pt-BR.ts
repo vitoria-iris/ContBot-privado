@@ -344,6 +344,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         heading: "Exportar um workspace",
         blocks: [
           "Antes de gerar o arquivo, você escolhe o que vai: habilidades, grupos, rotinas, memória e quais agentes. Tudo começa marcado.",
+          "Os **arquivos do Drive** são uma opção à parte, desligada no começo: descem num .zip, nas pastas deles, com todos os arquivos que você vê no Drive. A importação não os traz de volta.",
           "**Configurações\u00a0›\u00a0Importar e exportar\u00a0›\u00a0Exportar** baixa um arquivo .json, para levar os agentes a outro workspace ou guardar uma cópia. Vai no arquivo:",
           {
             list: [

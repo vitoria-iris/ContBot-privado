@@ -155,4 +155,11 @@ The export button no longer downloads the whole bundle at once: the web and the 
 - The notes on what was left out are cut to what still applies: a skill's extra files only for a skill that goes, and the routines that can't be exported only while routines and every agent are chosen.
 - No period or format is offered: the bundle holds the workspace as it is now, in one format.
 - The behaviour follows the instance transfer of OpenBot.run (choose what goes and which agents, then export). Its source is under a licence that doesn't allow copying into an AGPL project, so none of its code is used.
-- "Export them first" on the delete workspace dialog still downloads everything.
+- "Export them first" on the delete workspace dialog still downloads everything the bundle holds.
+
+The Drive's files are one more choice, off to start with, since they can be large:
+
+- They are a second file, `GET …/export/drive`, a zip in the Drive's folders; the bundle stays the file an import reads. An import doesn't bring the zip back.
+- The same permission as the export (`manage_agents`), and only what the person sees in the Drive: each file is read as them, the trash never goes. That can include a file from a private channel they are in. Leaving an agent out doesn't leave its files out.
+- An uploaded file goes as it is, streamed from the store; a live file as it downloads (an Office file, a canvas's JSON). A file that can't be read is named in `_missing.txt`.
+- The zip is written as it is downloaded (`zipStream`), stored and without zip64: past 3.5 GB or 10,000 files it is refused before it starts (`GET …/export/drive/summary` says so to the screen).

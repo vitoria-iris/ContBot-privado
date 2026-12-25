@@ -5010,7 +5010,10 @@
       "neverLine": "Non include mai chiavi, password, accessi o conversazioni.",
       "whatsIn": "Cosa c'è nel file",
       "chooseTitle": "Scegli cosa esportare",
-      "chooseHint": "Un’attività ricorrente che pubblica in un canale va solo insieme al canale."
+      "chooseHint": "Un’attività ricorrente che pubblica in un canale va solo insieme al canale.",
+      "driveFiles": "File del Drive",
+      "driveLine": "{{size}} · tutti quelli che vedi lì, in un .zip a parte",
+      "driveTooLarge": "Troppo grande per scaricarlo in una volta ({{size}})"
     },
     "readOnly": "Solo gli admin modificano le impostazioni.",
     "default": "Predefinita dello spazio di lavoro",

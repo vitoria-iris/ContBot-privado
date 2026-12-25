@@ -347,6 +347,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Een werkruimte exporteren",
         blocks: [
           "Voordat het bestand wordt gemaakt, kies je wat erin gaat: vaardigheden, groepen, routines, geheugen en welke agents. Alles staat eerst aan.",
+          "De **Drive-bestanden** zijn een aparte optie, eerst uit: ze worden als .zip gedownload, in hun mappen, met alle bestanden die je in de Drive ziet. Een import brengt ze niet terug.",
           "**Instellingen › Importeren en exporteren › Exporteren** downloadt een .json-bestand, om je agents mee te nemen naar een andere werkruimte of om een kopie te bewaren. In het bestand:",
           {
             list: [

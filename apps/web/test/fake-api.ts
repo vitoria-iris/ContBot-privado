@@ -4429,6 +4429,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return sources;
       },
       exportUrl: (orgId) => `/api/app/organizations/${orgId}/export`,
+      driveExportSummary: async () => ({ files: 2, bytes: 2048, tooLarge: false }),
+      driveExportUrl: (orgId) => `/api/app/organizations/${orgId}/export/drive`,
       exportBundle: async (orgId) => {
         log("imports.exportBundle", orgId);
         return {

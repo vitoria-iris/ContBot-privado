@@ -5230,7 +5230,10 @@
       "neverLine": "Nigdy nie zawiera kluczy, haseł, logowań ani rozmów.",
       "whatsIn": "Co jest w pliku",
       "chooseTitle": "Wybierz, co wyeksportować",
-      "chooseHint": "Zadanie cykliczne publikujące na kanale trafia do pliku tylko razem z kanałem."
+      "chooseHint": "Zadanie cykliczne publikujące na kanale trafia do pliku tylko razem z kanałem.",
+      "driveFiles": "Pliki z Dysku",
+      "driveLine": "{{size}} · wszystkie, które tam widzisz, w osobnym .zip",
+      "driveTooLarge": "Za duże, by pobrać za jednym razem ({{size}})"
     },
     "readOnly": "Ustawienia zmieniają tylko administratorzy.",
     "default": "Domyślny w przestrzeni roboczej",

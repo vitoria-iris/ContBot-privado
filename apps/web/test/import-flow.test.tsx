@@ -15,7 +15,7 @@ import type {
 } from "@contobot/client";
 import { ApiError } from "@contobot/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { fileSaver } from "@/components/artifacts/fileSaver";
+import { fileSaver, SAVE_GAP_MS } from "@/components/artifacts/fileSaver";
 import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
 import { EXPORT_PROMPT } from "@/lib/import";
 import { zip } from "./archives";
@@ -234,6 +234,20 @@ describe("Configurações → Importar e exportar", () => {
       expect(file.skills.map((x) => x.key)).toEqual(["s1"]);
       expect(file.notes).toEqual([]);
       expect(screen().queryByRole("dialog")).toBeNull();
+
+      // The Drive's files: off to start with, then a second download, the server's zip.
+      await click(within(card).getByRole("button", { name: "Baixar o arquivo" }));
+      const again = within(screen().getByRole("dialog", { name: "Escolha o que exportar" }));
+      const drive = again.getByRole("checkbox", { name: /Arquivos do Drive/ });
+      expect(drive.getAttribute("aria-checked")).toBe("false");
+      await click(drive);
+      await click(again.getByRole("button", { name: "Baixar o arquivo" }));
+      await act(() => Bun.sleep(SAVE_GAP_MS + 100));
+      expect(saved.slice(1).map(([url]) => url)).toEqual([
+        "blob:export-2",
+        `/api/app/organizations/${ORG_ID}/export/drive`,
+      ]);
+      expect(saved[2]?.[1]).toMatch(/^dougbot-drive-\d{4}-\d{2}-\d{2}\.zip$/);
     } finally {
       URL.createObjectURL = create;
     }

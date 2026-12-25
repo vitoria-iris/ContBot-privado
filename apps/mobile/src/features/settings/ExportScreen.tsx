@@ -10,6 +10,7 @@ import {
   ownCount,
   toggled,
 } from "@contobot/client/lib/export-choice";
+import { formatBytes } from "@contobot/client/lib/files";
 import { kindsLine } from "@contobot/client/lib/import/flow";
 import { can } from "@contobot/client/lib/permissions";
 import { useQuery } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ import * as Sharing from "expo-sharing";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
+import { appHeaders, readCookie } from "@/lib/auth";
 import { useOrg } from "@/providers/org";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, type IconName, useToast } from "@/ui";
 import { Note } from "../ai/parts";
@@ -51,12 +53,32 @@ async function shareBundle(bundle: MigrationBundle) {
   );
 }
 
+/** The Drive's zip, downloaded to the cache (never held in memory) and handed to the share sheet. */
+async function shareDrive(url: string) {
+  if (!(await Sharing.isAvailableAsync())) throw new Error("sharing unavailable");
+  const name = `dougbot-drive-${new Date().toISOString().slice(0, 10)}.zip`;
+  const dir = new Directory(Paths.cache, "export");
+  dir.create({ intermediates: true, idempotent: true });
+  const file = new File(dir, name);
+  if (file.exists) file.delete();
+  const done = await File.downloadFileAsync(url, file, {
+    headers: appHeaders(await readCookie()),
+    idempotent: true,
+  });
+  successHaptic();
+  await Sharing.shareAsync(
+    done.uri,
+    Platform.OS === "android" ? { mimeType: "application/zip", dialogTitle: name } : {},
+  );
+}
+
 /**
  * What goes in the file, chosen before it is made: the kinds of thing and the agents, everything checked to start
- * with. The button's page says what the file will hold as it stands.
+ * with. The Drive's files are asked for apart, off to start with: they come as a second file, a zip. The page says
+ * what the file will hold as it stands.
  */
 export function ExportScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const c = useColors();
   const api = useApi();
   const toast = useToast();
@@ -73,6 +95,15 @@ export function ExportScreen() {
     gcTime: 0,
     retry: false,
   });
+  const [drive, setDrive] = useState(false);
+  const files = useQuery({
+    queryKey: ["org", orgId, "export", "drive"],
+    queryFn: () => api.imports.driveExportSummary(orgId),
+    enabled: allowed,
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
+    retry: false,
+  }).data;
   const bundle = query.data;
   const chosen = bundle ? chooseExport(bundle, choice) : undefined;
 
@@ -80,7 +111,9 @@ export function ExportScreen() {
     if (!chosen || sharing) return;
     setSharing(true);
     try {
-      await shareBundle(chosen);
+      // One sheet after the other: the second opens once the first is closed.
+      if (!emptyExport(chosen)) await shareBundle(chosen);
+      if (drive) await shareDrive(api.imports.driveExportUrl(orgId));
     } catch {
       errorHaptic();
       toast({ title: t("mobile.settings.import.failed"), icon: "x" });
@@ -99,7 +132,7 @@ export function ExportScreen() {
             wide
             label={sharing ? t("mobile.settings.import.preparing") : t("settings.import.download")}
             loading={sharing}
-            disabled={sharing || emptyExport(chosen)}
+            disabled={sharing || (emptyExport(chosen) && !drive)}
             onPress={() => void share()}
           />
         ) : undefined
@@ -130,6 +163,25 @@ export function ExportScreen() {
             })}
           </GroupedList>
           <GroupedFooter>{t("settings.import.chooseHint")}</GroupedFooter>
+          {files ? (
+            <>
+              <Gap />
+              <GroupedList>
+                <GroupedRow
+                  icon="folder"
+                  label={t("settings.import.driveFiles")}
+                  sub={t(files.tooLarge ? "settings.import.driveTooLarge" : "settings.import.driveLine", {
+                    size: formatBytes(i18n.language, files.bytes),
+                  })}
+                  subLines={0}
+                  value={String(files.files)}
+                  toggle={drive}
+                  disabled={files.tooLarge || files.files === 0}
+                  onPress={() => setDrive(!drive)}
+                />
+              </GroupedList>
+            </>
+          ) : null}
           {bundle.agents.length > 0 ? (
             <>
               <GroupedHeader>{t("onboarding.import.groups.agent")}</GroupedHeader>

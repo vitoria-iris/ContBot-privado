@@ -4825,7 +4825,10 @@
       "neverLine": "Bevat nooit sleutels, wachtwoorden, logins of gesprekken.",
       "whatsIn": "Wat er in het bestand zit",
       "chooseTitle": "Kies wat je exporteert",
-      "chooseHint": "Een terugkerende taak die in een kanaal plaatst, gaat alleen samen met dat kanaal mee."
+      "chooseHint": "Een terugkerende taak die in een kanaal plaatst, gaat alleen samen met dat kanaal mee.",
+      "driveFiles": "Drive-bestanden",
+      "driveLine": "{{size}} · alles wat je daar ziet, in een apart .zip-bestand",
+      "driveTooLarge": "Te groot om in één keer te downloaden ({{size}})"
     },
     "readOnly": "Alleen beheerders wijzigen instellingen.",
     "default": "Standaard van de werkruimte",
