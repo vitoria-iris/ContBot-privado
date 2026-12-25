@@ -19570,7 +19570,9 @@
       "serverKey": "Bu anahtar sunucunun ayarlarında tanımlı.",
       "input": "Olmadı. Doldurduklarınızı kontrol edip tekrar deneyin.",
       "conflict": "Bu şu anda yapılamıyor. Yenileyip tekrar deneyin.",
-      "computer": "Bilgisayar bunu şu anda yapamadı. Açık olduğunu kontrol edip tekrar deneyin."
+      "computer": "Bilgisayar bunu şu anda yapamadı. Açık olduğunu kontrol edip tekrar deneyin.",
+      "versionOthers": "Bu mesajdan sonra başka biri yazdı, bu yüzden olduğu gibi kalıyor.",
+      "versionSession": "Bu mesajdan sonra yeni bir oturum başladı, bu yüzden olduğu gibi kalıyor."
     },
     "webhook": {
       "githubNoAccess": "Bu çalışma alanının GitHub'ı {{repo}} içinde webhook oluşturamıyor. Elle oluşturmak için aşağıdaki adımları izle.",
@@ -27883,7 +27885,14 @@
     "openPage": "Tam sayfa aç",
     "moveUp": "Yukarı taşı",
     "moveDown": "Aşağı taşı",
-    "restoreOrder": "Varsayılan sırayı geri yükle"
+    "restoreOrder": "Varsayılan sırayı geri yükle",
+    "editResend": "Düzenle ve yeniden gönder",
+    "editField": "Mesajınız",
+    "editSend": "Gönder",
+    "editNote": "Yeniden göndermek buradan baştan başlatır. Yapılmış olanlar yapılmış kalır.",
+    "versionPrevious": "Önceki sürüm",
+    "versionNext": "Sonraki sürüm",
+    "versionOf": "Sürüm {{number}}/{{count}}"
   },
   "widgets": {
     "tab": "Widget'lar",

@@ -185,6 +185,9 @@ export async function purgeChannel(
       .where(and(eq(searchDocuments.kind, "context_item"), inArray(searchDocuments.sourceId, memory)));
     await tx.delete(searchDocuments).where(and(eq(searchDocuments.orgId, orgId), inChannel));
     await tx
+      .delete(schema.messageVersions)
+      .where(and(eq(schema.messageVersions.orgId, orgId), eq(schema.messageVersions.channelId, channelId)));
+    await tx
       .delete(contextItems)
       .where(and(eq(contextItems.orgId, orgId), sql`${channelId}::uuid = any(${contextItems.channelIds})`));
     // Its files: tombstones as if deleted longer ago than the trash keeps them, so the files' purge takes their contents.

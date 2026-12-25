@@ -19633,7 +19633,9 @@
       "serverKey": "Dieser Schlüssel steht in den Einstellungen des Servers.",
       "input": "Das hat nicht geklappt. Prüf deine Angaben und versuch es noch einmal.",
       "conflict": "Das geht gerade nicht. Lade neu und versuch es noch einmal.",
-      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal."
+      "computer": "Der Computer konnte das gerade nicht tun. Prüf, ob er an ist, und versuch es noch einmal.",
+      "versionOthers": "Nach dieser Nachricht hat jemand anderes geschrieben, deshalb bleibt sie so.",
+      "versionSession": "Nach dieser Nachricht wurde eine neue Sitzung begonnen, deshalb bleibt sie so."
     },
     "webhook": {
       "githubNoAccess": "Das GitHub dieses Workspace kann keine Webhooks in {{repo}} anlegen. Folge den Schritten unten, um ihn von Hand anzulegen.",
@@ -27955,7 +27957,14 @@
     "openPage": "Ganze Seite öffnen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "restoreOrder": "Standardreihenfolge wiederherstellen"
+    "restoreOrder": "Standardreihenfolge wiederherstellen",
+    "editResend": "Bearbeiten und erneut senden",
+    "editField": "Deine Nachricht",
+    "editSend": "Senden",
+    "editNote": "Beim erneuten Senden geht es von hier neu los. Was schon erledigt wurde, bleibt erledigt.",
+    "versionPrevious": "Vorherige Version",
+    "versionNext": "Nächste Version",
+    "versionOf": "Version {{number}} von {{count}}"
   },
   "widgets": {
     "tab": "Widgets",

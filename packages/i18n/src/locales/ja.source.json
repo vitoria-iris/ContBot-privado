@@ -70859,5 +70859,32 @@
   },
   "approvalSkip.audit.setting": {
     "value": "Changed whether people may skip approvals"
+  },
+  "contextMenu.editResend": {
+    "value": "Edit and resend"
+  },
+  "contextMenu.editField": {
+    "value": "Your message"
+  },
+  "contextMenu.editSend": {
+    "value": "Send"
+  },
+  "contextMenu.editNote": {
+    "value": "Sending again starts over from here. What was already done stays done."
+  },
+  "contextMenu.versionPrevious": {
+    "value": "Previous version"
+  },
+  "contextMenu.versionNext": {
+    "value": "Next version"
+  },
+  "contextMenu.versionOf": {
+    "value": "Version {{number}} of {{count}}"
+  },
+  "errors.said.versionOthers": {
+    "value": "Someone else wrote after this message, so it stays as it is."
+  },
+  "errors.said.versionSession": {
+    "value": "A new session started after this message, so it stays as it is."
   }
 }

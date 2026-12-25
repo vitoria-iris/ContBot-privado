@@ -164,6 +164,7 @@ import { hasWideBlock } from "@contobot/client/lib/markdown";
 import { isMediaAfterReply, isMediaAlone, messageMediaOf, quoteText } from "@contobot/client/lib/media";
 import { serverBody } from "@contobot/client/lib/message-body";
 import { joinDrafts, tooLongToSend } from "@contobot/client/lib/message-length";
+import { editableMessageId } from "@contobot/client/lib/message-versions";
 import {
   groupAutoApproved,
   isOpenMission,
@@ -416,6 +417,7 @@ import {
 import { MessageFeedback } from "@/components/MessageFeedback";
 import { MessageMoreMenu, PersonMessageActions, ReplyButton, useMessageMenu } from "@/components/MessageMore";
 import { MessageReceipts, SeenMark } from "@/components/MessageReceipts";
+import { EditableMessageContext, EditMessageBox, VersionArrows } from "@/components/MessageVersions";
 import { MissionPanelProvider, useNow } from "@/components/missions/mission-panel";
 import { COMPACT_QUERY, useMediaQuery } from "@/components/NavDrawer";
 import { useNotificationOpener } from "@/components/NotificationOpen";
@@ -1787,6 +1789,18 @@ function ChannelView({
       Boolean(channelList?.lines.has(m.id));
     return ungroupAfter(items, special);
   }, [thread, channelList, channelMessages.data, threadMessages.data, threadsView, org, threadLines]);
+
+  // The pencil (doug-0225): the person's last message here, while nobody else wrote after it.
+  const editableId = useMemo(
+    () =>
+      channel.can?.post === false
+        ? null
+        : editableMessageId(
+            timeline.flatMap((i) => (i.kind === "message" ? [i.message] : [])),
+            me.user.id,
+          ),
+    [timeline, channel.can?.post, me.user.id],
+  );
 
   // The agents' blocks (one per run, from "pensando" to its final message: `chat/run-slots.ts`), at the end. They
   // change when runs start or end, never on another of a run's events.
@@ -3483,336 +3497,71 @@ function ChannelView({
         <AgentPanelContext.Provider value={chrome?.panel ? outerPanel : openAgentPanel}>
           <MessageLookContext.Provider value={look}>
             <ChannelActionsContext.Provider value={actions}>
-              <ChannelThreadsContext.Provider value={threadsView}>
-                {/* A DM with an agent reads as one centered column; channels, threads and DMs between people
+              <EditableMessageContext.Provider value={editableId}>
+                <ChannelThreadsContext.Provider value={threadsView}>
+                  {/* A DM with an agent reads as one centered column; channels, threads and DMs between people
             are a left-aligned team chat. */}
-                <Tag ref={root} className={cx("shell__main shell__main--chat", chrome?.panel && "thread-panel__chat")}>
-                  {/* A page's own header (a DM's) gets the agent's tasks for its pill (`AgentTasksPill`). */}
-                  {chrome?.header ? (
-                    <AgentTasksContext.Provider value={tasksControl}>
-                      <AgentPanelShownContext.Provider value={profile?.agentId ?? null}>
-                        {typeof chrome.header === "function"
-                          ? chrome.header({ onSearch: openSearch, side, searching: searchOpen })
-                          : chrome.header}
-                      </AgentPanelShownContext.Provider>
-                    </AgentTasksContext.Provider>
-                  ) : (
-                    <ChannelHeader
-                      channel={channel}
-                      isMember={readable}
-                      queueMachine={queueMachine}
-                      people={channelPeople}
-                      agents={channelAgents}
-                      membersOpen={!paneOpen && membersColumn.open}
-                      onMembers={() => toggleColumn(membersColumn)}
-                      onDetails={() => setDetailsOpen(true)}
-                      onSearch={openSearch}
-                      searching={searchOpen}
-                    />
-                  )}
-                  {/* Under the header: the conversation, and the members beside it (the header spans both, as Discord's). */}
-                  <div className="channel__body">
-                    {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target only; the clip and paste stay the keyboard's way to attach */}
-                    <div
-                      className="channel__col"
-                      onDragOver={takesDrop ? onConversationDragOver : undefined}
-                      onDrop={takesDrop ? onConversationDrop : undefined}
-                    >
-                      {isMember && (
-                        <ChannelPinnedBar
-                          channelId={channel.id}
-                          channelName={chrome ? undefined : channel.name}
-                          threadId={thread?.id}
-                          enabled={secondaryReady}
-                        />
-                      )}
-                      {!chrome && isMember && arriving && (
-                        <ArrivalCard
-                          channel={channel}
-                          onSayHi={() => composer.current?.focus()}
-                          onClose={arrival.close}
-                        />
-                      )}
-                      {!chrome && isMember && !arriving && !inNewSession && (
-                        <ChannelWelcome channelId={channel.id} messages={messages.data} agents={channelAgents} />
-                      )}
-
-                      {!readable ? (
-                        <div className="channel__empty">
-                          <EmptyState
-                            icon="channel"
-                            title={t("channel.notMemberTitle")}
-                            actions={
-                              <Button
-                                variant="primary"
-                                onClick={() => join.mutate()}
-                                disabled={join.isPending}
-                                loading={join.isPending}
-                              >
-                                {t("channel.join", { channel: channel.name })}
-                              </Button>
-                            }
-                          >
-                            {t("channel.notMemberText")}
-                          </EmptyState>
-                        </div>
-                      ) : (
-                        <>
-                          {olderState === "loading" && (
-                            <div className="channel__older" role="status">
-                              <span className="channel__older-pill">
-                                <Spinner size={14} />
-                                {t("channel.loadingOlder")}
-                              </span>
-                            </div>
-                          )}
-                          {olderState === "error" && (
-                            <div className="channel__older" role="alert">
-                              <span className="channel__older-pill channel__older-pill--error">
-                                <Icon name="alert" size={14} />
-                                <span>{t("common.loadFailed")}</span>
-                                <button type="button" className="ac-link" onClick={() => loadOlder(OLDER_PAGE, true)}>
-                                  {t("common.retry")}
-                                </button>
-                              </span>
-                            </div>
-                          )}
-                          {olderState !== "loading" && olderState !== "error" && (
-                            <DatePill scroller={scroller} ref={datePill} />
-                          )}
-                          <RowsProvider
-                            asks={askRegistry}
-                            stop={stopTarget?.runId}
-                            drawn={rowDrawn}
-                            seat={{
-                              orgId: org.id,
-                              channelId: channel.id,
-                              rightHandId,
-                              dm: Boolean(chrome?.dmAgentId || chrome?.dmPersonId || thread?.channelKind === "dm"),
-                            }}
-                          >
-                            <section
-                              ref={scroller}
-                              className="channel__messages"
-                              data-tail-ready={opensAtEnd && secondaryReady ? "" : undefined}
-                              data-dm-agent={chrome?.dmAgentId ? "" : undefined}
-                              data-look={look.style}
-                              data-faces={look.faces ? undefined : "false"}
-                              aria-label={t("channel.messages")}
-                              aria-live="polite"
-                              aria-relevant="additions"
-                              onWheel={(e) => {
-                                markScrollGesture();
-                                if (e.deltaY < 0) {
-                                  markUpGesture();
-                                  letGo();
-                                } else markGesture();
-                              }}
-                              onTouchMove={() => {
-                                markScrollGesture();
-                                markUpGesture();
-                              }}
-                              // On the list itself, not on a row: its scrollbar.
-                              onPointerDown={(e) => (e.target === e.currentTarget ? markUpGesture() : markGesture())}
-                              onKeyDown={(e) => (isScrollUpKey(e) ? markUpGesture() : markGesture())}
-                              onScroll={(e) => followScrollEvent(e.currentTarget)}
-                            >
-                              {/* Pushes short channels down, next to the composer. */}
-                              <div className="channel__spacer" aria-hidden="true" />
-                              {chrome?.top}
-                              {/* A session someone started opens clean: its line shows only below messages of this same view
-                                (the Timeline's `sessionStart`), never as the first thing on the screen: earlier sessions are
-                                behind "Sessões anteriores". */}
-                              {inNewSession || windowIntro || (chrome?.introAfterLoad && messages.isLoading)
-                                ? null
-                                : intro}
-                              {messages.isLoading && <LoadingConversation />}
-                              {messages.isError && !messages.data && (
-                                <Suspense fallback={null}>
-                                  <LazyErrorState error={messages.error} onRetry={() => void messages.refetch()} />
-                                </Suspense>
-                              )}
-                              {serverRead &&
-                                timeline.length === 0 &&
-                                exchanges.rows.length === 0 &&
-                                slots.length === 0 &&
-                                !thread &&
-                                !adjusting &&
-                                !inNewSession &&
-                                !intro && (
-                                  <div className="channel__empty">
-                                    <EmptyState
-                                      size="panel"
-                                      icon="message"
-                                      // A DM with a person is about them: its agent everywhere else.
-                                      agent={
-                                        chrome?.dmPersonId
-                                          ? undefined
-                                          : (lookOf(dir.agentById.get(chrome?.dmAgentId ?? "")) ?? rightHandLook)
-                                      }
-                                      title={
-                                        channel.can?.post === false
-                                          ? t("chat.readOnlyEmpty")
-                                          : (chrome?.emptyTitle ?? t("chat.sayHiChannel", { channel: channel.name }))
-                                      }
-                                    >
-                                      {channel.can?.post === false
-                                        ? undefined
-                                        : (chrome?.emptyText ?? (chrome?.dmPersonId ? undefined : t("chat.sayHiText")))}
-                                    </EmptyState>
-                                  </div>
-                                )}
-                              <TimelineExchanges.Provider value={exchanges.ids}>
-                                <SeenMessagesContext.Provider value={loadedIds}>
-                                  {adjustThreadId ? (
-                                    <RangeRows
-                                      adjust={adjust}
-                                      scroller={scroller}
-                                      renderMessage={(m) => (
-                                        <ErrorBoundary resetKey={m} fallback={unshownLine}>
-                                          <TimelineMessage
-                                            message={m}
-                                            channelName={m.channelId === channel.id ? channel.name : undefined}
-                                            grouped={false}
-                                            entering={false}
-                                            modelLabels={NO_LABELS}
-                                          />
-                                        </ErrorBoundary>
-                                      )}
-                                    />
-                                  ) : (
-                                    <>
-                                      <Timeline
-                                        intro={windowIntro && !inNewSession ? intro : undefined}
-                                        items={timeline}
-                                        ready={serverRead}
-                                        slots={slots}
-                                        runKeys={runKeys.current}
-                                        divider={divider}
-                                        channelId={channel.id}
-                                        channelName={channel.name}
-                                        scroller={scroller}
-                                        focusMessageId={focusTarget}
-                                        runVisible={runVisible}
-                                        dmPersonId={thread ? undefined : chrome?.dmPersonId}
-                                        consultGroups={consultGroups}
-                                        seenId={thread ? null : seenId}
-                                        marks={contextMarkIds}
-                                        progressive={(opensAtEnd || !!focusMessageId) && older.length === 0}
-                                        sessionStart={sessionStart}
-                                        lateLines={lateLines}
-                                      />
-                                      {/* A thread's root is on screen from the channel: only its replies are loading. */}
-                                      {thread && messages.isPlaceholderData && thread.replyCount > 0 && (
-                                        <LoadingConversation count={Math.min(thread.replyCount, 6)} />
-                                      )}
-                                      {!thread && (
-                                        <ArchivedThreadsNote
-                                          channelId={channel.id}
-                                          count={archivedThreads.data?.threads.length ?? 0}
-                                        />
-                                      )}
-                                    </>
-                                  )}
-                                </SeenMessagesContext.Provider>
-                              </TimelineExchanges.Provider>
-                              {ephemeral && (
-                                <Suspense fallback={null}>
-                                  <LazyMissionEphemeral
-                                    kind={ephemeral.kind}
-                                    missionId={ephemeral.missionId}
-                                    onClose={() => setEphemeral(null)}
-                                  />
-                                </Suspense>
-                              )}
-                              <LiveMemoryCards channelId={channel.id} />
-                              <LiveNotices channelId={channel.id} />
-                            </section>
-                          </RowsProvider>
-                          <ToLatest
-                            shown={!adjustThreadId && !holding && (far || pillOn)}
-                            count={unseenSummary.count}
-                            mentionsMe={unseenSummary.mentionsMe}
-                            label={
-                              pillText.length > 0
-                                ? t("channel.newPill.label", { text: pillText.join(" · ") })
-                                : t("channel.toLatest")
-                            }
-                            onClick={() => toBottom(true)}
+                  <Tag
+                    ref={root}
+                    className={cx("shell__main shell__main--chat", chrome?.panel && "thread-panel__chat")}
+                  >
+                    {/* A page's own header (a DM's) gets the agent's tasks for its pill (`AgentTasksPill`). */}
+                    {chrome?.header ? (
+                      <AgentTasksContext.Provider value={tasksControl}>
+                        <AgentPanelShownContext.Provider value={profile?.agentId ?? null}>
+                          {typeof chrome.header === "function"
+                            ? chrome.header({ onSearch: openSearch, side, searching: searchOpen })
+                            : chrome.header}
+                        </AgentPanelShownContext.Provider>
+                      </AgentTasksContext.Provider>
+                    ) : (
+                      <ChannelHeader
+                        channel={channel}
+                        isMember={readable}
+                        queueMachine={queueMachine}
+                        people={channelPeople}
+                        agents={channelAgents}
+                        membersOpen={!paneOpen && membersColumn.open}
+                        onMembers={() => toggleColumn(membersColumn)}
+                        onDetails={() => setDetailsOpen(true)}
+                        onSearch={openSearch}
+                        searching={searchOpen}
+                      />
+                    )}
+                    {/* Under the header: the conversation, and the members beside it (the header spans both, as Discord's). */}
+                    <div className="channel__body">
+                      {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target only; the clip and paste stay the keyboard's way to attach */}
+                      <div
+                        className="channel__col"
+                        onDragOver={takesDrop ? onConversationDragOver : undefined}
+                        onDrop={takesDrop ? onConversationDrop : undefined}
+                      >
+                        {isMember && (
+                          <ChannelPinnedBar
+                            channelId={channel.id}
+                            channelName={chrome ? undefined : channel.name}
+                            threadId={thread?.id}
+                            enabled={secondaryReady}
                           />
-                          {holding && (
-                            <div className="channel__pill">
-                              <Button size="sm" className="ac-new-messages" onClick={() => toBottom(true)}>
-                                <Icon name="chevronDown" size={16} />
-                                {unseenSummary.count > 0 && pillText.length > 0
-                                  ? `${t("channel.endOfReply")} · ${pillText[0]}`
-                                  : t("channel.endOfReply")}
-                              </Button>
-                            </div>
-                          )}
-                          <div className="channel__composer">
-                            {/* Right over the box: the quiet line of what an agent is doing (ActivityBar), small, with
-                              its three dots (the owner, 25 November 2026: "isso podia tá aqui embaixo, menor"). */}
-                            <div className="vd-inl-slot" ref={setInlineSlot} />
-                            <ConnectionBanner status={status} />
-                            {!intro && !org.deletion && showNoAiBanner && (
-                              <Suspense fallback={null}>
-                                <LazyNoAiBanner
-                                  agentIds={channelAgents.map((a) => a.id)}
-                                  dmAgentId={chrome?.dmAgentId}
-                                />
-                              </Suspense>
-                            )}
-                            {activeLongWorks.length > 0 && (
-                              <Suspense fallback={null}>
-                                <LazyActiveWorkStrip works={activeLongWorks} onJump={jumpTo} />
-                              </Suspense>
-                            )}
-                            <ActivityBar
-                              channelId={channel.id}
-                              threadId={thread?.id ?? null}
-                              visible={runVisible}
-                              outOfView={outOfView}
-                              onSee={seeRun}
-                              asks={asksOut}
-                              pendingAsks={pendingAsks}
-                              onSeeAsk={seeAsk}
-                              waiting={waitingHere}
-                              onSeeWaiting={seeWaiting}
-                              stoppable={stopTarget?.runId}
-                              consultBlocks={consultGroups.nearEnd}
-                              member={isMember}
-                              inlineSlot={inlineSlot}
-                              longWorking={Boolean(busyWork)}
-                              longWorkingAgentId={busyWork?.agentId ?? null}
-                              longWork={busyWork}
-                              {...(askedSince && newTab ? { onNewTab: newTab } : {})}
-                              held={held}
-                              named={!side}
-                              onSeePane={(agentId) => {
-                                if (side) {
-                                  if (!side.open) side.toggle();
-                                } else openAgentPanel(agentId);
-                              }}
-                            />
-                            {adjustThreadId ? (
-                              <RangeBar adjust={adjust} />
-                            ) : org.deletion ? (
-                              // Being deleted, it reads as ever and takes no message (ADR 0088 §7).
-                              <p className="channel__notice channel__readonly ac-iconline" role="status">
-                                <Icon name="lock" size={16} />
-                                <span>{t("deleting.composer")}</span>
-                              </p>
-                            ) : chrome?.composerReplacement ? (
-                              chrome.composerReplacement
-                            ) : !isMember ? (
-                              <div className="channel__notice channel__readonly channel__admin-read" role="status">
-                                <span className="ac-iconline">
-                                  <Icon name="eye" size={16} />
-                                  <span>{t("channel.adminReading")}</span>
-                                </span>
+                        )}
+                        {!chrome && isMember && arriving && (
+                          <ArrivalCard
+                            channel={channel}
+                            onSayHi={() => composer.current?.focus()}
+                            onClose={arrival.close}
+                          />
+                        )}
+                        {!chrome && isMember && !arriving && !inNewSession && (
+                          <ChannelWelcome channelId={channel.id} messages={messages.data} agents={channelAgents} />
+                        )}
+
+                        {!readable ? (
+                          <div className="channel__empty">
+                            <EmptyState
+                              icon="channel"
+                              title={t("channel.notMemberTitle")}
+                              actions={
                                 <Button
-                                  size="sm"
                                   variant="primary"
                                   onClick={() => join.mutate()}
                                   disabled={join.isPending}
@@ -3820,451 +3569,730 @@ function ChannelView({
                                 >
                                   {t("channel.join", { channel: channel.name })}
                                 </Button>
+                              }
+                            >
+                              {t("channel.notMemberText")}
+                            </EmptyState>
+                          </div>
+                        ) : (
+                          <>
+                            {olderState === "loading" && (
+                              <div className="channel__older" role="status">
+                                <span className="channel__older-pill">
+                                  <Spinner size={14} />
+                                  {t("channel.loadingOlder")}
+                                </span>
                               </div>
-                            ) : channel.can?.post === false ? (
-                              // The channel's exceptions keep me from sending here (ADR 0134): reading stays open.
-                              <p className="channel__notice channel__readonly ac-iconline" role="status">
-                                <Icon name="lock" size={16} />
-                                <span>{t("channel.perms.readOnlyComposer")}</span>
-                              </p>
-                            ) : (
-                              <>
-                                <AskDock registry={askRegistry} asks={pendingAsks} onSee={seeAsk} onShown={setDocked} />
-                                {chrome?.composerBanner}
-                                <ChannelComposerDock
-                                  bridgeRef={draftBridgeRef}
-                                  orgId={org.id}
-                                  userId={me.user.id}
-                                  channelId={channel.id}
-                                  threadId={thread?.id}
-                                  draftKey={draftKey}
-                                  dmAgent={dmAgent}
-                                  dmPerson={Boolean(chrome?.dmPersonId)}
-                                  agentByHandle={dir.agentByHandle}
-                                  agentById={dir.agentById}
-                                  missionReply={missionReply}
-                                  onCancelMissionReply={() => setMissionReply(null)}
-                                  uploading={uploading || sendingAnnotated}
-                                  failedFiles={hasFailedFiles}
-                                  failedNotice={
-                                    hasFailedFiles ? (
+                            )}
+                            {olderState === "error" && (
+                              <div className="channel__older" role="alert">
+                                <span className="channel__older-pill channel__older-pill--error">
+                                  <Icon name="alert" size={14} />
+                                  <span>{t("common.loadFailed")}</span>
+                                  <button type="button" className="ac-link" onClick={() => loadOlder(OLDER_PAGE, true)}>
+                                    {t("common.retry")}
+                                  </button>
+                                </span>
+                              </div>
+                            )}
+                            {olderState !== "loading" && olderState !== "error" && (
+                              <DatePill scroller={scroller} ref={datePill} />
+                            )}
+                            <RowsProvider
+                              asks={askRegistry}
+                              stop={stopTarget?.runId}
+                              drawn={rowDrawn}
+                              seat={{
+                                orgId: org.id,
+                                channelId: channel.id,
+                                rightHandId,
+                                dm: Boolean(chrome?.dmAgentId || chrome?.dmPersonId || thread?.channelKind === "dm"),
+                              }}
+                            >
+                              <section
+                                ref={scroller}
+                                className="channel__messages"
+                                data-tail-ready={opensAtEnd && secondaryReady ? "" : undefined}
+                                data-dm-agent={chrome?.dmAgentId ? "" : undefined}
+                                data-look={look.style}
+                                data-faces={look.faces ? undefined : "false"}
+                                aria-label={t("channel.messages")}
+                                aria-live="polite"
+                                aria-relevant="additions"
+                                onWheel={(e) => {
+                                  markScrollGesture();
+                                  if (e.deltaY < 0) {
+                                    markUpGesture();
+                                    letGo();
+                                  } else markGesture();
+                                }}
+                                onTouchMove={() => {
+                                  markScrollGesture();
+                                  markUpGesture();
+                                }}
+                                // On the list itself, not on a row: its scrollbar.
+                                onPointerDown={(e) => (e.target === e.currentTarget ? markUpGesture() : markGesture())}
+                                onKeyDown={(e) => (isScrollUpKey(e) ? markUpGesture() : markGesture())}
+                                onScroll={(e) => followScrollEvent(e.currentTarget)}
+                              >
+                                {/* Pushes short channels down, next to the composer. */}
+                                <div className="channel__spacer" aria-hidden="true" />
+                                {chrome?.top}
+                                {/* A session someone started opens clean: its line shows only below messages of this same view
+                                (the Timeline's `sessionStart`), never as the first thing on the screen: earlier sessions are
+                                behind "Sessões anteriores". */}
+                                {inNewSession || windowIntro || (chrome?.introAfterLoad && messages.isLoading)
+                                  ? null
+                                  : intro}
+                                {messages.isLoading && <LoadingConversation />}
+                                {messages.isError && !messages.data && (
+                                  <Suspense fallback={null}>
+                                    <LazyErrorState error={messages.error} onRetry={() => void messages.refetch()} />
+                                  </Suspense>
+                                )}
+                                {serverRead &&
+                                  timeline.length === 0 &&
+                                  exchanges.rows.length === 0 &&
+                                  slots.length === 0 &&
+                                  !thread &&
+                                  !adjusting &&
+                                  !inNewSession &&
+                                  !intro && (
+                                    <div className="channel__empty">
+                                      <EmptyState
+                                        size="panel"
+                                        icon="message"
+                                        // A DM with a person is about them: its agent everywhere else.
+                                        agent={
+                                          chrome?.dmPersonId
+                                            ? undefined
+                                            : (lookOf(dir.agentById.get(chrome?.dmAgentId ?? "")) ?? rightHandLook)
+                                        }
+                                        title={
+                                          channel.can?.post === false
+                                            ? t("chat.readOnlyEmpty")
+                                            : (chrome?.emptyTitle ?? t("chat.sayHiChannel", { channel: channel.name }))
+                                        }
+                                      >
+                                        {channel.can?.post === false
+                                          ? undefined
+                                          : (chrome?.emptyText ??
+                                            (chrome?.dmPersonId ? undefined : t("chat.sayHiText")))}
+                                      </EmptyState>
+                                    </div>
+                                  )}
+                                <TimelineExchanges.Provider value={exchanges.ids}>
+                                  <SeenMessagesContext.Provider value={loadedIds}>
+                                    {adjustThreadId ? (
+                                      <RangeRows
+                                        adjust={adjust}
+                                        scroller={scroller}
+                                        renderMessage={(m) => (
+                                          <ErrorBoundary resetKey={m} fallback={unshownLine}>
+                                            <TimelineMessage
+                                              message={m}
+                                              channelName={m.channelId === channel.id ? channel.name : undefined}
+                                              grouped={false}
+                                              entering={false}
+                                              modelLabels={NO_LABELS}
+                                            />
+                                          </ErrorBoundary>
+                                        )}
+                                      />
+                                    ) : (
                                       <>
-                                        <span className="ac-iconline">
-                                          <Icon name="alert" size={16} />
-                                          <span>
-                                            {failedFiles.length === 1 && failedFiles[0]
-                                              ? `${failedFiles[0].name}: ${t("channel.uploadFailed")}`
-                                              : t("channel.uploadFailed")}
-                                          </span>
-                                        </span>
-                                        {hasRetryableFailedFiles && (
-                                          <button type="button" className="ac-link" onClick={retryFailedFiles}>
-                                            {t("common.retry")}
-                                          </button>
+                                        <Timeline
+                                          intro={windowIntro && !inNewSession ? intro : undefined}
+                                          items={timeline}
+                                          ready={serverRead}
+                                          slots={slots}
+                                          runKeys={runKeys.current}
+                                          divider={divider}
+                                          channelId={channel.id}
+                                          channelName={channel.name}
+                                          scroller={scroller}
+                                          focusMessageId={focusTarget}
+                                          runVisible={runVisible}
+                                          dmPersonId={thread ? undefined : chrome?.dmPersonId}
+                                          consultGroups={consultGroups}
+                                          seenId={thread ? null : seenId}
+                                          marks={contextMarkIds}
+                                          progressive={(opensAtEnd || !!focusMessageId) && older.length === 0}
+                                          sessionStart={sessionStart}
+                                          lateLines={lateLines}
+                                        />
+                                        {/* A thread's root is on screen from the channel: only its replies are loading. */}
+                                        {thread && messages.isPlaceholderData && thread.replyCount > 0 && (
+                                          <LoadingConversation count={Math.min(thread.replyCount, 6)} />
+                                        )}
+                                        {!thread && (
+                                          <ArchivedThreadsNote
+                                            channelId={channel.id}
+                                            count={archivedThreads.data?.threads.length ?? 0}
+                                          />
                                         )}
                                       </>
-                                    ) : undefined
-                                  }
-                                  locked={Boolean(chrome?.locked)}
-                                  filesCount={files.length}
-                                  onDraftAsFile={draftAsFile}
-                                  sendTyping={(v) => sendTyping(v)}
-                                  quotes={pending.quotes}
-                                  onRemoveQuote={(id) => {
-                                    pending.remove(id);
-                                    composer.current?.focus();
-                                  }}
-                                  quoteBar={
-                                    quote ? (
-                                      <QuoteBar
-                                        name={dir.authorName(quote.author, quote.meta)}
-                                        onCancel={() => {
-                                          setQuote(null);
-                                          composer.current?.focus();
-                                        }}
-                                      />
-                                    ) : null
-                                  }
-                                  aboutBar={aboutBar}
-                                  pageBar={pageBar}
-                                  composerProps={{
-                                    // Call button at the bar's end: live voice for reachable agents, person-to-person
-                                    // audio room elsewhere; a thread talks in its channel's.
-                                    trailing:
-                                      isMember && !thread && (!dmAgent || canTalk(dmAgent)) ? (
-                                        <CallButton
-                                          variant="composer"
-                                          channelId={channel.id}
-                                          title={
-                                            dmAgent
-                                              ? dmAgent.name
-                                              : (chrome?.composerTarget ?? `#${channelTitle(channel)}`)
-                                          }
-                                          agents={channelAgents}
-                                          dmAgent={dmAgent}
-                                        />
-                                      ) : undefined,
-                                    attachments:
-                                      files.length > 0
-                                        ? files.map((f) => (
-                                            <ComposerFile
-                                              key={f.key}
-                                              name={f.name}
-                                              icon={f.icon}
-                                              preview={f.preview}
-                                              detail={f.size > 0 ? formatBytes(i18n.language, f.size) : undefined}
-                                              status={f.status}
-                                              statusLabel={
-                                                f.status === "uploading"
-                                                  ? t("channel.uploading")
-                                                  : f.status === "failed"
-                                                    ? t("channel.uploadFailed")
-                                                    : undefined
-                                              }
-                                              removeLabel={t("channel.removeFile", { name: f.name })}
-                                              retryLabel={t("common.retry")}
-                                              onRetry={f.file ? () => retryFile(f.key) : undefined}
-                                              onRemove={() => dropFiles((x) => x.key !== f.key)}
-                                            />
-                                          ))
-                                        : undefined,
-                                    onFiles: chrome?.locked ? undefined : addFiles,
-                                    canSendEmpty:
-                                      attached.length > 0 ||
-                                      pending.quotes.length > 0 ||
-                                      Boolean(pendingAnnotated?.screenshot),
-                                    format: formatLabels,
-                                    emoji: {
-                                      button: mediaTabs ? mediaTabs.button : t("channel.emoji"),
-                                      loadLabels: () =>
-                                        import("@/components/ReactionsPopover").then((m) => m.buildEmojiLabels(t)),
-                                    },
-                                    pickerTabs: mediaTabs?.tabs,
-                                    pickerLabels: mediaTabs?.labels,
-                                    id: `composer-${thread?.id ?? channel.id}`,
-                                    textareaRef: composer,
-                                    keepsEsc: Boolean(stopTarget) && !chrome?.panel,
-                                    onSend,
-                                    working: chrome?.locked ? null : working,
-                                    agentBusy: Boolean(busyTarget),
-                                    voice,
-                                    dictation: chrome?.locked || missionReply || voice ? undefined : dictation,
-                                    disabled: Boolean(chrome?.locked),
-                                    label:
-                                      // For a screen reader the field still says whom it writes to; on screen the header says it.
-                                      chrome?.composerLabel ??
-                                      t("channel.composerLabel", {
-                                        channel: chrome?.composerTarget ?? composerName(channel),
-                                      }),
-                                    placeholder:
-                                      // Who the message goes to, as the mock (docs/adr/doug-0055-redesign-vidro.md; the
-                                      // owner chose it over the older "never the header's name"): "Fale com o Doug", "Fale com
-                                      // Café Aurora".
-                                      chrome?.composerPlaceholder ??
-                                      (chrome?.composerTarget
-                                        ? chrome.dmAgentId
-                                          ? t("places.composer.agent", {
-                                              ...agentGrammar(chrome.composerTarget, shownName(chrome.composerTarget)),
-                                            })
-                                          : t("places.composer.person", { name: chrome.composerTarget })
-                                        : narrow
-                                          ? t("places.composer.group")
-                                          : t("places.composer.channel", { name: channelTitle(channel) })),
-                                    sendLabel: t("channel.send"),
-                                    sendText: t("channel.send"),
-                                    attachLabel: t("channel.attach"),
-                                    plusLabel: t("composer.plus"),
-                                    links: {
-                                      listLabel: t("wiki.editor.suggest"),
-                                      search: (q) =>
-                                        (wikiPages.data ?? [])
-                                          .filter((p) => p.title.toLowerCase().includes(q.trim().toLowerCase()))
-                                          .slice(0, 8)
-                                          .map((p) => ({
-                                            key: `wiki:${p.slug}`,
-                                            insert: p.title,
-                                            label: p.title,
-                                            description: p.folder || undefined,
-                                            leading: <Icon name="book" size={16} />,
-                                          })),
-                                    },
-                                    commands:
-                                      commands.length > 0
-                                        ? { listLabel: t("composer.commands"), list: commands }
-                                        : undefined,
-                                    channels: { search: channelSearch, listLabel: t("channelRefs.list") },
-                                    mentions: {
-                                      search: mentionSearch,
-                                      listLabel: t("mentions.list"),
-                                      onPick: (item) => {
-                                        // Only a channel's list carries the note (a DM takes no new member).
-                                        if (item.note && item.key.startsWith("agent:")) setOffer(item.key.slice(6));
-                                      },
-                                    },
-                                  }}
-                                />
-                                {quoteAsk && (
-                                  <QuotePopover
-                                    ask={quoteAsk}
-                                    onAdd={(comment) => {
-                                      pending.add(quoteAsk, comment);
-                                      setQuoteAsk(null);
-                                      composer.current?.focus();
-                                    }}
-                                    onClose={() => setQuoteAsk(null)}
-                                  />
-                                )}
-                                {offer && (
-                                  <AddToChannelOffer
-                                    channelId={channel.id}
-                                    agentId={offer}
-                                    onDone={() => setOffer(null)}
-                                  />
-                                )}
-                                {keyAsk !== null && (
+                                    )}
+                                  </SeenMessagesContext.Provider>
+                                </TimelineExchanges.Provider>
+                                {ephemeral && (
                                   <Suspense fallback={null}>
-                                    <LazyKeyGuardDialog
-                                      ask={keyAsk}
-                                      onClose={() => setKeyAsk(null)}
-                                      onSend={() => {
-                                        setKeyAsk(null);
-                                        if (keyAsk)
-                                          onSend(keyAsk.text, { interrupt: keyAsk.interrupt, keyChecked: true });
-                                      }}
-                                      onEdit={(text) => {
-                                        setKeyAsk(null);
-                                        setDraft(text);
-                                        composer.current?.focus();
-                                      }}
+                                    <LazyMissionEphemeral
+                                      kind={ephemeral.kind}
+                                      missionId={ephemeral.missionId}
+                                      onClose={() => setEphemeral(null)}
                                     />
                                   </Suspense>
                                 )}
-                                {chrome?.composerNote && !chrome.locked && (
-                                  <p className="ac-composer__hint">{chrome.composerNote}</p>
-                                )}
-                                {chrome?.locked && (
-                                  <p className="ac-composer__hint">
-                                    {chrome.locked} {chrome.lockedAction}
-                                  </p>
-                                )}
-                                <ComposerUsage channelId={channel.id} threadId={thread?.id} />
-                              </>
+                                <LiveMemoryCards channelId={channel.id} />
+                                <LiveNotices channelId={channel.id} />
+                              </section>
+                            </RowsProvider>
+                            <ToLatest
+                              shown={!adjustThreadId && !holding && (far || pillOn)}
+                              count={unseenSummary.count}
+                              mentionsMe={unseenSummary.mentionsMe}
+                              label={
+                                pillText.length > 0
+                                  ? t("channel.newPill.label", { text: pillText.join(" · ") })
+                                  : t("channel.toLatest")
+                              }
+                              onClick={() => toBottom(true)}
+                            />
+                            {holding && (
+                              <div className="channel__pill">
+                                <Button size="sm" className="ac-new-messages" onClick={() => toBottom(true)}>
+                                  <Icon name="chevronDown" size={16} />
+                                  {unseenSummary.count > 0 && pillText.length > 0
+                                    ? `${t("channel.endOfReply")} · ${pillText[0]}`
+                                    : t("channel.endOfReply")}
+                                </Button>
+                              </div>
                             )}
-                          </div>
-                        </>
-                      )}
-
-                      {!chrome?.header && detailsOpen && (
-                        <ChannelDetails
-                          open
-                          onOpenChange={(open) => {
-                            setDetailsOpen(open);
-                            if (!open) setAddFirst(false);
-                          }}
-                          channel={channel}
-                          startAdding={addFirst}
-                        />
-                      )}
-                      {missionDraft !== null && (
-                        <Suspense fallback={null}>
-                          <LazyNewMissionDialog
-                            open
-                            onOpenChange={(o) => !o && setMissionDraft(null)}
-                            initialGoal={missionDraft}
-                            initialChannelId={chrome?.dmAgentId ? undefined : channel.id}
-                            initialAgentId={suggestedAgent?.id}
-                          />
-                        </Suspense>
-                      )}
-                    </div>
-                    {/* A thread, the search's results or an agent's page floats over the conversation (`SidePanel`), one
-                  at a time; the members column stays under it. */}
-                    {floatingProfile ? (
-                      <Suspense fallback={null}>
-                        <LazyAgentPanel
-                          key={`${floatingProfile.agentId}:${floatingProfile.item ?? ""}`}
-                          agentId={floatingProfile.agentId}
-                          tab={floatingProfile.tab}
-                          item={floatingProfile.item}
-                          closeRequest={floatingProfile.close}
-                          onTab={(tab) => setAgentPlace({ agentId: floatingProfile.agentId, tab }, { replace: true })}
-                          onClose={closeProfile}
-                        />
-                      </Suspense>
-                    ) : tasksOpen && tasksAgentId ? (
-                      <Suspense fallback={null}>
-                        <LazyAgentTasksPanel
-                          agentId={tasksAgentId}
-                          channelId={channel.id}
-                          tasks={agentTasks}
-                          ended={taskView.data?.ended ?? []}
-                          hidden={hiddenCount(taskView.data?.hidden, tasksAgentId)}
-                          onClose={() => setTasksOpen(false)}
-                        />
-                      </Suspense>
-                    ) : panel || searchOpen ? (
-                      <SidePanel
-                        dock={!panel}
-                        inAddress={Boolean(panel)}
-                        label={t(panel ? "threads.side.label" : "searchPage.panel.label")}
-                        onClose={() => {
-                          setPanel(null);
-                          setSearchOpen(false);
-                        }}
-                      >
-                        {searchOpen && (
-                          <MessageLookContext.Provider value={namedLook}>
-                            <Suspense fallback={null}>
-                              <LazySearchResultsPanel
+                            <div className="channel__composer">
+                              {/* Right over the box: the quiet line of what an agent is doing (ActivityBar), small, with
+                              its three dots (the owner, 25 November 2026: "isso podia tá aqui embaixo, menor"). */}
+                              <div className="vd-inl-slot" ref={setInlineSlot} />
+                              <ConnectionBanner status={status} />
+                              {!intro && !org.deletion && showNoAiBanner && (
+                                <Suspense fallback={null}>
+                                  <LazyNoAiBanner
+                                    agentIds={channelAgents.map((a) => a.id)}
+                                    dmAgentId={chrome?.dmAgentId}
+                                  />
+                                </Suspense>
+                              )}
+                              {activeLongWorks.length > 0 && (
+                                <Suspense fallback={null}>
+                                  <LazyActiveWorkStrip works={activeLongWorks} onJump={jumpTo} />
+                                </Suspense>
+                              )}
+                              <ActivityBar
                                 channelId={channel.id}
-                                hidden={Boolean(panel)}
-                                jumping={focusDone ? undefined : focusTarget}
-                                onClose={() => setSearchOpen(false)}
-                                onOpenThread={(id, focus) => {
-                                  hitThread.current = id;
-                                  setPanel({ id, reply: false, focus });
+                                threadId={thread?.id ?? null}
+                                visible={runVisible}
+                                outOfView={outOfView}
+                                onSee={seeRun}
+                                asks={asksOut}
+                                pendingAsks={pendingAsks}
+                                onSeeAsk={seeAsk}
+                                waiting={waitingHere}
+                                onSeeWaiting={seeWaiting}
+                                stoppable={stopTarget?.runId}
+                                consultBlocks={consultGroups.nearEnd}
+                                member={isMember}
+                                inlineSlot={inlineSlot}
+                                longWorking={Boolean(busyWork)}
+                                longWorkingAgentId={busyWork?.agentId ?? null}
+                                longWork={busyWork}
+                                {...(askedSince && newTab ? { onNewTab: newTab } : {})}
+                                held={held}
+                                named={!side}
+                                onSeePane={(agentId) => {
+                                  if (side) {
+                                    if (!side.open) side.toggle();
+                                  } else openAgentPanel(agentId);
                                 }}
                               />
-                            </Suspense>
-                          </MessageLookContext.Provider>
+                              {adjustThreadId ? (
+                                <RangeBar adjust={adjust} />
+                              ) : org.deletion ? (
+                                // Being deleted, it reads as ever and takes no message (ADR 0088 §7).
+                                <p className="channel__notice channel__readonly ac-iconline" role="status">
+                                  <Icon name="lock" size={16} />
+                                  <span>{t("deleting.composer")}</span>
+                                </p>
+                              ) : chrome?.composerReplacement ? (
+                                chrome.composerReplacement
+                              ) : !isMember ? (
+                                <div className="channel__notice channel__readonly channel__admin-read" role="status">
+                                  <span className="ac-iconline">
+                                    <Icon name="eye" size={16} />
+                                    <span>{t("channel.adminReading")}</span>
+                                  </span>
+                                  <Button
+                                    size="sm"
+                                    variant="primary"
+                                    onClick={() => join.mutate()}
+                                    disabled={join.isPending}
+                                    loading={join.isPending}
+                                  >
+                                    {t("channel.join", { channel: channel.name })}
+                                  </Button>
+                                </div>
+                              ) : channel.can?.post === false ? (
+                                // The channel's exceptions keep me from sending here (ADR 0134): reading stays open.
+                                <p className="channel__notice channel__readonly ac-iconline" role="status">
+                                  <Icon name="lock" size={16} />
+                                  <span>{t("channel.perms.readOnlyComposer")}</span>
+                                </p>
+                              ) : (
+                                <>
+                                  <AskDock
+                                    registry={askRegistry}
+                                    asks={pendingAsks}
+                                    onSee={seeAsk}
+                                    onShown={setDocked}
+                                  />
+                                  {chrome?.composerBanner}
+                                  <ChannelComposerDock
+                                    bridgeRef={draftBridgeRef}
+                                    orgId={org.id}
+                                    userId={me.user.id}
+                                    channelId={channel.id}
+                                    threadId={thread?.id}
+                                    draftKey={draftKey}
+                                    dmAgent={dmAgent}
+                                    dmPerson={Boolean(chrome?.dmPersonId)}
+                                    agentByHandle={dir.agentByHandle}
+                                    agentById={dir.agentById}
+                                    missionReply={missionReply}
+                                    onCancelMissionReply={() => setMissionReply(null)}
+                                    uploading={uploading || sendingAnnotated}
+                                    failedFiles={hasFailedFiles}
+                                    failedNotice={
+                                      hasFailedFiles ? (
+                                        <>
+                                          <span className="ac-iconline">
+                                            <Icon name="alert" size={16} />
+                                            <span>
+                                              {failedFiles.length === 1 && failedFiles[0]
+                                                ? `${failedFiles[0].name}: ${t("channel.uploadFailed")}`
+                                                : t("channel.uploadFailed")}
+                                            </span>
+                                          </span>
+                                          {hasRetryableFailedFiles && (
+                                            <button type="button" className="ac-link" onClick={retryFailedFiles}>
+                                              {t("common.retry")}
+                                            </button>
+                                          )}
+                                        </>
+                                      ) : undefined
+                                    }
+                                    locked={Boolean(chrome?.locked)}
+                                    filesCount={files.length}
+                                    onDraftAsFile={draftAsFile}
+                                    sendTyping={(v) => sendTyping(v)}
+                                    quotes={pending.quotes}
+                                    onRemoveQuote={(id) => {
+                                      pending.remove(id);
+                                      composer.current?.focus();
+                                    }}
+                                    quoteBar={
+                                      quote ? (
+                                        <QuoteBar
+                                          name={dir.authorName(quote.author, quote.meta)}
+                                          onCancel={() => {
+                                            setQuote(null);
+                                            composer.current?.focus();
+                                          }}
+                                        />
+                                      ) : null
+                                    }
+                                    aboutBar={aboutBar}
+                                    pageBar={pageBar}
+                                    composerProps={{
+                                      // Call button at the bar's end: live voice for reachable agents, person-to-person
+                                      // audio room elsewhere; a thread talks in its channel's.
+                                      trailing:
+                                        isMember && !thread && (!dmAgent || canTalk(dmAgent)) ? (
+                                          <CallButton
+                                            variant="composer"
+                                            channelId={channel.id}
+                                            title={
+                                              dmAgent
+                                                ? dmAgent.name
+                                                : (chrome?.composerTarget ?? `#${channelTitle(channel)}`)
+                                            }
+                                            agents={channelAgents}
+                                            dmAgent={dmAgent}
+                                          />
+                                        ) : undefined,
+                                      attachments:
+                                        files.length > 0
+                                          ? files.map((f) => (
+                                              <ComposerFile
+                                                key={f.key}
+                                                name={f.name}
+                                                icon={f.icon}
+                                                preview={f.preview}
+                                                detail={f.size > 0 ? formatBytes(i18n.language, f.size) : undefined}
+                                                status={f.status}
+                                                statusLabel={
+                                                  f.status === "uploading"
+                                                    ? t("channel.uploading")
+                                                    : f.status === "failed"
+                                                      ? t("channel.uploadFailed")
+                                                      : undefined
+                                                }
+                                                removeLabel={t("channel.removeFile", { name: f.name })}
+                                                retryLabel={t("common.retry")}
+                                                onRetry={f.file ? () => retryFile(f.key) : undefined}
+                                                onRemove={() => dropFiles((x) => x.key !== f.key)}
+                                              />
+                                            ))
+                                          : undefined,
+                                      onFiles: chrome?.locked ? undefined : addFiles,
+                                      canSendEmpty:
+                                        attached.length > 0 ||
+                                        pending.quotes.length > 0 ||
+                                        Boolean(pendingAnnotated?.screenshot),
+                                      format: formatLabels,
+                                      emoji: {
+                                        button: mediaTabs ? mediaTabs.button : t("channel.emoji"),
+                                        loadLabels: () =>
+                                          import("@/components/ReactionsPopover").then((m) => m.buildEmojiLabels(t)),
+                                      },
+                                      pickerTabs: mediaTabs?.tabs,
+                                      pickerLabels: mediaTabs?.labels,
+                                      id: `composer-${thread?.id ?? channel.id}`,
+                                      textareaRef: composer,
+                                      keepsEsc: Boolean(stopTarget) && !chrome?.panel,
+                                      onSend,
+                                      working: chrome?.locked ? null : working,
+                                      agentBusy: Boolean(busyTarget),
+                                      voice,
+                                      dictation: chrome?.locked || missionReply || voice ? undefined : dictation,
+                                      disabled: Boolean(chrome?.locked),
+                                      label:
+                                        // For a screen reader the field still says whom it writes to; on screen the header says it.
+                                        chrome?.composerLabel ??
+                                        t("channel.composerLabel", {
+                                          channel: chrome?.composerTarget ?? composerName(channel),
+                                        }),
+                                      placeholder:
+                                        // Who the message goes to, as the mock (docs/adr/doug-0055-redesign-vidro.md; the
+                                        // owner chose it over the older "never the header's name"): "Fale com o Doug", "Fale com
+                                        // Café Aurora".
+                                        chrome?.composerPlaceholder ??
+                                        (chrome?.composerTarget
+                                          ? chrome.dmAgentId
+                                            ? t("places.composer.agent", {
+                                                ...agentGrammar(
+                                                  chrome.composerTarget,
+                                                  shownName(chrome.composerTarget),
+                                                ),
+                                              })
+                                            : t("places.composer.person", { name: chrome.composerTarget })
+                                          : narrow
+                                            ? t("places.composer.group")
+                                            : t("places.composer.channel", { name: channelTitle(channel) })),
+                                      sendLabel: t("channel.send"),
+                                      sendText: t("channel.send"),
+                                      attachLabel: t("channel.attach"),
+                                      plusLabel: t("composer.plus"),
+                                      links: {
+                                        listLabel: t("wiki.editor.suggest"),
+                                        search: (q) =>
+                                          (wikiPages.data ?? [])
+                                            .filter((p) => p.title.toLowerCase().includes(q.trim().toLowerCase()))
+                                            .slice(0, 8)
+                                            .map((p) => ({
+                                              key: `wiki:${p.slug}`,
+                                              insert: p.title,
+                                              label: p.title,
+                                              description: p.folder || undefined,
+                                              leading: <Icon name="book" size={16} />,
+                                            })),
+                                      },
+                                      commands:
+                                        commands.length > 0
+                                          ? { listLabel: t("composer.commands"), list: commands }
+                                          : undefined,
+                                      channels: { search: channelSearch, listLabel: t("channelRefs.list") },
+                                      mentions: {
+                                        search: mentionSearch,
+                                        listLabel: t("mentions.list"),
+                                        onPick: (item) => {
+                                          // Only a channel's list carries the note (a DM takes no new member).
+                                          if (item.note && item.key.startsWith("agent:")) setOffer(item.key.slice(6));
+                                        },
+                                      },
+                                    }}
+                                  />
+                                  {quoteAsk && (
+                                    <QuotePopover
+                                      ask={quoteAsk}
+                                      onAdd={(comment) => {
+                                        pending.add(quoteAsk, comment);
+                                        setQuoteAsk(null);
+                                        composer.current?.focus();
+                                      }}
+                                      onClose={() => setQuoteAsk(null)}
+                                    />
+                                  )}
+                                  {offer && (
+                                    <AddToChannelOffer
+                                      channelId={channel.id}
+                                      agentId={offer}
+                                      onDone={() => setOffer(null)}
+                                    />
+                                  )}
+                                  {keyAsk !== null && (
+                                    <Suspense fallback={null}>
+                                      <LazyKeyGuardDialog
+                                        ask={keyAsk}
+                                        onClose={() => setKeyAsk(null)}
+                                        onSend={() => {
+                                          setKeyAsk(null);
+                                          if (keyAsk)
+                                            onSend(keyAsk.text, { interrupt: keyAsk.interrupt, keyChecked: true });
+                                        }}
+                                        onEdit={(text) => {
+                                          setKeyAsk(null);
+                                          setDraft(text);
+                                          composer.current?.focus();
+                                        }}
+                                      />
+                                    </Suspense>
+                                  )}
+                                  {chrome?.composerNote && !chrome.locked && (
+                                    <p className="ac-composer__hint">{chrome.composerNote}</p>
+                                  )}
+                                  {chrome?.locked && (
+                                    <p className="ac-composer__hint">
+                                      {chrome.locked} {chrome.lockedAction}
+                                    </p>
+                                  )}
+                                  <ComposerUsage channelId={channel.id} threadId={thread?.id} />
+                                </>
+                              )}
+                            </div>
+                          </>
                         )}
-                        {panel && (
-                          <Suspense fallback={<ChannelSkeleton thread panel />}>
-                            <LazyThreadPage
-                              key={`${panel.id}:${panel.focus ?? ""}`}
-                              threadId={panel.id}
-                              reply={panel.reply}
-                              focusMessageId={panel.focus}
-                              onClose={() => {
-                                setPanel(null);
-                                setSearchOpen(false);
-                              }}
-                              {...(searchOpen ? { onBack: () => setPanel(null) } : {})}
-                              onGone={() => {
-                                setPanel(null, { replace: true });
-                                toast.show(t("threads.view.notFoundTitle"));
-                              }}
-                              onSeeInChannel={(messageId, channelId) => {
-                                if (channelId !== channel.id) return false;
-                                setPanel(null);
-                                // The panel covers the conversation: the results close too (the header's field keeps the
-                                // words, one click brings them back).
-                                setSearchOpen(false);
-                                jumpTo(messageId);
-                                return true;
-                              }}
+
+                        {!chrome?.header && detailsOpen && (
+                          <ChannelDetails
+                            open
+                            onOpenChange={(open) => {
+                              setDetailsOpen(open);
+                              if (!open) setAddFirst(false);
+                            }}
+                            channel={channel}
+                            startAdding={addFirst}
+                          />
+                        )}
+                        {missionDraft !== null && (
+                          <Suspense fallback={null}>
+                            <LazyNewMissionDialog
+                              open
+                              onOpenChange={(o) => !o && setMissionDraft(null)}
+                              initialGoal={missionDraft}
+                              initialChannelId={chrome?.dmAgentId ? undefined : channel.id}
+                              initialAgentId={suggestedAgent?.id}
                             />
                           </Suspense>
                         )}
-                      </SidePanel>
-                    ) : (
-                      side &&
-                      dmAgent &&
-                      dmSidebar.sheet && (
+                      </div>
+                      {/* A thread, the search's results or an agent's page floats over the conversation (`SidePanel`), one
+                  at a time; the members column stays under it. */}
+                      {floatingProfile ? (
                         <Suspense fallback={null}>
-                          <LazyAgentSidebar agent={dmAgent} onClose={dmSidebar.closeSheet} channelId={channel.id} />
+                          <LazyAgentPanel
+                            key={`${floatingProfile.agentId}:${floatingProfile.item ?? ""}`}
+                            agentId={floatingProfile.agentId}
+                            tab={floatingProfile.tab}
+                            item={floatingProfile.item}
+                            closeRequest={floatingProfile.close}
+                            onTab={(tab) => setAgentPlace({ agentId: floatingProfile.agentId, tab }, { replace: true })}
+                            onClose={closeProfile}
+                          />
                         </Suspense>
-                      )
-                    )}
-                    {panelDocked ? null : side && dmAgent && side.docked && !dmSidebar.sheet ? (
-                      sideReady || profileInPane ? (
-                        <Suspense fallback={sidePending}>
-                          <LazyAgentSidebar
-                            agent={dmAgent}
+                      ) : tasksOpen && tasksAgentId ? (
+                        <Suspense fallback={null}>
+                          <LazyAgentTasksPanel
+                            agentId={tasksAgentId}
                             channelId={channel.id}
-                            onHide={side.toggle}
-                            {...(paneSettings ? { settings: paneSettings } : {})}
+                            tasks={agentTasks}
+                            ended={taskView.data?.ended ?? []}
+                            hidden={hiddenCount(taskView.data?.hidden, tasksAgentId)}
+                            onClose={() => setTasksOpen(false)}
                           />
                         </Suspense>
+                      ) : panel || searchOpen ? (
+                        <SidePanel
+                          dock={!panel}
+                          inAddress={Boolean(panel)}
+                          label={t(panel ? "threads.side.label" : "searchPage.panel.label")}
+                          onClose={() => {
+                            setPanel(null);
+                            setSearchOpen(false);
+                          }}
+                        >
+                          {searchOpen && (
+                            <MessageLookContext.Provider value={namedLook}>
+                              <Suspense fallback={null}>
+                                <LazySearchResultsPanel
+                                  channelId={channel.id}
+                                  hidden={Boolean(panel)}
+                                  jumping={focusDone ? undefined : focusTarget}
+                                  onClose={() => setSearchOpen(false)}
+                                  onOpenThread={(id, focus) => {
+                                    hitThread.current = id;
+                                    setPanel({ id, reply: false, focus });
+                                  }}
+                                />
+                              </Suspense>
+                            </MessageLookContext.Provider>
+                          )}
+                          {panel && (
+                            <Suspense fallback={<ChannelSkeleton thread panel />}>
+                              <LazyThreadPage
+                                key={`${panel.id}:${panel.focus ?? ""}`}
+                                threadId={panel.id}
+                                reply={panel.reply}
+                                focusMessageId={panel.focus}
+                                onClose={() => {
+                                  setPanel(null);
+                                  setSearchOpen(false);
+                                }}
+                                {...(searchOpen ? { onBack: () => setPanel(null) } : {})}
+                                onGone={() => {
+                                  setPanel(null, { replace: true });
+                                  toast.show(t("threads.view.notFoundTitle"));
+                                }}
+                                onSeeInChannel={(messageId, channelId) => {
+                                  if (channelId !== channel.id) return false;
+                                  setPanel(null);
+                                  // The panel covers the conversation: the results close too (the header's field keeps the
+                                  // words, one click brings them back).
+                                  setSearchOpen(false);
+                                  jumpTo(messageId);
+                                  return true;
+                                }}
+                              />
+                            </Suspense>
+                          )}
+                        </SidePanel>
                       ) : (
-                        sidePending
-                      )
-                    ) : (
-                      !chrome &&
-                      membersColumn.column && (
-                        <Suspense fallback={null}>
-                          <LazyMembersColumn
-                            channel={channel}
-                            people={channelPeople}
-                            agents={channelAgents}
-                            {...(addsMembers ? { onAdd: addMembers } : {})}
-                          />
-                        </Suspense>
-                      )
-                    )}
-                  </div>
-                </Tag>
-                {consultId && (
-                  /* Rows from more than the two people of a DM: they keep their names there too. */
-                  <MessageLookContext.Provider value={namedLook}>
-                    <Suspense fallback={null}>
-                      <LazyConsultationDialog
-                        key={consultId}
-                        channelId={channel.id}
-                        channelName={chrome?.composerTarget ? null : channel.name}
-                        consultationId={consultId}
-                        group={consult?.group}
-                        onClose={() => setConsult(null)}
-                        // The composer takes the focus once the dialog is gone: its trap would hold it while open.
-                        onTalk={(handle) => {
-                          setConsult(null);
-                          actions.insertMention(handle);
-                          requestAnimationFrame(() => actions.focusComposer());
-                        }}
-                        onAnswer={() => {
-                          setConsult(null);
-                          requestAnimationFrame(() => actions.focusComposer());
-                        }}
-                        renderMessage={(m, grouped) => (
-                          <ErrorBoundary resetKey={m} fallback={unshownLine}>
-                            <TimelineMessage
-                              message={m}
-                              channelName={m.channelId === channel.id ? channel.name : undefined}
-                              grouped={grouped}
-                              entering={false}
-                              modelLabels={NO_LABELS}
-                              readOnly
+                        side &&
+                        dmAgent &&
+                        dmSidebar.sheet && (
+                          <Suspense fallback={null}>
+                            <LazyAgentSidebar agent={dmAgent} onClose={dmSidebar.closeSheet} channelId={channel.id} />
+                          </Suspense>
+                        )
+                      )}
+                      {panelDocked ? null : side && dmAgent && side.docked && !dmSidebar.sheet ? (
+                        sideReady || profileInPane ? (
+                          <Suspense fallback={sidePending}>
+                            <LazyAgentSidebar
+                              agent={dmAgent}
+                              channelId={channel.id}
+                              onHide={side.toggle}
+                              {...(paneSettings ? { settings: paneSettings } : {})}
                             />
-                          </ErrorBoundary>
-                        )}
+                          </Suspense>
+                        ) : (
+                          sidePending
+                        )
+                      ) : (
+                        !chrome &&
+                        membersColumn.column && (
+                          <Suspense fallback={null}>
+                            <LazyMembersColumn
+                              channel={channel}
+                              people={channelPeople}
+                              agents={channelAgents}
+                              {...(addsMembers ? { onAdd: addMembers } : {})}
+                            />
+                          </Suspense>
+                        )
+                      )}
+                    </div>
+                  </Tag>
+                  {consultId && (
+                    /* Rows from more than the two people of a DM: they keep their names there too. */
+                    <MessageLookContext.Provider value={namedLook}>
+                      <Suspense fallback={null}>
+                        <LazyConsultationDialog
+                          key={consultId}
+                          channelId={channel.id}
+                          channelName={chrome?.composerTarget ? null : channel.name}
+                          consultationId={consultId}
+                          group={consult?.group}
+                          onClose={() => setConsult(null)}
+                          // The composer takes the focus once the dialog is gone: its trap would hold it while open.
+                          onTalk={(handle) => {
+                            setConsult(null);
+                            actions.insertMention(handle);
+                            requestAnimationFrame(() => actions.focusComposer());
+                          }}
+                          onAnswer={() => {
+                            setConsult(null);
+                            requestAnimationFrame(() => actions.focusComposer());
+                          }}
+                          renderMessage={(m, grouped) => (
+                            <ErrorBoundary resetKey={m} fallback={unshownLine}>
+                              <TimelineMessage
+                                message={m}
+                                channelName={m.channelId === channel.id ? channel.name : undefined}
+                                grouped={grouped}
+                                entering={false}
+                                modelLabels={NO_LABELS}
+                                readOnly
+                              />
+                            </ErrorBoundary>
+                          )}
+                        />
+                      </Suspense>
+                    </MessageLookContext.Provider>
+                  )}
+                  {savingSkillRunId !== null && (
+                    <Suspense fallback={null}>
+                      <LazySaveRunSkillDialog
+                        key={savingSkillRunId}
+                        open
+                        runId={savingSkillRunId}
+                        onClose={() => setSavingSkillRunId(null)}
                       />
                     </Suspense>
-                  </MessageLookContext.Provider>
-                )}
-                {savingSkillRunId !== null && (
-                  <Suspense fallback={null}>
-                    <LazySaveRunSkillDialog
-                      key={savingSkillRunId}
-                      open
-                      runId={savingSkillRunId}
-                      onClose={() => setSavingSkillRunId(null)}
-                    />
-                  </Suspense>
-                )}
-                {!chrome && !profile && membersColumn.sheet && (
-                  <Suspense fallback={null}>
-                    <LazyMembersSheet
-                      channel={channel}
-                      isMember={readable}
-                      people={channelPeople}
-                      agents={channelAgents}
-                      onDetails={() => {
-                        membersColumn.closeSheet();
-                        setDetailsOpen(true);
-                      }}
-                      {...(addsMembers
-                        ? {
-                            onAdd: () => {
-                              membersColumn.closeSheet();
-                              addMembers();
-                            },
-                          }
-                        : {})}
-                      onClose={membersColumn.closeSheet}
-                    />
-                  </Suspense>
-                )}
-              </ChannelThreadsContext.Provider>
+                  )}
+                  {!chrome && !profile && membersColumn.sheet && (
+                    <Suspense fallback={null}>
+                      <LazyMembersSheet
+                        channel={channel}
+                        isMember={readable}
+                        people={channelPeople}
+                        agents={channelAgents}
+                        onDetails={() => {
+                          membersColumn.closeSheet();
+                          setDetailsOpen(true);
+                        }}
+                        {...(addsMembers
+                          ? {
+                              onAdd: () => {
+                                membersColumn.closeSheet();
+                                addMembers();
+                              },
+                            }
+                          : {})}
+                        onClose={membersColumn.closeSheet}
+                      />
+                    </Suspense>
+                  )}
+                </ChannelThreadsContext.Provider>
+              </EditableMessageContext.Provider>
             </ChannelActionsContext.Provider>
           </MessageLookContext.Provider>
         </AgentPanelContext.Provider>
@@ -6569,7 +6597,11 @@ const TimelineRow = memo(function TimelineRow({
   );
   const showInlineSaveSkill = hasRealWork && (stepCount >= 2 || delivered > 0);
   const saveThisRun = replyRun ? () => actions?.saveSkill?.(replyRun) : undefined;
+  const editable = useContext(EditableMessageContext) === m.id && !readOnly && !live;
+  const [editing, setEditing] = useState(false);
+  const startEdit = editable ? () => setEditing(true) : undefined;
   const menu = useMessageMenu(m, resolvedChannelName ?? "", {
+    onEdit: startEdit,
     feedback,
     readOnly,
     agentName: agent?.name ?? t("channel.unknownAgent"),
@@ -7009,7 +7041,9 @@ const TimelineRow = memo(function TimelineRow({
                   <LazyRoutineReportCard routineId={routine.id} name={routine.name} parts={routineParts} text={body} />
                 </Suspense>
               )}
-              {bodyShown && (
+              {editable && <span className="msg-editable" hidden />}
+              {editing && <EditMessageBox message={m} onDone={() => setEditing(false)} />}
+              {bodyShown && !editing && (
                 <MessageText key="body" style={workOver ? { opacity: 0.6 } : undefined}>
                   {decided && (
                     <Suspense fallback={null}>
@@ -7044,6 +7078,7 @@ const TimelineRow = memo(function TimelineRow({
                 <AnswerSources sources={sources} words={{ sources: t("channel.answers.sources") }} />
               )}
               {bodyShown && <YouTubeCards orgId={org.id} body={body} />}
+              {own && !readOnly && !m.local && !editing && <VersionArrows message={m} />}
               {choiceReply && (
                 <p className="choice-reply">
                   <Icon name="check" size={14} />
@@ -7407,8 +7442,8 @@ const TimelineRow = memo(function TimelineRow({
                 />
               )}
               {feedback && <CorrectionAsk message={m} agentName={agent?.name ?? t("channel.unknownAgent")} />}
-              {(personBar || agentCardBar) && !(mediaAfter && readOnly) && !readOnly && (
-                <PersonMessageActions message={m} authorName={name} more={menu.more} />
+              {(personBar || agentCardBar) && !(mediaAfter && readOnly) && !readOnly && !editing && (
+                <PersonMessageActions message={m} authorName={name} more={menu.more} onEdit={startEdit} />
               )}
               {menu.dialog}
             </Parts>

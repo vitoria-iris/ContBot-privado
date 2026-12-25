@@ -674,6 +674,11 @@ export type ChannelEvent =
   /** A message was unpinned. */
   | { type: "message.unpinned"; channelId: string; messageId: string }
   /**
+   * The person edited a message, or showed another version of it (docs/adr/doug-0225-message-versions.md): the
+   * messages in `removed` left the conversation, and others may have come back, so it is read again.
+   */
+  | { type: "message.versions"; channelId: string; threadId: string | null; removed: string[] }
+  /**
    * "Nova sessão" (docs/adr/doug-0056-conversation-sessions.md): someone started a session here (`started`, everyone's
    * screen empties to it), the one it closed was compacted (`summarized`, "Sessões anteriores" shows its summary) or
    * someone named a tab (`renamed`, its name in the list; `sessionId` `first` for the conversation's first session).

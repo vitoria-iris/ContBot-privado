@@ -20277,7 +20277,9 @@
       "serverKey": "Cette clé est définie dans les réglages du serveur.",
       "input": "Cela n'a pas abouti. Vérifiez ce que vous avez rempli et réessayez.",
       "conflict": "Ce n'est pas possible pour le moment. Actualisez et réessayez.",
-      "computer": "L'ordinateur n'a pas pu faire ceci pour le moment. Vérifiez qu'il est allumé et réessayez."
+      "computer": "L'ordinateur n'a pas pu faire ceci pour le moment. Vérifiez qu'il est allumé et réessayez.",
+      "versionOthers": "Quelqu’un d’autre a écrit après ce message, il reste donc tel quel.",
+      "versionSession": "Une nouvelle session a commencé après ce message, il reste donc tel quel."
     },
     "webhook": {
       "githubNoAccess": "Le GitHub de ce workspace ne peut pas créer de webhooks dans {{repo}}. Suis les étapes ci-dessous pour le créer à la main.",
@@ -28791,7 +28793,14 @@
     "openPage": "Ouvrir la page complète",
     "moveUp": "Monter",
     "moveDown": "Descendre",
-    "restoreOrder": "Rétablir l'ordre par défaut"
+    "restoreOrder": "Rétablir l'ordre par défaut",
+    "editResend": "Modifier et renvoyer",
+    "editField": "Votre message",
+    "editSend": "Envoyer",
+    "editNote": "Le renvoi repart d’ici. Ce qui a déjà été fait reste fait.",
+    "versionPrevious": "Version précédente",
+    "versionNext": "Version suivante",
+    "versionOf": "Version {{number}} sur {{count}}"
   },
   "widgets": {
     "tab": "Widgets",
