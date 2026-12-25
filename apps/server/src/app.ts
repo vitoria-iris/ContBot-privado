@@ -772,6 +772,10 @@ export function createApp(options: AppOptions) {
         c.res.headers.set("cache-control", "no-cache");
       else if (c.req.path.startsWith("/assets/"))
         c.res.headers.set("cache-control", "public, max-age=31536000, immutable");
+      // The mascots' pictures are on every screen and keep their names: a day without asking, then the old one shows
+      // while the browser asks again. With no header every avatar waited a round trip on each load.
+      else if (c.req.path.startsWith("/mascotes/"))
+        c.res.headers.set("cache-control", "public, max-age=86400, stale-while-revalidate=604800");
     });
     // The app's page says the reader's language (`http/page-lang.ts`): its own address is asked before `assets`, which
     // would send the file as built.

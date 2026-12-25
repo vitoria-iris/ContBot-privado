@@ -55,6 +55,18 @@ describe("web app serving", () => {
     expect(res.headers.get("cache-control")).toBe("no-cache");
   });
 
+  test("the mascots' pictures are kept a day, so an avatar already seen draws without asking", async () => {
+    mkdirSync(join(dir, "mascotes", "gota"), { recursive: true });
+    writeFileSync(join(dir, "mascotes", "gota", "gota-192.webp"), "webp");
+    const res = await app.request("/mascotes/gota/gota-192.webp");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/webp");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=86400, stale-while-revalidate=604800");
+    // One this build doesn't have is not kept as a picture.
+    const missing = await app.request("/mascotes/gota/gota-7.webp");
+    expect(missing.headers.get("cache-control")).toBe("no-cache");
+  });
+
   test("a file the build compressed goes compressed to a browser that takes it, else as it is", async () => {
     writeFileSync(join(dir, "assets", "big.js"), "console.log('plain')");
     writeFileSync(join(dir, "assets", "big.js.br"), "br-bytes");

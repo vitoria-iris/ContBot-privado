@@ -54,6 +54,22 @@ export const MASCOT_BASE = "/mascotes";
 /** Below this, the form's own small picture (`{forma}-mini.png`) when its color is the default. */
 const MINI_BELOW = 32;
 
+/**
+ * The WebPs made from the big pictures by `scripts/mascot-small.ts`, and the largest size in px each is drawn at: a face
+ * of 36 px never downloads (nor keeps decoded) a picture of 1024. There is room to spare at 3 device pixels to one,
+ * because an avatar's size is a guess and its place's CSS may draw it larger (a 56 px one at up to 96).
+ */
+const SMALL_SIDES = [
+  { side: 192, upTo: 48 },
+  { side: 384, upTo: 128 },
+] as const;
+
+/** The end of a picture's name for what is drawn at `px`: `-192.webp`, `-384.webp`, or the 1024 px original. */
+function pictureEnd(px: number | undefined): string {
+  const small = px !== undefined && SMALL_SIDES.find((s) => px <= s.upTo);
+  return small ? `-${small.side}.webp` : ".png";
+}
+
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export interface MascoteProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
@@ -64,8 +80,7 @@ export interface MascoteProps extends Omit<HTMLAttributes<HTMLSpanElement>, "chi
   /** Its side in px; `"fill"` fills its box (the box decides its size, as an avatar's does). */
   tamanho?: number | "fill";
   /**
-   * For `"fill"`: the size it will draw at, to choose the small picture under 32 px. Left out with `"fill"`: the
-   * full render.
+   * For `"fill"`: the size it will draw at, to choose the picture's own size. Left out with `"fill"`: the full render.
    */
   medida?: number;
   /** Its name, said to a screen reader; left out, it is decoration. */
@@ -80,7 +95,7 @@ export interface MascoteProps extends Omit<HTMLAttributes<HTMLSpanElement>, "chi
  * color's luminance, whatever the form (`mascotEyes`: `{forma}-olhos-{pretos|brancos}.png`). The textures' felt is a
  * light gray (about #dedede), so the tinted piece is brightened by 1.15 to bring the chosen color back to its value.
  * The rainbow has four pieces (`arco-iris-textura-1..4`): three arcs in their own colors and the body, which takes the
- * chosen color.
+ * chosen color. Every picture comes at the size it is drawn (`pictureEnd`).
  */
 export function Mascote({ forma, cor, tamanho = 40, medida, rotulo, className, style, ...rest }: MascoteProps) {
   const shape: MascotShape = (MASCOT_SHAPES as readonly string[]).includes(forma) ? forma : "nuvem";
@@ -90,16 +105,17 @@ export function Mascote({ forma, cor, tamanho = 40, medida, rotulo, className, s
   const dir = `${MASCOT_BASE}/${shape}/${shape}`;
   const custom = color !== base;
   const mini = !custom && px !== undefined && px < MINI_BELOW;
+  const end = pictureEnd(px);
   const box: CSSProperties =
     tamanho === "fill" ? { width: "100%", height: "100%" } : { width: tamanho, height: tamanho };
   const a11y = rotulo ? ({ role: "img", "aria-label": rotulo } as const) : ({ "aria-hidden": true } as const);
   const pieces: { texture: string; color: string }[] =
     shape === "arco-iris"
       ? [
-          ...RAINBOW_ARCS.map((c, i) => ({ texture: `${dir}-textura-${i + 1}.png`, color: c })),
-          { texture: `${dir}-textura-4.png`, color },
+          ...RAINBOW_ARCS.map((c, i) => ({ texture: `${dir}-textura-${i + 1}${end}`, color: c })),
+          { texture: `${dir}-textura-4${end}`, color },
         ]
-      : [{ texture: `${dir}-textura.png`, color }];
+      : [{ texture: `${dir}-textura${end}`, color }];
   return (
     <span
       {...rest}
@@ -111,7 +127,7 @@ export function Mascote({ forma, cor, tamanho = 40, medida, rotulo, className, s
       {!custom ? (
         <img
           className="cb-mascote__camada"
-          src={mini ? `${dir}-mini.png` : `${dir}.png`}
+          src={`${dir}${mini ? "-mini" : ""}${end}`}
           alt=""
           draggable={false}
           decoding="async"
@@ -141,7 +157,7 @@ export function Mascote({ forma, cor, tamanho = 40, medida, rotulo, className, s
           ))}
           <img
             className="cb-mascote__camada"
-            src={`${dir}-olhos-${mascotEyes(color)}.png`}
+            src={`${dir}-olhos-${mascotEyes(color)}${end}`}
             alt=""
             draggable={false}
             decoding="async"

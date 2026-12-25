@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MASCOT_SHAPES, Mascote } from "../src/components/Mascote";
 
-const eyesOf = (html: string) => html.match(/-olhos-(pretos|brancos)\.png/)?.[1];
+const eyesOf = (html: string) => html.match(/-olhos-(pretos|brancos)[-.]/)?.[1];
 
 test("in any color, every form takes the eyes the color asks for, not the form's", () => {
   for (const forma of MASCOT_SHAPES) {
