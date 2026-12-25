@@ -21951,6 +21951,7 @@
       "addSiteHint": "example.comまたは*.example.com",
       "removeSite": "{{site}}を削除",
       "badSite": "サイトのアドレスではないようです。example.comまたは*.example.comの形式で入力してください。",
+      "sitesEmpty": "サイトを1つ以上追加してください。",
       "saveFailed": "保存できませんでした。もう一度お試しください。",
       "signedIn": "{{name}}は、このコンピューター上でログインしたサイトにログインしたままになります。",
       "signedIn_female": "{{name}}は、このコンピューター上でログインしたサイトにログインしたままになります。"

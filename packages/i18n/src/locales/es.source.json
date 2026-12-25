@@ -54361,6 +54361,9 @@
   "browser.agent.badSite": {
     "value": "That doesn't look like a site. Use example.com or *.example.com."
   },
+  "browser.agent.sitesEmpty": {
+    "value": "Add at least one site."
+  },
   "browser.agent.saveFailed": {
     "value": "Couldn't save. Try again."
   },

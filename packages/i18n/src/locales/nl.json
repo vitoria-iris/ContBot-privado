@@ -22730,6 +22730,7 @@
       "addSiteHint": "example.com of *.example.com",
       "removeSite": "{{site}} verwijderen",
       "badSite": "Dat lijkt geen site. Gebruik example.com of *.example.com.",
+      "sitesEmpty": "Voeg minstens één site toe.",
       "saveFailed": "Opslaan lukte niet. Probeer het opnieuw.",
       "signedIn": "{{name}} blijft ingelogd op de sites waar hij inlogt, op deze computer.",
       "signedIn_female": "{{name}} blijft ingelogd op de sites waar zij inlogt, op deze computer."

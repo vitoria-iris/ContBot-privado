@@ -22050,6 +22050,7 @@
       "addSiteHint": "example.com atau *.example.com",
       "removeSite": "Hapus {{site}}",
       "badSite": "Itu sepertinya bukan situs. Gunakan example.com atau *.example.com.",
+      "sitesEmpty": "Tambahkan setidaknya satu situs.",
       "saveFailed": "Tidak bisa menyimpan. Coba lagi.",
       "signedIn": "{{name}} tetap masuk di situs yang dimasukinya, di komputer ini.",
       "signedIn_female": "{{name}} tetap masuk di situs yang dimasukinya, di komputer ini."

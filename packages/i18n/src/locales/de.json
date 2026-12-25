@@ -22622,6 +22622,7 @@
       "addSiteHint": "example.com oder *.example.com",
       "removeSite": "{{site}} entfernen",
       "badSite": "Das sieht nicht nach einer Website aus. Nutze example.com oder *.example.com.",
+      "sitesEmpty": "Füge mindestens eine Website hinzu.",
       "saveFailed": "Speichern hat nicht geklappt. Versuch es noch einmal.",
       "signedIn": "{{name}} bleibt auf diesem Computer bei den Websites angemeldet, bei denen er sich anmeldet.",
       "signedIn_female": "{{name}} bleibt auf diesem Computer bei den Websites angemeldet, bei denen sie sich anmeldet."

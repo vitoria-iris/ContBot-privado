@@ -23906,6 +23906,7 @@
       "addSiteHint": "example.com lub *.example.com",
       "removeSite": "Usuń {{site}}",
       "badSite": "To nie wygląda na stronę. Użyj example.com lub *.example.com.",
+      "sitesEmpty": "Dodaj co najmniej jedną stronę.",
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
       "signedIn": "{{name}} pozostaje zalogowany na stronach, na które wejdzie, na tym komputerze.",
       "signedIn_female": "{{name}} pozostaje zalogowana na stronach, na które wejdzie, na tym komputerze."

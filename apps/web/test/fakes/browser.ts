@@ -80,9 +80,10 @@ export function createFakeBrowser(
     },
     setDomains: async (orgId, agentId, allowedDomains) => {
       log("browser.setDomains", orgId, agentId, allowedDomains);
+      if (allowedDomains?.length === 0) throw new ApiError(400, "browser.sites_empty", "Add at least one site");
       const next = {
         ...(settings.get(agentId) ?? NONE),
-        allowedDomains: allowedDomains?.length ? allowedDomains : null,
+        allowedDomains,
       };
       settings.set(agentId, next);
       return next;

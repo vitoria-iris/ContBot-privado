@@ -20784,6 +20784,7 @@ export const ptBRRest = {
       addSiteHint: "exemplo.com ou *.exemplo.com",
       removeSite: "Tirar {{site}}",
       badSite: "Isso não parece um site. Use exemplo.com ou *.exemplo.com.",
+      sitesEmpty: "Adicione pelo menos um site.",
       saveFailed: "Não deu para salvar. Tente de novo.",
       signedIn: "O {{name}} fica com o login feito nos sites em que entrar, neste computador.",
       signedIn_female: "A {{name}} fica com o login feito nos sites em que entrar, neste computador.",

@@ -20915,6 +20915,7 @@ export const enRest = {
       addSiteHint: "example.com or *.example.com",
       removeSite: "Remove {{site}}",
       badSite: "That doesn't look like a site. Use example.com or *.example.com.",
+      sitesEmpty: "Add at least one site.",
       saveFailed: "Couldn't save. Try again.",
       signedIn: "{{name}} stays signed in to the sites he enters, on this computer.",
       signedIn_female: "{{name}} stays signed in to the sites she enters, on this computer.",
