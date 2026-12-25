@@ -9981,6 +9981,8 @@ export const ptBRRest = {
     activity: "Atividade",
     noActivity: "Nada ainda.",
     discussion: "Discussão",
+    unreadElsewhere_one: "{{count}} tarefa com mensagens não lidas não aparece aqui.",
+    unreadElsewhere_other: "{{count}} tarefas com mensagens não lidas não aparecem aqui.",
     conversation: {
       button: "Conversa",
       toggle_one: "Conversa, {{count}} mensagem",

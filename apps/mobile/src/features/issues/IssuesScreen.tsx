@@ -6,10 +6,12 @@ import {
   useIssues,
   useMissionList,
   useTeamAgenda,
+  type UnreadTask,
+  useUnreadTasks,
 } from "@contobot/client";
 import { dueLabel } from "@contobot/client/lib/format";
 import { liveProjectFilter, NO_PROJECT, projectFilterRows } from "@contobot/client/lib/issue-projects";
-import { assigneeNames } from "@contobot/client/lib/issues";
+import { assigneeNames, unreadElsewhere } from "@contobot/client/lib/issues";
 import { can } from "@contobot/client/lib/permissions";
 import { localDay } from "@contobot/client/lib/team-agenda";
 import { Fragment, memo, type ReactNode, useMemo, useRef, useState } from "react";
@@ -49,7 +51,7 @@ import { Face } from "../shared/Face";
 import { FirstUse } from "../shared/FirstUse";
 import { useColors, useDirectory, useMeId, useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
-import { ActionList, FocusLive, PushedHeader } from "../shared/parts";
+import { ActionList, FocusLive, MentionCount, PushedHeader } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
 import { type BoardColumn, issueBoard, taskListSections } from "./logic";
 import {
@@ -190,6 +192,43 @@ function Tasks() {
 }
 
 /**
+ * The tasks Tarefas' count stands for that the view under it doesn't show (another project's, a canceled one, one
+ * finished before today), first, so the count always leads to them.
+ */
+function UnreadElsewhere({ unread, shown }: { unread: UnreadTask[] | undefined; shown: string[] }) {
+  const { t } = useTranslation();
+  const c = useColors();
+  const tasks = unreadElsewhere(unread, shown);
+  if (tasks.length === 0) return null;
+  return (
+    <>
+      <SectionHeader title={t("mobile.issues.unreadElsewhere")} count={tasks.length} />
+      {tasks.map((u, n) => {
+        const title = u.title ?? "";
+        const words = t("shell.unread", { count: u.unread });
+        return (
+          <ListRow
+            key={u.issueId}
+            divider={n > 0}
+            leading={<Icon name="chat" size={24} color={c.ink} />}
+            title={title}
+            titleLines={2}
+            sub={`#${u.number} · ${words}`}
+            unread
+            {...(u.mentions > 0 ? { trailing: <MentionCount count={u.mentions} /> } : { dot: true })}
+            accessibilityRole="button"
+            accessibilityLabel={[title, words, u.mentions > 0 ? t("shell.unreadMentions", { count: u.mentions }) : null]
+              .filter(Boolean)
+              .join(", ")}
+            onPress={() => router.push(`/issues/${u.number}`)}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/**
  * While missions run: "2 missões em andamento · 1 esperando você", opening them. A mission is a task an agent runs
  * with a plan, so it lives with the tasks (ADR doug-0018). Nothing when none runs, so a workspace that never used one
  * never sees the word.
@@ -246,6 +285,8 @@ function TaskList({
     const shown = query ? all.filter((i) => `${i.title} #${i.number}`.toLowerCase().includes(query)) : all;
     return taskListSections(shown, meId);
   }, [issues.data, query, meId]);
+  const unreadList = useUnreadTasks(useOrgId()).data;
+  const unreadOf = new Map(unreadList?.map((u) => [u.issueId, u]));
   let row = 0;
   return (
     <PushedLargeTitle
@@ -282,6 +323,9 @@ function TaskList({
             />
           </View>
           {views}
+          {query ? null : (
+            <UnreadElsewhere unread={unreadList} shown={sections.flatMap((s) => s.items.map((i) => i.id))} />
+          )}
           {sections.length === 0 ? (
             <Text variant="subhead" tone="faint" style={styles.none}>
               {query ? t("mobile.issues.noMatch") : t("mobile.issues.columnEmpty")}
@@ -294,7 +338,15 @@ function TaskList({
                 {s.items.map((i, n) => {
                   row += 1;
                   return (
-                    <TaskRow key={i.id} issue={i} divider={n > 0} live={row <= LIVE_CARDS} project={project === ""} />
+                    <TaskRow
+                      key={i.id}
+                      issue={i}
+                      divider={n > 0}
+                      live={row <= LIVE_CARDS}
+                      project={project === ""}
+                      unread={unreadOf.get(i.id)?.unread ?? 0}
+                      mentions={unreadOf.get(i.id)?.mentions ?? 0}
+                    />
                   );
                 })}
               </Fragment>
@@ -317,12 +369,16 @@ const TaskRow = memo(function TaskRow({
   divider,
   live,
   project,
+  unread,
+  mentions,
 }: {
   issue: Issue;
   divider: boolean;
   live: boolean;
   /** Its project after who has it. A project's own list leaves it out. */
   project: boolean;
+  unread: number;
+  mentions: number;
 }) {
   const { t, i18n } = useTranslation();
   const c = useColors();
@@ -369,7 +425,18 @@ const TaskRow = memo(function TaskRow({
           {state && words ? <StateWords issue={i} state={state} words={words} /> : null}
         </View>
       }
-      accessibilityLabel={[i.title, who, project ? i.project?.name : null, words ?? due].filter(Boolean).join(", ")}
+      unread={unread > 0}
+      {...(mentions > 0 ? { trailing: <MentionCount count={mentions} /> } : { dot: unread > 0 })}
+      accessibilityLabel={[
+        i.title,
+        who,
+        project ? i.project?.name : null,
+        words ?? due,
+        unread > 0 ? t("shell.unread", { count: unread }) : null,
+        mentions > 0 ? t("shell.unreadMentions", { count: mentions }) : null,
+      ]
+        .filter(Boolean)
+        .join(", ")}
       onPress={() => router.push(`/issues/${i.number}`)}
     />
   );
@@ -393,6 +460,7 @@ function Board({
   const barTop = useClearBarTop();
   const { width } = useWindowDimensions();
   const issues = useIssues(orgId, "", project);
+  const unreadList = useUnreadTasks(orgId).data;
   const columns = useIssueColumns(orgId);
   const pull = usePullRefresh(issues.refetch);
   const pager = useRef<ScrollViewInstance>(null);
@@ -420,6 +488,7 @@ function Board({
         {t("mobile.issues.title")}
       </Text>
       {views}
+      <UnreadElsewhere unread={unreadList} shown={(issues.data ?? []).map((i) => i.id)} />
       <Filters
         items={board.map((b) => ({
           key: b.stage,
