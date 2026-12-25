@@ -1,6 +1,6 @@
 /**
  * The mascots' pictures at the size the web app draws them: beside each 1024 px picture of apps/web/public/mascotes,
- * a WebP 192 px on a side (faces up to 48 px, at 4 device pixels each) and one of 384 px (up to 128 px, at 3). `Mascote`
+ * a WebP 192 px on a side (faces up to 48 px, at 4 device pixels each) and one of 384 px (up to 96 px). `Mascote`
  * picks one from the size it draws at. The 1024 px pictures stay the source, for the large drawings and the phone.
  *
  * `bun scripts/mascot-small.ts` (`scripts/mascot-eyes.ts` runs it too, after it writes the pictures these come from)

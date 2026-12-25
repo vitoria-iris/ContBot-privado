@@ -29,8 +29,7 @@ test("every small picture is made from the one beside it as it is now, or `bun s
     const kept = readFileSync(path.join(mascotPictures, picture.file));
     const made = await makeSmall(picture);
     // The same bytes, or, from another version of the encoder, the same drawing.
-    if (!kept.equals(made))
-      expect(worstSquare(await pixels(kept), await pixels(made)), picture.file).toBeLessThan(6);
+    if (!kept.equals(made)) expect(worstSquare(await pixels(kept), await pixels(made)), picture.file).toBeLessThan(6);
   }
 }, 60_000);
 

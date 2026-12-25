@@ -57,11 +57,12 @@ const MINI_BELOW = 32;
 /**
  * The WebPs made from the big pictures by `scripts/mascot-small.ts`, and the largest size in px each is drawn at: a face
  * of 36 px never downloads (nor keeps decoded) a picture of 1024. There is room to spare at 3 device pixels to one,
- * because an avatar's size is a guess and its place's CSS may draw it larger (a 56 px one at up to 96).
+ * because an avatar's size is a guess and its place's CSS may draw it larger (a 56 px one at up to 96). Past that, a
+ * profile's face or a sticker, the original.
  */
 const SMALL_SIDES = [
   { side: 192, upTo: 48 },
-  { side: 384, upTo: 128 },
+  { side: 384, upTo: 96 },
 ] as const;
 
 /** The end of a picture's name for what is drawn at `px`: `-192.webp`, `-384.webp`, or the 1024 px original. */
