@@ -63,21 +63,17 @@ const refused: BrainEvent[] = [
 async function world(accounts: string[], script: (turn: BrainTurn) => BrainEvent[]) {
   f = await setup();
   const fx = f;
-  const { machineId } = await pairMachine(
-    { db: fx.db, pubsub: fx.pubsub, publicUrl: "https://agentes.chat" },
-    fx.owner.id,
-    fx.org.id,
-    {
-      name: "MacBook",
-      hostname: "mac",
-      os: "darwin",
-      arch: "arm64",
-      version: "0.8.0",
-      protocol: MACHINE_PROTOCOL_VERSION,
-      workspace: "/Users/w/agentes",
-      exec: true,
-    },
-  );
+  const deps = { db: fx.db, pubsub: fx.pubsub, publicUrl: "https://agentes.chat" };
+  const { machineId } = await pairMachine(deps, fx.owner.id, fx.org.id, {
+    name: "MacBook",
+    hostname: "mac",
+    os: "darwin",
+    arch: "arm64",
+    version: "0.8.0",
+    protocol: MACHINE_PROTOCOL_VERSION,
+    workspace: "/Users/w/agentes",
+    exec: true,
+  });
   for (const id of [OWN, ...accounts]) {
     await fx.db.insert(schema.machineAccounts).values({
       id,
