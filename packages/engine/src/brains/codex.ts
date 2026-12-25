@@ -22,6 +22,8 @@ import {
   type PubSub,
   parseBrainEvent,
   STEER_PROTOCOL,
+  splitInstructions,
+  withRestOfInstructions,
 } from "@contobot/adapters";
 import { BRAND_NAME } from "@contobot/i18n/brand";
 import { opencodeKeyReaches } from "@contobot/providers/plans";
@@ -318,6 +320,15 @@ const REFUSED_MODEL_MS = 6 * 60 * 60_000;
 // Per-process memory, so each server process pays one refused turn per sign-in and model; store it if that matters.
 const refusedModels = new Map<string, number>();
 
+/** The CLI never started: Linux refused its command line for an argument of 128 KiB or more. */
+const argumentTooLong = (event: BrainEvent) => event.type === "error" && /\bE2BIG\b/.test(event.message);
+
+/** The turn's texts with the instructions cut to one argument, and their end ahead of the prompt. */
+function fittingArgument(system: string, prompt: string): Pick<BrainTurnRequest, "system" | "prompt"> {
+  const { head, rest } = splitInstructions(system);
+  return { system: head, prompt: withRestOfInstructions(rest, prompt) };
+}
+
 export class CodexBrain implements Brain {
   readonly kind: "codex" | "cursor" | "opencode" | "grok" | "antigravity" | "devin";
 
@@ -328,19 +339,43 @@ export class CodexBrain implements Brain {
     this.kind = cli.kind;
   }
 
+  /**
+   * A model the sign-in refused lately is left out (the CLI's default instead), and a new refusal remembered.
+   *
+   * A Codex that couldn't start because its instructions were longer than Linux takes in one argument starts once more
+   * with the end of them in the prompt (`splitInstructions`): a runner that puts them all on `codex exec`'s command line
+   * would fail every message of that agent.
+   */
   async *run(turn: BrainTurn, io: BrainIO): AsyncIterable<BrainEvent> {
     const key =
       turn.model && turn.session ? `${this.kind}:${turn.account?.id ?? turn.session.machineId}:${turn.model}` : null;
     const refused = key !== null && (refusedModels.get(key) ?? 0) > Date.now();
-    for await (const event of this.attempt(refused ? { ...turn, model: undefined } : turn, io)) {
+    const asked = refused ? { ...turn, model: undefined } : turn;
+    const note = (event: BrainEvent) => {
       if (key && event.type === "error" && codexModelRefused(event.message)) {
         refusedModels.set(key, Date.now() + REFUSED_MODEL_MS);
       }
+    };
+    let began = false;
+    let tooLong = false;
+    for await (const event of this.attempt(asked, io)) {
+      // Read to its end, so the computer is done with this turn before the next.
+      if (this.kind === "codex" && !began && argumentTooLong(event)) tooLong = true;
+      else {
+        began = true;
+        note(event);
+        yield event;
+      }
+    }
+    if (!tooLong) return;
+    for await (const event of this.attempt(asked, io, true)) {
+      note(event);
       yield event;
     }
   }
 
-  private async *attempt(turn: BrainTurn, io: BrainIO): AsyncIterable<BrainEvent> {
+  /** `split`: what doesn't fit in one argument of the instructions leads the prompt a new thread reads. */
+  private async *attempt(turn: BrainTurn, io: BrainIO, split = false): AsyncIterable<BrainEvent> {
     const session = turn.session;
     const { name } = this.cli;
     if (!session) {
@@ -493,8 +528,9 @@ export class CodexBrain implements Brain {
       ...(session.resume && (status.protocol ?? 0) >= HANDOFF_PROTOCOL ? { requireResume: true } : {}),
       cwd: code?.cwd || session.cwd,
       ...(turn.model ? { model: turn.model } : {}),
-      system: systemWithConversation(turn, code?.prompt),
-      prompt: computerPrompt(turn, code?.start),
+      ...(split
+        ? fittingArgument(systemWithConversation(turn, code?.prompt), computerPrompt(turn, code?.start))
+        : { system: systemWithConversation(turn, code?.prompt), prompt: computerPrompt(turn, code?.start) }),
       mcp: { ...mcp, tools: toolNames.join(" ") },
       ...(agent ? { agent } : {}),
       ...accountFields(status.protocol, turn),
