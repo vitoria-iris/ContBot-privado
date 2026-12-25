@@ -1,5 +1,20 @@
 import type { BlobStoreResolver, PubSub } from "@contobot/adapters";
-import { and, asc, type Database, desc, eq, gt, inArray, isNull, lte, or, type SQL, schema, sql } from "@contobot/db";
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lte,
+  or,
+  type SQL,
+  schema,
+  sql,
+} from "@contobot/db";
 import { SKILL_ASSET_BYTES, SKILL_TEXT_BYTES, SKILL_ZIP_BYTES } from "@contobot/tokens/skills";
 import { getAgent } from "./agents";
 import { type ArtifactActor, storedFileOfArtifact } from "./artifacts";
@@ -596,6 +611,12 @@ async function storeFiles(
   await deps.db.insert(skillFiles).values(rows);
 }
 
+/** The files of `from`, an earlier version of `row`, on its current one too: rows of their own, the same stored bytes. */
+const copyFiles = (db: Executor, row: SkillRow, from: number) =>
+  db.execute(sql`insert into skill_files (org_id, skill_id, version, path, size, mime, status, storage_config_id, blob_key)
+    select org_id, skill_id, ${row.version}, path, size, mime, status, storage_config_id, blob_key
+    from skill_files where skill_id = ${row.id}::uuid and version = ${from}`);
+
 /**
  * Installs or updates a skill from parsed content: a team skill (`owner` null) by who manages agents, a personal one
  * by its person. The same name again, among the same owner's, is a new version of that skill; every change is audited.
@@ -614,6 +635,8 @@ export async function saveSkill(
     /** What its link held (`skillSourceHash`), read from it. */
     sourceHash?: string;
     files?: SkillFileInput[];
+    /** Only its text changes: the skill's files go on to the new version (an edit; an install brings its own). */
+    keepFiles?: boolean;
     defaultForNewAgents?: boolean;
     /** A personal skill's person (only that person saves it); null or absent: the team's. */
     owner?: string | null;
@@ -636,32 +659,37 @@ export async function saveSkill(
   if (existing) {
     // Same name: a new version of that skill. A deleted one comes back with its agents' assignments, except from a link
     // (a pick of one too): it may hold anything under that name, so it comes back on for none of its old agents.
-    const [updated] = await deps.db
-      .update(skills)
-      .set({
-        description: input.description,
-        body: input.body,
-        metadata: input.metadata,
-        source: input.source,
-        sourceUrl: input.sourceUrl ?? existing.sourceUrl,
-        // A link read again says how it was read; an edit or an upload keeps what updating reads through.
-        sourceVia: input.source === "url" ? (input.sourceVia ?? null) : existing.sourceVia,
-        sourceByFolder: input.source === "url" ? (input.sourceByFolder ?? false) : existing.sourceByFolder,
-        ...(input.sourceHash ? { sourceHash: input.sourceHash } : {}),
-        // Incremented in SQL (not from the value read above) so two concurrent saves take distinct versions.
-        version: sql`${skills.version} + 1`,
-        ...(input.defaultForNewAgents !== undefined && !owner
-          ? { defaultForNewAgents: input.defaultForNewAgents }
-          : existing.deletedAt && input.resetDeletedAssignments && !owner
-            ? { defaultForNewAgents: false }
-            : {}),
-        deletedAt: null,
-        editedSinceSource: false,
-        linkBase: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(skills.id, existing.id))
-      .returning();
+    // One transaction with the files it keeps, so a save right after this one never copies a version still without them.
+    const updated = await deps.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(skills)
+        .set({
+          description: input.description,
+          body: input.body,
+          metadata: input.metadata,
+          source: input.source,
+          sourceUrl: input.sourceUrl ?? existing.sourceUrl,
+          // A link read again says how it was read; an edit or an upload keeps what updating reads through.
+          sourceVia: input.source === "url" ? (input.sourceVia ?? null) : existing.sourceVia,
+          sourceByFolder: input.source === "url" ? (input.sourceByFolder ?? false) : existing.sourceByFolder,
+          ...(input.sourceHash ? { sourceHash: input.sourceHash } : {}),
+          // Incremented in SQL (not from the value read above) so two concurrent saves take distinct versions.
+          version: sql`${skills.version} + 1`,
+          ...(input.defaultForNewAgents !== undefined && !owner
+            ? { defaultForNewAgents: input.defaultForNewAgents }
+            : existing.deletedAt && input.resetDeletedAssignments && !owner
+              ? { defaultForNewAgents: false }
+              : {}),
+          deletedAt: null,
+          editedSinceSource: false,
+          linkBase: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(skills.id, existing.id))
+        .returning();
+      if (updated && input.keepFiles && !existing.deletedAt) await copyFiles(tx, updated, existing.version);
+      return updated;
+    });
     if (!updated) throw new Error("skill update returned nothing");
     row = updated;
     if (existing.deletedAt && (input.source === "url" || input.resetDeletedAssignments))
@@ -1842,7 +1870,7 @@ export async function getSkill(db: Database, actorId: string, orgId: string, id:
   return skillDetail(db, await skillFor(db, actorId, orgId, id, "read"));
 }
 
-/** Edits by hand (a new version); renaming isn't allowed (the name is the skill's identity). */
+/** Edits by hand (a new version with the same files); renaming isn't allowed (the name is the skill's identity). */
 export async function updateSkill(
   deps: SkillDeps,
   actorId: string,
@@ -1866,6 +1894,7 @@ export async function updateSkill(
     metadata: s.metadata,
     source: "manual",
     sourceUrl: s.sourceUrl,
+    keepFiles: true,
     defaultForNewAgents: input.defaultForNewAgents,
     owner: s.ownerUserId,
   });
@@ -1907,9 +1936,7 @@ export async function writeSkillVersion(
     .where(eq(skills.id, s.id))
     .returning();
   if (!row) throw new NotFoundError("Skill not found");
-  await db.execute(sql`insert into skill_files (org_id, skill_id, version, path, size, mime, status, storage_config_id, blob_key)
-    select org_id, skill_id, ${row.version}, path, size, mime, status, storage_config_id, blob_key
-    from skill_files where skill_id = ${s.id}::uuid and version = ${filesOf}`);
+  await copyFiles(db, row, filesOf);
   return row;
 }
 
