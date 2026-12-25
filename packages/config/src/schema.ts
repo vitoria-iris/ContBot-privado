@@ -2195,6 +2195,21 @@ export const envVars = {
       "Port of the operator API's listener, on the same `HOST`; only with `OPERATOR_API_TOKEN`. The compose file doesn't publish it: containers on the same Docker network reach it as `agentes:3001`.",
     section: "Operator",
   },
+  OPERATOR_API_INTERNAL_HOST: {
+    schema: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.(?:internal|local))?(?::\d{1,5})?$/,
+        "must be a name that exists only on the private network, as the caller writes it: a single word or one ending in .internal or .local, with its port (e.g. `contobot:3000`)",
+      )
+      .optional(),
+    description:
+      "For a host that forwards a single port per service, where `OPERATOR_API_PORT` can't be reached. Unset by default. The private name and port other services call this one at, exactly as they write it: requests for that name also reach the operator API on the main port, always with `OPERATOR_API_TOKEN`, and never one a proxy passed on. Use `OPERATOR_API_PORT` wherever it can be reached: it keeps the API apart from the port the internet uses. Before relying on it, check that your host's public entrance refuses this name (docs/adr/doug-0226-operator-api-internal-host.md).",
+    section: "Operator",
+    example: "contobot:3000",
+  },
   SUPPORT_EMAIL: {
     schema: z.email().optional(),
     description:
