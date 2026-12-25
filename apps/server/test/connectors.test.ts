@@ -210,7 +210,9 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
     `/api/app/connectors/oauth/callback?state=${refusedDesktop}&error=access_denied`,
     { origin: null },
   );
-  expect(noDesktop.headers.get("location")).toBe(`dougbot://desktop/connectors/oauth?org=${orgId}&error=access_denied`);
+  expect(noDesktop.headers.get("location")).toBe(
+    `contobot://desktop/connectors/oauth?org=${orgId}&error=access_denied`,
+  );
 
   // A web callback without our session: the sign-in page first, which comes back to it to finish.
   const webAgain = await start("/settings");

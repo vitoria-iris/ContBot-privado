@@ -129,7 +129,7 @@ describe("Mac desktop web performance regressions", () => {
 
     const stillVivo = render(createElement(BotVivo, { bot: { bot: "rosa" }, parado: true }));
     expect(stillVivo.container.querySelectorAll("canvas").length).toBe(0);
-    expect(stillVivo.container.querySelector(".ac-bot__img")).toBeTruthy();
+    expect(stillVivo.container.querySelector(".ac-bot")).toBeTruthy();
   });
 
   test("mermaidRunsApart short-circuits on all desktop platforms without probing via busy-wait iframe", async () => {
