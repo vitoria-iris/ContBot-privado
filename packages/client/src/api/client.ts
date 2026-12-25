@@ -377,6 +377,7 @@ import type {
   MessageCard,
   MessageCards,
   MessagePin,
+  MigrationBundle,
   Mission,
   MissionBrain,
   MissionCommand,
@@ -1830,6 +1831,12 @@ export interface ApiClient {
     copyFile(orgId: string, input: ImportFileInput): Promise<ImportedFile>;
     /** Same-origin URL that downloads this workspace as a bundle (`.json`). */
     exportUrl(orgId: string): string;
+    /** That bundle, to cut to what the person chose before it is saved (`lib/export-choice.ts`). */
+    exportBundle(orgId: string): Promise<MigrationBundle>;
+    /** The Drive's files the person sees: how many, their size, and whether one zip holds them. */
+    driveExportSummary(orgId: string): Promise<{ files: number; bytes: number; tooLarge: boolean }>;
+    /** The zip of those files, a download. */
+    driveExportUrl(orgId: string): string;
   };
   chat: {
     channels(orgId: string): Promise<Channel[]>;

@@ -22,6 +22,8 @@ const USAGE_NOTES = new Set([
   "plan_ceiling_wait_unknown",
   "plan_limit_wait",
   "plan_limit_wait_unknown",
+  "plan_limit_week_cut_unknown",
+  "plan_limit_week_wait_unknown",
   "plan_limit_all_wait",
   "plan_limit_all_wait_unknown",
   "plan_model_limit_wait",

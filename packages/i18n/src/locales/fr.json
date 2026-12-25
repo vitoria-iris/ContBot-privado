@@ -4986,7 +4986,12 @@
       "exportTitle": "Exporter",
       "download": "Télécharger le fichier",
       "neverLine": "N'inclut jamais de clés, mots de passe, connexions ou conversations.",
-      "whatsIn": "Ce que contient le fichier"
+      "whatsIn": "Ce que contient le fichier",
+      "chooseTitle": "Choisir quoi exporter",
+      "chooseHint": "Une tâche répétée qui publie dans un canal ne part qu’avec ce canal.",
+      "driveFiles": "Fichiers du Drive",
+      "driveLine": "{{size}} · tous ceux que vous y voyez, dans un .zip à part",
+      "driveTooLarge": "Trop volumineux pour être téléchargé d’un coup ({{size}})"
     },
     "readOnly": "Seuls les admins modifient les paramètres.",
     "default": "Par défaut de l'espace de travail",
@@ -28698,6 +28703,8 @@
       "plan_ceiling_wait_unknown": "Le compte {{plan}} a atteint le plafond de {{percent}}% {{window}} défini dans DougBot. Aucune heure de renouvellement confirmée pour l'instant.",
       "plan_limit_wait": "Le forfait {{plan}} a atteint sa limite. Je réessaierai {{when}} ou plus tôt si du quota se libère.",
       "plan_limit_wait_unknown": "L'abonnement {{plan}} a atteint sa limite. Je répondrai dès qu'elle se réinitialisera.",
+      "plan_limit_week_wait_unknown": "Limite hebdomadaire de {{plan}} atteinte. Je répondrai dès sa réinitialisation.",
+      "plan_limit_week_cut_unknown": "Limite hebdomadaire de {{plan}} atteinte. Je reprendrai là où je me suis arrêté dès sa réinitialisation.",
       "plan_account_moved": "Le compte {{from}} a atteint sa limite. Je continue avec le compte {{to}}.",
       "plan_account_moved_ceiling": "Le compte {{from}} a atteint le plafond défini dans DougBot. Je continue sur {{to}}.",
       "plan_account_moved_line": "Le compte {{from}} approche de sa limite. Je continue avec le compte {{to}}.",

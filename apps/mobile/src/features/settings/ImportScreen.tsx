@@ -25,20 +25,18 @@ import { can, makesAgents } from "@contobot/client/lib/permissions";
 import { helpUrl } from "@contobot/client/lib/server";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
-import { Directory, File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
+import { File } from "expo-file-system";
+import { router } from "expo-router";
 import type { TFunction } from "i18next";
 import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
-import { appHeaders, readCookie } from "@/lib/auth";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { openLink } from "@/lib/open-link";
 import { useOrg } from "@/providers/org";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, type IconName, useToast } from "@/ui";
 import { Note } from "../ai/parts";
 import { useColors } from "../shared/hooks";
 import { errorHaptic, successHaptic } from "../shared/parts";
-import { exportFileName } from "./logic";
 import { Gap, SettingsPage } from "./parts";
 
 const KIND_ICON: Record<ImportItemKind, IconName> = {
@@ -74,7 +72,6 @@ export function ImportScreen() {
   const mayExport = can(org, "manage_agents");
   const mayImport = makesAgents(org);
 
-  const [exporting, setExporting] = useState(false);
   const [phase, setPhase] = useState<"idle" | "reading" | "planning" | "applying">("idle");
   const [planned, setPlanned] = useState<{
     fileName: string;
@@ -87,33 +84,6 @@ export function ImportScreen() {
   const [failure, setFailure] = useState<ImportFailure | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
   const doneRef = useRef(new Map<string, ImportItemResult>());
-
-  const download = async () => {
-    if (exporting) return;
-    setExporting(true);
-    try {
-      if (!(await Sharing.isAvailableAsync())) throw new Error("sharing unavailable");
-      const name = exportFileName(new Date());
-      const dir = new Directory(Paths.cache, "export");
-      dir.create({ intermediates: true, idempotent: true });
-      const file = new File(dir, name);
-      if (file.exists) file.delete();
-      const done = await File.downloadFileAsync(api.imports.exportUrl(orgId), file, {
-        headers: appHeaders(await readCookie()),
-        idempotent: true,
-      });
-      successHaptic();
-      // On iOS the name already carries the extension; a MIME type there would add a second one.
-      await Sharing.shareAsync(
-        done.uri,
-        Platform.OS === "android" ? { mimeType: "application/json", dialogTitle: name } : {},
-      );
-    } catch {
-      toast({ title: t("mobile.settings.import.failed"), icon: "x" });
-    } finally {
-      setExporting(false);
-    }
-  };
 
   const resetImport = () => {
     doneRef.current = new Map();
@@ -254,9 +224,9 @@ export function ImportScreen() {
               <GroupedList>
                 <GroupedRow
                   icon="down"
-                  label={exporting ? t("mobile.settings.import.preparing") : t("settings.import.download")}
-                  disabled={exporting}
-                  onPress={() => void download()}
+                  label={t("settings.import.download")}
+                  chevron
+                  onPress={() => router.push("/settings/export")}
                 />
                 <GroupedRow
                   icon="help"

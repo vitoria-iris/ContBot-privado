@@ -4568,7 +4568,12 @@
       "exportTitle": "내보내기",
       "download": "파일 다운로드",
       "neverLine": "키, 비밀번호, 로그인 정보, 대화는 절대 포함되지 않아요.",
-      "whatsIn": "파일에 포함된 내용"
+      "whatsIn": "파일에 포함된 내용",
+      "chooseTitle": "내보낼 항목 선택",
+      "chooseHint": "채널에 게시하는 반복 작업은 해당 채널과 함께일 때만 포함됩니다.",
+      "driveFiles": "드라이브 파일",
+      "driveLine": "{{size}} · 거기서 보이는 모든 파일을 별도의 .zip으로",
+      "driveTooLarge": "한 번에 내려받기에는 너무 커요 ({{size}})"
     },
     "readOnly": "관리자만 설정을 바꿀 수 있어요.",
     "default": "워크스페이스 기본값",
@@ -27082,6 +27087,8 @@
       "plan_ceiling_wait_unknown": "{{plan}} 계정이 DougBot에 설정된 {{window}} {{percent}}% 상한에 도달했습니다. 아직 확정된 초기화 시간이 없습니다.",
       "plan_limit_wait": "{{plan}} 요금제가 한도에 도달했습니다. {{when}}에 다시 시도하거나 여유가 생기면 더 일찍 시도하겠습니다.",
       "plan_limit_wait_unknown": "{{plan}} 요금제가 한도에 도달했어요. 초기화되는 대로 답할게요.",
+      "plan_limit_week_wait_unknown": "{{plan}} 주간 한도에 도달했습니다. 초기화되는 대로 답변하겠습니다.",
+      "plan_limit_week_cut_unknown": "{{plan}} 주간 한도에 도달했습니다. 초기화되는 대로 멈춘 지점부터 이어서 하겠습니다.",
       "plan_account_moved": "{{from}} 계정이 한도에 도달했어요. {{to}} 계정으로 이어갈게요.",
       "plan_account_moved_ceiling": "{{from}} 계정이 DougBot에 설정된 상한에 도달했습니다. {{to}}에서 계속합니다.",
       "plan_account_moved_line": "{{from}} 계정이 한도에 가까워졌어요. {{to}} 계정으로 계속할게요.",

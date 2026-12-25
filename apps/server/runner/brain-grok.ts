@@ -4,7 +4,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import type { CommandProfile } from "@contobot/adapters/command-policy";
 import type { AgentScope, BrainEffort } from "@contobot/adapters/machine-protocol";
-import { isAccountId } from "@contobot/adapters/machine-protocol";
+import { GROK_BALANCE_EXHAUSTED, isAccountId } from "@contobot/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,
@@ -313,7 +313,7 @@ const SESSION_GONE = /session[^\n]*(?:not found|does not exist|no such)|no sessi
 
 /** How a turn that went wrong ends: `limit` then `plan_limit`, `not_logged_in`, or `grok_failed`. */
 export function grokProblem(problem: string, worked = false): CodexBrainEvent[] {
-  if (GROK_LIMIT.test(problem) || LIMIT_TEXT.test(problem)) {
+  if (GROK_BALANCE_EXHAUSTED.test(problem) || GROK_LIMIT.test(problem) || LIMIT_TEXT.test(problem)) {
     return [{ type: "limit" }, { type: "error", code: "plan_limit", message: problem, retryable: true, worked }];
   }
   if (GROK_AUTH.test(problem)) return [{ type: "error", code: "not_logged_in", message: problem, retryable: true }];
@@ -511,12 +511,15 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
       opts.emit({ type: "done", text: clean(final.text), session: { id: input.sessionId } });
       return;
     }
+    // A spent weekly balance may be said on stderr alone, under a result that says nothing of it.
+    const spent = [final?.type === "error" ? final.message : "", stderr].find((t) => GROK_BALANCE_EXHAUSTED.test(t));
     const why =
-      final?.type === "error"
+      spent?.trim() ??
+      (final?.type === "error"
         ? final.message
         : exit.code === 0
           ? "Grok Build ended without finishing the turn"
-          : `Grok Build exited with code ${exit.code ?? "?"}${stderr.trim() ? `: ${stderr.trim()}` : ""}`;
+          : `Grok Build exited with code ${exit.code ?? "?"}${stderr.trim() ? `: ${stderr.trim()}` : ""}`);
     // The parser named it Claude's: it is Grok's, by Grok's words.
     const events =
       final?.type === "error" && (final.code === "plan_limit" || final.code === "not_logged_in")

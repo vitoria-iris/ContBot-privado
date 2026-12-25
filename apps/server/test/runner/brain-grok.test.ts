@@ -143,6 +143,44 @@ test("a turn that went wrong: a usage limit, a sign-in that ended, anything else
   expect(grokProblem("boom")[0]).toMatchObject({ code: "grok_failed" });
 });
 
+test("a spent weekly balance is the plan's limit, with or without its 402, never a billing or CLI failure", () => {
+  for (const said of [
+    "Grok Build usage balance exhausted",
+    '402 { "error": "Grok Build usage balance exhausted" }',
+    'API Error: 402 {"error":"Grok Build usage balance exhausted"}',
+    "GROK BUILD USAGE BALANCE IS EXHAUSTED",
+    "usage_balance_exhausted",
+  ]) {
+    expect(grokProblem(said)).toEqual([
+      { type: "limit" },
+      { type: "error", code: "plan_limit", message: said, retryable: true, worked: false },
+    ]);
+  }
+  expect(grokProblem("402 Payment Required")[0]).toMatchObject({ code: "grok_failed" });
+});
+
+test.skipIf(!posix)(
+  "a fake Grok with its weekly balance spent: plan_limit, said in the result or on stderr alone",
+  async () => {
+    const root = tempDir("brain-grok-");
+    dirs.push(root);
+    const { ctx, accountDir } = turnContext(root);
+    writeFileSync(path.join(accountDir, "auth.json"), "{}");
+    for (const [n, prompt] of ["BALANCE", "BALANCE_STDERR"].entries()) {
+      const frames: unknown[] = [];
+      const { final } = (await handleRequest(
+        ctx as never,
+        turn({ runId: RUN.replace(/1$/, String(n + 1)), session: { id: `${SESSION}${n}`, resume: false }, prompt }),
+        scopeOf(frames) as never,
+      )) as { final: CodexBrainEvent };
+      expect(final).toMatchObject({ type: "error", code: "plan_limit" });
+      expect((final as { message: string }).message).toContain("usage balance exhausted");
+      expect(eventsOf(frames).filter((e) => e.type === "limit")).toHaveLength(1);
+    }
+  },
+  20_000,
+);
+
 test("the CLI's words: its models, its sign-in status and its device sign-in", () => {
   const models =
     "You are not authenticated.\n\nDefault model: grok-4.6\n\nAvailable models:\n  * grok-4.6 (default)\n  - grok-4.5\n";

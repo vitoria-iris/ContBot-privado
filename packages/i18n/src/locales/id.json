@@ -4596,7 +4596,12 @@
       "exportTitle": "Ekspor",
       "download": "Unduh file",
       "neverLine": "Tidak pernah menyertakan kunci, kata sandi, login, atau percakapan.",
-      "whatsIn": "Isi file ini"
+      "whatsIn": "Isi file ini",
+      "chooseTitle": "Pilih yang akan diekspor",
+      "chooseHint": "Tugas berulang yang memposting di kanal hanya ikut bersama kanalnya.",
+      "driveFiles": "File Drive",
+      "driveLine": "{{size}} · semua yang kamu lihat di sana, dalam .zip terpisah",
+      "driveTooLarge": "Terlalu besar untuk diunduh sekaligus ({{size}})"
     },
     "readOnly": "Hanya admin yang bisa mengubah pengaturan.",
     "default": "Default ruang kerja",
@@ -27190,6 +27195,8 @@
       "plan_ceiling_wait_unknown": "Akun {{plan}} mencapai batas {{percent}}% {{window}} yang ditetapkan di DougBot. Belum ada waktu pembaruan yang pasti.",
       "plan_limit_wait": "Paket {{plan}} mencapai batasnya. Saya akan mencoba lagi {{when}} atau lebih cepat jika kuota tersedia.",
       "plan_limit_wait_unknown": "Paket {{plan}} mencapai batasnya. Aku akan menjawab begitu batasnya direset.",
+      "plan_limit_week_wait_unknown": "Batas mingguan {{plan}} tercapai. Saya akan menjawab segera setelah direset.",
+      "plan_limit_week_cut_unknown": "Batas mingguan {{plan}} tercapai. Saya akan melanjutkan dari tempat saya berhenti segera setelah direset.",
       "plan_account_moved": "Akun {{from}} mencapai batasnya. Aku lanjut dengan akun {{to}}.",
       "plan_account_moved_ceiling": "Akun {{from}} mencapai batas yang ditetapkan di DougBot. Saya lanjutkan dengan {{to}}.",
       "plan_account_moved_line": "Akun {{from}} hampir mencapai batasnya. Saya lanjut dengan akun {{to}}.",

@@ -4976,7 +4976,12 @@
       "exportTitle": "Exportar",
       "download": "Descargar el archivo",
       "neverLine": "Nunca incluye claves, contraseñas, sesiones ni conversaciones.",
-      "whatsIn": "Qué hay en el archivo"
+      "whatsIn": "Qué hay en el archivo",
+      "chooseTitle": "Elige qué exportar",
+      "chooseHint": "Una tarea que se repite y publica en un grupo solo va junto con el grupo.",
+      "driveFiles": "Archivos del Drive",
+      "driveLine": "{{size}} · todos los que ves allí, en un .zip aparte",
+      "driveTooLarge": "Demasiado grande para descargar de una vez ({{size}})"
     },
     "readOnly": "Solo los admins cambian la configuración.",
     "default": "Predeterminada del espacio de trabajo",
@@ -28554,6 +28559,8 @@
       "plan_ceiling_wait_unknown": "La cuenta {{plan}} alcanzó el tope del {{percent}}% {{window}} configurado en DougBot. Aún no hay horario de renovación confirmado.",
       "plan_limit_wait": "El plan {{plan}} llegó a su límite. Volveré a intentarlo {{when}} o antes si se libera uso.",
       "plan_limit_wait_unknown": "El plan {{plan}} llegó a su límite. Responderé en cuanto se renueve.",
+      "plan_limit_week_wait_unknown": "Se alcanzó el límite semanal de {{plan}}. Responderé en cuanto se renueve.",
+      "plan_limit_week_cut_unknown": "Se alcanzó el límite semanal de {{plan}}. Seguiré donde lo dejé en cuanto se renueve.",
       "plan_account_moved": "La cuenta {{from}} llegó a su límite. Sigo con la cuenta {{to}}.",
       "plan_account_moved_ceiling": "La cuenta {{from}} alcanzó el tope configurado en DougBot. Continúo en {{to}}.",
       "plan_account_moved_line": "La cuenta {{from}} está cerca de su límite. Sigo con la cuenta {{to}}.",

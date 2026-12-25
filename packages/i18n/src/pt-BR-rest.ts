@@ -19849,6 +19849,11 @@ export const ptBRRest = {
       download: "Baixar o arquivo",
       neverLine: "Nunca leva chaves, senhas, logins nem conversas.",
       whatsIn: "O que vai no arquivo",
+      chooseTitle: "Escolha o que exportar",
+      chooseHint: "Uma tarefa que publica num grupo só vai junto com o grupo.",
+      driveFiles: "Arquivos do Drive",
+      driveLine: "{{size}} · todos os que você vê lá, num .zip à parte",
+      driveTooLarge: "Grande demais para baixar de uma vez ({{size}})",
     },
     readOnly: "Só admins mudam as configurações.",
     default: "Padrão do workspace",
@@ -26923,6 +26928,9 @@ export const ptBRRest = {
       plan_limit_wait:
         "O plano do {{plan}} chegou ao limite. Vou tentar de novo {{when}} ou antes, se houver saldo disponível.",
       plan_limit_wait_unknown: "O plano do {{plan}} chegou ao limite. Respondo assim que ele renovar.",
+      /** A weekly balance spent, with no reset said (Grok Build). */
+      plan_limit_week_wait_unknown: "Limite semanal do {{plan}} atingido. Respondo assim que ele renovar.",
+      plan_limit_week_cut_unknown: "Limite semanal do {{plan}} atingido. Continuo de onde parei assim que ele renovar.",
       /** The run went on with the next account of the order at its plan's limit (ADR 0041 §6). */
       plan_account_moved: "A conta {{from}} chegou ao limite. Sigo na conta {{to}}.",
       plan_account_moved_ceiling: "A conta {{from}} atingiu o teto definido no DougBot. Sigo na conta {{to}}.",

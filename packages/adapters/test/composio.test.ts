@@ -419,6 +419,32 @@ describe("Composio client", () => {
     expect((error as MailError).retryable).toBe(true);
   });
 
+  test("a provider's status decides: only 401 is the account's; any other answer is the action's, as it came", async () => {
+    const run = (body: unknown) =>
+      createComposioClient({ apiKey: "k", fetch: (async () => Response.json(body)) as unknown as typeof fetch })
+        .executeTool("ONE_DRIVE_GET_ITEM", { connectedAccountId: "ca_1", userId: "org_1", toolkit: "one_drive" }, {})
+        .catch((e: unknown) => e as Error);
+    const failed = (error: string | null, data: Record<string, unknown>) => run({ successful: false, error, data });
+
+    expect(await failed("Forbidden", { status_code: 401 })).toBeInstanceOf(MailAuthError);
+    for (const [status, said] of [
+      [403, "The connected account is not active for this document"],
+      [400, "The page token has expired"],
+      [404, "Mailbox is inactive: connected account not found"],
+      [403, "Error validating access token: unauthorized"],
+    ] as const) {
+      const error = await failed(said, { status_code: status });
+      expect(error).toBeInstanceOf(ComposioActionError);
+      expect((error as Error).message).toContain(said);
+    }
+    // No `error` of Composio's: the provider's own words, from `data`.
+    const bare = await failed(null, { status_code: 403, message: "You are not a member of this team" });
+    expect((bare as Error).message).toContain("You are not a member of this team");
+    // With no status the words are all there is.
+    expect(await failed("No connected account found", {})).toBeInstanceOf(MailAuthError);
+    expect(await failed("Invalid id value", {})).toBeInstanceOf(ComposioActionError);
+  });
+
   test("onExecute: each execution Composio answered, failed ones too, never one that didn't reach it", async () => {
     const seen: unknown[] = [];
     const answering = (status: number, body: unknown) =>

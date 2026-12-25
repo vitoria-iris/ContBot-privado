@@ -538,6 +538,11 @@ export const OPENCODE_KEY_PROVIDER = "zen";
  */
 export const GROK_PROTOCOL = 43;
 /**
+ * Grok Build's refusal once the plan's weekly balance is spent: `402 {"error":"Grok Build usage balance exhausted"}`,
+ * which the CLI may print with no status. It is the plan's limit, not a billing failure. It names no reset time.
+ */
+export const GROK_BALANCE_EXHAUSTED = /usage[ _-]balance[ _-](?:(?:is|was|has been)[ _-])?exhausted/i;
+/**
  * From this protocol on (ADR 0143): the Antigravity brain. `brain.turn` takes `kind: "antigravity"` (Google's
  * Antigravity CLI, `agy -p --output-format stream-json`, one process per turn), `account` takes `kind: "antigravity"`
  * (a Google sign-in by a pasted code, `agy acp --login`, in the account's own home: a Google AI Pro or Ultra plan, or

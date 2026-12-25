@@ -349,6 +349,8 @@ export const helpFr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "export",
         heading: "Exporter un espace de travail",
         blocks: [
+          "Avant de créer le fichier, vous choisissez ce qui part : compétences, groupes, routines, mémoire et quels agents. Tout est coché au départ.",
+          "Les **fichiers du Drive** sont une option à part, décochée au départ : ils se téléchargent dans un .zip, dans leurs dossiers, avec tous les fichiers que vous voyez dans le Drive. L’import ne les ramène pas.",
           "**Paramètres › Importer et exporter › Exporter** télécharge un fichier .json, pour emmener vos agents dans un autre espace de travail ou garder une copie. Dans le fichier :",
           {
             list: [

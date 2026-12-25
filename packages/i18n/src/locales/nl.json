@@ -4823,7 +4823,12 @@
       "exportTitle": "Exporteren",
       "download": "Het bestand downloaden",
       "neverLine": "Bevat nooit sleutels, wachtwoorden, logins of gesprekken.",
-      "whatsIn": "Wat er in het bestand zit"
+      "whatsIn": "Wat er in het bestand zit",
+      "chooseTitle": "Kies wat je exporteert",
+      "chooseHint": "Een terugkerende taak die in een kanaal plaatst, gaat alleen samen met dat kanaal mee.",
+      "driveFiles": "Drive-bestanden",
+      "driveLine": "{{size}} · alles wat je daar ziet, in een apart .zip-bestand",
+      "driveTooLarge": "Te groot om in één keer te downloaden ({{size}})"
     },
     "readOnly": "Alleen beheerders wijzigen instellingen.",
     "default": "Standaard van de werkruimte",
@@ -28040,6 +28045,8 @@
       "plan_ceiling_wait_unknown": "Het account {{plan}} heeft het in DougBot ingestelde plafond van {{percent}}% {{window}} bereikt. Er is nog geen bevestigde resettijd.",
       "plan_limit_wait": "Het abonnement {{plan}} heeft zijn limiet bereikt. Ik probeer het {{when}} opnieuw of eerder als er weer ruimte vrijkomt.",
       "plan_limit_wait_unknown": "Het {{plan}}-abonnement heeft de limiet bereikt. Ik antwoord zodra de limiet reset.",
+      "plan_limit_week_wait_unknown": "Weeklimiet van {{plan}} bereikt. Ik antwoord zodra die is gereset.",
+      "plan_limit_week_cut_unknown": "Weeklimiet van {{plan}} bereikt. Ik ga verder waar ik was gebleven zodra die is gereset.",
       "plan_account_moved": "Het account {{from}} heeft de limiet bereikt. Ik ga verder met het account {{to}}.",
       "plan_account_moved_ceiling": "Het account {{from}} heeft het in DougBot ingestelde plafond bereikt. Ik ga verder op {{to}}.",
       "plan_account_moved_line": "Het account {{from}} zit bijna aan zijn limiet. Ik ga verder met het account {{to}}.",

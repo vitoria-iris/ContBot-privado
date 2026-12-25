@@ -12,6 +12,7 @@ import {
   CURSOR_PROTOCOL,
   DEVIN_PROTOCOL,
   GEMINI_ANY_OS_PROTOCOL,
+  GROK_BALANCE_EXHAUSTED,
   GROK_PROTOCOL,
   HANDOFF_PROTOCOL,
   LOCKED_BRAIN_PROTOCOL,
@@ -540,6 +541,18 @@ export class CodexBrain implements Brain {
           continue;
         }
         if (event.type === "error") ended = true;
+        // A runner from before the Grok Build CLI's "usage balance exhausted" was read as a limit sends it as a
+        // failure of the CLI: here it is the plan's limit too, so the run waits or goes on with a reserve.
+        if (
+          this.kind === "grok" &&
+          event.type === "error" &&
+          event.code === "grok_failed" &&
+          GROK_BALANCE_EXHAUSTED.test(event.message)
+        ) {
+          yield { type: "limit" };
+          yield { ...event, code: "plan_limit" };
+          continue;
+        }
         yield event;
       }
     } finally {
