@@ -20534,7 +20534,8 @@
       "paused": "{{host}} duraklatıldı, bu yüzden kontrol devam edene kadar bekler.",
       "held": "Bu çalışma alanı duraklatıldı, bu yüzden kontrol yeniden etkin olana kadar bekler.",
       "lost": "Kontrol sona erdi. {{name}} cihazını yeniden izliyorsunuz.",
-      "typeLabel": "{{name}} üzerinde yaz"
+      "typeLabel": "{{name}} üzerinde yaz",
+      "plainOnly": "Buradan {{name}} cihazına yalnızca A–Z harfleri, rakamlar ve yaygın semboller yazılabilir. Gerisini telefonun kendisinde yazın."
     },
     "status": {
       "ready": "Hazır",

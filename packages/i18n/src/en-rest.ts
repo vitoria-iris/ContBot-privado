@@ -18382,6 +18382,9 @@ export const enRest = {
       held: "This workspace is paused, so control waits until it's active again.",
       lost: "Control ended. You're watching {{name}} again.",
       typeLabel: "Type on {{name}}",
+      /** An Android phone types only what `adb shell input text` has keys for. */
+      plainOnly:
+        "From here, only A–Z letters, numbers and common symbols reach {{name}}. Type anything else on the phone itself.",
     },
     status: {
       ready: "Ready",

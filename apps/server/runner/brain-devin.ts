@@ -165,7 +165,7 @@ export interface DevinTurnOptions {
   runnerHome: string;
   env?: Record<string, string>;
   redact?: (text: string) => string;
-  /** Tests: the executable, how it starts, the system, the silence limit, and the exit grace. */
+  /** Tests: the executable, how it starts, the system, the silence limit, the exit grace and the clock. */
   bin?: string;
   spawn?: Spawn;
   platform?: NodeJS.Platform;

@@ -21259,7 +21259,8 @@
       "paused": "{{host}} è in pausa, quindi il controllo aspetta che riprenda.",
       "held": "Questo spazio di lavoro è in pausa, quindi il controllo aspetta che torni attivo.",
       "lost": "Il controllo è finito. Stai di nuovo guardando {{name}}.",
-      "typeLabel": "Scrivi su {{name}}"
+      "typeLabel": "Scrivi su {{name}}",
+      "plainOnly": "Da qui arrivano su {{name}} solo lettere A–Z senza accenti, numeri e simboli comuni. Scrivi il resto direttamente sul telefono."
     },
     "status": {
       "ready": "Pronto",

@@ -1,4 +1,4 @@
-import type { ScreenKind } from "@contobot/adapters";
+import { hasSecretLabel, type ScreenKind } from "@contobot/adapters";
 import type { Judge } from "../judge";
 import type { PlanContact } from "../vault/contact-fill";
 import {
@@ -529,6 +529,15 @@ export async function runPlan(deps: PlanDeps, steps: ScreenStep[]): Promise<Plan
   };
 
   async function runStep(step: ScreenStep, report: StepReport, index: number) {
+    if ((step.do === "fill" || step.do === "type") && hasSecretLabel(step.text ?? "")) {
+      throw new Stop(
+        `\`[secret:…]\` is only a secret's label, not its value, so nothing was typed: ${
+          kind === "browser"
+            ? "browser_type_secret (or a `type_secret` step) types the value"
+            : "passwords aren't typed into desktop apps, a person signs in (desktop_ask_person)"
+        }`,
+      );
+    }
     switch (step.do) {
       case "open": {
         const app = step.app?.trim();

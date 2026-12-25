@@ -20040,7 +20040,8 @@
       "paused": "{{host}} sedang dijeda, jadi kendali menunggu sampai dilanjutkan.",
       "held": "Ruang kerja ini dijeda, jadi kontrol menunggu sampai aktif lagi.",
       "lost": "Kendali berakhir. Kamu menonton {{name}} lagi.",
-      "typeLabel": "Ketik di {{name}}"
+      "typeLabel": "Ketik di {{name}}",
+      "plainOnly": "Dari sini, hanya huruf A–Z, angka, dan simbol umum yang sampai ke {{name}}. Ketik selain itu langsung di ponselnya."
     },
     "status": {
       "ready": "Siap",

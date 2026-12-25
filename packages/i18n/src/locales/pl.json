@@ -21853,7 +21853,8 @@
       "paused": "Urządzenie {{host}} jest wstrzymane, więc kontrola czeka na wznowienie.",
       "held": "Ta przestrzeń robocza jest wstrzymana, więc sterowanie czeka, aż znów będzie aktywna.",
       "lost": "Kontrola się skończyła. Znów oglądasz urządzenie {{name}}.",
-      "typeLabel": "Pisz na urządzeniu {{name}}"
+      "typeLabel": "Pisz na urządzeniu {{name}}",
+      "plainOnly": "Stąd na urządzenie {{name}} trafiają tylko litery A–Z, cyfry i zwykłe symbole. Resztę wpisz na samym telefonie."
     },
     "status": {
       "ready": "Gotowe",

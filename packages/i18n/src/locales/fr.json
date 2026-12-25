@@ -21243,7 +21243,8 @@
       "paused": "{{host}} est en pause, le contrôle attend donc sa reprise.",
       "held": "Cet espace de travail est en pause, donc la prise de contrôle attend qu'il soit de nouveau actif.",
       "lost": "Le contrôle est terminé. Vous regardez à nouveau {{name}}.",
-      "typeLabel": "Écrire sur {{name}}"
+      "typeLabel": "Écrire sur {{name}}",
+      "plainOnly": "D'ici, seuls les lettres A–Z sans accent, les chiffres et les symboles courants arrivent sur {{name}}. Tapez le reste sur le téléphone lui-même."
     },
     "status": {
       "ready": "Prêt",
