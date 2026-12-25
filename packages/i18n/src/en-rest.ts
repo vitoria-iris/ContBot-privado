@@ -17288,6 +17288,8 @@ export const enRest = {
       alreadyDone: "This was already answered or finished. Refresh to see how it stands.",
       changed: "This changed in the meantime. Refresh and try again.",
       tooLateUndo: "This can't be undone anymore. Change it by hand.",
+      versionOthers: "Someone else wrote after this message, so it stays as it is.",
+      versionSession: "A new session started after this message, so it stays as it is.",
       futureTime: "Pick a time in the future.",
       tooFar: "Pick a date within a year.",
       checkDate: "Check the date and time.",
@@ -27267,6 +27269,17 @@ export const enRest = {
     },
   },
   contextMenu: {
+    /** The pencil on the person's last message: its words are changed and sent again (doug-0225). */
+    editResend: "Edit and resend",
+    /** The name of the box the message is edited in. */
+    editField: "Your message",
+    editSend: "Send",
+    /** Under the box. "Done" are real actions, like an e-mail already sent. */
+    editNote: "Sending again starts over from here. What was already done stays done.",
+    /** The arrows between the versions of an edited message. */
+    versionPrevious: "Previous version",
+    versionNext: "Next version",
+    versionOf: "Version {{number}} of {{count}}",
     label: "Actions",
     react: "React",
     reply: "Reply",

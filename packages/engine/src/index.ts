@@ -465,6 +465,7 @@ export * from "./message-memories";
 export * from "./message-origin";
 export * from "./message-place";
 export * from "./message-preview";
+export * from "./message-versions";
 export * from "./messages";
 export * from "./mission-brief";
 export * from "./mission-command-rules";

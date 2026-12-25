@@ -19091,7 +19091,9 @@
       "serverKey": "这个密钥在服务器的设置中。",
       "input": "没有成功。请检查填写的内容后重试。",
       "conflict": "现在无法这样做。请刷新后重试。",
-      "computer": "电脑现在无法完成这项操作。请确认电脑已开机后重试。"
+      "computer": "电脑现在无法完成这项操作。请确认电脑已开机后重试。",
+      "versionOthers": "这条消息之后有其他人发言，因此保持原样。",
+      "versionSession": "这条消息之后开始了新会话，因此保持原样。"
     },
     "webhook": {
       "githubNoAccess": "这个工作区的 GitHub 无法在 {{repo}} 中创建 Webhook。请按下面的步骤手动创建。",
@@ -27357,7 +27359,14 @@
     "openPage": "打开完整页面",
     "moveUp": "上移",
     "moveDown": "下移",
-    "restoreOrder": "恢复默认顺序"
+    "restoreOrder": "恢复默认顺序",
+    "editResend": "编辑并重新发送",
+    "editField": "你的消息",
+    "editSend": "发送",
+    "editNote": "重新发送会从这里重新开始。已经完成的操作不会撤销。",
+    "versionPrevious": "上一个版本",
+    "versionNext": "下一个版本",
+    "versionOf": "第 {{number}} 版，共 {{count}} 版"
   },
   "widgets": {
     "tab": "小组件",

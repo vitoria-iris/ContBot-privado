@@ -57,6 +57,7 @@ import { TextArea } from "../shared/TextArea";
 
 import { QUICK_REACTIONS, reactionName, reactionPills } from "./logic";
 import type { MenuSymbol } from "./MessageMenu";
+import { EditMessageSheet } from "./MessageVersions";
 import { ReportSheet } from "./ReportSheet";
 
 // ── Long press on a message ──────────────────────────────────────────────────
@@ -74,6 +75,8 @@ export interface MessageActionsContext {
   onRemind?: ((m: Message) => void) | undefined;
   /** "Responder": the next message answers this one, in the conversation (a quote). Absent where nothing can be written. */
   onReply?: ((m: Message) => void) | undefined;
+  /** My last message here, while nobody else wrote after it: "Editar e reenviar" (doug-0225). */
+  canEdit?: boolean | undefined;
 }
 
 /** One action of a message's menu: the sheet's row, with the system's symbol for the native menu. */
@@ -88,7 +91,7 @@ export interface MessageAction extends ActionItem {
  * an action that opens something else (the sheet closes; the system's menu closes itself).
  */
 export function useMessageActions(context: MessageActionsContext, close: () => void) {
-  const { message: m, canMission, inThread, thread, onMission, onRemind, onReply } = context;
+  const { message: m, canMission, inThread, thread, onMission, onRemind, onReply, canEdit } = context;
   const { t } = useTranslation();
   const orgId = useOrgId();
   const meId = useMeId();
@@ -172,6 +175,18 @@ export function useMessageActions(context: MessageActionsContext, close: () => v
               close();
               onReply(m);
             },
+          },
+        ]
+      : []),
+    ...(canEdit
+      ? [
+          {
+            key: "edit",
+            icon: "pen" as const,
+            symbol: "pencil" as const,
+            label: t("contextMenu.editResend"),
+            // The editor's sheet takes this menu's place (no close in between).
+            onPress: () => sheetHost.open(<EditMessageSheet message={m} />),
           },
         ]
       : []),

@@ -304,6 +304,36 @@ export const messages = pgTable(
   ],
 );
 
+/**
+ * The versions of a message its author edited (docs/adr/doug-0225-message-versions.md). `message_id` is that
+ * version's message. `snapshot` is null while it is the one on screen; off the screen it holds the rows taken out of
+ * `messages` and the runs' tables, `run_ids` its runs, `done` what they really did. Made by `EXTRA_COLUMNS`.
+ */
+export const messageVersions = pgTable(
+  "message_versions",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid().notNull(),
+    channelId: uuid().notNull(),
+    threadId: uuid(),
+    /** The first version's message id: the same for every version of it. */
+    groupId: uuid().notNull(),
+    number: integer().notNull(),
+    messageId: uuid().notNull(),
+    snapshot: jsonb().$type<Record<string, unknown>>(),
+    runIds: uuid().array().notNull().default(sql`'{}'::uuid[]`),
+    done: jsonb().$type<string[]>().notNull().default([]),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ columns: [t.orgId, t.channelId], foreignColumns: [channels.orgId, channels.id] }).onDelete("cascade"),
+    unique().on(t.groupId, t.number),
+    index().on(t.orgId, t.channelId),
+  ],
+);
+
 export const threadStateEnum = pgEnum("thread_state", ["open", "closed", "archived"]);
 
 /**

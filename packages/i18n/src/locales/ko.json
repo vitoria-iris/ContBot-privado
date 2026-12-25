@@ -18973,7 +18973,9 @@
       "serverKey": "이 키는 서버 설정에 있어요.",
       "input": "잘 되지 않았어요. 입력한 내용을 확인하고 다시 시도해 주세요.",
       "conflict": "지금은 할 수 없어요. 새로고침하고 다시 시도해 주세요.",
-      "computer": "컴퓨터가 지금은 이 일을 하지 못했어요. 켜져 있는지 확인하고 다시 시도해 주세요."
+      "computer": "컴퓨터가 지금은 이 일을 하지 못했어요. 켜져 있는지 확인하고 다시 시도해 주세요.",
+      "versionOthers": "이 메시지 뒤에 다른 사람이 글을 써서 그대로 둡니다.",
+      "versionSession": "이 메시지 뒤에 새 세션이 시작되어 그대로 둡니다."
     },
     "webhook": {
       "githubNoAccess": "이 워크스페이스의 GitHub은 {{repo}}에 웹훅을 만들 수 없어요. 아래 단계를 따라 직접 만들어 주세요.",
@@ -27171,7 +27173,14 @@
     "openPage": "전체 페이지 열기",
     "moveUp": "위로 이동",
     "moveDown": "아래로 이동",
-    "restoreOrder": "기본 순서로 되돌리기"
+    "restoreOrder": "기본 순서로 되돌리기",
+    "editResend": "수정해서 다시 보내기",
+    "editField": "내 메시지",
+    "editSend": "보내기",
+    "editNote": "다시 보내면 여기서부터 새로 시작합니다. 이미 한 일은 그대로 남습니다.",
+    "versionPrevious": "이전 버전",
+    "versionNext": "다음 버전",
+    "versionOf": "버전 {{number}}/{{count}}"
   },
   "widgets": {
     "tab": "위젯",

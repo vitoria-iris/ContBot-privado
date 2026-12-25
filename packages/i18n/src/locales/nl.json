@@ -19744,7 +19744,9 @@
       "serverKey": "Deze sleutel staat in de instellingen van de server.",
       "input": "Dat lukte niet. Controleer wat je hebt ingevuld en probeer het opnieuw.",
       "conflict": "Dat kan nu niet. Vernieuw en probeer het opnieuw.",
-      "computer": "De computer kon dit nu niet doen. Controleer of hij aanstaat en probeer het opnieuw."
+      "computer": "De computer kon dit nu niet doen. Controleer of hij aanstaat en probeer het opnieuw.",
+      "versionOthers": "Iemand anders heeft na dit bericht geschreven, dus het blijft zoals het is.",
+      "versionSession": "Na dit bericht is een nieuwe sessie begonnen, dus het blijft zoals het is."
     },
     "webhook": {
       "githubNoAccess": "De GitHub van deze workspace kan geen webhooks maken in {{repo}}. Volg de stappen hieronder om hem met de hand te maken.",
@@ -28131,7 +28133,14 @@
     "openPage": "Volledige pagina openen",
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
-    "restoreOrder": "Standaardvolgorde herstellen"
+    "restoreOrder": "Standaardvolgorde herstellen",
+    "editResend": "Bewerken en opnieuw sturen",
+    "editField": "Je bericht",
+    "editSend": "Sturen",
+    "editNote": "Opnieuw sturen begint vanaf hier. Wat al gedaan is, blijft gedaan.",
+    "versionPrevious": "Vorige versie",
+    "versionNext": "Volgende versie",
+    "versionOf": "Versie {{number}} van {{count}}"
   },
   "widgets": {
     "tab": "Widgets",

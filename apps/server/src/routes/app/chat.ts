@@ -11,6 +11,7 @@ import {
   consultationsIn,
   createChannel,
   createScheduledMessage,
+  editMessage,
   generationsOfArtifacts,
   idRef,
   joinChannel,
@@ -34,6 +35,7 @@ import {
   STICKER_MOODS,
   sendMessageNow,
   setFileComment,
+  showMessageVersion,
   updateScheduledMessage,
   ValidationError,
   withPersonFacts,
@@ -999,6 +1001,79 @@ export function chatRoutes(deps: AppDeps) {
       // post → `message.created` published (the commit and the event happen inside postPersonMessage).
       c.header("server-timing", `created;dur=${(performance.now() - started).toFixed(1)}`);
       return c.json(message, 201);
+    },
+  );
+
+  const VersionParams = OrgParams.extend({ channelId: z.uuid(), messageId: z.uuid() });
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/messages/{messageId}/edit",
+      tags,
+      security,
+      summary: "Edits your last message and sends it again as a new version",
+      description:
+        "What the old words started stops, their messages leave the conversation and what was learned only from them is put away; the new words call whoever they call. 403 `message.version_author`; 409 `message.not_last`, `message.version_others` (someone else wrote after it), `message.version_session` (a new session started after it), `message.version_busy`; 422 `message.not_editable` (a voice message, a GIF, a routine or a notice). A resend with the same `clientId` returns the version already sent. docs/adr/doug-0225-message-versions.md.",
+      request: {
+        params: VersionParams,
+        body: body(z.object({ body: z.string().max(MAX_MESSAGE_LENGTH), clientId: z.string().max(100).optional() })),
+      },
+      responses: {
+        200: json(z.record(z.string(), z.unknown())),
+        429: errorResponse("Too many requests"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId, messageId } = c.req.valid("param");
+      const user = c.get("user");
+      const limit = await adapters.rateLimiter.consume(`post:${user.id}`, { limit: 30, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const message = await editMessage(
+        { db, pubsub: adapters.pubsub, judge: deps.extras?.context?.judge },
+        user.id,
+        orgId,
+        channelId,
+        messageId,
+        c.req.valid("json"),
+      );
+      deps.wakeWorkers?.();
+      return c.json(message as unknown as Record<string, unknown>, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/messages/{messageId}/version",
+      tags,
+      security,
+      summary: "Shows another version of a message you edited",
+      description:
+        "`messageId` is the version on screen; answers with the id of the one now shown. Only what is on screen is read by agents. Nothing runs and nothing is sent again.",
+      request: { params: VersionParams, body: body(z.object({ number: z.number().int().min(1) })) },
+      responses: {
+        200: json(z.object({ messageId: z.uuid() })),
+        429: errorResponse("Too many requests"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId, messageId } = c.req.valid("param");
+      const user = c.get("user");
+      const limit = await adapters.rateLimiter.consume(`post:${user.id}`, { limit: 30, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const result = await showMessageVersion(
+        { db, pubsub: adapters.pubsub },
+        user.id,
+        orgId,
+        channelId,
+        messageId,
+        c.req.valid("json").number,
+      );
+      deps.wakeWorkers?.();
+      return c.json(result, 200);
     },
   );
 

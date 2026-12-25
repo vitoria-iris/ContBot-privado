@@ -20293,7 +20293,9 @@
       "serverKey": "Questa chiave è nelle impostazioni del server.",
       "input": "Non è andata. Controlla ciò che hai compilato e riprova.",
       "conflict": "Ora non si può fare. Aggiorna e riprova.",
-      "computer": "Il computer ora non è riuscito a farlo. Controlla che sia acceso e riprova."
+      "computer": "Il computer ora non è riuscito a farlo. Controlla che sia acceso e riprova.",
+      "versionOthers": "Qualcun altro ha scritto dopo questo messaggio, quindi resta com’è.",
+      "versionSession": "Dopo questo messaggio è iniziata una nuova sessione, quindi resta com’è."
     },
     "webhook": {
       "githubNoAccess": "Il GitHub di questo workspace non può creare webhook in {{repo}}. Segui i passaggi qui sotto per crearlo a mano.",
@@ -28800,7 +28802,14 @@
     "openPage": "Apri pagina intera",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
-    "restoreOrder": "Ripristina ordine predefinito"
+    "restoreOrder": "Ripristina ordine predefinito",
+    "editResend": "Modifica e invia di nuovo",
+    "editField": "Il tuo messaggio",
+    "editSend": "Invia",
+    "editNote": "Inviando di nuovo si riparte da qui. Ciò che è già stato fatto resta fatto.",
+    "versionPrevious": "Versione precedente",
+    "versionNext": "Versione successiva",
+    "versionOf": "Versione {{number}} di {{count}}"
   },
   "widgets": {
     "tab": "Widget",
