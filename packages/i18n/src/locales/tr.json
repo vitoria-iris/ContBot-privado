@@ -22553,6 +22553,7 @@
       "addSiteHint": "ornek.com veya *.ornek.com",
       "removeSite": "{{site}} kaldır",
       "badSite": "Bu bir site gibi görünmüyor. ornek.com veya *.ornek.com kullanın.",
+      "sitesEmpty": "En az bir site ekleyin.",
       "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
       "signedIn": "{{name}}, bu bilgisayarda girdiği sitelerde oturumu açık kalır.",
       "signedIn_female": "{{name}}, bu bilgisayarda girdiği sitelerde oturumu açık kalır."

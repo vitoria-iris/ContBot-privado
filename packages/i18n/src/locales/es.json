@@ -23212,6 +23212,7 @@
       "addSiteHint": "ejemplo.com o *.ejemplo.com",
       "removeSite": "Quitar {{site}}",
       "badSite": "Eso no parece un sitio. Usa ejemplo.com o *.ejemplo.com.",
+      "sitesEmpty": "Agrega al menos un sitio.",
       "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
       "signedIn": "{{name}} mantiene la sesión iniciada en los sitios donde entra, en esta computadora.",
       "signedIn_female": "{{name}} mantiene la sesión iniciada en los sitios donde entra, en esta computadora."

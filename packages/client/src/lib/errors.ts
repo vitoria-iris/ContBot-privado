@@ -220,6 +220,7 @@ const KNOWN = {
   // A computer that can't take the request now (`MachineOfflineError`, `MachinePausedError`: `name`), or its own
   // refusal (`MachineRequestError`, as `machine.<code>`).
   "machine.offline": "errors.machine.offline",
+  "browser.sites_empty": "browser.agent.sitesEmpty",
   "machine.paused": "errors.machine.paused",
   "machine.timeout": "errors.machine.timeout",
   "machine.mcp_invalid": "errors.machine.mcpInvalid",

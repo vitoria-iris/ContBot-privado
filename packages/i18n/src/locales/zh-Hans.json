@@ -22060,6 +22060,7 @@
       "addSiteHint": "example.com 或 *.example.com",
       "removeSite": "移除 {{site}}",
       "badSite": "这看起来不像网站。请使用 example.com 或 *.example.com。",
+      "sitesEmpty": "请至少添加一个网站。",
       "saveFailed": "无法保存，请重试。",
       "signedIn": "在这台电脑上，{{name}} 会保持他登录过的网站的登录状态。",
       "signedIn_female": "在这台电脑上，{{name}} 会保持她登录过的网站的登录状态。"

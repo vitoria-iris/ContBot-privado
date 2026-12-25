@@ -23286,6 +23286,7 @@
       "addSiteHint": "exemple.com ou *.exemple.com",
       "removeSite": "Retirer {{site}}",
       "badSite": "Cela ne ressemble pas à un site. Utilisez exemple.com ou *.exemple.com.",
+      "sitesEmpty": "Ajoutez au moins un site.",
       "saveFailed": "Enregistrement impossible. Réessayez.",
       "signedIn": "{{name}} reste connecté aux sites où il se connecte, sur cet ordinateur.",
       "signedIn_female": "{{name}} reste connectée aux sites où elle se connecte, sur cet ordinateur."

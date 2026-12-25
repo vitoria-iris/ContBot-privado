@@ -875,8 +875,15 @@ test("the agent's sites: owner or admins set them, every member sees whether the
     "example.com",
   ]);
   expect(set.allowedDomains).toEqual(["example.com"]);
-  // Empty = any site.
-  expect((await setAgentBrowserDomains(f.db, b.hub, f.owner.id, f.org.id, f.agent.id, [])).allowedDomains).toBeNull();
+  // An empty list is refused and the sites stay; null = any site.
+  for (const empty of [[], [" "]])
+    await expect(setAgentBrowserDomains(f.db, b.hub, f.owner.id, f.org.id, f.agent.id, empty)).rejects.toMatchObject({
+      code: "browser.sites_empty",
+    });
+  expect((await getAgentBrowser(f.db, b.hub, f.owner.id, f.org.id, f.agent.id)).allowedDomains).toEqual([
+    "example.com",
+  ]);
+  expect((await setAgentBrowserDomains(f.db, b.hub, f.owner.id, f.org.id, f.agent.id, null)).allowedDomains).toBeNull();
   b.s.status = { access: { folders: [], tools: { claude: true, codex: true, commands: true } } };
   expect(await getAgentBrowser(f.db, b.hub, member.id, f.org.id, f.agent.id)).toMatchObject({
     available: false,

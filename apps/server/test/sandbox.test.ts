@@ -64,6 +64,9 @@ test("the agent's browser: unavailable without a connected computer; its sites a
     json: { allowedDomains: ["https://Shop.Example.com/login", "*.stripe.com"] },
   });
   expect(await put.json()).toMatchObject({ allowedDomains: ["shop.example.com", "*.stripe.com"] });
+  const empty = await api(`/agents/${agentId}/browser`, { method: "PUT", json: { allowedDomains: [] } });
+  expect(empty.status).toBe(400);
+  expect(await empty.json()).toMatchObject({ error: { code: "browser.sites_empty" } });
   const cleared = await api(`/agents/${agentId}/browser`, { method: "PUT", json: { allowedDomains: null } });
   expect(await cleared.json()).toMatchObject({ allowedDomains: null });
 });

@@ -21943,6 +21943,7 @@
       "addSiteHint": "example.com 또는 *.example.com",
       "removeSite": "{{site}} 삭제",
       "badSite": "사이트 주소가 아닌 것 같아요. example.com 또는 *.example.com 형식으로 입력하세요.",
+      "sitesEmpty": "사이트를 하나 이상 추가하세요.",
       "saveFailed": "저장하지 못했어요. 다시 시도하세요.",
       "signedIn": "{{name}}은(는) 이 컴퓨터에서 들어간 사이트에 로그인한 상태를 유지해요.",
       "signedIn_female": "{{name}}은(는) 이 컴퓨터에서 들어간 사이트에 로그인한 상태를 유지해요."
