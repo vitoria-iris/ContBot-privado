@@ -635,3 +635,18 @@ test.skipIf(!posix)(
   },
   20_000,
 );
+
+test("a chat turn's guard: our tool by its own name passes; a call from a file and another tool stop it, named", () => {
+  const call = (name: string, input: unknown) => ({
+    type: "assistant",
+    message: { content: [{ type: "tool_use", id: "t1", name, input }] },
+  });
+  expect(grokChatBreach(call(`${CODEX_MCP_SERVER}__post_message`, {}), true)).toBeNull();
+  expect(
+    grokChatBreach(
+      call("use_tool", { tool_name: `${CODEX_MCP_SERVER}__post_message`, tool_input_file: "/etc/passwd" }),
+      true,
+    ),
+  ).toContain("from a file on the computer");
+  expect(grokChatBreach(call("use_tool", { tool_name: "linear__save_issue" }), true)).toContain("(linear__save_issue)");
+});

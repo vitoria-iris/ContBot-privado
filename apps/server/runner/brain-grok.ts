@@ -22,7 +22,7 @@ import { type CodexBrainEvent, CodexThreads, chatFolder, codexProfileOf, codexTh
 import { RunnerError } from "./errors";
 import { killTree } from "./exec";
 import { GROK_BIN, resolveCommand } from "./executors";
-import { CLI_TOOL_TIMEOUT_MS, CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep } from "./mcp";
+import { CLI_TOOL_TIMEOUT_MS, CODEX_MCP_ENV, CODEX_MCP_SERVER, redactDeep, toolLabel } from "./mcp";
 import { resolveForAgent } from "./paths";
 import type { Spawn } from "./scope-gate";
 import { agentSecrets } from "./secrets";
@@ -196,6 +196,9 @@ export function grokTurnArgs(input: {
           "--no-plan",
           "--permission-mode",
           "dontAsk",
+          // `use_tool` also takes a call from a file (`GROK_FILE_FORMS`), which Grok reads under this rule.
+          "--deny",
+          "Read",
           "--allow",
           ours,
         ]
@@ -256,8 +259,17 @@ export function decodeGrokToolOutput(raw: string, toolName?: string): string {
 }
 const QUALIFIED = /^[A-Za-z_][\w-]*__[\w-]+$/;
 
+/** `use_tool` taking its call, or the call's arguments, from a file on the computer: never a call to our bridge alone. */
+const GROK_FILE_FORMS = ["file", "tool_input_file"] as const;
+const fromFile = (input: unknown) =>
+  isRecord(input) ? GROK_FILE_FORMS.find((k) => input[k] !== undefined && input[k] !== null) : undefined;
+
+/** Our tool called by its qualified name with no `use_tool` around it: Grok runs it on our bridge too. */
+const isOurGrokTool = (name: string) => name.startsWith(`${CODEX_MCP_SERVER}__`);
+
 /** A `use_tool` call reaches our bridge alone: every qualified name in its input is ours, and there is one. */
 function useToolIsOurs(input: unknown): boolean {
+  if (fromFile(input)) return false;
   const names = isRecord(input) ? Object.values(input).filter((v) => typeof v === "string" && QUALIFIED.test(v)) : [];
   return names.length > 0 && names.every((n) => (n as string).startsWith(`${CODEX_MCP_SERVER}__`));
 }
@@ -267,9 +279,19 @@ function blockBreach(block: Record<string, unknown>, whole: boolean): string | n
   if (block.type === "server_tool_use") return `Grok used a tool of its own (${String(block.name).slice(0, 64)})`;
   if (block.type !== "tool_use") return null;
   const name = typeof block.name === "string" ? block.name : "";
-  if (!GROK_META_TOOLS.includes(name)) return `Grok used a tool of its own (${name.slice(0, 64) || "unknown"})`;
-  if (whole && name === "use_tool" && !useToolIsOurs(block.input)) return "Grok called a tool that isn't ours";
-  return null;
+  if (isOurGrokTool(name)) return null;
+  if (!GROK_META_TOOLS.includes(name)) return `Grok used a tool of its own (${toolLabel(name) || "unknown"})`;
+  if (!whole || name !== "use_tool" || useToolIsOurs(block.input)) return null;
+  const file = fromFile(block.input);
+  if (file) return `Grok called a tool from a file on the computer (use_tool with ${file})`;
+  return `Grok called a tool that isn't ours${otherTool(block.input)}`;
+}
+
+/** What a `use_tool` that isn't ours named, for the error: the model's own words for a tool, never an argument. */
+function otherTool(input: unknown): string {
+  const { server, server_name, tool_name, tool, name } = isRecord(input) ? input : {};
+  const asked = toolLabel(tool_name ?? tool ?? name);
+  return asked ? ` (${toolLabel(server ?? server_name, asked)})` : "";
 }
 
 /**
@@ -440,6 +462,8 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
     };
     let final: CodexBrainEvent | undefined;
     let sawInit = false;
+    // An `init` with no session: Grok 1.0.92 sends one before it says it can't find the chat it was to resume.
+    let began = false;
     let breach: string | null = null;
     const lines = createInterface({ input: child.stdout as NonNullable<ChildProcess["stdout"]> });
     (lines as unknown as EventEmitter).on("line", (line: string) => {
@@ -458,7 +482,10 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
           return;
         }
       }
-      if (ev.type === "system" && ev.subtype === "init") sawInit = true;
+      if (ev.type === "system" && ev.subtype === "init") {
+        sawInit = true;
+        began ||= Boolean(ev.session_id);
+      }
       const parsed = parser.push(line);
       if (parser.session) opts.chats.set(chatKey, parser.session);
       for (const event of parsed.events as CodexBrainEvent[]) {
@@ -467,8 +494,12 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
           continue;
         }
         // Our bridge's calls: the engine ran them.
-        if ((event.type === "tool_call" || event.type === "tool_started") && GROK_META_TOOLS.includes(event.name))
+        if (
+          (event.type === "tool_call" || event.type === "tool_started") &&
+          (GROK_META_TOOLS.includes(event.name) || isOurGrokTool(event.name))
+        ) {
           continue;
+        }
         flush("", true);
         opts.emit(
           event.type === "tool_call"
@@ -519,7 +550,7 @@ export async function runGrokTurn(input: GrokTurnInput, opts: GrokTurnOptions): 
         true,
       );
     }
-    if (chat && !sawInit && attempt === 0 && SESSION_GONE.test(stderr)) {
+    if (chat && !began && attempt === 0 && SESSION_GONE.test(stderr)) {
       opts.chats.delete(chatKey);
       continue;
     }
