@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, like, ne, or, schema, sql } from "@contobot/db";
+import { and, type Executor, eq, inArray, isNull, like, ne, or, schema, sql } from "@contobot/db";
 import { deletedHandle, requireAgentManager } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -13,6 +13,7 @@ import { publishMachineAgentsChanged } from "./machines";
 import { concludeMission, type MissionDeps, OPEN_MISSION_STATUSES } from "./missions";
 import { resolveNotifications } from "./notifications";
 import { recordOperatorEvent } from "./operator-events";
+import { enqueue } from "./outbox";
 import { refuseRightHand } from "./right-hand";
 import { deleteAgentRoutines, type RoutineDeps } from "./routines";
 import { removeAgentSecrets } from "./secrets";
@@ -56,15 +57,26 @@ export async function deleteAgent(deps: AgentDeletionDeps, actorId: string, orgI
 
 /**
  * `deleteAgent` without its checks, for a caller that made its own (a workspace's reset, which takes the right hand
- * too: its tombstone stops being the right hand, so a new one can be made).
+ * too: its tombstone stops being the right hand, so a new one can be made). `replace` makes what takes its place in
+ * the tombstone's own transaction: the agent is then never archived first, so a failure before leaves it in use, and
+ * its work is stopped once more after, for what started meanwhile.
  */
-export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId: string, agentId: string) {
+export async function eraseAgent(
+  deps: AgentDeletionDeps,
+  actorId: string,
+  orgId: string,
+  agentId: string,
+  replace?: (tx: Executor) => Promise<unknown>,
+) {
   const { db } = deps;
-  const [agent] = await db
-    .update(agents)
-    .set({ archivedAt: sql`coalesce(${agents.archivedAt}, now())` })
-    .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.deletedAt)))
-    .returning({ name: agents.name, handle: agents.handle });
+  const it = and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.deletedAt));
+  const [agent] = replace
+    ? await db.select({ name: agents.name, handle: agents.handle }).from(agents).where(it)
+    : await db
+        .update(agents)
+        .set({ archivedAt: sql`coalesce(${agents.archivedAt}, now())` })
+        .where(it)
+        .returning({ name: agents.name, handle: agents.handle });
   if (!agent) throw new NotFoundError("Agent not found");
   invalidateOrg(orgId);
   // Archived here or before, it is on no task from now on (ADR 0188).
@@ -82,13 +94,9 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
     await concludeMission(deps, mission, actorId, true, { outcome: "canceled" }).catch(() => null);
   }
   await deleteAgentRoutines(deps, actorId, orgId, agentId);
-  await stopOrgWork(
-    { db, pubsub: deps.pubsub, hub: deps.hub ?? undefined },
-    orgId,
-    "agent_archived",
-    "deleted",
-    agentId,
-  );
+  const stopWork = () =>
+    stopOrgWork({ db, pubsub: deps.pubsub, hub: deps.hub ?? undefined }, orgId, "agent_archived", "deleted", agentId);
+  await stopWork();
   // Before the tombstone: the runner finds a secret's file by the agent's handle.
   await removeAgentSecrets({ db, machines: deps.hub ? { hub: deps.hub } : null }, actorId, orgId, agentId);
 
@@ -99,6 +107,7 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
     const [gone] = await tx
       .update(agents)
       .set({
+        archivedAt: sql`coalesce(${agents.archivedAt}, now())`,
         deletedAt: now,
         builtin: null,
         handle: deletedHandle(agentId),
@@ -136,6 +145,9 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
     await tx
       .delete(searchDocuments)
       .where(and(eq(searchDocuments.kind, "context_item"), inArray(searchDocuments.sourceId, memory)));
+    // Again once this commits: a document stored until then still saw its source there (`upsertWithEmbeddings`).
+    for (const { id } of await memory)
+      await enqueue(tx, { orgId, kind: "search.index", payload: { kind: "context_item", sourceId: id } });
     // A decided card's rows stay: the card that deleted it (or changed it before) still reads how it ended.
     await tx
       .delete(contextProposals)
@@ -190,9 +202,11 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
       details: { name: agent.name, handle: agent.handle },
     });
     await recordOperatorEvent(tx, { type: "agent.deleted", orgId, userId: actorId, data: { agentId } });
+    await replace?.(tx);
     return { released, dms };
   });
   invalidateOrg(orgId);
+  if (replace) await stopWork();
   // What it waited on people for (approvals, questions, handoffs, secrets) leaves their inboxes, as a closed source
   // does.
   const waiting = await db

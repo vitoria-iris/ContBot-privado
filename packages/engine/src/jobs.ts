@@ -10,6 +10,7 @@ import type {
   WebPushSender,
 } from "@contobot/adapters";
 import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@contobot/db";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { ACCOUNT_CONTACT_JOB, saveAccountContact } from "./account-contacts";
 import { AGENT_MEDIA_JOB, enqueueAgentMedia, maybeSendAgentMedia } from "./agent-media";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";
@@ -1584,7 +1585,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // A Vault connection read again (ADR 0144); a source's refusal stays on the connection, never retried here.
     [VAULT_SYNC_JOB]: async (job) => {
       if (!deps.vault) return;
-      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId));
+      await runVaultSync(deps.vault, orgOf(job), String(job.payload.connectionId), job.createdAt);
     },
     "context.consolidate": async (job) => {
       if (!deps.context) return;
@@ -1630,8 +1631,10 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
   return handlers;
 }
 
+const OPENING_MENTIONS = new RegExp(`^\\s*((?:@[\\w.-]+${HANDLE_END}[\\s,]*)+)`);
+
 /** The message opens by addressing `handle` ("@ada …", after any other leading mentions). */
 export function opensWith(body: string, handle: string): boolean {
-  const lead = /^\s*((?:@[\w.-]+[\s,]*)+)/.exec(body)?.[1] ?? "";
+  const lead = OPENING_MENTIONS.exec(body)?.[1] ?? "";
   return (lead.match(/@([\w.-]+)/g) ?? []).some((m) => m.slice(1).toLowerCase() === handle.toLowerCase());
 }

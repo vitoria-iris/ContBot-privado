@@ -1131,15 +1131,21 @@ export class CodexAppServers implements CodexAppRunner {
       if (!started) return false;
       live = started;
     }
-    const out = await this.onLive(live, input, opts);
+    let refused = false;
+    const emit = (e: CodexBrainEvent) => {
+      if (e.type === "error" && e.code === "not_logged_in") refused = true;
+      opts.emit(e);
+    };
+    const out = await this.onLive(live, input, { ...opts, emit });
     if (out.died) {
       this.log(`codex app-server for ${input.sessionId.slice(0, 8)} died mid-turn; running it with exec`);
       void this.drop(live, true);
       return false;
     }
     // Canceled, a steered message it never read (Codex might still act on it unheard), or a background
-    // turn (nothing stays alive for it): the process goes.
-    if (out.canceled || out.unread?.length || input.keepAlive === false) void this.drop(live);
+    // turn (nothing stays alive for it): the process goes. So does one whose sign-in was refused: it holds that
+    // sign-in in memory, and reads its folder again only for the same ChatGPT account, so a new one needs a new process.
+    if (out.canceled || out.unread?.length || refused || input.keepAlive === false) void this.drop(live);
     return true;
   }
 

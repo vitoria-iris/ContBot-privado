@@ -593,10 +593,12 @@ function PlanLineCard({
  */
 export function FailedRunFix({
   code,
+  params,
   agentId,
   line,
 }: {
   code: string | undefined;
+  params?: Record<string, unknown>;
   agentId: string;
   /** Under a message, beside its reason: a word of that line (`line` sets it off), not a button. */
   line?: (control: ReactNode) => ReactNode;
@@ -607,11 +609,15 @@ export function FailedRunFix({
   const connect = useConnectAi();
   const held = usePlanHold() !== null;
   const agent = dir.agentById.get(agentId);
-  const fix = failedRunFix(code, {
-    keys: can(org, "manage_credentials") && !held,
-    admin: managesAgent(agent),
-    owner: agent?.ownerUserId === me.user.id,
-  });
+  const fix = failedRunFix(
+    code,
+    {
+      keys: can(org, "manage_credentials") && !held,
+      admin: managesAgent(agent),
+      owner: agent?.ownerUserId === me.user.id,
+    },
+    params,
+  );
   const set = line ?? ((control: ReactNode) => control);
   if (fix === "useKey" && connect) {
     const open = () => connect.open({ agentId, intent: "api_key" });

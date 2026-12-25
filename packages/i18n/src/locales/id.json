@@ -11312,6 +11312,7 @@
         "provider_unreachable": "Koneksi dari server kami ke {{provider}} gagal. Minta lagi sebentar lagi.",
         "provider_failed": "{{provider}} menjawab dengan galat. Minta lagi sebentar lagi.",
         "provider_said": "Jawaban dari {{provider}}: {{detail}}",
+        "provider_said_small_context": "Server model di {{provider}} memberi model ini konteks yang terlalu kecil untuk agen. Perbesar ukuran konteksnya di sana (kami sarankan minimal 32.000 token) atau pilih model lain.",
         "canceled": "Seseorang menghentikan tugas.",
         "interrupted": "Terputus karena server dimulai ulang.",
         "missing_credential": "Ruang kerja tidak punya kunci {{provider}}.",
@@ -14670,6 +14671,7 @@
       "stopped": "Dihentikan oleh seseorang",
       "stoppedBy": "Dihentikan oleh {{name}}",
       "stalled": "Dilepas: tidak ada yang bergerak selama 20 menit",
+      "ahead_lapsed": "Tindakan yang disetujui untuk waktu ini tidak dijalankan",
       "no_report": "Selesai tanpa melaporkan hasilnya",
       "handoff_blocked": "Tidak bisa melapor: rutinitasnya dijeda atau pembuatnya sudah tidak bisa memposting di sana",
       "deleted": "Dihentikan: rutinitasnya dihapus",
@@ -19077,6 +19079,7 @@
       "sendAgain": "File tidak sampai utuh. Kirim lagi.",
       "serverKey": "Kunci ini ada di pengaturan server.",
       "input": "Itu tidak berhasil. Periksa isianmu dan coba lagi.",
+      "card": "Kartu ini tidak bisa diterapkan apa adanya. Minta kartu baru ke agen.",
       "conflict": "Itu tidak bisa dilakukan sekarang. Muat ulang dan coba lagi.",
       "computer": "Komputer tidak bisa melakukan ini sekarang. Pastikan komputer menyala dan coba lagi.",
       "versionOthers": "Orang lain menulis setelah pesan ini, jadi pesan ini tetap seperti semula.",
@@ -19912,6 +19915,11 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_other": "{{count}} agen tidak bisa menjalankan apa pun di {{computer}}",
+      "next": "Perintah, tugas, dan browser tidak bisa dimulai di sana. Mulai ulang komputer itu dan, jika masih terjadi, perbarui ContoBot di sana.",
+      "said": "Pesan darinya: {{error}}"
+    },
     "permission": {
       "title": "Menunggu {{permission}} di {{computer}}",
       "next": "Izinkan di aplikasi DougBot di komputer itu.",
@@ -20040,7 +20048,8 @@
       "paused": "{{host}} sedang dijeda, jadi kendali menunggu sampai dilanjutkan.",
       "held": "Ruang kerja ini dijeda, jadi kontrol menunggu sampai aktif lagi.",
       "lost": "Kendali berakhir. Kamu menonton {{name}} lagi.",
-      "typeLabel": "Ketik di {{name}}"
+      "typeLabel": "Ketik di {{name}}",
+      "plainOnly": "Dari sini, hanya huruf A–Z, angka, dan simbol umum yang sampai ke {{name}}. Ketik selain itu langsung di ponselnya."
     },
     "status": {
       "ready": "Siap",
@@ -20099,6 +20108,7 @@
       "wifi_asleep": "iPhone tidak menjawab lewat Wi-Fi",
       "tunnel_down": "Sambungan Wi-Fi ke iPhone terputus",
       "wifi_untrusted": "iPhone tidak memercayai Mac ini",
+      "work_failed": "Agen tidak bisa menjalankan apa pun di sana",
       "other": "Ada yang perlu dilakukan di perangkat",
       "iosTooOld": "Ini memakai iOS {{version}}, agen butuh iOS 17 atau lebih baru"
     },
@@ -20128,6 +20138,7 @@
       "wifi_asleep": "Bangunkan dan buka kunci iPhone",
       "tunnel_down": "Dekatkan ke Mac atau colokkan kabel",
       "wifi_untrusted": "Colokkan sekali dan ketuk Percayai",
+      "work_failed": "Mulai ulang komputer",
       "other": "Lihat apa yang dibutuhkan"
     },
     "facts": {
@@ -22050,6 +22061,7 @@
       "addSiteHint": "example.com atau *.example.com",
       "removeSite": "Hapus {{site}}",
       "badSite": "Itu sepertinya bukan situs. Gunakan example.com atau *.example.com.",
+      "sitesEmpty": "Tambahkan setidaknya satu situs.",
       "saveFailed": "Tidak bisa menyimpan. Coba lagi.",
       "signedIn": "{{name}} tetap masuk di situs yang dimasukinya, di komputer ini.",
       "signedIn_female": "{{name}} tetap masuk di situs yang dimasukinya, di komputer ini."
@@ -22317,6 +22329,10 @@
       "goNotAllowed": "Itu di luar situs yang boleh dibuka {{name}}.",
       "goBadAddress": "Itu sepertinya bukan alamat. Coba example.com.",
       "goFailed": "Situs tidak terbuka. Periksa alamatnya.",
+      "chromeMissing": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Instal di sana, lalu coba lagi.",
+      "chromeMissingAdmin": "{{computer}} tidak punya Google Chrome, yang dipakai browser. Admin-nya perlu menjalankan lagi penginstal ContoBot di komputer itu.",
+      "chromeMissingCloud": "Google Chrome tidak ada di {{computer}}, dan ContoBot yang memperbaikinya. Coba lagi nanti.",
+      "chromeOutdated": "Google Chrome di {{computer}} lebih lama dari versi terakhir yang dipakai browser ini. Perbarui di sana, lalu coba lagi.",
       "backTitle": "Kembalikan ke {{name}}",
       "backLabel": "Catatan untuk {{name}}",
       "backPlaceholder": "Opsional: ada yang perlu diketahui {{name}}?",
@@ -22378,9 +22394,9 @@
       "title": "Atur ulang ruang kerja",
       "text": "Menghapus semua yang dibuat di dalamnya dan mulai lagi, dengan orang-orang yang sama."
     },
-    "goes": "Agen, percakapan, DM, file, tugas, rutinitas, dan memori",
+    "goes": "Conti dan agen lainnya, percakapan, DM, file, tugas, rutinitas, dan memori",
     "stays": "Orang, peran, undangan, akun AI, komputer, dan konektor",
-    "fresh": "Setelah itu ruang kerja terbuka seperti baru, dengan penyiapan awal",
+    "fresh": "Setelah itu penyiapan awal terbuka. Conti baru, tanpa riwayat, muncul setelah penyiapan selesai",
     "plan": "Paketnya tetap sama, tanpa tagihan baru",
     "now": "Terjadi seketika dan tidak bisa dibatalkan.",
     "title": "Atur ulang {{name}}?",

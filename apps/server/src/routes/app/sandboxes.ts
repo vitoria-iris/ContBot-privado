@@ -152,7 +152,8 @@ export function sandboxRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/agents/{agentId}/browser",
       tags,
       security,
-      summary: "Set the sites the agent's browser may open (owner or admins); null or empty = any site",
+      summary:
+        "Set the sites the agent's browser may open (owner or admins); null = any site, an empty list is refused",
       request: {
         params: AgentParams,
         body: body(

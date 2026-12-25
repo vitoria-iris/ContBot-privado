@@ -123,8 +123,8 @@ export async function giveMail(
 }
 
 /** A run of the agent in #general, as the Tool Gateway sees it. */
-export async function runContext(f: Fixture): Promise<ToolContext> {
-  const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+export async function runContext(f: Fixture, userId = f.owner.id): Promise<ToolContext> {
+  const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, userId, f.org.id, f.general.id, {
     body: "check the mail",
   });
   const [run] = await f.db

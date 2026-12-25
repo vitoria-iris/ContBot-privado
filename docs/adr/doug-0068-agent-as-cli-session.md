@@ -579,3 +579,38 @@ search.
 The same tool of two accounts of one app (`photos_3_get_posts`, `photos_get_posts`) is never offered as "the exact
 name" of the other: an account that stopped working had its calls pointed at somebody else's (`otherAccount` in
 `tools/directory.ts`). The error says it is another account.
+
+## Addendum 2026-12-24: each thing told once, fewer tools
+
+Ported from the original project (its pull request #939), which measured it on a real Claude plan.
+
+- **Said once.** The blocks of "# This turn" that hold until they change (where the conversation is, the person's
+  language and reply style) and the built-in guides named for a turn are written once per session, again when their
+  words change; the turn's first line names what is unchanged (`cli-session/said.ts`, `CliSessionDelivered.said`).
+- **Memory line by line.** A resumed session is told the new lines of the essential memory and what is no longer
+  true, not the whole block each time (`cli-session/held-memory.ts`). The lines are written in an order that doesn't
+  follow their use.
+- Both only for the brains whose compaction the engine hears of (Claude Code and Codex); when one compacts, the next
+  turn says the changes and these blocks whole again (`forgetSaid`). A thread that goes on with its channel's session
+  keeps what that session was told.
+- **Fewer tools.** `Task`, `Agent`, `Glob` and `Grep` go only to turns that program (a coding agent, or a turn in a
+  checkout). `request_approval`, `image_search`, `create_issue` and `update_issue` wait behind Claude Code's
+  ToolSearch; `send_message`, `await_event` and `edit_instructions` are no longer marked up front.
+- `run_code`'s description writes the conversation's session as `$DOUGBOT_SESSION`, filled in as the code runs, so
+  the tools' text is the same in every conversation.
+
+Not ported: the choice between a quick answer's short prompt and the full one, which this installation doesn't have.
+
+## Addendum 2026-12-24 (2): the agent's text never depends on which apps answered
+
+Ported from the original project (its pull request #940). "# What you can do" wrote each connected app's tools as its
+server had listed them: names, counts, or "its tools didn't load just now", so two conversations could read two texts
+and the provider wrote the whole text to its cache again.
+
+- A CLI session's text names the connected apps the agent may use and nothing of their listings (`appsLine` in
+  `capabilities.ts`); `tool_search` lists an app's tools and says when its server doesn't answer.
+- `tool_search`'s description says the same in every run: it counted the catalog by group, and the tools come before
+  everything else the provider caches.
+- `create_issue` and `update_issue` are loaded from the start again: named only, each task took two more steps.
+
+Not ported: the handling of a listing that is still cold at the start of a run, which this installation doesn't have.

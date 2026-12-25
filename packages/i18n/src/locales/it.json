@@ -12167,6 +12167,7 @@
         "provider_unreachable": "La connessione dal nostro server a {{provider}} non è riuscita. Richiedilo tra poco.",
         "provider_failed": "{{provider}} ha risposto con un errore. Richiedilo tra poco.",
         "provider_said": "La risposta di {{provider}}: {{detail}}",
+        "provider_said_small_context": "Il server dei modelli su {{provider}} dà a questo modello troppo poco contesto per un agente. Aumenta lì la dimensione del contesto (consigliamo almeno 32.000 token) o scegli un altro modello.",
         "canceled": "Qualcuno ha interrotto l'attività.",
         "interrupted": "Interrotta da un riavvio del server.",
         "missing_credential": "Lo spazio di lavoro non ha una chiave {{provider}}.",
@@ -15692,6 +15693,7 @@
       "stopped": "Fermata da qualcuno",
       "stoppedBy": "Fermata da {{name}}",
       "stalled": "Liberata: niente si è mosso per 20 minuti",
+      "ahead_lapsed": "Un'azione approvata per quest'ora non è stata eseguita",
       "no_report": "Terminata senza riferire il risultato",
       "handoff_blocked": "Non ha potuto riferire: la routine era in pausa o chi l'ha creata non può più scrivere lì",
       "deleted": "Fermata: la routine è stata eliminata",
@@ -20292,6 +20294,7 @@
       "sendAgain": "Il file non è arrivato intero. Invialo di nuovo.",
       "serverKey": "Questa chiave è nelle impostazioni del server.",
       "input": "Non è andata. Controlla ciò che hai compilato e riprova.",
+      "card": "Questa scheda non può essere applicata così com'è. Chiedine una nuova all'agente.",
       "conflict": "Ora non si può fare. Aggiorna e riprova.",
       "computer": "Il computer ora non è riuscito a farlo. Controlla che sia acceso e riprova.",
       "versionOthers": "Qualcun altro ha scritto dopo questo messaggio, quindi resta com’è.",
@@ -21129,6 +21132,13 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_one": "{{count}} agente non può eseguire nulla su {{computer}}",
+      "title_many": "{{count}} di agenti non possono eseguire nulla su {{computer}}",
+      "title_other": "{{count}} agenti non possono eseguire nulla su {{computer}}",
+      "next": "Comandi, attività e browser non si avviano lì. Riavvia il computer e, se continua, aggiorna ContoBot su quel computer.",
+      "said": "Cosa ha risposto: {{error}}"
+    },
     "permission": {
       "title": "In attesa di {{permission}} su {{computer}}",
       "next": "Consentilo nell’app DougBot su quel computer.",
@@ -21259,7 +21269,8 @@
       "paused": "{{host}} è in pausa, quindi il controllo aspetta che riprenda.",
       "held": "Questo spazio di lavoro è in pausa, quindi il controllo aspetta che torni attivo.",
       "lost": "Il controllo è finito. Stai di nuovo guardando {{name}}.",
-      "typeLabel": "Scrivi su {{name}}"
+      "typeLabel": "Scrivi su {{name}}",
+      "plainOnly": "Da qui arrivano su {{name}} solo lettere A–Z senza accenti, numeri e simboli comuni. Scrivi il resto direttamente sul telefono."
     },
     "status": {
       "ready": "Pronto",
@@ -21320,6 +21331,7 @@
       "wifi_asleep": "L'iPhone non ha risposto via Wi-Fi",
       "tunnel_down": "Il collegamento Wi-Fi con l'iPhone si è interrotto",
       "wifi_untrusted": "L'iPhone non ha autorizzato questo Mac",
+      "work_failed": "Gli agenti non possono eseguire nulla lì",
       "other": "Serve qualcosa sul dispositivo",
       "iosTooOld": "Usa iOS {{version}}, gli agenti hanno bisogno di iOS 17 o successivo"
     },
@@ -21349,6 +21361,7 @@
       "wifi_asleep": "Riattiva e sblocca l'iPhone",
       "tunnel_down": "Tienilo vicino al Mac o usa il cavo",
       "wifi_untrusted": "Collegalo una volta e tocca Autorizza",
+      "work_failed": "Riavvia il computer",
       "other": "Guarda cosa serve"
     },
     "facts": {
@@ -23296,6 +23309,7 @@
       "addSiteHint": "example.com o *.example.com",
       "removeSite": "Rimuovi {{site}}",
       "badSite": "Non sembra un sito. Usa example.com o *.example.com.",
+      "sitesEmpty": "Aggiungi almeno un sito.",
       "saveFailed": "Impossibile salvare. Riprova.",
       "signedIn": "{{name}} resta connesso ai siti in cui entra, su questo computer.",
       "signedIn_female": "{{name}} resta connessa ai siti in cui entra, su questo computer."
@@ -23610,6 +23624,10 @@
       "goNotAllowed_female": "È fuori dai siti che {{name}} può aprire.",
       "goBadAddress": "Non sembra un indirizzo. Prova example.com.",
       "goFailed": "Il sito non si è aperto. Controlla l'indirizzo.",
+      "chromeMissing": "{{computer}} non ha Google Chrome, su cui funziona il browser. Installalo lì e riprova.",
+      "chromeMissingAdmin": "{{computer}} non ha Google Chrome, su cui funziona il browser. Chi lo amministra deve eseguire di nuovo l'installer di ContoBot su quel computer.",
+      "chromeMissingCloud": "Su {{computer}} manca Google Chrome, e a sistemarlo ci pensa ContoBot. Riprova più tardi.",
+      "chromeOutdated": "Google Chrome su {{computer}} è più vecchio di quello con cui questo browser ha funzionato l'ultima volta. Aggiornalo lì e riprova.",
       "backTitle": "Restituisci a {{name}}",
       "backTitle_female": "Restituisci a {{name}}",
       "backLabel": "Nota per {{name}}",
@@ -23676,9 +23694,9 @@
       "title": "Reimposta lo spazio di lavoro",
       "text": "Cancella tutto ciò che è stato fatto al suo interno e riparte da zero, con le stesse persone."
     },
-    "goes": "Agenti, conversazioni, messaggi diretti, file, attività, routine e memoria",
+    "goes": "Conti e gli altri agenti, conversazioni, messaggi diretti, file, attività, routine e memoria",
     "stays": "Persone, ruoli, inviti, account IA, computer e connettori",
-    "fresh": "Poi si apre come uno spazio di lavoro nuovo, con la configurazione iniziale",
+    "fresh": "Poi si apre la configurazione iniziale. Un nuovo Conti, senza cronologia, appare quando la completi",
     "plan": "Il piano resta lo stesso, senza nuovi addebiti",
     "now": "Succede subito e non si può annullare.",
     "title": "Reimpostare {{name}}?",

@@ -1,4 +1,5 @@
 import { EVERYONE_WORDS } from "@contobot/i18n/everyone";
+import { HANDLE_END } from "@contobot/tokens/handle-end";
 import { type AnswerDirective, parseAnswerDirective, withoutStrayDirectives } from "./answer/cards";
 import { codeAndBoldParts } from "./code-words-parts";
 
@@ -289,7 +290,7 @@ const OTHER_SCRIPT_EVERYONE = EVERYONE_WORDS.filter((w) => !/^[a-z0-9_-]+$/.test
  * script (`@全員`), as the backend reads it (`mentionsEveryone`).
  */
 export const MENTION = new RegExp(
-  `(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31}(?![\\w@-])|(?:${OTHER_SCRIPT_EVERYONE.join("|")})(?![\\p{L}\\p{N}_@-]))`,
+  `(^|[^\\w@.])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,31}${HANDLE_END}|(?:${OTHER_SCRIPT_EVERYONE.join("|")})(?![\\p{L}\\p{N}_@-]))`,
   "giu",
 );
 

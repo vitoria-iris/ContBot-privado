@@ -2,6 +2,8 @@ import { keys, type SecretRequest, type SecretToVaultInput, useApi, useSaveSecre
 import { formatTime } from "@contobot/client/lib/format";
 import { secretAad } from "@contobot/client/lib/secret-box";
 import {
+  CODE_DIGITS,
+  codeSendable,
   secretClosedBy,
   secretLabel,
   secretPurpose,
@@ -21,7 +23,7 @@ import { chatHref } from "../links/logic";
 import { useColors, useDirectory, useMeId, useOrgId, useWhen } from "../shared/hooks";
 import { successHaptic } from "../shared/parts";
 import { SiteIcon } from "../shared/SiteIcon";
-import { codeComplete, codeLength, secretToVaultInput, vaultSaveOffered } from "../vault/logic";
+import { codeLength, secretToVaultInput, vaultSaveOffered } from "../vault/logic";
 import { type AskAnswer, AskCard, AskFoot, useAskStore, useExpired, WHERE_MARK } from "./asks";
 
 /** How long a failed save keeps the typed value for "Try again" (ADR 0144), at most. */
@@ -132,7 +134,7 @@ export function SecretCard({ request }: { request: SecretRequest }) {
   };
   const send = async () => {
     const problem = code
-      ? codeComplete(value, code)
+      ? codeSendable(value)
         ? null
         : "mobile.vault.card.codeIncomplete"
       : secretValueProblem(value);
@@ -229,6 +231,7 @@ export function SecretCard({ request }: { request: SecretRequest }) {
               {code ? (
                 <CodeInput
                   length={code}
+                  max={CODE_DIGITS.max}
                   value={value}
                   onChange={(v) => {
                     setValue(v);

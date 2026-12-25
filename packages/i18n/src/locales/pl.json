@@ -12591,6 +12591,7 @@
         "provider_unreachable": "Połączenie naszego serwera z {{provider}} się nie powiodło. Poproś ponownie za chwilę.",
         "provider_failed": "{{provider}} odpowiedział błędem. Poproś ponownie za chwilę.",
         "provider_said": "Odpowiedź od {{provider}}: {{detail}}",
+        "provider_said_small_context": "Serwer modeli pod adresem {{provider}} daje temu modelowi za mało kontekstu dla agenta. Zwiększ tam rozmiar kontekstu (zalecamy co najmniej 32 000 tokenów) lub wybierz inny model.",
         "canceled": "Ktoś zatrzymał zadanie.",
         "interrupted": "Przerwane przez restart serwera.",
         "missing_credential": "Przestrzeń robocza nie ma klucza {{provider}}.",
@@ -16181,6 +16182,7 @@
       "stopped": "Zatrzymane przez kogoś",
       "stoppedBy": "Zatrzymane przez: {{name}}",
       "stalled": "Zwolnione: przez 20 minut nic się nie ruszyło",
+      "ahead_lapsed": "Działanie zatwierdzone na tę godzinę nie zostało wykonane",
       "no_report": "Zakończone bez przekazania wyniku",
       "handoff_blocked": "Nie udało się przekazać: rutyna została wstrzymana albo jej twórca nie może już tam pisać",
       "deleted": "Zatrzymane: rutyna została usunięta",
@@ -20884,6 +20886,7 @@
       "sendAgain": "Plik nie dotarł w całości. Wyślij go ponownie.",
       "serverKey": "Ten klucz jest w ustawieniach serwera.",
       "input": "Nie udało się. Sprawdź, co wpisano, i spróbuj ponownie.",
+      "card": "Tej karty nie można zastosować w obecnej postaci. Poproś agenta o nową.",
       "conflict": "Teraz nie można tego zrobić. Odśwież i spróbuj ponownie.",
       "computer": "Komputer nie mógł tego teraz zrobić. Sprawdź, czy jest włączony, i spróbuj ponownie.",
       "versionOthers": "Po tej wiadomości napisała inna osoba, więc zostaje bez zmian.",
@@ -21722,6 +21725,14 @@
     }
   },
   "devices": {
+    "workFailed": {
+      "title_one": "{{count}} agent nie może nic uruchomić na {{computer}}",
+      "title_few": "{{count}} agenci nie mogą nic uruchomić na {{computer}}",
+      "title_many": "{{count}} agentów nie może nic uruchomić na {{computer}}",
+      "title_other": "{{count}} agenta nie może nic uruchomić na {{computer}}",
+      "next": "Polecenia, zadania i przeglądarka się tam nie uruchamiają. Uruchom komputer ponownie, a jeśli to się powtarza, zaktualizuj na nim ContoBot.",
+      "said": "Komunikat komputera: {{error}}"
+    },
     "permission": {
       "title": "Czeka na uprawnienie {{permission}} na {{computer}}",
       "next": "Zezwól na to w aplikacji DougBot na tym komputerze.",
@@ -21853,7 +21864,8 @@
       "paused": "Urządzenie {{host}} jest wstrzymane, więc kontrola czeka na wznowienie.",
       "held": "Ta przestrzeń robocza jest wstrzymana, więc sterowanie czeka, aż znów będzie aktywna.",
       "lost": "Kontrola się skończyła. Znów oglądasz urządzenie {{name}}.",
-      "typeLabel": "Pisz na urządzeniu {{name}}"
+      "typeLabel": "Pisz na urządzeniu {{name}}",
+      "plainOnly": "Stąd na urządzenie {{name}} trafiają tylko litery A–Z, cyfry i zwykłe symbole. Resztę wpisz na samym telefonie."
     },
     "status": {
       "ready": "Gotowe",
@@ -21915,6 +21927,7 @@
       "wifi_asleep": "iPhone nie odpowiedział przez Wi-Fi",
       "tunnel_down": "Połączenie Wi-Fi z iPhone'em zostało przerwane",
       "wifi_untrusted": "iPhone nie ufa temu Macowi",
+      "work_failed": "Agenci nie mogą tam nic uruchomić",
       "other": "Coś trzeba zrobić na urządzeniu",
       "iosTooOld": "Ma iOS {{version}}, agenci potrzebują iOS 17 lub nowszego"
     },
@@ -21944,6 +21957,7 @@
       "wifi_asleep": "Wybudź i odblokuj iPhone'a",
       "tunnel_down": "Trzymaj go blisko Maca albo podłącz kabel",
       "wifi_untrusted": "Podłącz go raz i stuknij Zaufaj",
+      "work_failed": "Uruchom komputer ponownie",
       "other": "Zobacz, czego potrzebuje"
     },
     "facts": {
@@ -23906,6 +23920,7 @@
       "addSiteHint": "example.com lub *.example.com",
       "removeSite": "Usuń {{site}}",
       "badSite": "To nie wygląda na stronę. Użyj example.com lub *.example.com.",
+      "sitesEmpty": "Dodaj co najmniej jedną stronę.",
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
       "signedIn": "{{name}} pozostaje zalogowany na stronach, na które wejdzie, na tym komputerze.",
       "signedIn_female": "{{name}} pozostaje zalogowana na stronach, na które wejdzie, na tym komputerze."
@@ -24223,6 +24238,10 @@
       "goNotAllowed_female": "To jest poza stronami, które {{name}} może otwierać.",
       "goBadAddress": "To nie wygląda na adres. Spróbuj example.com.",
       "goFailed": "Strona się nie otworzyła. Sprawdź adres.",
+      "chromeMissing": "{{computer}} nie ma Google Chrome, na którym działa przeglądarka. Zainstaluj go tam i spróbuj ponownie.",
+      "chromeMissingAdmin": "{{computer}} nie ma Google Chrome, na którym działa przeglądarka. Administrator musi ponownie uruchomić na nim instalator ContoBot.",
+      "chromeMissingCloud": "Na {{computer}} brakuje Google Chrome, a naprawia to ContoBot. Spróbuj ponownie później.",
+      "chromeOutdated": "Google Chrome na {{computer}} jest starszy niż ten, na którym ta przeglądarka działała ostatnio. Zaktualizuj go tam i spróbuj ponownie.",
       "backTitle": "Oddaj agentowi {{name}}",
       "backTitle_female": "Oddaj agentce {{name}}",
       "backLabel": "Notatka dla {{name}}",
@@ -24289,9 +24308,9 @@
       "title": "Zresetuj przestrzeń roboczą",
       "text": "Usuwa wszystko, co w niej powstało, i zaczyna od nowa, z tymi samymi osobami."
     },
-    "goes": "Agenci, rozmowy, wiadomości prywatne, pliki, zadania, rutyny i pamięć",
+    "goes": "Conti i pozostali agenci, rozmowy, wiadomości prywatne, pliki, zadania, rutyny i pamięć",
     "stays": "Osoby, role, zaproszenia, konta AI, komputery i konektory",
-    "fresh": "Potem otwiera się jak nowa przestrzeń robocza, z początkową konfiguracją",
+    "fresh": "Potem otwiera się początkowa konfiguracja. Nowy Conti, bez historii, pojawi się po jej ukończeniu",
     "plan": "Plan zostaje ten sam, bez nowej opłaty",
     "now": "Dzieje się od razu i nie da się tego cofnąć.",
     "title": "Zresetować {{name}}?",

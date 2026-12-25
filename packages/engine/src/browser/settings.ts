@@ -73,8 +73,9 @@ export function cleanBrowserDomains(domains: string[]): string[] {
 }
 
 /**
- * Sets the sites the agent's browser may open (ADR 0040 §4): null or an empty
- * list = any site. The agent's owner or an admin. Applies from the next
+ * Sets the sites the agent's browser may open (ADR 0040 §4): null = any site.
+ * An empty list is refused: a limit whose last site went is not "any site".
+ * The agent's owner or an admin. Applies from the next
  * command (each `browser.act` carries it).
  */
 export async function setAgentBrowserDomains(
@@ -87,10 +88,10 @@ export async function setAgentBrowserDomains(
 ): Promise<AgentBrowserView> {
   await requireComputerManager(db, actorId, orgId, agentId);
   const clean = domains === null ? null : cleanBrowserDomains(domains);
-  const value = clean && clean.length > 0 ? clean : null;
+  if (clean?.length === 0) throw new ValidationError("Add at least one site, or allow any site", "browser.sites_empty");
   const [updated] = await db
     .update(agents)
-    .set({ browserAllowedDomains: value, updatedAt: new Date() })
+    .set({ browserAllowedDomains: clean, updatedAt: new Date() })
     .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId)))
     .returning({ id: agents.id });
   if (!updated) throw new NotFoundError("Agent not found");
@@ -100,7 +101,7 @@ export async function setAgentBrowserDomains(
     ...actingFor(actorId),
     action: "agent.browser_domains_changed",
     target: { type: "agent", id: agentId },
-    details: { domains: value },
+    details: { domains: clean },
   });
   return getAgentBrowser(db, hub, actorId, orgId, agentId);
 }

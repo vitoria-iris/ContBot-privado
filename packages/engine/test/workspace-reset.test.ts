@@ -30,7 +30,7 @@ import {
   setDeletionHold,
   setUsageCaps,
 } from "../src";
-import { addMember, type Fixture, setup } from "./fixtures";
+import { addMember, type Fixture, holdAfterDelete, insertRuns, setup } from "./fixtures";
 
 let f: Fixture;
 afterEach(() => f?.close());
@@ -190,6 +190,42 @@ describe("workspace reset", () => {
     expect(channels.map((c) => c.name)).toEqual(["general"]);
   });
 
+  test("a reset that fails never leaves the workspace without its right hand, whatever step it fails at", async () => {
+    f = await setup({ rightHand: true });
+    const doug = async () =>
+      f.db
+        .select({ id: schema.agents.id, handle: schema.agents.handle, archivedAt: schema.agents.archivedAt })
+        .from(schema.agents)
+        .where(
+          and(
+            eq(schema.agents.orgId, f.org.id),
+            eq(schema.agents.builtin, "right_hand"),
+            isNull(schema.agents.deletedAt),
+          ),
+        );
+    const [first] = await doug();
+    await requestReset(f.db, f.owner.id, f.org.id);
+    await f.db.execute(sql`create function crash() returns trigger language plpgsql as $$
+      begin raise exception 'crash'; end $$`);
+    const failing = async (on: string) => {
+      await f.db.execute(sql.raw(`create trigger crash ${on} execute function crash()`));
+      expect(await resetWorkspace(resetDeps(), f.org.id).catch(() => "failed")).toBe("failed");
+      await f.db.execute(sql.raw(`drop trigger crash on ${on.split(" on ")[1]?.split(" ")[0]}`));
+      const now = await doug();
+      expect(now).toMatchObject([{ handle: "conti", archivedAt: null }]);
+      return now[0]?.id;
+    };
+    // Its own erasing fails: the same one stays, in use.
+    expect(await failing("before delete on agent_budget_periods for each statement")).toBe(first?.id);
+    // The last transaction fails: a new one is there, and trying again makes no other.
+    const second = await failing("before insert on channels for each row");
+    expect(second).not.toBe(first?.id);
+    expect(await failing("before insert on channels for each row")).toBe(second);
+
+    expect(await resetWorkspace(resetDeps(), f.org.id)).toBe(true);
+    expect(await doug()).toHaveLength(1);
+  });
+
   test("a hold placed while its messages go keeps the rest", async () => {
     f = await setup();
     for (let i = 0; i < 7; i++) {
@@ -201,14 +237,26 @@ describe("workspace reset", () => {
       });
     }
     await requestReset(f.db, f.owner.id, f.org.id);
-    // The operator's hold lands right after the first batch.
-    await f.db.execute(sql`create function hold_org() returns trigger language plpgsql as $$
-      begin update organizations set deletion_hold_at = now() where id = ${sql.raw(`'${f.org.id}'`)}; return null; end $$`);
-    await f.db.execute(sql`create trigger hold_org after delete on messages
-      for each statement execute function hold_org()`);
+    await holdAfterDelete(f, "messages");
     expect(await resetWorkspace(resetDeps(), f.org.id, { messageBatch: 3 })).toBe(false);
     expect(await orgMessages()).toBe(4);
     expect(await count("channels")).toBe(1);
+  });
+
+  test("its runs go in batches of their own, steps with them, and a hold placed meanwhile keeps the rest", async () => {
+    f = await setup();
+    await insertRuns(f, 7);
+    await requestReset(f.db, f.owner.id, f.org.id);
+    await holdAfterDelete(f, "agent_runs");
+    expect(await resetWorkspace(resetDeps(), f.org.id, { runBatch: 3 })).toBe(false);
+    expect([await count("agent_runs"), await count("agent_run_steps")]).toEqual([4, 4]);
+
+    await f.db.execute(sql`drop trigger hold_org on agent_runs`);
+    await setDeletionHold(f.db, f.org.id, { held: false, reason: null });
+    expect(await resetWorkspace(resetDeps(), f.org.id, { runBatch: 3 })).toBe(true);
+    expect([await count("agent_runs"), await count("agent_run_steps")]).toEqual([0, 0]);
+    // What they cost stays.
+    expect(await count("usage_records")).toBe(7);
   });
 
   test("the workspace's computer stays its own: no second one is asked for", async () => {

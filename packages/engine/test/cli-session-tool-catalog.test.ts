@@ -36,17 +36,17 @@ const ALL = [
 test("the catalog: direct tools and the discovery tools; search ranks names first; describe and call check names", () => {
   const listed = catalogList(ALL).map((t) => t.name);
   expect(listed).toEqual(["say_now", "web_search", "edit_instructions", "tool_search", "tool_describe", "tool_call"]);
-  // The catalog by group with counts, never its names (doug-0068 addendum 2026-12-05): "# What you can do" names them.
+  // The same words whatever the run has: they come before all a provider caches (doug-0068 addendum 2026-12-24 (2)).
   const grouped = [
     withToolGroup(tool("github_create_issue", "Create an issue."), "GitHub"),
     withToolGroup(tool("github_merge", "Merge a pull request."), "GitHub"),
     withToolGroup(tool("drive_search", "Search the Drive for files."), "Files (Drive)"),
     ...ALL.filter((t) => DIRECT_TOOLS.has(t.name)),
   ];
-  const search = catalogList(grouped).find((t) => t.name === "tool_search")?.description ?? "";
-  expect(search).toContain("Catalog: 3 tools (GitHub 2, Files (Drive) 1).");
-  expect(search).not.toContain("github_create_issue");
-  expect(catalogList(ALL).find((t) => t.name === "tool_search")?.description).toContain("Catalog: 2 tools (Other 2).");
+  const search = (all: BrainTool[]) => catalogList(all).find((t) => t.name === "tool_search");
+  expect(search(grouped)?.description).toContain('Reaches everything "# What you can do" names');
+  expect(search(ALL)).toEqual(search(grouped));
+  expect(search(grouped.slice(2))).toEqual(search(grouped));
   // A group's name finds its tools.
   expect(searchTools(grouped, { query: "github" }).map((t) => t.name)).toEqual(["github_create_issue", "github_merge"]);
   expect(searchTools(grouped, { query: "drive" }).map((t) => t.name)).toContain("drive_search");
