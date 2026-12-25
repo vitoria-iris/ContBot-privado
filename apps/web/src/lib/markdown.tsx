@@ -2,7 +2,15 @@ import { reviewLinksIn } from "@contobot/client";
 import { splitChannelRefs } from "@contobot/client/lib/channel-refs";
 import { loneIdRef, splitIdRefs } from "@contobot/client/lib/id-refs";
 import { linkPill } from "@contobot/client/lib/link-pills";
-import { headingId, INLINE, MENTION, parseMarkdown, parseWikiToken, SAFE_URL } from "@contobot/client/lib/markdown";
+import {
+  headingId,
+  INLINE,
+  MENTION,
+  type MdBlock,
+  parseMarkdown,
+  parseWikiToken,
+  SAFE_URL,
+} from "@contobot/client/lib/markdown";
 import { parseFileLink, parseMessageLink } from "@contobot/client/lib/message-links";
 import type { AnswerDirective } from "@contobot/ui/answer/cards";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -320,6 +328,49 @@ export function Markdown({
         : parseMarkdownCached(source, { breaks: message, details: true, answers }),
     [source, message, answers, streaming],
   );
+  /** A list item, and under it the items nested in it. */
+  const item = (text: string, k: string, kids: ReactNode) => {
+    // "- [ ] tarefa" / "- [x] feita": a task with our own (read-only) box.
+    const task = text.match(TASK);
+    if (!task) {
+      return (
+        <li key={k}>
+          {inline(text, k)}
+          {kids}
+        </li>
+      );
+    }
+    const done = task[1] !== " ";
+    return (
+      <li key={k} className="md__task" data-done={done || undefined}>
+        <span className="md__task-box" role="img" aria-label={done ? "✓" : "○"} />
+        <span className="md__task-text">{inline(task[2] ?? "", k)}</span>
+        {kids}
+      </li>
+    );
+  };
+  /** A list's items from `from` to `to` at `depth`, each with the deeper ones after it nested inside it. */
+  const items = (b: Extract<MdBlock, { type: "list" }>, k: string, from: number, to: number, depth: number) => {
+    const level = (j: number) => b.nest?.[j]?.level ?? 0;
+    const out: ReactNode[] = [];
+    for (let j = from; j < to; ) {
+      let end = j + 1;
+      while (end < to && level(end) > depth) end++;
+      let kids: ReactNode = null;
+      if (end > j + 1) {
+        const L = b.nest?.[j + 1]?.ordered ? "ol" : "ul";
+        const start = b.nest?.[j + 1]?.start;
+        kids = (
+          <L start={start} style={message && start !== undefined ? { counterReset: `md-ol ${start - 1}` } : undefined}>
+            {items(b, k, j + 1, end, depth + 1)}
+          </L>
+        );
+      }
+      out.push(item(b.items[j] ?? "", `${k}-${j}`, kids));
+      j = end;
+    }
+    return out;
+  };
   const [first] = all;
   const parsed =
     title && first?.type === "heading" && first.level === 1 && first.text.trim() === title.trim() ? all.slice(1) : all;
@@ -376,22 +427,7 @@ export function Markdown({
             : undefined;
         return (
           <L key={k} start={b.ordered ? b.start : undefined} style={from}>
-            {b.items.map((item, j) => {
-              // "- [ ] tarefa" / "- [x] feita": a task with our own (read-only) box.
-              const task = item.match(TASK);
-              if (task) {
-                const done = task[1] !== " ";
-                return (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: static list
-                  <li key={j} className="md__task" data-done={done || undefined}>
-                    <span className="md__task-box" role="img" aria-label={done ? "✓" : "○"} />
-                    <span>{inline(task[2] ?? "", `${k}-${j}`)}</span>
-                  </li>
-                );
-              }
-              // biome-ignore lint/suspicious/noArrayIndexKey: static list
-              return <li key={j}>{inline(item, `${k}-${j}`)}</li>;
-            })}
+            {items(b, k, 0, b.items.length, 0)}
           </L>
         );
       }

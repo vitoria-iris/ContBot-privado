@@ -858,6 +858,17 @@ describe("markdown", () => {
     expect(blocks[3]).toMatchObject({ kind: "bullet", ordinal: "2" });
     expect(blocks[5]).toEqual({ kind: "code", lang: "ts", text: "const a = 1;" });
   });
+  test("blocks: mixed list markers keep nesting and reset numbering within each child list", () => {
+    const blocks = parseBlocks("- Backend\n  4. Start\n    - Deep\n  5. Check\n- Frontend\n  8. Finish");
+    expect(blocks.map((b) => b.kind === "bullet" && [b.inline[0]?.text, b.ordinal, b.depth ?? 0])).toEqual([
+      ["Backend", null, 0],
+      ["Start", "4", 1],
+      ["Deep", null, 2],
+      ["Check", "5", 1],
+      ["Frontend", null, 0],
+      ["Finish", "8", 1],
+    ]);
+  });
   test("blocks: <details> is one collapsed block whose body stays Markdown; a fenced one is code (ADR 0147)", () => {
     const blocks = parseBlocks(
       "Falta dar acesso.\n<details>\n<summary>Detalhes</summary>\n\nO app recebeu `403`.\n```\n</details>\n```\n</details>\nPronto.",

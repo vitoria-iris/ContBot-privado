@@ -7919,9 +7919,27 @@ html:not([data-pointer]) .avatar-builder__swatch:focus-visible {
 .md--message .md__task {
   list-style: none;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: baseline;
   margin-left: -1.2em;
+}
+/* A task's words take the row beside its box and wrap there, a long address too. */
+.md__task-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Items nested under a task: a row of their own, starting under its words (past its box and the pull-back). */
+.md__task > :is(ul, ol) {
+  flex-basis: 100%;
+  padding-left: calc(22px + 1.2em);
+}
+.md--message .md__task > :is(ul, ol) {
+  padding-left: 22px;
+}
+.md li > :is(ul, ol) {
+  margin-top: 6px;
 }
 .md__task-box {
   flex: none;
@@ -7936,7 +7954,7 @@ html:not([data-pointer]) .avatar-builder__swatch:focus-visible {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 2px var(--raised);
 }
-.md__task[data-done] > span:last-child {
+.md__task[data-done] > span:last-of-type {
   color: var(--muted);
   text-decoration: line-through;
 }

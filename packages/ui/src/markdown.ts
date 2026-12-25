@@ -18,7 +18,8 @@ export type MdBlock =
   | { type: "paragraph"; text: string }
   | { type: "code"; lang: string; text: string }
   /** `start`: an ordered list's first number when it isn't 1 (items split by paragraphs: "2." after a paragraph). */
-  | { type: "list"; ordered: boolean; items: string[]; start?: number }
+  /** `nest`: where each item sits, only when some item is nested in another. */
+  | { type: "list"; ordered: boolean; items: string[]; start?: number; nest?: ListNest[] }
   | { type: "quote"; text: string; lines: string[] }
   | { type: "embed"; target: string }
   | { type: "rule" }
@@ -27,6 +28,23 @@ export type MdBlock =
   | { type: "details"; summary: string; body: string }
   /** With `answers`: a line `::card[w1]`, `::map[p1,p2]` or `::images[i1]` (docs/adr/doug-0054-rich-answers.md). */
   | { type: "answer"; kind: AnswerDirective["kind"]; refs: string[] };
+
+/** Where a list item sits in a nested list (`nest` on a list block). */
+export type ListNest = { level: number; ordered: boolean; start?: number };
+
+/** A line's indent in columns, a tab as four. */
+export const indentOf = (line: string) => (/^[ \t]*/.exec(line)?.[0] ?? "").replace(/\t/g, "    ").length;
+
+/**
+ * A list item's depth from its indent, given the indents of the levels open above it (`open`, updated in place): two
+ * columns past its parent's nest it, as "- " and "1. " are wide; less goes back to the level it reaches.
+ */
+export function nestLevel(indent: number, open: number[]): number {
+  while (open.length > 1 && indent < (open[open.length - 1] as number)) open.pop();
+  const top = open[open.length - 1];
+  if (top === undefined || indent >= top + 2) open.push(indent);
+  return open.length - 1;
+}
 
 /** A column's alignment: from the separator (`:---`, `:---:`, `---:`), else right when every cell is a number. */
 export type TableAlign = "left" | "center" | "right";
@@ -235,9 +253,19 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
       const ordered = /\d/.test(item[1] as string);
       const first = ordered ? Number.parseInt(item[1] as string, 10) : 1;
       const items: string[] = [];
+      const nest: ListNest[] = [];
+      const open: number[] = [];
+      // An item indented under another nests, whatever its marker; one at the list's own depth goes on only as its kind.
+      const nests = (l: string) => open.length > 0 && indentOf(l) >= (open[0] as number) + 2;
       while (i < lines.length) {
-        const m = (lines[i] as string).match(LIST);
-        if (m && /\d/.test(m[1] as string) === ordered) {
+        const l = lines[i] as string;
+        const m = l.match(LIST);
+        if (m && (nests(l) || /\d/.test(m[1] as string) === ordered)) {
+          const level = nestLevel(indentOf(l), open);
+          const numbered = /\d/.test(m[1] as string);
+          // A nested numbered list starts where its first item says.
+          const from = numbered && level > (nest.at(-1)?.level ?? 0) ? Number.parseInt(m[1] as string, 10) : 1;
+          nest.push({ level, ordered: numbered, ...(from !== 1 && { start: from }) });
           items.push(m[2] ?? "");
           i++;
         } else if (items.length && /^\s{2,}\S/.test(lines[i] as string)) {
@@ -251,7 +279,13 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
         push({ type: "paragraph", text: written.join(join) });
         continue;
       }
-      push({ type: "list", ordered, items, ...(first > 1 ? { start: first } : {}) });
+      push({
+        type: "list",
+        ordered,
+        items,
+        ...(first > 1 ? { start: first } : {}),
+        ...(nest.some((n) => n.level > 0) && { nest }),
+      });
       continue;
     }
     const para: string[] = [];

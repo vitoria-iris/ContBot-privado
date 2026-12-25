@@ -77,6 +77,33 @@ function rawHtml(source: string, label: string, tag: "span" | "p") {
   return `<${tag} class="wiki-rich__raw" contenteditable="false" data-md="${esc(source)}">${esc(label)}</${tag}>`;
 }
 
+/** A list item as editor HTML: a task carries its box (one piece the caret steps over); `kids`, its nested list. */
+function itemHtml(item: string, kids: string): string {
+  const task = item.match(TASK);
+  if (!task) return `<li>${inlineHtml(item)}${kids}</li>`;
+  const done = task[1] !== " ";
+  return `<li class="md__task"${done ? " data-done" : ""}><span class="md__task-box" contenteditable="false"></span>${inlineHtml(task[2] ?? "")}${kids}</li>`;
+}
+
+/** A list's items from `from` to `to` at `depth`, each with the deeper ones after it nested inside it. */
+function itemsHtml(b: Extract<MdRangedBlock, { type: "list" }>, from: number, to: number, depth: number): string {
+  const level = (j: number) => b.nest?.[j]?.level ?? 0;
+  let out = "";
+  for (let j = from; j < to; ) {
+    let end = j + 1;
+    while (end < to && level(end) > depth) end++;
+    const list = b.nest?.[j + 1]?.ordered ? "ol" : "ul";
+    const start = b.nest?.[j + 1]?.start;
+    const kids =
+      end > j + 1
+        ? `<${list}${start !== undefined ? ` start="${start}"` : ""}>${itemsHtml(b, j + 1, end, depth + 1)}</${list}>`
+        : "";
+    out += itemHtml(b.items[j] ?? "", kids);
+    j = end;
+  }
+  return out;
+}
+
 function blockHtml(b: MdRangedBlock, at: number): string {
   const tag = (name: string, inner: string, extra = "") => `<${name} data-b="${at}"${extra}>${inner}</${name}>`;
   switch (b.type) {
@@ -88,17 +115,8 @@ function blockHtml(b: MdRangedBlock, at: number): string {
       return tag("p", inlineHtml(b.text));
     case "code":
       return tag("pre", `<code>${esc(b.text)}</code>`, b.lang ? ` data-lang="${esc(b.lang)}"` : "");
-    case "list": {
-      const items = b.items
-        .map((item) => {
-          const task = item.match(TASK);
-          if (!task) return `<li>${inlineHtml(item)}</li>`;
-          const done = task[1] !== " ";
-          return `<li class="md__task"${done ? " data-done" : ""}><span class="md__task-box" contenteditable="false"></span>${inlineHtml(task[2] ?? "")}</li>`;
-        })
-        .join("");
-      return tag(b.ordered ? "ol" : "ul", items);
-    }
+    case "list":
+      return tag(b.ordered ? "ol" : "ul", itemsHtml(b, 0, b.items.length, 0));
     case "quote": {
       const callout = (b.lines[0] ?? "").match(CALLOUT);
       if (callout) {
@@ -271,7 +289,7 @@ function listMarkdown(list: HTMLElement, depth = 0): string {
   const ordered = list.tagName === "OL";
   const indent = "  ".repeat(depth);
   const out: string[] = [];
-  let n = 1;
+  let n = depth ? Number(list.getAttribute("start") ?? 1) : 1;
   for (const li of Array.from(list.children)) {
     if (li.tagName !== "LI") continue;
     const own = list.ownerDocument.createElement("div");
