@@ -532,7 +532,7 @@ test("a backup on Antigravity's other pool goes on while the Gemini group is ful
   const [run] = await parkRuns(w, [{ since: 3600_000 }]);
   const usage = {
     windows: [
-      { kind: "other", label: "Gemini Models · 7d", usedPercent: 100, resetsAt: iso(5 * 3600_000) },
+      { kind: "seven_day", usedPercent: 100, resetsAt: iso(5 * 3600_000) },
       { kind: "other", label: "Claude and GPT models · 7d", usedPercent: 3, resetsAt: iso(5 * 3600_000) },
     ],
     source: "turn",
