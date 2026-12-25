@@ -16,11 +16,13 @@ afterEach(() => cleanup());
 
 /*
  * The four people a plan's screens answer: a workspace with its DougBot plan, one without it for whoever pays and
- * for a member, and a self-hosted server, which has no such plan.
+ * for a member, and a self-hosted server; and that server on a hold its operator set, with no billing page to open.
  */
-type Who = "paid" | "owner" | "member" | "selfhost";
+type Who = "paid" | "owner" | "member" | "selfhost" | "selfhostHeld";
 
 const WHY = "Um plano entra no computador do workspace, e o computador vem com um plano ativo do ContoBot.";
+/** The same where the server gives no computer: only that the agents come back with the plan. */
+const BACK = "Os agentes voltam quando o plano do ContoBot estiver em dia.";
 const ASK = "Quem administra o workspace pode resolver isso.";
 const PAY = "Ver planos do ContoBot";
 const KEY = "Usar uma chave de API";
@@ -53,9 +55,11 @@ const click = async (el: Element) => {
 };
 
 async function open(who: Who, path: string, accounts: AiAccounts["accounts"] = []) {
-  const state = seedState({ authConfig: who === "selfhost" ? {} : { billingUrl: "https://billing.example.com" } });
+  const state = seedState({
+    authConfig: who.startsWith("selfhost") ? {} : { billingUrl: "https://billing.example.com" },
+  });
   if (path.endsWith("right_hand")) withRightHand(state);
-  const held = who === "owner" || who === "member" || who === "selfhost";
+  const held = who === "owner" || who === "member" || who === "selfhostHeld";
   const me = state.me;
   if (me)
     me.organizations = me.organizations.map((o) => ({
@@ -68,14 +72,14 @@ async function open(who: Who, path: string, accounts: AiAccounts["accounts"] = [
     state.aiStatus = { any: false, agents: [{ agentId: ADA_ID, state: "no_ai", reason: "no_key" }] };
   const api = createFakeApi(state);
   const machines = fakeMachinesOf.get(api);
-  const paired = who === "paid" || who === "selfhost";
+  const paired = who === "paid" || who.startsWith("selfhost");
   if (paired)
     machines?.pair({
       id: "machine_1",
       name: "MacBook",
       agents: state.agents.filter((a) => a.id === ADA_ID).map((a) => ({ id: a.id, name: a.name, handle: a.handle })),
     });
-  if (who !== "selfhost") machines?.setSetup({ state: paired ? "ready" : null });
+  if (!who.startsWith("selfhost")) machines?.setSetup({ state: paired ? "ready" : null });
   machines?.setAiAccounts({ accounts, computers: paired ? [COMPUTER] : [] });
   const viewOf = api.agents.brain;
   api.agents.brain = async (orgId, agentId) => ({
@@ -170,7 +174,16 @@ describe("a plan with no DougBot plan in force", () => {
     }
   });
 
-  test("self-hosted: no word of billing, though a hold there carries a billing code", async () => {
+  test("self-hosted on a hold: Connect says the agents come back with the plan, with nothing to sign in to or open", async () => {
+    const { dialog } = await connect("selfhostHeld");
+    expect(shownText(dialog)).toContain(BACK);
+    expect(shownText(dialog)).not.toContain(WHY);
+    expect(buttonNamed(dialog, PAY)).toBeNull();
+    expect(buttonNamed(dialog, KEY)).toBeNull();
+    expect(dialog.querySelector(".ai-picker")).toBeNull();
+  });
+
+  test("self-hosted with no hold: no word of billing", async () => {
     const { dialog } = await connect("selfhost");
     for (const choice of PLAN_CHOICES) {
       const panel = await planPanel(dialog, choice);
@@ -234,6 +247,11 @@ describe("the other places a plan is chosen", () => {
     await open("selfhost", `/org/${ORG_ID}/settings/usage`);
     expect(shownText(card())).not.toContain(WHY);
     expect(screen().getByText("Use o plano de IA que você já paga")).toBeTruthy();
+    cleanup();
+    await open("selfhostHeld", `/org/${ORG_ID}/settings/usage`);
+    expect(shownText(card())).toContain(BACK);
+    expect(buttonNamed(card(), PAY)).toBeNull();
+    expect(screen().queryByText("Use o plano de IA que você já paga")).toBeNull();
   });
 
   test("IA e uso, with the plan in force or self-hosted: nothing of it", async () => {
@@ -344,7 +362,13 @@ describe("a key on a billing hold", () => {
     expect(screen().queryByRole("button", { name: "Adicionar chave" })).toBeNull();
   });
 
-  test("self-hosted keeps the form", async () => {
+  test("self-hosted on a hold: closed too, as the server refuses the key", async () => {
+    await open("selfhostHeld", `/org/${ORG_ID}/settings/keys`);
+    expect(document.body.textContent).toContain(CLOSED);
+    expect(screen().queryByRole("button", { name: "Adicionar chave" })).toBeNull();
+  });
+
+  test("self-hosted with no hold keeps the form", async () => {
     await open("selfhost", `/org/${ORG_ID}/settings/keys`);
     expect(document.body.textContent).not.toContain(CLOSED);
     expect(screen().getAllByRole("button", { name: "Adicionar chave" }).length).toBeGreaterThan(0);
