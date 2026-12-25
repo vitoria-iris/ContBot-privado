@@ -13802,6 +13802,7 @@ export const ptBRRest = {
     audienceRoles: "Cargos",
     audienceRoleDetail: "Cargo",
     audienceAgentDetail: "Agente",
+    audienceWriter: "Escreveu a maioria destas páginas",
     audiencePeople: "Pessoas",
     audienceNoMatch: "Ninguém com esse nome.",
     audienceSaved: "Pronto. O acesso foi atualizado.",

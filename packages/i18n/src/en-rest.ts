@@ -13795,6 +13795,8 @@ export const enRest = {
     audienceRoles: "Roles",
     audienceRoleDetail: "Role",
     audienceAgentDetail: "Agent",
+    /** An agent, on a folder's access list. */
+    audienceWriter: "Wrote most of these pages",
     audiencePeople: "People",
     audienceNoMatch: "Nobody by that name.",
     audienceSaved: "Done. The access was updated.",
