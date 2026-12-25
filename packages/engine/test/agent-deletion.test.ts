@@ -320,7 +320,8 @@ describe("deleting an agent", () => {
     f = await setup();
     await ask("@dev oi");
     await drainOutbox(f.db, f.handlers);
-    const appearance = (await getAgent(f.db, f.org.id, f.agent.id))?.appearance ?? null;
+    const [before] = await f.db.select().from(schema.agents).where(eq(schema.agents.id, f.agent.id));
+    const appearance = before?.appearance ?? null;
     await remove();
     const messages = await listMessages(f.db, f.owner.id, f.org.id, f.general.id);
     const reply = messages.find((m) => m.author.type === "agent");
