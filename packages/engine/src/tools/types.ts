@@ -49,6 +49,11 @@ export interface ToolContext {
   threadRootId: string;
   triggerMessageId: string;
   replyInThread?: boolean;
+  /**
+   * The run's row as whoever made this context for one list or one call just read it. Its trigger and `background`
+   * never change; anything else a permission rests on is read again.
+   */
+  readRun?: AgentRun;
   /** The model's id of this tool call (set by the gateway): live output events refer to it. */
   toolUseId?: string;
   /** Aborted when a person cancels the run: long tools (running code) stop early. */

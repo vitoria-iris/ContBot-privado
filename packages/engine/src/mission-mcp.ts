@@ -48,6 +48,7 @@ import {
 import { missionBrain } from "./missions-engine";
 import { type BridgeIdentity, verifyRunToolToken } from "./run-tool-tokens";
 import { bridgeToolsFor, invokeToolForRun } from "./run-tools";
+import type { AgentRun } from "./runs";
 import { SANDBOX_SCOPE } from "./sandbox";
 import { agentSearchChannels, searchVisible } from "./search";
 import { standingRefusal } from "./standing";
@@ -263,11 +264,11 @@ export function createMissionRunToolSource(deps: Omit<MissionDeps, "db">): ToolS
   };
   return {
     name: "mission-run-bridge",
-    async tools(ctx) {
+    async tools(ctx, listed) {
       const bridge = ctx.bridge;
       if (!bridge || bridge.taskId || !ctx.runId) return [];
       const machineId = bridge.machineId;
-      const ours = await missionOfRun(ctx);
+      const ours = await (listed?.mission?.() ?? missionOfRun(ctx));
       /** The run as the mission sees it: its main session, on the computer that holds the bridge. */
       const asTask = (m: MissionRow) =>
         ({
@@ -349,7 +350,9 @@ async function identityOf(
   deps: HookDeps,
   machineId: string,
   frame: { taskId: string; token?: string },
-): Promise<{ ok: true; identity: BridgeIdentity } | { ok: false; error: { code: string; message: string } }> {
+): Promise<
+  { ok: true; identity: BridgeIdentity; run?: AgentRun } | { ok: false; error: { code: string; message: string } }
+> {
   if (frame.token) return verifyRunToolToken(deps.db, machineId, frame.token);
   // Legacy (protocol 5 to 7): the runner's own token check proves the call came from the task's MCP process.
   const task = /^[0-9a-f-]{36}$/i.test(frame.taskId) ? await getTask(deps.db, frame.taskId) : null;
@@ -385,11 +388,12 @@ export async function handleMissionMcpCall(
   if (held) return refuse(held.code, held.message);
   const tools = gatewayOf(deps, id);
   try {
-    const out = await invokeToolForRun({ db: deps.db, pubsub: deps.pubsub, tools }, id, {
-      id: frame.callId,
-      name: frame.tool,
-      input: frame.args,
-    });
+    const out = await invokeToolForRun(
+      { db: deps.db, pubsub: deps.pubsub, tools },
+      id,
+      { id: frame.callId, name: frame.tool, input: frame.args },
+      who.run,
+    );
     if (!out.result.isError) {
       return { ok: true, text: out.result.content, ...(out.result.images ? { images: out.result.images } : {}) };
     }
@@ -417,7 +421,7 @@ export async function handleMissionMcpList(
   const held = await standingRefusal(deps.db, id.orgId, id.agentId);
   if (held) return { ok: false, error: { code: held.code, message: held.message } };
   try {
-    const tools = await bridgeToolsFor({ db: deps.db, tools: gatewayOf(deps, id) }, id);
+    const tools = await bridgeToolsFor({ db: deps.db, tools: gatewayOf(deps, id) }, id, who.run);
     const listed = mcpListing(tools);
     if (!id.taskId) recordToolsList(deps.db, id, listed, tools.length);
     return { ok: true, tools: listed };
