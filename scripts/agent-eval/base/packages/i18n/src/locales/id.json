@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Papan",
+    "open": "Buka papan",
+    "archive": "Arsipkan papan",
+    "archived": "Diarsipkan",
+    "empty": "Belum ada papan"
+  },
+  "aiAccounts": {
+    "title": "Akun AI",
+    "available": "Tersedia",
+    "spent": "Batas tercapai"
+  },
+  "errors": {
+    "generic": "Terjadi kesalahan. Coba lagi.",
+    "boards": {
+      "notFound": "Papan ini sudah tidak ada.",
+      "full": "Papan ini tidak punya ruang untuk daftar lain."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Panolar",
+    "open": "Panoyu aç",
+    "archive": "Panoyu arşivle",
+    "archived": "Arşivlendi",
+    "empty": "Henüz pano yok"
+  },
+  "aiAccounts": {
+    "title": "Yapay zekâ hesapları",
+    "available": "Kullanılabilir",
+    "spent": "Sınıra ulaşıldı"
+  },
+  "errors": {
+    "generic": "Bir sorun oluştu. Yeniden dene.",
+    "boards": {
+      "notFound": "Bu pano artık yok.",
+      "full": "Bu panoda başka bir listeye yer yok."
+    }
+  }
+}

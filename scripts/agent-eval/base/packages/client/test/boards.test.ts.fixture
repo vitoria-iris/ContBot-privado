@@ -1,0 +1,17 @@
+import { expect, test } from "bun:test";
+import { cardTotal, openBoards } from "../src/boards";
+
+const board = (id: string, cardCount: number, archivedAt: string | null = null) => ({
+  id,
+  name: id,
+  cardCount,
+  archivedAt,
+});
+
+test("archived boards leave the list", () => {
+  expect(openBoards([board("a", 1), board("b", 2, "2027-01-01")]).map((b) => b.id)).toEqual(["a"]);
+});
+
+test("the total adds every board's cards", () => {
+  expect(cardTotal([board("a", 1), board("b", 2)])).toBe(3);
+});

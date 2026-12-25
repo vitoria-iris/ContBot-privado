@@ -1,0 +1,21 @@
+{
+  "boards": {
+    "title": "Tablice",
+    "open": "Otwórz tablicę",
+    "archive": "Zarchiwizuj tablicę",
+    "archived": "Zarchiwizowana",
+    "empty": "Brak tablic"
+  },
+  "aiAccounts": {
+    "title": "Konta AI",
+    "available": "Dostępne",
+    "spent": "Osiągnięto limit"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "boards": {
+      "notFound": "Ta tablica już nie istnieje.",
+      "full": "Na tej tablicy nie ma miejsca na kolejną listę."
+    }
+  }
+}
