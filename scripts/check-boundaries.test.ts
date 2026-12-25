@@ -37,6 +37,16 @@ test("a planning decision id in running text is caught", () => {
   ]);
 });
 
+test("a note alone on a line, or at either end of one, is caught inside a longer text", () => {
+  const text = ["ok", "D46", "ok D47", "D48 ok", "see docs/planejamento.md", "ok"].join("\n");
+  expect(internalNotes(text).map((hit) => hit.split(":")[0])).toEqual(["2", "3", "4", "5"]);
+  const words = new Set([createHash("sha256").update("acmecorp").digest("hex")]);
+  expect(internalNotes("ok\nacmecorp\nok\nof acmecorp-cloud", words).map((hit) => hit.split(":")[0])).toEqual([
+    "2",
+    "4",
+  ]);
+});
+
 test("ids in code, data and product names are not decision ids", () => {
   const lines = [
     "Workers, KV, R2 and D1 of the account.",

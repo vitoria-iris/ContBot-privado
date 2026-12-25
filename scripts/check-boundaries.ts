@@ -13,6 +13,7 @@
  *   projects, companies and repositories.
  */
 import { createHash } from "node:crypto";
+import { lstatSync, readFileSync } from "node:fs";
 import * as pathPosix from "node:path/posix";
 import { Glob } from "bun";
 
@@ -198,22 +199,35 @@ const PRIVATE_WORDS = new Set([
   "5a686fdaa0c9ea14840b98c25a1f626d362132ccf94e33356d4b71c73ac5907f",
 ]);
 
-const hashes = new Map<string, string>();
+/** Per list of hashed words, the names already read that hold none: most of the repository's words repeat. */
+const clean = new WeakMap<Set<string>, Set<string>>();
 
-/** Whether a line holds one of the hashed words, alone or inside a hyphenated name. */
-function hasPrivateWord(line: string, privateWords: Set<string>): boolean {
-  for (const name of line.toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []) {
+/** Whether a text holds one of the hashed words, alone or inside a hyphenated name. */
+function hasPrivateWord(text: string, privateWords: Set<string>): boolean {
+  let known = clean.get(privateWords);
+  if (!known) {
+    known = new Set();
+    clean.set(privateWords, known);
+  }
+  for (const name of text.toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []) {
+    if (known.has(name)) continue;
     for (const word of name.includes("-") ? [name, ...name.split("-")] : [name]) {
-      const hash = hashes.get(word) ?? createHash("sha256").update(word).digest("hex");
-      hashes.set(word, hash);
-      if (privateWords.has(hash)) return true;
+      if (privateWords.has(createHash("sha256").update(word).digest("hex"))) return true;
     }
+    // Only once every part of it was read: a name kept too soon would hide the part that is private. Kept as a copy,
+    // since the name itself is a slice that holds its whole file in memory.
+    known.add(Buffer.from(name, "latin1").toString("latin1"));
   }
   return false;
 }
 
-/** The internal notes in a public file's text, as `line: what is wrong`. */
+/**
+ * The internal notes in a public file's text, as `line: what is wrong`. The whole text is asked first, since nearly
+ * every file has none; only one that answers yes is read line by line. No pattern needs a line's edges to match more
+ * than the whole text would, so the first question misses nothing the second would find.
+ */
 export function internalNotes(text: string, privateWords = PRIVATE_WORDS): string[] {
+  if (!NOTES.some(([pattern]) => pattern.test(text)) && !hasPrivateWord(text, privateWords)) return [];
   const hits: string[] = [];
   text.split("\n").forEach((line, i) => {
     for (const [pattern, why] of NOTES) if (pattern.test(line)) hits.push(`${i + 1}: ${why}`);
@@ -225,16 +239,63 @@ export function internalNotes(text: string, privateWords = PRIVATE_WORDS): strin
 if (import.meta.main) {
   const forbidden =
     /(from\s+|import\s*\(\s*|require\s*\(\s*)["'](@(contobot|dougbot)\/(cloud|ee)(\/[^"']*)?|(\.\.\/)+(cloud|ee)(\/[^"']*)?)["']/;
+  /** Folders whose code isn't ours to check: installed packages, builds and anything hidden. */
+  const SKIPPED = /node_modules|\/dist\/|(?:^|\/)\./;
   const violations: string[] = [];
 
-  for (const dir of ["apps", "packages"]) {
-    for await (const file of new Glob(`${dir}/**/*.{ts,tsx,js,mjs}`).scan({ dot: false })) {
-      if (file.includes("node_modules") || file.includes("/dist/")) continue;
-      const text = await Bun.file(file).text();
+  const lsFiles = (...args: string[]) => {
+    const git = Bun.spawnSync(["git", "ls-files", "-z", ...args]);
+    if (!git.success) throw new Error(`git ls-files failed: ${git.stderr.toString()}`);
+    return git.stdout.toString().split("\0").filter(Boolean);
+  };
+  const tracked = lsFiles("--cached").filter(isPrivate);
+
+  // Tracked files and new ones not ignored, so a file is checked before its first commit too.
+  const listed = lsFiles("--cached", "--others", "--exclude-standard");
+  // Code the repository ignores (a build's output) is checked for imports alone. Git names it all, a whole ignored
+  // folder as one entry, so no node_modules is ever walked: going through them was most of this check's time.
+  const ignored = lsFiles(
+    "--others",
+    "--ignored",
+    "--exclude-standard",
+    "--directory",
+    "--",
+    "apps",
+    "packages",
+    "clients",
+  )
+    .filter((path) => !SKIPPED.test(path))
+    .flatMap((path) => (path.endsWith("/") ? [...new Glob("**/*").scanSync(path)].map((file) => path + file) : [path]));
+
+  const notes: string[] = [];
+  const clientFiles: { path: string; text: string }[] = [];
+  const isListed = new Set(listed);
+  for (const path of new Set([...listed, ...ignored])) {
+    const code = !SKIPPED.test(path) && /^(?:apps|packages)\/.*\.(?:tsx?|m?js)$/.test(path);
+    const clientCode = !SKIPPED.test(path) && /^clients\/[^/]+\/.*\.(?:[cm]?[tj]s|[tj]sx)$/.test(path);
+    const noted = isListed.has(path) && !isPrivate(path) && !NAMES_PRIVATE_PATHS.has(path);
+    if (!code && !clientCode && !noted) continue;
+    let bytes: Buffer;
+    try {
+      bytes = readFileSync(path);
+    } catch (e) {
+      // Deleted and not staged yet, or a link to a folder. Anything else is a file this check didn't read.
+      if (["ENOENT", "EISDIR"].includes((e as NodeJS.ErrnoException).code ?? "")) continue;
+      throw e;
+    }
+    const binary = bytes.includes(0);
+    if (binary && !code && !clientCode) continue;
+    const text = bytes.toString("utf8");
+    // A link's imports are those of the file it names, checked in its own place.
+    const isLink = () => lstatSync(path).isSymbolicLink();
+    if (code && /\/(?:cloud|ee)\b/.test(text) && !isLink()) {
       text.split("\n").forEach((line, i) => {
-        if (forbidden.test(line)) violations.push(`${file}:${i + 1}: ${line.trim()}`);
+        if (forbidden.test(line)) violations.push(`${path}:${i + 1}: ${line.trim()}`);
       });
     }
+    if (clientCode && !isLink()) clientFiles.push({ path, text });
+    if (!noted || binary) continue;
+    for (const hit of internalNotes(text)) notes.push(`${path}:${hit}`);
   }
 
   for (const pkgFile of ["apps", "packages"].flatMap((d) => [...new Glob(`${d}/*/package.json`).scanSync()])) {
@@ -246,33 +307,8 @@ if (import.meta.main) {
   }
 
   // A client's folder extends through the module API alone (ADR doug-0032 §4): what its `.ts` files import.
-  {
-    const files: { path: string; text: string }[] = [];
-    for await (const file of new Glob("clients/*/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}").scan({ dot: false })) {
-      if (file.includes("node_modules") || file.includes("/dist/")) continue;
-      files.push({ path: file, text: await Bun.file(file).text() });
-    }
-    for (const hit of clientImports(files)) {
-      violations.push(`${hit}: a client's folder may import only ${CLIENT_PACKAGES.join(", ")} and its own files`);
-    }
-  }
-
-  const lsFiles = (...args: string[]) => {
-    const git = Bun.spawnSync(["git", "ls-files", "-z", ...args]);
-    if (!git.success) throw new Error(`git ls-files failed: ${git.stderr.toString()}`);
-    return git.stdout.toString().split("\0").filter(Boolean);
-  };
-  const tracked = lsFiles("--cached").filter(isPrivate);
-
-  // Tracked files and new ones not ignored, so a file is checked before its first commit too.
-  const notes: string[] = [];
-  for (const path of lsFiles("--cached", "--others", "--exclude-standard")) {
-    if (isPrivate(path) || NAMES_PRIVATE_PATHS.has(path)) continue;
-    const file = Bun.file(path);
-    if (!(await file.exists())) continue; // deleted, not staged yet
-    const text = await file.text();
-    if (text.includes("\0")) continue; // binary
-    for (const hit of internalNotes(text)) notes.push(`${path}:${hit}`);
+  for (const hit of clientImports(clientFiles)) {
+    violations.push(`${hit}: a client's folder may import only ${CLIENT_PACKAGES.join(", ")} and its own files`);
   }
 
   if (violations.length > 0) {
