@@ -9,7 +9,13 @@ import {
   useMembers,
   type WorkView,
 } from "@contobot/client";
-import { approvalCardItems, asOfNow, cardDeadline, workApproval } from "@contobot/client/lib/approval-card";
+import {
+  approvalCardItems,
+  approvalCardSettled,
+  asOfNow,
+  cardDeadline,
+  workApproval,
+} from "@contobot/client/lib/approval-card";
 import { managesAgent } from "@contobot/client/lib/audience";
 import { errorText } from "@contobot/client/lib/errors";
 import { heldBack } from "@contobot/client/lib/issues";
@@ -148,7 +154,8 @@ function WorkApproval({ work, excludeMessageIds }: { work: WorkView; excludeMess
   if (approval && approval.id !== shownId) setShownId(approval.id);
   const items = approval?.messageId ? approvalCardItems(approvals.data, approval.messageId, approval) : [];
   useExpired(cardDeadline(items));
-  if (!approval) return null;
+  // Settled, it leaves as the conversation's own cards do.
+  if (!approval || (calmChat(org) && approvalCardSettled(items))) return null;
   const members = new Map((people ?? []).map((m) => [m.userId, m]));
   const agent = dir.anyAgent(approval.agentId);
   if (items.length > 1)
