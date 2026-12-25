@@ -309,7 +309,7 @@ export function saidIn(error: InstanceType<typeof OpenAI.APIError>) {
 }
 
 /** OpenAI's codes for an account with no credit: it answers with either (seen 2026-12). */
-const NO_CREDIT_CODES: ReadonlySet<string> = new Set(["insufficient_quota", "credit_balance_exhausted"]);
+export const NO_CREDIT_CODES: ReadonlySet<string> = new Set(["insufficient_quota", "credit_balance_exhausted"]);
 
 /**
  * `mapped`, or, for a failure inside a reply under way that names no status and no refusal (the connection, a garbled
