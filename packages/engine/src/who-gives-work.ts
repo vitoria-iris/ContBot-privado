@@ -79,8 +79,8 @@ export function withoutQuotedLines(text: string): string {
       continue;
     }
     out += `${text.slice(from, start)} `;
-    from = at + 1;
-    while (from < text.length && !LINE_BREAK.test(text[from] as string)) from++;
+    const rest = text.slice(at).search(LINE_BREAK);
+    from = rest < 0 ? text.length : at + rest;
     at = text.indexOf(">", from);
   }
   return out + text.slice(from);

@@ -203,8 +203,8 @@ export function parseMarkdown(source: string, options: ParseOptions & { ranges?:
     start = i;
     const line = lines[i] as string;
     // An info string may follow the language ("```ts title=a.ts", "```c#", "```ts:src/a.ts"), never a backtick.
-    const fence = line.match(/^\s*```\s*([\w+#.-]*)/);
-    if (fence && !line.includes("`", fence[0].length)) {
+    const fence = line.match(/^\s*```\s*([\w+#.-]*)[^`]*$/);
+    if (fence) {
       const body: string[] = [];
       i++;
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i] as string)) body.push(lines[i++] as string);

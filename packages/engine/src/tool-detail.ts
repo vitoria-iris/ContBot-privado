@@ -291,9 +291,6 @@ export function scrubSignIns(text: string, note: string): { text: string; found:
 
 /** An address's user and password (`postgres://user:pass@host`). */
 const USERINFO = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@'"]+@/gi;
-/** Only looked for where both its marks are: over a long dotted name (`a.a.a.…`) the search is quadratic. */
-const maskUserinfo = (text: string) =>
-  text.includes("://") && text.includes("@") ? text.replace(USERINFO, "$1***@") : text;
 /** The value after an option named for a secret (`--password hunter2`, `--api-key k`). */
 const SECRET_OPTION =
   /(?<!\S)(--?[\w-]*(?:password|passwd|secret|token|api[_-]?key)[\w-]*\s+)("[^"]*"|'[^']*'|[^\s"'-]\S*)/gi;
@@ -304,7 +301,7 @@ const SECRET_OPTION =
  * `token=` values) and the value after a secret-named option (`--password ***`): text that leaves its place.
  */
 export const redactCredentials = (text: string) =>
-  redactCommon(maskUserinfo(maskCredentials(text))).replace(SECRET_OPTION, "$1***");
+  redactCommon(maskCredentials(text).replace(USERINFO, "$1***@")).replace(SECRET_OPTION, "$1***");
 
 /** An absolute path two parts deep or more (`/home/ada/x.jsonl`, `~/x/y`, `C:\Users\x`), never a URL's. */
 const ABSOLUTE_PATH = /(?<![\w:/.~\\-])(?:~|[A-Za-z]:)?(?:[\\/][^\s\\/:"'()<>,;]+){2,}[\\/]?/g;
